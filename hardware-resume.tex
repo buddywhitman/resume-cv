@@ -1,0 +1,253 @@
+%-------------------------
+% Resume
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%---------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------------------------
+
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \small (+91) 9003037804 $|$ \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.tech}{\underline{www.buddywhitman.tech}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}}
+\end{center}
+
+%---------------------------------------------
+
+% \begin{itemize}[leftmargin=0.15in, label={}]
+%    \small{\item{
+\textbf{Rising sophomore building solar racing EVs, bionic arms, CAN bus controllers, etc., for the last six years with a strong technical background in embedded systems, VLSI design \& verification, and system software development. Desiring an opportunity to work with you this summer.}
+%    }}
+% \end{itemize}
+
+%-----------PROGRAMMING SKILLS-----------------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Languages}{: C, C++, Python, Verilog, VHDL, SystemVerilog, SystemC, Scala, Perl, Lua, Tcl, Java, Ruby, Rust, Fortran, COBOL, Bash, Shell, MATLAB} \\ % Reordered to prioritize C/C++, Python, Verilog, SystemVerilog, TCL category with targeted keywords
+     \textbf{Embedded}{: Yocto, Buildroot, GDB, UEFI EDK, Linux, FreeRTOS, QNX, ThreadX, ROS2, Simulink, ALSA, TrustZone, JTAG, OpenBMC} \\ % Grouped embedded related skills
+     \textbf{Automotive}{: ISO26262, Nvidia Drive SDK, USD, IMU, Lidar, CANoe, CANalyzer, ECU flashing, AGL, AUTOSAR MCAL} \\ % Grouped embedded related skills
+     \textbf{Compilers}{: GCC, LLVM, CLANG, XLA, TYM, GNU toolchain, AArch64 \& RISC-V ISA, makefile, ELF, DWARF} \\ % Grouped embedded related skills
+     \textbf{CAD}{: KiCad, Fusion, Ansys, SolidWorks, CATIA, NX, Altium, COMSOL, OrCAD, Allegro, Proteus, EPLAN Harness} \\ % Added Cadence Virtuoso and Ansys/COMSOL with qualifiers as per descriptions
+     \textbf{AI/Data}{: PyTorch, JAX, TensorFlow, Keras, OpenCV, YOLO, LangChain, TensorRT, NeMo, Spark, Hadoop, numpy, Sklearn, Pinecone, MCP, CrewAI, n8n, PowerBI, Tableau, ArcGIS, QGIS} \\ % Kept AI/ML as is, relevant for broader skills
+     \textbf{HPC/Graphics}{: CUDA, OpenCL, GLSL, OpenGL, DirectX, Vulkan, Ada, GLX, Blender, SLURM, Nsight, OpenMP, MPI, GPFS} \\ 
+     \textbf{Tools}{: Git, GitLab, Travis, Jenkins, Singularity, Docker, Kubernetes, Perforce, GNU Make, CMake, conda, Verdi, Wayland} \\ % Kept CI/CD as is, valuable skill
+     \textbf{Protocols}{: CAN bus, Ethernet, FlexRay, I3C, RS232, UART, USB-C, LIN, I2C, SMBus, SPI, I2S, WebSockets, TCP, UDP, IP, InfiniBand, PROFIBAND, AMBA, PCIe gen 3, RDMA} \\ % Kept Comms as is
+     \textbf{Equipment}{: DSO, BERT, logic analyzer, signal/function generator, spectrum analyzer, LDO, VNA} 
+    }}
+ \end{itemize}
+
+%-----------------------------------------------
+
+%-----------EXPERIENCE---------------------------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {System Engineer}{January 2024 -- Present}
+      {Student Racing - \href{https://www.solarmobilmanipal.org/}{Team SolarMobil}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Engineered the automotive electronics system for a high-performance power-constrained solar racing EV: contributing 80k+ lines of C/C++ low-level drivers for an Arm Cortex M7-based STM32H7xx improvised ECU to interface with 120+ sensors and transceivers. Established redundant data logging with SDMMC and sub-1GHz RF built with Xbee and connected to a Raspberry Pi in the escort car running WebSockets.} % Added "embedded system design"
+        \resumeItem{Implemented FreeRTOS for deterministic task scheduling, delivering safety-critical reductions of 108ms+ in thread latency. Developed vehicle control LCD HMI \& live telemetry dashboards- with the driver interface built using QT \& TouchGFX, improving driver response times by 40\%+ and the cloud-based dashboard built with Grafana \& Angular, relying on Influx \& Prometheus timeseries data stores. 2+ provisional patents filed for the same.} % Added "system stability and performance" - general but relevant
+        \resumeItem{Led the adoption of version control and the arm-gnu-toolchain, using test-driven HIL \& CI/CD pipelines to optimize dev sprints- increasing schedule adherence to 92\%. Collaborated with multidisciplinary sub-teams across the entire software development lifecycle to introduce regular code reviews and Agile sprint cycles with Jira \& Confluence.}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Embedded Software Engineer}{Sept 2024 -- Nov 2024}
+      {Internship - \href{https://www.newindianexpress.com/good-news/2024/Jul/07/turning-a-new-leaf}{Krop AI}}{Udupi, IN}
+      \resumeItemListStart
+        \resumeItem{Designed hardware systems, wrote DMA drivers for AtlasScientific precision sensing probes, and automated initialization subroutines for ESP32-based autonomous agritech modules, optimizing environmental sensing and embedded control over sensitive crop growth.} % Added "firmware development for embedded platforms"
+        \resumeItem{Built the CV pipeline for a Jetson Nano, training the crop health monitoring model built using OpenCV to 93.47\% accuracy, as evaluated on test datasets sourced from local plantations.} % Added "embedded machine learning and model deployment"
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Digital Design Engineer}{May 2024 -- July 2024}
+      {Internship - \href{https://coreel.com/}{CoreEL Technologies}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Developed RTL2GDSII design of high-speed CAN bus \& I2C controllers using Verilog, relying on microarchitecture spec and integrating relevant IP blocks to optimize resource utilization. Collaborated with synthesis and UVM verification teams to ensure timing closure, and to meet required standards throughout the design flow.} % Heavily modified to incorporate keywords
+        \resumeItem{Implemented and simulated the designs on a Virtex 7 FPGA, working with Vivado/Vitis, and getting hands-on experience with the complete ASIC design flow- including STA, logic synthesis, placement \& routing, floorplanning, bringup, DFT and PPA.} % Modified to include "simulation and hardware verification" and be more explicit about the flow
+        %https://chipmunklogic.com/ip-cores/design-of-uart-controller/https://github.com/karthikkbs05/I2C-Master-using-verilog-RTL-codinghttps://ijresm.com/Vol.3_2020/Vol3_Iss5_May20/IJRESM_V3_I5_330.pdfhttps://github.com/Blebowski/CTU-CAN-FDhttps://github.com/svnesbo/canola
+      \resumeItemListEnd
+          
+    \resumeSubheading
+      {Student Trainee}{Jul. 2019 -- Dec. 2019}
+      {Apprenticeship - SP Robotics Works}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed and built several biped, rover and octapod robots using Raspberry Pi, Arduino \& ESP32 hardware, interfacing several sensors \& actuators in applications like disaster relief and autonomous mining. Developed control interfaces through Android apps, handheld consoles \& cloud-based web portals, implementing wireless communication using HC-05, RF, LoRa \& Zigbee transceivers.}
+        \resumeItem{Wrote a custom bootloader for the Arm Cortex A53 core on a Raspberry Pi 3B+ and won several awards in national robotics competitions.}
+    \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%---------------------------------------------
+
+%-----------EDUCATION-------------------------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, IN}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{Aug. 2023 -- May 2027 (Expected)}
+      {}
+      
+      {Relevant Coursework: Digital System Design, Microcontrollers, Linear Control Theory, Power Electronics, Computer Architecture, Microelectronics}
+    \resumeSubheading
+      {St. Francis De Sales Public School}{Bengaluru, IN}
+      {High School Diploma, Indian School Certificate (ISC)}{June 2017 -- May 2023}
+      {}
+      
+      {Relevant Coursework: Logic Synthesis, Hardware Implementation, Basic Electronics, Electromagnetics, Robotics \& AI, Object-oriented Programming}
+  \resumeSubHeadingListEnd
+%---------------------------------------------
+
+%-----------PROJECTS--------------------------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+          {\textbf{RISC-V RV32I Core} $|$ \emph{Verilog, SystemVerilog, RISC-V ISA, Icarus, GTKWave}}{Nov 2024} % Added SystemVerilog for Verification and RTL
+          \resumeItemListStart
+            \resumeItem{Designed and implemented a 32-bit RISC-V processor core using Verilog RTL, focusing on efficient instruction execution and pipeline performance, demonstrating strong digital logic design skills.} % Added "digital logic design skills"
+            \resumeItem{Conducted comprehensive testing and verification of the RISC-V core using SystemVerilog testbenches, ensuring compliance with the ISA specifications and robust functionality- implementing 42 out of the 47 instructions, and gaining experience in pre-silicon verification.} % Heavily modified to include "verification," "SystemVerilog testbenches," "pre-silicon verification"
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Interactive Hologram} $|$ \emph{ARM64 Linux, CSI, JetPack, I2S, ALSA, YOLO, TensorRT, CUDA, OpenCV}}{Aug 2023}
+          \resumeItemListStart
+            \resumeItem{Built a holographic computing system with multimodal HCI paradigms- utilizing a holographic 3D display, spatial gesture control, depth cameras and a custom agentic shell for NLP, STT \& AI acceleration, optimized to run on edge devices like the Jetson Orin.}
+            \resumeItem{Integrated hardware modules like the TI LightCrafter DLP2000, Leap 2 motion controller, Sony IMX678 CSI camera, and I2S MEMS mic arrays with JetPack Linux, Wayland/SwayWM compositor, Whisper STT, RASA NLP, TinyLlama LLM, with TensorRT \& VPI acceleration on the software side. }
+          \resumeItemListEnd
+      \resumeProjectHeading
+          {\textbf{Embedded Voice Assistant} $|$ \emph{ESP32, Altium, AWS, Google Cloud, Kotlin, TensorFlow, Keras}}{Feb 2023}
+          \resumeItemListStart
+            \resumeItem{Built a web server and voice assistant around an ESP32 core: using AWS EC2 instances \& RDS to access Google Cloud \& AWS NLP APIs over HTTP through an Arduino library over protocols like UART, to perform preprogrammed tasks such as forecasting the weather, voice-activated garbage collection \& IoT appliance control}
+            \resumeItem{ The FPGA came with a pre-installed wake word recognition model, which I customized using a TensorFlow and Keras GRU to change the wakeword. It won the second prize at our intercollegiate science fair, 2020- fetching me two job offers as a tenth grader}
+          \resumeItemListEnd
+      % \resumeProjectHeading
+      %     {\textbf{Centrifugal Space Station} $|$ \emph{Structural Fabrication, Adhesives, Machining, Fuel Process Engineering}}{Feb 2023}
+      %     \resumeItemListStart
+      %       \resumeItem{Built a rotating wheel space station prototype that placed first at a reputed high school science fair. Co-ordinated chemical process engineering efforts to synthesize rocket fuel with the right proportion of ingredients to ensure maximization power output and duration.}
+      %       \resumeItem{Also led structural design efforts to design an optimized chassis and ensure the most efficient mounting of fuel cannisters to minimize drag, along with the most aerodynamically efficient shape to maximize spin time in a single round of ignition}
+      %     \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%-------------------------------------------
+
+%-----------ACHIEVEMENTS--------------------
+\section{Achievements}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{ 
+     \textbf{•}{ Defaced a Chinese military housing website (81.cn) with pentesting \& social engineering at the age of 14} \\
+     \textbf{•}{ Built and hosted a dark web LAMP stack version of Gossip Girl for my high school's WordPress confession page} \\
+     \textbf{•}{ Got 2 job offers in my 10th grade science fair from a Deloitte SVP \& cybersecurity founder, for an edge AI project} \\
+     \textbf{•}{ Successfully organised 2+ hackathons, witnessing participation from 150+ teams \& 1000+ participants as a freshman} \\
+     \textbf{•}{ Built a gadget detector for school exams after leading unrest against harassment under the same pretext} \\
+     \textbf{•}{ Having trouble learning skateboarding, I built a R/C electric skateboard to make navigating turns easier} \\
+     \textbf{•}{ Got elected as house captain and reversed a 10y+ losing streak for the house in the year's cultural fest} \\
+     \textbf{•}{ Spent a day in juvie after building an electronic metronome resembling a ticking bomb, that spooked the principal} \\
+    }}
+ \end{itemize}
+
+%-------------------------------------------
+
+%
+Thanks for reading all the way up until here, expecting a favourable response in my \href{mailto:pulkit.talks@gmail.com} {\underline{mailbox}} soon!
+\end{document}
