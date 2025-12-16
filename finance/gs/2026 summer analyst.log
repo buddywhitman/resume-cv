@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 23.9.24) (preloaded format=pdflatex 2023.10.5)  29 JUN 2025 11:29
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 23.9.24) (preloaded format=pdflatex 2023.10.5)  30 JUN 2025 13:15
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -382,19 +382,15 @@ LaTeX Font Info:    Trying to load font information for U+lasy on input line 12
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <10.95> on input line 163.
+(Font)              <10.95> on input line 160.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <8> on input line 163.
+(Font)              <8> on input line 160.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <6> on input line 163.
+(Font)              <6> on input line 160.
  [1
 
-{C:/Users/buddywhitman/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}] [2]
-Overfull \hbox (4.07866pt too wide) in alignment at lines 280--280
-[] [] 
- []
-
-[3] (2026 summer analyst.aux)
+{C:/Users/buddywhitman/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}] [2] (
+2026 summer analyst.aux)
  ***********
 LaTeX2e <2023-06-01> patch level 1
 L3 programming layer <2023-08-29>
@@ -404,29 +400,27 @@ L3 programming layer <2023-08-29>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `"2026 summer analyst".out' has not changed.
-(rerunfilecheck)             Checksum: F61E40AFE26FDAE574D0A939D96E69F8;835.
+(rerunfilecheck)             Checksum: 5E862AAD8D93325F988AB87BA9195983;390.
  ) 
 Here is how much of TeX's memory you used:
- 11059 strings out of 475248
- 172969 string characters out of 5767357
+ 11047 strings out of 475248
+ 172846 string characters out of 5767357
  1944785 words of memory out of 5000000
- 32439 multiletter control sequences out of 15000+600000
- 564336 words of font info for 60 fonts, out of 8000000 for 9000
+ 32433 multiletter control sequences out of 15000+600000
+ 563996 words of font info for 59 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,11n,79p,582b,707s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,582b,705s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\buddywhitman\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi6
-00\tcbx1000.pk> <C:\Users\buddywhitman\AppData\Local\MiKTeX\fonts/pk/ljfour/jkn
-appen/ec/dpi600\tcrm1000.pk><C:/Program Files/MiKTeX/fonts/type1/public/amsfont
-s/cm/cmbx10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.
-pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><C:/Pro
-gram Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Program Files/Mi
-KTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Program Files/MiKTeX/fonts/typ
-e1/public/amsfonts/cm/cmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/am
-sfonts/cm/cmsy6.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmt
-i10.pfb>
-Output written on "2026 summer analyst.pdf" (3 pages, 143188 bytes).
+00\tcrm1000.pk><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.p
+fb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Progr
+am Files/MiKTeX/fonts/type1/public/amsfonts/cm/cmcsc10.pfb><C:/Program Files/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Program Files/MiKTeX/fonts/ty
+pe1/public/amsfonts/cm/cmsy10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmsy6.pfb><C:/Program Files/MiKTeX/fonts/type1/public/amsfonts/cm/cm
+ti10.pfb>
+Output written on "2026 summer analyst.pdf" (2 pages, 125593 bytes).
 PDF statistics:
- 113 PDF objects out of 1000 (max. 8388607)
- 12 named destinations out of 1000 (max. 500000)
- 65 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 82 PDF objects out of 1000 (max. 8388607)
+ 7 named destinations out of 1000 (max. 500000)
+ 33 words of extra memory for PDF output out of 10000 (max. 10000000)
 
