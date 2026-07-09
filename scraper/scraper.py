@@ -1,0 +1,2152 @@
+"""
+job_scraper/scraper.py
+
+Pulkit's job alert system. Runs every morning via cron/systemd.
+Scrapes all target careers pages, regex-filters for eligible roles,
+deduplicates against Postgres, saves new matches for morning review.
+
+NO LLMs. Pure Playwright + regex + JSON APIs.
+
+Setup:
+    pip install playwright psycopg2-binary httpx python-dotenv
+    playwright install chromium
+    createdb job_alerts
+    psql job_alerts < schema.sql
+
+Run:
+    python scraper.py              # full scrape
+    python scraper.py --dry-run    # print matches, don't save
+    python scraper.py --target nvidia  # single target
+"""
+
+import asyncio
+import base64
+import hashlib
+import json
+import logging
+import os
+import re
+import sys
+import contextvars
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from datetime import datetime, timezone, date
+from pathlib import Path
+from typing import Optional
+
+import httpx
+import psycopg2
+from bs4 import BeautifulSoup
+from dotenv import load_dotenv
+from playwright.async_api import async_playwright, Page, Browser
+from target_resolver import sync_targets
+from playwright_stealth import Stealth
+
+load_dotenv()
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler("scraper.log"),
+    ],
+)
+log = logging.getLogger("job_scraper")
+
+
+# ---------------------------------------------------------------------------
+# CONFIG
+# ---------------------------------------------------------------------------
+
+TARGETS_FILE = Path(__file__).parent / "targets.json"
+DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+REDDIT_CLIENT_ID = os.getenv("REDDIT_CLIENT_ID", "")
+REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "")
+REQUEST_TIMEOUT = 20  # seconds
+PLAYWRIGHT_TIMEOUT = 12_000  # ms
+
+
+# ---------------------------------------------------------------------------
+# REGEX FILTERS — tune these
+# ---------------------------------------------------------------------------
+
+# Role must match at least one of these (case-insensitive)
+ROLE_INCLUDE = re.compile(
+    r"\b("
+    r"intern|internship|co-op|placement|trainee|apprentice"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Skip if title matches these (saves you time)
+ROLE_EXCLUDE = re.compile(
+    r"\b("
+    r"senior|staff|principal|lead|director|manager|"
+    r"vp|vice\s+president|head\s+of|chief|"
+    r"sales|marketing|legal|finance|accounting|"
+    r"recruiter|hr|people\s+ops|office\s+manager|"
+    r"designer|ux|product\s+manager|pm\b|"
+    r"devrel|developer\s+advocate|technical\s+writer|"
+    r"10\+?\s*years?|8\+?\s*years?|"
+    r"content|video|payroll|growth|writ\w*|copy|mechanical|structures?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Location filter: accept remote, India, Singapore or Hong Kong mentions
+LOCATION_INCLUDE = re.compile(
+    r"\b("
+    r"india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|"
+    r"singapore|hong\s*kong|"
+    r"remote|worldwide|global|anywhere|distributed"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Regional qualifiers in title to exclude (case-insensitive)
+REGIONAL_EXCLUDE = re.compile(
+    r"\b("
+    r"europe|emea|latam|americas|us|usa|united\s+states|canada|uk|london|germany|france|sydney|australia"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+# Excluded locations requiring foreign work authorization
+LOCATION_EXCLUDE = re.compile(
+    r"\b("
+    r"us|u\.s\.|usa|united\s*states|canada|singapore|tokyo|sydney|australia"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Locations accepted when relax_location is True (EU, UK, etc.)
+LOCATION_RELAXED_INCLUDE = re.compile(
+    r"\b("
+    r"germany|deutschland|munich|münchen|stuttgart|berlin|hamburg|dresden|frankfurt|paderborn|metzingen|lille|veldhoven|eindhoven|amsterdam|nijmegen|netherlands|holland|sweden|stockholm|gothenburg|france|paris|uk|london|bristol|oxford|cambridge|united\s*kingdom|great\s*britain|gb|england|switzerland|zurich|zürich|denmark|odense|copenhagen|norway|trondheim|oslo|finland|helsinki|europe|eu"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Skip if description explicitly excludes visa sponsorship or requires citizen clearances / residency
+WORK_AUTH_EXCLUDE = re.compile(
+    r"\b("
+    r"security clearance|active clearance|clearance required|"
+    r"us citizens?|u\.s\.\s*citizens?|us citizenship|u\.s\.\s*citizenship|green card required|"
+    r"no\s*(visa\s*)?sponsorship|do(es)?\s*not\s*(offer|provide|support)\s*(visa\s*)?sponsorship|"
+    r"unable\s*to\s*sponsor|sponsorship\s*is\s*not\s*(available|offered|provided|supported)|"
+    r"must\s*be\s*authorized\s*to\s*work\s*in\s*(the\s*)?(us|u\.s\.|united\s*states|canada|uk|united\s*kingdom)|"
+    r"must\s*reside\s*in\s*(the\s*)?(us|u\.s\.|united\s*states|canada|uk|united\s*kingdom)|"
+    r"require\s*residency\s*in\s*(the\s*)?(us|u\.s\.|united\s*states|canada|uk|united\s*kingdom)|"
+    r"no\s*sponsorship\s*available|cannot\s*sponsor\s*visas?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+relax_location_ctx = contextvars.ContextVar("relax_location", default=False)
+
+
+def is_eligible(title: str, location: str = "", description: str = "") -> bool:
+    """Return True if the role looks like something to apply to."""
+    if not ROLE_INCLUDE.search(title):
+        return False
+    if ROLE_EXCLUDE.search(title):
+        return False
+
+    relax_location = relax_location_ctx.get()
+
+    # Location check:
+    if location:
+        has_good_location = bool(LOCATION_INCLUDE.search(location))
+        has_bad_location = bool(LOCATION_EXCLUDE.search(location))
+        
+        if relax_location:
+            has_good_location = has_good_location or bool(LOCATION_RELAXED_INCLUDE.search(location))
+        
+        # If it explicitly mentions a foreign country/city requiring auth and not India/worldwide remote/relaxed location
+        if has_bad_location and not has_good_location:
+            return False
+        # If it doesn't mention India/worldwide and isn't a general "remote" mention
+        if not has_good_location and "remote" not in location.lower():
+            return False
+            
+    # Work authorization check: apply unless location explicitly mentions India
+    if description:
+        is_explicit_india = False
+        if location:
+            # If the location is explicitly India (e.g. Bangalore, Hyderabad, etc.), we don't block US/EU sponsorship restrictions
+            is_explicit_india = "india" in location.lower() or any(
+                city in location.lower() for city in ["bengaluru", "bangalore", "hyderabad", "pune", "mumbai", "chennai", "noida"]
+            )
+        if not is_explicit_india:
+            if WORK_AUTH_EXCLUDE.search(description):
+                return False
+                
+    # Exclude roles mentioning IIT unless they also mention MIT or Manipal
+    if "IIT" in title or (description and "IIT" in description):
+        text_lower = (title + " " + description).lower() if description else title.lower()
+        if "mit" not in text_lower and "manipal" not in text_lower:
+            return False
+            
+    return True
+
+
+# ---------------------------------------------------------------------------
+# DATA CLASSES
+# ---------------------------------------------------------------------------
+
+@dataclass
+class JobPosting:
+    target_id: str
+    company: str
+    title: str
+    url: str
+    location: str = ""
+    posted_at: Optional[str] = None
+    job_id: str = ""          # ATS-native job ID if available
+    fingerprint: str = ""     # sha1 for dedup
+
+    def compute_fingerprint(self) -> None:
+        raw = f"{self.target_id}:{self.url}:{self.title}"
+        self.fingerprint = hashlib.sha1(raw.encode()).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# DATABASE
+# ---------------------------------------------------------------------------
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS jobs (
+    id              SERIAL PRIMARY KEY,
+    fingerprint     TEXT UNIQUE NOT NULL,
+    target_id       TEXT NOT NULL,
+    company         TEXT NOT NULL,
+    title           TEXT NOT NULL,
+    url             TEXT NOT NULL,
+    location        TEXT,
+    job_id          TEXT,
+    posted_at       TEXT,
+    scraped_at      TIMESTAMPTZ DEFAULT NOW(),
+    reviewed        BOOLEAN DEFAULT FALSE,
+    applied         BOOLEAN DEFAULT FALSE,
+    notes           TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_scraped_at ON jobs(scraped_at DESC);
+CREATE INDEX IF NOT EXISTS idx_jobs_reviewed ON jobs(reviewed);
+CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);
+"""
+
+def normalize_company(name: str) -> str:
+    name = name.lower()
+    for suffix in ["inc", "corp", "llc", "technologies", "technology", "software", "semiconductors", "semiconductor", "india", "europe", "de", "nl", "uk"]:
+        name = re.sub(rf"\b{suffix}\b", "", name)
+    name = re.sub(r"[^\w]", "", name)
+    return name.strip()
+
+def normalize_title(title: str) -> str:
+    title = title.lower()
+    title = re.sub(r"[^\w]", "", title)
+    return title.strip()
+
+def fuzzy_match(c1: str, t1: str, c2: str, t2: str) -> bool:
+    nc1 = normalize_company(c1)
+    nc2 = normalize_company(c2)
+    if not nc1 or not nc2 or nc1 != nc2:
+        return False
+    
+    nt1 = normalize_title(t1)
+    nt2 = normalize_title(t2)
+    
+    def canonical_title(t: str) -> str:
+        t = t.replace("engineering", "engineer")
+        t = t.replace("developer", "engineer")
+        t = t.replace("software", "swe")
+        return t
+    
+    ct1 = canonical_title(nt1)
+    ct2 = canonical_title(nt2)
+    if ct1 == ct2 or ct1 in ct2 or ct2 in ct1:
+        return True
+    return False
+
+
+class DB:
+    def __init__(self, dsn: str):
+        self.conn = psycopg2.connect(dsn)
+        self.conn.autocommit = True
+        with self.conn.cursor() as cur:
+            cur.execute(SCHEMA_SQL)
+
+    def exists(self, fingerprint: str) -> bool:
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM jobs WHERE fingerprint = %s", (fingerprint,))
+            return cur.fetchone() is not None
+
+    def fuzzy_exists(self, company: str, title: str) -> bool:
+        """Checks if a job with a very similar company and title was already scraped in the last 30 days."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT company, title 
+                    FROM jobs 
+                    WHERE scraped_at > NOW() - INTERVAL '30 days'
+                    """
+                )
+                rows = cur.fetchall()
+            for db_company, db_title in rows:
+                if fuzzy_match(company, title, db_company, db_title):
+                    return True
+        except Exception as e:
+            log.error(f"Fuzzy exists check error: {e}")
+        return False
+
+    def insert(self, job: JobPosting) -> bool:
+        """Insert job, return True if it was new."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO jobs
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (fingerprint) DO NOTHING
+                    RETURNING id
+                    """,
+                    (
+                        job.fingerprint,
+                        job.target_id,
+                        job.company,
+                        job.title,
+                        job.url,
+                        job.location,
+                        job.job_id,
+                        job.posted_at,
+                    ),
+                )
+                return cur.fetchone() is not None
+        except Exception as e:
+            log.error(f"DB insert error for {job.title}: {e}")
+            return False
+
+    def today_new_jobs(self) -> list[dict]:
+        """Return all new unreviewed jobs from the last 24h."""
+        with self.conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT company, title, url, location, scraped_at
+                FROM jobs
+                WHERE reviewed = FALSE
+                  AND scraped_at > NOW() - INTERVAL '24 hours'
+                ORDER BY scraped_at DESC
+                """,
+            )
+            cols = [d[0] for d in cur.description]
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+    def close(self):
+        self.conn.close()
+
+
+# ---------------------------------------------------------------------------
+# ATS-SPECIFIC SCRAPERS
+# ---------------------------------------------------------------------------
+
+class GreenhouseScraper:
+    """
+    Greenhouse public API — no auth required.
+    GET https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true
+    Returns: { jobs: [ { id, title, absolute_url, location: {name}, updated_at } ] }
+    """
+    BASE = "https://boards-api.greenhouse.io/v1/boards"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        slug = target.get("greenhouse_id", "")
+        if not slug and "scrape_url" in target:
+            match = re.search(r"boards-api\.greenhouse\.io/v1/boards/([^/]+)", target["scrape_url"]) or re.search(r"boards\.greenhouse\.io/([^/]+)", target["scrape_url"])
+            if match:
+                slug = match.group(1)
+        if not slug:
+            slug = target["id"]
+        url = f"{self.BASE}/{slug}/jobs?content=true"
+        try:
+            r = await self.client.get(url, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[greenhouse:{slug}] fetch error: {e}")
+            return None
+
+        jobs = []
+        for j in data.get("jobs", []):
+            title = j.get("title", "")
+            location = j.get("location", {}).get("name", "")
+            description = j.get("content", "")
+            if not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=j.get("absolute_url", ""),
+                location=location,
+                posted_at=j.get("updated_at", ""),
+                job_id=str(j.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+
+class LeverScraper:
+    """
+    Lever public API.
+    GET https://api.lever.co/v0/postings/{slug}?mode=json
+    Returns: [ { id, text, categories: {location}, hostedUrl } ]
+    """
+    BASE = "https://api.lever.co/v0/postings"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        slug = target.get("lever_slug", "")
+        if not slug and "scrape_url" in target:
+            match = re.search(r"api\.lever\.co/v0/postings/([^/?#]+)", target["scrape_url"]) or re.search(r"jobs\.lever\.co/([^/?#]+)", target["scrape_url"])
+            if match:
+                slug = match.group(1)
+        if not slug:
+            slug = target["id"]
+        url = f"{self.BASE}/{slug}?mode=json"
+        try:
+            r = await self.client.get(url, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[lever:{slug}] fetch error: {e}")
+            return None
+
+        jobs = []
+        for j in data:
+            if not isinstance(j, dict):
+                continue
+            title = j.get("text", "")
+            cats = j.get("categories", {})
+            location = cats.get("location", cats.get("team", "")) if isinstance(cats, dict) else ""
+            desc_text = j.get("descriptionPlain", "")
+            
+            lists_text_parts = []
+            for list_item in j.get("lists", []):
+                if isinstance(list_item, dict):
+                    content = list_item.get("content", [])
+                    if isinstance(content, list):
+                        for item in content:
+                            if isinstance(item, dict):
+                                lists_text_parts.append(item.get("text", ""))
+                            elif isinstance(item, str):
+                                lists_text_parts.append(item)
+                    elif isinstance(content, str):
+                        lists_text_parts.append(content)
+            lists_text = " ".join(lists_text_parts)
+            
+            description = (desc_text or "") + " " + lists_text
+            if not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=j.get("hostedUrl", ""),
+                location=location,
+                posted_at=str(j.get("createdAt", "")),
+                job_id=str(j.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+
+class AshbyScraper:
+    """
+    Ashby public API.
+    GET https://api.ashbyhq.com/posting-api/job-board/{slug}
+    Returns: { jobPostings: [ { id, title, locationName, jobUrl, publishedAt } ] }
+    """
+    BASE = "https://api.ashbyhq.com/posting-api/job-board"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        slug = target.get("ashby_slug", "")
+        if not slug and "scrape_url" in target:
+            match = re.search(r"posting-api/job-board/([^/?#]+)", target["scrape_url"]) or re.search(r"jobs\.ashbyhq\.com/([^/?#]+)", target["scrape_url"])
+            if match:
+                slug = match.group(1)
+        if not slug:
+            slug = target["id"]
+        url = f"{self.BASE}/{slug}"
+        try:
+            r = await self.client.get(url, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[ashby:{slug}] fetch error: {e}")
+            return None
+
+        jobs = []
+        for j in data.get("jobPostings", []):
+            title = j.get("title", "")
+            location = j.get("locationName", "")
+            description = j.get("descriptionPlain", "")
+            if not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=j.get("jobUrl", ""),
+                location=location,
+                posted_at=j.get("publishedAt", ""),
+                job_id=str(j.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+
+class WorkdayScraper:
+    """
+    Workday's hidden internal API. POSTs to /wday/cxs/.../jobs
+    Payload: { searchText: "", limit: 20, offset: 0, appliedFacets: {} }
+    Returns: { jobPostings: [ { title, locationsText, externalPath, postedOn } ] }
+    
+    NOTE: Workday rate-limits aggressively. Space requests 2s apart.
+    Some orgs have Workday configured to block external crawlers — 
+    fall back to Playwright for those.
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api_url = target.get("scrape_url", "")
+        if not api_url:
+            return []
+
+        # Workday base URL: everything before /wday/cxs/
+        base = api_url.split("/wday/cxs/")[0]
+
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+
+        # Some Workday tenants require CSRF token - try to fetch it from the tenant page
+        csrf_token = None
+        try:
+            csrf_resp = await self.client.get(
+                base,
+                headers={
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+                timeout=10,
+                follow_redirects=True,
+            )
+            # Workday sets CALYPSO_CSRF_TOKEN in cookies
+            csrf_token = csrf_resp.cookies.get("CALYPSO_CSRF_TOKEN")
+            if csrf_token:
+                headers["X-Calypso-CSRF-Token"] = csrf_token
+        except Exception:
+            pass  # CSRF fetch failed, proceed without it
+
+
+
+        jobs: list[JobPosting] = []
+        offset = 0
+        limit = 20
+
+        while True:
+            payload = {
+                "searchText": "intern",
+                "limit": limit,
+                "offset": offset,
+                "appliedFacets": {},
+            }
+            try:
+                r = await self.client.post(
+                    api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT
+                )
+                if r.status_code == 403 or r.status_code == 429:
+                    log.warning(f"[workday:{target['id']}] rate limited ({r.status_code})")
+                    if offset == 0:
+                        return None
+                    break
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                log.warning(f"[workday:{target['id']}] fetch error: {e}")
+                if offset == 0:
+                    return None
+                break
+
+            postings = data.get("jobPostings", [])
+            if not postings:
+                break
+
+            for j in postings:
+                title = j.get("title", "")
+                location = j.get("locationsText", "")
+                if not is_eligible(title, location):
+                    continue
+                path = j.get("externalPath", "")
+                job_url = f"{base}{path}" if path else ""
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=job_url,
+                    location=location,
+                    posted_at=j.get("postedOn", ""),
+                    job_id=j.get("bulletFields", [""])[0] if j.get("bulletFields") else "",
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            if len(postings) < limit:
+                break
+            offset += limit
+            await asyncio.sleep(2)  # be polite to Workday
+
+        return jobs
+
+
+class GoogleCareersScraper:
+    """
+    Google's semi-public careers API.
+    GET https://careers.google.com/api/jobs/jobs-v1/search/?q=intern&location=India&num=20&start=0
+    Returns: { jobs: [ { title, apply_url, locations, date_added } ] }
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        base = "https://careers.google.com/api/jobs/jobs-v1/search/"
+        jobs: list[JobPosting] = []
+        start = 0
+        num = 20
+
+        while True:
+            params = {
+                "q": "intern software",
+                "location": "India",
+                "num": num,
+                "start": start,
+            }
+            try:
+                r = await self.client.get(base, params=params, timeout=REQUEST_TIMEOUT)
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                log.warning(f"[google_careers] fetch error: {e}")
+                if start == 0:
+                    return None
+                break
+
+            batch = data.get("jobs", [])
+            if not batch:
+                break
+
+            for j in batch:
+                title = j.get("title", "")
+                location = ", ".join(j.get("locations", []))
+                if not is_eligible(title, location):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=j.get("apply_url", ""),
+                    location=location,
+                    posted_at=j.get("date_added", ""),
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            if len(batch) < num:
+                break
+            start += num
+            await asyncio.sleep(1)
+
+        return jobs
+
+
+class SmartRecruitersScraper:
+    """
+    SmartRecruiters public API.
+    GET https://api.smartrecruiters.com/v1/companies/{company_id}/postings
+    Returns: { content: [ { id, name, company: {identifier}, location: {city, country, fullLocation}, releasedDate } ] }
+    """
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        company_id = target.get("smartrecruiters_id", "")
+        if not company_id and "scrape_url" in target:
+            match = re.search(r"api\.smartrecruiters\.com/v1/companies/([^/]+)", target["scrape_url"]) or re.search(r"careers\.smartrecruiters\.com/([^/?#]+)", target["scrape_url"])
+            if match:
+                company_id = match.group(1)
+        if not company_id:
+            company_id = target["id"]
+
+        url = f"https://api.smartrecruiters.com/v1/companies/{company_id}/postings"
+        try:
+            r = await self.client.get(url, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[smartrecruiters:{company_id}] fetch error: {e}")
+            return None
+
+        jobs = []
+        for j in data.get("content", []):
+            title = j.get("name", "")
+            loc_data = j.get("location", {})
+            location = loc_data.get("fullLocation", loc_data.get("city", ""))
+
+            if not is_eligible(title, location):
+                continue
+
+            job_id = str(j.get("id", ""))
+            comp_ident = j.get("company", {}).get("identifier", company_id)
+            job_url = f"https://jobs.smartrecruiters.com/{comp_ident}/{job_id}"
+
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=job_url,
+                location=location,
+                posted_at=j.get("releasedDate", ""),
+                job_id=job_id,
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+
+class EightfoldScraper:
+    """
+    Eightfold.ai public job board API.
+    """
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        scrape_url = target.get("scrape_url", "")
+        if not scrape_url:
+            return []
+        import urllib.parse
+        netloc = urllib.parse.urlparse(scrape_url).netloc
+        if not netloc:
+            netloc = f"{target['id']}.eightfold.ai"
+        
+        tenant = netloc.split(".")[0]
+        domain = target.get("eightfold_domain") or f"{tenant}.com"
+
+        paths = [
+            (f"https://{netloc}/api/apply/v2/jobs", {"query": "intern", "num": 100}),
+            (f"https://{netloc}/api/pcsx/search", {"domain": domain, "query": "intern", "num": 100})
+        ]
+
+        jobs = []
+        for base_url, base_params in paths:
+            start, num = 0, 100
+            jobs_found = []
+            api_failed = False
+            while True:
+                params = base_params.copy()
+                params["start"] = start
+                try:
+                    r = await self.client.get(base_url, params=params, timeout=REQUEST_TIMEOUT)
+                    if r.status_code in (403, 429):
+                        # Try to add Referer header
+                        headers = {"Referer": f"https://{netloc}/careers"}
+                        r = await self.client.get(base_url, params=params, headers=headers, timeout=REQUEST_TIMEOUT)
+                    
+                    if r.status_code in (403, 429):
+                        log.warning(f"[eightfold:{netloc}] rate limited/forbidden ({r.status_code}) on {base_url}")
+                        api_failed = True
+                        break
+                    r.raise_for_status()
+                    res_json = r.json()
+                except Exception as e:
+                    api_failed = True
+                    break
+
+                if "pcsx/search" in base_url:
+                    data = res_json.get("data", {})
+                    batch = data.get("positions", [])
+                else:
+                    batch = res_json.get("positions", [])
+
+                if not batch:
+                    break
+
+                for j in batch:
+                    title = j.get("name", "")
+                    location = j.get("location", "")
+                    locs = j.get("locations", [])
+                    if locs and isinstance(locs, list):
+                        location = ", ".join(locs)
+                    if not is_eligible(title, location):
+                        continue
+                    job_url = j.get("canonicalPositionUrl") or j.get("positionUrl")
+                    if job_url and job_url.startswith("/"):
+                        job_url = f"https://{netloc}{job_url}"
+                    if not job_url:
+                        job_url = f"https://{netloc}/careers/job/{j.get('id')}"
+
+                    posted_at = str(j.get("t_create") or j.get("creationTs") or "")
+                    posting = JobPosting(
+                        target_id=target["id"],
+                        company=target["name"],
+                        title=title,
+                        url=job_url,
+                        location=location,
+                        posted_at=posted_at,
+                        job_id=str(j.get("id", "")),
+                    )
+                    posting.compute_fingerprint()
+                    jobs_found.append(posting)
+
+                if len(batch) < num:
+                    break
+                start += num
+                await asyncio.sleep(1)
+
+            if not api_failed:
+                jobs.extend(jobs_found)
+                return jobs
+
+        return None
+
+
+class WorkableScraper:
+    """
+    Workable's public JSON API. POSTs to https://apply.workable.com/api/v3/accounts/{slug}/jobs
+    Payload: {"query":"","department":[],"location":[],"workplace":[],"worktype":[]}
+    Returns: {"total": N, "results": [ { shortcode, title, location, published, ... } ]}
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api_url = target.get("scrape_url", "")
+        if not api_url:
+            return []
+
+        # Extract account slug from URL
+        # e.g., https://apply.workable.com/api/v3/accounts/huggingface/jobs -> huggingface
+        slug = ""
+        if "accounts/" in api_url:
+            slug = api_url.split("accounts/")[1].split("/")[0]
+
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        payload = {
+            "query": "",
+            "department": [],
+            "location": [],
+            "workplace": [],
+            "worktype": []
+        }
+
+        r = await self.client.post(api_url, json=payload, headers=headers, timeout=10)
+        if r.status_code != 200:
+            log.warning(f"[workable] rate limited/forbidden ({r.status_code}) on {api_url}")
+            return None
+
+        data = r.json()
+        results = data.get("results", [])
+        jobs: list[JobPosting] = []
+
+        for j in results:
+            title = j.get("title", "")
+            shortcode = j.get("shortcode", "")
+            
+            # URL format: https://apply.workable.com/{slug}/j/{shortcode}/
+            job_url = f"https://apply.workable.com/{slug}/j/{shortcode}/" if slug else target.get("careers_url", "")
+
+            loc_dict = j.get("location", {}) or {}
+            country = loc_dict.get("country", "")
+            city = loc_dict.get("city", "")
+            loc_str = f"{city}, {country}" if city and country else (country or city or "Remote")
+
+            published = j.get("published", "")
+            try:
+                posted_at = datetime.fromisoformat(published.replace("Z", "+00:00")).date() if published else datetime.now().date()
+            except Exception:
+                posted_at = datetime.now().date()
+
+            if not is_eligible(title, loc_str, j.get("description", "")):
+                continue
+
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=job_url,
+                location=loc_str,
+                posted_at=posted_at,
+                job_id=shortcode or str(j.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+class OracleCloudHCMScraper:
+    """
+    Oracle Cloud HCM Careers JSON API.
+    GET https://{tenant}.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?...
+    Returns: { items: [ { requisitionList: [ { Id, Title, PostedDate, PrimaryLocation, ShortDescriptionStr, ... } ] } ] }
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api_url = target.get("scrape_url", "")
+        if not api_url:
+            return []
+
+        tenant = "jpmc"
+        site_number = "CX_1001"
+        try:
+            parsed = urllib.parse.urlparse(api_url)
+            tenant = parsed.netloc.split(".")[0]
+            match = re.search(r"siteNumber=([^,;&\s]+)", api_url)
+            if match:
+                site_number = match.group(1)
+        except Exception:
+            pass
+
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Accept": "application/json",
+        }
+
+        r = await self.client.get(api_url, headers=headers, timeout=10)
+        if r.status_code != 200:
+            log.warning(f"[oracle] rate limited/forbidden ({r.status_code}) on {api_url}")
+            return None
+
+        data = r.json()
+        items = data.get("items", [])
+        if not items:
+            return []
+
+        reqs = items[0].get("requisitionList", []) or []
+        jobs: list[JobPosting] = []
+
+        for req in reqs:
+            title = req.get("Title", "")
+            job_id = str(req.get("Id", ""))
+            
+            job_url = f"https://{tenant}.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/{site_number}/job/{job_id}"
+            
+            loc = req.get("PrimaryLocation", "") or ""
+            desc = req.get("ShortDescriptionStr", "") or ""
+
+            posted_date_str = req.get("PostedDate", "")
+            try:
+                posted_at = date.fromisoformat(posted_date_str) if posted_date_str else date.today()
+            except Exception:
+                posted_at = date.today()
+
+            if not is_eligible(title, loc, desc):
+                continue
+
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=job_url,
+                location=loc,
+                posted_at=posted_at,
+                job_id=job_id,
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+class RedditScraper:
+    """
+    Scrapes public subreddits via old.reddit.com's unauthenticated JSON API.
+
+    old.reddit.com still serves JSON for public subreddits without any app registration —
+    Reddit's API restriction only affects OAuth2 'script' apps. Public read-only JSON
+    at old.reddit.com/r/{sub}/new.json works with a standard browser User-Agent.
+
+    Strategy:
+    - Fetches up to 3 pages (300 posts) per subreddit
+    - Filters by flair (Hiring / Opportunity / Job Post) OR title keywords
+    - Excludes candidate pitches, 3+ YoE mentions, senior/lead titles
+    - Extracts company name from title heuristics
+    """
+
+    # Subreddits where every post is a job listing
+    JOB_SUBREDDITS = {"devopsjobs", "remotepython", "forhire", "indianstartups"}
+    # Flair text that signals a hiring post
+    JOB_FLAIRS = {
+        "hiring", "job post", "opportunity", "internship", "job posting",
+        "jobs", "looking to hire", "recruit", "work opportunity",
+    }
+    HEADERS = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                      "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept": "application/json",
+    }
+
+    def __init__(self, client: httpx.AsyncClient, browser=None):
+        self.client = client
+        self.browser = browser
+
+    def _is_job_post(self, title: str, flair: str, subreddit: str) -> bool:
+        title_lower = title.lower()
+        flair_lower = (flair or "").lower()
+        sub_lower = subreddit.lower()
+
+        if sub_lower not in self.JOB_SUBREDDITS:
+            # Check flair
+            if not any(f in flair_lower for f in self.JOB_FLAIRS):
+                # Keyword fallback
+                hiring_kws = [
+                    "[hiring]", "hiring", "internship", "intern",
+                    "opening", "opportunity", "we are looking for",
+                    "recruiting", "looking for", "seeking", "job opening",
+                ]
+                if not any(k in title_lower for k in hiring_kws):
+                    return False
+
+        # Exclude candidate pitches / discussions
+        if any(k in title_lower for k in [
+            "[for hire]", "for hire", "seeking work", "resume feedback",
+            "how to", "how do i", "help me", "career advice",
+            "interview prep", "resume review", "advice needed",
+        ]):
+            return False
+
+        # Exclude senior roles
+        if any(k in title_lower for k in ["senior", "staff", "principal", "lead", "manager"]):
+            return False
+        if re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", title_lower):
+            return False
+
+        return True
+
+    def _extract_company(self, title: str) -> str:
+        m = re.search(r"(?:at|by|for|@)\s+([A-Z][a-zA-Z0-9\s&.]+?)(?:[|\(,]|$)", title)
+        if m:
+            return m.group(1).strip()
+        parts = re.split(r"[|\-\u2013\u2014]", title)
+        if len(parts) > 1:
+            return parts[0].strip()
+        return "Reddit Post"
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        subreddit = target.get("subreddit", "devopsjobs")
+        jobs: list[JobPosting] = []
+        pages = 0
+        url = f"https://old.reddit.com/r/{subreddit}/new/"
+
+        while pages < 3 and url:
+            use_playwright = False
+            html = ""
+            try:
+                r = await self.client.get(
+                    url,
+                    headers=self.HEADERS,
+                    timeout=REQUEST_TIMEOUT,
+                )
+                if r.status_code in (403, 429):
+                    log.warning(f"[reddit] r/{subreddit} blocked/rate-limited (HTTP {r.status_code}) on page {pages}. Trying Playwright...")
+                    use_playwright = True
+                else:
+                    r.raise_for_status()
+                    html = r.text
+            except Exception as e:
+                log.warning(f"[reddit] r/{subreddit} page {pages} fetch error: {e}. Trying Playwright...")
+                use_playwright = True
+
+            if use_playwright and self.browser:
+                try:
+                    context = await self.browser.new_context(
+                        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+                    )
+                    page = await context.new_page()
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
+                    await page.goto(url, wait_until="networkidle", timeout=30000)
+                    await asyncio.sleep(2)
+                    html = await page.content()
+                    await page.close()
+                    await context.close()
+                except Exception as pe:
+                    log.warning(f"[reddit] Playwright fetch failed for r/{subreddit} page {pages}: {pe}")
+                    break
+            elif use_playwright:
+                break
+
+            soup = BeautifulSoup(html, "html.parser")
+            things = soup.find_all("div", class_="thing")
+            if not things:
+                break
+
+            for t in things:
+                title_a = t.find("a", class_="title")
+                if not title_a:
+                    continue
+                title = title_a.text.strip()
+                href = title_a["href"]
+                
+                flair_el = t.find("span", class_="linkflairlabel")
+                flair = flair_el.text.strip() if flair_el else ""
+                
+                if not self._is_job_post(title, flair, subreddit):
+                    continue
+
+                if not is_eligible(title):
+                    continue
+
+                # Form full URL
+                post_url = href if href.startswith("http") else f"https://old.reddit.com{href}"
+                
+                # Fetch description if it's a self-post (i.e. links back to reddit comments)
+                description = ""
+                if "old.reddit.com/r/" in post_url or "reddit.com/r/" in post_url:
+                    await asyncio.sleep(2)  # polite rate-limiting pause before detail page request
+                    use_pw_detail = False
+                    detail_html = ""
+                    try:
+                        detail_r = await self.client.get(post_url, headers=self.HEADERS, timeout=REQUEST_TIMEOUT)
+                        if detail_r.status_code in (403, 429):
+                            use_pw_detail = True
+                        else:
+                            detail_r.raise_for_status()
+                            detail_html = detail_r.text
+                    except Exception as e:
+                        use_pw_detail = True
+
+                    if use_pw_detail and self.browser:
+                        try:
+                            detail_context = await self.browser.new_context(
+                                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+                            )
+                            detail_page = await detail_context.new_page()
+                            try:
+                                await Stealth().apply_stealth_async(detail_page)
+                            except Exception:
+                                pass
+                            await detail_page.goto(post_url, wait_until="networkidle", timeout=30000)
+                            await asyncio.sleep(1)
+                            detail_html = await detail_page.content()
+                            await detail_page.close()
+                            await detail_context.close()
+                        except Exception as pe:
+                            log.warning(f"[reddit] Playwright detail fetch failed for {post_url}: {pe}")
+                            detail_html = ""
+                    elif use_pw_detail:
+                        detail_html = ""
+
+                    if detail_html:
+                        detail_soup = BeautifulSoup(detail_html, "html.parser")
+                        entry = detail_soup.find("div", class_="entry")
+                        if entry:
+                            body_el = entry.find("div", class_="usertext-body")
+                            if body_el:
+                                description = body_el.text.strip()
+
+                # Verify work authorization and YoE on description body if successfully fetched
+                if description:
+                    desc_lower = description.lower()
+                    if re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", desc_lower):
+                        continue
+                    if WORK_AUTH_EXCLUDE.search(desc_lower):
+                        continue
+
+                loc = "Remote"
+                loc_match = re.search(r"\[([^\]]+)\]", title)
+                if loc_match:
+                    loc = loc_match.group(1)
+
+                post_id = t.get("data-fullname") or hashlib.sha1(post_url.encode()).hexdigest()[:12]
+                time_el = t.find("time")
+                posted_at = time_el["datetime"] if time_el else str(datetime.now().date())
+
+                posting = JobPosting(
+                    target_id=f"reddit_{subreddit.lower()}",
+                    company=self._extract_company(title),
+                    title=title,
+                    url=post_url,
+                    location=loc,
+                    posted_at=posted_at,
+                    job_id=post_id,
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            # Find next page URL
+            next_btn = soup.find("span", class_="next-button")
+            if next_btn:
+                next_link = next_btn.find("a")
+                url = next_link["href"] if next_link else None
+            else:
+                url = None
+
+            pages += 1
+            await asyncio.sleep(2)  # polite delay between pages
+
+        log.info(f"[reddit] r/{subreddit}: {len(jobs)} eligible posts across {pages} page(s)")
+        return jobs
+
+
+
+
+
+class GitHubIssueScraper:
+    """
+    Track open issues on OSS repos (vLLM, AITER) for contribution opportunities.
+    These aren't jobs but are the proof-of-work pipeline.
+    GET https://api.github.com/repos/{owner}/{repo}/issues?labels=good+first+issue&state=open
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api_url = target.get("scrape_url", "")
+        if not api_url:
+            return []
+
+        headers = {"Accept": "application/vnd.github.v3+json"}
+        if GITHUB_TOKEN:
+            headers["Authorization"] = f"token {GITHUB_TOKEN}"
+
+        try:
+            r = await self.client.get(api_url, headers=headers, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            issues = r.json()
+        except Exception as e:
+            log.warning(f"[github:{target['id']}] fetch error: {e}")
+            return []
+
+        jobs = []
+        for issue in issues:
+            title = f"[CONTRIBUTE] {issue.get('title', '')}"
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=issue.get("html_url", ""),
+                location="open-source",
+                posted_at=issue.get("created_at", ""),
+                job_id=str(issue.get("number", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+# ---------------------------------------------------------------------------
+# AGGREGATOR PLATFORM SCRAPERS — Dedicated JSON/RSS APIs
+# ---------------------------------------------------------------------------
+
+class ArbeitnowScraper:
+    """
+    Arbeitnow public JSON API — no auth required.
+    GET https://www.arbeitnow.com/api/job-board-api
+    Returns: { data: [ { slug, company_name, title, description, jobTypes, location, tags, url, remote, visa_sponsorship } ] }
+    Supports ?visa_sponsorship=true filter.
+    """
+    BASE = "https://www.arbeitnow.com/api/job-board-api"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        page = 1
+        while True:
+            try:
+                r = await self.client.get(
+                    self.BASE,
+                    params={"page": page},
+                    timeout=REQUEST_TIMEOUT,
+                )
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                log.warning(f"[arbeitnow] fetch error page {page}: {e}")
+                break
+
+            batch = data.get("data", [])
+            if not batch:
+                break
+
+            for j in batch:
+                title = j.get("title", "")
+                location = j.get("location", "Remote" if j.get("remote") else "")
+                job_types = j.get("jobTypes", []) or []
+                tags = j.get("tags", []) or []
+                description = j.get("description", "")
+
+                # Only internships or sponsored (we relax to any dev role with sponsorship)
+                is_intern = any(
+                    "intern" in jt.lower() for jt in job_types
+                ) or ROLE_INCLUDE.search(title)
+                has_sponsor = j.get("visa_sponsorship", False)
+
+                if not is_intern and not has_sponsor:
+                    continue
+                if ROLE_EXCLUDE.search(title):
+                    continue
+
+                job_url = j.get("url", "") or f"https://www.arbeitnow.com/jobs/{j.get('slug', '')}"
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=j.get("company_name", target["name"]),
+                    title=title,
+                    url=job_url,
+                    location=location,
+                    posted_at=str(j.get("created_at", "")),
+                    job_id=j.get("slug", ""),
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            # Arbeitnow paginates via meta.current_page / meta.last_page
+            meta = data.get("meta", {})
+            last_page = meta.get("last_page", 1)
+            if page >= last_page:
+                break
+            page += 1
+            await asyncio.sleep(1)
+
+        return jobs
+
+
+class RemoteOKScraper:
+    """
+    RemoteOK public JSON API — no auth, 24h delay.
+    GET https://remoteok.com/api
+    Returns: JSON array; first element is a {legal} object, rest are jobs.
+    Fields: id, company, position, tags, description, url, date, salary_min/max
+    """
+    BASE = "https://remoteok.com/api"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        try:
+            r = await self.client.get(
+                self.BASE,
+                headers={"Accept": "application/json"},
+                timeout=REQUEST_TIMEOUT,
+            )
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[remoteok] fetch error: {e}")
+            return None
+
+        jobs: list[JobPosting] = []
+        for j in data:
+            if not isinstance(j, dict) or not j.get("position"):
+                continue
+            title = j.get("position", "")
+            company = j.get("company", target["name"])
+            tags = j.get("tags", []) or []
+            description = j.get("description", "") or ""
+
+            # Check eligibility — RemoteOK is US-centric so relax_location
+            if not ROLE_INCLUDE.search(title):
+                # Also check tags for intern/junior
+                if not any("intern" in tg.lower() or "junior" in tg.lower() for tg in tags):
+                    continue
+            if ROLE_EXCLUDE.search(title):
+                continue
+
+            job_url = j.get("url", "") or f"https://remoteok.com/remote-jobs/{j.get('id', '')}"
+            if job_url.startswith("/"):
+                job_url = f"https://remoteok.com{job_url}"
+
+            posting = JobPosting(
+                target_id=target["id"],
+                company=company,
+                title=title,
+                url=job_url,
+                location="Remote",
+                posted_at=str(j.get("date", "")),
+                job_id=str(j.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+class RemotiveScraper:
+    """
+    Remotive public JSON API — no auth.
+    GET https://remotive.com/api/remote-jobs?category=software-dev
+    Returns: { jobs: [ { id, url, title, company_name, category, job_type, publication_date, description, salary } ] }
+    Rate limit: max 4 calls/day, 2/min.
+    """
+    BASE = "https://remotive.com/api/remote-jobs"
+    # Relevant categories for the user's profile
+    CATEGORIES = ["software-dev", "devops-sysadmin", "data"]
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        for category in self.CATEGORIES:
+            try:
+                r = await self.client.get(
+                    self.BASE,
+                    params={"category": category},
+                    timeout=REQUEST_TIMEOUT,
+                )
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                log.warning(f"[remotive] fetch error category={category}: {e}")
+                continue
+
+            for j in data.get("jobs", []):
+                title = j.get("title", "")
+                company = j.get("company_name", target["name"])
+                job_type = j.get("job_type", "")
+                description = j.get("description", "") or ""
+
+                # Filter for intern/entry-level
+                is_intern = ROLE_INCLUDE.search(title) or (
+                    "intern" in job_type.lower() if job_type else False
+                )
+                if not is_intern:
+                    continue
+                if ROLE_EXCLUDE.search(title):
+                    continue
+
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=company,
+                    title=title,
+                    url=j.get("url", ""),
+                    location="Remote",
+                    posted_at=j.get("publication_date", ""),
+                    job_id=str(j.get("id", "")),
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            await asyncio.sleep(1)  # respect rate limit
+
+        return jobs
+
+
+class WeWorkRemotelyScraper:
+    """
+    We Work Remotely RSS feed — public, no auth.
+    RSS: https://weworkremotely.com/remote-jobs.rss
+    Programming category: https://weworkremotely.com/categories/remote-programming-jobs.rss
+    """
+    FEEDS = [
+        "https://weworkremotely.com/categories/remote-programming-jobs.rss",
+        "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
+    ]
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        for feed_url in self.FEEDS:
+            try:
+                r = await self.client.get(feed_url, timeout=REQUEST_TIMEOUT)
+                r.raise_for_status()
+                root = ET.fromstring(r.text)
+            except Exception as e:
+                log.warning(f"[weworkremotely] feed error {feed_url}: {e}")
+                continue
+
+            ns = {"media": "http://search.yahoo.com/mrss/"}
+            for item in root.findall(".//item"):
+                # <title><![CDATA[Company: Job Title]]></title>
+                raw_title = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                region = (item.findtext("region") or "Remote").strip()
+                pub_date = (item.findtext("pubDate") or "").strip()
+
+                # WWR titles format: "Company Name: Job Title"
+                if ": " in raw_title:
+                    company, title = raw_title.split(": ", 1)
+                else:
+                    company = target["name"]
+                    title = raw_title
+
+                if not ROLE_INCLUDE.search(title):
+                    continue
+                if ROLE_EXCLUDE.search(title):
+                    continue
+
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=company.strip(),
+                    title=title.strip(),
+                    url=link,
+                    location=region,
+                    posted_at=pub_date,
+                    job_id=hashlib.sha1(link.encode()).hexdigest()[:12],
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+        return jobs
+
+
+class HNHiringScraper:
+    """
+    Hacker News "Who is Hiring" monthly thread via Algolia HN API.
+    Step 1: Find the latest thread by searching author=whoishiring.
+    Step 2: Fetch all top-level comments (each = one job listing).
+    Step 3: Filter by ROLE_INCLUDE keywords in text.
+    """
+    ALGOLIA_BASE = "https://hn.algolia.com/api/v1"
+    HIRING_KEYWORDS = [
+        "intern", "internship", "co-op", "placement", "trainee"
+    ]
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def _get_latest_thread_id(self) -> Optional[str]:
+        """Find the most recent 'Who is hiring' thread by sorting hits by date."""
+        try:
+            r = await self.client.get(
+                f"{self.ALGOLIA_BASE}/search_by_date",
+                params={
+                    "query": "Ask HN: Who is hiring",
+                    "tags": "story,author_whoishiring",
+                    "hitsPerPage": 3,
+                },
+                timeout=REQUEST_TIMEOUT,
+            )
+            r.raise_for_status()
+            data = r.json()
+            hits = data.get("hits", [])
+            if hits:
+                # Return the most recent one (first after date sort)
+                return hits[0].get("objectID")
+        except Exception as e:
+            log.warning(f"[hn_hiring] failed to find thread: {e}")
+        return None
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        thread_id = await self._get_latest_thread_id()
+        if not thread_id:
+            log.warning("[hn_hiring] No thread ID found — skipping")
+            return []
+
+        try:
+            r = await self.client.get(
+                f"{self.ALGOLIA_BASE}/items/{thread_id}",
+                timeout=REQUEST_TIMEOUT,
+            )
+            r.raise_for_status()
+            thread = r.json()
+        except Exception as e:
+            log.warning(f"[hn_hiring] fetch thread error: {e}")
+            return None
+
+        jobs: list[JobPosting] = []
+        comments = thread.get("children", [])
+        for c in comments:
+            text = (c.get("text") or "").lower()
+            if not text:
+                continue
+            # Must mention intern/internship
+            if not any(kw in text for kw in self.HIRING_KEYWORDS):
+                continue
+            # Must not require 3+ YoE
+            if re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", text):
+                continue
+
+            # Extract a title from first line (HN convention: "Company | Role | Location")
+            raw_text = (c.get("text") or "").replace("<p>", "\n").replace("</p>", "")
+            first_line = re.sub(r"<[^>]+>", "", raw_text.strip().split("\n")[0]).strip()
+            title = first_line[:120] if first_line else "HN Hiring Post"
+
+            comment_url = f"https://news.ycombinator.com/item?id={c.get('id')}"
+            posting = JobPosting(
+                target_id=target["id"],
+                company="HN Who's Hiring",
+                title=title,
+                url=comment_url,
+                location="various",
+                posted_at=str(c.get("created_at", "")),
+                job_id=str(c.get("id", "")),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+class NaukriScraper:
+    """
+    Naukri.com — India's largest job board.
+    Uses Playwright to scrape the search results page.
+    Falls back from the JSON API (which returns 406 without undocumented auth tokens)
+    to Playwright navigating the search URL directly.
+
+    Search URLs:
+      https://www.naukri.com/internship-jobs-in-india?k=internship&l=india&experience=0&jobAge=7
+    """
+    SEARCH_URLS = [
+        "https://www.naukri.com/software-developer-intern-jobs-in-india?k=software+developer+intern&l=india&experience=0&jobAge=7",
+        "https://www.naukri.com/embedded-intern-jobs-in-india?k=embedded+intern&l=india&experience=0&jobAge=7",
+        "https://www.naukri.com/firmware-intern-jobs-in-india?k=firmware+intern&l=india&experience=0&jobAge=7",
+    ]
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        # Return None to trigger PlaywrightScraper fallback using naukri search URL
+        # The target's scrape_url should be set to the Naukri search URL in targets.json
+        # and method should be playwright_html
+        return None
+
+
+class PlaywrightScraper:
+    """
+    Fallback for custom/JS-rendered pages.
+    Loads the page in a headless Chromium, extracts text, applies regex.
+    Tracks page hash to detect changes since last run.
+    """
+
+    def __init__(self, browser: Browser, db: DB):
+        self.browser = browser
+        self.db = db
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        if target.get("id") == "citadel":
+            return await self._scrape_citadel(target)
+
+        url = target.get("scrape_url", target["careers_url"])
+        context = await self.browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        page: Page = await context.new_page()
+        jobs: list[JobPosting] = []
+
+        try:
+            # Apply stealth
+            try:
+                await Stealth().apply_stealth_async(page)
+            except Exception as se:
+                log.debug(f"[playwright:{target['id']}] stealth error: {se}")
+
+            try:
+                await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+            except Exception as e:
+                log.warning(f"[playwright:{target['id']}] page load finished with warning: {e}")
+            
+            await asyncio.sleep(2)  # extra wait for late-rendering JS
+
+            # Extract all visible text
+            content = await page.inner_text("body")
+
+            # Check for silent failures / blocks / maintenance
+            error_keywords = [
+                "access denied",
+                "sorry, you have been blocked",
+                "checking your browser",
+                "cloudflare",
+                "unable to load jobs",
+                "workday is currently unavailable",
+                "service interruption",
+                "experience a service interruption",
+                "hcaptcha",
+                "recaptcha"
+            ]
+            content_lower = content.lower()
+            found_errors = [k for k in error_keywords if k in content_lower]
+            if found_errors:
+                log.warning(f"[playwright:{target['id']}] page returned error page or block: {found_errors}")
+            
+            # Also extract all links with job-like anchors
+            anchors = await page.evaluate("""
+                () => Array.from(document.querySelectorAll('a[href]')).map(a => ({
+                    text: a.innerText.trim(),
+                    href: a.href,
+                }))
+            """)
+
+            # Strategy 1: scan anchors for job links
+            for anchor in anchors:
+                text = anchor.get("text", "")
+                href = anchor.get("href", "")
+                if not text or not href:
+                    continue
+                # Skip navigation-type links
+                if len(text) < 5 or len(text) > 200:
+                    continue
+                if not is_eligible(text):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=text.strip(),
+                    url=href,
+                    location="",  # can't reliably extract from anchor
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            # Strategy 2: if no jobs found via anchors, check if page *content* changed
+            # (useful for simple pages that just list roles as text)
+            if not jobs:
+                page_hash = hashlib.sha1(content.encode()).hexdigest()
+                # Store page hash to detect changes between runs
+                hash_key = f"page_hash:{target['id']}"
+                stored_hash = _get_page_hash(hash_key)
+                if stored_hash and stored_hash != page_hash:
+                    # Page changed — flag it as something to check manually
+                    jobs.append(JobPosting(
+                        target_id=target["id"],
+                        company=target["name"],
+                        title=f"[PAGE CHANGED] {target['name']} careers page updated",
+                        url=url,
+                        location="check manually",
+                    ))
+                _set_page_hash(hash_key, page_hash)
+
+        except Exception as e:
+            log.warning(f"[playwright:{target['id']}] error: {e}")
+        finally:
+            await page.close()
+            await context.close()
+
+        return jobs
+
+    async def _scrape_citadel(self, target: dict) -> list[JobPosting]:
+        context = await self.browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        jobs: list[JobPosting] = []
+        try:
+            for page_num in range(1, 15):
+                url = f"https://www.citadelsecurities.com/careers/open-opportunities/page/{page_num}/" if page_num > 1 else "https://www.citadelsecurities.com/careers/open-opportunities/"
+                page = await context.new_page()
+                try:
+                    await Stealth().apply_stealth_async(page)
+                except Exception:
+                    pass
+
+                try:
+                    r = await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    if r.status != 200:
+                        await page.close()
+                        break
+                    
+                    await asyncio.sleep(2)
+                    content = await page.content()
+                    from bs4 import BeautifulSoup
+                    soup = BeautifulSoup(content, 'html.parser')
+                    job_elements = soup.find_all(attrs={'data-position': True})
+                    if not job_elements:
+                        await page.close()
+                        break
+
+                    for j in job_elements:
+                        title = j.get('data-position', '').strip()
+                        locations_div = j.find(class_=lambda x: x and 'location' in x.lower())
+                        loc = locations_div.text.strip() if locations_div else ""
+                        
+                        link_el = j.find('a', href=True)
+                        link = link_el.get('href') if link_el else ""
+
+                        if not is_eligible(title, loc):
+                            continue
+
+                        posting = JobPosting(
+                            target_id=target["id"],
+                            company=target["name"],
+                            title=title,
+                            url=link,
+                            location=loc,
+                        )
+                        posting.compute_fingerprint()
+                        jobs.append(posting)
+                except Exception as pe:
+                    log.warning(f"[citadel] error on page {page_num}: {pe}")
+                    await page.close()
+                    break
+                finally:
+                    await page.close()
+        except Exception as e:
+            log.warning(f"[citadel] general error: {e}")
+        finally:
+            await context.close()
+
+        return jobs
+
+
+# Simple file-based page hash store (avoids extra DB table)
+_PAGE_HASHES_FILE = Path("page_hashes.json")
+
+def _load_page_hashes() -> dict:
+    if _PAGE_HASHES_FILE.exists():
+        return json.loads(_PAGE_HASHES_FILE.read_text())
+    return {}
+
+def _save_page_hashes(hashes: dict) -> None:
+    _PAGE_HASHES_FILE.write_text(json.dumps(hashes, indent=2))
+
+_page_hashes: dict = _load_page_hashes()
+
+def _get_page_hash(key: str) -> Optional[str]:
+    return _page_hashes.get(key)
+
+def _set_page_hash(key: str, value: str) -> None:
+    _page_hashes[key] = value
+    _save_page_hashes(_page_hashes)
+
+
+# ---------------------------------------------------------------------------
+# MICROSOFT CAREERS (custom API)
+# ---------------------------------------------------------------------------
+
+class MicrosoftScraper:
+    """
+    Microsoft's current careers search API.
+    GET https://apply.careers.microsoft.com/api/pcsx/search
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        base = "https://apply.careers.microsoft.com/api/pcsx/search"
+        jobs: list[JobPosting] = []
+
+        params = {
+            "domain": "microsoft.com",
+            "query": "intern",
+            "location": "India",
+        }
+        try:
+            r = await self.client.get(base, params=params, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            log.warning(f"[microsoft] fetch error: {e}")
+            return None
+
+        postings = data.get("data", {}).get("positions", [])
+        for j in postings:
+            title = j.get("name", "")
+            locations_list = j.get("locations", [])
+            location = ", ".join(locations_list) if isinstance(locations_list, list) else str(locations_list)
+            
+            if not is_eligible(title, location):
+                continue
+                
+            job_id = str(j.get("id", ""))
+            path = j.get("positionUrl", "")
+            job_url = f"https://jobs.careers.microsoft.com/global/en/job/{job_id}"
+            if path:
+                if path.startswith("/"):
+                    job_url = f"https://jobs.careers.microsoft.com{path}"
+                else:
+                    job_url = f"https://jobs.careers.microsoft.com/{path}"
+                    
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=job_url,
+                location=location,
+                posted_at=str(j.get("postedTs", "")),
+                job_id=job_id,
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
+def normalize_job_title(title: str) -> str:
+    # Lowercase
+    t = title.lower()
+    # Remove text in parentheses (e.g. "(Europe)", "(US)", "(Asia)")
+    t = re.sub(r"\([^)]*\)", "", t)
+    # Remove regional/location keywords matched by REGIONAL_EXCLUDE
+    t = REGIONAL_EXCLUDE.sub("", t)
+    # Remove common location words
+    t = re.sub(r"\b(asia|india|singapore|hong\s*kong)\b", "", t)
+    # Remove hyphens, slashes, double spaces, trailing spaces
+    t = re.sub(r"[-/\s]+", " ", t).strip()
+    return t
+
+
+def is_local_posting(job: JobPosting) -> bool:
+    title_lower = job.title.lower()
+    loc_lower = (job.location or "").lower()
+    local_keywords = ["asia", "india", "singapore", "hong kong", "bengaluru", "bangalore", "hyderabad", "mumbai", "pune"]
+    return any(k in title_lower for k in local_keywords) or any(k in loc_lower for k in local_keywords)
+
+
+def deduplicate_regional_jobs(jobs: list[JobPosting]) -> list[JobPosting]:
+    # Group jobs by normalized title
+    groups = {}
+    for job in jobs:
+        norm = normalize_job_title(job.title)
+        groups.setdefault(norm, []).append(job)
+        
+    filtered_jobs = []
+    for norm, group_jobs in groups.items():
+        if len(group_jobs) > 1:
+            # Check if any job in this group is local
+            local_jobs = [j for j in group_jobs if is_local_posting(j)]
+            if local_jobs:
+                # Keep only the local jobs!
+                filtered_jobs.extend(local_jobs)
+            else:
+                # Keep all of them
+                filtered_jobs.extend(group_jobs)
+        else:
+            filtered_jobs.extend(group_jobs)
+            
+    return filtered_jobs
+
+
+# ---------------------------------------------------------------------------
+# MAIN ORCHESTRATOR
+# ---------------------------------------------------------------------------
+
+async def scrape_target(
+    target: dict,
+    gh_scraper: GreenhouseScraper,
+    lever_scraper: LeverScraper,
+    ashby_scraper: AshbyScraper,
+    workday_scraper: WorkdayScraper,
+    google_scraper: GoogleCareersScraper,
+    github_scraper: GitHubIssueScraper,
+    ms_scraper: MicrosoftScraper,
+    sr_scraper: SmartRecruitersScraper,
+    ef_scraper: EightfoldScraper,
+    workable_scraper: WorkableScraper,
+    oracle_scraper: OracleCloudHCMScraper,
+    reddit_scraper: RedditScraper,
+    arbeitnow_scraper: ArbeitnowScraper,
+    remoteok_scraper: RemoteOKScraper,
+    remotive_scraper: RemotiveScraper,
+    wwr_scraper: WeWorkRemotelyScraper,
+    hn_scraper: HNHiringScraper,
+    naukri_scraper: NaukriScraper,
+    pw_scraper: PlaywrightScraper,
+) -> list[JobPosting]:
+    method = target.get("scrape_method", "playwright_html")
+    name = target["name"]
+    if method == "github_api" or "OSS contribution" in name:
+        return []
+    log.info(f"Scraping [{method}] {name}")
+
+    dispatch = {
+        "greenhouse_api": gh_scraper,
+        "lever_api": lever_scraper,
+        "ashby_api": ashby_scraper,
+        "workday_api": workday_scraper,
+        "google_api": google_scraper,
+        "github_api": github_scraper,
+        "microsoft_api": ms_scraper,
+        "smartrecruiters_api": sr_scraper,
+        "eightfold_api": ef_scraper,
+        "workable_api": workable_scraper,
+        "oracle_api": oracle_scraper,
+        "reddit_api": reddit_scraper,
+        "arbeitnow_api": arbeitnow_scraper,
+        "remoteok_api": remoteok_scraper,
+        "remotive_api": remotive_scraper,
+        "weworkremotely_api": wwr_scraper,
+        "hn_hiring_api": hn_scraper,
+        "naukri_api": naukri_scraper,
+        "playwright_html": pw_scraper,
+    }
+
+    scraper = dispatch.get(method)
+    if not scraper:
+        log.warning(f"Unknown method: {method} for {name}")
+        return []
+
+    jobs = []
+    api_failed = False
+    token = relax_location_ctx.set(target.get("relax_location", False))
+    try:
+        res = await scraper.scrape(target)
+        if res is None:
+            api_failed = True
+            jobs = []
+        else:
+            jobs = res
+    except Exception as e:
+        log.warning(f"  -> API error scraping {name}: {e}")
+        api_failed = True
+    finally:
+        relax_location_ctx.reset(token)
+
+    # Fallback to Playwright if API failed and we have a careers_url
+    if api_failed and method != "playwright_html" and target.get("careers_url"):
+        log.info(f"  -> Falling back to Playwright for {name} on {target['careers_url']}")
+        token = relax_location_ctx.set(target.get("relax_location", False))
+        try:
+            pw_target = target.copy()
+            pw_target["scrape_url"] = target["careers_url"]
+            jobs = await pw_scraper.scrape(pw_target)
+        except Exception as pe:
+            log.warning(f"  -> Playwright fallback failed for {name}: {pe}")
+        finally:
+            relax_location_ctx.reset(token)
+
+    log.info(f"  -> {len(jobs)} eligible roles")
+    jobs = deduplicate_regional_jobs(jobs)
+    return jobs
+
+
+async def main(dry_run: bool = False, only_target: Optional[str] = None):
+    await sync_targets()
+    targets = json.loads(TARGETS_FILE.read_text())
+
+    if only_target:
+        targets = [t for t in targets if t["id"] == only_target]
+        if not targets:
+            log.error(f"Target '{only_target}' not found")
+            sys.exit(1)
+
+    db = DB(DB_DSN) if not dry_run else None
+
+    async with httpx.AsyncClient(
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        },
+        follow_redirects=True,
+    ) as client:
+        async with async_playwright() as pw:
+            try:
+                browser = await pw.chromium.launch(headless=True, channel="chrome")
+            except Exception as e:
+                log.info(f"Failed to launch Chrome via channel='chrome' ({e}). Falling back to default Chromium.")
+                browser = await pw.chromium.launch(headless=True)
+
+            # Instantiate scrapers
+            gh = GreenhouseScraper(client)
+            lever = LeverScraper(client)
+            ashby = AshbyScraper(client)
+            workday = WorkdayScraper(client)
+            google = GoogleCareersScraper(client)
+            github = GitHubIssueScraper(client)
+            ms = MicrosoftScraper(client)
+            sr = SmartRecruitersScraper(client)
+            ef = EightfoldScraper(client)
+            workable = WorkableScraper(client)
+            oracle = OracleCloudHCMScraper(client)
+            reddit = RedditScraper(client, browser)
+            arbeitnow = ArbeitnowScraper(client)
+            remoteok = RemoteOKScraper(client)
+            remotive = RemotiveScraper(client)
+            wwr = WeWorkRemotelyScraper(client)
+            hn = HNHiringScraper(client)
+            naukri = NaukriScraper(client)
+            pw_scraper = PlaywrightScraper(browser, db)
+
+            all_new: list[JobPosting] = []
+
+            for target in targets:
+                jobs = await scrape_target(
+                    target, gh, lever, ashby, workday, google, github, ms, sr, ef, workable, oracle,
+                    reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper
+                )
+
+                for job in jobs:
+                    if not job.fingerprint:
+                        job.compute_fingerprint()
+
+                    if dry_run:
+                        print(f"\n[DRY RUN] {job.company}")
+                        print(f"  Title:    {job.title}")
+                        print(f"  Location: {job.location}")
+                        print(f"  URL:      {job.url}")
+                        all_new.append(job)
+                    else:
+                        if not db.exists(job.fingerprint) and not db.fuzzy_exists(job.company, job.title):
+                            saved = db.insert(job)
+                            if saved:
+                                all_new.append(job)
+                                log.info(f"  + NEW: {job.title} @ {job.company}")
+
+                # Polite delay between targets
+                await asyncio.sleep(1.5)
+
+            await browser.close()
+
+    # Summary
+    log.info(f"\n{'='*60}")
+    log.info(f"Scrape complete. {len(all_new)} NEW roles found.")
+    if all_new and not dry_run:
+        log.info("Run: python review.py   to see today's new roles")
+        # Quick terminal digest
+        print(f"\n[ALERT] {len(all_new)} NEW ROLES - {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+        for j in all_new[:20]:
+            print(f"  [{j.company}] {j.title}")
+            print(f"    {j.location} -> {j.url}")
+    
+    if db:
+        db.close()
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Job alert scraper")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--target", help="Single target ID to scrape")
+    args = parser.parse_args()
+    asyncio.run(main(dry_run=args.dry_run, only_target=args.target))

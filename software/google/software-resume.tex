@@ -1,0 +1,174 @@
+%-------------------------
+% Resume
+% Author: Pulkit Kumar
+% Target: Google Student Researcher, 2026 (Bengaluru/Hyderabad)
+%------------------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+
+% Adjust margins (tighten for 1-page budget)
+\addtolength{\oddsidemargin}{-0.55in}
+\addtolength{\evensidemargin}{-0.55in}
+\addtolength{\textwidth}{1.1in}
+\addtolength{\topmargin}{-0.6in}
+\addtolength{\textheight}{1.2in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-8pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-4pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-1.5pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-6pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-6pt}
+}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.2in]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-4pt}}
+
+\begin{document}
+
+\setlength{\footskip}{3pt}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$ 
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.tech}{\underline{buddywhitman.tech}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORCiD}}
+\end{center}
+
+\vspace{-10pt}
+\begin{center}
+\small{\textbf{Pre-final year EEE undergrad with publications in Springer Q1 and IEEE VTC (stochastic Receding Horizon Control, biofeedback systems), 3 patents filed in EV mechatronics/telemetry, and hands-on experience in machine learning pipelines, edge AI (LSTM/Transformers), and production RAG.}}
+\end{center}
+\vspace{-12pt}
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} Python, C/C++, Java, SQL, Go, MATLAB, JavaScript, HTML5/CSS \\
+     \textbf{AI/ML/DL:} PyTorch, TensorFlow, Keras, OpenCV, Scikit-learn, LangChain, Transformers, LSTM, NLP \\
+     \textbf{Control Systems \& DSP:} CasADi, Ipopt, Simulink, FreeRTOS, STM32 (Cortex M7), signal acquisition (ECG/EMG), STFT \\
+     \textbf{Tools \& Cloud:} Git, Docker, Kubernetes, AWS (ECS, Lambda, RDS), InfluxDB, Prometheus, Grafana, Linux/Unix \\
+    }
+ \end{itemize}
+ \vspace{-15pt}
+
+%-----------PUBLICATIONS & PATENTS-----------
+\section{Publications \& Patents}
+  \resumeSubHeadingListStart
+    \resumeProjectHeading
+      {\textbf{Peer-Reviewed Publications}}{}
+      \resumeItemListStart
+        \resumeItem{\textbf{Springer Nature, Q1 (Scientific Reports 2026):} Srinivasan, C.R., \textbf{Kumar, P.}, \& Sundaram, S. \emph{Technical validation of a multimodal emotion-adaptive biofeedback system for autonomic regulation using guided breathing.} (April 2026). DOI: 10.1038/s41598-026-46105-9}
+        \resumeItem{\textbf{IEEE Vehicular Technology Conference (VTC Spring 2026, A*):} \textbf{Kumar, P.}, \& Koreboina, V. \emph{Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing.} (Accepted April 2026).}
+      \resumeItemListEnd
+    \resumeProjectHeading
+      {\textbf{Patents Filed (MAHE Directorate General of Intellectual Property)}}{}
+      \resumeItemListStart
+        \resumeItem{\textbf{Adaptive EV Control Interface} (App: 202541050036): Systems/methods for optimized E-vehicle control UI, reducing driver cognitive load.}
+        \resumeItem{\textbf{Long-Range Telemetry for EVs} (App: 202541064383): High-performance sensor fusion \& GIS telemetry utilizing weather \& solar irradiation data.}
+        \resumeItem{\textbf{Automated Robotic PV Cleaning} (App: 202541079610): Obstacle detection and robotic torque-driven cleaning for solar array efficiency.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+  \vspace{-15pt}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Electronics Head / Systems Engineer}{January 2024 -- Present}
+      {Team SolarMobil (Solar Racing EV Team) -- MIT}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Engineered safety-critical FreeRTOS mechatronics control stack on STM32H7, writing 80k+ lines of low-level C/C++ drivers}
+        \resumeItem{Built a cloud telemetry dashboard using Prometheus/InfluxDB and Grafana; integrated ArcGIS and Solcast APIs to stream geospatial environmental data, feeding predictive speed/SoC Simulink optimization models used in race engineering}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Software Development Engineer Intern (AI)}{January 2025 -- Present}
+      {Fettle (Healthcare AI \& Voice agents)}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Developed a cross-modal hybrid recommender engine using PyTorch \& TorchRec, combining real-time wearable bio-signal embeddings (vitals) with collaborative filtering for 20K+ users}
+        \resumeItem{Built agentic NLU orchestration layers using Google ADK to translate voice requests to structured ERP workflows}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Applied AI Engineer Intern}{July 2025 -- December 2025}
+      {Teachafy Labs (Enterprise Document Processing \& Chatbots)}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Deployed RAG workflows for compliance intelligence using Pinecone and OpenAI Assistant API with semantic Redis caching}
+        \resumeItem{Architected document intelligence ingestion pipeline utilizing distributed locking, supporting stable multi-TB scale processing}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+  \vspace{-15pt}
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading
+        {\textbf{Multimodal Biofeedback System} $|$ \emph{ESP32, ECG/EMG, WebSockets, InfluxDB, OpenCV, Altium}}{Nov 2025}
+        \resumeItemListStart
+          \resumeItem{Designed a hardware system with custom DSP filters for ECG/GSR sensing, implementing peak interval algorithms on ESP32}
+          \resumeItem{Engineered a real-time visualization layer using WebSockets to monitor vitals, validating technical latency below 150ms}
+        \resumeItemListEnd
+    \resumeSubHeadingListEnd
+    \vspace{-15pt}
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+  \resumeSubHeadingListEnd
+
+\end{document}

@@ -1,0 +1,166 @@
+%-----------------
+% Resume – Pulkit Kumar
+% Target: SWE Intern, Environment Engineering — Scaler AI Labs / Evaratus
+%----------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.35in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%-------HEADING-------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+\vspace{-3pt}
+\textit{\small Available for institute-sanctioned 11-month full-time internship from July 2026.}
+\vspace{1pt}
+
+\textbf{Pre-final year EEE undergrad who operates agentic AI over live enterprise software in production and contributes to frontier model inference runtimes. OSS contributor: vLLM, SGLang. Springer Nature $\cdot$ IEEE VTC $\cdot$ 3 patents.}
+
+%--------TECHNICAL SKILLS--------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} Python, TypeScript, JavaScript, Go, SQL, C/C++ \\
+     \textbf{AI / Inference:} PyTorch, vLLM, SGLang, LangGraph, LangChain, LiteLLM, TensorRT \\
+     \textbf{Agentic:} Claude Code (MCP), Google ADK, n8n, OpenAI Assistants API, Playwright \\
+     \textbf{Backend / Frontend:} FastAPI, Node.js, Django, Celery, Kafka, Redis $|$ React, Next.js, TypeScript, Tailwind \\
+     \textbf{Cloud / DevOps:} Docker, Kubernetes (HPA), AWS (ECS, Fargate, Bedrock), GCP (Cloud Run, Vertex AI) \\
+     \textbf{Data / Observability:} PostgreSQL, Pinecone, InfluxDB, MongoDB, Prometheus, Grafana, ELK \\
+    }
+ \end{itemize}
+
+%--------EXPERIENCE--------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Software Intern (Platform)}{January 2026 -- June 2026}
+      {Internship $\cdot$ \href{https://www.letsfettle.com/}{Fettle}}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Eliminated dropped-session cascades under concurrent hospital call load by replacing per-session inference allocation with a shared STT/TTS/LLM pool and Redis lease-based concurrency control; sustained 99.99\% uptime on resource-constrained hospital hardware (~4 GB RAM)}
+        \resumeItem{Decoupled transcript persistence and artifact signing from the hot inference path via async task queues, eliminating blocking I/O as the throughput ceiling; deployed TorchRec cross-modal recommender combining bio-signal embeddings with collaborative filtering across 20K+ users}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Co-Founder \& CTO}{November 2025 -- Present}
+      {\href{https://guaqai.me}{Guaq AI}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Built and operate agentic pipelines over live enterprise software (hospitality PMS, real estate CRM, ERP compliance portals) for 15+ clients at $\sim$\$10K MRR; runs via Claude Code MCP loops with HITL overrides, deterministic scaffolding, and observability layer for auditable agentic execution in production}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {ML Engineer}{July 2025 -- December 2025}
+      {Internship $\cdot$ \href{https://teachafy.com/}{Teachafy Labs}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Built Google ADK agentic orchestration and WhatsApp--ERP integrations for 14+ enterprise clients, injecting NL workflows into Frappe ERP and eliminating 5,000+ person-hours/week of manual operations}
+        \resumeItem{Deployed and benchmarked RAG evaluation harness (Pinecone + OpenAI API, semantic Redis caching) achieving 95\% citation accuracy on compliance corpora; fault-tolerant Kubernetes pipeline for multi-TB doc processing}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Data Engineering Intern}{July 2024 -- December 2024}
+      {Internship $\cdot$ DCPR AI}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Ingested 50TB of scanned government documents via distributed OCR pipeline with concurrent Python workers, Redis locking, and Kubernetes HPA; cut costs by \$600+/mo and TTM by 80\%; built RAG evaluation pipeline achieving 92\% page-level citation accuracy across 50+ US state regulatory sources}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%--------EDUCATION--------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {B.Tech, Electrical \& Electronics Eng.\ $|$ \small{Springer Nature $\cdot$ IEEE VTC $\cdot$ 3 Patents}}{Aug.\ 2023 -- Jul.\ 2027}
+  \resumeSubHeadingListEnd
+
+%--------OPEN SOURCE \& PROJECTS--------
+\section{Open Source \& Projects}
+    \resumeSubHeadingListStart
+
+      \resumeProjectHeading
+          {\textbf{vLLM FlowPrefill / SGLang P-EAGLE} $|$ \emph{Python, vLLM, SGLang, speculative decoding, CUDA}}{2025}
+          \resumeItemListStart
+            \resumeItem{Implemented FlowPrefill disaggregated prefill-decode scheduling in vLLM (Li et al.) and P-EAGLE draft-model speculative decoding in SGLang -- targeting throughput and latency in the same inference runtimes frontier AI labs deploy at scale}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{Regulatory Intelligence Platform (\href{https://guaqai.me}{guaqai.me})} $|$ \emph{FastAPI, Next.js, LegalBERT, Redis, Celery, AWS}}{Dec 2025}
+          \resumeItemListStart
+            \resumeItem{Event-driven microservices monitoring Federal Register, eCFR, and 50+ US state agencies; HITL agentic workflow with semantic diff, heuristic impact scoring, 95\%+ topic classification, and $<$15 min time-to-insight -- architecture is a direct operational analog to enterprise workflow simulation environments}
+          \resumeItemListEnd
+
+    \resumeSubHeadingListEnd
+
+\end{document}
