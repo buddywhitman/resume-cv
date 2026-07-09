@@ -1,0 +1,164 @@
+\documentclass[letterpaper,10.8pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.55in}
+\addtolength{\textheight}{1.1in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+\setlength{\footskip}{5pt}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{Portfolio}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+\textbf{Pre-final year undergrad who has shipped full-stack AI products serving 260K+ MAU. Built production API metering, billing, and quota systems (Lago, Clerk, Polar, PostHog) for a B2B AI platform; multilingual voice AI on Vertex AI and LiveKit for hospital workflows. Production experience across backend, frontend, and AI model integration.}
+
+%-----------SKILLS-----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{Frontend:} Next.js, React, Angular, TypeScript, Tailwind, Flutter, Bun, Vite \\
+    \textbf{Backend:} FastAPI, Spring Boot, Node.js, GraphQL, Django, REST APIs, Redis, Kafka, Celery \\
+    \textbf{AI Integration:} Vertex AI, OpenAI API, LangGraph, LangChain, Gemini ADK, Pinecone, RAG, multilingual STT/TTS \\
+    \textbf{Platform/Billing:} Lago (metering \& quotas), Clerk (auth), Polar (billing), PostHog (feature flags \& analytics) \\
+    \textbf{Cloud/DevOps:} AWS (ECS, Fargate, ELB, CDN, Lambda), GCP (Cloud Run, Vertex AI), Docker, Kubernetes, ELK \\
+  }}
+\end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+\resumeSubHeadingListStart
+
+  \resumeSubheading
+    {Co-Founder}{November 2025 -- Present}
+    {\href{https://guaq.framer.ai}{Guaq AI}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Architected and shipped a B2B agentic AI SaaS platform for 15+ clients across hospitality, retail, and SME finance; scaled to $\sim$\$10K MRR in 6 months, owning the full product lifecycle from scoping to production}
+      \resumeItem{Implemented end-to-end API metering, billing, quota management, and resource accounting using \textbf{Lago, Clerk, Polar, and PostHog feature flags}; Vertex AI as primary inference provider with fallback routing and usage-based cost controls}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Software Development Engineer}{September 2024 -- November 2024}
+    {\href{https://www.manipal.edu/}{MTTN} $\cdot$ Manipal's Largest Student Organization}{Manipal, IN}
+    \resumeItemListStart
+      \resumeItem{Architected web and native applications serving \textbf{260K+ MAU}: Next.js frontend behind AWS ELB, consuming a Spring Boot REST API in a Kubernetes cluster, with ELK stack monitoring; reduced FCP by 510ms and improved uptime SLA}
+      \resumeItem{Built a Flutter/Firebase Android app with haptic feedback, cache storage, state preservation, and WebView injection; mentored a junior dev cohort on full-stack fundamentals}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Dev Team Lead}{December 2024 -- October 2025}
+    {Student Council $\cdot$ \href{https://manipal.edu/}{Manipal Institute of Technology}}{Manipal, IN}
+    \resumeItemListStart
+      \resumeItem{Built distributed ticketing infrastructure (50K MAU) on AWS ECS/Fargate with autoscaling, maintaining 99.99\% uptime under 10x burst loads during peak booking windows}
+      \resumeItem{Optimized global delivery via AWS CDN and Edge Workers, cutting TTFB by 250ms and improving FCP/LCP by 70\%, validated under JMeter load simulations at 100K+ hourly requests}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Software Engineer (Platform)}{January 2026 -- Present}
+    {Founding Engineer $\cdot$ \href{https://letsfettle.com}{Fettle}}{Hyderabad, IN}
+    \resumeItemListStart
+      \resumeItem{Built multilingual Voice AI infrastructure for hospital workflows integrating LiveKit, SIP telephony, and Vertex AI/OpenAI inference; designed Redis-backed async pipelines and self-healing SIP systems on constrained hardware}
+      \resumeItem{Shipped a cross-modal hybrid recommender (PyTorch + TorchRec) fusing wearable bio-signal embeddings with collaborative filtering for 20K+ corporate healthcare users}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Machine Learning Engineer}{July 2025 -- December 2025}
+    {Internship $\cdot$ \href{https://teachafy.com}{Teachafy Labs}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Integrated Gemini ADK-based agentic orchestration and WhatsApp chatbots into ERP workflows for 17+ education institution clients, saving 5000+ hrs/week; built RAG pipelines with 95\% citation accuracy for compliance document retrieval}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Manipal Institute of Technology}{Manipal, IN}
+    {B.Tech, Electrical \& Electronics Engineering $|$ \small{\textit{Springer Nature, IEEE VTC, 3 Patents Filed}}}{Aug 2023 -- Jul 2027}
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+  \resumeProjectHeading
+    {\textbf{Manipal Hackathon Portal} $|$ \emph{Next.js, React, AWS, Kubernetes, Web3, 35K DAU peak}}{Jan 2024}
+    \resumeItemListStart
+      \resumeItem{Built full-stack developer management portals for M\# 2024 with 35K+ peak DAU; led FCP optimization (68\% reduction), implemented Web3 UI features (3D globes, bento grids, translucent timelines) for a technically opinionated audience}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{EdTech Platform Engineering} $|$ \emph{React, Apollo GraphQL, Next.js, AWS S3, Sentry, Cloudflare, Vercel}}{Aug 2021}
+    \resumeItemListStart
+      \resumeItem{Built and shipped a responsive EdTech web platform for \href{https://mycaptain.in}{MyCaptain} using React, Apollo GraphQL, and Next.js; integrated AWS S3, Sentry, Intercom, Google Analytics, and Cloudflare Radar for storage, observability, security, and analytics}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+\end{document}

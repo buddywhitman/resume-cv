@@ -1,0 +1,114 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.35in}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+\pdfgentounicode=1
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{\vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\ \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeProjectHeading}[2]{\item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\setlength{\footskip}{5pt}
+\begin{document}
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+\textbf{Pre-final year engineering undergrad working in robotics and autonomous systems --- ROS2 perception, LiDAR localization, and MPC control on edge hardware, grounded in real-time embedded firmware. 3 provisional patents in automotive electronics.}
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Robotics:} ROS2, MPC, EKF sensor fusion, LiDAR localization, motion planning, Simulink \\
+     \textbf{Perception:} YOLO, OpenCV, TensorRT, CSI cameras, depth/IMU fusion \\
+     \textbf{Control / Optimization:} NMPC, PID, dynamic programming, CasADi, IPOPT \\
+     \textbf{Embedded:} STM32 (Cortex-M7), ESP32, NVIDIA Jetson (Orin/Nano), FreeRTOS, CAN \\
+     \textbf{Languages:} C/C++, Python, MATLAB \quad \textbf{AI:} PyTorch, TensorRT, CUDA
+    }
+ \end{itemize}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading{Electronics Head}{January 2024 -- Present}{University Racing --- Team SolarMobil}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Prototyped closed-track autonomous navigation combining YOLOv2 + ROS2 perception, LiDAR-based localization, and MPC control on a power-constrained Jetson Orin at $\sim$30W}
+        \resumeItem{Built safety-critical real-time control firmware on STM32 (Cortex-M7) with FreeRTOS, interfacing 40+ sensors over CAN for custom ECUs}
+      \resumeItemListEnd
+    \resumeSubheading{Embedded / Perception Engineer}{September 2024 -- November 2024}{Internship --- Krop AI}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Built a Jetson Nano computer-vision perception pipeline for autonomous agritech modules, trained to 93\% accuracy, with sensing/actuation drivers over ESP32}
+      \resumeItemListEnd
+    \resumeSubheading{Student Trainee (Robotics)}{July 2019 -- December 2019}{SP Robotics Works}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed biped, rover, and octapod robots on Raspberry Pi / Arduino / ESP32, integrating sensors and actuators with wireless C2 (HC-05, RF, LoRa, Zigbee) for disaster-relief and mining applications}
+        \resumeItem{Wrote a custom bootloader for the Cortex-A53 on a Raspberry Pi 3B+ to reduce control latency for competitive robotics events}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology, Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+  \resumeSubHeadingListEnd
+
+\section{Publications \& Patents}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+    \textbf{3 provisional patents} (MAHE/DGIP): Adaptive EV Interface $\cdot$ Long-Range EV Telemetry $\cdot$ Robotic Solar Panel Cleaning $\cdot$ \textbf{IEEE VTC 2026} (accepted) $\cdot$ \href{https://doi.org/10.1038/s41598-026-46105-9}{\textbf{Scientific Reports}} (Springer, Q1) 2026.
+    }}
+ \end{itemize}
+
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading{\textbf{Interactive Hologram --- Gesture Control} $|$ \emph{Jetson AGX, Leap Motion, ROS-style IPC, TensorRT}}{Sep 2025}
+        \resumeItemListStart
+          \resumeItem{Building a gesture-controlled interaction system with a Leap motion controller on Jetson AGX, mapping real-time hand tracking to IPC commands with TensorRT-accelerated inference}
+        \resumeItemListEnd
+      \resumeProjectHeading{\textbf{Debris Rescue Robot} $|$ \emph{Raspberry Pi, Arduino, gas/PIR/IR sensors, BLDC}}{2019}
+        \resumeItemListStart
+          \resumeItem{Built a teleoperated search-and-rescue robot with webcam vision, MQ-135/MQ-4 gas and PIR survivor detection, and IR-guided navigation via an L293D drive stage}
+        \resumeItemListEnd
+    \resumeSubHeadingListEnd
+\end{document}

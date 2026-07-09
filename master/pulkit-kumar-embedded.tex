@@ -1,0 +1,120 @@
+\documentclass[letterpaper,10pt]{article}
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.35in}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+\pdfgentounicode=1
+\newcommand{\resumeItem}[1]{\item\small{{#1 \vspace{-2pt}}}}
+\newcommand{\resumeSubheading}[4]{\vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\ \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}}
+\newcommand{\resumeProjectHeading}[2]{\item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+\setlength{\footskip}{5pt}
+\begin{document}
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+\textbf{Pre-final year electrical engineering undergrad specializing in embedded systems and firmware -- C/C++ on Cortex-M7/ESP32/Jetson, RTOS, automotive CAN, and edge-AI perception/control. 3 provisional patents across automotive electronics and telemetry.}
+
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} MISRA C/C++, Rust, Python, Verilog, Bash, MATLAB \\
+     \textbf{Embedded:} FreeRTOS, ROS2, CMake, Yocto, Buildroot, Linux Kernel, Simulink, AUTOSAR, TouchGFX \\
+     \textbf{Protocols:} CAN bus, I2C, SPI, USART, LIN, I2S, sub-GHz RF, Ethernet, WebSockets \\
+     \textbf{Edge AI:} PyTorch, TensorRT, YOLO, OpenCV, CUDA (Jetson) \\
+     \textbf{Platforms/BSP:} STM32 (Cortex-M7/M4), ESP32, NXP, Renesas, NVIDIA Jetson (Orin/Nano), Raspberry Pi, Artix-7 FPGA \\
+     \textbf{Tools:} GCC, GDB, arm-gnu-toolchain, Git, Coverity, Tracealyzer, Jenkins, Docker
+    }
+ \end{itemize}
+
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading{Electronics Head}{January 2024 -- Present}{University Racing --- Team SolarMobil}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Built ISO 26262-aligned safety-critical firmware for solar racing EVs on STM32 (Cortex-M7/M4) with FreeRTOS, interfacing 40+ sensor drivers over CAN for custom ECUs and TouchGFX displays}
+        \resumeItem{Optimized task scheduling and DMA-driven transfers to cut UI latency, control-response delay, and power draw in race conditions --- contributing to 2 patent filings}
+        \resumeItem{Prototyped closed-track autonomous navigation (YOLOv2 + ROS2 perception, LiDAR localization, MPC control) on a power-constrained Jetson Orin at $\sim$30W}
+      \resumeItemListEnd
+    \resumeSubheading{System Engineer}{May 2025 -- July 2025}{Internship --- Symbionic}{Chennai, IN}
+      \resumeItemListStart
+        \resumeItem{Developed ESP32 drivers and a multi-channel EMG/EEG signal-acquisition pipeline with STFT preprocessing for spatiotemporal feature extraction}
+        \resumeItem{Deployed a multimodal edge-AI pipeline (LSTM + transformer encoders) on Jetson with sub-second responsiveness and $\sim$95\% classification accuracy}
+      \resumeItemListEnd
+    \resumeSubheading{Embedded Engineer}{September 2024 -- November 2024}{Internship --- Krop AI}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Wrote DMA drivers for Atlas Scientific precision probes and automated init subroutines for ESP32 agritech modules; built a Jetson Nano CV crop-health pipeline trained to 93\% accuracy}
+      \resumeItemListEnd
+    \resumeSubheading{Digital Design Engineer}{May 2024 -- July 2024}{Internship --- CoreEL Technologies}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Designed RTL for CAN and I2C controllers in Verilog from microarchitecture spec; brought designs onto Zynq-7000 via Vivado/Vitis through synthesis, constraints, and on-FPGA validation}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology, Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+  \resumeSubHeadingListEnd
+
+\section{Publications \& Patents}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+    \textbf{3 provisional patents} (MAHE/DGIP): Adaptive EV Interface $\cdot$ Long-Range EV Telemetry $\cdot$ Robotic Solar Panel Cleaning $\cdot$ \textbf{IEEE VTC 2026} (accepted) $\cdot$ \href{https://doi.org/10.1038/s41598-026-46105-9}{\textbf{Scientific Reports}} (Springer, Q1) 2026.
+    }}
+ \end{itemize}
+
+\section{Projects}
+    \resumeSubHeadingListStart
+      \resumeProjectHeading{\textbf{Interactive Hologram} $|$ \emph{ARM64 Linux, JetPack, CSI, I2S, ALSA, YOLO, TensorRT, CUDA}}{Sep 2025}
+        \resumeItemListStart
+          \resumeItem{Building a holographic system with sub-250ms multimodal control of Linux apps via Wayland and gesture-to-IPC mapping, with live CSI-camera and I2S-audio inference on Jetson AGX (custom Yocto image)}
+        \resumeItemListEnd
+      \resumeProjectHeading{\textbf{Patient Monitoring System} $|$ \emph{ECG, IMU, DSP, ESP32, WebSockets, InfluxDB, Grafana}}{Nov 2024}
+        \resumeItemListStart
+          \resumeItem{Built a vitals-monitoring system with custom DSP for ECG/GSR and a novel gyroscope-based respiration metric, streaming over WebSockets into InfluxDB + Grafana with sub-5-minute emergency alerts}
+        \resumeItemListEnd
+    \resumeSubHeadingListEnd
+\end{document}

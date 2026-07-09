@@ -1,0 +1,167 @@
+\documentclass[letterpaper,10.8pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.55in}
+\addtolength{\textheight}{1.1in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+\setlength{\footskip}{5pt}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+\vspace{-4pt}
+\begin{center}
+\small\textit{Available for an institute-sanctioned 11-month full-time internship (in-person, Bangalore) from July 2026.}
+\end{center}
+\vspace{-2pt}
+
+\textbf{ML engineer with production recommender systems and Gen AI experience. Built and deployed a cross-modal hybrid recommender (PyTorch + TorchRec) serving 20K+ users and a food recommendation product with 85\%+ positive A/B-tested customer experience. Published in Springer Nature Q1, 2026.}
+
+%-----------SKILLS-----------
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+  \small{\item{
+    \textbf{ML/AI:} PyTorch, TorchRec, TensorFlow, Keras, Scikit-learn, XGBoost, NumPy, Pandas, Matplotlib \\
+    \textbf{Rec Sys / NLP:} Collaborative filtering, content-based filtering, embeddings, BERT/LegalBERT, RAG, NLTK, OpenCV \\
+    \textbf{Gen AI:} LangGraph, LangChain, Gemini ADK, OpenAI API, Pinecone, pgvector, prompt engineering \\
+    \textbf{MLOps:} Kubernetes (HPA), Docker, Redis, FastAPI, Prometheus, A/B testing, distributed training \\
+    \textbf{Cloud:} AWS (Bedrock, ECS, Lambda), GCP (Vertex AI, Cloud Run), Python, TypeScript, SQL \\
+  }}
+\end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+\resumeSubHeadingListStart
+
+  \resumeSubheading
+    {Software Engineer (Platform)}{January 2026 -- Present}
+    {Internship $\cdot$ \href{https://letsfettle.com}{Fettle}}{Hyderabad, IN}
+    \resumeItemListStart
+      \resumeItem{Built a \textbf{cross-modal hybrid recommender} using PyTorch \& TorchRec: fuses real-time wearable and bio-signal embeddings with collaborative filtering signals to generate personalised health content and product recommendations for \textbf{20K+ corporate healthcare users}}
+      \resumeItem{Deployed the model behind a FastAPI serving layer with Redis-backed async pipelines; designed the feature store and embedding refresh pipeline for low-latency real-time inference at production load}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Machine Learning Engineer}{July 2025 -- December 2025}
+    {Internship $\cdot$ \href{https://teachafy.com}{Teachafy Labs}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Deployed RAG pipelines for compliance document intelligence using Pinecone + OpenAI Assistants API with semantic Redis caching, achieving \textbf{95\% citation accuracy} across multi-TB document corpora}
+      \resumeItem{Built Gemini ADK agentic orchestration and WhatsApp Gen AI workflows for 17+ enterprise clients, automating document-heavy processes and saving 5000+ hrs/week}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Data Engineer}{July 2024 -- December 2024}
+    {Internship $\cdot$ \href{https://dcprai.com}{DCPR AI}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Built RAG systems for legal and zoning document retrieval using OpenAI Assistants API + Pinecone, achieving \textbf{92\% document-level citation accuracy}; processed 250TB+ of scanned documents through distributed Python workers and Kubernetes HPA}
+    \resumeItemListEnd
+
+  \resumeSubheading
+    {Co-Founder}{November 2025 -- Present}
+    {\href{https://guaqai.me}{Guaq AI}}{Bengaluru, IN}
+    \resumeItemListStart
+      \resumeItem{Designed and shipped Gen AI applications (LangGraph, GPT-4, Gemini) for 15+ enterprise clients across hospitality, finance, and retail; scaled to $\sim$\$10K MRR in 6 months with production agentic pipelines in deployment}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Manipal Institute of Technology}{Manipal, IN}
+    {B.Tech, Electrical \& Electronics Engineering $|$ \small{\textit{Springer Nature Author · IEEE VTC Accepted · 3 Patents}}}{Aug 2023 -- Jul 2027}
+    \resumeItemListStart
+      \resumeItem{\small{Relevant coursework: Minors in Data Science (Johns Hopkins University), Deep Learning Specialization (Stanford University), Digital Signal Processing, Statistical Methods}}
+    \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+\resumeSubHeadingListStart
+
+  \resumeProjectHeading
+    {\textbf{\href{https://guaq.framer.ai}{FoodSwipe}} $|$ \emph{PyTorch, content-based filtering, collaborative filtering, A/B testing}}{Jan 2025}
+    \resumeItemListStart
+      \resumeItem{Built a food recommendation product that outsources meal choices to content-based and collaborative filtering models trained on user taste profiles and contextual signals; \textbf{A/B testing rated positive customer experience at 85\%+}}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{Multimodal Biofeedback System} $|$ \emph{PyTorch, DSP, IoT sensor fusion, Springer Nature Q1}}{Apr 2026}
+    \resumeItemListStart
+      \resumeItem{Designed and clinically validated a multimodal ML system fusing ECG, GSR, temperature, and IMU signals for real-time autonomic regulation; implemented signal processing and inference pipeline on constrained hardware. \textbf{Published in Scientific Reports, Springer Nature (Q1)}}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {\textbf{American Regulatory Intelligence} $|$ \emph{LegalBERT, FastAPI, Redis, Celery, Playwright, RAG}}{Dec 2025}
+    \resumeItemListStart
+      \resumeItem{Built topic classification (95\%+ accuracy using LegalBERT) and RAG summarisation over 50+ US regulatory feeds with semantic diff for policy evolution tracking; event-driven microservices achieving $<$15-min time-to-insight}
+    \resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+\end{document}

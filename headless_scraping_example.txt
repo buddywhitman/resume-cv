@@ -1,0 +1,217 @@
+import csv
+import os
+import random
+import re
+import time
+from datetime import datetime
+
+import requests
+from playwright.sync_api import sync_playwright
+
+# --- Configuration ---
+SCRIP_CODE = "500570"
+COMPANY_NAME = "TATA MOTORS PASSENGER VEHICLES LTD"
+ROOT_DIR = os.path.abspath("data")  # The root "data/" folder
+LOG_FILE = os.path.join(ROOT_DIR, "download_summary.csv") # summary inside root
+START_FROM = "02/12/2024"
+START_TO = "01/12/2025"
+ITERATIONS = 5
+MAX_RETRIES = 3
+HEADLESS_BROWSER = False  # The browser UI visibility
+
+
+def shift_year(date_str, years):
+    """Accurately shifts the year in DD/MM/YYYY format."""
+    d, m, y = map(int, date_str.split("/"))
+    return f"{d:02d}/{m:02d}/{y + years}"
+
+
+def sanitize_folder_name(name):
+    """Removes illegal OS characters from folder names."""
+    return re.sub(r'[\\/*?:"<>|]', "-", name)
+
+
+def log_result(year, category, expected, actual):
+    """Maintains a permanent CSV log in the root data directory."""
+    file_exists = os.path.isfile(LOG_FILE)
+    with open(LOG_FILE, "a", newline="") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(
+                ["Timestamp", "Year", "Category", "Expected", "Actual", "Status"]
+            )
+        status = "SUCCESS" if expected == actual else "MISMATCH"
+        writer.writerow(
+            [
+                datetime.now().strftime("%Y-%m-%d %H:%M"),
+                year,
+                category,
+                expected,
+                actual,
+                status,
+            ]
+        )
+
+
+def download_pdf(url, filepath, context_cookies):
+    """
+    Background Headless Downloader: 
+    Streams data directly to the disk bypassing the PDF Viewer tabs.
+    """
+    cookie_dict = {c["name"]: c["value"] for c in context_cookies}
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Referer": "https://www.bseindia.com/corporates/ann.html",
+    }
+
+    try:
+        # Stream download is inherently "headless" as it doesn't use the browser engine
+        with requests.get(
+            url, cookies=cookie_dict, headers=headers, stream=True, timeout=30
+        ) as r:
+            r.raise_for_status()
+            with open(filepath, "wb") as f:
+                for chunk in r.iter_content(chunk_size=8192):
+                    f.write(chunk)
+        return True
+    except Exception as e:
+        print(f"      ! Headless Download Failed: {e}")
+        return False
+
+
+def run_automation():
+    # 1. Create Root Directory
+    if not os.path.exists(ROOT_DIR):
+        os.makedirs(ROOT_DIR)
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=HEADLESS_BROWSER)
+        context = browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        )
+        page = context.new_page()
+
+        # Stealth to prevent JS detection
+        page.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"
+        )
+
+        print(">>> Initializing BSE Corporate Announcement Portal...")
+        page.goto("https://www.bseindia.com/corporates/ann.html", wait_until="domcontentloaded", timeout=60000)
+
+        # Standardize Form
+        page.select_option("#ddlAnnType", label="Equity")
+        page.select_option("#ddlAnnsubmType", label="Announcement")
+
+        # Smart Search Bypass
+        print(f">>> Selecting Security: {SCRIP_CODE} ({COMPANY_NAME})")
+        page.evaluate(f"""() => {{
+            var scope = angular.element(document.querySelector('[ng-controller="smartsearchController"]')).scope();
+            if(scope) {{
+                scope.liclick('{SCRIP_CODE}', '{COMPANY_NAME}');
+                scope.$apply();
+            }}
+        }}""")
+        time.sleep(2)
+
+        categories = page.evaluate("""() => {
+            return Array.from(document.querySelectorAll('#ddlPeriod option'))
+                        .slice(1).map(opt => opt.value);
+        }""")
+
+        curr_from, curr_to = START_FROM, START_TO
+
+        # --- MASTER ITERATION: Year-wise Cycles ---
+        for i in range(ITERATIONS):
+            year_val = curr_to.split("/")[-1]
+            # Create Year Folder: data/2025/
+            year_dir = os.path.join(ROOT_DIR, year_val)
+            if not os.path.exists(year_dir):
+                os.makedirs(year_dir)
+
+            print(f"\n[MASTER CYCLE {i + 1}] Target: {year_dir}")
+
+            # Date Injection
+            page.evaluate(f"""() => {{
+                document.getElementById('txtFromDt').value = '{curr_from}';
+                document.getElementById('txtToDt').value = '{curr_to}';
+                angular.element(document.getElementById('txtFromDt')).triggerHandler('change');
+                angular.element(document.getElementById('txtToDt')).triggerHandler('change');
+            }}""")
+
+            for cat in categories:
+                retries, success = 0, False
+                total_dl_count, expected_announcements = 0, 0
+
+                while retries <= MAX_RETRIES and not success:
+                    try:
+                        print(f"  > Category: {cat}")
+                        page.select_option("#ddlPeriod", value=cat)
+                        time.sleep(1)
+                        page.dispatch_event("#btnSubmit", "click")
+
+                        page.wait_for_selector("img[src*='loader.gif']", state="hidden", timeout=25000)
+                        page.wait_for_selector("div[ng-if*='loaded']", timeout=15000)
+
+                        if page.is_visible("text=No Records Found"):
+                            success = True
+                            break
+
+                        footer_txt = page.locator("div.text-right.ng-binding").first.inner_text()
+                        match = re.search(r"Announcements\s+(\d+)", footer_txt)
+                        expected_announcements = int(match.group(1)) if match else 0
+
+                        # Create Category Folder: data/2025/Board Meeting/
+                        cat_dir = os.path.join(year_dir, sanitize_folder_name(cat))
+                        if not os.path.exists(cat_dir):
+                            os.makedirs(cat_dir)
+
+                        # Pagination Loop
+                        while True:
+                            # Direct URL Interception (Zero Tab Opening)
+                            pdf_urls = page.evaluate("""() => {
+                                return Array.from(document.querySelectorAll('a.tablebluelink:has(i.redpdficon)'))
+                                            .map(a => a.href);
+                            }""")
+
+                            for url in pdf_urls:
+                                filename = url.split("/")[-1]
+                                save_path = os.path.join(cat_dir, filename)
+
+                                # Execute headless stream download
+                                if download_pdf(url, save_path, context.cookies()):
+                                    total_dl_count += 1
+                                else:
+                                    print(f"      ! Stream Failed: {filename}")
+
+                            next_btn = page.get_by_role("link", name="Next")
+                            if next_btn.is_visible() and next_btn.is_enabled():
+                                next_btn.click()
+                                page.wait_for_selector("img[src*='loader.gif']", state="hidden")
+                                time.sleep(1.5)
+                            else:
+                                break
+                        
+                        total_dl_count = total_dl_count
+                        success = True
+
+                    except Exception as e:
+                        retries += 1
+                        backoff = (2**retries) + random.uniform(0.5, 1.5)
+                        print(f"    ! Retry {retries} for {cat}... Backoff {backoff:.1f}s")
+                        time.sleep(backoff)
+                        page.reload(wait_until="domcontentloaded")
+
+                log_result(year_val, cat, expected_announcements, total_dl_count)
+                print(f"    - Completed: {total_dl_count}/{expected_announcements} (Files in {cat_dir})")
+
+            # Back to previous 12-month block
+            curr_from = shift_year(curr_from, -1)
+            curr_to = shift_year(curr_to, -1)
+
+        browser.close()
+        print(f"\n>>> Full Automation Complete. Log: {LOG_FILE}")
+
+
+if __name__ == "__main__":
+    run_automation()

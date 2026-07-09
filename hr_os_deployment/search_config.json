@@ -1,0 +1,24 @@
+{
+  "search_strategies": [
+    {
+      "platform": "google_jobs",
+      "query_template": "{role} internship {location} site:lever.co OR site:greenhouse.io",
+      "roles": ["Software Engineer", "Embedded Systems Engineer", "AI Engineer"],
+      "locations": ["India", "Remote", "Germany", "Netherlands"],
+      "keywords": ["2026", "2027", "intern", "university grad"]
+    },
+    {
+      "platform": "linkedin_guest",
+      "base_url": "https://www.linkedin.com/jobs/search",
+      "params": {
+        "keywords": "Software Intern",
+        "location": "India",
+        "f_TPR": "r86400" 
+      }
+    }
+  ],
+  "blacklists": {
+    "companies": ["Revature", "TCS", "Infosys"],
+    "titles": ["Sales", "Marketing", "HR"]
+  }
+}

@@ -1,0 +1,208 @@
+
+%-------------------------
+% Resume
+% Author: Pulkit Kumar
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+
+%_________CUSTOM COLORS__________
+\definecolor{pastelBrown}{RGB}{240,235,210}
+\definecolor{darkBackground}{RGB}{30,30,30}
+\definecolor{darkText}{RGB}{240,240,240}
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generated pdf is machine readable/ATS parsable
+\pdfgentounicode=1
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\newcommand{\setPastelMode}{\pagecolor{pastelBrown}\color{black}}
+\newcommand{\setDarkMode}{\pagecolor{darkBackground}\color{darkText}}
+%-------------------------------------------
+
+%\setPastelMode
+%\setDarkMode
+
+%%%%%%  SOFTWARE RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$ 
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+%---------------------------------------------
+
+\textbf{Pre-final year undergrad with experience in distributed enterprise software, production RAG, recommendation engines \& agentic AI, and edge-optimized SSR applications. Deployed high-throughput infrastructure serving a cumulative 250K+ users across 8+ domains to date.}
+
+%-----------PROGRAMMING SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} Python, Java, TypeScript, Go, C/C++, JavaScript, SQL, HTML5, CSS \\
+     \textbf{AI/ML:} PyTorch, TensorFlow, Keras, LangGraph, LangChain, OpenCV, Scikit-learn, LiveKit, NLTK \\
+     \textbf{Backend:} REST, FastAPI, Spring Boot, Node.js, GraphQL, Django, Flask, Celery, Kafka, Redis, BullMQ \\ % Spark, Hadoop, Zookeeper FOR DATA ROLES
+     \textbf{Frontend:} Next.js, React, Angular, Vue, Serverless (CloudFlare/AWS), Tailwind, Flutter, Bun, Vite, Babel \\
+     \textbf{Cloud:} AWS (ECS, Fargate, Bedrock, Aurora, RDS, Lambda), Terraform, GCP(Cloud Run, BigQuery, Vertex) \\
+     \textbf{Databases:} PostgreSQL (pgvector), MySQL, Milvus, Pinecone, MongoDB, DynamoDB, Spanner, InfluxDB \\
+     \textbf{DevOps:} Docker, Kubernetes, Git, GitHub Actions, Jenkins, Prometheus, Grafana, ELK, OpenTelemetry \\
+    }
+ \end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+  
+    \resumeSubheading
+      {Software Development Engineer}{January 2025 -- Present}
+      {Internship - \href{https://www.letsfettle.com/}{Fettle}}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Implemented a cross-modal hybrid recommender engine using PyTorch \& TorchRec, combining real-time wearable/bio-signal embeddings with collaborative filtering for 20K+ users}
+        \resumeItem{Architected a distributed health ecosystem using FastAPI and Kubernetes, optimizing real-time voice AI latency with LiveKit and OpenAI to handle high-concurrency hospital communication and automated medical logging}
+        \resumeItem{Operated as a founding-level engineer, owning the entire DevOps lifecycle and backend architecture across 3+ products while supervising a sub-team to maintain high-velocity feature shipping and infrastructure migrations.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {ML Engineer}{July 2025 -- December 2025}
+      {Internship - \href{https://teachafy.com/}{Teachafy Labs}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Deployed RAG workflows for compliance intelligence using Pinecone + OpenAI Assistant API with semantic Redis caching, achieving 95\% citation accuracy and reducing audit timelines by almost half}
+        \resumeItem{Designed a fault-tolerant, Kubernetes HPA-centric document intelligence pipeline with distributed locking, observability and parallelism for stable multi-TB processing, cutting manual employee costs by 80\%}
+      \resumeItemListEnd
+      
+    \resumeSubheading
+      {Dev Team Lead}{December 2024 -- October 2025}
+      {Student Council - \href{https://manipal.edu/}{Manipal Institute of Technology}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Developed distributed ticketing infrastructure (~50K MAU) on AWS ECS/Fargate with autoscaling, sustaining 10x burst loads while maintaining 99.99\% uptime reliability during peak booking windows}
+        \resumeItem{Optimized global delivery using AWS CDN \& Edge Workers, reducing TTFB by 250ms and improving core web vitals (FCP/LCP by 70\%), which was validated under JMeter load simulations (100k+ hourly requests)}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {Bachelor of Technology in Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+  \resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \resumeSubHeadingListStart
+          
+      \resumeProjectHeading
+          {\textbf{\href{https://solarmobilmanipal.org/}{Solar Racing Digital Twin Engine}} $|$ \emph{Kafka, Spark, Zookeeper, Hadoop, Grafana, CasADi, Ipopt}}{Jun 2024}
+          \resumeItemListStart
+            \resumeItem{Architected Lambda Architecture with Spark Streaming and Kafka (synced via Zookeeper) to fuse high-frequency CAN telemetry ($>500$Hz) with geospatial APIs for sub-100ms state synchronization}
+            \resumeItem{Filed \textbf{2 patents} for this and an NMPC-driven energy optimizer using HDFS data lakes and physics-informed LSTMs to solve multi-objective constraints on TB-scale telemetry and historical race data}
+          \resumeItemListEnd
+          
+	  \resumeProjectHeading
+		  {\textbf{\href{https://guaq.framer.ai}{American Regulatory Intelligence}} $|$ \emph{FastAPI, Next, LegalBERT, Playwright, Redis, Celery, AWS}}{Dec 2025}
+		  \resumeItemListStart
+			\resumeItem{Built event-driven microservices to ingest and monitor regulatory updates across Federal Register, eCFR and 50+ US state agencies, achieving $<$15-minute time-to-insight}
+			\resumeItem{Designed an inference layer for 95\%+ topic classification accuracy and RAG summarization with HITL controls, implementing heuristic impact scoring and semantic diff for policy evolution tracking}
+		  \resumeItemListEnd          
+          
+    \resumeSubHeadingListEnd
+
+%--------------------------------------------------
+
+\end{document}

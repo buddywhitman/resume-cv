@@ -1,0 +1,5897 @@
+{
+  "companies": [
+    {
+      "name": "aberdeen",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\aberdeen",
+      "type": "company"
+    },
+    {
+      "name": "anthropic",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\anthropic",
+      "type": "company"
+    },
+    {
+      "name": "assembly",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\assembly",
+      "type": "company"
+    },
+    {
+      "name": "builder",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\builder",
+      "type": "company"
+    },
+    {
+      "name": "butterfly-network",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\butterfly-network",
+      "type": "company"
+    },
+    {
+      "name": "bytedance",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\bytedance",
+      "type": "company"
+    },
+    {
+      "name": "c3",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\c3",
+      "type": "company"
+    },
+    {
+      "name": "caci-intl",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\caci-intl",
+      "type": "company"
+    },
+    {
+      "name": "cactus",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\cactus",
+      "type": "company"
+    },
+    {
+      "name": "comcast",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\comcast",
+      "type": "company"
+    },
+    {
+      "name": "comma",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\comma",
+      "type": "company"
+    },
+    {
+      "name": "cursor",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\cursor",
+      "type": "company"
+    },
+    {
+      "name": "dhl",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\dhl",
+      "type": "company"
+    },
+    {
+      "name": "elise",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\elise",
+      "type": "company"
+    },
+    {
+      "name": "fiddler",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\fiddler",
+      "type": "company"
+    },
+    {
+      "name": "foundation-robotics",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\foundation-robotics",
+      "type": "company"
+    },
+    {
+      "name": "gan",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\gan",
+      "type": "company"
+    },
+    {
+      "name": "getyourguide",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\getyourguide",
+      "type": "company"
+    },
+    {
+      "name": "iflytek",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\iflytek",
+      "type": "company"
+    },
+    {
+      "name": "innopeak",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\innopeak",
+      "type": "company"
+    },
+    {
+      "name": "isourse",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\isourse",
+      "type": "company"
+    },
+    {
+      "name": "january",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\january",
+      "type": "company"
+    },
+    {
+      "name": "javis",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\javis",
+      "type": "company"
+    },
+    {
+      "name": "jhu",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\jhu",
+      "type": "company"
+    },
+    {
+      "name": "kaist",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\kaist",
+      "type": "company"
+    },
+    {
+      "name": "kalviyo",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\kalviyo",
+      "type": "company"
+    },
+    {
+      "name": "level",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\level",
+      "type": "company"
+    },
+    {
+      "name": "levi",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\levi",
+      "type": "company"
+    },
+    {
+      "name": "linkedin",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\linkedin",
+      "type": "company"
+    },
+    {
+      "name": "lucid",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\lucid",
+      "type": "company"
+    },
+    {
+      "name": "markovml",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\markovml",
+      "type": "company"
+    },
+    {
+      "name": "matician",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\matician",
+      "type": "company"
+    },
+    {
+      "name": "metadome",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\metadome",
+      "type": "company"
+    },
+    {
+      "name": "midjourney",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\midjourney",
+      "type": "company"
+    },
+    {
+      "name": "mitre",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\mitre",
+      "type": "company"
+    },
+    {
+      "name": "motional",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\motional",
+      "type": "company"
+    },
+    {
+      "name": "naver",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\naver",
+      "type": "company"
+    },
+    {
+      "name": "nest",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\nest",
+      "type": "company"
+    },
+    {
+      "name": "nri",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\nri",
+      "type": "company"
+    },
+    {
+      "name": "openai",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\openai",
+      "type": "company"
+    },
+    {
+      "name": "pinterest",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\pinterest",
+      "type": "company"
+    },
+    {
+      "name": "plivo",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\plivo",
+      "type": "company"
+    },
+    {
+      "name": "plus",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\plus",
+      "type": "company"
+    },
+    {
+      "name": "quantiphi",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\quantiphi",
+      "type": "company"
+    },
+    {
+      "name": "radical",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\radical",
+      "type": "company"
+    },
+    {
+      "name": "replit",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\replit",
+      "type": "company"
+    },
+    {
+      "name": "sanofi",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\sanofi",
+      "type": "company"
+    },
+    {
+      "name": "scale",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\scale",
+      "type": "company"
+    },
+    {
+      "name": "snap",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\snap",
+      "type": "company"
+    },
+    {
+      "name": "str",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\str",
+      "type": "company"
+    },
+    {
+      "name": "synthesia",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\synthesia",
+      "type": "company"
+    },
+    {
+      "name": "unity",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\unity",
+      "type": "company"
+    },
+    {
+      "name": "vinai",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\vinai",
+      "type": "company"
+    },
+    {
+      "name": "waabi",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\waabi",
+      "type": "company"
+    },
+    {
+      "name": "wadhwani",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\wadhwani",
+      "type": "company"
+    },
+    {
+      "name": "windsurf",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\windsurf",
+      "type": "company"
+    },
+    {
+      "name": "wnm",
+      "category": "ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai\\wnm",
+      "type": "company"
+    },
+    {
+      "name": ".git",
+      "category": "ai-resume-analyzer",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai-resume-analyzer\\.git",
+      "type": "company"
+    },
+    {
+      "name": "app",
+      "category": "ai-resume-analyzer",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai-resume-analyzer\\app",
+      "type": "company"
+    },
+    {
+      "name": "constants",
+      "category": "ai-resume-analyzer",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai-resume-analyzer\\constants",
+      "type": "company"
+    },
+    {
+      "name": "public",
+      "category": "ai-resume-analyzer",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai-resume-analyzer\\public",
+      "type": "company"
+    },
+    {
+      "name": "types",
+      "category": "ai-resume-analyzer",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\ai-resume-analyzer\\types",
+      "type": "company"
+    },
+    {
+      "name": "appflowy",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\appflowy",
+      "type": "company"
+    },
+    {
+      "name": "apple-security-bounty",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\apple-security-bounty",
+      "type": "company"
+    },
+    {
+      "name": "bountyboard",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\bountyboard",
+      "type": "company"
+    },
+    {
+      "name": "bugcrowd",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\bugcrowd",
+      "type": "company"
+    },
+    {
+      "name": "cobalt",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\cobalt",
+      "type": "company"
+    },
+    {
+      "name": "defcon",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\defcon",
+      "type": "company"
+    },
+    {
+      "name": "expensify",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\expensify",
+      "type": "company"
+    },
+    {
+      "name": "hackenproof",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\hackenproof",
+      "type": "company"
+    },
+    {
+      "name": "hackerone",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\hackerone",
+      "type": "company"
+    },
+    {
+      "name": "immunefi",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\immunefi",
+      "type": "company"
+    },
+    {
+      "name": "intel-bug-bounty",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\intel-bug-bounty",
+      "type": "company"
+    },
+    {
+      "name": "intigriti",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\intigriti",
+      "type": "company"
+    },
+    {
+      "name": "ms-bug-bounty",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\ms-bug-bounty",
+      "type": "company"
+    },
+    {
+      "name": "open-bug-bounty",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\open-bug-bounty",
+      "type": "company"
+    },
+    {
+      "name": "openscale",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\openscale",
+      "type": "company"
+    },
+    {
+      "name": "rudderstack",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\rudderstack",
+      "type": "company"
+    },
+    {
+      "name": "synack",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\synack",
+      "type": "company"
+    },
+    {
+      "name": "trigger.dev",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\trigger.dev",
+      "type": "company"
+    },
+    {
+      "name": "vrp",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\vrp",
+      "type": "company"
+    },
+    {
+      "name": "yeswehack",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\yeswehack",
+      "type": "company"
+    },
+    {
+      "name": "zerocopter",
+      "category": "bounty",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bounty\\zerocopter",
+      "type": "company"
+    },
+    {
+      "name": "chicago-booth",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\chicago-booth",
+      "type": "company"
+    },
+    {
+      "name": "columbia",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\columbia",
+      "type": "company"
+    },
+    {
+      "name": "fms",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\fms",
+      "type": "company"
+    },
+    {
+      "name": "fuqua",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\fuqua",
+      "type": "company"
+    },
+    {
+      "name": "hbs",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\hbs",
+      "type": "company"
+    },
+    {
+      "name": "iese",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\iese",
+      "type": "company"
+    },
+    {
+      "name": "iims",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\iims",
+      "type": "company"
+    },
+    {
+      "name": "imd",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\imd",
+      "type": "company"
+    },
+    {
+      "name": "insead",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\insead",
+      "type": "company"
+    },
+    {
+      "name": "isb",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\isb",
+      "type": "company"
+    },
+    {
+      "name": "jones",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\jones",
+      "type": "company"
+    },
+    {
+      "name": "kelley",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\kelley",
+      "type": "company"
+    },
+    {
+      "name": "kellogg",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\kellogg",
+      "type": "company"
+    },
+    {
+      "name": "lbs",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\lbs",
+      "type": "company"
+    },
+    {
+      "name": "mccombs",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\mccombs",
+      "type": "company"
+    },
+    {
+      "name": "nanyang",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\nanyang",
+      "type": "company"
+    },
+    {
+      "name": "oxford",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\oxford",
+      "type": "company"
+    },
+    {
+      "name": "ross",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\ross",
+      "type": "company"
+    },
+    {
+      "name": "sda-bocconi",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\sda-bocconi",
+      "type": "company"
+    },
+    {
+      "name": "sgbs",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\sgbs",
+      "type": "company"
+    },
+    {
+      "name": "sloan",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\sloan",
+      "type": "company"
+    },
+    {
+      "name": "spjimr",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\spjimr",
+      "type": "company"
+    },
+    {
+      "name": "terry",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\terry",
+      "type": "company"
+    },
+    {
+      "name": "wharton",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\wharton",
+      "type": "company"
+    },
+    {
+      "name": "xlri",
+      "category": "bschools",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\bschools\\xlri",
+      "type": "company"
+    },
+    {
+      "name": "ableton",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ableton",
+      "type": "company"
+    },
+    {
+      "name": "adani",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\adani",
+      "type": "company"
+    },
+    {
+      "name": "airbus",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\airbus",
+      "type": "company"
+    },
+    {
+      "name": "ajnalens",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ajnalens",
+      "type": "company"
+    },
+    {
+      "name": "akai",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\akai",
+      "type": "company"
+    },
+    {
+      "name": "akg",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\akg",
+      "type": "company"
+    },
+    {
+      "name": "alarm.com",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\alarm.com",
+      "type": "company"
+    },
+    {
+      "name": "alphadesign",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\alphadesign",
+      "type": "company"
+    },
+    {
+      "name": "amg",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\amg",
+      "type": "company"
+    },
+    {
+      "name": "amwell",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\amwell",
+      "type": "company"
+    },
+    {
+      "name": "apollo-microsys",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\apollo-microsys",
+      "type": "company"
+    },
+    {
+      "name": "archer",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\archer",
+      "type": "company"
+    },
+    {
+      "name": "aston-martin",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\aston-martin",
+      "type": "company"
+    },
+    {
+      "name": "astra-microwave",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\astra-microwave",
+      "type": "company"
+    },
+    {
+      "name": "audi",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\audi",
+      "type": "company"
+    },
+    {
+      "name": "audio-technicia",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\audio-technicia",
+      "type": "company"
+    },
+    {
+      "name": "bae",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bae",
+      "type": "company"
+    },
+    {
+      "name": "bang-and-olufsen",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bang-and-olufsen",
+      "type": "company"
+    },
+    {
+      "name": "behringer",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\behringer",
+      "type": "company"
+    },
+    {
+      "name": "bharat-forge",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bharat-forge",
+      "type": "company"
+    },
+    {
+      "name": "blue-origin",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\blue-origin",
+      "type": "company"
+    },
+    {
+      "name": "bmw",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bmw",
+      "type": "company"
+    },
+    {
+      "name": "boeing",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\boeing",
+      "type": "company"
+    },
+    {
+      "name": "bombardier",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bombardier",
+      "type": "company"
+    },
+    {
+      "name": "bosch",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bosch",
+      "type": "company"
+    },
+    {
+      "name": "bose",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bose",
+      "type": "company"
+    },
+    {
+      "name": "brother",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\brother",
+      "type": "company"
+    },
+    {
+      "name": "bugatti",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\bugatti",
+      "type": "company"
+    },
+    {
+      "name": "cessna",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\cessna",
+      "type": "company"
+    },
+    {
+      "name": "ciena",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ciena",
+      "type": "company"
+    },
+    {
+      "name": "core-avionics",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\core-avionics",
+      "type": "company"
+    },
+    {
+      "name": "dassault",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\dassault",
+      "type": "company"
+    },
+    {
+      "name": "embraer",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\embraer",
+      "type": "company"
+    },
+    {
+      "name": "ferrari",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ferrari",
+      "type": "company"
+    },
+    {
+      "name": "figure",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\figure",
+      "type": "company"
+    },
+    {
+      "name": "galaxeye",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\galaxeye",
+      "type": "company"
+    },
+    {
+      "name": "gulfstream",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\gulfstream",
+      "type": "company"
+    },
+    {
+      "name": "hologic",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\hologic",
+      "type": "company"
+    },
+    {
+      "name": "ideaforge",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ideaforge",
+      "type": "company"
+    },
+    {
+      "name": "igel",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\igel",
+      "type": "company"
+    },
+    {
+      "name": "image-line",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\image-line",
+      "type": "company"
+    },
+    {
+      "name": "inferigence-quotient",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\inferigence-quotient",
+      "type": "company"
+    },
+    {
+      "name": "jbl",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\jbl",
+      "type": "company"
+    },
+    {
+      "name": "jlr",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\jlr",
+      "type": "company"
+    },
+    {
+      "name": "joby",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\joby",
+      "type": "company"
+    },
+    {
+      "name": "john-deere",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\john-deere",
+      "type": "company"
+    },
+    {
+      "name": "jpl",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\jpl",
+      "type": "company"
+    },
+    {
+      "name": "kalyani",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\kalyani",
+      "type": "company"
+    },
+    {
+      "name": "lamborghini",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\lamborghini",
+      "type": "company"
+    },
+    {
+      "name": "lnt",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\lnt",
+      "type": "company"
+    },
+    {
+      "name": "lockheed",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\lockheed",
+      "type": "company"
+    },
+    {
+      "name": "luxoft",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\luxoft",
+      "type": "company"
+    },
+    {
+      "name": "mahindra",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mahindra",
+      "type": "company"
+    },
+    {
+      "name": "mbrdi",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mbrdi",
+      "type": "company"
+    },
+    {
+      "name": "mclaren",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mclaren",
+      "type": "company"
+    },
+    {
+      "name": "mini",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mini",
+      "type": "company"
+    },
+    {
+      "name": "mitsubishi",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mitsubishi",
+      "type": "company"
+    },
+    {
+      "name": "mku",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\mku",
+      "type": "company"
+    },
+    {
+      "name": "nest-ai",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\nest-ai",
+      "type": "company"
+    },
+    {
+      "name": "newspace",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\newspace",
+      "type": "company"
+    },
+    {
+      "name": "ni",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ni",
+      "type": "company"
+    },
+    {
+      "name": "northrop",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\northrop",
+      "type": "company"
+    },
+    {
+      "name": "nothing",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\nothing",
+      "type": "company"
+    },
+    {
+      "name": "nuro",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\nuro",
+      "type": "company"
+    },
+    {
+      "name": "oneweb",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\oneweb",
+      "type": "company"
+    },
+    {
+      "name": "pagani",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\pagani",
+      "type": "company"
+    },
+    {
+      "name": "pioneer",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\pioneer",
+      "type": "company"
+    },
+    {
+      "name": "presonus",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\presonus",
+      "type": "company"
+    },
+    {
+      "name": "raphe",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\raphe",
+      "type": "company"
+    },
+    {
+      "name": "raytheon",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\raytheon",
+      "type": "company"
+    },
+    {
+      "name": "red-bull",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\red-bull",
+      "type": "company"
+    },
+    {
+      "name": "reliance",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\reliance",
+      "type": "company"
+    },
+    {
+      "name": "rivian",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\rivian",
+      "type": "company"
+    },
+    {
+      "name": "roland",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\roland",
+      "type": "company"
+    },
+    {
+      "name": "rolls-royce",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\rolls-royce",
+      "type": "company"
+    },
+    {
+      "name": "safran",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\safran",
+      "type": "company"
+    },
+    {
+      "name": "sibros",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\sibros",
+      "type": "company"
+    },
+    {
+      "name": "skydio",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\skydio",
+      "type": "company"
+    },
+    {
+      "name": "spacex",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\spacex",
+      "type": "company"
+    },
+    {
+      "name": "squareline",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\squareline",
+      "type": "company"
+    },
+    {
+      "name": "sss",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\sss",
+      "type": "company"
+    },
+    {
+      "name": "tata",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\tata",
+      "type": "company"
+    },
+    {
+      "name": "tejas",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\tejas",
+      "type": "company"
+    },
+    {
+      "name": "tesla",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\tesla",
+      "type": "company"
+    },
+    {
+      "name": "thales",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\thales",
+      "type": "company"
+    },
+    {
+      "name": "tonbo",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\tonbo",
+      "type": "company"
+    },
+    {
+      "name": "ultraviolette",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\ultraviolette",
+      "type": "company"
+    },
+    {
+      "name": "virgin",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\virgin",
+      "type": "company"
+    },
+    {
+      "name": "vivint",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\vivint",
+      "type": "company"
+    },
+    {
+      "name": "volocopter",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\volocopter",
+      "type": "company"
+    },
+    {
+      "name": "volvo",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\volvo",
+      "type": "company"
+    },
+    {
+      "name": "wisk",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\wisk",
+      "type": "company"
+    },
+    {
+      "name": "xpeng",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\xpeng",
+      "type": "company"
+    },
+    {
+      "name": "zen",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\zen",
+      "type": "company"
+    },
+    {
+      "name": "zipline",
+      "category": "embedded",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\embedded\\zipline",
+      "type": "company"
+    },
+    {
+      "name": "akuna",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\akuna",
+      "type": "company"
+    },
+    {
+      "name": "aleutian",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\aleutian",
+      "type": "company"
+    },
+    {
+      "name": "alliancebernstein",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\alliancebernstein",
+      "type": "company"
+    },
+    {
+      "name": "alphagrep",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\alphagrep",
+      "type": "company"
+    },
+    {
+      "name": "amex",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\amex",
+      "type": "company"
+    },
+    {
+      "name": "angel-one",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\angel-one",
+      "type": "company"
+    },
+    {
+      "name": "anz",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\anz",
+      "type": "company"
+    },
+    {
+      "name": "apt",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\apt",
+      "type": "company"
+    },
+    {
+      "name": "arrowstreet",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\arrowstreet",
+      "type": "company"
+    },
+    {
+      "name": "bain",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bain",
+      "type": "company"
+    },
+    {
+      "name": "bankofa",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bankofa",
+      "type": "company"
+    },
+    {
+      "name": "barclays",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\barclays",
+      "type": "company"
+    },
+    {
+      "name": "bcg",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bcg",
+      "type": "company"
+    },
+    {
+      "name": "bedrock",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bedrock",
+      "type": "company"
+    },
+    {
+      "name": "binance",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\binance",
+      "type": "company"
+    },
+    {
+      "name": "blackedge",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\blackedge",
+      "type": "company"
+    },
+    {
+      "name": "blackrock",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\blackrock",
+      "type": "company"
+    },
+    {
+      "name": "blackstone",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\blackstone",
+      "type": "company"
+    },
+    {
+      "name": "bloomberg",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bloomberg",
+      "type": "company"
+    },
+    {
+      "name": "bny",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bny",
+      "type": "company"
+    },
+    {
+      "name": "bny-mellon",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bny-mellon",
+      "type": "company"
+    },
+    {
+      "name": "boa",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\boa",
+      "type": "company"
+    },
+    {
+      "name": "bridgewater",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\bridgewater",
+      "type": "company"
+    },
+    {
+      "name": "capital-one",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\capital-one",
+      "type": "company"
+    },
+    {
+      "name": "centerview",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\centerview",
+      "type": "company"
+    },
+    {
+      "name": "chicago-trading",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\chicago-trading",
+      "type": "company"
+    },
+    {
+      "name": "citadel",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\citadel",
+      "type": "company"
+    },
+    {
+      "name": "citi",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\citi",
+      "type": "company"
+    },
+    {
+      "name": "coinbase",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\coinbase",
+      "type": "company"
+    },
+    {
+      "name": "cred",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\cred",
+      "type": "company"
+    },
+    {
+      "name": "credit-suisse",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\credit-suisse",
+      "type": "company"
+    },
+    {
+      "name": "davinci",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\davinci",
+      "type": "company"
+    },
+    {
+      "name": "deloitte",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\deloitte",
+      "type": "company"
+    },
+    {
+      "name": "deshaw",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\deshaw",
+      "type": "company"
+    },
+    {
+      "name": "deustche-bank",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\deustche-bank",
+      "type": "company"
+    },
+    {
+      "name": "dir",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\dir",
+      "type": "company"
+    },
+    {
+      "name": "dp-world",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\dp-world",
+      "type": "company"
+    },
+    {
+      "name": "drw",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\drw",
+      "type": "company"
+    },
+    {
+      "name": "dun-bradstreet",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\dun-bradstreet",
+      "type": "company"
+    },
+    {
+      "name": "edge-focus",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\edge-focus",
+      "type": "company"
+    },
+    {
+      "name": "evercore",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\evercore",
+      "type": "company"
+    },
+    {
+      "name": "ey",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\ey",
+      "type": "company"
+    },
+    {
+      "name": "fi",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\fi",
+      "type": "company"
+    },
+    {
+      "name": "fidelity",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\fidelity",
+      "type": "company"
+    },
+    {
+      "name": "finiq",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\finiq",
+      "type": "company"
+    },
+    {
+      "name": "five-rings",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\five-rings",
+      "type": "company"
+    },
+    {
+      "name": "ft",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\ft",
+      "type": "company"
+    },
+    {
+      "name": "garda",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\garda",
+      "type": "company"
+    },
+    {
+      "name": "glmx",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\glmx",
+      "type": "company"
+    },
+    {
+      "name": "graviton",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\graviton",
+      "type": "company"
+    },
+    {
+      "name": "greenhill",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\greenhill",
+      "type": "company"
+    },
+    {
+      "name": "groww",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\groww",
+      "type": "company"
+    },
+    {
+      "name": "gs",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\gs",
+      "type": "company"
+    },
+    {
+      "name": "guggenheim",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\guggenheim",
+      "type": "company"
+    },
+    {
+      "name": "houlihan",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\houlihan",
+      "type": "company"
+    },
+    {
+      "name": "hsbc",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\hsbc",
+      "type": "company"
+    },
+    {
+      "name": "hudson-river",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\hudson-river",
+      "type": "company"
+    },
+    {
+      "name": "imc",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\imc",
+      "type": "company"
+    },
+    {
+      "name": "intuit",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\intuit",
+      "type": "company"
+    },
+    {
+      "name": "irage",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\irage",
+      "type": "company"
+    },
+    {
+      "name": "jane-street",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jane-street",
+      "type": "company"
+    },
+    {
+      "name": "jefferies",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jefferies",
+      "type": "company"
+    },
+    {
+      "name": "jll",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jll",
+      "type": "company"
+    },
+    {
+      "name": "jpmc",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jpmc",
+      "type": "company"
+    },
+    {
+      "name": "jump-trading",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jump-trading",
+      "type": "company"
+    },
+    {
+      "name": "jupiter",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\jupiter",
+      "type": "company"
+    },
+    {
+      "name": "kla",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\kla",
+      "type": "company"
+    },
+    {
+      "name": "kotak",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\kotak",
+      "type": "company"
+    },
+    {
+      "name": "kpmg",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\kpmg",
+      "type": "company"
+    },
+    {
+      "name": "lazard",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\lazard",
+      "type": "company"
+    },
+    {
+      "name": "m2p",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\m2p",
+      "type": "company"
+    },
+    {
+      "name": "macquarie",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\macquarie",
+      "type": "company"
+    },
+    {
+      "name": "mastercard",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\mastercard",
+      "type": "company"
+    },
+    {
+      "name": "mathysis",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\mathysis",
+      "type": "company"
+    },
+    {
+      "name": "mckinsey",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\mckinsey",
+      "type": "company"
+    },
+    {
+      "name": "micro-focus",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\micro-focus",
+      "type": "company"
+    },
+    {
+      "name": "millennium",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\millennium",
+      "type": "company"
+    },
+    {
+      "name": "modern-treasury",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\modern-treasury",
+      "type": "company"
+    },
+    {
+      "name": "moelis",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\moelis",
+      "type": "company"
+    },
+    {
+      "name": "moodys",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\moodys",
+      "type": "company"
+    },
+    {
+      "name": "morgan-stanley",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\morgan-stanley",
+      "type": "company"
+    },
+    {
+      "name": "motilal-oswal",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\motilal-oswal",
+      "type": "company"
+    },
+    {
+      "name": "natwest",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\natwest",
+      "type": "company"
+    },
+    {
+      "name": "nksr",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\nksr",
+      "type": "company"
+    },
+    {
+      "name": "old-misson",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\old-misson",
+      "type": "company"
+    },
+    {
+      "name": "optiver",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\optiver",
+      "type": "company"
+    },
+    {
+      "name": "paypal",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\paypal",
+      "type": "company"
+    },
+    {
+      "name": "pdt",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\pdt",
+      "type": "company"
+    },
+    {
+      "name": "perella-winberg",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\perella-winberg",
+      "type": "company"
+    },
+    {
+      "name": "piper-sandier",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\piper-sandier",
+      "type": "company"
+    },
+    {
+      "name": "pjt",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\pjt",
+      "type": "company"
+    },
+    {
+      "name": "pwc",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\pwc",
+      "type": "company"
+    },
+    {
+      "name": "qatalyst",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\qatalyst",
+      "type": "company"
+    },
+    {
+      "name": "qrt",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\qrt",
+      "type": "company"
+    },
+    {
+      "name": "quadeye",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\quadeye",
+      "type": "company"
+    },
+    {
+      "name": "quantbox",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\quantbox",
+      "type": "company"
+    },
+    {
+      "name": "quantiphi",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\quantiphi",
+      "type": "company"
+    },
+    {
+      "name": "quantlab",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\quantlab",
+      "type": "company"
+    },
+    {
+      "name": "radix",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\radix",
+      "type": "company"
+    },
+    {
+      "name": "raine",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\raine",
+      "type": "company"
+    },
+    {
+      "name": "raymond-james",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\raymond-james",
+      "type": "company"
+    },
+    {
+      "name": "rbc",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\rbc",
+      "type": "company"
+    },
+    {
+      "name": "rh",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\rh",
+      "type": "company"
+    },
+    {
+      "name": "rm",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\rm",
+      "type": "company"
+    },
+    {
+      "name": "rockfeller",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\rockfeller",
+      "type": "company"
+    },
+    {
+      "name": "sitel",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\sitel",
+      "type": "company"
+    },
+    {
+      "name": "sodexo",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\sodexo",
+      "type": "company"
+    },
+    {
+      "name": "solomon",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\solomon",
+      "type": "company"
+    },
+    {
+      "name": "squarepoint",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\squarepoint",
+      "type": "company"
+    },
+    {
+      "name": "stripe",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\stripe",
+      "type": "company"
+    },
+    {
+      "name": "susquehanna",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\susquehanna",
+      "type": "company"
+    },
+    {
+      "name": "tgs",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\tgs",
+      "type": "company"
+    },
+    {
+      "name": "tower",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\tower",
+      "type": "company"
+    },
+    {
+      "name": "trexquant",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\trexquant",
+      "type": "company"
+    },
+    {
+      "name": "truist",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\truist",
+      "type": "company"
+    },
+    {
+      "name": "tudor",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\tudor",
+      "type": "company"
+    },
+    {
+      "name": "two-sigma",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\two-sigma",
+      "type": "company"
+    },
+    {
+      "name": "ubs",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\ubs",
+      "type": "company"
+    },
+    {
+      "name": "vanguard",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\vanguard",
+      "type": "company"
+    },
+    {
+      "name": "vatic",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\vatic",
+      "type": "company"
+    },
+    {
+      "name": "verition",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\verition",
+      "type": "company"
+    },
+    {
+      "name": "virtu",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\virtu",
+      "type": "company"
+    },
+    {
+      "name": "visa",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\visa",
+      "type": "company"
+    },
+    {
+      "name": "voleon",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\voleon",
+      "type": "company"
+    },
+    {
+      "name": "wells-fargo",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\wells-fargo",
+      "type": "company"
+    },
+    {
+      "name": "william-blair",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\william-blair",
+      "type": "company"
+    },
+    {
+      "name": "worldquant",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\worldquant",
+      "type": "company"
+    },
+    {
+      "name": "xantium",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\xantium",
+      "type": "company"
+    },
+    {
+      "name": "xtx",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\xtx",
+      "type": "company"
+    },
+    {
+      "name": "zerodha",
+      "category": "finance",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\finance\\zerodha",
+      "type": "company"
+    },
+    {
+      "name": "codeforgovtech - apna",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\codeforgovtech - apna",
+      "type": "company"
+    },
+    {
+      "name": "evoc",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\evoc",
+      "type": "company"
+    },
+    {
+      "name": "fossasia",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\fossasia",
+      "type": "company"
+    },
+    {
+      "name": "gsoc",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\gsoc",
+      "type": "company"
+    },
+    {
+      "name": "gsod",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\gsod",
+      "type": "company"
+    },
+    {
+      "name": "layer5",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\layer5",
+      "type": "company"
+    },
+    {
+      "name": "lfx",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\lfx",
+      "type": "company"
+    },
+    {
+      "name": "mlh",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\mlh",
+      "type": "company"
+    },
+    {
+      "name": "outreachy",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\outreachy",
+      "type": "company"
+    },
+    {
+      "name": "summer-of-bitcoin",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\summer-of-bitcoin",
+      "type": "company"
+    },
+    {
+      "name": "summer-of-haskell",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\summer-of-haskell",
+      "type": "company"
+    },
+    {
+      "name": "summer-of-nix",
+      "category": "foss",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\foss\\summer-of-nix",
+      "type": "company"
+    },
+    {
+      "name": "abb",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\abb",
+      "type": "company"
+    },
+    {
+      "name": "acer",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\acer",
+      "type": "company"
+    },
+    {
+      "name": "ad",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ad",
+      "type": "company"
+    },
+    {
+      "name": "adafruit",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\adafruit",
+      "type": "company"
+    },
+    {
+      "name": "adarsh-ind",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\adarsh-ind",
+      "type": "company"
+    },
+    {
+      "name": "allegro",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\allegro",
+      "type": "company"
+    },
+    {
+      "name": "amazon",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\amazon",
+      "type": "company"
+    },
+    {
+      "name": "amd",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\amd",
+      "type": "company"
+    },
+    {
+      "name": "amphenol",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\amphenol",
+      "type": "company"
+    },
+    {
+      "name": "ansys",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ansys",
+      "type": "company"
+    },
+    {
+      "name": "apple",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\apple",
+      "type": "company"
+    },
+    {
+      "name": "arduino",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\arduino",
+      "type": "company"
+    },
+    {
+      "name": "arete",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\arete",
+      "type": "company"
+    },
+    {
+      "name": "ark",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ark",
+      "type": "company"
+    },
+    {
+      "name": "arm",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\arm",
+      "type": "company"
+    },
+    {
+      "name": "asml",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\asml",
+      "type": "company"
+    },
+    {
+      "name": "asus",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\asus",
+      "type": "company"
+    },
+    {
+      "name": "atnt",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\atnt",
+      "type": "company"
+    },
+    {
+      "name": "bell-labs",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\bell-labs",
+      "type": "company"
+    },
+    {
+      "name": "brane",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\brane",
+      "type": "company"
+    },
+    {
+      "name": "broadcom",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\broadcom",
+      "type": "company"
+    },
+    {
+      "name": "cadence",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\cadence",
+      "type": "company"
+    },
+    {
+      "name": "chargebee",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\chargebee",
+      "type": "company"
+    },
+    {
+      "name": "chargeon",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\chargeon",
+      "type": "company"
+    },
+    {
+      "name": "circle",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\circle",
+      "type": "company"
+    },
+    {
+      "name": "cirrus",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\cirrus",
+      "type": "company"
+    },
+    {
+      "name": "citadel",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\citadel",
+      "type": "company"
+    },
+    {
+      "name": "credo",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\credo",
+      "type": "company"
+    },
+    {
+      "name": "crucial",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\crucial",
+      "type": "company"
+    },
+    {
+      "name": "cruise",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\cruise",
+      "type": "company"
+    },
+    {
+      "name": "cypress",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\cypress",
+      "type": "company"
+    },
+    {
+      "name": "delta",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\delta",
+      "type": "company"
+    },
+    {
+      "name": "deutsche-telekom",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\deutsche-telekom",
+      "type": "company"
+    },
+    {
+      "name": "digikey",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\digikey",
+      "type": "company"
+    },
+    {
+      "name": "draup",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\draup",
+      "type": "company"
+    },
+    {
+      "name": "eaton",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\eaton",
+      "type": "company"
+    },
+    {
+      "name": "element14",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\element14",
+      "type": "company"
+    },
+    {
+      "name": "ericsson",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ericsson",
+      "type": "company"
+    },
+    {
+      "name": "framer",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\framer",
+      "type": "company"
+    },
+    {
+      "name": "ge",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ge",
+      "type": "company"
+    },
+    {
+      "name": "golbalfoundries",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\golbalfoundries",
+      "type": "company"
+    },
+    {
+      "name": "google",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\google",
+      "type": "company"
+    },
+    {
+      "name": "hitachi",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\hitachi",
+      "type": "company"
+    },
+    {
+      "name": "honeywell",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\honeywell",
+      "type": "company"
+    },
+    {
+      "name": "hp",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\hp",
+      "type": "company"
+    },
+    {
+      "name": "huawei",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\huawei",
+      "type": "company"
+    },
+    {
+      "name": "imc",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\imc",
+      "type": "company"
+    },
+    {
+      "name": "infineon",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\infineon",
+      "type": "company"
+    },
+    {
+      "name": "infinera",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\infinera",
+      "type": "company"
+    },
+    {
+      "name": "intel",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\intel",
+      "type": "company"
+    },
+    {
+      "name": "intuitive",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\intuitive",
+      "type": "company"
+    },
+    {
+      "name": "juniper",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\juniper",
+      "type": "company"
+    },
+    {
+      "name": "kirloskar",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\kirloskar",
+      "type": "company"
+    },
+    {
+      "name": "kla",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\kla",
+      "type": "company"
+    },
+    {
+      "name": "lg",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\lg",
+      "type": "company"
+    },
+    {
+      "name": "lightmatter",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\lightmatter",
+      "type": "company"
+    },
+    {
+      "name": "logitech",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\logitech",
+      "type": "company"
+    },
+    {
+      "name": "lyft",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\lyft",
+      "type": "company"
+    },
+    {
+      "name": "macom",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\macom",
+      "type": "company"
+    },
+    {
+      "name": "marvell",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\marvell",
+      "type": "company"
+    },
+    {
+      "name": "maxlinear",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\maxlinear",
+      "type": "company"
+    },
+    {
+      "name": "mediatek",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\mediatek",
+      "type": "company"
+    },
+    {
+      "name": "mentor-graphics",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\mentor-graphics",
+      "type": "company"
+    },
+    {
+      "name": "microchip",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\microchip",
+      "type": "company"
+    },
+    {
+      "name": "micron",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\micron",
+      "type": "company"
+    },
+    {
+      "name": "mikroe",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\mikroe",
+      "type": "company"
+    },
+    {
+      "name": "mouser",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\mouser",
+      "type": "company"
+    },
+    {
+      "name": "New folder",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\New folder",
+      "type": "company"
+    },
+    {
+      "name": "nokia",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\nokia",
+      "type": "company"
+    },
+    {
+      "name": "nordic",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\nordic",
+      "type": "company"
+    },
+    {
+      "name": "nvidia",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\nvidia",
+      "type": "company"
+    },
+    {
+      "name": "nxp",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\nxp",
+      "type": "company"
+    },
+    {
+      "name": "oneplus",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\oneplus",
+      "type": "company"
+    },
+    {
+      "name": "palo-alto",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\palo-alto",
+      "type": "company"
+    },
+    {
+      "name": "panasonic",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\panasonic",
+      "type": "company"
+    },
+    {
+      "name": "proteantecs",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\proteantecs",
+      "type": "company"
+    },
+    {
+      "name": "qorvo",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\qorvo",
+      "type": "company"
+    },
+    {
+      "name": "qpiai",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\qpiai",
+      "type": "company"
+    },
+    {
+      "name": "qualcomm",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\qualcomm",
+      "type": "company"
+    },
+    {
+      "name": "raspi",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\raspi",
+      "type": "company"
+    },
+    {
+      "name": "realtek",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\realtek",
+      "type": "company"
+    },
+    {
+      "name": "renesas",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\renesas",
+      "type": "company"
+    },
+    {
+      "name": "samsung",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\samsung",
+      "type": "company"
+    },
+    {
+      "name": "sandisk",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\sandisk",
+      "type": "company"
+    },
+    {
+      "name": "schlumberger",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\schlumberger",
+      "type": "company"
+    },
+    {
+      "name": "schneider",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\schneider",
+      "type": "company"
+    },
+    {
+      "name": "seagate",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\seagate",
+      "type": "company"
+    },
+    {
+      "name": "seeed",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\seeed",
+      "type": "company"
+    },
+    {
+      "name": "siemens",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\siemens",
+      "type": "company"
+    },
+    {
+      "name": "silicon-labs",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\silicon-labs",
+      "type": "company"
+    },
+    {
+      "name": "skyworks",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\skyworks",
+      "type": "company"
+    },
+    {
+      "name": "sony",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\sony",
+      "type": "company"
+    },
+    {
+      "name": "ssir",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ssir",
+      "type": "company"
+    },
+    {
+      "name": "stm",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\stm",
+      "type": "company"
+    },
+    {
+      "name": "synopsys",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\synopsys",
+      "type": "company"
+    },
+    {
+      "name": "tejas-networks",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\tejas-networks",
+      "type": "company"
+    },
+    {
+      "name": "ti",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ti",
+      "type": "company"
+    },
+    {
+      "name": "toshiba",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\toshiba",
+      "type": "company"
+    },
+    {
+      "name": "travis",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\travis",
+      "type": "company"
+    },
+    {
+      "name": "trydan",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\trydan",
+      "type": "company"
+    },
+    {
+      "name": "tsmc",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\tsmc",
+      "type": "company"
+    },
+    {
+      "name": "ventiva",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\ventiva",
+      "type": "company"
+    },
+    {
+      "name": "vercel",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\vercel",
+      "type": "company"
+    },
+    {
+      "name": "verily",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\verily",
+      "type": "company"
+    },
+    {
+      "name": "verizon",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\verizon",
+      "type": "company"
+    },
+    {
+      "name": "vu",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\vu",
+      "type": "company"
+    },
+    {
+      "name": "waymo",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\waymo",
+      "type": "company"
+    },
+    {
+      "name": "wd",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\wd",
+      "type": "company"
+    },
+    {
+      "name": "webflow",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\webflow",
+      "type": "company"
+    },
+    {
+      "name": "zeku",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\zeku",
+      "type": "company"
+    },
+    {
+      "name": "zephyr",
+      "category": "hardware",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\hardware\\zephyr",
+      "type": "company"
+    },
+    {
+      "name": ".git",
+      "category": "n8n-automation",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-automation\\.git",
+      "type": "company"
+    },
+    {
+      "name": "latex-files",
+      "category": "n8n-automation",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-automation\\latex-files",
+      "type": "company"
+    },
+    {
+      "name": "latex-service",
+      "category": "n8n-automation",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-automation\\latex-service",
+      "type": "company"
+    },
+    {
+      "name": "screenshots",
+      "category": "n8n-automation",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-automation\\screenshots",
+      "type": "company"
+    },
+    {
+      "name": ".devcontainer",
+      "category": "n8n-job-automation-system",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-job-automation-system\\.devcontainer",
+      "type": "company"
+    },
+    {
+      "name": ".git",
+      "category": "n8n-job-automation-system",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-job-automation-system\\.git",
+      "type": "company"
+    },
+    {
+      "name": ".github",
+      "category": "n8n-job-automation-system",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-job-automation-system\\.github",
+      "type": "company"
+    },
+    {
+      "name": "scripts",
+      "category": "n8n-job-automation-system",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\n8n-job-automation-system\\scripts",
+      "type": "company"
+    },
+    {
+      "name": "ada",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ada",
+      "type": "company"
+    },
+    {
+      "name": "adr",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\adr",
+      "type": "company"
+    },
+    {
+      "name": "aei",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\aei",
+      "type": "company"
+    },
+    {
+      "name": "amgen",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\amgen",
+      "type": "company"
+    },
+    {
+      "name": "astar",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\astar",
+      "type": "company"
+    },
+    {
+      "name": "atlantic-council-geotech",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\atlantic-council-geotech",
+      "type": "company"
+    },
+    {
+      "name": "barc",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\barc",
+      "type": "company"
+    },
+    {
+      "name": "bcg-geopolitics",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\bcg-geopolitics",
+      "type": "company"
+    },
+    {
+      "name": "bel",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\bel",
+      "type": "company"
+    },
+    {
+      "name": "bhel",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\bhel",
+      "type": "company"
+    },
+    {
+      "name": "brookings",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\brookings",
+      "type": "company"
+    },
+    {
+      "name": "bruegel",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\bruegel",
+      "type": "company"
+    },
+    {
+      "name": "caidp",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\caidp",
+      "type": "company"
+    },
+    {
+      "name": "caltech",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\caltech",
+      "type": "company"
+    },
+    {
+      "name": "cambridge",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cambridge",
+      "type": "company"
+    },
+    {
+      "name": "canregie-endowment",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\canregie-endowment",
+      "type": "company"
+    },
+    {
+      "name": "ccs",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ccs",
+      "type": "company"
+    },
+    {
+      "name": "cdac",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cdac",
+      "type": "company"
+    },
+    {
+      "name": "cdot",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cdot",
+      "type": "company"
+    },
+    {
+      "name": "cds",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cds",
+      "type": "company"
+    },
+    {
+      "name": "cdt",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cdt",
+      "type": "company"
+    },
+    {
+      "name": "cern",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cern",
+      "type": "company"
+    },
+    {
+      "name": "cfr",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cfr",
+      "type": "company"
+    },
+    {
+      "name": "chalmers",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\chalmers",
+      "type": "company"
+    },
+    {
+      "name": "chatham-house",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\chatham-house",
+      "type": "company"
+    },
+    {
+      "name": "cities-alliance",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cities-alliance",
+      "type": "company"
+    },
+    {
+      "name": "cmu",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cmu",
+      "type": "company"
+    },
+    {
+      "name": "cpp",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cpp",
+      "type": "company"
+    },
+    {
+      "name": "cpr",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cpr",
+      "type": "company"
+    },
+    {
+      "name": "creative-urban-labs",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\creative-urban-labs",
+      "type": "company"
+    },
+    {
+      "name": "cset",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cset",
+      "type": "company"
+    },
+    {
+      "name": "csir",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\csir",
+      "type": "company"
+    },
+    {
+      "name": "csis",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\csis",
+      "type": "company"
+    },
+    {
+      "name": "cstep",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\cstep",
+      "type": "company"
+    },
+    {
+      "name": "ctm-festival",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ctm-festival",
+      "type": "company"
+    },
+    {
+      "name": "curis",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\curis",
+      "type": "company"
+    },
+    {
+      "name": "dor",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\dor",
+      "type": "company"
+    },
+    {
+      "name": "drdo",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\drdo",
+      "type": "company"
+    },
+    {
+      "name": "ecfr",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ecfr",
+      "type": "company"
+    },
+    {
+      "name": "ecole",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ecole",
+      "type": "company"
+    },
+    {
+      "name": "eff",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\eff",
+      "type": "company"
+    },
+    {
+      "name": "epfl",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\epfl",
+      "type": "company"
+    },
+    {
+      "name": "esa",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\esa",
+      "type": "company"
+    },
+    {
+      "name": "eth",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\eth",
+      "type": "company"
+    },
+    {
+      "name": "euroscholars",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\euroscholars",
+      "type": "company"
+    },
+    {
+      "name": "fulbright",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\fulbright",
+      "type": "company"
+    },
+    {
+      "name": "gateway-house",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\gateway-house",
+      "type": "company"
+    },
+    {
+      "name": "georgia",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\georgia",
+      "type": "company"
+    },
+    {
+      "name": "hague-cybersec-program",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\hague-cybersec-program",
+      "type": "company"
+    },
+    {
+      "name": "hal",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\hal",
+      "type": "company"
+    },
+    {
+      "name": "harvard",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\harvard",
+      "type": "company"
+    },
+    {
+      "name": "heritage-foundation",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\heritage-foundation",
+      "type": "company"
+    },
+    {
+      "name": "icl",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\icl",
+      "type": "company"
+    },
+    {
+      "name": "icqa",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\icqa",
+      "type": "company"
+    },
+    {
+      "name": "icrier",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\icrier",
+      "type": "company"
+    },
+    {
+      "name": "idsa",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\idsa",
+      "type": "company"
+    },
+    {
+      "name": "iec",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\iec",
+      "type": "company"
+    },
+    {
+      "name": "ifri",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ifri",
+      "type": "company"
+    },
+    {
+      "name": "ifri-france",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ifri-france",
+      "type": "company"
+    },
+    {
+      "name": "iiitd",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\iiitd",
+      "type": "company"
+    },
+    {
+      "name": "iiith",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\iiith",
+      "type": "company"
+    },
+    {
+      "name": "iisc",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\iisc",
+      "type": "company"
+    },
+    {
+      "name": "iit",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\iit",
+      "type": "company"
+    },
+    {
+      "name": "isec",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\isec",
+      "type": "company"
+    },
+    {
+      "name": "isid",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\isid",
+      "type": "company"
+    },
+    {
+      "name": "isro",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\isro",
+      "type": "company"
+    },
+    {
+      "name": "itif",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\itif",
+      "type": "company"
+    },
+    {
+      "name": "jiia",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\jiia",
+      "type": "company"
+    },
+    {
+      "name": "jpl",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\jpl",
+      "type": "company"
+    },
+    {
+      "name": "lfri",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\lfri",
+      "type": "company"
+    },
+    {
+      "name": "max-planck",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\max-planck",
+      "type": "company"
+    },
+    {
+      "name": "mit",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\mit",
+      "type": "company"
+    },
+    {
+      "name": "nal",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\nal",
+      "type": "company"
+    },
+    {
+      "name": "nasa",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\nasa",
+      "type": "company"
+    },
+    {
+      "name": "ncaer",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ncaer",
+      "type": "company"
+    },
+    {
+      "name": "niti",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\niti",
+      "type": "company"
+    },
+    {
+      "name": "nrwu",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\nrwu",
+      "type": "company"
+    },
+    {
+      "name": "ntro",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ntro",
+      "type": "company"
+    },
+    {
+      "name": "ntu",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ntu",
+      "type": "company"
+    },
+    {
+      "name": "nus",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\nus",
+      "type": "company"
+    },
+    {
+      "name": "orf",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\orf",
+      "type": "company"
+    },
+    {
+      "name": "princeton",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\princeton",
+      "type": "company"
+    },
+    {
+      "name": "rand-corp",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\rand-corp",
+      "type": "company"
+    },
+    {
+      "name": "rise",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\rise",
+      "type": "company"
+    },
+    {
+      "name": "smart-city-innovation-hubs",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\smart-city-innovation-hubs",
+      "type": "company"
+    },
+    {
+      "name": "stanford",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\stanford",
+      "type": "company"
+    },
+    {
+      "name": "surge",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\surge",
+      "type": "company"
+    },
+    {
+      "name": "swp-germany",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\swp-germany",
+      "type": "company"
+    },
+    {
+      "name": "takshashila-institution",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\takshashila-institution",
+      "type": "company"
+    },
+    {
+      "name": "tifr",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\tifr",
+      "type": "company"
+    },
+    {
+      "name": "transnational-institute",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\transnational-institute",
+      "type": "company"
+    },
+    {
+      "name": "tum",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\tum",
+      "type": "company"
+    },
+    {
+      "name": "ucb",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\ucb",
+      "type": "company"
+    },
+    {
+      "name": "uci",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\uci",
+      "type": "company"
+    },
+    {
+      "name": "uiuc",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\uiuc",
+      "type": "company"
+    },
+    {
+      "name": "upenn",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\upenn",
+      "type": "company"
+    },
+    {
+      "name": "urban-equity",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\urban-equity",
+      "type": "company"
+    },
+    {
+      "name": "urop",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\urop",
+      "type": "company"
+    },
+    {
+      "name": "yale",
+      "category": "research-govt",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\research-govt\\yale",
+      "type": "company"
+    },
+    {
+      "name": "aarti-ind",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\aarti-ind",
+      "type": "company"
+    },
+    {
+      "name": "abc",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\abc",
+      "type": "company"
+    },
+    {
+      "name": "accenture",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\accenture",
+      "type": "company"
+    },
+    {
+      "name": "acho",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\acho",
+      "type": "company"
+    },
+    {
+      "name": "ada",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ada",
+      "type": "company"
+    },
+    {
+      "name": "adobe",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\adobe",
+      "type": "company"
+    },
+    {
+      "name": "aeries",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\aeries",
+      "type": "company"
+    },
+    {
+      "name": "affirm",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\affirm",
+      "type": "company"
+    },
+    {
+      "name": "agoda",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\agoda",
+      "type": "company"
+    },
+    {
+      "name": "ai-palette",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ai-palette",
+      "type": "company"
+    },
+    {
+      "name": "airbnb",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\airbnb",
+      "type": "company"
+    },
+    {
+      "name": "airtable",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\airtable",
+      "type": "company"
+    },
+    {
+      "name": "airtel",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\airtel",
+      "type": "company"
+    },
+    {
+      "name": "akamai",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\akamai",
+      "type": "company"
+    },
+    {
+      "name": "alibaba",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\alibaba",
+      "type": "company"
+    },
+    {
+      "name": "alteryx",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\alteryx",
+      "type": "company"
+    },
+    {
+      "name": "altimetrik",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\altimetrik",
+      "type": "company"
+    },
+    {
+      "name": "altium",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\altium",
+      "type": "company"
+    },
+    {
+      "name": "amazon",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\amazon",
+      "type": "company"
+    },
+    {
+      "name": "anakin",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\anakin",
+      "type": "company"
+    },
+    {
+      "name": "anduril-ind",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\anduril-ind",
+      "type": "company"
+    },
+    {
+      "name": "ansys",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ansys",
+      "type": "company"
+    },
+    {
+      "name": "apache",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\apache",
+      "type": "company"
+    },
+    {
+      "name": "apixio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\apixio",
+      "type": "company"
+    },
+    {
+      "name": "apollo-io",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\apollo-io",
+      "type": "company"
+    },
+    {
+      "name": "appdynamics",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\appdynamics",
+      "type": "company"
+    },
+    {
+      "name": "apple",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\apple",
+      "type": "company"
+    },
+    {
+      "name": "applied-intuition",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\applied-intuition",
+      "type": "company"
+    },
+    {
+      "name": "applied-materials",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\applied-materials",
+      "type": "company"
+    },
+    {
+      "name": "applovin",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\applovin",
+      "type": "company"
+    },
+    {
+      "name": "arcesium",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\arcesium",
+      "type": "company"
+    },
+    {
+      "name": "arcgis",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\arcgis",
+      "type": "company"
+    },
+    {
+      "name": "arctic-wolf",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\arctic-wolf",
+      "type": "company"
+    },
+    {
+      "name": "arduino",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\arduino",
+      "type": "company"
+    },
+    {
+      "name": "arista",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\arista",
+      "type": "company"
+    },
+    {
+      "name": "asana",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\asana",
+      "type": "company"
+    },
+    {
+      "name": "atlassian",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\atlassian",
+      "type": "company"
+    },
+    {
+      "name": "audible",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\audible",
+      "type": "company"
+    },
+    {
+      "name": "augnito",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\augnito",
+      "type": "company"
+    },
+    {
+      "name": "aurora",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\aurora",
+      "type": "company"
+    },
+    {
+      "name": "autodesk",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\autodesk",
+      "type": "company"
+    },
+    {
+      "name": "avalara",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\avalara",
+      "type": "company"
+    },
+    {
+      "name": "axure",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\axure",
+      "type": "company"
+    },
+    {
+      "name": "balsamiq",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\balsamiq",
+      "type": "company"
+    },
+    {
+      "name": "bdl",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bdl",
+      "type": "company"
+    },
+    {
+      "name": "bel",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bel",
+      "type": "company"
+    },
+    {
+      "name": "birla",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\birla",
+      "type": "company"
+    },
+    {
+      "name": "bishop-fox",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bishop-fox",
+      "type": "company"
+    },
+    {
+      "name": "bitgo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bitgo",
+      "type": "company"
+    },
+    {
+      "name": "biunekkl",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\biunekkl",
+      "type": "company"
+    },
+    {
+      "name": "blackmagic-design",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\blackmagic-design",
+      "type": "company"
+    },
+    {
+      "name": "blend",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\blend",
+      "type": "company"
+    },
+    {
+      "name": "blender",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\blender",
+      "type": "company"
+    },
+    {
+      "name": "blinkit",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\blinkit",
+      "type": "company"
+    },
+    {
+      "name": "blizzard",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\blizzard",
+      "type": "company"
+    },
+    {
+      "name": "block",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\block",
+      "type": "company"
+    },
+    {
+      "name": "bloomreach",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bloomreach",
+      "type": "company"
+    },
+    {
+      "name": "bluestacks",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bluestacks",
+      "type": "company"
+    },
+    {
+      "name": "bluestone",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bluestone",
+      "type": "company"
+    },
+    {
+      "name": "bolt",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bolt",
+      "type": "company"
+    },
+    {
+      "name": "brane",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\brane",
+      "type": "company"
+    },
+    {
+      "name": "brek",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\brek",
+      "type": "company"
+    },
+    {
+      "name": "brex",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\brex",
+      "type": "company"
+    },
+    {
+      "name": "bureau",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bureau",
+      "type": "company"
+    },
+    {
+      "name": "bytedance",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\bytedance",
+      "type": "company"
+    },
+    {
+      "name": "caci",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\caci",
+      "type": "company"
+    },
+    {
+      "name": "canonical",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\canonical",
+      "type": "company"
+    },
+    {
+      "name": "canva",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\canva",
+      "type": "company"
+    },
+    {
+      "name": "carta",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\carta",
+      "type": "company"
+    },
+    {
+      "name": "caterpillar",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\caterpillar",
+      "type": "company"
+    },
+    {
+      "name": "celonis",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\celonis",
+      "type": "company"
+    },
+    {
+      "name": "cerebras-systems",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cerebras-systems",
+      "type": "company"
+    },
+    {
+      "name": "check-point",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\check-point",
+      "type": "company"
+    },
+    {
+      "name": "cisco",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cisco",
+      "type": "company"
+    },
+    {
+      "name": "cloudflare",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cloudflare",
+      "type": "company"
+    },
+    {
+      "name": "clumio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\clumio",
+      "type": "company"
+    },
+    {
+      "name": "coackroach-labs",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\coackroach-labs",
+      "type": "company"
+    },
+    {
+      "name": "codenation",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\codenation",
+      "type": "company"
+    },
+    {
+      "name": "cohesity",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cohesity",
+      "type": "company"
+    },
+    {
+      "name": "compass",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\compass",
+      "type": "company"
+    },
+    {
+      "name": "confluent",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\confluent",
+      "type": "company"
+    },
+    {
+      "name": "continental",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\continental",
+      "type": "company"
+    },
+    {
+      "name": "coreweave",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\coreweave",
+      "type": "company"
+    },
+    {
+      "name": "coupa",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\coupa",
+      "type": "company"
+    },
+    {
+      "name": "coupang",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\coupang",
+      "type": "company"
+    },
+    {
+      "name": "couture",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\couture",
+      "type": "company"
+    },
+    {
+      "name": "cred",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cred",
+      "type": "company"
+    },
+    {
+      "name": "credit-karma",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\credit-karma",
+      "type": "company"
+    },
+    {
+      "name": "crop-systems",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\crop-systems",
+      "type": "company"
+    },
+    {
+      "name": "cure-fit",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\cure-fit",
+      "type": "company"
+    },
+    {
+      "name": "dassault",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dassault",
+      "type": "company"
+    },
+    {
+      "name": "databricks",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\databricks",
+      "type": "company"
+    },
+    {
+      "name": "datadog",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\datadog",
+      "type": "company"
+    },
+    {
+      "name": "datavant",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\datavant",
+      "type": "company"
+    },
+    {
+      "name": "deepsource",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\deepsource",
+      "type": "company"
+    },
+    {
+      "name": "dehaat",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dehaat",
+      "type": "company"
+    },
+    {
+      "name": "devrev",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\devrev",
+      "type": "company"
+    },
+    {
+      "name": "digicert",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\digicert",
+      "type": "company"
+    },
+    {
+      "name": "directi",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\directi",
+      "type": "company"
+    },
+    {
+      "name": "discord",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\discord",
+      "type": "company"
+    },
+    {
+      "name": "disney-hotstar",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\disney-hotstar",
+      "type": "company"
+    },
+    {
+      "name": "docker",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\docker",
+      "type": "company"
+    },
+    {
+      "name": "docusign",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\docusign",
+      "type": "company"
+    },
+    {
+      "name": "doordash",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\doordash",
+      "type": "company"
+    },
+    {
+      "name": "dp-world",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dp-world",
+      "type": "company"
+    },
+    {
+      "name": "drdo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\drdo",
+      "type": "company"
+    },
+    {
+      "name": "dream11",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dream11",
+      "type": "company"
+    },
+    {
+      "name": "dremio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dremio",
+      "type": "company"
+    },
+    {
+      "name": "drop",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\drop",
+      "type": "company"
+    },
+    {
+      "name": "dropbox",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dropbox",
+      "type": "company"
+    },
+    {
+      "name": "dstillery",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dstillery",
+      "type": "company"
+    },
+    {
+      "name": "dtcc",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dtcc",
+      "type": "company"
+    },
+    {
+      "name": "dukaan",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dukaan",
+      "type": "company"
+    },
+    {
+      "name": "dunzo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\dunzo",
+      "type": "company"
+    },
+    {
+      "name": "duolingo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\duolingo",
+      "type": "company"
+    },
+    {
+      "name": "ea",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ea",
+      "type": "company"
+    },
+    {
+      "name": "ebay",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ebay",
+      "type": "company"
+    },
+    {
+      "name": "edfora",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\edfora",
+      "type": "company"
+    },
+    {
+      "name": "eduspark",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\eduspark",
+      "type": "company"
+    },
+    {
+      "name": "eightfold",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\eightfold",
+      "type": "company"
+    },
+    {
+      "name": "eoraa",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\eoraa",
+      "type": "company"
+    },
+    {
+      "name": "epam-systems",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\epam-systems",
+      "type": "company"
+    },
+    {
+      "name": "ethos",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ethos",
+      "type": "company"
+    },
+    {
+      "name": "expedia",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\expedia",
+      "type": "company"
+    },
+    {
+      "name": "ezest",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ezest",
+      "type": "company"
+    },
+    {
+      "name": "fampay",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\fampay",
+      "type": "company"
+    },
+    {
+      "name": "felxport",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\felxport",
+      "type": "company"
+    },
+    {
+      "name": "figma",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\figma",
+      "type": "company"
+    },
+    {
+      "name": "fivetran",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\fivetran",
+      "type": "company"
+    },
+    {
+      "name": "flexport",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\flexport",
+      "type": "company"
+    },
+    {
+      "name": "flipkart",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\flipkart",
+      "type": "company"
+    },
+    {
+      "name": "flowserve",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\flowserve",
+      "type": "company"
+    },
+    {
+      "name": "fractal",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\fractal",
+      "type": "company"
+    },
+    {
+      "name": "freshworks",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\freshworks",
+      "type": "company"
+    },
+    {
+      "name": "fungible",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\fungible",
+      "type": "company"
+    },
+    {
+      "name": "garmin",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\garmin",
+      "type": "company"
+    },
+    {
+      "name": "gbh",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\gbh",
+      "type": "company"
+    },
+    {
+      "name": "gem",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\gem",
+      "type": "company"
+    },
+    {
+      "name": "github",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\github",
+      "type": "company"
+    },
+    {
+      "name": "glassdoor",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\glassdoor",
+      "type": "company"
+    },
+    {
+      "name": "glean",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\glean",
+      "type": "company"
+    },
+    {
+      "name": "globallogic",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\globallogic",
+      "type": "company"
+    },
+    {
+      "name": "gojek",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\gojek",
+      "type": "company"
+    },
+    {
+      "name": "google",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\google",
+      "type": "company"
+    },
+    {
+      "name": "greenhouse",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\greenhouse",
+      "type": "company"
+    },
+    {
+      "name": "greenlight",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\greenlight",
+      "type": "company"
+    },
+    {
+      "name": "groupon",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\groupon",
+      "type": "company"
+    },
+    {
+      "name": "gusto",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\gusto",
+      "type": "company"
+    },
+    {
+      "name": "hal",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hal",
+      "type": "company"
+    },
+    {
+      "name": "harmony",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\harmony",
+      "type": "company"
+    },
+    {
+      "name": "harness",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\harness",
+      "type": "company"
+    },
+    {
+      "name": "headout",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\headout",
+      "type": "company"
+    },
+    {
+      "name": "hevo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hevo",
+      "type": "company"
+    },
+    {
+      "name": "hightouch",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hightouch",
+      "type": "company"
+    },
+    {
+      "name": "hike",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hike",
+      "type": "company"
+    },
+    {
+      "name": "hilabs",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hilabs",
+      "type": "company"
+    },
+    {
+      "name": "hive",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hive",
+      "type": "company"
+    },
+    {
+      "name": "hql",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hql",
+      "type": "company"
+    },
+    {
+      "name": "hubspot",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hubspot",
+      "type": "company"
+    },
+    {
+      "name": "hulu",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\hulu",
+      "type": "company"
+    },
+    {
+      "name": "ibm",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ibm",
+      "type": "company"
+    },
+    {
+      "name": "imc",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\imc",
+      "type": "company"
+    },
+    {
+      "name": "indeed",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\indeed",
+      "type": "company"
+    },
+    {
+      "name": "infinitylabs",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\infinitylabs",
+      "type": "company"
+    },
+    {
+      "name": "infracloud",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\infracloud",
+      "type": "company"
+    },
+    {
+      "name": "inmobi",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\inmobi",
+      "type": "company"
+    },
+    {
+      "name": "innominds",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\innominds",
+      "type": "company"
+    },
+    {
+      "name": "instabase",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\instabase",
+      "type": "company"
+    },
+    {
+      "name": "instacart",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\instacart",
+      "type": "company"
+    },
+    {
+      "name": "intellect",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\intellect",
+      "type": "company"
+    },
+    {
+      "name": "intuit",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\intuit",
+      "type": "company"
+    },
+    {
+      "name": "invision",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\invision",
+      "type": "company"
+    },
+    {
+      "name": "ironclad",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ironclad",
+      "type": "company"
+    },
+    {
+      "name": "ivanti",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ivanti",
+      "type": "company"
+    },
+    {
+      "name": "jio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\jio",
+      "type": "company"
+    },
+    {
+      "name": "jll",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\jll",
+      "type": "company"
+    },
+    {
+      "name": "juspay",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\juspay",
+      "type": "company"
+    },
+    {
+      "name": "kensho",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\kensho",
+      "type": "company"
+    },
+    {
+      "name": "kikoff",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\kikoff",
+      "type": "company"
+    },
+    {
+      "name": "krista",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\krista",
+      "type": "company"
+    },
+    {
+      "name": "kubernetes",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\kubernetes",
+      "type": "company"
+    },
+    {
+      "name": "lacework",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lacework",
+      "type": "company"
+    },
+    {
+      "name": "lemongrass",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lemongrass",
+      "type": "company"
+    },
+    {
+      "name": "lg-ads",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lg-ads",
+      "type": "company"
+    },
+    {
+      "name": "linkedin",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\linkedin",
+      "type": "company"
+    },
+    {
+      "name": "liveramp",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\liveramp",
+      "type": "company"
+    },
+    {
+      "name": "lob",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lob",
+      "type": "company"
+    },
+    {
+      "name": "loom",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\loom",
+      "type": "company"
+    },
+    {
+      "name": "lumen",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lumen",
+      "type": "company"
+    },
+    {
+      "name": "lyft",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\lyft",
+      "type": "company"
+    },
+    {
+      "name": "makemytrip",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\makemytrip",
+      "type": "company"
+    },
+    {
+      "name": "mappa",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mappa",
+      "type": "company"
+    },
+    {
+      "name": "maruti-techlabs",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\maruti-techlabs",
+      "type": "company"
+    },
+    {
+      "name": "mathworks",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mathworks",
+      "type": "company"
+    },
+    {
+      "name": "mattermost",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mattermost",
+      "type": "company"
+    },
+    {
+      "name": "media-net",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\media-net",
+      "type": "company"
+    },
+    {
+      "name": "meesho",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\meesho",
+      "type": "company"
+    },
+    {
+      "name": "merapashu360",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\merapashu360",
+      "type": "company"
+    },
+    {
+      "name": "meta",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\meta",
+      "type": "company"
+    },
+    {
+      "name": "microsoft",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\microsoft",
+      "type": "company"
+    },
+    {
+      "name": "milan",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\milan",
+      "type": "company"
+    },
+    {
+      "name": "mindtickle",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mindtickle",
+      "type": "company"
+    },
+    {
+      "name": "modern-treasury",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\modern-treasury",
+      "type": "company"
+    },
+    {
+      "name": "monarch-tractor",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\monarch-tractor",
+      "type": "company"
+    },
+    {
+      "name": "money-view",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\money-view",
+      "type": "company"
+    },
+    {
+      "name": "mongodb",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mongodb",
+      "type": "company"
+    },
+    {
+      "name": "more-retail",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\more-retail",
+      "type": "company"
+    },
+    {
+      "name": "motional",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\motional",
+      "type": "company"
+    },
+    {
+      "name": "motorq",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\motorq",
+      "type": "company"
+    },
+    {
+      "name": "mykaarma",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\mykaarma",
+      "type": "company"
+    },
+    {
+      "name": "myntra",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\myntra",
+      "type": "company"
+    },
+    {
+      "name": "nal",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nal",
+      "type": "company"
+    },
+    {
+      "name": "naspers",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\naspers",
+      "type": "company"
+    },
+    {
+      "name": "navi",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\navi",
+      "type": "company"
+    },
+    {
+      "name": "netflix",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\netflix",
+      "type": "company"
+    },
+    {
+      "name": "netradyne",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\netradyne",
+      "type": "company"
+    },
+    {
+      "name": "netskope",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\netskope",
+      "type": "company"
+    },
+    {
+      "name": "nexmo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nexmo",
+      "type": "company"
+    },
+    {
+      "name": "nike",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nike",
+      "type": "company"
+    },
+    {
+      "name": "nirvana",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nirvana",
+      "type": "company"
+    },
+    {
+      "name": "notion",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\notion",
+      "type": "company"
+    },
+    {
+      "name": "nuro",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nuro",
+      "type": "company"
+    },
+    {
+      "name": "nutanix",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nutanix",
+      "type": "company"
+    },
+    {
+      "name": "nykaa",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\nykaa",
+      "type": "company"
+    },
+    {
+      "name": "ofbusiness",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ofbusiness",
+      "type": "company"
+    },
+    {
+      "name": "offensive-security",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\offensive-security",
+      "type": "company"
+    },
+    {
+      "name": "okta",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\okta",
+      "type": "company"
+    },
+    {
+      "name": "ola",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ola",
+      "type": "company"
+    },
+    {
+      "name": "ongc",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ongc",
+      "type": "company"
+    },
+    {
+      "name": "onlyfans",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\onlyfans",
+      "type": "company"
+    },
+    {
+      "name": "optiver",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\optiver",
+      "type": "company"
+    },
+    {
+      "name": "optumin",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\optumin",
+      "type": "company"
+    },
+    {
+      "name": "oracle",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\oracle",
+      "type": "company"
+    },
+    {
+      "name": "oyo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\oyo",
+      "type": "company"
+    },
+    {
+      "name": "palantir",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\palantir",
+      "type": "company"
+    },
+    {
+      "name": "palo-alto-albs",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\palo-alto-albs",
+      "type": "company"
+    },
+    {
+      "name": "papaya",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\papaya",
+      "type": "company"
+    },
+    {
+      "name": "paypal",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\paypal",
+      "type": "company"
+    },
+    {
+      "name": "paytm",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\paytm",
+      "type": "company"
+    },
+    {
+      "name": "phonepe",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\phonepe",
+      "type": "company"
+    },
+    {
+      "name": "picsart",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\picsart",
+      "type": "company"
+    },
+    {
+      "name": "pinterest",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\pinterest",
+      "type": "company"
+    },
+    {
+      "name": "plaid",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\plaid",
+      "type": "company"
+    },
+    {
+      "name": "plume",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\plume",
+      "type": "company"
+    },
+    {
+      "name": "postman",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\postman",
+      "type": "company"
+    },
+    {
+      "name": "project44",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\project44",
+      "type": "company"
+    },
+    {
+      "name": "propelld",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\propelld",
+      "type": "company"
+    },
+    {
+      "name": "prophecy",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\prophecy",
+      "type": "company"
+    },
+    {
+      "name": "proto",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\proto",
+      "type": "company"
+    },
+    {
+      "name": "providence",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\providence",
+      "type": "company"
+    },
+    {
+      "name": "publicis-sapient",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\publicis-sapient",
+      "type": "company"
+    },
+    {
+      "name": "pure-storage",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\pure-storage",
+      "type": "company"
+    },
+    {
+      "name": "qgis",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\qgis",
+      "type": "company"
+    },
+    {
+      "name": "qualtrics",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\qualtrics",
+      "type": "company"
+    },
+    {
+      "name": "quess",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\quess",
+      "type": "company"
+    },
+    {
+      "name": "quora",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\quora",
+      "type": "company"
+    },
+    {
+      "name": "ramp",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ramp",
+      "type": "company"
+    },
+    {
+      "name": "razorpay",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\razorpay",
+      "type": "company"
+    },
+    {
+      "name": "reddit",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\reddit",
+      "type": "company"
+    },
+    {
+      "name": "redhat",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\redhat",
+      "type": "company"
+    },
+    {
+      "name": "reltio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\reltio",
+      "type": "company"
+    },
+    {
+      "name": "retool",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\retool",
+      "type": "company"
+    },
+    {
+      "name": "ringcentral",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ringcentral",
+      "type": "company"
+    },
+    {
+      "name": "rippling",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\rippling",
+      "type": "company"
+    },
+    {
+      "name": "robinhood",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\robinhood",
+      "type": "company"
+    },
+    {
+      "name": "roblox",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\roblox",
+      "type": "company"
+    },
+    {
+      "name": "rokt",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\rokt",
+      "type": "company"
+    },
+    {
+      "name": "roku",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\roku",
+      "type": "company"
+    },
+    {
+      "name": "rubrik",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\rubrik",
+      "type": "company"
+    },
+    {
+      "name": "rupeek",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\rupeek",
+      "type": "company"
+    },
+    {
+      "name": "sada",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sada",
+      "type": "company"
+    },
+    {
+      "name": "sage-intact",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sage-intact",
+      "type": "company"
+    },
+    {
+      "name": "salesforce",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\salesforce",
+      "type": "company"
+    },
+    {
+      "name": "samsara",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\samsara",
+      "type": "company"
+    },
+    {
+      "name": "sap",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sap",
+      "type": "company"
+    },
+    {
+      "name": "schrodinger",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\schrodinger",
+      "type": "company"
+    },
+    {
+      "name": "searchsentences",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\searchsentences",
+      "type": "company"
+    },
+    {
+      "name": "sentinelone",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sentinelone",
+      "type": "company"
+    },
+    {
+      "name": "serket",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\serket",
+      "type": "company"
+    },
+    {
+      "name": "servicenow",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\servicenow",
+      "type": "company"
+    },
+    {
+      "name": "sharechat",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sharechat",
+      "type": "company"
+    },
+    {
+      "name": "silver-lake",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\silver-lake",
+      "type": "company"
+    },
+    {
+      "name": "sitel",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sitel",
+      "type": "company"
+    },
+    {
+      "name": "sketch",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sketch",
+      "type": "company"
+    },
+    {
+      "name": "slack",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\slack",
+      "type": "company"
+    },
+    {
+      "name": "slice",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\slice",
+      "type": "company"
+    },
+    {
+      "name": "smartsheet",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\smartsheet",
+      "type": "company"
+    },
+    {
+      "name": "snap",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\snap",
+      "type": "company"
+    },
+    {
+      "name": "snowflake",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\snowflake",
+      "type": "company"
+    },
+    {
+      "name": "societe-generale",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\societe-generale",
+      "type": "company"
+    },
+    {
+      "name": "splunk",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\splunk",
+      "type": "company"
+    },
+    {
+      "name": "spotify",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\spotify",
+      "type": "company"
+    },
+    {
+      "name": "sprinklr",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\sprinklr",
+      "type": "company"
+    },
+    {
+      "name": "startups.com",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\startups.com",
+      "type": "company"
+    },
+    {
+      "name": "stratree",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\stratree",
+      "type": "company"
+    },
+    {
+      "name": "stubhub",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\stubhub",
+      "type": "company"
+    },
+    {
+      "name": "suse",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\suse",
+      "type": "company"
+    },
+    {
+      "name": "swiggy",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\swiggy",
+      "type": "company"
+    },
+    {
+      "name": "synology",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\synology",
+      "type": "company"
+    },
+    {
+      "name": "tableau",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tableau",
+      "type": "company"
+    },
+    {
+      "name": "tas",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tas",
+      "type": "company"
+    },
+    {
+      "name": "tata",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tata",
+      "type": "company"
+    },
+    {
+      "name": "techmojo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\techmojo",
+      "type": "company"
+    },
+    {
+      "name": "tecton",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tecton",
+      "type": "company"
+    },
+    {
+      "name": "tekion",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tekion",
+      "type": "company"
+    },
+    {
+      "name": "testlio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\testlio",
+      "type": "company"
+    },
+    {
+      "name": "the-home-depot",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\the-home-depot",
+      "type": "company"
+    },
+    {
+      "name": "thoughtspot",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\thoughtspot",
+      "type": "company"
+    },
+    {
+      "name": "toddle",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\toddle",
+      "type": "company"
+    },
+    {
+      "name": "tomtom",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tomtom",
+      "type": "company"
+    },
+    {
+      "name": "trane",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\trane",
+      "type": "company"
+    },
+    {
+      "name": "trilogy",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\trilogy",
+      "type": "company"
+    },
+    {
+      "name": "true-sparrow",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\true-sparrow",
+      "type": "company"
+    },
+    {
+      "name": "tumblr",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tumblr",
+      "type": "company"
+    },
+    {
+      "name": "turing",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\turing",
+      "type": "company"
+    },
+    {
+      "name": "turvo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\turvo",
+      "type": "company"
+    },
+    {
+      "name": "tusimple",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\tusimple",
+      "type": "company"
+    },
+    {
+      "name": "twilio",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\twilio",
+      "type": "company"
+    },
+    {
+      "name": "twitch",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\twitch",
+      "type": "company"
+    },
+    {
+      "name": "twitter",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\twitter",
+      "type": "company"
+    },
+    {
+      "name": "uber",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\uber",
+      "type": "company"
+    },
+    {
+      "name": "ubisoft",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\ubisoft",
+      "type": "company"
+    },
+    {
+      "name": "udaan",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\udaan",
+      "type": "company"
+    },
+    {
+      "name": "uipath",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\uipath",
+      "type": "company"
+    },
+    {
+      "name": "unacademy",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\unacademy",
+      "type": "company"
+    },
+    {
+      "name": "unilever",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\unilever",
+      "type": "company"
+    },
+    {
+      "name": "upstart",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\upstart",
+      "type": "company"
+    },
+    {
+      "name": "urban",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\urban",
+      "type": "company"
+    },
+    {
+      "name": "vanta",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\vanta",
+      "type": "company"
+    },
+    {
+      "name": "vercel",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\vercel",
+      "type": "company"
+    },
+    {
+      "name": "verily",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\verily",
+      "type": "company"
+    },
+    {
+      "name": "verkada",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\verkada",
+      "type": "company"
+    },
+    {
+      "name": "vmock",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\vmock",
+      "type": "company"
+    },
+    {
+      "name": "vmware",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\vmware",
+      "type": "company"
+    },
+    {
+      "name": "walmart",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\walmart",
+      "type": "company"
+    },
+    {
+      "name": "wattpad",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\wattpad",
+      "type": "company"
+    },
+    {
+      "name": "wayfair",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\wayfair",
+      "type": "company"
+    },
+    {
+      "name": "wepay",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\wepay",
+      "type": "company"
+    },
+    {
+      "name": "wintermute",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\wintermute",
+      "type": "company"
+    },
+    {
+      "name": "winzo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\winzo",
+      "type": "company"
+    },
+    {
+      "name": "wish",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\wish",
+      "type": "company"
+    },
+    {
+      "name": "workday",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\workday",
+      "type": "company"
+    },
+    {
+      "name": "yahoo",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\yahoo",
+      "type": "company"
+    },
+    {
+      "name": "yelp",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\yelp",
+      "type": "company"
+    },
+    {
+      "name": "zeta",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\zeta",
+      "type": "company"
+    },
+    {
+      "name": "zoho",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\zoho",
+      "type": "company"
+    },
+    {
+      "name": "zomato",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\zomato",
+      "type": "company"
+    },
+    {
+      "name": "zomentum",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\zomentum",
+      "type": "company"
+    },
+    {
+      "name": "zscaler",
+      "category": "software",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\software\\zscaler",
+      "type": "company"
+    },
+    {
+      "name": "Include",
+      "category": "venv",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\venv\\Include",
+      "type": "company"
+    },
+    {
+      "name": "Lib",
+      "category": "venv",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\venv\\Lib",
+      "type": "company"
+    },
+    {
+      "name": "Scripts",
+      "category": "venv",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\venv\\Scripts",
+      "type": "company"
+    },
+    {
+      "name": "share",
+      "category": "venv",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\venv\\share",
+      "type": "company"
+    }
+  ],
+  "platforms": [
+    {
+      "name": "apna",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\apna",
+      "type": "platform"
+    },
+    {
+      "name": "arbeitnow",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\arbeitnow",
+      "type": "platform"
+    },
+    {
+      "name": "arc-dev",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\arc-dev",
+      "type": "platform"
+    },
+    {
+      "name": "authentic-jobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\authentic-jobs",
+      "type": "platform"
+    },
+    {
+      "name": "awwards",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\awwards",
+      "type": "platform"
+    },
+    {
+      "name": "built-in",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\built-in",
+      "type": "platform"
+    },
+    {
+      "name": "cloud-devs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\cloud-devs",
+      "type": "platform"
+    },
+    {
+      "name": "codesignal",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\codesignal",
+      "type": "platform"
+    },
+    {
+      "name": "cord",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\cord",
+      "type": "platform"
+    },
+    {
+      "name": "crunchboard",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\crunchboard",
+      "type": "platform"
+    },
+    {
+      "name": "deccan-ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\deccan-ai",
+      "type": "platform"
+    },
+    {
+      "name": "dice",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\dice",
+      "type": "platform"
+    },
+    {
+      "name": "dynamite",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\dynamite",
+      "type": "platform"
+    },
+    {
+      "name": "erasmus",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\erasmus",
+      "type": "platform"
+    },
+    {
+      "name": "euroengineerjobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\euroengineerjobs",
+      "type": "platform"
+    },
+    {
+      "name": "european-tech-recruit",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\european-tech-recruit",
+      "type": "platform"
+    },
+    {
+      "name": "eurotechjobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\eurotechjobs",
+      "type": "platform"
+    },
+    {
+      "name": "flexjobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\flexjobs",
+      "type": "platform"
+    },
+    {
+      "name": "gaper",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\gaper",
+      "type": "platform"
+    },
+    {
+      "name": "glassdoor",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\glassdoor",
+      "type": "platform"
+    },
+    {
+      "name": "hackerearth",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\hackerearth",
+      "type": "platform"
+    },
+    {
+      "name": "hackerrank",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\hackerrank",
+      "type": "platform"
+    },
+    {
+      "name": "hired",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\hired",
+      "type": "platform"
+    },
+    {
+      "name": "honeypot",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\honeypot",
+      "type": "platform"
+    },
+    {
+      "name": "iaeste",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\iaeste",
+      "type": "platform"
+    },
+    {
+      "name": "ic-resources",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\ic-resources",
+      "type": "platform"
+    },
+    {
+      "name": "indeed",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\indeed",
+      "type": "platform"
+    },
+    {
+      "name": "index-dev",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\index-dev",
+      "type": "platform"
+    },
+    {
+      "name": "jooble",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\jooble",
+      "type": "platform"
+    },
+    {
+      "name": "justremote",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\justremote",
+      "type": "platform"
+    },
+    {
+      "name": "lemon-io",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\lemon-io",
+      "type": "platform"
+    },
+    {
+      "name": "linkedin",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\linkedin",
+      "type": "platform"
+    },
+    {
+      "name": "monster",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\monster",
+      "type": "platform"
+    },
+    {
+      "name": "mycareernet",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\mycareernet",
+      "type": "platform"
+    },
+    {
+      "name": "naukri",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\naukri",
+      "type": "platform"
+    },
+    {
+      "name": "offerzen",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\offerzen",
+      "type": "platform"
+    },
+    {
+      "name": "oho-uk",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\oho-uk",
+      "type": "platform"
+    },
+    {
+      "name": "otta",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\otta",
+      "type": "platform"
+    },
+    {
+      "name": "outlier.ai",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\outlier.ai",
+      "type": "platform"
+    },
+    {
+      "name": "pesto",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\pesto",
+      "type": "platform"
+    },
+    {
+      "name": "proofr",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\proofr",
+      "type": "platform"
+    },
+    {
+      "name": "relocate-me",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\relocate-me",
+      "type": "platform"
+    },
+    {
+      "name": "remote",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remote",
+      "type": "platform"
+    },
+    {
+      "name": "remote-and-talent",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remote-and-talent",
+      "type": "platform"
+    },
+    {
+      "name": "remote-ok",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remote-ok",
+      "type": "platform"
+    },
+    {
+      "name": "remote-rocketship",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remote-rocketship",
+      "type": "platform"
+    },
+    {
+      "name": "remote.co",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remote.co",
+      "type": "platform"
+    },
+    {
+      "name": "remotely-awesome",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remotely-awesome",
+      "type": "platform"
+    },
+    {
+      "name": "remotepoc",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remotepoc",
+      "type": "platform"
+    },
+    {
+      "name": "remoterocketship",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remoterocketship",
+      "type": "platform"
+    },
+    {
+      "name": "remotive",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\remotive",
+      "type": "platform"
+    },
+    {
+      "name": "ripplematch",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\ripplematch",
+      "type": "platform"
+    },
+    {
+      "name": "round1",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\round1",
+      "type": "platform"
+    },
+    {
+      "name": "rounds.so",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\rounds.so",
+      "type": "platform"
+    },
+    {
+      "name": "runway",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\runway",
+      "type": "platform"
+    },
+    {
+      "name": "second-talent",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\second-talent",
+      "type": "platform"
+    },
+    {
+      "name": "space-careers",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\space-careers",
+      "type": "platform"
+    },
+    {
+      "name": "sponsorshipjobs.org",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\sponsorshipjobs.org",
+      "type": "platform"
+    },
+    {
+      "name": "startupers",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\startupers",
+      "type": "platform"
+    },
+    {
+      "name": "student-circus",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\student-circus",
+      "type": "platform"
+    },
+    {
+      "name": "subscription-intern",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\subscription-intern",
+      "type": "platform"
+    },
+    {
+      "name": "swissdevjobs.ch",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\swissdevjobs.ch",
+      "type": "platform"
+    },
+    {
+      "name": "techgig",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\techgig",
+      "type": "platform"
+    },
+    {
+      "name": "technojobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\technojobs",
+      "type": "platform"
+    },
+    {
+      "name": "toptal",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\toptal",
+      "type": "platform"
+    },
+    {
+      "name": "turing",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\turing",
+      "type": "platform"
+    },
+    {
+      "name": "unstop",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\unstop",
+      "type": "platform"
+    },
+    {
+      "name": "up2staff",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\up2staff",
+      "type": "platform"
+    },
+    {
+      "name": "uplers",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\uplers",
+      "type": "platform"
+    },
+    {
+      "name": "upwork",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\upwork",
+      "type": "platform"
+    },
+    {
+      "name": "ventureloop",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\ventureloop",
+      "type": "platform"
+    },
+    {
+      "name": "visajobs.xyz",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\visajobs.xyz",
+      "type": "platform"
+    },
+    {
+      "name": "visasponsor.jobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\visasponsor.jobs",
+      "type": "platform"
+    },
+    {
+      "name": "vizajobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\vizajobs",
+      "type": "platform"
+    },
+    {
+      "name": "we-work-remotely",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\we-work-remotely",
+      "type": "platform"
+    },
+    {
+      "name": "wellfound",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\wellfound",
+      "type": "platform"
+    },
+    {
+      "name": "working-nomads",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\working-nomads",
+      "type": "platform"
+    },
+    {
+      "name": "workinstartups",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\workinstartups",
+      "type": "platform"
+    },
+    {
+      "name": "yc-jobs",
+      "path": "D:\\OneDrive\\Documents\\repos\\resume-cv\\platforms\\yc-jobs",
+      "type": "platform"
+    }
+  ]
+}
