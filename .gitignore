@@ -1,5 +1,13 @@
 task-manager/
 venv/
+.venv/
+__pycache__/
+*.pyc
 *.log
 *.aux
 *.out
+*.synctex.gz
+.env
+scraper_state.json
+scratch/
+

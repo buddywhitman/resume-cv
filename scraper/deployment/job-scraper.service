@@ -1,0 +1,13 @@
+[Unit]
+Description=Job alerts scraper runner
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=pulkit
+WorkingDirectory=/home/pulkit/resume-cv
+Environment="SCRAPE_ROLE_TYPE=both"
+Environment="DB_DSN=postgresql://postgres@localhost/job_alerts"
+ExecStart=/home/pulkit/resume-cv/venv/bin/python scraper/scraper.py
+StandardOutput=journal
+StandardError=journal

@@ -2,7 +2,8 @@ import os
 import json
 import logging
 import urllib.parse
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import time
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import psycopg2
 from dotenv import load_dotenv
@@ -30,40 +31,68 @@ if TARGETS_FILE.exists():
 def get_job_tracks(target_id: str) -> list[str]:
     return target_tracks.get(target_id.lower(), [])
 
-def get_scraping_status() -> dict[str, str]:
-    status_dict = {}
-    log_path = SCRAPER_DIR / "scraper.log"
-    if not log_path.exists():
-        return {}
+_STATUS_CACHE = {"timestamp": 0, "data": {}}
 
+def get_scraping_status() -> dict[str, str]:
+    now = time.time()
+    if now - _STATUS_CACHE["timestamp"] < 5 and _STATUS_CACHE["data"]:
+        return _STATUS_CACHE["data"]
+
+    status_dict = {}
+    
+    # 1. Try reading from scraper_state.json first
+    state_path = SCRAPER_DIR / "scraper_state.json"
     import datetime
     today_str = datetime.date.today().strftime("%Y-%m-%d")
+    
+    if state_path.exists():
+        try:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            if state.get("date") == today_str:
+                for tid in state.get("completed", []):
+                    status_dict[tid.lower()] = "Completed"
+        except Exception as e:
+            log.error(f"Error reading scraper_state.json: {e}")
 
-    try:
-        with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                if today_str not in line:
-                    continue
-                if "Scraping [" in line:
-                    parts = line.split("Scraping [")
-                    if len(parts) > 1:
-                        subparts = parts[1].split("]")
-                        if len(subparts) > 1:
-                            company_name = subparts[1].strip()
-                            status_dict[company_name.lower()] = "Completed"
-                elif "error scraping" in line or "fetch error:" in line:
-                    if "error scraping" in line:
-                        parts = line.split("error scraping")
-                        company_name = parts[1].split(":")[0].strip()
-                        status_dict[company_name.lower()] = "Failed"
-                    elif "fetch error:" in line:
-                        match = re.search(r"\[\w+:([^\]]+)\]", line)
-                        if match:
-                            slug = match.group(1).lower()
-                            status_dict[slug] = "Failed"
-    except Exception as e:
-        log.error(f"Error parsing log file: {e}")
+    # 2. Fallback/augment with scraper.log or scraper_cron.log
+    possible_logs = [
+        SCRAPER_DIR / "scraper.log",
+        SCRAPER_DIR.parent / "scraper_cron.log"
+    ]
+    for log_path in possible_logs:
+        if not log_path.exists():
+            continue
+        try:
+            file_size = log_path.stat().st_size
+            with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
+                if file_size > 500 * 1024:
+                    f.seek(file_size - 500 * 1024)
+                    f.readline()  # skip partial line
+                for line in f:
+                    if today_str not in line:
+                        continue
+                    if "Scraping [" in line:
+                        parts = line.split("Scraping [")
+                        if len(parts) > 1:
+                            subparts = parts[1].split("]")
+                            if len(subparts) > 1:
+                                company_name = subparts[1].strip()
+                                status_dict.setdefault(company_name.lower(), "Completed")
+                    elif "error scraping" in line or "fetch error:" in line:
+                        if "error scraping" in line:
+                            parts = line.split("error scraping")
+                            company_name = parts[1].split(":")[0].strip()
+                            status_dict[company_name.lower()] = "Failed"
+                        elif "fetch error:" in line:
+                            match = re.search(r"\[\w+:([^\]]+)\]", line)
+                            if match:
+                                slug = match.group(1).lower()
+                                status_dict[slug] = "Failed"
+        except Exception as e:
+            log.error(f"Error parsing log file {log_path}: {e}")
 
+    _STATUS_CACHE["timestamp"] = now
+    _STATUS_CACHE["data"] = status_dict
     return status_dict
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -108,6 +137,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             status_filter = query.get("status", ["unreviewed"])[0]
             track_filter = query.get("track", [""])[0]
             search_query = query.get("search", [""])[0].lower()
+            role_type_filter = query.get("role_type", ["internship"])[0]
 
             try:
                 conn = psycopg2.connect(DB_DSN)
@@ -123,6 +153,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     elif status_filter == "applied":
                         conditions.append("applied = TRUE")
 
+                    if role_type_filter == "internship":
+                        conditions.append("role_type IN ('internship', 'both')")
+                    elif role_type_filter == "new_grad":
+                        conditions.append("role_type IN ('new_grad', 'both')")
+                    elif role_type_filter == "founding_engineer":
+                        conditions.append("role_type IN ('founding_engineer', 'both')")
+
                     if search_query:
                         conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s)")
                         params.extend([f"%{search_query}%", f"%{search_query}%"])
@@ -131,7 +168,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     
                     cur.execute(
                         f"""
-                        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied
+                        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type
                         FROM jobs
                         {where_clause}
                         ORDER BY scraped_at DESC
@@ -141,7 +178,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     rows = cur.fetchall()
                     jobs = []
                     for row in rows:
-                        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied = row
+                        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, role_type = row
                         
                         # Apply track filter if specified (in-memory filtering)
                         tracks = get_job_tracks(target_id)
@@ -160,6 +197,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "scraped_at": scraped_at.isoformat(),
                             "reviewed": reviewed,
                             "applied": applied,
+                            "role_type": role_type,
                             "tracks": tracks
                         })
                     
@@ -172,17 +210,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 3. API: Statistics
         elif path == "/api/stats":
+            role_type_filter = query.get("role_type", ["internship"])[0]
             try:
                 conn = psycopg2.connect(DB_DSN)
                 with conn.cursor() as cur:
+                    if role_type_filter == "internship":
+                        condition = "role_type IN ('internship', 'both')"
+                    elif role_type_filter == "new_grad":
+                        condition = "role_type IN ('new_grad', 'both')"
+                    elif role_type_filter == "founding_engineer":
+                        condition = "role_type IN ('founding_engineer', 'both')"
+                    else:
+                        condition = "1=1"
+
                     cur.execute(
-                        """
+                        f"""
                         SELECT 
                             COUNT(*) as total,
                             SUM(CASE WHEN NOT reviewed AND NOT applied THEN 1 ELSE 0 END) as pending,
                             SUM(CASE WHEN reviewed AND NOT applied THEN 1 ELSE 0 END) as reviewed,
                             SUM(CASE WHEN applied THEN 1 ELSE 0 END) as applied
                         FROM jobs
+                        WHERE {condition}
                         """
                     )
                     row = cur.fetchone()
@@ -229,6 +278,156 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": str(e)}, 500)
             else:
                 self.send_json({"error": "targets.json not found"}, 404)
+            return
+
+        # 5. API: Outreach startups
+        elif path == "/api/outreach":
+            startups = [
+                {
+                    "company": "Sarvam AI",
+                    "region": "India",
+                    "round": "Series B",
+                    "amount": "$234M",
+                    "industry": "Artificial Intelligence / LLM Infrastructure",
+                    "contact_name": "Vivek Raghavan",
+                    "contact_role": "Co-founder & Tech Lead",
+                    "contact_email": "vivek@sarvam.ai",
+                    "date": "H1 2026"
+                },
+                {
+                    "company": "Fractile",
+                    "region": "Europe (London, UK)",
+                    "round": "Series A",
+                    "amount": "$15M+",
+                    "industry": "AI Hardware / Semiconductors",
+                    "contact_name": "Walter Goodwin",
+                    "contact_role": "Founder & CEO / Tech Lead",
+                    "contact_email": "walter@fractile.ai",
+                    "date": "H1 2026"
+                },
+                {
+                    "company": "4baseCare",
+                    "region": "India (Bangalore)",
+                    "round": "Series B",
+                    "amount": "Undisclosed",
+                    "industry": "Oncology Genomics / Digital Health",
+                    "contact_name": "Dr. Amit Dutt",
+                    "contact_role": "CTO",
+                    "contact_email": "amit@4basecare.com",
+                    "date": "July 2026"
+                },
+                {
+                    "company": "QuantWare",
+                    "region": "Europe (Delft, Netherlands)",
+                    "round": "Series A",
+                    "amount": "$7.5M+",
+                    "industry": "Quantum Computing Processors",
+                    "contact_name": "Matthijs Rijlaarsdam",
+                    "contact_role": "CTO & Co-founder",
+                    "contact_email": "matthijs@quantware.com",
+                    "date": "H1 2026"
+                },
+                {
+                    "company": "Kraken Technology",
+                    "region": "Europe (UK)",
+                    "round": "Series B",
+                    "amount": "$175M",
+                    "industry": "Autonomous Maritime Vessels / Robotics",
+                    "contact_name": "Engineering Lead",
+                    "contact_role": "CTO Office",
+                    "contact_email": "engineering@krakentechnology.com",
+                    "date": "2026"
+                },
+                {
+                    "company": "BiofuelCircle",
+                    "region": "India (Pune)",
+                    "round": "Series B",
+                    "amount": "$3.67M",
+                    "industry": "Bioenergy Digital Marketplace",
+                    "contact_name": "Ashwin Sokke",
+                    "contact_role": "Co-founder & Tech Lead",
+                    "contact_email": "ashwin.sokke@biofuelcircle.com",
+                    "date": "July 2026"
+                },
+                {
+                    "company": "E3 Technologies",
+                    "region": "India",
+                    "round": "Series A",
+                    "amount": "$7.8M",
+                    "industry": "R&D / Advanced Engineering",
+                    "contact_name": "CTO Office",
+                    "contact_role": "Engineering Leadership",
+                    "contact_email": "cto@e3tech.in",
+                    "date": "July 2026"
+                },
+                {
+                    "company": "Isomorphic Labs",
+                    "region": "Europe (London, UK)",
+                    "round": "Series B",
+                    "amount": "Undisclosed (Alphabet backed)",
+                    "industry": "AI Drug Discovery / DeepMind spinout",
+                    "contact_name": "Sergei Yakneen",
+                    "contact_role": "CTO",
+                    "contact_email": "cto@isomorphiclabs.com",
+                    "date": "H1 2026"
+                },
+                {
+                    "company": "Focused Energy",
+                    "region": "Europe (Germany)",
+                    "round": "Series A",
+                    "amount": "$15M+",
+                    "industry": "Fusion Energy / Laser Tech",
+                    "contact_name": "Markus Roth",
+                    "contact_role": "Co-founder & CTO",
+                    "contact_email": "markus.roth@focused-energy.de",
+                    "date": "2026"
+                },
+                {
+                    "company": "Helsing",
+                    "region": "Europe (Munich, Germany)",
+                    "round": "Series B/C",
+                    "amount": "$220M+",
+                    "industry": "Defense AI / Deep Tech Software",
+                    "contact_name": "Engineering Lead",
+                    "contact_role": "CTO Office",
+                    "contact_email": "outreach@helsing.ai",
+                    "date": "H1 2026"
+                },
+                {
+                    "company": "Sumosave",
+                    "region": "India",
+                    "round": "Series A",
+                    "amount": "$5.23M",
+                    "industry": "Fintech / Wealth Management",
+                    "contact_name": "CTO Office",
+                    "contact_role": "Tech Lead",
+                    "contact_email": "cto@sumosave.in",
+                    "date": "July 2026"
+                },
+                {
+                    "company": "Wheelocity",
+                    "region": "India (Chennai)",
+                    "round": "Series A",
+                    "amount": "$8.5M",
+                    "industry": "Agri-fintech Supply Chain Logistics",
+                    "contact_name": "Selvam VMS",
+                    "contact_role": "Founder & Tech Lead",
+                    "contact_email": "selvam@wheelocity.co",
+                    "date": "July 2026"
+                },
+                {
+                    "company": "Deccan AI",
+                    "region": "India",
+                    "round": "Series A",
+                    "amount": "$25M",
+                    "industry": "AI Post-Training & Reinforcement Learning",
+                    "contact_name": "Engineering Lead",
+                    "contact_role": "CTO Office",
+                    "contact_email": "cto@deccan.ai",
+                    "date": "March 2026"
+                }
+            ]
+            self.send_json({"startups": startups})
             return
 
         self.send_response(404)
@@ -356,6 +555,7 @@ HTML_CONTENT = """<!DOCTYPE html>
             position: fixed;
             height: 100vh;
             z-index: 10;
+            overflow-y: auto;
         }
 
         .logo-container {
@@ -506,6 +706,48 @@ HTML_CONTENT = """<!DOCTYPE html>
         }
 
         .track-item.active .track-dot {
+            background: var(--color-primary);
+            box-shadow: 0 0 8px var(--color-primary);
+        }
+
+        /* Role Filter */
+        .role-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .role-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .role-item:hover, .role-item.active {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .role-item.active {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .role-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+        }
+
+        .role-item.active .role-dot {
             background: var(--color-primary);
             box-shadow: 0 0 8px var(--color-primary);
         }
@@ -762,9 +1004,31 @@ HTML_CONTENT = """<!DOCTYPE html>
                 <span class="stat-label">Applied</span>
                 <span class="stat-value" id="count-applied">-</span>
             </div>
+            <div class="stat-card" id="tab-outreach" onclick="switchTab('outreach')">
+                <span class="stat-label" style="display:flex;align-items:center;gap:0.25rem">Series A/B Outreach <span style="font-size:0.75rem;color:var(--color-warning)">🔥</span></span>
+                <span class="stat-value" style="color:var(--color-warning)">Go</span>
+            </div>
             <div class="stat-card" id="tab-status" onclick="switchTab('status')">
                 <span class="stat-label">Scraper Status</span>
                 <span class="stat-value" id="count-status">-</span>
+            </div>
+        </div>
+
+        <div class="filters-section">
+            <div class="filter-title">Role Type</div>
+            <div class="role-list">
+                <div class="role-item active" id="role-internship" onclick="switchRoleType('internship')">
+                    <div class="role-dot" style="background:#3b82f6"></div>
+                    Internships
+                </div>
+                <div class="role-item" id="role-new_grad" onclick="switchRoleType('new_grad')">
+                    <div class="role-dot" style="background:#10b981"></div>
+                    New Grad
+                </div>
+                <div class="role-item" id="role-founding_engineer" onclick="switchRoleType('founding_engineer')">
+                    <div class="role-dot" style="background:#8b5cf6"></div>
+                    Founding Engineer
+                </div>
             </div>
         </div>
 
@@ -827,6 +1091,22 @@ HTML_CONTENT = """<!DOCTYPE html>
         let currentTab = 'unreviewed';
         let currentTrack = '';
         let currentSearch = '';
+        let currentRoleType = 'internship';
+
+        function switchRoleType(roleType) {
+            currentRoleType = roleType;
+            
+            // UI role selection update
+            document.querySelectorAll('.role-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(`role-${roleType}`).classList.add('active');
+
+            loadStats();
+            if (currentTab === 'status') {
+                loadCompanies();
+            } else {
+                loadJobs();
+            }
+        }
 
         function switchTab(tab) {
             currentTab = tab;
@@ -840,12 +1120,15 @@ HTML_CONTENT = """<!DOCTYPE html>
                 'unreviewed': 'Unreviewed Postings',
                 'reviewed': 'Reviewed Postings',
                 'applied': 'Applied Postings',
-                'status': 'Scraper Execution Status'
+                'status': 'Scraper Execution Status',
+                'outreach': 'Series A & B Startups - Direct Outreach'
             };
             document.getElementById('dashboard-heading').innerText = headings[tab];
 
             if (tab === 'status') {
                 loadCompanies();
+            } else if (tab === 'outreach') {
+                loadOutreachStartups();
             } else {
                 loadJobs();
             }
@@ -884,7 +1167,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 
         async function loadStats() {
             try {
-                const response = await fetch('/api/stats');
+                const response = await fetch(`/api/stats?role_type=${currentRoleType}`);
                 const stats = await response.json();
                 
                 document.getElementById('count-unreviewed').innerText = stats.pending;
@@ -910,7 +1193,8 @@ HTML_CONTENT = """<!DOCTYPE html>
                 const params = new URLSearchParams({
                     status: currentTab,
                     track: currentTrack,
-                    search: currentSearch
+                    search: currentSearch,
+                    role_type: currentRoleType
                 });
                 
                 const response = await fetch(`/api/jobs?${params.toString()}`);
@@ -1042,6 +1326,83 @@ HTML_CONTENT = """<!DOCTYPE html>
             }
         }
 
+        async function loadOutreachStartups() {
+            const container = document.getElementById('jobs-container');
+            container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">Loading Series A & B startups...</div>';
+
+            try {
+                const response = await fetch('/api/outreach');
+                const data = await response.json();
+                const startups = data.startups;
+
+                if (!startups || startups.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">No startups found.</div>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                startups.forEach((startup, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'job-card';
+                    card.style.borderLeft = '4px solid var(--color-warning)';
+                    
+                    const templateText = `Subject: Founding Engineer / Early SWE Opportunity - MIT Manipal Graduate (May 2027)
+
+Hi ${startup.contact_name},
+
+I saw that ${startup.company} recently raised its ${startup.round} and is scaling the engineering team. I am a B.Tech Computer Science student graduating from MIT Manipal in May 2027 with strong experience in software systems and engineering. 
+
+I would love to learn more about the early technical challenges you are tackling and see if there is an opportunity to contribute to your engineering team.
+
+Are you open to a brief chat sometime?
+
+Best regards,
+[Your Name]
+Portfolio/GitHub: [Your Link]`;
+
+                    const escapedTemplate = encodeURIComponent(templateText);
+
+                    card.innerHTML = `
+                        <div class="job-details">
+                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                <span class="job-company">${startup.company}</span>
+                                <span class="track-badge software" style="background:rgba(245, 158, 11, 0.15); color:var(--color-warning)">${startup.round}</span>
+                                <span class="track-badge systems">${startup.amount}</span>
+                            </div>
+                            <span class="job-title" style="font-size:0.95rem; font-weight:600; color:var(--text-secondary); margin-top:0.25rem;">${startup.industry}</span>
+                            <div class="job-meta-row" style="margin-top:0.75rem; gap:1.5rem;">
+                                <div class="job-meta-item">📍 ${startup.region}</div>
+                                <div class="job-meta-item">📅 Funded: ${startup.date}</div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:8px; padding:0.75rem 1rem; margin-top:1rem;">
+                                <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); font-weight:600; margin-bottom:0.25rem;">Outreach Target:</div>
+                                <div style="font-weight:600; font-size:0.875rem; color:#fff;">${startup.contact_name} (${startup.contact_role})</div>
+                                <div style="font-size:0.875rem; color:var(--color-primary); margin-top:0.15rem; font-family:monospace;">${startup.contact_email}</div>
+                            </div>
+                        </div>
+                        <div class="job-actions" style="display:flex; flex-direction:column; gap:0.5rem;">
+                            <a href="mailto:${startup.contact_email}?subject=Founding%20Engineer%20Opportunity&body=Hi%20${startup.contact_name}%2C" class="btn btn-primary" style="width:100%; text-align:center;">Email CTO</a>
+                            <button class="btn btn-secondary" onclick="copyTemplate('${escapedTemplate}')" style="width:100%;">Copy Template</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                console.error("Error loading startups:", err);
+                container.innerHTML = `<div style="text-align: center; padding: 4rem; color: var(--color-danger);">Failed to load startups: ${err.message}</div>`;
+            }
+        }
+
+        function copyTemplate(escapedText) {
+            const text = decodeURIComponent(escapedText);
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Outreach email template copied to clipboard!");
+            }).catch(err => {
+                console.error("Failed to copy text:", err);
+                alert("Failed to copy template. Please select and copy manually.");
+            });
+        }
+
         async function markReviewed(jobId) {
             const card = document.getElementById(`job-${jobId}`);
             if (card) card.classList.add('fade-out');
@@ -1088,7 +1449,13 @@ HTML_CONTENT = """<!DOCTYPE html>
 
         function loadDashboard() {
             loadStats();
-            loadJobs();
+            if (currentTab === 'status') {
+                loadCompanies();
+            } else if (currentTab === 'outreach') {
+                loadOutreachStartups();
+            } else {
+                loadJobs();
+            }
         }
 
         // Init load
@@ -1100,7 +1467,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 
 def run_server(port=8050):
     server_address = ("", port)
-    httpd = HTTPServer(server_address, DashboardHandler)
+    httpd = ThreadingHTTPServer(server_address, DashboardHandler)
     log.info(f"Dashboard server running at: http://localhost:{port}/")
     try:
         httpd.serve_forever()

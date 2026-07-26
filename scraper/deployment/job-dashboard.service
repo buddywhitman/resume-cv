@@ -1,0 +1,18 @@
+[Unit]
+Description=Job Monitor Dashboard Server
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=pulkit
+WorkingDirectory=/home/pulkit/resume-cv
+Environment="SCRAPE_ROLE_TYPE=both"
+Environment="DB_DSN=postgresql://postgres@localhost/job_alerts"
+ExecStart=/home/pulkit/resume-cv/venv/bin/python scraper/dashboard.py
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

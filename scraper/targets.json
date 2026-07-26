@@ -278,9 +278,9 @@
       "embedded"
     ],
     "ats": "custom",
-    "careers_url": "https://airbus.com/careers",
-    "scrape_url": "https://airbus.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://airbus.wd3.myworkdayjobs.com/Airbus",
+    "scrape_url": "https://airbus.wd3.myworkdayjobs.com/Airbus",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "airtable",
@@ -366,10 +366,10 @@
       "infra",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.akamai.com/careers/search?location=India",
-    "scrape_url": "https://akamai.wd1.myworkdayjobs.com/wday/cxs/akamai/akamai/jobs",
-    "scrape_method": "workday_api",
+    "ats": "oracle",
+    "careers_url": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://fa-extu-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
@@ -468,9 +468,9 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://alliancebernstein.com",
-    "scrape_url": "https://alliancebernstein.com",
+    "ats": "workday",
+    "careers_url": "https://abglobal.wd1.myworkdayjobs.com/alliancebernsteincareers",
+    "scrape_url": "https://abglobal.wd1.myworkdayjobs.com/wday/cxs/abglobal/alliancebernsteincareers/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -563,10 +563,10 @@
       "systems",
       "hpc"
     ],
-    "ats": "workday",
+    "ats": "jibe",
     "careers_url": "https://careers.amd.com/careers-home/jobs",
-    "scrape_url": "https://amd.wd5.myworkdayjobs.com/wday/cxs/amd/AMD/jobs",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://careers.amd.com/api/jobs",
+    "scrape_method": "jibe_api",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
@@ -666,10 +666,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://angel-one.com/careers",
-    "scrape_url": "https://angel-one.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/angel-one",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/angel-one/postings",
+    "scrape_method": "smartrecruiters_api",
+    "smartrecruiters_id": "angel-one"
   },
   {
     "id": "angel_one",
@@ -679,11 +680,10 @@
       "infra",
       "hft"
     ],
-    "ats": "greenhouse",
+    "ats": "custom",
     "careers_url": "https://www.angelone.in/careers",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/angelone/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "angelone",
+    "scrape_url": "https://www.angelone.in/careers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Mumbai",
       "Bengaluru"
@@ -1019,10 +1019,10 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.arista.com/en/careers",
-    "scrape_url": "https://arista.wd1.myworkdayjobs.com/wday/cxs/arista/arista/jobs",
-    "scrape_method": "workday_api",
+    "ats": "smartrecruiters",
+    "careers_url": "https://jobs.smartrecruiters.com/AristaNetworks",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AristaNetworks/postings",
+    "scrape_method": "smartrecruiters_api",
     "india_offices": [
       "Bengaluru"
     ],
@@ -1063,10 +1063,10 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.arm.com/jobs",
-    "scrape_url": "https://arm.wd1.myworkdayjobs.com/wday/cxs/arm/ARM/jobs",
-    "scrape_method": "workday_api",
+    "ats": "talentbrew",
+    "careers_url": "https://careers.arm.com/search-jobs",
+    "scrape_url": "https://careers.arm.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
     "india_offices": [
       "Bengaluru",
       "Pune"
@@ -1199,20 +1199,19 @@
   {
     "id": "ather",
     "name": "Ather Energy",
-    "tier": 1,
+    "tier": 2,
     "track": [
-      "embedded"
+      "embedded",
+      "systems"
     ],
-    "ats": "greenhouse",
-    "careers_url": "https://www.atherenergy.com/careers",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/atherenergy/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "atherenergy",
+    "ats": "custom",
+    "careers_url": "https://careers.atherenergy.com/",
+    "scrape_url": "https://careers.atherenergy.com/",
+    "scrape_method": "playwright_html",
     "india_offices": [
-      "Bengaluru",
-      "Chennai"
+      "Bengaluru"
     ],
-    "notes": "Check greenhouse slug \u00e2\u20ac\u201d may be 'ather' not 'atherenergy'. Also check workday. Embedded, firmware, ADAS."
+    "notes": "Electric vehicle systems, battery pack, motor control, safety-critical RTOS. Bengaluru."
   },
   {
     "id": "ati_motors",
@@ -1251,10 +1250,10 @@
       "infra",
       "ai"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.atlassian.com/company/careers/all-jobs",
-    "scrape_url": "https://atlassian.wd1.myworkdayjobs.com/wday/cxs/atlassian/atlassian/jobs",
-    "scrape_method": "workday_api",
+    "ats": "jibe",
+    "careers_url": "https://join.atlassian.com/atlassian-talent-community/jobs",
+    "scrape_url": "https://join.atlassian.com/api/jobs",
+    "scrape_method": "jibe_api",
     "india_offices": [
       "Bengaluru"
     ],
@@ -1789,9 +1788,9 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://blackstone.com/careers",
-    "scrape_url": "https://blackstone.com/careers",
+    "ats": "workday",
+    "careers_url": "https://blackstone.wd1.myworkdayjobs.com/Blackstone_Careers",
+    "scrape_url": "https://blackstone.wd1.myworkdayjobs.com/wday/cxs/blackstone/Blackstone_Careers/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -1974,9 +1973,9 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://boeing.com/careers",
-    "scrape_url": "https://boeing.com/careers",
+    "ats": "workday",
+    "careers_url": "https://boeing.wd1.myworkdayjobs.com/EXTERNAL_CAREERS",
+    "scrape_url": "https://boeing.wd1.myworkdayjobs.com/wday/cxs/boeing/EXTERNAL_CAREERS/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -2035,10 +2034,10 @@
     "track": [
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.bosch.in/careers/",
-    "scrape_url": "https://bosch.wd3.myworkdayjobs.com/wday/cxs/bosch/bosch/jobs",
-    "scrape_method": "workday_api",
+    "ats": "smartrecruiters",
+    "careers_url": "https://jobs.smartrecruiters.com/BoschGroup",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BoschGroup/postings",
+    "scrape_method": "smartrecruiters_api",
     "india_offices": [
       "Bengaluru",
       "Coimbatore"
@@ -2116,9 +2115,9 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://broadcom.com/careers",
-    "scrape_url": "https://broadcom.com/careers",
+    "ats": "workday",
+    "careers_url": "https://broadcom.wd1.myworkdayjobs.com/External_Career",
+    "scrape_url": "https://broadcom.wd1.myworkdayjobs.com/wday/cxs/broadcom/External_Career/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -2495,9 +2494,9 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://caterpillar.com",
-    "scrape_url": "https://caterpillar.com",
-    "scrape_method": "workday_api"
+    "careers_url": "https://caterpillar.wd1.myworkdayjobs.com/caterpillar",
+    "scrape_url": "https://caterpillar.wd1.myworkdayjobs.com/caterpillar",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "ccs",
@@ -2781,10 +2780,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://cisco.com",
-    "scrape_url": "https://cisco.com",
-    "scrape_method": "playwright_html"
+    "ats": "phenom",
+    "ref_num": "CISCISGLOBAL",
+    "careers_url": "https://careers.cisco.com/global/en/search-results",
+    "scrape_url": "https://careers.cisco.com/widgets",
+    "scrape_method": "phenom_api"
   },
   {
     "id": "cisco_silicon_one",
@@ -2794,10 +2794,11 @@
       "systems",
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://jobs.cisco.com/jobs/SearchJobs/intern?21180=%5B168458%5D&21180_format=6020&listFilterMode=1",
-    "scrape_url": "https://cisco.wd1.myworkdayjobs.com/wday/cxs/cisco/cisco/jobs",
-    "scrape_method": "workday_api",
+    "ats": "phenom",
+    "ref_num": "CISCISGLOBAL",
+    "careers_url": "https://careers.cisco.com/global/en/search-results",
+    "scrape_url": "https://careers.cisco.com/widgets",
+    "scrape_method": "phenom_api",
     "india_offices": [
       "Bengaluru"
     ],
@@ -2824,9 +2825,9 @@
       "finance"
     ],
     "ats": "custom",
-    "careers_url": "https://citi.com/careers",
-    "scrape_url": "https://citi.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://jobs.citi.com/",
+    "scrape_url": "https://jobs.citi.com/",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "cities-alliance",
@@ -3012,10 +3013,10 @@
       "infra",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.cohesity.com/company/careers/current-opportunities/",
-    "scrape_url": "https://cohesity.wd1.myworkdayjobs.com/wday/cxs/cohesity/cohesity/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom_cohesity",
+    "careers_url": "https://www.cohesity.com/careers/open-positions/",
+    "scrape_url": "https://www.cohesity.com/bin/cohesity/open-positions/",
+    "scrape_method": "cohesity_api",
     "india_offices": [
       "Bengaluru",
       "Pune"
@@ -3285,7 +3286,7 @@
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different \u00e2\u20ac\u201d verify."
+    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different â€” verify."
   },
   {
     "id": "credit-karma",
@@ -3294,12 +3295,10 @@
     "track": [
       "software"
     ],
-    "ats": "greenhouse",
-    "careers_url": "https://boards.greenhouse.io/creditkarma",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/creditkarma/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "creditkarma",
-    "relax_location": true
+    "ats": "talentbrew",
+    "careers_url": "https://jobs.intuit.com/",
+    "scrape_url": "https://jobs.intuit.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api"
   },
   {
     "id": "credit-suisse",
@@ -3562,10 +3561,10 @@
       "infra",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.databricks.com/company/careers/open-positions",
-    "scrape_url": "https://databricks.wd5.myworkdayjobs.com/wday/cxs/databricks/DatabasedBricksCareers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/databricks",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/databricks/jobs",
+    "scrape_method": "greenhouse_api",
     "india_offices": [
       "Bengaluru"
     ],
@@ -3692,10 +3691,9 @@
       "finance"
     ],
     "ats": "custom",
-    "careers_url": "https://deloitte.com/jobs",
-    "scrape_url": "https://api.lever.co/v0/postings/deloitte",
-    "scrape_method": "lever_api",
-    "lever_slug": "deloitte"
+    "careers_url": "https://www2.deloitte.com/global/en/pages/careers/topics/careers.html",
+    "scrape_url": "https://www2.deloitte.com/global/en/pages/careers/topics/careers.html",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "delta",
@@ -4441,10 +4439,11 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://jobs.ericsson.com/search/?q=intern&location=India",
-    "scrape_url": "https://ericsson.wd3.myworkdayjobs.com/wday/cxs/ericsson/Ericsson/jobs",
-    "scrape_method": "workday_api",
+    "ats": "eightfold",
+    "careers_url": "https://jobs.ericsson.com/careers",
+    "scrape_url": "https://jobs.ericsson.com/api/pcsx/search",
+    "eightfold_domain": "ericsson.com",
+    "scrape_method": "eightfold_api",
     "india_offices": [
       "Bengaluru",
       "Gurgaon",
@@ -4917,9 +4916,9 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://fractal.ai/careers",
-    "scrape_url": "https://fractal.ai/careers",
+    "ats": "workday",
+    "careers_url": "https://fractal.wd1.myworkdayjobs.com/Careers",
+    "scrape_url": "https://fractal.wd1.myworkdayjobs.com/wday/cxs/fractal/Careers/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -5127,10 +5126,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.geaerospace.com/global/en/search-results?location=India",
-    "scrape_url": "https://geaerospace.wd5.myworkdayjobs.com/wday/cxs/geaerospace/GEAerospaceCareers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "phenom",
+    "ref_num": "GAOGAYGLOBAL",
+    "careers_url": "https://careers.geaerospace.com/global/en/search-results",
+    "scrape_url": "https://careers.geaerospace.com/widgets",
+    "scrape_method": "phenom_api",
     "india_offices": [
       "Bengaluru",
       "Hyderabad",
@@ -5401,11 +5401,10 @@
     "track": [
       "embedded"
     ],
-    "ats": "greenhouse",
-    "careers_url": "https://www.greyorange.com/careers",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/greyorange/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "greyorange",
+    "ats": "greyorange",
+    "careers_url": "https://www.greyorange.com/company/careers/",
+    "scrape_url": "https://www.greyorange.com/wp-admin/admin-ajax.php",
+    "scrape_method": "greyorange_api",
     "india_offices": [
       "Bengaluru",
       "Gurugram"
@@ -5634,14 +5633,14 @@
     "track": [
       "infra"
     ],
-    "ats": "lever",
-    "careers_url": "https://hasura.io/careers/",
-    "scrape_url": "https://api.lever.co/v0/postings/hasura?mode=json",
-    "scrape_method": "lever_api",
+    "ats": "custom",
+    "careers_url": "https://jobs.gem.com/promptql",
+    "scrape_url": "https://jobs.gem.com/promptql",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "GraphQL engine, Bengaluru-based. Systems-adjacent. Lever API."
+    "notes": "PromptQL (formerly Hasura) GraphQL engine, Bengaluru-based. Systems-adjacent."
   },
   {
     "id": "headout",
@@ -6686,9 +6685,9 @@
       "finance",
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://jll.com/careers",
-    "scrape_url": "https://jll.com/careers",
+    "ats": "workday",
+    "careers_url": "https://jll.wd1.myworkdayjobs.com/jllcareers",
+    "scrape_url": "https://jll.wd1.myworkdayjobs.com/wday/cxs/jll/jllcareers/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -6795,10 +6794,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "workday",
+    "ats": "custom",
     "careers_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-    "scrape_url": "https://juniper.wd1.myworkdayjobs.com/wday/cxs/juniper/JuniperCareers/jobs",
-    "scrape_method": "workday_api"
+    "scrape_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "juniper_india",
@@ -6808,15 +6807,15 @@
       "systems",
       "embedded"
     ],
-    "ats": "workday",
+    "ats": "custom",
     "careers_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-    "scrape_url": "https://juniper.wd3.myworkdayjobs.com/wday/cxs/juniper/juniper/jobs",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
     ],
-    "notes": "Networking OS, ASIC SW, embedded. Large Bengaluru centre. Filter India + intern + software/embedded."
+    "notes": "Networking OS, ASIC SW, embedded. Large Bengaluru centre. Custom Playwright."
   },
   {
     "id": "jupiter",
@@ -6946,9 +6945,9 @@
       "finance",
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://kla.com/careers",
-    "scrape_url": "https://kla.com/careers",
+    "ats": "workday",
+    "careers_url": "https://kla.wd1.myworkdayjobs.com/Search",
+    "scrape_url": "https://kla.wd1.myworkdayjobs.com/wday/cxs/kla/Search/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -7256,6 +7255,18 @@
     "greenhouse_id": "linkedin"
   },
   {
+    "id": "linkedin_jobs",
+    "name": "LinkedIn Jobs India",
+    "tier": 1,
+    "track": [
+      "platform"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs",
+    "scrape_url": "https://www.linkedin.com/jobs/search?keywords=Software%20Engineer&location=India&f_E=2",
+    "scrape_method": "linkedin_jobs_api"
+  },
+  {
     "id": "livekit",
     "name": "LiveKit",
     "careers_url": "https://livekit.io/careers",
@@ -7275,9 +7286,9 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://liveramp.com/careers",
-    "scrape_url": "https://liveramp.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://liveramp.wd1.myworkdayjobs.com/LiveRamp",
+    "scrape_url": "https://liveramp.wd1.myworkdayjobs.com/LiveRamp",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "lnt",
@@ -7323,9 +7334,9 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://logitech.com/careers",
-    "scrape_url": "https://logitech.com/careers",
+    "ats": "workday",
+    "careers_url": "https://logitech.wd5.myworkdayjobs.com/Logitech",
+    "scrape_url": "https://logitech.wd5.myworkdayjobs.com/wday/cxs/logitech/Logitech/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -7720,14 +7731,14 @@
     "track": [
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://group.mercedes-benz.com/careers/en/jobs.html",
-    "scrape_url": "https://daimler.wd3.myworkdayjobs.com/wday/cxs/daimler/MBCareers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://daimler.wd3.myworkdayjobs.com/MBCareers",
+    "scrape_url": "https://daimler.wd3.myworkdayjobs.com/MBCareers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "ADAS, autonomous, embedded ECU SW. Bengaluru has ~2000 engineers. Filter India + intern + embedded/software/ADAS."
+    "notes": "ADAS, autonomous, embedded ECU SW. Custom Playwright."
   },
   {
     "id": "mckinsey",
@@ -7785,15 +7796,15 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.mediatek.com/eREC/JobListing/Index",
-    "scrape_url": "https://mediatek.wd1.myworkdayjobs.com/wday/cxs/mediatek/MTK_Careers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://mediatek.wd1.myworkdayjobs.com/MTK_Careers",
+    "scrape_url": "https://mediatek.wd1.myworkdayjobs.com/MTK_Careers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
     ],
-    "notes": "SoC SW, modem, AI edge. Filter India + intern + software/firmware/AI."
+    "notes": "SoC SW, modem, AI edge. Custom Playwright."
   },
   {
     "id": "medium",
@@ -7923,9 +7934,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://micron.com/careers",
-    "scrape_url": "https://micron.com/careers",
+    "ats": "eightfold",
+    "careers_url": "https://micron.eightfold.ai/careers",
+    "scrape_url": "https://micron.eightfold.ai/api/pcsx/search",
+    "eightfold_domain": "micron.com",
     "scrape_method": "eightfold_api"
   },
   {
@@ -7936,10 +7948,11 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://micron.wd1.myworkdayjobs.com/external",
-    "scrape_url": "https://micron.wd1.myworkdayjobs.com/wday/cxs/micron/external/jobs",
-    "scrape_method": "workday_api",
+    "ats": "eightfold",
+    "careers_url": "https://micron.eightfold.ai/careers",
+    "scrape_url": "https://micron.eightfold.ai/api/pcsx/search",
+    "eightfold_domain": "micron.com",
+    "scrape_method": "eightfold_api",
     "india_offices": [
       "Hyderabad"
     ],
@@ -8084,7 +8097,7 @@
     ],
     "ats": "ashby",
     "careers_url": "https://mistral.ai/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mistral-ai",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mistral.ai",
     "scrape_method": "ashby_api",
     "india_offices": [],
     "notes": "Paris-based, remote-friendly for eng. French is marginal bonus. Inference infra."
@@ -8222,10 +8235,11 @@
       "software",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://www.mongodb.com/company/careers",
-    "scrape_url": "https://mongodb.wd5.myworkdayjobs.com/wday/cxs/mongodb/MongoDB/jobs",
-    "scrape_method": "workday_api",
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/mongodb",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/mongodb/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "mongodb",
     "india_offices": [
       "Bengaluru",
       "Pune"
@@ -8704,9 +8718,9 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://nike.com/careers",
-    "scrape_url": "https://nike.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://careers.nike.com/",
+    "scrape_url": "https://careers.nike.com/",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "niramai",
@@ -8798,16 +8812,16 @@
       "systems",
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.nokia.com/jobs/search",
-    "scrape_url": "https://nokia.wd3.myworkdayjobs.com/wday/cxs/nokia/Nokia_External_Career_Site/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://nokia.wd3.myworkdayjobs.com/Nokia_External_Career_Site",
+    "scrape_url": "https://nokia.wd3.myworkdayjobs.com/Nokia_External_Career_Site",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Chennai",
       "Hyderabad"
     ],
-    "notes": "5G, telecom embedded SW, DSP, FPGA. Filter India + intern + embedded/software/DSP."
+    "notes": "5G, telecom embedded SW, DSP, FPGA. Custom Playwright."
   },
   {
     "id": "nordic",
@@ -8954,10 +8968,10 @@
     "track": [
       "software"
     ],
-    "ats": "workday",
-    "careers_url": "https://jobs.nutanix.com/",
-    "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/wday/cxs/nutanix/nutanix/jobs",
-    "scrape_method": "workday_api"
+    "ats": "custom",
+    "careers_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
+    "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "nutanix_india",
@@ -8967,15 +8981,15 @@
       "systems",
       "infra"
     ],
-    "ats": "workday",
+    "ats": "custom",
     "careers_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
-    "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/wday/cxs/nutanix/Nutanix/jobs",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Pune"
     ],
-    "notes": "HCI infra, storage, virtualisation. Bengaluru is a major eng centre. Filter India + intern."
+    "notes": "HCI infra, storage, virtualisation. Bengaluru is a major eng centre. Custom Playwright."
   },
   {
     "id": "nvidia",
@@ -9169,15 +9183,15 @@
     "track": [
       "embedded"
     ],
-    "ats": "workday",
-    "careers_url": "https://onsemi.wd1.myworkdayjobs.com/ext/jobs",
-    "scrape_url": "https://onsemi.wd1.myworkdayjobs.com/wday/cxs/onsemi/ext/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://onsemi.wd1.myworkdayjobs.com/ext",
+    "scrape_url": "https://onsemi.wd1.myworkdayjobs.com/ext",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Pune"
     ],
-    "notes": "Automotive/industrial embedded, power management ICs. Filter India + firmware/embedded/software."
+    "notes": "Automotive/industrial embedded, power management ICs. Custom Playwright."
   },
   {
     "id": "openai",
@@ -9398,15 +9412,15 @@
     "track": [
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://jobs.paloaltonetworks.com/en/locations/india",
-    "scrape_url": "https://paloaltonetworks.wd1.myworkdayjobs.com/wday/cxs/paloaltonetworks/External/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://paloaltonetworks.wd1.myworkdayjobs.com/External",
+    "scrape_url": "https://paloaltonetworks.wd1.myworkdayjobs.com/External",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
     ],
-    "notes": "Network security, Bengaluru. Platform/infra teams. Filter India + intern."
+    "notes": "Network security, Bengaluru. Platform/infra teams. Custom Playwright."
   },
   {
     "id": "panasonic",
@@ -9945,10 +9959,10 @@
       "systems",
       "hardware"
     ],
-    "ats": "workday",
+    "ats": "eightfold",
     "careers_url": "https://careers.qualcomm.com/careers",
-    "scrape_url": "https://qualcomm.wd5.myworkdayjobs.com/wday/cxs/qualcomm/External/jobs",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://qualcomm.eightfold.ai/api/pcsx/search",
+    "scrape_method": "eightfold_api",
     "india_offices": [
       "Hyderabad",
       "Bengaluru",
@@ -9964,10 +9978,10 @@
       "embedded",
       "ai"
     ],
-    "ats": "workday",
+    "ats": "eightfold",
     "careers_url": "https://careers.qualcomm.com/careers/search#q=intern&sortCriteria=postedOn&sortDirection=descending&location=India",
-    "scrape_url": "https://qualcomm.wd5.myworkdayjobs.com/wday/cxs/qualcomm/External/jobs",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://qualcomm.eightfold.ai/api/pcsx/search",
+    "scrape_method": "eightfold_api",
     "india_offices": [
       "Hyderabad",
       "Bengaluru",
@@ -10009,9 +10023,9 @@
       "finance"
     ],
     "ats": "custom",
-    "careers_url": "https://quantiphi.com/careers",
-    "scrape_url": "https://quantiphi.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://wd5.myworkdayjobs.com/Quantiphi",
+    "scrape_url": "https://wd5.myworkdayjobs.com/Quantiphi",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "quantlab",
@@ -10083,14 +10097,14 @@
       "ai",
       "embedded"
     ],
-    "ats": "lever",
-    "careers_url": "https://qure.ai/careers",
-    "scrape_url": "https://api.lever.co/v0/postings/qure?mode=json",
-    "scrape_method": "lever_api",
+    "ats": "custom",
+    "careers_url": "https://career.qure.ai/jobs/Careers",
+    "scrape_url": "https://career.qure.ai/jobs/Careers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Mumbai"
     ],
-    "notes": "Medical AI, edge deployment, TensorRT/embedded inference. Your biofeedback paper + Jetson work is relevant."
+    "notes": "Medical AI, edge deployment, TensorRT/embedded inference. Zoho Recruit."
   },
   {
     "id": "radical",
@@ -10373,9 +10387,9 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://redhat.com/careers",
-    "scrape_url": "https://redhat.com/careers",
+    "ats": "workday",
+    "careers_url": "https://redhat.wd5.myworkdayjobs.com/Jobs",
+    "scrape_url": "https://redhat.wd5.myworkdayjobs.com/wday/cxs/redhat/Jobs/jobs",
     "scrape_method": "workday_api"
   },
   {
@@ -11488,10 +11502,10 @@
       "infra",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://careers.snowflake.com/",
-    "scrape_url": "https://snowflake.wd1.myworkdayjobs.com/wday/cxs/snowflake/snowflake/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://snowflake.wd1.myworkdayjobs.com/snowflake",
+    "scrape_url": "https://snowflake.wd1.myworkdayjobs.com/snowflake",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru"
     ],
@@ -11592,6 +11606,18 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "spacex"
+  },
+  {
+    "id": "speedyapply",
+    "name": "SpeedyApply 2027 SWE Jobs",
+    "tier": 1,
+    "track": [
+      "platform"
+    ],
+    "ats": "custom",
+    "careers_url": "https://github.com/speedyapply/2027-SWE-College-Jobs",
+    "scrape_url": "https://github.com/speedyapply/2027-SWE-College-Jobs",
+    "scrape_method": "speedyapply_api"
   },
   {
     "id": "splink",
@@ -11825,10 +11851,11 @@
       "infra",
       "finance"
     ],
-    "ats": "workday",
-    "careers_url": "https://stripe.com/jobs/search",
-    "scrape_url": "https://stripe.wd5.myworkdayjobs.com/wday/cxs/stripe/StripeCareers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/stripe",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/stripe/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "stripe",
     "india_offices": [
       "Bengaluru"
     ],
@@ -12004,10 +12031,10 @@
       "embedded",
       "systems"
     ],
-    "ats": "workday",
-    "careers_url": "https://synopsys.wd1.myworkdayjobs.com/en-US/Synopsys_Careers",
-    "scrape_url": "https://synopsys.wd1.myworkdayjobs.com/wday/cxs/synopsys/Synopsys_Careers/jobs",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "careers_url": "https://synopsys.wd1.myworkdayjobs.com/Synopsys_Careers",
+    "scrape_url": "https://synopsys.wd1.myworkdayjobs.com/Synopsys_Careers",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Hyderabad",
@@ -12434,10 +12461,11 @@
       "systems",
       "ai"
     ],
-    "ats": "ashby",
-    "careers_url": "https://www.together.ai/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/together-ai",
-    "scrape_method": "ashby_api",
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/togetherai",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/togetherai/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "togetherai",
     "india_offices": [],
     "notes": "Inference platform. Remote-friendly for engineering. Small team, DM founders."
   },
@@ -13077,7 +13105,7 @@
     "ats": "custom",
     "careers_url": "https://unstop.com",
     "scrape_url": "https://unstop.com",
-    "scrape_method": "playwright_html"
+    "scrape_method": "unstop_api"
   },
   {
     "id": "up2staff",
@@ -13219,11 +13247,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://vatic.ai/careers",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/embed/jobs",
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/vaticlabs",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vaticlabs/jobs?content=true",
     "scrape_method": "greenhouse_api",
-    "greenhouse_slug": "embed"
+    "greenhouse_id": "vaticlabs"
   },
   {
     "id": "vector-informatik",
@@ -13289,9 +13317,9 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://verily.com/careers",
-    "scrape_url": "https://verily.com/careers",
-    "scrape_method": "workday_api"
+    "careers_url": "https://verily.com/about-us/careers",
+    "scrape_url": "https://verily.com/about-us/careers",
+    "scrape_method": "playwright_html"
   },
   {
     "id": "verition",
@@ -13493,7 +13521,7 @@
     "scrape_url": "https://api.github.com/repos/vllm-project/vllm/issues?labels=good+first+issue&state=open",
     "scrape_method": "github_api",
     "india_offices": [],
-    "notes": "Not a company \u00e2\u20ac\u201d this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
+    "notes": "Not a company â€” this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
   },
   {
     "id": "vmock",
