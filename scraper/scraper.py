@@ -204,9 +204,13 @@ def classify_role(title: str, description: str = "") -> tuple[bool, str]:
 
     text_to_search = (title + " " + description) if description else title
 
-    # Blanket reject anything that mentions PhD / Ph.D. / Doctorate
-    if re.search(r"\b(ph\.?d|doctorate)\b", text_to_search, re.IGNORECASE):
+    # Reject PhD-only roles (either title explicitly specifies PhD, or description strictly requires a PhD/Doctorate program exclusively)
+    if re.search(r"\b(ph\.?d|doctorate)\b", title, re.IGNORECASE):
         return False, ""
+    if description and re.search(r"\b(ph\.?d|doctorate)\b", description, re.IGNORECASE):
+        # Allow if Bachelor's / Master's / BS / MS is also listed as an option (e.g. "Bachelor's, Master's, or PhD")
+        if not re.search(r"\b(bachelor|master|b\.?s|m\.?s)\b", description, re.IGNORECASE):
+            return False, ""
 
     # Exclude 2024/2025 cohort roles if 2027 is not mentioned
     if ("2024" in text_to_search or "2025" in text_to_search) and "2027" not in text_to_search:
@@ -217,36 +221,37 @@ def classify_role(title: str, description: str = "") -> tuple[bool, str]:
         if re.search(r"summer\s+202[4-6]\b", text_to_search, re.IGNORECASE):
             return False, ""
 
-    # Exclude if description mentions 2+ years of experience required (unless range 0-2/1-2 is specified)
-    if description:
-        # Match "2+ years", "3+ years", "4+ years", "2 to 5 years", "3-5 years of experience", etc.
-        yoe_matches = re.findall(
-            r"\b([2-9]|\d{2,})\+?\s*(?:yrs?|years?|yoe|exp|of\s*experience)\b", 
-            description, 
-            re.IGNORECASE
-        )
-        has_high_yoe = False
-        for m in yoe_matches:
-            try:
-                # Find position in description to check prefix
-                match_pos = description.lower().find(m.lower())
-                if match_pos != -1:
-                    prefix = description[max(0, match_pos - 10):match_pos]
-                    # If preceded by "0-" or "1-", it's an entry-level range (e.g. 0-2 years)
-                    if "-" in prefix and any(c in prefix for c in ("0", "1")):
-                        continue
-                has_high_yoe = True
-                break
-            except Exception:
-                pass
-        if has_high_yoe:
-            return False, ""
-
     # Classify the role based on keywords in title
     if "founding" in title.lower():
         return True, "founding_engineer"
 
     is_intern = bool(INTERN_INCLUDE.search(title))
+
+    # Exclude if description mentions 2+ years of work experience required (unless range 0-2/1-2 is specified or role is an internship)
+    if description and not is_intern:
+        # Match "2+ years of experience", "3+ years of work experience", "3+ yoe", etc.
+        # Avoid matching "2 years of university/college/education/study"
+        yoe_matches = re.finditer(
+            r"\b([2-9]|\d{2,})\+?\s*(?:yrs?|years?|yoe|exp|of\s*(?:work|professional|industry)?\s*experience)\b", 
+            description, 
+            re.IGNORECASE
+        )
+        has_high_yoe = False
+        for m in yoe_matches:
+            match_str = m.group(0).lower()
+            match_pos = m.start()
+            # Check context around the match for university/education/study/college mentions or 0-1 ranges
+            context_window = description[max(0, match_pos - 30):min(len(description), match_pos + 40)].lower()
+            if any(edu in context_window for edu in ("university", "college", "degree", "education", "study", "school")):
+                continue
+            if "-" in context_window[:30] and any(c in context_window[:30] for c in ("0", "1")):
+                continue
+            has_high_yoe = True
+            break
+
+        if has_high_yoe:
+            return False, ""
+
     if is_intern:
         return True, "internship"
 
