@@ -1702,7 +1702,8 @@ class RedditScraper:
     HEADERS = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                       "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-        "Accept": "application/json",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
     }
 
     def __init__(self, client: httpx.AsyncClient, browser=None):
@@ -1826,55 +1827,20 @@ class RedditScraper:
                 # Form full URL
                 post_url = href if href.startswith("http") else f"https://old.reddit.com{href}"
                 
-                # Fetch description if it's a self-post (i.e. links back to reddit comments)
+                # Fetch description if it's a self-post
                 description = ""
                 if "old.reddit.com/r/" in post_url or "reddit.com/r/" in post_url:
-                    await asyncio.sleep(2)  # polite rate-limiting pause before detail page request
-                    use_pw_detail = False
-                    detail_html = ""
                     try:
-                        detail_r = await self.client.get(post_url, headers=self.HEADERS, timeout=REQUEST_TIMEOUT)
-                        if detail_r.status_code in (403, 429):
-                            use_pw_detail = True
-                        else:
-                            detail_r.raise_for_status()
-                            detail_html = detail_r.text
-                    except Exception as e:
-                        use_pw_detail = True
-
-                    if use_pw_detail and self.browser:
-                        detail_context = None
-                        try:
-                            detail_context = await self.browser.new_context(
-                                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
-                            )
-                            detail_page = await detail_context.new_page()
-                            try:
-                                await Stealth().apply_stealth_async(detail_page)
-                            except Exception:
-                                pass
-                            await detail_page.goto(post_url, wait_until="networkidle", timeout=30000)
-                            await asyncio.sleep(1)
-                            detail_html = await detail_page.content()
-                        except Exception as pe:
-                            log.warning(f"[reddit] Playwright detail fetch failed for {post_url}: {pe}")
-                            detail_html = ""
-                        finally:
-                            if detail_context:
-                                try:
-                                    await detail_context.close()
-                                except Exception:
-                                    pass
-                    elif use_pw_detail:
-                        detail_html = ""
-
-                    if detail_html:
-                        detail_soup = BeautifulSoup(detail_html, "html.parser")
-                        entry = detail_soup.find("div", class_="entry")
-                        if entry:
-                            body_el = entry.find("div", class_="usertext-body")
-                            if body_el:
-                                description = body_el.text.strip()
+                        detail_r = await self.client.get(post_url, headers=self.HEADERS, timeout=5)
+                        if detail_r.status_code == 200:
+                            detail_soup = BeautifulSoup(detail_r.text, "html.parser")
+                            entry = detail_soup.find("div", class_="entry")
+                            if entry:
+                                body_el = entry.find("div", class_="usertext-body")
+                                if body_el:
+                                    description = body_el.text.strip()
+                    except Exception:
+                        pass
 
                 # Verify work authorization and YoE on description body if successfully fetched
                 if description:
