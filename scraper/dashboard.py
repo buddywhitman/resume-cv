@@ -86,6 +86,9 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_text TEXT;
+
                 CREATE TABLE IF NOT EXISTS user_preferences (
                     user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
                     preferred_domain TEXT DEFAULT 'tech',
@@ -232,6 +235,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
             from sector_adapters import get_all_supported_domains
             self.send_json({"domains": get_all_supported_domains()})
             return
+
+        # API: Referral Contacts & Cold DM Finder (Ultimate Tier)
+        elif path.startswith("/api/job/") and path.endswith("/referral-contacts"):
+            parts = path.split("/")
+            if len(parts) >= 5:
+                job_db_id = parts[3]
+                try:
+                    conn = psycopg2.connect(DB_DSN)
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT company, title, location, industry_domain FROM jobs WHERE id = %s;", (job_db_id,))
+                        row = cur.fetchone()
+                        if row:
+                            company, title, location, domain = row
+                            from referral_finder import get_referral_contacts_for_job
+                            data = get_referral_contacts_for_job(company, title, location or "", domain or "tech")
+                            self.send_json({"success": True, "referral_data": data})
+                        else:
+                            self.send_json({"error": "Job not found"}, 404)
+                    conn.close()
+                except Exception as e:
+                    self.send_json({"error": str(e)}, 500)
+                return
 
         # 3. API: Get Jobs Feed with Suitability Score + Sorting + Location Scope
         elif path == "/api/jobs":
@@ -635,11 +660,38 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
             <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">${j.company} • ${j.location}</div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; border-top:1px solid var(--border-subtle); padding-top:0.75rem;">
-            <span style="font-size:0.75rem; color:var(--text-muted);">${j.location_scope === 'local' ? '🇮🇳 India Local' : '🌐 International'}</span>
+            <button onclick="openReferrals(${j.id}, '${j.company}')" class="btn" style="font-size:0.75rem; padding:0.3rem 0.6rem;">🤝 Cold DM & Referrals</button>
             <a href="${j.url}" target="_blank" class="btn btn-primary" style="text-decoration:none; font-size:0.8rem; padding:0.35rem 0.75rem;">Apply ↗</a>
           </div>
         </div>
       `).join('');
+    }
+
+    async function openReferrals(jobId, company) {
+      const res = await fetch(`/api/job/${jobId}/referral-contacts`);
+      const data = await res.json();
+      if (data.success) {
+        const refData = data.referral_data;
+        let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:2000;" id="ref-modal">
+          <div style="background:#151c2c; border:1px solid #1e293b; border-radius:16px; padding:2rem; max-width:640px; width:90%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
+            <h2>🤝 Cold DM & Referral Finder - ${refData.company}</h2>
+            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.5rem;">Precision search targets for peer referrers & hiring leads</p>`;
+
+        refData.contacts.forEach(c => {
+          html += `<div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1rem; margin-bottom:1rem;">
+            <div style="font-weight:700; color:#3b82f6; font-size:0.95rem;">${c.category}</div>
+            <div style="font-size:0.8rem; color:#94a3b8; margin:0.2rem 0 0.8rem 0;">${c.description}</div>
+            <a href="${c.google_dork_url}" target="_blank" class="btn btn-primary" style="font-size:0.75rem; text-decoration:none; margin-right:0.5rem;">🔍 Precision Google Dork Search</a>
+            <a href="${c.linkedin_url}" target="_blank" class="btn" style="font-size:0.75rem; text-decoration:none;">💼 Search on LinkedIn</a>
+          </div>`;
+        });
+
+        html += `<h4 style="margin-top:1.5rem; margin-bottom:0.5rem;">⚡ Recommended Cold DM Template</h4>
+        <textarea style="width:100%; height:120px; background:#0b0f19; color:#f8fafc; border:1px solid #1e293b; border-radius:8px; padding:0.75rem; font-family:sans-serif; font-size:0.85rem;" readonly>${refData.templates.peer_template}</textarea>
+        <button onclick="document.getElementById('ref-modal').remove()" class="btn btn-primary" style="margin-top:1.5rem; width:100%;">Close</button>
+        </div></div>`;
+        document.body.insertAdjacentHTML('beforeend', html);
+      }
     }
     fetchJobs();
   </script>
