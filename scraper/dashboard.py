@@ -21,6 +21,9 @@ TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "true").lower() in ("true", "1", "yes")
 
+POSTHOG_API_KEY = os.getenv("POSTHOG_API_KEY", "phc_mock_dev_key")
+POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
+
 # Load targets track mapping
 target_tracks = {}
 if TARGETS_FILE.exists():
@@ -194,7 +197,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 1. HTML Dashboard Page
         if path == "/":
-            self.send_html(HTML_CONTENT)
+            html_with_env = HTML_CONTENT.replace("POSTHOG_KEY_PLACEHOLDER", POSTHOG_API_KEY).replace("POSTHOG_HOST_PLACEHOLDER", POSTHOG_HOST)
+            self.send_html(html_with_env)
             return
 
         # 2. API: Get Jobs (with Location Scope + Paywall)
@@ -207,7 +211,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             user_clerk_id = query.get("clerk_id", ["dev_admin"])[0]
             is_pro_param = query.get("is_pro", ["false"])[0].lower() in ("true", "1")
 
-            # Check if user is Pro in DB or Dev Bypass mode is active
             is_pro_access = ENABLE_DEV_BYPASS or is_pro_param
             try:
                 conn = psycopg2.connect(DB_DSN)
@@ -255,12 +258,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     for row in rows:
                         job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, role_type = row
 
-                        # Track filter
                         tracks = get_job_tracks(target_id)
                         if track_filter and track_filter.lower() not in [t.lower() for t in tracks]:
                             continue
 
-                        # Location scope filter
                         loc_classified = classify_location_scope(location)
                         if location_scope == "local" and loc_classified != "local":
                             continue
@@ -284,7 +285,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "tracks": tracks
                         })
 
-                    # Enforce 20-role paywall cap for non-pro users
                     total_eligible = len(jobs)
                     paywall_triggered = False
                     if not is_pro_access and total_eligible > 20:
@@ -304,7 +304,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 3. API: Statistics (with Location Scope Breakdown)
+        # 3. API: Statistics
         elif path == "/api/stats":
             role_type_filter = query.get("role_type", ["internship"])[0]
             try:
@@ -319,11 +319,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     else:
                         condition = "1=1"
 
-                    cur.execute(
-                        f"""
-                        SELECT id, location, reviewed, applied FROM jobs WHERE {condition}
-                        """
-                    )
+                    cur.execute(f"SELECT id, location, reviewed, applied FROM jobs WHERE {condition}")
                     rows = cur.fetchall()
 
                     total = len(rows)
@@ -387,12 +383,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         body = self.parse_body_json()
 
-        # 1. API: Mark Job Reviewed / Applied
         if path.startswith("/api/job/"):
             parts = path.split("/")
             if len(parts) >= 5:
                 job_id = parts[3]
-                action = parts[4]  # review, unreview, apply, unapply
+                action = parts[4]
 
                 try:
                     conn = psycopg2.connect(DB_DSN)
@@ -414,7 +409,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": str(e)}, 500)
                 return
 
-        # 2. API: User Profile & Preferences
         elif path == "/api/user/profile":
             clerk_id = body.get("clerk_id", "dev_admin")
             email = body.get("email", "dev@local")
@@ -467,19 +461,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 3. API: Razorpay Create Order
         elif path == "/api/payment/create-order":
             order_id = f"order_mock_{int(time.time())}"
             self.send_json({
                 "order_id": order_id,
-                "amount": 49900,  # ₹499
+                "amount": 49900,
                 "currency": "INR",
                 "key_id": os.getenv("RAZORPAY_KEY_ID", "rzp_test_mock_key"),
                 "dev_bypass": ENABLE_DEV_BYPASS
             })
             return
 
-        # 4. API: Razorpay Payment Verification
         elif path == "/api/payment/verify":
             clerk_id = body.get("clerk_id", "dev_admin")
             order_id = body.get("razorpay_order_id", "order_mock")
@@ -507,7 +499,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 5. API: Dev Pro Access Bypass Toggle
         elif path == "/api/dev/bypass-pro":
             clerk_id = body.get("clerk_id", "dev_admin")
             enable = body.get("enable", True)
@@ -535,7 +526,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 
 # ---------------------------------------------------------------------------
-# FRONTEND HTML & CSS — Mobbin / Dribbble SaaS Aesthetic (Light + Dark Mode)
+# FRONTEND HTML & CSS — Mobbin / Dribbble SaaS Aesthetic + PostHog Tracking
 # ---------------------------------------------------------------------------
 
 HTML_CONTENT = """<!DOCTYPE html>
@@ -548,6 +539,27 @@ HTML_CONTENT = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- POSTHOG ANALYTICS -->
+  <script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}
+    (p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);
+    var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(){return"posthog"},u.clear=function(){u._i=[]},u.ready=function(t){u._i.push(t)},o=0;o<"capture _i identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled on".split(" ").length;o++)g(u,o[o]);
+    e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+    const POSTHOG_KEY = 'POSTHOG_KEY_PLACEHOLDER';
+    const POSTHOG_HOST = 'POSTHOG_HOST_PLACEHOLDER';
+
+    if (POSTHOG_KEY !== 'phc_mock_dev_key') {
+      posthog.init(POSTHOG_KEY, { api_host: POSTHOG_HOST });
+    } else {
+      window.posthog = {
+        capture: function(event, props) {
+          console.log('[PostHog Event Captured]:', event, props);
+        }
+      };
+    }
+  </script>
 
   <style>
     :root {
@@ -1099,7 +1111,9 @@ HTML_CONTENT = """<!DOCTYPE html>
     let currentLocScope = 'all';
     let currentRoleType = 'internship';
     let currentSearch = '';
-    let isPro = true;
+
+    // PostHog Pageview Tracking
+    window.posthog.capture('$pageview');
 
     // Theme Toggle
     const themeBtn = document.getElementById('theme-toggle-btn');
@@ -1108,6 +1122,7 @@ HTML_CONTENT = """<!DOCTYPE html>
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       themeBtn.innerHTML = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+      window.posthog.capture('theme_toggled', { theme: next });
     });
 
     // Segmented Controls
@@ -1116,6 +1131,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         document.querySelectorAll('[data-loc]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentLocScope = btn.getAttribute('data-loc');
+        window.posthog.capture('location_filter_changed', { scope: currentLocScope });
         fetchJobs();
       });
     });
@@ -1125,15 +1141,23 @@ HTML_CONTENT = """<!DOCTYPE html>
         document.querySelectorAll('[data-role]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentRoleType = btn.getAttribute('data-role');
+        window.posthog.capture('role_level_changed', { role_type: currentRoleType });
         fetchStats();
         fetchJobs();
       });
     });
 
-    // Search Input
+    // Search Input with Debounce
+    let searchTimeout;
     document.getElementById('search-input').addEventListener('input', (e) => {
       currentSearch = e.target.value;
-      fetchJobs();
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        if (currentSearch) {
+          window.posthog.capture('search_performed', { query: currentSearch });
+        }
+        fetchJobs();
+      }, 350);
     });
 
     // Fetch Stats
@@ -1160,6 +1184,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 
         if (data.paywall_triggered) {
           document.getElementById('paywall-modal').classList.add('active');
+          window.posthog.capture('paywall_viewed', { total_count: data.total_count });
         } else {
           document.getElementById('paywall-modal').classList.remove('active');
         }
@@ -1195,8 +1220,8 @@ HTML_CONTENT = """<!DOCTYPE html>
               <div class="job-footer">
                 <span class="posted-time">Scraped ${new Date(j.scraped_at).toLocaleDateString()}</span>
                 <div class="card-actions">
-                  <button class="btn btn-sm" onclick="markApplied(${j.id})">Mark Applied</button>
-                  <a href="${j.url}" target="_blank" class="btn btn-primary btn-sm">Apply ↗</a>
+                  <button class="btn btn-sm" onclick="markApplied(${j.id}, '${escapeHtml(j.company)}', '${escapeHtml(j.title)}')">Mark Applied</button>
+                  <a href="${j.url}" target="_blank" class="btn btn-primary btn-sm" onclick="trackApplyClick('${escapeHtml(j.company)}', '${escapeHtml(j.title)}')">Apply ↗</a>
                 </div>
               </div>
             </div>
@@ -1209,14 +1234,19 @@ HTML_CONTENT = """<!DOCTYPE html>
       }
     }
 
-    async function markApplied(jobId) {
+    async function markApplied(jobId, company, title) {
       try {
         await fetch(`/api/job/${jobId}/apply`, { method: 'POST' });
+        window.posthog.capture('job_applied', { job_id: jobId, company: company, title: title });
         fetchStats();
         fetchJobs();
       } catch (e) {
         console.error(e);
       }
+    }
+
+    function trackApplyClick(company, title) {
+      window.posthog.capture('apply_external_clicked', { company: company, title: title });
     }
 
     function escapeHtml(str) {
@@ -1230,12 +1260,14 @@ HTML_CONTENT = """<!DOCTYPE html>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ enable: true })
       });
+      window.posthog.capture('dev_bypass_clicked');
       document.getElementById('paywall-modal').classList.remove('active');
       fetchJobs();
     });
 
     document.getElementById('pro-unlock-btn').addEventListener('click', () => {
       document.getElementById('paywall-modal').classList.add('active');
+      window.posthog.capture('unlock_pro_button_clicked');
     });
 
     // Initial Load
@@ -1245,7 +1277,6 @@ HTML_CONTENT = """<!DOCTYPE html>
 </body>
 </html>
 """
-
 
 def run_server(port=8050):
     server_address = ("", port)
