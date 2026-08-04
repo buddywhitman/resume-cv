@@ -12,7 +12,13 @@ import psycopg2
 from dotenv import load_dotenv
 
 # Import pluggable sector adapters & suitability scorer
-from sector_adapters import is_role_eligible_for_domain, SECTOR_ADAPTERS
+from sector_adapters import (
+    classify_primary_domain,
+    classify_role_level,
+    classify_market_location_scope,
+    SECTOR_DOMAINS,
+    get_all_supported_domains,
+)
 from suitability_scorer import score_job_match, extract_resume_skills
 
 # Configure logging
@@ -45,7 +51,7 @@ if TARGETS_FILE.exists():
 def get_job_tracks(target_id: str) -> list[str]:
     return target_tracks.get(target_id.lower(), [])
 
-# Initialize DB Schema
+# Initialize DB Schema & Migrations
 def init_db_schema():
     try:
         conn = psycopg2.connect(DB_DSN)
@@ -128,7 +134,6 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
-                -- Seed admin credentials
                 INSERT INTO admin_users (email, password_hash)
                 VALUES (%s, %s)
                 ON CONFLICT (email) DO NOTHING;
@@ -140,42 +145,6 @@ def init_db_schema():
         log.warning(f"Could not auto-initialize DB schema: {e}")
 
 init_db_schema()
-
-INDIA_LOCATION_RE = re.compile(
-    r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|kolkata)\b",
-    re.IGNORECASE,
-)
-
-def classify_location_scope(loc_str: str) -> str:
-    if not loc_str:
-        return "international"
-    if INDIA_LOCATION_RE.search(loc_str):
-        return "local"
-    return "international"
-
-_STATUS_CACHE = {"timestamp": 0, "data": {}}
-
-def get_scraping_status() -> dict[str, str]:
-    now = time.time()
-    if now - _STATUS_CACHE["timestamp"] < 5 and _STATUS_CACHE["data"]:
-        return _STATUS_CACHE["data"]
-
-    status_dict = {}
-    state_path = SCRAPER_DIR / "scraper_state.json"
-    today_str = datetime.date.today().strftime("%Y-%m-%d")
-
-    if state_path.exists():
-        try:
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-            if state.get("date") == today_str:
-                for tid in state.get("completed", []):
-                    status_dict[tid.lower()] = "Completed"
-        except Exception as e:
-            log.error(f"Error reading scraper_state.json: {e}")
-
-    _STATUS_CACHE["timestamp"] = now
-    _STATUS_CACHE["data"] = status_dict
-    return status_dict
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -232,7 +201,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # API: Supported Domains
         elif path == "/api/domains":
-            from sector_adapters import get_all_supported_domains
             self.send_json({"domains": get_all_supported_domains()})
             return
 
@@ -258,7 +226,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": str(e)}, 500)
                 return
 
-        # 3. API: Get Jobs Feed with Suitability Score + Sorting + Location Scope
+        # 3. API: Get Jobs Feed with Multi-Market Location Scope + Primary Domain
         elif path == "/api/jobs":
             status_filter = query.get("status", ["unreviewed"])[0]
             track_filter = query.get("track", [""])[0]
@@ -291,13 +259,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     elif status_filter == "applied":
                         conditions.append("applied = TRUE")
 
-                    if role_type_filter == "internship":
-                        conditions.append("role_type IN ('internship', 'both')")
-                    elif role_type_filter == "new_grad":
-                        conditions.append("role_type IN ('new_grad', 'both')")
-                    elif role_type_filter == "founding_engineer":
-                        conditions.append("role_type IN ('founding_engineer', 'both')")
-
                     if search_query:
                         conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s)")
                         params.extend([f"%{search_query}%", f"%{search_query}%"])
@@ -317,19 +278,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     rows = cur.fetchall()
                     jobs = []
                     for row in rows:
-                        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, role_type = row
+                        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw = row
+
+                        # Dynamic classification
+                        p_domain = classify_primary_domain(title, "")
+                        r_level = classify_role_level(title)
+                        m_loc = classify_market_location_scope(location or "")
+
+                        if domain_filter != "all" and p_domain != domain_filter:
+                            continue
+
+                        if role_type_filter != "all" and r_level != role_type_filter:
+                            continue
+
+                        if location_scope != "all" and m_loc != location_scope:
+                            continue
 
                         tracks = get_job_tracks(target_id)
                         if track_filter and track_filter.lower() not in [t.lower() for t in tracks]:
                             continue
 
-                        loc_classified = classify_location_scope(location)
-                        if location_scope == "local" and loc_classified != "local":
-                            continue
-                        if location_scope == "international" and loc_classified != "international":
-                            continue
-
-                        # Calculate Suitability Score
                         suitability = score_job_match(resume_text, title, "", tracks)
 
                         jobs.append({
@@ -339,18 +307,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "title": title,
                             "url": url,
                             "location": location or "unknown",
-                            "location_scope": loc_classified,
+                            "market_location": m_loc,
+                            "primary_domain": p_domain,
                             "job_id": ats_job_id or "",
                             "posted_at": posted_at or "",
                             "scraped_at": scraped_at.isoformat(),
                             "reviewed": reviewed,
                             "applied": applied,
-                            "role_type": role_type,
+                            "role_type": r_level,
                             "tracks": tracks,
                             "suitability_score": suitability
                         })
 
-                    # Sort jobs
                     if sort_by == "suitability":
                         jobs.sort(key=lambda x: x["suitability_score"], reverse=True)
 
@@ -424,12 +392,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 conn = psycopg2.connect(DB_DSN)
                 with conn.cursor() as cur:
-                    cur.execute("SELECT id, location, reviewed, applied FROM jobs WHERE is_active = TRUE;")
+                    cur.execute("SELECT title, location, reviewed, applied FROM jobs WHERE is_active = TRUE;")
                     rows = cur.fetchall()
                     total = len(rows)
                     pending = sum(1 for r in rows if not r[2] and not r[3])
                     applied = sum(1 for r in rows if r[3])
-                    local_india = sum(1 for r in rows if classify_location_scope(r[1]) == "local")
+                    local_india = sum(1 for r in rows if classify_market_location_scope(r[1]) == "india")
                     international = total - local_india
 
                     self.send_json({
@@ -453,7 +421,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         body = self.parse_body_json()
 
-        # Admin Login
         if path == "/api/admin/login":
             email = body.get("email", "")
             password = body.get("password", "")
@@ -465,7 +432,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Invalid admin credentials"}, 401)
             return
 
-        # Profile Update & PDF Resume
         elif path == "/api/user/profile":
             clerk_id = body.get("clerk_id", "dev_admin")
             email = body.get("email", "dev@local")
@@ -503,7 +469,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # Dev Bypass Toggle
         elif path == "/api/dev/bypass-pro":
             clerk_id = body.get("clerk_id", "dev_admin")
             enable = body.get("enable", True)
@@ -521,7 +486,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # Mark Job Action
         elif path.startswith("/api/job/"):
             parts = path.split("/")
             if len(parts) >= 5:
@@ -551,7 +515,7 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareerAlerts PRO - Job Intelligence Dashboard</title>
+  <title>CareerAlerts PRO - Universal Job Intelligence Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
@@ -596,12 +560,16 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
   <div class="container">
     <div class="controls">
       <div>
-        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">LOCATION FOCUS</div>
-        <div class="segmented">
-          <button class="seg-btn active" onclick="setLoc('all', this)">🌍 All</button>
-          <button class="seg-btn" onclick="setLoc('local', this)">🇮🇳 India Local</button>
-          <button class="seg-btn" onclick="setLoc('international', this)">🌐 International</button>
-        </div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">MULTI-MARKET LOCATION</div>
+        <select id="market-loc-select" onchange="setLoc(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); font-weight:600;">
+          <option value="all">🌍 All Markets</option>
+          <option value="india">🇮🇳 India Local</option>
+          <option value="us">🇺🇸 US Local</option>
+          <option value="uk">🇬🇧 UK Local</option>
+          <option value="sg">🇸🇬 Singapore Local</option>
+          <option value="eu">🇪🇺 Europe Local</option>
+          <option value="remote">🌐 Global Remote</option>
+        </select>
       </div>
       <div>
         <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">INDUSTRY SECTOR</div>
@@ -634,13 +602,8 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
     let currentDomain = 'all';
     let sortBy = 'newest';
 
-    function setLoc(val, el) {
-      document.querySelectorAll('[onclick^="setLoc"]').forEach(b => b.classList.remove('active'));
-      el.classList.add('active'); locScope = val; fetchJobs();
-    }
-    function setDomain(val) {
-      currentDomain = val; fetchJobs();
-    }
+    function setLoc(val) { locScope = val; fetchJobs(); }
+    function setDomain(val) { currentDomain = val; fetchJobs(); }
     function setSort(val, el) {
       document.querySelectorAll('[onclick^="setSort"]').forEach(b => b.classList.remove('active'));
       el.classList.add('active'); sortBy = val; fetchJobs();
@@ -675,7 +638,7 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
         let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:2000;" id="ref-modal">
           <div style="background:#151c2c; border:1px solid #1e293b; border-radius:16px; padding:2rem; max-width:640px; width:90%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
             <h2>🤝 Cold DM & Referral Finder - ${refData.company}</h2>
-            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.5rem;">Precision search targets for peer referrers & hiring leads</p>`;
+            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.5rem;">Precision search targets for peer referrers & hiring leads (${refData.domain_label})</p>`;
 
         refData.contacts.forEach(c => {
           html += `<div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1rem; margin-bottom:1rem;">
