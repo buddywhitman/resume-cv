@@ -14407,5 +14407,426 @@
     "careers_url": "https://www.maersk.com/careers",
     "scrape_url": "https://www.maersk.com/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "jpmorgan",
+    "name": "JPMorgan Chase",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "jibe",
+    "scrape_method": "jibe_api",
+    "careers_url": "https://www.jpmorgan.com/careers",
+    "scrape_url": "https://www.jpmorgan.com/careers"
+  },
+  {
+    "id": "bofa",
+    "name": "Bank of America",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.bofa.com/careers",
+    "scrape_url": "https://www.bofa.com/careers"
+  },
+  {
+    "id": "kkr",
+    "name": "KKR",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "kkr",
+    "careers_url": "https://www.kkr.com/careers",
+    "scrape_url": "https://www.kkr.com/careers"
+  },
+  {
+    "id": "carlyle",
+    "name": "Carlyle Group",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.carlyle.com/careers",
+    "scrape_url": "https://www.carlyle.com/careers"
+  },
+  {
+    "id": "apollo",
+    "name": "Apollo Global Management",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.apollo.com/careers",
+    "scrape_url": "https://www.apollo.com/careers"
+  },
+  {
+    "id": "lek",
+    "name": "L.E.K. Consulting",
+    "tier": 2,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.lek.com/careers",
+    "scrape_url": "https://www.lek.com/careers"
+  },
+  {
+    "id": "rolandberger",
+    "name": "Roland Berger",
+    "tier": 2,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.rolandberger.com/careers",
+    "scrape_url": "https://www.rolandberger.com/careers"
+  },
+  {
+    "id": "kearney",
+    "name": "Kearney",
+    "tier": 2,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.kearney.com/careers",
+    "scrape_url": "https://www.kearney.com/careers"
+  },
+  {
+    "id": "alvarezmarsal",
+    "name": "Alvarez & Marsal",
+    "tier": 2,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.alvarezmarsal.com/careers",
+    "scrape_url": "https://www.alvarezmarsal.com/careers"
+  },
+  {
+    "id": "gsk",
+    "name": "GlaxoSmithKline (GSK)",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.gsk.com/careers",
+    "scrape_url": "https://www.gsk.com/careers"
+  },
+  {
+    "id": "merck",
+    "name": "Merck & Co.",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.merck.com/careers",
+    "scrape_url": "https://www.merck.com/careers"
+  },
+  {
+    "id": "elililly",
+    "name": "Eli Lilly",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "careers_url": "https://www.elililly.com/careers",
+    "scrape_url": "https://www.elililly.com/careers"
+  },
+  {
+    "id": "abbvie",
+    "name": "AbbVie",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.abbvie.com/careers",
+    "scrape_url": "https://www.abbvie.com/careers"
+  },
+  {
+    "id": "thermofisher",
+    "name": "Thermo Fisher Scientific",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.thermofisher.com/careers",
+    "scrape_url": "https://www.thermofisher.com/careers"
+  },
+  {
+    "id": "illumina",
+    "name": "Illumina",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "scrape_method": "workday_api",
+    "careers_url": "https://www.illumina.com/careers",
+    "scrape_url": "https://www.illumina.com/careers"
+  },
+  {
+    "id": "kirkland",
+    "name": "Kirkland & Ellis",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.kirkland.com/careers",
+    "scrape_url": "https://www.kirkland.com/careers"
+  },
+  {
+    "id": "latham",
+    "name": "Latham & Watkins",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.latham.com/careers",
+    "scrape_url": "https://www.latham.com/careers"
+  },
+  {
+    "id": "skadden",
+    "name": "Skadden, Arps",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.skadden.com/careers",
+    "scrape_url": "https://www.skadden.com/careers"
+  },
+  {
+    "id": "bakermckenzie",
+    "name": "Baker McKenzie",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.bakermckenzie.com/careers",
+    "scrape_url": "https://www.bakermckenzie.com/careers"
+  },
+  {
+    "id": "wpp",
+    "name": "WPP",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.wpp.com/careers",
+    "scrape_url": "https://www.wpp.com/careers"
+  },
+  {
+    "id": "publicis",
+    "name": "Publicis Groupe",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.publicis.com/careers",
+    "scrape_url": "https://www.publicis.com/careers"
+  },
+  {
+    "id": "omnicom",
+    "name": "Omnicom Group",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.omnicom.com/careers",
+    "scrape_url": "https://www.omnicom.com/careers"
+  },
+  {
+    "id": "ogilvy",
+    "name": "Ogilvy",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.ogilvy.com/careers",
+    "scrape_url": "https://www.ogilvy.com/careers"
+  },
+  {
+    "id": "disney",
+    "name": "The Walt Disney Company",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.disney.com/careers",
+    "scrape_url": "https://www.disney.com/careers"
+  },
+  {
+    "id": "pg",
+    "name": "Procter & Gamble (P&G)",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.pg.com/careers",
+    "scrape_url": "https://www.pg.com/careers"
+  },
+  {
+    "id": "nestle",
+    "name": "Nestl\u00e9",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.nestle.com/careers",
+    "scrape_url": "https://www.nestle.com/careers"
+  },
+  {
+    "id": "loreal",
+    "name": "L'Or\u00e9al",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.loreal.com/careers",
+    "scrape_url": "https://www.loreal.com/careers"
+  },
+  {
+    "id": "pepsico",
+    "name": "PepsiCo",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.pepsico.com/careers",
+    "scrape_url": "https://www.pepsico.com/careers"
+  },
+  {
+    "id": "cocacola",
+    "name": "The Coca-Cola Company",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.cocacola.com/careers",
+    "scrape_url": "https://www.cocacola.com/careers"
+  },
+  {
+    "id": "lvmh",
+    "name": "LVMH",
+    "tier": 1,
+    "track": [
+      "business"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.lvmh.com/careers",
+    "scrape_url": "https://www.lvmh.com/careers"
+  },
+  {
+    "id": "fedex",
+    "name": "FedEx",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.fedex.com/careers",
+    "scrape_url": "https://www.fedex.com/careers"
+  },
+  {
+    "id": "ups",
+    "name": "UPS",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.ups.com/careers",
+    "scrape_url": "https://www.ups.com/careers"
+  },
+  {
+    "id": "shell",
+    "name": "Shell",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.shell.com/careers",
+    "scrape_url": "https://www.shell.com/careers"
+  },
+  {
+    "id": "bp",
+    "name": "BP",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.bp.com/careers",
+    "scrape_url": "https://www.bp.com/careers"
+  },
+  {
+    "id": "exxonmobil",
+    "name": "ExxonMobil",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "scrape_method": "playwright_html",
+    "careers_url": "https://www.exxonmobil.com/careers",
+    "scrape_url": "https://www.exxonmobil.com/careers"
   }
 ]
