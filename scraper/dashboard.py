@@ -227,6 +227,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(ADMIN_PORTAL_HTML)
             return
 
+        # API: Supported Domains
+        elif path == "/api/domains":
+            from sector_adapters import get_all_supported_domains
+            self.send_json({"domains": get_all_supported_domains()})
+            return
+
         # 3. API: Get Jobs Feed with Suitability Score + Sorting + Location Scope
         elif path == "/api/jobs":
             status_filter = query.get("status", ["unreviewed"])[0]
@@ -234,6 +240,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             search_query = query.get("search", [""])[0].lower()
             role_type_filter = query.get("role_type", ["internship"])[0]
             location_scope = query.get("location_scope", ["all"])[0].lower()
+            domain_filter = query.get("domain", ["all"])[0].lower()
             sort_by = query.get("sort_by", ["newest"])[0].lower()
             user_clerk_id = query.get("clerk_id", ["dev_admin"])[0]
 
@@ -572,6 +579,20 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
         </div>
       </div>
       <div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">INDUSTRY SECTOR</div>
+        <select id="domain-select" onchange="setDomain(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); font-weight:600;">
+          <option value="all">🌐 All Sectors</option>
+          <option value="tech">💻 Tech, AI & Systems</option>
+          <option value="finance">📈 Quant, HFT & PE</option>
+          <option value="life_sciences">🧬 Medical & Life Sciences</option>
+          <option value="law_policy">⚖️ Law & Public Policy</option>
+          <option value="design_media">🎨 UI/UX Design & Media</option>
+          <option value="consulting">💼 Consulting & Strategy</option>
+          <option value="operations">📦 Logistics & Ops</option>
+          <option value="business">📊 Business, Product & Sales</option>
+        </select>
+      </div>
+      <div>
         <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">SORT BY</div>
         <div class="segmented">
           <button class="seg-btn active" onclick="setSort('newest', this)">⏱️ Newest</button>
@@ -585,11 +606,15 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
 
   <script>
     let locScope = 'all';
+    let currentDomain = 'all';
     let sortBy = 'newest';
 
     function setLoc(val, el) {
       document.querySelectorAll('[onclick^="setLoc"]').forEach(b => b.classList.remove('active'));
       el.classList.add('active'); locScope = val; fetchJobs();
+    }
+    function setDomain(val) {
+      currentDomain = val; fetchJobs();
     }
     function setSort(val, el) {
       document.querySelectorAll('[onclick^="setSort"]').forEach(b => b.classList.remove('active'));
@@ -597,7 +622,7 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
     }
 
     async function fetchJobs() {
-      const res = await fetch(`/api/jobs?location_scope=${locScope}&sort_by=${sortBy}`);
+      const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}`);
       const data = await res.json();
       const container = document.getElementById('jobs-container');
       container.innerHTML = (data.jobs || []).map(j => `
