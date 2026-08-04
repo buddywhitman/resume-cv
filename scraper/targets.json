@@ -3299,7 +3299,7 @@
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different â€” verify."
+    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different \u00e2\u20ac\u201d verify."
   },
   {
     "id": "credit-karma",
@@ -13548,7 +13548,7 @@
     "scrape_url": "https://api.github.com/repos/vllm-project/vllm/issues?labels=good+first+issue&state=open",
     "scrape_method": "github_api",
     "india_offices": [],
-    "notes": "Not a company â€” this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
+    "notes": "Not a company \u00e2\u20ac\u201d this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
   },
   {
     "id": "vmock",
@@ -14246,5 +14246,166 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/zscaler/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "zscaler"
+  },
+  {
+    "id": "goldmansachs",
+    "name": "Goldman Sachs",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.goldmansachs.com/careers",
+    "scrape_url": "https://www.goldmansachs.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "morganstanley",
+    "name": "Morgan Stanley",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.morganstanley.com/people-opportunities/careers",
+    "scrape_url": "https://www.morganstanley.com/people-opportunities/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "point72",
+    "name": "Point72",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/point72",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/point72",
+    "scrape_method": "ashby_api",
+    "ashby_id": "point72"
+  },
+  {
+    "id": "balyasny",
+    "name": "Balyasny Asset Management",
+    "tier": 1,
+    "track": [
+      "finance"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://jobs.ashbyhq.com/balyasny",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/balyasny",
+    "scrape_method": "ashby_api",
+    "ashby_id": "balyasny"
+  },
+  {
+    "id": "oliverwyman",
+    "name": "Oliver Wyman",
+    "tier": 2,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.oliverwyman.com/careers",
+    "scrape_url": "https://www.oliverwyman.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "pfizer",
+    "name": "Pfizer",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://pfizer.wd1.myworkdayjobs.com/PfizerCareers",
+    "scrape_url": "https://pfizer.wd1.myworkdayjobs.com/wday/cxs/pfizer/PfizerCareers/jobs",
+    "scrape_method": "workday_api",
+    "workday_id": "pfizer/PfizerCareers"
+  },
+  {
+    "id": "novartis",
+    "name": "Novartis",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.novartis.com/careers",
+    "scrape_url": "https://www.novartis.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "roche",
+    "name": "Roche",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://roche.wd3.myworkdayjobs.com/roche-careers",
+    "scrape_url": "https://roche.wd3.myworkdayjobs.com/wday/cxs/roche/roche-careers/jobs",
+    "scrape_method": "workday_api",
+    "workday_id": "roche/roche-careers"
+  },
+  {
+    "id": "astrazeneca",
+    "name": "AstraZeneca",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://astrazeneca.wd3.myworkdayjobs.com/Careers",
+    "scrape_url": "https://astrazeneca.wd3.myworkdayjobs.com/wday/cxs/astrazeneca/Careers/jobs",
+    "scrape_method": "workday_api",
+    "workday_id": "astrazeneca/Careers"
+  },
+  {
+    "id": "jnj",
+    "name": "Johnson & Johnson",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.jnj.com/careers",
+    "scrape_url": "https://www.jnj.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "cliffordchance",
+    "name": "Clifford Chance",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cliffordchance.com/careers",
+    "scrape_url": "https://www.cliffordchance.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "linklaters",
+    "name": "Linklaters",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.linklaters.com",
+    "scrape_url": "https://careers.linklaters.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "maersk",
+    "name": "Maersk",
+    "tier": 1,
+    "track": [
+      "operations"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.maersk.com/careers",
+    "scrape_url": "https://www.maersk.com/careers",
+    "scrape_method": "playwright_html"
   }
 ]
