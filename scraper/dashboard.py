@@ -1,8 +1,10 @@
 import os
+import re
 import json
+import time
 import logging
 import urllib.parse
-import time
+import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import psycopg2
@@ -17,6 +19,7 @@ load_dotenv()
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "true").lower() in ("true", "1", "yes")
 
 # Load targets track mapping
 target_tracks = {}
@@ -31,6 +34,62 @@ if TARGETS_FILE.exists():
 def get_job_tracks(target_id: str) -> list[str]:
     return target_tracks.get(target_id.lower(), [])
 
+# Ensure database tables exist
+def init_db_schema():
+    try:
+        conn = psycopg2.connect(DB_DSN)
+        with conn.cursor() as cur:
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id SERIAL PRIMARY KEY,
+                    clerk_id TEXT UNIQUE NOT NULL,
+                    email TEXT,
+                    name TEXT,
+                    is_pro BOOLEAN DEFAULT FALSE,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+
+                CREATE TABLE IF NOT EXISTS user_preferences (
+                    user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                    preferred_tracks TEXT[],
+                    location_scope TEXT DEFAULT 'all',
+                    role_types TEXT[],
+                    onboarding_completed BOOLEAN DEFAULT FALSE
+                );
+
+                CREATE TABLE IF NOT EXISTS subscriptions (
+                    id SERIAL PRIMARY KEY,
+                    user_id INT REFERENCES users(id),
+                    razorpay_order_id TEXT,
+                    razorpay_payment_id TEXT,
+                    amount INT,
+                    status TEXT,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+            """)
+            conn.commit()
+        conn.close()
+        log.info("Database schema initialized successfully.")
+    except Exception as e:
+        log.warning(f"Could not auto-initialize DB schema: {e}")
+
+init_db_schema()
+
+# Location classification helper
+INDIA_LOCATION_RE = re.compile(
+    r"\b("
+    r"india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|kolkata"
+    r")\b",
+    re.IGNORECASE,
+)
+
+def classify_location_scope(loc_str: str) -> str:
+    if not loc_str:
+        return "international"
+    if INDIA_LOCATION_RE.search(loc_str):
+        return "local"
+    return "international"
+
 _STATUS_CACHE = {"timestamp": 0, "data": {}}
 
 def get_scraping_status() -> dict[str, str]:
@@ -39,12 +98,9 @@ def get_scraping_status() -> dict[str, str]:
         return _STATUS_CACHE["data"]
 
     status_dict = {}
-    
-    # 1. Try reading from scraper_state.json first
     state_path = SCRAPER_DIR / "scraper_state.json"
-    import datetime
     today_str = datetime.date.today().strftime("%Y-%m-%d")
-    
+
     if state_path.exists():
         try:
             state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -54,7 +110,6 @@ def get_scraping_status() -> dict[str, str]:
         except Exception as e:
             log.error(f"Error reading scraper_state.json: {e}")
 
-    # 2. Fallback/augment with scraper.log or scraper_cron.log
     possible_logs = [
         SCRAPER_DIR / "scraper.log",
         SCRAPER_DIR.parent / "scraper_cron.log"
@@ -67,7 +122,7 @@ def get_scraping_status() -> dict[str, str]:
             with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
                 if file_size > 500 * 1024:
                     f.seek(file_size - 500 * 1024)
-                    f.readline()  # skip partial line
+                    f.readline()
                 for line in f:
                     if today_str not in line:
                         continue
@@ -95,9 +150,9 @@ def get_scraping_status() -> dict[str, str]:
     _STATUS_CACHE["data"] = status_dict
     return status_dict
 
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        # Override to suppress default HTTP logs to keep console clean
         pass
 
     def send_json(self, data, status=200):
@@ -105,7 +160,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
@@ -119,8 +174,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
         self.end_headers()
+
+    def parse_body_json(self):
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+            if content_length > 0:
+                body = self.rfile.read(content_length).decode("utf-8")
+                return json.loads(body)
+        except Exception as e:
+            log.error(f"Error parsing JSON body: {e}")
+        return {}
 
     def do_GET(self):
         parsed_path = urllib.parse.urlparse(self.path)
@@ -132,17 +197,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(HTML_CONTENT)
             return
 
-        # 2. API: Get Jobs
+        # 2. API: Get Jobs (with Location Scope + Paywall)
         elif path == "/api/jobs":
             status_filter = query.get("status", ["unreviewed"])[0]
             track_filter = query.get("track", [""])[0]
             search_query = query.get("search", [""])[0].lower()
             role_type_filter = query.get("role_type", ["internship"])[0]
+            location_scope = query.get("location_scope", ["all"])[0].lower()
+            user_clerk_id = query.get("clerk_id", ["dev_admin"])[0]
+            is_pro_param = query.get("is_pro", ["false"])[0].lower() in ("true", "1")
 
+            # Check if user is Pro in DB or Dev Bypass mode is active
+            is_pro_access = ENABLE_DEV_BYPASS or is_pro_param
             try:
                 conn = psycopg2.connect(DB_DSN)
                 with conn.cursor() as cur:
-                    # Determine WHERE conditions
+                    cur.execute("SELECT is_pro FROM users WHERE clerk_id = %s;", (user_clerk_id,))
+                    u_row = cur.fetchone()
+                    if u_row and u_row[0]:
+                        is_pro_access = True
+
                     conditions = []
                     params = []
 
@@ -165,26 +239,34 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         params.extend([f"%{search_query}%", f"%{search_query}%"])
 
                     where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
-                    
+
                     cur.execute(
                         f"""
                         SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type
                         FROM jobs
                         {where_clause}
                         ORDER BY scraped_at DESC
-                        """
+                        """,
+                        params
                     )
-                    
+
                     rows = cur.fetchall()
                     jobs = []
                     for row in rows:
                         job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, role_type = row
-                        
-                        # Apply track filter if specified (in-memory filtering)
+
+                        # Track filter
                         tracks = get_job_tracks(target_id)
                         if track_filter and track_filter.lower() not in [t.lower() for t in tracks]:
                             continue
-                            
+
+                        # Location scope filter
+                        loc_classified = classify_location_scope(location)
+                        if location_scope == "local" and loc_classified != "local":
+                            continue
+                        if location_scope == "international" and loc_classified != "international":
+                            continue
+
                         jobs.append({
                             "id": job_id,
                             "target_id": target_id,
@@ -192,6 +274,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "title": title,
                             "url": url,
                             "location": location or "unknown",
+                            "location_scope": loc_classified,
                             "job_id": ats_job_id or "",
                             "posted_at": posted_at or "",
                             "scraped_at": scraped_at.isoformat(),
@@ -200,15 +283,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "role_type": role_type,
                             "tracks": tracks
                         })
-                    
-                    self.send_json({"jobs": jobs})
+
+                    # Enforce 20-role paywall cap for non-pro users
+                    total_eligible = len(jobs)
+                    paywall_triggered = False
+                    if not is_pro_access and total_eligible > 20:
+                        jobs = jobs[:20]
+                        paywall_triggered = True
+
+                    self.send_json({
+                        "jobs": jobs,
+                        "total_count": total_eligible,
+                        "is_pro": is_pro_access,
+                        "dev_bypass": ENABLE_DEV_BYPASS,
+                        "paywall_triggered": paywall_triggered
+                    })
                 conn.close()
             except Exception as e:
                 log.error(f"Database error in GET /api/jobs: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 3. API: Statistics
+        # 3. API: Statistics (with Location Scope Breakdown)
         elif path == "/api/stats":
             role_type_filter = query.get("role_type", ["internship"])[0]
             try:
@@ -225,21 +321,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                     cur.execute(
                         f"""
-                        SELECT 
-                            COUNT(*) as total,
-                            SUM(CASE WHEN NOT reviewed AND NOT applied THEN 1 ELSE 0 END) as pending,
-                            SUM(CASE WHEN reviewed AND NOT applied THEN 1 ELSE 0 END) as reviewed,
-                            SUM(CASE WHEN applied THEN 1 ELSE 0 END) as applied
-                        FROM jobs
-                        WHERE {condition}
+                        SELECT id, location, reviewed, applied FROM jobs WHERE {condition}
                         """
                     )
-                    row = cur.fetchone()
+                    rows = cur.fetchall()
+
+                    total = len(rows)
+                    pending = sum(1 for r in rows if not r[2] and not r[3])
+                    reviewed = sum(1 for r in rows if r[2] and not r[3])
+                    applied = sum(1 for r in rows if r[3])
+
+                    local_india = sum(1 for r in rows if classify_location_scope(r[1]) == "local")
+                    international = total - local_india
+
                     stats = {
-                        "total": row[0] or 0,
-                        "pending": row[1] or 0,
-                        "reviewed": row[2] or 0,
-                        "applied": row[3] or 0
+                        "total": total,
+                        "pending": pending,
+                        "reviewed": reviewed,
+                        "applied": applied,
+                        "local_india": local_india,
+                        "international": international,
+                        "dev_bypass": ENABLE_DEV_BYPASS
                     }
                     self.send_json(stats)
                 conn.close()
@@ -256,15 +358,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 try:
                     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
                     for t in targets:
-                        # Skip OSS/GitHub contribution targets
                         if t.get("scrape_method") == "github_api" or "OSS contribution" in t.get("name", ""):
                             continue
                         name = t.get("name", "")
                         tid = t.get("id", "")
-                        
-                        # Match status by name or ID
                         status = status_dict.get(name.lower(), status_dict.get(tid.lower(), "Pending"))
-                        
+
                         companies_list.append({
                             "id": tid,
                             "name": name,
@@ -280,1204 +379,887 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "targets.json not found"}, 404)
             return
 
-        # 5. API: Outreach startups
-        elif path == "/api/outreach":
-            startups = [
-                {
-                    "company": "Sarvam AI",
-                    "region": "India",
-                    "round": "Series B",
-                    "amount": "$234M",
-                    "industry": "Artificial Intelligence / LLM Infrastructure",
-                    "contact_name": "Vivek Raghavan",
-                    "contact_role": "Co-founder & Tech Lead",
-                    "contact_email": "vivek@sarvam.ai",
-                    "date": "H1 2026"
-                },
-                {
-                    "company": "Fractile",
-                    "region": "Europe (London, UK)",
-                    "round": "Series A",
-                    "amount": "$15M+",
-                    "industry": "AI Hardware / Semiconductors",
-                    "contact_name": "Walter Goodwin",
-                    "contact_role": "Founder & CEO / Tech Lead",
-                    "contact_email": "walter@fractile.ai",
-                    "date": "H1 2026"
-                },
-                {
-                    "company": "4baseCare",
-                    "region": "India (Bangalore)",
-                    "round": "Series B",
-                    "amount": "Undisclosed",
-                    "industry": "Oncology Genomics / Digital Health",
-                    "contact_name": "Dr. Amit Dutt",
-                    "contact_role": "CTO",
-                    "contact_email": "amit@4basecare.com",
-                    "date": "July 2026"
-                },
-                {
-                    "company": "QuantWare",
-                    "region": "Europe (Delft, Netherlands)",
-                    "round": "Series A",
-                    "amount": "$7.5M+",
-                    "industry": "Quantum Computing Processors",
-                    "contact_name": "Matthijs Rijlaarsdam",
-                    "contact_role": "CTO & Co-founder",
-                    "contact_email": "matthijs@quantware.com",
-                    "date": "H1 2026"
-                },
-                {
-                    "company": "Kraken Technology",
-                    "region": "Europe (UK)",
-                    "round": "Series B",
-                    "amount": "$175M",
-                    "industry": "Autonomous Maritime Vessels / Robotics",
-                    "contact_name": "Engineering Lead",
-                    "contact_role": "CTO Office",
-                    "contact_email": "engineering@krakentechnology.com",
-                    "date": "2026"
-                },
-                {
-                    "company": "BiofuelCircle",
-                    "region": "India (Pune)",
-                    "round": "Series B",
-                    "amount": "$3.67M",
-                    "industry": "Bioenergy Digital Marketplace",
-                    "contact_name": "Ashwin Sokke",
-                    "contact_role": "Co-founder & Tech Lead",
-                    "contact_email": "ashwin.sokke@biofuelcircle.com",
-                    "date": "July 2026"
-                },
-                {
-                    "company": "E3 Technologies",
-                    "region": "India",
-                    "round": "Series A",
-                    "amount": "$7.8M",
-                    "industry": "R&D / Advanced Engineering",
-                    "contact_name": "CTO Office",
-                    "contact_role": "Engineering Leadership",
-                    "contact_email": "cto@e3tech.in",
-                    "date": "July 2026"
-                },
-                {
-                    "company": "Isomorphic Labs",
-                    "region": "Europe (London, UK)",
-                    "round": "Series B",
-                    "amount": "Undisclosed (Alphabet backed)",
-                    "industry": "AI Drug Discovery / DeepMind spinout",
-                    "contact_name": "Sergei Yakneen",
-                    "contact_role": "CTO",
-                    "contact_email": "cto@isomorphiclabs.com",
-                    "date": "H1 2026"
-                },
-                {
-                    "company": "Focused Energy",
-                    "region": "Europe (Germany)",
-                    "round": "Series A",
-                    "amount": "$15M+",
-                    "industry": "Fusion Energy / Laser Tech",
-                    "contact_name": "Markus Roth",
-                    "contact_role": "Co-founder & CTO",
-                    "contact_email": "markus.roth@focused-energy.de",
-                    "date": "2026"
-                },
-                {
-                    "company": "Helsing",
-                    "region": "Europe (Munich, Germany)",
-                    "round": "Series B/C",
-                    "amount": "$220M+",
-                    "industry": "Defense AI / Deep Tech Software",
-                    "contact_name": "Engineering Lead",
-                    "contact_role": "CTO Office",
-                    "contact_email": "outreach@helsing.ai",
-                    "date": "H1 2026"
-                },
-                {
-                    "company": "Sumosave",
-                    "region": "India",
-                    "round": "Series A",
-                    "amount": "$5.23M",
-                    "industry": "Fintech / Wealth Management",
-                    "contact_name": "CTO Office",
-                    "contact_role": "Tech Lead",
-                    "contact_email": "cto@sumosave.in",
-                    "date": "July 2026"
-                },
-                {
-                    "company": "Wheelocity",
-                    "region": "India (Chennai)",
-                    "round": "Series A",
-                    "amount": "$8.5M",
-                    "industry": "Agri-fintech Supply Chain Logistics",
-                    "contact_name": "Selvam VMS",
-                    "contact_role": "Founder & Tech Lead",
-                    "contact_email": "selvam@wheelocity.co",
-                    "date": "July 2026"
-                },
-                {
-                    "company": "Deccan AI",
-                    "region": "India",
-                    "round": "Series A",
-                    "amount": "$25M",
-                    "industry": "AI Post-Training & Reinforcement Learning",
-                    "contact_name": "Engineering Lead",
-                    "contact_role": "CTO Office",
-                    "contact_email": "cto@deccan.ai",
-                    "date": "March 2026"
-                }
-            ]
-            self.send_json({"startups": startups})
-            return
-
-        self.send_response(404)
-        self.end_headers()
+        else:
+            self.send_json({"error": "Endpoint not found"}, 404)
 
     def do_POST(self):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
-        
-        # Match routes like /api/jobs/<id>/review or /api/jobs/<id>/applied
-        review_match = re.match(r"^/api/jobs/(\d+)/review$", path)
-        applied_match = re.match(r"^/api/jobs/(\d+)/applied$", path)
+        body = self.parse_body_json()
 
-        if review_match:
-            job_id = int(review_match.group(1))
+        # 1. API: Mark Job Reviewed / Applied
+        if path.startswith("/api/job/"):
+            parts = path.split("/")
+            if len(parts) >= 5:
+                job_id = parts[3]
+                action = parts[4]  # review, unreview, apply, unapply
+
+                try:
+                    conn = psycopg2.connect(DB_DSN)
+                    with conn.cursor() as cur:
+                        if action == "review":
+                            cur.execute("UPDATE jobs SET reviewed = TRUE WHERE id = %s;", (job_id,))
+                        elif action == "unreview":
+                            cur.execute("UPDATE jobs SET reviewed = FALSE WHERE id = %s;", (job_id,))
+                        elif action == "apply":
+                            cur.execute("UPDATE jobs SET applied = TRUE, reviewed = TRUE WHERE id = %s;", (job_id,))
+                        elif action == "unapply":
+                            cur.execute("UPDATE jobs SET applied = FALSE WHERE id = %s;", (job_id,))
+
+                        conn.commit()
+                        self.send_json({"success": True, "job_id": job_id, "action": action})
+                    conn.close()
+                except Exception as e:
+                    log.error(f"Database error updating job {job_id}: {e}")
+                    self.send_json({"error": str(e)}, 500)
+                return
+
+        # 2. API: User Profile & Preferences
+        elif path == "/api/user/profile":
+            clerk_id = body.get("clerk_id", "dev_admin")
+            email = body.get("email", "dev@local")
+            name = body.get("name", "Developer Admin")
+            preferences = body.get("preferences", {})
+
             try:
                 conn = psycopg2.connect(DB_DSN)
                 with conn.cursor() as cur:
-                    cur.execute("UPDATE jobs SET reviewed = TRUE WHERE id = %s RETURNING id", (job_id,))
-                    updated = cur.fetchone()
-                    if updated:
-                        self.send_json({"success": True, "id": job_id})
-                    else:
-                        self.send_json({"error": "Job not found"}, 404)
-                conn.commit()
+                    cur.execute(
+                        """
+                        INSERT INTO users (clerk_id, email, name, is_pro)
+                        VALUES (%s, %s, %s, %s)
+                        ON CONFLICT (clerk_id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name
+                        RETURNING id, is_pro;
+                        """,
+                        (clerk_id, email, name, ENABLE_DEV_BYPASS)
+                    )
+                    user_id, is_pro = cur.fetchone()
+
+                    if preferences:
+                        cur.execute(
+                            """
+                            INSERT INTO user_preferences (user_id, preferred_tracks, location_scope, role_types, onboarding_completed)
+                            VALUES (%s, %s, %s, %s, %s)
+                            ON CONFLICT (user_id) DO UPDATE SET 
+                                preferred_tracks = EXCLUDED.preferred_tracks,
+                                location_scope = EXCLUDED.location_scope,
+                                role_types = EXCLUDED.role_types,
+                                onboarding_completed = EXCLUDED.onboarding_completed;
+                            """,
+                            (
+                                user_id,
+                                preferences.get("preferred_tracks", []),
+                                preferences.get("location_scope", "all"),
+                                preferences.get("role_types", ["internship"]),
+                                preferences.get("onboarding_completed", True)
+                            )
+                        )
+                    conn.commit()
+                    self.send_json({
+                        "success": True, 
+                        "user_id": user_id, 
+                        "is_pro": is_pro or ENABLE_DEV_BYPASS,
+                        "dev_bypass": ENABLE_DEV_BYPASS
+                    })
                 conn.close()
             except Exception as e:
-                log.error(f"Database error in POST review: {e}")
+                log.error(f"Error updating user profile: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
-        elif applied_match:
-            job_id = int(applied_match.group(1))
+        # 3. API: Razorpay Create Order
+        elif path == "/api/payment/create-order":
+            order_id = f"order_mock_{int(time.time())}"
+            self.send_json({
+                "order_id": order_id,
+                "amount": 49900,  # ₹499
+                "currency": "INR",
+                "key_id": os.getenv("RAZORPAY_KEY_ID", "rzp_test_mock_key"),
+                "dev_bypass": ENABLE_DEV_BYPASS
+            })
+            return
+
+        # 4. API: Razorpay Payment Verification
+        elif path == "/api/payment/verify":
+            clerk_id = body.get("clerk_id", "dev_admin")
+            order_id = body.get("razorpay_order_id", "order_mock")
+            payment_id = body.get("razorpay_payment_id", "pay_mock")
+
             try:
                 conn = psycopg2.connect(DB_DSN)
                 with conn.cursor() as cur:
-                    cur.execute("UPDATE jobs SET applied = TRUE, reviewed = TRUE WHERE id = %s RETURNING id", (job_id,))
-                    updated = cur.fetchone()
-                    if updated:
-                        self.send_json({"success": True, "id": job_id})
-                    else:
-                        self.send_json({"error": "Job not found"}, 404)
-                conn.commit()
+                    cur.execute("UPDATE users SET is_pro = TRUE WHERE clerk_id = %s RETURNING id;", (clerk_id,))
+                    row = cur.fetchone()
+                    if row:
+                        user_id = row[0]
+                        cur.execute(
+                            """
+                            INSERT INTO subscriptions (user_id, razorpay_order_id, razorpay_payment_id, amount, status)
+                            VALUES (%s, %s, %s, %s, %s);
+                            """,
+                            (user_id, order_id, payment_id, 49900, "completed")
+                        )
+                        conn.commit()
+                    self.send_json({"success": True, "is_pro": True, "message": "Pro Access Unlocked Successfully!"})
                 conn.close()
             except Exception as e:
-                log.error(f"Database error in POST applied: {e}")
+                log.error(f"Error verifying payment: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
-        self.send_response(404)
-        self.end_headers()
+        # 5. API: Dev Pro Access Bypass Toggle
+        elif path == "/api/dev/bypass-pro":
+            clerk_id = body.get("clerk_id", "dev_admin")
+            enable = body.get("enable", True)
+            try:
+                conn = psycopg2.connect(DB_DSN)
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO users (clerk_id, email, name, is_pro)
+                        VALUES (%s, 'dev@local', 'Developer Admin', %s)
+                        ON CONFLICT (clerk_id) DO UPDATE SET is_pro = EXCLUDED.is_pro;
+                        """,
+                        (clerk_id, enable)
+                    )
+                    conn.commit()
+                conn.close()
+                self.send_json({"success": True, "is_pro": enable, "message": f"Dev Bypass set to {enable}"})
+            except Exception as e:
+                log.error(f"Error in dev bypass: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
 
-# Embedded Single-Page App HTML/CSS/JS (Dark Glassmorphic UI)
-import re
+        else:
+            self.send_json({"error": "Endpoint not found"}, 404)
+
+
+# ---------------------------------------------------------------------------
+# FRONTEND HTML & CSS — Mobbin / Dribbble SaaS Aesthetic (Light + Dark Mode)
+# ---------------------------------------------------------------------------
 
 HTML_CONTENT = """<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Career Scraper Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-color: #080c14;
-            --sidebar-bg: rgba(13, 20, 35, 0.45);
-            --card-bg: rgba(17, 28, 52, 0.55);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.16);
-            --text-primary: #f3f4f6;
-            --text-secondary: #9ca3af;
-            --accent-glow: rgba(59, 130, 246, 0.35);
-            
-            --color-primary: #3b82f6;
-            --color-success: #10b981;
-            --color-warning: #f59e0b;
-            --color-danger: #ef4444;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Hub & Job Alerts Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <style>
+    :root {
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 40%);
-        }
+      --bg-page: #0b0f19;
+      --bg-card: #151c2c;
+      --bg-card-hover: #1e273d;
+      --bg-nav: rgba(17, 24, 39, 0.85);
+      --bg-input: #1b2438;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      
+      --border-subtle: #1e293b;
+      --border-hover: #334155;
+      
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-light: rgba(59, 130, 246, 0.15);
+      
+      --badge-india-bg: rgba(16, 185, 129, 0.15);
+      --badge-india-text: #34d399;
+      --badge-intl-bg: rgba(56, 189, 248, 0.15);
+      --badge-intl-text: #38bdf8;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(8, 12, 20, 0.5);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-nav: rgba(255, 255, 255, 0.9);
+      --bg-input: #edf2f7;
+      
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      
+      --border-subtle: #e2e8f0;
+      --border-hover: #cbd5e1;
+      
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-light: #eff6ff;
+      
+      --badge-india-bg: #ecfdf5;
+      --badge-india-text: #059669;
+      --badge-intl-bg: #f0f9ff;
+      --badge-intl-text: #0284c7;
+      
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    }
 
-        /* Sidebar Layout */
-        aside {
-            width: 320px;
-            background: var(--sidebar-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-right: 1px solid var(--border-color);
-            padding: 2.5rem 1.75rem;
-            display: flex;
-            flex-direction: column;
-            gap: 2.5rem;
-            position: fixed;
-            height: 100vh;
-            z-index: 10;
-            overflow-y: auto;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .logo-container {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
 
-        .logo-icon {
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, var(--color-primary), var(--color-success));
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            color: #fff;
-            box-shadow: 0 0 16px var(--accent-glow);
-        }
+    /* TOP NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        .logo-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            background: linear-gradient(to right, #ffffff, #9ca3af);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
 
-        /* Navigation Stats */
-        .nav-stats {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
 
-        .stat-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
 
-        .stat-card:hover {
-            background: rgba(255, 255, 255, 0.04);
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.2s ease;
+    }
 
-        .stat-card.active {
-            background: rgba(59, 130, 246, 0.1);
-            border-color: var(--color-primary);
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.15);
-        }
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+    }
 
-        .stat-label {
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
 
-        .stat-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-        }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
 
-        .stat-card.active .stat-label {
-            color: #fff;
-        }
+    .dev-badge {
+      font-family: var(--font-code);
+      font-size: 0.75rem;
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
 
-        /* Filter Section */
-        .filters-section {
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-        }
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1320px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
 
-        .filter-title {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-secondary);
-            font-weight: 600;
-        }
+    /* CONTROL PANELS */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
 
-        .search-box {
-            position: relative;
-        }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
 
-        .search-input {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.75rem 1rem;
-            color: #fff;
-            font-family: inherit;
-            font-size: 0.875rem;
-            outline: none;
-            transition: all 0.3s;
-        }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      justify-content: space-between;
+    }
 
-        .search-input:focus {
-            border-color: var(--color-primary);
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
-        }
+    .segmented-control {
+      display: inline-flex;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
 
-        .track-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
+    .segmented-btn {
+      padding: 0.45rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-        .track-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.6rem 0.85rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            transition: all 0.2s;
-        }
+    .segmented-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
 
-        .track-item:hover, .track-item.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.03);
-        }
+    .search-box {
+      position: relative;
+      flex-grow: 1;
+      max-width: 380px;
+    }
 
-        .track-item.active {
-            font-weight: 600;
-            color: var(--color-primary);
-        }
+    .search-input {
+      width: 100%;
+      padding: 0.55rem 1rem 0.55rem 2.4rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
 
-        .track-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--text-secondary);
-        }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
 
-        .track-item.active .track-dot {
-            background: var(--color-primary);
-            box-shadow: 0 0 8px var(--color-primary);
-        }
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
 
-        /* Role Filter */
-        .role-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
+    /* STATS SUMMARY */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
 
-        .role-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.6rem 0.85rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.875rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            transition: all 0.2s;
-        }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
 
-        .role-item:hover, .role-item.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.03);
-        }
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
 
-        .role-item.active {
-            font-weight: 600;
-            color: var(--color-primary);
-        }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-top: 0.25rem;
+    }
 
-        .role-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--text-secondary);
-        }
+    /* JOB FEED GRID */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.25rem;
+    }
 
-        .role-item.active .role-dot {
-            background: var(--color-primary);
-            box-shadow: 0 0 8px var(--color-primary);
-        }
+    .job-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
 
-        /* Main Workspace Content */
-        main {
-            margin-left: 320px;
-            flex: 1;
-            padding: 3rem 4rem;
-            max-width: 1400px;
-        }
+    .job-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-md);
+    }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2.5rem;
-        }
+    .job-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
 
-        h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
+    .company-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
 
-        .refresh-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 0.75rem 1.25rem;
-            color: #fff;
-            font-family: inherit;
-            font-weight: 600;
-            font-size: 0.875rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+    .job-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 0.2rem;
+    }
 
-        .refresh-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: var(--border-hover);
-            transform: translateY(-1px);
-        }
+    .company-name {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
 
-        /* Jobs Grid/Cards */
-        .jobs-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.25rem;
-        }
+    .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
 
-        .job-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 1.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 2rem;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            position: relative;
-            overflow: hidden;
-        }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
 
-        .job-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-2px) scale(1.005);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
+    .badge-india {
+      background: var(--badge-india-bg);
+      color: var(--badge-india-text);
+    }
 
-        .job-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            flex: 1;
-        }
+    .badge-intl {
+      background: var(--badge-intl-bg);
+      color: var(--badge-intl-text);
+    }
 
-        .job-company {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--color-primary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+    .badge-track {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+    }
 
-        .job-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.2px;
-            color: #fff;
-        }
+    .job-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.85rem;
+      margin-top: 0.5rem;
+    }
 
-        .job-meta-row {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-            margin-top: 0.25rem;
-        }
+    .posted-time {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
 
-        .job-meta-item {
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-        }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
 
-        .job-tracks {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-        }
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
 
-        .track-badge {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-color);
-        }
+    /* PAYWALL MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
 
-        .track-badge.ai { color: #8b5cf6; border-color: rgba(139, 92, 246, 0.2); background: rgba(139, 92, 246, 0.05); }
-        .track-badge.software { color: #3b82f6; border-color: rgba(59, 130, 246, 0.2); background: rgba(59, 130, 246, 0.05); }
-        .track-badge.systems { color: #10b981; border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.05); }
-        .track-badge.embedded { color: #f59e0b; border-color: rgba(245, 158, 11, 0.2); background: rgba(245, 158, 11, 0.05); }
-        .track-badge.hardware { color: #ec4899; border-color: rgba(236, 72, 153, 0.2); background: rgba(236, 72, 153, 0.05); }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
 
-        /* Status Badges */
-        .status-badge {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 0.25rem 0.6rem;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-        }
-        .status-badge.completed { color: var(--color-success); border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.05); box-shadow: 0 0 10px rgba(16, 185, 129, 0.1); }
-        .status-badge.failed { color: var(--color-danger); border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.05); box-shadow: 0 0 10px rgba(239, 68, 68, 0.1); }
-        .status-badge.pending { color: var(--text-secondary); border-color: var(--border-color); background: rgba(255, 255, 255, 0.02); }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 2.25rem;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
 
-        /* Card Actions */
-        .job-actions {
-            display: flex;
-            gap: 0.75rem;
-            align-items: center;
-        }
+    .modal-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
 
-        .btn {
-            padding: 0.65rem 1rem;
-            border-radius: 8px;
-            font-family: inherit;
-            font-weight: 600;
-            font-size: 0.8125rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            outline: none;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
+    .modal-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
 
-        .btn-primary {
-            background: var(--color-primary);
-            border: 1px solid transparent;
-            color: #fff;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
-            text-decoration: none;
-        }
+    .price-tag {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
 
-        .btn-primary:hover {
-            background: #2563eb;
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.35);
-        }
-
-        .btn-secondary {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            color: var(--text-secondary);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: var(--border-hover);
-            color: #fff;
-        }
-
-        .btn-success {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            color: var(--color-success);
-        }
-
-        .btn-success:hover {
-            background: var(--color-success);
-            color: #fff;
-        }
-
-        /* Empty State */
-        .empty-state {
-            padding: 5rem 2rem;
-            text-align: center;
-            background: var(--card-bg);
-            border: 1px dashed var(--border-color);
-            border-radius: 20px;
-            color: var(--text-secondary);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .empty-icon {
-            font-size: 2.5rem;
-            opacity: 0.5;
-        }
-
-        /* Card animation when fading out */
-        .fade-out {
-            opacity: 0;
-            transform: translateX(50px);
-            height: 0;
-            padding: 0;
-            margin: 0;
-            border: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-    </style>
+    .price-tag span {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+  </style>
 </head>
+
 <body>
-    <!-- Sidebar Navigation -->
-    <aside>
-        <div class="logo-container">
-            <div class="logo-icon">J</div>
-            <div class="logo-title">Internship Monitor</div>
+  <!-- NAVIGATION BAR -->
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>CareerAlerts <span style="font-size: 0.75rem; color: var(--accent); font-weight: 600;">PRO</span></div>
+    </div>
+    <div class="nav-actions">
+      <span class="dev-badge" id="dev-badge-indicator">⚡ DEV BYPASS ACTIVE</span>
+      <button class="btn" id="theme-toggle-btn">☀️ Light</button>
+      <button class="btn btn-primary" id="pro-unlock-btn">Unlock Pro</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <div class="container">
+    
+    <!-- STATS SUMMARY BAR -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-pending">0</div>
+        <div class="stat-label">Pending Roles</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-india">0</div>
+        <div class="stat-label">🇮🇳 India Local</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-intl">0</div>
+        <div class="stat-label">🌐 International</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-applied">0</div>
+        <div class="stat-label">Applied</div>
+      </div>
+    </div>
+
+    <!-- CONTROL PANEL -->
+    <div class="controls-grid">
+      <div class="panel-card">
+        <div class="filter-group">
+          
+          <!-- LOCATION SCOPE SEGMENT -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.3rem;">Location Focus</div>
+            <div class="segmented-control">
+              <button class="segmented-btn active" data-loc="all">🌍 All Locations</button>
+              <button class="segmented-btn" data-loc="local">🇮🇳 India Local</button>
+              <button class="segmented-btn" data-loc="international">🌐 International</button>
+            </div>
+          </div>
+
+          <!-- ROLE TYPE SEGMENT -->
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.3rem;">Role Level</div>
+            <div class="segmented-control">
+              <button class="segmented-btn active" data-role="internship">🎓 Internship</button>
+              <button class="segmented-btn" data-role="new_grad">💼 New Grad</button>
+              <button class="segmented-btn" data-role="founding_engineer">🚀 Founding</button>
+            </div>
+          </div>
+
+          <!-- SEARCH INPUT -->
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" class="search-input" placeholder="Search company, title, or skills...">
+          </div>
+
         </div>
+      </div>
+    </div>
 
-        <div class="nav-stats">
-            <div class="stat-card active" id="tab-unreviewed" onclick="switchTab('unreviewed')">
-                <span class="stat-label">Unreviewed</span>
-                <span class="stat-value" id="count-unreviewed">-</span>
-            </div>
-            <div class="stat-card" id="tab-reviewed" onclick="switchTab('reviewed')">
-                <span class="stat-label">Reviewed</span>
-                <span class="stat-value" id="count-reviewed">-</span>
-            </div>
-            <div class="stat-card" id="tab-applied" onclick="switchTab('applied')">
-                <span class="stat-label">Applied</span>
-                <span class="stat-value" id="count-applied">-</span>
-            </div>
-            <div class="stat-card" id="tab-outreach" onclick="switchTab('outreach')">
-                <span class="stat-label" style="display:flex;align-items:center;gap:0.25rem">Series A/B Outreach <span style="font-size:0.75rem;color:var(--color-warning)">🔥</span></span>
-                <span class="stat-value" style="color:var(--color-warning)">Go</span>
-            </div>
-            <div class="stat-card" id="tab-status" onclick="switchTab('status')">
-                <span class="stat-label">Scraper Status</span>
-                <span class="stat-value" id="count-status">-</span>
-            </div>
-        </div>
+    <!-- JOB CARDS FEED GRID -->
+    <div class="jobs-grid" id="jobs-grid-container">
+      <!-- Loaded dynamically via JS -->
+    </div>
 
-        <div class="filters-section">
-            <div class="filter-title">Role Type</div>
-            <div class="role-list">
-                <div class="role-item active" id="role-internship" onclick="switchRoleType('internship')">
-                    <div class="role-dot" style="background:#3b82f6"></div>
-                    Internships
+  </div>
+
+  <!-- PAYWALL / UNLOCK MODAL -->
+  <div class="modal-overlay" id="paywall-modal">
+    <div class="modal-card">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+      <div class="modal-title">Unlock Unlimited Career Opportunities</div>
+      <div class="modal-subtitle">You have reached the 20-role preview limit. Subscribe to unlock 1,120+ company targets with real-time alerts.</div>
+      <div class="price-tag">₹499 <span>/ month</span></div>
+      <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;" id="razorpay-pay-btn">Subscribe via Razorpay</button>
+      <div style="margin-top: 1rem;">
+        <button class="btn" style="width: 100%; justify-content: center;" id="dev-bypass-btn">⚡ Dev Bypass: Unlock Free Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentLocScope = 'all';
+    let currentRoleType = 'internship';
+    let currentSearch = '';
+    let isPro = true;
+
+    // Theme Toggle
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      themeBtn.innerHTML = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // Segmented Controls
+    document.querySelectorAll('[data-loc]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('[data-loc]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLocScope = btn.getAttribute('data-loc');
+        fetchJobs();
+      });
+    });
+
+    document.querySelectorAll('[data-role]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('[data-role]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRoleType = btn.getAttribute('data-role');
+        fetchStats();
+        fetchJobs();
+      });
+    });
+
+    // Search Input
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      fetchJobs();
+    });
+
+    // Fetch Stats
+    async function fetchStats() {
+      try {
+        const res = await fetch(`/api/stats?role_type=${currentRoleType}`);
+        const data = await res.json();
+        document.getElementById('stat-pending').innerText = data.pending || 0;
+        document.getElementById('stat-india').innerText = data.local_india || 0;
+        document.getElementById('stat-intl').innerText = data.international || 0;
+        document.getElementById('stat-applied').innerText = data.applied || 0;
+      } catch (err) {
+        console.error("Stats fetch error:", err);
+      }
+    }
+
+    // Fetch Jobs Feed
+    async function fetchJobs() {
+      const container = document.getElementById('jobs-grid-container');
+      try {
+        const url = `/api/jobs?location_scope=${currentLocScope}&role_type=${currentRoleType}&search=${encodeURIComponent(currentSearch)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.paywall_triggered) {
+          document.getElementById('paywall-modal').classList.add('active');
+        } else {
+          document.getElementById('paywall-modal').classList.remove('active');
+        }
+
+        if (!data.jobs || data.jobs.length === 0) {
+          container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-muted);">No roles found matching your criteria.</div>';
+          return;
+        }
+
+        container.innerHTML = data.jobs.map(j => {
+          const isIndia = j.location_scope === 'local';
+          const locBadgeClass = isIndia ? 'badge-india' : 'badge-intl';
+          const locBadgeText = isIndia ? '🇮🇳 India Local' : '🌐 International';
+          const initial = j.company ? j.company.charAt(0).toUpperCase() : 'J';
+
+          return `
+            <div class="job-card">
+              <div>
+                <div class="job-header">
+                  <div class="company-avatar">${initial}</div>
+                  <div>
+                    <div class="job-title">${escapeHtml(j.title)}</div>
+                    <div class="company-name">${escapeHtml(j.company)}</div>
+                  </div>
                 </div>
-                <div class="role-item" id="role-new_grad" onclick="switchRoleType('new_grad')">
-                    <div class="role-dot" style="background:#10b981"></div>
-                    New Grad
+
+                <div class="job-meta">
+                  <span class="badge ${locBadgeClass}">${locBadgeText} (${escapeHtml(j.location)})</span>
+                  ${(j.tracks || []).map(t => `<span class="badge badge-track">${t}</span>`).join('')}
                 </div>
-                <div class="role-item" id="role-founding_engineer" onclick="switchRoleType('founding_engineer')">
-                    <div class="role-dot" style="background:#8b5cf6"></div>
-                    Founding Engineer
+              </div>
+
+              <div class="job-footer">
+                <span class="posted-time">Scraped ${new Date(j.scraped_at).toLocaleDateString()}</span>
+                <div class="card-actions">
+                  <button class="btn btn-sm" onclick="markApplied(${j.id})">Mark Applied</button>
+                  <a href="${j.url}" target="_blank" class="btn btn-primary btn-sm">Apply ↗</a>
                 </div>
+              </div>
             </div>
-        </div>
+          `;
+        }).join('');
 
-        <div class="filters-section">
-            <div class="filter-title">Search</div>
-            <div class="search-box">
-                <input type="text" class="search-input" id="search-input" placeholder="Search title or company..." oninput="handleSearch()">
-            </div>
-        </div>
+      } catch (err) {
+        console.error("Jobs fetch error:", err);
+        container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: red;">Error loading job feed.</div>';
+      }
+    }
 
-        <div class="filters-section">
-            <div class="filter-title">Filter by Track</div>
-            <div class="track-list">
-                <div class="track-item active" id="track-all" onclick="filterTrack('')">
-                    <div class="track-dot"></div>
-                    All Tracks
-                </div>
-                <div class="track-item" id="track-systems" onclick="filterTrack('systems')">
-                    <div class="track-dot" style="background:#10b981"></div>
-                    Systems
-                </div>
-                <div class="track-item" id="track-software" onclick="filterTrack('software')">
-                    <div class="track-dot" style="background:#3b82f6"></div>
-                    Software
-                </div>
-                <div class="track-item" id="track-ai" onclick="filterTrack('ai')">
-                    <div class="track-dot" style="background:#8b5cf6"></div>
-                    AI / ML
-                </div>
-                <div class="track-item" id="track-hardware" onclick="filterTrack('hardware')">
-                    <div class="track-dot" style="background:#ec4899"></div>
-                    Hardware
-                </div>
-                <div class="track-item" id="track-embedded" onclick="filterTrack('embedded')">
-                    <div class="track-dot" style="background:#f59e0b"></div>
-                    Embedded
-                </div>
-            </div>
-        </div>
-    </aside>
+    async function markApplied(jobId) {
+      try {
+        await fetch(`/api/job/${jobId}/apply`, { method: 'POST' });
+        fetchStats();
+        fetchJobs();
+      } catch (e) {
+        console.error(e);
+      }
+    }
 
-    <!-- Main Content Workspace -->
-    <main>
-        <header>
-            <div>
-                <h1 id="dashboard-heading">Unreviewed Postings</h1>
-            </div>
-            <button class="refresh-btn" onclick="loadDashboard()">
-                Refresh Data
-            </button>
-        </header>
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
 
-        <section class="jobs-grid" id="jobs-container">
-            <!-- Loading indicator -->
-            <div style="text-align: center; padding: 4rem; color: var(--text-secondary);">Loading job postings...</div>
-        </section>
-    </main>
+    // Dev Bypass Unlock
+    document.getElementById('dev-bypass-btn').addEventListener('click', async () => {
+      await fetch('/api/dev/bypass-pro', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enable: true })
+      });
+      document.getElementById('paywall-modal').classList.remove('active');
+      fetchJobs();
+    });
 
-    <script>
-        let currentTab = 'unreviewed';
-        let currentTrack = '';
-        let currentSearch = '';
-        let currentRoleType = 'internship';
+    document.getElementById('pro-unlock-btn').addEventListener('click', () => {
+      document.getElementById('paywall-modal').classList.add('active');
+    });
 
-        function switchRoleType(roleType) {
-            currentRoleType = roleType;
-            
-            // UI role selection update
-            document.querySelectorAll('.role-item').forEach(i => i.classList.remove('active'));
-            document.getElementById(`role-${roleType}`).classList.add('active');
-
-            loadStats();
-            if (currentTab === 'status') {
-                loadCompanies();
-            } else {
-                loadJobs();
-            }
-        }
-
-        function switchTab(tab) {
-            currentTab = tab;
-            
-            // UI tab class update
-            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
-            document.getElementById(`tab-${tab}`).classList.add('active');
-
-            // Header title update
-            const headings = {
-                'unreviewed': 'Unreviewed Postings',
-                'reviewed': 'Reviewed Postings',
-                'applied': 'Applied Postings',
-                'status': 'Scraper Execution Status',
-                'outreach': 'Series A & B Startups - Direct Outreach'
-            };
-            document.getElementById('dashboard-heading').innerText = headings[tab];
-
-            if (tab === 'status') {
-                loadCompanies();
-            } else if (tab === 'outreach') {
-                loadOutreachStartups();
-            } else {
-                loadJobs();
-            }
-        }
-
-        function filterTrack(track) {
-            currentTrack = track;
-            
-            // UI track selection update
-            document.querySelectorAll('.track-item').forEach(i => i.classList.remove('active'));
-            if (track) {
-                document.getElementById(`track-${track}`).classList.add('active');
-            } else {
-                document.getElementById('track-all').classList.add('active');
-            }
-
-            if (currentTab === 'status') {
-                loadCompanies();
-            } else {
-                loadJobs();
-            }
-        }
-
-        let searchTimeout;
-        function handleSearch() {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                currentSearch = document.getElementById('search-input').value;
-                if (currentTab === 'status') {
-                    loadCompanies();
-                } else {
-                    loadJobs();
-                }
-            }, 300);
-        }
-
-        async function loadStats() {
-            try {
-                const response = await fetch(`/api/stats?role_type=${currentRoleType}`);
-                const stats = await response.json();
-                
-                document.getElementById('count-unreviewed').innerText = stats.pending;
-                document.getElementById('count-reviewed').innerText = stats.reviewed;
-                document.getElementById('count-applied').innerText = stats.applied;
-
-                // Load companies count for scraper status
-                const compResp = await fetch('/api/companies');
-                const compData = await compResp.json();
-                const totalComp = compData.companies.length;
-                const completedComp = compData.companies.filter(c => c.status !== 'Pending').length;
-                document.getElementById('count-status').innerText = `${completedComp}/${totalComp}`;
-            } catch (err) {
-                console.error("Error loading stats:", err);
-            }
-        }
-
-        async function loadJobs() {
-            const container = document.getElementById('jobs-container');
-            container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">Loading jobs...</div>';
-
-            try {
-                const params = new URLSearchParams({
-                    status: currentTab,
-                    track: currentTrack,
-                    search: currentSearch,
-                    role_type: currentRoleType
-                });
-                
-                const response = await fetch(`/api/jobs?${params.toString()}`);
-                const data = await response.json();
-                const jobs = data.jobs;
-
-                if (!jobs || jobs.length === 0) {
-                    container.innerHTML = `
-                        <div class="empty-state">
-                            <div class="empty-icon">📁</div>
-                            <h3>No postings found</h3>
-                            <p>Try modifying your search query or filters.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = '';
-                jobs.forEach(job => {
-                    const card = document.createElement('div');
-                    card.className = 'job-card';
-                    card.id = `job-${job.id}`;
-
-                    // Formats date
-                    const date = new Date(job.scraped_at);
-                    const formattedDate = date.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
-
-                    // Tracks HTML
-                    const tracksHtml = job.tracks.map(t => `<span class="track-badge ${t.toLowerCase()}">${t}</span>`).join(' ');
-
-                    // Dynamic actions block based on current tab
-                    let actionsHtml = '';
-                    if (currentTab === 'unreviewed') {
-                        actionsHtml = `
-                            <button class="btn btn-secondary" onclick="markReviewed(${job.id})">Dismiss</button>
-                            <button class="btn btn-success" onclick="markApplied(${job.id})">Applied</button>
-                            <a href="${job.url}" target="_blank" class="btn btn-primary">Apply</a>
-                        `;
-                    } else if (currentTab === 'reviewed') {
-                        actionsHtml = `
-                            <button class="btn btn-success" onclick="markApplied(${job.id})">Applied</button>
-                            <a href="${job.url}" target="_blank" class="btn btn-primary">Apply</a>
-                        `;
-                    } else if (currentTab === 'applied') {
-                        actionsHtml = `
-                            <a href="${job.url}" target="_blank" class="btn btn-primary">Link</a>
-                        `;
-                    }
-
-                    card.innerHTML = `
-                        <div class="job-details">
-                            <span class="job-company">${job.company}</span>
-                            <span class="job-title">${job.title}</span>
-                            <div class="job-meta-row">
-                                <div class="job-meta-item">📍 ${job.location}</div>
-                                <div class="job-meta-item">📅 Scraped ${formattedDate}</div>
-                            </div>
-                            <div class="job-tracks">${tracksHtml}</div>
-                        </div>
-                        <div class="job-actions">
-                            ${actionsHtml}
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (err) {
-                console.error("Error loading jobs:", err);
-                container.innerHTML = `<div style="text-align: center; padding: 4rem; color: var(--color-danger);">Failed to load jobs: ${err.message}</div>`;
-            }
-        }
-
-        async function loadCompanies() {
-            const container = document.getElementById('jobs-container');
-            container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">Loading companies...</div>';
-
-            try {
-                const response = await fetch('/api/companies');
-                const data = await response.json();
-                const companies = data.companies;
-
-                // In-memory filters
-                let filtered = companies;
-                if (currentTrack) {
-                    filtered = filtered.filter(c => c.tracks.map(t => t.toLowerCase()).includes(currentTrack.toLowerCase()));
-                }
-                if (currentSearch) {
-                    const s = currentSearch.toLowerCase();
-                    filtered = filtered.filter(c => c.name.toLowerCase().includes(s) || c.id.toLowerCase().includes(s));
-                }
-
-                if (!filtered || filtered.length === 0) {
-                    container.innerHTML = `
-                        <div class="empty-state">
-                            <div class="empty-icon">🏢</div>
-                            <h3>No companies found</h3>
-                            <p>Try modifying your search query or track filters.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = '';
-                filtered.forEach(company => {
-                    const card = document.createElement('div');
-                    card.className = 'job-card';
-                    
-                    const tracksHtml = company.tracks.map(t => `<span class="track-badge ${t.toLowerCase()}">${t}</span>`).join(' ');
-                    const statusClass = company.status.toLowerCase();
-                    const statusHtml = `<span class="status-badge ${statusClass}">${company.status}</span>`;
-
-                    card.innerHTML = `
-                        <div class="job-details">
-                            <span class="job-company">${company.name}</span>
-                            <span class="job-title" style="font-size:0.875rem; color:var(--text-secondary); margin-top:0.25rem;">Target ID: ${company.id}</span>
-                            <div class="job-meta-row" style="margin-top:0.5rem;">
-                                <div class="job-meta-item">Engine: ${company.ats}</div>
-                            </div>
-                            <div class="job-tracks" style="margin-top:0.75rem;">${tracksHtml}</div>
-                        </div>
-                        <div class="job-actions">
-                            ${statusHtml}
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (err) {
-                console.error("Error loading companies:", err);
-                container.innerHTML = `<div style="text-align: center; padding: 4rem; color: var(--color-danger);">Failed to load companies: ${err.message}</div>`;
-            }
-        }
-
-        async function loadOutreachStartups() {
-            const container = document.getElementById('jobs-container');
-            container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">Loading Series A & B startups...</div>';
-
-            try {
-                const response = await fetch('/api/outreach');
-                const data = await response.json();
-                const startups = data.startups;
-
-                if (!startups || startups.length === 0) {
-                    container.innerHTML = '<div style="text-align: center; padding: 4rem; color: var(--text-secondary);">No startups found.</div>';
-                    return;
-                }
-
-                container.innerHTML = '';
-                startups.forEach((startup, index) => {
-                    const card = document.createElement('div');
-                    card.className = 'job-card';
-                    card.style.borderLeft = '4px solid var(--color-warning)';
-                    
-                    const templateText = `Subject: Founding Engineer / Early SWE Opportunity - MIT Manipal Graduate (May 2027)
-
-Hi ${startup.contact_name},
-
-I saw that ${startup.company} recently raised its ${startup.round} and is scaling the engineering team. I am a B.Tech Computer Science student graduating from MIT Manipal in May 2027 with strong experience in software systems and engineering. 
-
-I would love to learn more about the early technical challenges you are tackling and see if there is an opportunity to contribute to your engineering team.
-
-Are you open to a brief chat sometime?
-
-Best regards,
-[Your Name]
-Portfolio/GitHub: [Your Link]`;
-
-                    const escapedTemplate = encodeURIComponent(templateText);
-
-                    card.innerHTML = `
-                        <div class="job-details">
-                            <div style="display:flex; align-items:center; gap:0.75rem;">
-                                <span class="job-company">${startup.company}</span>
-                                <span class="track-badge software" style="background:rgba(245, 158, 11, 0.15); color:var(--color-warning)">${startup.round}</span>
-                                <span class="track-badge systems">${startup.amount}</span>
-                            </div>
-                            <span class="job-title" style="font-size:0.95rem; font-weight:600; color:var(--text-secondary); margin-top:0.25rem;">${startup.industry}</span>
-                            <div class="job-meta-row" style="margin-top:0.75rem; gap:1.5rem;">
-                                <div class="job-meta-item">📍 ${startup.region}</div>
-                                <div class="job-meta-item">📅 Funded: ${startup.date}</div>
-                            </div>
-                            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:8px; padding:0.75rem 1rem; margin-top:1rem;">
-                                <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-secondary); font-weight:600; margin-bottom:0.25rem;">Outreach Target:</div>
-                                <div style="font-weight:600; font-size:0.875rem; color:#fff;">${startup.contact_name} (${startup.contact_role})</div>
-                                <div style="font-size:0.875rem; color:var(--color-primary); margin-top:0.15rem; font-family:monospace;">${startup.contact_email}</div>
-                            </div>
-                        </div>
-                        <div class="job-actions" style="display:flex; flex-direction:column; gap:0.5rem;">
-                            <a href="mailto:${startup.contact_email}?subject=Founding%20Engineer%20Opportunity&body=Hi%20${startup.contact_name}%2C" class="btn btn-primary" style="width:100%; text-align:center;">Email CTO</a>
-                            <button class="btn btn-secondary" onclick="copyTemplate('${escapedTemplate}')" style="width:100%;">Copy Template</button>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (err) {
-                console.error("Error loading startups:", err);
-                container.innerHTML = `<div style="text-align: center; padding: 4rem; color: var(--color-danger);">Failed to load startups: ${err.message}</div>`;
-            }
-        }
-
-        function copyTemplate(escapedText) {
-            const text = decodeURIComponent(escapedText);
-            navigator.clipboard.writeText(text).then(() => {
-                alert("Outreach email template copied to clipboard!");
-            }).catch(err => {
-                console.error("Failed to copy text:", err);
-                alert("Failed to copy template. Please select and copy manually.");
-            });
-        }
-
-        async function markReviewed(jobId) {
-            const card = document.getElementById(`job-${jobId}`);
-            if (card) card.classList.add('fade-out');
-
-            try {
-                const response = await fetch(`/api/jobs/${jobId}/review`, { method: 'POST' });
-                const result = await response.json();
-                if (result.success) {
-                    setTimeout(() => {
-                        loadJobs();
-                        loadStats();
-                    }, 400);
-                } else {
-                    alert("Error: " + result.error);
-                    if (card) card.classList.remove('fade-out');
-                }
-            } catch (err) {
-                alert("Request failed: " + err.message);
-                if (card) card.classList.remove('fade-out');
-            }
-        }
-
-        async function markApplied(jobId) {
-            const card = document.getElementById(`job-${jobId}`);
-            if (card) card.classList.add('fade-out');
-
-            try {
-                const response = await fetch(`/api/jobs/${jobId}/applied`, { method: 'POST' });
-                const result = await response.json();
-                if (result.success) {
-                    setTimeout(() => {
-                        loadJobs();
-                        loadStats();
-                    }, 400);
-                } else {
-                    alert("Error: " + result.error);
-                    if (card) card.classList.remove('fade-out');
-                }
-            } catch (err) {
-                alert("Request failed: " + err.message);
-                if (card) card.classList.remove('fade-out');
-            }
-        }
-
-        function loadDashboard() {
-            loadStats();
-            if (currentTab === 'status') {
-                loadCompanies();
-            } else if (currentTab === 'outreach') {
-                loadOutreachStartups();
-            } else {
-                loadJobs();
-            }
-        }
-
-        // Init load
-        loadDashboard();
-    </script>
+    // Initial Load
+    fetchStats();
+    fetchJobs();
+  </script>
 </body>
 </html>
 """
 
+
 def run_server(port=8050):
     server_address = ("", port)
     httpd = ThreadingHTTPServer(server_address, DashboardHandler)
-    log.info(f"Dashboard server running at: http://localhost:{port}/")
+    log.info(f"Starting Pro Dashboard on port {port}...")
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        log.info("Stopping dashboard server...")
-        httpd.server_close()
+        log.info("Server stopped by user.")
+
 
 if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description="Careers Scraper Dashboard Server")
-    parser.add_argument("--port", type=int, default=8050, help="Port to run the dashboard server on")
+    parser = argparse.ArgumentParser(description="Job alerts dashboard")
+    parser.add_argument("--port", type=int, default=8050, help="Port to run server on")
     args = parser.parse_args()
     run_server(args.port)

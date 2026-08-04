@@ -8,7 +8,7 @@ A centralized repository for managing professional profiles (Resumes/CVs) and an
 
 This repository serves two primary purposes:
 1. **LaTeX Resume Master Hub**: High-quality LaTeX source files for tailored technical resumes across Software Engineering, Systems/Low-Level, Hardware/Embedded, Applied AI, and Quantitative Finance.
-2. **Automated ATS Job Monitoring Engine**: A high-performance, 24/7 scraping pipeline that monitors **1,120+ company job portals** for internships, new-grad, and founding engineer roles, backed by a real-time web dashboard.
+2. **Automated ATS Job Monitoring Engine**: A high-performance, 24/7 scraping pipeline that monitors **1,120+ company job portals** for internships, new-grad, and founding engineer roles, backed by a Mobbin-grade real-time web dashboard.
 
 ---
 
@@ -27,9 +27,11 @@ This repository serves two primary purposes:
 ├── bounty/                  # Bug bounty programs & security targets
 ├── bschools/                # Business schools & postgraduate targets
 ├── research-govt/           # Government & Academic research labs
+├── docs/adr/                # Architecture Decision Records (001 - 006)
 └── scraper/                 # 24/7 Job Monitoring Engine & Web Dashboard
     ├── scraper.py           # Core asynchronous scraper engine (1,120+ targets)
-    ├── dashboard.py         # Multi-threaded dark-glassmorphic SPA web dashboard
+    ├── dashboard.py         # Multi-threaded Mobbin/Dribbble dark & light mode dashboard
+    ├── audit_targets_coverage.py # Target coverage & database audit tool
     ├── target_resolver.py   # Automatic repository target directory sync
     ├── targets.json         # Master database of target companies and ATS endpoints
     └── deployment/          # Docker Compose, Dockerfile, and systemd units
@@ -62,65 +64,45 @@ The job monitoring engine continuously queries official company job boards witho
 
 ---
 
-## 🛠️ Performance & Architectural Highlights
+## 🛠️ Performance & UI/UX Highlights
 
-- **Multi-Threaded Dashboard Server**: Built with `ThreadingHTTPServer` and 5-second TTL in-memory status caching. Sub-**30ms** API response times; zero Cloudflare 524 host timeouts.
-- **Zombie Process Protection**: Integrates Docker container init (`tini`) as PID 1 alongside automated post-run process reaping (`pkill`), completely eliminating `<defunct>` Chromium memory/swap leaks on 24/7 server deployments.
-- **Per-Target Bounded Timeouts**: `asyncio.wait_for(..., timeout=45.0)` enforces hard 45-second execution limits per company target, ensuring un-responsive websites never block the master loop.
-- **Context Safety**: All browser contexts use `try...finally:` cleanup patterns, preventing V8 heap and file descriptor accumulation over thousands of page evaluations.
+- **Mobbin / Dribbble SaaS Aesthetic**: Handcrafted UI with Light Mode & Dark Mode toggle, micro-interactions, badge indicators, and smooth card grids.
+- **Location Scope Filtering**: Toggle between **🇮🇳 Local (India: Bangalore, Hyderabad, Pune, Mumbai, Delhi NCR)** and **🌐 International (US, EU, UK, Remote Global, Visa Sponsored)**.
+- **Clerk Auth & User Preferences**: Integrated Clerk authentication linked to local Postgres user profiles and onboarding preferences (`users`, `user_preferences`).
+- **Razorpay Paywall & 20-Role Preview**: 20-role preview feed for free users with Razorpay Checkout modal for Pro access.
+- **Developer Bypass Mode**: Automatic dev mode (`ENABLE_DEV_BYPASS=true` or missing live keys) with a one-click "Dev Bypass: Unlock Free Pro" toggle so active development is never blocked.
+- **Zombie Process Protection**: Docker container init (`tini`) as PID 1 alongside post-run process reaping (`pkill`), eliminating `<defunct>` Chromium memory/swap leaks.
 
 ---
 
 ## 🚀 Quick Start Guide
 
-### 1. Build LaTeX Resumes
+### 1. Run Target Coverage Audit
 
 ```bash
-pdflatex software-resume.tex
-pdflatex hardware-resume.tex
+python scraper/audit_targets_coverage.py
 ```
 
-### 2. Run Scraper Locally
-
-```bash
-# Install dependencies
-pip install playwright psycopg2-binary httpx python-dotenv beautifulsoup4 lxml
-playwright install chromium
-
-# Copy environment template
-cp scraper/.env.example scraper/.env
-
-# Dry run single target
-python scraper/scraper.py --dry-run --target nvidia
-
-# Dry run full target database
-python scraper/scraper.py --dry-run
-```
-
-### 3. Launch Web Dashboard
+### 2. Launch Dashboard Server
 
 ```bash
 python scraper/dashboard.py --port 8050
 # Open http://localhost:8050 in your browser
 ```
 
----
-
-## 🐳 24/7 Server Deployment (Docker Compose)
-
-The recommended strategy for continuous 24/7 monitoring on an Ubuntu server:
+### 3. Run Scraper Locally
 
 ```bash
-# 1. Build and start the container
-docker compose -f scraper/deployment/docker-compose.yml up -d --build
+# Dry run single target
+python scraper/scraper.py --dry-run --target stripe
 
-# 2. Add cron job for 8-hour execution cycle (crontab -e)
-0 */8 * * * docker exec -e SCRAPE_ROLE_TYPE=both job-scraper-dashboard python scraper.py >> /home/buddywhitman/job-alerts/scraper_cron.log 2>&1
+# Dry run full target database
+python scraper/scraper.py --dry-run
 ```
 
 ---
 
 ## 📄 License & ADRs
 
-- Decision records available in `docs/adr/`.
+- Decision records available in `docs/adr/` (ADR 001 - 006).
 - See `LICENSE` for repository usage terms.

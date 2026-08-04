@@ -986,6 +986,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "arcticlake",
+    "name": "Arcticlake",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/arcticlake",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/arcticlake/postings",
+    "scrape_method": "smartrecruiters_api",
+    "smartrecruiters_id": "arcticlake"
+  },
+  {
     "id": "arduino",
     "name": "Arduino",
     "tier": 2,
@@ -9218,6 +9231,19 @@
     ]
   },
   {
+    "id": "optimus-prime",
+    "name": "Optimus Prime",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/optimus-prime",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/optimus-prime/postings",
+    "scrape_method": "smartrecruiters_api",
+    "smartrecruiters_id": "optimus-prime"
+  },
+  {
     "id": "optiver",
     "name": "Optiver",
     "tier": 2,
@@ -11849,6 +11875,7 @@
     "tier": 2,
     "track": [
       "infra",
+      "software",
       "finance"
     ],
     "ats": "greenhouse",
