@@ -472,40 +472,16 @@ class DB:
         self.conn.autocommit = True
         with self.conn.cursor() as cur:
             cur.execute(SCHEMA_SQL)
-            # Migration: Ensure role_type column exists
+            # Migration: Ensure role_type, is_active, last_seen_at, and industry_domain exist
             cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS role_type TEXT DEFAULT 'internship'")
-            # Purge stale entries older than 14 days (2 weeks)
-            cur.execute(
-                """
-                DELETE FROM jobs 
-                WHERE scraped_at < NOW() - INTERVAL '14 days' 
-                   OR (posted_at ~ '^\\d{4}-\\d{2}-\\d{2}$' AND CAST(posted_at AS DATE) < CURRENT_DATE - 14)
-                """
-            )
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS industry_domain TEXT DEFAULT 'tech'")
 
     def exists(self, fingerprint: str) -> bool:
         with self.conn.cursor() as cur:
             cur.execute("SELECT 1 FROM jobs WHERE fingerprint = %s", (fingerprint,))
             return cur.fetchone() is not None
-
-    def fuzzy_exists(self, company: str, title: str) -> bool:
-        """Checks if a job with a very similar company and title was already scraped in the last 30 days."""
-        try:
-            with self.conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT company, title 
-                    FROM jobs 
-                    WHERE scraped_at > NOW() - INTERVAL '30 days'
-                    """
-                )
-                rows = cur.fetchall()
-            for db_company, db_title in rows:
-                if fuzzy_match(company, title, db_company, db_title):
-                    return True
-        except Exception as e:
-            log.error(f"Fuzzy exists check error: {e}")
-        return False
 
     def insert(self, job: JobPosting) -> bool:
         """Insert job, return True if it was new."""
@@ -514,9 +490,9 @@ class DB:
                 cur.execute(
                     """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (fingerprint) DO NOTHING
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE, NOW())
+                    ON CONFLICT (fingerprint) DO UPDATE SET last_seen_at = NOW(), is_active = TRUE
                     RETURNING id
                     """,
                     (
@@ -535,6 +511,23 @@ class DB:
         except Exception as e:
             log.error(f"DB insert error for {job.title}: {e}")
             return False
+
+    def purge_stale_target_listings(self, target_id: str, scan_start_time) -> int:
+        """Marks any listings for target_id as is_active = FALSE if not updated during latest scan."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE jobs
+                    SET is_active = FALSE
+                    WHERE target_id = %s AND last_seen_at < %s;
+                    """,
+                    (target_id, scan_start_time)
+                )
+                return cur.rowcount
+        except Exception as e:
+            log.error(f"Error purging stale listings for {target_id}: {e}")
+            return 0
 
     def today_new_jobs(self) -> list[dict]:
         """Return all new unreviewed jobs from the last 24h."""
