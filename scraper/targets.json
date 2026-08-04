@@ -22719,5 +22719,2098 @@
     "scrape_url": "https://www.xero.com/careers",
     "scrape_method": "playwright_html",
     "region": "singapore_apac"
+  },
+  {
+    "id": "pinecone",
+    "name": "Pinecone",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pinecone.com/careers",
+    "scrape_url": "https://www.pinecone.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "chroma",
+    "name": "Chroma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.chroma.com/careers",
+    "scrape_url": "https://www.chroma.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "weaviate",
+    "name": "Weaviate",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.weaviate.com/careers",
+    "scrape_url": "https://www.weaviate.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "qdrant",
+    "name": "Qdrant",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.qdrant.com/careers",
+    "scrape_url": "https://www.qdrant.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "llamaindex",
+    "name": "LlamaIndex",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.llamaindex.com/careers",
+    "scrape_url": "https://www.llamaindex.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "modal",
+    "name": "Modal",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.modal.com/careers",
+    "scrape_url": "https://www.modal.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "perplexity-ai",
+    "name": "Perplexity AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.perplexity-ai.com/careers",
+    "scrape_url": "https://www.perplexity-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "together-ai",
+    "name": "Together AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.together-ai.com/careers",
+    "scrape_url": "https://www.together-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cerebras",
+    "name": "Cerebras",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cerebras.com/careers",
+    "scrape_url": "https://www.cerebras.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sambanova",
+    "name": "Sambanova",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sambanova.com/careers",
+    "scrape_url": "https://www.sambanova.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "etched",
+    "name": "Etched",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.etched.com/careers",
+    "scrape_url": "https://www.etched.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "harvey-ai",
+    "name": "Harvey AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.harvey-ai.com/careers",
+    "scrape_url": "https://www.harvey-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cocounsel",
+    "name": "CoCounsel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cocounsel.com/careers",
+    "scrape_url": "https://www.cocounsel.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cresta",
+    "name": "Cresta",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cresta.com/careers",
+    "scrape_url": "https://www.cresta.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sierra-ai",
+    "name": "Sierra AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sierra-ai.com/careers",
+    "scrape_url": "https://www.sierra-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cognition-ai-devin",
+    "name": "Cognition AI (Devin)",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cognition-ai-devin.com/careers",
+    "scrape_url": "https://www.cognition-ai-devin.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "magic-ai",
+    "name": "Magic AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.magic-ai.com/careers",
+    "scrape_url": "https://www.magic-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "poolside",
+    "name": "Poolside",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.poolside.com/careers",
+    "scrape_url": "https://www.poolside.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "mistral-ai",
+    "name": "Mistral AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mistral-ai.com/careers",
+    "scrape_url": "https://www.mistral-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "aleph-alpha",
+    "name": "Aleph Alpha",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.aleph-alpha.com/careers",
+    "scrape_url": "https://www.aleph-alpha.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "writer",
+    "name": "Writer",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.writer.com/careers",
+    "scrape_url": "https://www.writer.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "character-ai",
+    "name": "Character AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.character-ai.com/careers",
+    "scrape_url": "https://www.character-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "elevenlabs",
+    "name": "ElevenLabs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.elevenlabs.com/careers",
+    "scrape_url": "https://www.elevenlabs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "descript",
+    "name": "Descript",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.descript.com/careers",
+    "scrape_url": "https://www.descript.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "pika-labs",
+    "name": "Pika Labs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pika-labs.com/careers",
+    "scrape_url": "https://www.pika-labs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "heygen",
+    "name": "HeyGen",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.heygen.com/careers",
+    "scrape_url": "https://www.heygen.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "captions",
+    "name": "Captions",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.captions.com/careers",
+    "scrape_url": "https://www.captions.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "luma-ai",
+    "name": "Luma AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.luma-ai.com/careers",
+    "scrape_url": "https://www.luma-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "meshy",
+    "name": "Meshy",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.meshy.com/careers",
+    "scrape_url": "https://www.meshy.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "spline",
+    "name": "Spline",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.spline.com/careers",
+    "scrape_url": "https://www.spline.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "plasmic",
+    "name": "Plasmic",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.plasmic.com/careers",
+    "scrape_url": "https://www.plasmic.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "builderio",
+    "name": "Builder.io",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.builderio.com/careers",
+    "scrape_url": "https://www.builderio.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "anduril",
+    "name": "Anduril",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.anduril.com/careers",
+    "scrape_url": "https://www.anduril.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "shield-ai",
+    "name": "Shield AI",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shield-ai.com/careers",
+    "scrape_url": "https://www.shield-ai.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "epirus",
+    "name": "Epirus",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.epirus.com/careers",
+    "scrape_url": "https://www.epirus.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "hadrian",
+    "name": "Hadrian",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hadrian.com/careers",
+    "scrape_url": "https://www.hadrian.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "machina-labs",
+    "name": "Machina Labs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.machina-labs.com/careers",
+    "scrape_url": "https://www.machina-labs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "varda-space",
+    "name": "Varda Space",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.varda-space.com/careers",
+    "scrape_url": "https://www.varda-space.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "relativity-space",
+    "name": "Relativity Space",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.relativity-space.com/careers",
+    "scrape_url": "https://www.relativity-space.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "rocket-lab",
+    "name": "Rocket Lab",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.rocket-lab.com/careers",
+    "scrape_url": "https://www.rocket-lab.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "planet-labs",
+    "name": "Planet Labs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.planet-labs.com/careers",
+    "scrape_url": "https://www.planet-labs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "capella-space",
+    "name": "Capella Space",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.capella-space.com/careers",
+    "scrape_url": "https://www.capella-space.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "astrobotic",
+    "name": "Astrobotic",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.astrobotic.com/careers",
+    "scrape_url": "https://www.astrobotic.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "intuitive-machines",
+    "name": "Intuitive Machines",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.intuitive-machines.com/careers",
+    "scrape_url": "https://www.intuitive-machines.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "joby-aviation",
+    "name": "Joby Aviation",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.joby-aviation.com/careers",
+    "scrape_url": "https://www.joby-aviation.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "archer-aviation",
+    "name": "Archer Aviation",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.archer-aviation.com/careers",
+    "scrape_url": "https://www.archer-aviation.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "beta-technologies",
+    "name": "Beta Technologies",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.beta-technologies.com/careers",
+    "scrape_url": "https://www.beta-technologies.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "overair",
+    "name": "Overair",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.overair.com/careers",
+    "scrape_url": "https://www.overair.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "eve-air-mobility",
+    "name": "Eve Air Mobility",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.eve-air-mobility.com/careers",
+    "scrape_url": "https://www.eve-air-mobility.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "gatik",
+    "name": "Gatik",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gatik.com/careers",
+    "scrape_url": "https://www.gatik.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "aurora-innovation",
+    "name": "Aurora Innovation",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.aurora-innovation.com/careers",
+    "scrape_url": "https://www.aurora-innovation.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "kodiak-robotics",
+    "name": "Kodiak Robotics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.kodiak-robotics.com/careers",
+    "scrape_url": "https://www.kodiak-robotics.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "may-mobility",
+    "name": "May Mobility",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.may-mobility.com/careers",
+    "scrape_url": "https://www.may-mobility.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "zoox",
+    "name": "Zoox",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.zoox.com/careers",
+    "scrape_url": "https://www.zoox.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "checkoutcom",
+    "name": "Checkout.com",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.checkoutcom.com/careers",
+    "scrape_url": "https://www.checkoutcom.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "starling",
+    "name": "Starling",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.starling.com/careers",
+    "scrape_url": "https://www.starling.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "qonto",
+    "name": "Qonto",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.qonto.com/careers",
+    "scrape_url": "https://www.qonto.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "almanac",
+    "name": "Almanac",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.almanac.com/careers",
+    "scrape_url": "https://www.almanac.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "mercury-bank",
+    "name": "Mercury Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mercury-bank.com/careers",
+    "scrape_url": "https://www.mercury-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "navan",
+    "name": "Navan",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.navan.com/careers",
+    "scrape_url": "https://www.navan.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "airbase",
+    "name": "Airbase",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.airbase.com/careers",
+    "scrape_url": "https://www.airbase.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "billcom",
+    "name": "Bill.com",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.billcom.com/careers",
+    "scrape_url": "https://www.billcom.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "tipalti",
+    "name": "Tipalti",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tipalti.com/careers",
+    "scrape_url": "https://www.tipalti.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "zip",
+    "name": "Zip",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.zip.com/careers",
+    "scrape_url": "https://www.zip.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "pulley",
+    "name": "Pulley",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pulley.com/careers",
+    "scrape_url": "https://www.pulley.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "angellist",
+    "name": "AngelList",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.angellist.com/careers",
+    "scrape_url": "https://www.angellist.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "republic",
+    "name": "Republic",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.republic.com/careers",
+    "scrape_url": "https://www.republic.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "forge-global",
+    "name": "Forge Global",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.forge-global.com/careers",
+    "scrape_url": "https://www.forge-global.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "equityzen",
+    "name": "EquityZen",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.equityzen.com/careers",
+    "scrape_url": "https://www.equityzen.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "addepar",
+    "name": "Addepar",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.addepar.com/careers",
+    "scrape_url": "https://www.addepar.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "orion",
+    "name": "Orion",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.orion.com/careers",
+    "scrape_url": "https://www.orion.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "envestnet",
+    "name": "Envestnet",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.envestnet.com/careers",
+    "scrape_url": "https://www.envestnet.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "aladdin-blackrock",
+    "name": "Aladdin (BlackRock)",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.aladdin-blackrock.com/careers",
+    "scrape_url": "https://www.aladdin-blackrock.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "two-sigma-securities",
+    "name": "Two Sigma Securities",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.two-sigma-securities.com/careers",
+    "scrape_url": "https://www.two-sigma-securities.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "aqr-capital",
+    "name": "AQR Capital",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.aqr-capital.com/careers",
+    "scrape_url": "https://www.aqr-capital.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "capital-group",
+    "name": "Capital Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.capital-group.com/careers",
+    "scrape_url": "https://www.capital-group.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "10x-genomics",
+    "name": "10x Genomics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.10x-genomics.com/careers",
+    "scrape_url": "https://www.10x-genomics.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "pacbio",
+    "name": "PacBio",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pacbio.com/careers",
+    "scrape_url": "https://www.pacbio.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "ginkgo-bioworks",
+    "name": "Ginkgo Bioworks",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ginkgo-bioworks.com/careers",
+    "scrape_url": "https://www.ginkgo-bioworks.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "twist-bioscience",
+    "name": "Twist Bioscience",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.twist-bioscience.com/careers",
+    "scrape_url": "https://www.twist-bioscience.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "recurse-genomics",
+    "name": "Recurse Genomics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.recurse-genomics.com/careers",
+    "scrape_url": "https://www.recurse-genomics.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "insitro",
+    "name": "Insitro",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.insitro.com/careers",
+    "scrape_url": "https://www.insitro.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "relay-therapeutics",
+    "name": "Relay Therapeutics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.relay-therapeutics.com/careers",
+    "scrape_url": "https://www.relay-therapeutics.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "exscientia",
+    "name": "Exscientia",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.exscientia.com/careers",
+    "scrape_url": "https://www.exscientia.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "isomorphic-labs",
+    "name": "Isomorphic Labs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.isomorphic-labs.com/careers",
+    "scrape_url": "https://www.isomorphic-labs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "generate-biomedicines",
+    "name": "Generate Biomedicines",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.generate-biomedicines.com/careers",
+    "scrape_url": "https://www.generate-biomedicines.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "lanzatech",
+    "name": "LanzaTech",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lanzatech.com/careers",
+    "scrape_url": "https://www.lanzatech.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "amyris",
+    "name": "Amyris",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.amyris.com/careers",
+    "scrape_url": "https://www.amyris.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "modern-meadow",
+    "name": "Modern Meadow",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.modern-meadow.com/careers",
+    "scrape_url": "https://www.modern-meadow.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "pivot-bio",
+    "name": "Pivot Bio",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pivot-bio.com/careers",
+    "scrape_url": "https://www.pivot-bio.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "inari-agriculture",
+    "name": "Inari Agriculture",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.inari-agriculture.com/careers",
+    "scrape_url": "https://www.inari-agriculture.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "indigo-agriculture",
+    "name": "Indigo Agriculture",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.indigo-agriculture.com/careers",
+    "scrape_url": "https://www.indigo-agriculture.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "klarna",
+    "name": "Klarna",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.klarna.com/careers",
+    "scrape_url": "https://www.klarna.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "northvolt",
+    "name": "Northvolt",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.northvolt.com/careers",
+    "scrape_url": "https://www.northvolt.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "uipath-europe",
+    "name": "UiPath Europe",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.uipath-europe.com/careers",
+    "scrape_url": "https://www.uipath-europe.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "grafana-labs",
+    "name": "Grafana Labs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.grafana-labs.com/careers",
+    "scrape_url": "https://www.grafana-labs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "hopin",
+    "name": "Hopin",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hopin.com/careers",
+    "scrape_url": "https://www.hopin.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "forto",
+    "name": "Forto",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.forto.com/careers",
+    "scrape_url": "https://www.forto.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sennder",
+    "name": "Sennder",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sennder.com/careers",
+    "scrape_url": "https://www.sennder.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "trade-republic",
+    "name": "Trade Republic",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.trade-republic.com/careers",
+    "scrape_url": "https://www.trade-republic.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "scalable-capital",
+    "name": "Scalable Capital",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.scalable-capital.com/careers",
+    "scrape_url": "https://www.scalable-capital.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "bitpanda",
+    "name": "Bitpanda",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bitpanda.com/careers",
+    "scrape_url": "https://www.bitpanda.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "mambu",
+    "name": "Mambu",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mambu.com/careers",
+    "scrape_url": "https://www.mambu.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "thought-machine",
+    "name": "Thought Machine",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.thought-machine.com/careers",
+    "scrape_url": "https://www.thought-machine.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "oaknorth",
+    "name": "OakNorth",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.oaknorth.com/careers",
+    "scrape_url": "https://www.oaknorth.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "checkoutcom-uk",
+    "name": "Checkout.com UK",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.checkoutcom-uk.com/careers",
+    "scrape_url": "https://www.checkoutcom-uk.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sumup",
+    "name": "SumUp",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sumup.com/careers",
+    "scrape_url": "https://www.sumup.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "zepz-worldremit",
+    "name": "Zepz (WorldRemit)",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.zepz-worldremit.com/careers",
+    "scrape_url": "https://www.zepz-worldremit.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "gocardless",
+    "name": "GoCardless",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gocardless.com/careers",
+    "scrape_url": "https://www.gocardless.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "paddy-power",
+    "name": "Paddy Power",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.paddy-power.com/careers",
+    "scrape_url": "https://www.paddy-power.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "kingcom",
+    "name": "King.com",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.kingcom.com/careers",
+    "scrape_url": "https://www.kingcom.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "supercell",
+    "name": "Supercell",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.supercell.com/careers",
+    "scrape_url": "https://www.supercell.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "rovio",
+    "name": "Rovio",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.rovio.com/careers",
+    "scrape_url": "https://www.rovio.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "bigbasket",
+    "name": "BigBasket",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bigbasket.com/careers",
+    "scrape_url": "https://www.bigbasket.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "country-delight",
+    "name": "Country Delight",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.country-delight.com/careers",
+    "scrape_url": "https://www.country-delight.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "licious",
+    "name": "Licious",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.licious.com/careers",
+    "scrape_url": "https://www.licious.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "shadowfax",
+    "name": "Shadowfax",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shadowfax.com/careers",
+    "scrape_url": "https://www.shadowfax.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "shiprocket",
+    "name": "Shiprocket",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shiprocket.com/careers",
+    "scrape_url": "https://www.shiprocket.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "porter",
+    "name": "Porter",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.porter.com/careers",
+    "scrape_url": "https://www.porter.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "blackbuck",
+    "name": "BlackBuck",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.blackbuck.com/careers",
+    "scrape_url": "https://www.blackbuck.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "rivigo",
+    "name": "Rivigo",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.rivigo.com/careers",
+    "scrape_url": "https://www.rivigo.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "ecom-express",
+    "name": "Ecom Express",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ecom-express.com/careers",
+    "scrape_url": "https://www.ecom-express.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "ninjacart",
+    "name": "NinjaCart",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ninjacart.com/careers",
+    "scrape_url": "https://www.ninjacart.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cropin",
+    "name": "CropIn",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cropin.com/careers",
+    "scrape_url": "https://www.cropin.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "urban-company",
+    "name": "Urban Company",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.urban-company.com/careers",
+    "scrape_url": "https://www.urban-company.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "nobroker",
+    "name": "NoBroker",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.nobroker.com/careers",
+    "scrape_url": "https://www.nobroker.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "spinny",
+    "name": "Spinny",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.spinny.com/careers",
+    "scrape_url": "https://www.spinny.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cars24",
+    "name": "Cars24",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cars24.com/careers",
+    "scrape_url": "https://www.cars24.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cardekho",
+    "name": "Cardekho",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cardekho.com/careers",
+    "scrape_url": "https://www.cardekho.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "acko",
+    "name": "Acko",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.acko.com/careers",
+    "scrape_url": "https://www.acko.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "digit-insurance",
+    "name": "Digit Insurance",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.digit-insurance.com/careers",
+    "scrape_url": "https://www.digit-insurance.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "navi-technologies",
+    "name": "Navi Technologies",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.navi-technologies.com/careers",
+    "scrape_url": "https://www.navi-technologies.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "jupiter-money",
+    "name": "Jupiter Money",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.jupiter-money.com/careers",
+    "scrape_url": "https://www.jupiter-money.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "fi-money",
+    "name": "Fi Money",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.fi-money.com/careers",
+    "scrape_url": "https://www.fi-money.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "onecard",
+    "name": "OneCard",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.onecard.com/careers",
+    "scrape_url": "https://www.onecard.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "uni-cards",
+    "name": "Uni Cards",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.uni-cards.com/careers",
+    "scrape_url": "https://www.uni-cards.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "bharatpe",
+    "name": "BharatPe",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bharatpe.com/careers",
+    "scrape_url": "https://www.bharatpe.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "cashfree",
+    "name": "Cashfree",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cashfree.com/careers",
+    "scrape_url": "https://www.cashfree.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "instamojo",
+    "name": "Instamojo",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.instamojo.com/careers",
+    "scrape_url": "https://www.instamojo.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "mswipe",
+    "name": "Mswipe",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mswipe.com/careers",
+    "scrape_url": "https://www.mswipe.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "google-pay-india",
+    "name": "Google Pay India",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.google-pay-india.com/careers",
+    "scrape_url": "https://www.google-pay-india.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "mobikwik",
+    "name": "Mobikwik",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mobikwik.com/careers",
+    "scrape_url": "https://www.mobikwik.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "freecharge",
+    "name": "Freecharge",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.freecharge.com/careers",
+    "scrape_url": "https://www.freecharge.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "physics-wallah",
+    "name": "Physics Wallah",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.physics-wallah.com/careers",
+    "scrape_url": "https://www.physics-wallah.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "byjus",
+    "name": "BYJU'S",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.byjus.com/careers",
+    "scrape_url": "https://www.byjus.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "vedantu",
+    "name": "Vedantu",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.vedantu.com/careers",
+    "scrape_url": "https://www.vedantu.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "eruditus",
+    "name": "Eruditus",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.eruditus.com/careers",
+    "scrape_url": "https://www.eruditus.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "lead-school",
+    "name": "LEAD School",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lead-school.com/careers",
+    "scrape_url": "https://www.lead-school.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "simplilearn",
+    "name": "Simplilearn",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.simplilearn.com/careers",
+    "scrape_url": "https://www.simplilearn.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "darwinbox",
+    "name": "Darwinbox",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.darwinbox.com/careers",
+    "scrape_url": "https://www.darwinbox.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "keka-hr",
+    "name": "Keka HR",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.keka-hr.com/careers",
+    "scrape_url": "https://www.keka-hr.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "icertis",
+    "name": "Icertis",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.icertis.com/careers",
+    "scrape_url": "https://www.icertis.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "druva",
+    "name": "Druva",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.druva.com/careers",
+    "scrape_url": "https://www.druva.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "clevertap",
+    "name": "CleverTap",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.clevertap.com/careers",
+    "scrape_url": "https://www.clevertap.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "moengage",
+    "name": "MoEngage",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.moengage.com/careers",
+    "scrape_url": "https://www.moengage.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "webengage",
+    "name": "WebEngage",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.webengage.com/careers",
+    "scrape_url": "https://www.webengage.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "whatfix",
+    "name": "Whatfix",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.whatfix.com/careers",
+    "scrape_url": "https://www.whatfix.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "highradius",
+    "name": "HighRadius",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.highradius.com/careers",
+    "scrape_url": "https://www.highradius.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sirionlabs",
+    "name": "SirionLabs",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sirionlabs.com/careers",
+    "scrape_url": "https://www.sirionlabs.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "leadsquared",
+    "name": "Leadsquared",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.leadsquared.com/careers",
+    "scrape_url": "https://www.leadsquared.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sprinklr-india",
+    "name": "Sprinklr India",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sprinklr-india.com/careers",
+    "scrape_url": "https://www.sprinklr-india.com/careers",
+    "scrape_method": "playwright_html",
+    "category": "series_b_plus_and_global_mnc"
   }
 ]
