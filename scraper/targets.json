@@ -14828,5 +14828,2189 @@
     "scrape_method": "playwright_html",
     "careers_url": "https://www.exxonmobil.com/careers",
     "scrape_url": "https://www.exxonmobil.com/careers"
+  },
+  {
+    "id": "alphabet",
+    "name": "Alphabet",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.alphabet.com/careers",
+    "scrape_url": "https://www.alphabet.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "berkshire-hathaway",
+    "name": "Berkshire Hathaway",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.berkshire-hathaway.com/careers",
+    "scrape_url": "https://www.berkshire-hathaway.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "eli-lilly",
+    "name": "Eli Lilly",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.eli-lilly.com/careers",
+    "scrape_url": "https://www.eli-lilly.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "jpmorgan-chase",
+    "name": "JPMorgan Chase",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.jpmorgan-chase.com/careers",
+    "scrape_url": "https://www.jpmorgan-chase.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "procter-gamble",
+    "name": "Procter & Gamble",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.procter-gamble.com/careers",
+    "scrape_url": "https://www.procter-gamble.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "johnson-johnson",
+    "name": "Johnson & Johnson",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.johnson-johnson.com/careers",
+    "scrape_url": "https://www.johnson-johnson.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "home-depot",
+    "name": "Home Depot",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.home-depot.com/careers",
+    "scrape_url": "https://www.home-depot.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "costco",
+    "name": "Costco",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.costco.com/careers",
+    "scrape_url": "https://www.costco.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "chevron",
+    "name": "Chevron",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.chevron.com/careers",
+    "scrape_url": "https://www.chevron.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "coca-cola",
+    "name": "Coca-Cola",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.coca-cola.com/careers",
+    "scrape_url": "https://www.coca-cola.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "bank-of-america",
+    "name": "Bank of America",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bank-of-america.com/careers",
+    "scrape_url": "https://www.bank-of-america.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "thermo-fisher-scientific",
+    "name": "Thermo Fisher Scientific",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.thermo-fisher-scientific.com/careers",
+    "scrape_url": "https://www.thermo-fisher-scientific.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "oracle",
+    "name": "Oracle",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.oracle.com/careers",
+    "scrape_url": "https://www.oracle.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "mcdonalds",
+    "name": "McDonald's",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mcdonalds.com/careers",
+    "scrape_url": "https://www.mcdonalds.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "abbott-laboratories",
+    "name": "Abbott Laboratories",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.abbott-laboratories.com/careers",
+    "scrape_url": "https://www.abbott-laboratories.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "general-electric",
+    "name": "General Electric",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.general-electric.com/careers",
+    "scrape_url": "https://www.general-electric.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "catpillar",
+    "name": "Catpillar",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.catpillar.com/careers",
+    "scrape_url": "https://www.catpillar.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "union-pacific",
+    "name": "Union Pacific",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.union-pacific.com/careers",
+    "scrape_url": "https://www.union-pacific.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "texas-instruments",
+    "name": "Texas Instruments",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.texas-instruments.com/careers",
+    "scrape_url": "https://www.texas-instruments.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "intuitive-surgical",
+    "name": "Intuitive Surgical",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.intuitive-surgical.com/careers",
+    "scrape_url": "https://www.intuitive-surgical.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "lockheed-martin",
+    "name": "Lockheed Martin",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lockheed-martin.com/careers",
+    "scrape_url": "https://www.lockheed-martin.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "citigroup",
+    "name": "Citigroup",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.citigroup.com/careers",
+    "scrape_url": "https://www.citigroup.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "american-express",
+    "name": "American Express",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.american-express.com/careers",
+    "scrape_url": "https://www.american-express.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "mondelez",
+    "name": "Mondelez",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mondelez.com/careers",
+    "scrape_url": "https://www.mondelez.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "deere-company",
+    "name": "Deere & Company",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.deere-company.com/careers",
+    "scrape_url": "https://www.deere-company.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "gilead",
+    "name": "Gilead",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gilead.com/careers",
+    "scrape_url": "https://www.gilead.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "starbucks",
+    "name": "Starbucks",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.starbucks.com/careers",
+    "scrape_url": "https://www.starbucks.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "conocophillips",
+    "name": "ConocoPhillips",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.conocophillips.com/careers",
+    "scrape_url": "https://www.conocophillips.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "marsh-mclennan",
+    "name": "Marsh & McLennan",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.marsh-mclennan.com/careers",
+    "scrape_url": "https://www.marsh-mclennan.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "automatic-data-processing",
+    "name": "Automatic Data Processing",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.automatic-data-processing.com/careers",
+    "scrape_url": "https://www.automatic-data-processing.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "prologis",
+    "name": "Prologis",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.prologis.com/careers",
+    "scrape_url": "https://www.prologis.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "vertex",
+    "name": "Vertex",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.vertex.com/careers",
+    "scrape_url": "https://www.vertex.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "general-dynamics",
+    "name": "General Dynamics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.general-dynamics.com/careers",
+    "scrape_url": "https://www.general-dynamics.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "chubb",
+    "name": "Chubb",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.chubb.com/careers",
+    "scrape_url": "https://www.chubb.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "analog-devices",
+    "name": "Analog Devices",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.analog-devices.com/careers",
+    "scrape_url": "https://www.analog-devices.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "progressive",
+    "name": "Progressive",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.progressive.com/careers",
+    "scrape_url": "https://www.progressive.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "stryker",
+    "name": "Stryker",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.stryker.com/careers",
+    "scrape_url": "https://www.stryker.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "lam-research",
+    "name": "Lam Research",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lam-research.com/careers",
+    "scrape_url": "https://www.lam-research.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "boston-scientific",
+    "name": "Boston Scientific",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.boston-scientific.com/careers",
+    "scrape_url": "https://www.boston-scientific.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "regeneron",
+    "name": "Regeneron",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.regeneron.com/careers",
+    "scrape_url": "https://www.regeneron.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "target",
+    "name": "Target",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.target.com/careers",
+    "scrape_url": "https://www.target.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "palo-alto-networks",
+    "name": "Palo Alto Networks",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.palo-alto-networks.com/careers",
+    "scrape_url": "https://www.palo-alto-networks.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "fortinet",
+    "name": "Fortinet",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.fortinet.com/careers",
+    "scrape_url": "https://www.fortinet.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "crowdstrike",
+    "name": "CrowdStrike",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.crowdstrike.com/careers",
+    "scrape_url": "https://www.crowdstrike.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "us"
+  },
+  {
+    "id": "reliance-industries",
+    "name": "Reliance Industries",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.reliance-industries.com/careers",
+    "scrape_url": "https://www.reliance-industries.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tcs",
+    "name": "TCS",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tcs.com/careers",
+    "scrape_url": "https://www.tcs.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "hdfc-bank",
+    "name": "HDFC Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hdfc-bank.com/careers",
+    "scrape_url": "https://www.hdfc-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "bharti-airtel",
+    "name": "Bharti Airtel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bharti-airtel.com/careers",
+    "scrape_url": "https://www.bharti-airtel.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "icici-bank",
+    "name": "ICICI Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.icici-bank.com/careers",
+    "scrape_url": "https://www.icici-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "infosys",
+    "name": "Infosys",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.infosys.com/careers",
+    "scrape_url": "https://www.infosys.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "state-bank-of-india",
+    "name": "State Bank of India",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.state-bank-of-india.com/careers",
+    "scrape_url": "https://www.state-bank-of-india.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "itc",
+    "name": "ITC",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.itc.com/careers",
+    "scrape_url": "https://www.itc.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "larsen-toubro",
+    "name": "Larsen & Toubro",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.larsen-toubro.com/careers",
+    "scrape_url": "https://www.larsen-toubro.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "hindustan-unilever",
+    "name": "Hindustan Unilever",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hindustan-unilever.com/careers",
+    "scrape_url": "https://www.hindustan-unilever.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tata-motors",
+    "name": "Tata Motors",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tata-motors.com/careers",
+    "scrape_url": "https://www.tata-motors.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "sun-pharma",
+    "name": "Sun Pharma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sun-pharma.com/careers",
+    "scrape_url": "https://www.sun-pharma.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "hcltech",
+    "name": "HCLTech",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hcltech.com/careers",
+    "scrape_url": "https://www.hcltech.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "maruti-suzuki",
+    "name": "Maruti Suzuki",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.maruti-suzuki.com/careers",
+    "scrape_url": "https://www.maruti-suzuki.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "kotak-mahindra-bank",
+    "name": "Kotak Mahindra Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.kotak-mahindra-bank.com/careers",
+    "scrape_url": "https://www.kotak-mahindra-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "ntpc",
+    "name": "NTPC",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ntpc.com/careers",
+    "scrape_url": "https://www.ntpc.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "axis-bank",
+    "name": "Axis Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.axis-bank.com/careers",
+    "scrape_url": "https://www.axis-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "titan-company",
+    "name": "Titan Company",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.titan-company.com/careers",
+    "scrape_url": "https://www.titan-company.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "adani-enterprises",
+    "name": "Adani Enterprises",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.adani-enterprises.com/careers",
+    "scrape_url": "https://www.adani-enterprises.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tata-steel",
+    "name": "Tata Steel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tata-steel.com/careers",
+    "scrape_url": "https://www.tata-steel.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "power-grid",
+    "name": "Power Grid",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.power-grid.com/careers",
+    "scrape_url": "https://www.power-grid.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "asian-paints",
+    "name": "Asian Paints",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.asian-paints.com/careers",
+    "scrape_url": "https://www.asian-paints.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "bajaj-finance",
+    "name": "Bajaj Finance",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bajaj-finance.com/careers",
+    "scrape_url": "https://www.bajaj-finance.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "wipro",
+    "name": "Wipro",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.wipro.com/careers",
+    "scrape_url": "https://www.wipro.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "ultratech-cement",
+    "name": "UltraTech Cement",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ultratech-cement.com/careers",
+    "scrape_url": "https://www.ultratech-cement.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "mahindra-mahindra",
+    "name": "Mahindra & Mahindra",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mahindra-mahindra.com/careers",
+    "scrape_url": "https://www.mahindra-mahindra.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "coal-india",
+    "name": "Coal India",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.coal-india.com/careers",
+    "scrape_url": "https://www.coal-india.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "bharat-electronics",
+    "name": "Bharat Electronics",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bharat-electronics.com/careers",
+    "scrape_url": "https://www.bharat-electronics.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "siemens-india",
+    "name": "Siemens India",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.siemens-india.com/careers",
+    "scrape_url": "https://www.siemens-india.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "dlf",
+    "name": "DLF",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dlf.com/careers",
+    "scrape_url": "https://www.dlf.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "ltimindtree",
+    "name": "LTIMindtree",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ltimindtree.com/careers",
+    "scrape_url": "https://www.ltimindtree.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "divis-laboratories",
+    "name": "Divi's Laboratories",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.divis-laboratories.com/careers",
+    "scrape_url": "https://www.divis-laboratories.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "jio-financial",
+    "name": "Jio Financial",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.jio-financial.com/careers",
+    "scrape_url": "https://www.jio-financial.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "varun-beverages",
+    "name": "Varun Beverages",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.varun-beverages.com/careers",
+    "scrape_url": "https://www.varun-beverages.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tata-power",
+    "name": "Tata Power",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tata-power.com/careers",
+    "scrape_url": "https://www.tata-power.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "trent",
+    "name": "Trent",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.trent.com/careers",
+    "scrape_url": "https://www.trent.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "interglobe-aviation-indigo",
+    "name": "InterGlobe Aviation (Indigo)",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.interglobe-aviation-indigo.com/careers",
+    "scrape_url": "https://www.interglobe-aviation-indigo.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "grasim-industries",
+    "name": "Grasim Industries",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.grasim-industries.com/careers",
+    "scrape_url": "https://www.grasim-industries.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tech-mahindra",
+    "name": "Tech Mahindra",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tech-mahindra.com/careers",
+    "scrape_url": "https://www.tech-mahindra.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "eicher-motors",
+    "name": "Eicher Motors",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.eicher-motors.com/careers",
+    "scrape_url": "https://www.eicher-motors.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "doctor-reddys",
+    "name": "Doctor Reddy's",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.doctor-reddys.com/careers",
+    "scrape_url": "https://www.doctor-reddys.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "cipla",
+    "name": "Cipla",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cipla.com/careers",
+    "scrape_url": "https://www.cipla.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "pidilite-industries",
+    "name": "Pidilite Industries",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pidilite-industries.com/careers",
+    "scrape_url": "https://www.pidilite-industries.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "hero-motocorp",
+    "name": "Hero MotoCorp",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hero-motocorp.com/careers",
+    "scrape_url": "https://www.hero-motocorp.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tvs-motor",
+    "name": "TVS Motor",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tvs-motor.com/careers",
+    "scrape_url": "https://www.tvs-motor.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "hindalco",
+    "name": "Hindalco",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hindalco.com/careers",
+    "scrape_url": "https://www.hindalco.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "bajaj-auto",
+    "name": "Bajaj Auto",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bajaj-auto.com/careers",
+    "scrape_url": "https://www.bajaj-auto.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "apollo-hospitals",
+    "name": "Apollo Hospitals",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.apollo-hospitals.com/careers",
+    "scrape_url": "https://www.apollo-hospitals.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "shriram-finance",
+    "name": "Shriram Finance",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shriram-finance.com/careers",
+    "scrape_url": "https://www.shriram-finance.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "polycab",
+    "name": "Polycab",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.polycab.com/careers",
+    "scrape_url": "https://www.polycab.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "shree-cement",
+    "name": "Shree Cement",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shree-cement.com/careers",
+    "scrape_url": "https://www.shree-cement.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "torrent-pharma",
+    "name": "Torrent Pharma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.torrent-pharma.com/careers",
+    "scrape_url": "https://www.torrent-pharma.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "tata-consumer",
+    "name": "TATA Consumer",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tata-consumer.com/careers",
+    "scrape_url": "https://www.tata-consumer.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "godrej-consumer",
+    "name": "Godrej Consumer",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.godrej-consumer.com/careers",
+    "scrape_url": "https://www.godrej-consumer.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "jindal-steel",
+    "name": "Jindal Steel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.jindal-steel.com/careers",
+    "scrape_url": "https://www.jindal-steel.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "ambuja-cements",
+    "name": "Ambuja Cements",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ambuja-cements.com/careers",
+    "scrape_url": "https://www.ambuja-cements.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "max-healthcare",
+    "name": "Max Healthcare",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.max-healthcare.com/careers",
+    "scrape_url": "https://www.max-healthcare.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "cg-power",
+    "name": "CG Power",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cg-power.com/careers",
+    "scrape_url": "https://www.cg-power.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "mankind-pharma",
+    "name": "Mankind Pharma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mankind-pharma.com/careers",
+    "scrape_url": "https://www.mankind-pharma.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "persistent-systems",
+    "name": "Persistent Systems",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.persistent-systems.com/careers",
+    "scrape_url": "https://www.persistent-systems.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "pb-fintech-policybazaar",
+    "name": "PB Fintech (Policybazaar)",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pb-fintech-policybazaar.com/careers",
+    "scrape_url": "https://www.pb-fintech-policybazaar.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "ather-energy",
+    "name": "Ather Energy",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ather-energy.com/careers",
+    "scrape_url": "https://www.ather-energy.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "india"
+  },
+  {
+    "id": "rio-tinto",
+    "name": "Rio Tinto",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.rio-tinto.com/careers",
+    "scrape_url": "https://www.rio-tinto.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "relx",
+    "name": "RELX",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.relx.com/careers",
+    "scrape_url": "https://www.relx.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "diageo",
+    "name": "Diageo",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.diageo.com/careers",
+    "scrape_url": "https://www.diageo.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "british-american-tobacco",
+    "name": "British American Tobacco",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.british-american-tobacco.com/careers",
+    "scrape_url": "https://www.british-american-tobacco.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "glencore",
+    "name": "Glencore",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.glencore.com/careers",
+    "scrape_url": "https://www.glencore.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "london-stock-exchange-group",
+    "name": "London Stock Exchange Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.london-stock-exchange-group.com/careers",
+    "scrape_url": "https://www.london-stock-exchange-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "bae-systems",
+    "name": "BAE Systems",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bae-systems.com/careers",
+    "scrape_url": "https://www.bae-systems.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "national-grid",
+    "name": "National Grid",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.national-grid.com/careers",
+    "scrape_url": "https://www.national-grid.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "compass-group",
+    "name": "Compass Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.compass-group.com/careers",
+    "scrape_url": "https://www.compass-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "reckitt-benckiser",
+    "name": "Reckitt Benckiser",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.reckitt-benckiser.com/careers",
+    "scrape_url": "https://www.reckitt-benckiser.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "crh",
+    "name": "CRH",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.crh.com/careers",
+    "scrape_url": "https://www.crh.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "standard-chartered",
+    "name": "Standard Chartered",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.standard-chartered.com/careers",
+    "scrape_url": "https://www.standard-chartered.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "lloyds-banking-group",
+    "name": "Lloyds Banking Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lloyds-banking-group.com/careers",
+    "scrape_url": "https://www.lloyds-banking-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "experian",
+    "name": "Experian",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.experian.com/careers",
+    "scrape_url": "https://www.experian.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "ashtead-group",
+    "name": "Ashtead Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ashtead-group.com/careers",
+    "scrape_url": "https://www.ashtead-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "flutter-entertainment",
+    "name": "FLutter Entertainment",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.flutter-entertainment.com/careers",
+    "scrape_url": "https://www.flutter-entertainment.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "tesco",
+    "name": "Tesco",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.tesco.com/careers",
+    "scrape_url": "https://www.tesco.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "3i-group",
+    "name": "3i Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.3i-group.com/careers",
+    "scrape_url": "https://www.3i-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "associated-british-foods",
+    "name": "Associated British Foods",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.associated-british-foods.com/careers",
+    "scrape_url": "https://www.associated-british-foods.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "halma",
+    "name": "Halma",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.halma.com/careers",
+    "scrape_url": "https://www.halma.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "sage-group",
+    "name": "Sage Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sage-group.com/careers",
+    "scrape_url": "https://www.sage-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "legal-general",
+    "name": "Legal & General",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.legal-general.com/careers",
+    "scrape_url": "https://www.legal-general.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "melrose-industries",
+    "name": "Melrose Industries",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.melrose-industries.com/careers",
+    "scrape_url": "https://www.melrose-industries.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "rentokil-initial",
+    "name": "Rentokil Initial",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.rentokil-initial.com/careers",
+    "scrape_url": "https://www.rentokil-initial.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "uk"
+  },
+  {
+    "id": "dbs-group",
+    "name": "DBS Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dbs-group.com/careers",
+    "scrape_url": "https://www.dbs-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "ocbc-bank",
+    "name": "OCBC Bank",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ocbc-bank.com/careers",
+    "scrape_url": "https://www.ocbc-bank.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "uob",
+    "name": "UOB",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.uob.com/careers",
+    "scrape_url": "https://www.uob.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "singtel",
+    "name": "Singtel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.singtel.com/careers",
+    "scrape_url": "https://www.singtel.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "sea-limited",
+    "name": "Sea Limited",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sea-limited.com/careers",
+    "scrape_url": "https://www.sea-limited.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "grab",
+    "name": "Grab",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.grab.com/careers",
+    "scrape_url": "https://www.grab.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "wilmar-international",
+    "name": "Wilmar International",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.wilmar-international.com/careers",
+    "scrape_url": "https://www.wilmar-international.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "capitaland",
+    "name": "CapitaLand",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.capitaland.com/careers",
+    "scrape_url": "https://www.capitaland.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "singapore-airlines",
+    "name": "Singapore Airlines",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.singapore-airlines.com/careers",
+    "scrape_url": "https://www.singapore-airlines.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "keppel-corporation",
+    "name": "Keppel Corporation",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.keppel-corporation.com/careers",
+    "scrape_url": "https://www.keppel-corporation.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "sembcorp-industries",
+    "name": "Sembcorp Industries",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sembcorp-industries.com/careers",
+    "scrape_url": "https://www.sembcorp-industries.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "flex",
+    "name": "Flex",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.flex.com/careers",
+    "scrape_url": "https://www.flex.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "razer",
+    "name": "Razer",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.razer.com/careers",
+    "scrape_url": "https://www.razer.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "trafigura",
+    "name": "Trafigura",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.trafigura.com/careers",
+    "scrape_url": "https://www.trafigura.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "agoda-singapore",
+    "name": "Agoda Singapore",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.agoda-singapore.com/careers",
+    "scrape_url": "https://www.agoda-singapore.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "shopee",
+    "name": "Shopee",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.shopee.com/careers",
+    "scrape_url": "https://www.shopee.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "sats",
+    "name": "SATS",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sats.com/careers",
+    "scrape_url": "https://www.sats.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "olam-group",
+    "name": "Olam Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.olam-group.com/careers",
+    "scrape_url": "https://www.olam-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "sg"
+  },
+  {
+    "id": "novo-nordisk",
+    "name": "Novo Nordisk",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.novo-nordisk.com/careers",
+    "scrape_url": "https://www.novo-nordisk.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "hermes",
+    "name": "Hermes",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hermes.com/careers",
+    "scrape_url": "https://www.hermes.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "totalenergies",
+    "name": "TotalEnergies",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.totalenergies.com/careers",
+    "scrape_url": "https://www.totalenergies.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "schneider-electric",
+    "name": "Schneider Electric",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.schneider-electric.com/careers",
+    "scrape_url": "https://www.schneider-electric.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "allianz",
+    "name": "Allianz",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.allianz.com/careers",
+    "scrape_url": "https://www.allianz.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "anheuser-busch-inbev",
+    "name": "Anheuser-Busch InBev",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.anheuser-busch-inbev.com/careers",
+    "scrape_url": "https://www.anheuser-busch-inbev.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "air-liquide",
+    "name": "Air Liquide",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.air-liquide.com/careers",
+    "scrape_url": "https://www.air-liquide.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "volkswagen",
+    "name": "Volkswagen",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.volkswagen.com/careers",
+    "scrape_url": "https://www.volkswagen.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "munich-re",
+    "name": "Munich Re",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.munich-re.com/careers",
+    "scrape_url": "https://www.munich-re.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "zurich-insurance",
+    "name": "Zurich Insurance",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.zurich-insurance.com/careers",
+    "scrape_url": "https://www.zurich-insurance.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "ing-group",
+    "name": "ING Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ing-group.com/careers",
+    "scrape_url": "https://www.ing-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "basf",
+    "name": "BASF",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.basf.com/careers",
+    "scrape_url": "https://www.basf.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "enel",
+    "name": "Enel",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.enel.com/careers",
+    "scrape_url": "https://www.enel.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "adyen",
+    "name": "Adyen",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.adyen.com/careers",
+    "scrape_url": "https://www.adyen.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "heineken",
+    "name": "Heineken",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.heineken.com/careers",
+    "scrape_url": "https://www.heineken.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "bayer",
+    "name": "Bayer",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bayer.com/careers",
+    "scrape_url": "https://www.bayer.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "prosus",
+    "name": "Prosus",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.prosus.com/careers",
+    "scrape_url": "https://www.prosus.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "volvo-group",
+    "name": "Volvo Group",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.volvo-group.com/careers",
+    "scrape_url": "https://www.volvo-group.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "dassault-systemes",
+    "name": "Dassault Systemes",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dassault-systemes.com/careers",
+    "scrape_url": "https://www.dassault-systemes.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
+  },
+  {
+    "id": "capgemini",
+    "name": "Capgemini",
+    "tier": 1,
+    "track": [
+      "software"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.capgemini.com/careers",
+    "scrape_url": "https://www.capgemini.com/careers",
+    "scrape_method": "playwright_html",
+    "market": "eu"
   }
 ]
