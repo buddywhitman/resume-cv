@@ -217,7 +217,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return {}
 
     def do_HEAD(self):
-        self.do_GET()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+        self.end_headers()
 
     def do_GET(self):
         parsed_path = urllib.parse.urlparse(self.path)
