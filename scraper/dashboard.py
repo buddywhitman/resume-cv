@@ -216,6 +216,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             log.error(f"Error parsing JSON body: {e}")
         return {}
 
+    def do_HEAD(self):
+        self.do_GET()
+
     def do_GET(self):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
