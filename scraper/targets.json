@@ -18,10 +18,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://abb.com/careers",
     "scrape_url": "https://abb.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "abc",
@@ -1350,10 +1350,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://aurora.com/careers",
     "scrape_url": "https://aurora.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "authentic-jobs",
@@ -2837,10 +2837,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
+    "ats": "eightfold",
     "careers_url": "https://jobs.citi.com/",
     "scrape_url": "https://jobs.citi.com/",
-    "scrape_method": "playwright_html"
+    "scrape_method": "eightfold_api"
   },
   {
     "id": "cities-alliance",
@@ -8295,10 +8295,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://moodys.com/careers",
     "scrape_url": "https://moodys.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "more-retail",
@@ -8733,10 +8733,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://careers.nike.com/",
     "scrape_url": "https://careers.nike.com/",
-    "scrape_method": "playwright_html"
+    "scrape_method": "workday_api"
   },
   {
     "id": "niramai",
@@ -10025,10 +10025,10 @@
     "track": [
       "software"
     ],
-    "ats": "greenhouse",
+    "ats": "phenom",
     "careers_url": "https://boards.greenhouse.io/qualtrics",
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/qualtrics/jobs?content=true",
-    "scrape_method": "greenhouse_api",
+    "scrape_method": "phenom_api",
     "greenhouse_id": "qualtrics"
   },
   {
@@ -10291,10 +10291,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://rbc.com/careers",
     "scrape_url": "https://rbc.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "realtek",
@@ -11667,10 +11667,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://splunk.com/careers",
     "scrape_url": "https://splunk.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "sponsorshipjobs.org",
@@ -12437,10 +12437,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
+    "ats": "oracle",
     "careers_url": "https://ti.com/careers",
     "scrape_url": "https://ti.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "oracle_api"
   },
   {
     "id": "ti_india",
@@ -12449,10 +12449,10 @@
     "track": [
       "embedded"
     ],
-    "ats": "taleo",
+    "ats": "oracle",
     "careers_url": "https://careers.ti.com/search-jobs/India/10682/1",
     "scrape_url": "https://careers.ti.com/search-jobs/India/10682/1",
-    "scrape_method": "playwright_html",
+    "scrape_method": "oracle_api",
     "india_offices": [
       "Bengaluru",
       "Hyderabad",
@@ -12750,10 +12750,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://truist.com/careers",
     "scrape_url": "https://truist.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "trydan",
@@ -12940,10 +12940,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "oracle",
     "careers_url": "https://jobs.uber.com/en/jobs/?q=intern&location=India",
     "scrape_url": "https://jobs.uber.com/en/jobs/?q=intern&location=India",
-    "scrape_method": "playwright_html"
+    "scrape_method": "oracle_api"
   },
   {
     "id": "uber_india",
@@ -14081,10 +14081,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://yelp.com/careers",
     "scrape_url": "https://yelp.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "zapier",
@@ -14395,10 +14395,10 @@
     "track": [
       "law_policy"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://careers.linklaters.com",
     "scrape_url": "https://careers.linklaters.com",
-    "scrape_method": "playwright_html"
+    "scrape_method": "workday_api"
   },
   {
     "id": "maersk",
@@ -14419,8 +14419,8 @@
     "track": [
       "finance"
     ],
-    "ats": "jibe",
-    "scrape_method": "jibe_api",
+    "ats": "oracle",
+    "scrape_method": "oracle_api",
     "careers_url": "https://www.jpmorgan.com/careers",
     "scrape_url": "https://www.jpmorgan.com/careers"
   },
@@ -14816,8 +14816,8 @@
     "track": [
       "operations"
     ],
-    "ats": "custom",
-    "scrape_method": "playwright_html",
+    "ats": "workday",
+    "scrape_method": "workday_api",
     "careers_url": "https://www.bp.com/careers",
     "scrape_url": "https://www.bp.com/careers"
   },
@@ -15113,10 +15113,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "eightfold",
     "careers_url": "https://www.citigroup.com/careers",
     "scrape_url": "https://www.citigroup.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "eightfold_api",
     "market": "us"
   },
   {
@@ -15191,10 +15191,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.conocophillips.com/careers",
     "scrape_url": "https://www.conocophillips.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "market": "us"
   },
   {
@@ -15269,10 +15269,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "oracle",
     "careers_url": "https://www.chubb.com/careers",
     "scrape_url": "https://www.chubb.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "oracle_api",
     "market": "us"
   },
   {
@@ -15568,10 +15568,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.hcltech.com/careers",
     "scrape_url": "https://www.hcltech.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "market": "india"
   },
   {
@@ -15711,10 +15711,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.wipro.com/careers",
     "scrape_url": "https://www.wipro.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "market": "india"
   },
   {
@@ -15789,10 +15789,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.dlf.com/careers",
     "scrape_url": "https://www.dlf.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "market": "india"
   },
   {
@@ -16556,10 +16556,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.uob.com/careers",
     "scrape_url": "https://www.uob.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "market": "sg"
   },
   {
@@ -17206,10 +17206,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "eightfold",
     "careers_url": "https://www.netapp.com/careers",
     "scrape_url": "https://www.netapp.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "eightfold_api",
     "region": "us_tech_and_defense"
   },
   {
@@ -17258,10 +17258,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.lumentum.com/careers",
     "scrape_url": "https://www.lumentum.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "us_tech_and_defense"
   },
   {
@@ -17479,10 +17479,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.veeco.com/careers",
     "scrape_url": "https://www.veeco.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "region": "us_tech_and_defense"
   },
   {
@@ -17960,10 +17960,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.broadridge.com/careers",
     "scrape_url": "https://www.broadridge.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "us_finance_pe_banking"
   },
   {
@@ -18259,10 +18259,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.biogen.com/careers",
     "scrape_url": "https://www.biogen.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18298,10 +18298,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.iqvia.com/careers",
     "scrape_url": "https://www.iqvia.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18376,10 +18376,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.dexcom.com/careers",
     "scrape_url": "https://www.dexcom.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18441,10 +18441,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://www.steris.com/careers",
     "scrape_url": "https://www.steris.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "phenom_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18545,10 +18545,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://www.cigna.com/careers",
     "scrape_url": "https://www.cigna.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "phenom_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18558,10 +18558,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://www.humana.com/careers",
     "scrape_url": "https://www.humana.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "phenom_api",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18922,10 +18922,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://www.lowes.com/careers",
     "scrape_url": "https://www.lowes.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "phenom_api",
     "region": "us_fmcG_retail_consumer"
   },
   {
@@ -18974,10 +18974,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.carmax.com/careers",
     "scrape_url": "https://www.carmax.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "us_fmcG_retail_consumer"
   },
   {
@@ -19156,10 +19156,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.halliburton.com/careers",
     "scrape_url": "https://www.halliburton.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "region": "us_industrial_energy_logistics"
   },
   {
@@ -22029,10 +22029,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "workday",
     "careers_url": "https://www.equinor.com/careers",
     "scrape_url": "https://www.equinor.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "region": "nordics"
   },
   {
