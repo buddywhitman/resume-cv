@@ -19,18 +19,18 @@ FOUNDING_KEYWORDS = re.compile(r"\b(founding)\b", re.IGNORECASE)
 
 # Domain-specific priority keyword matchers
 DOMAIN_MATCHERS = {
-    "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker)\b", re.IGNORECASE),
-    "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|medical|pharma|biotech|drug\s+discovery|biostatistician|microbiology)\b", re.IGNORECASE),
-    "law_policy": re.compile(r"\b(legal|paralegal|law|public\s+policy|legislative|regulatory|compliance|counsel|patent)\b", re.IGNORECASE),
-    "design_media": re.compile(r"\b(ui/ux|ux|product\s+design|visual\s+design|graphic\s+design|motion\s+design|animator|copywriter|video\s+producer|3d\s+artist)\b", re.IGNORECASE),
-    "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring)\b", re.IGNORECASE),
-    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing\s+engineering|plant\s+operations|qa/qc)\b", re.IGNORECASE),
-    "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales\s+engineering)\b", re.IGNORECASE),
-    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|engineer|developer)\b", re.IGNORECASE),
+    "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker|finance|financial|accounting|accountant|audit|auditor|tax|treasury|controller|banking|banker|risk|underwriter|credit|actuary)\b", re.IGNORECASE),
+    "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|medical|pharma|pharmaceutical|biotech|drug\s+discovery|biostatistician|microbiology|chemistry|chemist|biologist|laboratory|lab\s+technician|regulatory\s+affairs|healthcare)\b", re.IGNORECASE),
+    "law_policy": re.compile(r"\b(legal|paralegal|law|public\s+policy|legislative|regulatory|compliance|counsel|patent|attorney|litigation|contracts|privacy|ethics)\b", re.IGNORECASE),
+    "design_media": re.compile(r"\b(ui/ux|ux|product\s+design|visual\s+design|graphic\s+design|motion\s+design|animator|copywriter|video\s+producer|3d\s+artist|designer|creative|content|brand|art\s+director)\b", re.IGNORECASE),
+    "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.IGNORECASE),
+    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance)\b", re.IGNORECASE),
+    "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.IGNORECASE),
+    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|it\s+support)\b", re.IGNORECASE),
 }
 
 def classify_primary_domain(title: str, description: str = "") -> str:
-    """Classifies a job title into a SINGLE primary domain to prevent double-counting."""
+    """Classifies a job title into a SINGLE primary domain with accurate non-tech detection."""
     text = f"{title} {description}".lower()
     
     # Check domain matchers in priority order
@@ -38,7 +38,7 @@ def classify_primary_domain(title: str, description: str = "") -> str:
         if pattern.search(text):
             return domain_id
             
-    return "tech"  # Fallback default domain
+    return "business"  # Non-tech default fallback for general business roles
 
 
 JUNIOR_KEYWORDS = re.compile(r"\b(junior|entry|associate|graduate|1-2\s*years?|0-2\s*years?)\b", re.IGNORECASE)
