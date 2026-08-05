@@ -25,7 +25,7 @@ async def test_full_ui_e2e():
             print(f"  [OK] Page Loaded: '{title}'")
 
             # 2. Test Market Location Filters
-            for m in ["india", "us", "uk", "sg", "eu", "remote", "all"]:
+            for m in ["india", "us", "uk", "ca", "de", "jp", "sg", "remote", "all"]:
                 await page.select_option("#market-loc-select", m)
                 await page.wait_for_timeout(200)
                 count = await page.locator(".job-card").count()
