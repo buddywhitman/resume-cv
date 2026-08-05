@@ -2,7 +2,7 @@ import os
 import json
 import psycopg2
 from pathlib import Path
-from sector_adapters import classify_primary_domain, classify_role_level, classify_market_location_scope, SECTOR_DOMAINS
+from sector_adapters import classify_primary_domain, classify_role_level, classify_exp_level, classify_market_location_scope, SECTOR_DOMAINS
 
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
@@ -42,23 +42,25 @@ def verify_coverage():
 
         domain_counts = {d["id"]: 0 for d in SECTOR_DOMAINS}
         role_type_counts = {"internship": 0, "new_grad": 0, "founding_engineer": 0}
+        exp_level_counts = {"internship": 0, "new_grad": 0, "junior": 0, "mid": 0, "senior": 0}
         market_loc_counts = {"india": 0, "us": 0, "uk": 0, "sg": 0, "eu": 0, "remote": 0}
 
         for jid, title, company, location, rtype, active in jobs:
-            # 1. Primary Domain Assignment
             p_domain = classify_primary_domain(title, "")
             domain_counts[p_domain] = domain_counts.get(p_domain, 0) + 1
 
-            # 2. Role Level Assignment
             r_level = classify_role_level(title)
             role_type_counts[r_level] = role_type_counts.get(r_level, 0) + 1
 
-            # 3. Market Location Assignment
+            e_level = classify_exp_level(title)
+            exp_level_counts[e_level] = exp_level_counts.get(e_level, 0) + 1
+
             m_loc = classify_market_location_scope(location or "")
             market_loc_counts[m_loc] = market_loc_counts.get(m_loc, 0) + 1
 
         sum_domains = sum(domain_counts.values())
         sum_role_levels = sum(role_type_counts.values())
+        sum_exp_levels = sum(exp_level_counts.values())
         sum_market_locs = sum(market_loc_counts.values())
 
         print("\n[3] PRIMARY DOMAIN CLASSIFICATION BREAKDOWN")
@@ -73,7 +75,12 @@ def verify_coverage():
             print(f"  • {rlevel.upper()}: {count} jobs")
         print(f"  => Total Role Level Sum: {sum_role_levels} (Matches Total Active: {sum_role_levels == total_active})")
 
-        print("\n[5] MULTI-MARKET LOCATION SCOPE BREAKDOWN")
+        print("\n[5] EXPERIENCE LEVEL BREAKDOWN (Intern / New Grad / Junior / Mid / Senior)")
+        for elevel, count in exp_level_counts.items():
+            print(f"  • {elevel.upper()}: {count} jobs")
+        print(f"  => Total Experience Level Sum: {sum_exp_levels} (Matches Total Active: {sum_exp_levels == total_active})")
+
+        print("\n[6] MULTI-MARKET LOCATION SCOPE BREAKDOWN")
         market_labels = {
             "india": "🇮🇳 India Local",
             "us": "🇺🇸 US Local",

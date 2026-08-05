@@ -41,12 +41,27 @@ def classify_primary_domain(title: str, description: str = "") -> str:
     return "tech"  # Fallback default domain
 
 
+JUNIOR_KEYWORDS = re.compile(r"\b(junior|entry|associate|graduate|1-2\s*years?|0-2\s*years?)\b", re.IGNORECASE)
+MID_KEYWORDS = re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii|3-5\s*years?)\b", re.IGNORECASE)
+
 def classify_role_level(title: str) -> str:
     """Classifies role level into internship, new_grad, or founding_engineer."""
     if INTERN_KEYWORDS.search(title):
         return "internship"
     if FOUNDING_KEYWORDS.search(title):
         return "founding_engineer"
+    return "new_grad"
+
+def classify_exp_level(title: str) -> str:
+    """Classifies experience level into internship, new_grad, junior, mid, senior."""
+    if INTERN_KEYWORDS.search(title):
+        return "internship"
+    if SENIOR_EXCLUDES.search(title):
+        return "senior"
+    if MID_KEYWORDS.search(title):
+        return "mid"
+    if JUNIOR_KEYWORDS.search(title):
+        return "junior"
     return "new_grad"
 
 
