@@ -1331,8 +1331,8 @@ class PhenomPeopleScraper:
 
         ref_num = target.get("ref_num")
         if not ref_num:
-            log.warning(f"[phenom:{target['id']}] ref_num is required in target notes or config")
-            return []
+            log.warning(f"[phenom:{target['id']}] ref_num missing, falling back to Playwright HTML")
+            return None
 
         jobs = []
         seen_fingerprints = set()
