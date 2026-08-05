@@ -412,6 +412,18 @@ class DB:
             log.error(f"DB insert error for {job.title}: {e}")
             return False
 
+    def fuzzy_exists(self, company: str, title: str) -> bool:
+        """Checks if a job with same company and title already exists."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT 1 FROM jobs WHERE company = %s AND title = %s LIMIT 1;",
+                    (company, title)
+                )
+                return cur.fetchone() is not None
+        except Exception:
+            return False
+
     def purge_stale_target_listings(self, target_id: str, scan_start_time) -> int:
         """Marks any listings for target_id as is_active = FALSE if not updated during latest scan."""
         try:
