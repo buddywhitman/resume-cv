@@ -92,15 +92,62 @@ def fetch_wwr_jobs() -> List[Dict[str, Any]]:
             print(f"Error fetching WWR RSS {feed_url}: {e}")
     return jobs
 
+def fetch_jobspresso_jobs() -> List[Dict[str, Any]]:
+    import xml.etree.ElementTree as ET
+    jobs = []
+    try:
+        req = urllib.request.Request("https://jobspresso.co/feed/", headers={"User-Agent": "Mozilla/5.0"})
+        res = urllib.request.urlopen(req, timeout=10)
+        xml_data = res.read()
+        root = ET.fromstring(xml_data)
+        for item in root.findall("./channel/item"):
+            title_elem = item.find("title")
+            link_elem = item.find("link")
+            pubDate_elem = item.find("pubDate")
+            
+            title_text = title_elem.text if title_elem is not None else ""
+            url_text = link_elem.text if link_elem is not None else ""
+            date_text = pubDate_elem.text if pubDate_elem is not None else ""
+
+            jobs.append({
+                "company": "Jobspresso Partner",
+                "title": title_text,
+                "url": url_text,
+                "location": "Remote",
+                "posted_at": date_text[:16] if date_text else ""
+            })
+    except Exception as e:
+        print(f"Error fetching Jobspresso RSS: {e}")
+    return jobs
+
+def fetch_arbeitnow_jobs() -> List[Dict[str, Any]]:
+    jobs = []
+    try:
+        req = urllib.request.urlopen("https://www.arbeitnow.com/api/job-board-api", timeout=10)
+        data = json.loads(req.read().decode("utf-8"))
+        for item in data.get("data", []):
+            jobs.append({
+                "company": item.get("company_name", "Unknown"),
+                "title": item.get("title", ""),
+                "url": item.get("url", ""),
+                "location": item.get("location", "Europe/Remote"),
+                "posted_at": str(item.get("created_at", ""))[:10]
+            })
+    except Exception as e:
+        print(f"Error fetching Arbeitnow: {e}")
+    return jobs
+
 def ingest_aggregated_jobs():
     print("=" * 70)
-    print("AGGREGATING MULTI-SOURCE GLOBAL JOB BOARDS (REMOTIVE, REMOTEOK, WWR, ETC)")
+    print("AGGREGATING MULTI-SOURCE GLOBAL JOB BOARDS (REMOTIVE, REMOTEOK, WWR, JOBSPRESSO, ARBEITNOW, ETC)")
     print("=" * 70)
 
     all_jobs = []
     all_jobs.extend(fetch_remotive_jobs())
     all_jobs.extend(fetch_remoteok_jobs())
     all_jobs.extend(fetch_wwr_jobs())
+    all_jobs.extend(fetch_jobspresso_jobs())
+    all_jobs.extend(fetch_arbeitnow_jobs())
 
     print(f"  • Fetched {len(all_jobs)} jobs from public job board aggregators.")
 
