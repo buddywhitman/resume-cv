@@ -1,37 +1,54 @@
-# Project Context: Resume & Universal 24/7 Off-Campus Job Ingestion Engine
+# Project Context: CareerAlerts PRO / Universal 24/7 Off-Campus Job Ingestion Engine
 
 ## Overview
-This repository serves as a central hub for managing professional profiles (Resumes/CVs) and an automated 24/7 universal off-campus job monitoring engine indexing **30,000+ live open positions** across **4,962+ global target companies** and multi-source job feeds.
+This repository is the central hub for the **CareerAlerts PRO** platform, an automated 24/7 universal off-campus job monitoring engine. It actively indexes **30,000+ live open positions** across **4,962+ global target companies** (via ATS APIs) and multi-source job feeds (Reddit, RSS boards).
 
-## Core Vision & Goal
-To put **every single live job that exists online across all MNCs, GCCs, and startups** within 6 hours of posting into the hands of every student and professional—strictly filtered to the exact roles they are qualified for based on their domain, graduation batch year (2024–2028), experience level (0 to 10+ YOE), work authorization (Visa Sponsorship / H1B), and location preference.
+## Progressive Disclosure & Agent Handoff
 
-## Key Subsystems
+### Architecture & Design Philosophy
+1.  **Ingestion Layer (`scraper.py`, `job_board_aggregator.py`)**:
+    *   Targets 17 major ATS platforms (Workday, Greenhouse, Lever, Ashby, etc.) via direct API polling to bypass HTML anti-bot defenses.
+    *   Aggregates RSS feeds (WeWorkRemotely, RemoteOK) and Reddit JSON APIs.
+    *   Uses aggressive regex classification to reject "candidate pitches" and "custom tool showcases" (e.g. `clean_reddit_for_hire.py`).
+2.  **Tagging & Classification (`hierarchical_tagger.py`)**:
+    *   Non-AI progressive parameterizer. Extracts YOE, graduation batch year (2024–2028), Visa Sponsorship (`H1B`), Relocation Support, Work Arrangement (`remote`/`hybrid`/`on_site`), Tech Stack, and implicit Location scopes.
+3.  **Frontend Dashboard (`dashboard.py`)**:
+    *   A vanilla JS/HTML/CSS dashboard served via a lightweight `ThreadingHTTPServer`.
+    *   **Aesthetic Principle**: Pure, minimal SaaS design (high contrast, monochrome, no bevels, no typical AI-generated gradients).
+    *   **Session Management**: Uses `localStorage` to persist profile preferences (batch year, CGPA, work auth country) and strictly filters the global view based on these settings (e.g., hiding jobs outside auth-country unless remote/visa-sponsored).
+    *   **Rate Limiting**: Sliding window in-memory rate limiter (120 req/min public, 15 req/min sensitive).
 
-### Resume Sources
-*   **`software-resume.tex`**: The LaTeX source code for Software Engineering & Systems resumes.
-*   **`hardware-resume.tex`**: The LaTeX source code for Hardware & Embedded Engineering resumes.
+### Database Schema & Credentials
+*   **Database Engine**: PostgreSQL (running locally via Docker or on edge-node `192.168.1.7`).
+*   **Connection URL Format**: `postgresql://admin:admin@localhost/job_alerts` (Note: adjust host/credentials based on local vs edge-node deployment).
+*   **Core Tables**:
+    *   `jobs` (`id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`, `job_id`, `posted_at`, `scraped_at`, `reviewed`, `applied`, `role_type`, `is_active`, `last_seen_at`, `industry_domain`, `yoe_min`, `grad_year`, `tech_stack`). *Note: `suitability_score` is NOT stored in the database. It is calculated dynamically per-request in `dashboard.py` (via `suitability_scorer.py`) by comparing the job metadata against the logged-in user's profile and preferences (ensuring true universal multitenancy without locking scores).*
+    *   `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users` for auth, settings, and billing.
 
-### Universal Scraper & Referral Platform ([`scraper/`](file:///d:/OneDrive/Documents/repos/resume-cv/scraper))
-*   **`scraper.py`**: Asynchronous scraping engine monitoring **4,962 target company portals** across 17 ATS platforms (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Eightfold, Phenom, Oracle, Jibe, SuccessFactors, etc.).
-*   **`job_board_aggregator.py`**: Pluggable multi-source feed aggregator pulling live postings from WeWorkRemotely, RemoteOK, Remotive, Jobspresso, Arbeitnow, HackerNews, and Reddit.
-*   **`hierarchical_tagger.py`**: Non-AI progressive parameterizer extracting YOE, graduation batch year (2024–2028), Visa Sponsorship (`H1B`), Relocation Support, Work Arrangement (`remote`/`hybrid`/`on_site`), and Tech Stack.
-*   **`referral_dorking.py`**: Automated search dorking and direct LinkedIn URLs (`https://www.linkedin.com/search/results/people/?keywords=...`) targeting 1–5 YOE professionals for cold DM referrals.
-*   **`levels_fyi_benchmark.py`**: Levels.fyi compensation benchmarking engine for expected Total Compensation (TC) estimations.
-*   **`fast_deep_ats_scanner.py`**: Parallel HTML signature scanner probing DOM nodes and script tags for hidden ATS endpoints.
-*   **`dashboard.py`**: Real-time multi-market candidate dashboard.
+### Deployment Details
+*   **Edge-Node Architecture**: Hosted on a remote server (`192.168.1.200` exposed on `:8050`).
+*   **Sync Logic**: We use `docker cp` to hot-swap Python logic into the running containers without needing full image rebuilds during rapid iteration.
+*   **Healthchecks**: Docker `HEALTHCHECK` relies on the `/` endpoint of `dashboard.py`.
+
+### Current State & Known Issues
+*   **Robust Features**: Rate limiting, ATS API ingestion, Reddit filtering, Dashboard UI (minimal SaaS overhaul completed), dynamic Admin Progress tracking.
+*   **Future Implementations Needed**:
+    *   Persistent User Sessions (currently client-side `localStorage`).
+    *   Backend persistence for the Support Ticketing (`/api/support/ticket`) and Admin User Management.
+    *   Scaling PostgreSQL connection pooling for concurrent scrapers.
 
 ## Usage
-
-### Building Resumes
-```bash
-pdflatex software-resume.tex
-pdflatex hardware-resume.tex
-```
 
 ### Running Coverage & Ingestion Engine
 ```bash
 python scraper/verify_multi_domain_coverage.py
 python scraper/job_board_aggregator.py
 python scraper/dashboard.py --port 8050
+```
+
+### Resume Sources (Legacy)
+*   **`software-resume.tex`**
+*   **`hardware-resume.tex`**
+```bash
+pdflatex software-resume.tex
 ```

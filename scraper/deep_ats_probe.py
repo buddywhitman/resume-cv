@@ -67,7 +67,7 @@ def main():
     TARGETS_FILE.write_text(json.dumps(targets, indent=2), encoding="utf-8")
 
     print("\n" + "=" * 75)
-    print("✅ DEEP ATS HTML SIGNATURE PROBE COMPLETED!")
+    print("[OK] DEEP ATS HTML SIGNATURE PROBE COMPLETED!")
     print("=" * 75)
     for ats, count in upgraded_counts.items():
         print(f"  • Upgraded to {ats.upper()} API: +{count} targets")

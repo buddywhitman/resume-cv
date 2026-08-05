@@ -13,15 +13,17 @@ PRIMARY_DOMAINS = {
     "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.I),
     "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance)\b", re.I),
     "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.I),
-    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|it\s+support)\b", re.I)
+    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|it\s+support)\b", re.I),
+    "hardware_engineering": re.compile(r"\b(hardware|electrical|mechanical|mechatronics|aerospace|civil|structural|industrial|materials|chemical|petroleum)\b", re.I),
+    "hr_people": re.compile(r"\b(hr|human\s+resources|recruiter|talent\s+acquisition|people\s+ops|training|learning\s+and\s+development)\b", re.I)
 }
 
 EXP_LEVELS = {
     "internship": re.compile(r"\b(intern|internship|co-op|placement|trainee|apprentice|summer)\b", re.I),
     "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b", re.I),
-    "senior": re.compile(r"\b(senior|staff|lead|5\+?\s*years?|6\+?\s*years?|7\+?\s*years?)\b", re.I),
-    "mid": re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii|3-5\s*years?)\b", re.I),
-    "junior": re.compile(r"\b(junior|entry|associate|graduate|1-2\s*years?|0-2\s*years?)\b", re.I),
+    "senior": re.compile(r"\b(senior|staff|lead|principal|architect)\b", re.I),
+    "mid": re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii)\b", re.I),
+    "junior": re.compile(r"\b(junior|entry|associate|graduate)\b", re.I),
 }
 
 WORK_ARRANGEMENTS = {
@@ -45,16 +47,35 @@ TECH_KEYWORDS = {
     "cuda": re.compile(r"\bcuda\b", re.I),
     "rust": re.compile(r"\brust\b", re.I),
     "cpp": re.compile(r"\b(c\+\+|cpp)\b", re.I),
+    "java": re.compile(r"\bjava\b", re.I),
+    "go": re.compile(r"\b(go|golang)\b", re.I),
+    "swift": re.compile(r"\bswift\b", re.I),
+    "kotlin": re.compile(r"\bkotlin\b", re.I),
+    "javascript": re.compile(r"\b(javascript|js|node\.js|nodejs)\b", re.I),
+    "typescript": re.compile(r"\b(typescript|ts)\b", re.I),
     "fpga": re.compile(r"\bfpga\b", re.I),
     "react": re.compile(r"\breact\b", re.I),
+    "vue": re.compile(r"\bvue\b", re.I),
+    "angular": re.compile(r"\bangular\b", re.I),
     "aws": re.compile(r"\baws\b", re.I),
+    "gcp": re.compile(r"\b(gcp|google\s+cloud)\b", re.I),
+    "azure": re.compile(r"\bazure\b", re.I),
     "kubernetes": re.compile(r"\b(k8s|kubernetes)\b", re.I),
-    "llm": re.compile(r"\b(llm|transformer|gpt|rag)\b", re.I),
+    "docker": re.compile(r"\bdocker\b", re.I),
+    "llm": re.compile(r"\b(llm|transformer|gpt|rag|genai)\b", re.I),
+    "sql": re.compile(r"\b(sql|postgres|mysql|postgresql)\b", re.I),
+    "nosql": re.compile(r"\b(nosql|mongodb|cassandra)\b", re.I)
 }
 
 VISA_KEYWORDS = re.compile(r"\b(visa\s+sponsorship|h1b|h-1b|work\s+permit|visa\s+transfer|opt|stem\s+opt)\b", re.I)
+NO_VISA_KEYWORDS = re.compile(r"\b(no\s+sponsorship|no\s+visa|must\s+be\s+a\s+citizen|us\s+citizen\s+only|us\s+citizens\s+only|c2c\s+not\s+allowed)\b", re.I)
 RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
 SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
+
+# E.g. "3-5 years", "10+ years"
+YOE_PATTERN = re.compile(r"\b(\d+)\s*(?:-|to)\s*(\d+)\s*(?:\+)?\s*years?(?:\s*of)?\s*experience\b|\b(\d+)(?:\+)?\s*years?(?:\s*of)?\s*experience\b", re.I)
+# E.g. "Class of 2024", "2025 grad"
+GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year|grad)\s*(202[3-8])\b|\b(202[3-8])\s*(grad|graduates?|class)\b", re.I)
 
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text = f"{title} {location} {description}".lower()
@@ -68,13 +89,41 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             matched_signals += 1
             break
 
-    # 2. Experience Level
+    # 2. Experience Level Classification (Broad banding)
     e_level = "new_grad"
     for e_id, pat in EXP_LEVELS.items():
         if pat.search(title):
             e_level = e_id
             matched_signals += 1
             break
+
+    # Extract Exact YOE
+    yoe_match = YOE_PATTERN.search(text)
+    yoe_min = 0
+    if yoe_match:
+        if yoe_match.group(1): # "3-5 years"
+            yoe_min = int(yoe_match.group(1))
+        elif yoe_match.group(3): # "3+ years"
+            yoe_min = int(yoe_match.group(3))
+        
+        # Override e_level if we found explicit YOE
+        if yoe_min == 0:
+            e_level = "new_grad"
+        elif yoe_min <= 2:
+            e_level = "junior"
+        elif yoe_min <= 5:
+            e_level = "mid"
+        else:
+            e_level = "senior"
+
+    # Extract Grad Year
+    grad_year = None
+    grad_match = GRAD_YEAR_PATTERN.search(text)
+    if grad_match:
+        if grad_match.group(2):
+            grad_year = int(grad_match.group(2))
+        elif grad_match.group(3):
+            grad_year = int(grad_match.group(3))
 
     # 3. Work Arrangement
     w_arr = "on_site"
@@ -99,23 +148,79 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
 
     # 6. Visa & Relocation Signals
     visa_supported = bool(VISA_KEYWORDS.search(text))
+    if NO_VISA_KEYWORDS.search(text):
+        visa_supported = False
+    
     relocation_supported = bool(RELOCATION_KEYWORDS.search(text))
 
     # 7. Compensation Salary Matcher
     sal_match = SALARY_PATTERN.search(f"{title} {description}")
     comp_str = sal_match.group(0) if sal_match else ""
 
-    # 8. Confidence Score Computation
+    # NEW: 8. Education Requirement
+    EDU_PATTERNS = {
+        "phd": re.compile(r"\b(phd|doctorate|dphil)\b", re.I),
+        "md": re.compile(r"\b(md|do|doctor\s+of\s+medicine)\b", re.I),
+        "jd": re.compile(r"\b(jd|juris\s+doctor|law\s+degree)\b", re.I),
+        "masters": re.compile(r"\b(masters|ms|ma|mba|msc)\b", re.I),
+        "bachelors": re.compile(r"\b(bachelors|bs|ba|btech|bsc)\b", re.I)
+    }
+    edu_req = "high_school"
+    for edu_lvl, pat in EDU_PATTERNS.items():
+        if pat.search(text):
+            edu_req = edu_lvl
+            break
+            
+    # NEW: 9. Clearance Requirement
+    CLEARANCE_PATTERNS = {
+        "ts_sci": re.compile(r"\b(ts/sci|top\s+secret/sci|sci)\b", re.I),
+        "ts": re.compile(r"\b(top\s+secret|ts\s+clearance)\b", re.I),
+        "secret": re.compile(r"\b(secret\s+clearance|security\s+clearance)\b", re.I)
+    }
+    clearance_req = "none"
+    for clr_lvl, pat in CLEARANCE_PATTERNS.items():
+        if pat.search(text):
+            clearance_req = clr_lvl
+            break
+
+    # NEW: 10. Employment Type
+    EMP_TYPE_PATTERNS = {
+        "internship": re.compile(r"\b(internship|co-op)\b", re.I),
+        "contract": re.compile(r"\b(contract|contractor|freelance|1099)\b", re.I)
+    }
+    emp_type = "full-time"
+    for et_lvl, pat in EMP_TYPE_PATTERNS.items():
+        if pat.search(text):
+            emp_type = et_lvl
+            break
+
+    # NEW: 11. Certifications
+    CERT_PATTERNS = {
+        "cpa": re.compile(r"\b(cpa|certified\s+public\s+accountant)\b", re.I),
+        "cfa": re.compile(r"\b(cfa|chartered\s+financial\s+analyst)\b", re.I),
+        "rn": re.compile(r"\b(rn|registered\s+nurse|nclex)\b", re.I),
+        "bar": re.compile(r"\b(bar\s+admission|admitted\s+to\s+bar|state\s+bar)\b", re.I),
+        "aws_cert": re.compile(r"\b(aws\s+certified|aws\s+certification)\b", re.I)
+    }
+    cert_reqs = [cert for cert, pat in CERT_PATTERNS.items() if pat.search(text)]
+
+    # 12. Confidence Score Computation
     confidence = min(1.0, round(0.50 + (matched_signals * 0.10), 2))
 
     return {
         "primary_domain": p_domain,
         "exp_level": e_level,
+        "yoe_min": yoe_min,
+        "grad_year": grad_year,
         "work_arrangement": w_arr,
         "market_scope": m_scope,
         "tech_stack": tech_stack,
         "visa_supported": visa_supported,
         "relocation_supported": relocation_supported,
         "compensation": comp_str,
+        "education_req": edu_req,
+        "clearance_req": clearance_req,
+        "employment_type": emp_type,
+        "certifications": cert_reqs,
         "confidence_score": confidence
     }

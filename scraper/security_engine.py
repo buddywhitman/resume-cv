@@ -73,27 +73,10 @@ def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_languag
     }
 
 
-def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_address: str, user_agent: str) -> Tuple[bool, str]:
+def enforce_device_session_limit(conn, user_id: int, device_fp: str, ip_address: str, user_agent: str) -> Tuple[bool, str]:
     """Enforces Strict Max 2 Device Sessions per Account."""
     try:
-        conn = psycopg2.connect(db_dsn)
         with conn.cursor() as cur:
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS active_sessions (
-                    id SERIAL PRIMARY KEY,
-                    user_id INT REFERENCES users(id) ON DELETE CASCADE,
-                    device_fingerprint TEXT NOT NULL,
-                    ip_address TEXT,
-                    user_agent TEXT,
-                    last_active_at TIMESTAMPTZ DEFAULT NOW(),
-                    UNIQUE(user_id, device_fingerprint)
-                );
-                ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
-                ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
-                ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
-                ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
-                ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
-            """)
 
             cur.execute("SELECT is_suspended FROM users WHERE id = %s;", (user_id,))
             u_row = cur.fetchone()
@@ -129,7 +112,6 @@ def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_a
                 )
 
             conn.commit()
-        conn.close()
         return True, "Session valid"
     except Exception as e:
         log.error(f"Error enforcing device session limit: {e}")
@@ -140,10 +122,9 @@ def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_a
 # ADMIN MANAGEMENT ENGINE (Suspend, Unsuspend, Warning, Tier & Password Reset)
 # ---------------------------------------------------------------------------
 
-def admin_manage_user(db_dsn: str, action: str, target_user_id: int, extra_data: Dict[str, Any] = None) -> Dict[str, Any]:
+def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[str, Any] = None) -> Dict[str, Any]:
     extra_data = extra_data or {}
     try:
-        conn = psycopg2.connect(db_dsn)
         with conn.cursor() as cur:
             if action == "suspend":
                 reason = extra_data.get("reason", "Admin manual suspension")
@@ -178,7 +159,6 @@ def admin_manage_user(db_dsn: str, action: str, target_user_id: int, extra_data:
                 cur.execute("UPDATE referrals SET converted_pro = TRUE WHERE id = %s;", (ref_id,))
 
             conn.commit()
-        conn.close()
         return {"success": True, "action": action, "user_id": target_user_id}
     except Exception as e:
         log.error(f"Error in admin_manage_user: {e}")

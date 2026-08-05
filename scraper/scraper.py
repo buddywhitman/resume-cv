@@ -38,6 +38,7 @@ from typing import Optional
 
 import httpx
 import psycopg2
+import psycopg2.extras
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
@@ -301,6 +302,14 @@ class JobPosting:
     job_id: str = ""          # ATS-native job ID if available
     fingerprint: str = ""     # sha1 for dedup
     role_type: str = field(default_factory=lambda: classified_role_type_ctx.get())
+    industry_domain: str = "tech"
+    yoe_min: int = 0
+    grad_year: Optional[int] = None
+    tech_stack: list[str] = field(default_factory=list)
+    education_req: str = "high_school"
+    clearance_req: str = "none"
+    employment_type: str = "full-time"
+    certifications: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
@@ -382,52 +391,79 @@ class DB:
             cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
             cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()")
             cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS industry_domain TEXT DEFAULT 'tech'")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS yoe_min INT DEFAULT 0")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_year INT")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tech_stack TEXT[] DEFAULT '{}'")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req TEXT DEFAULT 'high_school'")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req TEXT DEFAULT 'none'")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type TEXT DEFAULT 'full-time'")
+            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications TEXT[] DEFAULT '{}'")
 
-    def exists(self, fingerprint: str) -> bool:
-        with self.conn.cursor() as cur:
-            cur.execute("SELECT 1 FROM jobs WHERE fingerprint = %s", (fingerprint,))
-            return cur.fetchone() is not None
-
-    def insert(self, job: JobPosting) -> bool:
-        """Insert job, return True if it was new."""
+    def get_existing_fingerprints(self, target_id: str) -> set[str]:
+        """Fetch all existing fingerprints for a specific target_id to allow in-memory dedup."""
         try:
             with self.conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE, NOW())
-                    ON CONFLICT (fingerprint) DO UPDATE SET last_seen_at = NOW(), is_active = TRUE
-                    RETURNING id
-                    """,
-                    (
-                        job.fingerprint,
-                        job.target_id,
-                        job.company,
-                        job.title,
-                        job.url,
-                        job.location,
-                        job.job_id,
-                        job.posted_at,
-                        job.role_type,
-                    ),
-                )
-                return cur.fetchone() is not None
+                cur.execute("SELECT fingerprint FROM jobs WHERE target_id = %s;", (target_id,))
+                return {row[0] for row in cur.fetchall()}
         except Exception as e:
-            log.error(f"DB insert error for {job.title}: {e}")
-            return False
+            log.error(f"Error fetching fingerprints for {target_id}: {e}")
+            return set()
 
-    def fuzzy_exists(self, company: str, title: str) -> bool:
-        """Checks if a job with same company and title already exists."""
+    def get_existing_titles_for_company(self, company: str) -> set[str]:
+        """Fetch existing titles for a company to allow in-memory fuzzy matching."""
         try:
             with self.conn.cursor() as cur:
-                cur.execute(
-                    "SELECT 1 FROM jobs WHERE company = %s AND title = %s LIMIT 1;",
-                    (company, title)
-                )
-                return cur.fetchone() is not None
-        except Exception:
-            return False
+                cur.execute("SELECT title FROM jobs WHERE company = %s;", (company,))
+                return {row[0].lower() for row in cur.fetchall()}
+        except Exception as e:
+            log.error(f"Error fetching titles for {company}: {e}")
+            return set()
+
+    def insert_many(self, jobs: list[JobPosting]) -> int:
+        """Batch insert jobs using execute_values."""
+        if not jobs:
+            return 0
+            
+        inserted_count = 0
+        try:
+            with self.conn.cursor() as cur:
+                query = """
+                    INSERT INTO jobs
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications)
+                    VALUES %s
+                    ON CONFLICT (fingerprint) DO UPDATE SET last_seen_at = NOW(), is_active = TRUE
+                """
+                values = [
+                    (
+                        j.fingerprint,
+                        j.target_id,
+                        j.company,
+                        j.title,
+                        j.url,
+                        j.location,
+                        j.job_id,
+                        j.posted_at,
+                        j.role_type,
+                        True,
+                        "NOW()",
+                        j.industry_domain,
+                        j.yoe_min,
+                        j.grad_year,
+                        j.tech_stack,
+                        j.education_req,
+                        j.clearance_req,
+                        j.employment_type,
+                        j.certifications,
+                    ) for j in jobs
+                ]
+                
+                # execute_values doesn't easily return inserted vs updated count directly with ON CONFLICT,
+                # so we just return the total processed.
+                psycopg2.extras.execute_values(cur, query, values)
+                inserted_count = len(jobs)
+        except Exception as e:
+            log.error(f"DB batch insert error: {e}")
+        return inserted_count
 
     def purge_stale_target_listings(self, target_id: str, scan_start_time) -> int:
         """Marks any listings for target_id as is_active = FALSE if not updated during latest scan."""
@@ -1628,6 +1664,11 @@ class RedditScraper:
         # Strict rejection of candidates looking for a job ([FOR HIRE], [FOR-HIRE], seeking work, hire me)
         SEEKER_RE = re.compile(r"(\[|\b)(for[\s\-_]*hire|seeking[\s\-_]*(a\s+)?(job|work)|looking[\s\-_]*for[\s\-_]*(a\s+)?(job|work)|available[\s\-_]*for[\s\-_]*hire|hire[\s\-_]*me|resume[\s\-_]*review)(\]|\b)", re.IGNORECASE)
         if SEEKER_RE.search(title_lower) or SEEKER_RE.search(flair_lower):
+            return False
+
+        # Strict rejection of custom tool showcases ("built an app", "my new project", "open source")
+        TOOL_RE = re.compile(r"\b(built|made|created)\b.*\b(tool|app|website|project|script|platform)\b|\b(my|our)\s+new\s+(app|tool|project)\b|\bopen\s*source\s+project\b", re.IGNORECASE)
+        if TOOL_RE.search(title_lower):
             return False
 
         if sub_lower not in self.JOB_SUBREDDITS:
@@ -3176,6 +3217,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                     jobs = []
 
                 try:
+                    existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
+                    
+                    jobs_to_insert = []
+                    
                     for job in jobs:
                         if not job.fingerprint:
                             job.compute_fingerprint()
@@ -3189,11 +3234,15 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                             print(f"  URL:      {safe_str(job.url)}")
                             all_new.append(job)
                         else:
-                            if not db.exists(job.fingerprint) and not db.fuzzy_exists(job.company, job.title):
-                                saved = db.insert(job)
-                                if saved:
-                                    all_new.append(job)
-                                    log.info(f"  + NEW: {job.title} @ {job.company}")
+                            if job.fingerprint not in existing_fps:
+                                jobs_to_insert.append(job)
+                                existing_fps.add(job.fingerprint) # prevent duplicates within the same batch
+
+                    if not dry_run and jobs_to_insert:
+                        inserted_count = db.insert_many(jobs_to_insert)
+                        all_new.extend(jobs_to_insert)
+                        log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
+
                 except Exception as proc_e:
                     log.warning(f"Error processing jobs for {target['id']}: {proc_e}")
 
