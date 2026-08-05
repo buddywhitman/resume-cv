@@ -86,7 +86,11 @@ def init_db_schema():
                     industry_domain TEXT DEFAULT 'tech',
                     yoe_min INTEGER DEFAULT 0,
                     grad_year INTEGER,
-                    tech_stack TEXT[]
+                    tech_stack TEXT[],
+                    education_req VARCHAR(50) DEFAULT 'bachelors',
+                    clearance_req VARCHAR(50) DEFAULT 'none',
+                    employment_type VARCHAR(50) DEFAULT 'full-time',
+                    certifications JSONB DEFAULT '[]'::jsonb
                 );
 
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS role_type TEXT DEFAULT 'internship';
@@ -96,6 +100,10 @@ def init_db_schema():
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS yoe_min INTEGER DEFAULT 0;
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_year INTEGER;
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tech_stack TEXT[];
+                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req VARCHAR(50) DEFAULT 'bachelors';
+                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req VARCHAR(50) DEFAULT 'none';
+                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
+                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
 
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
