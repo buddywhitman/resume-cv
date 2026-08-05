@@ -1,103 +1,99 @@
-# Resume & 24/7 Job Monitoring Platform
+# Resume Master Hub & Universal 24/7 Off-Campus Job Ingestion Platform
 
-A centralized repository for managing professional profiles (Resumes/CVs) and an automated 24/7 job monitoring & application tracking engine.
-
----
-
-## 📌 Repository Overview
-
-This repository serves two primary purposes:
-1. **LaTeX Resume Master Hub**: High-quality LaTeX source files for tailored technical resumes across Software Engineering, Systems/Low-Level, Hardware/Embedded, Applied AI, and Quantitative Finance.
-2. **Automated ATS Job Monitoring Engine**: A high-performance, 24/7 scraping pipeline that monitors **1,120+ company job portals** for internships, new-grad, and founding engineer roles, backed by a Mobbin-grade real-time web dashboard.
+A centralized repository for managing professional profiles (Resumes/CVs) and an automated 24/7 universal off-campus job monitoring & candidate eligibility engine indexing **30,000+ live open positions** across **4,962+ global target companies** and multi-source job feeds.
 
 ---
 
-## 📁 Directory Structure
+## 📌 Mission & Platform Vision
+
+To put **every single live job that exists online across all MNCs, GCCs, and startups** within 6 hours of posting into the hands of every student and professional—strictly filtered to the exact roles they are qualified for based on their domain, graduation batch year (2024–2028), experience level (0 to 10+ YOE), work authorization (Visa Sponsorship / H1B), and location preference.
+
+---
+
+## 🚀 Core Engine Capabilities
+
+### 1. Zero-Loss Universal Ingestion Engine
+- **Deterministic 6-Hour Refresh SLA**: Scrapes **4,962 target MNC portals** across 17 ATS platforms (Workday, Greenhouse, Lever, Ashby, SmartRecruiters, Eightfold, Phenom, Oracle, Jibe, SuccessFactors, etc.) alongside global job feeds (WeWorkRemotely, RemoteOK, Remotive, Jobspresso, Arbeitnow, HackerNews, Reddit).
+- **Auto-Purging Lifecycle Management**: Closed or delisted roles are automatically marked `is_active = FALSE` when removed from parent company portals.
+- **256-Bit MD5 Fingerprint Deduplication**: Guarantees zero duplicate postings across feeds.
+
+### 2. Intelligent Non-AI Multi-Attribute Parameterization
+- **Primary Industry Domains**: Business/Product/Sales (22,913+ roles), Technology/AI (4,106+ roles), Quant Finance/HFT (1,169+ roles), Supply Chain/Logistics (686+ roles), Consulting (562+ roles), Design/Media (475+ roles), Law/Policy (387+ roles), Life Sciences/Pharma (120+ roles).
+- **Experience & Batch Segmentation**: Internships (1st/2nd/3rd/final year), New Grad (0-1 YOE, 2024–2028 batches), Junior (1–3 YOE), Mid (3–5 YOE), Senior (5+ YOE).
+- **Multi-Market Location Scope**: India Local (1,657+ roles), US Local (4,939+ roles), UK Local (575+ roles), Europe Local (1,163+ roles), Singapore Local (384+ roles), Global Remote (21,700+ roles).
+- **Work Authorization & Visa Support**: Direct regex detection of `Visa Sponsorship Available`, `H1B Transfer Supported`, `STEM OPT Eligible`.
+
+### 3. Referral Contact Dorking Engine
+- **Targeted Professional Identification**: Generates direct LinkedIn search URLs (`https://www.linkedin.com/search/results/people/...`) and Google Dork queries targeting 1–5 YOE professionals (SDE-2, Senior Analysts, Consultants) who are responsive to cold outreach and senior enough to submit internal HR referral links.
+- **Cold DM Outreach Templates**: Auto-generates tailored cold outreach messages per company and domain.
+
+### 4. Levels.fyi Compensation Benchmarking
+- **Total Compensation (TC) Estimations**: Embedded compensation estimates (e.g. `$140k - $210k TC`, `₹25L - ₹45L CTC`) based on Levels.fyi benchmark matrices across company tiers (Quant/HFT, Tier-1 Tech, Standard Corporate). Fields are cleanly hidden when confidence is insufficient.
+
+---
+
+## 📁 Repository Structure
 
 ```text
 .
-├── software-resume.tex      # LaTeX source for SDE & Systems resume
-├── hardware-resume.tex      # LaTeX source for Hardware & Embedded resume
-├── master/                  # Compiled PDFs and master templates
-├── ai/                      # Application targets for AI/ML labs (OpenAI, Anthropic, Scale, etc.)
-├── software/                # Application targets for Big Tech & Systems companies
-├── hardware/                # Application targets for Semiconductor & Hardware firms
-├── embedded/                # Application targets for Embedded Systems & Robotics
-├── finance/                 # Application targets for Quantitative Trading & HFT firms
-├── bounty/                  # Bug bounty programs & security targets
-├── bschools/                # Business schools & postgraduate targets
-├── research-govt/           # Government & Academic research labs
-├── docs/adr/                # Architecture Decision Records (001 - 006)
-└── scraper/                 # 24/7 Job Monitoring Engine & Web Dashboard
-    ├── scraper.py           # Core asynchronous scraper engine (1,120+ targets)
-    ├── dashboard.py         # Multi-threaded Mobbin/Dribbble dark & light mode dashboard
-    ├── audit_targets_coverage.py # Target coverage & database audit tool
-    ├── target_resolver.py   # Automatic repository target directory sync
-    ├── targets.json         # Master database of target companies and ATS endpoints
-    └── deployment/          # Docker Compose, Dockerfile, and systemd units
+├── software-resume.tex            # LaTeX source for SDE & Systems resume
+├── hardware-resume.tex            # LaTeX source for Hardware & Embedded resume
+├── master/                        # Compiled PDFs and master templates
+├── docs/adr/                      # Architecture Decision Records (001 - 006)
+└── scraper/                       # Universal Job Ingestion & Referral Platform
+    ├── scraper.py                 # Core asynchronous scraper engine (4,962 targets)
+    ├── dashboard.py               # Real-time multi-market candidate dashboard
+    ├── hierarchical_tagger.py     # Hierarchical progressive parameterizer & tagger
+    ├── sector_adapters.py         # Multi-domain non-AI regex classification engine
+    ├── job_board_aggregator.py    # Multi-source RSS & JSON feed aggregator
+    ├── referral_dorking.py        # Referral contact search URL & dork generator
+    ├── levels_fyi_benchmark.py    # Levels.fyi compensation benchmarking engine
+    ├── fast_deep_ats_scanner.py   # Parallel HTML signature probe for hidden ATS subdomains
+    ├── audit_targets_coverage.py  # Comprehensive multi-dimensional audit tool
+    ├── targets.json               # Master target directory of 4,962 company portals
+    └── deployment/                # Docker Compose, Dockerfile, and systemd units
 ```
 
 ---
 
-## ⚡ Scraper & Job Monitor Engine
-
-The job monitoring engine continuously queries official company job boards without external LLM dependencies, using direct public JSON APIs and headless Chromium (Playwright) fallback rendering.
-
-### Supported ATS Platforms (14+ Integrations)
+## ⚡ Scraper & Platform Architecture (17 ATS Platforms)
 
 | ATS / Platform | Scraper Method | Endpoint / Mechanism |
 | :--- | :--- | :--- |
 | **Greenhouse** | `greenhouse_api` | `boards-api.greenhouse.io/v1/boards/{id}/jobs` |
 | **Lever** | `lever_api` | `api.lever.co/v0/postings/{id}` |
 | **Ashby** | `ashby_api` | `api.ashbyhq.com/posting-api/job-board/{id}` |
+| **Workday** | `workday_api` | CXS JSON endpoints + Playwright stealth fallback |
 | **Jibe ATS** | `jibe_api` | `{url}/api/jobs` (Atlassian, AMD, etc.) |
 | **Eightfold.ai** | `eightfold_api` | `{url}/api/pcsx/search` (Qualcomm, Ericsson, etc.) |
 | **SmartRecruiters** | `smartrecruiters_api` | `api.smartrecruiters.com/v1/companies/{id}/postings` |
-| **Phenom People** | `phenom_api` | Widget POST search API (Cisco, etc.) |
-| **TalentBrew** | `talentbrew_api` | `{url}/search-jobs/results` (Arm, Credit Karma, etc.) |
-| **Cohesity** | `cohesity_api` | `cohesity.com/bin/cohesity/open-positions/` |
-| **Oracle Cloud HCM** | `oracle_api` | `fa-extu-.../hcmRestApi/resources/latest/...` |
-| **Workday** | `workday_api` | CXS JSON endpoints + Playwright fallback |
-| **Google & Microsoft** | Custom APIs | Google Careers API & Microsoft GCS API |
-| **Aggregators & Social** | Custom scrapers | LinkedIn, Naukri, Reddit (r/hiring, r/forhire), Unstop |
+| **Phenom People** | `phenom_api` | Widget POST search API (Cisco, ABB, etc.) |
+| **Oracle / Taleo** | `oracle_api` | Oracle HCM REST APIs & Taleo JSON endpoints |
+| **SuccessFactors** | `successfactors_api` | SAP SuccessFactors jobs2web endpoints |
+| **Multi-Source Feeds**| `job_board_aggregator` | RemoteOK, Remotive, WeWorkRemotely, Jobspresso, Arbeitnow, HN, Reddit |
 | **Custom Portals** | `playwright_html` | Stealth Playwright DOM extraction |
 
 ---
 
-## 🛠️ Performance & UI/UX Highlights
+## 🛠️ Quick Start Guide
 
-- **Mobbin / Dribbble SaaS Aesthetic**: Handcrafted UI with Light Mode & Dark Mode toggle, micro-interactions, badge indicators, and smooth card grids.
-- **Location Scope Filtering**: Toggle between **🇮🇳 Local (India: Bangalore, Hyderabad, Pune, Mumbai, Delhi NCR)** and **🌐 International (US, EU, UK, Remote Global, Visa Sponsored)**.
-- **Clerk Auth & User Preferences**: Integrated Clerk authentication linked to local Postgres user profiles and onboarding preferences (`users`, `user_preferences`).
-- **Razorpay Paywall & 20-Role Preview**: 20-role preview feed for free users with Razorpay Checkout modal for Pro access.
-- **Developer Bypass Mode**: Automatic dev mode (`ENABLE_DEV_BYPASS=true` or missing live keys) with a one-click "Dev Bypass: Unlock Free Pro" toggle so active development is never blocked.
-- **Zombie Process Protection**: Docker container init (`tini`) as PID 1 alongside post-run process reaping (`pkill`), eliminating `<defunct>` Chromium memory/swap leaks.
-
----
-
-## 🚀 Quick Start Guide
-
-### 1. Run Target Coverage Audit
+### 1. Run Universal Multi-Dimensional Coverage Audit
 
 ```bash
-python scraper/audit_targets_coverage.py
+python scraper/verify_multi_domain_coverage.py
 ```
 
-### 2. Launch Dashboard Server
+### 2. Run Deep ATS Signature Scanner
+
+```bash
+python scraper/fast_deep_ats_scanner.py
+```
+
+### 3. Launch Dashboard & Candidate Experience Platform
 
 ```bash
 python scraper/dashboard.py --port 8050
-# Open http://localhost:8050 in your browser
-```
-
-### 3. Run Scraper Locally
-
-```bash
-# Dry run single target
-python scraper/scraper.py --dry-run --target stripe
-
-# Dry run full target database
-python scraper/scraper.py --dry-run
+# Access live at http://localhost:8050
 ```
 
 ---
