@@ -5,66 +5,79 @@ import time
 import hashlib
 import psycopg2
 import logging
-from typing import Dict, Any, Tuple, Optional
+from typing import Dict, Any, Tuple, Optional, List
 
 log = logging.getLogger("job_scraper.security")
 
-# ---------------------------------------------------------------------------
-# FOOLPROOF MULTI-DEVICE & ANTI-VPN / PPP VERIFICATION ENGINE
-# ---------------------------------------------------------------------------
-
-# First-World High Income Countries (No PPP Discounts Allowed)
 FIRST_WORLD_COUNTRIES = {"US", "CA", "GB", "DE", "FR", "AU", "JP", "CH", "NL", "SE", "NO", "DK", "SG", "IE", "NZ", "AT", "BE", "FI"}
 
-# High-Risk VPN / Proxy Subnet Headers & Indicators
-VPN_HEADERS = ["HTTP_VIA", "HTTP_X_FORWARDED_FOR", "HTTP_FORWARDED_FOR", "HTTP_X_FORWARDED", "HTTP_FORWARDED", "HTTP_CLIENT_IP", "HTTP_PROXY_CONNECTION"]
+# LAUNCH WEEK PROMO PRICING CONSTANTS (1-Week Limited Time Offer)
+LAUNCH_PROMO_END_TIME = time.time() + (7 * 86400)  # 7 Days from now
+
+PRICING_MATRIX = {
+    "tier1_us_eu": {
+        "pro": {"monthly": 19, "annual": 149, "currency": "USD"},
+        "ultimate": {"monthly": 49, "annual": 399, "currency": "USD"}
+    },
+    "tier2_ppp_india": {
+        "pro": {"monthly_regular": 699, "monthly_launch_promo": 199, "annual": 5499, "currency": "INR"},
+        "ultimate": {"monthly_regular": 1799, "monthly_launch_promo": 699, "annual": 14999, "currency": "INR"}
+    }
+}
 
 def generate_device_fingerprint(user_agent: str, canvas_hash: str, screen_res: str, timezone: str) -> str:
     """Combines hardware, browser, and environment signals into a unique device signature."""
     raw = f"{user_agent}|{canvas_hash}|{screen_res}|{timezone}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
-def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_language: str, card_bin_country: Optional[str] = None) -> Tuple[bool, str, float]:
+def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_language: str, card_bin_country: Optional[str] = None) -> Dict[str, Any]:
     """
     Foolproof Purchasing Power Parity (PPP) Verification:
     Cross-checks IP Geolocation, Timezone, Locale, and Card Issuer BIN.
-    Returns: (is_ppp_eligible, validated_country_code, ppp_discount_multiplier)
+    Calculates Launch Week Promotional Pricing for Tier 2 PPP.
     """
     ip_country = (ip_country or "US").upper()
+    is_promo_active = time.time() < LAUNCH_PROMO_END_TIME
 
-    # Rule 1: First-World Countries never get PPP discounts
-    if ip_country in FIRST_WORLD_COUNTRIES:
-        return False, ip_country, 1.0
-
-    # Rule 2: If Card Issuer BIN Country is First World, disallow PPP discount
+    # Check for First World or BIN Fraud
+    is_first_world = ip_country in FIRST_WORLD_COUNTRIES
     if card_bin_country and card_bin_country.upper() in FIRST_WORLD_COUNTRIES:
-        log.warning(f"[PPP FRAUD DETECTED] IP Country: {ip_country} but Card BIN Country: {card_bin_country}")
-        return False, card_bin_country.upper(), 1.0
+        is_first_world = True
 
-    # Rule 3: Timezone & Locale Mismatch Check (Detects VPN Spoofing)
-    # E.g. IP says India (IN) but Timezone is America/New_York or Europe/London
     if "America/" in client_timezone or "Europe/London" in client_timezone or "Europe/Berlin" in client_timezone:
         if ip_country in ["IN", "BR", "ID", "PH", "VN", "PK", "BD"]:
-            log.warning(f"[PPP FRAUD DETECTED] VPN Timezone Mismatch! IP: {ip_country}, Timezone: {client_timezone}")
-            return False, "US", 1.0
+            is_first_world = True  # Disallow PPP for VPN Timezone Mismatch
 
-    # Validated PPP Tier Discounts:
-    # India / SE Asia / LATAM: 50% - 60% PPP Discount
-    if ip_country in ["IN", "ID", "PH", "VN", "PK", "BD", "BR", "MX", "EG", "NG"]:
-        return True, ip_country, 0.40  # 60% discount
+    if is_first_world:
+        return {
+            "eligible_for_ppp": False,
+            "country": ip_country,
+            "currency": "USD",
+            "pro_monthly": 19,
+            "ultimate_monthly": 49,
+            "launch_promo_active": False
+        }
 
-    return False, ip_country, 1.0
+    # Tier 2 PPP (India / SE Asia / LATAM)
+    pro_price = 199 if is_promo_active else 699
+    ultimate_price = 699 if is_promo_active else 1799
+
+    return {
+        "eligible_for_ppp": True,
+        "country": ip_country,
+        "currency": "INR",
+        "pro_monthly": pro_price,
+        "ultimate_monthly": ultimate_price,
+        "launch_promo_active": is_promo_active,
+        "seconds_remaining": max(0, int(LAUNCH_PROMO_END_TIME - time.time()))
+    }
 
 
 def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_address: str, user_agent: str) -> Tuple[bool, str]:
-    """
-    Enforces Strict Max 2 Device Sessions per Account.
-    If 3rd device attempts login, instantly terminates sessions, suspends account, and alerts admin.
-    """
+    """Enforces Strict Max 2 Device Sessions per Account."""
     try:
         conn = psycopg2.connect(db_dsn)
         with conn.cursor() as cur:
-            # Re-read active sessions for user
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS active_sessions (
                     id SERIAL PRIMARY KEY,
@@ -75,12 +88,13 @@ def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_a
                     last_active_at TIMESTAMPTZ DEFAULT NOW(),
                     UNIQUE(user_id, device_fingerprint)
                 );
-
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
             """)
 
-            # Check if user is already suspended
             cur.execute("SELECT is_suspended FROM users WHERE id = %s;", (user_id,))
             u_row = cur.fetchone()
             if u_row and u_row[0]:
@@ -94,7 +108,6 @@ def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_a
 
             if device_fp not in existing_fps:
                 if len(sessions) >= 2:
-                    # VIOLATION: 3rd device attempt! Trigger instant suspension!
                     cur.execute(
                         "UPDATE users SET is_suspended = TRUE, suspension_reason = %s WHERE id = %s;",
                         (f"Multi-device sharing violation: Attempted 3rd device login from IP {ip_address}", user_id)
@@ -121,3 +134,42 @@ def enforce_device_session_limit(db_dsn: str, user_id: int, device_fp: str, ip_a
     except Exception as e:
         log.error(f"Error enforcing device session limit: {e}")
         return True, "Session checked"
+
+
+# ---------------------------------------------------------------------------
+# ADMIN MANAGEMENT ENGINE (Suspend, Unsuspend, Warning, Tier & Password Reset)
+# ---------------------------------------------------------------------------
+
+def admin_manage_user(db_dsn: str, action: str, target_user_id: int, extra_data: Dict[str, Any] = None) -> Dict[str, Any]:
+    extra_data = extra_data or {}
+    try:
+        conn = psycopg2.connect(db_dsn)
+        with conn.cursor() as cur:
+            if action == "suspend":
+                reason = extra_data.get("reason", "Admin manual suspension")
+                cur.execute("UPDATE users SET is_suspended = TRUE, suspension_reason = %s WHERE id = %s;", (reason, target_user_id))
+                cur.execute("DELETE FROM active_sessions WHERE user_id = %s;", (target_user_id,))
+            elif action == "unsuspend":
+                cur.execute("UPDATE users SET is_suspended = FALSE, suspension_reason = NULL WHERE id = %s;", (target_user_id,))
+            elif action == "issue_warning":
+                msg = extra_data.get("warning_message", "Warning: Unauthorized activity detected on your account.")
+                cur.execute("UPDATE users SET warning_message = %s WHERE id = %s;", (msg, target_user_id))
+            elif action == "update_tier":
+                new_tier = extra_data.get("plan_tier", "pro")
+                is_pro = new_tier in ["pro", "ultimate"]
+                cur.execute("UPDATE users SET plan_tier = %s, is_pro = %s WHERE id = %s;", (new_tier, is_pro, target_user_id))
+            elif action == "reset_password":
+                new_pass = extra_data.get("new_password", "TempPass2026!")
+                p_hash = hashlib.sha256(new_pass.encode("utf-8")).hexdigest()
+                cur.execute("UPDATE users SET password_hash = %s WHERE id = %s;", (p_hash, target_user_id))
+            elif action == "update_refund_status":
+                sub_id = extra_data.get("subscription_id")
+                new_status = extra_data.get("status", "refunded")
+                cur.execute("UPDATE subscriptions SET status = %s WHERE id = %s;", (new_status, sub_id))
+
+            conn.commit()
+        conn.close()
+        return {"success": True, "action": action, "user_id": target_user_id}
+    except Exception as e:
+        log.error(f"Error in admin_manage_user: {e}")
+        return {"error": str(e)}

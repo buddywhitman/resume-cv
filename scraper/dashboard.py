@@ -20,6 +20,7 @@ from sector_adapters import (
     get_all_supported_domains,
 )
 from suitability_scorer import score_job_match, extract_resume_skills
+from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -420,6 +421,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # API: Launch 1-Week PPP Pricing Calculation
+        elif path == "/api/pricing/ppp":
+            ip_country = self.headers.get("CF-IPCountry", "IN")
+            client_tz = query.get("tz", ["Asia/Kolkata"])[0]
+            client_lang = query.get("lang", ["en-US"])[0]
+            ppp_info = verify_ppp_eligibility(ip_country, client_tz, client_lang)
+            self.send_json(ppp_info)
+            return
+
+        # API: Admin List Users & Subscriptions
+        elif path == "/api/admin/users":
+            try:
+                conn = psycopg2.connect(DB_DSN)
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        SELECT u.id, u.clerk_id, u.email, u.name, COALESCE(u.plan_tier, 'free') as plan_tier, u.is_pro,
+                               COALESCE(u.is_suspended, FALSE) as is_suspended, u.suspension_reason, u.warning_message,
+                               COUNT(a.id) as device_count
+                        FROM users u
+                        LEFT JOIN active_sessions a ON u.id = a.user_id
+                        GROUP BY u.id
+                        ORDER BY u.id DESC;
+                    """)
+                    rows = cur.fetchall()
+                    users = [{
+                        "id": r[0], "clerk_id": r[1], "email": r[2], "name": r[3], "plan_tier": r[4],
+                        "is_pro": r[5], "is_suspended": r[6], "suspension_reason": r[7], "warning_message": r[8],
+                        "active_devices": r[9]
+                    } for r in rows]
+                    self.send_json({"users": users})
+                conn.close()
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
         else:
             self.send_json({"error": "Endpoint not found"}, 404)
 
@@ -512,6 +548,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"error": str(e)}, 500)
                 return
 
+        elif path == "/api/admin/manage-user":
+            user_id = body.get("user_id")
+            action = body.get("action")
+            res = admin_manage_user(DB_DSN, action, user_id, body)
+            self.send_json(res)
+            return
+
         else:
             self.send_json({"error": "Endpoint not found"}, 404)
 
@@ -558,13 +601,21 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
 <body>
   <nav class="navbar">
     <div class="brand">⚡ CareerAlerts PRO</div>
-    <div>
-      <a href="/admin" class="btn" style="text-decoration: none; margin-right: 0.5rem;">📊 Admin Market Intel</a>
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <a href="/admin" class="btn" style="text-decoration: none;">📊 Admin Market Intel</a>
+      <button onclick="openProfileSettings()" class="btn" style="background:#1b2438;">⚙️ Profile & Settings</button>
       <button class="btn btn-primary" id="dev-bypass-btn">⚡ Dev Bypass Active</button>
     </div>
   </nav>
 
   <div class="container">
+    <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;" id="promo-banner">
+      <div>
+        <div style="font-weight: 800; font-size: 1.05rem; color: #60a5fa;">🚀 Launch Week Limited Offer: 70% OFF Tier 2 PPP Plans</div>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">Pro Tier: <b>₹199 / mo</b> (reg ₹699) • Ultimate Tier: <b>₹699 / mo</b> (reg ₹1,799)</div>
+      </div>
+      <div class="badge" style="background:#ef4444; color:white; font-size:0.85rem; padding:0.4rem 0.8rem;">⏰ Limited 1-Week Offer</div>
+    </div>
     <div class="controls">
       <div>
         <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">MULTI-MARKET LOCATION</div>
@@ -694,6 +745,40 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
     window.addEventListener('resize', renderWatermark);
     renderWatermark();
 
+    function openProfileSettings() {
+      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="settings-modal">
+        <div style="background:#151c2c; border:1px solid #1e293b; border-radius:16px; padding:2rem; max-width:600px; width:90%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
+          <h2>⚙️ User Profile Settings & Preferences</h2>
+          <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.5rem;">Manage your profile preferences, active sessions, and support tickets</p>
+          
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1rem;">
+            <h4>📱 Active Device Sessions (Max 2 Devices)</h4>
+            <div style="font-size:0.85rem; color:#34d399; margin-top:0.3rem;">✓ Current Device Connected (1 of 2 Allowed Devices Active)</div>
+          </div>
+
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1rem;">
+            <h4>⚙️ Preferred Job Filter Defaults</h4>
+            <label style="display:block; font-size:0.8rem; color:#94a3b8; margin:0.5rem 0 0.2rem 0;">Primary Industry Domain</label>
+            <select style="width:100%; background:#0b0f19; color:#f8fafc; border:1px solid #1e293b; border-radius:6px; padding:0.4rem;">
+              <option value="tech">Tech, AI & Systems</option>
+              <option value="finance">Quant Finance & PE</option>
+              <option value="life_sciences">Life Sciences & Pharma</option>
+              <option value="consulting">Management Consulting</option>
+            </select>
+          </div>
+
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1rem;">
+            <h4>💬 Help & Dedicated Support</h4>
+            <p style="font-size:0.8rem; color:#94a3b8; margin-top:0.3rem;">Need assistance with your account, billing, or Cold DM dorks? Contact support:</p>
+            <a href="mailto:support@careeralerts.pro" class="btn btn-primary" style="display:inline-block; font-size:0.8rem; text-decoration:none; margin-top:0.5rem;">✉️ Contact Dedicated Support</a>
+          </div>
+
+          <button onclick="document.getElementById('settings-modal').remove()" class="btn btn-primary" style="margin-top:1rem; width:100%;">Save & Close</button>
+        </div>
+      </div>`;
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+
     fetchJobs();
   </script>
 </body>
@@ -704,35 +789,85 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Market Intelligence Portal - PE & Quant Benchmarking</title>
+  <title>Market Intelligence & User Management Admin Portal</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0b0f19; color: #f8fafc; padding: 2rem; }
     .card { background: #151c2c; border: 1px solid #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
     h1 { font-size: 1.6rem; margin-bottom: 1rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #1e293b; }
-    th { color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #1e293b; font-size: 0.85rem; }
+    th { color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
+    .btn { padding: 0.35rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid #1e293b; background: #1b2438; color: #f8fafc; font-size: 0.75rem; }
+    .btn-danger { background: #ef4444; color: white; border: none; }
+    .btn-success { background: #10b981; color: white; border: none; }
+    .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+    .badge-suspended { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-active { background: rgba(16, 185, 129, 0.2); color: #34d399; }
   </style>
 </head>
 <body>
-  <h1>📊 Institutional Market Intelligence Dashboard (Hedge Funds / PE / Quants)</h1>
+  <h1>📊 Institutional Market Intelligence & User Management Admin Portal</h1>
+
   <div class="card">
-    <h3>Competitor Peer Benchmarking (Job Volume Trends)</h3>
+    <h3>👤 User Account Management & Anti-Fraud Security Controls</h3>
+    <table id="users-table">
+      <thead>
+        <tr>
+          <th>User ID / Email</th>
+          <th>Plan Tier</th>
+          <th>Active Devices</th>
+          <th>Security Status</th>
+          <th>Warning Message</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>📈 Competitor Peer Benchmarking (Job Volume Trends)</h3>
     <table id="comp-table">
       <thead><tr><th>Company</th><th>Total Volume</th><th>Weekly Volume</th><th>Monthly Volume</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
+
   <div class="card">
-    <h3>Technology Stack Investment Radar (JD Extraction)</h3>
+    <h3>⚡ Technology Stack Investment Radar (JD Extraction)</h3>
     <table id="tech-table">
       <thead><tr><th>Technology Keyword</th><th>JD Mention Count</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
+
   <script>
     async function loadAdminData() {
+      // Load Users
+      const uRes = await fetch('/api/admin/users');
+      const uData = await uRes.json();
+      document.querySelector('#users-table tbody').innerHTML = (uData.users || []).map(u => `
+        <tr>
+          <td><b>${u.email || u.clerk_id}</b><br><span style="color:#94a3b8; font-size:0.75rem;">ID: ${u.id}</span></td>
+          <td>
+            <select onchange="updateTier(${u.id}, this.value)" style="background:#0b0f19; color:#f8fafc; border:1px solid #1e293b; border-radius:4px; padding:0.2rem;">
+              <option value="free" ${u.plan_tier==='free'?'selected':''}>Free</option>
+              <option value="pro" ${u.plan_tier==='pro'?'selected':''}>Pro Tier</option>
+              <option value="ultimate" ${u.plan_tier==='ultimate'?'selected':''}>Ultimate Tier</option>
+            </select>
+          </td>
+          <td><b>${u.active_devices}</b> / 2 max</td>
+          <td>${u.is_suspended ? `<span class="badge badge-suspended">SUSPENDED (${u.suspension_reason || 'Sharing'})</span>` : `<span class="badge badge-active">ACTIVE</span>`}</td>
+          <td>${u.warning_message ? `<span style="color:#fbbf24;">${u.warning_message}</span>` : 'None'}</td>
+          <td>
+            ${u.is_suspended ? `<button onclick="manageUser(${u.id}, 'unsuspend')" class="btn btn-success">Unsuspend</button>` : `<button onclick="manageUser(${u.id}, 'suspend')" class="btn btn-danger">Suspend</button>`}
+            <button onclick="warnUser(${u.id})" class="btn">⚠️ Warning</button>
+            <button onclick="resetPass(${u.id})" class="btn">🔑 Reset Pass</button>
+          </td>
+        </tr>
+      `).join('');
+
       const compRes = await fetch('/api/admin/competitors');
       const compData = await compRes.json();
       document.querySelector('#comp-table tbody').innerHTML = (compData.competitors || []).map(c => `
@@ -745,6 +880,33 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         <tr><td><b>${t.tech.toUpperCase()}</b></td><td>${t.count} job postings</td></tr>
       `).join('');
     }
+
+    async function manageUser(userId, action, extra={}) {
+      await fetch('/api/admin/manage-user', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({user_id: userId, action: action, ...extra})
+      });
+      loadAdminData();
+    }
+
+    async function updateTier(userId, newTier) {
+      await manageUser(userId, 'update_tier', {plan_tier: newTier});
+    }
+
+    async function warnUser(userId) {
+      const msg = prompt('Enter warning message to display to user:', 'Warning: Unusual multi-device login activity detected.');
+      if (msg) await manageUser(userId, 'issue_warning', {warning_message: msg});
+    }
+
+    async function resetPass(userId) {
+      const newPass = prompt('Enter new temporary password:', 'TempPass2026!');
+      if (newPass) {
+        await manageUser(userId, 'reset_password', {new_password: newPass});
+        alert('Password reset successfully!');
+      }
+    }
+
     loadAdminData();
   </script>
 </body>
