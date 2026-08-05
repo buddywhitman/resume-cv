@@ -163,7 +163,30 @@ def init_db_schema():
 init_db_schema()
 
 
+# Production Sliding Window Rate Limiter Engine
+RATE_LIMIT_STORE = {}  # { ip_address: [timestamp1, timestamp2, ...] }
+RATE_LIMIT_WINDOW_SEC = 60
+MAX_REQUESTS_PER_MINUTE = 120
+MAX_SENSITIVE_PER_MINUTE = 15
+
+def is_rate_limited(client_ip: str, limit: int = MAX_REQUESTS_PER_MINUTE) -> bool:
+    now = time.time()
+    timestamps = RATE_LIMIT_STORE.get(client_ip, [])
+    # Prune timestamps outside window
+    valid_ts = [t for t in timestamps if now - t < RATE_LIMIT_WINDOW_SEC]
+    if len(valid_ts) >= limit:
+        RATE_LIMIT_STORE[client_ip] = valid_ts
+        return True
+    valid_ts.append(now)
+    RATE_LIMIT_STORE[client_ip] = valid_ts
+    return False
+
 class DashboardHandler(BaseHTTPRequestHandler):
+    def get_client_ip(self) -> str:
+        forwarded = self.headers.get("X-Forwarded-For")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+        return self.client_address[0] if self.client_address else "127.0.0.1"
     def log_message(self, format, *args):
         pass
 
@@ -223,6 +246,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        client_ip = self.get_client_ip()
+        if is_rate_limited(client_ip):
+            self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
+            return
+
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
         query = urllib.parse.parse_qs(parsed_path.query)
@@ -491,6 +519,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"error": "Endpoint not found"}, 404)
 
     def do_POST(self):
+        client_ip = self.get_client_ip()
+        if is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
+            self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
+            return
+
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
         body = self.parse_body_json()

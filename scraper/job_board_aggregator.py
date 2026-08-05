@@ -109,9 +109,21 @@ def fetch_jobspresso_jobs() -> List[Dict[str, Any]]:
             url_text = link_elem.text if link_elem is not None else ""
             date_text = pubDate_elem.text if pubDate_elem is not None else ""
 
+            if ":" in title_text:
+                parts = title_text.split(":", 1)
+                company = parts[0].strip()
+                job_title = parts[1].strip()
+            elif " is hiring " in title_text:
+                parts = title_text.split(" is hiring ", 1)
+                company = parts[0].strip()
+                job_title = parts[1].strip()
+            else:
+                company = "Remote Enterprise"
+                job_title = title_text
+
             jobs.append({
-                "company": "Jobspresso Partner",
-                "title": title_text,
+                "company": company,
+                "title": job_title,
                 "url": url_text,
                 "location": "Remote",
                 "posted_at": date_text[:16] if date_text else ""

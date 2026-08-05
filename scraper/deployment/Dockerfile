@@ -41,6 +41,10 @@ ENV PYTHONUNBUFFERED=1
 # Expose port 8050 for the dashboard
 EXPOSE 8050
 
+# Healthcheck directive to ensure automated restart on failure
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:8050/ || exit 1
+
 # Entrypoint using tini to reap zombie processes automatically
 ENTRYPOINT ["tini", "--"]
 
