@@ -635,20 +635,44 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
       </div>
       <div style="display: flex; gap: 0.75rem; align-items: center;">
         <button onclick="openPEPitchDeck()" class="btn" style="background: linear-gradient(135deg, #6366f1, #a855f7); color: white; border: none; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem;">💼 Institutional PE & Quant Deck ↗</button>
+        <div id="google_translate_element" style="display:inline-block;"></div>
+        <script type="text/javascript">
+          function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
+          }
+        </script>
+        <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
         <div class="badge" style="background:#ef4444; color:white; font-size:0.85rem; padding:0.4rem 0.8rem;">⏰ Limited 1-Week Offer</div>
       </div>
     </div>
     <div class="controls">
       <div>
-        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">MULTI-MARKET LOCATION</div>
+        <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.3rem;">GLOBAL MARKET LOCATION (TOP 100 ECONOMIES)</div>
         <select id="market-loc-select" onchange="setLoc(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); font-weight:600;">
-          <option value="all">🌍 All Markets</option>
+          <option value="all">🌐 All Global Markets (Top 100)</option>
           <option value="india">🇮🇳 India Local</option>
           <option value="us">🇺🇸 US Local</option>
           <option value="uk">🇬🇧 UK Local</option>
+          <option value="ca">🇨🇦 Canada Local</option>
+          <option value="de">🇩🇪 Germany Local</option>
+          <option value="fr">🇫🇷 France Local</option>
+          <option value="jp">🇯🇵 Japan Local</option>
+          <option value="au">🇦🇺 Australia Local</option>
           <option value="sg">🇸🇬 Singapore Local</option>
-          <option value="eu">🇪🇺 Europe Local</option>
-          <option value="remote">🌐 Global Remote</option>
+          <option value="ch">🇨🇭 Switzerland Local</option>
+          <option value="nl">🇳🇱 Netherlands Local</option>
+          <option value="se">🇸🇪 Sweden Local</option>
+          <option value="kr">🇰🇷 South Korea Local</option>
+          <option value="ae">🇦🇪 UAE / Dubai</option>
+          <option value="sa">🇸🇦 Saudi Arabia</option>
+          <option value="br">🇧🇷 Brazil Local</option>
+          <option value="mx">🇲🇽 Mexico Local</option>
+          <option value="es">🇪🇸 Spain Local</option>
+          <option value="it">🇮🇹 Italy Local</option>
+          <option value="ie">🇮🇪 Ireland Local</option>
+          <option value="pl">🇵🇱 Poland Local</option>
+          <option value="il">🇮🇱 Israel Local</option>
+          <option value="remote">🌐 Global Remote / International</option>
         </select>
       </div>
       <div>

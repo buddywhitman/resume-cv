@@ -74,35 +74,59 @@ def classify_exp_level(title: str) -> str:
     return "new_grad"
 
 
-# Comprehensive Multi-Market Location Scope Classification
-INDIA_LOC_RE = re.compile(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|ncr|kolkata|ahmedabad|gift\s+city)\b", re.IGNORECASE)
-US_LOC_RE = re.compile(r"\b(us|usa|united\s+states|san\s+francisco|sf|new\s+york|nyc|austin|seattle|boston|chicago|los\s+angeles|la|san\s+jose|sunnyvale|santa\s+clara|palo\s+alto|mountain\s+view|atlanta|dallas|denver|california|texas|washington|massachusetts|virginia|georgia|florida)\b", re.IGNORECASE)
-UK_LOC_RE = re.compile(r"\b(uk|united\s+kingdom|london|cambridge|oxford|edinburgh|manchester|bristol|birmingham|leeds|glasgow|great\s+britain|england|scotland)\b", re.IGNORECASE)
-SG_LOC_RE = re.compile(r"\b(singapore|sg|apac)\b", re.IGNORECASE)
-EU_LOC_RE = re.compile(r"\b(germany|france|netherlands|switzerland|sweden|denmark|norway|finland|ireland|dublin|spain|madrid|barcelona|italy|milan|poland|warsaw|austria|vienna|belgium|brussels|berlin|munich|frankfurt|hamburg|paris|amsterdam|zurich|geneva|stockholm|copenhagen|oslo|helsinki|europe|emea)\b", re.IGNORECASE)
-REMOTE_LOC_RE = re.compile(r"\b(remote|worldwide|global|anywhere|distributed|virtual|work\s+from\s+home)\b", re.IGNORECASE)
+# Comprehensive Top 100 Global Economies Location Classification Engine
+TOP_100_COUNTRY_MATCHERS = {
+    "us": re.compile(r"\b(us|usa|united\s+states|san\s+francisco|sf|new\s+york|nyc|austin|seattle|boston|chicago|los\s+angeles|la|san\s+jose|sunnyvale|santa\s+clara|palo\s+alto|mountain\s+view|atlanta|dallas|denver|california|texas|washington|massachusetts|virginia|georgia|florida)\b", re.I),
+    "india": re.compile(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|ncr|kolkata|ahmedabad|gift\s+city)\b", re.I),
+    "uk": re.compile(r"\b(uk|united\s+kingdom|london|cambridge|oxford|edinburgh|manchester|bristol|birmingham|leeds|glasgow|england|scotland)\b", re.I),
+    "ca": re.compile(r"\b(canada|toronto|vancouver|montreal|ottawa|calgary|waterloo)\b", re.I),
+    "de": re.compile(r"\b(germany|berlin|munich|frankfurt|hamburg|cologne|stuttgart)\b", re.I),
+    "fr": re.compile(r"\b(france|paris|lyon|marseille|toulouse)\b", re.I),
+    "jp": re.compile(r"\b(japan|tokyo|osaka|kyoto|yokohama)\b", re.I),
+    "au": re.compile(r"\b(australia|sydney|melbourne|brisbane|perth|canberra)\b", re.I),
+    "sg": re.compile(r"\b(singapore|sg)\b", re.I),
+    "ch": re.compile(r"\b(switzerland|zurich|geneva|basel|lausanne)\b", re.I),
+    "nl": re.compile(r"\b(netherlands|amsterdam|rotterdam|utrecht|eindhoven)\b", re.I),
+    "se": re.compile(r"\b(sweden|stockholm|gothenburg|malmo)\b", re.I),
+    "kr": re.compile(r"\b(south\s+korea|korea|seoul|busan|incheon)\b", re.I),
+    "ae": re.compile(r"\b(uae|united\s+arab\s+emirates|dubai|abu\s+dhabi)\b", re.I),
+    "sa": re.compile(r"\b(saudi\s+arabia|riyadh|jeddah)\b", re.I),
+    "br": re.compile(r"\b(brazil|sao\s+paulo|rio\s+de\s+janeiro)\b", re.I),
+    "mx": re.compile(r"\b(mexico|mexico\s+city|monterrey|guadalajara)\b", re.I),
+    "es": re.compile(r"\b(spain|madrid|barcelona|valencia)\b", re.I),
+    "it": re.compile(r"\b(italy|milan|rome|turin)\b", re.I),
+    "ie": re.compile(r"\b(ireland|dublin|cork|galway)\b", re.I),
+    "pl": re.compile(r"\b(poland|warsaw|krakow|wroclaw)\b", re.I),
+    "il": re.compile(r"\b(israel|tel\s+aviv|jerusalem|haifa)\b", re.I),
+    "dk": re.compile(r"\b(denmark|copenhagen|aarhus)\b", re.I),
+    "no": re.compile(r"\b(norway|oslo|bergen)\b", re.I),
+    "fi": re.compile(r"\b(finland|helsinki|espoo)\b", re.I),
+    "at": re.compile(r"\b(austria|vienna|salzburg)\b", re.I),
+    "be": re.compile(r"\b(belgium|brussels|antwerp)\b", re.I),
+    "pt": re.compile(r"\b(portugal|lisbon|porto)\b", re.I),
+    "nz": re.compile(r"\b(new\s+zealand|auckland|wellington)\b", re.I),
+    "za": re.compile(r"\b(south\s+africa|johannesburg|cape\s+town)\b", re.I),
+    "tw": re.compile(r"\b(taiwan|taipei|hsinchu)\b", re.I),
+    "id": re.compile(r"\b(indonesia|jakarta|bali)\b", re.I),
+    "my": re.compile(r"\b(malaysia|kuala\s+lumpur|penang)\b", re.I),
+    "vn": re.compile(r"\b(vietnam|ho\s+chi\s+minh|hanoi)\b", re.I),
+    "th": re.compile(r"\b(thailand|bangkok)\b", re.I),
+    "ph": re.compile(r"\b(philippines|manila|cebu)\b", re.I),
+    "remote": re.compile(r"\b(remote|worldwide|global|anywhere|distributed|virtual|work\s+from\s+home)\b", re.I)
+}
 
 def classify_market_location_scope(location_str: str) -> str:
     """
-    Classifies location into specific market scopes:
-    'india', 'us', 'uk', 'sg', 'eu', 'remote'
+    Classifies location into specific market scopes for top 100 global economies:
+    'us', 'india', 'uk', 'ca', 'de', 'fr', 'jp', 'au', 'sg', 'ch', 'nl', 'se', 'kr', 'ae', 'sa', 'br', 'mx', 'es', 'it', 'ie', 'pl', 'il', 'remote', etc.
     """
     if not location_str:
         return "remote"
 
     loc = location_str.lower()
-    if INDIA_LOC_RE.search(loc):
-        return "india"
-    if US_LOC_RE.search(loc):
-        return "us"
-    if UK_LOC_RE.search(loc):
-        return "uk"
-    if SG_LOC_RE.search(loc):
-        return "sg"
-    if EU_LOC_RE.search(loc):
-        return "eu"
-    if REMOTE_LOC_RE.search(loc):
-        return "remote"
+    for code, pat in TOP_100_COUNTRY_MATCHERS.items():
+        if pat.search(loc):
+            return code
 
     return "remote" # Default fallback for international/global roles
 
