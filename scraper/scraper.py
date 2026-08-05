@@ -189,12 +189,17 @@ relax_location_ctx = contextvars.ContextVar("relax_location", default=False)
 classified_role_type_ctx = contextvars.ContextVar("classified_role_type", default="internship")
 
 
+NOISE_NAV_RE = re.compile(r"\b(cookie|privacy|terms|impressum|contact\s+us|about\s+us|rights\s+reserved|home|investors|sustainability|who\s+we\s+are|news|media|data\s+subject|login|sign\s+in|navigation|copyright|disclaimer|site\s+map)\b", re.IGNORECASE)
+
 def classify_role(title: str, description: str = "") -> tuple[bool, str]:
     """
     Classifies a role into internship, new_grad, or founding_engineer.
-    Always returns True for valid job titles to allow full universal ingestion.
+    Rejects generic non-job footer links.
     """
-    if not title or len(title.strip()) < 2:
+    if not title or len(title.strip()) < 3:
+        return False, ""
+
+    if NOISE_NAV_RE.search(title):
         return False, ""
 
     if "intern" in title.lower() or "trainee" in title.lower() or "co-op" in title.lower():
