@@ -183,7 +183,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
-    def send_html_response(self, html_content, status=200):
+    def send_html(self, html, status=200):
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
@@ -193,7 +193,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
         self.end_headers()
-        self.wfile.write(html_content.encode("utf-8"))
+        self.wfile.write(html.encode("utf-8"))
 
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
