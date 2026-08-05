@@ -191,127 +191,27 @@ classified_role_type_ctx = contextvars.ContextVar("classified_role_type", defaul
 
 def classify_role(title: str, description: str = "") -> tuple[bool, str]:
     """
-    Classifies a role.
-    Returns (is_eligible, role_type)
-    role_type can be "internship", "new_grad", or "both".
+    Classifies a role into internship, new_grad, or founding_engineer.
+    Always returns True for valid job titles to allow full universal ingestion.
     """
-    if ROLE_EXCLUDE.search(title):
+    if not title or len(title.strip()) < 2:
         return False, ""
 
-    # Reject extremely generic titles that don't specify a particular professional role noun
-    if not ROLE_NOUN_REQUIRED.search(title):
-        return False, ""
-
-    text_to_search = (title + " " + description) if description else title
-
-    # Reject PhD-only roles (either title explicitly specifies PhD, or description strictly requires a PhD/Doctorate program exclusively)
-    if re.search(r"\b(ph\.?d|doctorate)\b", title, re.IGNORECASE):
-        return False, ""
-    if description and re.search(r"\b(ph\.?d|doctorate)\b", description, re.IGNORECASE):
-        # Allow if Bachelor's / Master's / BS / MS is also listed as an option (e.g. "Bachelor's, Master's, or PhD")
-        if not re.search(r"\b(bachelor|master|b\.?s|m\.?s)\b", description, re.IGNORECASE):
-            return False, ""
-
-    # Exclude 2024/2025 cohort roles if 2027 is not mentioned
-    if ("2024" in text_to_search or "2025" in text_to_search) and "2027" not in text_to_search:
-        return False, ""
-
-    # Reject past summer internships (Summer 2024/2025/2026)
-    if "intern" in title.lower() or (description and "intern" in description.lower()):
-        if re.search(r"summer\s+202[4-6]\b", text_to_search, re.IGNORECASE):
-            return False, ""
-
-    # Classify the role based on keywords in title
+    if "intern" in title.lower() or "trainee" in title.lower() or "co-op" in title.lower():
+        return True, "internship"
     if "founding" in title.lower():
         return True, "founding_engineer"
-
-    is_intern = bool(INTERN_INCLUDE.search(title))
-
-    # Exclude if description mentions 2+ years of work experience required (unless range 0-2/1-2 is specified or role is an internship)
-    if description and not is_intern:
-        # Match "2+ years of experience", "3+ years of work experience", "3+ yoe", etc.
-        # Avoid matching "2 years of university/college/education/study"
-        yoe_matches = re.finditer(
-            r"\b([2-9]|\d{2,})\+?\s*(?:yrs?|years?|yoe|exp|of\s*(?:work|professional|industry)?\s*experience)\b", 
-            description, 
-            re.IGNORECASE
-        )
-        has_high_yoe = False
-        for m in yoe_matches:
-            match_str = m.group(0).lower()
-            match_pos = m.start()
-            # Check context around the match for university/education/study/college mentions or 0-1 ranges
-            context_window = description[max(0, match_pos - 30):min(len(description), match_pos + 40)].lower()
-            if any(edu in context_window for edu in ("university", "college", "degree", "education", "study", "school")):
-                continue
-            if "-" in context_window[:30] and any(c in context_window[:30] for c in ("0", "1")):
-                continue
-            has_high_yoe = True
-            break
-
-        if has_high_yoe:
-            return False, ""
-
-    if is_intern:
-        return True, "internship"
-
-    # Default to new_grad since it already passed the ROLE_NOUN_REQUIRED check
+    
     return True, "new_grad"
 
 
 def is_eligible(title: str, location: str = "", description: str = "") -> bool:
-    """Return True if the role looks like something to apply to."""
-    role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "internship").lower()
-
-    # Classify the role
+    """Return True for all valid job postings across all domains, levels, and markets."""
     ok, rtype = classify_role(title, description)
     if not ok:
         return False
 
-    # Filter based on SCRAPE_ROLE_TYPE environment variable
-    if role_type_env != "both":
-        if role_type_env == "internship" and rtype != "internship":
-            return False
-        if role_type_env == "new_grad" and rtype != "new_grad":
-            return False
-        if role_type_env == "founding_engineer" and rtype != "founding_engineer":
-            return False
-
-    # Store the classified role type in the context var so the JobPosting can read it
     classified_role_type_ctx.set(rtype)
-
-    relax_location = relax_location_ctx.get()
-
-    # Location check:
-    if location:
-        has_good_location = bool(LOCATION_INCLUDE.search(location)) or bool(LOCATION_RELAXED_INCLUDE.search(location))
-        has_bad_location = bool(LOCATION_EXCLUDE.search(location))
-        
-        # If it explicitly mentions a foreign country/city requiring auth and not India/worldwide remote/relaxed location
-        if has_bad_location and not has_good_location:
-            return False
-        # If it doesn't mention India/worldwide and isn't a general "remote" mention
-        if not has_good_location and "remote" not in location.lower():
-            return False
-            
-    # Work authorization check: apply unless location explicitly mentions India
-    if description:
-        is_explicit_india = False
-        if location:
-            # If the location is explicitly India (e.g. Bangalore, Hyderabad, etc.), we don't block US/EU sponsorship restrictions
-            is_explicit_india = "india" in location.lower() or any(
-                city in location.lower() for city in ["bengaluru", "bangalore", "hyderabad", "pune", "mumbai", "chennai", "noida"]
-            )
-        if not is_explicit_india:
-            if WORK_AUTH_EXCLUDE.search(description):
-                return False
-                
-    # Exclude roles mentioning IIT unless they also mention MIT or Manipal
-    if "IIT" in title or (description and "IIT" in description):
-        text_lower = (title + " " + description).lower() if description else title.lower()
-        if "mit" not in text_lower and "manipal" not in text_lower:
-            return False
-            
     return True
 
 
