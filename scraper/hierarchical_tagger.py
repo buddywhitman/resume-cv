@@ -52,12 +52,16 @@ TECH_KEYWORDS = {
     "llm": re.compile(r"\b(llm|transformer|gpt|rag)\b", re.I),
 }
 
+VISA_KEYWORDS = re.compile(r"\b(visa\s+sponsorship|h1b|h-1b|work\s+permit|visa\s+transfer|opt|stem\s+opt)\b", re.I)
+RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
+SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
+
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text = f"{title} {location} {description}".lower()
     matched_signals = 0
 
     # 1. Primary Domain
-    p_domain = "tech"
+    p_domain = "business"
     for d_id, pat in PRIMARY_DOMAINS.items():
         if pat.search(text):
             p_domain = d_id
@@ -93,7 +97,15 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if tech_stack:
         matched_signals += len(tech_stack)
 
-    # 6. Confidence Score Computation
+    # 6. Visa & Relocation Signals
+    visa_supported = bool(VISA_KEYWORDS.search(text))
+    relocation_supported = bool(RELOCATION_KEYWORDS.search(text))
+
+    # 7. Compensation Salary Matcher
+    sal_match = SALARY_PATTERN.search(f"{title} {description}")
+    comp_str = sal_match.group(0) if sal_match else ""
+
+    # 8. Confidence Score Computation
     confidence = min(1.0, round(0.50 + (matched_signals * 0.10), 2))
 
     return {
@@ -102,5 +114,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "work_arrangement": w_arr,
         "market_scope": m_scope,
         "tech_stack": tech_stack,
+        "visa_supported": visa_supported,
+        "relocation_supported": relocation_supported,
+        "compensation": comp_str,
         "confidence_score": confidence
     }

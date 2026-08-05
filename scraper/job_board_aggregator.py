@@ -53,14 +53,54 @@ def fetch_remoteok_jobs() -> List[Dict[str, Any]]:
         print(f"Error fetching RemoteOK: {e}")
     return jobs
 
+def fetch_wwr_jobs() -> List[Dict[str, Any]]:
+    import xml.etree.ElementTree as ET
+    jobs = []
+    urls = [
+        "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss",
+        "https://weworkremotely.com/categories/remote-design-jobs.rss",
+        "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss",
+        "https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss"
+    ]
+    for feed_url in urls:
+        try:
+            req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
+            res = urllib.request.urlopen(req, timeout=10)
+            xml_data = res.read()
+            root = ET.fromstring(xml_data)
+            for item in root.findall("./channel/item"):
+                title_elem = item.find("title")
+                link_elem = item.find("link")
+                pubDate_elem = item.find("pubDate")
+                
+                title_text = title_elem.text if title_elem is not None else ""
+                url_text = link_elem.text if link_elem is not None else ""
+                date_text = pubDate_elem.text if pubDate_elem is not None else ""
+
+                parts = title_text.split(":")
+                company = parts[0].strip() if len(parts) > 1 else "Unknown"
+                title = parts[1].strip() if len(parts) > 1 else title_text
+
+                jobs.append({
+                    "company": company,
+                    "title": title,
+                    "url": url_text,
+                    "location": "Remote",
+                    "posted_at": date_text[:16] if date_text else ""
+                })
+        except Exception as e:
+            print(f"Error fetching WWR RSS {feed_url}: {e}")
+    return jobs
+
 def ingest_aggregated_jobs():
     print("=" * 70)
-    print("AGGREGATING MULTI-SOURCE GLOBAL JOB BOARDS (REMOTIVE, REMOTEOK, HN, ETC)")
+    print("AGGREGATING MULTI-SOURCE GLOBAL JOB BOARDS (REMOTIVE, REMOTEOK, WWR, ETC)")
     print("=" * 70)
 
     all_jobs = []
     all_jobs.extend(fetch_remotive_jobs())
     all_jobs.extend(fetch_remoteok_jobs())
+    all_jobs.extend(fetch_wwr_jobs())
 
     print(f"  • Fetched {len(all_jobs)} jobs from public job board aggregators.")
 
