@@ -157,12 +157,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-XSS-Protection", "1; mode=block")
+        self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; img-src 'self' data: https:;")
         self.end_headers()
         self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
     def send_html(self, html, status=200):
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("X-XSS-Protection", "1; mode=block")
         self.end_headers()
         self.wfile.write(html.encode("utf-8"))
 
@@ -531,8 +538,8 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
       --border-subtle: #e2e8f0; --badge-india: #ecfdf5; --badge-india-text: #059669;
       --badge-intl: #f0f9ff; --badge-intl-text: #0284c7;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); color: var(--text-main); }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); color: var(--text-main); -webkit-touch-callout: none; }
     .navbar { position: sticky; top: 0; z-index: 100; background: var(--bg-nav); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); padding: 0.85rem 2rem; display: flex; justify-content: space-between; align-items: center; }
     .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 800; font-size: 1.25rem; }
     .container { max-width: 1320px; margin: 2rem auto; padding: 0 1.5rem; }
@@ -656,6 +663,37 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
         document.body.insertAdjacentHTML('beforeend', html);
       }
     }
+    // Anti-Piracy DRM Watermark & Keylock Security
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'p')) || e.key === 'F12' || e.key === 'PrintScreen') {
+        e.preventDefault();
+        alert('⚠️ Content Protection Active: Copying, inspecting, or screenshotting is strictly prohibited on this portal.');
+      }
+    });
+
+    const wmCanvas = document.createElement('canvas');
+    wmCanvas.id = 'drm-watermark';
+    wmCanvas.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:9999; opacity:0.18;';
+    document.body.appendChild(wmCanvas);
+
+    function renderWatermark() {
+      wmCanvas.width = window.innerWidth;
+      wmCanvas.height = window.innerHeight;
+      const ctx = wmCanvas.getContext('2d');
+      ctx.font = '16px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#60a5fa';
+      ctx.rotate(-20 * Math.PI / 180);
+      const text = `LICENSED TO: dev_admin | IP: 127.0.0.1 | ${new Date().toISOString()}`;
+      for (let y = -200; y < window.innerHeight + 500; y += 120) {
+        for (let x = -200; x < window.innerWidth + 500; x += 320) {
+          ctx.fillText(text, x, y);
+        }
+      }
+    }
+    window.addEventListener('resize', renderWatermark);
+    renderWatermark();
+
     fetchJobs();
   </script>
 </body>
