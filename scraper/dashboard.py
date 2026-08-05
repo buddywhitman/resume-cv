@@ -958,7 +958,8 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
         }
 
         const userProfile = localStorage.getItem('USER_PROFILE_SESSION') || '{}';
-        const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}&user_prefs=${encodeURIComponent(userProfile)}`);
+        const clerkId = localStorage.getItem('USER_CLERK_ID') || '';
+        const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}&clerk_id=${clerkId}&user_prefs=${encodeURIComponent(userProfile)}`);
         const data = await res.json();
         
         // Client-side filtering for arrangements and visa
