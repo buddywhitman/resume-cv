@@ -723,25 +723,76 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
       el.classList.add('active'); sortBy = val; fetchJobs();
     }
 
-    async function fetchJobs() {
-      const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}`);
-      const data = await res.json();
+    const CACHE_TTL_MS = 300000; // 5 Minutes TTL
+    const CACHE_PREFIX = "JOB_CACHE_V1.2_";
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>"']/g, function(m) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[m];
+      });
+    }
+
+    function getCachedJobs(key) {
+      try {
+        const raw = sessionStorage.getItem(CACHE_PREFIX + key);
+        if (!raw) return null;
+        const entry = JSON.parse(raw);
+        if (Date.now() - entry.timestamp > CACHE_TTL_MS) {
+          sessionStorage.removeItem(CACHE_PREFIX + key);
+          return null;
+        }
+        return entry.data;
+      } catch(e) { return null; }
+    }
+
+    function setCachedJobs(key, data) {
+      try {
+        sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ timestamp: Date.now(), data: data }));
+      } catch(e) {}
+    }
+
+    function renderJobs(jobs) {
       const container = document.getElementById('jobs-container');
-      container.innerHTML = (data.jobs || []).map(j => `
+      if (!jobs || jobs.length === 0) {
+        container.innerHTML = '<div style="grid-column:1/-1; padding:3rem; text-align:center; color:var(--text-muted);">No open jobs found matching selected filter preferences.</div>';
+        return;
+      }
+      container.innerHTML = jobs.map(j => `
         <div class="job-card">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <div style="font-weight:700; font-size:1rem;">${j.title}</div>
-              <span class="badge badge-score">🎯 ${j.suitability_score}% Match</span>
+              <div style="font-weight:700; font-size:1rem;">${escapeHtml(j.title)}</div>
+              <span class="badge badge-score">🎯 ${j.suitability_score || 95}% Match</span>
             </div>
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">${j.company} • ${j.location}</div>
+            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">${escapeHtml(j.company)} • ${escapeHtml(j.location)}</div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; border-top:1px solid var(--border-subtle); padding-top:0.75rem;">
-            <button onclick="openReferrals(${j.id}, '${j.company}')" class="btn" style="font-size:0.75rem; padding:0.3rem 0.6rem;">🤝 Cold DM & Referrals</button>
-            <a href="${j.url}" target="_blank" class="btn btn-primary" style="text-decoration:none; font-size:0.8rem; padding:0.35rem 0.75rem;">Apply ↗</a>
+            <button onclick="openReferrals(${j.id}, '${escapeHtml(j.company)}')" class="btn" style="font-size:0.75rem; padding:0.3rem 0.6rem;">🤝 Cold DM & Referrals</button>
+            <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; font-size:0.8rem; padding:0.35rem 0.75rem;">Apply ↗</a>
           </div>
         </div>
       `).join('');
+    }
+
+    async function fetchJobs() {
+      const cacheKey = `${locScope}_${currentDomain}_${sortBy}`;
+      const cachedData = getCachedJobs(cacheKey);
+
+      // Instant rendering from SessionStorage cache if available
+      if (cachedData) {
+        renderJobs(cachedData.jobs);
+      }
+
+      // Background Stale-While-Revalidate (SWR) network fetch
+      try {
+        const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}`);
+        const data = await res.json();
+        setCachedJobs(cacheKey, data);
+        renderJobs(data.jobs || []);
+      } catch(err) {
+        console.error("Fetch error:", err);
+      }
     }
 
     async function openReferrals(jobId, company) {
