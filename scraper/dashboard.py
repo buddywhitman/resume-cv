@@ -609,12 +609,15 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
   </nav>
 
   <div class="container">
-    <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;" id="promo-banner">
+    <div style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;" id="promo-banner">
       <div>
         <div style="font-weight: 800; font-size: 1.05rem; color: #60a5fa;">🚀 Launch Week Limited Offer: 70% OFF Tier 2 PPP Plans</div>
         <div style="font-size: 0.85rem; color: var(--text-muted);">Pro Tier: <b>₹199 / mo</b> (reg ₹699) • Ultimate Tier: <b>₹699 / mo</b> (reg ₹1,799)</div>
       </div>
-      <div class="badge" style="background:#ef4444; color:white; font-size:0.85rem; padding:0.4rem 0.8rem;">⏰ Limited 1-Week Offer</div>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <button onclick="openPEPitchDeck()" class="btn" style="background: linear-gradient(135deg, #6366f1, #a855f7); color: white; border: none; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem;">💼 Institutional PE & Quant Deck ↗</button>
+        <div class="badge" style="background:#ef4444; color:white; font-size:0.85rem; padding:0.4rem 0.8rem;">⏰ Limited 1-Week Offer</div>
+      </div>
     </div>
     <div class="controls">
       <div>
@@ -774,6 +777,41 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
           </div>
 
           <button onclick="document.getElementById('settings-modal').remove()" class="btn btn-primary" style="margin-top:1rem; width:100%;">Save & Close</button>
+        </div>
+      </div>`;
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+
+    function openPEPitchDeck() {
+      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="pe-modal">
+        <div style="background:#151c2c; border:1px solid #6366f1; border-radius:16px; padding:2rem; max-width:720px; width:92%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:1rem; margin-bottom:1.5rem;">
+            <div>
+              <h2 style="color:#a855f7; font-size:1.4rem;">💼 Institutional Hiring Intelligence (PE / Quant / Hedge Funds)</h2>
+              <div style="color:#94a3b8; font-size:0.85rem;">Alternative Data & Headcount Velocity Terminal</div>
+            </div>
+            <span class="badge" style="background:rgba(168,85,247,0.2); color:#c084fc; padding:0.4rem 0.8rem; font-weight:700;">INSTITUTIONAL DECK</span>
+          </div>
+
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
+            <h4 style="color:#38bdf8;">📊 Real-time Headcount Expansion & Downsizing Signals</h4>
+            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Track weekly, monthly, and annual job posting velocity across 4,900+ global enterprises. Gain non-consensus alpha on corporate capex, expansion into new markets, or stealth downsizing before quarterly earnings calls.</p>
+          </div>
+
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
+            <h4 style="color:#34d399;">⚡ JD Technology Investment Radar</h4>
+            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Parse specific technology keywords from job descriptions (e.g. PyTorch, CUDA, Rust, FPGA, LLM, Clinical Phase III) to measure institutional investment in AI, R&D, and proprietary tech stacks across competing portfolio companies.</p>
+          </div>
+
+          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
+            <h4 style="color:#fbbf24;">🔌 Direct Data Feed & REST API Access</h4>
+            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Plug real-time structured JSON/CSV data feeds directly into quantitative trading models, equity research pipelines, and private equity due diligence engines.</p>
+          </div>
+
+          <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+            <a href="mailto:institutional@careeralerts.pro?subject=Institutional%20Data%20Feed%20Inquiry" class="btn btn-primary" style="flex:1; text-align:center; text-decoration:none; padding:0.65rem; background:linear-gradient(135deg,#6366f1,#a855f7);">✉️ Schedule Institutional Demo</a>
+            <button onclick="document.getElementById('pe-modal').remove()" class="btn" style="flex:1; padding:0.65rem;">Close Deck</button>
+          </div>
         </div>
       </div>`;
       document.body.insertAdjacentHTML('beforeend', html);
