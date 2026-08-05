@@ -41,8 +41,17 @@ def classify_primary_domain(title: str, description: str = "") -> str:
     return "business"  # Non-tech default fallback for general business roles
 
 
-JUNIOR_KEYWORDS = re.compile(r"\b(junior|entry|associate|graduate|1-2\s*years?|0-2\s*years?)\b", re.IGNORECASE)
-MID_KEYWORDS = re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii|3-5\s*years?)\b", re.IGNORECASE)
+SENIOR_EXCLUDES = re.compile(
+    r"\b("
+    r"senior|sr|staff|principal|lead|director|manager|mgr|vp|vice\s+president|head\s+of|chief|"
+    r"managing\s+director|partner|global\s+head|executive|controller|expert|architect|"
+    r"5\+?\s*years?|6\+?\s*years?|7\+?\s*years?|8\+?\s*years?|10\+?\s*years?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+JUNIOR_KEYWORDS = re.compile(r"\b(junior|jr|entry|associate|graduate|1-2\s*years?|0-2\s*years?|1-3\s*years?|level\s*1|level\s*i|analyst\s*1|engineer\s*1|specialist\s*1)\b", re.IGNORECASE)
+MID_KEYWORDS = re.compile(r"\b(mid|level\s*2|level\s*ii|level\s*3|level\s*iii|sde\s*2|swe\s*ii|3-5\s*years?|4-6\s*years?|experienced|specialist\s*2|analyst\s*2|engineer\s*2)\b", re.IGNORECASE)
 
 def classify_role_level(title: str) -> str:
     """Classifies role level into internship, new_grad, or founding_engineer."""
@@ -65,13 +74,13 @@ def classify_exp_level(title: str) -> str:
     return "new_grad"
 
 
-# Multi-Market Location Scope Classification
-INDIA_LOC_RE = re.compile(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|kolkata)\b", re.IGNORECASE)
-US_LOC_RE = re.compile(r"\b(us|usa|united\s+states|san\s+francisco|new\s+york|austin|seattle|boston|chicago|los\s+angeles|california)\b", re.IGNORECASE)
-UK_LOC_RE = re.compile(r"\b(uk|united\s+kingdom|london|cambridge|edinburgh|manchester)\b", re.IGNORECASE)
-SG_LOC_RE = re.compile(r"\b(singapore|sg)\b", re.IGNORECASE)
-EU_LOC_RE = re.compile(r"\b(germany|france|netherlands|switzerland|berlin|munich|paris|amsterdam|zurich|stockholm|europe|emea)\b", re.IGNORECASE)
-REMOTE_LOC_RE = re.compile(r"\b(remote|worldwide|global|anywhere|distributed)\b", re.IGNORECASE)
+# Comprehensive Multi-Market Location Scope Classification
+INDIA_LOC_RE = re.compile(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi|ncr|kolkata|ahmedabad|gift\s+city)\b", re.IGNORECASE)
+US_LOC_RE = re.compile(r"\b(us|usa|united\s+states|san\s+francisco|sf|new\s+york|nyc|austin|seattle|boston|chicago|los\s+angeles|la|san\s+jose|sunnyvale|santa\s+clara|palo\s+alto|mountain\s+view|atlanta|dallas|denver|california|texas|washington|massachusetts|virginia|georgia|florida)\b", re.IGNORECASE)
+UK_LOC_RE = re.compile(r"\b(uk|united\s+kingdom|london|cambridge|oxford|edinburgh|manchester|bristol|birmingham|leeds|glasgow|great\s+britain|england|scotland)\b", re.IGNORECASE)
+SG_LOC_RE = re.compile(r"\b(singapore|sg|apac)\b", re.IGNORECASE)
+EU_LOC_RE = re.compile(r"\b(germany|france|netherlands|switzerland|sweden|denmark|norway|finland|ireland|dublin|spain|madrid|barcelona|italy|milan|poland|warsaw|austria|vienna|belgium|brussels|berlin|munich|frankfurt|hamburg|paris|amsterdam|zurich|geneva|stockholm|copenhagen|oslo|helsinki|europe|emea)\b", re.IGNORECASE)
+REMOTE_LOC_RE = re.compile(r"\b(remote|worldwide|global|anywhere|distributed|virtual|work\s+from\s+home)\b", re.IGNORECASE)
 
 def classify_market_location_scope(location_str: str) -> str:
     """
