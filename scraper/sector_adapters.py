@@ -17,8 +17,22 @@ INTERN_KEYWORDS = re.compile(r"\b(intern|internship|co-op|placement|trainee|appr
 FOUNDING_KEYWORDS = re.compile(r"\b(founding)\b", re.IGNORECASE)
 
 
+# Company Name Cleaning Function
+COMPANY_SUFFIX_RE = re.compile(
+    r"\s+\b(india|pvt\s+ltd|private\s+limited|llc|inc|gmbh|corp|corporation|ltd|limited|co|technologies|solutions|services|group|holdings)\b.*$",
+    re.IGNORECASE
+)
+
+def clean_company_name(company: str) -> str:
+    """Cleans geographical and legal suffixes from company names (e.g. 'Qualcomm India' -> 'Qualcomm')."""
+    if not company or company == "Unknown":
+        return company
+    cleaned = COMPANY_SUFFIX_RE.sub("", company).strip()
+    return cleaned if cleaned else company
+
 # Domain-specific priority keyword matchers
 DOMAIN_MATCHERS = {
+    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|digital\s+verification|asic|rtl)\b", re.IGNORECASE),
     "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker|finance|financial|accounting|accountant|audit|auditor|tax|treasury|controller|banking|banker|risk|underwriter|credit|actuary)\b", re.IGNORECASE),
     "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|medical|pharma|pharmaceutical|biotech|drug\s+discovery|biostatistician|microbiology|chemistry|chemist|biologist|laboratory|lab\s+technician|regulatory\s+affairs|healthcare)\b", re.IGNORECASE),
     "law_policy": re.compile(r"\b(legal|paralegal|law|public\s+policy|legislative|regulatory|compliance|counsel|patent|attorney|litigation|contracts|privacy|ethics)\b", re.IGNORECASE),
@@ -26,11 +40,10 @@ DOMAIN_MATCHERS = {
     "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.IGNORECASE),
     "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance)\b", re.IGNORECASE),
     "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.IGNORECASE),
-    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|it\s+support)\b", re.IGNORECASE),
 }
 
 def classify_primary_domain(title: str, description: str = "") -> str:
-    """Classifies a job title into a SINGLE primary domain with accurate non-tech detection."""
+    """Classifies a job title into a SINGLE primary domain with accurate tech/non-tech detection."""
     text = f"{title} {description}".lower()
     
     # Check domain matchers in priority order

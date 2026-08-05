@@ -625,16 +625,27 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
     .btn:hover { border-color: var(--accent); }
     .btn-primary { background: var(--accent); color: white; border: none; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1rem; }
-    .job-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+    .job-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.04); word-break: break-word; overflow-wrap: anywhere; }
     .badge { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px; }
     .badge-score { background: rgba(37, 99, 235, 0.12); color: var(--accent); font-weight: 700; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    @media (max-width: 768px) {
+      .navbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 1rem; }
+      .nav-actions { width: 100%; justify-content: flex-start; }
+      .container { padding: 0 0.75rem; margin: 1rem auto; }
+      .controls { flex-direction: column; gap: 0.75rem; }
+      .controls > div { width: 100%; }
+      .segmented { display: flex; width: 100%; }
+      .seg-btn { flex: 1; text-align: center; }
+      .jobs-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <nav class="navbar">
     <div class="brand">⚡ CareerAlerts PRO</div>
-    <div style="display:flex; align-items:center; gap:0.5rem;">
+    <div class="nav-actions">
       <button onclick="toggleTheme()" class="btn" id="theme-btn">🌙 Dark Mode</button>
       <button onclick="openReferralPayouts()" class="btn" style="background:var(--bg-input);">💸 Referral Payouts</button>
       <a href="/admin" class="btn" style="text-decoration: none;">📊 Admin Portal</a>
@@ -758,27 +769,37 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
       } catch(e) {}
     }
 
+    function cleanCoName(str) {
+      if (!str) return '';
+      return escapeHtml(str).replace(/\s+\b(India|Pvt|Ltd|Private|Limited|LLC|Inc|GmbH|Corp|Corporation|Co)\b.*$/gi, '').trim();
+    }
+
     function renderJobs(jobs) {
       const container = document.getElementById('jobs-container');
       if (!jobs || jobs.length === 0) {
         container.innerHTML = '<div style="grid-column:1/-1; padding:3rem; text-align:center; color:var(--text-muted);">No open jobs found matching selected filter preferences.</div>';
         return;
       }
-      container.innerHTML = jobs.map(j => `
+      const isLoggedIn = !!localStorage.getItem('USER_PROFILE_SESSION');
+      container.innerHTML = jobs.map(j => {
+        const cleanedCo = cleanCoName(j.company);
+        const matchLabel = isLoggedIn ? `🎯 ${j.suitability_score || 95}% Match` : `🔓 Guest View (75%)`;
+        return `
         <div class="job-card">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <div style="font-weight:700; font-size:1rem;">${escapeHtml(j.title)}</div>
-              <span class="badge badge-score">🎯 ${j.suitability_score || 95}% Match</span>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap;">
+              <div style="font-weight:700; font-size:1rem; flex:1;">${escapeHtml(j.title)}</div>
+              <span class="badge badge-score" title="${isLoggedIn ? 'Personalized ATS Suitability Score' : 'Log in to calculate your personalized ATS Suitability Score'}">${matchLabel}</span>
             </div>
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;">${escapeHtml(j.company)} • ${escapeHtml(j.location)}</div>
+            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.2rem;"><b>${cleanedCo}</b> • ${escapeHtml(j.location)}</div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; border-top:1px solid var(--border-subtle); padding-top:0.75rem;">
-            <button onclick="openReferrals(${j.id}, '${escapeHtml(j.company)}')" class="btn" style="font-size:0.75rem; padding:0.3rem 0.6rem;">🤝 Cold DM & Referrals</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem; border-top:1px solid var(--border-subtle); padding-top:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+            <button onclick="openReferrals(${j.id}, '${cleanedCo}')" class="btn" style="font-size:0.75rem; padding:0.3rem 0.6rem;">🤝 Cold DM & Referrals</button>
             <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; font-size:0.8rem; padding:0.35rem 0.75rem;">Apply ↗</a>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     async function fetchJobs() {

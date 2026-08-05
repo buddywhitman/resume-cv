@@ -1625,23 +1625,27 @@ class RedditScraper:
         flair_lower = (flair or "").lower()
         sub_lower = subreddit.lower()
 
+        # Strict rejection of candidates looking for a job ([FOR HIRE], [FOR-HIRE], seeking work, hire me)
+        SEEKER_RE = re.compile(r"(\[|\b)(for[\s\-_]*hire|seeking[\s\-_]*(a\s+)?(job|work)|looking[\s\-_]*for[\s\-_]*(a\s+)?(job|work)|available[\s\-_]*for[\s\-_]*hire|hire[\s\-_]*me|resume[\s\-_]*review)(\]|\b)", re.IGNORECASE)
+        if SEEKER_RE.search(title_lower) or SEEKER_RE.search(flair_lower):
+            return False
+
         if sub_lower not in self.JOB_SUBREDDITS:
             # Check flair
             if not any(f in flair_lower for f in self.JOB_FLAIRS):
-                # Keyword fallback
+                # Keyword fallback strictly for employers hiring
                 hiring_kws = [
                     "[hiring]", "hiring", "internship", "intern",
                     "opening", "opportunity", "we are looking for",
-                    "recruiting", "looking for", "seeking", "job opening",
+                    "recruiting", "job opening", "position open"
                 ]
                 if not any(k in title_lower for k in hiring_kws):
                     return False
 
         # Exclude candidate pitches / discussions
         if any(k in title_lower for k in [
-            "[for hire]", "for hire", "seeking work", "resume feedback",
-            "how to", "how do i", "help me", "career advice",
-            "interview prep", "resume review", "advice needed",
+            "seeking work", "resume feedback", "how to", "how do i",
+            "help me", "career advice", "interview prep", "resume review", "advice needed"
         ]):
             return False
 
