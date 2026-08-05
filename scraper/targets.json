@@ -2769,10 +2769,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://circle.com/careers",
     "scrape_url": "https://circle.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "cirrus",
@@ -11667,10 +11667,10 @@
     "track": [
       "software"
     ],
-    "ats": "phenom",
+    "ats": "custom",
     "careers_url": "https://splunk.com/careers",
     "scrape_url": "https://splunk.com/careers",
-    "scrape_method": "phenom_api"
+    "scrape_method": "playwright_html"
   },
   {
     "id": "sponsorshipjobs.org",
@@ -12617,10 +12617,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://trane.com/careers",
     "scrape_url": "https://trane.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "transnational-institute",
@@ -12994,10 +12994,10 @@
     "track": [
       "research-govt"
     ],
-    "ats": "custom",
+    "ats": "phenom",
     "careers_url": "https://ucb.com/careers",
     "scrape_url": "https://ucb.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "phenom_api"
   },
   {
     "id": "uci",
@@ -14816,8 +14816,8 @@
     "track": [
       "operations"
     ],
-    "ats": "workday",
-    "scrape_method": "workday_api",
+    "ats": "custom",
+    "scrape_method": "playwright_html",
     "careers_url": "https://www.bp.com/careers",
     "scrape_url": "https://www.bp.com/careers"
   },
@@ -17206,10 +17206,10 @@
     "track": [
       "software"
     ],
-    "ats": "eightfold",
+    "ats": "custom",
     "careers_url": "https://www.netapp.com/careers",
     "scrape_url": "https://www.netapp.com/careers",
-    "scrape_method": "eightfold_api",
+    "scrape_method": "playwright_html",
     "region": "us_tech_and_defense"
   },
   {
@@ -17921,10 +17921,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "jibe",
     "careers_url": "https://www.msci.com/careers",
     "scrape_url": "https://www.msci.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "jibe_api",
     "region": "us_finance_pe_banking"
   },
   {
@@ -18558,10 +18558,10 @@
     "track": [
       "software"
     ],
-    "ats": "phenom",
+    "ats": "custom",
     "careers_url": "https://www.humana.com/careers",
     "scrape_url": "https://www.humana.com/careers",
-    "scrape_method": "phenom_api",
+    "scrape_method": "playwright_html",
     "region": "us_pharma_healthcare"
   },
   {
@@ -18922,10 +18922,10 @@
     "track": [
       "software"
     ],
-    "ats": "phenom",
+    "ats": "custom",
     "careers_url": "https://www.lowes.com/careers",
     "scrape_url": "https://www.lowes.com/careers",
-    "scrape_method": "phenom_api",
+    "scrape_method": "playwright_html",
     "region": "us_fmcG_retail_consumer"
   },
   {
@@ -18974,10 +18974,10 @@
     "track": [
       "software"
     ],
-    "ats": "workday",
+    "ats": "custom",
     "careers_url": "https://www.carmax.com/careers",
     "scrape_url": "https://www.carmax.com/careers",
-    "scrape_method": "workday_api",
+    "scrape_method": "playwright_html",
     "region": "us_fmcG_retail_consumer"
   },
   {
@@ -21158,10 +21158,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "successfactors",
     "careers_url": "https://www.knorr-bremse.com/careers",
     "scrape_url": "https://www.knorr-bremse.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_method": "successfactors_api",
     "region": "germany_austria"
   },
   {
@@ -63816,5 +63816,281 @@
     "scrape_url": "https://www.global-enterprise-3000.com/careers",
     "scrape_method": "playwright_html",
     "auto_discovered": true
+  },
+  {
+    "id": "bms",
+    "name": "Bristol Myers Squibb",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://bms.wd5.myworkdayjobs.com/BMS",
+    "scrape_url": "https://bms.wd5.myworkdayjobs.com/BMS",
+    "scrape_method": "workday_api"
+  },
+  {
+    "id": "thermo-fisher",
+    "name": "Thermo Fisher Scientific",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://jobs.thermofisher.com",
+    "scrape_url": "https://jobs.thermofisher.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "dr-reddys",
+    "name": "Dr Reddy's Laboratories",
+    "tier": 1,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.drreddys.com",
+    "scrape_url": "https://careers.drreddys.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "kirkland-ellis",
+    "name": "Kirkland & Ellis",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.kirkland.com/careers",
+    "scrape_url": "https://www.kirkland.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "latham-watkins",
+    "name": "Latham & Watkins",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.lw.com/careers",
+    "scrape_url": "https://www.lw.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "baker-mckenzie",
+    "name": "Baker McKenzie",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.bakermckenzie.com/en/careers",
+    "scrape_url": "https://www.bakermckenzie.com/en/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "dla-piper",
+    "name": "DLA Piper",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dlapiper.com/en/careers",
+    "scrape_url": "https://www.dlapiper.com/en/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "hogan-lovells",
+    "name": "Hogan Lovells",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hoganlovells.com/en/careers",
+    "scrape_url": "https://www.hoganlovells.com/en/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "clifford-chance",
+    "name": "Clifford Chance",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.cliffordchance.com",
+    "scrape_url": "https://careers.cliffordchance.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "allen-overy",
+    "name": "A&O Shearman",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.aoshearman.com/careers",
+    "scrape_url": "https://www.aoshearman.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "shardul-amarchand",
+    "name": "Shardul Amarchand Mangaldas",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.amsshardul.com/careers/",
+    "scrape_url": "https://www.amsshardul.com/careers/",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "cyril-amarchand",
+    "name": "Cyril Amarchand Mangaldas",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.cyrilshroff.com/careers/",
+    "scrape_url": "https://www.cyrilshroff.com/careers/",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "khaitan-co",
+    "name": "Khaitan & Co",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.khaitanco.com/careers",
+    "scrape_url": "https://www.khaitanco.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "trilegal",
+    "name": "Trilegal",
+    "tier": 1,
+    "track": [
+      "law_policy"
+    ],
+    "ats": "custom",
+    "careers_url": "https://trilegal.com/careers/",
+    "scrape_url": "https://trilegal.com/careers/",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "interpublic-group",
+    "name": "Interpublic Group (IPG)",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.interpublic.com/careers/",
+    "scrape_url": "https://www.interpublic.com/careers/",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "dentsu",
+    "name": "Dentsu",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dentsu.com/careers",
+    "scrape_url": "https://www.dentsu.com/careers",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "sony-pictures",
+    "name": "Sony Pictures",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sonypicturesjobs.com",
+    "scrape_url": "https://www.sonypicturesjobs.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "warner-bros-discovery",
+    "name": "Warner Bros. Discovery",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "workday",
+    "careers_url": "https://wbd.wd5.myworkdayjobs.com/WBD",
+    "scrape_url": "https://wbd.wd5.myworkdayjobs.com/WBD",
+    "scrape_method": "workday_api"
+  },
+  {
+    "id": "paramount",
+    "name": "Paramount",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.paramount.com",
+    "scrape_url": "https://careers.paramount.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "adobe-creative",
+    "name": "Adobe Creative",
+    "tier": 1,
+    "track": [
+      "design_media"
+    ],
+    "ats": "workday",
+    "careers_url": "https://adobe.wd5.myworkdayjobs.com/external_experience",
+    "scrape_url": "https://adobe.wd5.myworkdayjobs.com/external_experience",
+    "scrape_method": "workday_api"
+  },
+  {
+    "id": "boston-consulting-group",
+    "name": "Boston Consulting Group (BCG)",
+    "tier": 1,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.bcg.com",
+    "scrape_url": "https://careers.bcg.com",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "oliver-wyman",
+    "name": "Oliver Wyman",
+    "tier": 1,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.oliverwyman.com/careers.html",
+    "scrape_url": "https://www.oliverwyman.com/careers.html",
+    "scrape_method": "playwright_html"
+  },
+  {
+    "id": "strategyand",
+    "name": "Strategy& (PwC)",
+    "tier": 1,
+    "track": [
+      "consulting"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.strategyand.pwc.com/global/en/careers.html",
+    "scrape_url": "https://www.strategyand.pwc.com/global/en/careers.html",
+    "scrape_method": "playwright_html"
   }
 ]
