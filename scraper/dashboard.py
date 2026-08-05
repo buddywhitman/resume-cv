@@ -962,8 +962,7 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
             filteredJobs = filteredJobs.filter(j => j.title.toLowerCase().includes('visa') || j.location.toLowerCase().includes('remote'));
         }
 
-        const userProfile = localStorage.getItem('USER_PROFILE_SESSION');
-        if (userProfile) {
+        if (userProfile !== '{}') {
             const profile = JSON.parse(userProfile);
             if (profile.authCountry && profile.authCountry !== 'all' && locScope === 'all') {
                 filteredJobs = filteredJobs.filter(j => 
