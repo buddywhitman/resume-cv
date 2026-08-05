@@ -162,10 +162,20 @@ def admin_manage_user(db_dsn: str, action: str, target_user_id: int, extra_data:
                 new_pass = extra_data.get("new_password", "TempPass2026!")
                 p_hash = hashlib.sha256(new_pass.encode("utf-8")).hexdigest()
                 cur.execute("UPDATE users SET password_hash = %s WHERE id = %s;", (p_hash, target_user_id))
-            elif action == "update_refund_status":
-                sub_id = extra_data.get("subscription_id")
-                new_status = extra_data.get("status", "refunded")
-                cur.execute("UPDATE subscriptions SET status = %s WHERE id = %s;", (new_status, sub_id))
+            elif action == "submit_appeal":
+                appeal_text = extra_data.get("appeal_text", "")
+                cur.execute("UPDATE users SET suspension_reason = %s WHERE id = %s;", (f"APPEAL PENDING: {appeal_text}", target_user_id))
+            elif action == "resolve_appeal":
+                approved = extra_data.get("approved", True)
+                if approved:
+                    cur.execute("UPDATE users SET is_suspended = FALSE, suspension_reason = NULL WHERE id = %s;", (target_user_id,))
+                else:
+                    cur.execute("UPDATE users SET suspension_reason = 'APPEAL REJECTED' WHERE id = %s;", (target_user_id,))
+            elif action == "delete_account":
+                cur.execute("DELETE FROM users WHERE id = %s;", (target_user_id,))
+            elif action == "process_referral_payout":
+                ref_id = extra_data.get("referral_id")
+                cur.execute("UPDATE referrals SET converted_pro = TRUE WHERE id = %s;", (ref_id,))
 
             conn.commit()
         conn.close()

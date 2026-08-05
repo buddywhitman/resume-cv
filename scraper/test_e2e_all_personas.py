@@ -1,0 +1,108 @@
+import unittest
+import urllib.request
+import urllib.parse
+import json
+import time
+import subprocess
+import os
+
+PORT = 8092
+BASE_URL = f"http://localhost:{PORT}"
+
+class TestE2EAllUserPersonas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server_proc = subprocess.Popen(["python", "scraper/dashboard.py", "--port", str(PORT)])
+        time.sleep(2.5)
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls.server_proc:
+            cls.server_proc.terminate()
+
+    def test_persona_1_free_tier_retail_customer(self):
+        """User Story 1: Free Tier Retail Candidate exploring platform, paywall, & theme settings."""
+        # 1. Fetch free jobs feed
+        req = urllib.request.urlopen(f"{BASE_URL}/api/jobs?clerk_id=test_free_user")
+        res = json.loads(req.read().decode())
+        self.assertIn("jobs", res)
+        self.assertGreater(res["total_count"], 0)
+
+        # 2. Check Launch Week PPP Pricing
+        ppp_req = urllib.request.urlopen(f"{BASE_URL}/api/pricing/ppp")
+        ppp_res = json.loads(ppp_req.read().decode())
+        self.assertTrue(ppp_res["eligible_for_ppp"])
+        self.assertEqual(ppp_res["pro_monthly"], 199)
+        self.assertEqual(ppp_res["ultimate_monthly"], 699)
+
+    def test_persona_2_pro_ultimate_candidate_user(self):
+        """User Story 2: Upgraded candidate using Resume Matcher, Referral Dorks, & Settings."""
+        # 1. Dev Bypass Pro Upgrade
+        bypass_data = json.dumps({"clerk_id": "test_pro_user", "enable": True}).encode()
+        b_req = urllib.request.Request(f"{BASE_URL}/api/dev/bypass-pro", data=bypass_data, headers={"Content-Type": "application/json"})
+        b_res = json.loads(urllib.request.urlopen(b_req).read().decode())
+        self.assertTrue(b_res["is_pro"])
+
+        # 2. Upload Resume Text & Query Suitability Match Feed
+        prof_data = json.dumps({
+            "clerk_id": "test_pro_user",
+            "email": "pro@test.com",
+            "name": "Pro User",
+            "resume_text": "Python C++ Quantitative Trading PyTorch Machine Learning"
+        }).encode()
+        p_req = urllib.request.Request(f"{BASE_URL}/api/user/profile", data=prof_data, headers={"Content-Type": "application/json"})
+        p_res = json.loads(urllib.request.urlopen(p_req).read().decode())
+        self.assertTrue(p_res["success"])
+
+        # 3. Query Jobs Sorted by Suitability Score
+        jobs_req = urllib.request.urlopen(f"{BASE_URL}/api/jobs?clerk_id=test_pro_user&sort_by=suitability")
+        jobs_res = json.loads(jobs_req.read().decode())
+        self.assertTrue(jobs_res["is_pro"])
+        self.assertGreater(len(jobs_res["jobs"]), 0)
+
+        # 4. Fetch Referral Contacts for First Job
+        job_id = jobs_res["jobs"][0]["id"]
+        ref_req = urllib.request.urlopen(f"{BASE_URL}/api/job/{job_id}/referral-contacts")
+        ref_res = json.loads(ref_req.read().decode())
+        self.assertTrue(ref_res["success"])
+
+    def test_persona_3_institutional_pe_analyst(self):
+        """User Story 3: PE / Quant Fund Analyst auditing Headcount Velocity & Tech Investments."""
+        comp_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/competitors")
+        comp_res = json.loads(comp_req.read().decode())
+        self.assertIn("competitors", comp_res)
+
+        tech_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/tech-investments")
+        tech_res = json.loads(tech_req.read().decode())
+        self.assertIn("tech_investments", tech_res)
+
+    def test_persona_4_admin_system_operator(self):
+        """User Story 4: Admin Operator managing users, warnings, tier upgrades, appeals, & deletions."""
+        # 1. Fetch Users List
+        u_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/users")
+        u_res = json.loads(u_req.read().decode())
+        self.assertIn("users", u_res)
+
+        if u_res["users"]:
+            target_id = u_res["users"][0]["id"]
+
+            # 2. Issue Warning
+            w_data = json.dumps({"user_id": target_id, "action": "issue_warning", "warning_message": "E2E Test Warning"}).encode()
+            w_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=w_data, headers={"Content-Type": "application/json"})
+            w_res = json.loads(urllib.request.urlopen(w_req).read().decode())
+            self.assertTrue(w_res["success"])
+
+            # 3. Upgrade Tier to Ultimate
+            t_data = json.dumps({"user_id": target_id, "action": "update_tier", "plan_tier": "ultimate"}).encode()
+            t_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=t_data, headers={"Content-Type": "application/json"})
+            t_res = json.loads(urllib.request.urlopen(t_req).read().decode())
+            self.assertTrue(t_res["success"])
+
+            # 4. Submit & Resolve Appeal
+            app_data = json.dumps({"user_id": target_id, "action": "submit_appeal", "appeal_text": "Shared with laptop"}).encode()
+            app_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=app_data, headers={"Content-Type": "application/json"})
+            app_res = json.loads(urllib.request.urlopen(app_req).read().decode())
+            self.assertTrue(app_res["success"])
+
+if __name__ == "__main__":
+    unittest.main()

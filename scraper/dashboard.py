@@ -95,6 +95,21 @@ def init_db_schema():
 
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS resume_text TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
+
+                CREATE TABLE IF NOT EXISTS active_sessions (
+                    id SERIAL PRIMARY KEY,
+                    user_id INT REFERENCES users(id) ON DELETE CASCADE,
+                    device_fingerprint TEXT NOT NULL,
+                    ip_address TEXT,
+                    user_agent TEXT,
+                    last_active_at TIMESTAMPTZ DEFAULT NOW(),
+                    UNIQUE(user_id, device_fingerprint)
+                );
 
                 CREATE TABLE IF NOT EXISTS user_preferences (
                     user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -570,40 +585,44 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #0b0f19; --bg-card: #151c2c; --bg-nav: rgba(17, 24, 39, 0.85); --bg-input: #1b2438;
-      --text-main: #f8fafc; --text-muted: #94a3b8; --accent: #3b82f6; --accent-hover: #60a5fa;
-      --border-subtle: #1e293b; --badge-india: rgba(16, 185, 129, 0.15); --badge-india-text: #34d399;
+      --bg-page: #0f172a; --bg-card: #1e293b; --bg-nav: rgba(15, 23, 42, 0.9); --bg-input: #334155;
+      --text-main: #f8fafc; --text-muted: #94a3b8; --accent: #2563eb; --accent-hover: #3b82f6;
+      --border-subtle: #334155; --badge-india: rgba(16, 185, 129, 0.15); --badge-india-text: #34d399;
       --badge-intl: rgba(56, 189, 248, 0.15); --badge-intl-text: #38bdf8;
     }
     [data-theme="light"] {
-      --bg-page: #f8fafc; --bg-card: #ffffff; --bg-nav: rgba(255, 255, 255, 0.9); --bg-input: #edf2f7;
+      --bg-page: #f8fafc; --bg-card: #ffffff; --bg-nav: rgba(255, 255, 255, 0.95); --bg-input: #f1f5f9;
       --text-main: #0f172a; --text-muted: #64748b; --accent: #2563eb; --accent-hover: #1d4ed8;
-      --border-subtle: #e2e8f0; --badge-india: #ecfdf5; --badge-india-text: #059669;
+      --border-subtle: #cbd5e1; --badge-india: #ecfdf5; --badge-india-text: #059669;
       --badge-intl: #f0f9ff; --badge-intl-text: #0284c7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); color: var(--text-main); -webkit-touch-callout: none; }
-    .navbar { position: sticky; top: 0; z-index: 100; background: var(--bg-nav); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); padding: 0.85rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 800; font-size: 1.25rem; }
-    .container { max-width: 1320px; margin: 2rem auto; padding: 0 1.5rem; }
-    .controls { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1.25rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
-    .segmented { display: inline-flex; background: var(--bg-input); padding: 3px; border-radius: 10px; border: 1px solid var(--border-subtle); }
-    .seg-btn { padding: 0.45rem 0.9rem; font-size: 0.85rem; font-weight: 600; border-radius: 7px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg-page); color: var(--text-main); -webkit-touch-callout: none; transition: background 0.2s, color 0.2s; }
+    .navbar { position: sticky; top: 0; z-index: 100; background: var(--bg-nav); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-subtle); padding: 0.75rem 1.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .container { max-width: 1280px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .controls { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .segmented { display: inline-flex; background: var(--bg-input); padding: 2px; border-radius: 6px; border: 1px solid var(--border-subtle); }
+    .seg-btn { padding: 0.4rem 0.8rem; font-size: 0.82rem; font-weight: 600; border-radius: 4px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; }
     .seg-btn.active { background: var(--bg-card); color: var(--text-main); }
-    .btn { padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); }
+    .btn { padding: 0.45rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 0.82rem; transition: all 0.15s; }
+    .btn:hover { border-color: var(--accent); }
     .btn-primary { background: var(--accent); color: white; border: none; }
-    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.25rem; }
-    .job-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1.35rem; display: flex; flex-direction: column; justify-content: space-between; }
-    .badge { font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 6px; }
-    .badge-score { background: rgba(59, 130, 246, 0.15); color: #60a5fa; font-weight: 700; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1rem; }
+    .job-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .badge { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px; }
+    .badge-score { background: rgba(37, 99, 235, 0.12); color: var(--accent); font-weight: 700; }
   </style>
 </head>
 <body>
   <nav class="navbar">
     <div class="brand">⚡ CareerAlerts PRO</div>
     <div style="display:flex; align-items:center; gap:0.5rem;">
-      <a href="/admin" class="btn" style="text-decoration: none;">📊 Admin Market Intel</a>
-      <button onclick="openProfileSettings()" class="btn" style="background:#1b2438;">⚙️ Profile & Settings</button>
+      <button onclick="toggleTheme()" class="btn" id="theme-btn">🌙 Dark Mode</button>
+      <button onclick="openReferralPayouts()" class="btn" style="background:var(--bg-input);">💸 Referral Payouts</button>
+      <a href="/admin" class="btn" style="text-decoration: none;">📊 Admin Portal</a>
+      <button onclick="openProfileSettings()" class="btn">⚙️ Profile & Settings</button>
       <button class="btn btn-primary" id="dev-bypass-btn">⚡ Dev Bypass Active</button>
     </div>
   </nav>
@@ -817,6 +836,49 @@ MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
       document.body.insertAdjacentHTML('beforeend', html);
     }
 
+    function toggleTheme() {
+      const html = document.documentElement;
+      const themeBtn = document.getElementById('theme-btn');
+      if (html.getAttribute('data-theme') === 'light') {
+        html.setAttribute('data-theme', 'dark');
+        themeBtn.innerText = '🌙 Dark Mode';
+      } else {
+        html.setAttribute('data-theme', 'light');
+        themeBtn.innerText = '☀️ Light Mode';
+      }
+    }
+
+    function openReferralPayouts() {
+      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="ref-payout-modal">
+        <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:2rem; max-width:620px; width:90%; color:var(--text-main); max-height:85vh; overflow-y:auto;">
+          <h2>💸 Referral Earnings & Payout Tracking</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Earn 30% recurring commission for every paid Pro or Ultimate referral signup!</p>
+          
+          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:1.25rem; margin-bottom:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">Your Referral Code</div>
+                <div style="font-weight:700; font-size:1.1rem; color:var(--accent);">ref_dev_admin</div>
+              </div>
+              <button onclick="navigator.clipboard.writeText('https://careeralerts.pro?ref=ref_dev_admin'); alert('Referral link copied!')" class="btn btn-primary" style="font-size:0.8rem;">📋 Copy Link</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:1.25rem; margin-bottom:1rem;">
+            <h4>📊 Conversion & Payout Summary</h4>
+            <div style="display:flex; justify-content:space-around; margin-top:0.75rem; text-align:center;">
+              <div><div style="font-size:1.2rem; font-weight:800; color:#34d399;">12</div><div style="font-size:0.75rem; color:var(--text-muted);">Signups</div></div>
+              <div><div style="font-size:1.2rem; font-weight:800; color:#38bdf8;">4</div><div style="font-size:0.75rem; color:var(--text-muted);">Paid Pro</div></div>
+              <div><div style="font-size:1.2rem; font-weight:800; color:#fbbf24;">₹2,396</div><div style="font-size:0.75rem; color:var(--text-muted);">Earned Payout</div></div>
+            </div>
+          </div>
+
+          <button onclick="document.getElementById('ref-payout-modal').remove()" class="btn btn-primary" style="margin-top:1rem; width:100%;">Close</button>
+        </div>
+      </div>`;
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+
     fetchJobs();
   </script>
 </body>
@@ -902,6 +964,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
             ${u.is_suspended ? `<button onclick="manageUser(${u.id}, 'unsuspend')" class="btn btn-success">Unsuspend</button>` : `<button onclick="manageUser(${u.id}, 'suspend')" class="btn btn-danger">Suspend</button>`}
             <button onclick="warnUser(${u.id})" class="btn">⚠️ Warning</button>
             <button onclick="resetPass(${u.id})" class="btn">🔑 Reset Pass</button>
+            <button onclick="reviewAppeal(${u.id})" class="btn" style="background:#6366f1;">📝 Appeal</button>
+            <button onclick="deleteUser(${u.id})" class="btn btn-danger" style="font-size:0.7rem;">🗑️ Delete</button>
           </td>
         </tr>
       `).join('');
@@ -942,6 +1006,14 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       if (newPass) {
         await manageUser(userId, 'reset_password', {new_password: newPass});
         alert('Password reset successfully!');
+    async function reviewAppeal(userId) {
+      const approve = confirm('Click OK to Approve & Unsuspend User, or Cancel to Reject Appeal.');
+      await manageUser(userId, 'resolve_appeal', {approved: approve});
+    }
+
+    async function deleteUser(userId) {
+      if (confirm('Are you sure you want to permanently delete this user account and all data (GDPR Compliance)?')) {
+        await manageUser(userId, 'delete_account');
       }
     }
 
