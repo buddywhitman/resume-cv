@@ -1,0 +1,222 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+Two unrelated things live side by side:
+
+1. **`scraper/`** — the only real codebase: **CareerAlerts PRO / "Employed by Guaq AI"**, a commercial
+   multi-tenant SaaS (jobs.guaqai.me) built around a 24/7 off-campus job-ingestion engine (see below). It's
+   grown past "personal scraper with a UI" — Clerk-authenticated B2C accounts, referral payouts, a paid tier,
+   and a B2B org-facing PE/hiring-intelligence portal all sit on top of the same ingestion pipeline. Everything
+   else in this section is about `scraper/`.
+2. **Everything else** — a personal job-search reference vault, not code:
+   - `ai/`, `hardware/`, `embedded/`, `software/`, `finance/`, `research-govt/`, `bschools/`, `foss/`, `bounty/`,
+     `postgrad/` — one folder per target company/program, used to track applications. Mostly empty placeholder
+     dirs; don't treat them as something to build out.
+   - `master/` — LaTeX résumé sources (`*.tex`) for different tracks (swe, embedded, hardware, data, devops, etc.),
+     compiled with `pdflatex <file>.tex`.
+   - `docs/adr/` — architecture decision records for the scraper platform; check these for *why* before changing
+     ingestion, tagging, or dashboard auth/payment logic.
+   - `docs/deployment/edge_node.md` — details on the remote edge-node deployment target.
+
+## Commands
+
+All commands run from `scraper/`.
+
+```bash
+# Setup
+pip install -r scraper/requirements.txt
+playwright install chromium
+cp scraper/env.example scraper/.env   # set DATABASE_URL, GITHUB_TOKEN
+
+# Scraping
+python scraper.py --dry-run --target nvidia   # single target, no DB writes
+python scraper.py --dry-run                   # all targets, no DB writes
+python scraper.py                              # full run, writes to Postgres
+
+# Dashboard (serves UI + API)
+python dashboard.py --port 8050
+# Add ?e2e_bypass=1 to the URL to reach the authenticated app shell without a real Clerk
+# sign-in (dev_admin identity) — real Clerk sign-in isn't automatable without seeded test
+# credentials, so this is how both local manual testing and the Playwright suites below
+# reach the feed/filters/tabs.
+
+# Review queue
+python review.py --stats
+python review.py --applied 42
+python review.py --mark 37
+
+# Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
+# (cwd=repo root) both work. Pure-function suites need no DB/server:
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization
+# Needs a reachable Postgres (DATABASE_URL / .env):
+python tests/test_multi_domain_ingestion.py           # plain script, not unittest — no assertions, just prints
+python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
+TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
+python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
+python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
+```
+
+Deployment (`deploy.ps1` from repo root) runs the fast unittest suites, then `scp`s the files
+dashboard.py actually imports (`dashboard.py`, `dashboard_template.html`, `hierarchical_tagger.py`,
+`suitability_scorer.py`, `sector_adapters.py`, `security_engine.py`, `scraper.py`) to the edge
+node and `docker cp`s them into the running `job-scraper-dashboard` container (hot-swap, no
+rebuild) — keep that file list in sync with `dashboard.py`'s own imports or a deploy silently
+ships a stale copy of one of them. Defaults to `192.168.1.200` (LAN — the only one reachable
+from outside the home network right now; the Tailscale IP in `docs/deployment/edge_node.md`
+requires the caller's own machine to be on the tailnet). Docker/Compose files are in
+`scraper/deployment/`.
+
+### CI/CD (`.github/workflows/scraper-ci.yml`)
+- `test` job (GitHub-hosted `ubuntu-latest`, triggers on any push/PR touching `scraper/**`):
+  installs `scraper/requirements.txt` + Playwright Chromium, spins up a Postgres service
+  container, and runs the full local test suite above end to end.
+- `deploy` job (`needs: test`, only on push to `main`): runs on a **self-hosted runner
+  registered directly on the edge node** (labels `[self-hosted, edge-node]`) — so "deploy" is
+  just `cp` + `docker cp` + `docker restart` on the same machine, no SSH keys or LAN access
+  needed as GitHub secrets. The runner itself has to be registered once by hand (short-lived
+  registration token from repo Settings → Actions → Runners, or `gh api
+  repos/<owner>/<repo>/actions/runners/registration-token -X POST`) — that's a one-time,
+  human-run setup step, not something to automate from CI itself.
+
+## Architecture
+
+### Ingestion (`scraper.py`, `target_resolver.py`)
+- `targets.json` (~2MB) is the source of truth: ~5,000+ companies, each with `id`, `tier`, `track`, `ats`,
+  `scrape_url`, `scrape_method`. Adding a company = adding an entry here (see `scraper/README.md` for the schema).
+- Per-target scraping dispatches on `scrape_method`: `greenhouse_api` / `lever_api` / `ashby_api` /
+  `workday_api` / `google_api` / `microsoft_api` / `github_api` all hit public/hidden JSON APIs directly.
+  `playwright_html` is the fallback for anything without a known API, using headless Chromium + page-hash
+  change detection (`page_hashes.json`).
+- `target_resolver.py` auto-discovers/backfills target entries by scanning the reference-vault folders
+  (`ai/`, `hardware/`, `finance/`, ...) and formatting company names.
+- `scraper/generators/*.py` are one-off scripts that bulk-generated large batches of `targets.json` entries
+  (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path — only re-run when
+  deliberately expanding target coverage.
+- Dedup is by `fingerprint` (sha1) on the `jobs` table; a target's postings not seen in the latest scan get
+  `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
+- `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
+  with `clean_reddit_for_hire.py` filtering out "candidate pitch" / self-promo posts via regex.
+
+### Classification (no LLMs — everything is regex-based)
+- `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
+  `law_policy`, `design_media`, `consulting`, `operations`, `business`, ...) via keyword-pattern matchers, and
+  exposes per-domain eligibility adapters (`TechAdapter`, `FinanceQuantAdapter`, etc.) used to accept/reject
+  roles for a given sector.
+- `hierarchical_tagger.py` is the fuller progressive parameterizer: extracts YOE, grad batch year, work
+  arrangement (remote/hybrid/on-site), market/location scope, visa sponsorship (H1B), and tech-stack keywords.
+  Its domain/experience-level regexes largely mirror `sector_adapters.py` — when tuning classification, check
+  both files.
+- `suitability_scorer.py` does zero-cost TF-IDF + cosine-similarity matching between a parsed résumé and a job
+  posting to produce a 0–100 suitability score. **Not stored in the DB** — computed per-request in
+  `dashboard.py` against the logged-in user's profile, so scores are always per-user and never stale/shared.
+  As of this writing that scoring still runs in Python over jobs fetched with only a text-search `WHERE`
+  clause (no server-side yoe/domain eligibility pushdown yet, despite that being a stated goal) — check
+  `dashboard.py`'s `/api/jobs` handler directly before assuming otherwise.
+- The scorer has **no artificial floor** — it used to hard-clamp every score to a 45–98 range (and 40 inside
+  the raw TF-IDF calc, and a flat 80 for a résumé-less/empty profile), which meant a wildly wrong-domain,
+  wrong-seniority job could never read as a bad match and an empty profile looked like a strong one on every
+  listing. Floor is now 5 (just enough to avoid a nonsensical negative percentage after stacked penalties);
+  an empty profile now reads as neutral (~50), not falsely confident (80). Don't reintroduce a floor "to make
+  scores look nicer" — a low score being visibly low is the point.
+- `skill_syncer.py` makes the tech-stack dictionary self-improving: it fuzzy-clusters free-text skills users
+  enter in onboarding (Levenshtein/`fuzzywuzzy`, e.g. `tensorrt` / `tensor-rt` / `tensoRT`) and promotes
+  recurring variants into the shared skill dictionary instead of leaving them as one-off typos.
+
+### Dashboard (`dashboard.py` + `dashboard_template.html`)
+- `dashboard.py` is a single-file `http.server.BaseHTTPRequestHandler` app (`DashboardHandler`), no web
+  framework — but it's now purely the REST API + template server. Routes are dispatched by string-matching
+  `self.path` inside `do_GET`/`do_POST` (grep `elif path ==` to find endpoints, e.g. `/api/jobs`,
+  `/api/stats/live`, `/api/user/profile`, `/api/user/onboarding`, `/admin`).
+- The frontend (vanilla JS/HTML/CSS, no build step) lives entirely in `dashboard_template.html` — a single
+  ~90KB file covering the marketing landing page, the guided onboarding wizard, the main app shell (feed/saved/
+  referrals/feedback/profile), and the B2B org hiring-intel shell, toggled via `display:none/block` on their
+  `#view-*` containers. `dashboard.py` reads it off disk (cached in-process for 60s) rather than embedding HTML
+  strings — edit the template file directly for UI changes, not `dashboard.py`.
+- Auth is Clerk; profile data (status, college, branch, CGPA, YOE range, skills, fields, cities, pay range) is
+  persisted server-side in Postgres `user_preferences` via `/api/user/onboarding` and `/api/user/profile`, not
+  `localStorage` — sessions are meant to carry across devices. (`localStorage` is still used client-side for
+  incidental UI state like saved-job ids and filter panel open/closed, not as the source of truth for profile.)
+- In-memory sliding-window rate limiter (`security_engine.py`): 120 req/min public endpoints, 15 req/min
+  sensitive ones (auth, admin, feedback voting).
+- `/admin` and the B2B org shell (`view-org`) expose PE-market-intelligence views (hiring velocity,
+  tech-investment signals) — see ADR 007.
+- Card-tile and header-wordmark markup both used to share a `.logo` CSS class with conflicting rules (a
+  46×46px fixed-size tile rule clobbered the header wordmark). The job-card avatar tile is `.co-tile`; `.logo`
+  is the header wordmark only (`.emp-box` = the stylized "E" mark, `.emp-text` = "mployed"). Keep that split —
+  reintroducing a shared class here silently wrecks the header again.
+- **The app's real filter sidebar's id is `appFilters`** (`<aside class="pane filters" id="appFilters">`).
+  There's a *second*, unrelated `id="filters"` on a landing-page marketing section further up the file — a
+  past `renderFilters()` wrote into `$("filters")` instead of `$("appFilters")`, so the entire Type/Work
+  mode/Field/City/Source/Match/Posted-within/eligible-only filter panel silently rendered into a hidden
+  `display:none` landing-page element instead of the visible app sidebar. The sidebar rendered as a
+  permanent 0×0 box and **no filter has ever actually been usable in production**. If the sidebar ever goes
+  visually blank/zero-size again, check for an id collision like this one before anything else — it's an
+  easy one to reintroduce by accident (e.g. copy-pasting a `group(...)` block near the landing page).
+- `?e2e_bypass=1` (checked first thing in the `window.addEventListener('load', ...)` handler) skips Clerk
+  entirely and shows the app shell under the `dev_admin` identity — same fallback identity `/api/jobs` and
+  friends already default to for any unauthenticated caller, so this doesn't widen what's actually reachable,
+  it just makes the already-open app shell visible without a real Clerk session. Exists purely so Playwright
+  can reach the authenticated UI (`tests/test_full_ui_e2e.py`, `tests/test_ui_filters_e2e.py`) — real Clerk
+  sign-in isn't automatable without seeded test credentials. Don't remove it without replacing the E2E
+  coverage that depends on it.
+- Two routes exist in `dashboard.py` whose business logic already lived, fully written and imported, in
+  `security_engine.py` but were never wired to an HTTP path: `GET /api/pricing/ppp` (→
+  `verify_ppp_eligibility`) and `GET /api/admin/users` / `POST /api/admin/manage-user` (→
+  `admin_manage_user`) — the latter backs the `/admin` portal's user table, which 404'd on every load before
+  this. `/api/pricing/ppp` still has no real GeoIP lookup wired up (accepts `country`/`timezone`/`language`
+  query params from the client, defaults to India) — that's the next real gap there, not a route to add.
+- `/api/jobs`'s expensive step (`build_scored_jobs()` — TF-IDF scoring every active job against the caller's
+  résumé/prefs) is cached in `RESPONSE_CACHE` for 20s, keyed on `(clerk_id, resume_text, user_prefs)`, and
+  skipped entirely for text-search requests (search narrows the underlying SQL row set, so it isn't safe to
+  serve from a cache keyed only on user/résumé/prefs). Domain/role-type/location filtering and sorting still
+  run fresh on every request against the cached-or-fresh scored list — those are cheap, no need to cache them.
+
+### Database (Postgres)
+- `jobs` table: `id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`, `job_id`, `posted_at`,
+  `scraped_at`, `reviewed`, `applied`, `role_type`, `is_active`, `last_seen_at`, `industry_domain`, `yoe_min`,
+  `grad_year`, `tech_stack`. No `suitability_score` column (see above).
+- Also `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users`,
+  `feedback_ideas`.
+- Local dev: `postgresql://admin:admin@localhost/job_alerts`. Edge-node: Tailscale `100.109.10.43`
+  (= LAN `192.168.1.200`) running the `job-scraper-dashboard` container on `:8050`, publicly routed at
+  `https://jobs.guaqai.me`. Adjust `DATABASE_URL` per environment — don't hardcode one over the other. See
+  `docs/deployment/edge_node.md` for the full host layout.
+
+### Data quality
+`scraper.py`'s `JobPosting.__post_init__` and its main scrape loop are the single choke point every scrape
+source (all ATS classes, `playwright_html`, Reddit, RSS aggregators) funnels through before a row reaches
+Postgres — fix scraped-data-quality bugs there once rather than per-source:
+- Titles are truncated to their first line (some `playwright_html` targets return a whole card's innerText —
+  title + location + pay + posted-date, newline-joined — instead of just the heading).
+- Jobs whose `url` isn't a real, specific job link are dropped (`is_valid_job_url`) — rejects missing/empty
+  urls, JS-handler placeholder anchors (`javascript:;`, `#`) from targets that bind "Apply" to a JS handler
+  instead of a real `href`, and bare landing-page links (site root, `/careers`, `/jobs`, ...) some targets
+  return for every posting instead of a per-role URL.
+- Titles that are actually nav-menu/boilerplate text picked up by mistake (`is_probably_a_job_title`) —
+  "Careers", "About Us", "Sign In", "View all jobs", etc. — are dropped too.
+- Fixes only apply going forward; they don't retroactively clean rows already in Postgres. Bad existing rows
+  self-heal as each target's `purge_stale_target_listings` ages out anything not refreshed on the next scan.
+
+`dashboard.py`'s `/api/jobs` response intentionally ships **only** fields that are actually scraped or reliably
+derived from scraped text (title/location/company/domain classification). It used to also fabricate a `pay`
+estimate (a hardcoded lookup table keyed on title keywords — not real salary data), a `cgpa` cutoff (hardcoded
+to 8.5 for two companies, 0 for everyone else), a static per-job "requirements checklist" (`need`/`has`,
+identical for every job), a `closing` "closing soon" flag (based on scrape age, not a real deadline), and a
+`city` fallback of `"Bangalore"` for jobs with no scraped location. All of that got cut — don't add fabricated
+per-job metadata back; if a field can't be reliably scraped, leave it out rather than guessing. (The user's
+*own* profile pay/CGPA preference, entered during onboarding, is real and unrelated — that's still there.)
+
+`dashboard_template.html`'s `finishOnboard()` used to copy the user's onboarding preferences (fields, cities,
+modes, kinds) straight into the feed's hard filters (`state.f`), so completing onboarding silently narrowed
+the feed to an exact-match AND of every axis — hiding roles the user was genuinely eligible for over one
+non-matching filter (often a misclassified `field`/`city`). Preferences now only feed the server-side match
+score; filtering the visible list stays opt-in via the filter panel.
+
+### Auxiliary scripts
+`referral_finder.py` / `referral_dorking.py` / `referral_autofill.py` — find and prefill employee-referral
+contacts per company/domain. `telegram_bot.py` — self-serve Telegram alert delivery (chat ID configured in the
+UI, not `.env`). `levels_fyi_benchmark.py` — pulls comp benchmarks. `audit_targets_coverage.py` /
+`verify_multi_domain_coverage.py` / `classify_all_targets.py` — coverage/consistency checks over `targets.json`.

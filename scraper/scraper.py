@@ -221,6 +221,46 @@ def is_eligible(title: str, location: str = "", description: str = "") -> bool:
     return True
 
 
+_GENERIC_LANDING_PATH_RE = re.compile(
+    r"^/?(careers?|jobs?|job-openings?|open-positions?|join-?us|join|about(-us)?|home|"
+    r"opportunities|work-with-us|hiring)?/?$",
+    re.IGNORECASE,
+)
+
+
+def is_valid_job_url(url: Optional[str]) -> bool:
+    """True only for a real, specific job link. Rejects empty/missing urls, JS-handler
+    placeholder anchors (e.g. "javascript:;", "#") some playwright_html targets capture
+    when a site binds "Apply" to a JS handler instead of a real href, and bare "landing
+    page" links (site root, "/careers", "/jobs", ...) that some targets return for every
+    posting instead of a per-role URL — those redirect the user to a generic page with no
+    way to find the specific role we claimed was open."""
+    if not url or not url.strip().lower().startswith(("http://", "https://")):
+        return False
+    path = urllib.parse.urlparse(url).path
+    return not _GENERIC_LANDING_PATH_RE.match(path or "")
+
+
+_GENERIC_TITLE_BLOCKLIST = {
+    "careers", "career", "jobs", "job openings", "open positions", "open roles",
+    "about", "about us", "home", "contact", "contact us", "login", "sign in",
+    "sign up", "search", "search jobs", "privacy policy", "terms of service",
+    "terms & conditions", "cookie policy", "newsletter", "subscribe", "join us",
+    "join our team", "work with us", "faq", "help", "support", "menu",
+    "skip to content", "skip to main content", "back to top", "learn more",
+    "apply now", "view all jobs", "see all jobs",
+}
+
+
+def is_probably_a_job_title(title: Optional[str]) -> bool:
+    """Rejects titles that are actually nav-menu/boilerplate text — some playwright_html
+    targets pick up a link from outside the job list (e.g. a "Careers" nav item or a
+    "View all jobs" button) and mistake it for a posting."""
+    if not title:
+        return False
+    return title.strip().lower().rstrip(".!") not in _GENERIC_TITLE_BLOCKLIST
+
+
 def parse_posted_date(posted_str: Optional[str]) -> str:
     """
     Parses various date formats into a standard YYYY-MM-DD string.
@@ -313,6 +353,12 @@ class JobPosting:
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
+        # ponytail: some playwright_html targets grab a whole job-card's innerText
+        # (title + location + pay + posted-date all mashed together with newlines)
+        # instead of just the heading. The real title is reliably the first line —
+        # location/pay/date already have their own fields, so drop the rest.
+        if self.title:
+            self.title = self.title.split("\n")[0].strip()[:180]
 
     def compute_fingerprint(self) -> None:
         raw = f"{self.target_id}:{self.url}:{self.title}"
@@ -3224,6 +3270,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                     for job in jobs:
                         if not job.fingerprint:
                             job.compute_fingerprint()
+
+                        # A dead/generic link or a nav-menu label mistaken for a job title
+                        # is worse than no listing at all — drop it here, once, for every
+                        # source (see is_valid_job_url / is_probably_a_job_title).
+                        if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title):
+                            continue
 
                         if dry_run:
                             def safe_str(s: str) -> str:

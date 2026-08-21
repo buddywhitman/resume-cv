@@ -78,47 +78,82 @@ YOE_PATTERN = re.compile(r"\b(\d+)\s*(?:-|to)\s*(\d+)\s*(?:\+)?\s*years?(?:\s*of
 GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year|grad)\s*(202[3-8])\b|\b(202[3-8])\s*(grad|graduates?|class)\b", re.I)
 
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
-    text = f"{title} {location} {description}".lower()
+    text_title = title.lower()
+    text_desc = description.lower()
+    text_all = f"{title} {location} {description}".lower()
     matched_signals = 0
 
-    # 1. Primary Domain
-    p_domain = "business"
+    # 1. Primary Domain (Scoring System)
+    # Title hits get 10 points, description hits get 1 point
+    domain_scores = {d_id: 0 for d_id in PRIMARY_DOMAINS.keys()}
     for d_id, pat in PRIMARY_DOMAINS.items():
-        if pat.search(text):
-            p_domain = d_id
+        if pat.search(text_title):
+            domain_scores[d_id] += 10
             matched_signals += 1
-            break
-
-    # 2. Experience Level Classification (Broad banding)
-    e_level = "new_grad"
+        
+        # Count all matches in description
+        desc_matches = len(pat.findall(text_desc))
+        if desc_matches > 0:
+            domain_scores[d_id] += desc_matches
+            matched_signals += 1
+            
+    # Default fallback
+    p_domain = "tech" 
+    max_score = 0
+    for d_id, score in domain_scores.items():
+        if score > max_score:
+            max_score = score
+            p_domain = d_id
+            
+    # Add a fallback for business/operations if title contains general non-tech roles
+    if max_score == 0:
+        if re.search(r'\b(manager|specialist|associate|analyst|coordinator|admin|assistant)\b', text_title):
+            p_domain = "business"
+            
+    # 2. Experience Level Classification
+    e_level = "unspecified"
+    
+    # Check title first for strong signals
     for e_id, pat in EXP_LEVELS.items():
-        if pat.search(title):
+        if pat.search(text_title):
             e_level = e_id
             matched_signals += 1
             break
-
+            
     # Extract Exact YOE
-    yoe_match = YOE_PATTERN.search(text)
-    yoe_min = 0
+    yoe_match = YOE_PATTERN.search(text_all)
+    yoe_min = None
     if yoe_match:
         if yoe_match.group(1): # "3-5 years"
             yoe_min = int(yoe_match.group(1))
         elif yoe_match.group(3): # "3+ years"
             yoe_min = int(yoe_match.group(3))
         
-        # Override e_level if we found explicit YOE
-        if yoe_min == 0:
-            e_level = "new_grad"
-        elif yoe_min <= 2:
-            e_level = "junior"
-        elif yoe_min <= 5:
+        # Override e_level if we found explicit YOE and title didn't specify intern/lead
+        if e_level not in ["internship", "lead_exec"]:
+            if yoe_min == 0:
+                e_level = "new_grad"
+            elif yoe_min <= 2:
+                e_level = "junior"
+            elif yoe_min <= 5:
+                e_level = "mid"
+            else:
+                e_level = "senior"
+    else:
+        # Default fallback for unlabeled
+        if e_level == "unspecified":
             e_level = "mid"
-        else:
-            e_level = "senior"
+            yoe_min = 2
+        elif e_level == "new_grad" or e_level == "junior":
+            yoe_min = 0
+        elif e_level == "senior" or e_level == "lead_exec":
+            yoe_min = 5
+        elif e_level == "internship":
+            yoe_min = 0
 
     # Extract Grad Year
     grad_year = None
-    grad_match = GRAD_YEAR_PATTERN.search(text)
+    grad_match = GRAD_YEAR_PATTERN.search(text_all)
     if grad_match:
         if grad_match.group(2):
             grad_year = int(grad_match.group(2))
@@ -128,36 +163,39 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 3. Work Arrangement
     w_arr = "on_site"
     for w_id, pat in WORK_ARRANGEMENTS.items():
-        if pat.search(text):
+        if pat.search(text_all):
             w_arr = w_id
             matched_signals += 1
             break
 
     # 4. Market Scope
-    m_scope = "global_remote" if "remote" in text else "us_local"
+    m_scope = "global_remote" if w_arr == "remote" else "us_local"
     for m_id, pat in MARKET_SCOPES.items():
-        if pat.search(location):
+        if pat.search(location.lower()):
             m_scope = m_id
             matched_signals += 1
             break
+        # Fallback to description if not found in location string
+        if m_scope == "us_local" and pat.search(text_all):
+            m_scope = m_id
 
     # 5. Tech Stack Extraction
-    tech_stack = [t for t, pat in TECH_KEYWORDS.items() if pat.search(text)]
+    tech_stack = [t for t, pat in TECH_KEYWORDS.items() if pat.search(text_all)]
     if tech_stack:
         matched_signals += len(tech_stack)
 
     # 6. Visa & Relocation Signals
-    visa_supported = bool(VISA_KEYWORDS.search(text))
-    if NO_VISA_KEYWORDS.search(text):
+    visa_supported = bool(VISA_KEYWORDS.search(text_all))
+    if NO_VISA_KEYWORDS.search(text_all):
         visa_supported = False
     
-    relocation_supported = bool(RELOCATION_KEYWORDS.search(text))
+    relocation_supported = bool(RELOCATION_KEYWORDS.search(text_all))
 
     # 7. Compensation Salary Matcher
-    sal_match = SALARY_PATTERN.search(f"{title} {description}")
+    sal_match = SALARY_PATTERN.search(text_all)
     comp_str = sal_match.group(0) if sal_match else ""
 
-    # NEW: 8. Education Requirement
+    # 8. Education Requirement
     EDU_PATTERNS = {
         "phd": re.compile(r"\b(phd|doctorate|dphil)\b", re.I),
         "md": re.compile(r"\b(md|do|doctor\s+of\s+medicine)\b", re.I),
@@ -167,11 +205,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     }
     edu_req = "high_school"
     for edu_lvl, pat in EDU_PATTERNS.items():
-        if pat.search(text):
+        if pat.search(text_all):
             edu_req = edu_lvl
             break
             
-    # NEW: 9. Clearance Requirement
+    # 9. Clearance Requirement
     CLEARANCE_PATTERNS = {
         "ts_sci": re.compile(r"\b(ts/sci|top\s+secret/sci|sci)\b", re.I),
         "ts": re.compile(r"\b(top\s+secret|ts\s+clearance)\b", re.I),
@@ -179,22 +217,22 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     }
     clearance_req = "none"
     for clr_lvl, pat in CLEARANCE_PATTERNS.items():
-        if pat.search(text):
+        if pat.search(text_all):
             clearance_req = clr_lvl
             break
 
-    # NEW: 10. Employment Type
+    # 10. Employment Type
     EMP_TYPE_PATTERNS = {
         "internship": re.compile(r"\b(internship|co-op)\b", re.I),
         "contract": re.compile(r"\b(contract|contractor|freelance|1099)\b", re.I)
     }
     emp_type = "full-time"
     for et_lvl, pat in EMP_TYPE_PATTERNS.items():
-        if pat.search(text):
+        if pat.search(text_all):
             emp_type = et_lvl
             break
 
-    # NEW: 11. Certifications
+    # 11. Certifications
     CERT_PATTERNS = {
         "cpa": re.compile(r"\b(cpa|certified\s+public\s+accountant)\b", re.I),
         "cfa": re.compile(r"\b(cfa|chartered\s+financial\s+analyst)\b", re.I),
@@ -202,7 +240,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "bar": re.compile(r"\b(bar\s+admission|admitted\s+to\s+bar|state\s+bar)\b", re.I),
         "aws_cert": re.compile(r"\b(aws\s+certified|aws\s+certification)\b", re.I)
     }
-    cert_reqs = [cert for cert, pat in CERT_PATTERNS.items() if pat.search(text)]
+    cert_reqs = [cert for cert, pat in CERT_PATTERNS.items() if pat.search(text_all)]
 
     # 12. Confidence Score Computation
     confidence = min(1.0, round(0.50 + (matched_signals * 0.10), 2))

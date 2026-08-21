@@ -6,8 +6,15 @@ import urllib.request
 import psycopg2
 from pathlib import Path
 
-SCRAPER_DIR = Path(__file__).parent
+# Windows consoles default to a codec that can't print the checkmark emoji below.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+SCRAPER_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(SCRAPER_DIR))
+
+from dotenv import load_dotenv
+load_dotenv(SCRAPER_DIR / ".env")
 
 from sector_adapters import SECTOR_DOMAINS, classify_primary_domain, classify_role_level, classify_market_location_scope
 

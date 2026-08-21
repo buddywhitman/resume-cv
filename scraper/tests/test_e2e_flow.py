@@ -5,31 +5,30 @@ import unittest
 import psycopg2
 from pathlib import Path
 
-# Add scraper directory to sys.path
-SCRAPER_DIR = Path(__file__).parent
+# Add the scraper/ package directory to sys.path (this file lives in scraper/tests/).
+SCRAPER_DIR = Path(__file__).parent.parent
 sys.path.insert(0, str(SCRAPER_DIR))
 
-from sector_adapters import is_role_eligible_for_domain, SECTOR_ADAPTERS
+from sector_adapters import classify_primary_domain
 from suitability_scorer import score_job_match
 from referral_finder import get_referral_contacts_for_job, DOMAIN_PERSONA_MATRIX
 
 class TestE2EPlatformFlow(unittest.TestCase):
 
     def test_1_sector_adapters(self):
-        """Verify all 8 sector adapters classify roles correctly."""
+        """Verify primary-domain classification across all 8 sectors."""
         test_cases = [
-            ("Software Engineer Intern", "tech", True),
-            ("Quant Trader New Grad", "finance", True),
-            ("Bioinformatics Scientist", "life_sciences", True),
-            ("Paralegal Intern", "law_policy", True),
-            ("UI/UX Designer", "design_media", True),
-            ("Management Consultant", "consulting", True),
-            ("Supply Chain Analyst", "operations", True),
-            ("Growth Analyst", "business", True),
+            ("Software Engineer Intern", "tech"),
+            ("Quant Trader New Grad", "finance"),
+            ("Bioinformatics Scientist", "life_sciences"),
+            ("Paralegal Intern", "law_policy"),
+            ("UI/UX Designer", "design_media"),
+            ("Management Consultant", "consulting"),
+            ("Supply Chain Analyst", "operations"),
+            ("Growth Analyst", "business"),
         ]
-        for title, domain, expected in test_cases:
-            eligible, _ = is_role_eligible_for_domain(title, "", domain)
-            self.assertEqual(eligible, expected, f"Failed for title '{title}' in domain '{domain}'")
+        for title, expected_domain in test_cases:
+            self.assertEqual(classify_primary_domain(title), expected_domain, f"Failed for title '{title}'")
 
     def test_2_suitability_scorer(self):
         """Verify TF-IDF suitability score calculation."""

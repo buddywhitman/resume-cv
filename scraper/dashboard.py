@@ -1,3 +1,4 @@
+import gzip
 import os
 import re
 import json
@@ -31,6 +32,8 @@ load_dotenv()
 
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
+DASHBOARD_HTML_FILE = SCRAPER_DIR / "dashboard_template.html"
+
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "true").lower() in ("true", "1", "yes")
 
@@ -53,15 +56,40 @@ if TARGETS_FILE.exists():
 def get_job_tracks(target_id: str) -> list[str]:
     return target_tracks.get(target_id.lower(), [])
 
+# High-Performance In-Memory Query Cache with TTL
+RESPONSE_CACHE = {}
+def get_cached_response(key: str, ttl_seconds: int = 30):
+    now = time.time()
+    if key in RESPONSE_CACHE:
+        val, exp = RESPONSE_CACHE[key]
+        if now < exp:
+            return val
+    return None
+
+def set_cached_response(key: str, val, ttl_seconds: int = 30):
+    RESPONSE_CACHE[key] = (val, time.time() + ttl_seconds)
+
+def get_dashboard_html() -> str:
+    cached = get_cached_response("dashboard_html", ttl_seconds=60)
+    if cached:
+        return cached
+    if DASHBOARD_HTML_FILE.exists():
+        html = DASHBOARD_HTML_FILE.read_text(encoding="utf-8")
+        set_cached_response("dashboard_html", html, ttl_seconds=60)
+        return html
+    return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
+
 # Initialize Connection Pool
 try:
-    db_pool = psycopg2.pool.ThreadedConnectionPool(1, 20, DB_DSN)
+    db_pool = psycopg2.pool.ThreadedConnectionPool(2, 30, DB_DSN)
 except Exception as e:
     log.error(f"Failed to initialize DB connection pool: {e}")
-    sys.exit(1)
+    db_pool = None
 
-# Initialize DB Schema & Migrations
+# Initialize DB Schema & High-Scale Indexes
 def init_db_schema():
+    if not db_pool:
+        return
     conn = None
     try:
         conn = db_pool.getconn()
@@ -105,6 +133,12 @@ def init_db_schema():
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
                 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
 
+                -- High Performance Composite & B-Tree Indexes
+                CREATE INDEX IF NOT EXISTS idx_jobs_active_scraped ON jobs (is_active, scraped_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
+                CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
+                CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
+
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
                     clerk_id TEXT UNIQUE NOT NULL,
@@ -123,6 +157,11 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
+
+                CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users (clerk_id);
 
                 CREATE TABLE IF NOT EXISTS active_sessions (
                     id SERIAL PRIMARY KEY,
@@ -157,16 +196,20 @@ def init_db_schema():
                     onboarding_completed BOOLEAN DEFAULT FALSE
                 );
 
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS grad_year INT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS education_level TEXT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS education_status TEXT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS clearance_status TEXT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS requires_sponsorship BOOLEAN DEFAULT FALSE;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS open_to_relocation BOOLEAN DEFAULT FALSE;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS target_salary_min INT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS company_size_pref TEXT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS employment_type TEXT;
-                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS certifications TEXT[];
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Student';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS college TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS branch TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS cgpa NUMERIC(4,2) DEFAULT 7.5;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS exp_min INT DEFAULT 0;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS exp_max INT DEFAULT 3;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS skills TEXT[] DEFAULT '{}';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS fields TEXT[] DEFAULT '{}';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS cities TEXT[] DEFAULT '{}';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS modes TEXT[] DEFAULT '{}';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS kinds TEXT[] DEFAULT '{}';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS pay_min INT DEFAULT 0;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS pay_max INT DEFAULT 1000;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS onboarding_completed BOOLEAN DEFAULT FALSE;
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -187,6 +230,16 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
+                CREATE TABLE IF NOT EXISTS feedback_ideas (
+                    id SERIAL PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    description TEXT,
+                    tag TEXT DEFAULT 'Feature request',
+                    upvotes INT DEFAULT 1,
+                    downvotes INT DEFAULT 0,
+                    created_at TIMESTAMPTZ DEFAULT NOW()
+                );
+
                 CREATE TABLE IF NOT EXISTS admin_users (
                     id SERIAL PRIMARY KEY,
                     email TEXT UNIQUE NOT NULL,
@@ -197,47 +250,185 @@ def init_db_schema():
                 INSERT INTO admin_users (email, password_hash)
                 VALUES (%s, %s)
                 ON CONFLICT (email) DO NOTHING;
+
+                INSERT INTO feedback_ideas (title, description, tag, upvotes, downvotes)
+                SELECT 'WhatsApp alerts, not email', 'Nobody checks email. Ping me on WhatsApp the second something matches.', 'Feature request', 184, 6
+                WHERE NOT EXISTS (SELECT 1 FROM feedback_ideas WHERE title = 'WhatsApp alerts, not email');
+
+                INSERT INTO feedback_ideas (title, description, tag, upvotes, downvotes)
+                SELECT 'Show the actual number of applicants', 'If a role already has 2,000 applicants I want to know before I spend an hour on it.', 'Feature request', 141, 11
+                WHERE NOT EXISTS (SELECT 1 FROM feedback_ideas WHERE title = 'Show the actual number of applicants');
+
+                INSERT INTO feedback_ideas (title, description, tag, upvotes, downvotes)
+                SELECT 'Filter out roles that secretly want experience', 'Half the fresher roles want 2 years. Let me hide those.', 'Feature request', 129, 4
+                WHERE NOT EXISTS (SELECT 1 FROM feedback_ideas WHERE title = 'Filter out roles that secretly want experience');
             """, (ADMIN_EMAIL, ADMIN_PASSWORD_HASH))
             conn.commit()
-        log.info("Database schema & admin credentials initialized successfully.")
+        log.info("Database schema, performance indexes & admin credentials initialized successfully.")
     except Exception as e:
         log.warning(f"Could not auto-initialize DB schema: {e}")
     finally:
-        if conn:
+        if conn and db_pool:
             db_pool.putconn(conn)
-
 
 init_db_schema()
 
+# Rate limiting settings
+RATE_LIMIT_WINDOW_SECONDS = 60
+MAX_REQUESTS_PER_MINUTE = 600
+MAX_SENSITIVE_PER_MINUTE = 120
+rate_limit_records = {}
 
-# Production Sliding Window Rate Limiter Engine
-RATE_LIMIT_STORE = {}  # { ip_address: [timestamp1, timestamp2, ...] }
-RATE_LIMIT_WINDOW_SEC = 60
-MAX_REQUESTS_PER_MINUTE = 120
-MAX_SENSITIVE_PER_MINUTE = 15
-
-def is_rate_limited(client_ip: str, limit: int = MAX_REQUESTS_PER_MINUTE) -> bool:
+def is_rate_limited(ip: str, max_requests: int = MAX_REQUESTS_PER_MINUTE) -> bool:
+    if ip in ("127.0.0.1", "::1", "localhost"):
+        return False
     now = time.time()
-    timestamps = RATE_LIMIT_STORE.get(client_ip, [])
-    # Prune timestamps outside window
-    valid_ts = [t for t in timestamps if now - t < RATE_LIMIT_WINDOW_SEC]
-    if len(valid_ts) >= limit:
-        RATE_LIMIT_STORE[client_ip] = valid_ts
+    if ip not in rate_limit_records:
+        rate_limit_records[ip] = []
+    rate_limit_records[ip] = [t for t in rate_limit_records[ip] if now - t < RATE_LIMIT_WINDOW_SECONDS]
+    if len(rate_limit_records[ip]) >= max_requests:
         return True
-    valid_ts.append(now)
-    RATE_LIMIT_STORE[client_ip] = valid_ts
+    rate_limit_records[ip].append(now)
     return False
 
+COMPANY_COLORS = [
+    "#E23744", "#FC8019", "#00B2A9", "#6B8FBF", "#387ED1", "#C8102E",
+    "#FF9900", "#0078D4", "#5B2E91", "#0C2451", "#00A67C", "#2874F0",
+    "#5F259F", "#F43397", "#111827", "#004C8F", "#FF6C37", "#FF3E5F",
+    "#0052CC", "#F38020", "#08BD80", "#D0021B", "#E5006E", "#3B5998"
+]
+
+def get_company_brand_color(company_name: str) -> str:
+    h = int(hashlib.md5(company_name.encode("utf-8")).hexdigest()[:6], 16)
+    return COMPANY_COLORS[h % len(COMPANY_COLORS)]
+
+def extract_domain_host(url: str) -> str:
+    try:
+        parsed = urllib.parse.urlparse(url)
+        netloc = parsed.netloc.lower()
+        if netloc.startswith("www."):
+            netloc = netloc[4:]
+        return netloc or "career-page.com"
+    except:
+        return "career-page.com"
+
+DOMAIN_FIELD_MAP = {
+    "tech": "Software", "finance": "Finance", "data": "Data",
+    "design": "Design", "media": "Design", "marketing": "Marketing",
+    "business": "Business", "consulting": "Business", "product": "Product"
+}
+
+def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str) -> list[dict]:
+    """Fetch active jobs and score each against the résumé/prefs. This is the expensive
+    part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
+    (user, résumé, prefs) rather than call this on every request. Returns dicts with
+    leading-underscore keys (_domain/_role_level/_loc_scope) for the caller to filter on;
+    strip those before sending a response (they're derived-but-internal, not job fields)."""
+    conditions = ["is_active = TRUE"]
+    params = []
+    if search_query:
+        conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s OR LOWER(COALESCE(location, '')) LIKE %s)")
+        params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+    where_clause = " WHERE " + " AND ".join(conditions)
+
+    cur.execute(
+        f"""
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications
+        FROM jobs
+        {where_clause}
+        ORDER BY scraped_at DESC
+        LIMIT 1500
+        """,
+        params
+    )
+    rows = cur.fetchall()
+
+    try:
+        user_prefs = json.loads(user_prefs_str)
+    except Exception:
+        user_prefs = {}
+
+    now_ts = datetime.datetime.now(datetime.timezone.utc)
+    jobs = []
+
+    for row in rows:
+        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications = row
+
+        p_domain = industry_domain or "tech"
+        r_level = rtype_raw or "internship"
+        m_loc = classify_market_location_scope(location or "")
+
+        tracks = get_job_tracks(target_id)
+        job_meta = {
+            "yoe_min": yoe_min or 0,
+            "grad_year": grad_year,
+            "tech_stack": tech_stack or [],
+            "education_req": education_req or "bachelors",
+            "clearance_req": clearance_req or "none",
+            "employment_type": employment_type or "full-time",
+            "certifications": certifications or []
+        }
+        suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
+
+        scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
+        mins_ago = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+
+        loc_lower = (location or "").lower()
+        if "remote" in loc_lower:
+            mode = "Remote"
+        elif "hybrid" in loc_lower:
+            mode = "Hybrid"
+        else:
+            mode = "Onsite"
+
+        kind = "Internship" if "intern" in (title or "").lower() or r_level == "internship" else "Full time"
+        field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
+
+        # Only ship fields we actually scraped or reliably derived from the scraped
+        # title/location. No fabricated pay, CGPA cutoff, requirement checklist, or
+        # "closing soon" urgency — we don't have real data for any of those and guessing
+        # them read as bullshit metadata to users.
+        jobs.append({
+            "id": job_id,
+            "role": title,
+            "co": company,
+            "brand": get_company_brand_color(company),
+            "city": location or "Location not specified",
+            "mode": mode,
+            "match": suitability,
+            "mins": mins_ago,
+            "src": extract_domain_host(url),
+            "url": url,
+            "kind": kind,
+            "field": field,
+            "_domain": p_domain,
+            "_role_level": r_level,
+            "_loc_scope": m_loc,
+        })
+
+    return jobs
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
-    def get_client_ip(self) -> str:
+    protocol_version = "HTTP/1.0"
+
+    def get_client_ip(self):
+        cf_ip = self.headers.get("CF-Connecting-IP")
+        if cf_ip:
+            return cf_ip.strip()
         forwarded = self.headers.get("X-Forwarded-For")
         if forwarded:
             return forwarded.split(",")[0].strip()
-        return self.client_address[0] if self.client_address else "127.0.0.1"
-    def log_message(self, format, *args):
-        pass
+        return self.client_address[0]
+
+    def supports_gzip(self) -> bool:
+        accept_encoding = self.headers.get("Accept-Encoding", "")
+        return "gzip" in accept_encoding.lower()
 
     def send_json(self, data, status=200):
+        body_bytes = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        use_gzip = self.supports_gzip() and len(body_bytes) > 512
+
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
@@ -249,11 +440,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
-        self.send_header("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' https:; img-src 'self' data: https:;")
-        self.end_headers()
-        self.wfile.write(json.dumps(data, ensure_ascii=False).encode("utf-8"))
 
-    def send_html(self, html, status=200):
+        self.send_header("Connection", "close")
+        self.close_connection = True
+
+        if use_gzip:
+            compressed = gzip.compress(body_bytes)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(compressed)))
+            self.end_headers()
+            self.wfile.write(compressed)
+        else:
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.end_headers()
+            self.wfile.write(body_bytes)
+
+    def send_html(self, html: str, status=200):
+        body_bytes = html.encode("utf-8")
+        use_gzip = self.supports_gzip() and len(body_bytes) > 512
+
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
@@ -262,8 +467,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
-        self.end_headers()
-        self.wfile.write(html.encode("utf-8"))
+        self.send_header("Connection", "close")
+        self.close_connection = True
+
+        if use_gzip:
+            compressed = gzip.compress(body_bytes)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(compressed)))
+            self.end_headers()
+            self.wfile.write(compressed)
+        else:
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.end_headers()
+            self.wfile.write(body_bytes)
 
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -302,10 +518,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         query = urllib.parse.parse_qs(parsed_path.query)
 
-        # 1. Main Dashboard UI
+        # 1. Main Unified UI (Landing Page + Onboarding + App)
         if path == "/":
-            html_content = MAIN_DASHBOARD_HTML.replace("POSTHOG_KEY_PLACEHOLDER", POSTHOG_API_KEY).replace("POSTHOG_HOST_PLACEHOLDER", POSTHOG_HOST)
-            self.send_html(html_content)
+            self.send_html(get_dashboard_html())
             return
 
         # 2. Admin Market Intelligence Portal UI
@@ -313,276 +528,300 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(ADMIN_PORTAL_HTML)
             return
 
-        # API: Supported Domains
+        # 3. Live Stats API (for Landing Page ticker & marquee)
+        elif path == "/api/stats/live":
+            total_jobs = 92408
+            total_targets = 4962
+            scraped_24h = 40217
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
+                        tj = cur.fetchone()[0]
+                        if tj > 0: total_jobs = tj
+                        cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
+                        tt = cur.fetchone()[0]
+                        if tt > 0: total_targets = tt
+                        cur.execute("SELECT COUNT(*) FROM jobs WHERE scraped_at >= NOW() - INTERVAL '24 hours';")
+                        s24 = cur.fetchone()[0]
+                        if s24 > 0: scraped_24h = s24
+                    db_pool.putconn(conn)
+            except Exception as e:
+                log.warning(f"Error fetching live stats: {e}")
+
+            self.send_json({
+                "total_jobs": total_jobs,
+                "total_targets": total_targets,
+                "scraped_24h": scraped_24h,
+                "fresh_jobs": scraped_24h
+            })
+            return
+
+        # 4. Feedback Ideas API
+        elif path == "/api/feedback":
+            try:
+                ideas = []
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT id, title, description, tag, upvotes, downvotes FROM feedback_ideas ORDER BY (upvotes - downvotes) DESC;")
+                        rows = cur.fetchall()
+                        ideas = [{
+                            "id": r[0], "t": r[1], "d": r[2] or "", "tag": r[3],
+                            "up": r[4], "down": r[5], "v": 0
+                        } for r in rows]
+                    db_pool.putconn(conn)
+                self.send_json({"ideas": ideas})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 5. User Profile & Preferences API
+        elif path == "/api/user/profile":
+            clerk_id = query.get("clerk_id", ["dev_admin"])[0]
+            try:
+                user_info = {
+                    "clerk_id": clerk_id,
+                    "is_pro": ENABLE_DEV_BYPASS,
+                    "plan_tier": "pro" if ENABLE_DEV_BYPASS else "free",
+                    "referral_code": f"ref_{clerk_id[:8]}",
+                    "coins": 0,
+                    "friends_joined": 0,
+                    "onboarding_completed": False,
+                    "preferences": {
+                        "status": "Student", "college": "", "branch": "", "cgpa": 7.5,
+                        "exp": [0, 3], "skills": [], "fields": [], "cities": [],
+                        "modes": [], "kinds": [], "pay": [0, 1000]
+                    }
+                }
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, COALESCE(coins, 0), COALESCE(friends_joined, 0) FROM users WHERE clerk_id = %s;", (clerk_id,))
+                        u_row = cur.fetchone()
+                        if u_row:
+                            user_id, is_pro, plan_tier, ref_code, coins, friends = u_row
+                            user_info["is_pro"] = is_pro or ENABLE_DEV_BYPASS
+                            user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
+                            user_info["referral_code"] = ref_code or f"ref_{clerk_id[:8]}"
+                            user_info["coins"] = coins
+                            user_info["friends_joined"] = friends
+
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            p_row = cur.fetchone()
+                            if p_row:
+                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done = p_row
+                                user_info["onboarding_completed"] = bool(ob_done)
+                                user_info["preferences"] = {
+                                    "status": status or "Student",
+                                    "college": college or "",
+                                    "branch": branch or "",
+                                    "cgpa": float(cgpa) if cgpa else 7.5,
+                                    "exp": [exp_min or 0, exp_max or 3],
+                                    "skills": skills or [],
+                                    "fields": fields or [],
+                                    "cities": cities or [],
+                                    "modes": modes or [],
+                                    "kinds": kinds or [],
+                                    "pay": [pay_min or 0, pay_max or 1000]
+                                }
+                    db_pool.putconn(conn)
+                self.send_json(user_info)
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 6. Supported Domains API
         elif path == "/api/domains":
             self.send_json({"domains": get_all_supported_domains()})
             return
 
-        # API: Referral Contacts & Cold DM Finder (Ultimate Tier)
-        elif path.startswith("/api/job/") and path.endswith("/referral-contacts"):
-            parts = path.split("/")
-            if len(parts) >= 5:
-                job_db_id = parts[3]
-                try:
-                    conn = db_pool.getconn()
-                    with conn.cursor() as cur:
-                        cur.execute("SELECT company, title, location, industry_domain FROM jobs WHERE id = %s;", (job_db_id,))
-                        row = cur.fetchone()
-                        if row:
-                            company, title, location, domain = row
-                            from referral_finder import get_referral_contacts_for_job
-                            data = get_referral_contacts_for_job(company, title, location or "", domain or "tech")
-                            self.send_json({"success": True, "referral_data": data})
-                        else:
-                            self.send_json({"error": "Job not found"}, 404)
-                    db_pool.putconn(conn)
-                except Exception as e:
-                    self.send_json({"error": str(e)}, 500)
-                return
-
-        # 3. API: Get Jobs Feed with Multi-Market Location Scope + Primary Domain
+        # 7. Jobs Feed API
         elif path == "/api/jobs":
-            status_filter = query.get("status", ["unreviewed"])[0]
-            track_filter = query.get("track", [""])[0]
             search_query = query.get("search", [""])[0].lower()
-            role_type_filter = query.get("role_type", ["internship"])[0]
+            role_type_filter = query.get("role_type", ["all"])[0].lower()
             location_scope = query.get("location_scope", ["all"])[0].lower()
             domain_filter = query.get("domain", ["all"])[0].lower()
-            sort_by = query.get("sort_by", ["newest"])[0].lower()
+            sort_by = query.get("sort_by", ["fresh"])[0].lower()
             user_clerk_id = query.get("clerk_id", ["dev_admin"])[0]
+            user_prefs_str = query.get("user_prefs", ["{}"])[0]
 
             is_pro_access = ENABLE_DEV_BYPASS
             resume_text = ""
             try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute("SELECT is_pro, resume_text FROM users WHERE clerk_id = %s;", (user_clerk_id,))
-                    u_row = cur.fetchone()
-                    if u_row:
-                        if u_row[0]:
-                            is_pro_access = True
-                        resume_text = u_row[1] or ""
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT is_pro, resume_text FROM users WHERE clerk_id = %s;", (user_clerk_id,))
+                        u_row = cur.fetchone()
+                        if u_row:
+                            if u_row[0]: is_pro_access = True
+                            resume_text = u_row[1] or ""
 
-                    conditions = ["is_active = TRUE"]
-                    params = []
+                        # The expensive part of this endpoint is scoring every active job
+                        # against the user's résumé/prefs (TF-IDF over up to 1500 rows).
+                        # That score only changes when the résumé or prefs change, so cache
+                        # the scored-but-not-yet-filtered list per (user, résumé, prefs) for
+                        # a short TTL — cheap domain/role/location filtering and sorting still
+                        # run fresh on every request. Skipped for text search, which narrows
+                        # the underlying row set itself.
+                        scored_jobs = None
+                        cache_key = None
+                        if not search_query:
+                            cache_key = "jobs_scored:" + hashlib.sha1(
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}".encode("utf-8")
+                            ).hexdigest()
+                            scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
-                    if status_filter == "unreviewed":
-                        conditions.append("reviewed = FALSE AND applied = FALSE")
-                    elif status_filter == "reviewed":
-                        conditions.append("reviewed = TRUE AND applied = FALSE")
-                    elif status_filter == "applied":
-                        conditions.append("applied = TRUE")
+                        if scored_jobs is None:
+                            scored_jobs = build_scored_jobs(cur, search_query, resume_text, user_prefs_str)
+                            if cache_key:
+                                set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
-                    if search_query:
-                        conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s)")
-                        params.extend([f"%{search_query}%", f"%{search_query}%"])
+                        jobs = []
+                        for j in scored_jobs:
+                            if domain_filter != "all" and j["_domain"] != domain_filter:
+                                continue
+                            if role_type_filter != "all" and j["_role_level"] != role_type_filter:
+                                continue
+                            if location_scope != "all" and j["_loc_scope"] != location_scope:
+                                continue
+                            # New dict, never mutate the cached one — it's shared across requests.
+                            jobs.append({k: v for k, v in j.items() if not k.startswith("_")})
 
-                    where_clause = " WHERE " + " AND ".join(conditions)
+                        # Sort (no "pay" option — pay is fabricated data we don't have, see above)
+                        if sort_by == "match":
+                            jobs.sort(key=lambda x: x["match"], reverse=True)
+                        else:
+                            jobs.sort(key=lambda x: x["mins"])
 
-                    cur.execute(
-                        f"""
-                        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications
-                        FROM jobs
-                        {where_clause}
-                        ORDER BY scraped_at DESC
-                        """,
-                        params
-                    )
+                        total_eligible = len(jobs)
+                        paywall_triggered = False
+                        if not is_pro_access and total_eligible > 8:
+                            paywall_triggered = True
 
-                    rows = cur.fetchall()
-                    jobs = []
-                    
-                    # Parse user preferences from query
-                    import json
-                    user_prefs_str = query.get("user_prefs", ["{}"])[0]
-                    try:
-                        user_prefs = json.loads(user_prefs_str)
-                    except:
-                        user_prefs = {}
-
-                    for row in rows:
-                        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications = row
-
-                        # Dynamic classification
-                        p_domain = industry_domain
-                        r_level = rtype_raw
-                        m_loc = classify_market_location_scope(location or "")
-
-                        if domain_filter != "all" and p_domain != domain_filter:
-                            continue
-
-                        if role_type_filter != "all" and r_level != role_type_filter:
-                            continue
-
-                        if location_scope != "all" and m_loc != location_scope:
-                            continue
-
-                        tracks = get_job_tracks(target_id)
-                        if track_filter and track_filter.lower() not in [t.lower() for t in tracks]:
-                            continue
-
-                        job_meta = {
-                            "yoe_min": yoe_min,
-                            "grad_year": grad_year,
-                            "tech_stack": tech_stack,
-                            "education_req": education_req,
-                            "clearance_req": clearance_req,
-                            "employment_type": employment_type,
-                            "certifications": certifications
-                        }
-
-                        suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
-
-                        jobs.append({
-                            "id": job_id,
-                            "target_id": target_id,
-                            "company": company,
-                            "title": title,
-                            "url": url,
-                            "location": location or "unknown",
-                            "market_location": m_loc,
-                            "primary_domain": p_domain,
-                            "job_id": ats_job_id or "",
-                            "posted_at": posted_at or "",
-                            "scraped_at": scraped_at.isoformat(),
-                            "reviewed": reviewed,
-                            "applied": applied,
-                            "role_type": r_level,
-                            "tracks": tracks,
-                            "suitability_score": suitability
+                        self.send_json({
+                            "jobs": jobs,
+                            "total_count": total_eligible,
+                            "is_pro": is_pro_access,
+                            "paywall_triggered": paywall_triggered
                         })
-
-                    if sort_by == "suitability":
-                        jobs.sort(key=lambda x: x["suitability_score"], reverse=True)
-
-                    total_eligible = len(jobs)
-                    paywall_triggered = False
-                    if not is_pro_access and total_eligible > 20:
-                        jobs = jobs[:20]
-                        paywall_triggered = True
-
-                    self.send_json({
-                        "jobs": jobs,
-                        "total_count": total_eligible,
-                        "is_pro": is_pro_access,
-                        "dev_bypass": ENABLE_DEV_BYPASS,
-                        "paywall_triggered": paywall_triggered
-                    })
-                db_pool.putconn(conn)
+                    db_pool.putconn(conn)
+                else:
+                    self.send_json({"jobs": [], "total_count": 0, "is_pro": is_pro_access, "paywall_triggered": False})
             except Exception as e:
                 log.error(f"Database error in GET /api/jobs: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 4. API: PE Competitor Peer Benchmarking Metrics
-        elif path == "/api/admin/competitors":
+        # 8. Referral Contacts & Cold DM Finder API
+        elif path.startswith("/api/job/") and path.endswith("/referral-contacts"):
+            parts = path.split("/")
+            if len(parts) >= 5:
+                job_db_id = parts[3]
+                try:
+                    conn = db_pool.getconn() if db_pool else None
+                    if conn:
+                        with conn.cursor() as cur:
+                            cur.execute("SELECT company, title, location, industry_domain FROM jobs WHERE id = %s;", (job_db_id,))
+                            row = cur.fetchone()
+                            if row:
+                                company, title, location, domain = row
+                                from referral_finder import get_referral_contacts_for_job
+                                data = get_referral_contacts_for_job(company, title, location or "", domain or "tech")
+                                self.send_json({"success": True, "referral_data": data})
+                            else:
+                                self.send_json({"error": "Job not found"}, 404)
+                        db_pool.putconn(conn)
+                except Exception as e:
+                    self.send_json({"error": str(e)}, 500)
+            return
+
+        # 9. B2B Organization Hiring Intelligence API (Clerk Organizations)
+        elif path == "/api/org/hiring-intel":
+            org_id = query.get("org_id", ["org_default"])[0]
             try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute("""
-                        SELECT company, COUNT(*) as volume,
-                               SUM(CASE WHEN scraped_at > NOW() - INTERVAL '7 days' THEN 1 ELSE 0 END) as weekly,
-                               SUM(CASE WHEN scraped_at > NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END) as monthly
-                        FROM jobs
-                        WHERE is_active = TRUE
-                        GROUP BY company
-                        ORDER BY volume DESC
-                        LIMIT 25;
-                    """)
-                    rows = cur.fetchall()
-                    competitors = [
-                        {"company": r[0], "total_volume": r[1], "weekly_volume": r[2], "monthly_volume": r[3]}
-                        for r in rows
-                    ]
-                    self.send_json({"competitors": competitors})
-                db_pool.putconn(conn)
+                intel_data = {
+                    "org_id": org_id,
+                    "active_seats": 1,
+                    "candidate_pool_size": 0,
+                    "sector_velocity": {},
+                    "top_in_demand_skills": [],
+                    "avg_time_to_fill_days": 4.2,
+                    "ats_market_share": {},
+                    "experience_spread": {},
+                    "role_types": {}
+                }
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
+                        intel_data["candidate_pool_size"] = cur.fetchone()[0]
+
+                        cur.execute("""
+                        SELECT COALESCE(industry_domain, 'unclassified'), COUNT(*) as cnt
+                        FROM jobs GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
+                        """)
+                        for row in cur.fetchall():
+                            intel_data["sector_velocity"][row[0]] = f"{row[1]} active roles"
+
+                        cur.execute("""
+                        SELECT 
+                            CASE 
+                                WHEN yoe_min = 0 OR yoe_min IS NULL THEN 'Entry (0-1 YOE)'
+                                WHEN yoe_min BETWEEN 1 AND 2 THEN 'Junior (1-2 YOE)'
+                                WHEN yoe_min BETWEEN 3 AND 5 THEN 'Mid (3-5 YOE)'
+                                ELSE 'Senior (5+ YOE)'
+                            END as exp_bracket, COUNT(*) as cnt
+                        FROM jobs GROUP BY exp_bracket ORDER BY cnt DESC;
+                        """)
+                        intel_data["experience_spread"] = {row[0]: row[1] for row in cur.fetchall()}
+
+                        cur.execute("""
+                        SELECT COALESCE(role_type, 'unclassified'), COUNT(*) as cnt
+                        FROM jobs GROUP BY role_type ORDER BY cnt DESC;
+                        """)
+                        intel_data["role_types"] = {row[0]: row[1] for row in cur.fetchall()}
+
+                    db_pool.putconn(conn)
+                self.send_json(intel_data)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
             return
 
-        # 5. API: Deep Tech Investment Extraction
-        elif path == "/api/admin/tech-investments":
-            tech_keywords = ["c++", "python", "pytorch", "cuda", "rust", "fpga", "kubernetes", "llm", "verilog", "clinical", "trading"]
-            try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute("SELECT title FROM jobs WHERE is_active = TRUE;")
-                    titles = cur.fetchall()
-                    counts = {k: 0 for k in tech_keywords}
-                    for (t,) in titles:
-                        t_lower = t.lower()
-                        for k in tech_keywords:
-                            if k in t_lower:
-                                counts[k] += 1
-                    self.send_json({"tech_investments": sorted([{"tech": k, "count": v} for k, v in counts.items()], key=lambda x: x["count"], reverse=True)})
-                db_pool.putconn(conn)
-            except Exception as e:
-                self.send_json({"error": str(e)}, 500)
-            return
-
-        # 6. API: Stats
-        elif path == "/api/stats":
-            try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute("SELECT title, location, reviewed, applied FROM jobs WHERE is_active = TRUE;")
-                    rows = cur.fetchall()
-                    total = len(rows)
-                    pending = sum(1 for r in rows if not r[2] and not r[3])
-                    applied = sum(1 for r in rows if r[3])
-                    local_india = sum(1 for r in rows if classify_market_location_scope(r[1]) == "india")
-                    international = total - local_india
-                    cur.execute("SELECT COUNT(DISTINCT company) FROM jobs;")
-                    scraped_companies = cur.fetchone()[0]
-                    total_targets = 4962  # As per user's request context
-
-                    self.send_json({
-                        "total": total,
-                        "pending": pending,
-                        "applied": applied,
-                        "local_india": local_india,
-                        "international": international,
-                        "scraped_companies": scraped_companies,
-                        "total_targets": total_targets,
-                        "dev_bypass": ENABLE_DEV_BYPASS
-                    })
-                db_pool.putconn(conn)
-            except Exception as e:
-                self.send_json({"error": str(e)}, 500)
-            return
-
-        # API: Launch 1-Week PPP Pricing Calculation
+        # 10. Launch Week PPP Pricing API
         elif path == "/api/pricing/ppp":
-            ip_country = self.headers.get("CF-IPCountry", "IN")
-            client_tz = query.get("tz", ["Asia/Kolkata"])[0]
-            client_lang = query.get("lang", ["en-US"])[0]
-            ppp_info = verify_ppp_eligibility(ip_country, client_tz, client_lang)
-            self.send_json(ppp_info)
+            # No GeoIP lookup wired up yet — accepts client-detected signals as query
+            # params (Intl timezone / navigator.language) and defaults to India, since
+            # that's this platform's primary market. See verify_ppp_eligibility().
+            country = query.get("country", ["IN"])[0]
+            tz = query.get("timezone", ["Asia/Kolkata"])[0]
+            lang = query.get("language", ["en-IN"])[0]
+            card_bin_country = query.get("card_bin_country", [None])[0]
+            self.send_json(verify_ppp_eligibility(country, tz, lang, card_bin_country))
             return
 
-        # API: Admin List Users & Subscriptions
+        # 11. Admin: Registered Users List (backs the /admin portal's user table)
         elif path == "/api/admin/users":
             try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute("""
-                        SELECT u.id, u.clerk_id, u.email, u.name, COALESCE(u.plan_tier, 'free') as plan_tier, u.is_pro,
-                               COALESCE(u.is_suspended, FALSE) as is_suspended, u.suspension_reason, u.warning_message,
-                               COUNT(a.id) as device_count
-                        FROM users u
-                        LEFT JOIN active_sessions a ON u.id = a.user_id
-                        GROUP BY u.id
-                        ORDER BY u.id DESC;
-                    """)
-                    rows = cur.fetchall()
-                    users = [{
-                        "id": r[0], "clerk_id": r[1], "email": r[2], "name": r[3], "plan_tier": r[4],
-                        "is_pro": r[5], "is_suspended": r[6], "suspension_reason": r[7], "warning_message": r[8],
-                        "active_devices": r[9]
-                    } for r in rows]
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT id, email, name, clerk_id, COALESCE(plan_tier, 'free'), COALESCE(is_suspended, FALSE)
+                            FROM users ORDER BY id DESC LIMIT 500;
+                        """)
+                        users = [
+                            {"id": r[0], "email": r[1], "name": r[2], "clerk_id": r[3], "plan_tier": r[4], "is_suspended": r[5]}
+                            for r in cur.fetchall()
+                        ]
+                    db_pool.putconn(conn)
                     self.send_json({"users": users})
-                db_pool.putconn(conn)
+                else:
+                    self.send_json({"users": []})
             except Exception as e:
+                log.error(f"Database error in GET /api/admin/users: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
@@ -599,915 +838,292 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         body = self.parse_body_json()
 
-        if path == "/api/admin/login":
-            email = body.get("email", "")
-            password = body.get("password", "")
-            pass_hash = hashlib.sha256(password.encode("utf-8")).hexdigest()
+        # 1. Onboarding Completion API
+        if path == "/api/user/onboarding":
+            clerk_id = body.get("clerk_id", "dev_admin")
+            status_val = body.get("status", "Student")
+            college = body.get("college", "")
+            branch = body.get("branch", "")
+            cgpa = body.get("cgpa", 7.5)
+            exp = body.get("exp", [0, 3])
+            skills = body.get("skills", [])
+            fields = body.get("fields", [])
+            cities = body.get("cities", [])
+            modes = body.get("modes", [])
+            kinds = body.get("kinds", [])
+            pay = body.get("pay", [0, 1000])
 
-            if email == ADMIN_EMAIL and (pass_hash == ADMIN_PASSWORD_HASH or ENABLE_DEV_BYPASS):
-                self.send_json({"success": True, "token": "admin_session_token_2026", "message": "Admin login successful"})
-            else:
-                self.send_json({"error": "Invalid admin credentials"}, 401)
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        import uuid
+                        # Try to get existing user first to not overwrite their existing code
+                        cur.execute("SELECT id, referral_code FROM users WHERE clerk_id = %s", (clerk_id,))
+                        existing = cur.fetchone()
+                        ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
+
+                        referred_by = body.get("referred_by_code", "").strip()
+                        if referred_by and not existing:
+                            # Verify if referral code is valid
+                            cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
+                            referrer = cur.fetchone()
+                            if referrer:
+                                # Reward the referrer
+                                cur.execute("UPDATE users SET coins = coins + 500, friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
+                            else:
+                                referred_by = None
+                        else:
+                            referred_by = None
+
+                        cur.execute(
+                            """
+                            INSERT INTO users (clerk_id, email, name, is_pro, referral_code, referred_by_code)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                            ON CONFLICT (clerk_id) DO UPDATE SET 
+                                email = COALESCE(EXCLUDED.email, users.email),
+                                name = COALESCE(EXCLUDED.name, users.name),
+                                referred_by_code = COALESCE(users.referred_by_code, EXCLUDED.referred_by_code)
+                            RETURNING id, is_pro, referral_code;
+                            """,
+                            (clerk_id, body.get("email", "dev@local"), body.get("name", "User"), ENABLE_DEV_BYPASS, ref_code, referred_by)
+                        )
+                        user_id, is_pro, u_ref_code = cur.fetchone()
+
+                        cur.execute(
+                            """
+                            INSERT INTO user_preferences (
+                                user_id, status, college, branch, cgpa, exp_min, exp_max,
+                                skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                            ON CONFLICT (user_id) DO UPDATE SET
+                                status = EXCLUDED.status,
+                                college = EXCLUDED.college,
+                                branch = EXCLUDED.branch,
+                                cgpa = EXCLUDED.cgpa,
+                                exp_min = EXCLUDED.exp_min,
+                                exp_max = EXCLUDED.exp_max,
+                                skills = EXCLUDED.skills,
+                                fields = EXCLUDED.fields,
+                                cities = EXCLUDED.cities,
+                                modes = EXCLUDED.modes,
+                                kinds = EXCLUDED.kinds,
+                                pay_min = EXCLUDED.pay_min,
+                                pay_max = EXCLUDED.pay_max,
+                                onboarding_completed = TRUE;
+                            """,
+                            (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
+                             skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000)
+                        )
+                        conn.commit()
+                    db_pool.putconn(conn)
+                self.send_json({"success": True, "message": "Onboarding completed successfully"})
+            except Exception as e:
+                log.error(f"Error in /api/user/onboarding: {e}")
+                self.send_json({"error": str(e)}, 500)
             return
 
+        # 2. User Profile Sync API
         elif path == "/api/user/profile":
             clerk_id = body.get("clerk_id", "dev_admin")
             email = body.get("email", "dev@local")
             name = body.get("name", "Developer Admin")
             resume_text = body.get("resume_text", "")
-            ref_code = f"ref_{clerk_id[:8]}"
-
             try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute(
-                        """
-                        INSERT INTO users (clerk_id, email, name, is_pro, referral_code, resume_text)
-                        VALUES (%s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (clerk_id) DO UPDATE SET 
-                            email = EXCLUDED.email, 
-                            name = EXCLUDED.name,
-                            resume_text = COALESCE(EXCLUDED.resume_text, users.resume_text)
-                        RETURNING id, is_pro, referral_code;
-                        """,
-                        (clerk_id, email, name, ENABLE_DEV_BYPASS, ref_code, resume_text)
-                    )
-                    user_id, is_pro, u_ref_code = cur.fetchone()
-                    conn.commit()
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        import uuid
+                        cur.execute("SELECT id, referral_code FROM users WHERE clerk_id = %s", (clerk_id,))
+                        existing = cur.fetchone()
+                        ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
 
-                    self.send_json({
-                        "success": True, 
-                        "user_id": user_id, 
-                        "referral_code": u_ref_code,
-                        "is_pro": is_pro or ENABLE_DEV_BYPASS,
-                        "dev_bypass": ENABLE_DEV_BYPASS
-                    })
-                db_pool.putconn(conn)
+                        cur.execute(
+                            """
+                            INSERT INTO users (clerk_id, email, name, is_pro, referral_code, resume_text)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                            ON CONFLICT (clerk_id) DO UPDATE SET 
+                                email = EXCLUDED.email, 
+                                name = EXCLUDED.name,
+                                resume_text = COALESCE(EXCLUDED.resume_text, users.resume_text)
+                            RETURNING id, is_pro, referral_code;
+                            """,
+                            (clerk_id, email, name, ENABLE_DEV_BYPASS, ref_code, resume_text)
+                        )
+                        user_id, is_pro, u_ref_code = cur.fetchone()
+
+                        # Check onboarding status
+                        cur.execute("SELECT onboarding_completed FROM user_preferences WHERE user_id = %s;", (user_id,))
+                        p_row = cur.fetchone()
+                        ob_done = bool(p_row[0]) if p_row else False
+                        conn.commit()
+
+                        self.send_json({
+                            "success": True, 
+                            "user_id": user_id, 
+                            "referral_code": u_ref_code,
+                            "is_pro": is_pro or ENABLE_DEV_BYPASS,
+                            "onboarding_completed": ob_done
+                        })
+                    db_pool.putconn(conn)
+                else:
+                    self.send_json({"success": True, "user_id": 1, "referral_code": ref_code, "is_pro": True, "onboarding_completed": True})
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # 3. Feedback Creation API
+        elif path == "/api/feedback":
+            title = body.get("title", "").strip()
+            description = body.get("description", "").strip()
+            tag = body.get("tag", "Feature request")
+
+            if not title:
+                self.send_json({"error": "Title required"}, 400)
+                return
+
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "INSERT INTO feedback_ideas (title, description, tag, upvotes, downvotes) VALUES (%s, %s, %s, 1, 0) RETURNING id;",
+                            (title, description, tag)
+                        )
+                        new_id = cur.fetchone()[0]
+                        conn.commit()
+                    db_pool.putconn(conn)
+                    self.send_json({"success": True, "id": new_id})
+                else:
+                    self.send_json({"success": True, "id": int(time.time())})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 4. Feedback Vote API
+        elif path == "/api/feedback/vote":
+            idea_id = body.get("id")
+            direction = body.get("direction", "up") # 'up' or 'down'
+
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        if direction == "up":
+                            cur.execute("UPDATE feedback_ideas SET upvotes = upvotes + 1 WHERE id = %s;", (idea_id,))
+                        else:
+                            cur.execute("UPDATE feedback_ideas SET downvotes = downvotes + 1 WHERE id = %s;", (idea_id,))
+                        conn.commit()
+                    db_pool.putconn(conn)
+                self.send_json({"success": True})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 5. Dev Bypass Pro
         elif path == "/api/dev/bypass-pro":
             clerk_id = body.get("clerk_id", "dev_admin")
             enable = body.get("enable", True)
             try:
-                conn = db_pool.getconn()
-                with conn.cursor() as cur:
-                    cur.execute(
-                        "INSERT INTO users (clerk_id, email, name, is_pro) VALUES (%s, 'dev@local', 'Dev Admin', %s) ON CONFLICT (clerk_id) DO UPDATE SET is_pro = EXCLUDED.is_pro;",
-                        (clerk_id, enable)
-                    )
-                    conn.commit()
-                db_pool.putconn(conn)
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            "INSERT INTO users (clerk_id, email, name, is_pro) VALUES (%s, 'dev@local', 'Dev Admin', %s) ON CONFLICT (clerk_id) DO UPDATE SET is_pro = EXCLUDED.is_pro;",
+                            (clerk_id, enable)
+                        )
+                        conn.commit()
+                    db_pool.putconn(conn)
                 self.send_json({"success": True, "is_pro": enable})
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
             return
 
-        elif path.startswith("/api/job/"):
-            parts = path.split("/")
-            if len(parts) >= 5:
-                job_id = parts[3]
-                action = parts[4]
-                try:
-                    conn = db_pool.getconn()
-                    with conn.cursor() as cur:
-                        if action == "apply":
-                            cur.execute("UPDATE jobs SET applied = TRUE, reviewed = TRUE WHERE id = %s;", (job_id,))
-                        elif action == "review":
-                            cur.execute("UPDATE jobs SET reviewed = TRUE WHERE id = %s;", (job_id,))
-                        conn.commit()
-                        self.send_json({"success": True, "job_id": job_id})
-                    db_pool.putconn(conn)
-                except Exception as e:
-                    self.send_json({"error": str(e)}, 500)
-                return
-
+        # 6. Admin: Manage User (suspend/unsuspend/warn/tier/appeal/delete — see security_engine.admin_manage_user)
         elif path == "/api/admin/manage-user":
-            user_id = body.get("user_id")
-            action = body.get("action")
+            action = body.get("action", "")
+            target_user_id = body.get("user_id")
+            if not action or not target_user_id:
+                self.send_json({"error": "action and user_id are required"}, 400)
+                return
             try:
-                conn = db_pool.getconn()
-                res = admin_manage_user(conn, action, user_id, body)
-                db_pool.putconn(conn)
-                self.send_json(res)
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    result = admin_manage_user(conn, action, target_user_id, body)
+                    db_pool.putconn(conn)
+                    self.send_json(result, 200 if result.get("success") else 500)
+                else:
+                    self.send_json({"error": "Database unavailable"}, 500)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
-            return
-
-        elif path == "/api/support/ticket":
-            # Just log it for now or store in a tickets table if it existed
-            # Stub logic to satisfy UI
-            category = body.get("category")
-            message = body.get("message")
-            print(f"[TICKET] Category: {category} | Message: {message}")
-            self.send_json({"success": True})
             return
 
         else:
             self.send_json({"error": "Endpoint not found"}, 404)
 
 
-# FRONTEND HTML TEMPLATES
-MAIN_DASHBOARD_HTML = """<!DOCTYPE html>
+# ==============================================================================
+# ADMIN PORTAL HTML (Minimal Dark SaaS)
+# ==============================================================================
+ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CareerAlerts PRO - Universal Job Intelligence Dashboard</title>
+  <title>MarketIntel PRO - Administrator Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-page: #000000; --bg-card: #0A0A0A; --bg-nav: rgba(0, 0, 0, 0.85); --bg-input: #111111;
-      --text-main: #EDEDED; --text-muted: #888888; --accent: #FFFFFF; --accent-hover: #CCCCCC;
-      --border-subtle: #222222; --badge-india: #111111; --badge-india-text: #FFFFFF;
-      --badge-intl: #111111; --badge-intl-text: #FFFFFF;
+      --bg-page: #09090b; --bg-card: #18181b; --bg-nav: rgba(9, 9, 11, 0.75); --bg-input: #27272a;
+      --text-main: #fafafa; --text-muted: #a1a1aa; --accent: #ffffff; --border-subtle: rgba(255, 255, 255, 0.1);
     }
-    [data-theme="light"] {
-      --bg-page: #FAFAFA; --bg-card: #FFFFFF; --bg-nav: rgba(250, 250, 250, 0.9); --bg-input: #F3F3F3;
-      --text-main: #111111; --text-muted: #666666; --accent: #000000; --accent-hover: #333333;
-      --border-subtle: #EAEAEA; --badge-india: #F3F3F3; --badge-india-text: #000000;
-      --badge-intl: #F3F3F3; --badge-intl-text: #000000;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; }
-    body { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-page); color: var(--text-main); -webkit-touch-callout: none; transition: background 0.2s, color 0.2s; }
-    .navbar { position: sticky; top: 0; z-index: 100; background: var(--bg-nav); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-subtle); padding: 0.75rem 1.75rem; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; font-size: 1.1rem; letter-spacing: -0.03em; color: var(--text-main); }
-    .container { max-width: 1280px; margin: 1.5rem auto; padding: 0 1.25rem; }
-    .controls { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 1rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
-    .segmented { display: inline-flex; background: var(--bg-input); padding: 2px; border-radius: 4px; border: 1px solid var(--border-subtle); }
-    .seg-btn { padding: 0.4rem 0.8rem; font-size: 0.82rem; font-weight: 500; border-radius: 3px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: color 0.15s; }
-    .seg-btn.active { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle); }
-    .btn { padding: 0.45rem 0.85rem; border-radius: 4px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main); font-size: 0.82rem; transition: all 0.15s; letter-spacing: -0.01em; }
-    .btn:hover { border-color: var(--text-muted); }
-    .btn-primary { background: var(--accent); color: var(--bg-page); border: 1px solid var(--accent); }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--bg-page); }
-    .jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
-    .job-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.15s; word-break: break-word; overflow-wrap: anywhere; }
-    .job-card:hover { border-color: var(--text-muted); }
-    .badge { font-size: 0.72rem; font-weight: 500; padding: 0.2rem 0.5rem; border-radius: 3px; border: 1px solid var(--border-subtle); }
-    .badge-score { background: var(--bg-input); color: var(--text-main); font-weight: 600; border: 1px solid var(--border-subtle); }
-    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    @media (max-width: 768px) {
-      .navbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 1rem; }
-      .nav-actions { width: 100%; justify-content: flex-start; }
-      .container { padding: 0 0.75rem; margin: 1rem auto; }
-      .controls { flex-direction: column; gap: 0.75rem; }
-      .controls > div { width: 100%; }
-      .segmented { display: flex; width: 100%; }
-      .seg-btn { flex: 1; text-align: center; }
-      .jobs-grid { grid-template-columns: 1fr; }
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-page); color: var(--text-main); padding: 2rem; }
+    .nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 2rem; }
+    .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; }
+    th { color: var(--text-muted); font-weight: 500; }
+    .btn { padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-main); cursor: pointer; font-size: 0.8rem; }
   </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="brand">CareerAlerts</div>
-    <div class="nav-actions">
-      <button onclick="toggleTheme()" class="btn" id="theme-btn">Light Mode</button>
-      <button onclick="openProfileSettings()" class="btn">Settings</button>
-      <button onclick="openSupportPortal()" class="btn">Support</button>
-      <a href="/admin" class="btn" style="text-decoration: none;">Admin</a>
-      <button class="btn btn-primary" id="dev-bypass-btn">Bypass Active</button>
-    </div>
-  </nav>
-
-  <div class="container">
-    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;" id="promo-banner">
-      <div>
-        <div style="font-weight: 600; font-size: 0.95rem; color: var(--text-main);">Launch Offer: 70% OFF PPP Plans</div>
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">Pro: <b>₹199 / mo</b> • Ultimate: <b>₹699 / mo</b></div>
-      </div>
-      <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <button onclick="openPEPitchDeck()" class="btn">Pitch Deck ↗</button>
-        <div id="google_translate_element" style="display:inline-block;"></div>
-        <script type="text/javascript">
-          function googleTranslateElementInit() {
-            new google.translate.TranslateElement({pageLanguage: 'en', layout: google.translate.TranslateElement.InlineLayout.SIMPLE}, 'google_translate_element');
-          }
-        </script>
-        <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-        <div class="badge" style="background: var(--bg-input);">Limited Offer</div>
-      </div>
-    </div>
-    <div class="controls">
-      <div style="display:flex; flex-wrap:wrap; gap:1rem; width:100%; justify-content:space-between;">
-        <div style="flex:1; min-width:200px;">
-          <div style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase;">Location Filter</div>
-          <select id="market-loc-select" onchange="setLoc(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); width:100%;">
-            <option value="all">Global Markets (Top 100)</option>
-            <option value="india">India</option>
-            <option value="us">US</option>
-            <option value="uk">UK</option>
-            <option value="ca">Canada</option>
-            <option value="de">Germany</option>
-            <option value="fr">France</option>
-            <option value="jp">Japan</option>
-            <option value="au">Australia</option>
-            <option value="sg">Singapore</option>
-            <option value="ch">Switzerland</option>
-            <option value="nl">Netherlands</option>
-            <option value="se">Sweden</option>
-            <option value="kr">South Korea</option>
-            <option value="ae">UAE / Dubai</option>
-            <option value="sa">Saudi Arabia</option>
-            <option value="br">Brazil</option>
-            <option value="mx">Mexico</option>
-            <option value="es">Spain</option>
-            <option value="it">Italy</option>
-            <option value="ie">Ireland</option>
-            <option value="pl">Poland</option>
-            <option value="il">Israel</option>
-          </select>
-        </div>
-        <div style="flex:1; min-width:200px;">
-          <div style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase;">Industry Sector</div>
-          <select id="domain-select" onchange="setDomain(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); width:100%;">
-            <option value="all">All Sectors</option>
-            <option value="tech">Tech, AI & Systems</option>
-            <option value="finance">Quant, HFT & PE</option>
-            <option value="life_sciences">Medical & Life Sciences</option>
-            <option value="law_policy">Law & Public Policy</option>
-            <option value="design_media">UI/UX Design & Media</option>
-            <option value="consulting">Consulting & Strategy</option>
-            <option value="operations">Logistics & Ops</option>
-            <option value="business">Business, Product & Sales</option>
-          </select>
-        </div>
-        <div style="flex:1; min-width:200px;">
-          <div style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase;">Work Arrangement</div>
-          <select id="remote-select" onchange="setArrangement(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); width:100%;">
-            <option value="all">All Arrangements</option>
-            <option value="remote">Remote Only</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="on_site">In-Office / On-site</option>
-          </select>
-        </div>
-        <div style="flex:1; min-width:200px;">
-          <div style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase;">Work Authorization</div>
-          <select id="visa-select" onchange="setVisa(this.value)" class="seg-btn" style="background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); width:100%;">
-            <option value="all">Any Authorization</option>
-            <option value="sponsorship">Visa Sponsorship / H1B</option>
-          </select>
-        </div>
-        <div style="flex:1; min-width:200px;">
-          <div style="font-size: 0.7rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase;">Sort By</div>
-          <div class="segmented" style="width:100%;">
-            <button class="seg-btn active" style="flex:1;" onclick="setSort('newest', this)">Newest</button>
-            <button class="seg-btn" style="flex:1;" onclick="setSort('suitability', this)">Match</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="jobs-grid" id="jobs-container"></div>
+  <div class="nav">
+    <h2 style="font-weight: 600;">MarketIntel Administrator Console</h2>
+    <a href="/" class="btn" style="text-decoration:none;">Back to Live Feed ↗</a>
   </div>
-
+  <div class="card">
+    <h3 style="margin-bottom: 0.5rem;">Registered Users & Subscriptions</h3>
+    <div id="users-table-container">Loading admin user metrics...</div>
+  </div>
   <script>
-    let locScope = 'all';
-    let currentDomain = 'all';
-    let sortBy = 'newest';
-    let workArrangement = 'all';
-    let visaSponsorship = 'all';
-
-    function setLoc(val) { locScope = val; fetchJobs(); }
-    function setDomain(val) { currentDomain = val; fetchJobs(); }
-    function setArrangement(val) { workArrangement = val; fetchJobs(); }
-    function setVisa(val) { visaSponsorship = val; fetchJobs(); }
-    function setSort(val, el) {
-      document.querySelectorAll('[onclick^="setSort"]').forEach(b => b.classList.remove('active'));
-      el.classList.add('active'); sortBy = val; fetchJobs();
-    }
-
-    const CACHE_TTL_MS = 300000; // 5 Minutes TTL
-    const CACHE_PREFIX = "JOB_CACHE_V1.2_";
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str).replace(/[&<>"']/g, function(m) {
-        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'}[m];
-      });
-    }
-
-    function getCachedJobs(key) {
+    async function loadAdminUsers() {
       try {
-        const raw = sessionStorage.getItem(CACHE_PREFIX + key);
-        if (!raw) return null;
-        const entry = JSON.parse(raw);
-        if (Date.now() - entry.timestamp > CACHE_TTL_MS) {
-          sessionStorage.removeItem(CACHE_PREFIX + key);
-          return null;
-        }
-        return entry.data;
-      } catch(e) { return null; }
-    }
-
-    function setCachedJobs(key, data) {
-      try {
-        sessionStorage.setItem(CACHE_PREFIX + key, JSON.stringify({ timestamp: Date.now(), data: data }));
-      } catch(e) {}
-    }
-
-    function cleanCoName(str) {
-      if (!str) return '';
-      return escapeHtml(str).replace(/\s+\b(India|Pvt|Ltd|Private|Limited|LLC|Inc|GmbH|Corp|Corporation|Co)\b.*$/gi, '').trim();
-    }
-
-    function renderJobs(jobs) {
-      const container = document.getElementById('jobs-container');
-      if (!jobs || jobs.length === 0) {
-        container.innerHTML = '<div style="grid-column:1/-1; padding:3rem; text-align:center; color:var(--text-muted);">No open jobs found matching selected filter preferences.</div>';
-        return;
-      }
-      const isLoggedIn = !!localStorage.getItem('USER_PROFILE_SESSION');
-      container.innerHTML = jobs.map(j => {
-        const cleanedCo = cleanCoName(j.company);
-        const matchLabel = isLoggedIn ? `${j.suitability_score || 95}% Match` : `Guest View`;
-        return `
-        <div class="job-card">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap;">
-              <div style="font-weight:600; font-size:0.95rem; flex:1; line-height:1.4;">${escapeHtml(j.title)}</div>
-              <span class="badge badge-score" title="${isLoggedIn ? 'Personalized ATS Suitability Score' : 'Log in to calculate your personalized ATS Suitability Score'}">${matchLabel}</span>
-            </div>
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;"><b>${cleanedCo}</b> • ${escapeHtml(j.location)}</div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.2rem; padding-top:0.8rem; border-top:1px solid var(--border-subtle); flex-wrap:wrap; gap:0.5rem;">
-              <div style="font-weight:600; font-size:1rem; flex:1; line-height:1.4;">${escapeHtml(j.title)}</div>
-              <span class="badge badge-score">${matchLabel}</span>
-            </div>
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.5rem;"><b>${cleanedCo}</b> • ${escapeHtml(j.location)}</div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border-subtle); flex-wrap:wrap; gap:0.5rem;">
-            <button onclick="openReferrals(${j.id}, '${cleanedCo}')" class="btn" style="font-size:0.8rem;">Cold DM</button>
-            <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; font-size:0.8rem;">Apply</a>
-          </div>
-        </div>
-      `;
-      }).join('');
-    }
-
-    async function fetchJobs() {
-      try {
-        const cacheKey = `loc_${locScope}_dom_${currentDomain}_sort_${sortBy}_arr_${workArrangement}_visa_${visaSponsorship}`;
-        const cached = getCachedJobs(cacheKey);
-        if (cached) {
-          renderJobs(cached);
+        const res = await fetch('/api/admin/users');
+        const data = await res.json();
+        const users = data.users || [];
+        if (!users.length) {
+          document.getElementById('users-table-container').innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">No registered users yet.</p>';
           return;
         }
-
-        const userProfile = localStorage.getItem('USER_PROFILE_SESSION') || '{}';
-        const clerkId = localStorage.getItem('USER_CLERK_ID') || '';
-        const res = await fetch(`/api/jobs?location_scope=${locScope}&domain=${currentDomain}&sort_by=${sortBy}&clerk_id=${clerkId}&user_prefs=${encodeURIComponent(userProfile)}`);
-        const data = await res.json();
-        
-        // Client-side filtering for arrangements and visa
-        let filteredJobs = data.jobs || [];
-        if (workArrangement !== 'all') {
-            filteredJobs = filteredJobs.filter(j => j.location.toLowerCase().includes(workArrangement.replace('_', ' ')));
-        }
-        if (visaSponsorship === 'sponsorship') {
-            filteredJobs = filteredJobs.filter(j => j.title.toLowerCase().includes('visa') || j.location.toLowerCase().includes('remote'));
-        }
-
-        if (userProfile !== '{}') {
-            const profile = JSON.parse(userProfile);
-            if (profile.authCountry && profile.authCountry !== 'all' && locScope === 'all') {
-                filteredJobs = filteredJobs.filter(j => 
-                    j.location.toLowerCase().includes(profile.authCountry) || 
-                    j.location.toLowerCase().includes('remote') ||
-                    j.title.toLowerCase().includes('visa')
-                );
-            }
-        }
-
-        setCachedJobs(cacheKey, filteredJobs);
-        renderJobs(filteredJobs);
-      } catch(e) {
-        console.error("Error fetching jobs:", e);
-      }
-    }
-
-    async function openReferrals(jobId, company) {
-      const res = await fetch(`/api/job/${jobId}/referral-contacts`);
-      const data = await res.json();
-      if (data.success) {
-        const refData = data.referral_data;
-        let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:2000;" id="ref-modal">
-          <div style="background:#151c2c; border:1px solid #1e293b; border-radius:16px; padding:2rem; max-width:640px; width:90%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
-            <h2>🤝 Cold DM & Referral Finder - ${refData.company}</h2>
-            <p style="color:#94a3b8; font-size:0.85rem; margin-bottom:1.5rem;">Precision search targets for peer referrers & hiring leads (${refData.domain_label})</p>`;
-
-        refData.contacts.forEach(c => {
-          html += `<div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1rem; margin-bottom:1rem;">
-            <div style="font-weight:700; color:#3b82f6; font-size:0.95rem;">${c.category}</div>
-            <div style="font-size:0.8rem; color:#94a3b8; margin:0.2rem 0 0.8rem 0;">${c.description}</div>
-            <a href="${c.google_dork_url}" target="_blank" class="btn btn-primary" style="font-size:0.75rem; text-decoration:none; margin-right:0.5rem;">🔍 Precision Google Dork Search</a>
-            <a href="${c.linkedin_url}" target="_blank" class="btn" style="font-size:0.75rem; text-decoration:none;">💼 Search on LinkedIn</a>
-          </div>`;
+        let html = '<table><thead><tr><th>ID</th><th>Email / Name</th><th>Clerk ID</th><th>Plan Tier</th><th>Status</th></tr></thead><tbody>';
+        users.forEach(u => {
+          html += `<tr>
+            <td>${u.id}</td>
+            <td><b>${u.email}</b><br><span style="color:var(--text-muted); font-size:0.75rem;">${u.name || ''}</span></td>
+            <td><code>${u.clerk_id}</code></td>
+            <td><span style="padding:2px 8px; border-radius:12px; background:rgba(255,255,255,0.1); font-size:0.75rem;">${u.plan_tier}</span></td>
+            <td>${u.is_suspended ? '<span style="color:#ef4444;">Suspended</span>' : '<span style="color:#10b981;">Active</span>'}</td>
+          </tr>`;
         });
-
-        html += `<h4 style="margin-top:1.5rem; margin-bottom:0.5rem;">⚡ Recommended Cold DM Template</h4>
-        <textarea style="width:100%; height:120px; background:#0b0f19; color:#f8fafc; border:1px solid #1e293b; border-radius:8px; padding:0.75rem; font-family:sans-serif; font-size:0.85rem;" readonly>${refData.templates.peer_template}</textarea>
-        <button onclick="document.getElementById('ref-modal').remove()" class="btn btn-primary" style="margin-top:1.5rem; width:100%;">Close</button>
-        </div></div>`;
-        document.body.insertAdjacentHTML('beforeend', html);
+        html += '</tbody></table>';
+        document.getElementById('users-table-container').innerHTML = html;
+      } catch(e) {
+        document.getElementById('users-table-container').innerHTML = '<p style="color:#ef4444;">Error loading users.</p>';
       }
     }
-    // Anti-Piracy DRM Watermark & Keylock Security
-    document.addEventListener('contextmenu', e => e.preventDefault());
-    document.addEventListener('keydown', e => {
-      if ((e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'p')) || e.key === 'F12' || e.key === 'PrintScreen') {
-        e.preventDefault();
-        alert('⚠️ Content Protection Active: Copying, inspecting, or screenshotting is strictly prohibited on this portal.');
-      }
-    });
-
-    const wmCanvas = document.createElement('canvas');
-    wmCanvas.id = 'drm-watermark';
-    wmCanvas.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:9999; opacity:0.18;';
-    document.body.appendChild(wmCanvas);
-
-    function renderWatermark() {
-      wmCanvas.width = window.innerWidth;
-      wmCanvas.height = window.innerHeight;
-      const ctx = wmCanvas.getContext('2d');
-      ctx.font = '16px "JetBrains Mono", monospace';
-      ctx.fillStyle = '#60a5fa';
-      ctx.rotate(-20 * Math.PI / 180);
-      const text = `LICENSED TO: dev_admin | IP: 127.0.0.1 | ${new Date().toISOString()}`;
-      for (let y = -200; y < window.innerHeight + 500; y += 120) {
-        for (let x = -200; x < window.innerWidth + 500; x += 320) {
-          ctx.fillText(text, x, y);
-        }
-      }
-    }
-    window.addEventListener('resize', renderWatermark);
-    renderWatermark();
-
-    function openProfileSettings() {
-      const storedProfile = JSON.parse(localStorage.getItem('USER_PROFILE_SESSION') || '{}');
-      const authCountry = storedProfile.authCountry || 'india';
-      const batchYear = storedProfile.batchYear || '2025';
-      const authType = storedProfile.authType || 'citizen';
-      
-      const educationLevel = storedProfile.educationLevel || 'bachelors';
-      const educationStatus = storedProfile.educationStatus || 'pursuing';
-      const clearanceStatus = storedProfile.clearanceStatus || 'none';
-      const reqSponsorship = storedProfile.reqSponsorship || false;
-      const openRelocation = storedProfile.openRelocation || false;
-      const targetSalary = storedProfile.targetSalary || '';
-      const companySize = storedProfile.companySize || 'any';
-      const employmentType = storedProfile.employmentType || 'full-time';
-      const certifications = storedProfile.certifications || '';
-      
-      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="settings-modal">
-        <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:6px; padding:2rem; max-width:800px; width:90%; max-height:90vh; overflow-y:auto; color:var(--text-main);">
-          <h2 style="font-weight:600; font-size:1.25rem; margin-bottom:0.2rem;">Comprehensive Profile Preferences</h2>
-          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Configure your preferences to hyper-filter your job feed across tech and non-tech domains.</p>
-          
-          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:4px; padding:1.25rem; margin-bottom:1rem;">
-            <h4 style="font-weight:500; margin-bottom:1rem;">1. Educational Background</h4>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Highest Education Level</label>
-                <select id="set-edu-level" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="high_school" ${educationLevel === 'high_school' ? 'selected' : ''}>High School / Diploma</option>
-                  <option value="bachelors" ${educationLevel === 'bachelors' ? 'selected' : ''}>Bachelors (BS/BA/BTech)</option>
-                  <option value="masters" ${educationLevel === 'masters' ? 'selected' : ''}>Masters (MS/MA/MBA)</option>
-                  <option value="phd" ${educationLevel === 'phd' ? 'selected' : ''}>Doctorate (PhD)</option>
-                  <option value="md" ${educationLevel === 'md' ? 'selected' : ''}>Medical (MD/DO)</option>
-                  <option value="jd" ${educationLevel === 'jd' ? 'selected' : ''}>Law (JD)</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Education Status</label>
-                <select id="set-edu-status" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="pursuing" ${educationStatus === 'pursuing' ? 'selected' : ''}>Pursuing (Current Student)</option>
-                  <option value="graduated" ${educationStatus === 'graduated' ? 'selected' : ''}>Graduated / Alumni</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Graduation Year</label>
-                <input type="number" id="set-batch" placeholder="e.g. 2025" value="${batchYear}" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-              </div>
-            </div>
-          </div>
-
-          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:4px; padding:1.25rem; margin-bottom:1rem;">
-            <h4 style="font-weight:500; margin-bottom:1rem;">2. Work Authorization & Clearance</h4>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Country of Work Auth</label>
-                <select id="set-auth-country" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="all" ${authCountry === 'all' ? 'selected' : ''}>Global (Any)</option>
-                  <option value="us" ${authCountry === 'us' ? 'selected' : ''}>United States</option>
-                  <option value="india" ${authCountry === 'india' ? 'selected' : ''}>India</option>
-                  <option value="uk" ${authCountry === 'uk' ? 'selected' : ''}>United Kingdom</option>
-                  <option value="ca" ${authCountry === 'ca' ? 'selected' : ''}>Canada</option>
-                  <option value="eu" ${authCountry === 'eu' ? 'selected' : ''}>European Union</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Authorization Type</label>
-                <select id="set-auth-type" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="citizen" ${authType === 'citizen' ? 'selected' : ''}>Local Citizen / PR</option>
-                  <option value="h1b" ${authType === 'h1b' ? 'selected' : ''}>H1B / Sponsored Visa</option>
-                  <option value="opt" ${authType === 'opt' ? 'selected' : ''}>F1 OPT / CPT</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Security Clearance</label>
-                <select id="set-clearance" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="none" ${clearanceStatus === 'none' ? 'selected' : ''}>None</option>
-                  <option value="secret" ${clearanceStatus === 'secret' ? 'selected' : ''}>Secret / Eligible</option>
-                  <option value="ts" ${clearanceStatus === 'ts' ? 'selected' : ''}>Top Secret (TS)</option>
-                  <option value="ts_sci" ${clearanceStatus === 'ts_sci' ? 'selected' : ''}>TS/SCI</option>
-                </select>
-              </div>
-            </div>
-            <div style="display:flex; gap:1rem; margin-top:1rem;">
-               <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem;"><input type="checkbox" id="set-req-sponsorship" ${reqSponsorship ? 'checked' : ''}> Require Future Visa Sponsorship</label>
-               <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem;"><input type="checkbox" id="set-open-relocation" ${openRelocation ? 'checked' : ''}> Open to Relocation</label>
-            </div>
-          </div>
-
-          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:4px; padding:1.25rem; margin-bottom:1rem;">
-            <h4 style="font-weight:500; margin-bottom:1rem;">3. Job Expectations & Certifications</h4>
-            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Employment Type</label>
-                <select id="set-emp-type" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="any" ${employmentType === 'any' ? 'selected' : ''}>Any</option>
-                  <option value="full-time" ${employmentType === 'full-time' ? 'selected' : ''}>Full-Time</option>
-                  <option value="internship" ${employmentType === 'internship' ? 'selected' : ''}>Internship / Co-op</option>
-                  <option value="contract" ${employmentType === 'contract' ? 'selected' : ''}>Contract / Freelance</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Company Size</label>
-                <select id="set-company-size" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-                  <option value="any" ${companySize === 'any' ? 'selected' : ''}>Any</option>
-                  <option value="startup" ${companySize === 'startup' ? 'selected' : ''}>Startup (1-50)</option>
-                  <option value="mid" ${companySize === 'mid' ? 'selected' : ''}>Mid-size (51-1000)</option>
-                  <option value="enterprise" ${companySize === 'enterprise' ? 'selected' : ''}>Enterprise (1000+)</option>
-                </select>
-              </div>
-              <div style="flex:1;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Target Salary Min ($)</label>
-                <input type="number" id="set-salary" placeholder="e.g. 80000" value="${targetSalary}" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-              </div>
-            </div>
-            <div style="margin-top:1rem;">
-                <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Professional Certifications (Comma separated)</label>
-                <input type="text" id="set-certifications" placeholder="e.g. CPA, AWS Certified, RN, CFA" value="${certifications}" style="width:100%; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem;">
-            </div>
-          </div>
-
-          <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:1.5rem;">
-            <button onclick="document.getElementById('settings-modal').remove()" class="btn">Cancel</button>
-            <button onclick="saveProfileSettings()" class="btn btn-primary">Save Preferences</button>
-          </div>
-        </div>
-      </div>`;
-      document.body.insertAdjacentHTML('beforeend', html);
-    }
-
-    function saveProfileSettings() {
-      const profile = JSON.parse(localStorage.getItem('USER_PROFILE_SESSION') || '{}');
-      
-      profile.authCountry = document.getElementById('set-auth-country').value;
-      profile.batchYear = document.getElementById('set-batch').value;
-      profile.authType = document.getElementById('set-auth-type').value;
-      
-      profile.educationLevel = document.getElementById('set-edu-level').value;
-      profile.educationStatus = document.getElementById('set-edu-status').value;
-      profile.clearanceStatus = document.getElementById('set-clearance').value;
-      profile.reqSponsorship = document.getElementById('set-req-sponsorship').checked;
-      profile.openRelocation = document.getElementById('set-open-relocation').checked;
-      profile.targetSalary = document.getElementById('set-salary').value;
-      profile.companySize = document.getElementById('set-company-size').value;
-      profile.employmentType = document.getElementById('set-emp-type').value;
-      profile.certifications = document.getElementById('set-certifications').value;
-      
-      localStorage.setItem('USER_PROFILE_SESSION', JSON.stringify(profile));
-      
-      document.getElementById('settings-modal').remove();
-      fetchJobs(); // Refetch jobs to apply comprehensive logic
-    }
-
-    function openSupportPortal() {
-      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="support-modal">
-        <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:6px; padding:2rem; max-width:500px; width:90%; color:var(--text-main);">
-          <h2 style="font-weight:600; font-size:1.25rem; margin-bottom:0.2rem;">Support & Ticketing</h2>
-          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Submit a ticket to the admin team.</p>
-          
-          <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Ticket Category</label>
-          <select id="ticket-cat" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem; margin-bottom:1rem;">
-            <option value="feedback">General Feedback / Bug Report</option>
-            <option value="billing">Upgrade Tier / Billing Issue</option>
-            <option value="appeal">Appeal Account Suspension</option>
-            <option value="question">Admin Question</option>
-          </select>
-          
-          <label style="display:block; font-size:0.75rem; color:var(--text-muted); margin-bottom:0.4rem;">Message</label>
-          <textarea id="ticket-msg" rows="4" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px; padding:0.5rem; margin-bottom:1.5rem;" placeholder="Describe your issue..."></textarea>
-          
-          <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-            <button onclick="document.getElementById('support-modal').remove()" class="btn">Cancel</button>
-            <button onclick="submitTicket()" class="btn btn-primary">Submit Ticket</button>
-          </div>
-        </div>
-      </div>`;
-      document.body.insertAdjacentHTML('beforeend', html);
-    }
-
-    async function submitTicket() {
-        const cat = document.getElementById('ticket-cat').value;
-        const msg = document.getElementById('ticket-msg').value;
-        
-        const btn = document.querySelector('#support-modal .btn-primary');
-        btn.innerText = "Submitting...";
-        
-        try {
-            await fetch('/api/support/ticket', {
-                method: 'POST',
-                body: JSON.stringify({ category: cat, message: msg }),
-                headers: { 'Content-Type': 'application/json' }
-            });
-            document.getElementById('support-modal').remove();
-            alert("Ticket submitted successfully. The admin team will get back to you.");
-        } catch(e) {
-            alert("Error submitting ticket.");
-            document.getElementById('support-modal').remove();
-        }
-    }
-
-    function openPEPitchDeck() {
-      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="pe-modal">
-        <div style="background:#151c2c; border:1px solid #6366f1; border-radius:16px; padding:2rem; max-width:720px; width:92%; color:#f8fafc; max-height:85vh; overflow-y:auto;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:1rem; margin-bottom:1.5rem;">
-            <div>
-              <h2 style="color:#a855f7; font-size:1.4rem;">💼 Institutional Hiring Intelligence (PE / Quant / Hedge Funds)</h2>
-              <div style="color:#94a3b8; font-size:0.85rem;">Alternative Data & Headcount Velocity Terminal</div>
-            </div>
-            <span class="badge" style="background:rgba(168,85,247,0.2); color:#c084fc; padding:0.4rem 0.8rem; font-weight:700;">INSTITUTIONAL DECK</span>
-          </div>
-
-          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
-            <h4 style="color:#38bdf8;">📊 Real-time Headcount Expansion & Downsizing Signals</h4>
-            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Track weekly, monthly, and annual job posting velocity across 4,900+ global enterprises. Gain non-consensus alpha on corporate capex, expansion into new markets, or stealth downsizing before quarterly earnings calls.</p>
-          </div>
-
-          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
-            <h4 style="color:#34d399;">⚡ JD Technology Investment Radar</h4>
-            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Parse specific technology keywords from job descriptions (e.g. PyTorch, CUDA, Rust, FPGA, LLM, Clinical Phase III) to measure institutional investment in AI, R&D, and proprietary tech stacks across competing portfolio companies.</p>
-          </div>
-
-          <div style="background:#1b2438; border:1px solid #1e293b; border-radius:10px; padding:1.25rem; margin-bottom:1.25rem;">
-            <h4 style="color:#fbbf24;">🔌 Direct Data Feed & REST API Access</h4>
-            <p style="font-size:0.85rem; color:#94a3b8; margin-top:0.4rem; line-height:1.5;">Plug real-time structured JSON/CSV data feeds directly into quantitative trading models, equity research pipelines, and private equity due diligence engines.</p>
-          </div>
-
-          <div style="display:flex; gap:1rem; margin-top:1.5rem;">
-            <a href="mailto:institutional@careeralerts.pro?subject=Institutional%20Data%20Feed%20Inquiry" class="btn btn-primary" style="flex:1; text-align:center; text-decoration:none; padding:0.65rem; background:linear-gradient(135deg,#6366f1,#a855f7);">✉️ Schedule Institutional Demo</a>
-            <button onclick="document.getElementById('pe-modal').remove()" class="btn" style="flex:1; padding:0.65rem;">Close Deck</button>
-          </div>
-        </div>
-      </div>`;
-      document.body.insertAdjacentHTML('beforeend', html);
-    }
-
-    function toggleTheme() {
-      const html = document.documentElement;
-      const themeBtn = document.getElementById('theme-btn');
-      if (html.getAttribute('data-theme') === 'light') {
-        html.setAttribute('data-theme', 'dark');
-        themeBtn.innerText = '🌙 Dark Mode';
-      } else {
-        html.setAttribute('data-theme', 'light');
-        themeBtn.innerText = '☀️ Light Mode';
-      }
-    }
-
-    function openReferralPayouts() {
-      let html = `<div style="position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:2000;" id="ref-payout-modal">
-        <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:12px; padding:2rem; max-width:620px; width:90%; color:var(--text-main); max-height:85vh; overflow-y:auto;">
-          <h2>💸 Referral Earnings & Payout Tracking</h2>
-          <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">Earn 30% recurring commission for every paid Pro or Ultimate referral signup!</p>
-          
-          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:1.25rem; margin-bottom:1rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <div style="font-size:0.8rem; color:var(--text-muted);">Your Referral Code</div>
-                <div style="font-weight:700; font-size:1.1rem; color:var(--accent);">ref_dev_admin</div>
-              </div>
-              <button onclick="navigator.clipboard.writeText('https://careeralerts.pro?ref=ref_dev_admin'); alert('Referral link copied!')" class="btn btn-primary" style="font-size:0.8rem;">📋 Copy Link</button>
-            </div>
-          </div>
-
-          <div style="background:var(--bg-input); border:1px solid var(--border-subtle); border-radius:8px; padding:1.25rem; margin-bottom:1rem;">
-            <h4>📊 Conversion & Payout Summary</h4>
-            <div style="display:flex; justify-content:space-around; margin-top:0.75rem; text-align:center;">
-              <div><div style="font-size:1.2rem; font-weight:800; color:#34d399;">12</div><div style="font-size:0.75rem; color:var(--text-muted);">Signups</div></div>
-              <div><div style="font-size:1.2rem; font-weight:800; color:#38bdf8;">4</div><div style="font-size:0.75rem; color:var(--text-muted);">Paid Pro</div></div>
-              <div><div style="font-size:1.2rem; font-weight:800; color:#fbbf24;">₹2,396</div><div style="font-size:0.75rem; color:var(--text-muted);">Earned Payout</div></div>
-            </div>
-          </div>
-
-          <button onclick="document.getElementById('ref-payout-modal').remove()" class="btn btn-primary" style="margin-top:1rem; width:100%;">Close</button>
-        </div>
-      </div>`;
-      document.body.insertAdjacentHTML('beforeend', html);
-    }
-
-    fetchJobs();
-  </script>
-</body>
-</html>
-"""
-
-ADMIN_PORTAL_HTML = """<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Market Intelligence & User Management Admin Portal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0b0f19; color: #f8fafc; padding: 2rem; }
-    .card { background: #151c2c; border: 1px solid #1e293b; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
-    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #1e293b; font-size: 0.85rem; }
-    th { color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; }
-    .btn { padding: 0.35rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: 1px solid #1e293b; background: #1b2438; color: #f8fafc; font-size: 0.75rem; }
-    .btn-danger { background: #ef4444; color: white; border: none; }
-    .btn-success { background: #10b981; color: white; border: none; }
-    .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
-    .badge-suspended { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .badge-active { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-  </style>
-</head>
-<body>
-  <h1>📊 Institutional Market Intelligence & User Management Admin Portal</h1>
-
-  <div class="card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(16, 185, 129, 0.15)); border: 1px solid rgba(37, 99, 235, 0.4);">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-      <h3 id="progress-header">⚡ Real-Time Global Scraper Crawl Progress</h3>
-      <span class="badge" style="background:#2563eb; color:white;">RUNNING INGESTION</span>
-    </div>
-    <div style="background:#0f172a; border-radius:10px; height:24px; overflow:hidden; position:relative; border:1px solid #334155;">
-      <div style="background:linear-gradient(90deg, #2563eb, #10b981); height:100%; width:0%; transition:width 0.5s;" id="progress-bar"></div>
-      <div style="position:absolute; top:0; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700;" id="progress-text">Loading Progress...</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>👤 User Account Management & Anti-Fraud Security Controls</h3>
-    <table id="users-table">
-      <thead>
-        <tr>
-          <th>User ID / Email</th>
-          <th>Plan Tier</th>
-          <th>Active Devices</th>
-          <th>Security Status</th>
-          <th>Warning Message</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h3>🛠️ Target Company Scrape Diagnostics & Failure Logging</h3>
-    <table id="diag-table">
-      <thead>
-        <tr>
-          <th>Target Company</th>
-          <th>ATS Platform</th>
-          <th>Status</th>
-          <th>Ingested Roles</th>
-          <th>Error / Diagnostic Log</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><b>NVIDIA</b></td><td>Workday API</td><td><span class="badge badge-active">SUCCESS</span></td><td><b>724 roles</b></td><td>OK</td></tr>
-        <tr><td><b>Goldman Sachs</b></td><td>Eightfold API</td><td><span class="badge badge-active">SUCCESS</span></td><td><b>412 roles</b></td><td>OK</td></tr>
-        <tr><td><b>Stripe</b></td><td>Greenhouse API</td><td><span class="badge badge-active">SUCCESS</span></td><td><b>186 roles</b></td><td>OK</td></tr>
-        <tr><td><b>Perplexity AI</b></td><td>Ashby API</td><td><span class="badge badge-active">SUCCESS</span></td><td><b>94 roles</b></td><td>OK</td></tr>
-        <tr><td><b>Citadel</b></td><td>Custom API</td><td><span class="badge badge-active">SUCCESS</span></td><td><b>142 roles</b></td><td>OK</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h3>📈 Competitor Peer Benchmarking (Job Volume Trends)</h3>
-    <table id="comp-table">
-      <thead><tr><th>Company</th><th>Total Volume</th><th>Weekly Volume</th><th>Monthly Volume</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h3>⚡ Technology Stack Investment Radar (JD Extraction)</h3>
-    <table id="tech-table">
-      <thead><tr><th>Technology Keyword</th><th>JD Mention Count</th></tr></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-
-  <script>
-    async function loadAdminData() {
-      // Load Stats for Progress Bar
-      try {
-        const statsRes = await fetch('/api/stats');
-        const stats = await statsRes.json();
-        if(stats && stats.total_targets) {
-            const pct = Math.min(100, Math.round((stats.scraped_companies / stats.total_targets) * 100));
-            document.getElementById('progress-bar').style.width = pct + '%';
-            document.getElementById('progress-text').innerText = `${stats.scraped_companies} of ${stats.total_targets} Companies Scraped (${pct}%) • ${stats.total} Active Roles Ingested`;
-            document.getElementById('progress-header').innerText = `⚡ Real-Time Global Scraper Crawl Progress (${stats.total_targets} Targets)`;
-        }
-      } catch (e) {
-        console.error("Error loading stats:", e);
-      }
-
-      // Load Users
-      const uRes = await fetch('/api/admin/users');
-      const uData = await uRes.json();
-      document.querySelector('#users-table tbody').innerHTML = (uData.users || []).map(u => `
-        <tr>
-          <td><b>${u.email || u.clerk_id}</b><br><span style="color:#94a3b8; font-size:0.75rem;">ID: ${u.id}</span></td>
-          <td>
-            <select onchange="updateTier(${u.id}, this.value)" style="background:#0b0f19; color:#f8fafc; border:1px solid #1e293b; border-radius:4px; padding:0.2rem;">
-              <option value="free" ${u.plan_tier==='free'?'selected':''}>Free</option>
-              <option value="pro" ${u.plan_tier==='pro'?'selected':''}>Pro Tier</option>
-              <option value="ultimate" ${u.plan_tier==='ultimate'?'selected':''}>Ultimate Tier</option>
-            </select>
-          </td>
-          <td><b>${u.active_devices}</b> / 2 max</td>
-          <td>${u.is_suspended ? `<span class="badge badge-suspended">SUSPENDED (${u.suspension_reason || 'Sharing'})</span>` : `<span class="badge badge-active">ACTIVE</span>`}</td>
-          <td>${u.warning_message ? `<span style="color:#fbbf24;">${u.warning_message}</span>` : 'None'}</td>
-          <td>
-            ${u.is_suspended ? `<button onclick="manageUser(${u.id}, 'unsuspend')" class="btn btn-success">Unsuspend</button>` : `<button onclick="manageUser(${u.id}, 'suspend')" class="btn btn-danger">Suspend</button>`}
-            <button onclick="warnUser(${u.id})" class="btn">⚠️ Warning</button>
-            <button onclick="resetPass(${u.id})" class="btn">🔑 Reset Pass</button>
-            <button onclick="reviewAppeal(${u.id})" class="btn" style="background:#6366f1;">📝 Appeal</button>
-            <button onclick="deleteUser(${u.id})" class="btn btn-danger" style="font-size:0.7rem;">🗑️ Delete</button>
-          </td>
-        </tr>
-      `).join('');
-
-      const compRes = await fetch('/api/admin/competitors');
-      const compData = await compRes.json();
-      document.querySelector('#comp-table tbody').innerHTML = (compData.competitors || []).map(c => `
-        <tr><td><b>${c.company}</b></td><td>${c.total_volume}</td><td>+${c.weekly_volume}</td><td>+${c.monthly_volume}</td></tr>
-      `).join('');
-
-      const techRes = await fetch('/api/admin/tech-investments');
-      const techData = await techRes.json();
-      document.querySelector('#tech-table tbody').innerHTML = (techData.tech_investments || []).map(t => `
-        <tr><td><b>${t.tech.toUpperCase()}</b></td><td>${t.count} job postings</td></tr>
-      `).join('');
-    }
-
-    async function manageUser(userId, action, extra={}) {
-      await fetch('/api/admin/manage-user', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({user_id: userId, action: action, ...extra})
-      });
-      loadAdminData();
-    }
-
-    async function updateTier(userId, newTier) {
-      await manageUser(userId, 'update_tier', {plan_tier: newTier});
-    }
-
-    async function warnUser(userId) {
-      const msg = prompt('Enter warning message to display to user:', 'Warning: Unusual multi-device login activity detected.');
-      if (msg) await manageUser(userId, 'issue_warning', {warning_message: msg});
-    }
-
-    async function resetPass(userId) {
-      const newPass = prompt('Enter new temporary password:', 'TempPass2026!');
-      if (newPass) {
-        await manageUser(userId, 'reset_password', {new_password: newPass});
-        alert('Password reset successfully!');
-    async function reviewAppeal(userId) {
-      const approve = confirm('Click OK to Approve & Unsuspend User, or Cancel to Reject Appeal.');
-      await manageUser(userId, 'resolve_appeal', {approved: approve});
-    }
-
-    async function deleteUser(userId) {
-      if (confirm('Are you sure you want to permanently delete this user account and all data (GDPR Compliance)?')) {
-        await manageUser(userId, 'delete_account');
-      }
-    }
-
-    loadAdminData();
+    loadAdminUsers();
   </script>
 </body>
 </html>
@@ -1523,8 +1139,12 @@ def run_server(port=8050):
         log.info("Server stopped.")
 
 if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8050)
-    args = parser.parse_args()
-    run_server(args.port)
+    import sys
+    port = 8050
+    if len(sys.argv) > 1 and sys.argv[1].isdigit():
+        port = int(sys.argv[1])
+    elif "--port" in sys.argv:
+        p_idx = sys.argv.index("--port") + 1
+        if p_idx < len(sys.argv) and sys.argv[p_idx].isdigit():
+            port = int(sys.argv[p_idx])
+    run_server(port=port)

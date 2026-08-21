@@ -68,13 +68,12 @@ class TestE2EAllUserPersonas(unittest.TestCase):
 
     def test_persona_3_institutional_pe_analyst(self):
         """User Story 3: PE / Quant Fund Analyst auditing Headcount Velocity & Tech Investments."""
-        comp_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/competitors")
-        comp_res = json.loads(comp_req.read().decode())
-        self.assertIn("competitors", comp_res)
-
-        tech_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/tech-investments")
-        tech_res = json.loads(tech_req.read().decode())
-        self.assertIn("tech_investments", tech_res)
+        # Hiring-velocity/sector-mix intelligence lives at /api/org/hiring-intel (the
+        # B2B org-switcher shell), not a separate /api/admin/competitors endpoint.
+        intel_req = urllib.request.urlopen(f"{BASE_URL}/api/org/hiring-intel?org_id=org_pe_analyst_test")
+        intel_res = json.loads(intel_req.read().decode())
+        self.assertIn("sector_velocity", intel_res)
+        self.assertIn("candidate_pool_size", intel_res)
 
     def test_persona_4_admin_system_operator(self):
         """User Story 4: Admin Operator managing users, warnings, tier upgrades, appeals, & deletions."""

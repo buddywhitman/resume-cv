@@ -1,0 +1,131 @@
+"""E2E browser audit of the real feed filter panel (chip/range/toggle based — the old
+<select>-driven UI this file used to test was replaced a while back and the test never
+caught up, so every assertion here was silently failing against selectors that no longer
+exist). Drives the actual app shell via ?e2e_bypass=1 (see dashboard_template.html) since
+reaching it through a real Clerk sign-in isn't automatable without seeded test credentials.
+"""
+import asyncio
+import subprocess
+import sys
+import time
+from playwright.async_api import async_playwright
+
+PORT = 8097
+BASE_URL = f"http://localhost:{PORT}/?e2e_bypass=1"
+
+
+async def card_count(page):
+    return await page.locator(".card[data-job]").count()
+
+
+async def toggle_chip(page, group, value):
+    """Open a filter group (if closed) and click one chip inside it."""
+    head = page.locator(f'.fhead[data-group="{group}"]')
+    if await head.get_attribute("aria-expanded") == "false":
+        await head.click()
+    await page.locator(f'[data-multi="{group}"][data-val="{value}"]').click()
+    await page.wait_for_timeout(150)
+
+
+async def test_ui_filter_combinations():
+    print("=" * 70)
+    print("RUNNING E2E BROWSER FILTER COMBINATION AUDIT")
+    print("=" * 70)
+
+    proc = subprocess.Popen([sys.executable, "scraper/dashboard.py", "--port", str(PORT)])
+    time.sleep(2.5)
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            page = await browser.new_page(viewport={"width": 1280, "height": 900})
+
+            await page.goto(BASE_URL, wait_until="networkidle")
+            await page.wait_for_selector(".card[data-job]", timeout=15000)
+            baseline = await card_count(page)
+            assert baseline > 0, "Expected at least one job card on first load"
+            print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed.")
+
+            # 1. Kind filter (Internship / Full time) — count must never exceed baseline.
+            for kind in ["Internship", "Full time"]:
+                await toggle_chip(page, "kind", kind)
+                n = await card_count(page)
+                print(f"  • Kind filter [{kind}]: {n} jobs displayed.")
+                assert n <= baseline
+                await toggle_chip(page, "kind", kind)  # untoggle
+
+            # 2. Work mode filter (Remote / Hybrid / Onsite)
+            for mode in ["Remote", "Hybrid", "Onsite"]:
+                await toggle_chip(page, "mode", mode)
+                n = await card_count(page)
+                print(f"  • Mode filter [{mode}]: {n} jobs displayed.")
+                assert n <= baseline
+                await toggle_chip(page, "mode", mode)
+
+            # 3. Field filter (Software / Data / Design / Business / Marketing / Product / Finance)
+            for field in ["Software", "Data", "Design", "Business", "Marketing", "Product", "Finance"]:
+                await toggle_chip(page, "field", field)
+                n = await card_count(page)
+                print(f"  • Field filter [{field}]: {n} jobs displayed.")
+                assert n <= baseline
+                await toggle_chip(page, "field", field)
+
+            # 4. Combining two filter axes at once (kind AND mode) shouldn't show *more*
+            # than either axis alone — this is the exact bug class ("not seeing all
+            # eligible roles") that motivated fixing finishOnboard()'s auto-filtering.
+            await toggle_chip(page, "kind", "Internship")
+            single_axis = await card_count(page)
+            await toggle_chip(page, "mode", "Remote")
+            both_axes = await card_count(page)
+            print(f"  • Kind=Internship: {single_axis} jobs, + Mode=Remote: {both_axes} jobs.")
+            assert both_axes <= single_axis
+            await toggle_chip(page, "mode", "Remote")
+            await toggle_chip(page, "kind", "Internship")
+            assert await card_count(page) == baseline, "Clearing both filters should restore the baseline count"
+
+            # 5. Sort options
+            for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
+                await page.locator(f'button[data-sort="{sort_key}"]').click()
+                await page.wait_for_timeout(150)
+                n = await card_count(page)
+                print(f"  [OK] Sort by {label}: {n} jobs displayed.")
+                assert n == baseline, "Sorting must not change which jobs are shown, only their order"
+
+            # 6. "Only what I fully qualify for" (match >= 65) can only narrow the list.
+            head = page.locator('.fhead[data-group="flags"]')
+            if await head.get_attribute("aria-expanded") == "false":
+                await head.click()
+            await page.locator('[data-flag="eligibleOnly"]').click()
+            eligible_only_count = await card_count(page)
+            print(f"  • Eligible-only toggle: {eligible_only_count} of {baseline} jobs.")
+            assert eligible_only_count <= baseline
+            await page.locator('[data-flag="eligibleOnly"]').click()
+            assert await card_count(page) == baseline
+
+            # 7. Free-text search narrows results and "Clear all filters" restores them.
+            await page.fill("#q", "engineer")
+            await page.wait_for_timeout(200)
+            searched = await card_count(page)
+            print(f"  • Search 'engineer': {searched} jobs displayed.")
+            assert searched <= baseline
+            await page.fill("#q", "")
+            await page.wait_for_timeout(200)
+
+            # 8. No fabricated metadata anywhere in a rendered card (pay/CGPA/"closing
+            # soon" were removed as bullshit metadata — they must not silently come back).
+            card_html = await page.locator(".card[data-job]").first.inner_html()
+            for banned in ["Asks CGPA", "CLOSING SOON", "LPA", "₹"]:
+                assert banned not in card_html, f"Fabricated metadata '{banned}' found in a job card"
+            print("  [OK] No fabricated pay/CGPA/closing-soon metadata in rendered cards.")
+
+            await browser.close()
+            print("\n" + "=" * 70)
+            print("[OK] E2E BROWSER FILTER COMBINATION AUDIT PASSED")
+            print("=" * 70)
+
+    finally:
+        proc.terminate()
+
+
+if __name__ == "__main__":
+    asyncio.run(test_ui_filter_combinations())

@@ -1,0 +1,108 @@
+name: Scraper CI
+
+# Only runs when scraper/ code actually changes — the rest of this repo is a personal
+# job-search reference vault (empty folders, résumé LaTeX sources), not something CI
+# needs to touch.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scraper/**"
+      - "deploy.ps1"
+      - ".github/workflows/scraper-ci.yml"
+  pull_request:
+    paths:
+      - "scraper/**"
+      - "deploy.ps1"
+      - ".github/workflows/scraper-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: job_alerts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      ENABLE_DEV_BYPASS: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: scraper/requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Install Playwright Chromium
+        run: playwright install --with-deps chromium
+
+      - name: Fast unit tests (no server, no DB)
+        working-directory: scraper
+        run: |
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization -v
+
+      - name: Multi-domain ingestion check (writes to the CI Postgres service)
+        working-directory: scraper
+        run: python tests/test_multi_domain_ingestion.py
+
+      - name: API-level E2E suites (each spins up dashboard.py on a scratch port)
+        working-directory: scraper
+        run: |
+          python -m unittest tests.test_e2e_all_personas -v
+          python dashboard.py --port 8050 &
+          DASH_PID=$!
+          sleep 3
+          TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e -v
+          kill $DASH_PID
+
+      - name: Browser E2E suites (real Playwright clicks against the app shell)
+        working-directory: scraper
+        run: |
+          python tests/test_ui_filters_e2e.py
+          python tests/test_full_ui_e2e.py
+
+  deploy:
+    # Runs only for a real push to main, after the test job above is green. This job
+    # executes ON the edge node itself (self-hosted runner registered there — see
+    # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
+    # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: [self-hosted, edge-node]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hot-swap files into the running dashboard container
+        run: |
+          set -e
+          DEST=~/job-alerts/scraper
+          mkdir -p "$DEST"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py"
+          for f in $FILES; do
+            cp "scraper/$f" "$DEST/$f"
+            docker cp "$DEST/$f" "job-scraper-dashboard:/app/$f"
+          done
+          docker restart job-scraper-dashboard
+
+      - name: Smoke-test the restarted container
+        run: |
+          sleep 3
+          curl -sf http://localhost:8050/ > /dev/null
+          echo "Deployment verified: dashboard responding on :8050"

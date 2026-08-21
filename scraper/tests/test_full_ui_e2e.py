@@ -1,0 +1,110 @@
+"""Broad E2E screen/flow audit against the real current UI (landing page, app shell tabs,
+job detail pane, save/apply actions, admin portal). The old version of this file tested a
+UI generation or two behind current (<select> dropdowns, a PE modal, an admin progress bar)
+that no longer exist, so none of it actually verified anything. Uses ?e2e_bypass=1 to reach
+the authenticated app shell without a real Clerk sign-in (see dashboard_template.html).
+"""
+import asyncio
+import subprocess
+import sys
+import time
+from playwright.async_api import async_playwright
+
+PORT = 8098
+BASE_URL = f"http://localhost:{PORT}"
+
+
+async def test_full_ui_e2e():
+    print("=" * 75)
+    print("RUNNING COMPREHENSIVE E2E BROWSER UI/UX SCREEN & FLOW AUDIT")
+    print("=" * 75)
+
+    proc = subprocess.Popen([sys.executable, "scraper/dashboard.py", "--port", str(PORT)])
+    time.sleep(3.0)
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            page = await browser.new_page(viewport={"width": 1440, "height": 900})
+
+            # 1. Landing page (unauthenticated)
+            await page.goto(BASE_URL, wait_until="networkidle")
+            title = await page.title()
+            assert "Employed" in title
+            print(f"  [OK] Landing page loaded: '{title}'")
+            assert await page.locator("text=Sign In").count() > 0
+            assert await page.locator(".logo .emp-box", has_text="E").count() > 0
+            print("  [OK] Logo renders as the stylized E badge, not clipped/broken.")
+
+            # 2. Reach the app shell (via e2e_bypass — see module docstring)
+            await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
+            await page.wait_for_selector(".card[data-job]", timeout=15000)
+            first_card = page.locator(".card[data-job]").first
+            job_id = await first_card.get_attribute("data-job")
+            print(f"  [OK] App shell reached, {await page.locator('.card[data-job]').count()} job cards rendered.")
+
+            # 3. Tab navigation — Feed / Saved / Referrals / Feedback / Profile all render
+            # their own screen without leaving cached/blank content from the previous tab.
+            tabs = [("Saved", "saved", "s-saved"), ("Referrals", "refer", "s-refer"),
+                    ("Feedback", "feedback", "s-feedback"), ("Profile", "profile", "s-profile"),
+                    ("Feed", "feed", "s-feed")]
+            for tab, go, screen_id in tabs:
+                await page.locator(f'.tab[data-go="{go}"]').click()
+                await page.wait_for_timeout(200)
+                assert "on" in (await page.locator(f"#{screen_id}").get_attribute("class") or ""), f"{tab} tab did not activate its screen"
+                print(f"  [OK] Tab '{tab}' -> #{screen_id} active.")
+
+            # 4. Job detail pane
+            await first_card.locator('[data-detail]').click()
+            await page.wait_for_timeout(200)
+            detail = page.locator("#detail")
+            detail_text = await detail.inner_text()
+            assert "verified live on" in detail_text
+            apply_link = detail.locator(f'[data-apply="{job_id}"]')
+            assert await apply_link.count() == 1
+            print("  [OK] Detail pane renders for a selected job with a real apply action.")
+
+            # 5. Save / unsave a job, and confirm the Saved tab reflects it.
+            save_btn = first_card.locator("[data-save]")
+            await save_btn.click()
+            await page.wait_for_timeout(150)
+            saved_count_badge = await page.locator('.tab[data-go="saved"] .n').inner_text()
+            assert saved_count_badge.strip() == "1", f"Expected Saved count 1, got '{saved_count_badge}'"
+            await page.locator('.tab[data-go="saved"]').click()
+            await page.wait_for_timeout(150)
+            assert await page.locator("#savedList .card[data-job]").count() == 1
+            print("  [OK] Save action updates the Saved tab count and list.")
+            # Unsave, back on Feed
+            await page.locator('#savedList [data-save]').click()
+            await page.locator('.tab[data-go="feed"]').click()
+
+            # 6. "Apply" opens the job's real career-page URL in a new tab — never a dead
+            # link (the exact defect class fixed server-side in scraper.py's is_valid_job_url).
+            async with page.expect_popup() as popup_info:
+                await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
+            popup = await popup_info.value
+            # Don't wait for the real external site to finish loading — that's the target
+            # company's problem, not ours. We only need to know the browser was told to
+            # navigate somewhere real.
+            assert popup.url.startswith("http"), f"Apply opened a non-http URL: {popup.url}"
+            print(f"  [OK] Apply opens a real job URL in a new tab: {popup.url[:70]}...")
+            await popup.close()
+
+            # 7. Admin portal — real user table, not the old PE-modal/progress-bar UI.
+            await page.goto(f"{BASE_URL}/admin", wait_until="networkidle")
+            admin_title = await page.title()
+            await page.wait_for_selector("#users-table-container", timeout=10000)
+            container_text = await page.locator("#users-table-container").inner_text()
+            print(f"  [OK] Admin portal loaded: '{admin_title}' (users table: {container_text[:60]!r})")
+
+            await browser.close()
+            print("\n" + "=" * 75)
+            print("[OK] ALL E2E UI SCREENS AND UX FLOWS VERIFIED SUCCESSFULLY!")
+            print("=" * 75)
+
+    finally:
+        proc.terminate()
+
+
+if __name__ == "__main__":
+    asyncio.run(test_full_ui_e2e())

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POTENTIALLYEMPLOYED | App</title>
+<meta name="theme-color" content="#FFF9EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  POTENTIALLYEMPLOYED — DESKTOP APP. Front end only, no backend, all state in memory.
+  Phone build to follow, mobile-draft.html is the earlier sketch.
+
+  TYPE, matched to the landing page exactly:
+    Bricolage Grotesque 800 at letter-spacing -.028em for display and UI labels.
+    'opsz' 72 is forced ONLY on large display text, exactly as the landing page
+    does. Small UI text uses plain Bricolage so the variable font picks its own
+    optical size. Forcing opsz 72 on small text is what made the app's type look
+    different from the landing page.
+    Hanken Grotesk for body. Space Mono for data, labels and counts.
+
+  APPLYING: we never submit anything. The button opens the company's real
+  career page in a new tab.
+
+  LOGOS: add `logo:"path.png"` to any job in DATA to swap the monogram for a
+  real brand mark.
+-->
+<style>
+:root{
+  --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
+  --pink:#FF4F81;--turq:#1DE9B6;--yellow:#FFD300;
+
+  --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;
+  --text:#14110F;--muted:#544F47;
+  --shadow:4px 4px 0 var(--line);--shadow-lg:6px 6px 0 var(--line);
+  --bd:2.5px solid var(--line);--top-h:64px;
+}
+:root[data-theme="dark"]{
+  --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
+  --text:#FFF9EC;--muted:#BDB4A6;
+  --shadow:4px 4px 0 rgba(255,249,236,.85);--shadow-lg:6px 6px 0 rgba(255,249,236,.85);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
+    --text:#FFF9EC;--muted:#BDB4A6;
+    --shadow:4px 4px 0 rgba(255,249,236,.85);--shadow-lg:6px 6px 0 rgba(255,249,236,.85);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--surface-2);color:var(--text);
+  font-family:'Hanken Grotesk',sans-serif;font-weight:500;font-size:16px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+
+/* ── TYPE, split exactly like the landing page ───────── */
+/* small UI text: plain Bricolage, the variable font picks its own optical size */
+.brand,.btn,.tab,.opt,.chip,.role,.sec-h,.fhead,.path .t,.elig .hd,.pf .v,.idea h4,.stepcard h4,.logo,.trow .r{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.028em;
+}
+/* large display text only: force the display optical size */
+.dsp,.ob h2,.bignum,.price,.coinnum,.empty .big{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-variation-settings:'wdth' 100,'opsz' 72;
+  font-weight:800;line-height:1.04;letter-spacing:-.028em;
+}
+.mono,.k,.b,.ends,.step,.verified,.when,.proof,.per,.rlink,.count,.score,.tagline,.live-strip{font-family:'Space Mono',monospace}
+.s{display:inline-block}
+
+/* ── top ─────────────────────────────────────────────── */
+.top{position:sticky;top:0;z-index:40;height:var(--top-h);background:var(--bg);border-bottom:var(--bd);display:flex;align-items:center;gap:18px;padding:0 22px}
+.brand{font-size:19px;display:flex;align-items:center;gap:9px;flex:none}
+.brand .sq{width:16px;height:16px;background:var(--lime);border:2px solid var(--line);transform:rotate(-8deg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:var(--bd);background:var(--surface);color:var(--text);padding:8px 13px;font-size:13.5px;box-shadow:2px 2px 0 var(--line)}
+.tab[aria-current="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.tab .n{font-family:'Space Mono',monospace;font-size:10.5px;margin-left:6px}
+.searchwrap{flex:1;max-width:330px;margin-left:auto;display:flex;gap:8px}
+.searchwrap input{flex:1;border:var(--bd);background:var(--surface);padding:9px 12px;font-weight:600;min-width:0}
+.icon-btn{width:38px;height:38px;border:var(--bd);background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--line)}
+.icon-btn:active{transform:translate(2px,2px);box-shadow:none}
+.icon-btn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.live-strip{background:var(--bg);border-bottom:var(--bd);padding:9px 22px;display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:700;letter-spacing:.03em;position:sticky;top:var(--top-h);z-index:35}
+.pulse{width:9px;height:9px;background:var(--lime);border:2px solid var(--line);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.live-strip .ago{color:var(--muted);font-weight:400}
+.live-strip .right{margin-left:auto}
+
+/* ── shell ───────────────────────────────────────────── */
+/* the list column is capped so it stops sprawling on wide screens, and the
+   detail column absorbs whatever is left (1fr), which is what makes it feel
+   generous. .has-sel narrows the list further and hands detail even more
+   room once a job is actually open, scoped to desktop widths only so it
+   never fights the responsive breakpoints below. */
+.shell{display:grid;grid-template-columns:290px minmax(0,560px) minmax(340px,1fr);transition:grid-template-columns .2s ease}
+@media (min-width:1301px){
+  .shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}
+}
+.pane{padding:20px}
+.filters{border-right:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
+.detail{border-left:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
+@media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
+.screen{display:none}
+.screen.on{display:block}
+.wrapmid{max-width:1000px;margin:0 auto}
+
+/* ── collapsible filter group ────────────────────────── */
+.fgroup{border-bottom:2px solid var(--surface-2)}
+.fhead{width:100%;display:flex;align-items:center;gap:9px;padding:13px 0;font-size:13.5px;text-align:left}
+.fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Space Mono',monospace;font-size:14px}
+.fhead[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.fhead .cnt{background:var(--lime);color:var(--ink);border:2px solid var(--ink);font-family:'Space Mono',monospace;font-size:10px;padding:0 6px;font-weight:700}
+.fbody{display:none;padding:0 0 16px}
+.fbody.on{display:block}
+.k{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:10px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{border:2px solid var(--line);background:var(--surface);color:var(--text);padding:7px 11px;font-size:12.5px;box-shadow:2px 2px 0 var(--line)}
+.opt[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.opt:active{transform:translate(2px,2px);box-shadow:none}
+.opt.sm{font-size:11.5px;padding:6px 9px}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.toggle .lbl{font-size:13.5px;font-weight:700}
+.switch{width:46px;height:26px;border:2px solid var(--line);background:var(--surface-2);flex:none;display:flex;align-items:center;padding:2px}
+.switch i{width:18px;height:18px;background:var(--line);display:block;transition:transform .14s}
+.switch[aria-pressed="true"]{background:var(--lime);border-color:var(--ink)}
+.switch[aria-pressed="true"] i{transform:translateX(20px);background:var(--ink)}
+
+/* ── range ───────────────────────────────────────────── */
+.range{padding:4px 0 2px}
+.range .val{font-size:13.5px;font-weight:800;margin-bottom:10px}
+.range .rail{position:relative;height:34px}
+.range .track{position:absolute;top:13px;left:0;right:0;height:8px;background:var(--surface-2);border:2px solid var(--line)}
+.range .fill{position:absolute;top:0;bottom:0;background:var(--lime)}
+.range input[type=range]{position:absolute;top:8px;left:0;width:100%;height:18px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
+.range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--surface);border:2.5px solid var(--line);cursor:grab;pointer-events:auto;box-shadow:2px 2px 0 var(--line)}
+.range input[type=range]::-moz-range-thumb{width:20px;height:20px;background:var(--surface);border:2.5px solid var(--line);cursor:grab;pointer-events:auto;border-radius:0}
+.range .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* ── job card ────────────────────────────────────────── */
+.card{background:var(--surface);border:var(--bd);box-shadow:var(--shadow);padding:16px;margin-bottom:16px;cursor:pointer}
+.card[aria-selected="true"]{box-shadow:var(--shadow-lg);outline:3px solid var(--violet);outline-offset:2px}
+.card .head{display:flex;gap:13px;align-items:flex-start}
+.logo{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
+.logo img{width:100%;height:100%;object-fit:contain}
+.card .t{flex:1;min-width:0}
+.role{font-size:18px;line-height:1.2}
+.co{font-size:13.5px;color:var(--muted);margin-top:3px}
+.savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
+.savebtn svg{width:12px;height:12px;stroke:var(--text);fill:none;stroke-width:2.4}
+.savebtn[aria-pressed="true"]{background:var(--pink);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.savebtn[aria-pressed="true"] svg{fill:var(--ink);stroke:var(--ink)}
+.savebtn:active{transform:translate(2px,2px);box-shadow:none}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+/* every variant below sets its OWN background and color, never relying on
+   inheriting one from the base rule. .b on its own sits on a theme-aware
+   surface, so it needs theme-aware text; the coloured variants sit on fixed
+   brand colours, so they need the fixed ink or cream that stays legible on
+   that colour regardless of theme. That distinction is the whole rule. */
+.b{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
+.b.fresh{background:var(--lime);color:var(--ink)}
+.b.match{background:var(--violet);color:#FFF9EC}
+.b.soon{background:var(--yellow);color:var(--ink)}
+.b.plain{background:var(--surface);color:var(--text)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fact{font-size:12.5px;font-weight:700;padding:4px 9px;border:2px solid var(--line);background:var(--surface-2);color:var(--text)}
+.verified{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:2px dashed var(--line);background:var(--surface-2);font-size:10.5px;color:var(--text)}
+.verified .tick{width:16px;height:16px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:10px;font-weight:700}
+.actions{display:flex;gap:9px;margin-top:14px}
+/* CONTRAST RULE: every state below that sets a background also sets its own
+   color explicitly, and pressed/active states use the theme-invariant brand
+   colours (ink, lime, pink, violet...) rather than --text or --surface. Never
+   let a themed background sit under inherited theme text, that is how a
+   button goes invisible the moment the theme flips. */
+.btn{text-align:center;font-size:14.5px;padding:11px 16px;border:var(--bd);background:var(--surface);color:var(--text);box-shadow:3px 3px 0 var(--line)}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:default;pointer-events:none}
+.btn.primary{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+/* the one button allowed to look different: this is the actual "go premium"
+   action, wherever it appears. Background and text are fixed brand colours,
+   not theme variables, so it reads the same and stays legible in both
+   light and dark mode without exception. */
+.btn.premium{background:linear-gradient(135deg,var(--violet) 0%,var(--pink) 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
+.btn.premium:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #14110F}
+.btn.wide{width:100%;display:block}
+.btn.grow{flex:1}
+.btn .out{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;margin-left:5px}
+
+.sk{background:var(--surface);border:var(--bd);box-shadow:var(--shadow);padding:16px;margin-bottom:16px}
+.sk .bar{height:13px;background:var(--surface-2);border:2px solid var(--line);margin-bottom:10px;animation:sh 1.1s infinite}
+.sk .w1{width:58%}.sk .w2{width:36%}.sk .w3{width:86%}
+@keyframes sh{0%,100%{opacity:1}50%{opacity:.42}}
+.empty{border:2px dashed var(--line);background:var(--surface);padding:28px 22px;text-align:center}
+.empty .big{font-size:19px;margin-bottom:8px}
+.empty p{font-size:14.5px;color:var(--muted)}
+.list-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.count{font-size:13px;font-weight:700;color:var(--muted)}
+.sort{margin-left:auto;display:flex;gap:6px}
+
+/* ── detail ──────────────────────────────────────────── */
+.detail .pad{padding:20px;max-width:640px;margin:0 auto}
+.elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--shadow)}
+.elig .hd{font-size:16px;margin-bottom:11px}
+.elig li{list-style:none;display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:6px 0;border-bottom:1.5px solid var(--surface-2)}
+.elig li:last-child{border-bottom:0}
+.elig .m{width:19px;height:19px;flex:none;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink)}
+.elig .m.ok{background:var(--turq)}
+.elig .m.no{background:var(--surface-2);color:var(--text)}
+.sec-h{font-size:20px;margin:4px 0 12px}
+.sub{color:var(--muted);font-size:14.5px;margin-bottom:18px}
+
+/* ── shared page bits ────────────────────────────────── */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.pf{display:flex;justify-content:space-between;gap:12px;align-items:center;border:var(--bd);background:var(--surface);padding:13px;box-shadow:2px 2px 0 var(--line)}
+.pf .v{font-size:15px;margin-top:3px}
+
+/* ── premium banner, profile page ─────────────────────── */
+.premiumband{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;border:var(--bd);background:var(--surface);padding:22px;box-shadow:var(--shadow-lg);margin-bottom:20px}
+.premiumband .copy{max-width:46ch}
+@media (max-width:640px){.premiumband{flex-direction:column;align-items:flex-start}}
+
+/* ── referrals ───────────────────────────────────────── */
+.coinbox{border:var(--bd);background:var(--violet);color:var(--cream);box-shadow:var(--shadow-lg);padding:32px;text-align:center}
+.coins{display:flex;justify-content:center;align-items:center;margin-bottom:16px}
+.coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
+.coin:first-child{margin-left:0}
+.coin.c2{background:var(--lime)}
+.coin.c3{background:var(--turq)}
+.coinnum{font-size:54px;margin-top:2px}
+.coinlbl{font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.rlink{border:var(--bd);background:var(--surface);color:var(--text);padding:13px;font-size:13.5px;word-break:break-all;margin-top:14px;box-shadow:var(--shadow)}
+.step3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+@media (max-width:820px){.step3{grid-template-columns:1fr}}
+.stepcard{border:var(--bd);padding:18px;box-shadow:var(--shadow);color:var(--ink)}
+.stepcard:nth-child(1){background:var(--turq)}
+.stepcard:nth-child(2){background:var(--yellow)}
+.stepcard:nth-child(3){background:var(--pink)}
+.stepcard .n{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em}
+.stepcard h4{font-size:17px;margin:8px 0 7px}
+.stepcard p{font-size:14px;font-weight:600}
+
+/* ── feedback ────────────────────────────────────────── */
+.fbform{border:var(--bd);background:var(--surface);padding:18px;box-shadow:var(--shadow);margin-bottom:22px}
+.fbform textarea{width:100%;border:2px solid var(--line);background:var(--surface-2);padding:12px;min-height:92px;resize:vertical;font-weight:600}
+.fbform .row{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.idea{display:flex;gap:14px;border:var(--bd);background:var(--surface);padding:15px;box-shadow:var(--shadow);margin-bottom:14px;align-items:flex-start}
+.votes{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:52px}
+.vbtn{width:44px;height:30px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;font-size:12px;font-weight:800}
+.vbtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.vbtn.down[aria-pressed="true"]{background:var(--pink)}
+.score{font-weight:700;font-size:15px}
+.idea h4{font-size:16px}
+.idea .body p{font-size:14.5px;margin-top:4px}
+.tagline{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block}
+
+/* ── onboarding ──────────────────────────────────────── */
+.ob-wrap{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;display:none}
+.ob-wrap.on{display:block}
+.ob{max-width:780px;margin:0 auto;padding:44px 26px 70px}
+.step{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.meter{height:14px;border:2px solid var(--line);background:var(--surface-2)}
+.meter i{display:block;height:100%;background:var(--lime)}
+.ob .meter{margin:12px 0 30px}
+.ob h2{font-size:34px;line-height:1.12}
+.ob .why{margin-top:14px;border:2px dashed var(--line);background:var(--surface);padding:12px;font-size:14px}
+.ob .block{margin-top:26px}
+.ob input[type=text]{width:100%;border:var(--bd);background:var(--surface);padding:13px;font-weight:700}
+.ob .foot{display:flex;gap:10px;margin-top:34px;align-items:center}
+.skip{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
+.pathpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+@media (max-width:640px){.pathpick{grid-template-columns:1fr}}
+.path{border:var(--bd);background:var(--surface);padding:20px;text-align:left;box-shadow:var(--shadow)}
+.path[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.path .t{font-size:19px}
+.path .d{font-size:13.5px;margin-top:6px;font-weight:600}
+
+/* ── paywall + toast ─────────────────────────────────── */
+.sheet{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
+.sheet.on{display:flex}
+.panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--shadow-lg);padding:26px;max-height:90vh;overflow-y:auto}
+.plan{border:var(--bd);background:var(--surface);box-shadow:var(--shadow);padding:18px;margin-top:16px}
+.price{font-size:44px}
+.per{font-size:12px;color:var(--muted);font-weight:400}
+.plan ul{list-style:none;margin-top:14px}
+.plan li{display:flex;gap:9px;font-size:14.5px;padding:6px 0;font-weight:600}
+.plan li .m{width:18px;height:18px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;font-size:10px;color:var(--ink);font-weight:700}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:14.5px;opacity:0;pointer-events:none;transition:all .22s ease}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="brand"><span class="sq"></span>POTENTIALLYEMPLOYED</span>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-go="feed" aria-current="true">Feed</button>
+    <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
+    <button class="tab" data-go="refer" aria-current="false">Referrals</button>
+    <button class="tab" data-go="feedback" aria-current="false">Feedback</button>
+    <button class="tab" data-go="profile" aria-current="false">Profile</button>
+  </nav>
+  <div class="searchwrap">
+    <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs">
+    <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="live-strip" id="liveStrip">
+  <span class="pulse" aria-hidden="true"></span>
+  <span id="freshCount">0 fresh matches</span>
+  <span class="ago" id="freshAgo">· checking</span>
+  <span class="right"><button class="opt sm" id="refreshBtn">Refresh</button></span>
+</div>
+
+<!-- ══ FEED ══ -->
+<div class="screen on" id="s-feed">
+  <div class="shell">
+    <aside class="pane filters" id="filters"></aside>
+    <section class="pane">
+      <div class="list-head"><span class="count" id="count">0 jobs</span><span class="sort" id="sort"></span></div>
+      <div id="list"></div>
+    </section>
+    <aside class="pane detail" id="detail"></aside>
+  </div>
+</div>
+
+<!-- ══ SAVED ══ -->
+<div class="screen" id="s-saved">
+  <div class="pane wrapmid">
+    <div class="sec-h">Saved jobs</div>
+    <p class="sub"><span class="s">Everything you hit save on.</span> <span class="s">We keep checking whether they are still open.</span></p>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<!-- ══ REFERRALS ══ -->
+<div class="screen" id="s-refer">
+  <div class="pane wrapmid">
+    <div class="coinbox">
+      <div class="coins" aria-hidden="true">
+        <span class="coin">₹</span><span class="coin c2">₹</span><span class="coin c3">₹</span>
+      </div>
+      <div class="coinnum" id="coinNum">0</div>
+      <div class="coinlbl">coins earned</div>
+      <div id="linkArea" style="margin-top:22px">
+        <button class="btn primary" id="genLink">Generate my referral link</button>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="pf"><div><span class="k">Friends joined</span><div class="v" id="refJoined">0</div></div></div>
+      <div class="pf"><div><span class="k">Your cut</span><div class="v">50% of everything they pay</div></div></div>
+    </div>
+    <div class="sec-h" style="margin-top:26px">How it works</div>
+    <div class="step3">
+      <div class="stepcard"><div class="n">01</div><h4>Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
+      <div class="stepcard"><div class="n">02</div><h4>Drop it in your GCs</h4><p>Anyone who joins through it is tagged to you.</p></div>
+      <div class="stepcard"><div class="n">03</div><h4>Get paid</h4><p>Half of everything they pay lands with you.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEEDBACK ══ -->
+<div class="screen" id="s-feedback">
+  <div class="pane wrapmid">
+    <div class="sec-h">Feedback and feature requests</div>
+    <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
+    <div class="fbform">
+      <textarea id="fbText" placeholder="What would make this better for you?" aria-label="Your feedback"></textarea>
+      <div class="row">
+        <span class="opts" id="fbKind"></span>
+        <button class="btn primary" id="fbSend" style="margin-left:auto">Post it</button>
+      </div>
+    </div>
+    <div id="ideas"></div>
+  </div>
+</div>
+
+<!-- ══ PROFILE ══ -->
+<div class="screen" id="s-profile">
+  <div class="pane wrapmid">
+    <div class="sec-h">Your profile</div>
+    <p class="sub"><span class="s">This is who you are, and it does not change day to day.</span>
+      <span class="s">The filters on the feed are what you want right now.</span>
+      <span class="s">We use this to work out your match score and what you qualify for.</span></p>
+
+    <div class="premiumband">
+      <div class="copy">
+        <span class="k">Go further</span>
+        <div class="sec-h" style="margin:6px 0 8px">Get every listing, the minute it lands</div>
+        <p class="sub" style="margin:0"><span class="s">Free preview shows the first eight matches.</span> <span class="s">Premium removes that limit completely.</span></p>
+      </div>
+      <button class="btn premium" id="pfUpgradeBanner">★ Get Premium</button>
+    </div>
+
+    <div class="grid2" id="pfRows"></div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+        <button class="btn premium" id="pfUpgrade">★ Get Premium</button></div>
+      <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
+        <button class="btn" id="pfReset">Redo onboarding</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="ob-wrap on" id="obWrap"><div class="ob" id="obBody"></div></div>
+
+<div class="sheet" id="shPay" role="dialog" aria-label="Upgrade">
+  <div class="panel">
+    <div class="sec-h" style="font-size:26px">Get the fresh ones first.</div>
+    <p class="sub"><span class="s">You have seen what the feed finds.</span> <span class="s">This unlocks all of it, the minute it lands.</span></p>
+    <div class="plan">
+      <div class="price">₹200<span class="per"> / month</span></div>
+      <ul>
+        <li><span class="m">✓</span>Every listing, minutes after it goes live</li>
+        <li><span class="m">✓</span>Alerts the second a match appears</li>
+        <li><span class="m">✓</span>Unlimited saves and searches</li>
+        <li><span class="m">✓</span>Cancel any time, no questions asked</li>
+      </ul>
+    </div>
+    <button class="btn premium wide" id="payGo" style="margin-top:16px">★ Get Premium</button>
+    <button class="btn wide" data-close="shPay" style="margin-top:10px">Maybe later</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* pm = pay normalised to thousands of rupees a month so a stipend and a CTC
+   share one bar. url = the real career page we send people to. */
+function J(id,role,co,brand,city,mode,pay,pm,match,mins,src,url,kind,field,cgpa,closing,has){
+  return {id:id,role:role,co:co,brand:brand,city:city,mode:mode,pay:pay,pm:pm,match:match,mins:mins,
+          src:src,url:url,kind:kind,field:field,cgpa:cgpa,closing:closing,
+          need:["CGPA cutoff","City match","Field match","Screening round","Portfolio or samples","Referral helps","Prior experience"],has:has};
+}
+var DATA=[
+ J(1,"Software Engineer, New Grad","Zomato","#E23744","Bangalore","Hybrid","₹14 LPA",117,92,45,"careers.zomato.com","https://www.zomato.com/careers","Full time","Software",7.5,false,6),
+ J(2,"Product Analyst Intern","Swiggy","#FC8019","Bangalore","Onsite","₹45k / month",45,88,95,"careers.swiggy.com","https://careers.swiggy.com","Internship","Data",7,true,5),
+ J(3,"Data Engineer I","Rubrik","#00B2A9","Bangalore","Hybrid","₹22 LPA",183,81,160,"boards.greenhouse.io","https://boards.greenhouse.io/rubrik","Full time","Data",8,false,5),
+ J(4,"Business Analyst, Campus","Goldman Sachs","#6B8FBF","Bangalore","Onsite","₹18 LPA",150,76,220,"higher.gs.com","https://www.goldmansachs.com/careers","Full time","Business",8.5,false,4),
+ J(5,"Frontend Developer Intern","Zerodha","#387ED1","Bangalore","Onsite","₹40k / month",40,90,300,"careers.zerodha.com","https://zerodha.com/careers","Internship","Software",7,false,5),
+ J(6,"Associate Consultant","Bain and Company","#C8102E","Delhi","Onsite","₹20 LPA",167,64,380,"bain.com","https://www.bain.com/careers","Full time","Business",8,false,3),
+ J(7,"SDE Intern, Summer","Amazon","#FF9900","Hyderabad","Hybrid","₹85k / month",85,85,460,"amazon.jobs","https://www.amazon.jobs","Internship","Software",7,true,4),
+ J(8,"Research Intern, ML","Microsoft","#0078D4","Bangalore","Hybrid","₹90k / month",90,79,540,"careers.microsoft.com","https://careers.microsoft.com","Internship","Data",8,false,4),
+ J(9,"Operations Trainee","Zepto","#5B2E91","Mumbai","Onsite","₹9 LPA",75,58,700,"jobs.lever.co","https://jobs.lever.co/zepto","Full time","Business",6.5,false,2),
+ J(10,"Quant Developer, Campus","Optiver","#E8112D","Remote","Remote","₹60 LPA",500,71,880,"optiver.com","https://www.optiver.com/working-at-optiver/career-opportunities/","Full time","Software",9,false,4),
+ J(11,"Growth Marketing Intern","CRED","#1B1B1B","Bangalore","Onsite","₹35k / month",35,83,1020,"jobs.ashbyhq.com","https://jobs.ashbyhq.com/cred","Internship","Marketing",7,false,5),
+ J(12,"Backend Engineer, Entry","Razorpay","#0C2451","Bangalore","Hybrid","₹19 LPA",158,87,1180,"razorpay.com","https://razorpay.com/jobs/","Full time","Software",7.5,false,5),
+ J(13,"UI Designer Intern","Groww","#00A67C","Remote","Remote","₹30k / month",30,69,1440,"groww.in","https://groww.in/careers","Internship","Design",6.5,false,4),
+ J(14,"Analyst, Risk","Flipkart","#2874F0","Bangalore","Hybrid","₹16 LPA",133,74,1700,"flipkartcareers.com","https://www.flipkartcareers.com","Full time","Data",7.5,false,4),
+ J(15,"Android Engineer","PhonePe","#5F259F","Bangalore","Onsite","₹24 LPA",200,84,2100,"phonepe.com","https://www.phonepe.com/careers/","Full time","Software",7.5,false,5),
+ J(16,"Product Design Intern","Meesho","#F43397","Bangalore","Hybrid","₹50k / month",50,77,2600,"meesho.io","https://www.meesho.io/jobs","Internship","Design",7,true,4),
+ J(17,"Machine Learning Engineer","Sarvam AI","#111827","Bangalore","Onsite","₹32 LPA",267,66,3100,"jobs.ashbyhq.com","https://jobs.ashbyhq.com/sarvam","Full time","Data",8,false,3),
+ J(18,"Finance Analyst, Graduate","HDFC Bank","#004C8F","Mumbai","Onsite","₹11 LPA",92,72,3600,"hdfcbank.com","https://www.hdfcbank.com/personal/about-us/careers","Full time","Finance",7,false,4),
+ J(19,"DevOps Intern","Postman","#FF6C37","Bangalore","Remote","₹55k / month",55,80,4200,"postman.com","https://www.postman.com/company/careers/","Internship","Software",7,false,5),
+ J(20,"Content Marketing Associate","Cult.fit","#FF3E5F","Bangalore","Hybrid","₹8 LPA",67,61,4900,"cult.fit","https://www.cult.fit/careers","Full time","Marketing",6.5,false,3),
+ J(21,"Data Scientist, Campus","Uber","#1B1B1B","Hyderabad","Hybrid","₹28 LPA",233,78,5600,"uber.com","https://www.uber.com/careers","Full time","Data",8,false,4),
+ J(22,"Product Manager, APM","Atlassian","#0052CC","Bangalore","Remote","₹26 LPA",217,70,6400,"atlassian.com","https://www.atlassian.com/company/careers","Full time","Product",8,false,3),
+ J(23,"Security Engineer Intern","Cloudflare","#F38020","Remote","Remote","₹70k / month",70,75,7200,"cloudflare.com","https://www.cloudflare.com/careers/","Internship","Software",7.5,false,4),
+ J(24,"Business Development Intern","Unacademy","#08BD80","Bangalore","Onsite","₹25k / month",25,55,8100,"unacademy.com","https://unacademy.com/careers","Internship","Business",6,false,2),
+ J(25,"iOS Engineer","Dream11","#D0021B","Mumbai","Onsite","₹30 LPA",250,73,9000,"dreamsports.group","https://www.dreamsports.group/careers/","Full time","Software",7.5,false,4),
+ J(26,"Brand Design Intern","boAt","#E31E24","Delhi","Hybrid","₹28k / month",28,63,10000,"boat-lifestyle.com","https://www.boat-lifestyle.com/pages/careers","Internship","Design",6,false,3),
+ J(27,"Analytics Engineer","Nykaa","#E5006E","Mumbai","Hybrid","₹15 LPA",125,68,11000,"nykaa.com","https://www.nykaa.com/careers","Full time","Data",7,false,4),
+ J(28,"Platform Engineer, New Grad","Freshworks","#3B5998","Chennai","Onsite","₹17 LPA",142,82,12500,"freshworks.com","https://www.freshworks.com/company/careers/","Full time","Software",7.5,false,5),
+ J(29,"Growth Analyst","Zoho","#E42527","Chennai","Onsite","₹10 LPA",83,60,14000,"zoho.com","https://www.zoho.com/careers/","Full time","Business",6.5,false,3),
+ J(30,"Product Ops Intern","Rapido","#C9A800","Bangalore","Onsite","₹32k / month",32,67,16000,"rapido.bike","https://rapido.bike/Careers","Internship","Product",6.5,true,3),
+ J(31,"Backend Intern","Juspay","#0087B4","Bangalore","Onsite","₹60k / month",60,86,17500,"juspay.in","https://juspay.in/careers","Internship","Software",7.5,false,5),
+ J(32,"Investment Banking Analyst","Avendus","#1A3A6B","Mumbai","Onsite","₹25 LPA",208,59,19000,"avendus.com","https://www.avendus.com/india/careers","Full time","Finance",8.5,false,2)
+];
+
+var FIELDS=["Software","Data","Design","Business","Marketing","Product","Finance"];
+var CITIES=["Bangalore","Mumbai","Delhi","Hyderabad","Chennai","Pune","Remote"];
+var MODES=["Remote","Hybrid","Onsite"];
+var KINDS=["Internship","Full time"];
+var SOURCES=["Career page","Greenhouse","Lever","Ashby","Job board"];
+var PAYMAX=1000;   /* the top of the bar means no limit */
+var FRESHMAX=336;  /* hours, which is 14 days */
+
+var IDEAS=[
+ {id:1,t:"WhatsApp alerts, not email",d:"Nobody checks email. Ping me on WhatsApp the second something matches.",tag:"Feature request",up:184,down:6,v:0},
+ {id:2,t:"Show the actual number of applicants",d:"If a role already has 2,000 applicants I want to know before I spend an hour on it.",tag:"Feature request",up:141,down:11,v:0},
+ {id:3,t:"Filter out roles that secretly want experience",d:"Half the fresher roles want 2 years. Let me hide those.",tag:"Feature request",up:129,down:4,v:0},
+ {id:4,t:"Off campus drives for tier 2 colleges",d:"Most listings assume a tier 1 college. Show me who actually hires off campus.",tag:"Feature request",up:97,down:9,v:0},
+ {id:5,t:"The match score needs explaining",d:"Tell me why I am 72% and not 90%, otherwise the number means nothing.",tag:"Feedback",up:76,down:14,v:0},
+ {id:6,t:"Let me upload my resume once",d:"Then keep it ready to paste wherever the company site asks for it.",tag:"Feature request",up:64,down:3,v:0}
+];
+
+var state={
+  screen:"feed",loading:true,paid:false,seen:0,sel:null,q:"",
+  saved:{},savedOrder:[],refreshedAt:new Date(),
+  open:{},refLink:"",coins:0,joined:0,fbKind:"Feature request",
+  f:{kind:[],mode:[],city:[],field:[],source:[],pay:[0,PAYMAX],match:[0,100],
+     fresh:FRESHMAX,cgpaMin:10,eligibleOnly:false,closingOnly:false,sort:"fresh"},
+  profile:{status:"",college:"",branch:"",exp:[0,3],skills:[],fields:[],cities:[],
+           modes:[],kinds:[],pay:[20,PAYMAX],cgpa:7.5,other:{}},
+  ob:{i:0}
+};
+
+var $=function(i){return document.getElementById(i)};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function ago(m){ if(m<60) return m+"m ago"; var h=Math.round(m/60); return h<24?h+"h ago":Math.round(h/24)+"d ago"; }
+function money(k){ return k>=100 ? "₹"+(k*12/100).toFixed(1).replace(/\.0$/,"")+" LPA" : "₹"+k+"k / mo"; }
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("on")},2600)}
+
+var FMT={
+  pay:function(k){ return k>=PAYMAX?"No limit":(k===0?"₹0":money(k)) },
+  pct:function(n){ return n+"%" },
+  yrs:function(n){ return n===1?"1 year":n+" years" },
+  cgpa:function(n){ return Number(n)>=10?"Any":Number(n).toFixed(1)+" or lower" },
+  cgpaPlain:function(n){ return Number(n).toFixed(1) },
+  hrs:function(h){ return h<24?(h+(h===1?" hour":" hours")):(Math.round(h/24)+" days") }
+};
+
+/* ── range component ─────────────────────────────────── */
+function rangeHTML(o){
+  var F=FMT[o.fmt],lo=o.value[0],hi=o.value[1];
+  return '<div class="range" data-range="'+o.name+'" data-fmt="'+o.fmt+'" data-min="'+o.min+'" data-max="'+o.max+'">'+
+    '<div class="val" data-out>'+F(lo)+' to '+F(hi)+'</div><div class="rail">'+
+    '<div class="track"><div class="fill" style="left:'+((lo-o.min)/(o.max-o.min)*100)+'%;right:'+(100-(hi-o.min)/(o.max-o.min)*100)+'%"></div></div>'+
+    '<input type="range" data-h="lo" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" value="'+lo+'" aria-label="'+o.label+' minimum">'+
+    '<input type="range" data-h="hi" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" value="'+hi+'" aria-label="'+o.label+' maximum">'+
+    '</div><div class="ends"><span>'+F(o.min)+'</span><span>'+F(o.max)+'</span></div></div>';
+}
+function singleHTML(o){
+  var F=FMT[o.fmt],p=(o.value-o.min)/(o.max-o.min)*100;
+  return '<div class="range" data-single="'+o.name+'" data-fmt="'+o.fmt+'" data-min="'+o.min+'" data-max="'+o.max+'">'+
+    '<div class="val" data-out>'+F(o.value)+'</div><div class="rail">'+
+    '<div class="track"><div class="fill" style="left:0;right:'+(100-p)+'%"></div></div>'+
+    '<input type="range" data-h="one" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" value="'+o.value+'" aria-label="'+o.label+'">'+
+    '</div><div class="ends"><span>'+F(o.min)+'</span><span>'+F(o.max)+'</span></div></div>';
+}
+function wireRanges(root,onChange){
+  Array.prototype.forEach.call(root.querySelectorAll(".range"),function(r){
+    var lo=r.querySelector('[data-h="lo"]'),hi=r.querySelector('[data-h="hi"]'),
+        one=r.querySelector('[data-h="one"]'),fill=r.querySelector(".fill"),out=r.querySelector("[data-out]"),
+        min=+r.dataset.min,max=+r.dataset.max,name=r.dataset.range||r.dataset.single,
+        single=!!r.dataset.single,F=FMT[r.dataset.fmt]||function(v){return v};
+    function paint(){
+      if(single){
+        var v=+one.value;
+        fill.style.left="0"; fill.style.right=(100-(v-min)/(max-min)*100)+"%";
+        out.textContent=F(v); onChange(name,v);
+      }else{
+        var a=+lo.value,b=+hi.value;
+        if(a>b){ if(document.activeElement===lo){b=a;hi.value=b}else{a=b;lo.value=a} }
+        fill.style.left=((a-min)/(max-min)*100)+"%";
+        fill.style.right=(100-(b-min)/(max-min)*100)+"%";
+        out.textContent=F(a)+" to "+F(b); onChange(name,[a,b]);
+      }
+    }
+    [lo,hi,one].forEach(function(i){ if(i) i.addEventListener("input",paint) });
+    paint();
+  });
+}
+
+/* ── filtering ───────────────────────────────────────── */
+function srcType(j){
+  if(j.src.indexOf("greenhouse")>-1) return "Greenhouse";
+  if(j.src.indexOf("lever")>-1) return "Lever";
+  if(j.src.indexOf("ashby")>-1) return "Ashby";
+  if(j.src.indexOf("careers")>-1||j.src.indexOf("jobs")===-1) return "Career page";
+  return "Job board";
+}
+function visible(){
+  var f=state.f,q=state.q.toLowerCase().trim();
+  var out=DATA.filter(function(j){
+    if(q && (j.role+" "+j.co+" "+j.city+" "+j.field+" "+j.kind).toLowerCase().indexOf(q)===-1) return false;
+    if(f.kind.length && f.kind.indexOf(j.kind)===-1) return false;
+    if(f.mode.length && f.mode.indexOf(j.mode)===-1) return false;
+    if(f.city.length && f.city.indexOf(j.city)===-1) return false;
+    if(f.field.length && f.field.indexOf(j.field)===-1) return false;
+    if(f.source.length && f.source.indexOf(srcType(j))===-1) return false;
+    if(j.pm<f.pay[0]) return false;
+    if(f.pay[1]<PAYMAX && j.pm>f.pay[1]) return false;
+    if(j.match<f.match[0]||j.match>f.match[1]) return false;
+    if(j.mins>f.fresh*60) return false;
+    if(j.cgpa>f.cgpaMin) return false;
+    if(f.eligibleOnly && j.has<j.need.length) return false;
+    if(f.closingOnly && !j.closing) return false;
+    return true;
+  });
+  var s=f.sort;
+  out.sort(function(a,b){ return s==="match"?b.match-a.match : s==="pay"?b.pm-a.pm : a.mins-b.mins });
+  return out;
+}
+
+/* ── filters, collapsed until you open one ───────────── */
+function chips(name,list,sel,small){
+  return '<div class="opts">'+list.map(function(o){
+    return '<button class="opt'+(small?" sm":"")+'" data-multi="'+name+'" data-val="'+esc(o)+'" aria-pressed="'+(sel.indexOf(o)>-1?"true":"false")+'">'+esc(o)+'</button>';
+  }).join("")+'</div>';
+}
+function group(id,label,count,inner){
+  var open=!!state.open[id];
+  return '<div class="fgroup">'+
+    '<button class="fhead" data-group="'+id+'" aria-expanded="'+open+'">'+label+
+    (count?'<span class="cnt">'+count+'</span>':'')+'<span class="chev">›</span></button>'+
+    '<div class="fbody'+(open?" on":"")+'">'+inner+'</div></div>';
+}
+function renderFilters(){
+  var f=state.f;
+  var payOn=(f.pay[0]>0||f.pay[1]<PAYMAX)?1:0;
+  var matchOn=(f.match[0]>0||f.match[1]<100)?1:0;
+  var flags=(f.eligibleOnly?1:0)+(f.closingOnly?1:0);
+  $("filters").innerHTML=
+    group("kind","Type",f.kind.length,chips("kind",KINDS,f.kind))+
+    group("mode","Work mode",f.mode.length,chips("mode",MODES,f.mode))+
+    group("field","Field",f.field.length,chips("field",FIELDS,f.field,true))+
+    group("city","City",f.city.length,chips("city",CITIES,f.city,true))+
+    group("source","Where it came from",f.source.length,chips("source",SOURCES,f.source,true))+
+    group("pay","Pay",payOn,rangeHTML({name:"pay",min:0,max:PAYMAX,step:5,value:f.pay,fmt:"pay",label:"Pay"}))+
+    group("match","Match score",matchOn,rangeHTML({name:"match",min:0,max:100,step:5,value:f.match,fmt:"pct",label:"Match"}))+
+    group("fresh","Posted within",f.fresh<FRESHMAX?1:0,singleHTML({name:"fresh",min:1,max:FRESHMAX,step:1,value:f.fresh,fmt:"hrs",label:"Posted within"}))+
+    group("cgpaMin","Minimum CGPA they ask for",f.cgpaMin<10?1:0,
+      '<span class="k">Hide anything that asks for more than this</span>'+
+      singleHTML({name:"cgpaMin",min:5,max:10,step:.5,value:f.cgpaMin,fmt:"cgpa",label:"Minimum CGPA they ask for"}))+
+    group("flags","More",flags,
+      '<div class="toggle"><span class="lbl">Only what I fully qualify for</span><button class="switch" data-flag="eligibleOnly" aria-pressed="'+f.eligibleOnly+'"><i></i></button></div>'+
+      '<div class="toggle"><span class="lbl">Closing soon only</span><button class="switch" data-flag="closingOnly" aria-pressed="'+f.closingOnly+'"><i></i></button></div>')+
+    '<button class="btn wide" id="clearF" style="margin-top:16px">Clear all filters</button>';
+  wireRanges($("filters"),function(n,v){ state.f[n]=v; renderList(); });
+}
+
+/* ── cards ───────────────────────────────────────────── */
+function logoTile(j,size){
+  var st='background:'+j.brand+(size?';width:'+size+'px;height:'+size+'px;font-size:'+(size/2.4)+'px':'');
+  if(j.logo) return '<span class="logo" style="'+st+'"><img src="'+j.logo+'" alt="'+esc(j.co)+'"></span>';
+  return '<span class="logo" style="'+st+'" aria-hidden="true">'+esc(j.co.charAt(0))+'</span>';
+}
+function saveBtn(j){
+  var on=!!state.saved[j.id];
+  return '<button class="savebtn" data-save="'+j.id+'" aria-pressed="'+on+'" aria-label="Save this job">'+
+    '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'+(on?"Saved":"Save")+'</button>';
+}
+function card(j){
+  var fresh=j.mins<=240;
+  return '<article class="card" data-job="'+j.id+'" aria-selected="'+(state.sel===j.id?"true":"false")+'">'+
+    '<div class="head">'+logoTile(j)+
+      '<div class="t"><div class="role">'+esc(j.role)+'</div>'+
+      '<div class="co">'+esc(j.co)+' · '+esc(j.city)+' · '+esc(j.mode)+'</div></div>'+saveBtn(j)+'</div>'+
+    '<div class="badges">'+
+      (fresh?'<span class="b fresh">NEW · '+ago(j.mins).toUpperCase()+'</span>':'<span class="b">'+ago(j.mins).toUpperCase()+'</span>')+
+      '<span class="b match">'+j.match+'% MATCH</span>'+
+      (j.closing?'<span class="b soon">CLOSING SOON</span>':'')+
+      '<span class="b plain">'+esc(j.kind).toUpperCase()+'</span></div>'+
+    '<div class="facts"><span class="fact">'+esc(j.pay)+'</span><span class="fact">'+esc(j.field)+'</span><span class="fact">Asks CGPA '+j.cgpa+'</span></div>'+
+    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on '+esc(j.src)+'</div>'+
+    '<div class="actions">'+
+      '<button class="btn grow" data-detail="'+j.id+'">Details</button>'+
+      '<button class="btn primary grow" data-apply="'+j.id+'">Apply on career page<span class="out">↗</span></button>'+
+    '</div></article>';
+}
+function renderList(){
+  var box=$("list");
+  if(state.loading){ box.innerHTML='<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4); return; }
+  var list=visible();
+  $("count").textContent=list.length+(list.length===1?" job":" jobs");
+  $("sort").innerHTML=[["fresh","Freshest"],["match","Best match"],["pay","Highest pay"]].map(function(o){
+    return '<button class="opt sm" data-sort="'+o[0]+'" aria-pressed="'+(state.f.sort===o[0]?"true":"false")+'">'+o[1]+'</button>' }).join("");
+  if(!list.length){
+    box.innerHTML='<div class="empty"><div class="big">Nothing matches that yet.</div>'+
+      '<p><span class="s">We check the sources every few minutes.</span> <span class="s">Loosen a filter and try again.</span></p></div>';
+    return;
+  }
+  var shown=state.paid?list:list.slice(0,8),html=shown.map(card).join("");
+  if(!state.paid&&list.length>shown.length){
+    html+='<div class="empty" style="border-style:solid;box-shadow:var(--shadow)">'+
+      '<div class="big">'+(list.length-shown.length)+' more matches waiting.</div>'+
+      '<p style="margin-bottom:14px"><span class="s">The free preview shows the first eight.</span></p>'+
+      '<button class="btn primary" data-pay="1">See all '+list.length+'</button></div>';
+  }
+  box.innerHTML=html; renderLive();
+}
+function renderLive(){
+  $("freshCount").textContent=DATA.filter(function(j){return j.mins<=240}).length+" fresh matches";
+  $("freshAgo").textContent="· updated "+Math.max(1,Math.round((new Date()-state.refreshedAt)/60000))+" min ago";
+}
+function renderSaved(){
+  $("savedN").textContent=state.savedOrder.length;
+  var list=state.savedOrder.map(function(id){return DATA.filter(function(d){return d.id===id})[0]}).filter(Boolean);
+  $("savedList").innerHTML=list.length?list.map(card).join("")
+    :'<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job and it lands here.</span></p></div>';
+}
+
+/* ── detail ──────────────────────────────────────────── */
+function renderDetail(){
+  var box=$("detail");
+  var shellEl=document.querySelector(".shell");
+  if(shellEl) shellEl.classList.toggle("has-sel",state.sel!==null);
+  if(state.sel===null){
+    box.innerHTML='<div class="pad"><div class="empty"><div class="big">Pick a job.</div><p><span class="s">The full breakdown shows up here.</span></p></div></div>';
+    return;
+  }
+  var j=DATA.filter(function(d){return d.id===state.sel})[0];
+  var checks=j.need.map(function(n,i){
+    var ok=i<j.has;
+    return '<li><span class="m '+(ok?"ok":"no")+'">'+(ok?"✓":"·")+'</span><span>'+esc(n)+'</span></li>' }).join("");
+  box.innerHTML='<div class="pad">'+
+    '<div style="display:flex;gap:13px;align-items:flex-start">'+logoTile(j,54)+
+      '<div><div class="role" style="font-size:21px">'+esc(j.role)+'</div><div class="co">'+esc(j.co)+' · '+esc(j.city)+' · '+esc(j.mode)+'</div></div></div>'+
+    '<div class="badges">'+
+      (j.mins<=240?'<span class="b fresh">NEW · '+ago(j.mins).toUpperCase()+'</span>':'<span class="b">'+ago(j.mins).toUpperCase()+'</span>')+
+      '<span class="b match">'+j.match+'% MATCH</span>'+(j.closing?'<span class="b soon">CLOSING SOON</span>':'')+'</div>'+
+    '<div class="facts"><span class="fact">'+esc(j.pay)+'</span><span class="fact">'+esc(j.kind)+'</span><span class="fact">Asks CGPA '+j.cgpa+'</span></div>'+
+    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on '+esc(j.src)+' · checked '+ago(j.mins)+'</div>'+
+    '<div class="elig"><div class="hd">You match '+j.has+' of '+j.need.length+'</div><ul>'+checks+'</ul></div>'+
+    '<div class="sec-h">What the role is</div>'+
+    '<p><span class="s">'+esc(j.co)+' is hiring for '+esc(j.role)+' in '+esc(j.city)+'.</span> '+
+    '<span class="s">This listing was pulled straight from '+esc(j.src)+'.</span> '+
+    '<span class="s">We checked it '+ago(j.mins)+' and it is still open.</span></p>'+
+    '<div style="display:flex;gap:9px;margin-top:18px">'+saveBtn(j)+
+    '<button class="btn primary grow" data-apply="'+j.id+'">Apply on career page<span class="out">↗</span></button></div></div>';
+}
+
+/* ── referrals ───────────────────────────────────────── */
+function renderRefer(){
+  $("coinNum").textContent=state.coins;
+  $("refJoined").textContent=state.joined;
+  $("linkArea").innerHTML = state.refLink
+    ? '<div class="rlink">'+esc(state.refLink)+'</div><button class="btn primary" id="copyLink" style="margin-top:12px">Copy link</button>'
+    : '<button class="btn primary" id="genLink">Generate my referral link</button>';
+}
+
+/* ── feedback ────────────────────────────────────────── */
+function renderFeedback(){
+  $("fbKind").innerHTML=["Feature request","Feedback","Bug"].map(function(k){
+    return '<button class="opt sm" data-fbkind="'+k+'" aria-pressed="'+(state.fbKind===k)+'">'+k+'</button>' }).join("");
+  var sorted=IDEAS.slice().sort(function(a,b){ return (b.up-b.down)-(a.up-a.down) });
+  $("ideas").innerHTML=sorted.map(function(i){
+    return '<div class="idea"><div class="votes">'+
+      '<button class="vbtn" data-vote="up" data-id="'+i.id+'" aria-pressed="'+(i.v===1)+'" aria-label="Upvote">▲</button>'+
+      '<span class="score">'+(i.up-i.down)+'</span>'+
+      '<button class="vbtn down" data-vote="down" data-id="'+i.id+'" aria-pressed="'+(i.v===-1)+'" aria-label="Downvote">▼</button>'+
+      '</div><div class="body"><h4>'+esc(i.t)+'</h4><p>'+esc(i.d)+'</p>'+
+      '<span class="tagline">'+esc(i.tag)+' · '+i.up+' up · '+i.down+' down</span></div></div>';
+  }).join("");
+}
+
+/* ── profile, deliberately not a copy of the filters ─── */
+function renderProfile(){
+  var p=state.profile,rows=[["Status",p.status||"Not set"]];
+  if(p.status==="Student") rows.push(["College",p.college||"Not set"],["Branch",p.branch||"Not set"],["Your CGPA",FMT.cgpaPlain(p.cgpa)]);
+  else if(p.status) rows.push(["Experience",FMT.yrs(p.exp[0])+" to "+FMT.yrs(p.exp[1])]);
+  rows.push(["Skills",p.skills.length?p.skills.join(", "):"Not set"],
+            ["Resume","Not uploaded"],
+            ["Home city",p.cities.length?p.cities[0]:"Not set"],
+            ["Referral coins",String(state.coins)]);
+  $("pfRows").innerHTML=rows.map(function(r){
+    return '<div class="pf"><div><span class="k">'+r[0]+'</span><div class="v">'+esc(r[1])+'</div></div></div>' }).join("");
+  $("planLabel").textContent=state.paid?"Active":"Free preview";
+  [$("pfUpgrade"),$("pfUpgradeBanner")].forEach(function(btn){
+    if(!btn) return;
+    if(state.paid){
+      btn.textContent="✓ Premium active"; btn.classList.remove("premium"); btn.disabled=true;
+    }else{
+      btn.textContent="★ Get Premium"; btn.classList.add("premium"); btn.disabled=false;
+    }
+  });
+}
+
+/* ── apply, we only open the real page ───────────────── */
+function doApply(id){
+  var j=DATA.filter(function(d){return d.id===id})[0]; if(!j) return;
+  window.open(j.url,"_blank","noopener");
+  toast("Opened "+j.co+" careers in a new tab.");
+  state.seen++;
+  if(!state.paid&&state.seen===3) setTimeout(function(){ $("shPay").classList.add("on") },700);
+}
+
+/* ── onboarding ──────────────────────────────────────── */
+function steps(){
+  var st=[{k:"status"}];
+  if(state.profile.status==="Student") st.push({k:"college"},{k:"branch"},{k:"cgpa"});
+  if(state.profile.status==="Already working") st.push({k:"exp"});
+  st.push({k:"skills"},{k:"fields"},{k:"cities"},{k:"modes"},{k:"pay"});
+  return st;
+}
+function otherChips(key){
+  return (state.profile.other[key]||[]).map(function(v){
+    return '<button class="opt" data-multi="'+key+'" data-val="'+esc(v)+'" aria-pressed="'+(state.profile[key].indexOf(v)>-1)+'">'+esc(v)+'</button>' }).join("")+
+    '<button class="opt" data-other="'+key+'">Other, type it</button><span data-otherbox="'+key+'"></span>';
+}
+function renderOnboard(){
+  var S=steps(),i=Math.min(state.ob.i,S.length-1),k=S[i].k,p=state.profile;
+  function head(q,why){
+    return '<div class="step">Step '+(i+1)+' of '+S.length+'</div>'+
+      '<div class="meter"><i style="width:'+Math.round(i/S.length*100)+'%"></i></div><h2>'+q+'</h2>'+
+      (why?'<div class="why"><span class="s">'+why+'</span></div>':'');
+  }
+  var body="";
+  if(k==="status") body=head("Where are you right now?","We only show jobs live on the company's own site. This just tells us which questions to skip.")+
+    '<div class="pathpick">'+
+      '<button class="path" data-status="Student" aria-pressed="'+(p.status==="Student")+'"><div class="t">I am studying</div><div class="d">We will ask about your college, branch and CGPA.</div></button>'+
+      '<button class="path" data-status="Already working" aria-pressed="'+(p.status==="Already working")+'"><div class="t">I am already working</div><div class="d">We skip college and CGPA and ask about your experience instead.</div></button>'+
+    '</div>';
+  if(k==="college") body=head("Which college are you at?")+
+    '<div class="block"><input type="text" id="obCollege" placeholder="Start typing your college" value="'+esc(p.college)+'"></div>';
+  if(k==="branch"){
+    var br=["Computer Science","Electronics","Mechanical","Civil","Commerce","Design","Economics"];
+    body=head("What are you studying?")+'<div class="block"><div class="opts">'+
+      br.map(function(o){return '<button class="opt" data-pick="branch" data-val="'+o+'" aria-pressed="'+(p.branch===o)+'">'+o+'</button>'}).join("")+
+      (p.other.branch||[]).map(function(v){return '<button class="opt" data-pick="branch" data-val="'+esc(v)+'" aria-pressed="'+(p.branch===v)+'">'+esc(v)+'</button>'}).join("")+
+      '<button class="opt" data-other="branch">Other, type it</button><span data-otherbox="branch"></span></div></div>';
+  }
+  if(k==="cgpa") body=head("What is your CGPA?","Drag it. We hide anything that asks for more than you have.")+
+    '<div class="block">'+singleHTML({name:"cgpa",min:0,max:10,step:.1,value:p.cgpa,fmt:"cgpaPlain",label:"Your CGPA"})+'</div>';
+  if(k==="exp") body=head("How much experience do you have?","Drag both ends to set the range you want roles pitched at.")+
+    '<div class="block">'+rangeHTML({name:"exp",min:0,max:15,step:1,value:p.exp,fmt:"yrs",label:"Experience"})+'</div>';
+  if(k==="skills"){
+    var sk=["Python","JavaScript","SQL","Java","C++","Figma","Excel","React","Machine learning","Content"];
+    body=head("What are you good at?","Pick as many as you like. This feeds your match score.")+
+      '<div class="block"><div class="opts">'+
+      sk.map(function(o){return '<button class="opt" data-multi="skills" data-val="'+o+'" aria-pressed="'+(p.skills.indexOf(o)>-1)+'">'+o+'</button>'}).join("")+
+      otherChips("skills")+'</div></div>';
+  }
+  if(k==="fields") body=head("What kind of work are you after?","Pick as many as you like.")+
+    '<div class="block"><div class="opts">'+
+      FIELDS.map(function(o){return '<button class="opt" data-multi="fields" data-val="'+o+'" aria-pressed="'+(p.fields.indexOf(o)>-1)+'">'+o+'</button>'}).join("")+
+      otherChips("fields")+'</div></div>'+
+    '<div class="block"><span class="k">Type of role</span><div class="opts">'+
+      KINDS.map(function(o){return '<button class="opt" data-multi="kinds" data-val="'+o+'" aria-pressed="'+(p.kinds.indexOf(o)>-1)+'">'+o+'</button>'}).join("")+'</div></div>';
+  if(k==="cities") body=head("Where do you want to work?","Pick as many as you like.")+
+    '<div class="block"><div class="opts">'+
+      CITIES.map(function(o){return '<button class="opt" data-multi="cities" data-val="'+o+'" aria-pressed="'+(p.cities.indexOf(o)>-1)+'">'+o+'</button>'}).join("")+
+      otherChips("cities")+'</div></div>';
+  if(k==="modes") body=head("How do you want to work?")+
+    '<div class="block"><div class="opts">'+
+      MODES.map(function(o){return '<button class="opt" data-multi="modes" data-val="'+o+'" aria-pressed="'+(p.modes.indexOf(o)>-1)+'">'+o+'</button>'}).join("")+'</div></div>';
+  if(k==="pay") body=head("What are you willing to accept?","Drag both ends. Push the right handle all the way for no upper limit.")+
+    '<div class="block">'+rangeHTML({name:"pay",min:0,max:PAYMAX,step:5,value:p.pay,fmt:"pay",label:"Pay"})+'</div>';
+
+  body+='<div class="foot">'+(i>0?'<button class="btn" id="obBack">Back</button>':'')+
+    '<button class="btn primary" id="obNext">'+(i===S.length-1?"Show my jobs":"Next")+'</button>'+
+    (i>0?'<button class="skip" id="obSkip">Skip this</button>':'')+'</div>';
+  $("obBody").innerHTML=body;
+  wireRanges($("obBody"),function(n,v){ state.profile[n]=v });
+}
+function obNext(){
+  var S=steps(),k=S[Math.min(state.ob.i,S.length-1)].k;
+  if(k==="status"&&!state.profile.status){ toast("Pick one so we know what to ask."); return; }
+  if(k==="college") state.profile.college=($("obCollege").value||"").trim();
+  if(state.ob.i<S.length-1){ state.ob.i++; renderOnboard(); return; }
+  finishOnboard();
+}
+function finishOnboard(){
+  var p=state.profile,f=state.f;
+  f.field=p.fields.filter(function(x){return FIELDS.indexOf(x)>-1});
+  f.city=p.cities.filter(function(x){return CITIES.indexOf(x)>-1});
+  f.mode=p.modes.slice(); f.kind=p.kinds.slice(); f.pay=p.pay.slice();
+  if(p.status==="Student") f.cgpaMin=Math.max(5,Math.min(10,Math.round(p.cgpa*2)/2));
+  state.open={kind:true,field:true};
+  $("obWrap").classList.remove("on");
+  renderFilters(); load();
+  toast("Set. Here is what actually fits you.");
+}
+
+function load(){
+  state.loading=true; renderList();
+  setTimeout(function(){ state.loading=false; state.refreshedAt=new Date(); renderList(); renderDetail(); },800);
+}
+function go(s){
+  state.screen=s;
+  ["feed","saved","refer","feedback","profile"].forEach(function(x){ $("s-"+x).classList.toggle("on",x===s) });
+  Array.prototype.forEach.call($("tabs").children,function(b){ b.setAttribute("aria-current",b.dataset.go===s?"true":"false") });
+  $("liveStrip").style.display = s==="feed"?"flex":"none";
+  if(s==="saved") renderSaved();
+  if(s==="refer") renderRefer();
+  if(s==="feedback") renderFeedback();
+  if(s==="profile") renderProfile();
+  window.scrollTo(0,0);
+}
+
+/* ── events ──────────────────────────────────────────── */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b){
+    var c=e.target.closest(".card");
+    if(c&&state.screen==="feed"){ state.sel=+c.dataset.job; renderList(); renderDetail(); }
+    return;
+  }
+  if(b.dataset.go) return go(b.dataset.go);
+  if(b.dataset.group){ var g=b.dataset.group; state.open[g]=!state.open[g]; renderFilters(); return; }
+  if(b.dataset.sort){ state.f.sort=b.dataset.sort; renderList(); return; }
+  if(b.dataset.save){
+    var sid=+b.dataset.save;
+    if(state.saved[sid]){ delete state.saved[sid]; state.savedOrder=state.savedOrder.filter(function(x){return x!==sid}); toast("Removed from saved"); }
+    else { state.saved[sid]=true; state.savedOrder.unshift(sid); toast("Saved"); }
+    $("savedN").textContent=state.savedOrder.length;
+    renderList(); renderDetail(); if(state.screen==="saved") renderSaved();
+    return;
+  }
+  if(b.dataset.detail){ state.sel=+b.dataset.detail; if(state.screen!=="feed") go("feed"); renderList(); renderDetail(); return; }
+  if(b.dataset.apply) return doApply(+b.dataset.apply);
+  if(b.dataset.pay){ $("shPay").classList.add("on"); return; }
+  if(b.dataset.close){ $(b.dataset.close).classList.remove("on"); return; }
+  if(b.dataset.status){ state.profile.status=b.dataset.status; renderOnboard(); return; }
+  if(b.dataset.pick){ state.profile[b.dataset.pick]=b.dataset.val; renderOnboard(); return; }
+  if(b.dataset.multi){
+    var key=b.dataset.multi,val=b.dataset.val,inOb=$("obWrap").classList.contains("on");
+    var arr=inOb?state.profile[key]:state.f[key],ix=arr.indexOf(val);
+    if(ix>-1) arr.splice(ix,1); else arr.push(val);
+    if(inOb) renderOnboard(); else { renderFilters(); renderList(); }
+    return;
+  }
+  if(b.dataset.other){
+    var ok=b.dataset.other,box=document.querySelector('[data-otherbox="'+ok+'"]');
+    box.innerHTML='<input type="text" id="otherIn" placeholder="Type it and press enter" style="border:2.5px solid var(--line);background:var(--surface);padding:7px 11px;font-weight:700;width:210px">';
+    var inp=$("otherIn"); inp.focus();
+    inp.addEventListener("keydown",function(ev){
+      if(ev.key!=="Enter") return;
+      var v=(inp.value||"").trim(); if(!v) return;
+      state.profile.other[ok]=(state.profile.other[ok]||[]).concat([v]);
+      if(ok==="branch") state.profile.branch=v; else state.profile[ok].push(v);
+      renderOnboard();
+    });
+    return;
+  }
+  if(b.dataset.flag){ state.f[b.dataset.flag]=!state.f[b.dataset.flag]; renderFilters(); renderList(); return; }
+  if(b.dataset.fbkind){ state.fbKind=b.dataset.fbkind; renderFeedback(); return; }
+  if(b.dataset.vote){
+    var vid=+b.dataset.id,dir=b.dataset.vote==="up"?1:-1;
+    var it=IDEAS.filter(function(x){return x.id===vid})[0];
+    if(it.v===dir){ if(dir===1) it.up--; else it.down--; it.v=0; }
+    else{
+      if(it.v===1) it.up--;
+      if(it.v===-1) it.down--;
+      if(dir===1) it.up++; else it.down++;
+      it.v=dir;
+    }
+    renderFeedback(); return;
+  }
+
+  switch(b.id){
+    case "obNext": obNext(); break;
+    case "obBack": state.ob.i=Math.max(0,state.ob.i-1); renderOnboard(); break;
+    case "obSkip": var S=steps(); if(state.ob.i<S.length-1){state.ob.i++;renderOnboard()}else finishOnboard(); break;
+    case "clearF":
+      state.f={kind:[],mode:[],city:[],field:[],source:[],pay:[0,PAYMAX],match:[0,100],
+               fresh:FRESHMAX,cgpaMin:10,eligibleOnly:false,closingOnly:false,sort:"fresh"};
+      renderFilters(); renderList(); break;
+    case "refreshBtn": load(); setTimeout(function(){toast("Checked every source. Nothing newer than what you see.")},850); break;
+    case "themeBtn": toggleTheme(); break;
+    case "payGo": state.paid=true; $("shPay").classList.remove("on"); renderList(); if(state.screen==="profile") renderProfile(); toast("You are in. Every listing, the minute it lands."); break;
+    case "pfUpgrade": case "pfUpgradeBanner": $("shPay").classList.add("on"); break;
+    case "pfReset": state.ob.i=0; $("obWrap").classList.add("on"); renderOnboard(); break;
+    case "genLink":
+      state.refLink="https://potentiallyemployed.com/r/"+Math.random().toString(36).slice(2,8).toUpperCase();
+      renderRefer(); toast("Link ready. Drop it in your GCs."); break;
+    case "copyLink":
+      if(navigator.clipboard) navigator.clipboard.writeText(state.refLink);
+      toast("Copied"); break;
+    case "fbSend":
+      var txt=($("fbText").value||"").trim();
+      if(!txt){ toast("Type something first."); return; }
+      IDEAS.unshift({id:Date.now(),t:txt.split(/[.!?]/)[0].slice(0,70),d:txt,tag:state.fbKind,up:1,down:0,v:1});
+      $("fbText").value=""; renderFeedback(); toast("Posted. Others can vote on it now."); break;
+  }
+});
+$("q").addEventListener("input",function(){ state.q=this.value; renderList(); });
+$("shPay").addEventListener("click",function(e){ if(e.target===this) this.classList.remove("on") });
+
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute("data-theme");
+  if(!cur) cur=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+  var next=cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  document.querySelector('meta[name=theme-color]').setAttribute("content",next==="dark"?"#14110F":"#FFF9EC");
+}
+
+renderFilters(); renderDetail(); renderOnboard(); renderList(); renderFeedback();
+setInterval(renderLive,30000);
+})();
+</script>
+</body>
+</html>
