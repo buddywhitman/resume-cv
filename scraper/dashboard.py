@@ -24,7 +24,7 @@ from sector_adapters import (
     get_all_supported_domains,
 )
 from suitability_scorer import score_job_match, extract_resume_skills
-from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user, verify_clerk_session_token
+from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user, verify_clerk_session_token, verify_clerk_webhook
 from db_schema import JOBS_FULL_SCHEMA_SQL
 
 # Configure logging
@@ -518,8 +518,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         try:
             content_length = int(self.headers.get("Content-Length", 0))
             if content_length > 0:
-                body = self.rfile.read(content_length).decode("utf-8")
-                return json.loads(body)
+                raw = self.rfile.read(content_length)
+                self._raw_body = raw  # stashed for callers that need exact bytes (e.g. webhook signature checks)
+                return json.loads(raw.decode("utf-8"))
         except Exception as e:
             log.error(f"Error parsing JSON body: {e}")
         return {}
@@ -1136,6 +1137,63 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 else:
                     self.send_json({"error": "Database unavailable"}, 500)
             except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 7. Clerk Billing Webhook — the only thing that keeps users.is_pro/plan_tier in
+        # sync with what a user actually paid for in Clerk. Without this, upgrading in
+        # Clerk's checkout has zero effect on the platform (real bug, real money).
+        elif path == "/api/webhooks/clerk":
+            evt = verify_clerk_webhook(getattr(self, "_raw_body", b""), self.headers)
+            if evt is None:
+                self.send_json({"error": "Verification failed"}, 400)
+                return
+            try:
+                evt_type = evt.get("type", "")
+                data = evt.get("data", {})
+                if evt_type in ("subscription.created", "subscription.updated", "subscription.active"):
+                    payer = data.get("payer") or {}
+                    clerk_id = payer.get("user_id")
+                    items = data.get("items") or []
+                    plan_slug = items[0].get("plan", {}).get("slug") if items else None
+                    # Org (B2B) subscriptions aren't modeled in `users` yet — no orgs table
+                    # exists to hold them. Skip rather than guess; add when B2B billing ships.
+                    if clerk_id and plan_slug:
+                        is_pro = plan_slug not in ("free_user", "free")
+                        if db_pool:
+                            conn = db_pool.getconn()
+                            with conn.cursor() as cur:
+                                cur.execute(
+                                    """
+                                    INSERT INTO users (clerk_id, email, name, is_pro, plan_tier)
+                                    VALUES (%s, %s, 'User', %s, %s)
+                                    ON CONFLICT (clerk_id) DO UPDATE SET is_pro = EXCLUDED.is_pro, plan_tier = EXCLUDED.plan_tier;
+                                    """,
+                                    (clerk_id, payer.get("email", "dev@local"), is_pro, plan_slug)
+                                )
+                                conn.commit()
+                            db_pool.putconn(conn)
+                            log.info(f"Clerk webhook: {clerk_id} -> plan_tier={plan_slug} is_pro={is_pro}")
+                elif evt_type == "subscriptionItem.canceled":
+                    # Item events carry the item itself, not the parent subscription — no
+                    # items[] array here, payer/plan are top-level fields on `data`.
+                    payer = data.get("payer") or {}
+                    clerk_id = payer.get("user_id")
+                    if clerk_id and db_pool:
+                        conn = db_pool.getconn()
+                        with conn.cursor() as cur:
+                            cur.execute(
+                                "UPDATE users SET is_pro = FALSE, plan_tier = 'free' WHERE clerk_id = %s;",
+                                (clerk_id,)
+                            )
+                            conn.commit()
+                        db_pool.putconn(conn)
+                        log.info(f"Clerk webhook: {clerk_id} -> canceled, downgraded to free")
+                # Other events (pastDue, payment attempts, trial-ending, etc.) aren't acted
+                # on yet — add a branch here when a concrete behavior is needed for one.
+                self.send_json({"success": True})
+            except Exception as e:
+                log.error(f"Error in /api/webhooks/clerk: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 

@@ -207,7 +207,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
 .filters-toggle-btn{display:none}
-@media (max-width:700px){
+/* 700px used to be the hamburger cutoff, but .tabs's own flex-wrap let the 5 tab
+   buttons wrap onto a second line at tablet widths (700-900px) while .nav kept a
+   fixed height — the wrapped row spilled out below the header's bottom border.
+   900px matches the .shell/.filters tablet breakpoint already used above, so tabs
+   collapse into the hamburger before they run out of room instead of after. */
+@media (max-width:900px){
   .nav{position:relative}
   .hamburger-btn{display:grid}
   .tabs{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;padding:12px 16px;z-index:60;box-shadow:var(--sh-lg)}
@@ -218,7 +223,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   /* Filters default to collapsed on mobile/tablet so they never sit between the user
      and the job list — open on demand instead of always taking up (and, pre-fix,
      overlaying) the top of the screen. */
-  .filters-toggle-btn{display:block;margin:16px 22px 0}
+  /* width:100% (from .btn.wide) plus nonzero side margins overflows the container by
+     exactly the margin amount — the classic CSS gotcha where width:100% doesn't know
+     to subtract margins. That's why the right gutter used to vanish (button ran past
+     the viewport edge) while the left gutter looked fine: calc() makes the width
+     margin-aware instead of fighting it. */
+  .filters-toggle-btn{display:block;margin:16px 22px 0;width:calc(100% - 44px)}
   .filters{display:none}
   .filters.open{display:block}
 }
@@ -616,6 +626,11 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <button class="tab" data-go="refer" aria-current="false">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false">Feedback</button>
         <button class="tab" data-go="profile" aria-current="false">Profile</button>
+        <!-- Account controls live inside #tabs (not after .searchwrap) so the hamburger's
+             open/close toggle on #tabs collapses them together with nav on narrow
+             viewports instead of leaving them stranded in the header row. -->
+        <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
+        <div id="clerk-user-button" style="margin-left:8px;"></div>
       </nav>
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs">
@@ -623,8 +638,6 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
       </div>
-      <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
-      <div id="clerk-user-button" style="margin-left:8px;"></div>
     </div>
   </header>
 
@@ -730,16 +743,11 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   <div class="panel">
     <div class="sec-h" style="font-size:26px">Get the fresh ones first.</div>
     <p class="sub"><span class="s">You have seen what the engine indexes.</span> <span class="s">This unlocks all 92,000+ roles, instant Telegram alerts, and Cold DM hiring contacts.</span></p>
-    <div class="plan">
-      <div class="price">₹200<span class="per" style="font-size:14px;color:var(--muted);font-weight:400"> / month</span></div>
-      <ul>
-        <li><span class="m">✓</span>Every listing, minutes after it goes live on ATS</li>
-        <li><span class="m">✓</span>Alerts the second a match appears</li>
-        <li><span class="m">✓</span>Unlimited saves and full 92,000+ feed access</li>
-        <li><span class="m">✓</span>Cancel any time, no questions asked</li>
-      </ul>
-    </div>
-    <button class="btn premium wide" id="payGo" style="margin-top:16px">★ Get Premium</button>
+    <!-- Clerk's own PricingTable — real plans/prices from the Clerk Dashboard, and
+         picking one opens Clerk's in-app checkout drawer directly. This replaces a
+         hardcoded "Get Premium" button that opened the generic account-settings modal
+         (Clerk.openUserProfile) instead of going straight to checkout. -->
+    <div id="clerk-pricing-table" style="margin-top:16px"></div>
     <button class="btn wide" data-close="shPay" style="margin-top:10px">Maybe later</button>
   </div>
 </div>
@@ -783,7 +791,7 @@ var state = {
   f: {
     kind: [], mode: [], city: [], field: [], source: [],
     match: [0, 100], fresh: FRESHMAX,
-    eligibleOnly: false, sort: "fresh"
+    eligibleOnly: false, sort: "match"
   },
   profile: {
     status: "Student", college: "", branch: "", exp: [0, 3],
@@ -1502,17 +1510,6 @@ document.addEventListener("click", function(e){
       break;
     case "themeBtn":
       toggleTheme(); break;
-    case "payGo":
-      if (window.Clerk && Clerk.openUserProfile) {
-        Clerk.openUserProfile({ initialPage: 'billing' });
-      } else {
-        state.paid = true;
-        $("shPay").classList.remove("on");
-        renderList();
-        if (state.screen === "profile") renderProfile();
-        toast("Premium active. Unlimited live search enabled.");
-      }
-      break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
       $("shPay").classList.add("on"); break;
@@ -1609,8 +1606,18 @@ window.addEventListener('load', async function(){
         var userBtnDiv = $("clerk-user-button");
         if (userBtnDiv) Clerk.mountUserButton(userBtnDiv);
 
+        var pricingDiv = $("clerk-pricing-table");
+        if (pricingDiv) Clerk.mountPricingTable(pricingDiv);
+
+        // Only show the org switcher for users who actually belong to an organization —
+        // mounting it unconditionally gave every individual user a second, redundant
+        // profile-picture button most never asked for. Users without an org can still
+        // create one from inside the UserButton's "Manage account" modal (Clerk's
+        // UserProfile component includes an Organizations section automatically when
+        // Organizations are enabled for the instance) — no separate entry point needed.
+        var hasOrgs = !!(Clerk.user && Clerk.user.organizationMemberships && Clerk.user.organizationMemberships.length > 0);
         var orgSwitcherDiv = $("clerk-org-switcher");
-        if (orgSwitcherDiv) {
+        if (orgSwitcherDiv && hasOrgs) {
           orgSwitcherDiv.style.display = "block";
           Clerk.mountOrganizationSwitcher(orgSwitcherDiv);
         }

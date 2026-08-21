@@ -168,6 +168,16 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   anyone who found the URL. No hardcoded password fallback: an unset `ADMIN_PASSWORD` generates and logs a
   random one per process start instead of reusing a committed default. `/api/dev/bypass-pro` (grants `is_pro`
   to any clerk_id, no verification at all) 404s unless `ENABLE_DEV_BYPASS` is on.
+- **`POST /api/webhooks/clerk`** (see ADR 009) is the only thing that syncs Clerk Billing upgrades/downgrades
+  into Postgres `users.is_pro`/`plan_tier` — without it, checking out in Clerk has zero effect on the platform.
+  Gated by `security_engine.verify_clerk_webhook()`, a stdlib (no `svix` package) HMAC-SHA256 implementation of
+  Svix's signature scheme, checked against `CLERK_WEBHOOK_SIGNING_SECRET`. `dashboard.py.parse_body_json()`
+  stashes the exact raw request bytes on `self._raw_body` for this route, since Svix signs those bytes
+  verbatim — a re-serialized `json.dumps(json.loads(...))` body would fail verification. Register the endpoint
+  in Clerk Dashboard → Webhooks (subscribed to `subscription.created/updated/active`,
+  `subscriptionItem.canceled`) and set `CLERK_WEBHOOK_SIGNING_SECRET` in the deployment `.env` — neither step
+  can be done from this repo. Org (B2B) subscriptions aren't synced yet; no `organizations` table exists to
+  hold them.
 - `/admin` and the B2B org shell (`view-org`) expose PE-market-intelligence views (hiring velocity,
   tech-investment signals, top in-demand skills, ATS market share) — see ADR 007 and ADR 008 (007's
   `/api/admin/competitors`/`/api/admin/tech-investments` were never actually built under those paths; the real
@@ -191,9 +201,18 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   visually overlaid the job list on mobile. Fixed by moving all three `.shell`/`.filters`/`.detail`
   `@media` overrides to *after* their base rules (see the comment block above them in the CSS). If you add a
   new responsive override for an existing base rule, it must go after that base rule in the file, not before.
-- Mobile nav is a real hamburger menu now (`#navHamburger` toggles `#tabs.open`, ≤700px), and the filters
-  sidebar is collapsed by default on mobile/tablet behind `#filtersToggleBtn` (≤900px, matches the `.shell`
-  breakpoint) instead of always being expanded and pushing the list far down the page.
+- Mobile/tablet nav is a real hamburger menu now (`#navHamburger` toggles `#tabs.open`, ≤900px — widened from
+  700px because `.tabs`'s own `flex-wrap` let tab buttons wrap onto a second line at tablet widths while
+  `.nav` kept a fixed height, spilling the wrapped row out below the header border), and the filters sidebar
+  is collapsed by default on mobile/tablet behind `#filtersToggleBtn` (≤900px, same breakpoint) instead of
+  always being expanded and pushing the list far down the page. The Clerk org-switcher/user-button divs are
+  DOM children of `#tabs` (not siblings after `.searchwrap`) so they collapse into the hamburger for free. The
+  org-switcher itself only mounts when `Clerk.user.organizationMemberships.length > 0` — mounting it
+  unconditionally gave every individual user a second, redundant profile-picture button; users without an org
+  can still create one from the `UserButton`'s "Manage account" modal (Clerk adds an Organizations section
+  there automatically once Organizations are enabled). The upgrade sheet (`#shPay`) mounts Clerk's own
+  `PricingTable` (`Clerk.mountPricingTable`) instead of a hardcoded price card + a button that opened the
+  generic account-settings modal — picking a plan opens Clerk's checkout drawer directly.
 - `?e2e_bypass=1` (checked first thing in the `window.addEventListener('load', ...)` handler) skips Clerk
   entirely and shows the app shell under the `dev_admin` identity — same fallback identity `/api/jobs` and
   friends already default to for any unauthenticated caller, so this doesn't widen what's actually reachable,

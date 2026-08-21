@@ -76,6 +76,46 @@ def verify_clerk_session_token(token: Optional[str]) -> Optional[Dict[str, Any]]
         log.info(f"Clerk session token rejected: {e}")
         return None
 
+CLERK_WEBHOOK_SIGNING_SECRET = os.getenv("CLERK_WEBHOOK_SIGNING_SECRET", "")
+
+
+def verify_clerk_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    """Verifies a Clerk (Svix) webhook signature and returns the parsed event dict, or
+    None if unset/missing/malformed/expired/forged. Svix spec: HMAC-SHA256 over
+    "{svix-id}.{svix-timestamp}.{raw_body}" with the base64 portion of the whsec_
+    secret, checked against any of the space-separated "v1,<sig>" values in
+    svix-signature. No svix package needed — this is ~15 lines of stdlib hmac/base64.
+    Real webhook bodies must be verified against the exact raw bytes Clerk signed, not
+    a round-tripped json.dumps(json.loads(...)) reserialization, so callers must pass
+    the untouched request body."""
+    import hmac
+    import base64
+    if not CLERK_WEBHOOK_SIGNING_SECRET:
+        log.warning("CLERK_WEBHOOK_SIGNING_SECRET not set — rejecting webhook")
+        return None
+    svix_id = headers.get("svix-id")
+    svix_timestamp = headers.get("svix-timestamp")
+    svix_signature = headers.get("svix-signature")
+    if not (svix_id and svix_timestamp and svix_signature):
+        return None
+    try:
+        if abs(time.time() - int(svix_timestamp)) > 300:  # 5-minute replay tolerance
+            log.info("Clerk webhook rejected: timestamp outside tolerance")
+            return None
+        secret_bytes = base64.b64decode(CLERK_WEBHOOK_SIGNING_SECRET.split("_", 1)[1])
+        signed_content = f"{svix_id}.{svix_timestamp}.{raw_body.decode('utf-8')}".encode("utf-8")
+        expected = base64.b64encode(hmac.new(secret_bytes, signed_content, hashlib.sha256).digest()).decode()
+        for part in svix_signature.split():
+            _, _, sig = part.partition(",")
+            if sig and hmac.compare_digest(sig, expected):
+                return json.loads(raw_body)
+        log.info("Clerk webhook rejected: signature mismatch")
+        return None
+    except Exception as e:
+        log.info(f"Clerk webhook rejected: {e}")
+        return None
+
+
 PRICING_MATRIX = {
     "tier1_us_eu": {
         "pro": {"monthly": 19, "annual": 149, "currency": "USD"},
