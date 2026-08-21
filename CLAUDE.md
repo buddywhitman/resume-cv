@@ -50,24 +50,26 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger
 # Needs a reachable Postgres (DATABASE_URL / .env):
 python tests/test_multi_domain_ingestion.py           # plain script, not unittest — no assertions, just prints
 python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
+python -m unittest tests.test_auth_security            # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
 python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
 ```
 
 Deployment (`deploy.ps1` from repo root) runs the fast unittest suites, then `scp`s the files
-dashboard.py actually imports (`dashboard.py`, `dashboard_template.html`, `hierarchical_tagger.py`,
-`suitability_scorer.py`, `sector_adapters.py`, `security_engine.py`, `scraper.py`) to the edge
-node and `docker cp`s them into the running `job-scraper-dashboard` container (hot-swap, no
-rebuild) — keep that file list in sync with `dashboard.py`'s own imports or a deploy silently
-ships a stale copy of one of them. Defaults to `192.168.1.200` (LAN — the only one reachable
-from outside the home network right now; the Tailscale IP in `docs/deployment/edge_node.md`
-requires the caller's own machine to be on the tailnet). Docker/Compose files are in
-`scraper/deployment/`.
+dashboard.py and scraper.py actually import (`dashboard.py`, `dashboard_template.html`,
+`hierarchical_tagger.py`, `suitability_scorer.py`, `sector_adapters.py`, `security_engine.py`,
+`scraper.py`, `db_schema.py`) to the edge node and `docker cp`s them into the running
+`job-scraper-dashboard` container (hot-swap, no rebuild) — keep that file list in sync with
+those two files' own imports or a deploy either ships a stale copy of one of them or crashes on
+import for a missing one (this exact thing happened with `db_schema.py` once already). Defaults
+to `192.168.1.200` (LAN — the only one reachable from outside the home network right now; the
+Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine to be on the
+tailnet). Docker/Compose files are in `scraper/deployment/`.
 
 ### CI/CD (`.github/workflows/scraper-ci.yml`)
 - `test` job (GitHub-hosted `ubuntu-latest`, triggers on any push/PR touching `scraper/**`):
@@ -102,13 +104,18 @@ requires the caller's own machine to be on the tailnet). Docker/Compose files ar
 
 ### Classification (no LLMs — everything is regex-based)
 - `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
-  `law_policy`, `design_media`, `consulting`, `operations`, `business`, ...) via keyword-pattern matchers, and
-  exposes per-domain eligibility adapters (`TechAdapter`, `FinanceQuantAdapter`, etc.) used to accept/reject
-  roles for a given sector.
+  `law_policy`, `design_media`, `consulting`, `operations`, `business` — its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
+  8 total) via keyword-pattern matchers, and exposes per-domain eligibility adapters used to accept/reject
+  roles for a given sector. This is also what the dashboard's domain filter dropdown is limited to.
 - `hierarchical_tagger.py` is the fuller progressive parameterizer: extracts YOE, grad batch year, work
   arrangement (remote/hybrid/on-site), market/location scope, visa sponsorship (H1B), and tech-stack keywords.
-  Its domain/experience-level regexes largely mirror `sector_adapters.py` — when tuning classification, check
-  both files.
+  Its `PRIMARY_DOMAINS` **imports the same 8 domain matchers from `sector_adapters.DOMAIN_MATCHERS`** (they used
+  to be an independently hand-copied set that had already drifted — edit the pattern in `sector_adapters.py`
+  and both benefit) plus two extra domains sector_adapters deliberately doesn't classify
+  (`hardware_engineering`, `hr_people` — no UI filter bucket exists for them). Its `MARKET_SCOPES` (6 coarse
+  buckets: india/us/uk/sg/eu/global_remote) is a genuinely different, coarser thing from
+  `sector_adapters.classify_market_location_scope`'s ~35-country granularity — not consolidated, since they
+  serve different granularity needs and merging would silently change either's output values.
 - `suitability_scorer.py` does zero-cost TF-IDF + cosine-similarity matching between a parsed résumé and a job
   posting to produce a 0–100 suitability score. **Not stored in the DB** — computed per-request in
   `dashboard.py` against the logged-in user's profile, so scores are always per-user and never stale/shared.
@@ -121,9 +128,14 @@ requires the caller's own machine to be on the tailnet). Docker/Compose files ar
   listing. Floor is now 5 (just enough to avoid a nonsensical negative percentage after stacked penalties);
   an empty profile now reads as neutral (~50), not falsely confident (80). Don't reintroduce a floor "to make
   scores look nicer" — a low score being visibly low is the point.
-- `skill_syncer.py` makes the tech-stack dictionary self-improving: it fuzzy-clusters free-text skills users
-  enter in onboarding (Levenshtein/`fuzzywuzzy`, e.g. `tensorrt` / `tensor-rt` / `tensoRT`) and promotes
-  recurring variants into the shared skill dictionary instead of leaving them as one-off typos.
+- `skill_syncer.py` makes the tech-stack dictionary self-improving: it queries real custom skills from
+  `user_preferences.skills`, fuzzy-clusters typos/variants against `SKILL_DICTIONARY` (`rapidfuzz` —
+  `fuzzywuzzy` was unmaintained, swapped for a maintained drop-in), and persists newly-promoted canonical
+  skills to `scraper/dynamic_skills.json`, which `suitability_scorer.py` loads at import time as an extra
+  `SKILL_DICTIONARY["custom"]` category. Not wired to run automatically anywhere — it's a manually-run
+  maintenance script like `audit_targets_coverage.py`, invoked via `python skill_syncer.py`.
+  `dynamic_skills.json` is mounted as a docker volume (`scraper/deployment/docker-compose.yml`) so promoted
+  skills survive redeploys instead of resetting to `[]` every time.
 
 ### Dashboard (`dashboard.py` + `dashboard_template.html`)
 - `dashboard.py` is a single-file `http.server.BaseHTTPRequestHandler` app (`DashboardHandler`), no web
@@ -141,8 +153,25 @@ requires the caller's own machine to be on the tailnet). Docker/Compose files ar
   incidental UI state like saved-job ids and filter panel open/closed, not as the source of truth for profile.)
 - In-memory sliding-window rate limiter (`security_engine.py`): 120 req/min public endpoints, 15 req/min
   sensitive ones (auth, admin, feedback voting).
+- **Auth is real, not just cosmetic** (see ADR 008 for the full writeup — this used to have no server-side
+  verification at all). `DashboardHandler.resolve_clerk_id(claimed_id)` is the gate every identity-sensitive
+  route (`/api/jobs`, `/api/user/profile`, `/api/user/onboarding`) calls: a valid
+  `Authorization: Bearer <clerk session token>` (verified via `security_engine.verify_clerk_session_token` —
+  Clerk's public JWKS, RS256, no secret key needed) always wins; without one, a claimed identity other than
+  the anonymous `dev_admin` is refused unless `ENABLE_DEV_BYPASS` is on. **`ENABLE_DEV_BYPASS` now defaults to
+  `false`** (it used to default to `true`, silently granting `is_pro=True` to every user in any deployment
+  that never explicitly set it — set it explicitly in local `.env`/CI, never in a real deployment). The
+  frontend's `authFetch()` helper in `dashboard_template.html` attaches `Clerk.session.getToken()` to every
+  call to those routes.
+- `/admin`, `GET /api/admin/users`, and `POST /api/admin/manage-user` require HTTP Basic Auth
+  (`DashboardHandler.require_admin_auth()`) against `ADMIN_EMAIL`/`ADMIN_PASSWORD` — previously wide open to
+  anyone who found the URL. No hardcoded password fallback: an unset `ADMIN_PASSWORD` generates and logs a
+  random one per process start instead of reusing a committed default. `/api/dev/bypass-pro` (grants `is_pro`
+  to any clerk_id, no verification at all) 404s unless `ENABLE_DEV_BYPASS` is on.
 - `/admin` and the B2B org shell (`view-org`) expose PE-market-intelligence views (hiring velocity,
-  tech-investment signals) — see ADR 007.
+  tech-investment signals, top in-demand skills, ATS market share) — see ADR 007 and ADR 008 (007's
+  `/api/admin/competitors`/`/api/admin/tech-investments` were never actually built under those paths; the real
+  implementation is the single `/api/org/hiring-intel` endpoint).
 - Card-tile and header-wordmark markup both used to share a `.logo` CSS class with conflicting rules (a
   46×46px fixed-size tile rule clobbered the header wordmark). The job-card avatar tile is `.co-tile`; `.logo`
   is the header wordmark only (`.emp-box` = the stylized "E" mark, `.emp-text` = "mployed"). Keep that split —
@@ -155,6 +184,16 @@ requires the caller's own machine to be on the tailnet). Docker/Compose files ar
   permanent 0×0 box and **no filter has ever actually been usable in production**. If the sidebar ever goes
   visually blank/zero-size again, check for an id collision like this one before anything else — it's an
   easy one to reintroduce by accident (e.g. copy-pasting a `group(...)` block near the landing page).
+- **CSS cascade order matters here in a way that already caused a real bug twice.** The `@media (max-width:
+  900px){.filters{position:static;...}}` override used to sit *above* the base `.filters{position:sticky;...}`
+  rule in the file — same selector specificity, so source order decides, and the base rule (coming later)
+  always won regardless of viewport width. The filters sidebar stayed permanently `position:sticky` and
+  visually overlaid the job list on mobile. Fixed by moving all three `.shell`/`.filters`/`.detail`
+  `@media` overrides to *after* their base rules (see the comment block above them in the CSS). If you add a
+  new responsive override for an existing base rule, it must go after that base rule in the file, not before.
+- Mobile nav is a real hamburger menu now (`#navHamburger` toggles `#tabs.open`, ≤700px), and the filters
+  sidebar is collapsed by default on mobile/tablet behind `#filtersToggleBtn` (≤900px, matches the `.shell`
+  breakpoint) instead of always being expanded and pushing the list far down the page.
 - `?e2e_bypass=1` (checked first thing in the `window.addEventListener('load', ...)` handler) skips Clerk
   entirely and shows the app shell under the `dev_admin` identity — same fallback identity `/api/jobs` and
   friends already default to for any unauthenticated caller, so this doesn't widen what's actually reachable,
@@ -175,9 +214,15 @@ requires the caller's own machine to be on the tailnet). Docker/Compose files ar
   run fresh on every request against the cached-or-fresh scored list — those are cheap, no need to cache them.
 
 ### Database (Postgres)
-- `jobs` table: `id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`, `job_id`, `posted_at`,
-  `scraped_at`, `reviewed`, `applied`, `role_type`, `is_active`, `last_seen_at`, `industry_domain`, `yoe_min`,
-  `grad_year`, `tech_stack`. No `suitability_score` column (see above).
+- `jobs` table shape lives in **`db_schema.py`** (`JOBS_TABLE_SQL`/`JOBS_TABLE_MIGRATIONS_SQL`/
+  `JOBS_INDEXES_SQL`/`JOBS_FULL_SCHEMA_SQL`), imported by both `scraper.py`'s `DB.__init__` and `dashboard.py`'s
+  `init_db_schema()` — these used to be two independently hand-copied `CREATE TABLE`/`ALTER TABLE` blocks that
+  had already drifted (different types/defaults for the same columns; whichever process started first against
+  a fresh DB silently won the actual shape). Edit `db_schema.py`, not either caller, when the `jobs` table
+  needs a new column. Columns: `id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`,
+  `job_id`, `posted_at`, `scraped_at`, `reviewed`, `applied`, `notes`, `role_type`, `is_active`, `last_seen_at`,
+  `industry_domain`, `yoe_min`, `grad_year`, `tech_stack`, `education_req`, `clearance_req`, `employment_type`,
+  `certifications`. No `suitability_score` column (see above).
 - Also `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users`,
   `feedback_ideas`.
 - Local dev: `postgresql://admin:admin@localhost/job_alerts`. Edge-node: Tailscale `100.109.10.43`
@@ -214,6 +259,15 @@ modes, kinds) straight into the feed's hard filters (`state.f`), so completing o
 the feed to an exact-match AND of every axis — hiding roles the user was genuinely eligible for over one
 non-matching filter (often a misclassified `field`/`city`). Preferences now only feed the server-side match
 score; filtering the visible list stays opt-in via the filter panel.
+
+`/api/org/hiring-intel` (the B2B PE-intelligence view) used to ship a hardcoded `avg_time_to_fill_days: 4.2`
+and permanently-empty `top_in_demand_skills`/`ats_market_share` — same "fabricated metadata" problem as the
+job cards, just on the B2B side. All three are now real: `avg_time_to_fill_days` is a genuine average of
+`(last_seen_at - scraped_at)` over roles that actually went inactive in the last 90 days (`null`, not a fake
+number, when there isn't enough closed-posting data yet); `top_in_demand_skills` aggregates the real
+`tech_stack[]` column; `ats_market_share` joins live `jobs.target_id` counts against `targets.json`'s
+per-target `ats` field via the new `get_target_ats()` (module-level `target_ats` dict, loaded alongside the
+existing `target_tracks`).
 
 ### Auxiliary scripts
 `referral_finder.py` / `referral_dorking.py` / `referral_autofill.py` — find and prefill employee-referral

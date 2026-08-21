@@ -5,6 +5,8 @@ import json
 import time
 import logging
 import hashlib
+import secrets
+import base64
 import urllib.parse
 import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -22,7 +24,8 @@ from sector_adapters import (
     get_all_supported_domains,
 )
 from suitability_scorer import score_job_match, extract_resume_skills
-from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user
+from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user, verify_clerk_session_token
+from db_schema import JOBS_FULL_SCHEMA_SQL
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -35,26 +38,45 @@ TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DASHBOARD_HTML_FILE = SCRAPER_DIR / "dashboard_template.html"
 
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
-ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "true").lower() in ("true", "1", "yes")
+# Secure by default: dev/paywall-bypass must be explicitly opted into, never assumed.
+# This used to default to "true", which meant every user got is_pro=True in any
+# deployment that never set this var — a real, silent monetization bug, not a hardening
+# nitpick. Local dev / CI must now set ENABLE_DEV_BYPASS=true explicitly.
+ENABLE_DEV_BYPASS = os.getenv("ENABLE_DEV_BYPASS", "false").lower() in ("true", "1", "yes")
 
 POSTHOG_API_KEY = os.getenv("POSTHOG_API_KEY", "phc_mock_dev_key")
 POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "MarketIntel2026!Pro")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
+if not ADMIN_PASSWORD:
+    # No hardcoded fallback password — a known default checked into source is a
+    # standing vulnerability. Generate one per-process-start and log it once instead;
+    # set ADMIN_PASSWORD explicitly for a stable password across restarts.
+    ADMIN_PASSWORD = secrets.token_urlsafe(18)
+    log.warning(
+        "ADMIN_PASSWORD not set — generated a one-time admin password for this run: %s "
+        "(set ADMIN_PASSWORD in the environment for a stable password across restarts)",
+        ADMIN_PASSWORD,
+    )
 ADMIN_PASSWORD_HASH = hashlib.sha256(ADMIN_PASSWORD.encode("utf-8")).hexdigest()
 
 target_tracks = {}
+target_ats = {}
 if TARGETS_FILE.exists():
     try:
         targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
         for t in targets:
             target_tracks[t["id"].lower()] = t.get("track", [])
+            target_ats[t["id"].lower()] = t.get("ats", "custom")
     except Exception as e:
         log.error(f"Failed to read targets.json: {e}")
 
 def get_job_tracks(target_id: str) -> list[str]:
     return target_tracks.get(target_id.lower(), [])
+
+def get_target_ats(target_id: str) -> str:
+    return target_ats.get((target_id or "").lower(), "custom")
 
 # High-Performance In-Memory Query Cache with TTL
 RESPONSE_CACHE = {}
@@ -94,51 +116,11 @@ def init_db_schema():
     try:
         conn = db_pool.getconn()
         with conn.cursor() as cur:
+            # jobs table shape is shared with scraper.py via db_schema.py — see that
+            # file's docstring for why (this and scraper.py's copy had already drifted:
+            # different types/defaults for the same columns, whichever ran first won).
+            cur.execute(JOBS_FULL_SCHEMA_SQL)
             cur.execute("""
-                CREATE TABLE IF NOT EXISTS jobs (
-                    id SERIAL PRIMARY KEY,
-                    fingerprint TEXT UNIQUE NOT NULL,
-                    target_id TEXT NOT NULL,
-                    company TEXT NOT NULL,
-                    title TEXT NOT NULL,
-                    url TEXT NOT NULL,
-                    location TEXT,
-                    job_id TEXT,
-                    posted_at TEXT,
-                    scraped_at TIMESTAMPTZ DEFAULT NOW(),
-                    reviewed BOOLEAN DEFAULT FALSE,
-                    applied BOOLEAN DEFAULT FALSE,
-                    role_type TEXT DEFAULT 'internship',
-                    is_active BOOLEAN DEFAULT TRUE,
-                    last_seen_at TIMESTAMPTZ DEFAULT NOW(),
-                    industry_domain TEXT DEFAULT 'tech',
-                    yoe_min INTEGER DEFAULT 0,
-                    grad_year INTEGER,
-                    tech_stack TEXT[],
-                    education_req VARCHAR(50) DEFAULT 'bachelors',
-                    clearance_req VARCHAR(50) DEFAULT 'none',
-                    employment_type VARCHAR(50) DEFAULT 'full-time',
-                    certifications JSONB DEFAULT '[]'::jsonb
-                );
-
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS role_type TEXT DEFAULT 'internship';
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW();
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS industry_domain TEXT DEFAULT 'tech';
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS yoe_min INTEGER DEFAULT 0;
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_year INTEGER;
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tech_stack TEXT[];
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req VARCHAR(50) DEFAULT 'bachelors';
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req VARCHAR(50) DEFAULT 'none';
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
-                ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
-
-                -- High Performance Composite & B-Tree Indexes
-                CREATE INDEX IF NOT EXISTS idx_jobs_active_scraped ON jobs (is_active, scraped_at DESC);
-                CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
-                CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
-                CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
-
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
                     clerk_id TEXT UNIQUE NOT NULL,
@@ -421,6 +403,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return forwarded.split(",")[0].strip()
         return self.client_address[0]
 
+    def resolve_clerk_id(self, claimed_id: str) -> str:
+        """Returns the clerk_id this request is actually allowed to act as.
+
+        A valid `Authorization: Bearer <clerk session token>` always wins — its
+        cryptographically verified `sub` claim is used, regardless of what `claimed_id`
+        says. Without one, `claimed_id` is only trusted when it's the anonymous/guest
+        identity ("dev_admin") or when ENABLE_DEV_BYPASS is on (local dev / CI, which
+        exercise the API as arbitrary test users without a real Clerk session). In a
+        real deployment (ENABLE_DEV_BYPASS off) an unverified claim of a specific user's
+        identity is refused — that used to be exactly how one user could read another
+        user's profile, résumé-matched jobs, or is_pro status by just knowing/guessing
+        their clerk_id."""
+        auth_header = self.headers.get("Authorization", "")
+        token = auth_header[7:] if auth_header.startswith("Bearer ") else None
+        verified = verify_clerk_session_token(token) if token else None
+        if verified and verified.get("sub"):
+            return verified["sub"]
+        if not claimed_id or claimed_id == "dev_admin" or ENABLE_DEV_BYPASS:
+            return claimed_id or "dev_admin"
+        return "dev_admin"
+
+    def require_admin_auth(self) -> bool:
+        """HTTP Basic Auth against ADMIN_EMAIL/ADMIN_PASSWORD_HASH, for /admin and
+        /api/admin/*. Sends a 401 + WWW-Authenticate challenge and returns False if the
+        request isn't authenticated — callers must return immediately when this is False."""
+        auth_header = self.headers.get("Authorization", "")
+        if auth_header.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(auth_header[6:]).decode("utf-8")
+                email, _, password = decoded.partition(":")
+                if email == ADMIN_EMAIL and hashlib.sha256(password.encode("utf-8")).hexdigest() == ADMIN_PASSWORD_HASH:
+                    return True
+            except Exception:
+                pass
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="Admin"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return False
+
     def supports_gzip(self) -> bool:
         accept_encoding = self.headers.get("Accept-Encoding", "")
         return "gzip" in accept_encoding.lower()
@@ -525,6 +547,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 2. Admin Market Intelligence Portal UI
         elif path == "/admin":
+            if not self.require_admin_auth():
+                return
             self.send_html(ADMIN_PORTAL_HTML)
             return
 
@@ -579,7 +603,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 5. User Profile & Preferences API
         elif path == "/api/user/profile":
-            clerk_id = query.get("clerk_id", ["dev_admin"])[0]
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             try:
                 user_info = {
                     "clerk_id": clerk_id,
@@ -644,7 +668,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             location_scope = query.get("location_scope", ["all"])[0].lower()
             domain_filter = query.get("domain", ["all"])[0].lower()
             sort_by = query.get("sort_by", ["fresh"])[0].lower()
-            user_clerk_id = query.get("clerk_id", ["dev_admin"])[0]
+            user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
 
             is_pro_access = ENABLE_DEV_BYPASS
@@ -742,13 +766,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/org/hiring-intel":
             org_id = query.get("org_id", ["org_default"])[0]
             try:
+                # Every field here is either a direct count/aggregate over real scraped
+                # rows, or explicitly omitted (null) when there isn't enough data to
+                # compute it honestly — no hardcoded placeholder numbers or permanently
+                # empty collections dressed up as live stats.
                 intel_data = {
                     "org_id": org_id,
                     "active_seats": 1,
                     "candidate_pool_size": 0,
+                    "distinct_companies": 0,
                     "sector_velocity": {},
                     "top_in_demand_skills": [],
-                    "avg_time_to_fill_days": 4.2,
+                    "avg_time_to_fill_days": None,
                     "ats_market_share": {},
                     "experience_spread": {},
                     "role_types": {}
@@ -759,6 +788,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
                         intel_data["candidate_pool_size"] = cur.fetchone()[0]
 
+                        cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
+                        intel_data["distinct_companies"] = cur.fetchone()[0]
+
                         cur.execute("""
                         SELECT COALESCE(industry_domain, 'unclassified'), COUNT(*) as cnt
                         FROM jobs GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
@@ -767,8 +799,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             intel_data["sector_velocity"][row[0]] = f"{row[1]} active roles"
 
                         cur.execute("""
-                        SELECT 
-                            CASE 
+                        SELECT
+                            CASE
                                 WHEN yoe_min = 0 OR yoe_min IS NULL THEN 'Entry (0-1 YOE)'
                                 WHEN yoe_min BETWEEN 1 AND 2 THEN 'Junior (1-2 YOE)'
                                 WHEN yoe_min BETWEEN 3 AND 5 THEN 'Mid (3-5 YOE)'
@@ -783,6 +815,45 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         FROM jobs GROUP BY role_type ORDER BY cnt DESC;
                         """)
                         intel_data["role_types"] = {row[0]: row[1] for row in cur.fetchall()}
+
+                        # Top in-demand skills: unnest the real tech_stack[] column
+                        # across active postings and count occurrences.
+                        cur.execute("""
+                        SELECT skill, COUNT(*) as cnt FROM (
+                            SELECT unnest(tech_stack) as skill FROM jobs
+                            WHERE is_active = TRUE AND tech_stack IS NOT NULL
+                        ) s
+                        GROUP BY skill ORDER BY cnt DESC LIMIT 10;
+                        """)
+                        intel_data["top_in_demand_skills"] = [{"skill": row[0], "count": row[1]} for row in cur.fetchall()]
+
+                        # Avg time-to-fill: real proxy from actual scrape timestamps — how
+                        # long a posting stayed active (first seen -> went inactive) for
+                        # roles that have actually closed in the last 90 days. Not "how
+                        # long until someone was hired" (we don't scrape that), but a
+                        # genuine measurement, not a made-up constant. Null if we don't
+                        # have enough closed postings yet to say anything meaningful.
+                        cur.execute("""
+                        SELECT AVG(EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0)
+                        FROM jobs
+                        WHERE is_active = FALSE AND last_seen_at > NOW() - INTERVAL '90 days'
+                          AND last_seen_at > scraped_at;
+                        """)
+                        avg_ttf = cur.fetchone()[0]
+                        intel_data["avg_time_to_fill_days"] = round(float(avg_ttf), 1) if avg_ttf is not None else None
+
+                        # ATS market share: targets.json is the only place scrape method
+                        # (Greenhouse/Lever/Ashby/...) lives — join it in Python since it's
+                        # not persisted per-row in the jobs table.
+                        cur.execute("""
+                        SELECT target_id, COUNT(*) as cnt FROM jobs
+                        WHERE is_active = TRUE GROUP BY target_id;
+                        """)
+                        ats_counts: dict[str, int] = {}
+                        for t_id, cnt in cur.fetchall():
+                            ats = get_target_ats(t_id)
+                            ats_counts[ats] = ats_counts.get(ats, 0) + cnt
+                        intel_data["ats_market_share"] = dict(sorted(ats_counts.items(), key=lambda kv: -kv[1])[:8])
 
                     db_pool.putconn(conn)
                 self.send_json(intel_data)
@@ -804,6 +875,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 11. Admin: Registered Users List (backs the /admin portal's user table)
         elif path == "/api/admin/users":
+            if not self.require_admin_auth():
+                return
             try:
                 conn = db_pool.getconn() if db_pool else None
                 if conn:
@@ -840,7 +913,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 1. Onboarding Completion API
         if path == "/api/user/onboarding":
-            clerk_id = body.get("clerk_id", "dev_admin")
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             status_val = body.get("status", "Student")
             college = body.get("college", "")
             branch = body.get("branch", "")
@@ -926,7 +999,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 2. User Profile Sync API
         elif path == "/api/user/profile":
-            clerk_id = body.get("clerk_id", "dev_admin")
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             email = body.get("email", "dev@local")
             name = body.get("name", "Developer Admin")
             resume_text = body.get("resume_text", "")
@@ -1023,6 +1096,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 5. Dev Bypass Pro
         elif path == "/api/dev/bypass-pro":
+            # This grants is_pro to any clerk_id with no verification at all — that's the
+            # point in dev/CI, but must not be reachable in a real deployment.
+            if not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Not found"}, 404)
+                return
             clerk_id = body.get("clerk_id", "dev_admin")
             enable = body.get("enable", True)
             try:
@@ -1042,6 +1120,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 6. Admin: Manage User (suspend/unsuspend/warn/tier/appeal/delete — see security_engine.admin_manage_user)
         elif path == "/api/admin/manage-user":
+            if not self.require_admin_auth():
+                return
             action = body.get("action", "")
             target_user_id = body.get("user_id")
             if not action or not target_user_id:

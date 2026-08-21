@@ -1,21 +1,23 @@
 import re
 from typing import Dict, Any, List, Tuple
 
+from sector_adapters import DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS
+
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
 # ---------------------------------------------------------------------------
 
+# The 8 domains shared with sector_adapters.py's DOMAIN_MATCHERS come from there — this
+# used to be an independent hand-copied set of the same 8 regexes that had already
+# drifted (sector_adapters' "tech" pattern recognized asic/rtl/digital-verification
+# roles that this file's copy didn't). This file additionally classifies two domains
+# sector_adapters deliberately doesn't (hardware_engineering, hr_people — the dashboard's
+# domain filter UI only offers sector_adapters.SECTOR_DOMAINS' 8 buckets, so those two
+# would have nowhere to filter to there), layered on top of the shared ones.
 PRIMARY_DOMAINS = {
-    "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker|hedge\s+fund|finance|financial|accounting|accountant|audit|auditor|tax|treasury|controller|banking|banker|risk|underwriter|credit|actuary)\b", re.I),
-    "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|medical|pharma|pharmaceutical|biotech|drug\s+discovery|biostatistician|microbiology|chemistry|chemist|biologist|laboratory|lab\s+technician|regulatory\s+affairs|healthcare)\b", re.I),
-    "law_policy": re.compile(r"\b(legal|paralegal|law|public\s+policy|legislative|regulatory|compliance|counsel|patent|attorney|litigation|contracts|privacy|ethics)\b", re.I),
-    "design_media": re.compile(r"\b(ui/ux|ux|product\s+design|visual\s+design|graphic\s+design|motion\s+design|animator|copywriter|video\s+producer|3d\s+artist|designer|creative|content|brand|art\s+director)\b", re.I),
-    "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.I),
-    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance)\b", re.I),
-    "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.I),
-    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|it\s+support)\b", re.I),
+    **_SHARED_DOMAIN_MATCHERS,
     "hardware_engineering": re.compile(r"\b(hardware|electrical|mechanical|mechatronics|aerospace|civil|structural|industrial|materials|chemical|petroleum)\b", re.I),
-    "hr_people": re.compile(r"\b(hr|human\s+resources|recruiter|talent\s+acquisition|people\s+ops|training|learning\s+and\s+development)\b", re.I)
+    "hr_people": re.compile(r"\b(hr|human\s+resources|recruiter|talent\s+acquisition|people\s+ops|training|learning\s+and\s+development)\b", re.I),
 }
 
 EXP_LEVELS = {

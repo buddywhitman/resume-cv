@@ -14,12 +14,13 @@ $Files = @(
     "suitability_scorer.py",
     "sector_adapters.py",
     "security_engine.py",
-    "scraper.py"
+    "scraper.py",
+    "db_schema.py"
 )
 
 if (-not $SkipTests) {
     Write-Host "Running local test suite..." -ForegroundColor Cyan
-    python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization
+    python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization scraper.tests.test_hierarchical_tagger
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Tests failed. Deployment aborted." -ForegroundColor Red
         exit 1

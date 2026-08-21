@@ -1,5 +1,7 @@
 import re
+import json
 import math
+from pathlib import Path
 from typing import List, Dict, Set, Tuple
 
 # Comprehensive Tech & Multi-Domain Skill Dictionary for Matching
@@ -11,6 +13,16 @@ SKILL_DICTIONARY: Dict[str, List[str]] = {
     "business_product": ["product management", "jira", "agile", "scrum", "roadmap", "market research", "go-to-market", "kpis", "analytics", "consulting", "growth", "strategy", "operations", "sales", "crm", "marketing", "seo", "sem", "content strategy"],
     "core_engineering": ["cad", "solidworks", "matlab", "ansys", "autocad", "embedded", "iot", "robotics", "plc", "scada", "circuits", "vlsi", "fpga", "hdl"]
 }
+
+# skill_syncer.py promotes recurring user-typed skills that aren't in the dictionary
+# above into this file, so matching actually improves from real usage over time instead
+# of the dictionary being frozen at whatever was hand-written here.
+_DYNAMIC_SKILLS_FILE = Path(__file__).parent / "dynamic_skills.json"
+if _DYNAMIC_SKILLS_FILE.exists():
+    try:
+        SKILL_DICTIONARY["custom"] = json.loads(_DYNAMIC_SKILLS_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        pass
 
 STOP_WORDS = {"and", "the", "for", "with", "from", "that", "this", "are", "can", "was", "has", "have", "you", "too", "once", "will", "our", "all"}
 

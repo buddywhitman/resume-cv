@@ -2,17 +2,79 @@ import os
 import re
 import json
 import time
+import datetime
 import hashlib
-import psycopg2
+import urllib.request
 import logging
+import psycopg2
 from typing import Dict, Any, Tuple, Optional, List
+
+try:
+    import jwt as _pyjwt
+    from jwt import PyJWKClient as _PyJWKClient
+except ImportError:  # pragma: no cover - only missing if requirements.txt wasn't installed
+    _pyjwt = None
+    _PyJWKClient = None
 
 log = logging.getLogger("job_scraper.security")
 
 FIRST_WORLD_COUNTRIES = {"US", "CA", "GB", "DE", "FR", "AU", "JP", "CH", "NL", "SE", "NO", "DK", "SG", "IE", "NZ", "AT", "BE", "FI"}
 
 # LAUNCH WEEK PROMO PRICING CONSTANTS (1-Week Limited Time Offer)
-LAUNCH_PROMO_END_TIME = time.time() + (7 * 86400)  # 7 Days from now
+# Anchored to a fixed calendar date (LAUNCH_WEEK_START, default below), not "7 days from
+# whenever this process happened to start" — that used to make the promo silently reset
+# to a fresh 7 days on every deploy restart, i.e. it never actually ended.
+_LAUNCH_WEEK_START_STR = os.getenv("LAUNCH_WEEK_START", "2026-08-21")
+try:
+    _launch_week_start = datetime.datetime.strptime(_LAUNCH_WEEK_START_STR, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+except ValueError:
+    log.warning(f"Invalid LAUNCH_WEEK_START={_LAUNCH_WEEK_START_STR!r}, falling back to now")
+    _launch_week_start = datetime.datetime.now(datetime.timezone.utc)
+LAUNCH_PROMO_END_TIME = _launch_week_start.timestamp() + (7 * 86400)
+
+
+# ---------------------------------------------------------------------------
+# CLERK SESSION TOKEN VERIFICATION
+# ---------------------------------------------------------------------------
+# Clerk session tokens are RS256-signed JWTs; the verification key is Clerk's *public*
+# JWKS (no secret key needed — this is standard JWT asymmetric verification, the same
+# thing every "verify this token server-side" integration does). The frontend API
+# domain below must match the publishable key baked into dashboard_template.html
+# (pk_test_<base64>, which decodes to "<this domain>$").
+CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "exciting-blowfish-77.clerk.accounts.dev")
+_CLERK_JWKS_URL = f"https://{CLERK_FRONTEND_API}/.well-known/jwks.json"
+_jwks_client = None
+
+
+def _get_jwks_client():
+    global _jwks_client
+    if _jwks_client is None and _PyJWKClient is not None:
+        _jwks_client = _PyJWKClient(_CLERK_JWKS_URL, cache_keys=True, lifespan=3600)
+    return _jwks_client
+
+
+def verify_clerk_session_token(token: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Verifies a Clerk session JWT and returns its claims, or None if the token is
+    missing, malformed, expired, or fails signature verification. claims['sub'] is the
+    real, unforgeable Clerk user id — callers must use that, never a client-supplied
+    clerk_id, for anything that reads or writes a specific user's data."""
+    if not token or _pyjwt is None:
+        return None
+    try:
+        client = _get_jwks_client()
+        if client is None:
+            return None
+        signing_key = client.get_signing_key_from_jwt(token)
+        return _pyjwt.decode(
+            token,
+            signing_key.key,
+            algorithms=["RS256"],
+            issuer=f"https://{CLERK_FRONTEND_API}",
+            options={"require": ["exp", "iat", "sub"]},
+        )
+    except Exception as e:
+        log.info(f"Clerk session token rejected: {e}")
+        return None
 
 PRICING_MATRIX = {
     "tier1_us_eu": {

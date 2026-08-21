@@ -5,6 +5,7 @@ that no longer exist, so none of it actually verified anything. Uses ?e2e_bypass
 the authenticated app shell without a real Clerk sign-in (see dashboard_template.html).
 """
 import asyncio
+import os
 import subprocess
 import sys
 import time
@@ -14,6 +15,8 @@ from playwright.async_api import async_playwright
 PORT = 8098
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
+ADMIN_EMAIL = "e2e-admin@test.local"
+ADMIN_PASSWORD = "e2e-test-password"
 
 
 async def test_full_ui_e2e():
@@ -21,13 +24,21 @@ async def test_full_ui_e2e():
     print("RUNNING COMPREHENSIVE E2E BROWSER UI/UX SCREEN & FLOW AUDIT")
     print("=" * 75)
 
-    proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
+    env = os.environ.copy()
+    env["ADMIN_EMAIL"] = ADMIN_EMAIL
+    env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
+    proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
     time.sleep(3.0)
 
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
-            page = await browser.new_page(viewport={"width": 1440, "height": 900})
+            # http_credentials cover /admin's HTTP Basic Auth challenge; harmless for
+            # every other route (they don't check the Authorization header for "Basic ").
+            page = await browser.new_page(
+                viewport={"width": 1440, "height": 900},
+                http_credentials={"username": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
+            )
 
             # 1. Landing page (unauthenticated)
             await page.goto(BASE_URL, wait_until="networkidle")
@@ -98,6 +109,33 @@ async def test_full_ui_e2e():
             await page.wait_for_selector("#users-table-container", timeout=10000)
             container_text = await page.locator("#users-table-container").inner_text()
             print(f"  [OK] Admin portal loaded: '{admin_title}' (users table: {container_text[:60]!r})")
+
+            # 8. Mobile viewport: filters must not overlay the job list, and the nav must
+            # collapse into a hamburger menu instead of overflowing. This is exactly the
+            # bug class that shipped once already (a CSS cascade-order mistake put the
+            # #filters/#appFilters override before the rule it was meant to override, so
+            # the sidebar stayed permanently sticky and covered the list on narrow screens).
+            await page.set_viewport_size({"width": 390, "height": 844})
+            await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
+            await page.wait_for_selector(".card[data-job]", timeout=15000)
+
+            assert not await page.locator("#tabs").is_visible(), "Nav tabs should be hidden behind the hamburger on mobile"
+            assert await page.locator("#navHamburger").is_visible(), "Hamburger button should be visible on mobile"
+            await page.click("#navHamburger")
+            assert await page.locator("#tabs").is_visible(), "Hamburger click should reveal the nav tabs"
+            print("  [OK] Mobile hamburger menu opens the nav tabs.")
+            await page.click("#navHamburger")  # close it again — it overlaps content below while open
+
+            assert not await page.locator("#appFilters").is_visible(), "Filters should be collapsed by default on mobile"
+            filters_toggle = page.locator("#filtersToggleBtn")
+            assert await filters_toggle.is_visible()
+            await filters_toggle.click()
+            assert await page.locator("#appFilters").is_visible(), "Filters toggle should reveal the filter panel"
+            filters_box = await page.locator("#appFilters").bounding_box()
+            list_box = await page.locator("#list").bounding_box()
+            assert filters_box["y"] + filters_box["height"] <= list_box["y"] + 5, \
+                "Filters panel must sit above the job list, not overlay it"
+            print("  [OK] Mobile filters panel opens above the job list, doesn't overlay it.")
 
             await browser.close()
             print("\n" + "=" * 75)

@@ -98,13 +98,17 @@ class TestComprehensiveE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(res.get("success"))
 
-        # Fetch personalized jobs
+        # Fetch personalized jobs, sorted by match — without sort_by=match, jobs[0] is
+        # just the freshest-scraped listing, not the best fit, and asserting a match-
+        # score floor on "whatever happened to be freshest" is testing the wrong thing
+        # (it only ever passed before because the old score floor guaranteed every job
+        # scored >=45 regardless of actual fit).
         user_prefs_enc = urllib.parse.quote(json.dumps(profile_payload))
-        feed, status, _ = self.get_json(f"/api/jobs?clerk_id=user_cs_grad_2026&user_prefs={user_prefs_enc}")
+        feed, status, _ = self.get_json(f"/api/jobs?clerk_id=user_cs_grad_2026&user_prefs={user_prefs_enc}&sort_by=match")
         self.assertEqual(status, 200)
         jobs = feed.get("jobs", [])
         self.assertGreater(len(jobs), 0)
-        
+
         # Verify relevant top matches
         top_job = jobs[0]
         self.assertGreaterEqual(top_job["match"], 45)

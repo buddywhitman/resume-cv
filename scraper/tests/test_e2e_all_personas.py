@@ -4,6 +4,7 @@ import urllib.parse
 import json
 import sys
 import time
+import base64
 import subprocess
 import os
 from pathlib import Path
@@ -11,6 +12,10 @@ from pathlib import Path
 PORT = 8092
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
+ADMIN_EMAIL = "e2e-admin@test.local"
+ADMIN_PASSWORD = "e2e-test-password"
+ADMIN_AUTH_HEADER = "Basic " + base64.b64encode(f"{ADMIN_EMAIL}:{ADMIN_PASSWORD}".encode()).decode()
+
 
 class TestE2EAllUserPersonas(unittest.TestCase):
     @classmethod
@@ -20,7 +25,10 @@ class TestE2EAllUserPersonas(unittest.TestCase):
         # in CLAUDE.md), and a relative path silently resolves wrong from the latter,
         # leaving every test in this file failing with a bare "connection refused" that
         # doesn't point at the actual cause.
-        cls.server_proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
+        env = os.environ.copy()
+        env["ADMIN_EMAIL"] = ADMIN_EMAIL
+        env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
+        cls.server_proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
         time.sleep(2.5)
 
     @classmethod
@@ -85,29 +93,38 @@ class TestE2EAllUserPersonas(unittest.TestCase):
 
     def test_persona_4_admin_system_operator(self):
         """User Story 4: Admin Operator managing users, warnings, tier upgrades, appeals, & deletions."""
-        # 1. Fetch Users List
-        u_req = urllib.request.urlopen(f"{BASE_URL}/api/admin/users")
-        u_res = json.loads(u_req.read().decode())
+        # 1. Fetch Users List (requires HTTP Basic Auth — /admin and /api/admin/* verify
+        # against ADMIN_EMAIL/ADMIN_PASSWORD now, not left wide open to anyone who finds
+        # the URL)
+        u_req = urllib.request.Request(f"{BASE_URL}/api/admin/users", headers={"Authorization": ADMIN_AUTH_HEADER})
+        u_res = json.loads(urllib.request.urlopen(u_req).read().decode())
         self.assertIn("users", u_res)
+
+        # 1b. Without credentials, the same endpoint must refuse.
+        try:
+            urllib.request.urlopen(f"{BASE_URL}/api/admin/users")
+            self.fail("Expected /api/admin/users to require auth")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 401)
 
         if u_res["users"]:
             target_id = u_res["users"][0]["id"]
 
             # 2. Issue Warning
             w_data = json.dumps({"user_id": target_id, "action": "issue_warning", "warning_message": "E2E Test Warning"}).encode()
-            w_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=w_data, headers={"Content-Type": "application/json"})
+            w_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=w_data, headers={"Content-Type": "application/json", "Authorization": ADMIN_AUTH_HEADER})
             w_res = json.loads(urllib.request.urlopen(w_req).read().decode())
             self.assertTrue(w_res["success"])
 
             # 3. Upgrade Tier to Ultimate
             t_data = json.dumps({"user_id": target_id, "action": "update_tier", "plan_tier": "ultimate"}).encode()
-            t_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=t_data, headers={"Content-Type": "application/json"})
+            t_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=t_data, headers={"Content-Type": "application/json", "Authorization": ADMIN_AUTH_HEADER})
             t_res = json.loads(urllib.request.urlopen(t_req).read().decode())
             self.assertTrue(t_res["success"])
 
             # 4. Submit & Resolve Appeal
             app_data = json.dumps({"user_id": target_id, "action": "submit_appeal", "appeal_text": "Shared with laptop"}).encode()
-            app_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=app_data, headers={"Content-Type": "application/json"})
+            app_req = urllib.request.Request(f"{BASE_URL}/api/admin/manage-user", data=app_data, headers={"Content-Type": "application/json", "Authorization": ADMIN_AUTH_HEADER})
             app_res = json.loads(urllib.request.urlopen(app_req).read().decode())
             self.assertTrue(app_res["success"])
 

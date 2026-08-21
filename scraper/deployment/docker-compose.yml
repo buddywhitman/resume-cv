@@ -14,13 +14,30 @@ services:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-both}
       - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30}
+      # Secure-by-default — do not set this to true here. Only for local dev/CI.
+      - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@marketintel.local}
+      # No ADMIN_PASSWORD default here on purpose — leaving it unset makes dashboard.py
+      # generate and log a random one on startup rather than reuse a known committed
+      # value. Set it in the host's real .env for a stable password across restarts.
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-exciting-blowfish-77.clerk.accounts.dev}
     volumes:
       - ../page_hashes.json:/app/page_hashes.json
       # Mount the targets.json to allow auto-resolver updates to persist on host
       - ../targets.json:/app/targets.json
+      # skill_syncer.py's promoted-skills output — persist across restarts/redeploys
+      # instead of resetting to empty every time the container image is rebuilt.
+      - ../dynamic_skills.json:/app/dynamic_skills.json
     network_mode: "host" # Allows connecting to host-managed Postgres db easily via localhost
     deploy:
       resources:
         limits:
-          cpus: '0.50'
-          memory: 800M
+          # Edge node is a shared home-lab box (4 vCPU / 7.6GB, ~1GB free / ~3.7GB
+          # reclaimable at last check, a dozen-plus other containers running) — these
+          # aren't "give it everything," they're "enough for real concurrent load
+          # without starving Postgres/everything else on the same host." The old
+          # 0.5 CPU / 800M was sized for a single-user dev box, not production traffic;
+          # revisit again once real usage data exists to size against.
+          cpus: '1.0'
+          memory: 1.5G

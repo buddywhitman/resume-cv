@@ -5,14 +5,6 @@ from typing import Dict, Any, Tuple, List
 # UNIVERSAL OFF-CAMPUS PLUGGABLE SECTOR ADAPTERS ENGINE
 # ---------------------------------------------------------------------------
 
-SENIOR_EXCLUDES = re.compile(
-    r"\b("
-    r"senior|staff|principal|lead|director|manager|vp|vice\s+president|head\s+of|chief|"
-    r"managing\s+director|partner|global\s+head|10\+?\s*years?|8\+?\s*years?|executive"
-    r")\b",
-    re.IGNORECASE,
-)
-
 INTERN_KEYWORDS = re.compile(r"\b(intern|internship|co-op|placement|trainee|apprentice|summer|fellow)\b", re.IGNORECASE)
 FOUNDING_KEYWORDS = re.compile(r"\b(founding)\b", re.IGNORECASE)
 

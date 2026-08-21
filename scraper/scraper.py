@@ -369,28 +369,7 @@ class JobPosting:
 # DATABASE
 # ---------------------------------------------------------------------------
 
-SCHEMA_SQL = """
-CREATE TABLE IF NOT EXISTS jobs (
-    id              SERIAL PRIMARY KEY,
-    fingerprint     TEXT UNIQUE NOT NULL,
-    target_id       TEXT NOT NULL,
-    company         TEXT NOT NULL,
-    title           TEXT NOT NULL,
-    url             TEXT NOT NULL,
-    location        TEXT,
-    job_id          TEXT,
-    posted_at       TEXT,
-    scraped_at      TIMESTAMPTZ DEFAULT NOW(),
-    reviewed        BOOLEAN DEFAULT FALSE,
-    applied         BOOLEAN DEFAULT FALSE,
-    notes           TEXT,
-    role_type       TEXT DEFAULT 'internship'
-);
-
-CREATE INDEX IF NOT EXISTS idx_jobs_scraped_at ON jobs(scraped_at DESC);
-CREATE INDEX IF NOT EXISTS idx_jobs_reviewed ON jobs(reviewed);
-CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);
-"""
+from db_schema import JOBS_FULL_SCHEMA_SQL as SCHEMA_SQL
 
 def normalize_company(name: str) -> str:
     name = name.lower()
@@ -431,19 +410,13 @@ class DB:
         self.conn = psycopg2.connect(dsn)
         self.conn.autocommit = True
         with self.conn.cursor() as cur:
+            # SCHEMA_SQL (db_schema.JOBS_FULL_SCHEMA_SQL) already includes every column
+            # migration below — this used to hand-roll a second, independently-drifted
+            # copy of them (different types/defaults than dashboard.py's, e.g.
+            # education_req TEXT DEFAULT 'high_school' here vs VARCHAR(50) DEFAULT
+            # 'bachelors' there), where whichever process happened to run first silently
+            # won the actual column shape.
             cur.execute(SCHEMA_SQL)
-            # Migration: Ensure role_type, is_active, last_seen_at, and industry_domain exist
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS role_type TEXT DEFAULT 'internship'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ DEFAULT NOW()")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS industry_domain TEXT DEFAULT 'tech'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS yoe_min INT DEFAULT 0")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_year INT")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tech_stack TEXT[] DEFAULT '{}'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req TEXT DEFAULT 'high_school'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req TEXT DEFAULT 'none'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type TEXT DEFAULT 'full-time'")
-            cur.execute("ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications TEXT[] DEFAULT '{}'")
 
     def get_existing_fingerprints(self, target_id: str) -> set[str]:
         """Fetch all existing fingerprints for a specific target_id to allow in-memory dedup."""

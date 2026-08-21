@@ -190,14 +190,38 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
 /* ── App Shell Layout ────────────────────────────────── */
 .shell{display:grid;grid-template-columns:290px minmax(0,560px) minmax(340px,1fr);transition:grid-template-columns .2s ease}
-@media (min-width:1301px){.shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}}
-@media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
-@media (max-width:900px){.shell{grid-template-columns:1fr}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
 .pane{padding:20px}
 .filters{border-right:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
 .detail{border-left:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
 .screen{display:none}
 .screen.on{display:block}
+/* These three MUST come after the base .shell/.filters/.detail rules above — same
+   specificity, so an override placed earlier in the file loses to the base rule that
+   follows it. (This is exactly the bug that made the filters panel stick and overlay
+   the job list on mobile: the max-width:900px override below used to sit above the
+   base .filters rule and silently lost every cascade.) */
+@media (min-width:1301px){.shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}}
+@media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
+
+/* ── Mobile nav (hamburger) & collapsible filters ─────── */
+.hamburger-btn{display:none}
+.filters-toggle-btn{display:none}
+@media (max-width:700px){
+  .nav{position:relative}
+  .hamburger-btn{display:grid}
+  .tabs{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;padding:12px 16px;z-index:60;box-shadow:var(--sh-lg)}
+  .tabs.open{display:flex}
+  .tab{width:100%;text-align:left}
+}
+@media (max-width:900px){
+  /* Filters default to collapsed on mobile/tablet so they never sit between the user
+     and the job list — open on demand instead of always taking up (and, pre-fix,
+     overlaying) the top of the screen. */
+  .filters-toggle-btn{display:block;margin:16px 22px 0}
+  .filters{display:none}
+  .filters.open{display:block}
+}
 
 /* ── Filters & Cards in App ──────────────────────────── */
 .fgroup{border-bottom:2px solid var(--surface-2)}
@@ -551,7 +575,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   <div class="screen on" style="padding: 40px; max-width: 1200px; margin: 0 auto; height: 100vh; overflow-y: auto;">
     <div style="margin-bottom:40px;">
       <h1 style="font-size:32px; letter-spacing:-1px; margin-bottom:8px;">Market Intelligence</h1>
-      <p class="sub" style="font-size:16px;">Real-time macro data aggregated from 97,000+ active roles across 2,500+ firms.</p>
+      <p class="sub" style="font-size:16px;" id="orgKpiSubtitle">Live data aggregated from active roles on the platform.</p>
     </div>
     <div class="grid2" id="orgKpis" style="margin-bottom:40px;">
       <div class="pf"><div><span class="k">Candidate Pool Size</span><div class="v" id="orgKpiPool">-</div></div></div>
@@ -566,6 +590,14 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <div class="sec-h" style="margin-bottom:16px;">Top Sector Velocity</div>
         <div id="orgKpiSector" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
       </div>
+      <div class="card" style="padding:24px;">
+        <div class="sec-h" style="margin-bottom:16px;">Top In-Demand Skills</div>
+        <div id="orgKpiSkills" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+      </div>
+      <div class="card" style="padding:24px;">
+        <div class="sec-h" style="margin-bottom:16px;">ATS Market Share</div>
+        <div id="orgKpiAts" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -575,6 +607,9 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   <header class="site-header">
     <div class="nav" style="padding:0 22px;">
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Space Mono', monospace; letter-spacing: 0;">by Guaq AI</span></a>
+      <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true">Feed</button>
         <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
@@ -602,6 +637,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
   <!-- Screen: Feed -->
   <div class="screen on" id="s-feed">
+    <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters">Filters</button>
     <div class="shell">
       <aside class="pane filters" id="appFilters"></aside>
       <section class="pane">
@@ -759,6 +795,22 @@ var state = {
 };
 
 var $ = function(id){ return document.getElementById(id); };
+// Attaches the real Clerk session token (when signed in) so the server can verify who's
+// actually asking instead of trusting whatever clerk_id a request claims — use this for
+// every fetch that reads or writes data tied to a specific user (jobs feed, profile,
+// onboarding). Falls back to a plain unauthenticated fetch for signed-out/guest browsing.
+async function authFetch(url, opts){
+  opts = opts || {};
+  try {
+    if (window.Clerk && Clerk.session) {
+      var token = await Clerk.session.getToken();
+      if (token) {
+        opts.headers = Object.assign({}, opts.headers, { "Authorization": "Bearer " + token });
+      }
+    }
+  } catch (e) { /* no session — proceed unauthenticated */ }
+  return fetch(url, opts);
+}
 function esc(t){ return String(t||'').replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
 function money(k){ return k >= 100 ? "₹" + (k*12/100).toFixed(1).replace(/\.0$/, "") + " LPA" : "₹" + k + "k / mo"; }
@@ -1056,7 +1108,7 @@ window.editProfileField = function(field) {
       pay: p.pay,
       referred_by_code: p.referred_by_code
     };
-    fetch("/api/user/onboarding", {
+    authFetch("/api/user/onboarding", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     }).then(function(){ toast("Profile updated successfully!"); });
@@ -1235,7 +1287,7 @@ function finishOnboard(){
     referred_by_code: p.referred_by_code
   };
 
-  fetch("/api/user/onboarding", {
+  authFetch("/api/user/onboarding", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -1256,7 +1308,7 @@ function fetchBackendJobs(){
   var clerkId = state.user ? state.user.id : "dev_admin";
   var userPrefsStr = encodeURIComponent(JSON.stringify(state.profile));
 
-  fetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr)
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr)
     .then(function(r){ return r.json(); })
     .then(function(data){
       RAW_JOBS = data.jobs || [];
@@ -1304,6 +1356,9 @@ function go(s){
   Array.prototype.forEach.call($("tabs").children, function(b){
     b.setAttribute("aria-current", b.dataset.go === s ? "true" : "false");
   });
+  // Close the mobile hamburger dropdown on navigation.
+  $("tabs").classList.remove("open");
+  $("navHamburger").setAttribute("aria-expanded", "false");
   $("liveStrip").style.display = s === "feed" ? "flex" : "none";
   if (s === "saved") renderSaved();
   if (s === "refer") renderRefer();
@@ -1429,10 +1484,18 @@ document.addEventListener("click", function(e){
     case "clearF":
       state.f = {
         kind: [], mode: [], city: [], field: [], source: [],
-        pay: [0, PAYMAX], match: [0, 100], fresh: FRESHMAX,
-        cgpaMin: 10, eligibleOnly: false, closingOnly: false, sort: "fresh"
+        match: [0, 100], fresh: FRESHMAX,
+        eligibleOnly: false, sort: state.f.sort
       };
       renderFilters(); renderList(); break;
+    case "navHamburger":
+      var tabsOpen = $("tabs").classList.toggle("open");
+      b.setAttribute("aria-expanded", tabsOpen);
+      break;
+    case "filtersToggleBtn":
+      var filtersOpen = $("appFilters").classList.toggle("open");
+      b.setAttribute("aria-expanded", filtersOpen);
+      break;
     case "refreshBtn":
       fetchBackendJobs();
       toast("Refreshed live from all ATS sources.");
@@ -1567,16 +1630,28 @@ window.addEventListener('load', async function(){
             fetch("/api/org/hiring-intel?org_id=" + ev.organization.id)
               .then(function(r) { return r.json(); })
               .then(function(data){
-                $("orgKpiPool").textContent = Number(data.candidate_pool_size).toLocaleString();
-                $("orgKpiTtf").textContent = data.avg_time_to_fill_days;
-                
-                var es = data.experience_spread || {};
-                var esHtml = Object.keys(es).map(function(k){ return "<div><span style='color:var(--ink); opacity:0.7;'>" + k + ":</span> <span style='float:right; font-weight:bold;'>" + Number(es[k]).toLocaleString() + " roles</span></div>"; }).join("");
-                $("orgKpiExp").innerHTML = esHtml;
+                $("orgKpiPool").textContent = Number(data.candidate_pool_size || 0).toLocaleString();
+                $("orgKpiTtf").textContent = data.avg_time_to_fill_days == null ? "Not enough data yet" : data.avg_time_to_fill_days;
+                $("orgKpiSubtitle").textContent = "Live data aggregated from " + Number(data.candidate_pool_size || 0).toLocaleString() +
+                  " active roles across " + Number(data.distinct_companies || 0).toLocaleString() + " companies.";
 
-                var sv = data.sector_velocity || {};
-                var svHtml = Object.keys(sv).map(function(k){ return "<div><span style='color:var(--ink); opacity:0.7;'>" + k + ":</span> <span style='float:right; font-weight:bold;'>" + sv[k] + "</span></div>"; }).join("");
-                $("orgKpiSector").innerHTML = svHtml;
+                function kvList(obj, fmt){
+                  var keys = Object.keys(obj || {});
+                  if (!keys.length) return "<span style='opacity:0.6'>Not enough data yet.</span>";
+                  return keys.map(function(k){
+                    return "<div><span style='color:var(--ink); opacity:0.7;'>" + esc(k) + ":</span> <span style='float:right; font-weight:bold;'>" + esc(fmt(obj[k])) + "</span></div>";
+                  }).join("");
+                }
+
+                $("orgKpiExp").innerHTML = kvList(data.experience_spread, function(v){ return Number(v).toLocaleString() + " roles"; });
+                $("orgKpiSector").innerHTML = kvList(data.sector_velocity, function(v){ return String(v); });
+
+                var skills = data.top_in_demand_skills || [];
+                $("orgKpiSkills").innerHTML = skills.length
+                  ? skills.map(function(s){ return "<div><span style='color:var(--ink); opacity:0.7;'>" + esc(s.skill) + ":</span> <span style='float:right; font-weight:bold;'>" + Number(s.count).toLocaleString() + " roles</span></div>"; }).join("")
+                  : "<span style='opacity:0.6'>Not enough data yet.</span>";
+
+                $("orgKpiAts").innerHTML = kvList(data.ats_market_share, function(v){ return Number(v).toLocaleString() + " roles"; });
               });
           } else {
             $("view-app").style.display = "block";
@@ -1590,7 +1665,7 @@ window.addEventListener('load', async function(){
         var email = state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local";
         var name = state.user.fullName || "User";
 
-        fetch("/api/user/profile?clerk_id=" + clerkId)
+        authFetch("/api/user/profile?clerk_id=" + clerkId)
           .then(function(r){ return r.json(); })
           .then(function(prof){
             state.paid = !!prof.is_pro;
