@@ -787,7 +787,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         # Sort (no "pay" option — pay is fabricated data we don't have, see above)
                         if sort_by == "match":
-                            jobs.sort(key=lambda x: x["match"], reverse=True)
+                            # Score first, then interleave companies *within* a tie band.
+                            # Scores tie in bulk for un-onboarded users (every job scores
+                            # the same neutral baseline against an empty profile), and a
+                            # single company that happened to be scraped in one batch then
+                            # took every visible slot — 20/20 of the first page from one
+                            # employer. Ranking by (score, Nth-posting-from-this-company)
+                            # never reorders across scores, it only decides who goes first
+                            # among equals.
+                            jobs.sort(key=lambda x: (-x["match"], x["mins"]))
+                            company_seen = {}
+                            ranked = []
+                            for j in jobs:
+                                n = company_seen.get(j["co"], 0)
+                                company_seen[j["co"]] = n + 1
+                                ranked.append((-j["match"], n, j["mins"], j))
+                            ranked.sort(key=lambda t: t[:3])
+                            jobs = [t[3] for t in ranked]
                         else:
                             jobs.sort(key=lambda x: x["mins"])
 
