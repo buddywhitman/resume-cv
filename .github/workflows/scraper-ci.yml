@@ -18,7 +18,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") — Playwright 1.40.0 (matching
+    # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
+    # install libasound2, which noble renamed to libasound2t64 and has no install
+    # candidate for. Bump this only alongside a coordinated Playwright version bump.
+    runs-on: ubuntu-22.04
     services:
       postgres:
         image: postgres:16
