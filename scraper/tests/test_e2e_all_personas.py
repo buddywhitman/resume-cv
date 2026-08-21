@@ -2,17 +2,25 @@ import unittest
 import urllib.request
 import urllib.parse
 import json
+import sys
 import time
 import subprocess
 import os
+from pathlib import Path
 
 PORT = 8092
 BASE_URL = f"http://localhost:{PORT}"
+DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 class TestE2EAllUserPersonas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server_proc = subprocess.Popen(["python", "scraper/dashboard.py", "--port", str(PORT)])
+        # Absolute path, not "scraper/dashboard.py" — this test is meant to be runnable
+        # from either the repo root or scraper/ (see the two invocation styles documented
+        # in CLAUDE.md), and a relative path silently resolves wrong from the latter,
+        # leaving every test in this file failing with a bare "connection refused" that
+        # doesn't point at the actual cause.
+        cls.server_proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
         time.sleep(2.5)
 
     @classmethod

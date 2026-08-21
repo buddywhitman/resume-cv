@@ -8,10 +8,12 @@ import asyncio
 import subprocess
 import sys
 import time
+from pathlib import Path
 from playwright.async_api import async_playwright
 
 PORT = 8098
 BASE_URL = f"http://localhost:{PORT}"
+DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 
 async def test_full_ui_e2e():
@@ -19,7 +21,7 @@ async def test_full_ui_e2e():
     print("RUNNING COMPREHENSIVE E2E BROWSER UI/UX SCREEN & FLOW AUDIT")
     print("=" * 75)
 
-    proc = subprocess.Popen([sys.executable, "scraper/dashboard.py", "--port", str(PORT)])
+    proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
     time.sleep(3.0)
 
     try:
