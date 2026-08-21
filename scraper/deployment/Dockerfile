@@ -20,15 +20,14 @@ RUN curl -LO https://dl.google.com/linux/direct/google-chrome-stable_current_amd
 # Set working directory
 WORKDIR /app
 
-# Copy requirements and install python packages
-RUN pip install --no-cache-dir \
-    playwright==1.40.0 \
-    playwright-stealth \
-    psycopg2-binary==2.9.9 \
-    httpx==0.26.0 \
-    python-dotenv==1.0.1 \
-    beautifulsoup4==4.12.3 \
-    lxml==5.1.0
+# Install from requirements.txt directly instead of a hand-duplicated package list —
+# the two had already drifted (this list was missing rapidfuzz and PyJWT[crypto],
+# silently disabling real Clerk auth verification and skill_syncer in every deploy
+# built from this Dockerfile, since the image was never rebuilt after those were
+# added to requirements.txt and dashboard.py's hot-swap deploy path only copies .py
+# files, not the image's installed packages).
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application files
 COPY . .
