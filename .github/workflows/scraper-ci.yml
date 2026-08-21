@@ -62,6 +62,14 @@ jobs:
         run: |
           python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization -v
 
+      - name: Initialize DB schema
+        # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
+        # dashboard.py runs init_db_schema() as a module-level side effect (same thing that
+        # happens the first time it's ever started against a fresh DB), so this just needs
+        # to exist as its own step before anything else touches the database directly.
+        working-directory: scraper
+        run: python -c "import dashboard"
+
       - name: Multi-domain ingestion check (writes to the CI Postgres service)
         working-directory: scraper
         run: python tests/test_multi_domain_ingestion.py
