@@ -60,7 +60,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         working-directory: scraper
         run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger -v
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -84,6 +84,13 @@ jobs:
           sleep 3
           TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e -v
           kill $DASH_PID
+
+      - name: Feed integrity audit (coverage, junk listings, apply links, fabricated metadata)
+        # Spawns its own dashboard.py. Guards the class of bug where the feed silently
+        # stops representing the DB — e.g. domain filtering running after the row LIMIT,
+        # which made ~19.5k non-tech listings unreachable by any user.
+        working-directory: scraper
+        run: python -m unittest tests.test_feed_integrity_e2e -v
 
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper

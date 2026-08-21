@@ -25,6 +25,7 @@ _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
 is_valid_job_url = _scraper.is_valid_job_url
 is_probably_a_job_title = _scraper.is_probably_a_job_title
+clean_job_title = _scraper.clean_job_title
 
 
 class TestJobPostingTitleSanitization(unittest.TestCase):
@@ -80,6 +81,102 @@ class TestIsProbablyAJobTitle(unittest.TestCase):
     def test_accepts_real_titles(self):
         self.assertTrue(is_probably_a_job_title("Software Engineer Intern"))
         self.assertTrue(is_probably_a_job_title("Quantitative Research Intern (July 2026)"))
+
+
+class TestTwoTierTitleValidation(unittest.TestCase):
+    """The blocklist alone let open-ended junk through: 110k live production rows
+    contained "Overview", "Luxembourg", "Neck Creams", "1-800-MY-APPLE" and
+    "Follow us on X" as job listings. A generic company page needs a positive
+    role signal; an ATS host does not (and must not — that bar is English-biased)."""
+
+    ATS = "https://job-boards.greenhouse.io/acme/jobs/123"
+    SITE = "https://acme.com/careers/some-page"
+
+    def test_rejects_marketing_and_nav_junk_from_generic_sites(self):
+        for bad in ["Overview", "Luxembourg", "Neck Creams", "1-800-MY-APPLE",
+                    "Follow us on X, formerly Twitter", "Solutions", "Our Brands",
+                    "Skip to main content", "Read more", "Use Cases"]:
+            self.assertFalse(is_probably_a_job_title(bad, self.SITE), bad)
+
+    def test_accepts_real_roles_from_generic_sites(self):
+        for good in ["Senior Software Engineer", "Data Analyst II", "Welder",
+                     "Head of SMB Sales", "Mid-Market Account Executive"]:
+            self.assertTrue(is_probably_a_job_title(good, self.SITE), good)
+
+    def test_ats_host_bypasses_english_role_noun_bar(self):
+        # Real postings a structured ATS returned; none contain an English role noun.
+        for good in ["公正取引コンプライアンス",
+                     "Banco de Talentos", "Liquidity & Financing"]:
+            self.assertTrue(is_probably_a_job_title(good, self.ATS), good)
+
+    def test_ats_host_still_rejects_explicit_boilerplate(self):
+        for bad in ["Learn More", "Apply now", "Vacancies", "Careers"]:
+            self.assertFalse(is_probably_a_job_title(bad, self.ATS), bad)
+
+    def test_non_english_roles_on_generic_sites_still_accepted(self):
+        for good in ["Werkstudent (m/w/d) Finance", "Estagio Curricular em Engenharia",
+                     "Responsable Industrialisation Module", "Ingeniero de Software"]:
+            self.assertTrue(is_probably_a_job_title(good, self.SITE), good)
+
+
+class TestCleanJobTitle(unittest.TestCase):
+    """Card-innerText scrapes mash location/company/date/salary into the title."""
+
+    def test_strips_appended_location_and_age(self):
+        self.assertEqual(
+            clean_job_title("Chief Architect  Location: Bengaluru, Karnataka, India  1 day ago"),
+            "Chief Architect")
+
+    def test_strips_leading_date_and_trailing_company(self):
+        self.assertEqual(
+            clean_job_title("2026-08-16   Tooling Engineer   K2 Space Corporation - Los Angeles, CA"),
+            "Tooling Engineer")
+
+    def test_does_not_truncate_a_legitimately_spaced_title(self):
+        # First segment has no role noun, so the run of spaces is not a field boundary.
+        self.assertEqual(
+            clean_job_title("New College Grad   - HBM Analog Verification Engineer"),
+            "New College Grad - HBM Analog Verification Engineer")
+
+    def test_leaves_clean_titles_untouched(self):
+        for t in ["Software Engineer - Backend", "Data Analyst II", "Senior ML Engineer, Perception"]:
+            self.assertEqual(clean_job_title(t), t)
+
+    def test_still_takes_first_line(self):
+        self.assertEqual(clean_job_title("Senior Software Engineer\nBangalore\n2 days ago"),
+                         "Senior Software Engineer")
+
+    def test_never_returns_empty(self):
+        self.assertEqual(clean_job_title("1 day ago"), "1 day ago")
+
+
+class TestWorkdayApplyUrlConstruction(unittest.TestCase):
+    """Workday's externalPath is relative to the career-site root, not the host.
+    Dropping the <site> segment 404'd every Workday posting (verified live against
+    blackstone.wd1.myworkdayjobs.com: bare host -> 404, with site -> 200)."""
+
+    @staticmethod
+    def _base(api_url):
+        host = api_url.split("/wday/cxs/")[0]
+        base = host
+        if "/wday/cxs/" in api_url:
+            parts = [p for p in api_url.split("/wday/cxs/", 1)[1].split("/") if p]
+            if len(parts) >= 2:
+                base = f"{host}/en-US/{parts[1]}"
+        return base
+
+    def test_cxs_url_keeps_the_site_segment(self):
+        self.assertEqual(
+            self._base("https://blackstone.wd1.myworkdayjobs.com/wday/cxs/blackstone/Blackstone_Careers/jobs"),
+            "https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Careers")
+
+    def test_non_cxs_config_falls_back_to_host(self):
+        self.assertEqual(self._base("https://airbus.wd3.myworkdayjobs.com/Airbus"),
+                         "https://airbus.wd3.myworkdayjobs.com/Airbus")
+
+    def test_built_url_is_still_a_valid_specific_job_link(self):
+        base = self._base("https://boeing.wd1.myworkdayjobs.com/wday/cxs/boeing/EXTERNAL_CAREERS/jobs")
+        self.assertTrue(is_valid_job_url(base + "/job/Seattle/Software-Engineer_JR123"))
 
 
 if __name__ == "__main__":

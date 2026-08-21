@@ -22,6 +22,7 @@ Run:
 import asyncio
 import base64
 import hashlib
+import html
 import json
 import logging
 import os
@@ -249,16 +250,163 @@ _GENERIC_TITLE_BLOCKLIST = {
     "join our team", "work with us", "faq", "help", "support", "menu",
     "skip to content", "skip to main content", "back to top", "learn more",
     "apply now", "view all jobs", "see all jobs",
+    # Second wave, measured against 110k real production rows (see the two-tier note
+    # below) — every one of these was actually sitting in the live feed as a "job".
+    "see more", "view all", "read more", "overview", "solutions", "products",
+    "services", "our brands", "vacancy", "vacancies", "more", "details", "apply",
+    "register", "download", "share", "print", "next", "previous", "close", "accept",
+    "accept all", "reject all", "cookies", "cookie settings", "cookies settings",
+    "settings", "language", "sitemap", "legal", "imprint", "press", "news", "events",
+    "blog", "investors", "partners", "locations", "find jobs", "browse jobs",
+    "all jobs", "view job", "view details", "learn", "explore", "discover",
+    "get started", "sign up now", "log in", "website", "email", "phone", "address",
+    "use cases", "read now", "find a dealer", "our team", "management team",
 }
 
+# Hosts that only ever serve a real, specific job posting — an applicant-tracking
+# system's own domain. A row on one of these is a genuine posting by construction, so
+# it does NOT need to clear the role-noun bar below (that bar is English-biased and
+# would otherwise silently delete every Japanese/Korean/German/Portuguese posting a
+# real ATS returns — measured: it rejected ~7% of structured-API rows, almost all of
+# them non-English).
+_ATS_HOST_RE = re.compile(
+    r"^https?://(?:[a-z0-9-]+\.)*("
+    r"greenhouse\.io|lever\.co|ashbyhq\.com|myworkdayjobs\.com|myworkdaysite\.com|"
+    r"smartrecruiters\.com|icims\.com|taleo\.net|oraclecloud\.com|successfactors\.(?:com|eu)|"
+    r"workable\.com|jobvite\.com|bamboohr\.com|breezy\.hr|recruitee\.com|teamtailor\.com|"
+    r"personio\.de|join\.com|phenompeople\.com|eightfold\.ai|avature\.net|brassring\.com|"
+    r"silkroad\.com|[a-z0-9-]+\.jobs"
+    r")(/|$)",
+    re.IGNORECASE,
+)
 
-def is_probably_a_job_title(title: Optional[str]) -> bool:
-    """Rejects titles that are actually nav-menu/boilerplate text — some playwright_html
-    targets pick up a link from outside the job list (e.g. a "Careers" nav item or a
-    "View all jobs" button) and mistake it for a posting."""
+# A real job title names a role. This is a positive signal, unlike the blocklist above —
+# a blocklist can never enumerate the open-ended junk a generic company page yields
+# ("Overview", "Luxembourg", "Neck Creams", "ORA 16,11€ -0,22%", "Follow us on X" were
+# all live in the feed). Non-English role nouns are included for the languages actually
+# present in the corpus, so a career page in German or Portuguese still works.
+_ROLE_NOUN_RE = re.compile(
+    r"(?<![a-z])("
+    r"engineer|developer|programmer|architect|scientist|analyst|manager|director|officer|"
+    # "head" is safe here: the trailing (?![a-z]) keeps it from matching headquarters,
+    # headphones, header. Measured on live rows, it recovers 150+ real "Head of X" roles
+    # at the cost of ~3 junk ones.
+    r"president|chief|head|lead|leader|principal|staff|intern|internship|trainee|apprentice|"
+    r"graduate|fellow|resident|associate|assistant|coordinator|administrator|specialist|"
+    r"consultant|advisor|adviser|technician|operator|mechanic|electrician|machinist|welder|"
+    r"designer|researcher|writer|editor|producer|accountant|auditor|actuary|underwriter|"
+    r"controller|treasurer|attorney|lawyer|counsel|paralegal|nurse|physician|surgeon|"
+    r"pharmacist|therapist|clinician|veterinarian|dentist|teacher|professor|lecturer|"
+    r"instructor|tutor|recruiter|sourcer|generalist|partner|representative|agent|broker|"
+    r"buyer|merchandiser|planner|scheduler|estimator|supervisor|superintendent|foreman|"
+    r"chef|cook|driver|pilot|captain|dispatcher|courier|guard|marshal|inspector|"
+    r"investigator|examiner|strategist|evangelist|ambassador|craftsman|technologist|"
+    r"practitioner|cashier|clerk|receptionist|secretary|steward|attendant|counselor|"
+    r"counsellor|psychologist|caregiver|copywriter|marketer|devops|sre|qa|sdet|"
+    r"vp|svp|evp|avp|cto|ceo|cfo|coo|cio|ciso|cmo|chro|executive|trader|banker|teller|"
+    r"surveyor|geologist|chemist|biologist|physicist|statistician|mathematician|economist|"
+    r"linguist|translator|interpreter|curator|librarian|archivist|radiologist|pathologist|"
+    r"optometrist|midwife|paramedic|phlebotomist|hygienist|sonographer|dietitian|"
+    r"nutritionist|plumber|carpenter|roofer|mason|installer|assembler|fabricator|picker|"
+    r"packer|loader|janitor|custodian|housekeeper|groundskeeper|landscaper|firefighter|"
+    r"animator|illustrator|photographer|videographer|cinematographer|musician|composer|"
+    r"advocate|liaison|facilitator|mediator|negotiator|stylist|barber|trainer|coach|"
+    r"farmer|butcher|baker|navigator|registrar|notary|apprenticeship|"
+    # German
+    r"ingenieur|entwickler|berater|praktikant|werkstudent|leiter|mitarbeiter|fachkraft|"
+    r"referent|techniker|sachbearbeiter|auszubildende|ausbildung|kaufmann|kauffrau|"
+    # French
+    r"ingénieur|développeur|responsable|chargé|technicien|stagiaire|directeur|"
+    # Spanish / Portuguese
+    r"ingeniero|desarrollador|gerente|analista|técnico|tecnico|estágio|estagiário|"
+    r"estagio|asesor|jefe|especialista|gestor|vendedor|practicante|pasante|becario|"
+    r"engenheiro|desenvolvedor|coordenador|assistente|auxiliar"
+    r")(s|s'|'s|es|in|innen)?(?![a-z])",
+    re.IGNORECASE,
+)
+
+# CJK role nouns can't use the (?<![a-z]) word-boundary trick — no spaces between tokens.
+_CJK_ROLE_RE = re.compile(
+    "エンジニア|マネージャー|デザイナー|"
+    "技術者|営業|開発|担当者|"
+    "개발자|엔지니어|매니저|담당자|디자이너|"
+    "工程师|经理|主管|设计师|分析师|工程師|"
+    "經理|總監|顧問"
+)
+
+
+_TITLE_LEADING_DATE_RE = re.compile(r"^\s*\d{4}-\d{2}-\d{2}\s+")
+_TITLE_TRAILING_NOISE_RE = re.compile(
+    r"\s*(?:[·|•]\s*)?(?:"
+    r"\d+\+?\s*(?:second|minute|hour|day|week|month|year)s?\s+ago"
+    r"|posted\s+.*"
+    r"|\d{1,2}/\d{1,2}/\d{2,4}"
+    r")\s*$",
+    re.IGNORECASE,
+)
+_TITLE_FIELD_MARKER_RE = re.compile(
+    r"\s*\b(?:location|office|standort|ubicaci[oó]n|salary|pay)\s*:.*$", re.IGNORECASE
+)
+
+
+def clean_job_title(raw: Optional[str]) -> Optional[str]:
+    """Strips the location/company/date/salary text that many playwright_html targets
+    mash into the title, because they grab a whole job-card's innerText instead of just
+    its heading. Users saw titles like "Chief Architect  Location: Bengaluru, Karnataka,
+    India  1 day ago" and "2026-08-16   Tooling Engineer   K2 Space Corporation".
+
+    Only ever shortens, and never below 3 chars (falls back to the whitespace-collapsed
+    original) — every one of those trailing fields already has its own column, so
+    dropping it from the title loses nothing."""
+    if not raw:
+        return raw
+    first_line = raw.split("\n")[0]
+    collapsed = " ".join(first_line.split())
+    t = _TITLE_LEADING_DATE_RE.sub("", first_line)
+    # A card's innerText separates fields by a tab or a run of spaces. Only treat those
+    # as a field boundary when the first segment actually names a role — otherwise a
+    # legitimately-spaced title ("New College Grad   - HBM Analog Verification Engineer")
+    # would lose the half that says what the job is.
+    segments = [p.strip() for p in re.split(r"\t|   +", t) if p.strip()]
+    if len(segments) > 1 and _ROLE_NOUN_RE.search(segments[0]):
+        t = segments[0]
+    t = " ".join(t.split())
+    t = _TITLE_FIELD_MARKER_RE.sub("", t)
+    for _ in range(3):  # stacked suffixes, e.g. "... 1 day ago · 8/6/2026"
+        stripped = _TITLE_TRAILING_NOISE_RE.sub("", t)
+        if stripped == t:
+            break
+        t = stripped
+    t = t.strip(" -–—·|,")
+    return (t if len(t) >= 3 else collapsed)[:180]
+
+
+def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> bool:
+    """Rejects titles that are actually nav-menu/boilerplate/marketing text rather than a
+    role. Two tiers, because the two kinds of source fail differently:
+
+    * A row whose URL is on an ATS's own host is a real posting by construction — only
+      the explicit boilerplate blocklist applies. (Requiring an English role noun here
+      would delete legitimate non-English postings; measured at ~7% of structured-API
+      rows.)
+    * Anything else was scraped off a generic company page, where "the link text near the
+      job list" is frequently a nav item, a product name, a press release, or a stock
+      ticker. Those must positively name a role to count.
+
+    Tuned against all 110k live production rows: drops ~63% of them (verified junk —
+    "Neck Creams", "Skip to main content", "1-800-MY-APPLE", "Follow us on X"), while
+    dropping only 335 of 22k ATS-hosted rows, every one of which was genuine nav text
+    ("Learn More", "Apply now", "Vacancies")."""
     if not title:
         return False
-    return title.strip().lower().rstrip(".!") not in _GENERIC_TITLE_BLOCKLIST
+    collapsed = " ".join(title.split())
+    if len(collapsed) < 3:
+        return False
+    if collapsed.lower().rstrip(".!:").strip() in _GENERIC_TITLE_BLOCKLIST:
+        return False
+    if url and _ATS_HOST_RE.match(url):
+        return True
+    return bool(_ROLE_NOUN_RE.search(collapsed) or _CJK_ROLE_RE.search(collapsed))
 
 
 def parse_posted_date(posted_str: Optional[str]) -> str:
@@ -353,12 +501,8 @@ class JobPosting:
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
-        # ponytail: some playwright_html targets grab a whole job-card's innerText
-        # (title + location + pay + posted-date all mashed together with newlines)
-        # instead of just the heading. The real title is reliably the first line —
-        # location/pay/date already have their own fields, so drop the rest.
         if self.title:
-            self.title = self.title.split("\n")[0].strip()[:180]
+            self.title = clean_job_title(self.title)
 
     def compute_fingerprint(self) -> None:
         raw = f"{self.target_id}:{self.url}:{self.title}"
@@ -709,8 +853,20 @@ class WorkdayScraper:
         if not api_url:
             return []
 
-        # Workday base URL: everything before /wday/cxs/
-        base = api_url.split("/wday/cxs/")[0]
+        # Workday's CXS endpoint is  https://<host>/wday/cxs/<tenant>/<site>/jobs  and the
+        # `externalPath` it returns ("/job/New-York/BDC-Finance-Associate_49973") is
+        # relative to the *career-site* root, not the host. Joining it to the bare host
+        # yields a 404 on every posting — verified live:
+        #   https://blackstone.wd1.myworkdayjobs.com/job/New-York/...                -> 404
+        #   https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Careers/job/... -> 200
+        # so the <site> segment has to be carried through.
+        host = api_url.split("/wday/cxs/")[0]
+        base = host
+        if "/wday/cxs/" in api_url:
+            cxs_parts = [p for p in api_url.split("/wday/cxs/", 1)[1].split("/") if p]
+            # cxs_parts == [tenant, site, "jobs"]; older configs omit the trailing "jobs"
+            if len(cxs_parts) >= 2:
+                base = f"{host}/en-US/{cxs_parts[1]}"
 
         headers = {
             "Content-Type": "application/json",
@@ -2760,12 +2916,26 @@ class SpeedyApplyScraper:
                 link_md = parts[3]
                 posted_date = parts[4] if len(parts) > 4 else ""
                 
-                # Extract text/link from markdown links e.g. [Google](https://google.com) or [Apply](url)
+                # Extract (text, href) from a cell. Upstream used to write Markdown links
+                # — [Google](https://google.com) — and now writes HTML anchors instead:
+                #   <a href="..."><strong>Google</strong></a>
+                #   <a href="..."><img src="..." alt="Apply"/></a>
+                # Handling only the Markdown form meant every cell fell through to the
+                # raw-text branch, so ~1000 real postings landed in Postgres with the
+                # literal "<a href=..." string as their company name AND their apply URL
+                # (unusable link, mangled name). Handle both forms.
                 def clean_markdown_link(text_or_link: str) -> tuple[str, str]:
                     m = re.search(r"\[([^\]]+)\]\(([^)]+)\)", text_or_link)
                     if m:
                         return m.group(1).strip(), m.group(2).strip()
-                    return text_or_link.strip(), ""
+                    a = re.search(r'<a\s[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>',
+                                  text_or_link, re.IGNORECASE | re.DOTALL)
+                    if a:
+                        href = a.group(1).strip()
+                        label = re.sub(r"<[^>]+>", "", a.group(2))          # drop <strong>/<img>
+                        label = html.unescape(label).strip()
+                        return label, href
+                    return html.unescape(re.sub(r"<[^>]+>", "", text_or_link)).strip(), ""
                     
                 comp_name, _ = clean_markdown_link(company_md)
                 role_name, _ = clean_markdown_link(role_md)
@@ -3247,7 +3417,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                         # A dead/generic link or a nav-menu label mistaken for a job title
                         # is worse than no listing at all — drop it here, once, for every
                         # source (see is_valid_job_url / is_probably_a_job_title).
-                        if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title):
+                        if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title, job.url):
                             continue
 
                         if dry_run:

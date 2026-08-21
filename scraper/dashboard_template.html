@@ -762,7 +762,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 (function(){
 'use strict';
 
-var FIELDS = ["Software", "Data", "Design", "Business", "Marketing", "Product", "Finance"];
+// Seeded with the current server-side vocabulary, then refreshed from /api/domains on
+// load so it can't drift from dashboard.py's DOMAIN_FIELD_MAP. A hardcoded list that
+// omitted a domain made every job in that domain unreachable by field filter.
+var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
+              "HR & People", "Legal & Policy", "Life Sciences", "Marketing",
+              "Operations", "Product", "Software"];
 var CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Gurgaon", "Noida", "Ahmedabad", "Kolkata", "Remote", "London", "New York", "San Francisco", "Singapore", "Dubai"];
 var MODES = ["Remote", "Hybrid", "Onsite"];
 var KINDS = ["Internship", "Full time"];
@@ -1576,6 +1581,15 @@ if (band) {
 /* ── Clerk Authentication State Sync ─────────────────── */
 window.addEventListener('load', async function(){
   fetchLiveLandingStats();
+
+  // Keep the Field chips in sync with whatever domains the server actually classifies
+  // jobs into. Non-fatal: the seeded FIELDS list above stays in use if this fails.
+  fetch("/api/domains").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.fields && d.fields.length) {
+      FIELDS = d.fields;
+      if ($("view-app").style.display === "block") { renderFilters(); }
+    }
+  }).catch(function(){});
 
   // E2E test hook only — ?e2e_bypass=1 skips real Clerk sign-in and shows the app
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and

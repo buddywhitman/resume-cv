@@ -294,23 +294,85 @@ def extract_domain_host(url: str) -> str:
     except:
         return "career-page.com"
 
+# Every industry_domain the classifiers can emit must appear here. Six of them
+# (operations, design_media, law_policy, hardware_engineering, hr_people,
+# life_sciences) used to be missing and silently fell through to the "Software"
+# default — so a compliance role, a nurse posting and an HR generalist all showed up
+# in the UI labelled "Software" and matched the Software field filter. Keys are the
+# `jobs.industry_domain` values; see sector_adapters.DOMAIN_MATCHERS and
+# hierarchical_tagger.PRIMARY_DOMAINS for where they come from.
 DOMAIN_FIELD_MAP = {
-    "tech": "Software", "finance": "Finance", "data": "Data",
-    "design": "Design", "media": "Design", "marketing": "Marketing",
-    "business": "Business", "consulting": "Business", "product": "Product"
+    "tech": "Software",
+    "finance": "Finance",
+    "business": "Business",
+    "consulting": "Consulting",
+    "operations": "Operations",
+    "design_media": "Design",
+    "law_policy": "Legal & Policy",
+    "hardware_engineering": "Hardware",
+    "hr_people": "HR & People",
+    "life_sciences": "Life Sciences",
+    # Legacy/alias values that predate the current taxonomy.
+    "data": "Data", "design": "Design", "media": "Design",
+    "marketing": "Marketing", "product": "Product",
 }
 
-def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str) -> list[dict]:
+# The exact set of labels the UI may show as "Field" chips. Derived from the map above
+# so the two can't drift — a domain added to DOMAIN_FIELD_MAP shows up as a filter
+# automatically instead of quietly becoming an unreachable "Software" row.
+UI_FIELD_LABELS = sorted(set(DOMAIN_FIELD_MAP.values()))
+
+# Reverse of DOMAIN_FIELD_MAP: the UI's coarse "Field" label -> the industry_domain
+# values that map onto it. Used to push a user's own onboarding field preferences into
+# SQL so their row budget is spent on domains they actually care about.
+FIELD_DOMAIN_MAP: dict[str, list[str]] = {}
+for _dom, _field in DOMAIN_FIELD_MAP.items():
+    FIELD_DOMAIN_MAP.setdefault(_field.lower(), []).append(_dom)
+
+
+def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
+                      domain_filter: str = "all", role_type_filter: str = "all") -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
-    (user, résumé, prefs) rather than call this on every request. Returns dicts with
-    leading-underscore keys (_domain/_role_level/_loc_scope) for the caller to filter on;
-    strip those before sending a response (they're derived-but-internal, not job fields)."""
+    (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
+    with leading-underscore keys (_domain/_role_level/_loc_scope) for the caller to filter
+    on; strip those before sending a response (they're derived-but-internal, not job
+    fields).
+
+    Domain/role filters are applied in SQL, *before* the LIMIT, not in Python after it.
+    That ordering is the whole point: with ~110k active rows, "newest 1500 then filter"
+    meant every non-tech domain filter returned literally zero jobs (measured against
+    production: business 8,986 rows in the DB -> 0 in the feed, and the same for finance,
+    operations, design_media, consulting, law_policy, hardware_engineering, hr_people and
+    life_sciences — ~19.5k real listings no user could reach). Filtering first spends the
+    row budget on rows that can actually match."""
     conditions = ["is_active = TRUE"]
     params = []
     if search_query:
         conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s OR LOWER(COALESCE(location, '')) LIKE %s)")
         params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+    if domain_filter and domain_filter != "all":
+        conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = %s")
+        params.append(domain_filter)
+    if role_type_filter and role_type_filter != "all":
+        conditions.append("LOWER(COALESCE(role_type, 'internship')) = %s")
+        params.append(role_type_filter)
+
+    # No explicit domain filter, but the user told us during onboarding which fields they
+    # want — spend their budget there instead of on whatever happened to be scraped last
+    # (which, in practice, is overwhelmingly tech and starves every other profile).
+    if (not domain_filter or domain_filter == "all") and not search_query:
+        try:
+            _prefs = json.loads(user_prefs_str)
+        except Exception:
+            _prefs = {}
+        wanted = set()
+        for f in (_prefs.get("fields") or []):
+            wanted.update(FIELD_DOMAIN_MAP.get(str(f).strip().lower(), []))
+        if wanted:
+            conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
+            params.append(sorted(wanted))
+
     where_clause = " WHERE " + " AND ".join(conditions)
 
     cur.execute(
@@ -659,7 +721,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 6. Supported Domains API
         elif path == "/api/domains":
-            self.send_json({"domains": get_all_supported_domains()})
+            # "fields" is the UI's chip vocabulary — served from the same map the feed
+            # labels jobs with, so a new domain can't produce a label the filter panel
+            # has no chip for (which would make those jobs unreachable by filtering).
+            self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS})
             return
 
         # 7. Jobs Feed API
@@ -694,22 +759,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         scored_jobs = None
                         cache_key = None
                         if not search_query:
+                            # Filters are part of the SQL now, so they're part of the identity
+                            # of the cached result — leaving them out of the key would serve a
+                            # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
-                            scored_jobs = build_scored_jobs(cur, search_query, resume_text, user_prefs_str)
+                            scored_jobs = build_scored_jobs(
+                                cur, search_query, resume_text, user_prefs_str,
+                                domain_filter, role_type_filter,
+                            )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
                         jobs = []
                         for j in scored_jobs:
-                            if domain_filter != "all" and j["_domain"] != domain_filter:
-                                continue
-                            if role_type_filter != "all" and j["_role_level"] != role_type_filter:
-                                continue
+                            # domain/role_type already applied in SQL above. location_scope is
+                            # derived from free-text location at read time (no column to filter
+                            # on), so it stays here.
                             if location_scope != "all" and j["_loc_scope"] != location_scope:
                                 continue
                             # New dict, never mutate the cached one — it's shared across requests.

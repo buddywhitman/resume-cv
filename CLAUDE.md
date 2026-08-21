@@ -50,7 +50,14 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook
+# Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
+# Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
+python -m unittest tests.test_feed_integrity_e2e
+TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_feed_integrity_e2e
+# Retro-apply the data-quality gate to rows already in Postgres (dry-run by default):
+python purge_junk_listings.py            # report
+python purge_junk_listings.py --apply    # soft-delete + clean titles, writes purge_undo_*.json
 # Needs a reachable Postgres (DATABASE_URL / .env):
 python tests/test_multi_domain_ingestion.py           # plain script, not unittest — no assertions, just prints
 python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
@@ -119,9 +126,14 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 - `suitability_scorer.py` does zero-cost TF-IDF + cosine-similarity matching between a parsed résumé and a job
   posting to produce a 0–100 suitability score. **Not stored in the DB** — computed per-request in
   `dashboard.py` against the logged-in user's profile, so scores are always per-user and never stale/shared.
-  As of this writing that scoring still runs in Python over jobs fetched with only a text-search `WHERE`
-  clause (no server-side yoe/domain eligibility pushdown yet, despite that being a stated goal) — check
-  `dashboard.py`'s `/api/jobs` handler directly before assuming otherwise.
+  Scoring runs in Python, but **domain and role-type filtering is pushed into SQL** in `build_scored_jobs()`,
+  ahead of its `ORDER BY scraped_at DESC LIMIT 1500` — that ordering is the whole point and must not be
+  reversed (see ADR 010). Filtering in Python *after* the limit meant the newest-1500 window was all tech, so
+  every non-tech domain filter returned literally zero while ~19.5k matching rows sat in Postgres. When no
+  explicit domain filter is passed, the caller's onboarding `fields` preferences are pushed down the same way,
+  so a finance user's row budget isn't spent on tech. `location_scope` is still filtered in Python — it's
+  derived from free-text location at read time and has no column to filter on. yoe eligibility is likewise
+  still Python-side.
 - The scorer has **no artificial floor** — it used to hard-clamp every score to a 45–98 range (and 40 inside
   the raw TF-IDF calc, and a flat 80 for a résumé-less/empty profile), which meant a wildly wrong-domain,
   wrong-seniority job could never read as a bad match and an empty profile looked like a strong one on every
@@ -253,16 +265,34 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 `scraper.py`'s `JobPosting.__post_init__` and its main scrape loop are the single choke point every scrape
 source (all ATS classes, `playwright_html`, Reddit, RSS aggregators) funnels through before a row reaches
 Postgres — fix scraped-data-quality bugs there once rather than per-source:
-- Titles are truncated to their first line (some `playwright_html` targets return a whole card's innerText —
-  title + location + pay + posted-date, newline-joined — instead of just the heading).
+- `clean_job_title()` strips the location/company/date/salary text `playwright_html` targets mash into the
+  title (first line only, plus leading ISO dates, `Location:`/`Office:`/`Salary:` markers, trailing
+  `"N days ago"` / `"· 8/6/2026"` / `"Posted …"`). Its run-of-spaces split is guarded on the first segment
+  containing a role noun — otherwise `"New College Grad   - HBM Analog Verification Engineer"` loses the half
+  that names the job. Only ever shortens, never below 3 chars.
 - Jobs whose `url` isn't a real, specific job link are dropped (`is_valid_job_url`) — rejects missing/empty
   urls, JS-handler placeholder anchors (`javascript:;`, `#`) from targets that bind "Apply" to a JS handler
   instead of a real `href`, and bare landing-page links (site root, `/careers`, `/jobs`, ...) some targets
   return for every posting instead of a per-role URL.
-- Titles that are actually nav-menu/boilerplate text picked up by mistake (`is_probably_a_job_title`) —
-  "Careers", "About Us", "Sign In", "View all jobs", etc. — are dropped too.
-- Fixes only apply going forward; they don't retroactively clean rows already in Postgres. Bad existing rows
-  self-heal as each target's `purge_stale_target_listings` ages out anything not refreshed on the next scan.
+- `is_probably_a_job_title(title, url)` is **two-tier, and the tiering is load-bearing** (see ADR 010). A row
+  on an ATS's own host (`_ATS_HOST_RE`: greenhouse/lever/workday/smartrecruiters/…) is a real posting by
+  construction and only has to clear the boilerplate blocklist. Anything else was scraped off a generic
+  company page and must positively name a role (`_ROLE_NOUN_RE` / `_CJK_ROLE_RE`). Do **not** apply the
+  role-noun bar to ATS rows "for consistency" — it's English-biased and rejected ~7% of structured-API rows,
+  almost all of them legitimate Korean/Japanese/Portuguese/German postings. The old version was an exact-match
+  blocklist only, which is why 65.7% of the live feed was things like "Overview", "Neck Creams" and
+  "1-800-MY-APPLE". Non-English role nouns are in the regex too, so the untrusted tier still works for a
+  German or Brazilian careers page.
+- **Order matters: clean, then validate.** `__post_init__` calls `clean_job_title` at construction, long
+  before the ingest choke point calls `is_probably_a_job_title` — so validation always judges the value that
+  will actually be stored. Validating the raw title instead lets `'“ … 2 days ago'` pass and then clean down
+  to a bare `'“'` shown as a job (this exact bug happened in `purge_junk_listings.py`, which now matches the
+  scraper's order).
+- These run at insert time only, so they don't reach rows already in Postgres, and `purge_stale_target_listings`
+  only ages out rows a target *stops* returning — a careers page that still links "Neck Creams" keeps
+  re-serving it. **`purge_junk_listings.py` retro-applies the gate** to existing rows: soft-deletes
+  (`is_active = FALSE`, same mechanism as stale rows), dry-run by default, `--apply` to write, and every run
+  writes a `purge_undo_*.json` that `--restore FILE` reverses. Re-running converges at 0.
 
 `dashboard.py`'s `/api/jobs` response intentionally ships **only** fields that are actually scraped or reliably
 derived from scraped text (title/location/company/domain classification). It used to also fabricate a `pay`
