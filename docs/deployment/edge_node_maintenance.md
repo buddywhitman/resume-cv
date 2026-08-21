@@ -79,3 +79,39 @@ burst for this app. The container's resource limit (`scraper/deployment/docker-c
 is 1.0 CPU / 1.5GB — watch for scrape timeouts/OOM if that's not enough once traffic grows;
 raise it there (checked against the host's real free capacity — see ADR 008 / that file's
 comments before bumping further, this is a shared box).
+
+## Repeated LAN connectivity drops (both ends, diagnosed 2026-08-21)
+
+SSH/HTTP to `192.168.1.200` was timing out intermittently all session (self-recovering after
+seconds to ~1 minute each time), while `jobs.guaqai.me` — routed through a different path —
+kept working throughout. Root cause was on **both ends**, same class of issue:
+
+**Client (the machine driving these deploys, `192.168.1.201`)**: Windows Wi-Fi adapter
+(Killer AX1650i) had "allow the computer to turn off this device to save power" enabled, and
+was reassociating with the AP roughly every 5–15 minutes (10 reassociation cycles logged in
+under an hour — `Microsoft-Windows-WLAN-AutoConfig/Operational`, event IDs 11004/11005/11010).
+Each cycle briefly drops the link. **Fixed**: disabled that power-management setting
+(`MSPower_DeviceEnable` for the adapter, `Enable = False`) and set the power plan's Wireless
+Adapter Settings → Power Saving Mode to Maximum Performance on both AC and battery (AC was
+already correct; DC/battery was set to Maximum Power Saving, the most aggressive option).
+
+**Server (`192.168.1.200`) — the bigger surprise**: it's connected via **Wi-Fi
+(`wlp2s0`), not the wired Ethernet port**. `enp0s31f6` exists, is administratively `UP`, and
+has a driver — it's just `NO-CARRIER` because no cable is plugged in. On top of that, Linux
+Wi-Fi power-save is **on** (`iw dev wlp2s0 get power_save` → `on`), and the signal is
+borderline-weak for a stationary always-on box: **-71 dBm**, with an oddly low RX bitrate
+(12 Mbit/s vs 57.8 Mbit/s TX) suggesting the AP struggles to hear it cleanly.
+
+**The real fix, not yet done — plug the server into Ethernet.** `enp0s31f6` is already up
+and ready; DHCP should just work the moment a cable is connected. That removes the server's
+whole side of this problem in one step (power-save, signal strength, reassociation — all
+irrelevant on a wired link) and is a better fit for a box running a database and a dozen-plus
+containers than Wi-Fi ever was. Until that's physically done, the software mitigation
+(needs root — I don't have passwordless sudo on this box):
+
+```bash
+sudo iw dev wlp2s0 set power_save off
+```
+
+That alone won't fix the weak signal, only the power-save contribution — the cable is the
+actual fix.
