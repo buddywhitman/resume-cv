@@ -24,6 +24,7 @@ import sys
 import time
 import unittest
 import urllib.parse
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -61,15 +62,28 @@ HOMEPAGE_URL_RE = re.compile(
 FABRICATED_KEYS = {"pay", "cgpa", "need", "has", "closing", "salary", "deadline", "cutoff"}
 
 
-def fetch(path):
+def fetch(path, _attempts=4):
     # Explicit UA: the default urllib one ("Python-urllib/3.x") is 403'd by the
     # Cloudflare in front of jobs.guaqai.me, so auditing production needs a real one.
     req = urllib.request.Request(
         f"{BASE_URL}{path}",
         headers={"User-Agent": "Mozilla/5.0 (feed-integrity-audit)", "Accept": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=90) as r:
-        return json.loads(r.read().decode())
+    # The API rate-limits public endpoints to 120 req/min and this suite is request-heavy,
+    # so a full run against a real deployment can trip it. Back off rather than reporting
+    # a rate-limited request as a data-quality failure — a flaky audit gets ignored, which
+    # is worse than no audit.
+    for attempt in range(_attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == _attempts - 1:
+                raise
+        except urllib.error.URLError:
+            if attempt == _attempts - 1:
+                raise
+        time.sleep(5 * (attempt + 1))
 
 
 def jobs_for(**params):
@@ -234,14 +248,20 @@ class TestFeedCorrectness(FeedIntegrityBase):
 class TestNoJunkListings(FeedIntegrityBase):
     """Nothing nonsensical may be presented as a job."""
 
+    _cached_sample = None
+
     def _sample(self):
-        seen, out = set(), []
-        for params in ({}, {"sort_by": "match"}, *[{"domain": d} for d in DOMAINS]):
-            for j in jobs_for(**params)["jobs"]:
-                if j["id"] not in seen:
-                    seen.add(j["id"])
-                    out.append(j)
-        return out
+        # Cached across the three tests in this class: the sweep is ~12 requests and
+        # re-running it per test tripled the suite's request count for identical data.
+        if TestNoJunkListings._cached_sample is None:
+            seen, out = set(), []
+            for params in ({}, {"sort_by": "match"}, *[{"domain": d} for d in DOMAINS]):
+                for j in jobs_for(**params)["jobs"]:
+                    if j["id"] not in seen:
+                        seen.add(j["id"])
+                        out.append(j)
+            TestNoJunkListings._cached_sample = out
+        return TestNoJunkListings._cached_sample
 
     def test_no_nav_or_boilerplate_titles(self):
         bad = [(j["co"], j["role"]) for j in self._sample()

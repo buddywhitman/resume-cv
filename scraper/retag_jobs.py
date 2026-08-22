@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 import psycopg2
+import psycopg2.extras
 from dotenv import load_dotenv
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -51,7 +52,10 @@ def classify(title, location, url):
     j = JobPosting(target_id="", company="", title=title or "", url=url or "",
                    location=location or "")
     return (j.industry_domain, j.role_type, j.yoe_min, j.grad_year, j.tech_stack,
-            j.education_req, j.clearance_req, j.employment_type, j.certifications)
+            j.education_req, j.clearance_req, j.employment_type,
+            # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
+            # fails the batch. Same trap as DB.insert_many; see ADR 011.
+            psycopg2.extras.Json(j.certifications or []))
 
 
 def main():
