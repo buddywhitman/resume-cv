@@ -20,13 +20,56 @@ PRIMARY_DOMAINS = {
     "hr_people": re.compile(r"\b(hr|hris|human\s+resources|recruiter|recruiting|sourcer|talent\s+acquisition|people\s+ops|people\s+operations|training|learning\s+and\s+development|payroll|compensation\s+(?:&|and)\s+benefits|total\s+rewards|employee\s+relations|onboarding\s+specialist)\b", re.I),
 }
 
+# "new_grad" is a distinct tier, not a synonym for junior: a junior role wants 1-2 years
+# of professional experience, a new-grad role wants none and is aimed at people finishing
+# study. Conflating them is the difference between a graduating student seeing the roles
+# meant for them and not. Measured before this existed: "New College Grad - Photolithography
+# Process Engineer" classified as **mid, 2 YOE** (152 such rows), "Fresher Software
+# Developer" as mid, "Software Engineer, Early Career" as mid.
+#
+# Ordering in this dict is the precedence order — the first match wins (see the loop
+# below), so the most specific/strongest signals must come first.
 EXP_LEVELS = {
-    "internship": re.compile(r"\b(intern|internship|co-op|placement|trainee|apprentice|summer)\b", re.I),
+    # Real internships. "trainee" deliberately does NOT live here on its own: in India
+    # "Graduate Engineer Trainee" and "Management Trainee" are full-time new-grad
+    # programmes, not internships, and were being filed as internships.
+    "internship": re.compile(
+        r"\b(intern|interns|internship|co-?op|apprentice|apprenticeship|summer\s+(analyst|associate|intern))\b"
+        r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b", re.I),
     "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b", re.I),
-    "senior": re.compile(r"\b(senior|staff|lead|principal|architect)\b", re.I),
+    "senior": re.compile(r"\b(senior|sr\.?|staff|lead|principal|architect)\b", re.I),
+    "new_grad": re.compile(
+        r"\bnew\s+(college\s+|university\s+)?grad(uate)?s?\b"
+        r"|\brecent\s+grad(uate)?s?\b"
+        r"|\b(university|college)\s+grad(uate)?s?\b"
+        r"|\bcampus\s+(hire|hiring|recruit\w*|program(me)?|placement)\b"
+        r"|\b20\d{2}\s+campus\b"
+        r"|\bearly[\s-]?career\b|\bearly[\s-]?in[\s-]?career\b"
+        r"|\bentry[\s-]?level\b"
+        r"|\bgrad(uate)?\s+(program(me)?|scheme|rotation(al)?|development\s+program(me)?)\b"
+        r"|\bfreshers?\b|\bfresh\s+grad(uate)?s?\b"
+        # Bare "trainee" too: "Software Developer Trainee", "Trainee Accountant" and
+        # "Junior Managers Program (Trainee)" are entry-level programmes, and landing them
+        # in `mid` (which is what happened) is the worst of both worlds. `internship` is
+        # matched first, so "Graduate Engineer Internship/Co-op" still reads as an
+        # internship rather than being caught here.
+        r"|\btrainees?\b|\bGET\b"
+        # "Graduate Engineer"/"Graduate Analyst" is the standard UK/India new-grad title.
+        # Deliberately excludes assistant/researcher/student, which are academic posts.
+        r"|\bgraduate\s+(engineer|analyst|developer|associate|consultant|scientist)s?\b"
+        r"|\bclass\s+of\s+20\d{2}\b"
+        r"|\bcampus\s+20\d{2}\b", re.I),
     "mid": re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii)\b", re.I),
-    "junior": re.compile(r"\b(junior|entry|associate|graduate)\b", re.I),
+    "junior": re.compile(r"\b(junior|jr\.?|entry|associate|graduate|sde\s*[-]?\s*[1i]\b|swe\s*[-]?\s*[1i]\b|engineer\s+i\b|analyst\s+i\b|developer\s+i\b)\b", re.I),
 }
+
+# Roles *about* campus/graduate hiring are not themselves campus/graduate roles. Without
+# this guard "Campus Recruiter" and "Early Career Talent Development Programs Specialist"
+# (both real live rows) get filed as new-grad openings and pollute exactly the feed
+# students rely on.
+_HIRING_FUNCTION_RE = re.compile(
+    r"\b(recruit\w*|talent\s+acquisition|sourcer|hr\s+|people\s+ops|"
+    r"program(me)?\s+(manager|lead|coordinator)|talent\s+development)\b", re.I)
 
 WORK_ARRANGEMENTS = {
     "remote": re.compile(r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual)\b", re.I),
@@ -88,24 +131,38 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 1. Primary Domain (Scoring System)
     # Title hits get 10 points, description hits get 1 point
     domain_scores = {d_id: 0 for d_id in PRIMARY_DOMAINS.keys()}
+    # Where in the title each domain first matched. A job title names the role first and
+    # its subject matter afterwards ("Sr. Counsel, Datacenter Development & Infrastructure"
+    # is a lawyer, not an infrastructure engineer), so on a tie the earlier match — the
+    # head noun — is the better answer. Without this, ties were broken by dict order,
+    # which always handed them to "tech" and reclassified real legal/finance/clinical
+    # roles as engineering whenever the subject matter happened to be technical.
+    title_pos = {}
     for d_id, pat in PRIMARY_DOMAINS.items():
-        if pat.search(text_title):
+        m = pat.search(text_title)
+        if m:
             domain_scores[d_id] += 10
+            title_pos[d_id] = m.start()
             matched_signals += 1
-        
+
         # Count all matches in description
         desc_matches = len(pat.findall(text_desc))
         if desc_matches > 0:
             domain_scores[d_id] += desc_matches
             matched_signals += 1
-            
+
     # Default fallback
-    p_domain = "tech" 
+    p_domain = "tech"
     max_score = 0
+    best_pos = None
     for d_id, score in domain_scores.items():
+        if score <= 0:
+            continue
+        pos = title_pos.get(d_id)
         if score > max_score:
-            max_score = score
-            p_domain = d_id
+            max_score, p_domain, best_pos = score, d_id, pos
+        elif score == max_score and pos is not None and best_pos is not None and pos < best_pos:
+            p_domain, best_pos = d_id, pos
             
     # Add a fallback for business/operations if title contains general non-tech roles
     if max_score == 0:
@@ -115,13 +172,19 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 2. Experience Level Classification
     e_level = "unspecified"
     
-    # Check title first for strong signals
+    # Check title first for strong signals. EXP_LEVELS is ordered by precedence, so the
+    # first hit wins — that's what keeps "Sr. Data Engineer I" senior rather than junior,
+    # and "New Grad Software Engineer" out of the generic bucket.
     for e_id, pat in EXP_LEVELS.items():
         if pat.search(text_title):
             e_level = e_id
             matched_signals += 1
             break
-            
+
+    # A campus/graduate *recruiting* role is not a campus/graduate opening.
+    if e_level == "new_grad" and _HIRING_FUNCTION_RE.search(text_title):
+        e_level = "unspecified"
+
     # Extract Exact YOE
     yoe_match = YOE_PATTERN.search(text_all)
     yoe_min = None
@@ -130,28 +193,34 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             yoe_min = int(yoe_match.group(1))
         elif yoe_match.group(3): # "3+ years"
             yoe_min = int(yoe_match.group(3))
-        
-        # Override e_level if we found explicit YOE and title didn't specify intern/lead
-        if e_level not in ["internship", "lead_exec"]:
-            if yoe_min == 0:
-                e_level = "new_grad"
-            elif yoe_min <= 2:
-                e_level = "junior"
-            elif yoe_min <= 5:
-                e_level = "mid"
-            else:
-                e_level = "senior"
-    else:
-        # Default fallback for unlabeled
-        if e_level == "unspecified":
-            e_level = "mid"
+
+    yoe_says = None
+    if yoe_min is not None:
+        yoe_says = ("new_grad" if yoe_min == 0 else
+                    "junior" if yoe_min <= 2 else
+                    "mid" if yoe_min <= 5 else "senior")
+
+    # An explicit level in the *title* is stronger evidence than a years-of-experience
+    # phrase, which is usually lifted from a description and often describes a nice-to-have
+    # ("2+ years preferred") rather than the level of the role. YOE used to override the
+    # title unconditionally, which demoted "Senior Engineer ... 2+ years experience" to
+    # junior. Title wins; YOE only fills in when the title says nothing.
+    if e_level == "unspecified":
+        e_level = yoe_says or "mid"
+        if yoe_min is None:
             yoe_min = 2
-        elif e_level == "new_grad" or e_level == "junior":
-            yoe_min = 0
-        elif e_level == "senior" or e_level == "lead_exec":
-            yoe_min = 5
-        elif e_level == "internship":
-            yoe_min = 0
+
+    # No YOE found in the text — infer a representative floor from the level so the
+    # eligibility filter has something to compare against.
+    if yoe_min is None:
+        yoe_min = {"internship": 0, "new_grad": 0, "junior": 0,
+                   "mid": 2, "senior": 5, "lead_exec": 5}.get(e_level, 2)
+
+    # A new-grad/internship posting means zero required experience by definition; a stray
+    # "3 years" elsewhere in the text (often "3 years of our graduate programme") must not
+    # make it look unreachable to the very people it's aimed at.
+    if e_level in ("internship", "new_grad"):
+        yoe_min = 0
 
     # Extract Grad Year
     grad_year = None

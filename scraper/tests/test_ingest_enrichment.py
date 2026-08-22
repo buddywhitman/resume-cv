@@ -63,8 +63,11 @@ class TestIngestEnrichment(unittest.TestCase):
     def test_internship_in_title_always_wins(self):
         """Mis-filing an internship as mid-level costs a student the roles they are
         actually searching for, so an explicit "intern" beats the ladder."""
+        # NB "Graduate Trainee" is deliberately NOT here — see TestNewGradDetection.
+        # It is a full-time new-grad programme (especially in India), not an internship,
+        # and filing it as one was the bug.
         for t in ["Software Engineering Intern", "Summer Intern - Data Science",
-                  "Co-op Engineer", "Graduate Trainee"]:
+                  "Co-op Engineer", "Industrial Placement - Finance"]:
             with self.subTest(title=t):
                 self.assertEqual(self.mk(t).role_type, "internship")
 
@@ -123,6 +126,133 @@ class TestIngestEnrichment(unittest.TestCase):
                          url="https://acme.com/j/1", location="Remote",
                          description="You will work with Python, Kubernetes and PostgreSQL on AWS.")
         self.assertTrue(j.tech_stack, "tech_stack should be populated from the description")
+
+
+class TestNewGradDetection(unittest.TestCase):
+    """New-grad is a distinct tier, and getting it wrong is this platform's worst failure
+    mode: its core audience is graduating students. Before this, "New Grad Software
+    Engineer" classified as **mid with 2 YOE** — invisible to every user filtering for
+    new-grad roles. 152 live "New College Grad - ..." rows were filed as mid."""
+
+    @staticmethod
+    def lvl(title, desc=""):
+        return S.JobPosting(target_id="t", company="C", title=title,
+                            url="https://acme.com/jobs/1", description=desc).role_type
+
+    def test_explicit_new_grad_phrasings(self):
+        for t in ["New Grad Software Engineer",
+                  "2027 New College Graduate - Software Engineer",
+                  "New College Grad - Photolithography Process Engineer",
+                  "Recent Graduate Analyst",
+                  "University Graduate, Data Scientist",
+                  "Software Engineer - University Graduate - Europe"]:
+            with self.subTest(title=t):
+                self.assertEqual(self.lvl(t), "new_grad")
+
+    def test_programme_and_regional_phrasings(self):
+        """Graduate schemes and the terms actually used in India/UK hiring."""
+        for t in ["Graduate Program 2027", "Graduate Programme 2027", "Graduate Scheme",
+                  "Fresher Software Developer", "Graduate Engineer Trainee",
+                  "Management Trainee", "Software Developer Trainee",
+                  "Campus Hire - SDE 1", "Software Engineer, Early Career",
+                  "Entry Level Analyst", "Graduate Engineer"]:
+            with self.subTest(title=t):
+                self.assertEqual(self.lvl(t), "new_grad")
+
+    def test_zero_yoe_in_text_implies_new_grad(self):
+        """The keyword/YOE combination the tiering is built on."""
+        self.assertEqual(self.lvl("Software Engineer (0-1 years experience)"), "new_grad")
+        self.assertEqual(self.lvl("Analyst", "We require 0 years of experience."), "new_grad")
+
+    def test_new_grad_always_reports_zero_required_experience(self):
+        """A stray "3 years" elsewhere in the text must not make a new-grad role look
+        unreachable to the people it is aimed at."""
+        j = S.JobPosting(target_id="t", company="C", title="New Grad Engineer",
+                         url="https://acme.com/j/1",
+                         description="Join our 3 years of experience graduate rotation.")
+        self.assertEqual(j.role_type, "new_grad")
+        self.assertEqual(j.yoe_min, 0)
+
+    def test_internship_still_beats_new_grad(self):
+        """A posting that is both a graduate programme and an internship is an
+        internship — students filter on that distinction."""
+        for t in ["Spring 2027 Graduate Engineer Internship/Co-op",
+                  "Summer Analyst", "Software Engineering Intern", "Co-op Engineer"]:
+            with self.subTest(title=t):
+                self.assertEqual(self.lvl(t), "internship")
+
+    def test_seniority_beats_new_grad(self):
+        for t, exp in [("Sr. Data Engineer I", "senior"),
+                       ("Senior Graduate Program Manager", "senior"),
+                       ("Head of Early Careers", "lead_exec")]:
+            with self.subTest(title=t):
+                self.assertEqual(self.lvl(t), exp)
+
+    def test_hiring_roles_about_campus_are_not_new_grad_openings(self):
+        """"Campus Recruiter" is a job for a recruiter, not a campus hire. Without this
+        guard these pollute exactly the feed students depend on."""
+        for t in ["Campus Recruiter",
+                  "Early Career Talent Development Programs Specialist"]:
+            with self.subTest(title=t):
+                self.assertNotEqual(self.lvl(t), "new_grad")
+
+    def test_academic_posts_are_not_new_grad(self):
+        self.assertNotEqual(self.lvl("Graduate Research Assistant"), "new_grad")
+
+    def test_explicit_title_level_is_not_overridden_by_a_yoe_phrase(self):
+        """YOE is usually lifted from a description and often a nice-to-have; the title is
+        the stronger signal. This used to demote senior roles to junior."""
+        j = S.JobPosting(target_id="t", company="C", url="https://acme.com/j/1",
+                         title="Senior Engineer", description="2+ years experience preferred")
+        self.assertEqual(j.role_type, "senior")
+
+
+class TestScrapeWarningCapture(unittest.TestCase):
+    """Most scrapers catch their own HTTP failures, log a warning and return [], so a
+    broken source and an empty careers page both look like zero rows. That is what made
+    target_health report dead sources as "empty"."""
+
+    def test_captures_warnings_emitted_during_the_block(self):
+        import logging
+        logger = logging.getLogger("job_scraper")
+        with S.ScrapeWarningCapture(logger) as cap:
+            logger.warning("[workday:acme] fetch error: boom")
+            logger.info("this is not a warning")
+        self.assertEqual(len(cap.messages), 1)
+        self.assertIn("fetch error", cap.first)
+
+    def test_clean_run_captures_nothing(self):
+        import logging
+        logger = logging.getLogger("job_scraper")
+        with S.ScrapeWarningCapture(logger) as cap:
+            logger.info("all good")
+        self.assertEqual(cap.messages, [])
+        self.assertEqual(cap.first, "")
+
+    def test_handler_is_detached_afterwards(self):
+        """A leaked handler would keep accumulating across every later target."""
+        import logging
+        logger = logging.getLogger("job_scraper")
+        before = len(logger.handlers)
+        with S.ScrapeWarningCapture(logger):
+            pass
+        self.assertEqual(len(logger.handlers), before)
+
+
+class TestPaginationBudget(unittest.TestCase):
+    """"all" mode paginates properly, which the old 45s/2s-per-page budget could not
+    finish — every large Workday target timed out with zero rows."""
+
+    def test_timeout_accommodates_a_deep_paginated_fetch(self):
+        # Workday caps page size at 20 (50/100 return nothing - measured), so a full
+        # MAX_JOBS_PER_TARGET fetch is MAX/20 sequential pages.
+        pages = S.MAX_JOBS_PER_TARGET / 20
+        sleep_budget = pages * S.WORKDAY_PAGE_DELAY
+        self.assertLess(sleep_budget, S.TARGET_TIMEOUT_SECONDS,
+                        "inter-page sleep alone exceeds the per-target timeout")
+
+    def test_timeout_still_bounds_one_target(self):
+        self.assertLessEqual(S.TARGET_TIMEOUT_SECONDS, 300)
 
 
 class TestRoleSearchCoverage(unittest.TestCase):

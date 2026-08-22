@@ -114,14 +114,20 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 - `scraper/generators/*.py` are one-off scripts that bulk-generated large batches of `targets.json` entries
   (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path — only re-run when
   deliberately expanding target coverage.
+- `SCRAPE_ROLE_TYPE=all` paginates properly, so `TARGET_TIMEOUT_SECONDS` (default 90, was a literal 45) and
+  `WORKDAY_PAGE_DELAY` (0.4s, was 2s) matter: Workday caps page size at 20, so a deep fetch is dozens of
+  sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
+  timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
+  previously 0.
 - **`target_health` records how every target's last scrape actually went** (status
   ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) — written by
   `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`
   (`--status error`, `--never-run`). It exists because ~3,100 of ~4,960 configured targets produce zero rows
   and nothing distinguished "this employer has no openings" from "this scraper has thrown for a month"; the
-  only signal was a WARNING in a log nobody reads. Note scrapers that swallow their own fetch errors and
-  return `[]` are recorded as `empty`, not `error` — a persistently-`empty` target with a stale `last_ok_at`
-  is the signal to look at.
+  only signal was a WARNING in a log nobody reads. Scrapers that swallow their own fetch errors and return `[]`
+  are still caught: `ScrapeWarningCapture` watches what they log during a target's scrape, so a zero-row run
+  that emitted a warning is recorded as `error`, not `empty`. That avoids threading an error channel through
+  ~25 independent scraper classes and works for future ones for free.
 - Dedup is by `fingerprint` (sha1) on the `jobs` table; a target's postings not seen in the latest scan get
   `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
@@ -135,11 +141,26 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   empty `tech_stack`). Measured: the 12.4k rows scraped in the four days before the fix were 100% tech / 100%
   yoe 0 / 100% no stack — a third of the catalogue matched against the wrong profile, growing every scrape.
   Don't move enrichment back out into a batch job.
-- `role_type` carries the real seniority ladder (`internship`/`junior`/`mid`/`senior`/`lead_exec`, plus
-  `founding_engineer`); `new_grad` only survives on rows not yet backfilled. An explicit intern/trainee/co-op
-  in the *title* always beats the ladder. The level is derived from the title, **not** from
-  `classified_role_type_ctx` — that contextvar defaults to `"internship"` and is only set when a source routes
-  through `is_eligible()`, so reading it labels every directly-constructed posting an internship.
+- `role_type` carries the real seniority ladder: `internship` / **`new_grad`** / `junior` / `mid` / `senior` /
+  `lead_exec`, plus `founding_engineer`. **`new_grad` is a distinct tier, not a synonym for junior** (ADR 012)
+  — junior wants 1-2 years, new-grad wants none — and getting it wrong is this platform's worst failure mode
+  since its core audience is graduating students. Before it existed, "New Grad Software Engineer" classified
+  as **mid with 2 YOE** and 152 live "New College Grad - …" rows were filed as mid, i.e. invisible to exactly
+  the people they were for. `EXP_LEVELS` **dict order is the precedence order** (first match wins): internship
+  beats new_grad (so "Graduate Engineer Internship" is an internship), and senior beats new_grad (so
+  "Sr. Data Engineer I" isn't junior). `_HIRING_FUNCTION_RE` stops "Campus Recruiter" and "Early Career Talent
+  Development Specialist" — jobs *about* graduate hiring — being filed as graduate openings.
+- Bare `trainee` maps to **new_grad, not internship**: in India "Graduate Engineer Trainee" / "Management
+  Trainee" are full-time new-grad programmes. `fresher` is handled for the same reason.
+- **An explicit level in the title beats a YOE phrase**, not the other way round. YOE is usually lifted from a
+  description and often a nice-to-have ("2+ years preferred"); overriding on it demoted senior roles to junior.
+  YOE only fills in when the title says nothing. `internship`/`new_grad` always report `yoe_min = 0`.
+- Domain ties are broken by **earliest match position in the title**, because a title names the role first and
+  its subject matter after — "Sr. Counsel, Datacenter Development & Infrastructure" is a lawyer, not an
+  infrastructure engineer. Ties used to fall to dict order, which always handed them to `tech`.
+- The level is derived from the title, **not** from `classified_role_type_ctx` — that contextvar defaults to
+  `"internship"` and is only set when a source routes through `is_eligible()`, so reading it labels every
+  directly-constructed posting an internship.
 - `retag_jobs.py` backfills existing rows (`--apply`, `--only-untagged`). It builds a real `JobPosting` and
   reads the enriched fields back rather than re-implementing the mapping, so backfill and ingest cannot drift
   — a test asserts they agree. It replaced `patch_tagging.py`, which had its own copy of the mapping and its

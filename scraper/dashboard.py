@@ -320,7 +320,42 @@ DOMAIN_FIELD_MAP = {
 # The exact set of labels the UI may show as "Field" chips. Derived from the map above
 # so the two can't drift — a domain added to DOMAIN_FIELD_MAP shows up as a filter
 # automatically instead of quietly becoming an unreachable "Software" row.
-UI_FIELD_LABELS = sorted(set(DOMAIN_FIELD_MAP.values()))
+
+# Only labels the classifier can actually emit. DOMAIN_FIELD_MAP also carries legacy
+# alias keys ("data", "design", "product") that no matcher produces any more, and
+# deriving the chips from all of its values put permanently-empty "Data" and "Product"
+# filters in the UI — a filter that can never match anything is worse than no filter,
+# because the user reads the empty result as "there are no data jobs".
+try:
+    from hierarchical_tagger import PRIMARY_DOMAINS as _LIVE_DOMAINS
+    UI_FIELD_LABELS = sorted({DOMAIN_FIELD_MAP[d] for d in _LIVE_DOMAINS if d in DOMAIN_FIELD_MAP})
+except Exception:  # pragma: no cover - fall back to the full vocabulary
+    UI_FIELD_LABELS = sorted(set(DOMAIN_FIELD_MAP.values()))
+
+# `jobs.role_type` (the tagger's seniority ladder) -> what the UI shows. Two views of the
+# same column: a coarse "kind" for the top-level Internship/New grad/Full time split, and
+# a full "level" ladder for people who want to be specific. Ordered least->most senior so
+# the filter chips read as a progression rather than alphabetically.
+ROLE_TYPE_KIND = {
+    "internship": "Internship",
+    "new_grad": "New grad",
+    "junior": "Full time",
+    "mid": "Full time",
+    "senior": "Full time",
+    "lead_exec": "Full time",
+    "founding_engineer": "Full time",
+}
+ROLE_TYPE_LABEL = {
+    "internship": "Internship",
+    "new_grad": "New grad",
+    "junior": "Junior",
+    "mid": "Mid",
+    "senior": "Senior",
+    "lead_exec": "Lead / Exec",
+    "founding_engineer": "Founding",
+}
+UI_KIND_LABELS = ["Internship", "New grad", "Full time"]
+UI_LEVEL_LABELS = ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"]
 
 # Reverse of DOMAIN_FIELD_MAP: the UI's coarse "Field" label -> the industry_domain
 # values that map onto it. Used to push a user's own onboarding field preferences into
@@ -425,7 +460,14 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         else:
             mode = "Onsite"
 
-        kind = "Internship" if "intern" in (title or "").lower() or r_level == "internship" else "Full time"
+        # "New grad" is its own kind, not a flavour of full-time. It is the single most
+        # requested filter for this platform's core audience, and collapsing it into
+        # "Full time" meant a graduating student had no way to ask for the roles aimed at
+        # them — they were mixed in with senior openings.
+        kind = ROLE_TYPE_KIND.get(r_level, "Full time")
+        if "intern" in (title or "").lower():
+            kind = "Internship"
+        level = ROLE_TYPE_LABEL.get(r_level, "Mid")
         field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
 
         # Only ship fields we actually scraped or reliably derived from the scraped
@@ -444,6 +486,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "src": extract_domain_host(url),
             "url": url,
             "kind": kind,
+            "level": level,
             "field": field,
             "_domain": p_domain,
             "_role_level": r_level,
@@ -724,7 +767,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # "fields" is the UI's chip vocabulary — served from the same map the feed
             # labels jobs with, so a new domain can't produce a label the filter panel
             # has no chip for (which would make those jobs unreachable by filtering).
-            self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS})
+            self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS,
+                            "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS})
             return
 
         # 7. Jobs Feed API

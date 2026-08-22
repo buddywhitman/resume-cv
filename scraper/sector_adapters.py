@@ -40,6 +40,9 @@ DOMAIN_MATCHERS = {
     # \bdriver\b also matches "Linux Device Driver Engineer" (measured: 23% of titles
     # containing "driver" are the tech sense).
     "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance|material\s+handler|forklift|picker|packer|palletiz\w*|loader|dispatcher|courier|(?:delivery|truck|cdl|fleet|bus|van|forklift|route)\s+driver|driver\s*&\s*transport\w*|millwright|assembler|fabricator|machinist|welder|maintenance\s+technician|janitor|custodian|housekeep\w*|groundskeep\w*)\b", re.IGNORECASE),
+    # Marketing had no matcher at all, so ~1,100 live marketing roles scattered into
+    # business/tech and the UI's "Marketing" filter chip could never match anything.
+    "marketing": re.compile(r"\b(marketing|seo|sem|growth\s+marketing|demand\s+gen\w*|brand\s+manager|content\s+strateg\w*|social\s+media|communications|copywrit\w*|public\s+relations|pr\s+manager|campaign\s+manager)\b", re.IGNORECASE),
     "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.IGNORECASE),
 }
 

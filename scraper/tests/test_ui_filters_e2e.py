@@ -48,13 +48,33 @@ async def test_ui_filter_combinations():
             assert baseline > 0, "Expected at least one job card on first load"
             print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed.")
 
-            # 1. Kind filter (Internship / Full time) — count must never exceed baseline.
-            for kind in ["Internship", "Full time"]:
+            # 1. Kind filter — count must never exceed baseline. "New grad" is its own
+            # kind: collapsing it into "Full time" left graduating students, this
+            # platform's core audience, with no way to ask for the roles aimed at them.
+            kind_counts = {}
+            for kind in ["Internship", "New grad", "Full time"]:
                 await toggle_chip(page, "kind", kind)
                 n = await card_count(page)
+                kind_counts[kind] = n
                 print(f"  • Kind filter [{kind}]: {n} jobs displayed.")
                 assert n <= baseline
                 await toggle_chip(page, "kind", kind)  # untoggle
+            assert sum(kind_counts.values()) == baseline, (
+                f"kinds must partition the feed exactly once: {kind_counts} vs {baseline}")
+
+            # 1b. Experience level ladder — the finer-grained view of the same column.
+            level_counts = {}
+            for level in ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec"]:
+                await toggle_chip(page, "level", level)
+                n = await card_count(page)
+                level_counts[level] = n
+                print(f"  • Level filter [{level}]: {n} jobs displayed.")
+                assert n <= baseline
+                await toggle_chip(page, "level", level)
+            assert any(v > 0 for v in level_counts.values()), "no level slice returned anything"
+            # A new-grad role is never also an internship or a senior one.
+            assert level_counts["New grad"] <= kind_counts["New grad"], (
+                "level=New grad must not exceed kind=New grad")
 
             # 2. Work mode filter (Remote / Hybrid / Onsite)
             for mode in ["Remote", "Hybrid", "Onsite"]:

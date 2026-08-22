@@ -36,8 +36,10 @@ BASE_URL = EXTERNAL or f"http://127.0.0.1:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 DOMAINS = ["tech", "finance", "life_sciences", "law_policy", "design_media",
-           "consulting", "operations", "business", "hardware_engineering", "hr_people"]
-ROLE_TYPES = ["internship", "full-time", "new-grad"]
+           "consulting", "operations", "business", "hardware_engineering", "hr_people",
+           "marketing"]
+# The tagger's seniority ladder (jobs.role_type), not the coarse UI "kind".
+ROLE_TYPES = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
 FIELDS = ["Software", "Finance", "Data", "Design", "Marketing", "Business", "Product"]
 
 # Anything that is definitionally not a role. Kept deliberately small and unambiguous —
@@ -182,6 +184,21 @@ class TestFeedCoverage(FeedIntegrityBase):
         reachable = {rt: jobs_for(role_type=rt)["total_count"] for rt in ROLE_TYPES}
         self.assertTrue(any(v > 0 for v in reachable.values()),
                         f"no role_type slice returned anything: {reachable}")
+
+    def test_new_grad_roles_are_reachable(self):
+        """This platform's core audience is graduating students. new_grad used to not
+        exist as a level at all — "New Grad Software Engineer" classified as mid/2-YOE,
+        so filtering for new-grad roles returned senior openings or nothing."""
+        n = jobs_for(role_type="new_grad")["total_count"]
+        counts = db_domain_counts()  # None when auditing a remote deployment
+        if counts is None and n == 0:
+            self.skipTest("cannot tell an empty new_grad slice from an unseeded DB")
+        self.assertGreater(n, 0, "no new-grad roles reachable in the feed")
+
+    def test_every_job_exposes_a_level_the_ui_can_filter_on(self):
+        allowed = {"Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"}
+        for j in jobs_for()["jobs"][:200]:
+            self.assertIn(j.get("level"), allowed, f"unknown level on {j.get('role')!r}")
 
     def test_user_field_preferences_reach_their_domain(self):
         """A user who onboarded as e.g. Finance should get finance rows in their default

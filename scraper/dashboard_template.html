@@ -770,7 +770,10 @@ var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
               "Operations", "Product", "Software"];
 var CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Gurgaon", "Noida", "Ahmedabad", "Kolkata", "Remote", "London", "New York", "San Francisco", "Singapore", "Dubai"];
 var MODES = ["Remote", "Hybrid", "Onsite"];
-var KINDS = ["Internship", "Full time"];
+// "New grad" is its own kind — see dashboard.py ROLE_TYPE_KIND. Both of these are
+// refreshed from /api/domains on load so they cannot drift from the server's ladder.
+var KINDS = ["Internship", "New grad", "Full time"];
+var LEVELS = ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"];
 var SOURCES = ["Career page", "Greenhouse", "Lever", "Ashby", "Workday", "Eightfold", "SmartRecruiters", "iCIMS", "Job board"];
 var PAYMAX = 1000;
 var FRESHMAX = 336;
@@ -788,13 +791,13 @@ var state = {
   saved: {},
   savedOrder: [],
   refreshedAt: new Date(),
-  open: { kind: true, field: true },
+  open: { kind: true, level: true, field: true },
   refLink: "",
   coins: 0,
   joined: 0,
   fbKind: "Feature request",
   f: {
-    kind: [], mode: [], city: [], field: [], source: [],
+    kind: [], level: [], mode: [], city: [], field: [], source: [],
     match: [0, 100], fresh: FRESHMAX,
     eligibleOnly: false, sort: "match"
   },
@@ -907,6 +910,7 @@ function visible(){
   var out = RAW_JOBS.filter(function(j){
     if (q && (j.role + " " + j.co + " " + j.city + " " + j.field + " " + j.kind).toLowerCase().indexOf(q) === -1) return false;
     if (f.kind.length && f.kind.indexOf(j.kind) === -1) return false;
+    if (f.level.length && f.level.indexOf(j.level) === -1) return false;
     if (f.mode.length && f.mode.indexOf(j.mode) === -1) return false;
     if (f.city.length && f.city.indexOf(j.city) === -1) return false;
     if (f.field.length && f.field.indexOf(j.field) === -1) return false;
@@ -947,6 +951,7 @@ function renderFilters(){
   // the visible app sidebar — the filter UI has never actually been usable.
   $("appFilters").innerHTML =
     group("kind", "Type", f.kind.length, chips("kind", KINDS, f.kind)) +
+    group("level", "Experience level", f.level.length, chips("level", LEVELS, f.level, true)) +
     group("mode", "Work mode", f.mode.length, chips("mode", MODES, f.mode)) +
     group("field", "Field", f.field.length, chips("field", FIELDS, f.field, true)) +
     group("city", "City", f.city.length, chips("city", CITIES, f.city, true)) +
@@ -1496,7 +1501,7 @@ document.addEventListener("click", function(e){
       break;
     case "clearF":
       state.f = {
-        kind: [], mode: [], city: [], field: [], source: [],
+        kind: [], level: [], mode: [], city: [], field: [], source: [],
         match: [0, 100], fresh: FRESHMAX,
         eligibleOnly: false, sort: state.f.sort
       };
@@ -1587,6 +1592,8 @@ window.addEventListener('load', async function(){
   fetch("/api/domains").then(function(r){ return r.json(); }).then(function(d){
     if (d && d.fields && d.fields.length) {
       FIELDS = d.fields;
+      if (d.kinds && d.kinds.length) KINDS = d.kinds;
+      if (d.levels && d.levels.length) LEVELS = d.levels;
       if ($("view-app").style.display === "block") { renderFilters(); }
     }
   }).catch(function(){});

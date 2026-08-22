@@ -76,6 +76,55 @@ REQUEST_TIMEOUT = 20  # seconds
 # scrape run (or the 45s per-target timeout) at the expense of the other ~4,900.
 MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "1200"))
 
+# Hard per-target wall clock. Was a literal 45s, which was fine when the API scrapers only
+# asked for a handful of early-career keywords and got one short page back. Under "all"
+# mode they paginate properly, and a paginating source cannot finish a deep fetch in 45s
+# — the entire Workday integration started timing out with zero rows. Raised, and made
+# configurable so a slow run can be tuned without a code change. It still bounds one
+# target's share of a run: with ~4,960 targets this is the difference between a scrape
+# that finishes and one that doesn't.
+TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "90"))
+# Courtesy delay between pages of a paginated ATS API.
+WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
+
+
+class ScrapeWarningCapture(logging.Handler):
+    """Records WARNING/ERROR lines emitted while one target is being scraped.
+
+    Most scrapers here catch their own HTTP/parse failures, log a warning and return an
+    empty list, so from the caller's point of view a hard failure and a genuinely-empty
+    careers page are indistinguishable — both are `[]`. That's what made
+    `target_health.status` report broken sources as "empty". Rather than thread an error
+    channel through ~25 independent scraper classes (and rely on every future one
+    remembering to use it), watch what they already log.
+
+    Used as a context manager around a single target's scrape; not thread-safe, which is
+    fine because targets are scraped sequentially.
+    """
+
+    def __init__(self, logger: logging.Logger):
+        super().__init__(level=logging.WARNING)
+        self._logger = logger
+        self.messages: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self.messages.append(record.getMessage())
+        except Exception:
+            pass
+
+    def __enter__(self) -> "ScrapeWarningCapture":
+        self.messages = []
+        self._logger.addHandler(self)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._logger.removeHandler(self)
+
+    @property
+    def first(self) -> str:
+        return self.messages[0] if self.messages else ""
+
 
 def role_search_terms(default: str = "all") -> list[str]:
     """Search terms to send to a keyword-driven ATS API, per SCRAPE_ROLE_TYPE.
@@ -580,11 +629,14 @@ class JobPosting:
         # every directly-constructed posting an internship.
         low = (self.title or "").lower()
         exp = tags.get("exp_level")
-        if re.search(r"\b(intern|internship|co-?op|trainee|apprentice)\b", low):
-            self.role_type = "internship"
-        elif "founding" in low:
+        if "founding" in low:
             self.role_type = "founding_engineer"
         elif exp and exp != "unspecified":
+            # Trust the tagger's ladder, including its internship/new_grad split. This
+            # used to short-circuit on a local `\b(intern|...|trainee|...)\b` test that
+            # ran *before* the ladder, which (a) duplicated the rule in two places and
+            # (b) filed "Graduate Engineer Trainee" and "Management Trainee" — full-time
+            # new-grad programmes, especially in India — as internships.
             self.role_type = exp
         # else: leave the existing value rather than inventing a level
 
@@ -1103,7 +1155,12 @@ class WorkdayScraper:
                 if len(postings) < limit:
                     break
                 offset += limit
-                await asyncio.sleep(2)  # be polite to Workday
+                # Workday caps `limit` at 20 (50/100 return nothing — measured), so deep
+                # coverage means many sequential pages. At the old 2s courtesy sleep a
+                # 1200-role tenant spent 120s asleep alone and could never finish inside
+                # the per-target timeout — every large Workday target timed out with zero
+                # rows the moment "all" mode started paginating properly.
+                await asyncio.sleep(WORKDAY_PAGE_DELAY)
 
         return jobs
 
@@ -3514,30 +3571,39 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                     except Exception as re_e:
                         log.error(f"Failed to re-launch browser: {re_e}")
 
-                try:
-                    jobs = await asyncio.wait_for(
-                        scrape_target(
-                            target, gh, lever, ashby, workday, google, github, ms, sr, ef, workable, oracle,
-                            reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
-                            speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
-                            jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
-                            greyorange_scraper=greyorange
-                        ),
-                        timeout=45.0
-                    )
-                    target_status, target_error = "ok", ""
-                except asyncio.TimeoutError:
-                    log.warning(f"[TIMEOUT] Target '{target['id']}' ({target['name']}) exceeded 45s hard timeout. Skipping.")
-                    jobs = []
-                    target_status, target_error = "timeout", "exceeded 45s hard timeout"
-                except Exception as t_err:
-                    log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
-                    jobs = []
-                    target_status, target_error = "error", str(t_err)
+                with ScrapeWarningCapture(log) as warnings_seen:
+                    try:
+                        jobs = await asyncio.wait_for(
+                            scrape_target(
+                                target, gh, lever, ashby, workday, google, github, ms, sr, ef, workable, oracle,
+                                reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
+                                speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
+                                jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
+                                greyorange_scraper=greyorange
+                            ),
+                            timeout=TARGET_TIMEOUT_SECONDS
+                        )
+                        target_status, target_error = "ok", ""
+                    except asyncio.TimeoutError:
+                        log.warning(f"[TIMEOUT] Target '{target['id']}' ({target['name']}) exceeded {TARGET_TIMEOUT_SECONDS}s hard timeout. Skipping.")
+                        jobs = []
+                        target_status, target_error = "timeout", f"exceeded {TARGET_TIMEOUT_SECONDS}s hard timeout"
+                    except Exception as t_err:
+                        log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
+                        jobs = []
+                        target_status, target_error = "error", str(t_err)
+
                 if target_status == "ok" and not jobs:
-                    # Distinguish "ran fine, this employer has nothing open" from a
-                    # failure — both used to look identical (zero rows, no signal).
-                    target_status = "empty"
+                    # Zero rows can mean two very different things. A scraper that caught
+                    # its own HTTP failure logged a warning and returned [] — that's a
+                    # broken source and must not be filed as "this employer has nothing
+                    # open", which is what made ~3,100 silent zero-row targets
+                    # indistinguishable from genuinely-empty ones.
+                    if warnings_seen.messages:
+                        target_status = "error"
+                        target_error = warnings_seen.first[:500]
+                    else:
+                        target_status = "empty"
 
                 try:
                     existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
