@@ -84,42 +84,82 @@ MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "1200"))
 # target's share of a run: with ~4,960 targets this is the difference between a scrape
 # that finishes and one that doesn't.
 TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "90"))
+# How many targets to scrape at once. Sequential scraping took ~7h for a full pass against
+# an 8-hour cron, so runs routinely failed to finish and `last_seen_at` never advanced for
+# whatever they didn't reach. Different targets are different hosts, so this is not a
+# politeness problem; the cap exists to bound sockets and concurrent Chromium pages.
+SCRAPE_CONCURRENCY = int(os.getenv("SCRAPE_CONCURRENCY", "12"))
 # Courtesy delay between pages of a paginated ATS API.
 WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 
 
-class ScrapeWarningCapture(logging.Handler):
+# Where warning lines go for the target currently being scraped. A ContextVar rather
+# than an attribute because targets are scraped concurrently: asyncio gives each task its
+# own copy of the context, so every target collects only its own warnings. Attributing a
+# neighbour's failure to the wrong target would be worse than not tracking it at all —
+# `target_health` is meant to say which source is broken.
+def _sink_var(logger: logging.Logger) -> contextvars.ContextVar:
+    """The sink ContextVar, stored on the logger rather than at module scope.
+
+    scraper.py gets exec'd more than once in the same process (retag_jobs.py loads it by
+    path, as do the tests), and each exec would otherwise create its own ContextVar *and*
+    attach its own handler to the same shared logger — so a single warning landed in every
+    instance's sink and got counted repeatedly. Hanging the var off the logger object means
+    every instance routes through one mechanism.
+    """
+    var = getattr(logger, "_scrape_warning_sink_var", None)
+    if var is None:
+        var = contextvars.ContextVar("scrape_warning_sink", default=None)
+        logger._scrape_warning_sink_var = var
+    return var
+
+
+class _WarningRouter(logging.Handler):
+    """Attached to the scraper logger once; routes each record to the current task's sink."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        sink = _sink_var(record_logger := logging.getLogger(record.name)).get()
+        if sink is None and record_logger is not logging.getLogger("job_scraper"):
+            sink = _sink_var(logging.getLogger("job_scraper")).get()
+        if sink is None:
+            return
+        try:
+            sink.append(record.getMessage())
+        except Exception:
+            pass
+
+
+class ScrapeWarningCapture:
     """Records WARNING/ERROR lines emitted while one target is being scraped.
 
     Most scrapers here catch their own HTTP/parse failures, log a warning and return an
     empty list, so from the caller's point of view a hard failure and a genuinely-empty
     careers page are indistinguishable — both are `[]`. That's what made
-    `target_health.status` report broken sources as "empty". Rather than thread an error
-    channel through ~25 independent scraper classes (and rely on every future one
-    remembering to use it), watch what they already log.
-
-    Used as a context manager around a single target's scrape; not thread-safe, which is
-    fine because targets are scraped sequentially.
+    `target_health.status` report broken sources as "empty", and what stopped the
+    Playwright fallback firing for scrapers that don't use the `None` convention. Rather
+    than thread an error channel through ~25 independent scraper classes (and rely on
+    every future one remembering to use it), watch what they already log.
     """
 
     def __init__(self, logger: logging.Logger):
-        super().__init__(level=logging.WARNING)
         self._logger = logger
+        self._var = _sink_var(logger)
         self.messages: list[str] = []
-
-    def emit(self, record: logging.LogRecord) -> None:
-        try:
-            self.messages.append(record.getMessage())
-        except Exception:
-            pass
+        self._token = None
+        # Idempotent by handler class *name*, not identity: a second exec of this module
+        # defines a different _WarningRouter class object for the same logger.
+        if not any(type(h).__name__ == "_WarningRouter" for h in logger.handlers):
+            logger.addHandler(_WarningRouter(level=logging.WARNING))
 
     def __enter__(self) -> "ScrapeWarningCapture":
         self.messages = []
-        self._logger.addHandler(self)
+        self._token = self._var.set(self.messages)
         return self
 
     def __exit__(self, *exc) -> None:
-        self._logger.removeHandler(self)
+        if self._token is not None:
+            self._var.reset(self._token)
+            self._token = None
 
     @property
     def first(self) -> str:
@@ -3631,25 +3671,49 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             all_new: list[JobPosting] = []
 
             target_count = 0
-            for target in targets:
-                # If scraping single target via CLI, bypass state check
-                if not only_target and target["id"] in state.get("completed", []):
-                    log.info(f"Skipping target '{target['id']}' - already scraped today")
-                    continue
 
-                target_count += 1
+            pending = [t for t in targets
+                       if only_target or t["id"] not in state.get("completed", [])]
+            skipped = len(targets) - len(pending)
+            if skipped:
+                log.info(f"Skipping {skipped} targets already scraped today")
 
-                # Browser health check & periodic recycling to prevent memory leak
-                if browser and not browser.is_connected():
-                    log.info("Browser disconnected. Re-launching Chromium...")
-                    try:
-                        browser = await pw.chromium.launch(headless=True)
-                        reddit.browser = browser
-                        naukri.browser = browser
-                        pw_scraper.browser = browser
-                    except Exception as re_e:
-                        log.error(f"Failed to re-launch browser: {re_e}")
+            # Targets are scraped concurrently. Sequentially, a full pass over ~4,960
+            # targets took **~7 hours** against an 8-hour cron — and the runs after that
+            # stopped completing at all, so `last_seen_at` never advanced for whatever the
+            # run didn't reach: 68% of the live catalogue had not been refreshed in 15-18
+            # days. Nothing else in this file matters if the loop cannot finish.
+            #
+            # Each target is independent (its own host, its own rows), so the work is
+            # embarrassingly parallel. The cap keeps us from opening 5,000 sockets and from
+            # running hundreds of Chromium pages at once. psycopg2 calls are synchronous and
+            # therefore cannot interleave mid-statement, so shared-DB access stays safe.
+            sem = asyncio.Semaphore(SCRAPE_CONCURRENCY)
+            state_lock = asyncio.Lock()
+            log.info(f"Scraping {len(pending)} targets with concurrency={SCRAPE_CONCURRENCY}")
 
+            async def process_target(target):
+                nonlocal target_count, browser
+                async with sem:
+                    target_count += 1
+
+                    # Browser health check & recycling. Serialised behind the state lock so
+                    # two tasks can't relaunch Chromium simultaneously.
+                    if browser and not browser.is_connected():
+                        async with state_lock:
+                            if browser and not browser.is_connected():
+                                log.info("Browser disconnected. Re-launching Chromium...")
+                                try:
+                                    browser = await pw.chromium.launch(headless=True)
+                                    reddit.browser = browser
+                                    naukri.browser = browser
+                                    pw_scraper.browser = browser
+                                except Exception as re_e:
+                                    log.error(f"Failed to re-launch browser: {re_e}")
+
+                    await _scrape_one(target)
+
+            async def _scrape_one(target):
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
                         jobs = await asyncio.wait_for(
@@ -3727,17 +3791,24 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     if not dry_run:
                         db.record_target_health(target, "error", len(jobs), 0, str(proc_e))
 
-                # Save state immediately
+                # Save state immediately. Serialised: concurrent tasks would otherwise
+                # interleave read-modify-write on the same file and lose entries.
                 if not dry_run:
-                    if target["id"] not in state.setdefault("completed", []):
-                        state["completed"].append(target["id"])
-                    try:
-                        STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
-                    except Exception as e:
-                        log.warning(f"Failed to save scraper state: {e}")
+                    async with state_lock:
+                        if target["id"] not in state.setdefault("completed", []):
+                            state["completed"].append(target["id"])
+                        try:
+                            STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+                        except Exception as e:
+                            log.warning(f"Failed to save scraper state: {e}")
 
-                # Polite delay between targets
-                await asyncio.sleep(0.5)
+            # return_exceptions so one unhandled failure cannot abandon the whole run —
+            # a partial pass is what left the catalogue stale in the first place.
+            results = await asyncio.gather(*(process_target(t) for t in pending),
+                                           return_exceptions=True)
+            for t, r in zip(pending, results):
+                if isinstance(r, Exception):
+                    log.warning(f"Target '{t['id']}' raised out of its own handler: {r!r}")
 
             if browser and browser.is_connected():
                 await browser.close()

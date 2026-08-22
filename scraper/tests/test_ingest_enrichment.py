@@ -239,6 +239,62 @@ class TestScrapeWarningCapture(unittest.TestCase):
         self.assertEqual(len(logger.handlers), before)
 
 
+class TestConcurrentWarningAttribution(unittest.TestCase):
+    """Targets are scraped concurrently, so warning capture must be per-task. If one
+    target's failure leaked into another's sink, `target_health` would name the wrong
+    broken source — worse than not tracking it, because it sends you debugging a healthy
+    integration."""
+
+    def test_sinks_are_isolated_across_concurrent_tasks(self):
+        import asyncio, logging
+        logger = logging.getLogger("job_scraper")
+
+        async def one(name, emit):
+            with S.ScrapeWarningCapture(logger) as cap:
+                await asyncio.sleep(0)          # force interleaving
+                if emit:
+                    logger.warning(f"[{name}] fetch error: boom")
+                await asyncio.sleep(0)
+                return name, list(cap.messages)
+
+        async def main():
+            return await asyncio.gather(one("a", True), one("b", False), one("c", True))
+
+        results = dict((n, m) for n, m in asyncio.run(main()))
+        self.assertEqual(len(results["a"]), 1, "target a should see only its own warning")
+        self.assertEqual(results["b"], [], "target b logged nothing and must capture nothing")
+        self.assertEqual(len(results["c"]), 1, "target c should see only its own warning")
+        self.assertIn("[a]", results["a"][0])
+        self.assertIn("[c]", results["c"][0])
+
+    def test_router_handler_is_attached_only_once(self):
+        """The router stays on the logger for the process lifetime; attaching one per
+        target would duplicate every record N times."""
+        import logging
+        logger = logging.getLogger("job_scraper")
+        S.ScrapeWarningCapture(logger)
+        before = len(logger.handlers)
+        for _ in range(5):
+            S.ScrapeWarningCapture(logger)
+        self.assertEqual(len(logger.handlers), before)
+
+
+class TestScrapeConcurrency(unittest.TestCase):
+    def test_concurrency_is_configured_and_bounded(self):
+        """A full sequential pass took ~7h against an 8-hour cron, so runs stopped
+        finishing and 68% of the catalogue went 15-18 days without a refresh."""
+        self.assertGreater(S.SCRAPE_CONCURRENCY, 1, "sequential scraping cannot finish a pass")
+        self.assertLessEqual(S.SCRAPE_CONCURRENCY, 64, "unbounded concurrency would exhaust sockets/Chromium")
+
+    def test_run_gathers_targets_and_survives_one_failure(self):
+        import inspect
+        src = inspect.getsource(S.main)
+        self.assertIn("asyncio.gather", src)
+        self.assertIn("return_exceptions=True", src,
+                      "one unhandled target failure must not abandon the whole pass")
+        self.assertIn("Semaphore", src)
+
+
 class TestPaginationBudget(unittest.TestCase):
     """"all" mode paginates properly, which the old 45s/2s-per-page budget could not
     finish — every large Workday target timed out with zero rows."""

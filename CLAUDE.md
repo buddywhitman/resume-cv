@@ -67,6 +67,13 @@ python tests/test_ui_filters_e2e.py                    # Playwright browser E2E 
 python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
 ```
 
+**Config precedence gotcha, in the order it actually bites:** the edge node's `scraper/.env` feeds
+`docker compose`, which bakes env into the container at *creation*; the cron line's `docker exec -e ...`
+overrides that per-run. `SCRAPE_ROLE_TYPE` was pinned to `both` in *both* the host `.env` and the crontab,
+silently re-imposing the early-career coverage ceiling that `all` was meant to remove — changing the repo's
+compose file alone did nothing. Also: **`docker cp` hot-swaps do not survive `docker rm`/recreate** — a
+recreated container runs whatever the last built *image* holds, so re-copy the files after any recreate.
+
 Deployment (`deploy.ps1` from repo root) runs the fast unittest suites, then `scp`s the files
 dashboard.py and scraper.py actually import (`dashboard.py`, `dashboard_template.html`,
 `hierarchical_tagger.py`, `suitability_scorer.py`, `sector_adapters.py`, `security_engine.py`,
@@ -119,6 +126,17 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
+- **Targets are scraped concurrently** (`SCRAPE_CONCURRENCY`, default 12) — see ADR 014. Sequentially a full
+  pass over ~4,960 targets took **~7 hours** against an 8-hour cron, so runs routinely didn't finish and
+  `last_seen_at` never advanced for whatever they didn't reach: 68% of the live catalogue had gone 15-18 days
+  without a refresh. Measured on the same 60 targets: 4m08s sequential vs 53s at concurrency 12 (4.7x), with
+  identical results. Don't make this sequential again to "be polite" — different targets are different hosts;
+  the cap exists to bound sockets and concurrent Chromium pages, not request rate to one site.
+- Because of that concurrency, **`ScrapeWarningCapture` routes through a ContextVar hung off the logger
+  object**, so each task collects only its own warnings (misattributing a failure would make `target_health`
+  name the wrong broken source). It's on the logger rather than at module scope because `scraper.py` gets
+  exec'd more than once per process (`retag_jobs.py` and the tests load it by path) and each exec would
+  otherwise attach its own handler and double-count every record.
 - **Two robustness rules apply to every source** (ADR 013). (1) The shared httpx client is built with
   `AsyncHTTPTransport(retries=3)`: every scraper here gives up on a target the moment a request raises, so one
   flaky TCP/TLS handshake used to cost that employer's whole catalogue — measured against careers.cisco.com,
