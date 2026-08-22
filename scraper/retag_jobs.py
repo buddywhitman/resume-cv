@@ -42,7 +42,7 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 UPDATE_SQL = """
 UPDATE jobs SET industry_domain = %s, role_type = %s, yoe_min = %s, grad_year = %s,
                 tech_stack = %s, education_req = %s, clearance_req = %s,
-                employment_type = %s, certifications = %s
+                employment_type = %s, certifications = %s, location_scope = %s
 WHERE id = %s
 """
 
@@ -55,7 +55,7 @@ def classify(title, location, url):
             j.education_req, j.clearance_req, j.employment_type,
             # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
-            psycopg2.extras.Json(j.certifications or []))
+            psycopg2.extras.Json(j.certifications or []), j.location_scope)
 
 
 def main():

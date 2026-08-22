@@ -67,6 +67,12 @@ EXP_LEVELS = {
 # this guard "Campus Recruiter" and "Early Career Talent Development Programs Specialist"
 # (both real live rows) get filed as new-grad openings and pollute exactly the feed
 # students rely on.
+_CHIP_DESIGN_RE = re.compile(
+    r"\b(ic|asic|soc|rtl|vlsi|silicon|chip|analog|mixed[\s-]?signal|layout|"
+    r"physical\s+design|standard\s+cell|dft|semiconductor)\b", re.I)
+_CONTENT_OPS_RE = re.compile(
+    r"\bcontent\s+(moderat\w*|review\w*)\b|\bmoderator\b|\btrust\s*&?\s*safety\b", re.I)
+
 _HIRING_FUNCTION_RE = re.compile(
     r"\b(recruit\w*|talent\s+acquisition|sourcer|hr\s+|people\s+ops|"
     r"program(me)?\s+(manager|lead|coordinator)|talent\s+development)\b", re.I)
@@ -168,6 +174,20 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if max_score == 0:
         if re.search(r'\b(manager|specialist|associate|analyst|coordinator|admin|assistant)\b', text_title):
             p_domain = "business"
+
+    # Targeted corrections for word senses the keyword matchers genuinely cannot separate.
+    # Both were measured on live rows, and both are cases where the *earlier* word in the
+    # title is the misleading one, so the position tie-break above actively picks wrong.
+    if p_domain == "design_media":
+        # "IC Designer Analog Mixed-Signal ASICs", "Analog Layout Designer" — chip design
+        # is hardware engineering, not visual design. "designer" sits earlier in the title
+        # than "asic", so design_media won the tie.
+        if _CHIP_DESIGN_RE.search(text_title):
+            p_domain = "hardware_engineering"
+        # "Content Moderator" is a trust-and-safety operations role; only the word
+        # "content" is shared with content design.
+        elif _CONTENT_OPS_RE.search(text_title):
+            p_domain = "operations"
             
     # 2. Experience Level Classification
     e_level = "unspecified"

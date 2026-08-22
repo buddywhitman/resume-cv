@@ -134,6 +134,12 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
+- **A DNS pre-check runs before each target** (ADR 016): if the hostname doesn't resolve, the target is
+  skipped immediately and recorded as `error: hostname does not resolve`, rather than burning the 90s timeout.
+  With two thirds of `targets.json` pointing at domains that never existed, this was the biggest remaining
+  time sink — measured 44.9s -> 24.6s on 80 `playwright_html` targets. It is deliberately non-destructive
+  (nothing is deleted, a domain that starts resolving is picked up next pass) and treats *only* a definitive
+  NXDOMAIN as failure, since a resolver timeout must not read as "this employer doesn't exist".
 - **Targets are scraped concurrently** (`SCRAPE_CONCURRENCY`, default 12) — see ADR 014. Sequentially a full
   pass over ~4,960 targets took **~7 hours** against an 8-hour cron, so runs routinely didn't finish and
   `last_seen_at` never advanced for whatever they didn't reach: 68% of the live catalogue had gone 15-18 days
@@ -191,6 +197,20 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 - **An explicit level in the title beats a YOE phrase**, not the other way round. YOE is usually lifted from a
   description and often a nice-to-have ("2+ years preferred"); overriding on it demoted senior roles to junior.
   YOE only fills in when the title says nothing. `internship`/`new_grad` always report `yoe_min = 0`.
+- **Location classification** (`classify_market_location_scope`, ADR 016) reads a location most-specific-signal
+  first — explicit country, then US state / Canadian province, then stated-remote, then an unambiguous city —
+  and returns **`unspecified`** (never `remote`) when it can't tell. The old version matched a hardcoded city
+  list anywhere in the string and fell back to `remote`, which was wrong both ways: 32.8% of all rows landed
+  in `remote` (mostly on-site US jobs — there were no state codes at all), while `Cambridge, MA` read as uk,
+  `Dublin, OH` as ie and `La Defense, France` as us. Now: us 38.6%, remote 5.4%, and only 1.8% of rows are
+  non-empty but unparsed. Don't add ambiguous cities (Cambridge/Birmingham/Manchester/Dublin/Sydney/Perth/
+  Ontario) to `UNAMBIGUOUS_CITIES` — they name places in several countries and need a qualifier.
+- Two-letter codes that are both a US state and a country (`CA`, `IN`, `DE`, `GA`…) are resolved **by
+  position**: ISO-prefixing feeds put the country first (`CN,Shanghai`, `US,CA,San Jose`), a US address puts
+  the state after the city (`Hawthorne, CA`). Without that rule every Californian job read as Canadian.
+- `jobs.location_scope` is **persisted at ingest** and filtered in SQL, like domain and role_type. It used to
+  be derived at read time and filtered in Python after the row LIMIT — the same starvation bug that hid 19.5k
+  non-tech jobs, applied to location (asking for India returned only the India rows inside the newest 1500).
 - Domain ties are broken by **earliest match position in the title**, because a title names the role first and
   its subject matter after — "Sr. Counsel, Datacenter Development & Infrastructure" is a lawyer, not an
   infrastructure engineer. Ties used to fall to dict order, which always handed them to `tech`.

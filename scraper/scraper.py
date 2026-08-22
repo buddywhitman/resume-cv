@@ -45,6 +45,7 @@ from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
+from sector_adapters import classify_market_location_scope
 from playwright_stealth import Stealth
 
 load_dotenv()
@@ -164,6 +165,46 @@ class ScrapeWarningCapture:
     @property
     def first(self) -> str:
         return self.messages[0] if self.messages else ""
+
+
+_dns_cache: dict[str, bool] = {}
+
+
+async def host_resolves(target: dict) -> bool:
+    """Whether the target's hostname resolves. Cached per run and executed off the event
+    loop, since socket resolution is blocking.
+
+    Returns True on anything other than a definitive "no such host" — a resolver timeout
+    or a transient failure must not be read as "this employer does not exist". The cost of
+    a false negative here is skipping a real company for a whole run; the cost of a false
+    positive is one wasted timeout.
+    """
+    host = None
+    for key in ("scrape_url", "careers_url"):
+        url = target.get(key) or ""
+        if "://" in url:
+            host = url.split("/")[2].split(":")[0]
+            break
+    if not host:
+        return True
+    if host in _dns_cache:
+        return _dns_cache[host]
+
+    import socket
+
+    def _check() -> bool:
+        try:
+            socket.setdefaulttimeout(5)
+            socket.gethostbyname(host)
+            return True
+        except socket.gaierror:
+            return False
+        except Exception:
+            return True
+
+    ok = await asyncio.get_running_loop().run_in_executor(None, _check)
+    _dns_cache[host] = ok
+    return ok
 
 
 def role_search_terms(default: str = "all") -> list[str]:
@@ -619,6 +660,7 @@ class JobPosting:
     clearance_req: str = "none"
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
+    location_scope: str = "unspecified"
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -691,6 +733,13 @@ class JobPosting:
                 setattr(self, fld, tags[fld])
         if tags.get("certifications"):
             self.certifications = tags["certifications"]
+        # Persisted so /api/jobs can filter location in SQL instead of in Python after the
+        # row LIMIT — see db_schema.py. Derived from the same classifier the dashboard used
+        # to call at read time, so the value is identical, just computed once.
+        try:
+            self.location_scope = classify_market_location_scope(self.location or "")
+        except Exception:
+            self.location_scope = "unspecified"
 
     def compute_fingerprint(self) -> None:
         raw = f"{self.target_id}:{self.url}:{self.title}"
@@ -780,9 +829,14 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope)
                     VALUES %s
-                    ON CONFLICT (fingerprint) DO UPDATE SET last_seen_at = NOW(), is_active = TRUE
+                    ON CONFLICT (fingerprint) DO UPDATE SET
+                        last_seen_at = NOW(), is_active = TRUE,
+                        -- Refresh derived columns on re-scrape too. Without this a row
+                        -- inserted before a classifier existed keeps its old value for
+                        -- ever, because dedup means it is never re-inserted.
+                        location_scope = EXCLUDED.location_scope
                 """
                 values = [
                     (
@@ -811,6 +865,7 @@ class DB:
                         # ingest-time tagging started producing non-empty values: every
                         # row inserted fine while the list was always [].
                         psycopg2.extras.Json(j.certifications or []),
+                        j.location_scope,
                     ) for j in jobs
                 ]
                 
@@ -3696,6 +3751,23 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 nonlocal target_count, browser
                 async with sem:
                     target_count += 1
+
+                    # Cheapest possible early-out: if the hostname does not resolve, no
+                    # scraper can succeed, and waiting out the per-target timeout to learn
+                    # that is what makes a full pass slow. Two thirds of targets.json
+                    # points at domains that never existed (see ADR 015), so this is the
+                    # single biggest time sink in a run.
+                    #
+                    # Deliberately non-destructive: nothing is deleted, the failure is
+                    # recorded honestly, and a domain that starts resolving is picked up on
+                    # the next pass with no intervention.
+                    if not dry_run and not await host_resolves(target):
+                        db.record_target_health(target, "error", 0, 0,
+                                                "hostname does not resolve (DNS NXDOMAIN)")
+                        async with state_lock:
+                            if target["id"] not in state.setdefault("completed", []):
+                                state["completed"].append(target["id"])
+                        return
 
                     # Browser health check & recycling. Serialised behind the state lock so
                     # two tasks can't relaunch Chromium simultaneously.

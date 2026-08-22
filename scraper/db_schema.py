@@ -51,6 +51,11 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS education_req VARCHAR(50) DEFAULT 'bac
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS clearance_req VARCHAR(50) DEFAULT 'none';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'full-time';
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
+-- Market scope ('us', 'india', 'remote', 'unspecified', ...) persisted at ingest so the
+-- location filter can run in SQL. It used to be derived from the free-text location at
+-- read time, which meant filtering happened in Python *after* the row LIMIT — the exact
+-- bug that made non-tech domains unreachable (ADR 010) applied to location too.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scope VARCHAR(24);
 """
 
 JOBS_INDEXES_SQL = """
@@ -61,6 +66,7 @@ CREATE INDEX IF NOT EXISTS idx_jobs_active_scraped ON jobs (is_active, scraped_a
 CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
 CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
+CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

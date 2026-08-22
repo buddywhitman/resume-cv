@@ -392,7 +392,8 @@ for _dom, _field in DOMAIN_FIELD_MAP.items():
 
 
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
-                      domain_filter: str = "all", role_type_filter: str = "all") -> list[dict]:
+                      domain_filter: str = "all", role_type_filter: str = "all",
+                      location_scope: str = "all") -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -418,6 +419,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if role_type_filter and role_type_filter != "all":
         conditions.append("LOWER(COALESCE(role_type, 'internship')) = %s")
         params.append(role_type_filter)
+    # Location is a stored column now (ADR 016), so it filters in SQL like domain and
+    # role type. It used to be derived from free-text at read time and filtered in Python
+    # *after* the LIMIT, which is the same starvation bug that hid 19.5k non-tech jobs:
+    # asking for India returned only the India rows that happened to be in the newest 1500.
+    if location_scope and location_scope != "all":
+        conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = %s")
+        params.append(location_scope)
 
     # No explicit domain filter, but the user told us during onboarding which fields they
     # want — spend their budget there instead of on whatever happened to be scraped last
@@ -438,7 +446,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -457,11 +465,14 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     jobs = []
 
     for row in rows:
-        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications = row
+        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, loc_scope_col = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
-        m_loc = classify_market_location_scope(location or "")
+        # Prefer the column written at ingest; fall back to classifying on the fly for
+        # rows that predate it. Recomputing for every row of every request was pure waste
+        # once the value became stable enough to store.
+        m_loc = loc_scope_col or classify_market_location_scope(location or "")
 
         tracks = get_job_tracks(target_id)
         job_meta = {
@@ -834,25 +845,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
                             scored_jobs = build_scored_jobs(
                                 cur, search_query, resume_text, user_prefs_str,
-                                domain_filter, role_type_filter,
+                                domain_filter, role_type_filter, location_scope,
                             )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
                         jobs = []
                         for j in scored_jobs:
-                            # domain/role_type already applied in SQL above. location_scope is
-                            # derived from free-text location at read time (no column to filter
-                            # on), so it stays here.
-                            if location_scope != "all" and j["_loc_scope"] != location_scope:
-                                continue
+                            # domain / role_type / location_scope are all applied in SQL above.
                             # New dict, never mutate the cached one — it's shared across requests.
                             jobs.append({k: v for k, v in j.items() if not k.startswith("_")})
 
