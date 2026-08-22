@@ -60,7 +60,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         working-directory: scraper
         run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook -v
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -114,7 +114,7 @@ jobs:
           set -e
           DEST=~/job-alerts/scraper
           mkdir -p "$DEST"
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py db_schema.py"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py db_schema.py purge_junk_listings.py retag_jobs.py target_health_report.py"
           for f in $FILES; do
             cp "scraper/$f" "$DEST/$f"
             docker cp "$DEST/$f" "job-scraper-dashboard:/app/$f"

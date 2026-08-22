@@ -558,7 +558,11 @@ class JobPosting:
         no I/O, no network — so there's no reason for it to be a separate pass.
         """
         try:
-            tags = tag_job_hierarchical(self.title or "", self.location or "", self.description or "")
+            # Descriptions run to tens of KB and the tagger sweeps dozens of regexes over
+            # them; the signal it needs (skills, YOE, education) is front-loaded, so cap
+            # the text rather than pay for the whole posting on every row.
+            desc = (self.description or "")[:8000]
+            tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
         except Exception as e:  # never let a tagging bug drop an otherwise-good posting
             log.debug(f"tagging failed for {self.title!r}: {e}")
             return
@@ -708,7 +712,13 @@ class DB:
                         j.education_req,
                         j.clearance_req,
                         j.employment_type,
-                        j.certifications,
+                        # `certifications` is a jsonb column (unlike tech_stack, which is
+                        # text[]), and psycopg2 adapts a bare Python list to text[] — so a
+                        # non-empty value fails the whole batch with "column is of type
+                        # jsonb but expression is of type text[]". This was latent until
+                        # ingest-time tagging started producing non-empty values: every
+                        # row inserted fine while the list was always [].
+                        psycopg2.extras.Json(j.certifications or []),
                     ) for j in jobs
                 ]
                 
@@ -736,6 +746,45 @@ class DB:
         except Exception as e:
             log.error(f"Error purging stale listings for {target_id}: {e}")
             return 0
+
+    def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
+                             jobs_inserted: int = 0, error_message: str = "") -> None:
+        """Record how a target's scrape actually went, so a silently-broken source is
+        visible as data rather than as a WARNING in a log nobody reads.
+
+        `consecutive_failures` is incremented in SQL off the existing row rather than
+        computed in Python, so it survives partial runs and `--target` single-target runs.
+        Never raises: health bookkeeping must not be able to fail a scrape."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO target_health (target_id, name, scrape_method, last_run_at,
+                        last_ok_at, status, jobs_found, jobs_inserted, error_message,
+                        consecutive_failures)
+                    VALUES (%s, %s, %s, NOW(),
+                        CASE WHEN %s = 'ok' THEN NOW() ELSE NULL END,
+                        %s, %s, %s, %s,
+                        CASE WHEN %s = 'ok' THEN 0 ELSE 1 END)
+                    ON CONFLICT (target_id) DO UPDATE SET
+                        name = EXCLUDED.name,
+                        scrape_method = EXCLUDED.scrape_method,
+                        last_run_at = NOW(),
+                        last_ok_at = CASE WHEN EXCLUDED.status = 'ok' THEN NOW()
+                                          ELSE target_health.last_ok_at END,
+                        status = EXCLUDED.status,
+                        jobs_found = EXCLUDED.jobs_found,
+                        jobs_inserted = EXCLUDED.jobs_inserted,
+                        error_message = EXCLUDED.error_message,
+                        consecutive_failures = CASE WHEN EXCLUDED.status = 'ok' THEN 0
+                                                    ELSE target_health.consecutive_failures + 1 END;
+                    """,
+                    (target.get("id"), target.get("name"), target.get("scrape_method"),
+                     status, status, jobs_found, jobs_inserted, (error_message or "")[:500], status)
+                )
+                self.conn.commit()
+        except Exception as e:
+            log.debug(f"could not record target health for {target.get('id')}: {e}")
 
     def today_new_jobs(self) -> list[dict]:
         """Return all new unreviewed jobs from the last 24h."""
@@ -803,6 +852,10 @@ class GreenhouseScraper:
                 location=location,
                 posted_at=j.get("updated_at", ""),
                 job_id=str(j.get("id", "")),
+                # Already fetched (?content=true) and already used for eligibility — it
+                # just was never handed to the tagger, so tech_stack came back empty for
+                # ~99% of rows even though the text naming those skills was right here.
+                description=description,
             )
             posting.compute_fingerprint()
             jobs.append(posting)
@@ -3472,12 +3525,19 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                         ),
                         timeout=45.0
                     )
+                    target_status, target_error = "ok", ""
                 except asyncio.TimeoutError:
                     log.warning(f"[TIMEOUT] Target '{target['id']}' ({target['name']}) exceeded 45s hard timeout. Skipping.")
                     jobs = []
+                    target_status, target_error = "timeout", "exceeded 45s hard timeout"
                 except Exception as t_err:
                     log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
                     jobs = []
+                    target_status, target_error = "error", str(t_err)
+                if target_status == "ok" and not jobs:
+                    # Distinguish "ran fine, this employer has nothing open" from a
+                    # failure — both used to look identical (zero rows, no signal).
+                    target_status = "empty"
 
                 try:
                     existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
@@ -3507,13 +3567,20 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
                                 jobs_to_insert.append(job)
                                 existing_fps.add(job.fingerprint) # prevent duplicates within the same batch
 
+                    inserted_count = 0
                     if not dry_run and jobs_to_insert:
                         inserted_count = db.insert_many(jobs_to_insert)
                         all_new.extend(jobs_to_insert)
                         log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
 
+                    if not dry_run:
+                        db.record_target_health(target, target_status, len(jobs),
+                                                inserted_count, target_error)
+
                 except Exception as proc_e:
                     log.warning(f"Error processing jobs for {target['id']}: {proc_e}")
+                    if not dry_run:
+                        db.record_target_health(target, "error", len(jobs), 0, str(proc_e))
 
                 # Save state immediately
                 if not dry_run:

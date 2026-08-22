@@ -15,7 +15,12 @@ $Files = @(
     "sector_adapters.py",
     "security_engine.py",
     "scraper.py",
-    "db_schema.py"
+    "db_schema.py",
+    # Maintenance scripts — not imported by dashboard.py/scraper.py, but they have to be
+    # on the box to be runnable there (docker exec ... python purge_junk_listings.py).
+    "purge_junk_listings.py",
+    "retag_jobs.py",
+    "target_health_report.py"
 )
 
 if (-not $SkipTests) {

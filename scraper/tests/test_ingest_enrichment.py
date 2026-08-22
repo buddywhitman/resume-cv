@@ -104,6 +104,26 @@ class TestIngestEnrichment(unittest.TestCase):
         self.assertEqual(backfilled[1], fresh.role_type)
         self.assertEqual(backfilled[2], fresh.yoe_min)
 
+    def test_certifications_is_json_adapted_for_the_jsonb_column(self):
+        """`certifications` is jsonb while `tech_stack` is text[]; psycopg2 adapts a bare
+        Python list to text[], which fails the whole batch with "column is of type jsonb
+        but expression is of type text[]". Latent until ingest-time tagging started
+        producing non-empty values — it killed every insert for a target the first time
+        one appeared. Assert the insert path wraps it."""
+        import inspect
+        src = inspect.getsource(S.DB.insert_many)
+        self.assertIn("Json(", src,
+                      "certifications must be Json()-adapted for its jsonb column")
+
+    def test_description_reaches_the_tagger(self):
+        """Greenhouse already fetched descriptions and used them for eligibility but never
+        passed them on, so tech_stack was empty for ~99% of rows. With a description the
+        stack must actually populate (measured: 1% -> 70% coverage)."""
+        j = S.JobPosting(target_id="t", company="C", title="Backend Engineer",
+                         url="https://acme.com/j/1", location="Remote",
+                         description="You will work with Python, Kubernetes and PostgreSQL on AWS.")
+        self.assertTrue(j.tech_stack, "tech_stack should be populated from the description")
+
 
 class TestRoleSearchCoverage(unittest.TestCase):
     """The scrapers must be able to ask upstream for *everything*."""

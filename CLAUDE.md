@@ -114,6 +114,14 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 - `scraper/generators/*.py` are one-off scripts that bulk-generated large batches of `targets.json` entries
   (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path — only re-run when
   deliberately expanding target coverage.
+- **`target_health` records how every target's last scrape actually went** (status
+  ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) — written by
+  `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`
+  (`--status error`, `--never-run`). It exists because ~3,100 of ~4,960 configured targets produce zero rows
+  and nothing distinguished "this employer has no openings" from "this scraper has thrown for a month"; the
+  only signal was a WARNING in a log nobody reads. Note scrapers that swallow their own fetch errors and
+  return `[]` are recorded as `empty`, not `error` — a persistently-`empty` target with a stale `last_ok_at`
+  is the signal to look at.
 - Dedup is by `fingerprint` (sha1) on the `jobs` table; a target's postings not seen in the latest scan get
   `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,

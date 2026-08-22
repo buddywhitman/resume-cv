@@ -63,6 +63,31 @@ CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 """
 
+# One row per configured target, rewritten on every scrape run. Exists because the only
+# signal a target was broken used to be a WARNING line in a log nobody reads: ~3,100 of
+# ~4,960 configured targets produce zero rows, and nothing distinguished "this employer
+# genuinely has no open roles" from "this scraper has been throwing for a month". You
+# cannot honestly claim to index every job while being unable to name which sources are
+# down, so coverage work starts here.
+TARGET_HEALTH_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS target_health (
+    target_id       TEXT PRIMARY KEY,
+    name            TEXT,
+    scrape_method   TEXT,
+    last_run_at     TIMESTAMPTZ,
+    last_ok_at      TIMESTAMPTZ,
+    status          TEXT,          -- ok | empty | error | timeout
+    jobs_found      INTEGER DEFAULT 0,
+    jobs_inserted   INTEGER DEFAULT 0,
+    error_message   TEXT,
+    consecutive_failures INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_target_health_status ON target_health (status);
+CREATE INDEX IF NOT EXISTS idx_target_health_fails ON target_health (consecutive_failures DESC);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
-JOBS_FULL_SCHEMA_SQL = JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL
+JOBS_FULL_SCHEMA_SQL = (
+    JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
+)
