@@ -1011,20 +1011,35 @@ class AshbyScraper:
             return None
 
         jobs = []
-        for j in data.get("jobPostings", []):
+        # Ashby renamed the collection `jobPostings` -> `jobs` and the field
+        # `locationName` -> `location`. Reading only the old names meant every Ashby
+        # target returned zero rows — silently, and reported as "empty" rather than
+        # broken, so the whole integration (0/8 targets, 68 live roles at Clay alone)
+        # looked like a set of companies that simply weren't hiring. Accept both shapes:
+        # the cost is one `or` and it survives the next rename in either direction.
+        postings = data.get("jobs") or data.get("jobPostings") or []
+        for j in postings:
             title = j.get("title", "")
-            location = j.get("locationName", "")
-            description = j.get("descriptionPlain", "")
+            location = j.get("location") or j.get("locationName") or ""
+            description = j.get("descriptionPlain") or ""
+            # Ashby exposes unlisted/draft postings on the same endpoint; they are not
+            # applyable and must not reach the feed.
+            if j.get("isListed") is False:
+                continue
             if not is_eligible(title, location, description):
                 continue
+            if j.get("isRemote") and "remote" not in location.lower():
+                location = f"{location} (Remote)".strip()
             posting = JobPosting(
                 target_id=target["id"],
                 company=target["name"],
                 title=title,
-                url=j.get("jobUrl", ""),
+                url=j.get("jobUrl") or j.get("applyUrl") or "",
                 location=location,
                 posted_at=j.get("publishedAt", ""),
                 job_id=str(j.get("id", "")),
+                # Real description text — drives tech_stack/YOE extraction at ingest.
+                description=description,
             )
             posting.compute_fingerprint()
             jobs.append(posting)
@@ -3444,32 +3459,62 @@ async def scrape_target(
     else:
         scraper = dispatch.get(method)
     if not scraper:
-        log.warning(f"Unknown method: {method} for {name}")
+        # A scrape_method with no registered scraper (e.g. successfactors_api, declared in
+        # targets.json for 9 large employers but never implemented) used to return nothing
+        # for ever. Fall back to the generic HTML scraper instead of writing the target
+        # off — its scrape_url/careers_url is a real careers page, which is exactly what
+        # that path is for. Also covers a typo'd method in a hand-edited target.
+        fallback_url = target.get("careers_url") or target.get("scrape_url")
+        if fallback_url:
+            log.warning(f"Unknown method '{method}' for {name} — falling back to Playwright on {fallback_url}")
+            pw_target = dict(target)
+            pw_target["scrape_url"] = fallback_url
+            token = relax_location_ctx.set(target.get("relax_location", False))
+            try:
+                res = await pw_scraper.scrape(pw_target)
+                jobs = deduplicate_regional_jobs(res or [])
+                log.info(f"  -> {len(jobs)} eligible roles (generic fallback)")
+                return jobs
+            except Exception as pe:
+                log.warning(f"  -> Fallback scrape failed for {name}: {pe}")
+                return []
+            finally:
+                relax_location_ctx.reset(token)
+        log.warning(f"Unknown method: {method} for {name} (no careers_url to fall back to)")
         return []
 
     jobs = []
     api_failed = False
     token = relax_location_ctx.set(target.get("relax_location", False))
-    try:
-        res = await scraper.scrape(target)
-        if res is None:
+    # Scrapers disagree on how they report failure: some return None, some log a warning
+    # and return []. Only the None convention set api_failed, so a scraper of the second
+    # kind never triggered the Playwright fallback — Google's careers API has been fully
+    # 404 for a while and the target just produced nothing, every run, in silence.
+    # Treat "no rows *and* a warning was logged" as a failure too; that covers every
+    # scraper regardless of which convention it follows.
+    with ScrapeWarningCapture(log) as api_warnings:
+        try:
+            res = await scraper.scrape(target)
+            if res is None:
+                api_failed = True
+                jobs = []
+            else:
+                jobs = res
+        except Exception as e:
+            log.warning(f"  -> API error scraping {name}: {e}")
             api_failed = True
-            jobs = []
-        else:
-            jobs = res
-    except Exception as e:
-        log.warning(f"  -> API error scraping {name}: {e}")
+        finally:
+            relax_location_ctx.reset(token)
+    if not jobs and api_warnings.messages:
         api_failed = True
-    finally:
-        relax_location_ctx.reset(token)
 
     # Fallback to Playwright if API failed and we have a careers_url
-    if api_failed and method != "playwright_html" and target.get("careers_url"):
-        log.info(f"  -> Falling back to Playwright for {name} on {target['careers_url']}")
+    if api_failed and method != "playwright_html" and (target.get("careers_url") or target.get("scrape_url")):
+        log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
         token = relax_location_ctx.set(target.get("relax_location", False))
         try:
             pw_target = target.copy()
-            pw_target["scrape_url"] = target["careers_url"]
+            pw_target["scrape_url"] = target.get("careers_url") or target["scrape_url"]
             jobs = await pw_scraper.scrape(pw_target)
         except Exception as pe:
             log.warning(f"  -> Playwright fallback failed for {name}: {pe}")
@@ -3481,7 +3526,8 @@ async def scrape_target(
     return jobs
 
 
-async def main(dry_run: bool = False, only_target: Optional[str] = None):
+async def main(dry_run: bool = False, only_target: Optional[str] = None,
+               only_methods: Optional[str] = None, sample_n: int = 0):
     await sync_targets()
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
 
@@ -3491,14 +3537,47 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None):
             log.error(f"Target '{only_target}' not found")
             sys.exit(1)
 
+    # Subset selection. Useful operationally (re-scrape just the Workday targets after an
+    # outage, sanity-check one ATS integration) and the only practical way to get coverage
+    # data across ~4,960 targets without a multi-hour run.
+    if only_methods:
+        wanted = {m.strip() for m in only_methods.split(",") if m.strip()}
+        targets = [t for t in targets if t.get("scrape_method") in wanted]
+        log.info(f"Filtered to {len(targets)} targets with scrape_method in {sorted(wanted)}")
+    if sample_n:
+        # Deterministic stratified sample: even coverage across scrape methods rather than
+        # the first N of targets.json, which is alphabetical and would over-sample whatever
+        # ATS happens to cluster at the front.
+        import random as _random
+        by_method: dict[str, list] = {}
+        for t in targets:
+            by_method.setdefault(t.get("scrape_method", "?"), []).append(t)
+        rng = _random.Random(1234)
+        picked, per = [], max(1, sample_n // max(len(by_method), 1))
+        for m, group in by_method.items():
+            rng.shuffle(group)
+            picked.extend(group[:per])
+        targets = picked[:sample_n]
+        log.info(f"Stratified sample: {len(targets)} targets across {len(by_method)} methods")
+
     db = DB(DB_DSN) if not dry_run else None
 
+    # Retry transient connection failures at the transport layer. Every scraper in this
+    # file gives up on a target the moment a request raises — one flaky TCP/TLS handshake
+    # therefore costs that employer's entire catalogue for the run. Measured against
+    # careers.cisco.com: 1 in 6 cold connections failed with an empty ConnectError, and
+    # that single blip was enough to drop all 1,175 Cisco roles and record the target as
+    # broken. `retries` covers connect-level failures only (not HTTP error statuses),
+    # which is exactly this class of flake, and needs no changes in the scrapers.
+    transport = httpx.AsyncHTTPTransport(retries=3)
     async with httpx.AsyncClient(
         headers={
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
                           "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         },
         follow_redirects=True,
+        transport=transport,
+        limits=httpx.Limits(max_connections=32, max_keepalive_connections=16),
     ) as client:
         async with async_playwright() as pw:
             try:
@@ -3692,5 +3771,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Job alert scraper")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--target", help="Single target ID to scrape")
+    parser.add_argument("--methods", help="Comma-separated scrape_method filter, e.g. workday_api,lever_api")
+    parser.add_argument("--sample", type=int, default=0,
+                        help="Scrape a deterministic stratified sample of N targets (even across methods)")
     args = parser.parse_args()
-    asyncio.run(main(dry_run=args.dry_run, only_target=args.target))
+    asyncio.run(main(dry_run=args.dry_run, only_target=args.target,
+                     only_methods=args.methods, sample_n=args.sample))

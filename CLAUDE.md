@@ -119,6 +119,16 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
+- **Two robustness rules apply to every source** (ADR 013). (1) The shared httpx client is built with
+  `AsyncHTTPTransport(retries=3)`: every scraper here gives up on a target the moment a request raises, so one
+  flaky TCP/TLS handshake used to cost that employer's whole catalogue — measured against careers.cisco.com,
+  1 in 6 cold connections failed and dropped all ~1,175 Cisco roles. (2) A `scrape_method` with no registered
+  scraper falls back to the generic Playwright path instead of returning nothing for ever — `successfactors_api`
+  is configured for 9 large employers (Wipro, HCLTech, Moody's…) and has never had an implementation.
+- Scrapers disagree on how they signal failure — some return `None`, some log a warning and return `[]`. The
+  Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
+  (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
+  silently produced nothing every run rather than falling back.
 - **`target_health` records how every target's last scrape actually went** (status
   ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) — written by
   `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`
@@ -287,6 +297,15 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   can reach the authenticated UI (`tests/test_full_ui_e2e.py`, `tests/test_ui_filters_e2e.py`) — real Clerk
   sign-in isn't automatable without seeded test credentials. Don't remove it without replacing the E2E
   coverage that depends on it.
+- **Two paid features were fully built server-side and had no UI at all** (ADR 013), while the upgrade sheet
+  sold both. `/api/job/<id>/referral-contacts` (+ `referral_finder.py`) is now wired into the job detail pane
+  behind a "Find referral contacts" button, loaded on demand. Telegram alerts got the route they never had
+  (`POST /api/user/telegram`, + `telegram` in the `/api/user/profile` response) and a control in the Profile
+  screen. When adding a server capability here, check it has a caller — the route/UI diff (`path ==` in
+  dashboard.py vs `fetch(` in the template) is cheap to re-run.
+- User-facing counts must come from `/api/stats/live`, not be hardcoded. "92,000+ open positions" sat in three
+  places in the template while the index held ~42k; the `.live-jobcount` spans are populated from the real
+  `total_jobs` now. Same principle as the fabricated per-job metadata that was already removed.
 - Two routes exist in `dashboard.py` whose business logic already lived, fully written and imported, in
   `security_engine.py` but were never wired to an HTTP path: `GET /api/pricing/ppp` (→
   `verify_ppp_eligibility`) and `GET /api/admin/users` / `POST /api/admin/manage-user` (→
@@ -300,6 +319,12 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   run fresh on every request against the cached-or-fresh scored list — those are cheap, no need to cache them.
 
 ### Database (Postgres)
+- **Every `user_preferences` column must be mirrored as an `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, not just
+  declared in the `CREATE TABLE`** (ADR 013). `CREATE TABLE IF NOT EXISTS` is a no-op on an existing table, so
+  a column added only to the CREATE block never lands on any database that already exists — the
+  `telegram_*` columns were declared for months and existed nowhere, and the Telegram feature failed with
+  *column telegram_chat_id does not exist* the first time anything wrote to it. The `jobs` table has this right
+  via `db_schema.py`'s migrations block; `user_preferences` now mirrors all of its columns too.
 - `jobs` table shape lives in **`db_schema.py`** (`JOBS_TABLE_SQL`/`JOBS_TABLE_MIGRATIONS_SQL`/
   `JOBS_INDEXES_SQL`/`JOBS_FULL_SCHEMA_SQL`), imported by both `scraper.py`'s `DB.__init__` and `dashboard.py`'s
   `init_db_schema()` — these used to be two independently hand-copied `CREATE TABLE`/`ALTER TABLE` blocks that

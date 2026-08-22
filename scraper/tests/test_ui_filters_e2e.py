@@ -84,13 +84,32 @@ async def test_ui_filter_combinations():
                 assert n <= baseline
                 await toggle_chip(page, "mode", mode)
 
-            # 3. Field filter (Software / Data / Design / Business / Marketing / Product / Finance)
-            for field in ["Software", "Data", "Design", "Business", "Marketing", "Product", "Finance"]:
+            # 3. Field filter. Read the chips the app actually rendered rather than
+            # hardcoding a list: the vocabulary is served from /api/domains and derived
+            # from the domains the classifier can emit, so a hardcoded copy here goes
+            # stale the moment a domain is added or a dead one (e.g. the permanently-empty
+            # "Data"/"Product" chips) is removed.
+            fields = await page.locator('[data-multi="field"]').evaluate_all(
+                "els => els.map(e => e.dataset.val)")
+            assert fields, "no field chips rendered"
+            print(f"  • Field chips offered: {fields}")
+            for field in fields:
                 await toggle_chip(page, "field", field)
                 n = await card_count(page)
                 print(f"  • Field filter [{field}]: {n} jobs displayed.")
                 assert n <= baseline
                 await toggle_chip(page, "field", field)
+            # Every offered chip must be able to match something across the corpus —
+            # a filter that can never return a row reads to the user as "there are no
+            # jobs in this field", which is a lie about the catalogue.
+            nonempty = 0
+            for field in fields:
+                await toggle_chip(page, "field", field)
+                if await card_count(page) > 0:
+                    nonempty += 1
+                await toggle_chip(page, "field", field)
+            assert nonempty >= max(1, len(fields) // 3), (
+                f"only {nonempty}/{len(fields)} field chips matched anything")
 
             # 4. Combining two filter axes at once (kind AND mode) shouldn't show *more*
             # than either axis alone — this is the exact bug class ("not seeing all

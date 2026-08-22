@@ -1,0 +1,134 @@
+"""Guards for scraper-source bugs that were silently costing whole catalogues.
+
+Each of these was live, and none of them announced itself: the target simply returned
+zero rows and `target_health` recorded it as "empty", indistinguishable from an employer
+with nothing open.
+"""
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+_spec = importlib.util.spec_from_file_location(
+    "_scraper_module", Path(__file__).parent.parent / "scraper.py")
+S = importlib.util.module_from_spec(_spec)
+sys.modules["_scraper_module"] = S
+_spec.loader.exec_module(S)
+
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = payload
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self._payload
+
+
+class _FakeClient:
+    """Minimal stand-in for httpx.AsyncClient — returns a canned payload."""
+
+    def __init__(self, payload):
+        self.payload = payload
+
+    async def get(self, *a, **k):
+        return _FakeResponse(self.payload)
+
+
+def _run(coro):
+    import asyncio
+    return asyncio.run(coro)
+
+
+class TestAshbyResponseShape(unittest.TestCase):
+    """Ashby renamed `jobPostings` -> `jobs` and `locationName` -> `location`. Reading
+    only the old names returned zero rows for **every** Ashby target (0 of 8 in a live
+    sample, while Clay alone had 68 open roles) and looked like a set of companies that
+    weren't hiring."""
+
+    TARGET = {"id": "clay", "name": "Clay", "ashby_slug": "claylabs"}
+
+    def _scrape(self, payload):
+        return _run(S.AshbyScraper(_FakeClient(payload)).scrape(self.TARGET))
+
+    def test_parses_the_current_jobs_key(self):
+        jobs = self._scrape({"jobs": [{
+            "id": "abc", "title": "Senior Software Engineer", "location": "New York",
+            "jobUrl": "https://jobs.ashbyhq.com/claylabs/abc",
+            "publishedAt": "2026-04-15T19:51:29.073+00:00", "isListed": True,
+            "descriptionPlain": "You will use Python and Kubernetes.",
+        }]})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].title, "Senior Software Engineer")
+        self.assertEqual(jobs[0].location, "New York")
+        self.assertTrue(jobs[0].url.endswith("/abc"))
+
+    def test_still_parses_the_legacy_jobpostings_key(self):
+        """Accepting both shapes is what makes this survive the next rename."""
+        jobs = self._scrape({"jobPostings": [{
+            "id": "x", "title": "Data Analyst", "locationName": "Berlin",
+            "jobUrl": "https://jobs.ashbyhq.com/claylabs/x",
+        }]})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].location, "Berlin")
+
+    def test_description_is_passed_through_for_tagging(self):
+        jobs = self._scrape({"jobs": [{
+            "id": "a", "title": "Backend Engineer", "location": "Remote",
+            "jobUrl": "https://jobs.ashbyhq.com/claylabs/a",
+            "descriptionPlain": "Experience with Python, AWS and PostgreSQL required.",
+        }]})
+        self.assertTrue(jobs[0].tech_stack,
+                        "description must reach the tagger so tech_stack populates")
+
+    def test_unlisted_postings_are_dropped(self):
+        """Ashby serves drafts on the same endpoint; they are not applyable."""
+        jobs = self._scrape({"jobs": [
+            {"id": "1", "title": "Software Engineer", "location": "NY",
+             "jobUrl": "https://jobs.ashbyhq.com/claylabs/1", "isListed": False},
+            {"id": "2", "title": "Software Engineer", "location": "NY",
+             "jobUrl": "https://jobs.ashbyhq.com/claylabs/2", "isListed": True},
+        ]})
+        self.assertEqual(len(jobs), 1)
+        self.assertTrue(jobs[0].url.endswith("/2"))
+
+    def test_empty_board_yields_no_rows_and_does_not_raise(self):
+        self.assertEqual(self._scrape({"jobs": [], "apiVersion": "1"}), [])
+
+
+class TestTransientConnectionResilience(unittest.TestCase):
+    """Every scraper gives up on a target the moment a request raises, so one flaky
+    TCP/TLS handshake costs that employer's whole catalogue for the run. Measured against
+    careers.cisco.com: 1 in 6 cold connections failed with an empty ConnectError, which
+    was enough to drop all ~1,175 Cisco roles and mark the target broken."""
+
+    def test_client_is_built_with_connect_retries(self):
+        import inspect
+        src = inspect.getsource(S.main)
+        self.assertIn("AsyncHTTPTransport", src,
+                      "the shared httpx client must retry connect-level failures")
+        self.assertIn("retries=", src)
+
+
+class TestTargetSubsetSelection(unittest.TestCase):
+    """`--methods` / `--sample` exist so one ATS integration can be re-checked after an
+    outage without a multi-hour full run — that is how the Ashby breakage was found."""
+
+    def test_cli_exposes_subset_flags(self):
+        import inspect
+        src = inspect.getsource(S)
+        self.assertIn("--methods", src)
+        self.assertIn("--sample", src)
+
+    def test_main_accepts_the_subset_arguments(self):
+        import inspect
+        sig = inspect.signature(S.main)
+        self.assertIn("only_methods", sig.parameters)
+        self.assertIn("sample_n", sig.parameters)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

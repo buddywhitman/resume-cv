@@ -351,6 +351,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .sheet.on{display:flex}
 .panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--sh-lg);padding:26px;max-height:90vh;overflow-y:auto}
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
+.dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:13px;font-family:'Space Mono',monospace;resize:vertical;margin-top:6px}
 .price{font-size:44px}
 .plan ul{list-style:none;margin-top:14px}
 .plan li{display:flex;gap:9px;font-size:14.5px;padding:6px 0;font-weight:600}
@@ -392,7 +393,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <div class="bar"><b></b><b></b><b></b><span class="u">jobs.guaqai.me</span></div>
         <div class="drop wide">
           <span class="tg">Live ATS & Feeds Ingestion Engine</span>
-          <p style="font-size:18px;font-weight:700;">Indexing 92,000+ open positions across 4,962+ global company career pages in real time.</p>
+          <p style="font-size:18px;font-weight:700;">Indexing <span class="live-jobcount">42,000+</span> open positions across 4,962+ global company career pages in real time.</p>
           <span style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)">Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</span>
         </div>
       </div>
@@ -722,7 +723,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <div>
           <span class="k">Go further</span>
           <div class="sec-h" style="margin:6px 0 8px;font-size:20px">Get every listing, the minute it lands</div>
-          <p class="sub" style="margin:0"><span class="s">Free preview shows the first 8 matches.</span> <span class="s">Premium unlocks all 92,000+ open positions.</span></p>
+          <p class="sub" style="margin:0"><span class="s">Free preview shows the first 8 matches.</span> <span class="s">Premium unlocks all <span class="live-jobcount">42,000+</span> open positions.</span></p>
         </div>
         <button class="btn premium" id="pfUpgradeBanner">★ Get Premium</button>
       </div>
@@ -734,6 +735,23 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
           <button class="btn" id="pfReset">Redo onboarding</button></div>
       </div>
+
+      <!-- Telegram alert delivery. The columns, telegram_bot.py and the "instant Telegram
+           alerts" line in the upgrade sheet all pre-dated any way to actually set this. -->
+      <div class="pf" style="display:block;margin-top:16px">
+        <span class="k">Telegram alerts</span>
+        <p class="sub" style="margin:6px 0 10px">
+          <span class="s">Message <b>@userinfobot</b> on Telegram to get your chat ID, paste it here, and new matches reach you the moment they are indexed.</span>
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="tgChat" type="text" inputmode="numeric" placeholder="Telegram chat ID"
+                 aria-label="Telegram chat ID"
+                 style="flex:1;min-width:180px;border:var(--bd);background:var(--surface);padding:9px 12px;font-weight:600">
+          <button class="btn" id="tgSave">Save</button>
+          <button class="btn" id="tgTest">Send test</button>
+        </div>
+        <div class="sub" id="tgStatus" style="margin-top:8px"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -742,7 +760,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 <div class="sheet" id="shPay" role="dialog" aria-label="Upgrade">
   <div class="panel">
     <div class="sec-h" style="font-size:26px">Get the fresh ones first.</div>
-    <p class="sub"><span class="s">You have seen what the engine indexes.</span> <span class="s">This unlocks all 92,000+ roles, instant Telegram alerts, and Cold DM hiring contacts.</span></p>
+    <p class="sub"><span class="s">You have seen what the engine indexes.</span> <span class="s">This unlocks all <span class="live-jobcount">42,000+</span> roles, instant Telegram alerts, and Cold DM hiring contacts.</span></p>
     <!-- Clerk's own PricingTable — real plans/prices from the Clerk Dashboard, and
          picking one opens Clerk's in-app checkout drawer directly. This replaces a
          hardcoded "Get Premium" button that opened the generic account-settings modal
@@ -1056,7 +1074,50 @@ function renderDetail(){
     '<span class="s">This listing was scraped straight from ' + esc(j.src) + '.</span> ' +
     '<span class="s">We checked it ' + ago(j.mins) + ' and confirmed it is currently open.</span></p>' +
     '<div style="display:flex;gap:9px;margin-top:18px">' + saveBtn(j) +
-    '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button></div></div>';
+    '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button></div>' +
+    // Employee-referral finder. The backend (/api/job/<id>/referral-contacts) has always
+    // existed and works, and the upgrade sheet sells "Cold DM hiring contacts" as a paid
+    // benefit — but nothing ever called it, so the feature was unreachable and the promise
+    // unkeepable. Loaded on demand: it is a per-job lookup, not something to fetch for
+    // every card in the list.
+    '<div class="sec-h" style="font-size:18px;margin-top:22px">Get referred</div>' +
+    '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a cold-DM opener.</span></p>' +
+    '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts</button></div>' +
+    '</div>';
+}
+
+function renderReferralContacts(jobId){
+  var box = $("refBox");
+  if (!box) return;
+  box.innerHTML = '<div class="sub">Finding contacts…</div>';
+  authFetch("/api/job/" + encodeURIComponent(jobId) + "/referral-contacts")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var box2 = $("refBox");
+      if (!box2) return;   // user navigated away while it loaded
+      var data = d && d.referral_data;
+      if (!data || !data.contacts || !data.contacts.length) {
+        box2.innerHTML = '<div class="sub">No referral contacts found for this role.</div>';
+        return;
+      }
+      box2.innerHTML = data.contacts.map(function(c){
+        return '<div class="pf" style="display:block"><div class="k">' + esc(c.category) + '</div>' +
+          '<div class="v" style="font-size:15px">' + esc(c.target_role || "") + '</div>' +
+          '<p class="sub" style="margin:6px 0 10px">' + esc(c.description || "") + '</p>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+            (c.linkedin_url ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(c.linkedin_url) + '">LinkedIn<span class="out">↗</span></a>' : '') +
+            (c.google_dork_url ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(c.google_dork_url) + '">Google<span class="out">↗</span></a>' : '') +
+          '</div></div>';
+      }).join("") +
+      (data.templates ? Object.keys(data.templates).map(function(k){
+        return '<div class="pf" style="display:block"><div class="k">' + esc(k) + '</div>' +
+          '<textarea class="dmtpl" readonly rows="4">' + esc(data.templates[k]) + '</textarea></div>';
+      }).join("") : "");
+    })
+    .catch(function(){
+      var box3 = $("refBox");
+      if (box3) box3.innerHTML = '<div class="sub">Could not load referral contacts.</div>';
+    });
 }
 
 /* ── Referrals & Feedback & Profile ──────────────────── */
@@ -1133,6 +1194,27 @@ window.editProfileField = function(field) {
   }
 };
 
+function saveTelegram(sendTest){
+  var el = $("tgChat"), st = $("tgStatus");
+  var chat = (el && el.value || "").trim();
+  if (!chat) { if (st) st.textContent = "Enter your Telegram chat ID first."; return; }
+  if (st) st.textContent = sendTest ? "Sending test message…" : "Saving…";
+  authFetch("/api/user/telegram", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: (state.user ? state.user.id : "dev_admin"), chat_id: chat, enabled: true, send_test: !!sendTest })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (!st) return;
+    if (d.error) { st.textContent = d.error; return; }
+    state.profile.telegram = { chat_id: chat, enabled: true };
+    // Report the delivery result honestly: a chat ID that silently doesn't work is worse
+    // than none, because the user stops checking for alerts that were never sent.
+    if (sendTest) st.textContent = d.test_sent ? "Test message sent — check Telegram." :
+      "Saved, but the test message could not be delivered. Double-check the chat ID.";
+    else st.textContent = "Saved. Alerts will go to this chat.";
+  }).catch(function(){ if (st) st.textContent = "Could not save Telegram settings."; });
+}
+
 function renderProfile(){
   var p = state.profile, rows = [["Status", p.status || "Student"]];
   if (p.status === "Student") rows.push(["College", p.college || "Not set"], ["Branch", p.branch || "Not set"], ["Your CGPA", FMT.cgpaPlain(p.cgpa)]);
@@ -1144,6 +1226,10 @@ function renderProfile(){
     var editBtn = (r[0] === "Referral coins" || r[0] === "Experience") ? "" : '<button class="btn sm" onclick="editProfileField(\'' + r[0] + '\')">Edit</button>';
     return '<div class="pf"><div><span class="k">' + r[0] + '</span><div class="v">' + esc(r[1]) + '</div></div>' + editBtn + '</div>';
   }).join("");
+  var tgEl = $("tgChat");
+  if (tgEl && !tgEl.value && state.profile.telegram && state.profile.telegram.chat_id) {
+    tgEl.value = state.profile.telegram.chat_id;
+  }
   $("planLabel").textContent = state.paid ? "Active" : "Free preview";
   [$("pfUpgrade"), $("pfUpgradeBanner")].forEach(function(btn){
     if (!btn) return;
@@ -1362,6 +1448,16 @@ function fetchLiveLandingStats(){
       if (sc && s.scraped_24h) sc.textContent = Number(s.scraped_24h).toLocaleString('en-IN');
       var st = $("stat-targets");
       if (st && s.total_targets) st.textContent = Number(s.total_targets).toLocaleString('en-IN') + "+";
+      // The catalogue size was hardcoded as "92,000+" in three places while the index
+      // actually held ~42k. Overstating it is the same class of problem as the fabricated
+      // per-job metadata this codebase already removed — and it is checkable by the user
+      // the moment they scroll the feed. Drive it from the real count instead.
+      if (s.total_jobs) {
+        var txt = Number(s.total_jobs).toLocaleString('en-IN') + "+";
+        Array.prototype.forEach.call(document.querySelectorAll(".live-jobcount"), function(el){
+          el.textContent = txt;
+        });
+      }
     }).catch(function(){});
 }
 
@@ -1432,6 +1528,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.apply) return doApply(+b.dataset.apply);
+  if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
   if (b.dataset.pay) { $("shPay").classList.add("on"); return; }
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }
   if (b.dataset.status) { state.profile.status = b.dataset.status; renderOnboard(); return; }
@@ -1523,6 +1620,10 @@ document.addEventListener("click", function(e){
     case "pfUpgrade":
     case "pfUpgradeBanner":
       $("shPay").classList.add("on"); break;
+    case "tgSave":
+    case "tgTest":
+      saveTelegram(b.id === "tgTest");
+      break;
     case "pfReset":
       state.ob.i = 0;
       $("obWrap").classList.add("on");

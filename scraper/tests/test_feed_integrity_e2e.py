@@ -286,16 +286,21 @@ class TestNoJunkListings(FeedIntegrityBase):
         self.assertFalse(bad, f"{len(bad)} non-job listings in the feed, e.g. {bad[:12]}")
 
     def test_titles_are_plausible_length_and_not_html(self):
+        # A bare "<" is not markup: NXP genuinely posts
+        # "<New Graduate Hiring> Manufacturing Test Engineer". Look for real tags and
+        # attributes instead, or the check rejects legitimate titles.
+        html_re = re.compile(r"</?(a|div|span|strong|em|p|img|br|li|ul)|href\s*=|<\s*/", re.I)
         bad = []
         for j in self._sample():
             t = (j["role"] or "").strip()
-            if len(t) < 3 or "<" in t or "javascript:" in t.lower():
+            if len(t) < 3 or html_re.search(t) or "javascript:" in t.lower():
                 bad.append((j["co"], t[:60]))
         self.assertFalse(bad, f"malformed titles in feed: {bad[:12]}")
 
     def test_company_names_are_not_raw_html(self):
+        html_re = re.compile(r"</?(a|div|span|strong|em|p|img)|href\s*=", re.I)
         bad = [(j["id"], j["co"][:70]) for j in self._sample()
-               if "<" in (j["co"] or "") or "href=" in (j["co"] or "").lower()]
+               if html_re.search(j["co"] or "")]
         self.assertFalse(bad, f"raw-HTML company names in feed: {bad[:10]}")
 
 

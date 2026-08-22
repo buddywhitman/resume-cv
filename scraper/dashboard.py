@@ -192,6 +192,32 @@ def init_db_schema():
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS pay_min INT DEFAULT 0;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS pay_max INT DEFAULT 1000;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS onboarding_completed BOOLEAN DEFAULT FALSE;
+                -- Everything above CREATE TABLE that isn't also mirrored as an ALTER is
+                -- unreachable on any database whose user_preferences predates that column:
+                -- CREATE TABLE IF NOT EXISTS is a no-op on an existing table, so a column
+                -- added only to the CREATE block never lands. That is exactly what happened
+                -- to the telegram_* columns — declared, never created, so the alerts feature
+                -- failed with "column telegram_chat_id does not exist" on every existing
+                -- deployment. Mirror every column here; ADD COLUMN IF NOT EXISTS is
+                -- idempotent and cheap.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_bot_token TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_enabled BOOLEAN DEFAULT FALSE;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_domain TEXT DEFAULT 'tech';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_tracks TEXT[];
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS location_scope TEXT DEFAULT 'all';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS role_types TEXT[];
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS seniority_stage TEXT DEFAULT 'undergrad';
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS grad_year INT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS education_level TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS education_status TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS clearance_status TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS requires_sponsorship BOOLEAN DEFAULT FALSE;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS open_to_relocation BOOLEAN DEFAULT FALSE;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS target_salary_min INT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS company_size_pref TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS employment_type TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS certifications TEXT[];
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -738,10 +764,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE) FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
                             if p_row:
-                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done = p_row
+                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on = p_row
                                 user_info["onboarding_completed"] = bool(ob_done)
                                 user_info["preferences"] = {
                                     "status": status or "Student",
@@ -756,6 +782,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "kinds": kinds or [],
                                     "pay": [pay_min or 0, pay_max or 1000]
                                 }
+                                user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
                     db_pool.putconn(conn)
                 self.send_json(user_info)
             except Exception as e:
@@ -1174,6 +1201,59 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 else:
                     self.send_json({"success": True, "user_id": 1, "referral_code": ref_code, "is_pro": True, "onboarding_completed": True})
             except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # 2b. Telegram alert delivery settings.
+        # `user_preferences` has carried telegram_chat_id / telegram_enabled since the
+        # schema was written, telegram_bot.py is complete, and the upgrade sheet sells
+        # "instant Telegram alerts" as a paid benefit — but there was no route and no UI,
+        # so the columns were never populated and the promise was unkeepable.
+        elif path == "/api/user/telegram":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            chat_id = str(body.get("chat_id", "")).strip()
+            enabled = bool(body.get("enabled", bool(chat_id)))
+            send_test = bool(body.get("send_test", False))
+            if enabled and not chat_id:
+                self.send_json({"error": "A Telegram chat ID is required to enable alerts."}, 400)
+                return
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT id FROM users WHERE clerk_id = %s;", (clerk_id,))
+                        row = cur.fetchone()
+                        if not row:
+                            db_pool.putconn(conn)
+                            self.send_json({"error": "Complete onboarding first."}, 400)
+                            return
+                        cur.execute(
+                            """
+                            INSERT INTO user_preferences (user_id, telegram_chat_id, telegram_enabled)
+                            VALUES (%s, %s, %s)
+                            ON CONFLICT (user_id) DO UPDATE SET
+                                telegram_chat_id = EXCLUDED.telegram_chat_id,
+                                telegram_enabled = EXCLUDED.telegram_enabled;
+                            """,
+                            (row[0], chat_id or None, enabled)
+                        )
+                        conn.commit()
+                    db_pool.putconn(conn)
+
+                test_sent = None
+                if send_test and chat_id:
+                    # Confirming delivery here is the whole point — a chat ID that silently
+                    # doesn't work is worse than none, because the user stops checking.
+                    import asyncio as _asyncio
+                    from telegram_bot import send_user_test_notification
+                    try:
+                        test_sent = _asyncio.run(send_user_test_notification(chat_id))
+                    except Exception as te:
+                        log.warning(f"Telegram test send failed for {clerk_id}: {te}")
+                        test_sent = False
+                self.send_json({"success": True, "enabled": enabled, "test_sent": test_sent})
+            except Exception as e:
+                log.error(f"Error in /api/user/telegram: {e}")
                 self.send_json({"error": str(e)}, 500)
             return
 
