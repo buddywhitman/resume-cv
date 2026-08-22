@@ -12,7 +12,7 @@ services:
       - "8050:8050"
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
-      - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-both}
+      - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
       - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30}
       # Secure-by-default — do not set this to true here. Only for local dev/CI.
       - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}

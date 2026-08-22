@@ -33,7 +33,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 # Set default env vars
-ENV SCRAPE_ROLE_TYPE=both
+ENV SCRAPE_ROLE_TYPE=all
 ENV REQUEST_TIMEOUT=30
 ENV PYTHONUNBUFFERED=1
 

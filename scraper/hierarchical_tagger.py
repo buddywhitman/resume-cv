@@ -17,7 +17,7 @@ from sector_adapters import DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS
 PRIMARY_DOMAINS = {
     **_SHARED_DOMAIN_MATCHERS,
     "hardware_engineering": re.compile(r"\b(hardware|electrical|mechanical|mechatronics|aerospace|civil|structural|industrial|materials|chemical|petroleum)\b", re.I),
-    "hr_people": re.compile(r"\b(hr|human\s+resources|recruiter|talent\s+acquisition|people\s+ops|training|learning\s+and\s+development)\b", re.I),
+    "hr_people": re.compile(r"\b(hr|hris|human\s+resources|recruiter|recruiting|sourcer|talent\s+acquisition|people\s+ops|people\s+operations|training|learning\s+and\s+development|payroll|compensation\s+(?:&|and)\s+benefits|total\s+rewards|employee\s+relations|onboarding\s+specialist)\b", re.I),
 }
 
 EXP_LEVELS = {

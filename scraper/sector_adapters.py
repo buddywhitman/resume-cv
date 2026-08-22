@@ -26,11 +26,20 @@ def clean_company_name(company: str) -> str:
 DOMAIN_MATCHERS = {
     "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|digital\s+verification|asic|rtl)\b", re.IGNORECASE),
     "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker|finance|financial|accounting|accountant|audit|auditor|tax|treasury|controller|banking|banker|risk|underwriter|credit|actuary)\b", re.IGNORECASE),
-    "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|medical|pharma|pharmaceutical|biotech|drug\s+discovery|biostatistician|microbiology|chemistry|chemist|biologist|laboratory|lab\s+technician|regulatory\s+affairs|healthcare)\b", re.IGNORECASE),
+    # Hands-on clinical job titles were missing entirely, so "Registered Nurse - ICU",
+    # "Physician, Radiologist" and "Behavioral Health Clinician" all fell through to the
+    # tech default. These are the titles that actually appear on hospital/pharma careers
+    # pages, not just the research-side terms.
+    "life_sciences": re.compile(r"\b(bioinformatics|computational\s+biology|genomics|clinical|clinician|medical|pharma|pharmaceutical|biotech|drug\s+discovery|biostatistician|microbiology|chemistry|chemist|biologist|laboratory|lab\s+technician|regulatory\s+affairs|healthcare|nurse|nursing|physician|surgeon|dentist|dental|pharmacist|therapist|therapy|radiolog\w*|paramedic|veterinar\w*|midwife|phlebotom\w*|sonograph\w*|dietitian|nutritionist|oncolog\w*|cardiolog\w*|neurolog\w*|pediatric\w*|psychiatr\w*|anesthe\w*|patient\s+care|caregiver|medical\s+assistant|epidemiolog\w*)\b", re.IGNORECASE),
     "law_policy": re.compile(r"\b(legal|paralegal|law|public\s+policy|legislative|regulatory|compliance|counsel|patent|attorney|litigation|contracts|privacy|ethics)\b", re.IGNORECASE),
     "design_media": re.compile(r"\b(ui/ux|ux|product\s+design|visual\s+design|graphic\s+design|motion\s+design|animator|copywriter|video\s+producer|3d\s+artist|designer|creative|content|brand|art\s+director)\b", re.IGNORECASE),
     "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.IGNORECASE),
-    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance)\b", re.IGNORECASE),
+    # Frontline/warehouse titles were the single biggest miscategorisation into tech
+    # (~400 live rows: "Packer", "Material Handler", "Fleet Driver & Transportation").
+    # NB "driver" is deliberately only matched in multi-word transport senses — a bare
+    # \bdriver\b also matches "Linux Device Driver Engineer" (measured: 23% of titles
+    # containing "driver" are the tech sense).
+    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance|material\s+handler|forklift|picker|packer|palletiz\w*|loader|dispatcher|courier|(?:delivery|truck|cdl|fleet|bus|van|forklift|route)\s+driver|driver\s*&\s*transport\w*|millwright|assembler|fabricator|machinist|welder|maintenance\s+technician|janitor|custodian|housekeep\w*|groundskeep\w*)\b", re.IGNORECASE),
     "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.IGNORECASE),
 }
 

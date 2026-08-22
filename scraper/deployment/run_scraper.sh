@@ -10,7 +10,7 @@ if [ -f scraper/.env ]; then
 fi
 
 # Override role type to both to search internships & new grads
-export SCRAPE_ROLE_TYPE=both
+export SCRAPE_ROLE_TYPE=all
 
 # Run target resolver to auto-expand targets
 python scraper/target_resolver.py

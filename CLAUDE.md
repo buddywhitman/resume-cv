@@ -93,6 +93,16 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 ## Architecture
 
 ### Ingestion (`scraper.py`, `target_resolver.py`)
+- **`SCRAPE_ROLE_TYPE=all` is the default and means "ask upstream for everything"** (`role_search_terms()`,
+  shared by the Workday/Google/Microsoft/Eightfold/HN scrapers) — see ADR 011. Each of those used to build its
+  upstream query only from early-career keywords ("intern", "graduate", "sde 1", …), which is a coverage
+  *ceiling*, not a filter: a senior SRE or a staff nurse at one of those employers could never enter the index
+  because nothing ever asked for them. There was no "everything" setting — even `both` only unioned intern +
+  new-grad terms, and Google additionally hardcoded "software" into every query. Narrow modes are kept for
+  targeted re-scrapes. If you pin `SCRAPE_ROLE_TYPE` in a deployment config, you re-introduce the ceiling —
+  all of `deployment/` was flipped from `both` to `all` for exactly this reason.
+- `MAX_JOBS_PER_TARGET` (default 1200) bounds one target's share of a run; in "all" mode a single large
+  Workday tenant would otherwise starve the other ~4,900 targets.
 - `targets.json` (~2MB) is the source of truth: ~5,000+ companies, each with `id`, `tier`, `track`, `ats`,
   `scrape_url`, `scrape_method`. Adding a company = adding an entry here (see `scraper/README.md` for the schema).
 - Per-target scraping dispatches on `scrape_method`: `greenhouse_api` / `lever_api` / `ashby_api` /
@@ -110,6 +120,22 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   with `clean_reddit_for_hire.py` filtering out "candidate pitch" / self-promo posts via regex.
 
 ### Classification (no LLMs — everything is regex-based)
+- **Classification runs at ingest**, in `JobPosting.enrich()` (called from `__post_init__`, alongside the
+  other data-quality rules) — see ADR 011. It used to run nowhere: `hierarchical_tagger` existed but its only
+  caller was `patch_tagging.py`, a manual whole-table script, so every row scraped after the last manual run
+  sat in Postgres with the dataclass defaults (`industry_domain='tech'`, `role_type='new_grad'`, `yoe_min=0`,
+  empty `tech_stack`). Measured: the 12.4k rows scraped in the four days before the fix were 100% tech / 100%
+  yoe 0 / 100% no stack — a third of the catalogue matched against the wrong profile, growing every scrape.
+  Don't move enrichment back out into a batch job.
+- `role_type` carries the real seniority ladder (`internship`/`junior`/`mid`/`senior`/`lead_exec`, plus
+  `founding_engineer`); `new_grad` only survives on rows not yet backfilled. An explicit intern/trainee/co-op
+  in the *title* always beats the ladder. The level is derived from the title, **not** from
+  `classified_role_type_ctx` — that contextvar defaults to `"internship"` and is only set when a source routes
+  through `is_eligible()`, so reading it labels every directly-constructed posting an internship.
+- `retag_jobs.py` backfills existing rows (`--apply`, `--only-untagged`). It builds a real `JobPosting` and
+  reads the enriched fields back rather than re-implementing the mapping, so backfill and ingest cannot drift
+  — a test asserts they agree. It replaced `patch_tagging.py`, which had its own copy of the mapping and its
+  own hardcoded DSN, which is how they drifted in the first place.
 - `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
   `law_policy`, `design_media`, `consulting`, `operations`, `business` — its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
   8 total) via keyword-pattern matchers, and exposes per-domain eligibility adapters used to accept/reject

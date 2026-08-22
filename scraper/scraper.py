@@ -44,6 +44,7 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
+from hierarchical_tagger import tag_job_hierarchical
 from playwright_stealth import Stealth
 
 load_dotenv()
@@ -68,6 +69,37 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 REDDIT_CLIENT_ID = os.getenv("REDDIT_CLIENT_ID", "")
 REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "")
 REQUEST_TIMEOUT = 20  # seconds
+
+# How many roles to pull from a single target before moving on. Only relevant to the
+# paginating API scrapers, and only really binding in "all" mode — a large Workday tenant
+# can list tens of thousands of roles, and one target must not be able to monopolise a
+# scrape run (or the 45s per-target timeout) at the expense of the other ~4,900.
+MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "1200"))
+
+
+def role_search_terms(default: str = "all") -> list[str]:
+    """Search terms to send to a keyword-driven ATS API, per SCRAPE_ROLE_TYPE.
+
+    The platform's goal is every live role, but every keyword-driven scraper here only
+    ever asked upstream for early-career terms ("intern", "graduate", "sde 1", …). That
+    is a hard ceiling on coverage, not a filter: a Senior SRE, a staff nurse or a finance
+    director at a Workday/Google-hosted employer could never enter the index at all,
+    because nothing ever requested them. There was also no setting that meant "all" —
+    the widest option, "both", still only unioned intern + new-grad terms.
+
+    "all" (now the default) sends a single empty query, which these APIs treat as
+    "everything", and lets the ingest-side classifiers decide what a role is. The
+    narrower modes are kept for cheap targeted re-scrapes.
+    """
+    mode = os.getenv("SCRAPE_ROLE_TYPE", default).lower()
+    if mode == "all":
+        return [""]
+    terms: list[str] = []
+    if mode in ("internship", "both"):
+        terms.append("intern")
+    if mode in ("new_grad", "both", "founding_engineer"):
+        terms.extend(["graduate", "grad", "early career", "entry level"])
+    return list(dict.fromkeys(terms)) or [""]
 PLAYWRIGHT_TIMEOUT = 12_000  # ms
 
 
@@ -498,11 +530,71 @@ class JobPosting:
     clearance_req: str = "none"
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
+    # Not persisted — only used to give the tagger more than a title to work with when a
+    # source happens to return a description. Most don't.
+    description: str = ""
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
         if self.title:
             self.title = clean_job_title(self.title)
+        self.enrich()
+
+    def enrich(self) -> None:
+        """Classify domain / seniority / YOE / tech-stack at ingest time.
+
+        This used to happen nowhere. `hierarchical_tagger` existed and worked, but the
+        only thing that ever called it was `patch_tagging.py`, a manual whole-table
+        re-tagging script someone ran once — so every row scraped after that run went in
+        with the dataclass defaults and stayed there. Measured before this fix: of the
+        37.7k active rows, the 12.4k scraped in the previous four days were **100%
+        `industry_domain='tech'`, 100% `yoe_min=0`, 100% empty `tech_stack`** — a
+        registered-nurse posting and a VP role both filed as entry-level software. Since
+        eligibility matching reads exactly these columns, a third of the catalogue was
+        being matched against the wrong profile, and the share grew with every scrape.
+
+        Enrichment belongs on the ingest path, next to the other data-quality rules, not
+        in a script someone has to remember. It's pure regex over text already in hand —
+        no I/O, no network — so there's no reason for it to be a separate pass.
+        """
+        try:
+            tags = tag_job_hierarchical(self.title or "", self.location or "", self.description or "")
+        except Exception as e:  # never let a tagging bug drop an otherwise-good posting
+            log.debug(f"tagging failed for {self.title!r}: {e}")
+            return
+
+        self.industry_domain = tags.get("primary_domain") or self.industry_domain
+        # The tagger's ladder (internship/junior/mid/senior/lead_exec) is a real seniority
+        # signal; the old value was "internship" or a blanket "new_grad" for everything
+        # else, which made the role-level filter meaningless above entry level. Keep an
+        # explicitly-detected internship even if the ladder disagrees — "intern" in the
+        # title is the strongest signal there is, and mis-filing an internship as mid
+        # costs a student the roles they're actually looking for.
+        # Derived from the title itself, not from `classified_role_type_ctx` — that
+        # contextvar defaults to "internship" and is only meaningfully set when the
+        # source happened to route through is_eligible(), so reading it here labelled
+        # every directly-constructed posting an internship.
+        low = (self.title or "").lower()
+        exp = tags.get("exp_level")
+        if re.search(r"\b(intern|internship|co-?op|trainee|apprentice)\b", low):
+            self.role_type = "internship"
+        elif "founding" in low:
+            self.role_type = "founding_engineer"
+        elif exp and exp != "unspecified":
+            self.role_type = exp
+        # else: leave the existing value rather than inventing a level
+
+        if tags.get("yoe_min") is not None:
+            self.yoe_min = tags["yoe_min"]
+        if tags.get("grad_year"):
+            self.grad_year = tags["grad_year"]
+        if tags.get("tech_stack"):
+            self.tech_stack = tags["tech_stack"]
+        for fld in ("education_req", "clearance_req", "employment_type"):
+            if tags.get(fld):
+                setattr(self, fld, tags[fld])
+        if tags.get("certifications"):
+            self.certifications = tags["certifications"]
 
     def compute_fingerprint(self) -> None:
         raw = f"{self.target_id}:{self.url}:{self.title}"
@@ -895,15 +987,7 @@ class WorkdayScraper:
 
 
 
-        role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "internship").lower()
-        search_texts = []
-        if role_type_env in ("internship", "both"):
-            search_texts.append("intern")
-        if role_type_env in ("new_grad", "both"):
-            search_texts.extend(["graduate", "grad", "early career", "entry level"])
-
-        # Deduplicate
-        search_texts = list(dict.fromkeys(search_texts))
+        search_texts = role_search_terms()
 
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
@@ -912,6 +996,9 @@ class WorkdayScraper:
             offset = 0
             limit = 20
             while True:
+                if len(jobs) >= MAX_JOBS_PER_TARGET:
+                    log.info(f"[workday:{target['id']}] hit MAX_JOBS_PER_TARGET ({MAX_JOBS_PER_TARGET})")
+                    break
                 payload = {
                     "searchText": query_text,
                     "limit": limit,
@@ -980,15 +1067,9 @@ class GoogleCareersScraper:
 
     async def scrape(self, target: dict) -> list[JobPosting]:
         base = "https://careers.google.com/api/jobs/jobs-v1/search/"
-        role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "internship").lower()
-        queries = []
-        if role_type_env in ("internship", "both"):
-            queries.append("intern software")
-        if role_type_env in ("new_grad", "both"):
-            queries.extend(["graduate software", "grad software", "sde 1", "swe 1"])
-
-        # Deduplicate
-        queries = list(dict.fromkeys(queries))
+        # Previously also hardcoded "software" into every query, so no non-engineering
+        # Google role could ever be indexed regardless of SCRAPE_ROLE_TYPE.
+        queries = role_search_terms()
 
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
@@ -1116,15 +1197,7 @@ class EightfoldScraper:
         tenant = netloc.split(".")[0]
         domain = target.get("eightfold_domain") or f"{tenant}.com"
 
-        role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "internship").lower()
-        queries = []
-        if role_type_env in ("internship", "both"):
-            queries.append("intern")
-        if role_type_env in ("new_grad", "both"):
-            queries.extend(["graduate", "grad", "sde", "swe"])
-
-        # Deduplicate
-        queries = list(dict.fromkeys(queries))
+        queries = role_search_terms()
 
         # Build paths for each query
         paths = []
@@ -2335,11 +2408,16 @@ class HNHiringScraper:
 
     @property
     def hiring_keywords(self) -> list[str]:
-        role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "both").lower()
+        """Empty in "all" mode, which means "keep every listing in the thread" — see
+        role_search_terms(). The early-career keyword list is a coverage ceiling, not a
+        quality filter."""
+        mode = os.getenv("SCRAPE_ROLE_TYPE", "all").lower()
+        if mode == "all":
+            return []
         kws = []
-        if role_type_env in ("internship", "both"):
+        if mode in ("internship", "both"):
             kws.extend(["intern", "internship", "co-op", "placement", "trainee"])
-        if role_type_env in ("new_grad", "both", "founding_engineer"):
+        if mode in ("new_grad", "both", "founding_engineer"):
             kws.extend(["graduate", "grad", "early career", "entry level", "junior", "founding"])
         return list(dict.fromkeys(kws))
 
@@ -2433,13 +2511,17 @@ class HNHiringScraper:
             if not raw_html:
                 continue
             
-            # Must mention matching keywords
+            # Must mention matching keywords (no keywords configured = keep everything)
             text_lower = raw_html.lower()
-            if not any(kw in text_lower for kw in self.hiring_keywords):
+            kws = self.hiring_keywords
+            if kws and not any(kw in text_lower for kw in kws):
                 continue
-            
-            # Must not require 3+ YoE
-            if re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", text_lower):
+
+            # Senior roles are only excluded when a narrow mode is explicitly requested.
+            # Dropping every listing that mentions 3+ years is the same coverage ceiling
+            # as the keyword lists — the YOE is captured by the tagger and matched against
+            # the user's own experience at read time, so it doesn't need excluding here.
+            if kws and re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", text_lower):
                 continue
 
             # Extract clean text and title from first line
@@ -2811,15 +2893,7 @@ class MicrosoftScraper:
 
     async def scrape(self, target: dict) -> list[JobPosting]:
         base = "https://apply.careers.microsoft.com/api/pcsx/search"
-        role_type_env = os.getenv("SCRAPE_ROLE_TYPE", "internship").lower()
-        queries = []
-        if role_type_env in ("internship", "both"):
-            queries.append("intern")
-        if role_type_env in ("new_grad", "both"):
-            queries.extend(["graduate", "grad", "sde", "swe"])
-
-        # Deduplicate
-        queries = list(dict.fromkeys(queries))
+        queries = role_search_terms()
 
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
