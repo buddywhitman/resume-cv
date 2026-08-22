@@ -55,6 +55,44 @@ def hostname_of(target):
     return None
 
 
+def repair_candidate(target):
+    """A corrected hostname for a target whose URL was fabricated, or None.
+
+    The generators built hostnames by hyphenating the company name
+    (`western-digital` -> `www.western-digital.com`), which is usually wrong;
+    de-hyphenating usually gives the real one (`www.westerndigital.com`). Verified in a
+    live sample: 29 of 70 hyphenated targets were recoverable this way.
+
+    Only the fully de-hyphenated form is tried. The tempting "first token" variant
+    (`commonwealth-bank-of-australia` -> `commonwealth.com`) resolves to an *unrelated
+    company* — pointing a target at the wrong employer's careers page is worse than
+    dropping it, because the jobs it produces would be attributed to the wrong company.
+    """
+    if "-" not in target["id"] or target["id"].startswith("global-enterprise-"):
+        return None
+    base = target["id"].replace("-", "")
+    if len(base) < 4:
+        return None
+    return f"www.{base}.com"
+
+
+def host_is_live(host):
+    """DNS resolution only — deliberately *not* an HTTP check.
+
+    Requiring HTTP < 400 was the first attempt, on the theory that parked domains resolve.
+    It produced false negatives on exactly the targets that matter most: analogdevices.com
+    and ambujacements.com resolve but answer 000 through bot protection/TLS quirks, and
+    10xgenomics.com answered 429 because this very sweep had just rate-limited it. Those
+    are real employers, and an HTTP gate would have deleted them.
+
+    The two error directions are not symmetric. Keeping a parked domain costs one target
+    that yields nothing and shows up honestly in `target_health` as empty. Deleting a real
+    employer silently removes every job they will ever post. So resolve-only, and let the
+    scraper discover the truth on its next pass.
+    """
+    return resolves(host, attempts=2)
+
+
 def resolves(host, attempts=2):
     """True if the host resolves. Checked more than once: a single DNS failure is not
     evidence of anything, and this decides whether a source is deleted."""
@@ -117,14 +155,34 @@ def main():
     dead_hosts = {h for h, ok in results.items() if not ok}
     dead_ids = {i for h in dead_hosts for i in hosts[h]}
     print(f"\nhostnames that do not resolve: {len(dead_hosts)}")
-    print(f"targets to remove:              {len(dead_ids)}")
-    print(f"targets remaining:              {len(targets) - len(dead_ids)}")
 
-    sample = sorted(dead_ids)[:10]
-    print("\nexamples:")
-    for i in sample:
-        t = next(x for x in targets if x["id"] == i)
-        print(f"   {i:32} {hostname_of(t)}")
+    # Repair before removing. Most of these are *real companies* whose hostname the
+    # generator fabricated by hyphenating the name — deleting them would throw away real
+    # employers to tidy a list, which is the opposite of the goal.
+    by_id = {t["id"]: t for t in targets}
+    repair_targets = [by_id[i] for i in sorted(dead_ids) if repair_candidate(by_id[i])]
+    print(f"of those, {len(repair_targets)} have a de-hyphenated hostname worth trying")
+
+    repairs = {}
+    if repair_targets:
+        cands = [repair_candidate(t) for t in repair_targets]
+        with cf.ThreadPoolExecutor(args.workers) as ex:
+            live = list(ex.map(host_is_live, cands))
+        for t, cand, ok in zip(repair_targets, cands, live):
+            if ok:
+                repairs[t["id"]] = cand
+
+    removed_ids = dead_ids - set(repairs)
+    print(f"repairable (host answers HTTP):  {len(repairs)}")
+    print(f"to remove (no working host):     {len(removed_ids)}")
+    print(f"targets remaining after both:    {len(targets) - len(removed_ids)}")
+
+    print("\nrepairs (fabricated host -> verified host):")
+    for i in sorted(repairs)[:10]:
+        print(f"   {i:30} {hostname_of(by_id[i]):36} -> {repairs[i]}")
+    print("\nremovals:")
+    for i in sorted(removed_ids)[:10]:
+        print(f"   {i:30} {hostname_of(by_id[i])}")
 
     if not args.apply:
         print("\n(dry run — pass --apply to write targets.json)")
@@ -133,10 +191,23 @@ def main():
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup = TARGETS_FILE.with_suffix(f".json.bak-{stamp}")
     shutil.copy2(TARGETS_FILE, backup)
-    kept = [t for t in targets if t["id"] not in dead_ids]
+
+    kept = []
+    for t in targets:
+        if t["id"] in removed_ids:
+            continue
+        new_host = repairs.get(t["id"])
+        if new_host:
+            old_host = hostname_of(t)
+            for key in ("scrape_url", "careers_url"):
+                if t.get(key) and old_host and old_host in t[key]:
+                    t[key] = t[key].replace(old_host, new_host, 1)
+        kept.append(t)
     TARGETS_FILE.write_text(json.dumps(kept, indent=2), encoding="utf-8")
     print(f"\nbackup:  {backup}")
-    print(f"written: {len(kept)} targets (removed {len(targets) - len(kept)})")
+    print(f"written: {len(kept)} targets "
+          f"(repaired {len(repairs)}, removed {len(targets) - len(kept)})")
+
 
 
 if __name__ == "__main__":

@@ -110,6 +110,14 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   all of `deployment/` was flipped from `both` to `all` for exactly this reason.
 - `MAX_JOBS_PER_TARGET` (default 1200) bounds one target's share of a run; in "all" mode a single large
   Workday tenant would otherwise starve the other ~4,900 targets.
+- **A large share of `targets.json` was fabricated by the bulk generators** (ADR 015). 3,000 entries are
+  literally `global-enterprise-1` … `global-enterprise-3000` with invented hostnames, and hundreds of real
+  companies had their URL guessed as `https://www.<id>.com/careers` — `www.eicher-motors.com`,
+  `www.10x-genomics.com`, neither of which exists. Measured: **3,335 of 4,962 hostnames do not resolve**. This
+  is why `playwright_html` reads as "6% of targets work" — the denominator is mostly fiction, and most of a
+  scrape's wall clock is spent waiting for DNS to fail. Use `python prune_dead_targets.py` (dry-run by
+  default) to repair/remove; it **repairs before removing** (de-hyphenating recovers ~40% of them as real
+  companies) and never touches a target that has ever produced a job, whatever DNS says today.
 - `targets.json` (~2MB) is the source of truth: ~5,000+ companies, each with `id`, `tier`, `track`, `ats`,
   `scrape_url`, `scrape_method`. Adding a company = adding an entry here (see `scraper/README.md` for the schema).
 - Per-target scraping dispatches on `scrape_method`: `greenhouse_api` / `lever_api` / `ashby_api` /
