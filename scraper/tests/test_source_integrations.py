@@ -429,3 +429,35 @@ class TestBrowserConcurrencyIsBoundedSeparately(unittest.TestCase):
         src = inspect.getsource(S.PlaywrightScraper.scrape)
         self.assertIn("self._gate()", src)
         self.assertIn("_scrape_inner", src)
+
+
+class TestPhenomTargetsCarryARefNum(unittest.TestCase):
+    """Phenom's API is a POST to `<careers-host>/widgets` whose payload carries a
+    per-tenant `refNum`. Without one the scraper logs a warning and bails to Playwright,
+    so the target yields nothing — and 8 of the 11 configured Phenom targets were in that
+    state while Cisco, which had one, returned 1,000 roles.
+
+    The values were recoverable the whole time: the careers page sends them in its own
+    request on load. Recovering 7 took ABB from 1 role to 1,794, RBC 0 -> 1,422,
+    STERIS 0 -> 604, Cigna 0 -> 551, UCB 0 -> 314.
+    """
+
+    def test_configured_phenom_targets_have_a_ref_num(self):
+        import json
+        from pathlib import Path
+        targets = json.loads((Path(__file__).parent.parent / "targets.json").read_text(encoding="utf-8"))
+        missing = [t["id"] for t in targets
+                   if t.get("scrape_method") == "phenom_api" and not t.get("ref_num")]
+        self.assertFalse(
+            missing,
+            "these Phenom targets have no ref_num, so they silently fall back to "
+            f"Playwright and produce nothing: {missing}")
+
+    def test_phenom_scrape_url_is_the_widgets_endpoint(self):
+        """A marketing careers page is not the API; the POST goes to /widgets."""
+        import json
+        from pathlib import Path
+        targets = json.loads((Path(__file__).parent.parent / "targets.json").read_text(encoding="utf-8"))
+        bad = [t["id"] for t in targets
+               if t.get("scrape_method") == "phenom_api" and "/widgets" not in (t.get("scrape_url") or "")]
+        self.assertFalse(bad, f"Phenom scrape_url must be the /widgets endpoint: {bad}")

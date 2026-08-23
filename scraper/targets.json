@@ -55,9 +55,10 @@
       "hardware"
     ],
     "ats": "phenom",
-    "careers_url": "https://abb.com/careers",
-    "scrape_url": "https://abb.com/careers",
-    "scrape_method": "phenom_api"
+    "careers_url": "https://careers.abb/en/search-results",
+    "scrape_url": "https://careers.abb/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "ABB1GLOBAL"
   },
   {
     "id": "abb-external-career-page",
@@ -5306,10 +5307,11 @@
       "software"
     ],
     "ats": "phenom",
-    "careers_url": "https://www.cigna.com/careers",
-    "scrape_url": "https://www.cigna.com/careers",
+    "careers_url": "https://jobs.thecignagroup.com/us/en/search-results",
+    "scrape_url": "https://jobs.thecignagroup.com/widgets",
     "scrape_method": "phenom_api",
-    "region": "us_pharma_healthcare"
+    "region": "us_pharma_healthcare",
+    "ref_num": "CIGNUS"
   },
   {
     "id": "cigna-cignacareers",
@@ -5342,9 +5344,10 @@
       "hardware"
     ],
     "ats": "phenom",
-    "careers_url": "https://circle.com/careers",
-    "scrape_url": "https://circle.com/careers",
-    "scrape_method": "phenom_api"
+    "careers_url": "https://careers.circle.com/us/en/search-results",
+    "scrape_url": "https://careers.circle.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "CIICIRUS"
   },
   {
     "id": "cirrus",
@@ -19547,9 +19550,10 @@
       "finance"
     ],
     "ats": "phenom",
-    "careers_url": "https://rbc.com/careers",
-    "scrape_url": "https://rbc.com/careers",
-    "scrape_method": "phenom_api"
+    "careers_url": "https://jobs.rbc.com/ca/en/search-results",
+    "scrape_url": "https://jobs.rbc.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "RBCAA0088"
   },
   {
     "id": "realtek",
@@ -22377,10 +22381,11 @@
       "software"
     ],
     "ats": "phenom",
-    "careers_url": "https://www.steris.com/careers",
-    "scrape_url": "https://www.steris.com/careers",
+    "careers_url": "https://careers.steris.com/search-results",
+    "scrape_url": "https://careers.steris.com/widgets",
     "scrape_method": "phenom_api",
-    "region": "us_pharma_healthcare"
+    "region": "us_pharma_healthcare",
+    "ref_num": "SCZSCCUS"
   },
   {
     "id": "stm",
@@ -24151,10 +24156,10 @@
     "track": [
       "finance"
     ],
-    "ats": "phenom",
-    "careers_url": "https://truist.com/careers",
-    "scrape_url": "https://truist.com/careers",
-    "scrape_method": "phenom_api"
+    "ats": "workday",
+    "careers_url": "https://truist.wd1.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://truist.wd1.myworkdayjobs.com/wday/cxs/truist/Careers/jobs",
+    "scrape_method": "workday_api"
   },
   {
     "id": "truist-careers",
@@ -24481,9 +24486,10 @@
       "research-govt"
     ],
     "ats": "phenom",
-    "careers_url": "https://ucb.com/careers",
-    "scrape_url": "https://ucb.com/careers",
-    "scrape_method": "phenom_api"
+    "careers_url": "https://careers.ucb.com/search-results",
+    "scrape_url": "https://careers.ucb.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "UCB1GLOBAL"
   },
   {
     "id": "uci",
@@ -26467,9 +26473,10 @@
       "software"
     ],
     "ats": "phenom",
-    "careers_url": "https://yelp.com/careers",
-    "scrape_url": "https://yelp.com/careers",
-    "scrape_method": "phenom_api"
+    "careers_url": "https://www.yelp.careers/us/en/search-results",
+    "scrape_url": "https://www.yelp.careers/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "YELPUS"
   },
   {
     "id": "zalando",
