@@ -75,12 +75,16 @@ compose file alone did nothing. Also: **`docker cp` hot-swaps do not survive `do
 recreated container runs whatever the last built *image* holds, so re-copy the files after any recreate.
 
 Deployment (`deploy.ps1` from repo root) runs the fast unittest suites, then `scp`s the files
-dashboard.py and scraper.py actually import (`dashboard.py`, `dashboard_template.html`,
-`hierarchical_tagger.py`, `suitability_scorer.py`, `sector_adapters.py`, `security_engine.py`,
-`scraper.py`, `db_schema.py`) to the edge node and `docker cp`s them into the running
-`job-scraper-dashboard` container (hot-swap, no rebuild) — keep that file list in sync with
-those two files' own imports or a deploy either ships a stale copy of one of them or crashes on
-import for a missing one (this exact thing happened with `db_schema.py` once already). Defaults
+dashboard.py and scraper.py actually import — plus `targets.json` — to the edge node and
+`docker cp`s them into the running `job-scraper-dashboard` container (hot-swap, no rebuild).
+**Don't hand-edit that list: `scraper/tests/test_deploy_manifest.py` derives it** by walking both
+entrypoints' imports through the AST (including imports inside functions, which a grep misses) and
+fails if anything is missing from `deploy.ps1` or the `FILES=` line in `scraper-ci.yml`, or if the
+two disagree. It exists because the list drifted three times: `db_schema.py` crashed a deploy on
+import (the visible failure), while `target_resolver.py` and `targets.json` were absent for far
+longer and failed *invisibly* — a hot-swap only replaces what it names, so an omitted file keeps
+whatever the last built image holds. The edge node was running a stale resolver, and no target
+repair or prune had ever reached production. Defaults
 to `192.168.1.200` (LAN — the only one reachable from outside the home network right now; the
 Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine to be on the
 tailnet). Docker/Compose files are in `scraper/deployment/`.
@@ -125,7 +129,16 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   `playwright_html` is the fallback for anything without a known API, using headless Chromium + page-hash
   change detection (`page_hashes.json`).
 - `target_resolver.py` auto-discovers/backfills target entries by scanning the reference-vault folders
-  (`ai/`, `hardware/`, `finance/`, ...) and formatting company names.
+  (`ai/`, `hardware/`, `finance/`, ...) and formatting company names. **It runs at the start of every
+  scrape and writes `targets.json`** — which is why it, not the generators, was the real source of the
+  fabricated targets in ADR 015 (see ADR 022): every cleanup was undone by the next run. It now resolves
+  to `None` rather than guessing, and identity-checks anything that came from outside — a 200 is not proof
+  (`next.com/careers` 200s by redirecting to `apple.com`), a slug existing is not proof (SmartRecruiters
+  answers *every* slug with `200 {"content":[]}`), and a *populated* board found by search is still not
+  proof (search corrects typos, so the folder `felxport` resolved to Flexport's real board). Keep
+  `stems_match` containment-based, not fuzzy: a typo is one edit away, so edit-distance matching passes
+  exactly the cases this must reject. `--target X` skips the sync entirely — a debug run must not rewrite
+  the file that decides what production scrapes.
 - `scraper/generators/*.py` are one-off scripts that bulk-generated large batches of `targets.json` entries
   (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path — only re-run when
   deliberately expanding target coverage.
