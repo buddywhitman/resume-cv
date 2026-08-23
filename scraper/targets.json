@@ -671,10 +671,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://airtel.com/careers",
-    "scrape_url": "https://airtel.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "darwinbox",
+    "careers_url": "https://airtel.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+    "scrape_url": "https://airtel.darwinbox.in/",
+    "scrape_method": "darwinbox_api"
   },
   {
     "id": "airwallex",

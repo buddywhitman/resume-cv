@@ -31,6 +31,7 @@ import sys
 import contextvars
 import time
 import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, date
@@ -2192,6 +2193,102 @@ class PhenomPeopleScraper:
         return jobs
 
 
+class DarwinboxScraper:
+    """Darwinbox career sites (`<tenant>.darwinbox.in`).
+
+    Widely deployed across large Indian employers, which matters disproportionately here —
+    a big share of this platform's audience is job-hunting in India. Found by watching
+    Airtel's careers page fetch its own job list rather than by recognising the vendor:
+    the page posts to `/ms/candidateapi/job/alljobs` and gets clean JSON back.
+
+    Two things make it refuse a normal request, and both are why this looked unscrapeable:
+    it wants the `Origin`/`Referer` of the careers site it belongs to, and its WAF
+    fingerprints the HTTP client itself. Identical headers get 200 from urllib and 403
+    from httpx every time, so this one source goes through the stdlib client on a worker
+    thread rather than the shared async one.
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client        # unused here; kept so construction matches its peers
+
+    @staticmethod
+    def _post_json(url: str, payload: dict, headers: dict, timeout: int):
+        body = json.dumps(payload).encode()
+        req = urllib.request.Request(url, data=body, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "replace"))
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        raw = target.get("scrape_url") or target.get("careers_url") or ""
+        if not raw:
+            return []
+        parts = urllib.parse.urlparse(raw)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        company_id = target.get("darwinbox_company_id", "main")
+        api = f"{origin}/ms/candidateapi/job/alljobs?companyId={company_id}"
+        careers = f"{origin}/ms/candidatev2/{company_id}/careers/allJobs"
+
+        headers = {
+            "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                           "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            # Without these the API answers 403 — it checks the calling page.
+            "Origin": origin,
+            "Referer": careers,
+        }
+
+        jobs: list[JobPosting] = []
+        page = 1
+        while True:
+            payload = {"companyId": company_id, "page": page,
+                       "sort_option": "new", "limit": 100}
+            try:
+                status, data = await asyncio.to_thread(
+                    self._post_json, api, payload, headers, REQUEST_TIMEOUT)
+                if status != 200:
+                    log.warning(f"[darwinbox:{target['id']}] HTTP {status} on {api}")
+                    return None if page == 1 else jobs
+                rows = (data or {}).get("data") or []
+            except Exception as e:
+                log.warning(f"[darwinbox:{target['id']}] fetch error on page {page}: {e}")
+                return None if page == 1 else jobs
+
+            if not rows:
+                break
+
+            for j in rows:
+                title = j.get("title") or j.get("designation_display_name") or ""
+                jid = j.get("id") or j.get("_id") or ""
+                # `locations` is often the literal "Multiple Locations"; the resolved list
+                # is the useful one for the location classifier.
+                loc = (j.get("officelocation_show_arr")
+                       or ", ".join(j.get("tool_tip_locations") or [])
+                       or j.get("locations") or j.get("country") or "")
+                if not title or not jid:
+                    continue
+                if not is_eligible(title, loc, j.get("jd_summary") or ""):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=f"{origin}/ms/candidatev2/{company_id}/careers/jobdetails/{jid}",
+                    location=loc,
+                    job_id=str(jid),
+                    description=(j.get("jd_summary") or j.get("jd") or "")[:4000],
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            if len(rows) < 100 or len(jobs) >= MAX_JOBS_PER_TARGET:
+                break
+            page += 1
+            await asyncio.sleep(0.3)
+
+        return jobs
+
+
 class SuccessFactorsScraper:
     """SAP SuccessFactors RMK ("Recruiting Marketing") career sites.
 
@@ -3970,6 +4067,7 @@ async def scrape_target(
     cohesity_scraper: Optional[CohesityScraper] = None,
     phenom_scraper: Optional[PhenomPeopleScraper] = None,
     successfactors_scraper: Optional["SuccessFactorsScraper"] = None,
+    darwinbox_scraper: Optional["DarwinboxScraper"] = None,
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
 ) -> list[JobPosting]:
@@ -4006,6 +4104,7 @@ async def scrape_target(
         "cohesity_api": cohesity_scraper,
         "phenom_api": phenom_scraper,
         "successfactors_api": successfactors_scraper,
+        "darwinbox_api": darwinbox_scraper,
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
     }
@@ -4185,6 +4284,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             cohesity = CohesityScraper(client)
             phenom = PhenomPeopleScraper(client)
             successfactors = SuccessFactorsScraper(client)
+            darwinbox = DarwinboxScraper(client)
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
 
@@ -4290,7 +4390,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
-                                successfactors_scraper=successfactors,
+                                successfactors_scraper=successfactors, darwinbox_scraper=darwinbox,
                                 greyorange_scraper=greyorange
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS

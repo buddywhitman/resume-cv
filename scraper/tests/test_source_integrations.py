@@ -523,3 +523,40 @@ class TestSuccessFactorsScraper(unittest.TestCase):
         import inspect
         src = inspect.getsource(S.scrape_target)
         self.assertIn('"successfactors_api": successfactors_scraper', src)
+
+
+class TestDarwinboxScraper(unittest.TestCase):
+    """Darwinbox is deployed across a large number of Indian employers, which matters
+    disproportionately here — much of this platform's audience is hunting in India.
+
+    It was found by watching Airtel's careers page fetch its own list, not by recognising
+    the vendor: the page posts to `/ms/candidateapi/job/alljobs` and gets clean JSON. Two
+    things made it look unscrapeable — the endpoint 403s without the careers site's
+    Origin/Referer, and its WAF fingerprints the client, answering 200 to urllib and 403
+    to httpx with byte-identical headers. Airtel: 1 role via the Playwright fallback,
+    77 via the API.
+    """
+
+    def test_sends_the_origin_and_referer_the_endpoint_requires(self):
+        import inspect
+        src = inspect.getsource(S.DarwinboxScraper.scrape)
+        self.assertIn('"Origin"', src)
+        self.assertIn('"Referer"', src)
+
+    def test_uses_the_stdlib_client_because_the_waf_blocks_httpx(self):
+        """Not a style choice: identical headers get 200 from urllib and 403 from httpx.
+        Swapping it back to the shared async client silently returns nothing."""
+        import inspect
+        src = inspect.getsource(S.DarwinboxScraper.scrape)
+        self.assertIn("asyncio.to_thread", src)
+        self.assertIn("_post_json", src)
+
+    def test_pagination_is_bounded(self):
+        import inspect
+        src = inspect.getsource(S.DarwinboxScraper.scrape)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_registered_for_the_darwinbox_method(self):
+        import inspect
+        src = inspect.getsource(S.scrape_target)
+        self.assertIn('"darwinbox_api": darwinbox_scraper', src)
