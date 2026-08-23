@@ -4349,6 +4349,21 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                              f"(they are retried on a schedule, never disabled)")
                 pending = kept
 
+            # API targets first, browser targets last.
+            #
+            # These two kinds of target are not comparable. An API target costs one HTTP
+            # request and returns most of the catalogue; a `playwright_html` target costs
+            # a Chromium page and returns almost nothing (measured: 60% of targets, 0.9%
+            # of the feed). Interleaving them means the cheap, productive ones spend their
+            # per-target budget competing with browsers for CPU — AMD's Jibe endpoint
+            # answers in 2.4s and was still hitting the 90s deadline inside a full run.
+            #
+            # Ordering fixes what the PLAYWRIGHT_CONCURRENCY cap alone could not: the API
+            # targets now run to completion before the first browser starts, so they see
+            # no contention at all, and the browser targets then have the machine to
+            # themselves.
+            pending.sort(key=lambda t: t.get("scrape_method") == "playwright_html")
+
             # Targets are scraped concurrently. Sequentially, a full pass over ~4,960
             # targets took **~7 hours** against an 8-hour cron — and the runs after that
             # stopped completing at all, so `last_seen_at` never advanced for whatever the
