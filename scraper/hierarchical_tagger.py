@@ -252,7 +252,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             grad_year = int(grad_match.group(3))
 
     # 3. Work Arrangement
-    w_arr = "on_site"
+    # "unspecified", not "on_site": most postings never state the arrangement, and
+    # assuming on-site is what produced 99.3% "Onsite" with zero Hybrid across the live
+    # feed — a default masquerading as a classification, which made the Work-mode filter
+    # useless (Onsite returned everything, Hybrid returned nothing).
+    w_arr = "unspecified"
     for w_id, pat in WORK_ARRANGEMENTS.items():
         if pat.search(text_all):
             w_arr = w_id
@@ -260,6 +264,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             break
 
     # 4. Market Scope
+    # NB this coarse 6-bucket scope is separate from sector_adapters'
+    # classify_market_location_scope (which is what the platform actually filters on).
     m_scope = "global_remote" if w_arr == "remote" else "us_local"
     for m_id, pat in MARKET_SCOPES.items():
         if pat.search(location.lower()):
@@ -275,10 +281,17 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if tech_stack:
         matched_signals += len(tech_stack)
 
-    # 6. Visa & Relocation Signals
-    visa_supported = bool(VISA_KEYWORDS.search(text_all))
+    # 6. Visa & Relocation Signals.
+    # Tri-state on purpose: True = sponsorship stated, False = explicitly refused,
+    # None = the posting never mentioned it. Collapsing "not mentioned" into False told
+    # every international seeker that no job sponsors, which is the same "unknown dressed
+    # as an answer" mistake that made a third of the index look remote.
     if NO_VISA_KEYWORDS.search(text_all):
         visa_supported = False
+    elif VISA_KEYWORDS.search(text_all):
+        visa_supported = True
+    else:
+        visa_supported = None
     
     relocation_supported = bool(RELOCATION_KEYWORDS.search(text_all))
 
@@ -294,7 +307,9 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "masters": re.compile(r"\b(masters|ms|ma|mba|msc)\b", re.I),
         "bachelors": re.compile(r"\b(bachelors|bs|ba|btech|bsc)\b", re.I)
     }
-    edu_req = "high_school"
+    # "unspecified", not "high_school": most postings state no education requirement at
+    # all, and defaulting to the lowest rung invents a requirement the employer never set.
+    edu_req = "unspecified"
     for edu_lvl, pat in EDU_PATTERNS.items():
         if pat.search(text_all):
             edu_req = edu_lvl

@@ -393,7 +393,8 @@ for _dom, _field in DOMAIN_FIELD_MAP.items():
 
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
-                      location_scope: str = "all") -> list[dict]:
+                      location_scope: str = "all", work_mode: str = "all",
+                      visa_required: bool = False) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -426,6 +427,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if location_scope and location_scope != "all":
         conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = %s")
         params.append(location_scope)
+    # Hard eligibility gates, filtered in SQL for the same reason domain/location are:
+    # applying them after the row LIMIT would starve them.
+    if work_mode and work_mode != "all":
+        conditions.append("LOWER(COALESCE(work_arrangement, 'unspecified')) = %s")
+        params.append(work_mode)
+    if visa_required:
+        conditions.append("visa_supported IS TRUE")
 
     # No explicit domain filter, but the user told us during onboarding which fields they
     # want — spend their budget there instead of on whatever happened to be scraped last
@@ -446,7 +454,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -465,7 +473,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     jobs = []
 
     for row in rows:
-        job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at, reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, loc_scope_col = row
+        (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
+         reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack,
+         education_req, clearance_req, employment_type, certifications, loc_scope_col,
+         work_arrangement, visa_supported, relocation_supported) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -489,13 +500,21 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
         mins_ago = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
 
-        loc_lower = (location or "").lower()
-        if "remote" in loc_lower:
-            mode = "Remote"
-        elif "hybrid" in loc_lower:
-            mode = "Hybrid"
-        else:
-            mode = "Onsite"
+        # Work mode from the stored tagger signal, which reads the description, not from
+        # a substring check on the location string. That check produced 99.3% "Onsite" and
+        # zero Hybrid across the live feed — it was a default wearing a classification's
+        # clothes, and it made the Work-mode filter useless. "Unspecified" is a real answer
+        # here for the same reason it is for location: most postings simply don't say.
+        mode = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "Onsite"}.get(
+            work_arrangement or "", "")
+        if not mode:
+            loc_lower = (location or "").lower()
+            if "remote" in loc_lower:
+                mode = "Remote"
+            elif "hybrid" in loc_lower:
+                mode = "Hybrid"
+            else:
+                mode = "Unspecified"
 
         # "New grad" is its own kind, not a flavour of full-time. It is the single most
         # requested filter for this platform's core audience, and collapsing it into
@@ -524,6 +543,17 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "url": url,
             "kind": kind,
             "level": level,
+            # Hard eligibility gates. All of these were already being extracted at ingest
+            # and thrown away at read time, so a seeker could not filter on the things
+            # that actually decide whether they can take the job.
+            # Tri-state: True sponsors, False explicitly doesn't, None never said.
+            "visa": visa_supported,
+            "relocation": bool(relocation_supported),
+            "education": education_req or "unspecified",
+            "clearance": clearance_req or "none",
+            "employment": employment_type or "full-time",
+            "grad_year": grad_year,
+            "yoe_min": yoe_min or 0,
             "field": field,
             "_domain": p_domain,
             "_role_level": r_level,
@@ -814,6 +844,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             search_query = query.get("search", [""])[0].lower()
             role_type_filter = query.get("role_type", ["all"])[0].lower()
             location_scope = query.get("location_scope", ["all"])[0].lower()
+            work_mode = query.get("work_mode", ["all"])[0].lower()
+            visa_required = query.get("visa", ["0"])[0].lower() in ("1", "true", "yes")
             domain_filter = query.get("domain", ["all"])[0].lower()
             sort_by = query.get("sort_by", ["fresh"])[0].lower()
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
@@ -845,7 +877,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -853,6 +885,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             scored_jobs = build_scored_jobs(
                                 cur, search_query, resume_text, user_prefs_str,
                                 domain_filter, role_type_filter, location_scope,
+                                work_mode, visa_required,
                             )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)

@@ -42,20 +42,28 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 UPDATE_SQL = """
 UPDATE jobs SET industry_domain = %s, role_type = %s, yoe_min = %s, grad_year = %s,
                 tech_stack = %s, education_req = %s, clearance_req = %s,
-                employment_type = %s, certifications = %s, location_scope = %s
+                employment_type = %s, certifications = %s, location_scope = %s,
+                work_arrangement = %s, visa_supported = %s, relocation_supported = %s
 WHERE id = %s
 """
 
 
 def classify(title, location, url):
-    """Single source of truth: the same enrichment a freshly-scraped posting gets."""
+    """Single source of truth: the same enrichment a freshly-scraped posting gets.
+
+    NB the backfill has only title+location to work with — descriptions are not stored —
+    so description-derived signals (tech_stack, visa, work_arrangement) will be weaker on
+    backfilled rows than on freshly-scraped ones. They fill in properly as each target is
+    re-scraped.
+    """
     j = JobPosting(target_id="", company="", title=title or "", url=url or "",
                    location=location or "")
     return (j.industry_domain, j.role_type, j.yoe_min, j.grad_year, j.tech_stack,
             j.education_req, j.clearance_req, j.employment_type,
             # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
-            psycopg2.extras.Json(j.certifications or []), j.location_scope)
+            psycopg2.extras.Json(j.certifications or []), j.location_scope,
+            j.work_arrangement, j.visa_supported, j.relocation_supported)
 
 
 def main():

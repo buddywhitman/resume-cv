@@ -56,6 +56,13 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jso
 -- read time, which meant filtering happened in Python *after* the row LIMIT — the exact
 -- bug that made non-tech domains unreachable (ADR 010) applied to location too.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scope VARCHAR(24);
+-- Eligibility signals the tagger has always produced but nothing persisted, so no user
+-- could filter on them. Visa sponsorship in particular is a hard gate for this platform's
+-- core audience (India -> global), and work_arrangement replaces a `mode` value that was
+-- guessed from the location string alone and came out 99.3% "Onsite".
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS work_arrangement VARCHAR(16);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_supported BOOLEAN;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS relocation_supported BOOLEAN;
 """
 
 JOBS_INDEXES_SQL = """
@@ -67,6 +74,8 @@ CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
 CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
+CREATE INDEX IF NOT EXISTS idx_jobs_work_arrangement ON jobs (work_arrangement);
+CREATE INDEX IF NOT EXISTS idx_jobs_visa ON jobs (visa_supported);
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

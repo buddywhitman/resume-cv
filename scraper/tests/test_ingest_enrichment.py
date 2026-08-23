@@ -207,6 +207,50 @@ class TestNewGradDetection(unittest.TestCase):
         self.assertEqual(j.role_type, "senior")
 
 
+class TestEligibilitySignals(unittest.TestCase):
+    """Signals that decide whether a seeker can actually take the job. All of these were
+    extracted at ingest and then thrown away at read time, so nobody could filter on
+    them — and two of them reported a default as if it were a finding."""
+
+    @staticmethod
+    def mk(title="Backend Engineer", location="Berlin, Germany", desc=""):
+        return S.JobPosting(target_id="t", company="C", title=title,
+                            url="https://acme.com/j/1", location=location, description=desc)
+
+    def test_visa_is_tri_state(self):
+        """None = the posting never mentioned sponsorship. Collapsing that into False told
+        every international seeker that no job sponsors."""
+        self.assertIs(self.mk(desc="H1B sponsorship available").visa_supported, True)
+        self.assertIs(self.mk(desc="No sponsorship offered").visa_supported, False)
+        self.assertIsNone(self.mk(desc="Great team, free lunch").visa_supported)
+
+    def test_explicit_refusal_beats_a_mention(self):
+        j = self.mk(desc="We cannot offer visa sponsorship; no sponsorship available.")
+        self.assertIs(j.visa_supported, False)
+
+    def test_education_defaults_to_unspecified_not_high_school(self):
+        """Most postings state no education requirement; defaulting to the lowest rung
+        invents a requirement the employer never set."""
+        self.assertEqual(self.mk().education_req, "unspecified")
+
+    def test_work_arrangement_reads_the_description(self):
+        """`mode` used to be a substring check on the location string alone, which
+        produced 99.3% "Onsite" and zero Hybrid across the whole live feed."""
+        self.assertEqual(self.mk(desc="This is a hybrid role").work_arrangement, "hybrid")
+        self.assertEqual(self.mk(desc="Fully remote").work_arrangement, "remote")
+        self.assertEqual(self.mk(location="Austin, TX", desc="On-site position").work_arrangement, "on_site")
+
+    def test_work_arrangement_unknown_is_not_onsite(self):
+        self.assertEqual(self.mk(desc="Join our team").work_arrangement, "unspecified")
+
+    def test_signals_are_persisted_not_recomputed(self):
+        """They must be columns so the filters can run in SQL before the row LIMIT."""
+        import db_schema
+        for col in ("work_arrangement", "visa_supported", "relocation_supported",
+                    "location_scope"):
+            self.assertIn(col, db_schema.JOBS_TABLE_MIGRATIONS_SQL)
+
+
 class TestScrapeWarningCapture(unittest.TestCase):
     """Most scrapers catch their own HTTP failures, log a warning and return [], so a
     broken source and an empty careers page both look like zero rows. That is what made

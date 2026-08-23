@@ -197,6 +197,17 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
 - **An explicit level in the title beats a YOE phrase**, not the other way round. YOE is usually lifted from a
   description and often a nice-to-have ("2+ years preferred"); overriding on it demoted senior roles to junior.
   YOE only fills in when the title says nothing. `internship`/`new_grad` always report `yoe_min = 0`.
+- **Hard eligibility signals are persisted and exposed** (ADR 017): `work_arrangement`, `visa_supported`,
+  `relocation_supported` as columns, plus `education_req` / `clearance_req` / `employment_type` /
+  `grad_year` / `yoe_min` in the `/api/jobs` payload. The tagger produced all of these from day one and the
+  API threw them away, so a seeker could not filter on the things that decide whether they can take the job.
+  `work_mode=` and `visa=1` filter in SQL like domain/location.
+- **Three defaults were masquerading as findings**, all the same mistake as location's old `remote` fallback:
+  `mode` was a substring check on the location string alone (99.3% "Onsite", zero Hybrid across the entire
+  live feed); the tagger defaulted `work_arrangement` to `on_site` and `education_req` to `high_school` when
+  the posting said nothing. All three now return `unspecified`, and **`visa_supported` is tri-state**
+  (True sponsors / False explicitly refuses / None never said) — reporting "not mentioned" as False told
+  every international seeker that no job sponsors.
 - **Location classification** (`classify_market_location_scope`, ADR 016) reads a location most-specific-signal
   first — explicit country, then US state / Canadian province, then stated-remote, then an unambiguous city —
   and returns **`unspecified`** (never `remote`) when it can't tell. The old version matched a hardcoded city

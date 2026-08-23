@@ -661,6 +661,9 @@ class JobPosting:
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
     location_scope: str = "unspecified"
+    work_arrangement: str = "unspecified"
+    visa_supported: "bool | None" = None
+    relocation_supported: bool = False
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -740,6 +743,15 @@ class JobPosting:
             self.location_scope = classify_market_location_scope(self.location or "")
         except Exception:
             self.location_scope = "unspecified"
+        # Eligibility signals the tagger already produced and nothing ever stored.
+        # work_arrangement comes from the tagger (which reads the description) rather than
+        # being guessed from the location string, which produced 99.3% "Onsite".
+        wa = tags.get("work_arrangement")
+        self.work_arrangement = wa if wa in ("remote", "hybrid", "on_site") else "unspecified"
+        # Preserve the tri-state (None = the posting never said), so "unknown" is not
+        # reported to the user as "does not sponsor".
+        self.visa_supported = tags.get("visa_supported")
+        self.relocation_supported = bool(tags.get("relocation_supported"))
 
     def compute_fingerprint(self) -> None:
         raw = f"{self.target_id}:{self.url}:{self.title}"
@@ -829,14 +841,17 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
                         -- Refresh derived columns on re-scrape too. Without this a row
                         -- inserted before a classifier existed keeps its old value for
                         -- ever, because dedup means it is never re-inserted.
-                        location_scope = EXCLUDED.location_scope
+                        location_scope = EXCLUDED.location_scope,
+                        work_arrangement = EXCLUDED.work_arrangement,
+                        visa_supported = EXCLUDED.visa_supported,
+                        relocation_supported = EXCLUDED.relocation_supported
                 """
                 values = [
                     (
@@ -866,6 +881,9 @@ class DB:
                         # row inserted fine while the list was always [].
                         psycopg2.extras.Json(j.certifications or []),
                         j.location_scope,
+                        j.work_arrangement,
+                        j.visa_supported,
+                        j.relocation_supported,
                     ) for j in jobs
                 ]
                 
