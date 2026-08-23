@@ -4349,20 +4349,14 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                              f"(they are retried on a schedule, never disabled)")
                 pending = kept
 
-            # API targets first, browser targets last.
-            #
-            # These two kinds of target are not comparable. An API target costs one HTTP
-            # request and returns most of the catalogue; a `playwright_html` target costs
-            # a Chromium page and returns almost nothing (measured: 60% of targets, 0.9%
-            # of the feed). Interleaving them means the cheap, productive ones spend their
-            # per-target budget competing with browsers for CPU — AMD's Jibe endpoint
-            # answers in 2.4s and was still hitting the 90s deadline inside a full run.
-            #
-            # Ordering fixes what the PLAYWRIGHT_CONCURRENCY cap alone could not: the API
-            # targets now run to completion before the first browser starts, so they see
-            # no contention at all, and the browser targets then have the machine to
-            # themselves.
-            pending.sort(key=lambda t: t.get("scrape_method") == "playwright_html")
+            # Do NOT sort API targets ahead of browser targets. It looks obviously right —
+            # stop the cheap, productive targets competing with Chromium for CPU — and
+            # measurement says otherwise: it groups the large API targets together, and
+            # each of those fans out its own sub-requests (Workday alone fetches 8 pages
+            # at once), so twelve of them at a time means ~100 concurrent HTTP requests
+            # against a handful of ATS vendors. ABB, Accenture, BNY and Blizzard all
+            # completed when interleaved with browser targets and all timed out when
+            # clustered. Interleaving is what spaces the expensive ones out.
 
             # Targets are scraped concurrently. Sequentially, a full pass over ~4,960
             # targets took **~7 hours** against an 8-hour cron — and the runs after that
