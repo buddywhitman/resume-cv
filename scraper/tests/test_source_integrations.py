@@ -183,19 +183,25 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
     were lost on every run; 245 Workday targets were exposed to it.
     """
 
-    def test_the_first_pages_total_is_captured_and_used(self):
+    def test_the_first_pages_total_bounds_the_paging(self):
+        """Page one is the only page that reports the catalogue size, so the set of
+        offsets to fetch is derived from it. Without that there is no stopping rule."""
         import inspect
         src = inspect.getsource(S.WorkdayScraper)
-        self.assertIn("offset >= total", src,
-                      "must stop at the catalogue size reported on page one")
+        self.assertIn('first.get("total")', src)
+        self.assertIn("range(limit, wanted, limit)", src)
 
-    def test_total_is_only_taken_from_a_page_that_reports_one(self):
-        """Later pages report `total: 0`. Overwriting the real total with that would put
-        the loop straight back to never terminating."""
+    def test_total_is_only_believed_when_positive(self):
+        """Later pages report `total: 0`. Believing that would make `wanted` zero and
+        silently reduce every tenant to its first 20 roles."""
         import inspect
         src = inspect.getsource(S.WorkdayScraper)
-        self.assertIn("if total is None:", src)
-        self.assertIn("reported > 0", src)
+        self.assertIn("reported > 0 else None", src)
+
+    def test_paging_is_bounded_by_the_per_target_cap(self):
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper)
+        self.assertIn("min(total, MAX_JOBS_PER_TARGET)", src)
 
     def test_short_and_empty_page_exits_are_retained(self):
         """Belt and braces: a tenant that does end its pages properly must still stop."""
@@ -203,6 +209,21 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
         src = inspect.getsource(S.WorkdayScraper)
         self.assertIn("if not postings:", src)
         self.assertIn("len(postings) < limit", src)
+
+    def test_remaining_pages_are_fetched_concurrently(self):
+        """20 rows a page means 1,200 roles is 60 requests. Sequentially that is ~90s of
+        round trips plus 24s of courtesy sleep, which does not fit the 90s per-target
+        budget — Citi and CVS Health still timed out with nothing after the termination
+        fix. The pages are independent offsets, so they parallelise."""
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper)
+        self.assertIn("asyncio.gather", src)
+        self.assertIn("WORKDAY_PAGE_CONCURRENCY", src)
+
+    def test_page_concurrency_is_bounded(self):
+        """One large tenant must not open sixty sockets at once."""
+        self.assertGreater(S.WORKDAY_PAGE_CONCURRENCY, 0)
+        self.assertLessEqual(S.WORKDAY_PAGE_CONCURRENCY, 16)
 
 
 class TestOraclePagination(unittest.TestCase):

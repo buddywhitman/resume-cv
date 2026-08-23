@@ -92,6 +92,11 @@ TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "90"))
 SCRAPE_CONCURRENCY = int(os.getenv("SCRAPE_CONCURRENCY", "12"))
 # Courtesy delay between pages of a paginated ATS API.
 WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
+# How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
+# so a 1,200-role tenant is 60 requests — sequentially that exceeds the per-target budget
+# on its own. Pages are independent offsets, so they parallelise; the bound stops a single
+# large tenant opening sixty sockets at once.
+WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
 
 
 # Where warning lines go for the target currently being scraped. A ContextVar rather
@@ -1375,87 +1380,93 @@ class WorkdayScraper:
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
 
+        limit = 20
+
+        async def fetch_page(offset: int):
+            payload = {"searchText": query_text, "limit": limit,
+                       "offset": offset, "appliedFacets": {}}
+            try:
+                r = await self.client.post(
+                    api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
+                if r.status_code in (403, 429):
+                    log.warning(f"[workday:{target['id']}] rate limited ({r.status_code})")
+                    return None
+                r.raise_for_status()
+                return r.json()
+            except Exception as e:
+                log.warning(f"[workday:{target['id']}] fetch error at offset {offset}: {e}")
+                return None
+
+        def collect(postings):
+            for j in postings:
+                title = j.get("title", "")
+                location = j.get("locationsText", "")
+                if not is_eligible(title, location):
+                    continue
+                path = j.get("externalPath", "")
+                job_url = f"{base}{path}" if path else ""
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=job_url,
+                    location=location,
+                    posted_at=j.get("postedOn", ""),
+                    job_id=j.get("bulletFields", [""])[0] if j.get("bulletFields") else "",
+                )
+                posting.compute_fingerprint()
+                if posting.fingerprint not in seen_fingerprints:
+                    seen_fingerprints.add(posting.fingerprint)
+                    jobs.append(posting)
+
         for query_text in search_texts:
-            offset = 0
-            limit = 20
-            # Workday reports the catalogue size only on the *first* page — every later
-            # response carries `total: 0` — and it keeps serving 20 rows past the end of
-            # the catalogue rather than a short page (measured on CrowdStrike: 440 roles,
-            # yet offset=440 still returns 20). So neither "short page" nor "empty page"
-            # ever fires, and the rows past the end are duplicates, so `len(jobs)` stops
-            # growing and MAX_JOBS_PER_TARGET is never reached either. The loop simply ran
-            # until the 90s hard timeout and the target was recorded as a timeout with
-            # **zero** rows — CrowdStrike's 440 roles, every run. Capture the total from
-            # page one and stop there.
-            total = None
-            while True:
-                if len(jobs) >= MAX_JOBS_PER_TARGET:
-                    log.info(f"[workday:{target['id']}] hit MAX_JOBS_PER_TARGET ({MAX_JOBS_PER_TARGET})")
-                    break
-                payload = {
-                    "searchText": query_text,
-                    "limit": limit,
-                    "offset": offset,
-                    "appliedFacets": {},
-                }
-                try:
-                    r = await self.client.post(
-                        api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT
-                    )
-                    if r.status_code == 403 or r.status_code == 429:
-                        log.warning(f"[workday:{target['id']}] rate limited ({r.status_code})")
-                        if offset == 0:
-                            break
-                        break
-                    r.raise_for_status()
-                    data = r.json()
-                except Exception as e:
-                    log.warning(f"[workday:{target['id']}] fetch error: {e}")
-                    if offset == 0:
-                        break
-                    break
+            # Page one is fetched alone because it is the only one that tells us anything:
+            # Workday reports the catalogue size *only* on the first page (every later
+            # response carries `total: 0`) and it keeps serving full 20-row pages past the
+            # end of the catalogue rather than a short one — measured on CrowdStrike, 440
+            # roles, yet offset=440 still returns 20. So "short page" and "empty page"
+            # never fire, and since the rows past the end are duplicates that the
+            # fingerprint check discards, `len(jobs)` stops growing and
+            # MAX_JOBS_PER_TARGET is never reached either. Without `total` the loop cannot
+            # terminate at all: it ran to the 90s hard timeout and the target was recorded
+            # as a timeout with zero rows.
+            first = await fetch_page(0)
+            if not first:
+                continue
+            postings = first.get("jobPostings") or []
+            if not postings:
+                continue
+            collect(postings)
 
-                postings = data.get("jobPostings", [])
-                if not postings:
-                    break
+            reported = first.get("total")
+            total = reported if isinstance(reported, int) and reported > 0 else None
+            if total is None or len(postings) < limit:
+                continue
 
-                if total is None:
-                    reported = data.get("total")
-                    if isinstance(reported, int) and reported > 0:
-                        total = reported
+            wanted = min(total, MAX_JOBS_PER_TARGET)
+            if total > MAX_JOBS_PER_TARGET:
+                log.info(f"[workday:{target['id']}] capping at {MAX_JOBS_PER_TARGET} "
+                         f"of {total} roles (per-target cap)")
+            offsets = list(range(limit, wanted, limit))
+            if not offsets:
+                continue
 
-                for j in postings:
-                    title = j.get("title", "")
-                    location = j.get("locationsText", "")
-                    if not is_eligible(title, location):
-                        continue
-                    path = j.get("externalPath", "")
-                    job_url = f"{base}{path}" if path else ""
-                    posting = JobPosting(
-                        target_id=target["id"],
-                        company=target["name"],
-                        title=title,
-                        url=job_url,
-                        location=location,
-                        posted_at=j.get("postedOn", ""),
-                        job_id=j.get("bulletFields", [""])[0] if j.get("bulletFields") else "",
-                    )
-                    posting.compute_fingerprint()
-                    if posting.fingerprint not in seen_fingerprints:
-                        seen_fingerprints.add(posting.fingerprint)
-                        jobs.append(posting)
+            # Workday caps `limit` at 20 (50 and 100 return HTTP 400 — measured), so deep
+            # coverage is unavoidably many requests: 1,200 roles is 60 of them. Sequentially
+            # that is ~90s of round trips plus 24s of courtesy sleep, which does not fit in
+            # the 90s per-target budget — Citi and CVS Health timed out with nothing even
+            # after the termination fix above. The pages are independent (pure offsets), so
+            # they are fetched concurrently instead, bounded so one tenant cannot open
+            # sixty sockets at once.
+            sem = asyncio.Semaphore(WORKDAY_PAGE_CONCURRENCY)
 
-                if len(postings) < limit:
-                    break
-                offset += limit
-                if total is not None and offset >= total:
-                    break
-                # Workday caps `limit` at 20 (50/100 return nothing — measured), so deep
-                # coverage means many sequential pages. At the old 2s courtesy sleep a
-                # 1200-role tenant spent 120s asleep alone and could never finish inside
-                # the per-target timeout — every large Workday target timed out with zero
-                # rows the moment "all" mode started paginating properly.
-                await asyncio.sleep(WORKDAY_PAGE_DELAY)
+            async def one(off: int):
+                async with sem:
+                    return await fetch_page(off)
+
+            for page in await asyncio.gather(*(one(o) for o in offsets)):
+                if page:
+                    collect(page.get("jobPostings") or [])
 
         return jobs
 

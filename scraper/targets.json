@@ -1403,11 +1403,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.anduril.com/careers",
-    "scrape_url": "https://www.anduril.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/andurilindustries",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/andurilindustries/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "greenhouse_id": "andurilindustries"
   },
   {
     "id": "angel-one",
@@ -5411,10 +5412,11 @@
     "track": [
       "finance"
     ],
-    "ats": "eightfold",
-    "careers_url": "https://jobs.citi.com/",
-    "scrape_url": "https://jobs.citi.com/",
-    "scrape_method": "eightfold_api"
+    "ats": "workday",
+    "careers_url": "https://citi.wd5.myworkdayjobs.com/en-US/2",
+    "scrape_url": "https://citi.wd5.myworkdayjobs.com/wday/cxs/citi/2/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "citi-2",
@@ -5755,6 +5757,19 @@
     "scrape_method": "playwright_html",
     "careers_url": "https://www.cocacola.com/careers",
     "scrape_url": "https://www.cocacola.com/careers"
+  },
+  {
+    "id": "cockroach-labs",
+    "name": "Cockroach Labs",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/cockroachlabs",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/cockroachlabs/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "cockroachlabs"
   },
   {
     "id": "cocounsel",
@@ -19380,6 +19395,18 @@
     "ashby_slug": "ramp"
   },
   {
+    "id": "rand-corporation",
+    "name": "RAND Corporation",
+    "tier": 2,
+    "track": [
+      "research-govt"
+    ],
+    "ats": "workday",
+    "careers_url": "https://rand.wd5.myworkdayjobs.com/en-US/External_Career_Site",
+    "scrape_url": "https://rand.wd5.myworkdayjobs.com/wday/cxs/rand/External_Career_Site/jobs",
+    "scrape_method": "workday_api"
+  },
+  {
     "id": "randstad",
     "name": "Randstad",
     "tier": 1,
@@ -23901,10 +23928,11 @@
     "track": [
       "software"
     ],
-    "ats": "phenom",
-    "careers_url": "https://trane.com/careers",
-    "scrape_url": "https://trane.com/careers",
-    "scrape_method": "phenom_api"
+    "ats": "workday",
+    "careers_url": "https://tranetechnologies.wd5.myworkdayjobs.com/en-US/Trane_Technologies_Careers",
+    "scrape_url": "https://tranetechnologies.wd5.myworkdayjobs.com/wday/cxs/tranetechnologies/Trane_Technologies_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "trane-technologies",
