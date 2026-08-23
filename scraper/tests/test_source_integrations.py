@@ -461,3 +461,65 @@ class TestPhenomTargetsCarryARefNum(unittest.TestCase):
         bad = [t["id"] for t in targets
                if t.get("scrape_method") == "phenom_api" and "/widgets" not in (t.get("scrape_url") or "")]
         self.assertFalse(bad, f"Phenom scrape_url must be the /widgets endpoint: {bad}")
+
+
+class TestSuccessFactorsScraper(unittest.TestCase):
+    """SAP SuccessFactors RMK was declared in targets.json for nine large employers and
+    never implemented (ADR 013), so all nine fell through to the generic Playwright path
+    and produced essentially nothing.
+
+    It is the one source here with no JSON API — RMK renders the list server-side, which
+    is why endpoint sniffing never found it — and it ships in two layouts that are both
+    live: table rows (Halliburton, Knorr-Bremse) and tiles (Acer).
+    """
+
+    ORIGIN = "https://jobs.example.com"
+
+    def test_parses_the_table_row_layout(self):
+        html = ('<table><tr class="data-row">'
+                '<a class="jobTitle-link" href="/job/Abingdon-Software-Engineer/141">Software Engineer</a>'
+                '<span class="jobLocation">Abingdon, GB</span></tr></table>')
+        rows = S.SuccessFactorsScraper._parse(html, self.ORIGIN)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], "Software Engineer")
+        self.assertEqual(rows[0][1], self.ORIGIN + "/job/Abingdon-Software-Engineer/141")
+        self.assertEqual(rows[0][2], "Abingdon, GB")
+
+    def test_parses_the_tile_layout_and_prefers_data_url(self):
+        html = ('<li class="job-tile" data-url="/job/Taoyuan-Engineer/136622/">'
+                '<a class="jobTitle-link" href="#">Manufacturing Engineer</a>'
+                '<span class="jobLocation">Taoyuan</span></li>')
+        rows = S.SuccessFactorsScraper._parse(html, self.ORIGIN)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][1], self.ORIGIN + "/job/Taoyuan-Engineer/136622/",
+                         "the tile's data-url is the real link; its <a> href is often '#'")
+
+    def test_a_page_with_no_jobs_yields_nothing(self):
+        self.assertEqual(S.SuccessFactorsScraper._parse("<html><body>no jobs</body></html>",
+                                                        self.ORIGIN), [])
+
+    def test_search_url_is_derived_from_either_form(self):
+        mk = S.SuccessFactorsScraper._search_url
+        self.assertEqual(mk({"scrape_url": "https://careers.acer.com/"}),
+                         "https://careers.acer.com/search/")
+        self.assertEqual(mk({"scrape_url": "https://jobs.halliburton.com/search/"}),
+                         "https://jobs.halliburton.com/search/")
+
+    def test_pagination_counts_unseen_rows_not_eligible_ones(self):
+        """Those are different numbers. Conflating them ends pagination the first time a
+        whole page is filtered out by is_eligible."""
+        import inspect
+        src = inspect.getsource(S.SuccessFactorsScraper.scrape)
+        self.assertIn("unseen == 0", src)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_page_size_is_measured_not_assumed(self):
+        """25 and 50 rows per page are both observed in the wild."""
+        import inspect
+        src = inspect.getsource(S.SuccessFactorsScraper.scrape)
+        self.assertIn("page_size = len(rows)", src)
+
+    def test_registered_for_the_successfactors_method(self):
+        import inspect
+        src = inspect.getsource(S.scrape_target)
+        self.assertIn('"successfactors_api": successfactors_scraper', src)

@@ -2192,6 +2192,148 @@ class PhenomPeopleScraper:
         return jobs
 
 
+class SuccessFactorsScraper:
+    """SAP SuccessFactors RMK ("Recruiting Marketing") career sites.
+
+    Declared in targets.json for nine large employers since the beginning and never
+    implemented (ADR 013), so all nine fell through to the generic Playwright path and
+    produced essentially nothing. They are not small: Halliburton lists 18,000+ roles and
+    Knorr-Bremse 6,000+.
+
+    Unlike every other source here this one has no JSON API — RMK renders the job list
+    server-side, which is why endpoint sniffing never found anything. It ships in two
+    layouts and both are live in the wild, so both are handled:
+
+      * table rows  `tr.data-row` with an `<a>` per job   (Halliburton, Knorr-Bremse)
+      * tiles       `li.job-tile` carrying `data-url`     (Acer)
+
+    Paging is `?startrow=N` on the same search URL, with the page size differing per
+    tenant (25 and 50 both observed), so it is measured from the first page rather than
+    assumed.
+    """
+
+    HEADERS = {
+        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def _search_url(target: dict) -> str:
+        raw = target.get("scrape_url") or target.get("careers_url") or ""
+        if not raw:
+            return ""
+        parts = urllib.parse.urlparse(raw)
+        origin = f"{parts.scheme}://{parts.netloc}"
+        # Accept either the site root or an already-specific search URL.
+        if "/search" in parts.path:
+            return f"{origin}{parts.path}"
+        return f"{origin}/search/"
+
+    @staticmethod
+    def _parse(html_text: str, origin: str) -> list[tuple[str, str, str]]:
+        """-> [(title, absolute url, location)] for whichever layout this tenant uses."""
+        soup = BeautifulSoup(html_text, "html.parser")
+        found: list[tuple[str, str, str]] = []
+
+        for tile in soup.select("li.job-tile"):
+            href = tile.get("data-url") or ""
+            link = tile.select_one("a.jobTitle-link") or tile.select_one(".title") or tile.select_one("a")
+            if not link:
+                continue
+            if not href:
+                href = link.get("href") or ""
+            loc_el = tile.select_one(".jobLocation") or tile.select_one(".job-location")
+            found.append((link.get_text(strip=True),
+                          urllib.parse.urljoin(origin, href),
+                          loc_el.get_text(" ", strip=True) if loc_el else ""))
+
+        if not found:
+            for row in soup.select("tr.data-row"):
+                link = row.select_one("a.jobTitle-link") or row.select_one("a")
+                if not link or not link.get("href"):
+                    continue
+                loc_el = row.select_one("span.jobLocation") or row.select_one(".jobLocation")
+                found.append((link.get_text(strip=True),
+                              urllib.parse.urljoin(origin, link["href"]),
+                              loc_el.get_text(" ", strip=True) if loc_el else ""))
+        return found
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        search = self._search_url(target)
+        if not search:
+            return []
+        parts = urllib.parse.urlparse(search)
+        origin = f"{parts.scheme}://{parts.netloc}"
+
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        page_size = 0
+        startrow = 0
+
+        while True:
+            sep = "&" if "?" in search else "?"
+            url = f"{search}{sep}q=&locationsearch=&startrow={startrow}"
+            try:
+                r = await self.client.get(url, headers=self.HEADERS,
+                                          timeout=REQUEST_TIMEOUT, follow_redirects=True)
+                if r.status_code != 200:
+                    log.warning(f"[successfactors:{target['id']}] HTTP {r.status_code} on {url}")
+                    if startrow == 0:
+                        return None
+                    break
+                rows = self._parse(r.text, origin)
+            except Exception as e:
+                log.warning(f"[successfactors:{target['id']}] fetch error at {startrow}: {e}")
+                if startrow == 0:
+                    return None
+                break
+
+            if not rows:
+                break
+            if page_size == 0:
+                page_size = len(rows)     # 25 and 50 both observed; don't assume
+
+            # Count rows we had not already seen, NOT rows that survived is_eligible.
+            # Those are different numbers, and conflating them ends pagination the first
+            # time a whole page is filtered out — which capped Halliburton at 438 of its
+            # 18,000 roles.
+            unseen = 0
+            for title, job_url, location in rows:
+                if job_url in seen:
+                    continue
+                seen.add(job_url)
+                unseen += 1
+                if not is_eligible(title, location):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=job_url,
+                    location=location,
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            # A tenant that ignores `startrow` would serve page one for ever, so a page
+            # with nothing new on it is the end whichever way it happened.
+            if unseen == 0 or len(rows) < page_size:
+                break
+            startrow += page_size
+            if startrow >= MAX_JOBS_PER_TARGET:
+                log.info(f"[successfactors:{target['id']}] stopping at "
+                         f"{MAX_JOBS_PER_TARGET} (per-target cap)")
+                break
+            await asyncio.sleep(0.3)
+
+        return jobs
+
+
 class WorkableScraper:
     """
     Workable's public JSON API. POSTs to https://apply.workable.com/api/v3/accounts/{slug}/jobs
@@ -3827,6 +3969,7 @@ async def scrape_target(
     jibe_scraper: Optional[JibeScraper] = None,
     cohesity_scraper: Optional[CohesityScraper] = None,
     phenom_scraper: Optional[PhenomPeopleScraper] = None,
+    successfactors_scraper: Optional["SuccessFactorsScraper"] = None,
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
 ) -> list[JobPosting]:
@@ -3862,6 +4005,7 @@ async def scrape_target(
         "jibe_api": jibe_scraper,
         "cohesity_api": cohesity_scraper,
         "phenom_api": phenom_scraper,
+        "successfactors_api": successfactors_scraper,
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
     }
@@ -4040,6 +4184,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             jibe = JibeScraper(client)
             cohesity = CohesityScraper(client)
             phenom = PhenomPeopleScraper(client)
+            successfactors = SuccessFactorsScraper(client)
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
 
@@ -4145,6 +4290,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
+                                successfactors_scraper=successfactors,
                                 greyorange_scraper=greyorange
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS

@@ -237,10 +237,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://acer.ai",
-    "scrape_url": "https://acer.ai",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://careers.acer.com/search/",
+    "scrape_url": "https://careers.acer.com/search/",
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "acho",
@@ -10551,8 +10551,8 @@
       "software"
     ],
     "ats": "successfactors",
-    "careers_url": "https://www.halliburton.com/careers",
-    "scrape_url": "https://www.halliburton.com/careers",
+    "careers_url": "https://jobs.halliburton.com/search/",
+    "scrape_url": "https://jobs.halliburton.com/search/",
     "scrape_method": "successfactors_api",
     "region": "us_industrial_energy_logistics"
   },
@@ -13433,8 +13433,8 @@
       "software"
     ],
     "ats": "successfactors",
-    "careers_url": "https://www.knorr-bremse.com/careers",
-    "scrape_url": "https://www.knorr-bremse.com/careers",
+    "careers_url": "https://careers.knorr-bremse.com/search/",
+    "scrape_url": "https://careers.knorr-bremse.com/search/",
     "scrape_method": "successfactors_api",
     "region": "germany_austria"
   },
@@ -25116,8 +25116,8 @@
       "software"
     ],
     "ats": "successfactors",
-    "careers_url": "https://www.veeco.com/careers",
-    "scrape_url": "https://www.veeco.com/careers",
+    "careers_url": "https://careers.veeco.com/search/",
+    "scrape_url": "https://careers.veeco.com/search/",
     "scrape_method": "successfactors_api",
     "region": "us_tech_and_defense"
   },
