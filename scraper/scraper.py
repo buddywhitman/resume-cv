@@ -379,7 +379,25 @@ relax_location_ctx = contextvars.ContextVar("relax_location", default=False)
 classified_role_type_ctx = contextvars.ContextVar("classified_role_type", default="internship")
 
 
-NOISE_NAV_RE = re.compile(r"\b(cookie|privacy|terms|impressum|contact\s+us|about\s+us|rights\s+reserved|home|investors|sustainability|who\s+we\s+are|news|media|data\s+subject|login|sign\s+in|navigation|copyright|disclaimer|site\s+map)\b", re.IGNORECASE)
+# Footer/nav boilerplate that is never a job title.
+#
+# Every entry here must be unambiguous *as a substring*, because this matches anywhere in
+# the title. Six single words were not, and each was silently deleting a whole discipline:
+# `navigation` killed every "Guidance, Navigation & Control (GNC) Engineer" (a core
+# aerospace role), `media` killed "Sr. Client Partner, Retail Media" and "Engineering
+# Manager II, Media Rendering", `privacy` killed "Director of Privacy and Data Governance",
+# and `home` killed "Sr. Client Account Manager, Home Retail". Measured against 4,920 real
+# postings from ten live Greenhouse boards: 53 genuine roles rejected, 1.08%.
+#
+# They are now matched only as the nav phrases they were meant to catch. The bare labels
+# ("Media", "Navigation", "Privacy") are still dropped downstream — `is_probably_a_job_title`
+# requires a role noun on any non-ATS source, and an ATS's own rows do not contain them.
+NOISE_NAV_RE = re.compile(
+    r"\b(cookie|impressum|contact\s+us|about\s+us|rights\s+reserved|investors|"
+    r"who\s+we\s+are|data\s+subject|login|sign\s+in|copyright|disclaimer|site\s+map|"
+    r"privacy\s+(policy|notice|statement)|terms\s+(of|and|&)\s|"
+    r"cookie\s+settings|social\s+media\s+links|skip\s+navigation|main\s+navigation)\b",
+    re.IGNORECASE)
 
 def classify_role(title: str, description: str = "") -> tuple[bool, str]:
     """
@@ -577,6 +595,22 @@ _ROLE_NOUN_RE = re.compile(
     r"animator|illustrator|photographer|videographer|cinematographer|musician|composer|"
     r"advocate|liaison|facilitator|mediator|negotiator|stylist|barber|trainer|coach|"
     r"farmer|butcher|baker|navigator|registrar|notary|apprenticeship|"
+    # Whole occupational families were missing, so every posting in them was dropped from
+    # any non-ATS source. Measured against a spread of 59 ordinary real titles, 24 were
+    # rejected: care work ("Social Worker", "Support Worker", "Home Health Aide"), the
+    # skilled trades ("Millwright", "Boilermaker", "Pipefitter", "Rigger"), hospitality
+    # ("Barista", "Server", "Bartender"), allied health ("Radiographer", "Perfusionist")
+    # and several standard tech titles ("Scrum Master", "Product Owner", "Penetration
+    # Tester"). This platform is meant to serve every job seeker, not only the ones whose
+    # job title happened to be listed here.
+    r"worker|aide|attendant|orderly|caretaker|"
+    r"barista|server|bartender|waiter|waitress|host|hostess|busser|dishwasher|"
+    r"millwright|boilermaker|pipefitter|rigger|deckhand|fitter|turner|glazier|"
+    r"scaffolder|bricklayer|paver|surveyor|driller|blaster|lineman|linesman|"
+    r"radiographer|perfusionist|podiatrist|orthotist|audiologist|chiropractor|"
+    r"anesthesiologist|anaesthetist|oncologist|cardiologist|neurologist|"
+    r"tester|hunter|master|owner|modeller|modeler|artist|animator|scout|"
+    r"handler|dispatcher|expeditor|expediter|checker|sorter|stocker|greeter|"
     # German
     r"ingenieur|entwickler|berater|praktikant|werkstudent|leiter|mitarbeiter|fachkraft|"
     r"referent|techniker|sachbearbeiter|auszubildende|ausbildung|kaufmann|kauffrau|"

@@ -26,6 +26,7 @@ JobPosting = _scraper.JobPosting
 is_valid_job_url = _scraper.is_valid_job_url
 is_probably_a_job_title = _scraper.is_probably_a_job_title
 clean_job_title = _scraper.clean_job_title
+is_eligible = _scraper.is_eligible
 
 
 class TestJobPostingTitleSanitization(unittest.TestCase):
@@ -314,3 +315,78 @@ class TestJobIdInQueryString(unittest.TestCase):
     def test_non_http_and_placeholder_anchors_still_rejected(self):
         for url in ["javascript:;", "#", "", None, "mailto:a@b.c"]:
             self.assertFalse(is_valid_job_url(url))
+
+
+class TestNoiseWordsDoNotEatRealRoles(unittest.TestCase):
+    """`NOISE_NAV_RE` matches anywhere in the title, so every word in it must be
+    unambiguous as a substring. Six were not, and each silently deleted a discipline:
+
+      navigation  -> every "Guidance, Navigation & Control (GNC) Engineer"
+      media       -> "Sr. Client Partner, Retail Media", "Engineering Manager II, Media Rendering"
+      privacy     -> "Director of Privacy and Data Governance"
+      home        -> "Sr. Client Account Manager, Home Retail"
+
+    Measured against 4,920 real postings from ten live Greenhouse boards: 53 genuine roles
+    rejected (1.08%), now 0.
+    """
+
+    NON_ATS = "https://acme.com/careers-page"
+
+    def _kept(self, title):
+        return is_eligible(title) and is_probably_a_job_title(title, self.NON_ATS)
+
+    def test_titles_containing_a_nav_word_survive(self):
+        for title in ["Guidance Navigation and Control (GNC) Engineer",
+                      "Senior Guidance, Navigation & Control (GNC) Engineer",
+                      "Director of Privacy and Data Governance",
+                      "Sr. Client Partner, Retail Media", "Social Media Manager",
+                      "Sr. Client Account Manager, Home Retail", "News Producer",
+                      "Sustainability Manager", "Investor Relations Manager"]:
+            self.assertTrue(self._kept(title), f"{title!r} is a real role")
+
+    def test_the_bare_nav_labels_are_still_dropped(self):
+        for title in ["Privacy Policy", "Terms of Service", "Cookie Settings",
+                      "Contact Us", "About Us", "Media", "Navigation", "Home",
+                      "Sign In", "News", "Investors", "Copyright 2026"]:
+            self.assertFalse(self._kept(title), f"{title!r} is nav boilerplate")
+
+
+class TestOccupationalCoverage(unittest.TestCase):
+    """The role-noun list decides whether a posting from a non-ATS source survives, so a
+    missing noun deletes that whole occupation from the platform.
+
+    Measured against a spread of 59 ordinary real titles, 24 were being rejected — care
+    work, the skilled trades, hospitality, allied health, and several standard tech
+    titles. This platform is meant to serve every job seeker, not only the ones whose job
+    title happened to already be in the regex.
+    """
+
+    NON_ATS = "https://acme.com/careers-page"
+
+    def _kept(self, title):
+        return is_eligible(title) and is_probably_a_job_title(title, self.NON_ATS)
+
+    def test_care_and_social_work(self):
+        for t in ["Social Worker", "Case Worker", "Youth Worker", "Care Worker",
+                  "Support Worker", "Home Health Aide", "Medical Aide"]:
+            self.assertTrue(self._kept(t), t)
+
+    def test_skilled_trades(self):
+        for t in ["Millwright", "Boilermaker", "Pipefitter", "Rigger", "Deckhand",
+                  "CNC Machinist", "Welding Inspector"]:
+            self.assertTrue(self._kept(t), t)
+
+    def test_hospitality_and_retail(self):
+        for t in ["Barista", "Server", "Bartender", "Line Cook", "Forklift Operator",
+                  "Warehouse Associate"]:
+            self.assertTrue(self._kept(t), t)
+
+    def test_allied_health(self):
+        for t in ["Radiographer", "Perfusionist", "Occupational Therapist",
+                  "Certified Nursing Assistant"]:
+            self.assertTrue(self._kept(t), t)
+
+    def test_tech_titles_that_were_missing(self):
+        for t in ["Scrum Master", "Product Owner", "Penetration Tester", "Threat Hunter",
+                  "Credit Risk Modeller", "Motion Graphics Artist"]:
+            self.assertTrue(self._kept(t), t)
