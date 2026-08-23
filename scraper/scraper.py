@@ -468,6 +468,42 @@ _ATS_HOST_RE = re.compile(
 # ("Overview", "Luxembourg", "Neck Creams", "ORA 16,11€ -0,22%", "Follow us on X" were
 # all live in the feed). Non-English role nouns are included for the languages actually
 # present in the corpus, so a career page in German or Portuguese still works.
+# A careers portal's own navigation is mostly *category* links — "Interns", "Students &
+# Graduates", "Internship And Early Careers", "Summer Intern Programs". They sail through
+# the role-noun test because they literally contain "intern"/"graduate", but each leads to
+# a programme landing page, not a posting; all four were sitting in the live feed as jobs.
+#
+# A real posting always says something beyond the programme's name ("Software Engineer
+# Intern", "Internship Programme 2027: Information Security Engineer"), so a title built
+# *only* out of programme words and connectors is a category page.
+_PROGRAMME_WORD = (
+    r"interns?|internships?|graduates?|grads?|students?|early|careers?|programs?|"
+    r"programmes?|opportunit(?:y|ies)|summer|winter|spring|fall|campus|entry|level|new|"
+    r"apprentices?|apprenticeships?|trainees?|traineeships?|placements?|schemes?|"
+    r"hiring|recruitment|recruiting|jobs?|roles?|vacancies|positions?|openings?|"
+    r"experienced|professionals?|and|&|amp|for|at|our|the|your|with|to|in|of"
+)
+_PROGRAMME_ONLY_RE = re.compile(rf"^(?:(?:{_PROGRAMME_WORD})[\s,:/&+·|-]*)+$", re.I)
+
+# ...but only when a plural or explicitly-collective word marks it as a *category* rather
+# than one role. Without this, "Graduate Trainee" — a standard, singular, real job title
+# in India — is also built entirely from programme words and would be dropped.
+_PROGRAMME_CATEGORY_RE = re.compile(
+    r"(?<![a-z])(interns|internships?|graduates|grads|students|programs?|programmes?|"
+    r"opportunities|careers?|jobs|roles|vacancies|positions|openings|hiring|recruitment|"
+    r"recruiting|apprenticeships|traineeships|placements|schemes|professionals)"
+    r"(?![a-z])", re.I)
+
+# Marketing calls to action that survive the role-noun test only because they happen to
+# contain one: "Partner With Us", "Get Matched with a Financial Advisor", "Search graduate
+# and intern roles". The trailing anchor keeps real titles ("Search Engineer", "Apply
+# Scientist") out of it — those have no call-to-action object.
+_CTA_RE = re.compile(
+    r"^(?:search|browse|view|find|explore|discover|see|get|join|connect|work|partner|"
+    r"meet|learn|start|register|sign|talk|speak)\b.*"
+    r"\b(?:us|jobs?|roles?|opportunities|vacancies|positions?|openings?|team|matched|"
+    r"touch|started)\b", re.I)
+
 _ROLE_NOUN_RE = re.compile(
     r"(?<![a-z])("
     r"engineer|developer|programmer|architect|scientist|analyst|manager|director|officer|"
@@ -475,7 +511,11 @@ _ROLE_NOUN_RE = re.compile(
     # headphones, header. Measured on live rows, it recovers 150+ real "Head of X" roles
     # at the cost of ~3 junk ones.
     r"president|chief|head|lead|leader|principal|staff|intern|internship|trainee|apprentice|"
-    r"graduate|fellow|resident|associate|assistant|coordinator|administrator|specialist|"
+    # "student" covers "Working Student"/"PhD Student", standard English-language titles
+    # in the German and Nordic markets — only the German "werkstudent" was listed, so
+    # they were dropped. The programme filter above catches the category forms
+    # ("Students & Graduates"), which is what kept this out before.
+    r"graduate|student|fellow|resident|associate|assistant|coordinator|administrator|specialist|"
     r"consultant|advisor|adviser|technician|operator|mechanic|electrician|machinist|welder|"
     r"designer|researcher|writer|editor|producer|accountant|auditor|actuary|underwriter|"
     r"controller|treasurer|attorney|lawyer|counsel|paralegal|nurse|physician|surgeon|"
@@ -589,6 +629,12 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
         return False
     if url and _ATS_HOST_RE.match(url):
         return True
+    # Non-ATS tier only, like the role-noun test below it: both are English-specific, and
+    # a structured API's own rows are real by construction.
+    if _CTA_RE.match(collapsed):
+        return False
+    if _PROGRAMME_ONLY_RE.match(collapsed) and _PROGRAMME_CATEGORY_RE.search(collapsed):
+        return False
     return bool(_ROLE_NOUN_RE.search(collapsed) or _CJK_ROLE_RE.search(collapsed))
 
 

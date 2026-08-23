@@ -217,3 +217,62 @@ class TestFingerprintIsTheUrl(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestProgrammeLandingPages(unittest.TestCase):
+    """A careers portal's nav links name a hiring *programme*, not a role.
+
+    "Interns", "Students & Graduates", "Internship And Early Careers" and "Summer Intern
+    Programs" all pass the role-noun test — they literally contain "intern"/"graduate" —
+    and all four were sitting in the live feed as jobs, each linking to a landing page
+    rather than a posting. Same for marketing calls to action that happen to contain a
+    role noun ("Partner With Us", "Get Matched with a Financial Advisor").
+    """
+
+    NON_ATS = "https://www.example.com/careers"
+
+    def test_programme_category_pages_are_rejected(self):
+        for title in ["Interns", "Internship", "INTERNSHIP", "Intern and Grads",
+                      "STUDENTS & GRADUATES", "Summer Intern Programs", "Graduates",
+                      "Internship And Early Careers", "Experienced Professionals",
+                      "Early Careers", "Apprenticeships", "Campus Hiring"]:
+            self.assertFalse(is_probably_a_job_title(title, self.NON_ATS),
+                             f"{title!r} is a programme landing page, not a role")
+
+    def test_calls_to_action_are_rejected(self):
+        for title in ["Partner With Us", "Get Matched with a Financial Advisor",
+                      "Search graduate and intern roles", "Join our team",
+                      "Work With Us", "Browse all openings", "Explore Opportunities"]:
+            self.assertFalse(is_probably_a_job_title(title, self.NON_ATS),
+                             f"{title!r} is a call to action, not a role")
+
+    def test_real_roles_built_from_programme_words_survive(self):
+        """The filter must not eat the roles it sits next to.
+
+        "Graduate Trainee" is a standard, real, singular job title in India and is built
+        entirely out of programme words — it is kept because nothing in it marks a
+        *category* (no plural, no "programme"/"careers"/"opportunities").
+        """
+        for title in ["Graduate Trainee", "Management Trainee", "Graduate Engineer",
+                      "Software Engineer Intern", "New Grad Software Engineer",
+                      "Early Careers Software Engineer", "Apprentice Electrician",
+                      "2026 Summer Internship - Data Science",
+                      "Internship Programme 2027: Information Security Engineer"]:
+            self.assertTrue(is_probably_a_job_title(title, self.NON_ATS),
+                            f"{title!r} is a real posting and must be kept")
+
+    def test_cta_verbs_do_not_eat_real_titles(self):
+        """The call-to-action test keys on verb *plus* object, so a title that merely
+        starts with one of those words is unaffected."""
+        for title in ["Search Engineer", "Partner Solutions Architect",
+                      "Work Package Manager", "Working Student - Embedded",
+                      "Team Lead - Engineering", "Contact Center Representative",
+                      "Learning and Development Manager", "Signal Processing Engineer"]:
+            self.assertTrue(is_probably_a_job_title(title, self.NON_ATS),
+                            f"{title!r} is a real posting and must be kept")
+
+    def test_ats_hosted_rows_are_untouched(self):
+        """Structured-API rows stay real by construction — the two-tier split is
+        deliberate, so these English-only heuristics never run against them."""
+        ats = "https://boards.greenhouse.io/acme/jobs/123"
+        self.assertTrue(is_probably_a_job_title("Interns", ats))
