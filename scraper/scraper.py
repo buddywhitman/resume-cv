@@ -2126,6 +2126,20 @@ class WorkableScraper:
 
         data = r.json()
         results = data.get("results", [])
+
+        # No pagination here on purpose. Every configured Workable board fits in one
+        # response — the three of them hold 9, 7 and 1 roles — so there is nothing to
+        # page through, and Workable's cursor contract can't be verified against a board
+        # that never returns one. Rather than guess at it, notice the day it matters:
+        # `total` is the board's real size, so this fires the moment a large employer is
+        # added, instead of silently truncating the way SmartRecruiters and Oracle did.
+        total = data.get("total")
+        if isinstance(total, int) and total > len(results):
+            log.warning(
+                f"[workable:{target['id']}] board reports {total} roles but one page "
+                f"returned {len(results)} — pagination now needed here, see "
+                f"SmartRecruitersScraper/OracleCloudHCMScraper for the pattern")
+
         jobs: list[JobPosting] = []
 
         for j in results:
