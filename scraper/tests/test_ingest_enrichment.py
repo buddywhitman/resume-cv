@@ -217,6 +217,20 @@ class TestEligibilitySignals(unittest.TestCase):
         return S.JobPosting(target_id="t", company="C", title=title,
                             url="https://acme.com/j/1", location=location, description=desc)
 
+    def test_module_loads_when_not_registered_in_sys_modules(self):
+        """retag_jobs.py and several test modules load scraper.py by path. A *string*
+        dataclass annotation ("bool | None") makes dataclasses resolve the type through
+        sys.modules[cls.__module__], which is None in that situation — and the whole
+        module then fails to import with a bare AttributeError. CI caught this; a local
+        run did not, because the local loader happened to register the module first."""
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "_unregistered_scraper_probe", Path(__file__).parent.parent / "scraper.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)          # deliberately NOT added to sys.modules
+        self.assertTrue(hasattr(mod, "JobPosting"))
+
     def test_visa_is_tri_state(self):
         """None = the posting never mentioned sponsorship. Collapsing that into False told
         every international seeker that no job sponsors."""

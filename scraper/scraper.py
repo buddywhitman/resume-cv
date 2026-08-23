@@ -683,7 +683,12 @@ class JobPosting:
     certifications: list[str] = field(default_factory=list)
     location_scope: str = "unspecified"
     work_arrangement: str = "unspecified"
-    visa_supported: "bool | None" = None
+    # Optional[bool], not the string annotation "bool | None": dataclasses resolves string
+    # annotations through sys.modules[cls.__module__], which is None when this file is
+    # loaded under a synthetic module name (retag_jobs and the tests load it by path), and
+    # the whole module then fails to import with a bare AttributeError. CI caught this;
+    # a local run did not.
+    visa_supported: Optional[bool] = None
     relocation_supported: bool = False
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
