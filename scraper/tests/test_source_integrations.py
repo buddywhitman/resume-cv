@@ -166,6 +166,36 @@ class TestSmartRecruitersPagination(unittest.TestCase):
         self.assertIn("if offset == 0:", src)
 
 
+class TestOraclePagination(unittest.TestCase):
+    """Oracle Cloud HCM serves 100 requisitions a call and reports the true count in
+    `TotalJobsCount`. The scraper took only that first page, so JPMorgan Chase — 7,349
+    live roles, verified against the API — was contributing exactly 100. Paging goes
+    inside the `finder` parameter as `,limit=N,offset=N`, not as ordinary query args."""
+
+    def test_scraper_pages_through_requisitions(self):
+        import inspect
+        src = inspect.getsource(S.OracleCloudHCMScraper)
+        self.assertIn("offset", src, "must page, not take the first page")
+        self.assertIn("limit=", src)
+
+    def test_paging_uses_the_finder_parameter(self):
+        """Appending `&limit=`/`&offset=` as normal query args is silently ignored by this
+        API — it returns page 1 every time, which looks like working pagination."""
+        import inspect
+        src = inspect.getsource(S.OracleCloudHCMScraper)
+        self.assertIn(",limit={page_size},offset={offset}", src)
+
+    def test_pagination_is_bounded(self):
+        import inspect
+        src = inspect.getsource(S.OracleCloudHCMScraper)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_a_mid_pagination_failure_keeps_what_was_fetched(self):
+        import inspect
+        src = inspect.getsource(S.OracleCloudHCMScraper)
+        self.assertIn("if offset == 0:", src)
+
+
 class TestAggregatorsAreNotRepaired(unittest.TestCase):
     """Aggregator targets feed jobs from many employers. "Repairing" one to its own
     company board swaps thousands of jobs for that aggregator's own hiring — Remotive

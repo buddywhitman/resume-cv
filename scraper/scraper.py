@@ -2195,17 +2195,43 @@ class OracleCloudHCMScraper:
             "Accept": "application/json",
         }
 
-        r = await self.client.get(api_url, headers=headers, timeout=10)
-        if r.status_code != 200:
-            log.warning(f"[oracle] rate limited/forbidden ({r.status_code}) on {api_url}")
-            return None
+        # Oracle serves 100 requisitions per call and reports the real total in
+        # `TotalJobsCount`. Without paging we kept only that first page: JPMorgan Chase
+        # publishes 7,349 roles and we were ingesting 100 of them — 98.6% of a top-tier
+        # employer's openings missing. Paging goes inside the `finder` parameter as
+        # `,limit=N,offset=N`, not as ordinary query args.
+        reqs = []
+        offset = 0
+        page_size = 100
+        while True:
+            page_url = f"{api_url},limit={page_size},offset={offset}"
+            r = await self.client.get(page_url, headers=headers, timeout=REQUEST_TIMEOUT)
+            if r.status_code != 200:
+                log.warning(f"[oracle] rate limited/forbidden ({r.status_code}) on {page_url}")
+                # A failure on the first page means we got nothing; on a later page keep
+                # the rows already collected rather than discarding a partial scrape.
+                if offset == 0:
+                    return None
+                break
 
-        data = r.json()
-        items = data.get("items", [])
-        if not items:
-            return []
+            items = r.json().get("items") or []
+            if not items:
+                break
+            page = items[0].get("requisitionList") or []
+            reqs.extend(page)
+            total = items[0].get("TotalJobsCount")
 
-        reqs = items[0].get("requisitionList", []) or []
+            if len(page) < page_size:
+                break
+            offset += page_size
+            if offset >= MAX_JOBS_PER_TARGET:
+                log.info(f"[oracle:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
+                         f"of {total} roles (per-target cap)")
+                break
+            if total and offset >= total:
+                break
+            await asyncio.sleep(0.3)
+
         jobs: list[JobPosting] = []
 
         for req in reqs:
