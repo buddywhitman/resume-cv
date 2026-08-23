@@ -104,8 +104,20 @@ jobs:
     # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
     # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Gated on a repo variable, not just the branch. The self-hosted runner has never been
+    # registered (0 runners), so every push queued a deploy job that waits ~24h for a
+    # runner that will never appear and then fails — 4 were stacked up at the time of
+    # writing, and they hide real failures in the run list. Deploys are being done by hand
+    # in the meantime (see docs/deployment/edge_node.md).
+    #
+    # To turn this on once the runner is registered:
+    #   gh variable set EDGE_RUNNER_ONLINE --body true
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name == 'push'
+      && vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
+    # A runner that goes offline mid-run must not hold the job open indefinitely.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
