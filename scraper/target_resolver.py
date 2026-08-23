@@ -115,6 +115,28 @@ async def check_url_active(client: httpx.AsyncClient, sem: asyncio.Semaphore, ur
             return None
 
 
+def stems_match(a: str, b: str) -> bool:
+    """Do these two names plausibly denote the same employer?
+
+    Containment either way, on the alphanumerics only, so `abb` matches `abb-india` and
+    `infineon-technologies` matches `infineon`. Deliberately *not* fuzzy: a search engine
+    silently corrects a misspelt query, so `felxport` comes back as Flexport's real
+    Greenhouse board and `golbalfoundries` as GlobalFoundries'. Both have genuine jobs, so
+    a content check passes them happily — and the roles get filed under the misspelling.
+    Containment rejects a transposition; edit-distance matching would not.
+    """
+    sa = re.sub(r"[^a-z0-9]", "", (a or "").lower())
+    sb = re.sub(r"[^a-z0-9]", "", (b or "").lower())
+    if not sa or not sb:
+        return False
+    return sa in sb or sb in sa
+
+
+def slug_matches_company(slug: str, company: str, name: str = "") -> bool:
+    """An ATS slug found by *searching* has to be checked against who we asked for."""
+    return stems_match(slug, company) or (bool(name) and stems_match(slug, name))
+
+
 def host_matches_company(url: str, company: str) -> bool:
     """Does this URL's host actually belong to the company we asked about?
 
@@ -124,13 +146,7 @@ def host_matches_company(url: str, company: str) -> bool:
     """
     host = urllib.parse.urlparse(url or "").netloc.lower()
     host = re.sub(r"^www\.", "", host)
-    stem = re.sub(r"[^a-z0-9]", "", (company or "").lower())
-    hoststem = re.sub(r"[^a-z0-9]", "", host.split(".")[0])
-    if not stem or not hoststem:
-        return False
-    # Either direction: `abb` matches host `abb-india`, `infineon-technologies`
-    # matches host `infineon`.
-    return stem in hoststem or hoststem in stem
+    return stems_match(company, host.split(".")[0])
 
 _search_blocked = False
 _consecutive_search_failures = 0
@@ -293,6 +309,8 @@ async def resolve_target(client: httpx.AsyncClient, sem: asyncio.Semaphore, comp
                 gh_match = re.search(r"boards\.greenhouse\.io/([^/?#]+)", link) or re.search(r"job-boards\.greenhouse\.io/([^/?#]+)", link)
                 if gh_match:
                     slug = gh_match.group(1)
+                    if not slug_matches_company(slug, company, format_company_name(company)):
+                        continue   # search engine corrected the query to another company
                     res = await check_ats_api(client, sem, "greenhouse", slug)
                     if res:
                         return {
@@ -309,6 +327,8 @@ async def resolve_target(client: httpx.AsyncClient, sem: asyncio.Semaphore, comp
                 lever_match = re.search(r"jobs\.lever\.co/([^/?#]+)", link)
                 if lever_match:
                     slug = lever_match.group(1)
+                    if not slug_matches_company(slug, company, format_company_name(company)):
+                        continue   # search engine corrected the query to another company
                     res = await check_ats_api(client, sem, "lever", slug)
                     if res:
                         return {
@@ -325,6 +345,8 @@ async def resolve_target(client: httpx.AsyncClient, sem: asyncio.Semaphore, comp
                 ashby_match = re.search(r"jobs\.ashbyhq\.com/([^/?#]+)", link)
                 if ashby_match:
                     slug = ashby_match.group(1)
+                    if not slug_matches_company(slug, company, format_company_name(company)):
+                        continue   # search engine corrected the query to another company
                     res = await check_ats_api(client, sem, "ashby", slug)
                     if res:
                         return {
@@ -341,6 +363,8 @@ async def resolve_target(client: httpx.AsyncClient, sem: asyncio.Semaphore, comp
                 sr_match = re.search(r"careers\.smartrecruiters\.com/([^/?#]+)", link) or re.search(r"jobs\.smartrecruiters\.com/([^/?#]+)", link)
                 if sr_match:
                     slug = sr_match.group(1)
+                    if not slug_matches_company(slug, company, format_company_name(company)):
+                        continue   # search engine corrected the query to another company
                     res = await check_ats_api(client, sem, "smartrecruiters", slug)
                     if res:
                         return {
