@@ -412,17 +412,54 @@ _GENERIC_LANDING_PATH_RE = re.compile(
 )
 
 
+# Query parameters that name a *specific* posting. When one of these is present the URL
+# is per-role however generic its path looks.
+#
+# This is how Greenhouse works whenever an employer serves its board from their own
+# domain, which most large ones do: the path is a plain landing page and the role lives
+# entirely in the query — `careers.withwaymo.com/jobs?gh_jid=8049315`,
+# `pinterestcareers.com/jobs/?gh_jid=8103612`, `digicert.com/careers/?gh_jid=8235633002`.
+_JOB_ID_QUERY_PARAMS = {
+    "gh_jid", "jobid", "job_id", "jid", "jvi", "req", "reqid", "req_id",
+    "requisitionid", "requisition_id", "career_job_req_id", "jobreqid", "job_req_id",
+    "posting", "postingid", "posting_id", "vacancyid", "vacancy_id", "vacancy",
+    "pid", "jobcode", "job_code", "jobkey", "job", "id",
+}
+
+
+def _has_job_identifier(query: str) -> bool:
+    if not query:
+        return False
+    for key, values in urllib.parse.parse_qs(query).items():
+        if key.strip().lower() not in _JOB_ID_QUERY_PARAMS:
+            continue
+        # An empty or one-character value is a filter, not an identifier.
+        if any(v and len(v.strip()) >= 2 for v in values):
+            return True
+    return False
+
+
 def is_valid_job_url(url: Optional[str]) -> bool:
     """True only for a real, specific job link. Rejects empty/missing urls, JS-handler
     placeholder anchors (e.g. "javascript:;", "#") some playwright_html targets capture
     when a site binds "Apply" to a JS handler instead of a real href, and bare "landing
     page" links (site root, "/careers", "/jobs", ...) that some targets return for every
     posting instead of a per-role URL — those redirect the user to a generic page with no
-    way to find the specific role we claimed was open."""
+    way to find the specific role we claimed was open.
+
+    The landing-page test reads the path *and* the query. Judging the path alone discarded
+    every posting from an employer whose Greenhouse board is served from its own domain,
+    because the path there is always a landing page and the role id is in the query:
+    measured, 167 targets found 6,153 roles and inserted none of them — Waymo 367,
+    Elastic 241, Pinterest 219 — while `target_health` cheerfully recorded status `ok`.
+    `compute_fingerprint` already keeps the query for exactly this reason (ADR 020).
+    """
     if not url or not url.strip().lower().startswith(("http://", "https://")):
         return False
-    path = urllib.parse.urlparse(url).path
-    return not _GENERIC_LANDING_PATH_RE.match(path or "")
+    parts = urllib.parse.urlparse(url)
+    if _has_job_identifier(parts.query):
+        return True
+    return not _GENERIC_LANDING_PATH_RE.match(parts.path or "")
 
 
 _GENERIC_TITLE_BLOCKLIST = {

@@ -276,3 +276,41 @@ class TestProgrammeLandingPages(unittest.TestCase):
         deliberate, so these English-only heuristics never run against them."""
         ats = "https://boards.greenhouse.io/acme/jobs/123"
         self.assertTrue(is_probably_a_job_title("Interns", ats))
+
+
+class TestJobIdInQueryString(unittest.TestCase):
+    """A generic path plus a role id in the query is a specific posting.
+
+    This is how Greenhouse works whenever an employer serves its board from its own
+    domain, which most large ones do — the path is a plain landing page and the role lives
+    entirely in the query. Judging the path alone discarded every one of those postings:
+    167 targets found 6,153 roles and inserted none, while `target_health` recorded status
+    `ok` for all of them. Waymo 367, Elastic 241, Pinterest 219.
+
+    `compute_fingerprint` already keeps the query string for exactly this reason (ADR 020),
+    so the two are now consistent.
+    """
+
+    def test_greenhouse_custom_domain_urls_are_accepted(self):
+        for url in ["https://careers.withwaymo.com/jobs?gh_jid=8049315",
+                    "https://www.pinterestcareers.com/jobs/?gh_jid=8103612",
+                    "https://www.digicert.com/careers/?gh_jid=8235633002",
+                    "https://careers.nothing.tech/?gh_jid=4890242101",
+                    "https://www.tower-research.com/open-positions/?gh_jid=7704976",
+                    "https://motional.com/open-positions/?gh_jid=7869390003#/7869390003"]:
+            self.assertTrue(is_valid_job_url(url), f"{url} is a specific posting")
+
+    def test_landing_pages_without_a_job_id_are_still_rejected(self):
+        for url in ["https://www.acme.com/careers", "https://www.acme.com/jobs",
+                    "https://acme.com/", "https://acme.com/jobs?page=2",
+                    "https://acme.com/careers?lang=en&utm_source=x"]:
+            self.assertFalse(is_valid_job_url(url), f"{url} is a landing page")
+
+    def test_an_empty_or_tiny_id_value_is_not_an_identifier(self):
+        """`?id=` and `?id=1` are a filter or a stub, not a posting."""
+        self.assertFalse(is_valid_job_url("https://acme.com/jobs?id="))
+        self.assertFalse(is_valid_job_url("https://acme.com/jobs?id=1"))
+
+    def test_non_http_and_placeholder_anchors_still_rejected(self):
+        for url in ["javascript:;", "#", "", None, "mailto:a@b.c"]:
+            self.assertFalse(is_valid_job_url(url))
