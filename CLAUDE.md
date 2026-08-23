@@ -134,6 +134,19 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
+- **Repeatedly-failing targets are backed off, never disabled** (`backoff_hours`, ADR 018): 0-2 consecutive
+  failures retry every run, 3-5 wait 16h, 6-11 wait 48h, 12+ weekly. `target_health` used to record failures
+  that nothing acted on, so a month-dead target was retried every 8h forever while healthy ones queued behind
+  it. The never-disable property is load-bearing: a source that comes back heals itself, and
+  `record_target_health` resets the counter to 0 on any success — keep that `THEN 0` or recovery breaks
+  silently (there's a test).
+- **`skill_syncer` runs at the end of every scrape.** It was dead code — nothing had ever called it — so the
+  "self-improving" half of matching never happened and `SKILL_DICTIONARY` only knew hardcoded terms. Wrapped
+  so a failure logs and continues; a skill-dictionary problem must not fail an ingest.
+- **`prune_dead_targets.py` refuses to run against a database with <500 proven targets.** It decides removals
+  partly on "has this target ever produced a job", so pointing it at a local dev DB would delete targets that
+  are working in production — unrecoverable coverage loss dressed up as cleanup. Run it inside the edge-node
+  container where `DATABASE_URL` is the real one.
 - **A DNS pre-check runs before each target** (ADR 016): if the hostname doesn't resolve, the target is
   skipped immediately and recorded as `error: hostname does not resolve`, rather than burning the 90s timeout.
   With two thirds of `targets.json` pointing at domains that never existed, this was the biggest remaining

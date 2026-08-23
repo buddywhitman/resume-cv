@@ -126,6 +126,16 @@ def load_proven_targets():
         print("Refusing to prune without it — a target that has produced jobs must never "
               "be removed on DNS evidence alone.")
         sys.exit(1)
+    # A near-empty track record means we are pointed at the wrong database — almost
+    # certainly a local dev DB rather than the deployment's. Pruning against that would
+    # delete targets that are proven in production, which is unrecoverable coverage loss
+    # dressed up as cleanup. Refuse rather than guess.
+    if len(proven) < 500:
+        print(f"WARNING: only {len(proven)} targets have any history in this database.")
+        print("That looks like a dev DB, not the deployment's. Run this where DATABASE_URL "
+              "points at the real database (e.g. inside the edge-node container), or the "
+              "prune will remove targets that are working in production.")
+        sys.exit(1)
     return proven
 
 
