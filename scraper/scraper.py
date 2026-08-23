@@ -3818,7 +3818,15 @@ async def scrape_target(
 
 async def main(dry_run: bool = False, only_target: Optional[str] = None,
                only_methods: Optional[str] = None, sample_n: int = 0):
-    await sync_targets()
+    # Target auto-expansion is a whole-catalogue concern: it scans the vault, resolves
+    # every unresolved folder over the network and rewrites targets.json. None of that
+    # belongs in `--target one-company`, which is the debugging path — it made a single
+    # target's dry run take minutes, and, worse, let a read-only-looking debug command
+    # mutate the file that decides what production scrapes.
+    if only_target:
+        log.info(f"skipping target auto-expansion (--target {only_target})")
+    else:
+        await sync_targets()
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
 
     if only_target:

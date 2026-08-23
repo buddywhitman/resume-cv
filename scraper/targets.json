@@ -347,9 +347,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.addepar.com/careers",
-    "scrape_url": "https://www.addepar.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/addepar1/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "addepar1",
@@ -2194,12 +2195,13 @@
     "id": "astera-labs",
     "name": "Astera Labs",
     "careers_url": "https://www.asteralabs.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.asteralabs.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/asteralabs/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "aston-martin",
@@ -2606,12 +2608,13 @@
     "id": "axiom",
     "name": "Axiom",
     "careers_url": "https://axiom.co/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://axiom.co/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/axiom-co",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "axis-bank",
@@ -2733,9 +2736,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.bakerhughes.com/careers",
-    "scrape_url": "https://www.bakerhughes.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "scrape_url": "https://bakerhughes.wd5.myworkdayjobs.com/wday/cxs/bakerhughes/BakerHughes/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "baker-mckenzie",
@@ -2840,9 +2844,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.bankofamerica.com/careers",
-    "scrape_url": "https://www.bankofamerica.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://ghr.wd1.myworkdayjobs.com/wday/cxs/ghr/lateral-us/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "bank-of-ireland",
@@ -3890,9 +3895,10 @@
       "operations"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "careers_url": "https://www.bp.com/careers",
-    "scrape_url": "https://www.bp.com/careers"
+    "scrape_url": "https://bpinternational.wd3.myworkdayjobs.com/wday/cxs/bpinternational/bpCareers/jobs",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "brane",
@@ -4367,12 +4373,13 @@
     "id": "calendly",
     "name": "Calendly",
     "careers_url": "https://calendly.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://calendly.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/calendly/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "calendly-greenhouse",
@@ -4533,9 +4540,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.capitaland.com/careers",
-    "scrape_url": "https://www.capitaland.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "sg"
+    "scrape_url": "https://capitaland.wd3.myworkdayjobs.com/wday/cxs/capitaland/CapitaLandGroup/jobs",
+    "scrape_method": "workday_api",
+    "market": "sg",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "capitaland-capitalandgroup",
@@ -4660,9 +4668,10 @@
       "finance"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "careers_url": "https://www.carlyle.com/careers",
-    "scrape_url": "https://www.carlyle.com/careers"
+    "scrape_url": "https://carlyle.wd1.myworkdayjobs.com/wday/cxs/carlyle/Carlyle/jobs",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "carlyle-carlyle",
@@ -5066,9 +5075,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.chrobinson.com/careers",
-    "scrape_url": "https://www.chrobinson.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "scrape_url": "https://chrobinson.wd5.myworkdayjobs.com/wday/cxs/chrobinson/CHRobinson/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "chainlink-labs",
@@ -6449,9 +6459,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.crowdstrike.com/careers",
-    "scrape_url": "https://www.crowdstrike.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://crowdstrike.wd5.myworkdayjobs.com/wday/cxs/crowdstrike/crowdstrikecareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "crowdstrike-crowdstrikecareers",
@@ -6669,9 +6680,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cvshealth.com/careers",
-    "scrape_url": "https://www.cvshealth.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://cvshealth.wd1.myworkdayjobs.com/wday/cxs/cvshealth/CVS_Health_Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cynlr",
@@ -6782,9 +6794,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.darktrace.com/careers",
-    "scrape_url": "https://www.darktrace.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://darktrace.wd3.myworkdayjobs.com/wday/cxs/darktrace/DarktaceExternal/jobs",
+    "scrape_method": "workday_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "darktrace-darktaceexternal",
@@ -7089,8 +7102,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.dentsu.com/careers",
-    "scrape_url": "https://www.dentsu.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://dentsuaegis.wd3.myworkdayjobs.com/wday/cxs/dentsuaegis/DAN_GLOBAL/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "dentsuaegis-dan-global",
@@ -7284,9 +7298,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.diamondbackenergy.com/careers",
-    "scrape_url": "https://www.diamondbackenergy.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "scrape_url": "https://diamondbackenergy.wd12.myworkdayjobs.com/wday/cxs/diamondbackenergy/DBE/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "dice",
@@ -8075,9 +8090,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.elevancehealth.com/careers",
-    "scrape_url": "https://www.elevancehealth.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://elevancehealth.wd1.myworkdayjobs.com/wday/cxs/elevancehealth/ANT/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "eli-lilly",
@@ -8849,9 +8865,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.factset.com/careers",
-    "scrape_url": "https://www.factset.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_finance_pe_banking"
+    "scrape_url": "https://factset.wd108.myworkdayjobs.com/wday/cxs/factset/FactSetCareers/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_finance_pe_banking",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "factset-factsetcareers",
@@ -9272,9 +9289,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.formfactor.com/careers",
-    "scrape_url": "https://www.formfactor.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://formfactor.wd1.myworkdayjobs.com/wday/cxs/formfactor/FFI-Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "formfactor-ffi-careers",
@@ -9871,9 +9889,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.gilead.com/careers",
-    "scrape_url": "https://www.gilead.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://gilead.wd1.myworkdayjobs.com/wday/cxs/gilead/gileadcareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gilead-gileadcareers",
@@ -10758,9 +10777,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.heidelberg-materials.com/careers",
-    "scrape_url": "https://www.heidelberg-materials.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://heidelbergmaterials.wd3.myworkdayjobs.com/wday/cxs/heidelbergmaterials/Global_HM_Career_Site/jobs",
+    "scrape_method": "workday_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "heidelbergmaterials-global-hm-career-site",
@@ -11431,9 +11451,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.humana.com/careers",
-    "scrape_url": "https://www.humana.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://humana.wd5.myworkdayjobs.com/wday/cxs/humana/Humana_External_Career_Site/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "humana-humana-external-career-site",
@@ -13427,9 +13448,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.kone.com/careers",
-    "scrape_url": "https://www.kone.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "nordics"
+    "scrape_url": "https://kone.wd3.myworkdayjobs.com/wday/cxs/kone/Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "nordics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "kong",
@@ -17367,9 +17389,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.olddominionfreightline.com/careers",
-    "scrape_url": "https://www.olddominionfreightline.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_industrial_energy_logistics"
+    "scrape_url": "https://odfl.wd1.myworkdayjobs.com/wday/cxs/odfl/ODFL_Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_industrial_energy_logistics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "oliver-wyman",
@@ -17710,9 +17733,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.orion.com/careers",
-    "scrape_url": "https://www.orion.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://orionadvisor.wd1.myworkdayjobs.com/wday/cxs/orionadvisor/Orion_Careers/jobs",
+    "scrape_method": "workday_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "orionadvisor-orion-careers",
@@ -17923,9 +17947,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.paloaltonetworks.com/careers",
-    "scrape_url": "https://www.paloaltonetworks.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://paloaltonetworks.wd5.myworkdayjobs.com/wday/cxs/paloaltonetworks/panwexternalcareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "palo_alto_networks_india",
@@ -18999,9 +19024,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.qiagen.com/careers",
-    "scrape_url": "https://www.qiagen.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://qiagen.wd502.myworkdayjobs.com/wday/cxs/qiagen/QIAGEN/jobs",
+    "scrape_method": "workday_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "qiagen-qiagen",
@@ -20007,9 +20033,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.rentokil-initial.com/careers",
-    "scrape_url": "https://www.rentokil-initial.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RentokilInitial1/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "uk",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "reonic",
@@ -20219,8 +20246,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://ringcentral.com/careers",
-    "scrape_url": "https://ringcentral.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://ringcentral.wd1.myworkdayjobs.com/wday/cxs/ringcentral/RingCentral_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ringcentral-ringcentral-careers",
@@ -20782,8 +20810,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://samsung.com/careers",
-    "scrape_url": "https://samsung.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://sec.wd3.myworkdayjobs.com/wday/cxs/sec/Samsung_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sandisk",
@@ -20854,9 +20883,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.sartorius.com/careers",
-    "scrape_url": "https://www.sartorius.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://sartorius.wd3.myworkdayjobs.com/wday/cxs/sartorius/sartoriuscareers/jobs",
+    "scrape_method": "workday_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sarvam",
@@ -21240,9 +21270,10 @@
       "operations"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "careers_url": "https://www.shell.com/careers",
-    "scrape_url": "https://www.shell.com/careers"
+    "scrape_url": "https://shell.wd3.myworkdayjobs.com/wday/cxs/shell/ShellCareers/jobs",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "shell-shellcareers",
@@ -21620,8 +21651,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://slack.com/careers",
-    "scrape_url": "https://slack.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/Slack/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "slate-technologies",
@@ -21880,12 +21912,13 @@
     "id": "soundcloud",
     "name": "SoundCloud",
     "careers_url": "https://jobs.soundcloud.com",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://jobs.soundcloud.com",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/soundcloud71/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "soundcloud71",
@@ -22073,8 +22106,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://sprinklr.com/careers",
-    "scrape_url": "https://sprinklr.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://sprinklr.wd1.myworkdayjobs.com/wday/cxs/sprinklr/careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "squareline",
@@ -22404,9 +22438,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.stryker.com/careers",
-    "scrape_url": "https://www.stryker.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://stryker.wd1.myworkdayjobs.com/wday/cxs/stryker/StrykerCareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "stryker-strykercareers",
@@ -22568,8 +22603,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://suse.com/careers",
-    "scrape_url": "https://suse.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://suse.wd3.myworkdayjobs.com/wday/cxs/suse/Jobsatsuse/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "suse-jobsatsuse",
@@ -22815,9 +22851,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.tapestry.com/careers",
-    "scrape_url": "https://www.tapestry.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_fmcG_retail_consumer"
+    "scrape_url": "https://tapestry.wd108.myworkdayjobs.com/wday/cxs/tapestry/Tapestry_Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_fmcG_retail_consumer",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "target",
@@ -22828,9 +22865,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.target.com/careers",
-    "scrape_url": "https://www.target.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "scrape_url": "https://target.wd5.myworkdayjobs.com/wday/cxs/target/targetcareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "target-targetcareers",
@@ -23831,9 +23869,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.trafigura.com/careers",
-    "scrape_url": "https://www.trafigura.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "sg"
+    "scrape_url": "https://trafigura.wd3.myworkdayjobs.com/wday/cxs/trafigura/TrafiguraCareerSite/jobs",
+    "scrape_method": "workday_api",
+    "market": "sg",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "trafigura-trafiguracareersite",
@@ -24774,9 +24813,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.upm-kymmene.com/careers",
-    "scrape_url": "https://www.upm-kymmene.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "nordics"
+    "scrape_url": "https://upm.wd103.myworkdayjobs.com/wday/cxs/upm/Careers/jobs",
+    "scrape_method": "workday_api",
+    "region": "nordics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ups",
@@ -26161,9 +26201,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.woodward.com/careers",
-    "scrape_url": "https://www.woodward.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://woodward.wd5.myworkdayjobs.com/wday/cxs/woodward/woodward/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "woodward-woodward",
