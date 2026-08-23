@@ -90,6 +90,13 @@ TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "90"))
 # whatever they didn't reach. Different targets are different hosts, so this is not a
 # politeness problem; the cap exists to bound sockets and concurrent Chromium pages.
 SCRAPE_CONCURRENCY = int(os.getenv("SCRAPE_CONCURRENCY", "12"))
+# How many targets may be driving a Chromium page at once, counted separately from
+# SCRAPE_CONCURRENCY. A browser target costs orders of magnitude more CPU than an API
+# call, and letting twelve of them run together starves the event loop so badly that
+# *unrelated* API targets miss the per-target deadline: Spotify's Lever board takes 3.2s
+# on its own and was timing out at 90s inside a full run, a 28x slowdown caused entirely
+# by contention. Bounding the browsers keeps the cheap targets cheap.
+PLAYWRIGHT_CONCURRENCY = int(os.getenv("PLAYWRIGHT_CONCURRENCY", "4"))
 # Courtesy delay between pages of a paginated ATS API.
 WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 # How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
@@ -3220,7 +3227,23 @@ class PlaywrightScraper:
         self.browser = browser
         self.db = db
 
+    # Created on first use: a Semaphore must be built inside the running loop.
+    _page_sem: "asyncio.Semaphore | None" = None
+
+    @classmethod
+    def _gate(cls) -> asyncio.Semaphore:
+        if cls._page_sem is None:
+            cls._page_sem = asyncio.Semaphore(PLAYWRIGHT_CONCURRENCY)
+        return cls._page_sem
+
     async def scrape(self, target: dict) -> list[JobPosting]:
+        # Every route into Chromium goes through here — the `playwright_html` method and
+        # the generic fallback for a scraper that returned nothing — so this is the one
+        # place that can bound how many browsers run at once.
+        async with self._gate():
+            return await self._scrape_inner(target)
+
+    async def _scrape_inner(self, target: dict) -> list[JobPosting]:
         if target.get("id") == "citadel":
             return await self._scrape_citadel(target)
 

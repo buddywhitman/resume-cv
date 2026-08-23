@@ -123,15 +123,16 @@
   },
   {
     "id": "aberdeen",
-    "name": "Aberdeen",
+    "name": "abrdn",
     "tier": 2,
     "track": [
       "ai"
     ],
-    "ats": "custom",
-    "careers_url": "https://aberdeen.com/careers",
-    "scrape_url": "https://aberdeen.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://abrdn.wd3.myworkdayjobs.com/en-US/abrdn",
+    "scrape_url": "https://abrdn.wd3.myworkdayjobs.com/wday/cxs/abrdn/abrdn/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "abglobal-alliancebernsteincareers",
@@ -192,10 +193,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://accenture.com",
-    "scrape_url": "https://accenture.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://accenture.wd103.myworkdayjobs.com/en-US/AccentureCareers",
+    "scrape_url": "https://accenture.wd103.myworkdayjobs.com/wday/cxs/accenture/AccentureCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "accenture-accenturecareers",
@@ -643,9 +645,10 @@
       "embedded"
     ],
     "ats": "workday",
-    "careers_url": "https://airbus.wd3.myworkdayjobs.com/Airbus",
-    "scrape_url": "https://airbus.wd3.myworkdayjobs.com/Airbus",
-    "scrape_method": "workday_api"
+    "careers_url": "https://ag.wd3.myworkdayjobs.com/en-US/Airbus",
+    "scrape_url": "https://ag.wd3.myworkdayjobs.com/wday/cxs/ag/Airbus/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "workday_api"
   },
   {
     "id": "airtable",
@@ -1739,12 +1742,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/aptiv",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aptiv/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "workday",
+    "careers_url": "https://aptiv.wd5.myworkdayjobs.com/en-US/APTIV_CAREERS",
+    "scrape_url": "https://aptiv.wd5.myworkdayjobs.com/wday/cxs/aptiv/APTIV_CAREERS/jobs",
+    "scrape_method": "workday_api",
     "smartrecruiters_id": "aptiv",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "aqr-capital",
@@ -2115,11 +2119,13 @@
       "embedded",
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://asml.com/careers",
-    "scrape_url": "https://asml.com/careers",
-    "scrape_method": "playwright_html",
-    "relax_location": true
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/ASML1",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ASML1/postings",
+    "scrape_method": "smartrecruiters_api",
+    "relax_location": true,
+    "smartrecruiters_id": "ASML1",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "asml-asmlext1",
@@ -2494,10 +2500,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://autodesk.com",
-    "scrape_url": "https://autodesk.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://autodesk.wd1.myworkdayjobs.com/en-US/Ext",
+    "scrape_url": "https://autodesk.wd1.myworkdayjobs.com/wday/cxs/autodesk/Ext/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "autodesk-ext",

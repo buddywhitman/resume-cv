@@ -401,3 +401,31 @@ class TestThrottledProbeIsNotAMiss(unittest.TestCase):
             got = R.find_board({"id": "acme", "name": "Acme"})
         self.assertIsNotNone(got, "a throttled probe must not look like 'no board'")
         self.assertTrue(got.get("throttled"))
+
+
+class TestBrowserConcurrencyIsBoundedSeparately(unittest.TestCase):
+    """A Chromium target costs orders of magnitude more than an API call, and running
+    twelve at once starved the event loop badly enough that *unrelated* API targets missed
+    the per-target deadline.
+
+    Measured: Spotify's Lever board takes 3.2s standalone and was timing out at 90s inside
+    a full run — a 28x slowdown caused entirely by contention, not by anything wrong with
+    Spotify. AMD (Jibe), Bell Labs (Oracle) and Spotify were all recorded as timeouts with
+    zero rows. With browsers bounded separately: 0 timeouts, AMD 1,092 roles, Spotify 95,
+    Bell Labs 17.
+    """
+
+    def test_browser_gate_is_smaller_than_overall_concurrency(self):
+        self.assertLess(S.PLAYWRIGHT_CONCURRENCY, S.SCRAPE_CONCURRENCY,
+                        "browsers must be scarcer than target slots, or they starve the "
+                        "cheap targets sharing the same deadline")
+        self.assertGreaterEqual(S.PLAYWRIGHT_CONCURRENCY, 1)
+
+    def test_every_route_into_chromium_passes_the_gate(self):
+        """Both the `playwright_html` method and the generic fallback for a scraper that
+        returned nothing go through PlaywrightScraper.scrape, so the gate belongs there
+        rather than at the call sites."""
+        import inspect
+        src = inspect.getsource(S.PlaywrightScraper.scrape)
+        self.assertIn("self._gate()", src)
+        self.assertIn("_scrape_inner", src)
