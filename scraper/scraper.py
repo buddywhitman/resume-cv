@@ -3876,7 +3876,9 @@ async def scrape_target(
         finally:
             relax_location_ctx.reset(token)
 
-    log.info(f"  -> {len(jobs)} eligible roles")
+    # Name the target: targets are scraped 12 at a time, so an unattributed count cannot
+    # be matched to the "Scraping [method] Name" line that produced it.
+    log.info(f"  -> [{target['id']}] {len(jobs)} eligible roles")
     jobs = deduplicate_regional_jobs(jobs)
     return jobs
 
