@@ -167,6 +167,44 @@ class TestSmartRecruitersPagination(unittest.TestCase):
         self.assertIn("if offset == 0:", src)
 
 
+class TestWorkdayPaginationTerminates(unittest.TestCase):
+    """Workday never signals the end of a catalogue, and the scraper had no other way to
+    stop.
+
+    Two measured quirks combine badly. The real size is reported only on the *first*
+    page — every later response carries `total: 0` — and Workday keeps serving full
+    20-row pages past the end of the catalogue instead of a short one (CrowdStrike lists
+    440 roles, yet `offset=440` still returns 20).
+
+    So none of the three exits could fire: never an empty page, never a short page, and
+    because the rows past the end are duplicates, `len(jobs)` stopped growing so
+    MAX_JOBS_PER_TARGET was never reached either. The loop ran until the 90s hard timeout
+    and the target was recorded as a timeout with **zero** rows. CrowdStrike's 440 roles
+    were lost on every run; 245 Workday targets were exposed to it.
+    """
+
+    def test_the_first_pages_total_is_captured_and_used(self):
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper)
+        self.assertIn("offset >= total", src,
+                      "must stop at the catalogue size reported on page one")
+
+    def test_total_is_only_taken_from_a_page_that_reports_one(self):
+        """Later pages report `total: 0`. Overwriting the real total with that would put
+        the loop straight back to never terminating."""
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper)
+        self.assertIn("if total is None:", src)
+        self.assertIn("reported > 0", src)
+
+    def test_short_and_empty_page_exits_are_retained(self):
+        """Belt and braces: a tenant that does end its pages properly must still stop."""
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper)
+        self.assertIn("if not postings:", src)
+        self.assertIn("len(postings) < limit", src)
+
+
 class TestOraclePagination(unittest.TestCase):
     """Oracle Cloud HCM serves 100 requisitions a call and reports the true count in
     `TotalJobsCount`. The scraper took only that first page, so JPMorgan Chase — 7,349

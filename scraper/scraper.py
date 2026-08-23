@@ -1341,6 +1341,16 @@ class WorkdayScraper:
         for query_text in search_texts:
             offset = 0
             limit = 20
+            # Workday reports the catalogue size only on the *first* page — every later
+            # response carries `total: 0` — and it keeps serving 20 rows past the end of
+            # the catalogue rather than a short page (measured on CrowdStrike: 440 roles,
+            # yet offset=440 still returns 20). So neither "short page" nor "empty page"
+            # ever fires, and the rows past the end are duplicates, so `len(jobs)` stops
+            # growing and MAX_JOBS_PER_TARGET is never reached either. The loop simply ran
+            # until the 90s hard timeout and the target was recorded as a timeout with
+            # **zero** rows — CrowdStrike's 440 roles, every run. Capture the total from
+            # page one and stop there.
+            total = None
             while True:
                 if len(jobs) >= MAX_JOBS_PER_TARGET:
                     log.info(f"[workday:{target['id']}] hit MAX_JOBS_PER_TARGET ({MAX_JOBS_PER_TARGET})")
@@ -1372,6 +1382,11 @@ class WorkdayScraper:
                 if not postings:
                     break
 
+                if total is None:
+                    reported = data.get("total")
+                    if isinstance(reported, int) and reported > 0:
+                        total = reported
+
                 for j in postings:
                     title = j.get("title", "")
                     location = j.get("locationsText", "")
@@ -1396,6 +1411,8 @@ class WorkdayScraper:
                 if len(postings) < limit:
                     break
                 offset += limit
+                if total is not None and offset >= total:
+                    break
                 # Workday caps `limit` at 20 (50/100 return nothing — measured), so deep
                 # coverage means many sequential pages. At the old 2s courtesy sleep a
                 # 1200-role tenant spent 120s asleep alone and could never finish inside
