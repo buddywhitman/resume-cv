@@ -339,6 +339,38 @@ class TestScrapeConcurrency(unittest.TestCase):
         self.assertIn("Semaphore", src)
 
 
+class TestSelfHealingBackoff(unittest.TestCase):
+    """target_health recorded failures but nothing acted on them, so a target broken for a
+    month was retried every 8 hours forever — spending the scrape budget on sources that
+    cannot work while healthy ones queued behind them."""
+
+    def test_transient_failures_are_retried_immediately(self):
+        """One or two failures is noise (a blip, an ATS hiccup) and must not defer."""
+        for fails in (0, 1, 2):
+            self.assertEqual(S.backoff_hours(fails), 0.0)
+
+    def test_backoff_grows_with_consecutive_failures(self):
+        seq = [S.backoff_hours(f) for f in (2, 4, 8, 20)]
+        self.assertEqual(seq, sorted(seq), "backoff must be monotonically non-decreasing")
+        self.assertGreater(seq[-1], seq[0])
+
+    def test_a_target_is_never_permanently_disabled(self):
+        """The worst offender still gets retried, so a source that recovers heals itself
+        with no human intervention. An infinite/None backoff would make coverage loss
+        permanent and invisible."""
+        worst = S.backoff_hours(10_000)
+        self.assertLess(worst, 24 * 14, "even a long-dead target must be retried")
+        self.assertGreater(worst, 0)
+
+    def test_success_resets_the_counter(self):
+        """Recovery has to be immediate, not decayed — otherwise a fixed source stays
+        throttled. Asserted on the SQL because that is where the reset lives."""
+        import inspect
+        src = inspect.getsource(S.DB.record_target_health)
+        self.assertIn("THEN 0", src)
+        self.assertIn("consecutive_failures", src)
+
+
 class TestPaginationBudget(unittest.TestCase):
     """"all" mode paginates properly, which the old 45s/2s-per-page budget could not
     finish — every large Workday target timed out with zero rows."""

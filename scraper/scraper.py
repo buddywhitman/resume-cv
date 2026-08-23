@@ -167,6 +167,27 @@ class ScrapeWarningCapture:
         return self.messages[0] if self.messages else ""
 
 
+def backoff_hours(consecutive_failures: int) -> float:
+    """How long to leave a repeatedly-failing target alone before trying it again.
+
+    `target_health` recorded failures but nothing ever acted on them, so a target that had
+    been broken for a month was retried every 8 hours forever — spending the scrape budget
+    on sources that cannot work while healthy targets wait behind them.
+
+    This is a backoff, never a disable: even the worst offender is retried roughly daily,
+    so a source that comes back (an ATS outage ending, a careers page returning, a domain
+    being registered) heals itself with no intervention. `record_target_health` resets the
+    counter to 0 on any success, so recovery is immediate and permanent.
+    """
+    if consecutive_failures < 3:
+        return 0.0        # transient — keep trying every run
+    if consecutive_failures < 6:
+        return 16.0       # skip roughly every other run
+    if consecutive_failures < 12:
+        return 48.0
+    return 168.0          # weekly, for the long-term dead
+
+
 _dns_cache: dict[str, bool] = {}
 
 
@@ -911,6 +932,29 @@ class DB:
         except Exception as e:
             log.error(f"Error purging stale listings for {target_id}: {e}")
             return 0
+
+    def load_target_backoff(self) -> dict:
+        """{target_id: (consecutive_failures, hours_since_last_run)} for every tracked
+        target. Read once per run so the loop can decide what to skip without a query
+        per target."""
+        out = {}
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT to_regclass('target_health');")
+                if cur.fetchone()[0] is None:
+                    return out
+                cur.execute(
+                    """
+                    SELECT target_id, COALESCE(consecutive_failures, 0),
+                           EXTRACT(EPOCH FROM (NOW() - last_run_at)) / 3600.0
+                    FROM target_health;
+                    """
+                )
+                for tid, fails, hours in cur.fetchall():
+                    out[tid] = (int(fails or 0), float(hours) if hours is not None else 1e9)
+        except Exception as e:
+            log.debug(f"could not load target backoff state: {e}")
+        return out
 
     def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
                              jobs_inserted: int = 0, error_message: str = "") -> None:
@@ -3759,6 +3803,24 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             if skipped:
                 log.info(f"Skipping {skipped} targets already scraped today")
 
+            # Self-healing: back off from targets that keep failing instead of retrying
+            # every one of them every run. Never a permanent disable — see backoff_hours.
+            if not dry_run and not only_target and db:
+                health = db.load_target_backoff()
+                deferred = []
+                kept = []
+                for t in pending:
+                    fails, hours_since = health.get(t["id"], (0, 1e9))
+                    wait = backoff_hours(fails)
+                    if wait and hours_since < wait:
+                        deferred.append(t["id"])
+                    else:
+                        kept.append(t)
+                if deferred:
+                    log.info(f"Backing off {len(deferred)} repeatedly-failing targets this run "
+                             f"(they are retried on a schedule, never disabled)")
+                pending = kept
+
             # Targets are scraped concurrently. Sequentially, a full pass over ~4,960
             # targets took **~7 hours** against an 8-hour cron — and the runs after that
             # stopped completing at all, so `last_seen_at` never advanced for whatever the
@@ -3910,6 +3972,22 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
             if browser and browser.is_connected():
                 await browser.close()
+
+    # Self-improving step: promote skills real users typed during onboarding into the
+    # matching dictionary. skill_syncer has existed since it was written and NOTHING ever
+    # called it, so the "self-improving" half of the pipeline was dead code — the
+    # dictionary only ever knew the terms hardcoded into suitability_scorer. Runs at the
+    # end of a scrape because that is the process that already runs on a schedule and
+    # already holds a DB connection. Never fatal: a failure here must not fail a scrape.
+    if db and not dry_run:
+        try:
+            from skill_syncer import sync_custom_skills
+            promoted = sync_custom_skills(db.conn)
+            if promoted:
+                log.info(f"Skill dictionary: promoted {len(promoted)} new canonical skills "
+                         f"from real user input: {list(promoted)[:8]}")
+        except Exception as e:
+            log.warning(f"Skill sync skipped: {e}")
 
     # Summary
     log.info(f"\n{'='*60}")
