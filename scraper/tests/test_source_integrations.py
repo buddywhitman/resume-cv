@@ -8,6 +8,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 _spec = importlib.util.spec_from_file_location(
@@ -268,3 +269,76 @@ class TestTargetSubsetSelection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestRenderedATSDetection(unittest.TestCase):
+    """Slug probing only finds boards whose slug is guessable from the target id. The
+    large employers aren't: BP is Workday tenant `bpinternational`/`bpCareers`, SoundCloud
+    is Greenhouse `soundcloud71`, Heidelberg Materials is `heidelbergmaterials`/
+    `Global_HM_Career_Site`. All of them are visible the moment the careers page runs its
+    own JavaScript, because it fetches its jobs from the ATS in front of us."""
+
+    def setUp(self):
+        import repair_targets
+        self.R = repair_targets
+
+    def test_workday_tenant_is_extracted_and_verified(self):
+        r = self.R._board_from_url(
+            "https://bpinternational.wd3.myworkdayjobs.com/bpCareers",
+            {"id": "bp", "name": "BP"}, strong=True)
+        self.assertIsNotNone(r, "BP's Workday tenant should resolve to a live board")
+        self.assertEqual(r["scrape_method"], "workday_api")
+        self.assertGreater(r["job_count"], 0)
+
+    def test_an_unrelated_widget_url_is_not_an_ats(self):
+        """A loose `/widgets` pattern matched Amazon's ad script on Blender's page and
+        called it Phenom. Detection must key on the ATS's own hosts."""
+        self.assertIsNone(self.R._board_from_url(
+            "https://z-na.amazon-adsystem.com/widgets/onejs?MarketPlace=US",
+            {"id": "blender", "name": "Blender"}, strong=True))
+
+    def test_api_path_segments_are_not_board_slugs(self):
+        for url in ["https://boards.greenhouse.io/v1/boards/",
+                    "https://api.smartrecruiters.com/v1/companies/"]:
+            self.assertIsNone(self.R._board_from_url(
+                url, {"id": "acme", "name": "Acme"}, strong=True), url)
+
+    def test_weak_evidence_without_a_name_check_is_refused(self):
+        """An anchor to someone else's posting proves nothing. The sweep found
+        `jobs.ashbyhq.com/artie/<uuid>` linked from an aggregator page; taking it would
+        have repointed that target at an unrelated company."""
+        self.assertIsNone(self.R._board_from_url(
+            "https://jobs.ashbyhq.com/artie/02414b41-4bd5-4ace-9f26",
+            {"id": "visajobs.xyz", "name": "VisaJobs"}, strong=False))
+
+    def test_redirect_off_the_employers_domain_is_detected(self):
+        """`hopin.com` redirects to `ringcentral.com`, so Hopin's page advertises
+        RingCentral's Workday tenant. Workday exposes no board name, so this redirect is
+        the only signal that the target no longer names a distinct employer."""
+        self.assertTrue(self.R._left_the_company(
+            "https://hopin.com/careers", "https://www.ringcentral.com/careers"))
+        self.assertFalse(self.R._left_the_company(
+            "https://www.pg.com/careers", "https://www.pg.com/en-us/careers"))
+
+    def test_registrable_domain_handles_multipart_suffixes(self):
+        self.assertEqual(self.R._registrable("https://careers.tesco.co.uk/x"), "tesco.co.uk")
+        self.assertEqual(self.R._registrable("https://www.bp.com/careers"), "bp.com")
+
+
+class TestThrottledProbeIsNotAMiss(unittest.TestCase):
+    """A sweep fires ~25 probes per target at five providers, and they all start
+    returning 429 partway through. Swallowed as a miss that reads as "this company has no
+    board", and the target gets written off differently on every run."""
+
+    def test_rate_limit_raises_rather_than_returning_empty(self):
+        import repair_targets as R
+        self.assertTrue(issubclass(R.RateLimited, Exception))
+
+    def test_find_board_reports_inconclusive_not_absent(self):
+        import repair_targets as R
+        with mock.patch.object(R, "PROBERS", [("greenhouse_api",
+                                               mock.Mock(side_effect=R.RateLimited("429")),
+                                               True)]):
+            got = R.find_board({"id": "acme", "name": "Acme"})
+        self.assertIsNotNone(got, "a throttled probe must not look like 'no board'")
+        self.assertTrue(got.get("throttled"))

@@ -44,6 +44,7 @@ nothing downstream would ever flag it. So:
     python repair_targets.py --status empty --render     # add browser detection (slow)
 """
 import argparse
+import asyncio
 import concurrent.futures as cf
 import json
 import os
@@ -95,10 +96,25 @@ def candidate_slugs(target):
     return uniq
 
 
+class RateLimited(Exception):
+    """The ATS throttled us, so we learned nothing about this slug.
+
+    This has to be distinct from a 404. A sweep over every playwright_html target fires
+    ~5 probes per candidate slug at 5 providers — tens of thousands of requests — and all
+    of them start returning 429 partway through. Swallowed as a miss, that reads as "this
+    company has no board" and the target gets written off, differently on every run.
+    """
+
+
 def jget(url, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8", "replace"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        if e.code in (429, 503):
+            raise RateLimited(f"{e.code} from {url}") from e
+        raise
 
 
 def _gh(slug):
@@ -157,10 +173,14 @@ PROBERS = [
 
 def find_board(target, min_name_score=80):
     want = normalise(target.get("name") or target["id"])
+    throttled = False
     for slug, is_exact in candidate_slugs(target):
         for method, probe, has_name in PROBERS:
             try:
                 res = probe(slug)
+            except RateLimited:
+                throttled = True
+                continue
             except Exception:
                 continue
             if not res:
@@ -175,7 +195,9 @@ def find_board(target, min_name_score=80):
                 continue
             return {"scrape_method": method, "scrape_url": url,
                     "slug": slug, "board_name": board_name, "job_count": count}
-    return None
+    # Inconclusive, not "no board" — say so rather than letting the caller write the
+    # target off on the strength of a throttled probe.
+    return {"throttled": True} if throttled else None
 
 
 # Sources that are deliberately aggregators, not one company's board. Repairing these
@@ -202,6 +224,195 @@ def is_aggregator(target):
             or target["id"] in AGGREGATOR_IDS)
 
 
+# ---------------------------------------------------------------------------
+# Rendered detection
+#
+# Slug probing only finds a board whose slug we can guess from the target id. The large
+# employers don't work that way: BP is Workday tenant `bpinternational` on site
+# `bpCareers`, J&J is `jj`/`JJ`, SoundCloud is Greenhouse `soundcloud71`. None of those
+# are derivable from the id, but every one of them is visible the moment the careers page
+# runs its own JavaScript — the page fetches its jobs from the ATS in front of us.
+#
+# Evidence is ranked, because not all of it means the same thing:
+#
+#   strong  network XHR + iframe src. The page itself is talking to this ATS, so the ATS
+#           is where its jobs live.
+#   weak    anchor hrefs. A single link to someone else's posting proves nothing — the
+#           sample hit `jobs.ashbyhq.com/artie/<uuid>` on an aggregator page and would
+#           have repointed that target at an unrelated company. Only a board *root* URL
+#           counts, and the slug still has to pass the same identity check as everywhere
+#           else in this file.
+#
+# Every detection is verified against the live API before it is written, so a wrong guess
+# costs a request, not a corrupted target.
+# ---------------------------------------------------------------------------
+
+# Detect only what we can actually scrape afterwards. iCIMS shows up regularly (AXA,
+# Latham & Watkins in the sample) but `scraper.py` has no iCIMS scraper, so detecting it
+# would swap one non-working target for another.
+_WORKDAY_RE = re.compile(
+    r"https?://([a-z0-9-]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[A-Z]{2}/)?([A-Za-z0-9_-]+)", re.I)
+_SLUG_BOARD_RES = [
+    ("greenhouse_api", re.compile(r"(?:job-boards|boards|boards-api)\.greenhouse\.io/(?:v1/boards/|embed/job_board(?:/js)?\?for=)?([A-Za-z0-9_-]+)", re.I)),
+    ("lever_api", re.compile(r"(?:jobs|api)\.lever\.co/(?:v0/postings/)?([A-Za-z0-9_-]+)", re.I)),
+    ("ashby_api", re.compile(r"(?:jobs|api)\.ashbyhq\.com/(?:posting-api/job-board/)?([A-Za-z0-9_-]+)", re.I)),
+    ("smartrecruiters_api", re.compile(r"(?:jobs|api|careers)\.smartrecruiters\.com/(?:v1/companies/)?([A-Za-z0-9_-]+)", re.I)),
+    ("workable_api", re.compile(r"apply\.workable\.com/(?:api/v3/accounts/)?([A-Za-z0-9_-]+)", re.I)),
+]
+_PROBER_BY_METHOD = {m: (p, has_name) for m, p, has_name in PROBERS}
+
+
+def _workday_board(tenant, dc, site):
+    """Workday needs tenant+datacentre+site, so it can't go through the slug probers."""
+    url = f"https://{tenant}.{dc}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+    body = json.dumps({"searchText": "", "limit": 20, "offset": 0, "appliedFacets": {}}).encode()
+    req = urllib.request.Request(url, data=body, headers={
+        "User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception:
+        return None
+    n = d.get("total") or len(d.get("jobPostings") or [])
+    if not d.get("jobPostings"):
+        return None
+    return {"scrape_method": "workday_api", "scrape_url": url,
+            "slug": f"{tenant}/{site}", "board_name": None, "job_count": n}
+
+
+def _board_from_url(url, target, strong):
+    """Turn one observed URL into a verified board config, or None."""
+    m = _WORKDAY_RE.search(url)
+    if m:
+        return _workday_board(m.group(1).lower(), m.group(2).lower(), m.group(3))
+    for method, rx in _SLUG_BOARD_RES:
+        m = rx.search(url)
+        if not m:
+            continue
+        slug = m.group(1)
+        # Slugs that are really API path segments, not a board.
+        if slug.lower() in {"v1", "v0", "api", "embed", "boards", "job_board", "posting-api",
+                            "companies", "accounts", "postings", "jobs", "static", "assets"}:
+            continue
+        probe, has_name = _PROBER_BY_METHOD.get(method, (None, False))
+        if not probe:
+            continue
+        try:
+            res = probe(slug)
+        except Exception:
+            continue
+        if not res:
+            continue
+        board_url, board_name, count = res
+        want = normalise(target.get("name") or target["id"])
+        if has_name and board_name and fuzz.ratio(normalise(board_name), want) < 80:
+            continue                      # a real board, but not this company's
+        if not strong and not has_name:
+            # Weak evidence with no name to check against: refuse. This is the
+            # aggregator case — a link to another employer's Ashby posting.
+            continue
+        return {"scrape_method": method, "scrape_url": board_url,
+                "slug": slug, "board_name": board_name, "job_count": count}
+    return None
+
+
+def _registrable(url):
+    """Rough eTLD+1. Good enough to tell `hopin.com` from `ringcentral.com`."""
+    host = urllib.parse.urlparse(url or "").netloc.lower().split(":")[0]
+    host = re.sub(r"^www\.", "", host)
+    parts = host.split(".")
+    if len(parts) < 2:
+        return host
+    # Handle co.uk / com.au / co.in style suffixes.
+    if len(parts) >= 3 and parts[-2] in {"co", "com", "org", "net", "gov", "ac"}:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def _left_the_company(configured, landed):
+    """True when the careers page redirected off the employer's own domain entirely."""
+    if not landed:
+        return False
+    a, b = _registrable(configured), _registrable(landed)
+    return bool(a and b and a != b)
+
+
+async def _sniff_one(browser, target, timeout_ms=22000):
+    """Load a careers page and report the ATS it fetches its jobs from."""
+    url = target.get("scrape_url") or target.get("careers_url")
+    if not url:
+        return None
+    ctx = await browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 800},
+                                    locale="en-US")
+    page = await ctx.new_page()
+    observed = []
+    page.on("request", lambda r: observed.append(r.url))
+    try:
+        try:
+            from playwright_stealth import Stealth
+            await Stealth().apply_stealth_async(page)
+        except Exception:
+            pass
+        try:
+            await page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        except Exception:
+            return None
+        await page.wait_for_timeout(3500)
+
+        # Where we actually ended up. `hopin.com` redirects to `ringcentral.com` (the
+        # company was acquired), so its page advertises RingCentral's Workday tenant and
+        # the sweep would have filed RingCentral's 72 roles under the company name
+        # "Hopin". Workday exposes no board name, so the fuzzy identity check used
+        # elsewhere in this file has nothing to compare against — the redirect is the
+        # only signal that the target no longer names a distinct employer.
+        landed = page.url
+
+        strong = list(observed) + [f.url for f in page.frames if f.url]
+        for u in strong:
+            found = _board_from_url(u, target, strong=True)
+            if found:
+                found["landed_on"] = landed
+                found["redirected"] = _left_the_company(url, landed)
+                return found
+        try:
+            anchors = await page.evaluate(
+                "()=>Array.from(document.querySelectorAll('a[href]')).map(a=>a.href)")
+        except Exception:
+            anchors = []
+        for u in anchors:
+            found = _board_from_url(u, target, strong=False)
+            if found:
+                found["landed_on"] = landed
+                found["redirected"] = _left_the_company(url, landed)
+                return found
+        return None
+    finally:
+        await ctx.close()
+
+
+async def _render_detect(targets, concurrency=5):
+    from playwright.async_api import async_playwright
+    out = {}
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(headless=True)
+        sem = asyncio.Semaphore(concurrency)
+
+        async def one(t):
+            async with sem:
+                try:
+                    r = await asyncio.wait_for(_sniff_one(browser, t), timeout=90)
+                except Exception:
+                    r = None
+            if r:
+                out[t["id"]] = r
+                print(f"   {t['id']:26} -> {r['scrape_method']:20} "
+                      f"slug={r['slug']} jobs={r['job_count']}", flush=True)
+
+        await asyncio.gather(*(one(t) for t in targets))
+        await browser.close()
+    return out
+
+
 def load_broken(statuses):
     with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
         with conn.cursor() as cur:
@@ -214,14 +425,34 @@ def load_broken(statuses):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--status", default="empty,error")
+    ap.add_argument("--method", default="",
+                    help="select targets by scrape_method straight from targets.json "
+                         "instead of by target_health status. Use this to sweep every "
+                         "playwright_html target: it needs no DB, which also avoids "
+                         "pointing a repair run at a dev database that only knows about "
+                         "a fraction of the targets production actually scrapes.")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--render", action="store_true",
+                    help="also load each page in Chromium and detect the ATS it fetches "
+                         "jobs from (slow, but finds boards no slug guess can)")
+    ap.add_argument("--render-only", action="store_true",
+                    help="skip slug probing and go straight to rendered detection")
+    ap.add_argument("--render-concurrency", type=int, default=5)
+    ap.add_argument("--allow-redirected", action="store_true",
+                    help="accept boards found on a careers page that redirected to a "
+                         "different company's domain (acquisitions). Off by default: the "
+                         "acquirer's roles would be filed under the acquired name.")
     args = ap.parse_args()
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in targets}
-    broken_ids = load_broken([s.strip() for s in args.status.split(",")])
+    if args.method:
+        wanted = {m.strip() for m in args.method.split(",")}
+        broken_ids = {t["id"] for t in targets if t.get("scrape_method") in wanted}
+    else:
+        broken_ids = load_broken([s.strip() for s in args.status.split(",")])
     broken = [by_id[i] for i in broken_ids if i in by_id and not is_aggregator(by_id[i])]
     skipped_agg = sum(1 for i in broken_ids if i in by_id and is_aggregator(by_id[i]))
     if skipped_agg:
@@ -231,12 +462,45 @@ def main():
         broken = broken[:args.limit]
     print(f"broken targets to attempt repair on: {len(broken)}")
 
-    with cf.ThreadPoolExecutor(args.workers) as ex:
-        results = list(ex.map(lambda t: (t, find_board(t)), broken))
+    if args.render_only:
+        # Slug probing already ran in an earlier pass, and re-running it across every
+        # playwright_html target means ~25 probes each against five providers — tens of
+        # thousands of requests that throttle all of them and teach us nothing new.
+        results = [(t, None) for t in broken]
+    else:
+        with cf.ThreadPoolExecutor(args.workers) as ex:
+            results = list(ex.map(lambda t: (t, find_board(t)), broken))
 
-    repairs = [(t, r) for t, r in results if r]
+    throttled = [t for t, r in results if r and r.get("throttled")]
+    repairs = [(t, r) for t, r in results if r and not r.get("throttled")]
+    if throttled:
+        print(f"inconclusive (ATS throttled the probe, NOT proof of no board): "
+              f"{len(throttled)} — re-run these later")
+
+    if args.render or args.render_only:
+        # Only the ones slug probing could not place — rendering is ~5s a page.
+        placed = {t["id"] for t, _ in repairs}
+        todo = [t for t, r in results if not r or r.get("throttled")]
+        print(f"\nrendering {len(todo)} targets slug probing could not place...", flush=True)
+        found = asyncio.run(_render_detect(todo, args.render_concurrency))
+        moved = {i: r for i, r in found.items() if r.get("redirected")}
+        if moved and not args.allow_redirected:
+            # The careers page redirected off this employer's domain, so the board it
+            # advertises belongs to whoever absorbed them. Writing it would file the
+            # acquirer's roles under the acquired company's name — a wrong-company
+            # attribution nothing downstream would flag. Report, don't apply.
+            print(f"\nheld back {len(moved)} target(s) whose careers page redirects to "
+                  f"another company (likely acquired — pass --allow-redirected to take "
+                  f"them anyway):")
+            for i, r in moved.items():
+                print(f"   {i:26} -> {r['scrape_method']} slug={r['slug']} "
+                      f"(landed on {_registrable(r.get('landed_on'))})")
+            found = {i: r for i, r in found.items() if not r.get("redirected")}
+        repairs += [(by_id[i], r) for i, r in found.items() if i not in placed]
+        print(f"rendered detection added {len(found)}")
+
     print(f"repaired (real ATS board found and identity-checked): {len(repairs)}")
-    print(f"still broken: {len(results) - len(repairs)}")
+    print(f"still broken: {len(results) - len(repairs) - len(throttled)}")
     print("\nby ATS:", dict(Counter(r["scrape_method"] for _, r in repairs)))
     print("\nexamples:")
     for t, r in repairs[:20]:
