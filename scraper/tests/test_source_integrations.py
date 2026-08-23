@@ -560,3 +560,26 @@ class TestDarwinboxScraper(unittest.TestCase):
         import inspect
         src = inspect.getsource(S.scrape_target)
         self.assertIn('"darwinbox_api": darwinbox_scraper', src)
+
+
+class TestPhenomSurvivesThrottling(unittest.TestCase):
+    """Phenom tenants share infrastructure, so several of our targets hitting it at once
+    get throttled. The scraper gave up on the first 429 *and* discarded everything already
+    fetched, so a target's yield depended on who else happened to be running: STERIS
+    returned 611 roles alone and 4 alongside its peers, Cigna 555 and 1.
+
+    Same partial-results mistake already fixed for SmartRecruiters and Oracle.
+    """
+
+    def test_a_throttled_page_is_retried_with_backoff(self):
+        import inspect
+        src = inspect.getsource(S.PhenomPeopleScraper.scrape)
+        self.assertIn("for attempt in range(", src)
+        self.assertIn("2 ** attempt", src)
+
+    def test_a_late_page_failure_keeps_what_was_fetched(self):
+        """Only a first-page failure is a failed scrape; discarding several hundred
+        already-fetched roles because page nine was throttled is strictly worse."""
+        import inspect
+        src = inspect.getsource(S.PhenomPeopleScraper.scrape)
+        self.assertIn("if offset == 0:", src)

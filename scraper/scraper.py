@@ -2132,17 +2132,37 @@ class PhenomPeopleScraper:
                 "ddoKey": "refineSearch"
             }
 
-            try:
-                r = await self.client.post(scrape_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
-                if r.status_code in (403, 429):
-                    log.warning(f"[phenom:{target['id']}] rate limited/forbidden ({r.status_code}) on {scrape_url}")
-                    api_failed = True
+            # Phenom tenants share infrastructure, so several of our targets hitting it at
+            # once get throttled — STERIS returns 611 roles alone and 4 alongside its
+            # peers. Backing off recovers it; giving up on the first 429 does not.
+            res_json = None
+            for attempt in range(4):
+                try:
+                    r = await self.client.post(scrape_url, json=payload, headers=headers,
+                                               timeout=REQUEST_TIMEOUT)
+                    if r.status_code in (403, 429):
+                        if attempt < 3:
+                            await asyncio.sleep(2 ** attempt)
+                            continue
+                        log.warning(f"[phenom:{target['id']}] rate limited/forbidden "
+                                    f"({r.status_code}) on {scrape_url} after {attempt + 1} tries")
+                        break
+                    r.raise_for_status()
+                    res_json = r.json()
                     break
-                r.raise_for_status()
-                res_json = r.json()
-            except Exception as e:
-                log.warning(f"[phenom:{target['id']}] request failed: {e}")
-                api_failed = True
+                except Exception as e:
+                    if attempt < 3:
+                        await asyncio.sleep(2 ** attempt)
+                        continue
+                    log.warning(f"[phenom:{target['id']}] request failed: {e}")
+                    break
+
+            if res_json is None:
+                # Only a failure on the *first* page is a failed scrape. Throwing away
+                # several hundred roles already fetched because page nine was throttled
+                # is strictly worse than returning them.
+                if offset == 0:
+                    api_failed = True
                 break
 
             refine_search = res_json.get("refineSearch", {})
