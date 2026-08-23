@@ -1447,17 +1447,34 @@ class SmartRecruitersScraper:
         if not company_id:
             company_id = target["id"]
 
-        url = f"https://api.smartrecruiters.com/v1/companies/{company_id}/postings"
-        try:
-            r = await self.client.get(url, timeout=REQUEST_TIMEOUT)
-            r.raise_for_status()
-            data = r.json()
-        except Exception as e:
-            log.warning(f"[smartrecruiters:{company_id}] fetch error: {e}")
-            return None
+        # SmartRecruiters caps a page at 100 and this never paginated, so every large
+        # employer was silently truncated at exactly 100 roles: ServiceNow 539 -> 100,
+        # Arista 225 -> 100, Sodexo 136 -> 100. The tell was that *every* SR target
+        # returned precisely 100 while Greenhouse targets returned their true counts.
+        base = f"https://api.smartrecruiters.com/v1/companies/{company_id}/postings"
+        content = []
+        offset, page = 0, 100
+        while len(content) < MAX_JOBS_PER_TARGET:
+            try:
+                r = await self.client.get(f"{base}?limit={page}&offset={offset}",
+                                          timeout=REQUEST_TIMEOUT)
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                log.warning(f"[smartrecruiters:{company_id}] fetch error: {e}")
+                if offset == 0:
+                    return None          # nothing fetched at all — a real failure
+                break                    # partial page failed; keep what we already have
+            batch = data.get("content") or []
+            content.extend(batch)
+            total = data.get("totalFound")
+            if len(batch) < page or (total is not None and len(content) >= total):
+                break
+            offset += page
+            await asyncio.sleep(0.3)
 
         jobs = []
-        for j in data.get("content", []):
+        for j in content:
             title = j.get("name", "")
             loc_data = j.get("location", {})
             location = loc_data.get("fullLocation", loc_data.get("city", ""))

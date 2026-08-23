@@ -140,6 +140,71 @@ class TestDescriptionsReachTheTagger(unittest.TestCase):
         self.assertTrue(rich.tech_stack)
 
 
+class TestSmartRecruitersPagination(unittest.TestCase):
+    """SmartRecruiters caps a page at 100 and the scraper never paginated, so every large
+    employer was silently truncated at exactly 100 roles — ServiceNow 539 -> 100, Arista
+    225 -> 100, Sodexo 136 -> 100. The tell was that *every* SR target returned precisely
+    100 while Greenhouse targets returned their true counts."""
+
+    def test_scraper_paginates_with_limit_and_offset(self):
+        import inspect
+        src = inspect.getsource(S.SmartRecruitersScraper)
+        self.assertIn("offset", src, "must page through results, not take the first page")
+        self.assertIn("limit=", src)
+
+    def test_pagination_is_bounded(self):
+        """A tenant with tens of thousands of roles must not monopolise a run."""
+        import inspect
+        src = inspect.getsource(S.SmartRecruitersScraper)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_a_mid_pagination_failure_keeps_what_was_fetched(self):
+        """Discarding 400 already-fetched roles because page 5 timed out would be worse
+        than returning them; only a failure on the *first* page is a real failure."""
+        import inspect
+        src = inspect.getsource(S.SmartRecruitersScraper)
+        self.assertIn("if offset == 0:", src)
+
+
+class TestAggregatorsAreNotRepaired(unittest.TestCase):
+    """Aggregator targets feed jobs from many employers. "Repairing" one to its own
+    company board swaps thousands of jobs for that aggregator's own hiring — Remotive
+    probed to its own 2-opening SmartRecruiters page, AngelList to Wellfound's 23-job
+    Lever board. The identity check cannot catch this: the company name genuinely matches,
+    the target just isn't meant to be a company board."""
+
+    def test_aggregator_methods_and_ids_are_excluded(self):
+        import repair_targets as R
+        for method in ("remotive_api", "remoteok_api", "weworkremotely_api", "reddit_api"):
+            self.assertTrue(R.is_aggregator({"id": "x", "scrape_method": method}), method)
+        for tid in ("remotive", "angellist", "ripplematch", "working-nomads"):
+            self.assertTrue(R.is_aggregator({"id": tid, "scrape_method": "playwright_html"}), tid)
+
+    def test_ordinary_company_targets_are_still_repairable(self):
+        import repair_targets as R
+        self.assertFalse(R.is_aggregator({"id": "servicenow", "scrape_method": "playwright_html"}))
+
+
+class TestRepairIdentityVerification(unittest.TestCase):
+    """Short generic ATS slugs belong to whoever registered them first. Naive first-token
+    matching mapped atlas-copco (50k-staff industrial) onto a startup hiring a "Founding
+    Applied AI Engineer", and eon/icon-plc/sona-blw likewise. Those jobs would appear under
+    the wrong employer, with working apply links, and nothing downstream would flag it."""
+
+    def test_bare_first_token_is_never_a_candidate(self):
+        import repair_targets as R
+        slugs = [s for s, _ in R.candidate_slugs({"id": "atlas-copco", "name": "Atlas Copco"})]
+        self.assertNotIn("atlas", slugs)
+        self.assertIn("atlas-copco", slugs)
+
+    def test_region_and_legal_suffixes_are_strippable_but_unverified(self):
+        import repair_targets as R
+        cands = dict(R.candidate_slugs({"id": "abb-india", "name": "ABB India"}))
+        self.assertIn("abb", cands)
+        self.assertFalse(cands["abb"], "a suffix-stripped slug must be flagged as a guess")
+        self.assertTrue(cands["abb-india"], "the id itself is exact")
+
+
 class TestTransientConnectionResilience(unittest.TestCase):
     """Every scraper gives up on a target the moment a request raises, so one flaky
     TCP/TLS handshake costs that employer's whole catalogue for the run. Measured against

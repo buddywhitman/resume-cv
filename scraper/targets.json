@@ -409,9 +409,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://alarm.com.com",
-    "scrape_url": "https://alarm.com.com",
-    "scrape_method": "playwright_html",
-    "relax_location": true
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/alarmcom/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "relax_location": true,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "aleutian",
@@ -457,9 +458,10 @@
     ],
     "ats": "greenhouse",
     "careers_url": "https://boards.greenhouse.io/allegro",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/allegro/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "allegro"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/allegro/postings",
+    "scrape_method": "smartrecruiters_api",
+    "greenhouse_id": "allegro",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "alliancebernstein",
@@ -2989,9 +2991,10 @@
     ],
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/continentalindia",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/continentalindia/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/continental/postings",
     "scrape_method": "smartrecruiters_api",
-    "smartrecruiters_id": "continentalindia"
+    "smartrecruiters_id": "continentalindia",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cord",
@@ -3736,12 +3739,13 @@
     "id": "dozee",
     "name": "Dozee",
     "careers_url": "https://www.dozee.health/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.dozee.health/careers",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/dozee?mode=json",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "dp-world",
@@ -4131,23 +4135,25 @@
     "id": "elsevier",
     "name": "Elsevier",
     "careers_url": "https://www.elsevier.com/about/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.elsevier.com/about/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/elsevier/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ema",
     "name": "Ema",
     "careers_url": "https://ema.co/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://ema.co/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ema",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "embraer",
@@ -4201,12 +4207,13 @@
     "id": "epic-games",
     "name": "Epic Games",
     "careers_url": "https://www.epicgames.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.epicgames.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/epicgames/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "erasmus",
@@ -4279,12 +4286,13 @@
     "id": "esri",
     "name": "Esri",
     "careers_url": "https://www.esri.com/en-us/about/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.esri.com/en-us/about/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/esri/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "esri_india",
@@ -4719,9 +4727,10 @@
     ],
     "ats": "lever",
     "careers_url": "https://jobs.lever.co/freshworks",
-    "scrape_url": "https://api.lever.co/v0/postings/freshworks?mode=json",
-    "scrape_method": "lever_api",
-    "lever_slug": "freshworks"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings",
+    "scrape_method": "smartrecruiters_api",
+    "lever_slug": "freshworks",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ft",
@@ -4804,12 +4813,13 @@
     "id": "gamma",
     "name": "Gamma",
     "careers_url": "https://gamma.app/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://gamma.app/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/gamma",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gan",
@@ -5102,12 +5112,13 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.gravitonresearch.com/careers",
-    "scrape_url": "https://www.gravitonresearch.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gravitonresearchcapital/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "India-based prop shop. Page is sparse HTML. Also check LinkedIn jobs page. Direct email to founders more effective than portal. Scrape to detect any new postings."
+    "notes": "India-based prop shop. Page is sparse HTML. Also check LinkedIn jobs page. Direct email to founders more effective than portal. Scrape to detect any new postings.",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "green-hills-software",
@@ -5310,8 +5321,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://hackerrank.com",
-    "scrape_url": "https://hackerrank.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/hackerrank/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "hal",
@@ -6029,8 +6041,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://infracloud.io/careers",
-    "scrape_url": "https://infracloud.io/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/infracloud/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "inmobi",
@@ -6221,10 +6234,11 @@
     ],
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/isar-aerospace",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/isar-aerospace/postings",
-    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/isaraerospace/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "smartrecruiters_id": "isar-aerospace",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "isec",
@@ -6364,12 +6378,13 @@
     "id": "jetbrains",
     "name": "JetBrains",
     "careers_url": "https://www.jetbrains.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.jetbrains.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/jetbrains/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "jhu",
@@ -6684,12 +6699,13 @@
     "id": "kong",
     "name": "Kong",
     "careers_url": "https://konghq.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://konghq.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kong",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "kotak",
@@ -6963,12 +6979,13 @@
     "id": "link",
     "name": "Link",
     "careers_url": "https://link.co/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://link.co/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/link/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "linkedin",
@@ -7208,12 +7225,13 @@
     "id": "make",
     "name": "Make",
     "careers_url": "https://www.make.com/en/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.make.com/en/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/make/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "makemytrip",
@@ -7463,8 +7481,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://media-net.com",
-    "scrape_url": "https://media-net.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/medianet/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "mediatek",
@@ -7500,12 +7519,13 @@
     "id": "medium",
     "name": "Medium",
     "careers_url": "https://medium.com/jobs",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://medium.com/jobs",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/medium/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "meesho",
@@ -7562,12 +7582,13 @@
     "id": "mercor",
     "name": "Mercor",
     "careers_url": "https://mercor.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://mercor.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mercor",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "meta",
@@ -7614,8 +7635,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://microchip.io/careers",
-    "scrape_url": "https://microchip.io/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/microchip/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "micron",
@@ -7770,12 +7792,13 @@
     "id": "miro",
     "name": "Miro",
     "careers_url": "https://miro.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://miro.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/miro",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "mistral",
@@ -8094,12 +8117,13 @@
     "id": "n8n",
     "name": "n8n",
     "careers_url": "https://n8n.io/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://n8n.io/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/n8n",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "nal",
@@ -8730,8 +8754,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://offerzen.com",
-    "scrape_url": "https://offerzen.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/offerzen/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "oho-uk",
@@ -8852,12 +8877,13 @@
     "id": "openrouter",
     "name": "OpenRouter",
     "careers_url": "https://openrouter.ai/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://openrouter.ai/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/openrouter",
     "category": "ai",
     "track": [
       "ai"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "optimus-prime",
@@ -9132,12 +9158,13 @@
     "id": "perplexity",
     "name": "Perplexity",
     "careers_url": "https://www.perplexity.ai/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.perplexity.ai/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/perplexity",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pesto",
@@ -9253,9 +9280,10 @@
     ],
     "ats": "lever",
     "careers_url": "https://jobs.lever.co/plaid",
-    "scrape_url": "https://api.lever.co/v0/postings/plaid?mode=json",
-    "scrape_method": "lever_api",
-    "lever_slug": "plaid"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/plaid",
+    "scrape_method": "ashby_api",
+    "lever_slug": "plaid",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "plivo",
@@ -9630,8 +9658,9 @@
     "ats": "phenom",
     "careers_url": "https://boards.greenhouse.io/qualtrics",
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/qualtrics/jobs?content=true",
-    "scrape_method": "phenom_api",
-    "greenhouse_id": "qualtrics"
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "qualtrics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "quantbox",
@@ -9765,12 +9794,13 @@
     "id": "railway",
     "name": "Railway",
     "careers_url": "https://railway.app/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://railway.app/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/railway",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "raine",
@@ -9907,8 +9937,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://red-bull.ai/careers",
-    "scrape_url": "https://red-bull.ai/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/redbull/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "redbus",
@@ -10015,12 +10046,13 @@
     "id": "redis",
     "name": "Redis",
     "careers_url": "https://redis.io/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://redis.io/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/redis",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "redrob",
@@ -10185,12 +10217,13 @@
     "id": "render",
     "name": "Render",
     "careers_url": "https://render.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://render.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/render",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "renesas",
@@ -10229,12 +10262,13 @@
     "id": "resend",
     "name": "Resend",
     "careers_url": "https://resend.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://resend.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/resend",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "retool",
@@ -10414,12 +10448,13 @@
     "id": "rockstar-games",
     "name": "Rockstar Games",
     "careers_url": "https://www.rockstargames.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.rockstargames.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/rockstargames/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rokt",
@@ -10535,8 +10570,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://runway.com",
-    "scrape_url": "https://runway.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/runway",
+    "scrape_method": "ashby_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rupeek",
@@ -10621,8 +10657,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://sandisk.com/careers",
-    "scrape_url": "https://sandisk.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/sandisk/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sanofi",
@@ -10783,8 +10820,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.secondtalent.com",
-    "scrape_url": "https://www.secondtalent.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/secondtalent/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "seeed",
@@ -10859,8 +10897,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://servicenow.com",
-    "scrape_url": "https://servicenow.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/servicenow/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sharechat",
@@ -11081,12 +11120,13 @@
     ],
     "ats": "workday",
     "careers_url": "https://snowflake.wd1.myworkdayjobs.com/snowflake",
-    "scrape_url": "https://snowflake.wd1.myworkdayjobs.com/snowflake",
-    "scrape_method": "workday_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/snowflake",
+    "scrape_method": "ashby_api",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Core DB, infra. High bar. Filter India + intern + software/data/infra."
+    "notes": "Core DB, infra. High bar. Filter India + intern + software/data/infra.",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "societe-generale",
@@ -11109,8 +11149,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://sodexo.com",
-    "scrape_url": "https://sodexo.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/sodexo/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "solomon",
@@ -11537,8 +11578,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://swiggy.com/careers",
-    "scrape_url": "https://swiggy.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/swiggy/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "swiss-mile",
@@ -11810,9 +11852,10 @@
     ],
     "ats": "greenhouse",
     "careers_url": "https://boards.greenhouse.io/tekion",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/tekion/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "tekion"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/tekion",
+    "scrape_method": "ashby_api",
+    "greenhouse_id": "tekion",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "temporal",
@@ -11902,8 +11945,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://thales.com/careers",
-    "scrape_url": "https://thales.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/thales/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "the-browser-company",
@@ -11925,10 +11969,11 @@
     ],
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/theexplorationcompany",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/theexplorationcompany/postings",
-    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/the-exploration-company",
+    "scrape_method": "ashby_api",
     "smartrecruiters_id": "theexplorationcompany",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "the-home-depot",
@@ -12061,8 +12106,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://toptal.com",
-    "scrape_url": "https://toptal.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.lever.co/v0/postings/toptal?mode=json",
+    "scrape_method": "lever_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "toradex",
@@ -12214,12 +12260,13 @@
     "id": "trivago",
     "name": "Trivago",
     "careers_url": "https://company.trivago.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://company.trivago.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/trivago/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "true-sparrow",
@@ -12237,12 +12284,13 @@
     "id": "truecaller",
     "name": "Truecaller",
     "careers_url": "https://www.truecaller.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.truecaller.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/truecaller/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "truist",
@@ -12431,8 +12479,9 @@
     ],
     "ats": "oracle",
     "careers_url": "https://jobs.uber.com/en/jobs/?q=intern&location=India",
-    "scrape_url": "https://jobs.uber.com/en/jobs/?q=intern&location=India",
-    "scrape_method": "oracle_api"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/uber/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "uber_india",
@@ -12516,12 +12565,13 @@
     "id": "udemy",
     "name": "Udemy",
     "careers_url": "https://about.udemy.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://about.udemy.com/careers",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/udemy/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "uipath",
@@ -12573,8 +12623,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://unacademy.com/careers",
-    "scrape_url": "https://unacademy.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/unacademy/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "unilever",
@@ -12685,8 +12736,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://upwork.com",
-    "scrape_url": "https://upwork.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/upwork/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "urban",
@@ -12753,12 +12805,13 @@
     "id": "vapi",
     "name": "Vapi",
     "careers_url": "https://vapi.ai/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://vapi.ai/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vapi",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "vatic",
@@ -12823,10 +12876,11 @@
     ],
     "ats": "ashby",
     "careers_url": "https://vercel.com/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vercel",
-    "scrape_method": "ashby_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vercel/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "india_offices": [],
-    "notes": "Edge infra, Next.js, remote-friendly. Your edge worker + CDN work is a fit."
+    "notes": "Edge infra, Next.js, remote-friendly. Your edge worker + CDN work is a fit.",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "verily",
@@ -12901,10 +12955,11 @@
     ],
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/verticalaerospace",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/verticalaerospace/postings",
-    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vertical-aerospace",
+    "scrape_method": "ashby_api",
     "smartrecruiters_id": "verticalaerospace",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "very-llc",
@@ -13012,8 +13067,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://vivint.com",
-    "scrape_url": "https://vivint.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/vivint/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "vizajobs",
@@ -13087,9 +13143,10 @@
     ],
     "ats": "lever",
     "careers_url": "https://jobs.lever.co/voleon",
-    "scrape_url": "https://api.lever.co/v0/postings/voleon?mode=json",
-    "scrape_method": "lever_api",
-    "lever_slug": "voleon"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/voleon",
+    "scrape_method": "ashby_api",
+    "lever_slug": "voleon",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "volocopter",
@@ -13229,8 +13286,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://wayfair.com",
-    "scrape_url": "https://wayfair.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/wayfair/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "waymo",
@@ -13579,12 +13637,13 @@
     "id": "zapier",
     "name": "Zapier",
     "careers_url": "https://zapier.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://zapier.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/zapier",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zeekr",
@@ -13762,9 +13821,10 @@
     ],
     "ats": "ashby",
     "careers_url": "https://jobs.ashbyhq.com/point72",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/point72",
-    "scrape_method": "ashby_api",
-    "ashby_id": "point72"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/point72/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "ashby_id": "point72",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "balyasny",
@@ -13788,8 +13848,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.oliverwyman.com/careers",
-    "scrape_url": "https://www.oliverwyman.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.lever.co/v0/postings/oliverwyman?mode=json",
+    "scrape_method": "lever_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pfizer",
@@ -13863,8 +13924,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cliffordchance.com/careers",
-    "scrape_url": "https://www.cliffordchance.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/cliffordchance/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "linklaters",
@@ -13971,9 +14033,10 @@
       "consulting"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "smartrecruiters_api",
     "careers_url": "https://www.rolandberger.com/careers",
-    "scrape_url": "https://www.rolandberger.com/careers"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/rolandberger/postings",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "kearney",
@@ -14043,9 +14106,10 @@
       "life_sciences"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "smartrecruiters_api",
     "careers_url": "https://www.abbvie.com/careers",
-    "scrape_url": "https://www.abbvie.com/careers"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/abbvie/postings",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "thermofisher",
@@ -14127,9 +14191,10 @@
       "design_media"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "greenhouse_api",
     "careers_url": "https://www.wpp.com/careers",
-    "scrape_url": "https://www.wpp.com/careers"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/wpp/jobs?content=true",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "publicis",
@@ -14151,9 +14216,10 @@
       "design_media"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "smartrecruiters_api",
     "careers_url": "https://www.omnicom.com/careers",
-    "scrape_url": "https://www.omnicom.com/careers"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/omnicomgroup/postings",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ogilvy",
@@ -14163,9 +14229,10 @@
       "design_media"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "greenhouse_api",
     "careers_url": "https://www.ogilvy.com/careers",
-    "scrape_url": "https://www.ogilvy.com/careers"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ogilvy/jobs?content=true",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "disney",
@@ -14211,9 +14278,10 @@
       "business"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "smartrecruiters_api",
     "careers_url": "https://www.loreal.com/careers",
-    "scrape_url": "https://www.loreal.com/careers"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/loral/postings",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pepsico",
@@ -14247,9 +14315,10 @@
       "business"
     ],
     "ats": "custom",
-    "scrape_method": "playwright_html",
+    "scrape_method": "smartrecruiters_api",
     "careers_url": "https://www.lvmh.com/careers",
-    "scrape_url": "https://www.lvmh.com/careers"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/lvmh/postings",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "fedex",
@@ -15763,9 +15832,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.experian.com/careers",
-    "scrape_url": "https://www.experian.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/experian/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "uk",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ashtead-group",
@@ -15971,9 +16041,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.grab.com/careers",
-    "scrape_url": "https://www.grab.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "sg"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/grab/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "sg",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "wilmar-international",
@@ -16049,9 +16120,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.flex.com/careers",
-    "scrape_url": "https://www.flex.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "sg"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/flex/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "sg",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "razer",
@@ -16309,9 +16381,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.adyen.com/careers",
-    "scrape_url": "https://www.adyen.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "eu"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/adyen/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "eu",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "heineken",
@@ -16413,9 +16486,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.arista-networks.com/careers",
-    "scrape_url": "https://www.arista-networks.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aristanetworks/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zoom-video-communications",
@@ -16465,9 +16539,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.gitlab.com/careers",
-    "scrape_url": "https://www.gitlab.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gitlab/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "hashicorp",
@@ -16504,9 +16579,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.toast.com/careers",
-    "scrape_url": "https://www.toast.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/toast/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "elastic",
@@ -16517,9 +16593,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.elastic.com/careers",
-    "scrape_url": "https://www.elastic.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/elastic/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "western-digital",
@@ -16530,9 +16607,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.westerndigital.com/careers",
-    "scrape_url": "https://www.westerndigital.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/westerndigital/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "seagate-technology",
@@ -16829,9 +16907,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.raytheon-technologies.com/careers",
-    "scrape_url": "https://www.raytheon-technologies.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_tech_and_defense"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/raytheontechnologies/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "us_tech_and_defense",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "northrop-grumman",
@@ -17648,9 +17727,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.resmed.com/careers",
-    "scrape_url": "https://www.resmed.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/resmed/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "align-technology",
@@ -18090,9 +18170,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.kenvue.com/careers",
-    "scrape_url": "https://www.kenvue.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_fmcG_retail_consumer"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/kenvue/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "us_fmcG_retail_consumer",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lululemon-athletica",
@@ -18870,9 +18951,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.freshworksindia.com/careers",
-    "scrape_url": "https://www.freshworksindia.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_conglomerates_nifty"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/freshworks/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "india_conglomerates_nifty",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zoho-corporation",
@@ -18987,9 +19069,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.natcopharma.com/careers",
-    "scrape_url": "https://www.natcopharma.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "india_pharma_manufacturing"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/natcopharma/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "india_pharma_manufacturing",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "laurus-labs",
@@ -19403,9 +19486,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.autotradergroup.com/careers",
-    "scrape_url": "https://www.autotradergroup.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/autotrader/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rightmove",
@@ -19429,9 +19513,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.ocadogroup.com/careers",
-    "scrape_url": "https://www.ocadogroup.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ocadogroup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "wise",
@@ -19442,9 +19527,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.wise.com/careers",
-    "scrape_url": "https://www.wise.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/wise/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "revolut",
@@ -19468,9 +19554,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.monzo.com/careers",
-    "scrape_url": "https://www.monzo.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/monzo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "starling-bank",
@@ -19494,9 +19581,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.deliveroo.com/careers",
-    "scrape_url": "https://www.deliveroo.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "uk_ireland"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deliveroo",
+    "scrape_method": "ashby_api",
+    "region": "uk_ireland",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "darktrace",
@@ -19702,9 +19790,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.continental-ag.com/careers",
-    "scrape_url": "https://www.continental-ag.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/continentalag/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "eon",
@@ -19715,9 +19804,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.eon.com/careers",
-    "scrape_url": "https://www.eon.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/eon",
+    "scrape_method": "ashby_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rwe",
@@ -20014,9 +20104,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.delivery-hero.com/careers",
-    "scrape_url": "https://www.delivery-hero.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/deliveryhero/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zalando",
@@ -20040,9 +20131,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.hellofresh.com/careers",
-    "scrape_url": "https://www.hellofresh.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hellofresh/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "n26",
@@ -20053,9 +20145,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.n26.com/careers",
-    "scrape_url": "https://www.n26.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/n26/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "germany_austria",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "personio",
@@ -20183,9 +20276,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.essilorluxottica.com/careers",
-    "scrape_url": "https://www.essilorluxottica.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "france_benelux"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/essilorluxottica/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "france_benelux",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "danone",
@@ -20248,9 +20342,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.saint-gobain.com/careers",
-    "scrape_url": "https://www.saint-gobain.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "france_benelux"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/saintgobain/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "france_benelux",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "credit-agricole",
@@ -20443,9 +20538,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.universal-music-group.com/careers",
-    "scrape_url": "https://www.universal-music-group.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "france_benelux"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/universalmusicgroup/postings",
+    "scrape_method": "smartrecruiters_api",
+    "region": "france_benelux",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "arcelormittal",
@@ -21041,9 +21137,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.nintendo.com/careers",
-    "scrape_url": "https://www.nintendo.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "singapore_apac"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nintendo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "singapore_apac",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "softbank-group",
@@ -21249,9 +21346,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.xero.com/careers",
-    "scrape_url": "https://www.xero.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "singapore_apac"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/xero",
+    "scrape_method": "ashby_api",
+    "region": "singapore_apac",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "chroma",
@@ -21275,9 +21373,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.weaviate.com/careers",
-    "scrape_url": "https://www.weaviate.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/weaviate",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "llamaindex",
@@ -21288,9 +21387,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.llamaindex.com/careers",
-    "scrape_url": "https://www.llamaindex.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/llamaindex",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "modal",
@@ -21301,9 +21401,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.modal.com/careers",
-    "scrape_url": "https://www.modal.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/modal",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "perplexity-ai",
@@ -21327,9 +21428,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.together-ai.com/careers",
-    "scrape_url": "https://www.together-ai.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/togetherai/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cerebras",
@@ -21340,9 +21442,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cerebras.com/careers",
-    "scrape_url": "https://www.cerebras.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cerebras",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "etched",
@@ -21353,9 +21456,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.etched.com/careers",
-    "scrape_url": "https://www.etched.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/etched",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "harvey-ai",
@@ -21392,9 +21496,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cresta.com/careers",
-    "scrape_url": "https://www.cresta.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/cresta/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sierra-ai",
@@ -21431,9 +21536,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.poolside.com/careers",
-    "scrape_url": "https://www.poolside.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/poolside",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "mistral-ai",
@@ -21457,9 +21563,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.aleph-alpha.com/careers",
-    "scrape_url": "https://www.aleph-alpha.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/alephalpha",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "writer",
@@ -21470,9 +21577,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.writer.com/careers",
-    "scrape_url": "https://www.writer.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/writer",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "character-ai",
@@ -21496,9 +21604,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.descript.com/careers",
-    "scrape_url": "https://www.descript.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/descript/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pika-labs",
@@ -21522,9 +21631,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.heygen.com/careers",
-    "scrape_url": "https://www.heygen.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/heygen/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "captions",
@@ -21548,9 +21658,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.luma-ai.com/careers",
-    "scrape_url": "https://www.luma-ai.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lumaai",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "meshy",
@@ -21561,9 +21672,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.meshy.com/careers",
-    "scrape_url": "https://www.meshy.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/meshy",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "spline",
@@ -21626,9 +21738,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.shield-ai.com/careers",
-    "scrape_url": "https://www.shield-ai.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/shield-ai",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "epirus",
@@ -21639,9 +21752,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.epirus.com/careers",
-    "scrape_url": "https://www.epirus.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/epirus/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "hadrian",
@@ -21860,9 +21974,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.maymobility.com/careers",
-    "scrape_url": "https://www.maymobility.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/maymobility/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zoox",
@@ -21873,9 +21988,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.zoox.com/careers",
-    "scrape_url": "https://www.zoox.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.lever.co/v0/postings/zoox?mode=json",
+    "scrape_method": "lever_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "checkoutcom",
@@ -21912,9 +22028,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.qonto.com/careers",
-    "scrape_url": "https://www.qonto.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.lever.co/v0/postings/qonto?mode=json",
+    "scrape_method": "lever_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "almanac",
@@ -22003,9 +22120,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.zip.com/careers",
-    "scrape_url": "https://www.zip.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/zip",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pulley",
@@ -22055,9 +22173,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.forge-global.com/careers",
-    "scrape_url": "https://www.forge-global.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/forgeglobal/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "equityzen",
@@ -22068,9 +22187,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.equityzen.com/careers",
-    "scrape_url": "https://www.equityzen.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/equityzen/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "addepar",
@@ -22185,9 +22305,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.ginkgobioworks.com/careers",
-    "scrape_url": "https://www.ginkgobioworks.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ginkgobioworks/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "twist-bioscience",
@@ -22198,9 +22319,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.twistbioscience.com/careers",
-    "scrape_url": "https://www.twistbioscience.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/twistbioscience/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "insitro",
@@ -22211,9 +22333,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.insitro.com/careers",
-    "scrape_url": "https://www.insitro.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/insitro",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "relay-therapeutics",
@@ -22224,9 +22347,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.relaytherapeutics.com/careers",
-    "scrape_url": "https://www.relaytherapeutics.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/relaytherapeutics/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "exscientia",
@@ -22250,9 +22374,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.isomorphic-labs.com/careers",
-    "scrape_url": "https://www.isomorphic-labs.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/isomorphiclabs/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "generate-biomedicines",
@@ -22263,9 +22388,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.generatebiomedicines.com/careers",
-    "scrape_url": "https://www.generatebiomedicines.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/generatebiomedicines/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lanzatech",
@@ -22315,9 +22441,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.pivotbio.com/careers",
-    "scrape_url": "https://www.pivotbio.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/pivotbio/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "indigo-agriculture",
@@ -22367,9 +22494,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.grafanalabs.com/careers",
-    "scrape_url": "https://www.grafanalabs.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/grafanalabs/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "hopin",
@@ -22393,9 +22521,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.forto.com/careers",
-    "scrape_url": "https://www.forto.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/forto",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sennder",
@@ -22445,9 +22574,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.bitpanda.com/careers",
-    "scrape_url": "https://www.bitpanda.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/bitpanda/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "mambu",
@@ -22471,9 +22601,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.thought-machine.com/careers",
-    "scrape_url": "https://www.thought-machine.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/thought-machine",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "oaknorth",
@@ -22484,9 +22615,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.oaknorth.com/careers",
-    "scrape_url": "https://www.oaknorth.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/oaknorth",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sumup",
@@ -22497,9 +22629,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.sumup.com/careers",
-    "scrape_url": "https://www.sumup.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/sumup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gocardless",
@@ -22510,9 +22643,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.gocardless.com/careers",
-    "scrape_url": "https://www.gocardless.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gocardless/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "paddy-power",
@@ -22549,9 +22683,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.supercell.com/careers",
-    "scrape_url": "https://www.supercell.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/supercell",
+    "scrape_method": "ashby_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rovio",
@@ -22705,9 +22840,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.nobroker.com/careers",
-    "scrape_url": "https://www.nobroker.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/nobroker/postings",
+    "scrape_method": "smartrecruiters_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "spinny",
@@ -22731,9 +22867,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cars24.com/careers",
-    "scrape_url": "https://www.cars24.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/cars24/postings",
+    "scrape_method": "smartrecruiters_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cardekho",
@@ -22900,9 +23037,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.freecharge.com/careers",
-    "scrape_url": "https://www.freecharge.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/freecharge/postings",
+    "scrape_method": "smartrecruiters_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "physics-wallah",
@@ -23030,9 +23168,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.druva.com/careers",
-    "scrape_url": "https://www.druva.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/druva/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "clevertap",
@@ -23082,9 +23221,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.whatfix.com/careers",
-    "scrape_url": "https://www.whatfix.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/whatfix/postings",
+    "scrape_method": "smartrecruiters_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "highradius",
@@ -23095,9 +23235,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.highradius.com/careers",
-    "scrape_url": "https://www.highradius.com/careers",
-    "scrape_method": "playwright_html",
-    "category": "series_b_plus_and_global_mnc"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/highradius/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "category": "series_b_plus_and_global_mnc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sirionlabs",
@@ -23230,8 +23371,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://careers.cliffordchance.com",
-    "scrape_url": "https://careers.cliffordchance.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/cliffordchance/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "allen-overy",
@@ -23386,8 +23528,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.oliverwyman.com/careers.html",
-    "scrape_url": "https://www.oliverwyman.com/careers.html",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.lever.co/v0/postings/oliverwyman?mode=json",
+    "scrape_method": "lever_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "strategyand",

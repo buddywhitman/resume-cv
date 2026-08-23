@@ -178,6 +178,30 @@ def find_board(target, min_name_score=80):
     return None
 
 
+# Sources that are deliberately aggregators, not one company's board. Repairing these
+# would be actively destructive: `remotive` probed to Remotive's own SmartRecruiters page
+# (2 internal openings) and `angellist` to Wellfound's own Lever board (23) — applying
+# either would swap a feed of thousands of jobs from many employers for that aggregator's
+# own hiring. The identity check can't catch this, because the company name genuinely does
+# match; the target simply isn't meant to be a company board.
+AGGREGATOR_METHODS = {
+    "remotive_api", "remoteok_api", "weworkremotely_api", "arbeitnow_api",
+    "hn_hiring_api", "linkedin_jobs_api", "unstop_api", "speedyapply_api",
+    "reddit_api", "github_api", "naukri_api",
+}
+AGGREGATOR_IDS = {
+    "remotive", "remoteok", "weworkremotely", "arbeitnow", "angellist", "wellfound",
+    "naukri", "unstop", "speedyapply", "vizajobs", "working-nomads", "up2staff",
+    "jobgether", "remoterocketship", "crunchboard", "ycombinator", "yc-jobs", "yc_jobs",
+    "ripplematch", "hn_hiring", "linkedin_jobs",
+}
+
+
+def is_aggregator(target):
+    return (target.get("scrape_method") in AGGREGATOR_METHODS
+            or target["id"] in AGGREGATOR_IDS)
+
+
 def load_broken(statuses):
     with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
         with conn.cursor() as cur:
@@ -198,7 +222,11 @@ def main():
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in targets}
     broken_ids = load_broken([s.strip() for s in args.status.split(",")])
-    broken = [by_id[i] for i in broken_ids if i in by_id]
+    broken = [by_id[i] for i in broken_ids if i in by_id and not is_aggregator(by_id[i])]
+    skipped_agg = sum(1 for i in broken_ids if i in by_id and is_aggregator(by_id[i]))
+    if skipped_agg:
+        print(f"skipping {skipped_agg} aggregator targets (repairing them would replace a "
+              f"multi-employer feed with that aggregator's own hiring)")
     if args.limit:
         broken = broken[:args.limit]
     print(f"broken targets to attempt repair on: {len(broken)}")
