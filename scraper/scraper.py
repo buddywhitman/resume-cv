@@ -1089,6 +1089,7 @@ class LeverScraper:
                 location=location,
                 posted_at=str(j.get("createdAt", "")),
                 job_id=str(j.get("id", "")),
+                description=description,
             )
             posting.compute_fingerprint()
             jobs.append(posting)
@@ -1589,6 +1590,7 @@ class JibeScraper:
                     location=location,
                     posted_at=posted_at,
                     job_id=str(j.get("slug") or j.get("req_id") or ""),
+                    description=desc,
                 )
                 posting.compute_fingerprint()
                 if posting.fingerprint not in seen_fingerprints:
@@ -1935,6 +1937,7 @@ class PhenomPeopleScraper:
                     location=location,
                     posted_at=posted_at,
                     job_id=str(j.get("reqId") or j.get("jobId") or j.get("jobSeqNo") or ""),
+                    description=desc,
                 )
                 posting.compute_fingerprint()
                 if posting.fingerprint not in seen_fingerprints:
@@ -2102,6 +2105,7 @@ class OracleCloudHCMScraper:
                 location=loc,
                 posted_at=posted_at,
                 job_id=job_id,
+                description=desc,
             )
             posting.compute_fingerprint()
             jobs.append(posting)
@@ -2308,6 +2312,7 @@ class RedditScraper:
                     location=loc,
                     posted_at=posted_at,
                     job_id=post_id,
+                    description=description,
                 )
                 posting.compute_fingerprint()
                 jobs.append(posting)
@@ -2438,6 +2443,7 @@ class ArbeitnowScraper:
                     location=location,
                     posted_at=str(j.get("created_at", "")),
                     job_id=j.get("slug", ""),
+                    description=description,
                 )
                 posting.compute_fingerprint()
                 jobs.append(posting)
@@ -2507,6 +2513,7 @@ class RemoteOKScraper:
                 location="Remote",
                 posted_at=str(j.get("date", "")),
                 job_id=str(j.get("id", "")),
+                description=description,
             )
             posting.compute_fingerprint()
             jobs.append(posting)
@@ -2566,6 +2573,7 @@ class RemotiveScraper:
                     location="Remote",
                     posted_at=j.get("publication_date", ""),
                     job_id=str(j.get("id", "")),
+                    description=description,
                 )
                 posting.compute_fingerprint()
                 jobs.append(posting)

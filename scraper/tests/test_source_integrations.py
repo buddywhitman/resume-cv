@@ -99,6 +99,47 @@ class TestAshbyResponseShape(unittest.TestCase):
         self.assertEqual(self._scrape({"jobs": [], "apiVersion": "1"}), [])
 
 
+class TestDescriptionsReachTheTagger(unittest.TestCase):
+    """Descriptions are the input every text-derived signal depends on — tech_stack, visa
+    sponsorship, work arrangement, YOE, education. Ten scrapers had the description in a
+    local variable and dropped it on the floor when constructing the JobPosting, so those
+    signals were unknowable for every source except Greenhouse."""
+
+    SOURCES_WITH_A_DESCRIPTION = [
+        "LeverScraper", "JibeScraper", "PhenomPeopleScraper", "OracleCloudHCMScraper",
+        "ArbeitnowScraper", "RemoteOKScraper", "RemotiveScraper", "GreenhouseScraper",
+    ]
+
+    def test_every_source_that_has_a_description_passes_it_on(self):
+        import inspect
+        import re
+        for name in self.SOURCES_WITH_A_DESCRIPTION:
+            cls = getattr(S, name, None)
+            if cls is None:
+                continue
+            src = inspect.getsource(cls)
+            with self.subTest(scraper=name):
+                self.assertIn("JobPosting(", src)
+                self.assertRegex(
+                    src, r"description\s*=",
+                    f"{name} has a description available but never passes it to JobPosting")
+
+    def test_a_description_actually_changes_the_tags(self):
+        """Guards the wiring end-to-end rather than just the presence of a kwarg."""
+        bare = S.JobPosting(target_id="t", company="C", title="Engineer",
+                            url="https://acme.com/j/1", location="Berlin")
+        rich = S.JobPosting(target_id="t", company="C", title="Engineer",
+                            url="https://acme.com/j/1", location="Berlin",
+                            description="Hybrid role using Python and Kubernetes. "
+                                        "H1B sponsorship available.")
+        self.assertEqual(bare.work_arrangement, "unspecified")
+        self.assertEqual(rich.work_arrangement, "hybrid")
+        self.assertIsNone(bare.visa_supported)
+        self.assertIs(rich.visa_supported, True)
+        self.assertFalse(bare.tech_stack)
+        self.assertTrue(rich.tech_stack)
+
+
 class TestTransientConnectionResilience(unittest.TestCase):
     """Every scraper gives up on a target the moment a request raises, so one flaky
     TCP/TLS handshake costs that employer's whole catalogue for the run. Measured against
