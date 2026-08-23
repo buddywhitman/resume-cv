@@ -3882,17 +3882,23 @@ async def scrape_target(
 
 
 async def main(dry_run: bool = False, only_target: Optional[str] = None,
-               only_methods: Optional[str] = None, sample_n: int = 0):
+               only_methods: Optional[str] = None, sample_n: int = 0,
+               targets_file: Optional[str] = None):
     # Target auto-expansion is a whole-catalogue concern: it scans the vault, resolves
     # every unresolved folder over the network and rewrites targets.json. None of that
     # belongs in `--target one-company`, which is the debugging path — it made a single
     # target's dry run take minutes, and, worse, let a read-only-looking debug command
     # mutate the file that decides what production scrapes.
-    if only_target:
-        log.info(f"skipping target auto-expansion (--target {only_target})")
+    if only_target or targets_file:
+        log.info("skipping target auto-expansion (explicit target selection)")
     else:
         await sync_targets()
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+
+    if targets_file:
+        wanted = {ln.strip() for ln in Path(targets_file).read_text().splitlines() if ln.strip()}
+        targets = [t for t in targets if t["id"] in wanted]
+        log.info(f"scraping {len(targets)} of {len(wanted)} requested targets")
 
     if only_target:
         targets = [t for t in targets if t["id"] == only_target]
@@ -4217,8 +4223,14 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--target", help="Single target ID to scrape")
     parser.add_argument("--methods", help="Comma-separated scrape_method filter, e.g. workday_api,lever_api")
+    parser.add_argument("--targets-file",
+                        help="Scrape exactly the target ids listed in this file, one per "
+                             "line. Used to re-verify a specific set (e.g. every company "
+                             "that has a folder in the reference vault) without waiting "
+                             "for a whole-catalogue run.")
     parser.add_argument("--sample", type=int, default=0,
                         help="Scrape a deterministic stratified sample of N targets (even across methods)")
     args = parser.parse_args()
     asyncio.run(main(dry_run=args.dry_run, only_target=args.target,
-                     only_methods=args.methods, sample_n=args.sample))
+                     only_methods=args.methods, sample_n=args.sample,
+                     targets_file=args.targets_file))
