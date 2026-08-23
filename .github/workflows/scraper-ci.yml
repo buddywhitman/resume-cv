@@ -126,7 +126,8 @@ jobs:
           set -e
           DEST=~/job-alerts/scraper
           mkdir -p "$DEST"
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py db_schema.py purge_junk_listings.py retag_jobs.py target_health_report.py"
+          # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py dedupe_by_url.py"
           for f in $FILES; do
             cp "scraper/$f" "$DEST/$f"
             docker cp "$DEST/$f" "job-scraper-dashboard:/app/$f"

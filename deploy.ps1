@@ -5,8 +5,14 @@ param (
 
 $ErrorActionPreference = "Stop"
 
-# Files dashboard.py actually imports/serves — keep this in sync with dashboard.py's own
-# `from X import ...` lines, or a deploy silently ships a stale copy of one of them.
+# Everything dashboard.py and scraper.py import, plus what they read at runtime.
+#
+# This list is now enforced by scraper/tests/test_deploy_manifest.py, which walks both
+# entrypoints' imports (including the ones inside functions) and fails if any repo module
+# is missing here or from the same list in .github/workflows/scraper-ci.yml. Hand-syncing
+# it has drifted three times: db_schema.py once crashed a deploy on import, and
+# target_resolver.py — imported at scraper.py's top level — was absent for far longer,
+# so the container kept running a stale copy that re-fabricated targets every scrape.
 $Files = @(
     "dashboard.py",
     "dashboard_template.html",
@@ -16,11 +22,24 @@ $Files = @(
     "security_engine.py",
     "scraper.py",
     "db_schema.py",
+    "target_resolver.py",
+    "skill_syncer.py",
+    "referral_finder.py",
+    "telegram_bot.py",
+    # targets.json is the source of truth for *what gets scraped* — every repair, prune
+    # and discovery run rewrites it. It was never deployed, so all of that work stayed on
+    # the developer's laptop while production kept scraping the old, largely fabricated
+    # list.
+    "targets.json",
     # Maintenance scripts — not imported by dashboard.py/scraper.py, but they have to be
     # on the box to be runnable there (docker exec ... python purge_junk_listings.py).
     "purge_junk_listings.py",
     "retag_jobs.py",
-    "target_health_report.py"
+    "target_health_report.py",
+    "repair_targets.py",
+    "prune_dead_targets.py",
+    "discover_targets.py",
+    "dedupe_by_url.py"
 )
 
 if (-not $SkipTests) {

@@ -330,11 +330,33 @@ def _registrable(url):
 
 
 def _left_the_company(configured, landed):
-    """True when the careers page redirected off the employer's own domain entirely."""
+    """True when the careers page redirected to a *different company's* domain.
+
+    Comparing registrable domains literally is too strict: an employer routinely owns
+    several spellings of its own name and redirects between them. `heidelberg-materials.com`
+    lands on `heidelbergmaterials.com` and `upm-kymmene.com` on `upm.com` — both the same
+    company, both flagged as acquisitions by a plain string comparison. So compare the
+    names with punctuation removed and accept either containing the other, which still
+    separates `hopin.com` from `ringcentral.com`.
+    """
     if not landed:
         return False
     a, b = _registrable(configured), _registrable(landed)
-    return bool(a and b and a != b)
+    if not a or not b or a == b:
+        return False
+    # Compare the name label, not the suffix: `.com` vs `.co.uk` is not a move.
+    sa = re.sub(r"[^a-z0-9]", "", a.split(".")[0])
+    sb = re.sub(r"[^a-z0-9]", "", b.split(".")[0])
+    if not sa or not sb:
+        return True
+    if sa == sb:
+        return False
+    # Containment only counts for a stem long enough not to collide by accident
+    # ("hp" would otherwise match "hpe", "shopify", "sharp"...).
+    if len(sa) >= 4 or len(sb) >= 4:
+        if sa in sb or sb in sa:
+            return False
+    return True
 
 
 async def _sniff_one(browser, target, timeout_ms=22000):
@@ -437,6 +459,10 @@ def main():
     ap.add_argument("--render", action="store_true",
                     help="also load each page in Chromium and detect the ATS it fetches "
                          "jobs from (slow, but finds boards no slug guess can)")
+    ap.add_argument("--ids-file", default="",
+                    help="re-check only these target ids (one per line). A full render "
+                         "sweep takes over an hour, so this is how you re-verify a "
+                         "previous run's hits after changing a safety check.")
     ap.add_argument("--render-only", action="store_true",
                     help="skip slug probing and go straight to rendered detection")
     ap.add_argument("--render-concurrency", type=int, default=5)
@@ -448,7 +474,10 @@ def main():
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in targets}
-    if args.method:
+    if args.ids_file:
+        broken_ids = {ln.strip() for ln in Path(args.ids_file).read_text().splitlines()
+                      if ln.strip()}
+    elif args.method:
         wanted = {m.strip() for m in args.method.split(",")}
         broken_ids = {t["id"] for t in targets if t.get("scrape_method") in wanted}
     else:
