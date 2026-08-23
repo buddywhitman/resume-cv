@@ -179,5 +179,41 @@ class TestWorkdayApplyUrlConstruction(unittest.TestCase):
         self.assertTrue(is_valid_job_url(base + "/job/Seattle/Software-Engineer_JR123"))
 
 
+class TestFingerprintIsTheUrl(unittest.TestCase):
+    """A posting's identity is its apply URL. The fingerprint used to be
+    sha1(target_id:url:title), which meant the same URL re-scraped with a slightly
+    different title became a second row — 6,423 duplicate rows on the live index, one
+    Toast error-page URL stored 23 times under 23 titles — and made it unsafe to add a
+    second board for a company already covered by another ATS."""
+
+    @staticmethod
+    def fp(url, target="t", title="Engineer"):
+        j = JobPosting(target_id=target, company="C", title=title, url=url)
+        j.compute_fingerprint()
+        return j.fingerprint
+
+    def test_same_url_is_one_job_regardless_of_title(self):
+        self.assertEqual(self.fp("https://x.com/j/1", title="Software Engineer"),
+                         self.fp("https://x.com/j/1", title="Software Engineer II"))
+
+    def test_same_url_is_one_job_across_targets(self):
+        """Two boards covering the same employer must collapse, or acquiring a second
+        board duplicates every shared role in the feed."""
+        self.assertEqual(self.fp("https://x.com/j/1", target="greenhouse-acme"),
+                         self.fp("https://x.com/j/1", target="acme-workday"))
+
+    def test_trailing_slash_does_not_split_a_job(self):
+        self.assertEqual(self.fp("https://x.com/j/1"), self.fp("https://x.com/j/1/"))
+
+    def test_different_urls_stay_distinct(self):
+        self.assertNotEqual(self.fp("https://x.com/j/1"), self.fp("https://x.com/j/2"))
+
+    def test_query_string_is_part_of_identity(self):
+        """?gh_jid= and friends identify the role on several ATSs — stripping the query
+        would collapse genuinely different jobs into one."""
+        self.assertNotEqual(self.fp("https://x.com/jobs?gh_jid=1"),
+                            self.fp("https://x.com/jobs?gh_jid=2"))
+
+
 if __name__ == "__main__":
     unittest.main()

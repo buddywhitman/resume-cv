@@ -183,7 +183,20 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   are still caught: `ScrapeWarningCapture` watches what they log during a target's scrape, so a zero-row run
   that emitted a warning is recorded as `error`, not `empty`. That avoids threading an error channel through
   ~25 independent scraper classes and works for future ones for free.
-- Dedup is by `fingerprint` (sha1) on the `jobs` table; a target's postings not seen in the latest scan get
+- **Dedup is by `fingerprint = sha1(url)` — the apply URL alone is a posting's identity** (ADR 020). It used
+  to include `target_id` and `title`, so the same URL re-scraped with a slightly different title became a
+  second row (6,423 duplicates on the live index; one Toast error-page URL stored 23 times under 23 titles),
+  and two boards covering the same employer each kept their own copy of every shared role — which made
+  acquiring a second board for an already-covered company unsafe. The query string is deliberately kept:
+  `?gh_jid=` identifies the role on several ATSs. `dedupe_by_url.py` collapses pre-existing duplicates.
+  NB `deduplicate_regional_jobs()` is a different thing — it runs *within* one target's results only.
+- **`discover_targets.py` acquires new company boards from job URLs already ingested** (ADR 019). Aggregator
+  postings link straight at the employer's ATS, and each slug is a whole board we weren't scraping — 321
+  verified live on first run (Cisco, GE Aerospace, Logitech, Marvell, Postman, Renesas). Every board is
+  verified to answer its API *and* return roles before being written; that check is the whole difference
+  between this and the generators that invented `targets.json`. Self-improving: more scrapes -> more ATS URLs
+  -> more boards. Run it after a prune, not on the 8-hour cron (it makes a network call per candidate).
+- Older dedup note: fingerprint on the `jobs` table; a target's postings not seen in the latest scan get
   `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
   with `clean_reddit_for_hire.py` filtering out "candidate pitch" / self-promo posts via regex.

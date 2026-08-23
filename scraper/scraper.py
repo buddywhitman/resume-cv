@@ -780,7 +780,24 @@ class JobPosting:
         self.relocation_supported = bool(tags.get("relocation_supported"))
 
     def compute_fingerprint(self) -> None:
-        raw = f"{self.target_id}:{self.url}:{self.title}"
+        """Identity of a posting is its apply URL, and nothing else.
+
+        This used to be sha1(target_id:url:title), which had two consequences:
+
+        * The *same* URL re-scraped with a slightly different title (a card whose
+          innerText shifted, a page that renders a different heading) became a second row.
+          Measured on the live index: **6,423 duplicate rows** — one Toast error-page URL
+          was stored 23 times under 23 different titles.
+        * Two targets covering the same employer each got their own copy of every shared
+          role, which made adding a second board for a company we already scrape unsafe.
+          That blocked target acquisition (ADR 019), where 321 verified boards include
+          companies already covered by another ATS.
+
+        Keying on the URL alone means a re-scrape upserts onto the same row and a job seen
+        from two sources collapses into one. The query string is preserved deliberately —
+        `?gh_jid=` and friends are part of the identity for several ATSs, not tracking.
+        """
+        raw = (self.url or "").strip().rstrip("/")
         self.fingerprint = hashlib.sha1(raw.encode()).hexdigest()
 
 
