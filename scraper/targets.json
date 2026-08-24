@@ -7845,13 +7845,15 @@
   {
     "id": "dolby",
     "name": "Dolby",
-    "careers_url": "https://www.dolby.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.dolby.com/careers",
+    "careers_url": "https://careers.dolby.com/",
+    "scrape_method": "successfactors_api",
+    "scrape_url": "https://careers.dolby.com/search/",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "ats": "successfactors",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "dollar-general",
@@ -8474,12 +8476,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/elektrobit",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/elektrobit/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "icims",
+    "careers_url": "https://jobs.elektrobit.com/",
+    "scrape_url": "https://jobs.elektrobit.com/",
+    "scrape_method": "icims_api",
     "smartrecruiters_id": "elektrobit",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "element14",
@@ -9398,10 +9401,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://ferrari.com",
-    "scrape_url": "https://ferrari.com",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://jobs.ferrari.com/",
+    "scrape_url": "https://jobs.ferrari.com/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ferrero",
@@ -16144,11 +16148,12 @@
     "track": [
       "hardware"
     ],
-    "ats": "eightfold",
-    "careers_url": "https://micron.eightfold.ai/careers",
-    "scrape_url": "https://micron.eightfold.ai/api/pcsx/search",
+    "ats": "workday",
+    "careers_url": "https://micron.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://micron.wd1.myworkdayjobs.com/wday/cxs/micron/External/jobs",
     "eightfold_domain": "micron.com",
-    "scrape_method": "eightfold_api"
+    "scrape_method": "workday_api",
+    "repaired_from": "eightfold_api"
   },
   {
     "id": "micron_india",
@@ -16779,10 +16784,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://mouser.com/careers",
-    "scrape_url": "https://mouser.com/careers",
-    "scrape_method": "oracle_api"
+    "ats": "icims",
+    "careers_url": "https://careers.mouser.com/",
+    "scrape_url": "https://careers.mouser.com/",
+    "scrape_method": "icims_api",
+    "repaired_from": "oracle_api"
   },
   {
     "id": "msci",
@@ -19980,10 +19986,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://qorvo.com/careers",
-    "scrape_url": "https://qorvo.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://careers.qorvo.com/",
+    "scrape_url": "https://careers.qorvo.com/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "qpiai",
@@ -20703,8 +20710,8 @@
       "embedded"
     ],
     "ats": "custom",
-    "careers_url": "https://reliance.com/careers",
-    "scrape_url": "https://reliance.com/careers",
+    "careers_url": "https://www.ril.com/careers",
+    "scrape_url": "https://www.ril.com/careers",
     "scrape_method": "playwright_html"
   },
   {
