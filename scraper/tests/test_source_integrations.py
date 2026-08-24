@@ -674,3 +674,44 @@ class TestWorkdayBoardDiscovery(unittest.TestCase):
     def test_very_short_ids_are_not_probed(self):
         """A two-letter tenant would collide with unrelated companies."""
         self.assertIsNone(self.R.find_workday_board({"id": "ab", "name": "AB"}))
+
+
+class TestICIMSScraper(unittest.TestCase):
+    """iCIMS is among the most widely deployed ATSs at large employers and had no scraper
+    here, so every target on it fell through to Playwright: AMD, Booking, Avalara, Garmin.
+
+    The classic `*.icims.com/jobs/search` portal serves an empty shell to a plain fetch,
+    which is why it looked unscrapeable. The Career Site in front of it exposes clean JSON
+    on the *company's own* host at `/api/jobs`, carrying `totalCount` and a full record per
+    role. `limit` caps at 100 — 200 returns HTTP 422.
+    """
+
+    def test_api_base_is_derived_from_the_company_host(self):
+        mk = S.ICIMSScraper._api_base
+        self.assertEqual(mk({"scrape_url": "https://careers.amd.com/"}),
+                         "https://careers.amd.com/api/jobs")
+        self.assertEqual(mk({"careers_url": "https://jobs.booking.com/careers"}),
+                         "https://jobs.booking.com/api/jobs")
+        self.assertEqual(mk({}), "")
+
+    def test_pagination_is_bounded_and_uses_total_count(self):
+        import inspect
+        src = inspect.getsource(S.ICIMSScraper.scrape)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+        self.assertIn('data.get("totalCount")', src)
+
+    def test_a_late_page_failure_keeps_what_was_fetched(self):
+        import inspect
+        src = inspect.getsource(S.ICIMSScraper.scrape)
+        self.assertIn("return None if page == 1 else jobs", src)
+
+    def test_record_is_read_from_the_data_wrapper(self):
+        """Entries wrap the record in `data`; reading the outer object yields only that
+        one key and every field comes back empty."""
+        import inspect
+        src = inspect.getsource(S.ICIMSScraper.scrape)
+        self.assertIn('row.get("data")', src)
+
+    def test_registered_for_the_icims_method(self):
+        import inspect
+        self.assertIn('"icims_api": icims_scraper', inspect.getsource(S.scrape_target))

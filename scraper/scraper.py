@@ -2237,6 +2237,100 @@ class PhenomPeopleScraper:
         return jobs
 
 
+class ICIMSScraper:
+    """iCIMS Career Sites (`careers.<company>.com`, backed by `*.icims.com`).
+
+    iCIMS is one of the most widely deployed ATSs among large employers and had no scraper
+    here, so every target on it fell through to the generic Playwright path: AMD, Booking,
+    Avalara, Publicis Sapient and Reliance among them.
+
+    The classic `*.icims.com/jobs/search` portal serves an empty shell to a plain fetch,
+    which is why this looked unscrapeable. The modern Career Site in front of it exposes a
+    clean JSON API on the *company's own* host — `/api/jobs?page=N&limit=100` — carrying
+    `totalCount` and a full record per role. `limit` caps at 100 (200 returns HTTP 422).
+    """
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def _api_base(target: dict) -> str:
+        raw = target.get("scrape_url") or target.get("careers_url") or ""
+        parts = urllib.parse.urlparse(raw)
+        if not parts.netloc:
+            return ""
+        return f"{parts.scheme}://{parts.netloc}/api/jobs"
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api = self._api_base(target)
+        if not api:
+            return []
+        headers = {
+            "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                           "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+            "Accept": "application/json",
+        }
+
+        jobs: list[JobPosting] = []
+        page, limit, total = 1, 100, None
+        while True:
+            try:
+                r = await self.client.get(f"{api}?page={page}&limit={limit}",
+                                          headers=headers, timeout=REQUEST_TIMEOUT)
+                if r.status_code != 200:
+                    log.warning(f"[icims:{target['id']}] HTTP {r.status_code} on {api}")
+                    return None if page == 1 else jobs
+                data = r.json() or {}
+            except Exception as e:
+                log.warning(f"[icims:{target['id']}] fetch error on page {page}: {e}")
+                return None if page == 1 else jobs
+
+            rows = data.get("jobs") or []
+            if not rows:
+                break
+            if total is None:
+                total = data.get("totalCount")
+
+            for row in rows:
+                # Each entry wraps the record in `data`; older shapes are flat.
+                j = row.get("data") if isinstance(row.get("data"), dict) else row
+                title = j.get("title") or ""
+                loc = (j.get("full_location") or j.get("location_name")
+                       or ", ".join(x for x in (j.get("city"), j.get("country")) if x) or "")
+                url = j.get("apply_url") or ""
+                if not title or not url:
+                    continue
+                desc = re.sub(r"<[^>]+>", " ", j.get("description") or "")[:4000]
+                if not is_eligible(title, loc, desc):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=url,
+                    location=loc,
+                    posted_at=parse_posted_date(j.get("create_date")),
+                    job_id=str(j.get("req_id") or j.get("slug") or ""),
+                    description=desc,
+                    employment_type=(j.get("employment_type") or "").lower().replace("_", "-") or "unspecified",
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            if len(rows) < limit:
+                break
+            if isinstance(total, int) and page * limit >= total:
+                break
+            if len(jobs) >= MAX_JOBS_PER_TARGET:
+                log.info(f"[icims:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
+                         f"of {total} roles (per-target cap)")
+                break
+            page += 1
+            await asyncio.sleep(0.3)
+
+        return jobs
+
+
 class DarwinboxScraper:
     """Darwinbox career sites (`<tenant>.darwinbox.in`).
 
@@ -4112,6 +4206,7 @@ async def scrape_target(
     phenom_scraper: Optional[PhenomPeopleScraper] = None,
     successfactors_scraper: Optional["SuccessFactorsScraper"] = None,
     darwinbox_scraper: Optional["DarwinboxScraper"] = None,
+    icims_scraper: Optional["ICIMSScraper"] = None,
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
 ) -> list[JobPosting]:
@@ -4149,6 +4244,7 @@ async def scrape_target(
         "phenom_api": phenom_scraper,
         "successfactors_api": successfactors_scraper,
         "darwinbox_api": darwinbox_scraper,
+        "icims_api": icims_scraper,
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
     }
@@ -4329,6 +4425,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             phenom = PhenomPeopleScraper(client)
             successfactors = SuccessFactorsScraper(client)
             darwinbox = DarwinboxScraper(client)
+            icims = ICIMSScraper(client)
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
 
@@ -4443,7 +4540,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
-                                successfactors_scraper=successfactors, darwinbox_scraper=darwinbox,
+                                successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
                                 greyorange_scraper=greyorange
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS

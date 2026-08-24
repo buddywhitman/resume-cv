@@ -1248,10 +1248,10 @@
       "systems",
       "hpc"
     ],
-    "ats": "jibe",
+    "ats": "icims",
     "careers_url": "https://careers.amd.com/careers-home/jobs",
-    "scrape_url": "https://careers.amd.com/api/jobs",
-    "scrape_method": "jibe_api",
+    "scrape_url": "https://careers.amd.com/",
+    "scrape_method": "icims_api",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
@@ -2566,10 +2566,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://avalara.com/careers",
-    "scrape_url": "https://avalara.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "icims",
+    "careers_url": "https://careers.avalara.com/",
+    "scrape_url": "https://careers.avalara.com/",
+    "scrape_method": "icims_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "avnet-external",
@@ -3806,13 +3807,15 @@
   {
     "id": "booking",
     "name": "Booking",
-    "careers_url": "https://careers.booking.com",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://careers.booking.com",
+    "careers_url": "https://jobs.booking.com/",
+    "scrape_method": "icims_api",
+    "scrape_url": "https://jobs.booking.com/",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "ats": "icims",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "bosch",
@@ -9666,11 +9669,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://garmin.com/careers",
-    "scrape_url": "https://garmin.com/careers",
-    "scrape_method": "playwright_html",
-    "relax_location": true
+    "ats": "icims",
+    "careers_url": "https://careers.garmin.com/",
+    "scrape_url": "https://careers.garmin.com/",
+    "scrape_method": "icims_api",
+    "relax_location": true,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gateway-house",
