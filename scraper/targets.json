@@ -3707,10 +3707,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://bny-mellon.com/careers",
-    "scrape_url": "https://bny-mellon.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "oracle",
+    "careers_url": "https://eofe.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/BNY-Careers/",
+    "scrape_url": "https://eofe.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3B",
+    "scrape_method": "oracle_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "boa",
@@ -4813,9 +4814,10 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://caterpillar.wd1.myworkdayjobs.com/caterpillar",
-    "scrape_url": "https://caterpillar.wd1.myworkdayjobs.com/caterpillar",
-    "scrape_method": "workday_api"
+    "careers_url": "https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers",
+    "scrape_url": "https://cat.wd5.myworkdayjobs.com/wday/cxs/cat/CaterpillarCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "workday_api"
   },
   {
     "id": "catpillar",
@@ -8785,10 +8787,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://expedia.com",
-    "scrape_url": "https://expedia.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://expedia.wd108.myworkdayjobs.com/en-US/search",
+    "scrape_url": "https://expedia.wd108.myworkdayjobs.com/wday/cxs/expedia/search/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "experian",
@@ -11109,10 +11112,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://hitachi.com",
-    "scrape_url": "https://hitachi.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://hitachi.wd1.myworkdayjobs.com/en-US/Hitachi",
+    "scrape_url": "https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/Hitachi/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "hitachi-energy-india",
@@ -16547,10 +16551,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://netflix.com/careers",
-    "scrape_url": "https://netflix.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "eightfold",
+    "careers_url": "https://netflix.eightfold.ai/careers",
+    "scrape_url": "https://netflix.eightfold.ai/careers",
+    "scrape_method": "eightfold_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "netradyne",

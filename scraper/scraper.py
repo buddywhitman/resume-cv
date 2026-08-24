@@ -1674,10 +1674,15 @@ class EightfoldScraper:
 
         queries = role_search_terms()
 
-        # Build paths for each query
+        # Build paths for each query.
+        #
+        # `domain` is required on BOTH endpoints, not just pcsx. Without it the v2/jobs
+        # endpoint ignores `num` and serves its default page of 10 — Netflix's board has
+        # 511 roles and returned exactly 10, which reads like a tiny employer rather than
+        # a truncated response.
         paths = []
         for q in queries:
-            paths.append((f"https://{netloc}/api/apply/v2/jobs", {"query": q, "num": 100}))
+            paths.append((f"https://{netloc}/api/apply/v2/jobs", {"domain": domain, "query": q, "num": 100}))
             paths.append((f"https://{netloc}/api/pcsx/search", {"domain": domain, "query": q, "num": 100}))
 
         jobs = []
@@ -1744,12 +1749,24 @@ class EightfoldScraper:
                         seen_fingerprints.add(posting.fingerprint)
                         jobs_found.append(posting)
 
-                if len(batch) < num:
+                # Advance by what the page actually returned, not by what we asked for.
+                # Eightfold caps `v2/jobs` at 10 rows however large `num` is, so asking
+                # for 100 and then treating a 10-row page as "the last page" ended the
+                # scrape after one request: Netflix reports count=511 and returned
+                # exactly 10, which reads like a small employer rather than a truncation.
+                total = res_json.get("count") or (res_json.get("data") or {}).get("count")
+                start += len(batch)
+                if isinstance(total, int) and start >= total:
                     break
-                start += num
-                await asyncio.sleep(1)
+                if len(jobs_found) >= MAX_JOBS_PER_TARGET:
+                    log.info(f"[eightfold:{netloc}] stopping at {MAX_JOBS_PER_TARGET} "
+                             f"of {total} roles (per-target cap)")
+                    break
+                await asyncio.sleep(0.4)
 
-            if not api_failed:
+            # A later page failing must not discard the pages that succeeded; only a
+            # first-page failure means the source is broken.
+            if not api_failed or jobs_found:
                 jobs.extend(jobs_found)
 
         return jobs

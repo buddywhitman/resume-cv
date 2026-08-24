@@ -604,3 +604,32 @@ class TestPhenomPaginationIsBounded(unittest.TestCase):
             with self.subTest(scraper=name):
                 self.assertIn("MAX_JOBS_PER_TARGET", src,
                               f"{name} paginates without a per-target bound")
+
+
+class TestEightfoldPagination(unittest.TestCase):
+    """Eightfold caps `/api/apply/v2/jobs` at 10 rows however large `num` is, and the
+    scraper treated a short page as the last page — so it stopped after one request.
+    Netflix reports count=511 and was contributing exactly 10, which reads like a small
+    employer rather than a truncated response. 10 -> 508 after the fix.
+
+    `domain` is also required on both endpoints, not just pcsx; without it `num` is
+    ignored entirely.
+    """
+
+    def test_start_advances_by_rows_returned_not_rows_requested(self):
+        import inspect
+        src = inspect.getsource(S.EightfoldScraper.scrape)
+        self.assertIn("start += len(batch)", src)
+        self.assertNotIn("start += num", src)
+
+    def test_both_endpoints_send_domain(self):
+        import inspect
+        src = inspect.getsource(S.EightfoldScraper.scrape)
+        self.assertEqual(src.count('"domain": domain'), 2,
+                         "v2/jobs needs domain too, or it ignores num")
+
+    def test_pagination_is_bounded_and_keeps_partial_results(self):
+        import inspect
+        src = inspect.getsource(S.EightfoldScraper.scrape)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+        self.assertIn("if not api_failed or jobs_found:", src)
