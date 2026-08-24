@@ -2917,10 +2917,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://barclays.com",
-    "scrape_url": "https://barclays.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://barclays.wd3.myworkdayjobs.com/en-US/External_Career_Site_Barclays",
+    "scrape_url": "https://barclays.wd3.myworkdayjobs.com/wday/cxs/barclays/External_Career_Site_Barclays/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "barclays-external-career-site-barclays",
@@ -22386,12 +22387,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/stellantis",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/stellantis/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "workday",
+    "careers_url": "https://stellantis.wd3.myworkdayjobs.com/en-US/External_Career_Site_ID01",
+    "scrape_url": "https://stellantis.wd3.myworkdayjobs.com/wday/cxs/stellantis/External_Career_Site_ID01/jobs",
+    "scrape_method": "workday_api",
     "smartrecruiters_id": "stellantis",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "stepstonegroup",
@@ -24847,10 +24849,11 @@
     "track": [
       "research-govt"
     ],
-    "ats": "custom",
-    "careers_url": "https://upenn.com",
-    "scrape_url": "https://upenn.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://upenn.wd1.myworkdayjobs.com/en-US/careers-at-penn",
+    "scrape_url": "https://upenn.wd1.myworkdayjobs.com/wday/cxs/upenn/careers-at-penn/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "upgrad",
