@@ -4585,7 +4585,11 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         if dry_run:
                             def safe_str(s: str) -> str:
                                 return s.encode('ascii', 'replace').decode('ascii')
-                            print(f"\n[DRY RUN] {safe_str(job.company)}")
+                            # Print the target id, not just the company name: 156 names
+                            # are shared by more than one target (323 targets in total),
+                            # so any per-company tally built from these lines
+                            # misattributes a third of the catalogue.
+                            print(f"\n[DRY RUN] [{target['id']}] {safe_str(job.company)}")
                             print(f"  Title:    {safe_str(job.title)}")
                             print(f"  Location: {safe_str(job.location)}")
                             print(f"  URL:      {safe_str(job.url)}")
