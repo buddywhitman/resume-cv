@@ -9063,10 +9063,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://fidelity.com",
-    "scrape_url": "https://fidelity.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://wd1.myworkdaysite.com/en-US/recruiting/fmr/FidelityCareers",
+    "scrape_url": "https://wd1.myworkdaysite.com/wday/cxs/fmr/FidelityCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "fifth-third-bank",
@@ -9742,10 +9743,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://ge.ai",
-    "scrape_url": "https://ge.ai",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://geaerospace.wd5.myworkdayjobs.com/en-US/GE_ExternalSite",
+    "scrape_url": "https://geaerospace.wd5.myworkdayjobs.com/wday/cxs/geaerospace/GE_ExternalSite/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ge_aerospace_india",

@@ -715,3 +715,22 @@ class TestICIMSScraper(unittest.TestCase):
     def test_registered_for_the_icims_method(self):
         import inspect
         self.assertIn('"icims_api": icims_scraper', inspect.getsource(S.scrape_target))
+
+
+class TestWorkdaySiteHostVariant(unittest.TestCase):
+    """Workday serves career sites from two hosts with different roots.
+
+    On `<tenant>.wdN.myworkdayjobs.com` the site root is `/en-US/<site>`; on the shared
+    `wdN.myworkdaysite.com` it is `/en-US/recruiting/<tenant>/<site>`, because the host no
+    longer carries the tenant. `externalPath` is relative to that root, so using the first
+    form on the shared host builds apply links that 404 — and they look specific enough
+    that `is_valid_job_url` passes them, so the breakage reaches the user rather than
+    being caught at ingest. Fidelity (tenant `fmr`) is the case that found it.
+    """
+
+    def test_both_host_forms_are_handled(self):
+        import inspect
+        src = inspect.getsource(S.WorkdayScraper.scrape)
+        self.assertIn('"myworkdaysite.com" in host', src)
+        self.assertIn('f"{host}/en-US/recruiting/{tenant}/{site}"', src)
+        self.assertIn('f"{host}/en-US/{site}"', src)

@@ -1388,7 +1388,18 @@ class WorkdayScraper:
             cxs_parts = [p for p in api_url.split("/wday/cxs/", 1)[1].split("/") if p]
             # cxs_parts == [tenant, site, "jobs"]; older configs omit the trailing "jobs"
             if len(cxs_parts) >= 2:
-                base = f"{host}/en-US/{cxs_parts[1]}"
+                tenant, site = cxs_parts[0], cxs_parts[1]
+                # Workday serves career sites from two hosts with *different* roots.
+                # On `<tenant>.wdN.myworkdayjobs.com` the site root is `/en-US/<site>`,
+                # but on the shared `wdN.myworkdaysite.com` it is
+                # `/en-US/recruiting/<tenant>/<site>` — the tenant is in the path because
+                # the host no longer carries it. Using the first form on the shared host
+                # produces apply links that 404, and they look specific enough that
+                # `is_valid_job_url` passes them, so the breakage reaches the user.
+                if "myworkdaysite.com" in host:
+                    base = f"{host}/en-US/recruiting/{tenant}/{site}"
+                else:
+                    base = f"{host}/en-US/{site}"
 
         headers = {
             "Content-Type": "application/json",
