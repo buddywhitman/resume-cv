@@ -84,6 +84,19 @@
     "region": "india_pharma_manufacturing"
   },
   {
+    "id": "abbott",
+    "name": "Abbott",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://abbott.wd5.myworkdayjobs.com/en-US/AbbottCareers",
+    "scrape_url": "https://abbott.wd5.myworkdayjobs.com/wday/cxs/abbott/AbbottCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "abbvie",
     "name": "AbbVie",
     "tier": 1,
@@ -229,6 +242,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "accor",
+    "name": "Accor",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/accor/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/accor/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "acer",
@@ -500,6 +526,19 @@
     "relax_location": true
   },
   {
+    "id": "agilent",
+    "name": "Agilent",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://agilent.wd5.myworkdayjobs.com/en-US/Agilent_Careers",
+    "scrape_url": "https://agilent.wd5.myworkdayjobs.com/wday/cxs/agilent/Agilent_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "agilent-agilent-student-careers",
     "name": "Agilent",
     "scrape_method": "workday_api",
@@ -600,6 +639,32 @@
     "scrape_url": "https://www.aibgroup.com/careers",
     "scrape_method": "playwright_html",
     "region": "uk_ireland"
+  },
+  {
+    "id": "aig",
+    "name": "AIG",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://aig.wd1.myworkdayjobs.com/en-US/Aig",
+    "scrape_url": "https://aig.wd1.myworkdayjobs.com/wday/cxs/aig/Aig/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "air-india",
+    "name": "Air India",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.airindia.com/",
+    "scrape_url": "https://careers.airindia.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "air-liquide",
@@ -855,6 +920,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "alcoa",
+    "name": "Alcoa",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://alcoa.wd5.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://alcoa.wd5.myworkdayjobs.com/wday/cxs/alcoa/Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "alembic-pharmaceuticals",
     "name": "Alembic Pharmaceuticals",
     "tier": 1,
@@ -1025,6 +1103,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "allstate",
+    "name": "Allstate",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://allstate.wd5.myworkdayjobs.com/en-US/Allstate_Careers",
+    "scrape_url": "https://allstate.wd5.myworkdayjobs.com/wday/cxs/allstate/Allstate_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ally-financial",
@@ -1758,6 +1849,19 @@
     "repaired_from": "smartrecruiters_api"
   },
   {
+    "id": "aqr",
+    "name": "AQR",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/aqr/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/aqr/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "aqr-capital",
     "name": "AQR Capital",
     "tier": 1,
@@ -1979,6 +2083,19 @@
     "greenhouse_id": "ark"
   },
   {
+    "id": "arkema",
+    "name": "Arkema",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.arkema.com/",
+    "scrape_url": "https://jobs.arkema.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "arlo-external-careers",
     "name": "Arlo",
     "scrape_method": "workday_api",
@@ -2146,6 +2263,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "asos",
+    "name": "ASOS",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/asos/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/asos/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "aspentech-aspentech",
     "name": "AspenTech",
     "scrape_method": "workday_api",
@@ -2205,6 +2335,19 @@
     "careers_url": "https://astar.ai",
     "scrape_url": "https://astar.ai",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "astellas",
+    "name": "Astellas",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.astellas.com/",
+    "scrape_url": "https://careers.astellas.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "astera-labs",
@@ -2572,6 +2715,19 @@
     "scrape_url": "https://careers.avalara.com/",
     "scrape_method": "icims_api",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "aviva",
+    "name": "Aviva",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://aviva.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://aviva.wd1.myworkdayjobs.com/wday/cxs/aviva/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "avnet-external",
@@ -2955,6 +3111,19 @@
     "market": "eu"
   },
   {
+    "id": "baxter",
+    "name": "Baxter",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://baxter.wd1.myworkdayjobs.com/en-US/Baxter",
+    "scrape_url": "https://baxter.wd1.myworkdayjobs.com/wday/cxs/baxter/Baxter/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "bayer",
     "name": "Bayer",
     "tier": 1,
@@ -2976,6 +3145,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "bbva",
+    "name": "BBVA",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://bbva.wd3.myworkdayjobs.com/en-US/Bbva",
+    "scrape_url": "https://bbva.wd3.myworkdayjobs.com/wday/cxs/bbva/Bbva/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "bbva-bbva",
@@ -3225,6 +3407,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "bhp",
+    "name": "BHP",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.bhp.com/",
+    "scrape_url": "https://careers.bhp.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "bhp-group",
     "name": "BHP Group",
     "tier": 1,
@@ -3347,6 +3542,19 @@
     "scrape_url": "https://www.biogen.com/careers",
     "scrape_method": "workday_api",
     "region": "us_pharma_healthcare"
+  },
+  {
+    "id": "biontech",
+    "name": "BioNTech",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.biontech.com/",
+    "scrape_url": "https://jobs.biontech.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "birla",
@@ -3652,6 +3860,19 @@
     "greenhouse_id": "bluestone"
   },
   {
+    "id": "bmo",
+    "name": "BMO",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://bmo.wd3.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://bmo.wd3.myworkdayjobs.com/wday/cxs/bmo/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "bmo-external",
     "name": "Bank of Montreal",
     "scrape_method": "workday_api",
@@ -3819,6 +4040,19 @@
     ],
     "ats": "icims",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "borgwarner",
+    "name": "BorgWarner",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://borgwarner.wd5.myworkdayjobs.com/en-US/Borgwarner_Careers",
+    "scrape_url": "https://borgwarner.wd5.myworkdayjobs.com/wday/cxs/borgwarner/Borgwarner_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "bosch",
@@ -5271,6 +5505,19 @@
     "greenhouse_id": "chicagotrading"
   },
   {
+    "id": "chipotle",
+    "name": "Chipotle",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://chipotle.wd5.myworkdayjobs.com/en-US/ChipotleCareers",
+    "scrape_url": "https://chipotle.wd5.myworkdayjobs.com/wday/cxs/chipotle/ChipotleCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "chroma",
     "name": "Chroma",
     "tier": 1,
@@ -5308,6 +5555,19 @@
     "scrape_url": "https://www.church-dwight.com/careers",
     "scrape_method": "playwright_html",
     "region": "us_fmcG_retail_consumer"
+  },
+  {
+    "id": "cibc",
+    "name": "CIBC",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://cibc.wd3.myworkdayjobs.com/en-US/search",
+    "scrape_url": "https://cibc.wd3.myworkdayjobs.com/wday/cxs/cibc/search/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ciena",
@@ -6263,6 +6523,19 @@
     "region": "us_industrial_energy_logistics"
   },
   {
+    "id": "coty",
+    "name": "Coty",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.coty.com/",
+    "scrape_url": "https://careers.coty.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "country-delight",
     "name": "Country Delight",
     "tier": 1,
@@ -6958,6 +7231,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "dbs",
+    "name": "DBS",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://dbs.wd3.myworkdayjobs.com/en-US/Dbs_Careers",
+    "scrape_url": "https://dbs.wd3.myworkdayjobs.com/wday/cxs/dbs/Dbs_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "dbs-bank",
     "name": "DBS Bank",
     "tier": 1,
@@ -7056,6 +7342,19 @@
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deepsource",
     "scrape_method": "ashby_api",
     "ashby_slug": "deepsource"
+  },
+  {
+    "id": "deere",
+    "name": "Deere",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.deere.com/",
+    "scrape_url": "https://jobs.deere.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "deere-company",
@@ -7845,6 +8144,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "duke-energy",
+    "name": "Duke Energy",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://dukeenergy.wd1.myworkdayjobs.com/en-US/search",
+    "scrape_url": "https://dukeenergy.wd1.myworkdayjobs.com/wday/cxs/dukeenergy/search/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "dun-bradstreet",
     "name": "Dun Bradstreet",
     "tier": 2,
@@ -7882,6 +8194,19 @@
     "greenhouse_id": "duolingo"
   },
   {
+    "id": "dupont",
+    "name": "DuPont",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://dupont.wd5.myworkdayjobs.com/en-US/jobs",
+    "scrape_url": "https://dupont.wd5.myworkdayjobs.com/wday/cxs/dupont/jobs/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "dvtrading",
     "name": "DV Trading",
     "scrape_method": "greenhouse_api",
@@ -7915,6 +8240,19 @@
     "scrape_url": "https://www.dynatrace.com/careers",
     "scrape_method": "playwright_html",
     "region": "us_tech_and_defense"
+  },
+  {
+    "id": "e-on",
+    "name": "E ON",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.eon.com/",
+    "scrape_url": "https://careers.eon.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ea",
@@ -8037,6 +8375,19 @@
     "careers_url": "https://eduspark.com",
     "scrape_url": "https://eduspark.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "edwards",
+    "name": "Edwards",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://edwards.wd5.myworkdayjobs.com/en-US/EdwardsCareers",
+    "scrape_url": "https://edwards.wd5.myworkdayjobs.com/wday/cxs/edwards/EdwardsCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "edwards-lifesciences",
@@ -8471,6 +8822,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "epson",
+    "name": "Epson",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.epson.com/",
+    "scrape_url": "https://jobs.epson.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "equinor",
     "name": "Equinor",
     "tier": 1,
@@ -8796,6 +9160,19 @@
     "region": "nordics"
   },
   {
+    "id": "evonik",
+    "name": "Evonik",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://evonik.wd3.myworkdayjobs.com/en-US/External_Careers",
+    "scrape_url": "https://evonik.wd3.myworkdayjobs.com/wday/cxs/evonik/External_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "exotec",
     "name": "Exotec",
     "tier": 2,
@@ -8821,6 +9198,19 @@
     "scrape_url": "https://expedia.wd108.myworkdayjobs.com/wday/cxs/expedia/search/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "workday_api"
+  },
+  {
+    "id": "expeditors",
+    "name": "Expeditors",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/expeditors/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/expeditors/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "experian",
@@ -8977,6 +9367,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "fastly",
+    "name": "Fastly",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/fastly/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/fastly/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "fedex",
     "name": "FedEx",
     "tier": 1,
@@ -8999,6 +9402,19 @@
     "careers_url": "https://ferrari.com",
     "scrape_url": "https://ferrari.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "ferrero",
+    "name": "Ferrero",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.ferrero.com/",
+    "scrape_url": "https://jobs.ferrero.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "feuji",
@@ -9172,6 +9588,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "fiserv",
+    "name": "Fiserv",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://fiserv.wd5.myworkdayjobs.com/en-US/Ext",
+    "scrape_url": "https://fiserv.wd5.myworkdayjobs.com/wday/cxs/fiserv/Ext/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "five-rings",
     "name": "Five Rings",
     "tier": 2,
@@ -9292,6 +9721,19 @@
     "scrape_url": "https://www.flixbus.com/careers",
     "scrape_method": "playwright_html",
     "region": "germany_austria"
+  },
+  {
+    "id": "flow-traders",
+    "name": "Flow Traders",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/flowtraders/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/flowtraders/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "flowserve",
@@ -9807,6 +10249,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "geico",
+    "name": "Geico",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://geico.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://geico.wd1.myworkdayjobs.com/wday/cxs/geico/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "gem",
     "name": "Gem",
     "tier": 2,
@@ -9883,6 +10338,19 @@
     "scrape_url": "https://www.genmab.com/careers",
     "scrape_method": "playwright_html",
     "region": "nordics"
+  },
+  {
+    "id": "genpact",
+    "name": "Genpact",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://genpact.wd108.myworkdayjobs.com/en-US/External_Careers",
+    "scrape_url": "https://genpact.wd108.myworkdayjobs.com/wday/cxs/genpact/External_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "genpt-careers",
@@ -10100,6 +10568,19 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/glmx/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "glmx"
+  },
+  {
+    "id": "globalfoundries",
+    "name": "GlobalFoundries",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://globalfoundries.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://globalfoundries.wd1.myworkdayjobs.com/wday/cxs/globalfoundries/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "globallogic",
@@ -10528,6 +11009,19 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gusto/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "gusto"
+  },
+  {
+    "id": "gxo",
+    "name": "GXO",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.gxo.com/",
+    "scrape_url": "https://jobs.gxo.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "hackerearth",
@@ -11593,6 +12087,19 @@
     "relax_location": true
   },
   {
+    "id": "iberdrola",
+    "name": "Iberdrola",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://iberdrola.wd3.myworkdayjobs.com/en-US/Iberdrola",
+    "scrape_url": "https://iberdrola.wd3.myworkdayjobs.com/wday/cxs/iberdrola/Iberdrola/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "ibkr",
     "name": "IBKR",
     "careers_url": "https://www.interactivebrokers.com/en/index.php?f=44520",
@@ -11945,6 +12452,19 @@
     "careers_url": "https://index-dev.com",
     "scrape_url": "https://index-dev.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "indigo",
+    "name": "Indigo",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/indigo/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/indigo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "indigo-agriculture",
@@ -12697,6 +13217,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "jetblue",
+    "name": "JetBlue",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.jetblue.com/",
+    "scrape_url": "https://careers.jetblue.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "jetbrains",
     "name": "JetBrains",
     "careers_url": "https://www.jetbrains.com/careers",
@@ -13278,6 +13811,19 @@
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/kikoff/jobs?content=true",
     "scrape_method": "greenhouse_api",
     "greenhouse_id": "kikoff"
+  },
+  {
+    "id": "kimberly-clark",
+    "name": "Kimberly Clark",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://kimberlyclark.wd1.myworkdayjobs.com/en-US/Global",
+    "scrape_url": "https://kimberlyclark.wd1.myworkdayjobs.com/wday/cxs/kimberlyclark/Global/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "kinder-morgan",
@@ -13884,6 +14430,32 @@
     "category": "series_b_plus_and_global_mnc"
   },
   {
+    "id": "lear",
+    "name": "Lear",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.lear.com/",
+    "scrape_url": "https://jobs.lear.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "legal-and-general",
+    "name": "Legal and General",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/legalandgeneral/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/legalandgeneral/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "legal-general",
     "name": "Legal & General",
     "tier": 1,
@@ -14057,6 +14629,19 @@
     "ashby_slug": "lgads"
   },
   {
+    "id": "lg-electronics",
+    "name": "LG Electronics",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/lgelectronics/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/lgelectronics/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "licious",
     "name": "Licious",
     "tier": 1,
@@ -14155,6 +14740,19 @@
     "careers_url": "https://careers.linklaters.com",
     "scrape_url": "https://careers.linklaters.com",
     "scrape_method": "workday_api"
+  },
+  {
+    "id": "lionsgate",
+    "name": "Lionsgate",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.lionsgate.com/",
+    "scrape_url": "https://jobs.lionsgate.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "livekit",
@@ -14323,6 +14921,19 @@
     "scrape_url": "https://www.londonstockexchangegroup.com/careers",
     "scrape_method": "playwright_html",
     "market": "uk"
+  },
+  {
+    "id": "lonza",
+    "name": "Lonza",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://lonza.wd3.myworkdayjobs.com/en-US/Lonza_Careers",
+    "scrape_url": "https://lonza.wd3.myworkdayjobs.com/wday/cxs/lonza/Lonza_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "loom",
@@ -14517,6 +15128,19 @@
     "greenhouse_id": "lyft"
   },
   {
+    "id": "lyondellbasell",
+    "name": "LyondellBasell",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.lyondellbasell.com/",
+    "scrape_url": "https://careers.lyondellbasell.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "lyzr",
     "name": "Lyzr",
     "careers_url": "https://www.lyzr.ai/careers",
@@ -14612,6 +15236,19 @@
     "category": "series_b_plus_and_global_mnc"
   },
   {
+    "id": "magna",
+    "name": "Magna",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://magna.wd3.myworkdayjobs.com/en-US/Magna",
+    "scrape_url": "https://magna.wd3.myworkdayjobs.com/wday/cxs/magna/Magna/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "magna-magna",
     "name": "Magna",
     "scrape_method": "workday_api",
@@ -14696,6 +15333,19 @@
     "scrape_url": "https://www.mambu.com/careers",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "man-group",
+    "name": "Man Group",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/mangroup/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/mangroup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "manex",
@@ -14801,6 +15451,19 @@
     "scrape_url": "https://www.marketaxess.com/careers",
     "scrape_method": "playwright_html",
     "region": "us_finance_pe_banking"
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://mars.wd3.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://mars.wd3.myworkdayjobs.com/wday/cxs/mars/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "marsh-mclennan",
@@ -15201,6 +15864,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "medtronic",
+    "name": "Medtronic",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://medtronic.wd1.myworkdayjobs.com/en-US/MedtronicCareers",
+    "scrape_url": "https://medtronic.wd1.myworkdayjobs.com/wday/cxs/medtronic/MedtronicCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "meesho",
@@ -16474,6 +17150,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "nec",
+    "name": "NEC",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.nec.com/",
+    "scrape_url": "https://careers.nec.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "nemetschek",
     "name": "Nemetschek",
     "tier": 1,
@@ -16598,6 +17287,19 @@
     "repaired_from": "eightfold_api"
   },
   {
+    "id": "netlify",
+    "name": "Netlify",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/netlify/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/netlify/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "netradyne",
     "name": "Netradyne",
     "tier": 2,
@@ -16666,6 +17368,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "news-corp",
+    "name": "News Corp",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/newscorp/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/newscorp/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "newspace",
@@ -16743,6 +17458,19 @@
     "scrape_url": "https://www.nibeindustrier.com/careers",
     "scrape_method": "playwright_html",
     "region": "nordics"
+  },
+  {
+    "id": "nidec",
+    "name": "Nidec",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://nidec.wd1.myworkdayjobs.com/en-US/Nidec",
+    "scrape_url": "https://nidec.wd1.myworkdayjobs.com/wday/cxs/nidec/Nidec/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "nike",
@@ -16897,6 +17625,32 @@
       "Hyderabad"
     ],
     "notes": "5G, telecom embedded SW, DSP, FPGA. Custom Playwright."
+  },
+  {
+    "id": "nomura",
+    "name": "Nomura",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.nomura.com/",
+    "scrape_url": "https://careers.nomura.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "nordea",
+    "name": "Nordea",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.nordea.com/",
+    "scrape_url": "https://careers.nordea.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "nordic",
@@ -17138,6 +17892,19 @@
     "scrape_url": "https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "nucor",
+    "name": "Nucor",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.nucor.com/",
+    "scrape_url": "https://jobs.nucor.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "numerixs-quant",
@@ -17517,6 +18284,19 @@
     "careers_url": "https://www.omnicom.com/careers",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/omnicomgroup/postings",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "omron",
+    "name": "Omron",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.omron.com/",
+    "scrape_url": "https://careers.omron.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "omv",
@@ -18184,6 +18964,19 @@
     "scrape_method": "playwright_html",
     "careers_url": "https://www.pepsico.com/careers",
     "scrape_url": "https://www.pepsico.com/careers"
+  },
+  {
+    "id": "perkinelmer",
+    "name": "PerkinElmer",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "talentbrew",
+    "careers_url": "https://jobs.perkinelmer.com/",
+    "scrape_url": "https://jobs.perkinelmer.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "pernod-ricard",
@@ -18866,6 +19659,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "proofpoint",
+    "name": "Proofpoint",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://proofpoint.wd5.myworkdayjobs.com/en-US/ProofpointCareers",
+    "scrape_url": "https://proofpoint.wd5.myworkdayjobs.com/wday/cxs/proofpoint/ProofpointCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "proofr",
     "name": "Proofr",
     "tier": 2,
@@ -18962,6 +19768,19 @@
     "scrape_url": "https://careers.providence.in/search/",
     "scrape_method": "successfactors_api",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "prudential",
+    "name": "Prudential",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://prudential.wd3.myworkdayjobs.com/en-US/Prudential",
+    "scrape_url": "https://prudential.wd3.myworkdayjobs.com/wday/cxs/prudential/Prudential/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "psu-psu-staff",
@@ -19387,6 +20206,19 @@
     "notes": "Medical AI, edge deployment, TensorRT/embedded inference. Zoho Recruit."
   },
   {
+    "id": "rabobank",
+    "name": "Rabobank",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://rabobank.wd3.myworkdayjobs.com/en-US/jobs",
+    "scrape_url": "https://rabobank.wd3.myworkdayjobs.com/wday/cxs/rabobank/jobs/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "radical",
     "name": "Radical",
     "tier": 2,
@@ -19632,6 +20464,19 @@
     "careers_url": "https://realtek.io/careers",
     "scrape_url": "https://realtek.io/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "reckitt",
+    "name": "Reckitt",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.reckitt.com/",
+    "scrape_url": "https://careers.reckitt.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "reckitt-benckiser",
@@ -20319,6 +21164,19 @@
     "region": "germany_austria"
   },
   {
+    "id": "richemont",
+    "name": "Richemont",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "workday",
+    "careers_url": "https://richemont.wd3.myworkdayjobs.com/en-US/Richemont",
+    "scrape_url": "https://richemont.wd3.myworkdayjobs.com/wday/cxs/richemont/Richemont/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "rightmove",
     "name": "Rightmove",
     "tier": 1,
@@ -20376,6 +21234,19 @@
     "scrape_url": "https://www.rio-tinto.com/careers",
     "scrape_method": "playwright_html",
     "market": "uk"
+  },
+  {
+    "id": "riot-games",
+    "name": "Riot Games",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/riotgames/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/riotgames/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ripplematch",
@@ -20804,6 +21675,19 @@
     "region": "uk_ireland"
   },
   {
+    "id": "ryder",
+    "name": "Ryder",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "workday",
+    "careers_url": "https://ryder.wd5.myworkdayjobs.com/en-US/RyderCareers",
+    "scrape_url": "https://ryder.wd5.myworkdayjobs.com/wday/cxs/ryder/RyderCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "sada",
     "name": "Sada",
     "tier": 2,
@@ -20968,6 +21852,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "santander",
+    "name": "Santander",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://santander.wd3.myworkdayjobs.com/en-US/SantanderCareers",
+    "scrape_url": "https://santander.wd3.myworkdayjobs.com/wday/cxs/santander/SantanderCareers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "sap",
     "name": "Sap",
     "tier": 2,
@@ -21072,6 +21969,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "scale-ai",
+    "name": "Scale AI",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/scaleai/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "scaler",
     "name": "Scaler",
     "tier": 2,
@@ -21083,6 +21993,19 @@
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/scaler",
     "scrape_method": "ashby_api",
     "ashby_slug": "scaler"
+  },
+  {
+    "id": "scania",
+    "name": "Scania",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.scania.com/",
+    "scrape_url": "https://jobs.scania.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "schaeffler-india",
@@ -21145,6 +22068,19 @@
     "careers_url": "https://schrodinger.com/careers",
     "scrape_url": "https://schrodinger.com/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "scotiabank",
+    "name": "Scotiabank",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.scotiabank.com/",
+    "scrape_url": "https://jobs.scotiabank.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "scottlogic",
@@ -21368,6 +22304,32 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "sharp",
+    "name": "Sharp",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://sharp.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://sharp.wd1.myworkdayjobs.com/wday/cxs/sharp/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "shein",
+    "name": "Shein",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/shein/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/shein/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "shell",
     "name": "Shell",
     "tier": 1,
@@ -21429,6 +22391,19 @@
     "scrape_url": "https://www.shiprocket.com/careers",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "shiseido",
+    "name": "Shiseido",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.shiseido.com/",
+    "scrape_url": "https://careers.shiseido.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "shopback-2",
@@ -21543,6 +22518,19 @@
     "scrape_url": "https://www.sierraai.com/careers",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
+  },
+  {
+    "id": "sig",
+    "name": "SIG",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "icims",
+    "careers_url": "https://careers.sig.com/",
+    "scrape_url": "https://careers.sig.com/",
+    "scrape_method": "icims_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "silicon-labs",
@@ -21872,6 +22860,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "snyk",
+    "name": "Snyk",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://snyk.wd103.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://snyk.wd103.myworkdayjobs.com/wday/cxs/snyk/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "societe-generale",
     "name": "Societe Generale",
     "tier": 2,
@@ -21943,6 +22944,19 @@
     "careers_url": "https://solomon.com",
     "scrape_url": "https://solomon.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "solvay",
+    "name": "Solvay",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.solvay.com/",
+    "scrape_url": "https://careers.solvay.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "sona-blw",
@@ -22240,6 +23254,19 @@
     "careers_url": "https://squarepoint.com/careers",
     "scrape_url": "https://squarepoint.com/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/squarespace/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/squarespace/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ssir",
@@ -22893,6 +23920,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "t-mobile",
+    "name": "T Mobile",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://tmobile.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://tmobile.wd1.myworkdayjobs.com/wday/cxs/tmobile/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "t-rowe-price",
     "name": "T. Rowe Price",
     "tier": 1,
@@ -22927,6 +23967,19 @@
     "track": [
       "software"
     ]
+  },
+  {
+    "id": "takeda",
+    "name": "Takeda",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://takeda.wd502.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://takeda.wd502.myworkdayjobs.com/wday/cxs/takeda/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "takeda-pharmaceutical",
@@ -23264,6 +24317,19 @@
     "region": "us_pharma_healthcare"
   },
   {
+    "id": "telefonica",
+    "name": "Telefonica",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.telefonica.com/",
+    "scrape_url": "https://jobs.telefonica.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "telepatia",
     "name": "Telepatia",
     "scrape_method": "ashby_api",
@@ -23308,6 +24374,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "telstra",
+    "name": "Telstra",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://telstra.wd3.myworkdayjobs.com/en-US/Telstra_Careers",
+    "scrape_url": "https://telstra.wd3.myworkdayjobs.com/wday/cxs/telstra/Telstra_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "telus-digital",
@@ -23605,6 +24684,19 @@
     "scrape_url": "https://www.thermofisher.com/careers"
   },
   {
+    "id": "thomson-reuters",
+    "name": "Thomson Reuters",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://thomsonreuters.wd5.myworkdayjobs.com/en-US/External_Career_Site",
+    "scrape_url": "https://thomsonreuters.wd5.myworkdayjobs.com/wday/cxs/thomsonreuters/External_Career_Site/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "thought-machine",
     "name": "Thought Machine",
     "tier": 1,
@@ -23629,6 +24721,19 @@
     "careers_url": "https://thoughtspot.com/careers",
     "scrape_url": "https://thoughtspot.com/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "thoughtworks",
+    "name": "Thoughtworks",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/thoughtworks/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/thoughtworks/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "ti",
@@ -24054,6 +25159,19 @@
     "region": "us_tech_and_defense"
   },
   {
+    "id": "travelers",
+    "name": "Travelers",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://travelers.wd5.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://travelers.wd5.myworkdayjobs.com/wday/cxs/travelers/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "travis",
     "name": "Travis",
     "tier": 2,
@@ -24076,6 +25194,19 @@
     "careers_url": "https://traycer.com",
     "scrape_url": "https://traycer.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "trend-micro",
+    "name": "Trend Micro",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://trendmicro.wd3.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://trendmicro.wd3.myworkdayjobs.com/wday/cxs/trendmicro/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "trendmicro-external",
@@ -24172,6 +25303,19 @@
       "Bengaluru"
     ],
     "notes": "Geospatial, GNSS, embedded. Your GIS/geospatial telemetry work is a fit. Filter India + intern."
+  },
+  {
+    "id": "tripadvisor",
+    "name": "TripAdvisor",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/tripadvisor/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/tripadvisor/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "triumph",
@@ -24508,6 +25652,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "uber-freight",
+    "name": "Uber Freight",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/uberfreight/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/uberfreight/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "uber_india",
     "name": "Uber (Bengaluru Infra/Geo)",
     "tier": 2,
@@ -24689,6 +25846,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "under-armour",
+    "name": "Under Armour",
+    "tier": 2,
+    "track": [
+      "business"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.underarmour.com/",
+    "scrape_url": "https://careers.underarmour.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "uni-cards",
     "name": "Uni Cards",
     "tier": 1,
@@ -24740,6 +25910,19 @@
     "scrape_url": "https://www.union-pacific.com/careers",
     "scrape_method": "playwright_html",
     "market": "us"
+  },
+  {
+    "id": "unisys",
+    "name": "Unisys",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://unisys.wd5.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://unisys.wd5.myworkdayjobs.com/wday/cxs/unisys/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "united-parcel-service-ups",
@@ -25183,6 +26366,19 @@
     "category": "series_b_plus_and_global_mnc"
   },
   {
+    "id": "veeam",
+    "name": "Veeam",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "talentbrew",
+    "careers_url": "https://careers.veeam.com/",
+    "scrape_url": "https://careers.veeam.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "veeco",
     "name": "Veeco",
     "tier": 1,
@@ -25413,6 +26609,19 @@
     ]
   },
   {
+    "id": "vestas",
+    "name": "Vestas",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.vestas.com/",
+    "scrape_url": "https://careers.vestas.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "vestas-wind-systems",
     "name": "Vestas Wind Systems",
     "tier": 1,
@@ -25424,6 +26633,19 @@
     "scrape_url": "https://www.vestaswindsystems.com/careers",
     "scrape_method": "playwright_html",
     "region": "nordics"
+  },
+  {
+    "id": "viatris",
+    "name": "Viatris",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://viatris.wd5.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://viatris.wd5.myworkdayjobs.com/wday/cxs/viatris/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "vinai",
@@ -26469,6 +27691,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "xpo",
+    "name": "XPO",
+    "tier": 2,
+    "track": [
+      "operations"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.xpo.com/",
+    "scrape_url": "https://jobs.xpo.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion"
+  },
+  {
     "id": "xpo-logistics",
     "name": "XPO Logistics",
     "tier": 1,
@@ -26794,6 +28029,19 @@
     "careers_url": "https://zomentum.com/careers",
     "scrape_url": "https://zomentum.com/careers",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "zoom",
+    "name": "Zoom",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://zoom.wd5.myworkdayjobs.com/en-US/Zoom",
+    "scrape_url": "https://zoom.wd5.myworkdayjobs.com/wday/cxs/zoom/Zoom/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion"
   },
   {
     "id": "zoom-video-communications",
