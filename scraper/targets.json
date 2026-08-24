@@ -7111,10 +7111,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://www2.deloitte.com/global/en/pages/careers/topics/careers.html",
-    "scrape_url": "https://www2.deloitte.com/global/en/pages/careers/topics/careers.html",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://deloitteie.wd3.myworkdayjobs.com/en-US/experienced_professionals",
+    "scrape_url": "https://deloitteie.wd3.myworkdayjobs.com/wday/cxs/deloitteie/experienced_professionals/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "delta",
@@ -16940,10 +16941,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://northrop.com",
-    "scrape_url": "https://northrop.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://ngc.wd1.myworkdayjobs.com/en-US/Northrop_Grumman_External_Site",
+    "scrape_url": "https://ngc.wd1.myworkdayjobs.com/wday/cxs/ngc/Northrop_Grumman_External_Site/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "northrop-grumman",
