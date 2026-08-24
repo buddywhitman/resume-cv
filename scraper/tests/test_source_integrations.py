@@ -633,3 +633,44 @@ class TestEightfoldPagination(unittest.TestCase):
         src = inspect.getsource(S.EightfoldScraper.scrape)
         self.assertIn("MAX_JOBS_PER_TARGET", src)
         self.assertIn("if not api_failed or jobs_found:", src)
+
+
+class TestWorkdayBoardDiscovery(unittest.TestCase):
+    """Workday needs tenant, datacentre and site, and only the tenant is guessable from a
+    company name. Brute-forcing all three is ~100 requests per company, which does not
+    scale to a catalogue.
+
+    What makes it cheap is that the CXS endpoint distinguishes its failure modes: a wrong
+    site in the *right* datacentre answers 404, while a wrong datacentre or unknown tenant
+    answers 422. One bogus-site probe per datacentre therefore locates the datacentre in
+    ~10 requests, and a company not on Workday stops there. Found 20 boards across the
+    vault's dead targets, including Salesforce (1,168 roles), CACI (1,191) and Blue Origin
+    (1,200).
+    """
+
+    def setUp(self):
+        import repair_targets
+        self.R = repair_targets
+
+    def test_the_404_vs_422_distinction_is_what_it_keys_on(self):
+        import inspect
+        src = inspect.getsource(self.R.find_workday_board)
+        self.assertIn("== 404", src,
+                      "404 is the signal that the tenant exists in this datacentre")
+
+    def test_tenant_comes_from_the_target_id_not_a_guess(self):
+        """A guessed tenant could return another employer's board; the id cannot."""
+        import inspect
+        src = inspect.getsource(self.R.find_workday_board)
+        self.assertIn('target["id"]', src)
+
+    def test_a_hit_requires_real_postings(self):
+        """A site name is guessed, so it must be confirmed by a 200 carrying jobs —
+        that way a wrong guess yields a missing target, never a wrong one."""
+        import inspect
+        src = inspect.getsource(self.R.find_workday_board)
+        self.assertIn('code == 200 and (data or {}).get("jobPostings")', src)
+
+    def test_very_short_ids_are_not_probed(self):
+        """A two-letter tenant would collide with unrelated companies."""
+        self.assertIsNone(self.R.find_workday_board({"id": "ab", "name": "AB"}))

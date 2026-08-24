@@ -50,6 +50,8 @@ import json
 import os
 import re
 import shutil
+import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
@@ -316,6 +318,89 @@ def _board_from_url(url, target, strong):
     return None
 
 
+# ---------------------------------------------------------------------------
+# Workday tenant/site discovery
+#
+# Workday needs three things — tenant, datacentre, site — and only the tenant is ever
+# guessable from a company name. Brute-forcing all three is ~100 requests per company,
+# which does not scale to a whole catalogue.
+#
+# What makes it cheap is that the CXS endpoint distinguishes its two failure modes:
+#
+#     right datacentre + right site  -> 200 with jobs
+#     right datacentre + wrong site  -> 404
+#     wrong datacentre / no tenant   -> 422
+#
+# So one probe per datacentre with a deliberately bogus site name finds the datacentre in
+# ~10 requests, and site names are only worth trying once a datacentre has answered 404. A
+# company not on Workday costs ten cheap requests and stops.
+#
+# The tenant is taken from the target's own id, never guessed at, so this cannot attribute
+# another employer's board; and every hit is confirmed by a 200 carrying real postings, so
+# a wrong site name yields a missing target rather than a wrong one. Site names in the wild
+# are arbitrary strings (`External_Career_Site_Barclays`, `Careers_at_Quantiphi`,
+# Flowserve's `applied`), so expect this to place most tenants and leave a tail that needs
+# the URL read off the careers page instead.
+# ---------------------------------------------------------------------------
+WORKDAY_DCS = ["wd1", "wd3", "wd5", "wd2", "wd10", "wd12", "wd101", "wd103", "wd105",
+               "wd108", "wd501", "wd502", "wd505"]
+
+
+def _workday_site_names(stem, name):
+    cap, up = stem.capitalize(), stem.upper()
+    pretty = "".join(w.capitalize() for w in (name or stem).replace("-", " ").split())
+    out = ["Ext", "External", "Careers", "careers", "search", "Search",
+           cap + "Careers", cap + "_Careers", stem + "careers", stem + "_careers",
+           "External_Career_Site", "ExternalCareerSite", "External_Careers",
+           cap + "_External", "Global", "GlobalCareers", "CareerSite", "jobs",
+           pretty + "Careers", pretty + "_Careers", cap, pretty,
+           up, up + "Careers", up + "_Careers", "Jobs", "Career", "Corporate",
+           "External_Career_Site_" + cap, "careers-at-" + stem]
+    seen, uniq = set(), []
+    for s in out:
+        if s and s not in seen:
+            seen.add(s)
+            uniq.append(s)
+    return uniq
+
+
+def _workday_call(tenant, dc, site, timeout=10):
+    url = f"https://{tenant}.{dc}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs"
+    body = json.dumps({"searchText": "", "limit": 20, "offset": 0, "appliedFacets": {}}).encode()
+    req = urllib.request.Request(url, data=body, headers={
+        "User-Agent": UA, "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "replace")), url
+    except urllib.error.HTTPError as e:
+        return e.code, None, url
+    except Exception:
+        return 0, None, url
+
+
+def find_workday_board(target):
+    """Locate a target's Workday board from its id alone, or None."""
+    stem = target["id"].replace("-", "").replace("_", "")
+    if len(stem) < 3:
+        return None
+    dc = None
+    for candidate in WORKDAY_DCS:
+        code, _, _ = _workday_call(stem, candidate, "ZzNoSuchSiteZz", timeout=8)
+        if code == 404:                      # the tenant lives in this datacentre
+            dc = candidate
+            break
+    if not dc:
+        return None
+    for site in _workday_site_names(stem, target.get("name")):
+        code, data, url = _workday_call(stem, dc, site)
+        if code == 200 and (data or {}).get("jobPostings"):
+            return {"scrape_method": "workday_api", "scrape_url": url,
+                    "slug": f"{stem}/{site}", "board_name": None,
+                    "job_count": data.get("total") or len(data["jobPostings"]),
+                    "careers_url": f"https://{stem}.{dc}.myworkdayjobs.com/en-US/{site}"}
+    return None
+
+
 def _registrable(url):
     """Rough eTLD+1. Good enough to tell `hopin.com` from `ringcentral.com`."""
     host = urllib.parse.urlparse(url or "").netloc.lower().split(":")[0]
@@ -463,6 +548,10 @@ def main():
                     help="re-check only these target ids (one per line). A full render "
                          "sweep takes over an hour, so this is how you re-verify a "
                          "previous run's hits after changing a safety check.")
+    ap.add_argument("--workday-scan", action="store_true",
+                    help="probe each target's id as a Workday tenant. Cheap (no browser) "
+                         "and finds boards no slug guess reaches, because it locates the "
+                         "datacentre from Workday's own 404-vs-422 distinction first.")
     ap.add_argument("--render-only", action="store_true",
                     help="skip slug probing and go straight to rendered detection")
     ap.add_argument("--render-concurrency", type=int, default=5)
@@ -491,7 +580,16 @@ def main():
         broken = broken[:args.limit]
     print(f"broken targets to attempt repair on: {len(broken)}")
 
-    if args.render_only:
+    if args.workday_scan:
+        print(f"\nscanning {len(broken)} targets for a Workday board...", flush=True)
+        with cf.ThreadPoolExecutor(args.workers) as ex:
+            wd = list(ex.map(lambda t: (t, find_workday_board(t)), broken))
+        found = [(t, r) for t, r in wd if r]
+        for t, r in found:
+            print(f"   {t['id']:26} -> workday_api {r['slug']} jobs={r['job_count']}", flush=True)
+        print(f"workday scan found {len(found)}")
+        results = wd
+    elif args.render_only:
         # Slug probing already ran in an earlier pass, and re-running it across every
         # playwright_html target means ~25 probes each against five providers — tens of
         # thousands of requests that throttle all of them and teach us nothing new.
