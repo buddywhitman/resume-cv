@@ -1711,10 +1711,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://applied-materials.com",
-    "scrape_url": "https://applied-materials.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://amat.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://amat.wd1.myworkdayjobs.com/wday/cxs/amat/External/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "applovin",
@@ -7761,10 +7762,12 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://drw.com/careers",
-    "scrape_url": "https://drw.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/drweng",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/drweng/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "drweng",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "drweng",
@@ -10143,10 +10146,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://gojek.ai/careers",
-    "scrape_url": "https://gojek.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://goto.wd5.myworkdayjobs.com/en-US/GotoCareers",
+    "scrape_url": "https://goto.wd5.myworkdayjobs.com/wday/cxs/goto/GotoCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "goldman-sachs",
@@ -21830,10 +21834,11 @@
       "ai",
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://snap.com/jobs",
-    "scrape_url": "https://snap.com/jobs",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://snapchat.wd1.myworkdayjobs.com/en-US/Snap",
+    "scrape_url": "https://snapchat.wd1.myworkdayjobs.com/wday/cxs/snapchat/Snap/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "snowflake",
@@ -21967,10 +21972,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://sony.ai/careers",
-    "scrape_url": "https://sony.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://sonyglobal.wd1.myworkdayjobs.com/en-US/SonyglobalCareers",
+    "scrape_url": "https://sonyglobal.wd1.myworkdayjobs.com/wday/cxs/sonyglobal/SonyglobalCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sony-group",
