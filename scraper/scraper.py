@@ -1901,57 +1901,73 @@ class TalentBrewScraper:
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
 
-        url = f"{scrape_url}&Keywords=&RecordsPerPage=100"
+        # TalentBrew serves 100 rows a page and pages with `CurrentPage`. Only the first
+        # page was ever fetched, so a large employer was truncated to whatever fitted in
+        # it: Intuit and Comcast list thousands of roles and were contributing 81 and 33.
+        page = 1
         try:
-            r = await self.client.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
-            if r.status_code != 200:
-                log.warning(f"[talentbrew:{target['id']}] error status {r.status_code} on {url}")
-                return []
-            data = r.json()
-            html = data.get("results", "")
-            if not html:
-                return []
+            while True:
+                url = (f"{scrape_url}&Keywords=&RecordsPerPage=100&CurrentPage={page}")
+                r = await self.client.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+                if r.status_code != 200:
+                    log.warning(f"[talentbrew:{target['id']}] error status {r.status_code} on {url}")
+                    return None if page == 1 else jobs
+                data = r.json()
+                html = data.get("results", "")
+                if not html:
+                    break
 
-            soup = BeautifulSoup(html, "html.parser")
-            for a in soup.find_all("a"):
-                href = a.get("href") or ""
-                if not href.startswith("/job/"):
-                    continue
-                title = a.get_text(strip=True)
-                if not title:
-                    continue
+                soup = BeautifulSoup(html, "html.parser")
+                before = len(seen_fingerprints)
+                for a in soup.find_all("a"):
+                    href = a.get("href") or ""
+                    if not href.startswith("/job/"):
+                        continue
+                    title = a.get_text(strip=True)
+                    if not title:
+                        continue
 
-                # Find location in parent li elements
-                li = a.find_parent("li")
-                location = ""
-                if li:
-                    loc_span = li.find("span", class_=re.compile("location|loc", re.I))
-                    if loc_span:
-                        location = loc_span.get_text(strip=True)
-                    else:
-                        loc_span = li.find(class_=re.compile("location|loc", re.I))
+                    # Find location in parent li elements
+                    li = a.find_parent("li")
+                    location = ""
+                    if li:
+                        loc_span = li.find("span", class_=re.compile("location|loc", re.I))
                         if loc_span:
                             location = loc_span.get_text(strip=True)
+                        else:
+                            loc_span = li.find(class_=re.compile("location|loc", re.I))
+                            if loc_span:
+                                location = loc_span.get_text(strip=True)
 
-                full_url = f"{base_url}{href}"
-                job_id = href.split("/")[-1]
+                    full_url = f"{base_url}{href}"
+                    job_id = href.split("/")[-1]
 
-                if not is_eligible(title, location, ""):
-                    continue
+                    if not is_eligible(title, location, ""):
+                        continue
 
-                posting = JobPosting(
-                    target_id=target["id"],
-                    company=target["name"],
-                    title=title,
-                    url=full_url,
-                    location=location,
-                    posted_at=date.today(),
-                    job_id=job_id,
-                )
-                posting.compute_fingerprint()
-                if posting.fingerprint not in seen_fingerprints:
-                    seen_fingerprints.add(posting.fingerprint)
-                    jobs.append(posting)
+                    posting = JobPosting(
+                        target_id=target["id"],
+                        company=target["name"],
+                        title=title,
+                        url=full_url,
+                        location=location,
+                        posted_at=date.today(),
+                        job_id=job_id,
+                    )
+                    posting.compute_fingerprint()
+                    if posting.fingerprint not in seen_fingerprints:
+                        seen_fingerprints.add(posting.fingerprint)
+                        jobs.append(posting)
+
+                # A page that adds nothing new means the end (or a tenant that ignores
+                # CurrentPage and repeats page one for ever).
+                if len(seen_fingerprints) == before:
+                    break
+                if len(jobs) >= MAX_JOBS_PER_TARGET:
+                    log.info(f"[talentbrew:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} (per-target cap)")
+                    break
+                page += 1
+                await asyncio.sleep(0.3)
 
         except Exception as e:
             log.warning(f"[talentbrew:{target['id']}] scrape failed: {e}")

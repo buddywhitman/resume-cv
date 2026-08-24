@@ -5954,10 +5954,11 @@
     "track": [
       "ai"
     ],
-    "ats": "custom",
-    "careers_url": "https://comcast.com",
-    "scrape_url": "https://comcast.com",
-    "scrape_method": "playwright_html"
+    "ats": "talentbrew",
+    "careers_url": "https://jobs.comcast.com/search-jobs",
+    "scrape_url": "https://jobs.comcast.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "comfortdelgro",
@@ -12294,10 +12295,11 @@
       "finance",
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://intuit.com/careers",
-    "scrape_url": "https://intuit.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "talentbrew",
+    "careers_url": "https://jobs.intuit.com/search-jobs",
+    "scrape_url": "https://jobs.intuit.com/search-jobs/results?SearchResultsModuleName=Search+Results",
+    "scrape_method": "talentbrew_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "intuitive",

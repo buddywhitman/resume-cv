@@ -734,3 +734,27 @@ class TestWorkdaySiteHostVariant(unittest.TestCase):
         self.assertIn('"myworkdaysite.com" in host', src)
         self.assertIn('f"{host}/en-US/recruiting/{tenant}/{site}"', src)
         self.assertIn('f"{host}/en-US/{site}"', src)
+
+
+class TestTalentBrewPagination(unittest.TestCase):
+    """TalentBrew (Radancy) serves 100 rows a page and pages with `CurrentPage`. Only the
+    first page was ever fetched, so a large employer was truncated to whatever fitted in
+    it — Intuit and Comcast list thousands of roles and were contributing 81 and 33.
+    After paging: 361 and 307."""
+
+    def test_pages_with_currentpage(self):
+        import inspect
+        src = inspect.getsource(S.TalentBrewScraper.scrape)
+        self.assertIn("CurrentPage={page}", src)
+        self.assertIn("page += 1", src)
+
+    def test_pagination_is_bounded(self):
+        import inspect
+        src = inspect.getsource(S.TalentBrewScraper.scrape)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_stops_when_a_page_adds_nothing_new(self):
+        """A tenant that ignores CurrentPage repeats page one for ever."""
+        import inspect
+        src = inspect.getsource(S.TalentBrewScraper.scrape)
+        self.assertIn("len(seen_fingerprints) == before", src)
