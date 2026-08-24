@@ -2687,10 +2687,12 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://bae.ai/careers",
-    "scrape_url": "https://bae.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "phenom",
+    "careers_url": "https://jobs.baesystems.com/global/en/search-results",
+    "scrape_url": "https://jobs.baesystems.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "BAE1US",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "bae-systems",
