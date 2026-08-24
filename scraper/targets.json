@@ -745,6 +745,19 @@
     "repaired_from": "workday_api"
   },
   {
+    "id": "airship",
+    "name": "Airship",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/airship/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/airship/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "airtable",
     "name": "Airtable",
     "tier": 2,
@@ -1030,6 +1043,19 @@
     "track": [
       "software"
     ]
+  },
+  {
+    "id": "algolia",
+    "name": "Algolia",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/algolia/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/algolia/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "alibaba",
@@ -1462,6 +1488,19 @@
     "careers_url": "https://amphenol.ai",
     "scrape_url": "https://amphenol.ai",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "amplitude",
+    "name": "Amplitude",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/amplitude/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/amplitude/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "amwell",
@@ -2191,6 +2230,19 @@
     "relax_location": true
   },
   {
+    "id": "armis",
+    "name": "Armis",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/armis/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/armis/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "arrowstreet",
     "name": "Arrowstreet",
     "tier": 2,
@@ -2585,6 +2637,19 @@
     "track": [
       "software"
     ]
+  },
+  {
+    "id": "attentive",
+    "name": "Attentive",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/attentive/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/attentive/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "auctane",
@@ -4252,6 +4317,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "braze",
+    "name": "Braze",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/braze/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/braze/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "brek",
     "name": "Brek",
     "tier": 2,
@@ -5161,6 +5239,19 @@
     "repaired_from": "workday_api"
   },
   {
+    "id": "cato-networks",
+    "name": "Cato Networks",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/catonetworks/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/catonetworks/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "catpillar",
     "name": "Catpillar",
     "tier": 1,
@@ -5448,6 +5539,19 @@
     "scrape_method": "workday_api",
     "region": "us_industrial_energy_logistics",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "chainguard",
+    "name": "Chainguard",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/chainguard/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/chainguard/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "chainlink-labs",
@@ -5900,6 +6004,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "clariant",
+    "name": "Clariant",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.clariant.com/",
+    "scrape_url": "https://careers.clariant.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "clay",
     "name": "Clay",
     "careers_url": "https://www.clay.com/careers",
@@ -6221,6 +6338,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "cognism",
+    "name": "Cognism",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/cognism/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/cognism/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "cognitive",
     "name": "Cognitive",
     "tier": 2,
@@ -6520,6 +6650,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "contentful",
+    "name": "Contentful",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/contentful/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/contentful/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "continental",
@@ -7040,6 +7183,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "culture-amp",
+    "name": "Culture Amp",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/cultureamp/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/cultureamp/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "cummins",
     "name": "Cummins",
     "tier": 1,
@@ -7090,6 +7246,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "current",
+    "name": "Current",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/current/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/current/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "cursor",
     "name": "Cursor",
     "tier": 2,
@@ -7114,6 +7283,19 @@
     "scrape_url": "https://www.curtiss-wright.com/careers",
     "scrape_method": "playwright_html",
     "region": "us_tech_and_defense"
+  },
+  {
+    "id": "customer-io",
+    "name": "Customer io",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/customerio/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/customerio/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "cvs-health",
@@ -8127,6 +8309,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "dragos",
+    "name": "Dragos",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/dragos/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/dragos/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "draup",
     "name": "Draup",
     "tier": 2,
@@ -8677,6 +8872,19 @@
     "careers_url": "https://element14.com",
     "scrape_url": "https://element14.com",
     "scrape_method": "playwright_html"
+  },
+  {
+    "id": "elementis",
+    "name": "Elementis",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://elementis.wd502.myworkdayjobs.com/en-US/Elementis_Careers",
+    "scrape_url": "https://elementis.wd502.myworkdayjobs.com/wday/cxs/elementis/Elementis_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "elevance-health",
@@ -10910,6 +11118,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "gong-io",
+    "name": "Gong io",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/gongio/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gongio/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "google",
     "name": "Google / DeepMind India",
     "tier": 1,
@@ -11825,6 +12046,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "hibob",
+    "name": "HiBob",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/hibob/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/hibob/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "highradius",
     "name": "HighRadius",
     "tier": 1,
@@ -12050,6 +12284,19 @@
     "scrape_url": "https://www.hondamotor.com/careers",
     "scrape_method": "playwright_html",
     "region": "singapore_apac"
+  },
+  {
+    "id": "honeycomb",
+    "name": "Honeycomb",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/honeycomb/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/honeycomb/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "honeypot",
@@ -12839,6 +13086,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "inflection-ai",
+    "name": "Inflection AI",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/inflectionai/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/inflectionai/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "infobip-infobipcareers",
     "name": "Infobip",
     "scrape_method": "workday_api",
@@ -13396,6 +13656,19 @@
     "scrape_url": "https://www.itc-limited.com/careers",
     "scrape_method": "playwright_html",
     "region": "india_conglomerates_nifty"
+  },
+  {
+    "id": "iterable",
+    "name": "Iterable",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/iterable/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/iterable/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "itif",
@@ -14727,6 +15000,32 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "lattice",
+    "name": "Lattice",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/lattice/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/lattice/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
+    "id": "launchdarkly",
+    "name": "LaunchDarkly",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/launchdarkly/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/launchdarkly/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "laurus-labs",
     "name": "Laurus Labs",
     "tier": 1,
@@ -14809,6 +15108,19 @@
     "scrape_url": "https://jobs.lear.com/search/",
     "scrape_method": "successfactors_api",
     "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "ledgy",
+    "name": "Ledgy",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/ledgy/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ledgy/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "legal-and-general",
@@ -15147,6 +15459,19 @@
     "scrape_url": "https://jobs.lionsgate.com/search/",
     "scrape_method": "successfactors_api",
     "discovered_from": "mnc_expansion"
+  },
+  {
+    "id": "lithic",
+    "name": "Lithic",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/lithic/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/lithic/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "livekit",
@@ -15845,6 +16170,19 @@
     "scrape_url": "https://www.marketaxess.com/careers",
     "scrape_method": "playwright_html",
     "region": "us_finance_pe_banking"
+  },
+  {
+    "id": "marqeta",
+    "name": "Marqeta",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/marqeta/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/marqeta/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "mars",
@@ -16812,6 +17150,19 @@
     "region": "singapore_apac"
   },
   {
+    "id": "mixpanel",
+    "name": "Mixpanel",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/mixpanel/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/mixpanel/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "mku",
     "name": "Mku",
     "tier": 2,
@@ -17637,6 +17988,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "nebius",
+    "name": "Nebius",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/nebius/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nebius/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "nec",
     "name": "NEC",
     "tier": 2,
@@ -17847,6 +18211,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "new-relic",
+    "name": "New Relic",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/newrelic/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/newrelic/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "neweratech",
     "name": "New Era Technology",
     "scrape_method": "greenhouse_api",
@@ -17997,6 +18374,19 @@
     "scrape_method": "greenhouse_api",
     "region": "singapore_apac",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "nintex",
+    "name": "Nintex",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/nintex/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nintex/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "nio",
@@ -18987,6 +19377,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "optimizely",
+    "name": "Optimizely",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.optimizely.com/",
+    "scrape_url": "https://careers.optimizely.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "optimus-prime",
     "name": "Optimus Prime",
     "tier": 2,
@@ -19065,6 +19468,19 @@
     "scrape_url": "https://www.orange.com/careers",
     "scrape_method": "playwright_html",
     "region": "france_benelux"
+  },
+  {
+    "id": "orca-security",
+    "name": "Orca Security",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/orcasecurity/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/orcasecurity/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "orcid",
@@ -19175,6 +19591,19 @@
     "scrape_url": "https://careers.outokumpu.com/search/",
     "scrape_method": "successfactors_api",
     "discovered_from": "mnc_expansion_2"
+  },
+  {
+    "id": "outreach-io",
+    "name": "Outreach io",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/outreachio/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/outreachio/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "overair",
@@ -19305,6 +19734,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "pagerduty",
+    "name": "PagerDuty",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/pagerduty/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/pagerduty/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "palantir",
     "name": "Palantir",
     "tier": 2,
@@ -19429,6 +19871,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "payoneer",
+    "name": "Payoneer",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/payoneer/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/payoneer/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "paypal",
@@ -20937,6 +21392,19 @@
     "scrape_method": "playwright_html"
   },
   {
+    "id": "raygun",
+    "name": "Raygun",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/raygun/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/raygun/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "raymond-james",
     "name": "Raymond James",
     "tier": 2,
@@ -21365,6 +21833,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "remitly",
+    "name": "Remitly",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "workday",
+    "careers_url": "https://remitly.wd5.myworkdayjobs.com/en-US/Remitly_Careers",
+    "scrape_url": "https://remitly.wd5.myworkdayjobs.com/wday/cxs/remitly/Remitly_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "remote",
     "name": "Remote",
     "tier": 2,
@@ -21538,6 +22019,19 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "renishaw",
+    "name": "Renishaw",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://renishaw.wd3.myworkdayjobs.com/en-US/Renishaw",
+    "scrape_url": "https://renishaw.wd3.myworkdayjobs.com/wday/cxs/renishaw/Renishaw/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "rentokil-initial",
@@ -22329,6 +22823,19 @@
     "scrape_url": "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/External_Career_Site/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "salesloft",
+    "name": "Salesloft",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/salesloft/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/salesloft/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "sampo",
@@ -23214,6 +23721,19 @@
     "market": "sg"
   },
   {
+    "id": "singlestore",
+    "name": "SingleStore",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/singlestore/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/singlestore/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "singtel",
     "name": "Singtel",
     "tier": 1,
@@ -23744,6 +24264,32 @@
     "greenhouse_id": "spacex"
   },
   {
+    "id": "speakeasy",
+    "name": "Speakeasy",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/speakeasy/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/speakeasy/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
+    "id": "spectris",
+    "name": "Spectris",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://spectris.wd3.myworkdayjobs.com/en-US/Spectris_Careers",
+    "scrape_url": "https://spectris.wd3.myworkdayjobs.com/wday/cxs/spectris/Spectris_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "speedyapply",
     "name": "SpeedyApply 2027 SWE Jobs",
     "tier": 1,
@@ -23953,6 +24499,19 @@
     "relax_location": true
   },
   {
+    "id": "stability-ai",
+    "name": "Stability AI",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/stabilityai/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/stabilityai/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "standard-chartered",
     "name": "Standard Chartered",
     "tier": 1,
@@ -23989,6 +24548,19 @@
     "scrape_url": "https://www.starbucks.com/careers",
     "scrape_method": "playwright_html",
     "market": "us"
+  },
+  {
+    "id": "starburst",
+    "name": "Starburst",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/starburst/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/starburst/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "starling",
@@ -24139,6 +24711,19 @@
     "scrape_url": "https://www.stmicroelectronics.com/careers",
     "scrape_method": "playwright_html",
     "region": "france_benelux"
+  },
+  {
+    "id": "storyblok",
+    "name": "Storyblok",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/storyblok/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/storyblok/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "str",
@@ -25419,6 +26004,19 @@
     "discovered_from": "mnc_expansion"
   },
   {
+    "id": "thunes",
+    "name": "Thunes",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/thunes/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/thunes/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "ti",
     "name": "Ti",
     "tier": 2,
@@ -26179,6 +26777,19 @@
     "notes": "Real-time ML inference, streaming. Small team, high-performance ML systems."
   },
   {
+    "id": "turck",
+    "name": "Turck",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "workday",
+    "careers_url": "https://turck.wd3.myworkdayjobs.com/en-US/Turck_Careers",
+    "scrape_url": "https://turck.wd3.myworkdayjobs.com/wday/cxs/turck/Turck_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "turing",
     "name": "Turing",
     "tier": 2,
@@ -26439,6 +27050,19 @@
     "repaired_from": "playwright_html"
   },
   {
+    "id": "udio",
+    "name": "Udio",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/udio/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/udio/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "uipath",
     "name": "Uipath",
     "tier": 2,
@@ -26514,6 +27138,19 @@
       "Bengaluru"
     ],
     "notes": "EV startup Bengaluru. Lever API returns JSON array. Filter: engineering + embedded/firmware/software."
+  },
+  {
+    "id": "umicore",
+    "name": "Umicore",
+    "tier": 2,
+    "track": [
+      "hardware"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.umicore.com/",
+    "scrape_url": "https://careers.umicore.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "unacademy",
@@ -28278,6 +28915,19 @@
     "discovered_from": "ingested_job_urls"
   },
   {
+    "id": "workato",
+    "name": "Workato",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/workato/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/workato/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
+  },
+  {
     "id": "workday",
     "name": "Workday",
     "tier": 2,
@@ -28549,6 +29199,19 @@
     "scrape_url": "https://www.yelp.careers/widgets",
     "scrape_method": "phenom_api",
     "ref_num": "YELPUS"
+  },
+  {
+    "id": "yugabyte",
+    "name": "Yugabyte",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/yugabyte/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/yugabyte/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "mnc_expansion_3"
   },
   {
     "id": "zalando",
