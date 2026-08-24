@@ -182,7 +182,34 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   flaky TCP/TLS handshake used to cost that employer's whole catalogue — measured against careers.cisco.com,
   1 in 6 cold connections failed and dropped all ~1,175 Cisco roles. (2) A `scrape_method` with no registered
   scraper falls back to the generic Playwright path instead of returning nothing for ever — `successfactors_api`
-  is configured for 9 large employers (Wipro, HCLTech, Moody's…) and has never had an implementation.
+  was configured for 9 large employers (Wipro, HCLTech, Moody's…) with no implementation for a long time.
+- **Four ATS integrations were added after measuring which vendors the catalogue actually runs on**, rather
+  than by picking well-known names. Each fixes a whole class of silent zeros:
+  - `successfactors_api` (SAP RMK) is the only source here with **no JSON API** — it renders the job list
+    server-side, which is why watching a careers page for job-shaped JSON finds nothing for these tenants.
+    Two layouts are both live: `tr.data-row` (Halliburton, Knorr-Bremse) and `li.job-tile` carrying `data-url`
+    (Acer). Paging is `?startrow=N` with a per-tenant page size, so measure it from page one.
+  - `icims_api` — the classic `*.icims.com/jobs/search` portal serves an empty shell, but the Career Site in
+    front of it exposes clean JSON on the *company's own* host at `/api/jobs?page=N&limit=100` (`limit` caps
+    at 100; 200 is a 422). Each record wraps its fields in a `data` key — read the outer object and every
+    field comes back empty.
+  - `darwinbox_api` — common across large Indian employers. Its WAF fingerprints the **client**, not the
+    headers: byte-identical requests get 200 from urllib and 403 from httpx, so this one source deliberately
+    uses the stdlib client on a worker thread. It also needs the careers site's `Origin`/`Referer`.
+  - **Every `phenom_api` target must carry a `ref_num`** and point `scrape_url` at the `/widgets` endpoint.
+    Without either it bails to Playwright and silently yields nothing — 8 of 11 Phenom targets were in that
+    state while Cisco, which had one, returned 1,000 roles. The value is in the POST the careers page makes
+    on load, so read it from there rather than guessing. Two tests pin both invariants.
+- **`repair_targets.py --workday-scan` finds a Workday board from the target id alone.** Workday needs
+  tenant + datacentre + site and only the tenant is guessable, but the CXS endpoint distinguishes its failure
+  modes — **404 = right datacentre, wrong site; 422 = wrong datacentre or unknown tenant** — so one bogus-site
+  probe per datacentre locates the datacentre in ~10 requests and a company not on Workday stops there. Found
+  20 boards unattended. Expect a tail it cannot place: real site names are arbitrary strings
+  (`External_Career_Site_Barclays`, `Careers_at_Quantiphi`, Flowserve's `applied`).
+- **Do not widen ATS/domain guessing to more TLDs.** Tried and reverted: probing `.se/.ca/.cn/.co.in/...`
+  for a company stem matches unrelated organisations that share a short name — `drdo.se`, `dor.se`, `cpp.se`,
+  `dehaat.cn`, `dribble.co.in` all "verified" by title match. Same class as the `felxport` -> Flexport and
+  `splunk` -> Cisco traps: a live, populated, wrong-company board is the worst failure mode here.
 - Scrapers disagree on how they signal failure — some return `None`, some log a warning and return `[]`. The
   Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
   (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
