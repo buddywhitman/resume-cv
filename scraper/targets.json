@@ -568,10 +568,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "smartrecruiters",
     "careers_url": "https://aipalette.com",
-    "scrape_url": "https://aipalette.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aipalette/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html",
+    "smartrecruiters_id": "aipalette"
   },
   {
     "id": "aia-engineering",
@@ -1104,15 +1106,17 @@
       "hft",
       "finance"
     ],
-    "ats": "custom",
+    "ats": "greenhouse",
     "careers_url": "https://www.alphagrep.com/careers",
-    "scrape_url": "https://www.alphagrep.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/alphagrepsecurities/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "india_offices": [
       "Mumbai",
       "Bengaluru"
     ],
-    "notes": "India HFT. Site may require JS render. Watch for intern/FTE postings. Also greenhouse: check https://boards-api.greenhouse.io/v1/boards/alphagrep/jobs"
+    "notes": "India HFT. Site may require JS render. Watch for intern/FTE postings. Also greenhouse: check https://boards-api.greenhouse.io/v1/boards/alphagrep/jobs",
+    "repaired_from": "playwright_html",
+    "greenhouse_id": "alphagrepsecurities"
   },
   {
     "id": "alstom-india",
@@ -4268,10 +4272,12 @@
       "ai",
       "software"
     ],
-    "ats": "custom",
+    "ats": "smartrecruiters",
     "careers_url": "https://bytedance.com/careers",
-    "scrape_url": "https://bytedance.com/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/bytedance/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html",
+    "smartrecruiters_id": "bytedance"
   },
   {
     "id": "c3",
@@ -5811,10 +5817,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "smartrecruiters",
     "careers_url": "https://codenation.com",
-    "scrape_url": "https://codenation.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/codenation/postings",
+    "scrape_method": "smartrecruiters_api",
+    "repaired_from": "playwright_html",
+    "smartrecruiters_id": "codenation"
   },
   {
     "id": "codesignal",
@@ -6165,8 +6173,8 @@
     "careers_url": "https://careers.smartrecruiters.com/continentalindia",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/continental/postings",
     "scrape_method": "smartrecruiters_api",
-    "smartrecruiters_id": "continentalindia",
-    "repaired_from": "playwright_html"
+    "smartrecruiters_id": "continental",
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "coopercompanies",
