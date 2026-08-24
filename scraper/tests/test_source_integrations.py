@@ -583,3 +583,24 @@ class TestPhenomSurvivesThrottling(unittest.TestCase):
         import inspect
         src = inspect.getsource(S.PhenomPeopleScraper.scrape)
         self.assertIn("if offset == 0:", src)
+
+
+class TestPhenomPaginationIsBounded(unittest.TestCase):
+    """Every other paginating source here stops at MAX_JOBS_PER_TARGET; Phenom did not.
+    A very large tenant therefore ran until the 90s per-target timeout and lost everything
+    it had already fetched — DHL's DPDHGLOBAL returned 0 and now returns 1,200."""
+
+    def test_phenom_respects_the_per_target_cap(self):
+        import inspect
+        src = inspect.getsource(S.PhenomPeopleScraper)
+        self.assertIn("MAX_JOBS_PER_TARGET", src)
+
+    def test_every_paginating_scraper_is_bounded(self):
+        """Guards the class of bug rather than this one instance."""
+        import inspect
+        for name in ("PhenomPeopleScraper", "WorkdayScraper", "SmartRecruitersScraper",
+                     "OracleCloudHCMScraper", "SuccessFactorsScraper", "DarwinboxScraper"):
+            src = inspect.getsource(getattr(S, name))
+            with self.subTest(scraper=name):
+                self.assertIn("MAX_JOBS_PER_TARGET", src,
+                              f"{name} paginates without a per-target bound")

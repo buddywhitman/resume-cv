@@ -2204,6 +2204,13 @@ class PhenomPeopleScraper:
             offset += limit
             if offset >= total_hits or len(batch) < limit:
                 break
+            # Every other paginating source here is bounded; this one was not, so a very
+            # large tenant ran until the per-target timeout and lost everything it had
+            # already fetched. DHL's DPDHGLOBAL is the case that found it.
+            if len(jobs_found) >= MAX_JOBS_PER_TARGET:
+                log.info(f"[phenom:{target['id']}] stopping at {MAX_JOBS_PER_TARGET} "
+                         f"of {total_hits} roles (per-target cap)")
+                break
 
             await asyncio.sleep(0.5)
 

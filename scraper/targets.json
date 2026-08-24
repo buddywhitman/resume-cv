@@ -1694,10 +1694,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://applied-intuition.com",
-    "scrape_url": "https://applied-intuition.com",
-    "scrape_method": "playwright_html"
+    "ats": "ashby",
+    "careers_url": "https://www.appliedintuition.com/careers",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/applied",
+    "scrape_method": "ashby_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "applied-materials",
@@ -1870,10 +1871,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://arctic-wolf.com/careers",
-    "scrape_url": "https://arctic-wolf.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://arcticwolf.com/company/careers/",
+    "scrape_url": "https://arcticwolf.wd1.myworkdayjobs.com/wday/cxs/arcticwolf/External/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "arcticlake",
@@ -3856,10 +3858,12 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://bose.ai/careers",
-    "scrape_url": "https://bose.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "phenom",
+    "careers_url": "https://careers.bose.com/us/en",
+    "scrape_url": "https://careers.bose.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "BCRBCSUS",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "bosonai",
@@ -7286,10 +7290,12 @@
     "track": [
       "ai"
     ],
-    "ats": "custom",
-    "careers_url": "https://dhl.ai/careers",
-    "scrape_url": "https://dhl.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "phenom",
+    "careers_url": "https://careers.dhl.com/global/en",
+    "scrape_url": "https://careers.dhl.com/widgets",
+    "scrape_method": "phenom_api",
+    "ref_num": "DPDHGLOBAL",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "diageo",
@@ -9259,10 +9265,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://flowserve.io/careers",
-    "scrape_url": "https://flowserve.io/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://careers.flowserve.com/",
+    "scrape_url": "https://flowserve.wd1.myworkdayjobs.com/wday/cxs/flowserve/applied/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "flutter-entertainment",
@@ -10464,10 +10471,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://gulfstream.com/careers",
-    "scrape_url": "https://gulfstream.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://careers.gulfstream.com/",
+    "scrape_url": "https://careers.gulfstream.com/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gusto",
@@ -14137,9 +14145,10 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://liveramp.wd1.myworkdayjobs.com/LiveRamp",
-    "scrape_url": "https://liveramp.wd1.myworkdayjobs.com/LiveRamp",
-    "scrape_method": "workday_api"
+    "careers_url": "https://liveramp.com/careers",
+    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiveRampCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "workday_api"
   },
   {
     "id": "llamaindex",
@@ -15833,10 +15842,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://money-view.com/careers",
-    "scrape_url": "https://money-view.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "darwinbox",
+    "careers_url": "https://moneyview.in/careers",
+    "scrape_url": "https://moneyview.darwinbox.in/",
+    "scrape_method": "darwinbox_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "mongodb",
@@ -19071,11 +19081,12 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/qnx",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/qnx/postings",
-    "scrape_method": "smartrecruiters_api",
-    "smartrecruiters_id": "qnx"
+    "ats": "workday",
+    "careers_url": "https://qnx.software/en",
+    "scrape_url": "https://bb.wd3.myworkdayjobs.com/wday/cxs/bb/QNX/jobs",
+    "scrape_method": "workday_api",
+    "smartrecruiters_id": "qnx",
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "qonto",
@@ -19239,9 +19250,10 @@
       "finance"
     ],
     "ats": "workday",
-    "careers_url": "https://wd5.myworkdayjobs.com/Quantiphi",
-    "scrape_url": "https://wd5.myworkdayjobs.com/Quantiphi",
-    "scrape_method": "workday_api"
+    "careers_url": "https://quantiphi.com/careers/",
+    "scrape_url": "https://quantiphi.wd1.myworkdayjobs.com/wday/cxs/quantiphi/Careers_at_Quantiphi/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "workday_api"
   },
   {
     "id": "quantlab",
@@ -19493,10 +19505,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://raytheon.com",
-    "scrape_url": "https://raytheon.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://careers.rtx.com/global/en/raytheon",
+    "scrape_url": "https://globalhr.wd5.myworkdayjobs.com/wday/cxs/globalhr/REC_RTX_Ext_Gateway/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "raytheon-technologies",
@@ -24637,11 +24650,12 @@
     "track": [
       "software"
     ],
-    "ats": "greenhouse",
-    "careers_url": "https://boards.greenhouse.io/unilever",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/unilever/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "unilever"
+    "ats": "workday",
+    "careers_url": "https://careers.unilever.com/en",
+    "scrape_url": "https://unilever.wd3.myworkdayjobs.com/wday/cxs/unilever/Unilever_Experienced_Professionals/jobs",
+    "scrape_method": "workday_api",
+    "greenhouse_id": "unilever",
+    "repaired_from": "greenhouse_api"
   },
   {
     "id": "unilever-uk",
@@ -25610,12 +25624,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/volvocars",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/volvocars/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "successfactors",
+    "careers_url": "https://jobs.volvocars.com/",
+    "scrape_url": "https://jobs.volvocars.com/search/",
+    "scrape_method": "successfactors_api",
     "smartrecruiters_id": "volvocars",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "volvo-group",
