@@ -1872,10 +1872,10 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://arcticwolf.com/company/careers/",
+    "careers_url": "https://arcticwolf.wd1.myworkdayjobs.com/en-US/External",
     "scrape_url": "https://arcticwolf.wd1.myworkdayjobs.com/wday/cxs/arcticwolf/External/jobs",
     "scrape_method": "workday_api",
-    "repaired_from": "playwright_html"
+    "repaired_from": "workday_api"
   },
   {
     "id": "arcticlake",
@@ -3597,11 +3597,12 @@
     "track": [
       "embedded"
     ],
-    "ats": "lever",
-    "careers_url": "https://jobs.lever.co/blueorigin",
-    "scrape_url": "https://api.lever.co/v0/postings/blueorigin?mode=json",
-    "scrape_method": "lever_api",
-    "lever_slug": "blueorigin"
+    "ats": "workday",
+    "careers_url": "https://blueorigin.wd5.myworkdayjobs.com/en-US/Blueorigin",
+    "scrape_url": "https://blueorigin.wd5.myworkdayjobs.com/wday/cxs/blueorigin/Blueorigin/jobs",
+    "scrape_method": "workday_api",
+    "lever_slug": "blueorigin",
+    "repaired_from": "lever_api"
   },
   {
     "id": "blue-owl-capital",
@@ -4290,10 +4291,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://caci.com",
-    "scrape_url": "https://caci.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://caci.wd1.myworkdayjobs.com/en-US/External",
+    "scrape_url": "https://caci.wd1.myworkdayjobs.com/wday/cxs/caci/External/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "caci-intl",
@@ -5300,10 +5302,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://ciena.ai",
-    "scrape_url": "https://ciena.ai",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://ciena.wd5.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://ciena.wd5.myworkdayjobs.com/wday/cxs/ciena/Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cigna",
@@ -8791,7 +8794,7 @@
     "careers_url": "https://expedia.wd108.myworkdayjobs.com/en-US/search",
     "scrape_url": "https://expedia.wd108.myworkdayjobs.com/wday/cxs/expedia/search/jobs",
     "scrape_method": "workday_api",
-    "repaired_from": "playwright_html"
+    "repaired_from": "workday_api"
   },
   {
     "id": "experian",
@@ -10462,10 +10465,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://guggenheim.ai/careers",
-    "scrape_url": "https://guggenheim.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://guggenheim.wd1.myworkdayjobs.com/en-US/Guggenheim_Careers",
+    "scrape_url": "https://guggenheim.wd1.myworkdayjobs.com/wday/cxs/guggenheim/Guggenheim_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "gulfstream",
@@ -10623,12 +10627,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/harman",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/harman/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "workday",
+    "careers_url": "https://harman.wd3.myworkdayjobs.com/en-US/Harman",
+    "scrape_url": "https://harman.wd3.myworkdayjobs.com/wday/cxs/harman/Harman/jobs",
+    "scrape_method": "workday_api",
     "smartrecruiters_id": "harman",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "harman-harman",
@@ -11116,7 +11121,7 @@
     "careers_url": "https://hitachi.wd1.myworkdayjobs.com/en-US/Hitachi",
     "scrape_url": "https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/Hitachi/jobs",
     "scrape_method": "workday_api",
-    "repaired_from": "playwright_html"
+    "repaired_from": "workday_api"
   },
   {
     "id": "hitachi-energy-india",
@@ -14149,8 +14154,8 @@
       "software"
     ],
     "ats": "workday",
-    "careers_url": "https://liveramp.com/careers",
-    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiveRampCareers/jobs",
+    "careers_url": "https://liveramp.wd5.myworkdayjobs.com/en-US/LiverampCareers",
+    "scrape_url": "https://liveramp.wd5.myworkdayjobs.com/wday/cxs/liveramp/LiverampCareers/jobs",
     "scrape_method": "workday_api",
     "repaired_from": "workday_api"
   },
@@ -16551,11 +16556,11 @@
     "track": [
       "software"
     ],
-    "ats": "eightfold",
-    "careers_url": "https://netflix.eightfold.ai/careers",
-    "scrape_url": "https://netflix.eightfold.ai/careers",
-    "scrape_method": "eightfold_api",
-    "repaired_from": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://netflix.wd108.myworkdayjobs.com/en-US/Netflix",
+    "scrape_url": "https://netflix.wd108.myworkdayjobs.com/wday/cxs/netflix/Netflix/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "eightfold_api"
   },
   {
     "id": "netradyne",
@@ -16658,12 +16663,13 @@
     "track": [
       "embedded"
     ],
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/nexperia",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/nexperia/postings",
-    "scrape_method": "smartrecruiters_api",
+    "ats": "workday",
+    "careers_url": "https://nexperia.wd3.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://nexperia.wd3.myworkdayjobs.com/wday/cxs/nexperia/Careers/jobs",
+    "scrape_method": "workday_api",
     "smartrecruiters_id": "nexperia",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "smartrecruiters_api"
   },
   {
     "id": "next",
@@ -16864,10 +16870,11 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://nordic.ai",
-    "scrape_url": "https://nordic.ai",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://nordic.wd1.myworkdayjobs.com/en-US/Nordic",
+    "scrape_url": "https://nordic.wd1.myworkdayjobs.com/wday/cxs/nordic/Nordic/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "nordic-semi",
@@ -17090,10 +17097,11 @@
     "track": [
       "research-govt"
     ],
-    "ats": "custom",
-    "careers_url": "https://ntu.com/careers",
-    "scrape_url": "https://ntu.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://ntu.wd3.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://ntu.wd3.myworkdayjobs.com/wday/cxs/ntu/Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "numerixs-quant",
@@ -17126,10 +17134,11 @@
     "track": [
       "research-govt"
     ],
-    "ats": "custom",
-    "careers_url": "https://nus.ai",
-    "scrape_url": "https://nus.ai",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://nus.wd1.myworkdayjobs.com/en-US/Careers",
+    "scrape_url": "https://nus.wd1.myworkdayjobs.com/wday/cxs/nus/Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "nutanix",
@@ -18087,10 +18096,11 @@
       "finance",
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://paypal.com",
-    "scrape_url": "https://paypal.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://paypal.wd1.myworkdayjobs.com/en-US/jobs",
+    "scrape_url": "https://paypal.wd1.myworkdayjobs.com/wday/cxs/paypal/jobs/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "paytm",
@@ -19498,10 +19508,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://raymond-james.com/careers",
-    "scrape_url": "https://raymond-james.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://raymondjames.wd1.myworkdayjobs.com/en-US/RaymondjamesCareers",
+    "scrape_url": "https://raymondjames.wd1.myworkdayjobs.com/wday/cxs/raymondjames/RaymondjamesCareers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "raytheon",
@@ -20826,10 +20837,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://salesforce.com/careers",
-    "scrape_url": "https://salesforce.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site",
+    "scrape_url": "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/External_Career_Site/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sampo",
@@ -23841,10 +23853,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://tower.io/careers",
-    "scrape_url": "https://tower.io/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://tower.wd5.myworkdayjobs.com/en-US/Tower",
+    "scrape_url": "https://tower.wd5.myworkdayjobs.com/wday/cxs/tower/Tower/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "tower_research",
@@ -25018,10 +25031,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://vanguard.com/careers",
-    "scrape_url": "https://vanguard.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://vanguard.wd5.myworkdayjobs.com/en-US/Vanguard_External",
+    "scrape_url": "https://vanguard.wd5.myworkdayjobs.com/wday/cxs/vanguard/Vanguard_External/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "vanta",
@@ -25427,10 +25441,11 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://visa.com/careers",
-    "scrape_url": "https://visa.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://visa.wd5.myworkdayjobs.com/en-US/Visa",
+    "scrape_url": "https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "visajobs.xyz",
