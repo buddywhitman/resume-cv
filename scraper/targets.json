@@ -6288,13 +6288,16 @@
   {
     "id": "coursera",
     "name": "Coursera",
-    "careers_url": "https://about.coursera.org/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://about.coursera.org/careers",
+    "careers_url": "https://boards.greenhouse.io/coursera",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/coursera/jobs?content=true",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "ats": "greenhouse",
+    "greenhouse_id": "coursera",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "couture",
@@ -7568,10 +7571,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://doordash.com",
-    "scrape_url": "https://doordash.com",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/doordashusa",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/doordashusa/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "doordashusa",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "dor",
@@ -14355,10 +14360,12 @@
     "track": [
       "ai"
     ],
-    "ats": "custom",
-    "careers_url": "https://lucid.io/careers",
-    "scrape_url": "https://lucid.io/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/lucidmotors",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/lucidmotors/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "lucidmotors",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lululemon-athletica",
