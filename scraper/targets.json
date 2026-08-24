@@ -4100,10 +4100,11 @@
     "track": [
       "embedded"
     ],
-    "ats": "custom",
-    "careers_url": "https://brother.ai/careers",
-    "scrape_url": "https://brother.ai/careers",
-    "scrape_method": "playwright_html"
+    "ats": "icims",
+    "careers_url": "https://careers.brother.com/",
+    "scrape_url": "https://careers.brother.com/",
+    "scrape_method": "icims_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "browserstack",
@@ -18956,10 +18957,11 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://providence.ai",
-    "scrape_url": "https://providence.ai",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://careers.providence.in/search/",
+    "scrape_url": "https://careers.providence.in/search/",
+    "scrape_method": "successfactors_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "psu-psu-staff",
