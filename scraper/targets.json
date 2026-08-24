@@ -8680,10 +8680,11 @@
       "software"
     ],
     "ats": "greenhouse",
-    "careers_url": "https://boards.greenhouse.io/ethos",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ethos/jobs?content=true",
+    "careers_url": "https://boards.greenhouse.io/ethoslife",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ethoslife/jobs?content=true",
     "scrape_method": "greenhouse_api",
-    "greenhouse_id": "ethos"
+    "greenhouse_id": "ethoslife",
+    "repaired_from": "greenhouse_api"
   },
   {
     "id": "etsy",
@@ -9152,10 +9153,12 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://five-rings.com/careers",
-    "scrape_url": "https://five-rings.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "greenhouse",
+    "careers_url": "https://boards.greenhouse.io/fiveringsllc",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/fiveringsllc/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "greenhouse_id": "fiveringsllc",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "fiveringsllc",
