@@ -279,6 +279,8 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .opt[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
+.b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
+.hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .switch{width:46px;height:26px;border:2px solid var(--line);background:var(--surface-2);flex:none;display:flex;align-items:center;padding:2px}
 .switch i{width:18px;height:18px;background:var(--line);display:block;transition:transform .14s}
@@ -858,7 +860,7 @@ var state = {
   f: {
     kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
     match: [0, 100], fresh: FRESHMAX,
-    eligibleOnly: false, sort: "match"
+    eligibleOnly: false, visaOnly: false, sort: "match"
   },
   profile: {
     status: "Student", college: "", branch: "", exp: [0, 3],
@@ -1126,7 +1128,7 @@ function group(id, label, count, inner){
 function renderFilters(){
   var f = state.f;
   var matchOn = (f.match[0] > 0 || f.match[1] < 100) ? 1 : 0;
-  var flags = f.eligibleOnly ? 1 : 0;
+  var flags = (f.eligibleOnly ? 1 : 0) + (f.visaOnly ? 1 : 0);
   // Real id is "appFilters" — the landing page has its own unrelated <section id="filters">
   // (just a decorative marketing block, not a nav anchor). That ID collision meant this
   // used to render the entire filter panel into a hidden landing-page element instead of
@@ -1143,7 +1145,9 @@ function renderFilters(){
     group("match", "Match score", matchOn, rangeHTML({ name: "match", min: 0, max: 100, step: 5, value: f.match, fmt: "pct", label: "Match" })) +
     group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0, singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" })) +
     group("flags", "More", flags,
-      '<div class="toggle"><span class="lbl">Only what I fully qualify for</span><button class="switch" data-flag="eligibleOnly" aria-pressed="' + f.eligibleOnly + '"><i></i></button></div>') +
+      '<div class="toggle"><span class="lbl">Only what I fully qualify for</span><button class="switch" data-flag="eligibleOnly" aria-pressed="' + f.eligibleOnly + '"><i></i></button></div>' +
+      '<div class="toggle"><span class="lbl">Sponsors a visa</span><button class="switch" data-flag="visaOnly" aria-pressed="' + f.visaOnly + '"><i></i></button></div>' +
+      '<div class="hint">Sponsorship is only known where the employer states it in the posting, so this shows the roles that say yes &mdash; not every role that would.</div>') +
     '<button class="btn wide" id="clearF" style="margin-top:16px">Clear all filters</button>';
   wireRanges($("appFilters"), function(n, v){ state.f[n] = v; renderList(); });
 }
@@ -1167,7 +1171,12 @@ function card(j){
     '<div class="badges">' +
       (fresh ? '<span class="b fresh">NEW · ' + ago(j.mins).toUpperCase() + '</span>' : '<span class="b">' + ago(j.mins).toUpperCase() + '</span>') +
       '<span class="b match">' + j.match + '% MATCH</span>' +
-      '<span class="b plain">' + esc(j.kind).toUpperCase() + '</span></div>' +
+      '<span class="b plain">' + esc(j.kind).toUpperCase() + '</span>' +
+      // Only shown when the employer actually said yes. `visa` is tri-state and the vast
+      // majority of postings never mention sponsorship, so absence is not a "no" and must
+      // not be rendered as one.
+      (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>' : '') +
+      '</div>' +
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span></div>' +
     '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
     '<div class="actions">' +
@@ -1584,11 +1593,16 @@ function filterQuery(){
   if (f.loc.length)    p.push("location_scopes=" + encodeURIComponent(f.loc.join(",")));
   if (f.city.length)   p.push("cities=" + encodeURIComponent(f.city.join(",")));
   if (f.mode.length === 1) p.push("work_mode=" + encodeURIComponent(MODE_PARAM[f.mode[0]] || ""));
+  // Sponsorship is a hard gate and the matching rows are a small slice of the index,
+  // so it has to narrow the SQL rather than the fetched page — filtering it client
+  // side would search for a needle inside whatever 1500 rows happened to arrive.
+  if (f.visaOnly) p.push("visa=1");
   return p.length ? "&" + p.join("&") : "";
 }
 var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" };
 
 var SERVER_FILTER_KEYS = ["field", "loc", "city", "mode"];
+var SERVER_FILTER_FLAGS = ["visaOnly"];
 var _filterTimer = null;
 function scheduleFilterRefetch(){
   // Debounced: picking three chips in a row should cost one query, not three.
@@ -1764,6 +1778,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.flag) {
     state.f[b.dataset.flag] = !state.f[b.dataset.flag];
+      if (SERVER_FILTER_FLAGS.indexOf(b.dataset.flag) > -1) scheduleFilterRefetch();
     renderFilters(); renderList();
     return;
   }
@@ -1807,7 +1822,7 @@ document.addEventListener("click", function(e){
       state.f = {
         kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
         match: [0, 100], fresh: FRESHMAX,
-        eligibleOnly: false, sort: state.f.sort
+        eligibleOnly: false, visaOnly: false, sort: state.f.sort
       };
       renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "navHamburger":

@@ -915,9 +915,14 @@ class JobPosting:
         """
         try:
             # Descriptions run to tens of KB and the tagger sweeps dozens of regexes over
-            # them; the signal it needs (skills, YOE, education) is front-loaded, so cap
-            # the text rather than pay for the whole posting on every row.
-            desc = (self.description or "")[:8000]
+            # them, so the text is capped rather than paying for the whole posting on
+            # every row. Skills, YOE and education are front-loaded — but visa/sponsorship
+            # is not: "we are unable to offer sponsorship for this role" is closing
+            # boilerplate, and a head-only cap cut off the one signal the visa filter
+            # depends on. Keep the tail as well.
+            raw_desc = self.description or ""
+            desc = (raw_desc[:8000] if len(raw_desc) <= 12000
+                    else raw_desc[:8000] + " \n " + raw_desc[-4000:])
             tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
         except Exception as e:  # never let a tagging bug drop an otherwise-good posting
             log.debug(f"tagging failed for {self.title!r}: {e}")

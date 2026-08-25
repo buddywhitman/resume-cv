@@ -87,10 +87,19 @@ _HIRING_FUNCTION_RE = re.compile(
     r"\b(recruit\w*|talent\s+acquisition|sourcer|hr\s+|people\s+ops|"
     r"program(me)?\s+(manager|lead|coordinator)|talent\s+development)\b", re.I)
 
+# Order is precedence — the first match wins. Hybrid is checked before remote because
+# "Hybrid or Remote" and "San Francisco, CA (Hybrid) (Remote)" describe a hybrid role that
+# also allows remote days; reading them as fully remote overstates the flexibility.
 WORK_ARRANGEMENTS = {
-    "remote": re.compile(r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual)\b", re.I),
-    "hybrid": re.compile(r"\b(hybrid|flexible|partial\s+remote)\b", re.I),
-    "on_site": re.compile(r"\b(on-site|onsite|in-office|office-based)\b", re.I),
+    "hybrid": re.compile(r"\b(hybrid|hybride|h[íi]brido|partial\s+remote)\b", re.I),
+    # "home based"/"home office"/"telecommute" were missing, so 796 live rows that state
+    # remote working in their location string were tagged "unspecified" — the Work-mode
+    # filter simply couldn't see them.
+    "remote": re.compile(
+        r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
+        r"home\s?office|telecommut\w*|telework\w*|fully[\s-]?remote|"
+        r"remoto|teletrabajo|t[ée]l[ée]travail)\b", re.I),
+    "on_site": re.compile(r"\b(on-site|onsite|in-office|office-based|vor\s+ort|presencial)\b", re.I),
 }
 
 MARKET_SCOPES = {
@@ -128,8 +137,32 @@ TECH_KEYWORDS = {
     "nosql": re.compile(r"\b(nosql|mongodb|cassandra)\b", re.I)
 }
 
-VISA_KEYWORDS = re.compile(r"\b(visa\s+sponsorship|h1b|h-1b|work\s+permit|visa\s+transfer|opt|stem\s+opt)\b", re.I)
-NO_VISA_KEYWORDS = re.compile(r"\b(no\s+sponsorship|no\s+visa|must\s+be\s+a\s+citizen|us\s+citizen\s+only|us\s+citizens\s+only|c2c\s+not\s+allowed)\b", re.I)
+# Sponsorship is stated in the job *description*, essentially never in the title — so
+# these only ever fire for sources that hand us description text (Greenhouse, Lever,
+# Ashby). Coverage is therefore partial by construction, which is exactly why
+# visa_supported is tri-state: True sponsors, False explicitly refuses, None never said.
+#
+# The negative list is matched FIRST (see the caller), because a description that says
+# "we are unable to offer visa sponsorship" contains the phrase "visa sponsorship" and
+# would otherwise read as a positive.
+VISA_KEYWORDS = re.compile(
+    r"\b(visa\s+sponsorship|sponsorship\s+(?:is\s+)?(?:available|provided|offered)|"
+    r"will(?:ing\s+to)?\s+sponsor|able\s+to\s+sponsor|we\s+sponsor|do\s+sponsor|"
+    r"h1b|h-1b|h1-b|visa\s+transfer|stem\s+opt|"
+    r"tier\s*2\s+(?:visa|sponsorship)|skilled\s+worker\s+visa|"
+    r"certificate\s+of\s+sponsorship|blue\s+card|"
+    r"relocation\s+and\s+visa|work\s+permit\s+(?:support|sponsorship|provided))\b", re.I)
+# Deliberately broad: refusing sponsorship is stated in many ways, and a false "sponsors"
+# is far more costly to an international applicant than a false "doesn't".
+NO_VISA_KEYWORDS = re.compile(
+    r"\b(no\s+sponsorship|not?\s+visa\s+sponsorship|without\s+sponsorship|"
+    r"(?:un(?:able|willing)|not\s+able|cannot|can\s?not|do(?:es)?\s+not|will\s+not)"
+    r"\s+(?:to\s+)?(?:offer|provide|support)?\s*(?:visa\s+)?sponsor\w*|"
+    r"sponsorship\s+is\s+not\s+(?:available|offered|provided)|"
+    r"must\s+be\s+a\s+citizen|us\s+citizens?\s+only|citizens?\s+only|"
+    r"must\s+(?:have|possess)\s+(?:the\s+)?(?:legal\s+)?right\s+to\s+work|"
+    r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
+    r"c2c\s+not\s+allowed|no\s+visa)\b", re.I)
 RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
 SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
 

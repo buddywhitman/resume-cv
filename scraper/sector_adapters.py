@@ -616,8 +616,16 @@ REGION_HINTS = re.compile(
     r"asia|europe|africa|americas|middle\s+east|worldwide|global)\b", re.IGNORECASE)
 
 _REMOTE_RE = re.compile(
-    r"\b(remote|fully[\s-]remote|work\s+from\s+home|wfh|anywhere|home[\s-]based|"
-    r"distributed|virtual|telecommute)\b", re.IGNORECASE)
+    r"\b(remote|fully[\s-]remote|work\s+from\s+home|wfh|anywhere|home[\s-]?based|"
+    r"distributed|virtual|telecommut\w*|telework\w*|home\s?office|"
+    r"remoto|teletrabajo|t[ée]l[ée]travail)\b", re.IGNORECASE)
+
+# Regions that *restrict* where a remote role may be worked from. "Worldwide" and "global"
+# are deliberately NOT here: they widen the role rather than narrow it, so they must keep
+# reading as plain remote.
+_RESTRICTING_REGION_RE = re.compile(
+    r"\b(emea|apac|apj|latam|anz|nordics?|benelux|dach|mena|"
+    r"asia|europe|africa|americas|middle\s+east)\b", re.IGNORECASE)
 # "2 Locations" / "Multiple Locations" / "Various" say a job spans places, not that it is
 # remote. They were 800+ rows filed as remote.
 _MULTI_RE = re.compile(r"\b(\d+\s+locations|multiple\s+locations|various\s+locations|multiple|various)\b",
@@ -650,7 +658,10 @@ def classify_market_location_scope(location_str: str) -> str:
     # Split on the separators ATS feeds actually use — including bare hyphens, which
     # Workday-style feeds use as the *primary* separator
     # ('USA-Colorado-Fort Collins-4380 Ziegler Road', 'Singapore-Yishun').
-    parts = [p for p in re.split(r"[,/|;•·\n-]+", raw) if p.strip()]
+    # Parentheses are separators too: "USA (home based)" is one token without them, so the
+    # country never matched and the string fell through to the remote check — a US-only
+    # role was being published as location-independent.
+    parts = [p for p in re.split(r"[,/|;•·\n()\-]+", raw) if p.strip()]
     toks = [_norm_token(p) for p in parts]
     toks = [t for t in toks if t]
     # Some feeds omit the comma before the country ('San Mateo, CA United States'), so a
@@ -715,8 +726,15 @@ def classify_market_location_scope(location_str: str) -> str:
     if any(t in CA_PROVINCES for t in toks):
         return "ca"
 
-    # 3. Genuinely remote, stated as such.
+    # 3. Genuinely remote, stated as such — and only when nothing restricts *where* from.
+    #    "Remote - EMEA" is not a job someone in San Francisco can take, but returning
+    #    "remote" makes the feed treat it as location-independent and show it to everyone.
+    #    Measured: 429 live rows state a remote role with a region attached, and the region
+    #    was being discarded. `worldwide`/`global` are excluded from the restricting set
+    #    on purpose — they widen the role rather than narrow it.
     if _REMOTE_RE.search(low):
+        if _RESTRICTING_REGION_RE.search(low) or _MULTI_RE.search(low):
+            return "multiple"
         return "remote"
 
     # 4. An unambiguous city, only where it cannot mean somewhere else.
