@@ -562,6 +562,32 @@ identical for every job), a `closing` "closing soon" flag (based on scrape age, 
 per-job metadata back; if a field can't be reliably scraped, leave it out rather than guessing. (The user's
 *own* profile pay/CGPA preference, entered during onboarding, is real and unrelated — that's still there.)
 
+- **The UI must send its filter chips to the server.** The chips used to filter client-side over the
+  already-fetched newest-1500 — ADR 010's starvation bug reintroduced one layer up. Measured: design_media
+  3,276 rows in the DB but 20 in that window, law_policy 3,330 -> 5, hardware_engineering 4,964 -> 8,
+  india 16,950 -> 27, cn 3,893 -> 0. `/api/jobs` takes `fields`/`domains`/`role_types`/`location_scopes`/
+  `cities` as comma lists, all applied in SQL before the LIMIT and all part of the response-cache key.
+  The refetch is debounced (250ms) with a sequence guard, and **silent** — it keeps the current list on
+  screen instead of blanking, so the client-side pass still gives instant narrowing while the round trip
+  only widens the pool.
+- **City filtering is substring + synonyms, never equality.** `location` is free scraped text, so
+  `f.city.indexOf(j.city)` matched almost nothing: "Bangalore" equals 613 rows but is a substring of 4,510,
+  and another 3,050 are spelled "Bengaluru". `CITY_SYNONYMS` in `dashboard.py` is authoritative and mirrored
+  as `CITY_ALIASES` in the template for the in-flight view.
+- **`location_scope` had no UI at all** despite being a stored, SQL-filterable column — geography was only
+  reachable through the broken City chips. The Location group's options come from `/api/domains` and only
+  include scopes with >=25 live jobs, so no chip can return zero. "European Union" expands to member scopes
+  via `LOCATION_GROUPS`.
+- **Don't generalise the country-named-town rule in `classify_market_location_scope`.** Tried and reverted:
+  "any country name before any US state token is a city" changed 646 live rows and most were regressions —
+  328 Indian offices became US because the address carried a floor number (`FL 7` reads as Florida),
+  `USA - New York - Malta` became Malta, `US, New Mexico, Albuquerque` became Mexico (suffix widening emits
+  `mexico` from `new mexico`), `Brazil, PA, Juruti` became US (Pará shares an abbreviation with
+  Pennsylvania). The shipped rule is an explicit `US_TOWNS_NAMED_AFTER_COUNTRIES` set, consulted only when
+  the immediately following **segment** is a US state. Check adjacency against the pre-widening segment list,
+  not `toks` — the widened suffixes are appended at the end, which made `Tijuana, Baja California, Mexico`
+  read `california` as the token after `mexico`.
+
 - **Onboarding `kinds` (Internship / New grad / Full time) must reach both the SQL row budget and the
   score.** Reported from production: a user whose only preference was Internship got a Best-match feed topped
   by "Machine Learning Engineer, Perception" at 98%, with a real internship at 90% and a senior role on the
