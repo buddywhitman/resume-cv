@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -63,6 +63,7 @@ python tests/test_multi_domain_ingestion.py           # plain script, not unitte
 python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
 python -m unittest tests.test_auth_security            # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
 python -m unittest tests.test_risk_gate_e2e            # asserts the abuse-risk gate is actually wired, not just written
+python -m unittest tests.test_record_target_health_drift  # asserts drift classification is actually persisted, not just correct in isolation
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
 python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
@@ -224,6 +225,24 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   are still caught: `ScrapeWarningCapture` watches what they log during a target's scrape, so a zero-row run
   that emitted a warning is recorded as `error`, not `empty`. That avoids threading an error channel through
   ~25 independent scraper classes and works for future ones for free.
+- **`status = 'degraded'` catches a source that runs clean but stopped meaning what it used to** (ADR 024).
+  `ok` used to mean only "the scraper didn't throw" — Microsoft's careers page migrated to a different ATS
+  and the target kept reporting `ok` with exactly one row (a stray Bing search URL) for weeks.
+  `classify_health_status()` reclassifies a mechanically-`ok` run as `degraded` on either of two independent
+  signals: the dominant apply-link host (`dominant_apply_host()`, majority vote so one outlier URL can't
+  trigger it) changed from last run, or jobs surviving the quality gate fell under 40% of the historical max.
+  `consecutive_failures`/backoff still key off the *mechanical* status — a degraded target is reachable and
+  must keep being scraped at full frequency, not backed off like a dead host.
+- **`repair_targets.py`/`discover_targets.py` now feed on `degraded` too, and every applied repair is
+  audited** (ADR 024). `--status` defaults to `degraded,empty,error`; `load_broken()` no longer filters
+  degraded rows to zero jobs, since a degraded target by definition still returns some. Every `--apply`
+  writes a `target_repairs` row (prev/new config, jobs before) before mutating `targets.json`, and
+  `--update-outcomes` later compares job counts and marks each `improved`/`no_change`/`reverted` — the same
+  "make it visible as data, not a WARNING nobody reads" principle `target_health` itself was built on. None
+  of this runs unattended yet; a weekly cron entry is proposed in ADR 024 pending confirmation, since it's a
+  standing change to production. Known gap: automated re-detection only covers
+  Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Workday — a drifted Eightfold/Oracle/Phenom/iCIMS/
+  SuccessFactors/Darwinbox target still needs a manual browser probe like the one that found Microsoft's move.
 - **Dedup is by `fingerprint = sha1(url)` — the apply URL alone is a posting's identity** (ADR 020). It used
   to include `target_id` and `title`, so the same URL re-scraped with a slightly different title became a
   second row (6,423 duplicates on the live index; one Toast error-page URL stored 23 times under 23 titles),

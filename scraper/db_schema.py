@@ -91,14 +91,44 @@ CREATE TABLE IF NOT EXISTS target_health (
     scrape_method   TEXT,
     last_run_at     TIMESTAMPTZ,
     last_ok_at      TIMESTAMPTZ,
-    status          TEXT,          -- ok | empty | error | timeout
+    status          TEXT,          -- ok | degraded | empty | error | timeout
     jobs_found      INTEGER DEFAULT 0,
     jobs_inserted   INTEGER DEFAULT 0,
     error_message   TEXT,
     consecutive_failures INTEGER DEFAULT 0
 );
+-- `status = ok` used to mean only "the scraper didn't throw", which is not the same as
+-- "this source still works". Microsoft moved its board to a different vendor and the
+-- configured target went on returning exactly one row — a Bing search URL — and was
+-- recorded ok on every run for weeks. These columns exist so that class of silent drift
+-- is detectable: what survived the quality gate, what this target used to be worth, and
+-- where its apply links actually point. See classify_health_status().
+ALTER TABLE target_health ADD COLUMN IF NOT EXISTS jobs_kept INTEGER DEFAULT 0;
+ALTER TABLE target_health ADD COLUMN IF NOT EXISTS jobs_found_max INTEGER DEFAULT 0;
+ALTER TABLE target_health ADD COLUMN IF NOT EXISTS apply_host TEXT;
+ALTER TABLE target_health ADD COLUMN IF NOT EXISTS prev_apply_host TEXT;
+ALTER TABLE target_health ADD COLUMN IF NOT EXISTS degraded_reason TEXT;
 CREATE INDEX IF NOT EXISTS idx_target_health_status ON target_health (status);
 CREATE INDEX IF NOT EXISTS idx_target_health_fails ON target_health (consecutive_failures DESC);
+
+-- Audit trail for automated repairs. Every unattended change to targets.json lands here
+-- with the config it replaced, which is what makes an automatic repair safe to run on a
+-- cron: a repair that doesn't help can be identified and reverted from this table rather
+-- than reconstructed from a diff nobody took.
+CREATE TABLE IF NOT EXISTS target_repairs (
+    id              SERIAL PRIMARY KEY,
+    target_id       TEXT NOT NULL,
+    repaired_at     TIMESTAMPTZ DEFAULT NOW(),
+    trigger_status  TEXT,
+    trigger_reason  TEXT,
+    prev_config     JSONB,
+    new_config      JSONB,
+    jobs_before     INTEGER DEFAULT 0,
+    jobs_after      INTEGER,       -- NULL until the next scrape of this target
+    outcome         TEXT           -- pending | improved | no_change | reverted
+);
+CREATE INDEX IF NOT EXISTS idx_target_repairs_target ON target_repairs (target_id, repaired_at DESC);
+CREATE INDEX IF NOT EXISTS idx_target_repairs_outcome ON target_repairs (outcome);
 """
 
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that

@@ -87,7 +87,11 @@ def main():
     shown.sort(key=lambda r: (-(r[6] or 0), r[0]))
     label = args.status or "failing"
     if not args.status:
-        shown = [r for r in shown if (r[6] or 0) > 0]
+        # `degraded` targets deliberately never accumulate consecutive_failures (ADR 024
+        # — they're reachable and stay at full scrape frequency), so filtering on that
+        # alone would make the exact case this report exists to surface disappear from
+        # its own default view.
+        shown = [r for r in shown if (r[6] or 0) > 0 or r[3] == "degraded"]
     print(f"\nworst {label} targets (by consecutive failures):")
     for tid, name, method, status, found, ins, fails, last_run, last_ok, err in shown[:args.limit]:
         print(f"   {tid:26} {method or '?':16} {status or '?':8} fails={fails or 0:<4} "

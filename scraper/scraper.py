@@ -207,6 +207,66 @@ def backoff_hours(consecutive_failures: int) -> float:
     return 168.0          # weekly, for the long-term dead
 
 
+# Below this, a target that once produced meaningfully more is treated as degraded, not
+# ok. 40% catches a vendor migration mid-cutover (Microsoft's Eightfold move dropped
+# ~2,050 real roles to a single stray URL — a 99.9% drop, but a target going from 800 to
+# 300 because a source paginates differently now is the same class of problem) while
+# not flagging the ordinary week-to-week noise of a hiring freeze or a slow news week.
+DEGRADED_JOB_COUNT_RATIO = 0.40
+# A target is degraded on host drift only past this floor. A target with 3 historical
+# jobs changing host isn't a vendor migration worth flagging — it's too little history
+# to tell a migration from one job posted on a partner's board.
+DEGRADED_HOST_DRIFT_MIN_JOBS = 10
+
+
+def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
+                           jobs_found_max: int, apply_host: str, prev_apply_host: str
+                           ) -> tuple[str, str]:
+    """Turn a scrape's raw outcome into a status that reflects whether the source still
+    means what it used to, not just whether the scraper avoided throwing.
+
+    `status = ok` used to be "the scraper returned without an exception" — which is
+    exactly what a target still does after it starts feeding through a redirector, or
+    starts returning a landing page it thinks is a job list. Two independent drift
+    signals catch that: a job-count collapse relative to history, and the apply-link
+    host changing out from under a target that was already established.
+
+    Pure and side-effect-free so it's directly testable; `record_target_health` is the
+    only caller and supplies the DB-backed history.
+    """
+    if target_status != "ok":
+        return target_status, ""
+
+    if (jobs_found_max >= DEGRADED_HOST_DRIFT_MIN_JOBS and apply_host and prev_apply_host
+            and apply_host != prev_apply_host):
+        return "degraded", f"apply host changed from {prev_apply_host} to {apply_host}"
+
+    if jobs_found_max > 0 and jobs_kept < jobs_found_max * DEGRADED_JOB_COUNT_RATIO:
+        return "degraded", (f"jobs_kept {jobs_kept} is under {int(DEGRADED_JOB_COUNT_RATIO*100)}% "
+                            f"of historical max {jobs_found_max}")
+
+    return "ok", ""
+
+
+def dominant_apply_host(jobs: list) -> str:
+    """The registrable host apply links for this batch mostly point at — one strange
+    outlier URL must not read as "the whole target migrated"."""
+    from collections import Counter
+    hosts = []
+    for j in jobs:
+        try:
+            netloc = urllib.parse.urlparse(getattr(j, "url", "") or "").netloc.lower()
+            if netloc.startswith("www."):
+                netloc = netloc[4:]
+            if netloc:
+                hosts.append(netloc)
+        except Exception:
+            continue
+    if not hosts:
+        return ""
+    return Counter(hosts).most_common(1)[0][0]
+
+
 _dns_cache: dict[str, bool] = {}
 
 
@@ -1115,39 +1175,69 @@ class DB:
         return out
 
     def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
-                             jobs_inserted: int = 0, error_message: str = "") -> None:
+                             jobs_inserted: int = 0, error_message: str = "",
+                             jobs_kept: Optional[int] = None, apply_host: str = "") -> None:
         """Record how a target's scrape actually went, so a silently-broken source is
         visible as data rather than as a WARNING in a log nobody reads.
+
+        `status` here is the *mechanical* outcome (did the scraper run without throwing
+        and return rows) — the same ok/empty/error/timeout the caller always passed. What
+        gets stored may be reclassified to `degraded` by `classify_health_status()`: a
+        target can run clean and return jobs while quietly meaning something different
+        than it used to (Microsoft's Eightfold migration ran clean and returned exactly
+        one row, a Bing search URL, for weeks). `consecutive_failures`/`last_ok_at` track
+        the mechanical outcome, not the classification — a degraded target is still
+        reachable and should keep being scraped at full frequency so a fix (ours or
+        upstream's) is picked up next run, not backed off like a dead host.
 
         `consecutive_failures` is incremented in SQL off the existing row rather than
         computed in Python, so it survives partial runs and `--target` single-target runs.
         Never raises: health bookkeeping must not be able to fail a scrape."""
+        jobs_kept = jobs_found if jobs_kept is None else jobs_kept
         try:
             with self.conn.cursor() as cur:
+                cur.execute(
+                    "SELECT jobs_found_max, apply_host FROM target_health WHERE target_id = %s;",
+                    (target.get("id"),))
+                row = cur.fetchone()
+                prev_max, prev_host = (row[0] or 0, row[1] or "") if row else (0, "")
+
+                final_status, reason = classify_health_status(
+                    status, jobs_found, jobs_kept, prev_max, apply_host, prev_host)
+
                 cur.execute(
                     """
                     INSERT INTO target_health (target_id, name, scrape_method, last_run_at,
                         last_ok_at, status, jobs_found, jobs_inserted, error_message,
-                        consecutive_failures)
+                        consecutive_failures, jobs_kept, jobs_found_max, apply_host,
+                        prev_apply_host, degraded_reason)
                     VALUES (%s, %s, %s, NOW(),
                         CASE WHEN %s = 'ok' THEN NOW() ELSE NULL END,
                         %s, %s, %s, %s,
-                        CASE WHEN %s = 'ok' THEN 0 ELSE 1 END)
+                        CASE WHEN %s = 'ok' THEN 0 ELSE 1 END,
+                        %s, %s, %s, %s, %s)
                     ON CONFLICT (target_id) DO UPDATE SET
                         name = EXCLUDED.name,
                         scrape_method = EXCLUDED.scrape_method,
                         last_run_at = NOW(),
-                        last_ok_at = CASE WHEN EXCLUDED.status = 'ok' THEN NOW()
+                        last_ok_at = CASE WHEN %s = 'ok' THEN NOW()
                                           ELSE target_health.last_ok_at END,
                         status = EXCLUDED.status,
                         jobs_found = EXCLUDED.jobs_found,
                         jobs_inserted = EXCLUDED.jobs_inserted,
                         error_message = EXCLUDED.error_message,
-                        consecutive_failures = CASE WHEN EXCLUDED.status = 'ok' THEN 0
-                                                    ELSE target_health.consecutive_failures + 1 END;
+                        consecutive_failures = CASE WHEN %s = 'ok' THEN 0
+                                                    ELSE target_health.consecutive_failures + 1 END,
+                        jobs_kept = EXCLUDED.jobs_kept,
+                        jobs_found_max = EXCLUDED.jobs_found_max,
+                        apply_host = EXCLUDED.apply_host,
+                        prev_apply_host = target_health.apply_host,
+                        degraded_reason = EXCLUDED.degraded_reason;
                     """,
                     (target.get("id"), target.get("name"), target.get("scrape_method"),
-                     status, status, jobs_found, jobs_inserted, (error_message or "")[:500], status)
+                     status, final_status, jobs_found, jobs_inserted, (error_message or reason)[:500],
+                     status, jobs_kept, max(prev_max, jobs_found), apply_host, prev_host, reason,
+                     status, status)
                 )
                 self.conn.commit()
         except Exception as e:
@@ -4641,9 +4731,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                 try:
                     existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
-                    
+
                     jobs_to_insert = []
-                    
+                    jobs_kept_count = 0
+
                     for job in jobs:
                         if not job.fingerprint:
                             job.compute_fingerprint()
@@ -4653,6 +4744,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         # source (see is_valid_job_url / is_probably_a_job_title).
                         if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title, job.url):
                             continue
+                        # Counted here, not from len(jobs_to_insert): a dedup-only skip
+                        # (already in Postgres from an earlier run) must not look like a
+                        # drift-triggering collapse just because the catalogue is stable.
+                        jobs_kept_count += 1
 
                         if dry_run:
                             def safe_str(s: str) -> str:
@@ -4679,7 +4774,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                     if not dry_run:
                         db.record_target_health(target, target_status, len(jobs),
-                                                inserted_count, target_error)
+                                                inserted_count, target_error,
+                                                jobs_kept=jobs_kept_count,
+                                                apply_host=dominant_apply_host(jobs))
 
                 except Exception as proc_e:
                     log.warning(f"Error processing jobs for {target['id']}: {proc_e}")

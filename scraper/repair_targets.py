@@ -521,17 +521,98 @@ async def _render_detect(targets, concurrency=5):
 
 
 def load_broken(statuses):
+    """Target ids worth attempting a repair on.
+
+    `degraded` targets are excluded from the `jobs_found = 0` filter on purpose — that's
+    the whole point of the status: a target can be `degraded` while still returning rows
+    (Microsoft's Eightfold migration kept returning exactly one, a stray Bing URL, for
+    weeks). Filtering degraded rows down to zero-job ones would make this function blind
+    to the failure mode it exists to catch.
+    """
     with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 "SELECT target_id FROM target_health WHERE status = ANY(%s) "
-                "AND COALESCE(jobs_found,0) = 0;", (statuses,))
+                "AND (status = 'degraded' OR COALESCE(jobs_found,0) = 0);", (statuses,))
             return {r[0] for r in cur.fetchall()}
+
+
+def load_health(target_ids):
+    """target_health rows for these ids, keyed by target_id — the pre-repair status,
+    reason and job count that make an audit row mean something."""
+    if not target_ids:
+        return {}
+    with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT target_id, status, degraded_reason, jobs_found FROM target_health "
+                "WHERE target_id = ANY(%s);", (list(target_ids),))
+            return {r[0]: {"status": r[1], "degraded_reason": r[2], "jobs_found": r[3] or 0}
+                    for r in cur.fetchall()}
+
+
+def record_repairs(repairs, health_before):
+    """Write an audit row per applied repair so an automated run is reviewable and
+    revertible from the DB, not just from a targets.json.bak file on whichever machine
+    ran it."""
+    try:
+        with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
+            with conn.cursor() as cur:
+                for t, r in repairs:
+                    before = health_before.get(t["id"], {})
+                    cur.execute(
+                        """
+                        INSERT INTO target_repairs
+                            (target_id, trigger_status, trigger_reason, prev_config,
+                             new_config, jobs_before, outcome)
+                        VALUES (%s, %s, %s, %s::jsonb, %s::jsonb, %s, 'pending');
+                        """,
+                        (t["id"], before.get("status", ""), before.get("degraded_reason", ""),
+                         json.dumps({"scrape_method": t.get("scrape_method"),
+                                    "scrape_url": t.get("scrape_url")}),
+                         json.dumps({"scrape_method": r["scrape_method"],
+                                    "scrape_url": r["scrape_url"]}),
+                         before.get("jobs_found", 0)))
+            conn.commit()
+    except Exception as e:
+        print(f"warning: could not write target_repairs audit rows: {e}")
+
+
+def update_repair_outcomes():
+    """Close the loop on repairs applied by an earlier run: for every `pending` repair
+    whose target has since been rescraped, record whether it actually helped.
+
+    This is what makes it safe to let repair_targets.py run unattended — a repair that
+    made things worse is visible in the DB as `outcome = 'reverted'`-worthy rather than
+    silently believed to have worked.
+    """
+    with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT r.id, r.target_id, r.jobs_before, h.jobs_found, h.status
+                FROM target_repairs r JOIN target_health h ON h.target_id = r.target_id
+                WHERE r.outcome = 'pending' AND h.last_run_at > r.repaired_at;
+            """)
+            rows = cur.fetchall()
+            for rid, tid, before, after, status in rows:
+                after = after or 0
+                if status in ("ok",) and after > max(before, 1) * 1.1:
+                    outcome = "improved"
+                elif status in ("empty", "error", "timeout") or after < before * 0.5:
+                    outcome = "reverted"   # candidate for a human to actually revert
+                else:
+                    outcome = "no_change"
+                cur.execute(
+                    "UPDATE target_repairs SET jobs_after = %s, outcome = %s WHERE id = %s;",
+                    (after, outcome, rid))
+                print(f"   {tid:26} before={before:<6} after={after:<6} -> {outcome}")
+            conn.commit()
+            print(f"updated {len(rows)} pending repair(s)")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--status", default="empty,error")
+    ap.add_argument("--status", default="degraded,empty,error")
     ap.add_argument("--method", default="",
                     help="select targets by scrape_method straight from targets.json "
                          "instead of by target_health status. Use this to sweep every "
@@ -559,7 +640,17 @@ def main():
                     help="accept boards found on a careers page that redirected to a "
                          "different company's domain (acquisitions). Off by default: the "
                          "acquirer's roles would be filed under the acquired name.")
+    ap.add_argument("--update-outcomes", action="store_true",
+                    help="skip repair entirely; instead close the loop on repairs from a "
+                         "previous run by comparing their target's job count now against "
+                         "before, and mark each pending target_repairs row improved/"
+                         "no_change/reverted. Run this before a repair pass, not after — "
+                         "the target needs a rescrape between the repair and the check.")
     args = ap.parse_args()
+
+    if args.update_outcomes:
+        update_repair_outcomes()
+        return
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in targets}
@@ -638,6 +729,15 @@ def main():
     if not args.apply:
         print("\n(dry run — pass --apply to rewrite targets.json)")
         return
+
+    try:
+        health_before = load_health([t["id"] for t, _ in repairs])
+        record_repairs(repairs, health_before)
+    except Exception as e:
+        # A missing/unreachable DB must not block the actual repair (targets.json is the
+        # thing that matters); it only means this run won't be reviewable in the audit
+        # table, which is announced rather than silently swallowed.
+        print(f"warning: repair audit trail not recorded ({e})")
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     backup = TARGETS_FILE.with_suffix(f".json.bak-repair-{stamp}")
