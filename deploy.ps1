@@ -42,6 +42,10 @@ $Files = @(
     "dedupe_by_url.py"
 )
 
+# Files the compose file bind-mounts into the container (scraper/deployment/docker-compose.yml).
+# They are updated by the scp above; docker cp on a mount is both redundant and fatal.
+$BindMounted = @("targets.json", "page_hashes.json", "dynamic_skills.json")
+
 if (-not $SkipTests) {
     Write-Host "Running local test suite..." -ForegroundColor Cyan
     python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization scraper.tests.test_hierarchical_tagger
@@ -63,7 +67,12 @@ foreach ($f in $Files) {
 }
 
 Write-Host "Hot-swapping files into Docker container on Edge Node..." -ForegroundColor Cyan
-$copyCmd = ($Files | ForEach-Object { "docker cp ~/job-alerts/scraper/$_ job-scraper-dashboard:/app/$_" }) -join " && "
+# Bind-mounted files must NOT be docker cp'd. The container already sees the host file
+# through the mount, so the scp above is the whole update — and `docker cp` onto a mount
+# fails with "device or resource busy", which aborted the chained command *before*
+# `docker restart` and left the container running the previous code.
+$copyCmd = ($Files | Where-Object { $_ -notin $BindMounted } |
+    ForEach-Object { "docker cp ~/job-alerts/scraper/$_ job-scraper-dashboard:/app/$_" }) -join " && "
 ssh "buddywhitman@$EdgeHost" "$copyCmd && docker restart job-scraper-dashboard"
 
 Write-Host "Deployment to Edge Node complete! Service is restarting." -ForegroundColor Green
