@@ -103,12 +103,27 @@ async def test_full_ui_e2e():
             print(f"  [OK] Apply opens a real job URL in a new tab: {popup.url[:70]}...")
             await popup.close()
 
-            # 7. Admin portal — real user table, not the old PE-modal/progress-bar UI.
+            # 7. Ops console — real observability, not the old PE-modal/progress-bar UI.
+            # Panels are <details> and closed by default (progressive disclosure), so the
+            # assertion is on the headline KPIs and the panel set, then on a panel's
+            # contents once expanded.
             await page.goto(f"{BASE_URL}/admin", wait_until="networkidle")
             admin_title = await page.title()
-            await page.wait_for_selector("#users-table-container", timeout=10000)
-            container_text = await page.locator("#users-table-container").inner_text()
-            print(f"  [OK] Admin portal loaded: '{admin_title}' (users table: {container_text[:60]!r})")
+            await page.wait_for_selector(".kpi .val", timeout=10000)
+            kpis = await page.locator(".kpi").count()
+            panels = await page.locator("details.panel").count()
+            assert kpis >= 4, f"expected headline KPIs, got {kpis}"
+            assert panels >= 6, f"expected the observability panels, got {panels}"
+            await page.evaluate("document.querySelectorAll('details.panel').forEach(d=>d.open=true)")
+            await page.wait_for_timeout(2500)
+            bars = await page.locator(".bar").count()
+            assert bars > 0, "no distribution bars rendered"
+            # A panel that renders zero rows *and* zero bars means the endpoint returned
+            # nothing useful — the failure mode this console exists to prevent.
+            head_text = await page.locator("#kpis").inner_text()
+            assert any(ch.isdigit() for ch in head_text), "KPI cards rendered without numbers"
+            print(f"  [OK] Ops console loaded: '{admin_title}' "
+                  f"({kpis} KPIs, {panels} panels, {bars} bars)")
 
             # 8. Mobile viewport: filters must not overlay the job list, and the nav must
             # collapse into a hamburger menu instead of overflowing. This is exactly the

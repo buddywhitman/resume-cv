@@ -509,15 +509,34 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "jd": re.compile(r"\b(juris\s+doctor|law\s+degree|ll\.?b|ll\.?m)\b"
                          r"|\bjd\b(?=\s+(?:degree|required|preferred))", re.I),
         "masters": re.compile(r"\bmaster'?s?\b|\bm\.?sc\b|\bmba\b|\bm\.?tech\b"
-                              r"|\bpost[\s-]?graduate\s+degree\b", re.I),
+                              r"|\bpost[\s-]?graduate\s+degree\b"
+                              # es/pt/fr/de/it and CJK equivalents
+                              r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
+                              r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b"
+                              r"|修士|석사|硕士", re.I),
         "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?tech\b"
-                                r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b", re.I),
+                                r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b"
+                                r"|\blicenciatura\b|\bgraduaç[ãa]o\b|\blicence\b"
+                                r"|\blaurea\s+triennale\b|\bbakkalaureus\b"
+                                r"|学士|학사|学士学位", re.I),
+        "diploma": re.compile(r"\bdiploma\b|\bassociate'?s?\s+degree\b|\bhnd\b"
+                              r"|\bpolytechnic\b|\bfoundation\s+degree\b", re.I),
+        "high_school": re.compile(r"\bhigh\s+school\b|\bsecondary\s+school\b|\bged\b"
+                                  r"|\b12th\s+(?:pass|standard|grade)\b|\ba[\s-]?levels?\b"
+                                  r"|\babitur\b|\bbaccalaur[ée]at\b|\bbachillerato\b", re.I),
     }
     # "unspecified", not "high_school": most postings state no education requirement at
     # all, and defaulting to the lowest rung invents a requirement the employer never set.
+    # (high_school is a *detected* value here — it is only set when the posting says so.)
     edu_req = "unspecified"
     if _has_any(text_all, ("phd", "doctor", "master", "bachelor", "degree", "mba",
-                           "msc", "bsc", "btech", "b.tech", "juris")):
+                           "msc", "bsc", "btech", "b.tech", "juris", "diploma",
+                           "associate", "high school", "secondary", "ged", "hnd",
+                           "polytechnic", "abitur", "licen", "maestr", "mestrado",
+                           "maîtrise", "maitrise", "magister", "laurea",
+                           "bachillerato", "baccalaur", "a-level", "a level",
+                           "修士", "学士", "석사", "학사",
+                           "硕士")):
         for edu_lvl, pat in EDU_PATTERNS.items():
             if pat.search(text_all):
                 edu_req = edu_lvl

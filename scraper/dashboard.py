@@ -481,6 +481,45 @@ for _dom, _field in DOMAIN_FIELD_MAP.items():
 # spells the same place several ways. Measured on the live index: 'Bangalore' appears in
 # 4,510 rows and 'Bengaluru' in a further 3,050 — one chip has to reach both, or picking
 # it silently hides more listings than it shows. (Exact equality reached 613.)
+# Education is ordinal, so eligibility is "the role asks for no more than I hold" rather
+# than an exact match. A Master's holder qualifies for roles asking for a Bachelor's.
+#
+# `unspecified` is deliberately NOT in the ladder: most postings state no requirement at
+# all, and a role that never asked for a degree is open to everyone. Those rows are always
+# shown, whatever the user's level — filtering them out would hide the majority of the
+# index behind a requirement no employer actually set.
+EDUCATION_LADDER = ["high_school", "diploma", "bachelors", "masters", "phd"]
+# md/jd sit alongside phd: they are terminal professional degrees, not a rung above it.
+EDUCATION_ALIASES = {"md": "phd", "jd": "phd"}
+
+# What onboarding offers -> the highest rung that implies.
+UI_EDUCATION_LEVELS = [
+    ("high_school", "High school / Secondary"),
+    ("diploma", "Diploma / Associate"),
+    ("bachelors", "Bachelor's degree"),
+    ("masters", "Master's degree"),
+    ("phd", "Doctorate (PhD / MD / JD)"),
+]
+
+
+def education_reqs_allowed(user_level: str) -> list:
+    """Every education_req a holder of `user_level` is eligible for, `unspecified` first.
+
+    Returns an empty list for an unknown/blank level, which the caller treats as "no
+    education filter at all" — an unrecognised value must widen, never narrow.
+    """
+    level = EDUCATION_ALIASES.get((user_level or "").strip().lower(),
+                                  (user_level or "").strip().lower())
+    if level not in EDUCATION_LADDER:
+        return []
+    top = EDUCATION_LADDER.index(level)
+    allowed = ["unspecified"] + EDUCATION_LADDER[:top + 1]
+    # The aliases have to come back too, or a doctorate holder misses every MD/JD role.
+    allowed += [a for a, canon in EDUCATION_ALIASES.items()
+                if canon in allowed]
+    return allowed
+
+
 # A stated *preference* is a broad interest; a clicked *filter chip* is a precise
 # narrowing. One label sometimes needs to mean both.
 #
@@ -699,11 +738,26 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # Onboarding *work mode* is deliberately not pushed down: 90.4% of rows carry
     # work_arrangement = 'unspecified', so filtering on it would remove nine eligible
     # roles in ten to enforce a preference the data usually can't speak to.
+    # Education and years-of-experience: stable facts about the person, not momentary
+    # filters, so they come from the profile and apply whenever it carries them.
+    try:
+        _p = json.loads(user_prefs_str)
+    except Exception:
+        _p = {}
+    allowed_edu = education_reqs_allowed(_p.get("education") or "")
+    if allowed_edu:
+        conditions.append("LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)")
+        params.append(sorted(allowed_edu))
+    # A role asking for more years than the user has is one they cannot get. Rows where
+    # yoe_min is null are kept for the same reason unspecified education is: the posting
+    # never set a bar.
+    _exp = _p.get("exp") or []
+    if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
+        conditions.append("(yoe_min IS NULL OR yoe_min <= %s)")
+        params.append(int(_exp[1]))
+
     if not cities and not search_query:
-        try:
-            _prefs = json.loads(user_prefs_str)
-        except Exception:
-            _prefs = {}
+        _prefs = _p
         pref_pats = city_like_patterns(_prefs.get("cities") or [])
         if pref_pats:
             conditions.append(
@@ -1162,10 +1216,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE) FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
                             if p_row:
-                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on = p_row
+                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on, edu_level = p_row
                                 user_info["onboarding_completed"] = bool(ob_done)
                                 user_info["preferences"] = {
                                     "status": status or "Student",
@@ -1178,6 +1232,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "cities": cities or [],
                                     "modes": modes or [],
                                     "kinds": kinds or [],
+                                    "education": edu_level or "",
                                     "pay": [pay_min or 0, pay_max or 1000]
                                 }
                                 user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
@@ -1194,7 +1249,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # has no chip for (which would make those jobs unreachable by filtering).
             self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS,
                             "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS,
-                            "locations": _live_location_options()})
+                            "locations": _live_location_options(),
+                            "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]})
             return
 
         # 7. Jobs Feed API
@@ -1469,6 +1525,142 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # 12b. Admin: full system observability. One endpoint rather than a dozen, because
+        # the panels are read together and every query here is an aggregate — issuing them
+        # separately would mean a dozen round trips for one page load. Cached briefly:
+        # these scan the whole jobs table and the page is read by humans, not polled.
+        elif path == "/api/admin/observability":
+            if not self.require_admin_auth():
+                return
+            cached = get_cached_response("observability", ttl_seconds=60)
+            if cached is not None:
+                self.send_json(cached)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "no database"}, 503)
+                    return
+                out = {}
+                with conn.cursor() as cur:
+                    def rows(sql, params=None):
+                        cur.execute(sql, params or ())
+                        return cur.fetchall()
+
+                    def one(sql):
+                        r = rows(sql)
+                        return (r[0][0] or 0) if r else 0
+
+                    out["totals"] = {
+                        "active_jobs": one("SELECT COUNT(*) FROM jobs WHERE is_active"),
+                        "all_jobs": one("SELECT COUNT(*) FROM jobs"),
+                        "companies": one("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active"),
+                        "targets_configured": len(target_tracks or {}),
+                        "added_24h": one("SELECT COUNT(*) FROM jobs WHERE scraped_at > NOW() - INTERVAL '24 hours'"),
+                        "added_7d": one("SELECT COUNT(*) FROM jobs WHERE scraped_at > NOW() - INTERVAL '7 days'"),
+                        "users": one("SELECT COUNT(*) FROM users"),
+                        "pro_users": one("SELECT COUNT(*) FROM users WHERE is_pro"),
+                        "onboarded": one("SELECT COUNT(*) FROM user_preferences WHERE onboarding_completed"),
+                    }
+
+                    # How much the index actually *knows* about its own rows. This is the
+                    # number that decides whether a user's filters can mean anything, and
+                    # it was invisible while sponsorship and education sat empty on 99%
+                    # of the catalogue.
+                    total = max(out["totals"]["active_jobs"], 1)
+                    cov = rows(
+                        "SELECT "
+                        " COUNT(*) FILTER (WHERE visa_supported IS NOT NULL),"
+                        " COUNT(*) FILTER (WHERE COALESCE(education_req,'unspecified') <> 'unspecified'),"
+                        " COUNT(*) FILTER (WHERE tech_stack IS NOT NULL AND cardinality(tech_stack) > 0),"
+                        " COUNT(*) FILTER (WHERE COALESCE(work_arrangement,'unspecified') <> 'unspecified'),"
+                        " COUNT(*) FILTER (WHERE COALESCE(location_scope,'unspecified') <> 'unspecified'),"
+                        " COUNT(*) FILTER (WHERE COALESCE(industry_domain,'unspecified') <> 'unspecified'),"
+                        " COUNT(*) FILTER (WHERE COALESCE(clearance_req,'none') <> 'none'),"
+                        " COUNT(*) FILTER (WHERE yoe_min IS NOT NULL)"
+                        " FROM jobs WHERE is_active")[0]
+                    labels = ["Visa sponsorship", "Education requirement", "Tech stack",
+                              "Work arrangement", "Location scope", "Domain",
+                              "Security clearance", "Years of experience"]
+                    out["signal_coverage"] = [
+                        {"signal": lbl, "known": int(n or 0),
+                         "pct": round((n or 0) / total * 100, 1)}
+                        for lbl, n in zip(labels, cov)]
+
+                    def dist(col, limit=25):
+                        return [{"key": k or "unknown", "n": n} for k, n in rows(
+                            "SELECT COALESCE(" + col + "::text,'unknown'), COUNT(*) FROM jobs"
+                            " WHERE is_active GROUP BY 1 ORDER BY 2 DESC LIMIT " + str(limit))]
+
+                    out["by_domain"] = dist("industry_domain")
+                    out["by_location"] = dist("location_scope")
+                    out["by_role_type"] = dist("role_type")
+                    out["by_work_mode"] = dist("work_arrangement")
+                    out["by_education"] = dist("education_req")
+
+                    out["target_status"] = [{"key": k or "never run", "n": n} for k, n in rows(
+                        "SELECT COALESCE(status,'never run'), COUNT(*) FROM target_health"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    out["by_method"] = [
+                        {"method": m or "?", "targets": t, "ok": ok, "roles": int(roles or 0)}
+                        for m, t, ok, roles in rows(
+                            "SELECT scrape_method, COUNT(*),"
+                            " COUNT(*) FILTER (WHERE status = 'ok'),"
+                            " SUM(COALESCE(jobs_found,0))"
+                            " FROM target_health GROUP BY 1 ORDER BY 4 DESC NULLS LAST LIMIT 30")]
+                    out["worst_targets"] = [
+                        {"target": t, "method": m, "status": st, "fails": f or 0,
+                         "found": fo or 0, "error": (err or "")[:120]}
+                        for t, m, st, f, fo, err in rows(
+                            "SELECT target_id, scrape_method, status, consecutive_failures,"
+                            " jobs_found, error_message FROM target_health"
+                            " WHERE status IN ('error','timeout')"
+                            " ORDER BY consecutive_failures DESC NULLS LAST LIMIT 40")]
+                    out["degraded"] = [
+                        {"target": t, "reason": (r or "")[:140], "found": f or 0,
+                         "peak": mx or 0}
+                        for t, r, f, mx in rows(
+                            "SELECT target_id, degraded_reason, jobs_found, jobs_found_max"
+                            " FROM target_health WHERE status = 'degraded'"
+                            " ORDER BY jobs_found_max DESC NULLS LAST LIMIT 30")]
+                    out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
+                        "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
+
+                    out["freshness"] = [{"key": b, "n": n} for b, n in rows(
+                        "SELECT CASE"
+                        "   WHEN scraped_at > NOW() - INTERVAL '24 hours' THEN 'under 24h'"
+                        "   WHEN scraped_at > NOW() - INTERVAL '3 days'  THEN '1-3 days'"
+                        "   WHEN scraped_at > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
+                        "   WHEN scraped_at > NOW() - INTERVAL '30 days' THEN '7-30 days'"
+                        "   ELSE 'over 30 days' END, COUNT(*)"
+                        " FROM jobs WHERE is_active GROUP BY 1 ORDER BY 2 DESC")]
+                    lr = rows("SELECT MAX(last_run_at) FROM target_health")
+                    out["last_scrape"] = lr[0][0].isoformat() if lr and lr[0][0] else None
+
+                    out["risk_tiers"] = [{"key": k or "?", "n": n} for k, n in rows(
+                        "SELECT tier, COUNT(*) FROM risk_events"
+                        " WHERE created_at > NOW() - INTERVAL '7 days'"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+                    out["risk_totals"] = {
+                        "denylisted": one("SELECT COUNT(*) FROM risk_denylist"
+                                          " WHERE expires_at IS NULL OR expires_at > NOW()"),
+                        "devices": one("SELECT COUNT(DISTINCT device_id) FROM device_profiles"),
+                        "shared_devices": one(
+                            "SELECT COUNT(*) FROM (SELECT device_id FROM device_profiles"
+                            " GROUP BY 1 HAVING COUNT(DISTINCT clerk_id) > 1) t"),
+                    }
+
+                    out["top_companies"] = [{"key": c, "n": n} for c, n in rows(
+                        "SELECT company, COUNT(*) FROM jobs WHERE is_active"
+                        " GROUP BY 1 ORDER BY 2 DESC LIMIT 20")]
+                db_pool.putconn(conn)
+                set_cached_response("observability", out, ttl_seconds=60)
+                self.send_json(out)
+            except Exception as e:
+                log.error(f"Database error in GET /api/admin/observability: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
         # 12. Admin: Risk review queue — what the scoring actually flagged, and the
         # current deny registry. Nothing here bans anyone by itself; a human reads this
         # and calls /api/admin/risk-action.
@@ -1549,6 +1741,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             modes = body.get("modes", [])
             kinds = body.get("kinds", [])
             pay = body.get("pay", [0, 1000])
+            education_level = (body.get("education") or "").strip().lower() or None
 
             try:
                 if db_pool:
@@ -1591,9 +1784,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             """
                             INSERT INTO user_preferences (
                                 user_id, status, college, branch, cgpa, exp_min, exp_max,
-                                skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed
+                                skills, fields, cities, modes, kinds, pay_min, pay_max,
+                                education_level, onboarding_completed
                             )
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -1606,12 +1800,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 cities = EXCLUDED.cities,
                                 modes = EXCLUDED.modes,
                                 kinds = EXCLUDED.kinds,
+                                education_level = EXCLUDED.education_level,
                                 pay_min = EXCLUDED.pay_min,
                                 pay_max = EXCLUDED.pay_max,
                                 onboarding_completed = TRUE;
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
-                             skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000)
+                             skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
+                             education_level)
                         )
                         conn.commit()
                     db_pool.putconn(conn)
@@ -2007,146 +2203,344 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <title>MarketIntel PRO - Administrator Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guaq Ops Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg-page: #09090b; --bg-card: #18181b; --bg-nav: rgba(9, 9, 11, 0.75); --bg-input: #27272a;
-      --text-main: #fafafa; --text-muted: #a1a1aa; --accent: #ffffff; --border-subtle: rgba(255, 255, 255, 0.1);
+    /* Instrument-panel palette: a cool near-black ground with a single cyan accent, and
+       semantic colour reserved strictly for health so "something is wrong" reads before
+       any label does. */
+    :root{
+      --bg:#0b0f14; --panel:#121922; --panel-2:#18212c; --line:#22303f;
+      --ink:#e8f0f7; --muted:#7d93a8; --accent:#35d6c4; --accent-dim:#1d6f68;
+      --ok:#3ddc97; --warn:#f5b944; --bad:#ff6b6b; --info:#6aa9ff;
+      --radius:10px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', sans-serif; background: var(--bg-page); color: var(--text-main); padding: 2rem; }
-    .nav { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 1rem; margin-bottom: 2rem; }
-    .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    th, td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-subtle); font-size: 0.85rem; }
-    th { color: var(--text-muted); font-weight: 500; }
-    .btn { padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-input); color: var(--text-main); cursor: pointer; font-size: 0.8rem; }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+         padding:22px;line-height:1.5}
+    a{color:var(--accent)}
+    .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+    .tnum{font-variant-numeric:tabular-nums}
+
+    header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+      border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+    header.top h1{font-size:17px;font-weight:700;letter-spacing:-.01em}
+    header.top .sub{color:var(--muted);font-size:12.5px}
+    .spacer{margin-left:auto}
+    .btn{padding:7px 12px;border-radius:8px;border:1px solid var(--line);
+         background:var(--panel-2);color:var(--ink);cursor:pointer;font-size:12.5px;
+         font-family:inherit}
+    .btn:hover{border-color:var(--accent-dim)}
+    .btn.primary{background:var(--accent-dim);border-color:var(--accent)}
+
+    /* Headline numbers. Deliberately few — everything else is one disclosure away. */
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;
+          margin-bottom:20px}
+    .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+         padding:13px 15px}
+    .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+    .kpi .val{font-size:25px;font-weight:700;margin-top:5px;letter-spacing:-.02em}
+    .kpi .note{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+    /* Progressive disclosure: every panel is a <details>, closed by default except the
+       two that answer "is anything broken right now". */
+    details.panel{background:var(--panel);border:1px solid var(--line);
+      border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+    details.panel > summary{cursor:pointer;padding:13px 16px;font-weight:600;font-size:13.5px;
+      display:flex;align-items:center;gap:10px;list-style:none}
+    details.panel > summary::-webkit-details-marker{display:none}
+    details.panel > summary::before{content:"›";color:var(--muted);font-size:17px;
+      transition:transform .15s;display:inline-block}
+    details.panel[open] > summary::before{transform:rotate(90deg)}
+    details.panel > summary .hint{color:var(--muted);font-weight:400;font-size:12px}
+    details.panel > summary .pill{margin-left:auto}
+    .body{padding:2px 16px 16px}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+
+    .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+      color:var(--muted);white-space:nowrap}
+    .pill.ok{color:var(--ok);border-color:var(--ok)}
+    .pill.warn{color:var(--warn);border-color:var(--warn)}
+    .pill.bad{color:var(--bad);border-color:var(--bad)}
+
+    /* Bars carry the comparison; the number is there for the exact value. */
+    .bars{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+    .bar{display:grid;grid-template-columns:minmax(96px,30%) 1fr auto;gap:10px;
+         align-items:center;font-size:12.5px}
+    .bar .k{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bar .track{background:var(--panel-2);border-radius:4px;height:9px;overflow:hidden}
+    .bar .fill{height:100%;background:var(--accent);border-radius:4px}
+    .bar .fill.ok{background:var(--ok)} .bar .fill.warn{background:var(--warn)}
+    .bar .fill.bad{background:var(--bad)} .bar .fill.info{background:var(--info)}
+    .bar .n{min-width:64px;text-align:right;color:var(--ink)}
+
+    .tblwrap{overflow-x:auto;margin-top:10px}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);
+      white-space:nowrap}
+    th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;
+       letter-spacing:.05em}
+    td.num{text-align:right}
+    .sect{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+      margin:16px 0 2px}
+    .empty{color:var(--muted);font-size:12.5px;padding:10px 0}
+    @media (max-width:640px){ body{padding:14px} .bar{grid-template-columns:minmax(78px,40%) 1fr auto} }
   </style>
 </head>
 <body>
-  <div class="nav">
-    <h2 style="font-weight: 600;">MarketIntel Administrator Console</h2>
-    <a href="/" class="btn" style="text-decoration:none;">Back to Live Feed ↗</a>
-  </div>
-  <div class="card">
-    <h3 style="margin-bottom: 0.5rem;">Registered Users &amp; Subscriptions</h3>
-    <div id="users-table-container">Loading admin user metrics...</div>
-  </div>
-  <div class="card">
-    <h3 style="margin-bottom: 0.25rem;">Abuse Risk Review</h3>
-    <p style="color:var(--text-muted); font-size:0.8rem;">
-      Scored requests from the last 7 days. Nothing here bans anyone on its own &mdash;
-      denying an identifier is a decision you take below.
-    </p>
-    <div id="risk-container">Loading risk signals...</div>
-  </div>
+  <header class="top">
+    <h1>Guaq Ops Console</h1>
+    <span class="sub" id="lastScrape">loading…</span>
+    <span class="spacer"></span>
+    <button class="btn" id="refresh">Refresh</button>
+    <a class="btn" href="/">Live feed ↗</a>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+  <div id="panels"></div>
+
   <script>
-    const TIER_COLOR = {allow:'#71717a', monitor:'#a1a1aa', verify:'#f59e0b',
-                        restrict:'#fb923c', block:'#ef4444'};
+  var D = null;
 
-    async function riskAction(action, kind, identifier) {
-      const reason = action === 'deny'
-        ? prompt('Reason for denying this ' + kind + '? (90 days; enter 0 days below for permanent)')
-        : 'cleared by admin';
-      if (action === 'deny' && reason === null) return;
-      const days = action === 'deny' ? Number(prompt('Days to deny (0 = permanent)', '90')) : 0;
-      await fetch('/api/admin/risk-action', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({action, kind, identifier, reason, days})
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function num(n){ return (n==null?0:n).toLocaleString(); }
+
+  // Health colouring is shared so a status means the same thing in every panel.
+  function toneFor(key){
+    var k = String(key||"").toLowerCase();
+    if (k==="ok"||k==="improved"||k==="allow"||k==="under 24h") return "ok";
+    if (k==="degraded"||k==="empty"||k==="monitor"||k==="verify"||k==="pending"
+        ||k==="1-3 days"||k==="3-7 days"||k==="no_change") return "warn";
+    if (k==="error"||k==="timeout"||k==="block"||k==="restrict"||k==="reverted"
+        ||k==="never run"||k==="over 30 days") return "bad";
+    return "";
+  }
+
+  function bars(list, opts){
+    opts = opts || {};
+    if (!list || !list.length) return '<div class="empty">No data.</div>';
+    var max = 0;
+    list.forEach(function(r){ max = Math.max(max, opts.pct ? r.pct : r.n); });
+    max = max || 1;
+    return '<div class="bars">' + list.map(function(r){
+      var v = opts.pct ? r.pct : r.n;
+      var label = r.signal || r.key || r.method || "";
+      var tone = opts.tone === false ? "" : toneFor(label);
+      if (opts.pct) tone = v >= 60 ? "ok" : v >= 20 ? "warn" : "bad";
+      return '<div class="bar"><div class="k" title="'+esc(label)+'">'+esc(label)+'</div>' +
+        '<div class="track"><div class="fill '+tone+'" style="width:'+Math.max(1,(v/max*100))+'%"></div></div>' +
+        '<div class="n tnum mono">' + (opts.pct ? v.toFixed(1)+"%" : num(v)) + '</div></div>';
+    }).join("") + '</div>';
+  }
+
+  function table(cols, rows, cell){
+    if (!rows || !rows.length) return '<div class="empty">Nothing to show.</div>';
+    return '<div class="tblwrap"><table><thead><tr>' +
+      cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join("") +
+      '</tr></thead><tbody>' + rows.map(function(r){
+        return '<tr>' + cell(r).map(function(c){ return c; }).join("") + '</tr>';
+      }).join("") + '</tbody></table></div>';
+  }
+
+  function panel(id, title, hint, pill, inner, open){
+    return '<details class="panel"' + (open ? " open" : "") + '><summary>' +
+      esc(title) + ' <span class="hint">' + esc(hint||"") + '</span>' +
+      (pill ? '<span class="pill '+pill.tone+'">'+esc(pill.text)+'</span>' : '') +
+      '</summary><div class="body">' + inner + '</div></details>';
+  }
+
+  function kpi(lbl, val, note){
+    return '<div class="kpi"><div class="lbl">'+esc(lbl)+'</div>' +
+      '<div class="val tnum">'+esc(val)+'</div>' +
+      (note ? '<div class="note">'+esc(note)+'</div>' : '') + '</div>';
+  }
+
+  function render(){
+    var t = D.totals || {};
+    document.getElementById("lastScrape").textContent =
+      D.last_scrape ? ("last scrape " + D.last_scrape.replace("T"," ").slice(0,16))
+                    : "no scrape recorded";
+
+    document.getElementById("kpis").innerHTML =
+      kpi("Live roles", num(t.active_jobs), num(t.companies)+" companies") +
+      kpi("Added 24h", num(t.added_24h), num(t.added_7d)+" in 7 days") +
+      kpi("Targets", num(t.targets_configured), "configured sources") +
+      kpi("Users", num(t.users), num(t.onboarded)+" onboarded · "+num(t.pro_users)+" pro") +
+      kpi("Denylisted", num((D.risk_totals||{}).denylisted), num((D.risk_totals||{}).shared_devices)+" shared devices");
+
+    // Ingestion health first: it is the only panel that can say "the product is broken".
+    var st = D.target_status || [];
+    var broken = st.filter(function(r){ return ["error","timeout"].indexOf(r.key)>-1; })
+                   .reduce(function(a,r){ return a+r.n; }, 0);
+    var degraded = st.filter(function(r){ return r.key==="degraded"; })
+                     .reduce(function(a,r){ return a+r.n; }, 0);
+
+    var html = "";
+
+    html += panel("ingest", "Ingestion health",
+      "per-target scrape outcome",
+      { tone: broken ? "bad" : "ok", text: broken ? (broken+" failing") : "all reachable" },
+      '<div class="grid2"><div>' +
+        '<div class="sect">Target status</div>' + bars(st) +
+        '<div class="sect">Index freshness</div>' + bars(D.freshness) +
+      '</div><div>' +
+        '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
+        '<div class="sect">Risk tiers (7d)</div>' + bars(D.risk_tiers) +
+      '</div></div>', true);
+
+    // Signal coverage: how much the index knows about itself. This is the panel that
+    // makes "the filters can't work" visible before a user reports it.
+    html += panel("signals", "Signal coverage",
+      "share of live roles where we know the answer", null,
+      bars(D.signal_coverage, { pct: true }) +
+      '<div class="empty">Anything low here is a filter that cannot mean much yet. ' +
+      'Sponsorship and education are only stated in the job description, so coverage ' +
+      'tracks how many rows we have fetched a description for.</div>', true);
+
+    html += panel("degraded", "Degraded targets",
+      "still returning rows, but not what they used to",
+      { tone: degraded ? "warn" : "ok", text: degraded ? (degraded+" degraded") : "none" },
+      table(["Target","Peak","Now","Why"], D.degraded, function(r){
+        return ['<td class="mono">'+esc(r.target)+'</td>',
+                '<td class="num tnum">'+num(r.peak)+'</td>',
+                '<td class="num tnum">'+num(r.found)+'</td>',
+                '<td style="white-space:normal;color:var(--muted)">'+esc(r.reason)+'</td>'];
+      }));
+
+    html += panel("failing", "Failing targets",
+      "errors and timeouts, worst first", null,
+      table(["Target","Method","Status","Fails","Last error"], D.worst_targets, function(r){
+        return ['<td class="mono">'+esc(r.target)+'</td>',
+                '<td>'+esc(r.method)+'</td>',
+                '<td><span class="pill '+toneFor(r.status)+'">'+esc(r.status)+'</span></td>',
+                '<td class="num tnum">'+num(r.fails)+'</td>',
+                '<td style="white-space:normal;color:var(--muted)">'+esc(r.error)+'</td>'];
+      }));
+
+    html += panel("methods", "Sources", "roles contributed per integration", null,
+      table(["Method","Targets","OK","Roles"], D.by_method, function(r){
+        var pct = r.targets ? Math.round(r.ok/r.targets*100) : 0;
+        return ['<td class="mono">'+esc(r.method)+'</td>',
+                '<td class="num tnum">'+num(r.targets)+'</td>',
+                '<td class="num tnum"><span class="pill '+(pct>=70?"ok":pct>=40?"warn":"bad")+'">'+pct+'%</span></td>',
+                '<td class="num tnum">'+num(r.roles)+'</td>'];
+      }));
+
+    html += panel("composition", "Index composition",
+      "what the catalogue is actually made of", null,
+      '<div class="grid2"><div>' +
+        '<div class="sect">Domain</div>' + bars((D.by_domain||[]).slice(0,12), {tone:false}) +
+        '<div class="sect">Seniority</div>' + bars(D.by_role_type, {tone:false}) +
+        '<div class="sect">Education required</div>' + bars(D.by_education, {tone:false}) +
+      '</div><div>' +
+        '<div class="sect">Location</div>' + bars((D.by_location||[]).slice(0,12), {tone:false}) +
+        '<div class="sect">Work mode</div>' + bars(D.by_work_mode, {tone:false}) +
+        '<div class="sect">Top employers</div>' + bars((D.top_companies||[]).slice(0,12), {tone:false}) +
+      '</div></div>');
+
+    html += panel("users", "Accounts", "registered users and plan tier", null,
+      '<div id="usersBox" class="empty">Loading…</div>');
+
+    html += panel("risk", "Abuse review",
+      "flagged requests and the deny registry", null,
+      '<div id="riskBox" class="empty">Loading…</div>');
+
+    document.getElementById("panels").innerHTML = html;
+
+    // Loaded on demand: both are separate endpoints and neither is needed to answer
+    // "is the system healthy".
+    document.querySelector('details[id], #panels').addEventListener("toggle", function(){}, true);
+    var uPanel = document.querySelectorAll("details.panel");
+    uPanel.forEach(function(d){
+      d.addEventListener("toggle", function(){
+        if (!d.open) return;
+        if (d.querySelector("#usersBox") && !d.dataset.loaded) { d.dataset.loaded="1"; loadUsers(); }
+        if (d.querySelector("#riskBox")  && !d.dataset.loaded) { d.dataset.loaded="1"; loadRisk(); }
       });
-      loadRisk();
-    }
+    });
+  }
 
-    async function loadRisk() {
-      const el = document.getElementById('risk-container');
-      try {
-        const d = await (await fetch('/api/admin/risk')).json();
-        let html = '';
+  async function loadUsers(){
+    var box = document.getElementById("usersBox");
+    try{
+      var d = await (await fetch("/api/admin/users")).json();
+      var u = d.users || [];
+      if (!u.length){ box.outerHTML = '<div id="usersBox" class="empty">No registered users yet.</div>'; return; }
+      box.outerHTML = '<div id="usersBox">' + table(["ID","Email","Clerk ID","Plan","Status"], u, function(r){
+        return ['<td class="num tnum">'+num(r.id)+'</td>',
+                '<td>'+esc(r.email)+'</td>',
+                '<td class="mono" style="color:var(--muted)">'+esc(r.clerk_id)+'</td>',
+                '<td><span class="pill">'+esc(r.plan_tier)+'</span></td>',
+                '<td>'+(r.is_suspended
+                  ? '<span class="pill bad">suspended</span>'
+                  : '<span class="pill ok">active</span>')+'</td>'];
+      }) + '</div>';
+    }catch(e){ box.textContent = "Error loading users."; }
+  }
 
-        html += '<h4 style="margin-top:1rem;">Flagged requests</h4>';
-        if (!(d.events || []).length) {
-          html += '<p style="color:var(--text-muted); font-size:0.85rem;">Nothing scored above the log threshold.</p>';
-        } else {
-          html += '<table><thead><tr><th>Score</th><th>Tier</th><th>Account</th><th>IP</th><th>Signals</th><th>When</th><th></th></tr></thead><tbody>';
-          d.events.forEach(e => {
-            const sig = (e.reasons || []).map(r => r.signal + ' +' + r.points).join(', ');
-            html += `<tr>
-              <td style="font-variant-numeric:tabular-nums;"><b>${e.score}</b></td>
-              <td><span style="color:${TIER_COLOR[e.tier] || 'inherit'};">${e.tier}</span></td>
-              <td><code>${e.clerk_id || '-'}</code></td>
-              <td><code>${e.ip || '-'}</code></td>
-              <td style="color:var(--text-muted); font-size:0.75rem;">${sig}</td>
-              <td style="color:var(--text-muted); font-size:0.75rem;">${(e.at || '').replace('T', ' ').slice(0, 16)}</td>
-              <td>${e.device_id ? `<button class="btn" onclick="riskAction('deny','device','${e.device_id}')">Deny device</button>` : ''}</td>
-            </tr>`;
-          });
-          html += '</tbody></table>';
-        }
-
-        html += '<h4 style="margin-top:1.5rem;">Accounts sharing one device</h4>';
-        if (!(d.shared_devices || []).length) {
-          html += '<p style="color:var(--text-muted); font-size:0.85rem;">No shared hardware seen.</p>';
-        } else {
-          html += '<table><thead><tr><th>Device</th><th>Accounts</th><th>Clerk IDs</th><th>Last seen</th><th></th></tr></thead><tbody>';
-          d.shared_devices.forEach(s => {
-            html += `<tr><td><code>${s.device_id.slice(0,12)}…</code></td>
-              <td style="font-variant-numeric:tabular-nums;"><b>${s.accounts}</b></td>
-              <td style="color:var(--text-muted); font-size:0.75rem;">${(s.clerk_ids || []).join(', ')}</td>
-              <td style="color:var(--text-muted); font-size:0.75rem;">${(s.last_seen || '').replace('T', ' ').slice(0, 16)}</td>
-              <td><button class="btn" onclick="riskAction('deny','device','${s.device_id}')">Deny device</button></td></tr>`;
-          });
-          html += '</tbody></table>';
-        }
-
-        html += '<h4 style="margin-top:1.5rem;">Deny registry</h4>';
-        if (!(d.denylist || []).length) {
-          html += '<p style="color:var(--text-muted); font-size:0.85rem;">Empty.</p>';
-        } else {
-          html += '<table><thead><tr><th>Kind</th><th>Identifier</th><th>Reason</th><th>Expires</th><th></th></tr></thead><tbody>';
-          d.denylist.forEach(r => {
-            html += `<tr><td>${r.kind}</td>
-              <td><code>${(r.identifier || '').slice(0, 16)}…</code></td>
-              <td style="color:var(--text-muted); font-size:0.75rem;">${r.reason || ''}</td>
-              <td style="font-size:0.75rem;">${r.expires_at ? r.expires_at.slice(0, 10) : 'permanent'}</td>
-              <td><button class="btn" onclick="riskAction('clear','${r.kind}','${r.identifier}')">Clear</button></td></tr>`;
-          });
-          html += '</tbody></table>';
-        }
-        el.innerHTML = html;
-      } catch (e) {
-        el.innerHTML = '<p style="color:#ef4444;">Error loading risk signals.</p>';
-      }
-    }
-
-    async function loadAdminUsers() {
-      try {
-        const res = await fetch('/api/admin/users');
-        const data = await res.json();
-        const users = data.users || [];
-        if (!users.length) {
-          document.getElementById('users-table-container').innerHTML = '<p style="color:var(--text-muted); font-size:0.9rem;">No registered users yet.</p>';
-          return;
-        }
-        let html = '<table><thead><tr><th>ID</th><th>Email / Name</th><th>Clerk ID</th><th>Plan Tier</th><th>Status</th></tr></thead><tbody>';
-        users.forEach(u => {
-          html += `<tr>
-            <td>${u.id}</td>
-            <td><b>${u.email}</b><br><span style="color:var(--text-muted); font-size:0.75rem;">${u.name || ''}</span></td>
-            <td><code>${u.clerk_id}</code></td>
-            <td><span style="padding:2px 8px; border-radius:12px; background:rgba(255,255,255,0.1); font-size:0.75rem;">${u.plan_tier}</span></td>
-            <td>${u.is_suspended ? '<span style="color:#ef4444;">Suspended</span>' : '<span style="color:#10b981;">Active</span>'}</td>
-          </tr>`;
+  async function loadRisk(){
+    var box = document.getElementById("riskBox");
+    try{
+      var d = await (await fetch("/api/admin/risk")).json();
+      var out = "";
+      out += '<div class="sect">Flagged requests (7d)</div>' +
+        table(["Score","Tier","Account","IP","Signals"], (d.events||[]).slice(0,40), function(r){
+          return ['<td class="num tnum">'+num(r.score)+'</td>',
+                  '<td><span class="pill '+toneFor(r.tier)+'">'+esc(r.tier)+'</span></td>',
+                  '<td class="mono">'+esc(r.clerk_id||"-")+'</td>',
+                  '<td class="mono" style="color:var(--muted)">'+esc(r.ip||"-")+'</td>',
+                  '<td style="white-space:normal;color:var(--muted)">'+
+                    esc((r.reasons||[]).map(function(x){return x.signal;}).join(", "))+'</td>'];
         });
-        html += '</tbody></table>';
-        document.getElementById('users-table-container').innerHTML = html;
-      } catch(e) {
-        document.getElementById('users-table-container').innerHTML = '<p style="color:#ef4444;">Error loading users.</p>';
-      }
-    }
-    loadAdminUsers();
+      out += '<div class="sect">Accounts sharing one device</div>' +
+        table(["Device","Accounts","Clerk IDs"], d.shared_devices||[], function(r){
+          return ['<td class="mono">'+esc(String(r.device_id).slice(0,12))+'…</td>',
+                  '<td class="num tnum">'+num(r.accounts)+'</td>',
+                  '<td class="mono" style="color:var(--muted);white-space:normal">'+
+                    esc((r.clerk_ids||[]).join(", "))+'</td>'];
+        });
+      out += '<div class="sect">Deny registry</div>' +
+        table(["Kind","Identifier","Reason","Expires",""], d.denylist||[], function(r){
+          return ['<td>'+esc(r.kind)+'</td>',
+                  '<td class="mono">'+esc(String(r.identifier).slice(0,16))+'…</td>',
+                  '<td style="color:var(--muted);white-space:normal">'+esc(r.reason||"")+'</td>',
+                  '<td>'+esc(r.expires_at ? r.expires_at.slice(0,10) : "permanent")+'</td>',
+                  '<td><button class="btn" onclick="riskAction(\\'clear\\',\\''+esc(r.kind)+'\\',\\''+esc(r.identifier)+'\\')">Clear</button></td>'];
+        });
+      box.outerHTML = '<div id="riskBox">' + out + '</div>';
+    }catch(e){ box.textContent = "Error loading risk signals."; }
+  }
+
+  async function riskAction(action, kind, identifier){
+    var reason = action === "deny"
+      ? prompt("Reason for denying this " + kind + "?")
+      : "cleared by admin";
+    if (action === "deny" && reason === null) return;
+    var days = action === "deny" ? Number(prompt("Days to deny (0 = permanent)", "90")) : 0;
+    await fetch("/api/admin/risk-action", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action:action, kind:kind, identifier:identifier,
+                            reason:reason, days:days})
+    });
     loadRisk();
+  }
+
+  async function load(){
+    try{
+      D = await (await fetch("/api/admin/observability")).json();
+      if (D.error){ document.getElementById("panels").innerHTML =
+        '<div class="empty">Error: ' + esc(D.error) + '</div>'; return; }
+      render();
+    }catch(e){
+      document.getElementById("panels").innerHTML =
+        '<div class="empty">Could not load observability data.</div>';
+    }
+  }
+  document.getElementById("refresh").addEventListener("click", load);
+  load();
   </script>
 </body>
 </html>

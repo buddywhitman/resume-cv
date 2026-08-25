@@ -829,6 +829,10 @@ var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
 // Populated from /api/domains, which only offers scopes that actually have live jobs —
 // a chip that can never match is worse than no chip.
 var LOCATIONS = [];
+// Mirrors dashboard.py's UI_EDUCATION_LEVELS; refreshed from /api/domains on load.
+var EDU_LEVELS = [["high_school","High school / Secondary"],["diploma","Diploma / Associate"],
+                  ["bachelors","Bachelor’s degree"],["masters","Master’s degree"],
+                  ["phd","Doctorate (PhD / MD / JD)"]];
 var CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Gurgaon", "Noida", "Ahmedabad", "Kolkata", "Remote", "London", "New York", "San Francisco", "Singapore", "Dubai"];
 var MODES = ["Remote", "Hybrid", "Onsite"];
 // "New grad" is its own kind — see dashboard.py ROLE_TYPE_KIND. Both of these are
@@ -864,7 +868,7 @@ var state = {
   },
   profile: {
     status: "Student", college: "", branch: "", exp: [0, 3],
-    skills: [], fields: [], cities: [], modes: [], kinds: [],
+    education: "", skills: [], fields: [], cities: [], modes: [], kinds: [],
     pay: [0, PAYMAX], cgpa: 7.5, other: {}
   },
   ob: { i: 0 },
@@ -1359,6 +1363,8 @@ window.editProfileField = function(field) {
       cities: p.cities,
       modes: p.modes,
       kinds: p.kinds,
+    education: p.education,
+      education: p.education,
       pay: p.pay,
       referred_by_code: p.referred_by_code
     };
@@ -1430,7 +1436,10 @@ function doApply(id){
 function steps(){
   var st = [{ k: "status" }];
   if (state.profile.status === "Student") st.push({ k: "college" }, { k: "branch" }, { k: "cgpa" });
-  else st.push({ k: "exp" });
+  // Everyone gets the experience slider. Students used to skip it, so their `exp` stayed
+  // at the default and the years-of-experience gate had nothing real to compare against —
+  // a first-year and a final-year student were treated identically.
+  st.push({ k: "exp" }, { k: "education" });
   st.push({ k: "skills" }, { k: "fields" }, { k: "cities" }, { k: "modes" }, { k: "pay" }, { k: "referral" });
   return st;
 }
@@ -1453,6 +1462,14 @@ function renderOnboard(){
         '<button class="path" data-status="Student" aria-pressed="' + (p.status === "Student") + '"><div class="t">I am studying</div><div class="d">We will ask about your college, branch and CGPA.</div></button>' +
         '<button class="path" data-status="Already working" aria-pressed="' + (p.status === "Already working") + '"><div class="t">I am already working</div><div class="d">We skip college/CGPA and pitch roles at your experience level.</div></button>' +
       '</div>';
+  }
+  if (k === "education") {
+    body = head("What is your highest completed education?",
+                "Roles that ask for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
+      '<div class="block"><div class="opts">' +
+      EDU_LEVELS.map(function(o){
+        return '<button class="opt" data-pick="education" data-val="' + o[0] + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
+      }).join("") + '</div></div>';
   }
   if (k === "college") {
     body = head("Which college or university are you at?") +
@@ -1562,6 +1579,7 @@ function finishOnboard(){
     cities: p.cities,
     modes: p.modes,
     kinds: p.kinds,
+    education: p.education,
     pay: p.pay,
     referred_by_code: p.referred_by_code
   };
@@ -1918,6 +1936,7 @@ window.addEventListener('load', async function(){
       if (d.kinds && d.kinds.length) KINDS = d.kinds;
       if (d.levels && d.levels.length) LEVELS = d.levels;
       if (d.locations && d.locations.length) LOCATIONS = d.locations;
+      if (d.education && d.education.length) EDU_LEVELS = d.education;
       if ($("view-app").style.display === "block") { renderFilters(); }
     }
   }).catch(function(){});
