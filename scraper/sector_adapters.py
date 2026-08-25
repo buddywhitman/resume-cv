@@ -345,10 +345,20 @@ def classify_market_location_scope(location_str: str) -> str:
     #    ('CN,Shanghai', 'MY,Penang', 'US,CA,San Jose'), while a US address puts the state
     #    after the city ('Hawthorne, CA'). Without this, every Californian job read as
     #    Canadian.
+    #    The same positional argument applies to *full* country names, not just two-letter
+    #    codes: US towns are named after countries ('Holland, MI', 'Jordan, MN',
+    #    'Mexico, MO', 'Chile, NY', 'Lebanon, NH'). An address is written city -> state ->
+    #    country, so a country name appearing *before* a US state qualifier is a city name,
+    #    not the country. Measured: 'Holland, MI, US, 49424' classified as Netherlands and
+    #    surfaced under the EU location filter.
+    us_state_idx = next((i for i, t in enumerate(toks)
+                         if t in US_STATE_CODES or t in US_STATE_NAMES), None)
     for idx, t in enumerate(toks):
         if t in COUNTRY_ALIASES:
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
+            if us_state_idx is not None and idx < us_state_idx:
+                continue  # 'Holland, MI' -> Michigan; step 2 resolves it to 'us'
             return COUNTRY_ALIASES[t]
 
     # 2. A US state or Canadian province qualifier ('Hawthorne, CA', 'Sydney, Nova Scotia').

@@ -131,6 +131,30 @@ class TestUnknownIsNotRemote(unittest.TestCase):
             with self.subTest(loc=loc):
                 self.assertEqual(classify(loc), "multiple")
 
+    def test_us_towns_named_after_countries_are_us(self):
+        """Addresses run city -> state -> country, so a country name sitting *before* a
+        US state qualifier is a city. Found in production: 'Holland, MI, US, 49424' was
+        classified as the Netherlands and shown to users under the EU location filter."""
+        for loc in ["Holland, MI, US, 49424", "Holland, MI", "Jordan, MN",
+                    "Mexico, MO, US", "Chile, NY", "Lebanon, NH", "Peru, IN"]:
+            with self.subTest(loc=loc):
+                self.assertEqual(classify(loc), "us")
+
+    def test_the_real_country_still_wins_without_a_us_state(self):
+        """The guard above must not swallow genuine foreign locations."""
+        for loc, want in [("Amsterdam, Netherlands", "nl"), ("Paris, France", "fr"),
+                          ("Beijing, China", "cn"), ("Toronto, Ontario, Canada", "ca"),
+                          ("Germany - Remote", "de"), ("Bangalore, India", "india")]:
+            with self.subTest(loc=loc):
+                self.assertEqual(classify(loc), want)
+
+    def test_iso_prefixed_feeds_still_resolve(self):
+        """'US,CA,San Jose' and 'CN,Shanghai' put the country first — the positional rule
+        must not break the feeds it was originally written for."""
+        self.assertEqual(classify("US,CA,San Jose"), "us")
+        self.assertEqual(classify("CN,Shanghai"), "cn")
+        self.assertEqual(classify("Hawthorne, CA"), "us")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
