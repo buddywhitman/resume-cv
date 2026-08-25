@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -587,6 +587,35 @@ per-job metadata back; if a field can't be reliably scraped, leave it out rather
   the immediately following **segment** is a US state. Check adjacency against the pre-widening segment list,
   not `toks` — the widened suffixes are appended at the end, which made `Tijuana, Baja California, Mexico`
   read `california` as the token after `mexico`.
+
+- **The tagger reads the WHOLE job description, and the scraper fetches one when the source doesn't
+  provide it.** Nearly every eligibility signal — sponsorship, clearance, degree, real YOE, skills — is
+  stated in the description, not the title. Only 12 of 30 scrapers passed a description; Workday alone is
+  43% of the index and its list endpoint returns just title/location/path, so those rows could only ever be
+  tagged from a title. `scraper.py`'s `backfill_descriptions()` fetches the posting for rows that arrive
+  without one (Workday via its CXS detail endpoint — one request, clean JSON, no HTML parsing; otherwise the
+  posting's own page). Measured on a live Workday target: education known 0/25 -> 13/25, tech_stack 0 -> 8,
+  work mode 3 -> 19, and `yoe_min` became *parsed* values (0,2,5,7,10,18) instead of the three the seniority
+  proxy could emit.
+- **Never cap the description scan.** A cap silently decides which of a user's filters can work, and it
+  always chooses wrongly for signals stated as closing boilerplate (sponsorship, clearance, EEO terms) — a
+  `[:8000]` head-only cap is why `visa_supported` was NULL on 186,236 of 186,250 rows. It is affordable
+  because the cost was never the text length, it was one pattern group: **`PRIMARY_DOMAINS` is 170-210ms of
+  a ~250ms total** and the domain is decided by the title anyway (title hit = 10 points, description hit =
+  1), so domain matching reads only `DOMAIN_SCAN_CHARS` of the description while every full-text regex sits
+  behind a `_has_any()` substring pre-filter (0.16ms for six checks vs 8ms+ for the regexes). Measured on a
+  38KB posting: 353ms -> 43ms with strictly more signal. `test_description_extraction` pins the budget.
+- **The description fetch is bounded to postings not already in Postgres.** A known posting keeps the tags
+  it was ingested with, so steady-state cost is proportional to new listings rather than catalogue size —
+  re-fetching everything every 8h would be six figures of requests to learn nothing. Rows stored before this
+  existed are handled out-of-band by `python backfill_descriptions.py --apply` (resumable, `--limit`,
+  `--method`, dry-run by default). Descriptions are never stored, only the signals derived from them.
+- **`tech_stack` is `text[]`, `certifications` is `jsonb`.** Passing `Json()` for tech_stack fails with
+  *malformed array literal*; a bare list adapts to the array. Both `retag_jobs.py` and
+  `backfill_descriptions.py` document this because it has now bitten twice.
+- **Don't write to Postgres from inside `asyncio.gather(..., return_exceptions=True)`.** A psycopg2
+  connection isn't safe across coroutines, and that gather swallows the errors — the first backfill run
+  reported 1,540 successful fetches and 0 rows updated. Fetch concurrently, write serially afterwards.
 
 - **Onboarding `kinds` (Internship / New grad / Full time) must reach both the SQL row budget and the
   score.** Reported from production: a user whose only preference was Internship got a Best-match feed topped
