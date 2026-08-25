@@ -381,9 +381,23 @@ DOMAIN_FIELD_MAP = {
     "hardware_engineering": "Hardware",
     "hr_people": "HR & People",
     "life_sciences": "Life Sciences",
-    # Legacy/alias values that predate the current taxonomy.
-    "data": "Data", "design": "Design", "media": "Design",
-    "marketing": "Marketing", "product": "Product",
+    "marketing": "Marketing",
+    # Tech sub-domains — "tech" alone held half the index, so "Software" was the only
+    # chip a security/data/AI seeker had and it returned everything.
+    "ai_ml": "AI & ML",
+    "data": "Data",
+    "security": "Cybersecurity",
+    "embedded": "Embedded",
+    "devops_cloud": "DevOps & Cloud",
+    "product": "Product",
+    "research": "Research",
+    # Rows the classifier genuinely could not place. This MUST have an entry: without
+    # one, `DOMAIN_FIELD_MAP.get(domain, "Software")` labelled them "Software" on the
+    # card while the Software filter (industry_domain = 'tech') could never return them —
+    # visible but unreachable, which is worse than either honest option.
+    "unspecified": "Other",
+    # Legacy alias values that predate the current taxonomy.
+    "design": "Design", "media": "Design",
 }
 
 # The exact set of labels the UI may show as "Field" chips. Derived from the map above
@@ -397,7 +411,12 @@ DOMAIN_FIELD_MAP = {
 # because the user reads the empty result as "there are no data jobs".
 try:
     from hierarchical_tagger import PRIMARY_DOMAINS as _LIVE_DOMAINS
-    UI_FIELD_LABELS = sorted({DOMAIN_FIELD_MAP[d] for d in _LIVE_DOMAINS if d in DOMAIN_FIELD_MAP})
+    # "unspecified" is not a matcher key — it is what the classifier returns when nothing
+    # matched — but it is a real value in the column, so it needs a chip or ~20% of the
+    # index becomes unreachable by any field filter.
+    UI_FIELD_LABELS = sorted(
+        {DOMAIN_FIELD_MAP[d] for d in _LIVE_DOMAINS if d in DOMAIN_FIELD_MAP}
+        | {DOMAIN_FIELD_MAP["unspecified"]})
 except Exception:  # pragma: no cover - fall back to the full vocabulary
     UI_FIELD_LABELS = sorted(set(DOMAIN_FIELD_MAP.values()))
 

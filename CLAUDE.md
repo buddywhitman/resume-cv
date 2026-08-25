@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e

@@ -1,7 +1,11 @@
 import re
 from typing import Dict, Any, List, Tuple
 
-from sector_adapters import DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS
+from sector_adapters import (
+    DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS,
+    _extend_with_intl as _add_intl,
+    _extend_with_supplementary as _add_supp,
+)
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -14,10 +18,16 @@ from sector_adapters import DOMAIN_MATCHERS as _SHARED_DOMAIN_MATCHERS
 # sector_adapters deliberately doesn't (hardware_engineering, hr_people — the dashboard's
 # domain filter UI only offers sector_adapters.SECTOR_DOMAINS' 8 buckets, so those two
 # would have nowhere to filter to there), layered on top of the shared ones.
+# The two domains defined here rather than in sector_adapters go through _add_intl too —
+# without it they stayed English-only while every shared domain gained non-English
+# vocabulary, so "Personalreferent", "Elektroniker" and "人事担当" matched nothing and fell
+# through to the default.
 PRIMARY_DOMAINS = {
     **_SHARED_DOMAIN_MATCHERS,
-    "hardware_engineering": re.compile(r"\b(hardware|electrical|mechanical|mechatronics|aerospace|civil|structural|industrial|materials|chemical|petroleum)\b", re.I),
-    "hr_people": re.compile(r"\b(hr|hris|human\s+resources|recruiter|recruiting|sourcer|talent\s+acquisition|people\s+ops|people\s+operations|training|learning\s+and\s+development|payroll|compensation\s+(?:&|and)\s+benefits|total\s+rewards|employee\s+relations|onboarding\s+specialist)\b", re.I),
+    **_add_supp(_add_intl({
+        "hardware_engineering": re.compile(r"\b(hardware|electrical|mechanical|mechatronics|aerospace|civil|structural|industrial|materials|chemical|petroleum)\b", re.I),
+        "hr_people": re.compile(r"\b(hr|hris|human\s+resources|recruiter|recruiting|sourcer|talent\s+acquisition|people\s+ops|people\s+operations|training|learning\s+and\s+development|payroll|compensation\s+(?:&|and)\s+benefits|total\s+rewards|employee\s+relations|onboarding\s+specialist)\b", re.I),
+    })),
 }
 
 # "new_grad" is a distinct tier, not a synonym for junior: a junior role wants 1-2 years
@@ -157,8 +167,15 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             domain_scores[d_id] += desc_matches
             matched_signals += 1
 
-    # Default fallback
-    p_domain = "tech"
+    # `unspecified`, not `tech`. When nothing matches we have learned nothing about the
+    # role, and saying "tech" is a default wearing a classification's clothes — the same
+    # mistake as location's old `remote` fallback and work_arrangement's `on_site`.
+    # Measured before this: 9,966 live rows had a non-English-script title and 8,255 of
+    # them (83%) sat in `tech`, not because anything matched but because nothing did. A
+    # Spanish nurse and a French accountant were both filed as software engineers, which
+    # is worse than admitting we don't know — a user filtering Software got them, and a
+    # user filtering Life Sciences never did.
+    p_domain = "unspecified"
     max_score = 0
     best_pos = None
     for d_id, score in domain_scores.items():

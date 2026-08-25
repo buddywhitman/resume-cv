@@ -24,7 +24,12 @@ def clean_company_name(company: str) -> str:
 
 # Domain-specific priority keyword matchers
 DOMAIN_MATCHERS = {
-    "tech": re.compile(r"\b(software|swe|sde|systems|embedded|firmware|backend|frontend|fullstack|ml|ai|data\s+engineer|data\s+science|compiler|kernel|infrastructure|devops|cloud|security|fpga|hdl|robotics|developer|programmer|cybersecurity|digital\s+verification|asic|rtl)\b", re.IGNORECASE),
+    # Terms that moved to the sub-domain matchers above were removed here (embedded,
+    # firmware, ml, ai, data engineer/science, devops, cloud, security, cybersecurity,
+    # infrastructure). Leaving them in both would have every such title match two domains
+    # at the same title position, where the tie-break is dict order rather than anything
+    # meaningful.
+    "tech": re.compile(r"\b(software|swe|sde|systems|backend|frontend|fullstack|compiler|kernel|fpga|hdl|robotics|developer|programmer|digital\s+verification|asic|rtl|web\s+develop\w*|mobile\s+develop\w*|android|ios|qa\s+engineer|test\s+engineer|sdet)\b", re.IGNORECASE),
     "finance": re.compile(r"\b(quant|quantitative|trader|trading|hft|derivatives|portfolio|equity\s+research|fixed\s+income|investment\s+banking|m&a|valuation|market\s+maker|finance|financial|accounting|accountant|audit|auditor|tax|treasury|controller|banking|banker|risk|underwriter|credit|actuary)\b", re.IGNORECASE),
     # Hands-on clinical job titles were missing entirely, so "Registered Nurse - ICU",
     # "Physician, Radiologist" and "Behavioral Health Clinician" all fell through to the
@@ -39,23 +44,338 @@ DOMAIN_MATCHERS = {
     # NB "driver" is deliberately only matched in multi-word transport senses — a bare
     # \bdriver\b also matches "Linux Device Driver Engineer" (measured: 23% of titles
     # containing "driver" are the tech sense).
-    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance|material\s+handler|forklift|picker|packer|palletiz\w*|loader|dispatcher|courier|(?:delivery|truck|cdl|fleet|bus|van|forklift|route)\s+driver|driver\s*&\s*transport\w*|millwright|assembler|fabricator|machinist|welder|maintenance\s+technician|janitor|custodian|housekeep\w*|groundskeep\w*)\b", re.IGNORECASE),
+    "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance|material\s+handler|forklift|picker|packer|palletiz\w*|loader|dispatcher|courier|(?:delivery|truck|cdl|fleet|bus|van|forklift|route)\s+driver|driver\s*&\s*transport\w*|millwright|assembler|fabricator|machinist|welder|maintenance\s+technician|janitor|custodian|housekeep\w*|groundskeep\w*|security\s+(?:guard|officer|patrol|screener|escort|agent|attendant))\b", re.IGNORECASE),
     # Marketing had no matcher at all, so ~1,100 live marketing roles scattered into
     # business/tech and the UI's "Marketing" filter chip could never match anything.
     "marketing": re.compile(r"\b(marketing|seo|sem|growth\s+marketing|demand\s+gen\w*|brand\s+manager|content\s+strateg\w*|social\s+media|communications|copywrit\w*|public\s+relations|pr\s+manager|campaign\s+manager)\b", re.IGNORECASE),
-    "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development|product\s+manager)\b", re.IGNORECASE),
+    # "product manager" moved to the dedicated "product" domain.
+    "business": re.compile(r"\b(growth|business\s+ops|product\s+marketing|account\s+executive|bdr|sdr|revops|sales|account\s+manager|commercial|customer\s+success|business\s+development)\b", re.IGNORECASE),
 }
 
+# ---------------------------------------------------------------------------
+# TECH SUB-DOMAINS
+# ---------------------------------------------------------------------------
+# "tech" was one bucket holding 93,586 rows — half the entire index — so a user looking
+# for security work, data work or AI work had exactly one chip ("Software") that returned
+# all of it. These split that bucket. They are declared *before* the generic matchers
+# below so that on an equal title-position tie they win over "tech"; the generic "tech"
+# pattern also had its overlapping terms (embedded/firmware, ml/ai, data engineer/science,
+# devops/cloud, security) removed, so the two can't both claim the same title at the same
+# position.
+_SUBDOMAIN_MATCHERS = {
+    "ai_ml": re.compile(
+        r"\b(machine\s+learning|deep\s+learning|neural\s+network\w*|nlp|natural\s+language\s+processing|"
+        r"computer\s+vision|llm|large\s+language\s+model\w*|generative\s+ai|genai|mlops|"
+        r"ml\s+engineer\w*|ai\s+engineer\w*|ai/ml|ml/ai|reinforcement\s+learning|"
+        r"speech\s+recognition|recommendation\s+system\w*|prompt\s+engineer\w*)\b", re.I),
+    "data": re.compile(
+        r"\b(data\s+engineer\w*|data\s+scien\w+|data\s+analy\w+|data\s+architect\w*|data\s+platform|"
+        r"data\s+warehous\w*|data\s+governance|data\s+quality|analytics\s+engineer\w*|"
+        r"business\s+intelligence|etl|elt|big\s+data|dbt|databricks|snowflake|"
+        r"database\s+administrator|dba|data\s+steward)\b", re.I),
+    # The negative lookahead keeps physical-security roles ("Security Guard", "Security
+    # Officer") in operations where they belong — they share only the word.
+    "security": re.compile(
+        r"\b(cyber\s?security|infosec|information\s+security|appsec|application\s+security|"
+        r"penetration\s+test\w*|pentest\w*|red\s+team|blue\s+team|soc\s+analyst|"
+        r"threat\s+intel\w*|vulnerability\s+(?:management|analyst|research)|incident\s+response|"
+        r"cryptograph\w+|identity\s+and\s+access|zero\s+trust|siem|"
+        r"security(?!\s+(?:guard|officer|patrol|screener|escort|agent|attendant)))\b", re.I),
+    "embedded": re.compile(
+        r"\b(embedded|firmware|rtos|bare[-\s]metal|microcontroller|device\s+driver\w*|"
+        r"bootloader|mcu|board\s+support|bsp|can\s+bus|autosar|zephyr|freertos)\b", re.I),
+    "devops_cloud": re.compile(
+        r"\b(devops|sre|site\s+reliability|platform\s+engineer\w*|cloud\s+engineer\w*|"
+        r"cloud\s+architect\w*|cloud\s+infrastructure|kubernetes|k8s|terraform|"
+        r"infrastructure\s+engineer\w*|ci/cd|observability|sysadmin|"
+        r"systems?\s+administrator)\b", re.I),
+    "product": re.compile(
+        r"\b(product\s+manager\w*|product\s+owner\w*|product\s+management|"
+        r"technical\s+program\s+manager|group\s+product\s+manager)\b", re.I),
+    # Deliberately excludes a bare "phd": plenty of ordinary postings mention a PhD as a
+    # qualification without being research roles.
+    "research": re.compile(
+        r"\b(research\s+scientist\w*|research\s+engineer\w*|applied\s+scientist\w*|"
+        r"post[-\s]?doc\w*|research\s+fellow\w*|research\s+associate\w*|research\s+intern\w*|"
+        r"research\s+assistant\w*)\b", re.I),
+}
+
+
+# ---------------------------------------------------------------------------
+# NON-ENGLISH VOCABULARY
+# ---------------------------------------------------------------------------
+# Measured on the live index: 9,966 titles are written in a non-English script or carry
+# diacritics, and 8,255 of them (83%) sat in "tech" — not because they were classified as
+# tech, but because *nothing matched* and "tech" was the fallback. A Spanish nurse
+# ("Enfermero/a"), a Spanish lawyer ("Abogado Corporativo"), a French accountant
+# ("Comptable") and a German salesperson ("Vertriebsmitarbeiter") were all filed as
+# software engineers. Same class of bug as the location classifier's old "remote"
+# default: a default wearing a classification's clothes.
+_CJK_RE = re.compile(r"[぀-ヿ一-鿿가-힯]")
+
+INTL_DOMAIN_TERMS = {
+    "tech": [
+        # es / pt / fr / de / it / nl
+        "desarrollador", "desarrolladora", "programador", "informático", "informatica",
+        "desenvolvedor", "desenvolvedora", "programação",
+        "développeur", "développeuse", "informatique", "logiciel",
+        "softwareentwickler", "entwickler", "entwicklerin", "programmierer", "informatik",
+        "sviluppatore", "ontwikkelaar", "programista", "oprogramowania",
+        # cjk
+        "ソフトウェア", "エンジニア", "開発", "開発者", "软件", "工程师", "开发",
+        "소프트웨어", "엔지니어", "개발자",
+    ],
+    "data": ["datos", "données", "daten", "dados", "データ", "데이터", "数据"],
+    "ai_ml": [
+        "inteligencia artificial", "aprendizaje automático", "intelligence artificielle",
+        "apprentissage automatique", "künstliche intelligenz", "maschinelles lernen",
+        "inteligência artificial", "機械学習", "人工知能", "인공지능", "머신러닝",
+        "人工智能", "机器学习",
+    ],
+    "security": [
+        "seguridad", "sécurité", "sicherheit", "segurança", "sicurezza", "beveiliging",
+        "セキュリティ", "보안", "网络安全", "信息安全",
+    ],
+    "life_sciences": [
+        "enfermero", "enfermera", "enfermería", "médico", "medica", "farmacéutico",
+        "enfermagem", "enfermeiro", "médica", "farmacêutico",
+        "infirmier", "infirmière", "médecin", "pharmacien", "soignant",
+        "krankenpfleger", "krankenschwester", "pflegefachkraft", "pflege", "arzt", "ärztin",
+        "apotheker", "infermiere", "medico", "verpleegkundige",
+        "看護", "看護師", "医師", "薬剤師", "간호", "간호사", "의사", "护士", "医生", "药剂师",
+    ],
+    "law_policy": [
+        "abogado", "abogada", "jurídico", "juridico", "cumplimiento", "advogado",
+        "avocat", "juriste", "juridique", "conformité",
+        "rechtsanwalt", "jurist", "recht", "avvocato", "legale",
+        "弁護士", "法務", "변호사", "법무", "律师", "法务",
+    ],
+    "finance": [
+        "contable", "contador", "contabilidad", "financiero", "finanzas", "auditoría",
+        "contabilidade", "contador", "financeiro", "fiscalidade",
+        "comptable", "comptabilité", "financier", "trésorerie",
+        "buchhalter", "buchhaltung", "finanzen", "wirtschaftsprüfer", "steuerberater",
+        "contabile", "finanza", "boekhouder",
+        "会計", "経理", "財務", "회계", "재무", "财务", "会计",
+    ],
+    "design_media": [
+        "diseñador", "diseñadora", "diseño", "gráfico", "designer gráfico", "redator",
+        "graphiste", "rédacteur", "conception",
+        "gestalter", "grafiker", "redakteur", "grafico",
+        "デザイナー", "デザイン", "디자이너", "디자인", "设计师", "设计",
+    ],
+    "operations": [
+        "almacén", "almacen", "logística", "logistica", "producción", "mantenimiento",
+        "armazém", "manutenção", "produção",
+        "logistique", "entrepôt", "entretien", "production", "magasinier",
+        "lager", "logistik", "produktion", "wartung", "instandhaltung", "lagerist",
+        "magazzino", "manutenzione", "magazijn", "magazyn",
+        "物流", "倉庫", "生産", "保全", "물류", "창고", "생산", "설비", "仓库", "生产",
+    ],
+    "business": [
+        "ventas", "vendedor", "comercial", "atención al cliente",
+        "vendas", "vendedor", "atendimento",
+        "vente", "vendeur", "commercial", "service client",
+        "vertrieb", "verkauf", "verkäufer", "kundenservice", "kundenbetreuung",
+        "vendite", "verkoop",
+        "営業", "販売", "영업", "판매", "销售",
+    ],
+    "marketing": [
+        "mercadotecnia", "mercadeo", "publicidad", "comunicación",
+        "publicidade", "comunicação", "publicité", "communication",
+        "werbung", "kommunikation", "marketingowy",
+        "マーケティング", "마케팅", "市场营销", "营销",
+    ],
+    "hr_people": [
+        "recursos humanos", "reclutador", "selección de personal",
+        "ressources humaines", "recrutement", "recruteur",
+        "personalwesen", "personalreferent", "recruiter", "personalabteilung",
+        "risorse umane", "rekrutacja",
+        "人事", "採用", "인사", "채용", "人力资源", "招聘",
+    ],
+    "consulting": [
+        "consultor", "consultoría", "consultoria", "conseil", "consultant",
+        "berater", "beraterin", "beratung", "consulente", "doradca",
+        "コンサルタント", "컨설턴트", "顾问",
+    ],
+    "hardware_engineering": [
+        "eléctrico", "electricista", "mecánico", "electrónica",
+        "elétrico", "mecânico", "eletrônica",
+        "électrique", "mécanicien", "électronique",
+        "elektroniker", "elektrotechnik", "mechaniker", "maschinenbau", "elektriker",
+        "elettrico", "meccanico",
+        "電気", "機械", "電子", "전기", "기계", "电气", "机械", "电子",
+    ],
+}
+
+
+# ---------------------------------------------------------------------------
+# SUPPLEMENTARY ENGLISH VOCABULARY
+# ---------------------------------------------------------------------------
+# Derived by measurement, not guesswork: after the sub-domain split, 53,442 live rows fell
+# to `unspecified`, and counting the most frequent tokens in those titles showed they were
+# overwhelmingly ordinary roles the patterns simply never named — "Full Stack Engineer"
+# (the pattern had `fullstack` but not `full stack`), "Network Engineer", "Pharmacy
+# Technician", "Customer Service Representative", "Design Verification Engineer".
+# Replacing "everything unknown is tech" with "everything unknown is unclassified" is only
+# an improvement if the unknown pile is genuinely small.
+#
+# These are regex fragments, not literals, and are appended to the domain's existing
+# pattern the same way the international terms are.
+SUPPLEMENTARY_EN_TERMS = {
+    "tech": [
+        r"full[-\s]?stack", r"network\s+engineer\w*", r"systems?\s+engineer\w*",
+        r"applications?\s+(?:engineer\w*|developer\w*|analyst\w*)",
+        r"integration\s+engineer\w*", r"automation\s+engineer\w*",
+        r"solutions?\s+(?:architect\w*|engineer\w*)", r"software\s+architect\w*",
+        r"technical\s+(?:lead|architect\w*)", r"support\s+engineer\w*",
+        r"microservices?", r"scrum\s+master", r"sdet\b",
+    ],
+    "devops_cloud": [
+        r"\bcloud\b", r"platform\s+(?:architect\w*|ops|operations)",
+    ],
+    # The lookahead keeps "Data Center Technician" out — that's a facilities role that
+    # shares only the word.
+    "data": [r"\bdata\b(?!\s*(?:cent(?:er|re)|hall))"],
+    "hardware_engineering": [
+        r"design\s+verification", r"verification\s+engineer\w*", r"validation\s+engineer\w*",
+        r"silicon", r"analog", r"power\s+(?:electronics|engineer\w*|systems?)",
+        r"design\s+engineer\w*", r"controls?\s+engineer\w*", r"equipment\s+engineer\w*",
+        r"process\s+engineer\w*", r"test\s+technician", r"\bmechanic\b",
+    ],
+    "operations": [
+        r"\boperator\w*", r"\bmaintenance\b", r"\bsupervisor\w*",
+        r"quality\s+(?:engineer\w*|technician|inspector|control|specialist)",
+        r"field\s+service", r"service\s+technician", r"\bassembly\b",
+        r"production\s+(?:operator|supervisor|associate|technician|planner|manager)",
+        r"store\s+(?:manager|associate|lead)", r"shift\s+(?:lead|supervisor)",
+        r"inspector\b", r"shipping|receiving",
+    ],
+    "business": [
+        r"customer\s+(?:service|support|care|experience|success)",
+        r"client\s+(?:advisor|partner|executive|manager|director|service)",
+        r"account\s+(?:executive|director|representative)", r"sales\s+representative",
+        r"business\s+partner", r"service\s+desk", r"help\s?desk",
+        r"(?:contact|call)\s+cent(?:er|re)", r"branch\s+(?:manager|leader)",
+        r"territory\s+manager", r"\brelationship\s+manager",
+    ],
+    "product": [r"product\s+(?:analyst|specialist|lead|director|designer)?", r"program\s+manager"],
+    # No bare "scientist": it is ambiguous and, sitting at position 0, beat more specific
+    # matches later in the title — "Scientist, Data Science" classified as research rather
+    # than data. The qualified forms (research/applied scientist) are in the base pattern.
+    "research": [r"\bresearcher\w*"],
+    "marketing": [r"marketeer\w*", r"\bmarketer\w*"],
+    "consulting": [r"enterprise\s+architect\w*"],
+    "life_sciences": [r"\bpharmacy\b", r"\bdentistry\b", r"\bmedic\w+", r"\bcare\s+(?:worker|assistant)"],
+    "hr_people": [r"\btrainer\w*", r"\binstructor\w*", r"\blearning\s+(?:partner|specialist)"],
+}
+
+# A second measured pass over what was still unclassified after the batch above. This is
+# where the additions stop: the remainder is a genuine long tail — requisition numbers
+# ("COR034541 JR10009256"), domain-free titles ("Team Lead"), and rows that aren't jobs at
+# all ("Join our talent network") — and more patterns would start inventing signal rather
+# than reading it.
+SUPPLEMENTARY_EN_TERMS.setdefault("hardware_engineering", []).extend([
+    r"\boptical\b", r"\bphotonic\w*", r"\belectronic\w*", r"\bthermal\b",
+    r"\bsemiconductor\w*", r"\bpcb\b", r"\bthin\s+film", r"\bfabrication\b",
+    r"\bcad\s+engineer\w*", r"\bmodeling\s*&?\s*simulation", r"\bproject\s+engineer\w*",
+])
+SUPPLEMENTARY_EN_TERMS.setdefault("security", []).extend([r"\bthreat\s+detection", r"\baccess\s+management"])
+SUPPLEMENTARY_EN_TERMS.setdefault("operations", []).extend([
+    r"\bdangerous\s+goods", r"\bsafety\b", r"\bmodule\s+equipment",
+])
+SUPPLEMENTARY_EN_TERMS.setdefault("tech", []).extend([
+    r"\bsalesforce\b", r"\bsap\b", r"\berp\b", r"\bdevsecops\b",
+])
+
+
+def _extend_with_supplementary(matchers: dict) -> dict:
+    out = {}
+    for domain, pattern in matchers.items():
+        extra = SUPPLEMENTARY_EN_TERMS.get(domain)
+        if extra:
+            out[domain] = re.compile(
+                pattern.pattern + "|" + "|".join(f"(?:{e})" for e in extra), re.I)
+        else:
+            out[domain] = pattern
+    return out
+
+
+def _intl_alternation(terms) -> str:
+    """Regex alternation for non-English keywords.
+
+    CJK terms get no `\\b` anchors: Chinese, Japanese and Korean are written without
+    spaces, so a word boundary next to a CJK character never matches what you meant.
+
+    Latin terms get a leading `\\b` but a trailing `\\w*`, not a closing `\\b`. German
+    compounds ("Vertriebsmitarbeiter" contains "vertrieb", "Krankenpflegerin" contains
+    "krankenpfleger") and Romance languages inflect for gender and number, so a closing
+    boundary misses most real titles — measured, it matched none of Vertriebsmitarbeiter,
+    Krankenpflegerin, Buchhalterin, Personalreferent or "Diseñadores Gráficos". The
+    leading boundary still stops a term firing inside an unrelated word.
+    """
+    latin, cjk = [], []
+    for t in terms:
+        (cjk if _CJK_RE.search(t) else latin).append(re.escape(t))
+    parts = []
+    if latin:
+        parts.append(r"\b(?:" + "|".join(latin) + r")\w*")
+    if cjk:
+        parts.append("(?:" + "|".join(cjk) + ")")
+    return "|".join(parts)
+
+
+def _extend_with_intl(matchers: dict) -> dict:
+    """Append each domain's non-English vocabulary to its existing pattern.
+
+    Appending to `.pattern` rather than rewriting the matchers by hand keeps the tuned
+    English regexes (negative lookaheads, the deliberately narrow "driver" senses) exactly
+    as they are — there is no second copy of them to drift.
+    """
+    out = {}
+    for domain, pattern in matchers.items():
+        terms = INTL_DOMAIN_TERMS.get(domain)
+        if terms:
+            out[domain] = re.compile(pattern.pattern + "|" + _intl_alternation(terms), re.I)
+        else:
+            out[domain] = pattern
+    return out
+
+
+# The live matcher set. Sub-domains first so they win a same-position tie against the
+# generic buckets, then the originals — all extended with their non-English vocabulary.
+# hierarchical_tagger imports this, so the ingest classifier and sector_adapters can never
+# disagree about what a domain means.
+DOMAIN_MATCHERS = _extend_with_supplementary(
+    _extend_with_intl({**_SUBDOMAIN_MATCHERS, **DOMAIN_MATCHERS}))
+
+
 def classify_primary_domain(title: str, description: str = "") -> str:
-    """Classifies a job title into a SINGLE primary domain with accurate tech/non-tech detection."""
+    """Classify a job title into a single primary domain.
+
+    Ties are broken by earliest match position, matching
+    `hierarchical_tagger.tag_job_hierarchical` — a title names the role first and its
+    subject matter after, so the earlier match is the head noun ("Bioinformatics
+    Scientist" is life sciences, not research).
+
+    This used to return the first match in *dict order*, which silently disagreed with the
+    ingest classifier whenever a title matched two domains. That went unnoticed only
+    because the dict happened to be ordered favourably; adding the tech sub-domains ahead
+    of the generic ones changed the order and "Bioinformatics Scientist" started coming
+    back as research from this function while the ingest path still said life_sciences.
+    Two implementations of one rule, exactly the drift this codebase keeps paying for.
+    """
     text = f"{title} {description}".lower()
-    
-    # Check domain matchers in priority order
+
+    best_domain, best_pos = None, None
     for domain_id, pattern in DOMAIN_MATCHERS.items():
-        if pattern.search(text):
-            return domain_id
-            
-    return "business"  # Non-tech default fallback for general business roles
+        m = pattern.search(text)
+        if not m:
+            continue
+        if best_pos is None or m.start() < best_pos:
+            best_domain, best_pos = domain_id, m.start()
+
+    return best_domain or "business"
 
 
 SENIOR_EXCLUDES = re.compile(
@@ -416,14 +736,25 @@ def classify_market_location_scope(location_str: str) -> str:
 
 
 SECTOR_DOMAINS = [
-    {"id": "tech", "name": "Technology, AI & Systems"},
+    {"id": "tech", "name": "Software Engineering"},
+    {"id": "ai_ml", "name": "AI & Machine Learning"},
+    {"id": "data", "name": "Data & Analytics"},
+    {"id": "security", "name": "Cybersecurity"},
+    {"id": "embedded", "name": "Embedded & Firmware"},
+    {"id": "devops_cloud", "name": "DevOps, Cloud & Platform"},
+    {"id": "product", "name": "Product Management"},
+    {"id": "research", "name": "Research & Applied Science"},
     {"id": "finance", "name": "Quant Finance, HFT, PE & Investment Banking"},
     {"id": "life_sciences", "name": "Medical, Life Sciences & Pharma"},
     {"id": "law_policy", "name": "Law, Public Policy & Compliance"},
     {"id": "design_media", "name": "UI/UX Design, Creative & Media"},
     {"id": "consulting", "name": "Management Consulting & Strategy"},
     {"id": "operations", "name": "Supply Chain, Logistics & Operations"},
-    {"id": "business", "name": "Business, Growth, Product & Sales"}
+    {"id": "marketing", "name": "Marketing & Communications"},
+    {"id": "business", "name": "Business, Growth & Sales"},
+    {"id": "hardware_engineering", "name": "Hardware & Electronics"},
+    {"id": "hr_people", "name": "HR & People"},
+    {"id": "unspecified", "name": "Other / Unclassified"}
 ]
 
 def get_all_supported_domains() -> List[Dict[str, str]]:
