@@ -16960,10 +16960,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://microsoft.com/careers",
-    "scrape_url": "https://microsoft.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "eightfold",
+    "careers_url": "https://apply.careers.microsoft.com/careers",
+    "scrape_url": "https://apply.careers.microsoft.com/careers",
+    "scrape_method": "eightfold_api",
+    "eightfold_domain": "microsoft.com",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "microsoft_msr",

@@ -456,13 +456,6 @@ _GENERIC_LANDING_PATH_RE = re.compile(
 # domain, which most large ones do: the path is a plain landing page and the role lives
 # entirely in the query — `careers.withwaymo.com/jobs?gh_jid=8049315`,
 # `pinterestcareers.com/jobs/?gh_jid=8103612`, `digicert.com/careers/?gh_jid=8235633002`.
-# Microsoft's careers platform migrated; every job URL this codebase can construct now
-# redirects to a landing page. Guarded at the point of construction rather than here so the
-# reason travels with the code that would otherwise emit it.
-_MS_DEAD_URL_RE = re.compile(
-    r"^https?://jobs\.careers\.microsoft\.com/(global/en/job/|careers/job/)", re.I)
-
-
 _JOB_ID_QUERY_PARAMS = {
     "gh_jid", "jobid", "job_id", "jid", "jvi", "req", "reqid", "req_id",
     "requisitionid", "requisition_id", "career_job_req_id", "jobreqid", "job_req_id",
@@ -3912,24 +3905,16 @@ class MicrosoftScraper:
                     
                 job_id = str(j.get("id", ""))
                 path = j.get("positionUrl", "")
-                job_url = f"https://jobs.careers.microsoft.com/global/en/job/{job_id}"
+                # Microsoft moved its careers platform onto Eightfold and the postings
+                # now live on `apply.` — `jobs.careers.microsoft.com/...` 302s to a
+                # landing page for every id. Verified: /careers/job/<id> on the new host
+                # returns "Principal Software Engineer | Microsoft Careers".
+                job_url = f"https://apply.careers.microsoft.com/careers/job/{job_id}"
                 if path:
+                    path = path.replace("https://jobs.careers.microsoft.com", "")
                     if path.startswith("/"):
-                        job_url = f"https://jobs.careers.microsoft.com{path}"
-                    else:
-                        job_url = f"https://jobs.careers.microsoft.com/{path}"
+                        job_url = f"https://apply.careers.microsoft.com{path}"
 
-                # Microsoft migrated its careers platform and every URL this scraper can
-                # build now 302s to `apply.careers.microsoft.com/careers` — a landing
-                # page. Both the `positionUrl` form and the `/global/en/job/<id>` form do
-                # it, the public search API that would give a current id is 404, and the
-                # site renders its job links in JS so they cannot be read from the HTML.
-                #
-                # The titles are real, but a link that dumps the applicant on a search
-                # page is worse than no listing: it looks like a working result. Skip
-                # until the current URL format is known. Two MSR targets, ~18 roles.
-                if _MS_DEAD_URL_RE.match(job_url):
-                    continue
 
                 posting = JobPosting(
                     target_id=target["id"],
