@@ -154,6 +154,16 @@ TOP_100_COUNTRY_MATCHERS = {
 # first - and, critically, distinguishes "we don't know" from "this is remote". Treating
 # unknown as remote is what made a third of the index look location-free.
 
+# US towns whose names are also country names, and which appear in real job feeds.
+# Deliberately a short explicit list rather than a general rule — see the comment in
+# classify_market_location_scope() for the 646-row misfire the general version caused.
+# Only consulted when the very next token is a US state, so 'Mexico, DF' or
+# 'Peru, Lima' are untouched.
+US_TOWNS_NAMED_AFTER_COUNTRIES = {
+    "holland", "jordan", "mexico", "chile", "lebanon", "peru", "china", "denmark",
+    "norway", "poland", "cuba", "egypt", "sweden", "wales", "ghana", "malta",
+}
+
 US_STATE_CODES = {
     "al", "ak", "az", "ar", "ca", "co", "ct", "de", "fl", "ga", "hi", "id", "il", "in",
     "ia", "ks", "ky", "la", "me", "md", "ma", "mi", "mn", "ms", "mo", "mt", "ne", "nv",
@@ -345,19 +355,26 @@ def classify_market_location_scope(location_str: str) -> str:
     #    ('CN,Shanghai', 'MY,Penang', 'US,CA,San Jose'), while a US address puts the state
     #    after the city ('Hawthorne, CA'). Without this, every Californian job read as
     #    Canadian.
-    #    The same positional argument applies to *full* country names, not just two-letter
-    #    codes: US towns are named after countries ('Holland, MI', 'Jordan, MN',
-    #    'Mexico, MO', 'Chile, NY', 'Lebanon, NH'). An address is written city -> state ->
-    #    country, so a country name appearing *before* a US state qualifier is a city name,
-    #    not the country. Measured: 'Holland, MI, US, 49424' classified as Netherlands and
-    #    surfaced under the EU location filter.
-    us_state_idx = next((i for i, t in enumerate(toks)
-                         if t in US_STATE_CODES or t in US_STATE_NAMES), None)
+    #    A handful of US towns are named after countries ('Holland, MI', 'Jordan, MN',
+    #    'Mexico, MO', 'Chile, NY'), and those were classified as the country — measured
+    #    in production, 'Holland, MI, US, 49424' showed up under the EU location filter.
+    #    Such a name is treated as a city only when the *immediately following* token is a
+    #    US state qualifier.
+    #
+    #    The obvious general rule — "any country name before any US state token is a city"
+    #    — was tried and reverted: measured against the live index it changed 646 rows and
+    #    most of the changes were wrong. 328 Indian offices became US because the address
+    #    carried a floor number ('India, Hyderabad, ... SEZ-1 ... FL 7,8' -> 'FL' reads as
+    #    Florida), 'USA - New York - Malta' became Malta, 'US, New Mexico, Albuquerque'
+    #    became Mexico (the suffix-token widening above emits 'mexico' from 'new mexico'),
+    #    and 'Brazil, PA, Juruti' became US because Pará shares an abbreviation with
+    #    Pennsylvania. An explicit list cannot misfire that way.
     for idx, t in enumerate(toks):
         if t in COUNTRY_ALIASES:
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
-            if us_state_idx is not None and idx < us_state_idx:
+            if (t in US_TOWNS_NAMED_AFTER_COUNTRIES and idx + 1 < len(toks)
+                    and (toks[idx + 1] in US_STATE_CODES or toks[idx + 1] in US_STATE_NAMES)):
                 continue  # 'Holland, MI' -> Michigan; step 2 resolves it to 'us'
             return COUNTRY_ALIASES[t]
 
