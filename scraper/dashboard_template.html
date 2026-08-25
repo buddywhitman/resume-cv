@@ -824,6 +824,9 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
               "HR & People", "Legal & Policy", "Life Sciences", "Marketing",
               "Operations", "Product", "Software"];
+// Populated from /api/domains, which only offers scopes that actually have live jobs —
+// a chip that can never match is worse than no chip.
+var LOCATIONS = [];
 var CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "Gurgaon", "Noida", "Ahmedabad", "Kolkata", "Remote", "London", "New York", "San Francisco", "Singapore", "Dubai"];
 var MODES = ["Remote", "Hybrid", "Onsite"];
 // "New grad" is its own kind — see dashboard.py ROLE_TYPE_KIND. Both of these are
@@ -853,7 +856,7 @@ var state = {
   joined: 0,
   fbKind: "Feature request",
   f: {
-    kind: [], level: [], mode: [], city: [], field: [], source: [],
+    kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
     match: [0, 100], fresh: FRESHMAX,
     eligibleOnly: false, sort: "match"
   },
@@ -1037,6 +1040,24 @@ function srcType(src){
   if (s.indexOf("careers") > -1 || s.indexOf("jobs") === -1) return "Career page";
   return "Job board";
 }
+// Mirrors dashboard.py's CITY_SYNONYMS. Kept deliberately small — the server-side map is
+// authoritative and already filtered the rows; this only keeps the local view consistent
+// while a refetch is in flight.
+var CITY_ALIASES = {
+  "Bangalore": ["bangalore", "bengaluru"], "Mumbai": ["mumbai", "bombay"],
+  "Delhi": ["delhi", "ncr"], "Gurgaon": ["gurgaon", "gurugram"],
+  "Hyderabad": ["hyderabad", "secunderabad"], "Chennai": ["chennai", "madras"],
+  "Kolkata": ["kolkata", "calcutta"],
+  "San Francisco": ["san francisco", "sf bay", "bay area"],
+  "New York": ["new york", "nyc", "manhattan"],
+  "Remote": ["remote", "anywhere", "work from home"]
+};
+function cityMatches(chip, raw){
+  var hay = String(raw || "").toLowerCase();
+  var pats = CITY_ALIASES[chip] || [String(chip).toLowerCase()];
+  for (var i = 0; i < pats.length; i++) if (hay.indexOf(pats[i]) > -1) return true;
+  return false;
+}
 function visible(){
   var f = state.f, q = state.q.toLowerCase().trim();
   var out = RAW_JOBS.filter(function(j){
@@ -1044,7 +1065,11 @@ function visible(){
     if (f.kind.length && f.kind.indexOf(j.kind) === -1) return false;
     if (f.level.length && f.level.indexOf(j.level) === -1) return false;
     if (f.mode.length && f.mode.indexOf(j.mode) === -1) return false;
-    if (f.city.length && f.city.indexOf(j.city) === -1) return false;
+    // Substring, not equality: j.city is the raw scraped string ("Bengaluru, Karnataka,
+    // India"), so `indexOf(j.city)` against a bare chip name matched 613 rows out of
+    // 4,510 on the live index — and none of the 3,050 spelled "Bengaluru". The server
+    // applies the same match (with the same synonyms) before the row LIMIT.
+    if (f.city.length && !f.city.some(function(c){ return cityMatches(c, j.city); })) return false;
     if (f.field.length && f.field.indexOf(j.field) === -1) return false;
     if (f.source.length && f.source.indexOf(srcType(j.src)) === -1) return false;
     if (j.match < f.match[0] || j.match > f.match[1]) return false;
@@ -1064,6 +1089,13 @@ function visible(){
 function chips(name, list, sel, small){
   return '<div class="opts">' + list.map(function(o){
     return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(o) + '" aria-pressed="' + (sel.indexOf(o) > -1 ? "true" : "false") + '">' + esc(o) + '</button>';
+  }).join("") + '</div>';
+}
+// Like chips(), but for options whose stored value differs from their visible label
+// (location scopes are codes: "india" -> "India (16950)").
+function chips2(name, pairs, sel, small){
+  return '<div class="opts">' + pairs.map(function(p){
+    return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(p[0]) + '" aria-pressed="' + (sel.indexOf(p[0]) > -1 ? "true" : "false") + '">' + esc(p[1]) + '</button>';
   }).join("") + '</div>';
 }
 function group(id, label, count, inner){
@@ -1086,6 +1118,8 @@ function renderFilters(){
     group("level", "Experience level", f.level.length, chips("level", LEVELS, f.level, true)) +
     group("mode", "Work mode", f.mode.length, chips("mode", MODES, f.mode)) +
     group("field", "Field", f.field.length, chips("field", FIELDS, f.field, true)) +
+    group("loc", "Location", f.loc.length,
+      chips2("loc", LOCATIONS.map(function(o){ return [o.value, o.label + " (" + o.count + ")"]; }), f.loc, true)) +
     group("city", "City", f.city.length, chips("city", CITIES, f.city, true)) +
     group("source", "Where it came from", f.source.length, chips("source", SOURCES, f.source, true)) +
     group("match", "Match score", matchOn, rangeHTML({ name: "match", min: 0, max: 100, step: 5, value: f.match, fmt: "pct", label: "Match" })) +
@@ -1520,15 +1554,48 @@ function finishOnboard(){
   });
 }
 
-function fetchBackendJobs(){
-  state.loading = true;
-  renderList();
+// The chip filters have to reach the server, not just the already-fetched page of rows.
+// Filtering client-side over the newest 1500 is ADR 010's starvation bug one layer up:
+// measured on the live index, design_media had 3,276 rows but only 20 inside that window,
+// law_policy 3,330 -> 5, India 16,950 -> 27, China 3,893 -> 0. Selecting "Design" was
+// choosing among 0.6% of the design jobs that exist. Pushing the selection into SQL
+// spends the 1500-row budget on rows that can actually match.
+function filterQuery(){
+  var f = state.f, p = [];
+  if (f.field.length)  p.push("fields=" + encodeURIComponent(f.field.join(",")));
+  if (f.loc.length)    p.push("location_scopes=" + encodeURIComponent(f.loc.join(",")));
+  if (f.city.length)   p.push("cities=" + encodeURIComponent(f.city.join(",")));
+  if (f.mode.length === 1) p.push("work_mode=" + encodeURIComponent(MODE_PARAM[f.mode[0]] || ""));
+  return p.length ? "&" + p.join("&") : "";
+}
+var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" };
+
+var SERVER_FILTER_KEYS = ["field", "loc", "city", "mode"];
+var _filterTimer = null;
+function scheduleFilterRefetch(){
+  // Debounced: picking three chips in a row should cost one query, not three.
+  clearTimeout(_filterTimer);
+  _filterTimer = setTimeout(function(){ fetchBackendJobs({ silent: true }); }, 250);
+}
+
+var _fetchSeq = 0;
+// `silent` keeps the current list on screen while a filter refetch is in flight. Blanking
+// to the loading skeleton on every chip click both looked broken (a ~400ms empty feed per
+// click) and hid the fact that the client-side pass has already narrowed the visible rows
+// correctly — the server round trip only *widens* the pool beyond the current page.
+function fetchBackendJobs(opts){
+  var silent = !!(opts && opts.silent);
+  if (!silent) { state.loading = true; renderList(); }
   var clerkId = state.user ? state.user.id : "dev_admin";
   var userPrefsStr = encodeURIComponent(JSON.stringify(state.profile));
+  // Guards against an older, slower response landing after a newer one and repopulating
+  // the list with the previous filter's rows.
+  var seq = ++_fetchSeq;
 
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr)
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + filterQuery())
     .then(function(r){ return r.json(); })
     .then(function(data){
+      if (seq !== _fetchSeq) return;
       RAW_JOBS = data.jobs || [];
       state.paid = !!data.is_pro;
       state.loading = false;
@@ -1537,6 +1604,7 @@ function fetchBackendJobs(){
       renderDetail();
     })
     .catch(function(err){
+      if (seq !== _fetchSeq) return;
       console.error("Error fetching jobs:", err);
       state.loading = false;
       renderList();
@@ -1651,7 +1719,14 @@ document.addEventListener("click", function(e){
     var key = b.dataset.multi, val = b.dataset.val, inOb = $("obWrap").classList.contains("on");
     var arr = inOb ? state.profile[key] : state.f[key], ix = arr.indexOf(val);
     if (ix > -1) arr.splice(ix, 1); else arr.push(val);
-    if (inOb) renderOnboard(); else { renderFilters(); renderList(); }
+    if (inOb) { renderOnboard(); }
+    else {
+      renderFilters(); renderList();
+      // field/loc/city/mode are applied in SQL ahead of the row LIMIT, so changing one
+      // needs a refetch — filtering the current page client-side is what starved these
+      // filters in the first place.
+      if (SERVER_FILTER_KEYS.indexOf(key) > -1) scheduleFilterRefetch();
+    }
     return;
   }
   if (b.dataset.other) {
@@ -1712,11 +1787,11 @@ document.addEventListener("click", function(e){
       break;
     case "clearF":
       state.f = {
-        kind: [], level: [], mode: [], city: [], field: [], source: [],
+        kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
         match: [0, 100], fresh: FRESHMAX,
         eligibleOnly: false, sort: state.f.sort
       };
-      renderFilters(); renderList(); break;
+      renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "navHamburger":
       var tabsOpen = $("tabs").classList.toggle("open");
       b.setAttribute("aria-expanded", tabsOpen);
@@ -1809,6 +1884,7 @@ window.addEventListener('load', async function(){
       FIELDS = d.fields;
       if (d.kinds && d.kinds.length) KINDS = d.kinds;
       if (d.levels && d.levels.length) LEVELS = d.levels;
+      if (d.locations && d.locations.length) LOCATIONS = d.locations;
       if ($("view-app").style.display === "block") { renderFilters(); }
     }
   }).catch(function(){});

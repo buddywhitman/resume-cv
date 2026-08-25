@@ -424,6 +424,31 @@ ROLE_TYPE_LABEL = {
     "founding_engineer": "Founding",
 }
 UI_KIND_LABELS = ["Internship", "New grad", "Full time"]
+
+# location_scope is a stored, SQL-filterable column but had no filter in the UI at all —
+# so the only geography control users had was the City chip list, which matched the raw
+# scraped location string by *equality* and therefore matched almost nothing. Labels are
+# served from here via /api/domains for the same reason the field chips are: so the UI
+# can't offer a bucket the classifier never emits.
+LOCATION_SCOPE_LABEL = {
+    "india": "India", "us": "United States", "uk": "United Kingdom", "ca": "Canada",
+    "de": "Germany", "fr": "France", "nl": "Netherlands", "ie": "Ireland",
+    "ch": "Switzerland", "se": "Sweden", "es": "Spain", "it": "Italy",
+    "pl": "Poland", "pt": "Portugal", "dk": "Denmark", "no": "Norway",
+    "fi": "Finland", "at": "Austria", "be": "Belgium",
+    "sg": "Singapore", "jp": "Japan", "kr": "South Korea", "cn": "China",
+    "tw": "Taiwan", "au": "Australia", "nz": "New Zealand",
+    "ae": "UAE", "sa": "Saudi Arabia", "il": "Israel", "za": "South Africa",
+    "br": "Brazil", "mx": "Mexico",
+    "id": "Indonesia", "my": "Malaysia", "vn": "Vietnam", "th": "Thailand",
+    "ph": "Philippines",
+    "remote": "Remote", "multiple": "Multiple locations", "unspecified": "Not specified",
+}
+# The EU chip is a genuine grouping users ask for, and no single location_scope value
+# expresses it — it expands to its member scopes at query time.
+LOCATION_GROUPS = {
+    "eu": ["de", "fr", "nl", "ie", "es", "it", "pl", "pt", "dk", "se", "fi", "at", "be"],
+}
 UI_LEVEL_LABELS = ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"]
 
 # Reverse of DOMAIN_FIELD_MAP: the UI's coarse "Field" label -> the industry_domain
@@ -433,11 +458,100 @@ FIELD_DOMAIN_MAP: dict[str, list[str]] = {}
 for _dom, _field in DOMAIN_FIELD_MAP.items():
     FIELD_DOMAIN_MAP.setdefault(_field.lower(), []).append(_dom)
 
+# City chips are matched against the raw scraped `location` string, which is free text and
+# spells the same place several ways. Measured on the live index: 'Bangalore' appears in
+# 4,510 rows and 'Bengaluru' in a further 3,050 — one chip has to reach both, or picking
+# it silently hides more listings than it shows. (Exact equality reached 613.)
+CITY_SYNONYMS = {
+    "bangalore": ["bangalore", "bengaluru"],
+    "bengaluru": ["bangalore", "bengaluru"],
+    "mumbai": ["mumbai", "bombay"],
+    "delhi": ["delhi", "ncr"],
+    "gurgaon": ["gurgaon", "gurugram"],
+    "noida": ["noida"],
+    "hyderabad": ["hyderabad", "secunderabad"],
+    "chennai": ["chennai", "madras"],
+    "kolkata": ["kolkata", "calcutta"],
+    "pune": ["pune"],
+    "ahmedabad": ["ahmedabad"],
+    "san francisco": ["san francisco", "sf bay", "bay area"],
+    "new york": ["new york", "nyc", "manhattan"],
+    "london": ["london"],
+    "singapore": ["singapore"],
+    "dubai": ["dubai"],
+    "remote": ["remote", "anywhere", "work from home"],
+}
+
+
+def _live_location_options() -> list[dict]:
+    """Location chips to offer, restricted to scopes that actually have live jobs.
+
+    Offering the full 37-country vocabulary would put chips in the UI that return zero
+    rows — the same "a filter exists but can never match" problem the City chips already
+    had. Cached briefly because this runs on every page load.
+    """
+    cached = get_cached_response("location_options", ttl_seconds=300)
+    if cached is not None:
+        return cached
+    opts = []
+    try:
+        if db_pool:
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT LOWER(COALESCE(location_scope,'unspecified')), COUNT(*) "
+                        "FROM jobs WHERE is_active GROUP BY 1 HAVING COUNT(*) >= 25 "
+                        "ORDER BY 2 DESC;")
+                    for scope, n in cur.fetchall():
+                        if scope == "unspecified":
+                            continue        # not a place; nothing to filter toward
+                        opts.append({"value": scope,
+                                     "label": LOCATION_SCOPE_LABEL.get(scope, scope.upper()),
+                                     "count": n})
+            finally:
+                db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"could not build location options: {e}")
+        return []
+    live = {o["value"] for o in opts}
+    for group, members in LOCATION_GROUPS.items():
+        if sum(1 for m in members if m in live) >= 2:
+            opts.insert(0, {"value": group, "label": "European Union",
+                            "count": sum(o["count"] for o in opts if o["value"] in members)})
+    set_cached_response("location_options", opts, ttl_seconds=300)
+    return opts
+
+
+def city_like_patterns(cities) -> list[str]:
+    """ILIKE patterns covering every spelling of the requested cities."""
+    pats = []
+    for c in cities:
+        key = str(c).strip().lower()
+        if not key:
+            continue
+        for variant in CITY_SYNONYMS.get(key, [key]):
+            pats.append(f"%{variant}%")
+    return sorted(set(pats))
+
+
+def _csv(values) -> list[str]:
+    """Split a comma-separated query param into a clean lowercase list."""
+    out = []
+    for chunk in values:
+        for part in str(chunk).split(","):
+            part = part.strip().lower()
+            if part and part != "all":
+                out.append(part)
+    return out
+
 
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
                       location_scope: str = "all", work_mode: str = "all",
-                      visa_required: bool = False) -> list[dict]:
+                      visa_required: bool = False,
+                      domains: list = None, role_types: list = None,
+                      location_scopes: list = None, cities: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -463,6 +577,31 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if role_type_filter and role_type_filter != "all":
         conditions.append("LOWER(COALESCE(role_type, 'internship')) = %s")
         params.append(role_type_filter)
+
+    # Multi-select equivalents of the three filters above, for the UI's chip panel (the
+    # scalar params stay for existing single-value callers). These exist because the chips
+    # used to filter *client-side* over the already-fetched 1500 rows — ADR 010's
+    # starvation bug, reintroduced one layer up. Measured on the live index before this:
+    # design_media had 3,276 rows but only 20 inside the newest-1500 window, law_policy
+    # 3,330 -> 5, hardware_engineering 4,964 -> 8, india 16,950 -> 27, cn 3,893 -> 0. A
+    # user selecting "Design" was choosing among 0.6% of the design jobs that exist.
+    if domains:
+        conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
+        params.append(sorted(set(domains)))
+    if role_types:
+        conditions.append("LOWER(COALESCE(role_type, 'internship')) = ANY(%s)")
+        params.append(sorted(set(role_types)))
+    if location_scopes:
+        conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = ANY(%s)")
+        params.append(sorted(set(location_scopes)))
+    if cities:
+        pats = city_like_patterns(cities)
+        if pats:
+            # Substring, not equality: `location` is free scraped text ("Bengaluru,
+            # Karnataka, India"), so an equality test on a bare city name matches almost
+            # nothing. See CITY_SYNONYMS for why one chip needs several patterns.
+            conditions.append("location ILIKE ANY(%s)")
+            params.append(pats)
     # Location is a stored column now (ADR 016), so it filters in SQL like domain and
     # role type. It used to be derived from free-text at read time and filtered in Python
     # *after* the LIMIT, which is the same starvation bug that hid 19.5k non-tech jobs:
@@ -481,7 +620,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # No explicit domain filter, but the user told us during onboarding which fields they
     # want — spend their budget there instead of on whatever happened to be scraped last
     # (which, in practice, is overwhelmingly tech and starves every other profile).
-    if (not domain_filter or domain_filter == "all") and not search_query:
+    # Explicit chips win over the onboarding preference: if the user is actively
+    # filtering by field, don't also AND in the fields they picked at signup.
+    if (not domain_filter or domain_filter == "all") and not domains and not search_query:
         try:
             _prefs = json.loads(user_prefs_str)
         except Exception:
@@ -497,7 +638,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # SQL pushdown; `kinds` got neither, so a user whose only stated preference was
     # "Internship" had that preference read by nothing at all and spent their whole
     # 1500-row budget on senior and mid-level postings.
-    if (not role_type_filter or role_type_filter == "all") and not search_query:
+    if (not role_type_filter or role_type_filter == "all") and not role_types and not search_query:
         try:
             _prefs = json.loads(user_prefs_str)
         except Exception:
@@ -978,7 +1119,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # labels jobs with, so a new domain can't produce a label the filter panel
             # has no chip for (which would make those jobs unreachable by filtering).
             self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS,
-                            "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS})
+                            "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS,
+                            "locations": _live_location_options()})
             return
 
         # 7. Jobs Feed API
@@ -989,6 +1131,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             work_mode = query.get("work_mode", ["all"])[0].lower()
             visa_required = query.get("visa", ["0"])[0].lower() in ("1", "true", "yes")
             domain_filter = query.get("domain", ["all"])[0].lower()
+            # Multi-select chip filters. `fields` takes the UI's coarse labels ("Design",
+            # "Legal") and maps them through FIELD_DOMAIN_MAP server-side, so the browser
+            # never needs its own copy of that mapping to drift from.
+            sel_fields = _csv(query.get("fields", []))
+            sel_domains = []
+            for f in sel_fields:
+                sel_domains.extend(FIELD_DOMAIN_MAP.get(f, []))
+            sel_domains.extend(_csv(query.get("domains", [])))
+            sel_role_types = _csv(query.get("role_types", []))
+            sel_scopes = []
+            for sc in _csv(query.get("location_scopes", [])):
+                sel_scopes.extend(LOCATION_GROUPS.get(sc, [sc]))
+            sel_cities = _csv(query.get("cities", []))
             sort_by = query.get("sort_by", ["fresh"])[0].lower()
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
@@ -1019,7 +1174,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -1028,6 +1183,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 cur, search_query, resume_text, user_prefs_str,
                                 domain_filter, role_type_filter, location_scope,
                                 work_mode, visa_required,
+                                domains=sel_domains, role_types=sel_role_types,
+                                location_scopes=sel_scopes, cities=sel_cities,
                             )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
