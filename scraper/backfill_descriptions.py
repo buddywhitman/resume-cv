@@ -1,0 +1,165 @@
+"""Fetch job descriptions for rows already in Postgres and re-tag them.
+
+`scraper.py` now fetches a description for every *new* posting whose source doesn't
+provide one, so the index heals itself going forward. This handles the rows that were
+already stored before that existed — 186k of them, tagged from their titles alone, which
+is why sponsorship, clearance, degree and real years-of-experience were empty across most
+of the catalogue.
+
+Why a separate script rather than part of the scrape: this is one HTTP request per row and
+a one-off. Putting it in the eight-hourly run would spend six figures of requests
+re-learning what it already knows, and `backfill_descriptions()` in the scraper
+deliberately skips anything already in the database for exactly that reason.
+
+Resumable and bounded. It walks oldest-untagged-first and stops at --limit, so it can be
+run repeatedly in modest chunks rather than as one enormous pass:
+
+    python backfill_descriptions.py --limit 200            # dry run, report only
+    python backfill_descriptions.py --limit 2000 --apply
+    python backfill_descriptions.py --apply --method workday_api
+
+Descriptions themselves are never stored — only the signals derived from them. The `jobs`
+table has no description column and does not need one; re-deriving is cheap once the text
+has been read.
+"""
+import argparse
+import asyncio
+import json
+import os
+from pathlib import Path
+
+import httpx
+import psycopg2
+import psycopg2.extras
+from dotenv import load_dotenv
+
+import scraper as S
+
+load_dotenv()
+DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+TARGETS_FILE = Path(__file__).parent / "targets.json"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+# Signals that only a description can supply. A row with none of them is one this script
+# can actually improve; a row that has them was already enriched and is skipped.
+UNTAGGED_SQL = """
+    SELECT id, target_id, title, url, location
+    FROM jobs
+    WHERE is_active = TRUE
+      AND url IS NOT NULL AND url <> ''
+      AND visa_supported IS NULL
+      AND COALESCE(education_req, 'unspecified') = 'unspecified'
+      AND (tech_stack IS NULL OR tech_stack::text IN ('[]', '{}'))
+      --METHOD--
+    ORDER BY scraped_at DESC
+    LIMIT %s
+"""
+
+UPDATE_SQL = """
+    UPDATE jobs SET
+        role_type = %s, industry_domain = %s, yoe_min = %s, grad_year = %s,
+        tech_stack = %s, education_req = %s, clearance_req = %s,
+        employment_type = %s, certifications = %s, location_scope = %s,
+        work_arrangement = %s, visa_supported = %s, relocation_supported = %s
+    WHERE id = %s
+"""
+
+
+async def process(rows, targets_by_id, concurrency, apply, conn):
+    gate = asyncio.Semaphore(concurrency)
+    stats = {"fetched": 0, "no_text": 0, "updated": 0, "gained_visa": 0,
+             "gained_edu": 0, "gained_stack": 0, "gained_yoe": 0}
+
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30,
+                                 headers={"User-Agent": UA}) as client:
+
+        async def one(row):
+            job_id, target_id, title, url, location = row
+            target = targets_by_id.get(target_id) or {"id": target_id}
+            async with gate:
+                text = await S.fetch_description(client, _Stub(url), target)
+            if not text or len(text) < 200:
+                stats["no_text"] += 1
+                return
+            stats["fetched"] += 1
+            posting = S.JobPosting(target_id=target_id, company="", title=title or "",
+                                   url=url, location=location or "", description=text)
+            if posting.visa_supported is not None:
+                stats["gained_visa"] += 1
+            if posting.education_req and posting.education_req != "unspecified":
+                stats["gained_edu"] += 1
+            if posting.tech_stack:
+                stats["gained_stack"] += 1
+            if (posting.yoe_min or 0) > 0:
+                stats["gained_yoe"] += 1
+            if apply:
+                with conn.cursor() as cur:
+                    cur.execute(UPDATE_SQL, (
+                        posting.role_type, posting.industry_domain, posting.yoe_min,
+                        posting.grad_year, psycopg2.extras.Json(posting.tech_stack or []),
+                        posting.education_req, posting.clearance_req,
+                        posting.employment_type,
+                        psycopg2.extras.Json(posting.certifications or []),
+                        posting.location_scope, posting.work_arrangement,
+                        posting.visa_supported, posting.relocation_supported, job_id))
+                stats["updated"] += 1
+
+        await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
+    return stats
+
+
+class _Stub:
+    """fetch_description only reads `.url`."""
+    def __init__(self, url):
+        self.url = url
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true", help="write the re-derived tags")
+    ap.add_argument("--limit", type=int, default=500)
+    ap.add_argument("--concurrency", type=int, default=8)
+    ap.add_argument("--method", default="", help="only rows from targets using this scrape_method")
+    ap.add_argument("--dsn", default=DB_DSN)
+    args = ap.parse_args()
+
+    targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in targets}
+
+    method_clause = ""
+    params = [args.limit]
+    if args.method:
+        wanted = [t["id"] for t in targets if t.get("scrape_method") == args.method]
+        if not wanted:
+            print(f"no targets use scrape_method={args.method}")
+            return
+        method_clause = "AND target_id = ANY(%s)"
+        params = [wanted, args.limit]
+
+    conn = psycopg2.connect(args.dsn, connect_timeout=15)
+    with conn.cursor() as cur:
+        cur.execute(UNTAGGED_SQL.replace('--METHOD--', method_clause), params)
+        rows = cur.fetchall()
+    print(f"rows with no description-derived signal: {len(rows)} (limit {args.limit})")
+    if not rows:
+        conn.close()
+        return
+
+    stats = asyncio.run(process(rows, by_id, args.concurrency, args.apply, conn))
+    if args.apply:
+        conn.commit()
+    conn.close()
+
+    print(f"\nfetched a description for : {stats['fetched']}/{len(rows)}")
+    print(f"no usable text            : {stats['no_text']}")
+    print(f"  gained a visa signal    : {stats['gained_visa']}")
+    print(f"  gained an education req : {stats['gained_edu']}")
+    print(f"  gained a tech stack     : {stats['gained_stack']}")
+    print(f"  gained a real yoe_min   : {stats['gained_yoe']}")
+    print(f"rows updated              : {stats['updated']}"
+          f"{'' if args.apply else '   (dry run — pass --apply to write)'}")
+
+
+if __name__ == "__main__":
+    main()

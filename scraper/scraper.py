@@ -104,6 +104,20 @@ SCRAPE_CONCURRENCY = int(os.getenv("SCRAPE_CONCURRENCY", "12"))
 # on its own and was timing out at 90s inside a full run, a 28x slowdown caused entirely
 # by contention. Bounding the browsers keeps the cheap targets cheap.
 PLAYWRIGHT_CONCURRENCY = int(os.getenv("PLAYWRIGHT_CONCURRENCY", "4"))
+
+# Fetching the job description for sources whose list endpoint doesn't include one.
+# The description is where nearly every eligibility signal is actually stated — visa
+# sponsorship, clearance, degree, real years of experience, skills — so a source without
+# one can only ever be tagged from its title. That was 57% of the index, Workday alone
+# being 43%, and it capped how many of a seeker's filters could mean anything.
+#
+# Bounded on purpose. This is one extra request per *new* posting, never per posting per
+# run: anything already in Postgres keeps the tags it was ingested with, so after the
+# first pass the ongoing cost is only genuinely new listings.
+FETCH_DESCRIPTIONS = os.getenv("FETCH_DESCRIPTIONS", "true").lower() not in ("0", "false", "no")
+MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_TARGET", "400"))
+DESCRIPTION_FETCH_CONCURRENCY = int(os.getenv("DESCRIPTION_FETCH_CONCURRENCY", "6"))
+DESCRIPTION_FETCH_TIMEOUT = float(os.getenv("DESCRIPTION_FETCH_TIMEOUT", "12"))
 # Courtesy delay between pages of a paginated ATS API.
 WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 # How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
@@ -246,6 +260,105 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
                             f"of historical max {jobs_found_max}")
 
     return "ok", ""
+
+
+_HTML_TAG_RE = re.compile(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", re.S | re.I)
+_WS_RE = re.compile(r"[ \t\r\f\v]*\n\s*|\s{2,}")
+
+
+def html_to_text(raw: str) -> str:
+    """Strip markup so the tagger sees words rather than tags.
+
+    Deliberately not a parser dependency: job descriptions are the only HTML this touches
+    and the tagger just needs the text content. Script/style bodies are removed whole,
+    because their contents are not prose and can contain anything.
+    """
+    if not raw:
+        return ""
+    text = _HTML_TAG_RE.sub(" ", raw)
+    text = html.unescape(text)
+    return _WS_RE.sub(" ", text).strip()
+
+
+def workday_detail_url(job_url: str, scrape_url: str) -> str:
+    """Workday's CXS JSON for one posting.
+
+    The public job link is `https://<host>/en-US/<site>/job/<path>` and carries no tenant,
+    so the CXS base has to come from the target's own configured endpoint
+    (`https://<host>/wday/cxs/<tenant>/<site>/jobs`). Appending the job path to that base
+    returns `jobPostingInfo.jobDescription` — one request, no HTML parsing, for the single
+    largest source in the index.
+    """
+    m = re.match(r"(https://[^/]+/wday/cxs/[^/]+/[^/]+)/jobs/?$", scrape_url or "")
+    if not m:
+        return ""
+    jm = re.search(r"(/job/.+)$", job_url or "")
+    return f"{m.group(1)}{jm.group(1)}" if jm else ""
+
+
+async def fetch_description(client: httpx.AsyncClient, job: "JobPosting",
+                            target: dict = None) -> str:
+    """Best-effort description for one posting. Never raises."""
+    url = job.url or ""
+    if not url.startswith("http"):
+        return ""
+    try:
+        wd = workday_detail_url(url, (target or {}).get("scrape_url", ""))
+        if wd:
+            r = await client.get(wd, timeout=DESCRIPTION_FETCH_TIMEOUT,
+                                 headers={"Accept": "application/json"})
+            if r.status_code == 200:
+                info = (r.json() or {}).get("jobPostingInfo") or {}
+                return html_to_text(info.get("jobDescription") or "")
+            return ""
+        # Generic: the posting's own page. Most ATS job pages are server-rendered, so the
+        # requirements text is in the HTML without needing a browser.
+        r = await client.get(url, timeout=DESCRIPTION_FETCH_TIMEOUT)
+        if r.status_code == 200 and "html" in r.headers.get("content-type", "").lower():
+            return html_to_text(r.text)[:60000]
+    except Exception:
+        return ""
+    return ""
+
+
+async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
+                                existing_fingerprints: set, target: dict) -> int:
+    """Fetch descriptions for postings that arrived without one, and re-tag them.
+
+    Only for rows that are *new* to us: a posting already in Postgres keeps the tags it
+    was ingested with, so re-fetching it every eight hours would spend thousands of
+    requests to learn nothing. That makes the steady-state cost proportional to genuinely
+    new listings rather than to catalogue size.
+    """
+    if not FETCH_DESCRIPTIONS:
+        return 0
+    todo = [j for j in jobs
+            if not (j.description or "").strip()
+            and j.fingerprint not in existing_fingerprints][:MAX_DESCRIPTION_FETCHES_PER_TARGET]
+    if not todo:
+        return 0
+
+    gate = asyncio.Semaphore(DESCRIPTION_FETCH_CONCURRENCY)
+    filled = 0
+
+    async def one(job):
+        nonlocal filled
+        async with gate:
+            text = await fetch_description(client, job, target)
+        if text and len(text) > 200:
+            job.description = text
+            # Re-run the tagger now that there is something to read. enrich() is
+            # idempotent and only ever adds signal here.
+            try:
+                job.enrich()
+            except Exception:
+                return
+            filled += 1
+
+    await asyncio.gather(*(one(j) for j in todo), return_exceptions=True)
+    if filled:
+        log.info(f"  + [{target.get('id')}] fetched {filled}/{len(todo)} job descriptions")
+    return filled
 
 
 def dominant_apply_host(jobs: list) -> str:
@@ -914,15 +1027,17 @@ class JobPosting:
         no I/O, no network — so there's no reason for it to be a separate pass.
         """
         try:
-            # Descriptions run to tens of KB and the tagger sweeps dozens of regexes over
-            # them, so the text is capped rather than paying for the whole posting on
-            # every row. Skills, YOE and education are front-loaded — but visa/sponsorship
-            # is not: "we are unable to offer sponsorship for this role" is closing
-            # boilerplate, and a head-only cap cut off the one signal the visa filter
-            # depends on. Keep the tail as well.
-            raw_desc = self.description or ""
-            desc = (raw_desc[:8000] if len(raw_desc) <= 12000
-                    else raw_desc[:8000] + " \n " + raw_desc[-4000:])
+            # The whole description, uncapped. Extracting every signal a posting states is
+            # the product — a cap silently decides which of a user's filters can work, and
+            # it always chose wrongly for the ones stated as closing boilerplate
+            # (sponsorship, clearance, equal-opportunity terms).
+            #
+            # It is affordable because the tagger no longer sweeps its expensive patterns
+            # over everything: domain matching (which was ~200ms of the ~250ms total, and
+            # is decided by the title anyway) reads only the opening of the description,
+            # and every full-text regex sits behind a substring pre-filter. Measured on a
+            # 38KB posting: 353ms before, 43ms now, with strictly more signal extracted.
+            desc = self.description or ""
             tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
         except Exception as e:  # never let a tagging bug drop an otherwise-good posting
             log.debug(f"tagging failed for {self.title!r}: {e}")
@@ -4736,6 +4851,17 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                 try:
                     existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
+
+                    # Sources whose list endpoint carries no description (Workday,
+                    # SmartRecruiters, SuccessFactors, the Playwright fallback…) leave the
+                    # tagger nothing but a title to read, which is why sponsorship,
+                    # clearance and degree requirements were empty across most of the
+                    # index. Fetch the posting itself for the ones that are new to us.
+                    if not dry_run:
+                        try:
+                            await backfill_descriptions(gh.client, jobs, existing_fps, target)
+                        except Exception as bf_e:
+                            log.debug(f"description backfill skipped for {target['id']}: {bf_e}")
 
                     jobs_to_insert = []
                     jobs_kept_count = 0

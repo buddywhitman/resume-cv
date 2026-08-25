@@ -40,7 +40,8 @@ $Files = @(
     "repair_targets.py",
     "prune_dead_targets.py",
     "discover_targets.py",
-    "dedupe_by_url.py"
+    "dedupe_by_url.py",
+    "backfill_descriptions.py"
 )
 
 # Files the compose file bind-mounts into the container (scraper/deployment/docker-compose.yml).

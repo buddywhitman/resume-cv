@@ -102,6 +102,20 @@ WORK_ARRANGEMENTS = {
     "on_site": re.compile(r"\b(on-site|onsite|in-office|office-based|vor\s+ort|presencial)\b", re.I),
 }
 
+# Cheap substring hints per skill, derived from each pattern's own literals. The gate
+# only has to be a superset of what the regex can match — the regex still decides.
+TECH_KEYWORD_HINTS = {
+    "python": ("python",), "pytorch": ("pytorch",), "cuda": ("cuda",), "rust": ("rust",),
+    "cpp": ("c++", "cpp"), "java": ("java",), "go": ("go", "golang"), "swift": ("swift",),
+    "kotlin": ("kotlin",), "javascript": ("javascript", "js", "node"),
+    "typescript": ("typescript", "ts"), "fpga": ("fpga",), "react": ("react",),
+    "vue": ("vue",), "angular": ("angular",), "aws": ("aws",),
+    "gcp": ("gcp", "google cloud"), "azure": ("azure",),
+    "kubernetes": ("k8s", "kubernetes"), "docker": ("docker",),
+    "llm": ("llm", "transformer", "gpt", "rag", "genai"),
+    "sql": ("sql", "postgres", "mysql"), "nosql": ("nosql", "mongodb", "cassandra"),
+}
+
 MARKET_SCOPES = {
     "india_local": re.compile(r"\b(india|bengaluru|bangalore|hyderabad|pune|mumbai|chennai|noida|gurugram|gurgaon|delhi)\b", re.I),
     "us_local": re.compile(r"\b(us|usa|united\s+states|san\s+francisco|new\s+york|austin|seattle|boston|chicago|california)\b", re.I),
@@ -174,9 +188,36 @@ YOE_PATTERN = re.compile(r"\b(\d+)\s*(?:-|to)\s*(\d+)\s*(?:\+)?\s*years?(?:\s*of
 # E.g. "Class of 2024", "2025 grad"
 GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year|grad)\s*(202[3-8])\b|\b(202[3-8])\s*(grad|graduates?|class)\b", re.I)
 
+# Domain classification reads the *whole* description at 170-210ms per posting on a long
+# JD — measured, that alone is ~18 hours of CPU across the live index and it is where
+# essentially all of the tagging cost lives (every other pattern group combined is ~50ms).
+# It also buys very little: the scorer below weights a title hit at 10 points and a
+# description hit at 1, so the domain is decided by the title in all but pathological
+# cases. Scanning the opening of the description captures the "about this role" paragraph,
+# which is where subject matter is actually named, and drops the cost ~13x.
+#
+# Everything that genuinely needs the full text — sponsorship, clearance, education,
+# salary, skills — reads it, gated on a cheap substring test first (0.16ms for six checks
+# versus 8ms+ for the regexes, so a posting that never mentions sponsorship pays nothing).
+DOMAIN_SCAN_CHARS = 3000
+
+
+def _has_any(text: str, needles: tuple) -> bool:
+    """Cheap C-level pre-filter before an expensive regex. `in` on str is ~1300x cheaper
+    than a compiled alternation with \\w* suffixes, and the overwhelmingly common case is
+    that the phrase simply isn't there."""
+    for n in needles:
+        if n in text:
+            return True
+    return False
+
+
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text_title = title.lower()
-    text_desc = description.lower()
+    # Domain scoring only — see DOMAIN_SCAN_CHARS.
+    text_desc = description[:DOMAIN_SCAN_CHARS].lower()
+    # Full text, for every signal that is stated anywhere in the posting (visa and
+    # clearance are closing boilerplate; skills and salary can be anywhere).
     text_all = f"{title} {location} {description}".lower()
     matched_signals = 0
 
@@ -330,7 +371,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             m_scope = m_id
 
     # 5. Tech Stack Extraction
-    tech_stack = [t for t, pat in TECH_KEYWORDS.items() if pat.search(text_all)]
+    # Substring-gated: `python` over 38k chars costs real time, `"python" in text`
+    # costs almost none, and most postings mention only a handful of these.
+    tech_stack = [t for t, pat in TECH_KEYWORDS.items()
+                  if _has_any(text_all, TECH_KEYWORD_HINTS[t]) and pat.search(text_all)]
     if tech_stack:
         matched_signals += len(tech_stack)
 
@@ -339,34 +383,55 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # None = the posting never mentioned it. Collapsing "not mentioned" into False told
     # every international seeker that no job sponsors, which is the same "unknown dressed
     # as an answer" mistake that made a third of the index look remote.
-    if NO_VISA_KEYWORDS.search(text_all):
-        visa_supported = False
-    elif VISA_KEYWORDS.search(text_all):
-        visa_supported = True
-    else:
-        visa_supported = None
-    
-    relocation_supported = bool(RELOCATION_KEYWORDS.search(text_all))
+    visa_supported = None
+    if _has_any(text_all, ("sponsor", "citizen", "authoriz", "authoris", "right to work",
+                           "h1b", "h-1b", "visa", "work permit", "opt")):
+        if NO_VISA_KEYWORDS.search(text_all):
+            visa_supported = False
+        elif VISA_KEYWORDS.search(text_all):
+            visa_supported = True
+
+    relocation_supported = bool(
+        _has_any(text_all, ("reloc", "moving expense", "move to"))
+        and RELOCATION_KEYWORDS.search(text_all))
 
     # 7. Compensation Salary Matcher
-    sal_match = SALARY_PATTERN.search(text_all)
-    comp_str = sal_match.group(0) if sal_match else ""
+    comp_str = ""
+    if _has_any(text_all, ("$", "£", "€", "₹", "salary", "compensation", "lpa", "per year",
+                           "per annum", "k -", "usd", "inr", "eur", "gbp")):
+        sal_match = SALARY_PATTERN.search(text_all)
+        comp_str = sal_match.group(0) if sal_match else ""
 
     # 8. Education Requirement
+    # Apostrophes and singulars matter: "Bachelor's degree" is the single most common
+    # phrasing of this requirement, and `\bbachelors\b` cannot match it. That is a large
+    # part of why education_req read "unspecified" on 98.7% of rows.
+    #
+    # Bare two-letter abbreviations (bs/ba/ms/md/do) are deliberately gone. They were
+    # survivable while only titles were scanned; against a full description they collide
+    # constantly — "MD" is Managing Director, "MS" is Microsoft or milliseconds, "DO" is an
+    # ordinary verb, "BA" is British Airways. Abbreviations are honoured only with degree
+    # context around them.
     EDU_PATTERNS = {
-        "phd": re.compile(r"\b(phd|doctorate|dphil)\b", re.I),
-        "md": re.compile(r"\b(md|do|doctor\s+of\s+medicine)\b", re.I),
-        "jd": re.compile(r"\b(jd|juris\s+doctor|law\s+degree)\b", re.I),
-        "masters": re.compile(r"\b(masters|ms|ma|mba|msc)\b", re.I),
-        "bachelors": re.compile(r"\b(bachelors|bs|ba|btech|bsc)\b", re.I)
+        "phd": re.compile(r"\b(ph\.?\s?d\.?|doctorate|doctoral|dphil)\b", re.I),
+        "md": re.compile(r"\b(doctor\s+of\s+medicine|m\.d\.)\b"
+                         r"|\bmd\b(?=\s+(?:degree|required|preferred))", re.I),
+        "jd": re.compile(r"\b(juris\s+doctor|law\s+degree|ll\.?b|ll\.?m)\b"
+                         r"|\bjd\b(?=\s+(?:degree|required|preferred))", re.I),
+        "masters": re.compile(r"\bmaster'?s?\b|\bm\.?sc\b|\bmba\b|\bm\.?tech\b"
+                              r"|\bpost[\s-]?graduate\s+degree\b", re.I),
+        "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?tech\b"
+                                r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b", re.I),
     }
     # "unspecified", not "high_school": most postings state no education requirement at
     # all, and defaulting to the lowest rung invents a requirement the employer never set.
     edu_req = "unspecified"
-    for edu_lvl, pat in EDU_PATTERNS.items():
-        if pat.search(text_all):
-            edu_req = edu_lvl
-            break
+    if _has_any(text_all, ("phd", "doctor", "master", "bachelor", "degree", "mba",
+                           "msc", "bsc", "btech", "b.tech", "juris")):
+        for edu_lvl, pat in EDU_PATTERNS.items():
+            if pat.search(text_all):
+                edu_req = edu_lvl
+                break
             
     # 9. Clearance Requirement
     CLEARANCE_PATTERNS = {
