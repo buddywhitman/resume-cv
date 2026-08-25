@@ -76,7 +76,13 @@ REQUEST_TIMEOUT = 20  # seconds
 # paginating API scrapers, and only really binding in "all" mode — a large Workday tenant
 # can list tens of thousands of roles, and one target must not be able to monopolise a
 # scrape run (or the 45s per-target timeout) at the expense of the other ~4,900.
-MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "1200"))
+# The platform's goal is every live role, not a sample of each employer, so this bound
+# exists only to stop one enormous tenant monopolising a run — not to shape the index.
+# At 1200 it was doing the latter: ~20 of the largest employers sat exactly at the cap,
+# and CVS Health alone lists 18,605 roles, so the feed showed 6% of them. Raised to 5000
+# with the per-target timeout raised alongside it, because a cap the scraper cannot reach
+# inside its deadline is the timeout bug in a different costume.
+MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "5000"))
 
 # Hard per-target wall clock. Was a literal 45s, which was fine when the API scrapers only
 # asked for a handful of early-career keywords and got one short page back. Under "all"
@@ -85,7 +91,7 @@ MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "1200"))
 # configurable so a slow run can be tuned without a code change. It still bounds one
 # target's share of a run: with ~4,960 targets this is the difference between a scrape
 # that finishes and one that doesn't.
-TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "90"))
+TARGET_TIMEOUT_SECONDS = float(os.getenv("TARGET_TIMEOUT_SECONDS", "300"))
 # How many targets to scrape at once. Sequential scraping took ~7h for a full pass against
 # an 8-hour cron, so runs routinely failed to finish and `last_seen_at` never advanced for
 # whatever they didn't reach. Different targets are different hosts, so this is not a
@@ -450,6 +456,13 @@ _GENERIC_LANDING_PATH_RE = re.compile(
 # domain, which most large ones do: the path is a plain landing page and the role lives
 # entirely in the query — `careers.withwaymo.com/jobs?gh_jid=8049315`,
 # `pinterestcareers.com/jobs/?gh_jid=8103612`, `digicert.com/careers/?gh_jid=8235633002`.
+# Microsoft's careers platform migrated; every job URL this codebase can construct now
+# redirects to a landing page. Guarded at the point of construction rather than here so the
+# reason travels with the code that would otherwise emit it.
+_MS_DEAD_URL_RE = re.compile(
+    r"^https?://jobs\.careers\.microsoft\.com/(global/en/job/|careers/job/)", re.I)
+
+
 _JOB_ID_QUERY_PARAMS = {
     "gh_jid", "jobid", "job_id", "jid", "jvi", "req", "reqid", "req_id",
     "requisitionid", "requisition_id", "career_job_req_id", "jobreqid", "job_req_id",
@@ -2280,6 +2293,11 @@ class ICIMSScraper:
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
+    # Path prefix the tenant serves its job pages under. It varies — AMD, Garmin, Avalara
+    # and Brother use `/careers-home/jobs/<id>`, Booking uses `/jobs/<id>` — so it is
+    # probed once per target rather than assumed.
+    JOB_PATH_CANDIDATES = ("careers-home/jobs", "jobs", "careers/jobs")
+
     @staticmethod
     def _api_base(target: dict) -> str:
         raw = target.get("scrape_url") or target.get("careers_url") or ""
@@ -2287,6 +2305,25 @@ class ICIMSScraper:
         if not parts.netloc:
             return ""
         return f"{parts.scheme}://{parts.netloc}/api/jobs"
+
+    async def _job_path(self, origin: str, sample_id: str, headers: dict) -> str:
+        """Which public job-page path this tenant uses.
+
+        The API's own `apply_url` points at `<tenant>.icims.com/jobs/<id>/login` — a login
+        wall, not the posting. Sending applicants there is a dead end that still looks
+        like a valid per-role link, so the company's own careers-site page is used instead
+        and its path is confirmed against a real job id before any URL is built from it.
+        """
+        for path in self.JOB_PATH_CANDIDATES:
+            try:
+                r = await self.client.get(f"{origin}/{path}/{sample_id}",
+                                          headers=headers, timeout=15,
+                                          follow_redirects=True)
+                if r.status_code == 200:
+                    return path
+            except Exception:
+                continue
+        return ""
 
     async def scrape(self, target: dict) -> list[JobPosting]:
         api = self._api_base(target)
@@ -2297,6 +2334,9 @@ class ICIMSScraper:
                            "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
             "Accept": "application/json",
         }
+
+        origin = api.rsplit("/api/jobs", 1)[0]
+        job_path = None
 
         jobs: list[JobPosting] = []
         page, limit, total = 1, 100, None
@@ -2318,13 +2358,21 @@ class ICIMSScraper:
             if total is None:
                 total = data.get("totalCount")
 
+            # Resolve the tenant's public job-page path once, from a real id.
+            if job_path is None:
+                first = rows[0].get("data") if isinstance(rows[0].get("data"), dict) else rows[0]
+                sample = str(first.get("slug") or first.get("req_id") or "")
+                job_path = await self._job_path(origin, sample, headers) if sample else ""
+
             for row in rows:
                 # Each entry wraps the record in `data`; older shapes are flat.
                 j = row.get("data") if isinstance(row.get("data"), dict) else row
                 title = j.get("title") or ""
                 loc = (j.get("full_location") or j.get("location_name")
                        or ", ".join(x for x in (j.get("city"), j.get("country")) if x) or "")
-                url = j.get("apply_url") or ""
+                jid = str(j.get("slug") or j.get("req_id") or "")
+                # Prefer the company's own posting page; `apply_url` is a login wall.
+                url = f"{origin}/{job_path}/{jid}" if (job_path and jid) else (j.get("apply_url") or "")
                 if not title or not url:
                     continue
                 desc = re.sub(r"<[^>]+>", " ", j.get("description") or "")[:4000]
@@ -3870,7 +3918,19 @@ class MicrosoftScraper:
                         job_url = f"https://jobs.careers.microsoft.com{path}"
                     else:
                         job_url = f"https://jobs.careers.microsoft.com/{path}"
-                        
+
+                # Microsoft migrated its careers platform and every URL this scraper can
+                # build now 302s to `apply.careers.microsoft.com/careers` — a landing
+                # page. Both the `positionUrl` form and the `/global/en/job/<id>` form do
+                # it, the public search API that would give a current id is 404, and the
+                # site renders its job links in JS so they cannot be read from the HTML.
+                #
+                # The titles are real, but a link that dumps the applicant on a search
+                # page is worse than no listing: it looks like a working result. Skip
+                # until the current URL format is known. Two MSR targets, ~18 roles.
+                if _MS_DEAD_URL_RE.match(job_url):
+                    continue
+
                 posting = JobPosting(
                     target_id=target["id"],
                     company=target["name"],

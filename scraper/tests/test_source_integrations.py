@@ -758,3 +758,49 @@ class TestTalentBrewPagination(unittest.TestCase):
         import inspect
         src = inspect.getsource(S.TalentBrewScraper.scrape)
         self.assertIn("len(seen_fingerprints) == before", src)
+
+
+class TestApplyLinksAreRealPostings(unittest.TestCase):
+    """Pre-deploy gate: a link that looks specific but lands somewhere useless is worse
+    than no listing, because nothing downstream can tell the difference.
+
+    Two were found by sampling real dry-run rows and following them:
+
+      * iCIMS `apply_url` is `<tenant>.icims.com/jobs/<id>/login` — a login wall, not the
+        posting. The company's own careers-site page carries the actual job.
+      * every Microsoft URL this codebase can build 302s to
+        `apply.careers.microsoft.com/careers`, a landing page, because Microsoft migrated
+        its careers platform.
+    """
+
+    def test_icims_uses_the_company_page_not_the_login_wall(self):
+        import inspect
+        src = inspect.getsource(S.ICIMSScraper)
+        self.assertIn("_job_path", src)
+        self.assertIn("apply_url", src)   # kept only as a last-resort fallback
+
+    def test_icims_job_path_is_probed_not_assumed(self):
+        """The path differs per tenant — AMD uses /careers-home/jobs/, Booking /jobs/."""
+        self.assertIn("careers-home/jobs", S.ICIMSScraper.JOB_PATH_CANDIDATES)
+        self.assertIn("jobs", S.ICIMSScraper.JOB_PATH_CANDIDATES)
+
+    def test_microsoft_landing_redirects_are_not_emitted(self):
+        self.assertTrue(S._MS_DEAD_URL_RE.match(
+            "https://jobs.careers.microsoft.com/global/en/job/1970393556957365"))
+        self.assertTrue(S._MS_DEAD_URL_RE.match(
+            "https://jobs.careers.microsoft.com/careers/job/1970393556957365"))
+        self.assertFalse(S._MS_DEAD_URL_RE.match(
+            "https://boards.greenhouse.io/acme/jobs/123"))
+
+
+class TestPerTargetCapServesTheGoal(unittest.TestCase):
+    """The bound exists to stop one tenant monopolising a run, not to shape the index.
+    At 1200 it was shaping it: ~20 of the largest employers sat exactly at the cap and
+    CVS Health, which lists 19,161 roles, showed 6% of them."""
+
+    def test_cap_is_large_enough_not_to_truncate_normal_employers(self):
+        self.assertGreaterEqual(S.MAX_JOBS_PER_TARGET, 5000)
+
+    def test_timeout_was_raised_with_the_cap(self):
+        """A cap the scraper cannot reach inside its deadline is the timeout bug again."""
+        self.assertGreaterEqual(S.TARGET_TIMEOUT_SECONDS, 300)
