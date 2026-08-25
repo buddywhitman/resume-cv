@@ -116,5 +116,43 @@ class TestLadderGap(unittest.TestCase):
         self.assertEqual(_ladder_gap("", {"internship"}), 1)
 
 
+
+class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
+    """The card's `kind` must come from the classified role_type, never from a substring
+    test on the title.
+
+    dashboard.py carried `if "intern" in title.lower(): kind = "Internship"`, which
+    relabelled 969 live rows — 233 senior and 151 lead/exec among them ("Internal Audit
+    Manager", "Staff Product Manager, Tax International", "Search International Jobs").
+    The card then said Internship while the level said Senior, and the client-side kind
+    filter believed the card. Same substring bug as the scorer's old `is_internship`.
+    """
+
+    def test_internal_and_international_are_not_internships(self):
+        from hierarchical_tagger import tag_job_hierarchical
+        for title in ["Internal Audit Manager", "Internal Audit Analyst",
+                      "Staff Product Manager, Tax International",
+                      "Search International Jobs", "Head of International Product",
+                      "Internet Infrastructure Engineer"]:
+            with self.subTest(title=title):
+                self.assertNotEqual(tag_job_hierarchical(title)["exp_level"], "internship")
+
+    def test_real_internships_still_classify(self):
+        from hierarchical_tagger import tag_job_hierarchical
+        for title in ["Internship", "Internships", "Software Engineer Intern",
+                      "Summer Analyst", "Apprenticeships", "Co-op Engineer"]:
+            with self.subTest(title=title):
+                self.assertEqual(tag_job_hierarchical(title)["exp_level"], "internship")
+
+    def test_dashboard_does_not_override_kind_from_the_title(self):
+        """Asserted on the source: the override is easy to reintroduce as a 'safety net'
+        and it is strictly harmful — role_type already matches intern forms on word
+        boundaries."""
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        self.assertNotIn('"intern" in (title', src)
+        self.assertIn("ROLE_TYPE_KIND.get(r_level", src)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

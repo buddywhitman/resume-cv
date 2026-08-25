@@ -44,7 +44,7 @@ EXP_LEVELS = {
     # "Graduate Engineer Trainee" and "Management Trainee" are full-time new-grad
     # programmes, not internships, and were being filed as internships.
     "internship": re.compile(
-        r"\b(intern|interns|internship|co-?op|apprentice|apprenticeship|summer\s+(analyst|associate|intern))\b"
+        r"\b(intern|interns|internships?|co-?op|apprentice|apprenticeships?|summer\s+(analyst|associate|intern))\b"
         r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b", re.I),
     "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b", re.I),
     "senior": re.compile(r"\b(senior|sr\.?|staff|lead|principal|architect)\b", re.I),

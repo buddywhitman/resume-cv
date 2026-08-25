@@ -1075,8 +1075,26 @@ function visible(){
     if (j.match < f.match[0] || j.match > f.match[1]) return false;
     if (j.mins > f.fresh * 60) return false;
 
+      // "Only what I fully qualify for" has to test qualification, not the match score.
+      // It used to be `j.match < 65`, which is a similarity threshold wearing an
+      // eligibility label — and after the scorer was corrected almost nothing cleared 65,
+      // so the toggle silently emptied the feed (measured: 0 of 1500).
+      //
+      // Only constraints we can actually evaluate are applied. Work mode (90.4% of rows
+      // are "unspecified"), education (98.7% unspecified) and visa sponsorship (TRUE on
+      // 11 rows out of 186,250) are deliberately NOT gated on: filtering by a field the
+      // data doesn't carry hides eligible roles rather than revealing ineligible ones.
       if (f.eligibleOnly) {
-        if (j.match < 65) return false;
+        var exp = state.profile.exp || [0, 99];
+        var maxExp = (exp.length > 1 && exp[1] != null) ? exp[1] : 99;
+        // yoe_min is derived from the seniority ladder, not parsed from a description
+        // (descriptions aren't scraped) — so this is a seniority test stated in years.
+        if ((j.yoe_min || 0) > maxExp) return false;
+        // A clearance requirement we have no way to confirm the user holds.
+        if (j.clearance && j.clearance !== "none" && j.clearance !== "unspecified") return false;
+        // Their own stated kind, when they gave one.
+        var pk = state.profile.kinds || [];
+        if (pk.length && pk.indexOf(j.kind) === -1) return false;
       }
 
     return true;

@@ -481,6 +481,21 @@ for _dom, _field in DOMAIN_FIELD_MAP.items():
 # spells the same place several ways. Measured on the live index: 'Bangalore' appears in
 # 4,510 rows and 'Bengaluru' in a further 3,050 — one chip has to reach both, or picking
 # it silently hides more listings than it shows. (Exact equality reached 613.)
+# A stated *preference* is a broad interest; a clicked *filter chip* is a precise
+# narrowing. One label sometimes needs to mean both.
+#
+# The tech sub-domains (ai_ml, data, security, embedded, devops_cloud, product, research)
+# were carved OUT of `tech`. Anyone who onboarded picking "Software" before that split
+# meant the whole bucket, so leaving their saved preference mapped to `tech` alone
+# silently narrowed their feed — every AI, data, security and DevOps role they would
+# previously have been shown quietly disappeared. Their preference expands to the
+# umbrella; the "Software" chip in the filter panel stays strict, because it now sits
+# beside explicit AI & ML / Data / Cybersecurity chips and would be meaningless otherwise.
+PREF_FIELD_DOMAIN_MAP = {
+    "software": ["tech", "ai_ml", "data", "security", "embedded", "devops_cloud",
+                 "product", "research"],
+}
+
 CITY_SYNONYMS = {
     "bangalore": ["bangalore", "bengaluru"],
     "bengaluru": ["bangalore", "bengaluru"],
@@ -648,7 +663,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             _prefs = {}
         wanted = set()
         for f in (_prefs.get("fields") or []):
-            wanted.update(FIELD_DOMAIN_MAP.get(str(f).strip().lower(), []))
+            wanted.update(PREF_FIELD_DOMAIN_MAP.get(str(f).strip().lower(),
+                                                    FIELD_DOMAIN_MAP.get(str(f).strip().lower(), [])))
         if wanted:
             conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
             params.append(sorted(wanted))
@@ -668,6 +684,33 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         if wanted_roles:
             conditions.append("LOWER(COALESCE(role_type, 'internship')) = ANY(%s)")
             params.append(sorted(wanted_roles))
+
+    # Cities the user named at onboarding. Without this their whole 1500-row budget went
+    # to wherever happened to be scraped last — audited, a student who asked for Bangalore
+    # got internships in Singapore and London, while `fields` and `kinds` from the same
+    # onboarding form filtered correctly. An inconsistent profile is worse than an
+    # ignored one, because the user can't tell which half is working.
+    #
+    # Remote roles are ORed in rather than excluded: a remote job IS one this user can
+    # take, and hard-ANDing the city would hide exactly the roles a location-constrained
+    # user benefits from most. That is the trap that made finishOnboard()'s old
+    # copy-prefs-into-filters behaviour wrong, and it applies here too.
+    #
+    # Onboarding *work mode* is deliberately not pushed down: 90.4% of rows carry
+    # work_arrangement = 'unspecified', so filtering on it would remove nine eligible
+    # roles in ten to enforce a preference the data usually can't speak to.
+    if not cities and not search_query:
+        try:
+            _prefs = json.loads(user_prefs_str)
+        except Exception:
+            _prefs = {}
+        pref_pats = city_like_patterns(_prefs.get("cities") or [])
+        if pref_pats:
+            conditions.append(
+                "(location ILIKE ANY(%s)"
+                " OR LOWER(COALESCE(location_scope, '')) = 'remote'"
+                " OR LOWER(COALESCE(work_arrangement, '')) = 'remote')")
+            params.append(pref_pats)
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
@@ -745,9 +788,17 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # requested filter for this platform's core audience, and collapsing it into
         # "Full time" meant a graduating student had no way to ask for the roles aimed at
         # them — they were mixed in with senior openings.
+        # Derived from role_type alone. There used to be an override here —
+        # `if "intern" in title.lower(): kind = "Internship"` — a bare substring test that
+        # relabelled 969 live rows, among them 233 senior and 151 lead/exec roles:
+        # "Internal Audit Manager", "Staff Product Manager, Tax International", "Search
+        # International Jobs". It overrode a correctly-classified role_type with a
+        # false positive, so the card said Internship while the level said Senior, and the
+        # client-side kind filter believed the card.
+        #
+        # role_type is the single source of truth; EXP_LEVELS already matches intern forms
+        # on word boundaries, which is exactly what this override failed to do.
         kind = ROLE_TYPE_KIND.get(r_level, "Full time")
-        if "intern" in (title or "").lower():
-            kind = "Internship"
         level = ROLE_TYPE_LABEL.get(r_level, "Mid")
         field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
 
