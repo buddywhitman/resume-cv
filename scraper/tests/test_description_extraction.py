@@ -172,5 +172,36 @@ class TestEducationPatterns(unittest.TestCase):
                     tag_job_hierarchical("Engineer", "", desc)["education_req"], "unspecified")
 
 
+class TestBackfillWritesCorrectly(unittest.TestCase):
+    """Two silent-failure modes the first run of backfill_descriptions.py hit: it reported
+    1,540 successful fetches and 0 rows updated, because the writes were happening inside
+    concurrent coroutines sharing one psycopg2 connection and every error was swallowed by
+    gather(return_exceptions=True) — and underneath that, tech_stack is text[] while
+    certifications is jsonb, so Json() on tech_stack produced a malformed array literal."""
+
+    def test_writes_happen_outside_the_concurrent_fetch(self):
+        import inspect
+        import backfill_descriptions as B
+        src = inspect.getsource(B.process)
+        gather_at = src.find("asyncio.gather")
+        write_at = src.find("cur.execute(UPDATE_SQL")
+        self.assertGreater(gather_at, -1)
+        self.assertGreater(write_at, gather_at,
+                           "UPDATE runs inside the concurrent fetch — a psycopg2 "
+                           "connection is not safe to share across coroutines")
+
+    def test_tech_stack_is_adapted_as_an_array_not_json(self):
+        import inspect
+        import backfill_descriptions as B
+        src = inspect.getsource(B.process)
+        self.assertIn("list(posting.tech_stack or [])", src)
+        self.assertNotIn("Json(posting.tech_stack", src)
+
+    def test_certifications_stays_json(self):
+        import inspect
+        import backfill_descriptions as B
+        self.assertIn("Json(posting.certifications", inspect.getsource(B.process))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

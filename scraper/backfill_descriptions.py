@@ -70,6 +70,7 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
     gate = asyncio.Semaphore(concurrency)
     stats = {"fetched": 0, "no_text": 0, "updated": 0, "gained_visa": 0,
              "gained_edu": 0, "gained_stack": 0, "gained_yoe": 0}
+    pending = []
 
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers={"User-Agent": UA}) as client:
@@ -93,19 +94,38 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 stats["gained_stack"] += 1
             if (posting.yoe_min or 0) > 0:
                 stats["gained_yoe"] += 1
-            if apply:
-                with conn.cursor() as cur:
-                    cur.execute(UPDATE_SQL, (
-                        posting.role_type, posting.industry_domain, posting.yoe_min,
-                        posting.grad_year, psycopg2.extras.Json(posting.tech_stack or []),
-                        posting.education_req, posting.clearance_req,
-                        posting.employment_type,
-                        psycopg2.extras.Json(posting.certifications or []),
-                        posting.location_scope, posting.work_arrangement,
-                        posting.visa_supported, posting.relocation_supported, job_id))
-                stats["updated"] += 1
+            # Collected, not written here. A psycopg2 connection is not safe to use from
+            # several coroutines at once, and gather(return_exceptions=True) swallowed the
+            # resulting errors silently — the first run of this reported "updated: 0"
+            # while claiming 1,540 successful fetches.
+            pending.append((
+                posting.role_type, posting.industry_domain, posting.yoe_min,
+                # tech_stack is text[] and certifications is jsonb (see db_schema.py).
+                # A bare list adapts to a Postgres array; Json() produces a string that
+                # text[] rejects as a malformed array literal. retag_jobs.py documents
+                # the same distinction.
+                posting.grad_year, list(posting.tech_stack or []),
+                posting.education_req, posting.clearance_req,
+                posting.employment_type,
+                psycopg2.extras.Json(posting.certifications or []),
+                posting.location_scope, posting.work_arrangement,
+                posting.visa_supported, posting.relocation_supported, job_id))
 
-        await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
+        results = await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
+        errs = [r for r in results if isinstance(r, Exception)]
+        if errs:
+            print(f"  ({len(errs)} fetch errors, first: {type(errs[0]).__name__}: {errs[0]})")
+
+    if apply and pending:
+        with conn.cursor() as cur:
+            for params in pending:
+                try:
+                    cur.execute(UPDATE_SQL, params)
+                    stats["updated"] += 1
+                except Exception as e:
+                    conn.rollback()
+                    print(f"  update failed for job {params[-1]}: {e}")
+        conn.commit()
     return stats
 
 
