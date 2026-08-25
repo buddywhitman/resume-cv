@@ -103,6 +103,37 @@ def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     # anything.
     return min(similarity * 2.8, 0.99)
 
+
+# The seniority ladder, in order. Distance along it is what makes "wanted an internship,
+# got a senior role" a bigger mismatch than "wanted new-grad, got junior".
+ROLE_LADDER = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
+
+# The UI's coarse "kind" chips -> the role_type values each one covers. Defined here once
+# and imported by dashboard.py for its SQL pushdown, so the filter and the score cannot
+# disagree about what "Internship" means. (Two hand-copied copies of one mapping is
+# exactly how sector_adapters and hierarchical_tagger's domain lists silently drifted.)
+KIND_ROLE_MAP = {
+    "internship": ["internship"],
+    "new grad": ["new_grad"],
+    # A new-grad posting *is* full-time, so ticking "Full time" must not hide it. The
+    # chips are not mutually exclusive and a user picking several gets the union.
+    "full time": ["new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"],
+}
+
+
+def _ladder_gap(job_role: str, wanted: set) -> int:
+    """How many rungs the job sits from the nearest role the user asked for.
+
+    Anything off the ladder (founding_engineer, an unknown value) returns 1 — a mild
+    mismatch rather than a maximal one, since we can't place it to judge.
+    """
+    if job_role not in ROLE_LADDER:
+        return 1
+    ji = ROLE_LADDER.index(job_role)
+    gaps = [abs(ji - ROLE_LADDER.index(w)) for w in wanted if w in ROLE_LADDER]
+    return min(gaps) if gaps else 1
+
+
 def score_job_match(resume_text: str, job_title: str, job_description: str = "", company_tracks: List[str] = None, job_meta: Dict = None, user_prefs: Dict = None) -> int:
     """
     Computes overall Candidate Suitability Match Score (0 to 100%).
@@ -174,18 +205,53 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         elif len(pref_fields) > 0:
             final_score -= 12.0
 
-    # Experience / YOE Alignment
+    # Seniority alignment, from the classified role_type — the field that actually answers
+    # the question. This used to run off `yoe_min` alone, with a dead zone that made the
+    # bug it was meant to prevent: a mid role at yoe_min=3 was neither `<= 1` (bonus) nor
+    # `> 3` (penalty), so it scored *no* seniority signal at all and a "Machine Learning
+    # Engineer, Perception" out-ranked an actual internship 98% to 90% for a user whose
+    # only stated preference was Internship. The old `is_internship` check was substring
+    # matching on the title too, so "International ..." read as an internship.
+    pref_kinds = user_prefs.get('kinds', [])
+    wanted_roles = set()
+    for k in pref_kinds:
+        wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
+    job_role = (job_meta.get('role_type') or '').lower()
+
+    if wanted_roles and job_role:
+        if job_role in wanted_roles:
+            final_score += 20.0
+        else:
+            # Scaled by distance on the seniority ladder, so "wanted an internship, got a
+            # senior role" is punished far harder than "wanted new-grad, got junior".
+            #
+            # These weights are large enough to dominate the TF-IDF term on purpose.
+            # dashboard.py always passes job_description="" (descriptions aren't scraped),
+            # so similarity is computed over a ~4-word title and is weak, noisy signal:
+            # measured, "Machine Learning Engineer, Perception" scored 69 against a
+            # python/ML résumé while "Intern, AI Engineering" scored 14, purely on which
+            # title happened to repeat the résumé's keywords. Seniority is the opposite —
+            # explicitly stated by the user and reliably classified — and it is a hard
+            # eligibility fact: no amount of topical overlap makes a student hireable
+            # into a senior role. Eligibility must be able to outrank similarity.
+            final_score -= 20.0 * min(_ladder_gap(job_role, wanted_roles), 3)
+
     user_status = user_prefs.get('status', 'Student')
     user_exp = user_prefs.get('exp', [0, 3])
     job_yoe = job_meta.get('yoe_min', 0) or 0
-    job_kind = (job_meta.get('employment_type') or 'full-time').lower()
-    is_internship = 'intern' in job_title.lower() or 'intern' in job_kind
+    is_internship = job_role == 'internship'
 
     if user_status == 'Student':
+        # Graduated, not stepped: the old version's only penalty band started above 3
+        # YOE, which let every mid-level posting through unscathed.
         if is_internship or job_yoe <= 1:
             final_score += 6.0
-        elif job_yoe > 3:
-            final_score -= 20.0
+        elif job_yoe >= 5:
+            final_score -= 25.0
+        elif job_yoe >= 3:
+            final_score -= 15.0
+        else:
+            final_score -= 8.0
     else:
         # Experienced candidate
         exp_min = user_exp[0] if len(user_exp) > 0 else 0

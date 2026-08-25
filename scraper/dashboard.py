@@ -25,7 +25,7 @@ from sector_adapters import (
     SECTOR_DOMAINS,
     get_all_supported_domains,
 )
-from suitability_scorer import score_job_match, extract_resume_skills
+from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP
 from security_engine import verify_ppp_eligibility, admin_manage_user, verify_clerk_session_token, verify_clerk_webhook
 import risk_engine
 from db_schema import JOBS_FULL_SCHEMA_SQL
@@ -493,6 +493,22 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
             params.append(sorted(wanted))
 
+    # Same treatment for the onboarding "kind" chips. `fields` got a scorer bonus *and* a
+    # SQL pushdown; `kinds` got neither, so a user whose only stated preference was
+    # "Internship" had that preference read by nothing at all and spent their whole
+    # 1500-row budget on senior and mid-level postings.
+    if (not role_type_filter or role_type_filter == "all") and not search_query:
+        try:
+            _prefs = json.loads(user_prefs_str)
+        except Exception:
+            _prefs = {}
+        wanted_roles = set()
+        for k in (_prefs.get("kinds") or []):
+            wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
+        if wanted_roles:
+            conditions.append("LOWER(COALESCE(role_type, 'internship')) = ANY(%s)")
+            params.append(sorted(wanted_roles))
+
     where_clause = " WHERE " + " AND ".join(conditions)
 
     cur.execute(
@@ -536,7 +552,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "education_req": education_req or "bachelors",
             "clearance_req": clearance_req or "none",
             "employment_type": employment_type or "full-time",
-            "certifications": certifications or []
+            "certifications": certifications or [],
+            # Both of these were missing, and the scorer reads both. Without role_type it
+            # fell back to a yoe_min proxy with a dead zone that scored mid-level roles as
+            # a neutral match for internship-seekers; without location, the city and
+            # work-mode preference bonuses read an absent key and could never fire at all.
+            "role_type": r_level,
+            "location": location or "",
         }
         suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 

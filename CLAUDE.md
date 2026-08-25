@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -67,6 +67,7 @@ python -m unittest tests.test_record_target_health_drift  # asserts drift classi
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
 python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
+python tests/test_mobile_layout_e2e.py                 # Playwright: asserts no horizontal overflow at 360/412/768px
 ```
 
 **Config precedence gotcha, in the order it actually bites:** the edge node's `scraper/.env` feeds
@@ -560,6 +561,24 @@ identical for every job), a `closing` "closing soon" flag (based on scrape age, 
 `city` fallback of `"Bangalore"` for jobs with no scraped location. All of that got cut — don't add fabricated
 per-job metadata back; if a field can't be reliably scraped, leave it out rather than guessing. (The user's
 *own* profile pay/CGPA preference, entered during onboarding, is real and unrelated — that's still there.)
+
+- **Onboarding `kinds` (Internship / New grad / Full time) must reach both the SQL row budget and the
+  score.** Reported from production: a user whose only preference was Internship got a Best-match feed topped
+  by "Machine Learning Engineer, Perception" at 98%, with a real internship at 90% and a senior role on the
+  same page. The *tagging was correct* (mid/yoe 3, internship/yoe 0, senior/yoe 5) — nothing read it.
+  `fields` got a scorer bonus *and* a SQL pushdown; `kinds` got neither, and the scorer's seniority signal ran
+  off `yoe_min` with bands (`<=1` bonus, `>3` penalty) that left every mid-level role completely unscored.
+  `KIND_ROLE_MAP` now lives in `suitability_scorer.py` and is imported by `dashboard.py`, so the filter and
+  the score cannot disagree about what "Internship" means. Measured after: 538 rows, 100% internships.
+- **The kind/seniority weights deliberately dominate the TF-IDF term.** `dashboard.py` always passes
+  `job_description=""` (descriptions aren't scraped), so similarity is computed over a ~4-word title and is
+  weak, noisy signal — measured, "Machine Learning Engineer, Perception" scored 69 against a python/ML résumé
+  while "Intern, AI Engineering" scored 14, purely on which title happened to repeat résumé keywords.
+  Seniority is explicitly stated by the user, reliably classified, and a hard eligibility fact. Don't
+  "rebalance" these down without first giving the scorer real description text to work with.
+- `job_meta` passed to `score_job_match()` must include **`role_type` and `location`** — both were missing,
+  and the scorer reads both. Without `location` the city and work-mode preference bonuses read an absent key
+  and could never fire at all.
 
 `dashboard_template.html`'s `finishOnboard()` used to copy the user's onboarding preferences (fields, cities,
 modes, kinds) straight into the feed's hard filters (`state.f`), so completing onboarding silently narrowed

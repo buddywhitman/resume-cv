@@ -190,7 +190,10 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
 /* ── App Shell Layout ────────────────────────────────── */
 .shell{display:grid;grid-template-columns:290px minmax(0,560px) minmax(340px,1fr);transition:grid-template-columns .2s ease}
-.pane{padding:20px}
+/* min-width:0 for the same reason the grid columns use minmax(0,...): without it a grid
+   item refuses to shrink below its min-content width and pushes the whole page wider
+   than the viewport. */
+.pane{padding:20px;min-width:0}
 .filters{border-right:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
 .detail{border-left:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
 .screen{display:none}
@@ -202,7 +205,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    base .filters rule and silently lost every cascade.) */
 @media (min-width:1301px){.shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}}
 @media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
-@media (max-width:900px){.shell{grid-template-columns:1fr}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
+/* minmax(0,1fr), not 1fr: a grid item's min-width defaults to auto (= min-content), so a
+   plain 1fr column silently grows to whatever the widest card content demands instead of
+   capping at the viewport. Measured at a 360px viewport: the column rendered 491px wide
+   and took the whole page into horizontal scroll, shifting the header, live strip and
+   every card off-centre. Same trap as the .detail/.filters columns above, which is why
+   those already use minmax(0,...). */
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
 
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
@@ -215,9 +224,28 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 @media (max-width:900px){
   .nav{position:relative}
   .hamburger-btn{display:grid}
+  /* The nav wraps the search box onto a second row on narrow screens, so it renders
+     ~98px tall — but --top-h is a fixed 64px and .live-strip pins itself at
+     top:var(--top-h). The strip therefore stuck 34px *inside* the header and sat on top
+     of the logo row. Rather than chase the wrapped height with a magic number (it
+     depends on the logo's own wrapping), drop the strip out of sticky positioning at
+     this breakpoint: it's a one-line status readout, and vertical space is the scarce
+     resource on a phone. .filters/.detail are already static here for the same reason. */
+  .live-strip{position:static}
+  /* Let the nav own its wrapped height instead of overflowing a fixed 64px box. */
+  .nav{height:auto;min-height:var(--top-h);flex-wrap:wrap;row-gap:10px;padding-top:8px;padding-bottom:8px}
   .tabs{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;padding:12px 16px;z-index:60;box-shadow:var(--sh-lg)}
   .tabs.open{display:flex}
   .tab{width:100%;text-align:left}
+}
+/* Give the search its own full-width row only once it genuinely stops fitting beside the
+   logo: logo(227) + hamburger(38) + search(320) + two 20px gaps ≈ 625px. Above that it
+   fits inline, and forcing it to wrap at tablet widths just wastes a row.
+   Separate, narrower breakpoint — it must not swallow the ≤900px hamburger rules above,
+   or tabs stop collapsing between 641 and 900px (the exact tablet bug the comment on
+   that block describes). */
+@media (max-width:640px){
+  .searchwrap{flex:1 1 100%;max-width:none;margin-left:0}
 }
 @media (max-width:900px){
   /* Filters default to collapsed on mobile/tablet so they never sit between the user
@@ -227,8 +255,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
      exactly the margin amount — the classic CSS gotcha where width:100% doesn't know
      to subtract margins. That's why the right gutter used to vanish (button ran past
      the viewport edge) while the left gutter looked fine: calc() makes the width
-     margin-aware instead of fighting it. */
-  .filters-toggle-btn{display:block;margin:16px 22px 0;width:calc(100% - 44px)}
+     margin-aware instead of fighting it.
+     The selector must carry .btn.wide too. Written as a bare `.filters-toggle-btn` this
+     rule is specificity (0,1,0) against `.btn.wide`'s (0,2,0), so width:100% kept
+     winning no matter that this rule comes later — the fix above was in the file but
+     never actually applied (measured: 360px wide button in a 360px viewport, still
+     overflowing by its 44px of margin). Media queries add no specificity. */
+  .btn.wide.filters-toggle-btn{display:block;margin:16px 22px 0;width:calc(100% - 44px)}
   .filters{display:none}
   .filters.open{display:block}
 }
@@ -265,8 +298,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .card .head{display:flex;gap:13px;align-items:flex-start}
 .co-tile{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
 .card .t{flex:1;min-width:0}
-.role{font-size:18px;line-height:1.2}
-.co{font-size:13.5px;color:var(--muted);margin-top:3px}
+/* overflow-wrap:anywhere because these are scraped strings, not copy we control: a job
+   title or company/location line can be one long unbroken token (a hyphenless German
+   compound, a run-together requisition name) that min-width:0 alone can't help, since
+   there's no break opportunity to take. Measured at 360px: one such title rendered 183px
+   inside a 142px box and pushed the whole document into horizontal scroll. */
+.role{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.co{font-size:13.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
 .savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--pink);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}

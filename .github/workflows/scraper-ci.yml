@@ -60,7 +60,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         working-directory: scraper
         run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine tests.test_health_drift -v
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -98,6 +98,7 @@ jobs:
         run: |
           python tests/test_ui_filters_e2e.py
           python tests/test_full_ui_e2e.py
+          python tests/test_mobile_layout_e2e.py
 
   deploy:
     # Runs only for a real push to main, after the test job above is green. This job
