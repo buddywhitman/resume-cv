@@ -337,6 +337,11 @@ def classify_market_location_scope(location_str: str) -> str:
     # segment can hold both a state and a country. Add the trailing 1-3 word suffixes of
     # each segment as candidate tokens; they are only ever *matched* against known
     # country names, so this widens recall without inventing matches.
+    # Keep the real comma-separated segments separately: the widened suffix tokens below
+    # are appended to the end of `toks`, so index adjacency in the combined list does not
+    # mean adjacency in the address. ('Tijuana, Baja California, Mexico' widens to include
+    # 'california', and reading that as the token after 'mexico' filed a Mexican job as US.)
+    seg_toks = list(toks)
     for t in list(toks):
         words = t.split()
         for n in (2, 3):
@@ -373,8 +378,9 @@ def classify_market_location_scope(location_str: str) -> str:
         if t in COUNTRY_ALIASES:
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
-            if (t in US_TOWNS_NAMED_AFTER_COUNTRIES and idx + 1 < len(toks)
-                    and (toks[idx + 1] in US_STATE_CODES or toks[idx + 1] in US_STATE_NAMES)):
+            nxt = seg_toks[idx + 1] if idx + 1 < len(seg_toks) else None
+            if (t in US_TOWNS_NAMED_AFTER_COUNTRIES and idx < len(seg_toks) and nxt
+                    and (nxt in US_STATE_CODES or nxt in US_STATE_NAMES)):
                 continue  # 'Holland, MI' -> Michigan; step 2 resolves it to 'us'
             return COUNTRY_ALIASES[t]
 
