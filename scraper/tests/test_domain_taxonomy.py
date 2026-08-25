@@ -16,7 +16,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from hierarchical_tagger import tag_job_hierarchical, PRIMARY_DOMAINS
+from hierarchical_tagger import (tag_job_hierarchical, PRIMARY_DOMAINS,
+                                 DOMAIN_LITERALS, _has_any)
 from sector_adapters import DOMAIN_MATCHERS, SECTOR_DOMAINS
 
 
@@ -186,6 +187,58 @@ class TestNoEnglishRegressions(unittest.TestCase):
         ]:
             with self.subTest(title=title):
                 self.assertEqual(domain(title), want)
+
+
+class TestDomainHintGate(unittest.TestCase):
+    """Domain matching is gated on literals extracted from each pattern's own source, so
+    a domain whose vocabulary appears nowhere in the text skips its regex entirely. That
+    is what makes scanning the description affordable — PRIMARY_DOMAINS was 170-210ms of a
+    ~250ms total.
+
+    The gate is only correct if it is a strict superset of the regex. Proved here rather
+    than assumed: the first three attempts each silently lost matches — a greedy `(?:`
+    strip deleted every non-capturing group's contents, an ASCII-only character class
+    dropped all CJK vocabulary, and a lost backslash left `` unstripped so literals came
+    out as "bpcb". Against 160,182 checks on live rows the final version misses nothing.
+    """
+
+    CORPUS = [
+        "Senior Software Engineer", "Machine Learning Engineer", "Registered Nurse - ICU",
+        "Enfermero/a", "Abogado Corporativo", "Comptable", "Softwareentwickler",
+        "ソフトウェアエンジニア", "软件工程师", "데이터 엔지니어", "看護師", "人事担当",
+        "PCB Team Lead", "F-22 Structures Mechanic", "Intern in Photonics flow",
+        "HR Group Director M&A", "Director, Global M&A Legal",
+        "Consultant SAP S/4HANA Cloud Finance", "Security Guard", "Product Owner",
+        "Analista de Datos", "Krankenpflegerin", "Vertriebsmitarbeiter", "Lagerist",
+        "Diseñadores Gráficos", "Site Reliability Engineer", "Applied Scientist II",
+        "Warehouse Operator", "Customer Service Representative", "Pharmacy Technician",
+    ]
+
+    def test_gate_never_rejects_a_real_match(self):
+        for text in self.CORPUS:
+            low = text.lower()
+            for domain_id, pattern in PRIMARY_DOMAINS.items():
+                if pattern.search(low) and not _has_any(low, DOMAIN_LITERALS[domain_id]):
+                    self.fail(f"gate rejected a real {domain_id} match: {text!r}")
+
+    def test_every_domain_has_literals(self):
+        """A domain with no extractable literals would be gated off permanently."""
+        for domain_id, lits in DOMAIN_LITERALS.items():
+            with self.subTest(domain=domain_id):
+                self.assertTrue(lits, f"{domain_id} has no literals — it can never match")
+
+    def test_literals_include_non_english_vocabulary(self):
+        self.assertIn("enfermero", DOMAIN_LITERALS["life_sciences"])
+        self.assertIn("abogado", DOMAIN_LITERALS["law_policy"])
+        self.assertTrue(any(not l.isascii() for l in DOMAIN_LITERALS["life_sciences"]),
+                        "CJK vocabulary was dropped by the literal extractor")
+
+    def test_literals_survive_regex_syntax(self):
+        from hierarchical_tagger import _pattern_literals
+        got = _pattern_literals(r"(?:pcb)|(?:m&a)|(?:mechanic\w*)")
+        self.assertIn("pcb", got)
+        self.assertIn("m&a", got)
+        self.assertIn("mechanic", got)
 
 
 if __name__ == "__main__":

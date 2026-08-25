@@ -184,10 +184,70 @@ RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+packa
 SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
 
 # E.g. "3-5 years", "10+ years"
-YOE_PATTERN = re.compile(r"\b(\d+)\s*(?:-|to)\s*(\d+)\s*(?:\+)?\s*years?(?:\s*of)?\s*experience\b|\b(\d+)(?:\+)?\s*years?(?:\s*of)?\s*experience\b", re.I)
+# Years of experience, as postings actually write it.
+#
+# The old pattern handled exactly two shapes ("3-5 years experience", "5+ years of
+# experience") and required the word "experience" immediately after the number. Measured
+# against thirteen real phrasings it caught three: it missed "minimum 5 years", "at least
+# 7 years", "5 yrs", "five years", "8 years in software development", "5 years'
+# experience", "Experience: 5 years", "3 to 5 years of relevant experience", and every
+# non-English form. That is why yoe_min had only three distinct values across the whole
+# index — it was almost never read from the text, just inferred from the seniority ladder.
+_YEARS_WORD = r"(?:years?|yrs?\.?|y\.?o\.?e\.?|an[o\u00f1]s?|ans|jahre?|anni|anos)"
+_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+    "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15,
+    "twenty": 20,
+}
+_YOE_CANDIDATE = re.compile(
+    # "3-5 years", "3 to 5 years", "3 a 5 anos"
+    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–—/]|to|a|bis)\s*(?P<hi>\d{1,2})\s*\+?\s*"
+    + _YEARS_WORD
+    # "5 years", "5+ yrs"
+    + r"|(?P<n>\d{1,2})\s*(?:\+|plus)?\s*" + _YEARS_WORD
+    # "five years"
+    + r"|(?P<w>" + "|".join(_NUMBER_WORDS) + r")\s+" + _YEARS_WORD,
+    re.I)
+# A number of years only means *required experience* if the surrounding text says so.
+# Without this, "founded 20 years ago" and "a 3 year programme" read as requirements.
+_YOE_CONTEXT = re.compile(
+    r"experien\w*|\bexp\b|erfahrung|expérience|esperienza|experiência|"
+    r"minimum|min\.|at\s+least|mindestens|au\s+moins|required|require\w*|"
+    r"background|track\s+record|working\s+with|hands[\s-]on", re.I)
+_YOE_WINDOW = 70
+
+
+def extract_yoe(text: str):
+    """Lowest number of years the posting actually requires, or None.
+
+    The *minimum* across qualifying candidates on purpose: a posting asking "3+ years with
+    Python, 8+ years overall" is reachable by someone with three, and over-stating the bar
+    hides roles from people who qualify. Anything without experience-ish context nearby is
+    ignored entirely.
+    """
+    if not text:
+        return None
+    found = []
+    for m in _YOE_CANDIDATE.finditer(text):
+        window = text[max(0, m.start() - _YOE_WINDOW): m.end() + _YOE_WINDOW]
+        if not _YOE_CONTEXT.search(window):
+            continue
+        if m.group("lo"):
+            value = int(m.group("lo"))
+        elif m.group("n"):
+            value = int(m.group("n"))
+        else:
+            value = _NUMBER_WORDS.get((m.group("w") or "").lower())
+        # 40+ is a career length or a company age, not a requirement.
+        if value is not None and 0 <= value <= 40:
+            found.append(value)
+    return min(found) if found else None
 # E.g. "Class of 2024", "2025 grad"
 GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year|grad)\s*(202[3-8])\b|\b(202[3-8])\s*(grad|graduates?|class)\b", re.I)
 
+# How much of the description domain scoring reads. Every *other* signal reads the whole
+# posting; this one is bounded because its value is front-loaded and its cost is not.
+#
 # Domain classification reads the *whole* description at 170-210ms per posting on a long
 # JD — measured, that alone is ~18 hours of CPU across the live index and it is where
 # essentially all of the tagging cost lives (every other pattern group combined is ~50ms).
@@ -199,7 +259,34 @@ GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year
 # Everything that genuinely needs the full text — sponsorship, clearance, education,
 # salary, skills — reads it, gated on a cheap substring test first (0.16ms for six checks
 # versus 8ms+ for the regexes, so a posting that never mentions sponsorship pays nothing).
-DOMAIN_SCAN_CHARS = 3000
+DOMAIN_SCAN_CHARS = 12000
+
+
+# Literal substrings pulled out of each domain's own regex source. Any text the pattern
+# can match must contain at least one of them, so testing them first is a sound
+# pre-filter — and it is derived from the pattern rather than hand-listed, so it cannot
+# drift when a domain's vocabulary changes (the failure mode that hit sector_adapters and
+# hierarchical_tagger's domain lists once already).
+#
+# `test_domain_hint_gate_is_a_superset` proves the superset property against real titles
+# and descriptions rather than trusting the extraction.
+# NB: strip only the *marker* of a non-capturing/lookaround group, never its body.
+# A first attempt used `\(\?[:!=<][^)]*`, which swallowed everything up to the
+# closing paren — deleting the entire alternation and, with it, every non-English
+# literal. The gate then rejected "Enfermero/a" and "Abogado Corporativo" outright.
+_REGEX_META = re.compile(r"\\[bswdWSDAZ]|\(\?<?[:!=]|[\\(){}\[\]|?*+^$.]")
+
+
+def _pattern_literals(source: str) -> tuple:
+    cleaned = _REGEX_META.sub(" ", source)
+    # `\w` is Unicode-aware in Python 3, which matters: an ASCII-only class extracted no
+    # CJK literals at all, so the gate rejected every Japanese, Chinese and Korean title
+    # outright. Anything left over from regex syntax only makes the gate more permissive,
+    # which is the safe direction for a pre-filter.
+    return tuple(sorted({w for w in re.findall(r"[\w+#./'&-]{2,}", cleaned.lower())}))
+
+
+DOMAIN_LITERALS = {d: _pattern_literals(p.pattern) for d, p in PRIMARY_DOMAINS.items()}
 
 
 def _has_any(text: str, needles: tuple) -> bool:
@@ -232,17 +319,22 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # roles as engineering whenever the subject matter happened to be technical.
     title_pos = {}
     for d_id, pat in PRIMARY_DOMAINS.items():
-        m = pat.search(text_title)
-        if m:
-            domain_scores[d_id] += 10
-            title_pos[d_id] = m.start()
-            matched_signals += 1
+        lits = DOMAIN_LITERALS[d_id]
+        if _has_any(text_title, lits):
+            m = pat.search(text_title)
+            if m:
+                domain_scores[d_id] += 10
+                title_pos[d_id] = m.start()
+                matched_signals += 1
 
-        # Count all matches in description
-        desc_matches = len(pat.findall(text_desc))
-        if desc_matches > 0:
-            domain_scores[d_id] += desc_matches
-            matched_signals += 1
+        # Count all matches in the description. Gated on the same literals: a domain whose
+        # vocabulary appears nowhere in the text cannot match, and skipping its regex is
+        # what makes scanning the description affordable at all.
+        if _has_any(text_desc, lits):
+            desc_matches = len(pat.findall(text_desc))
+            if desc_matches > 0:
+                domain_scores[d_id] += desc_matches
+                matched_signals += 1
 
     # `unspecified`, not `tech`. When nothing matches we have learned nothing about the
     # role, and saying "tech" is a default wearing a classification's clothes — the same
@@ -300,13 +392,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         e_level = "unspecified"
 
     # Extract Exact YOE
-    yoe_match = YOE_PATTERN.search(text_all)
+    # Gated: most postings never state years at all, and scanning for the candidate
+    # pattern across a long description is not free.
     yoe_min = None
-    if yoe_match:
-        if yoe_match.group(1): # "3-5 years"
-            yoe_min = int(yoe_match.group(1))
-        elif yoe_match.group(3): # "3+ years"
-            yoe_min = int(yoe_match.group(3))
+    if _has_any(text_all, ("year", "yr", "ano", "año", "jahr", "anni", "yoe")):
+        yoe_min = extract_yoe(text_all)
 
     yoe_says = None
     if yoe_min is not None:

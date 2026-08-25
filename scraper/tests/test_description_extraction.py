@@ -205,3 +205,51 @@ class TestBackfillWritesCorrectly(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestYoeExtraction(unittest.TestCase):
+    """The old pattern handled two shapes and required "experience" immediately after the
+    number. Against thirteen real phrasings it caught three — which is why yoe_min had
+    only three distinct values across the whole index: it was almost never read from the
+    text, just inferred from the seniority ladder."""
+
+    def test_every_common_phrasing(self):
+        from hierarchical_tagger import extract_yoe
+        for text, want in [
+            ("5+ years of experience", 5),
+            ("3-5 years experience", 3),
+            ("3 to 5 years of relevant experience", 3),
+            ("minimum 5 years of experience", 5),
+            ("at least 7 years of experience", 7),
+            ("5 yrs experience", 5),
+            ("five years of experience", 5),
+            ("8 years experience in software development", 8),
+            ("Experience: 5 years", 5),
+            ("over 10 years of experience", 10),
+            ("12+ years of experience required", 12),
+            ("2 Jahre Berufserfahrung", 2),
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(extract_yoe(text), want)
+
+    def test_years_without_experience_context_are_ignored(self):
+        """A number of years is only a requirement if the surrounding text says so —
+        otherwise company history and programme lengths read as an experience bar."""
+        from hierarchical_tagger import extract_yoe
+        for text in ["Our company was founded 20 years ago",
+                     "A 3 year rotational programme",
+                     "No experience needed",
+                     "Celebrating 50 years of innovation"]:
+            with self.subTest(text=text):
+                self.assertIsNone(extract_yoe(text))
+
+    def test_lowest_requirement_wins(self):
+        """"3+ years with Python, 8+ years overall" is reachable by someone with three;
+        taking the larger number hides the role from people who qualify."""
+        from hierarchical_tagger import extract_yoe
+        self.assertEqual(
+            extract_yoe("Requires 2+ years, ideally 6 years experience"), 2)
+
+    def test_absurd_values_are_rejected(self):
+        from hierarchical_tagger import extract_yoe
+        self.assertIsNone(extract_yoe("99 years of experience"))
