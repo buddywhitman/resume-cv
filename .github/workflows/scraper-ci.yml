@@ -60,7 +60,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         working-directory: scraper
         run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment -v
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -79,6 +79,7 @@ jobs:
         run: |
           python -m unittest tests.test_e2e_all_personas -v
           python -m unittest tests.test_auth_security -v
+          python -m unittest tests.test_risk_gate_e2e -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
           sleep 3
@@ -127,7 +128,7 @@ jobs:
           DEST=~/job-alerts/scraper
           mkdir -p "$DEST"
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py dedupe_by_url.py"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py dedupe_by_url.py"
           # Bind-mounted files (see scraper/deployment/docker-compose.yml) must not be
           # docker cp'd: the container already sees the host file, and copying onto a
           # mount fails with "device or resource busy".

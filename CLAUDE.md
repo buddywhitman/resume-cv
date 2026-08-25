@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -62,6 +62,7 @@ python purge_junk_listings.py --apply    # soft-delete + clean titles, writes pu
 python tests/test_multi_domain_ingestion.py           # plain script, not unittest — no assertions, just prints
 python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
 python -m unittest tests.test_auth_security            # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
+python -m unittest tests.test_risk_gate_e2e            # asserts the abuse-risk gate is actually wired, not just written
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
 python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
@@ -352,7 +353,42 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   `localStorage` — sessions are meant to carry across devices. (`localStorage` is still used client-side for
   incidental UI state like saved-job ids and filter panel open/closed, not as the source of truth for profile.)
 - In-memory sliding-window rate limiter (`security_engine.py`): 120 req/min public endpoints, 15 req/min
-  sensitive ones (auth, admin, feedback voting).
+  sensitive ones (auth, admin, feedback voting). It still backstops static/template requests, but `/api/*`
+  is governed by the risk gate below, which sets the budget per caller instead.
+- **`risk_engine.py` scores every `/api/*` request for abuse and sets that caller's limits** (ADR 023). It
+  replaces `security_engine.enforce_device_session_limit`, a max-2-devices rule that **permanently suspended
+  the account on a third device** — and that *had never been called from anywhere*, so it had never once run.
+  It would have been wrong if it had: its fingerprint hashed the full User-Agent, so a Chrome auto-update
+  burned a device slot and a one-line header change evaded it entirely, while the actual threat (one account,
+  one device, 9,000 req/hr) never tripped it because behaviour wasn't a signal.
+  - `DashboardHandler.risk_gate()` is the choke point, called at the top of `do_GET`/`do_POST`. Signals sum
+    to 0-100 across five tiers — allow / monitor / verify / restrict / block — and the tier sets
+    `requests_per_min` plus export/bulk access. **`RESTRICT` deliberately keeps the feed readable** (20/min):
+    a suspected account that turns out to be a real user must not lose the product while a human looks.
+  - **Two invariants have tests and must survive any weight change.** (1) *No single signal reaches BLOCK* —
+    every weight is < 85, so a block always needs independent corroboration; `test_no_single_signal_can_block`
+    asserts this over the whole `W` table, which is what keeps a travelling user or an office NAT out of the
+    ban list. (2) *Nothing is permanent without a human* — deny-registry entries carry an expiry, and only an
+    admin passing `days=0` can make one permanent; automated scoring cannot.
+  - **The gate fails open**: any exception scores nothing and the request proceeds. A bug in abuse detection
+    must never take the product down. Localhost is exempt, same as the flat limiter, or the E2E suites
+    throttle themselves.
+  - `stable_device_id()` hashes only platform/GPU/cores/memory/screen — things that survive a browser
+    update. Volatile parts (UA, timezone, language, canvas) are stored separately and compared with
+    `device_similarity()`. Don't fold a volatile component back into the stable hash; that's the exact bug
+    the old fingerprint had.
+  - ASN/datacentre detection is **reverse DNS, not a paid feed** — hosting providers name their PTR records
+    after themselves (`ec2-….compute.amazonaws.com`). Resolved on a background thread and cached, because a
+    cold resolver can take seconds and this sits on every request.
+  - Set **`RISK_HASH_SALT`** in the deployment `.env`. Deny-registry identifiers are salted hashes (no raw
+    email/IP/card token is stored); changing the salt later invalidates every existing entry.
+  - Payment signals (`card_country`, `distinct_cards`, `chargeback_count`,
+    `card_seen_on_banned_account`) are scored but **nothing populates them yet** — Clerk Billing would have to
+    surface BIN and dispute data first. They contribute nothing until then; that's known, not an oversight.
+  - Callers: `POST /api/security/device` (browser posts fingerprint components, server derives the id),
+    `POST /api/security/signup-check` (pre-signup, bypassable) with the `user.created` webhook branch as the
+    non-bypassable backstop, and `GET /api/admin/risk` / `POST /api/admin/risk-action` backing the review
+    queue in the `/admin` portal.
 - **Auth is real, not just cosmetic** (see ADR 008 for the full writeup — this used to have no server-side
   verification at all). `DashboardHandler.resolve_clerk_id(claimed_id)` is the gate every identity-sensitive
   route (`/api/jobs`, `/api/user/profile`, `/api/user/onboarding`) calls: a valid

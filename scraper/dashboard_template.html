@@ -833,13 +833,89 @@ var $ = function(id){ return document.getElementById(id); };
 // actually asking instead of trusting whatever clerk_id a request claims — use this for
 // every fetch that reads or writes data tied to a specific user (jobs feed, profile,
 // onboarding). Falls back to a plain unauthenticated fetch for signed-out/guest browsing.
+// ---------------------------------------------------------------------------
+// Device fingerprint (see scraper/risk_engine.py)
+// ---------------------------------------------------------------------------
+// Only the stable half is collected here as its own group: the server hashes
+// platform/GPU/cores/memory/screen into a device id and compares the rest fuzzily,
+// so a Chrome auto-update doesn't read as a brand-new machine.
+var DEVICE_ID = "";
+var LAST_UI_INPUT = 0;
+["click","keydown","scroll","touchstart"].forEach(function(ev){
+  window.addEventListener(ev, function(){ LAST_UI_INPUT = Date.now(); }, {passive:true, capture:true});
+});
+
+function gpuRenderer(){
+  try {
+    var c = document.createElement("canvas");
+    var gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+    if (!gl) return "";
+    var ext = gl.getExtension("WEBGL_debug_renderer_info");
+    return ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "") : "";
+  } catch (e) { return ""; }
+}
+
+function canvasHash(){
+  try {
+    var c = document.createElement("canvas");
+    c.width = 240; c.height = 60;
+    var x = c.getContext("2d");
+    x.textBaseline = "top";
+    x.font = "14px 'Arial'";
+    x.fillStyle = "#f60"; x.fillRect(0, 0, 100, 20);
+    x.fillStyle = "#069"; x.fillText("careeralerts", 2, 15);
+    // Hashing the whole data URL client-side would need SubtleCrypto (async, and
+    // unavailable on plain http:// in dev). A cheap 32-bit rolling hash is enough —
+    // it only has to be stable per machine, not cryptographic.
+    var s = c.toDataURL(), h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return String(h);
+  } catch (e) { return ""; }
+}
+
+function deviceComponents(){
+  return {
+    platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
+    gpu_renderer: gpuRenderer(),
+    cpu_cores: navigator.hardwareConcurrency || "",
+    device_memory: navigator.deviceMemory || "",
+    screen_width: screen.width, screen_height: screen.height,
+    color_depth: screen.colorDepth,
+    user_agent: navigator.userAgent,
+    timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone) || "",
+    language: navigator.language || "",
+    canvas_hash: canvasHash()
+  };
+}
+
+async function registerDevice(){
+  try {
+    var r = await authFetch("/api/security/device", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        clerk_id: (state.user && state.user.id) || "dev_admin",
+        components: deviceComponents()
+      })
+    });
+    var d = await r.json();
+    if (d && d.device_id) DEVICE_ID = d.device_id;
+  } catch (e) { /* non-fatal: the server just scores without a device history */ }
+}
+
 async function authFetch(url, opts){
   opts = opts || {};
+  var extra = {};
+  if (DEVICE_ID) extra["X-Device-Id"] = DEVICE_ID;
+  try { extra["X-Client-TZ"] = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  // Marks a request that followed a real interaction. Its absence is what separates a
+  // person reading the feed from a script pulling it — see behaviour_no_ui.
+  if (Date.now() - LAST_UI_INPUT < 2000) extra["X-UI-Event"] = "1";
+  opts.headers = Object.assign({}, opts.headers, extra);
   try {
     if (window.Clerk && Clerk.session) {
       var token = await Clerk.session.getToken();
       if (token) {
-        opts.headers = Object.assign({}, opts.headers, { "Authorization": "Bearer " + token });
+        opts.headers["Authorization"] = "Bearer " + token;
       }
     }
   } catch (e) { /* no session — proceed unauthenticated */ }
@@ -1722,6 +1798,7 @@ window.addEventListener('load', async function(){
 
       if (Clerk.isSignedIn) {
         state.user = Clerk.user;
+        await registerDevice();
         $("view-landing").style.display = "none";
         $("view-app").style.display = "block";
 

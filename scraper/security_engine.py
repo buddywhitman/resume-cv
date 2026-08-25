@@ -127,11 +127,6 @@ PRICING_MATRIX = {
     }
 }
 
-def generate_device_fingerprint(user_agent: str, canvas_hash: str, screen_res: str, timezone: str) -> str:
-    """Combines hardware, browser, and environment signals into a unique device signature."""
-    raw = f"{user_agent}|{canvas_hash}|{screen_res}|{timezone}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
-
 def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_language: str, card_bin_country: Optional[str] = None) -> Dict[str, Any]:
     """
     Foolproof Purchasing Power Parity (PPP) Verification:
@@ -175,50 +170,10 @@ def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_languag
     }
 
 
-def enforce_device_session_limit(conn, user_id: int, device_fp: str, ip_address: str, user_agent: str) -> Tuple[bool, str]:
-    """Enforces Strict Max 2 Device Sessions per Account."""
-    try:
-        with conn.cursor() as cur:
-
-            cur.execute("SELECT is_suspended FROM users WHERE id = %s;", (user_id,))
-            u_row = cur.fetchone()
-            if u_row and u_row[0]:
-                conn.close()
-                return False, "Account suspended due to multi-device sharing violations."
-
-            cur.execute("SELECT id, device_fingerprint FROM active_sessions WHERE user_id = %s;", (user_id,))
-            sessions = cur.fetchall()
-
-            existing_fps = {s[1] for s in sessions}
-
-            if device_fp not in existing_fps:
-                if len(sessions) >= 2:
-                    cur.execute(
-                        "UPDATE users SET is_suspended = TRUE, suspension_reason = %s WHERE id = %s;",
-                        (f"Multi-device sharing violation: Attempted 3rd device login from IP {ip_address}", user_id)
-                    )
-                    cur.execute("DELETE FROM active_sessions WHERE user_id = %s;", (user_id,))
-                    conn.commit()
-                    conn.close()
-                    log.error(f"[SECURITY SUSPENSION] User {user_id} suspended for 3rd device login attempt!")
-                    return False, "ACCOUNT SUSPENDED: Max 2 device limit exceeded. Account shared across 3+ devices."
-                else:
-                    cur.execute(
-                        "INSERT INTO active_sessions (user_id, device_fingerprint, ip_address, user_agent) VALUES (%s, %s, %s, %s);",
-                        (user_id, device_fp, ip_address, user_agent)
-                    )
-            else:
-                cur.execute(
-                    "UPDATE active_sessions SET last_active_at = NOW(), ip_address = %s WHERE user_id = %s AND device_fingerprint = %s;",
-                    (ip_address, user_id, device_fp)
-                )
-
-            conn.commit()
-        return True, "Session valid"
-    except Exception as e:
-        log.error(f"Error enforcing device session limit: {e}")
-        return True, "Session checked"
-
+# Device fingerprinting and the max-2-device rule that used to live here moved to
+# risk_engine.py. The old pair had never been called from anywhere — dashboard.py
+# imported both and invoked neither — so the feature had never actually run; see
+# docs/adr/023 for why the replacement is a graded score rather than a binary limit.
 
 # ---------------------------------------------------------------------------
 # ADMIN MANAGEMENT ENGINE (Suspend, Unsuspend, Warning, Tier & Password Reset)

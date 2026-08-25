@@ -20,6 +20,7 @@ $Files = @(
     "suitability_scorer.py",
     "sector_adapters.py",
     "security_engine.py",
+    "risk_engine.py",
     "scraper.py",
     "db_schema.py",
     "target_resolver.py",
@@ -48,7 +49,7 @@ $BindMounted = @("targets.json", "page_hashes.json", "dynamic_skills.json")
 
 if (-not $SkipTests) {
     Write-Host "Running local test suite..." -ForegroundColor Cyan
-    python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization scraper.tests.test_hierarchical_tagger
+    python -m unittest scraper.tests.test_e2e_flow scraper.tests.test_suitability_scorer scraper.tests.test_job_posting_title_sanitization scraper.tests.test_hierarchical_tagger scraper.tests.test_risk_engine
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Tests failed. Deployment aborted." -ForegroundColor Red
         exit 1

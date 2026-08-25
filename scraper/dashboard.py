@@ -7,6 +7,8 @@ import logging
 import hashlib
 import secrets
 import base64
+import socket
+import threading
 import urllib.parse
 import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -24,7 +26,8 @@ from sector_adapters import (
     get_all_supported_domains,
 )
 from suitability_scorer import score_job_match, extract_resume_skills
-from security_engine import verify_ppp_eligibility, enforce_device_session_limit, generate_device_fingerprint, admin_manage_user, verify_clerk_session_token, verify_clerk_webhook
+from security_engine import verify_ppp_eligibility, admin_manage_user, verify_clerk_session_token, verify_clerk_webhook
+import risk_engine
 from db_schema import JOBS_FULL_SCHEMA_SQL
 
 # Configure logging
@@ -271,6 +274,7 @@ def init_db_schema():
                 SELECT 'Filter out roles that secretly want experience', 'Half the fresher roles want 2 years. Let me hide those.', 'Feature request', 129, 4
                 WHERE NOT EXISTS (SELECT 1 FROM feedback_ideas WHERE title = 'Filter out roles that secretly want experience');
             """, (ADMIN_EMAIL, ADMIN_PASSWORD_HASH))
+            cur.execute(risk_engine.RISK_TABLES_SQL)
             conn.commit()
         log.info("Database schema, performance indexes & admin credentials initialized successfully.")
     except Exception as e:
@@ -298,6 +302,45 @@ def is_rate_limited(ip: str, max_requests: int = MAX_REQUESTS_PER_MINUTE) -> boo
         return True
     rate_limit_records[ip].append(now)
     return False
+
+# ==============================================================================
+# ABUSE RISK GATE
+# ==============================================================================
+# Scoring itself lives in risk_engine.py. This is the glue: what the handler can
+# observe about a request, cached so the four corroborating COUNT queries don't run
+# on every feed load.
+RISK_CACHE = {}                 # (identity, device_id, ip) -> (expiry, RiskAssessment)
+RISK_CACHE_TTL = 60
+_ASN_CACHE = {}                 # ip -> reverse-DNS name ("" once looked up and empty)
+_ASN_PENDING = set()
+
+
+def _resolve_asn_async(ip: str):
+    """Reverse-DNS an address in the background and cache the result.
+
+    Hosting providers name their PTR records after themselves
+    (ec2-…compute.amazonaws.com, ….hetzner.cloud, ….vultrusercloud.com), so rDNS is a
+    surprisingly good free substitute for a paid ASN feed — no dependency, no external
+    API, no per-lookup cost. It runs off the request path because a cold resolver can
+    take seconds; the first request from a new address just scores without it.
+    """
+    if ip in _ASN_PENDING or ip in _ASN_CACHE:
+        return
+    _ASN_PENDING.add(ip)
+
+    def work():
+        name = ""
+        try:
+            name = socket.gethostbyaddr(ip)[0]
+        except Exception:
+            pass
+        if len(_ASN_CACHE) > 10000:
+            _ASN_CACHE.clear()
+        _ASN_CACHE[ip] = name
+        _ASN_PENDING.discard(ip)
+
+    threading.Thread(target=work, daemon=True).start()
+
 
 COMPANY_COLORS = [
     "#E23744", "#FC8019", "#00B2A9", "#6B8FBF", "#387ED1", "#C8102E",
@@ -575,6 +618,78 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return forwarded.split(",")[0].strip()
         return self.client_address[0]
 
+    def risk_gate(self, path: str) -> bool:
+        """Score this request and enforce the tier's limits. False = already refused.
+
+        This replaces the flat per-IP rate limit as the gate on /api/*: the budget a
+        caller gets is now a function of how the caller looks, so a scraper running
+        through a datacentre on a device shared by six accounts is throttled to 20/min
+        while an ordinary user keeps the full 120 — where a single global number had to
+        be loose enough for the latter and was therefore useless against the former.
+
+        Deliberately fail-open: any error here scores nothing and the request proceeds.
+        A bug in abuse detection must never take the product down.
+        """
+        ip = self.get_client_ip()
+        # Same exemption is_rate_limited() already makes. Without it the E2E suites and
+        # any local scripted run trip behaviour_scrape_rate against themselves.
+        if ip in ("127.0.0.1", "::1", "localhost"):
+            return True
+        identity = self.resolve_clerk_id("")
+        key_id = identity if identity != "dev_admin" else f"ip:{ip}"
+        device_id = (self.headers.get("X-Device-Id") or "")[:64]
+
+        behaviour = risk_engine.record_request(
+            key_id, ui_event=self.headers.get("X-UI-Event") == "1")
+
+        cached = RISK_CACHE.get((key_id, device_id, ip))
+        now = time.time()
+        if cached and cached[0] > now:
+            a = cached[1]
+        else:
+            ctx = risk_engine.RiskContext(
+                ip=ip,
+                ip_country=(self.headers.get("CF-IPCountry") or "").upper(),
+                asn_org=_ASN_CACHE.get(ip, ""),
+                timezone=self.headers.get("X-Client-TZ", ""),
+                is_paid=False,
+                **behaviour,
+            )
+            _resolve_asn_async(ip)
+            try:
+                if db_pool and identity != "dev_admin":
+                    conn = db_pool.getconn()
+                    try:
+                        for k, v in risk_engine.load_counts(conn, identity, device_id, ip).items():
+                            setattr(ctx, k, v)
+                        a = risk_engine.assess(ctx)
+                        if a.tier in (risk_engine.VERIFY, risk_engine.RESTRICT, risk_engine.BLOCK):
+                            risk_engine.log_event(conn, identity, ip, device_id, a, path)
+                    finally:
+                        db_pool.putconn(conn)
+                else:
+                    a = risk_engine.assess(ctx)
+            except Exception as e:
+                log.warning(f"risk gate failed open for {key_id}: {e}")
+                return True
+            RISK_CACHE[(key_id, device_id, ip)] = (now + RISK_CACHE_TTL, a)
+            if len(RISK_CACHE) > 20000:
+                for k in [k for k, v in RISK_CACHE.items() if v[0] < now]:
+                    RISK_CACHE.pop(k, None)
+
+        self._risk = a
+        if a.tier == risk_engine.BLOCK:
+            log.error(f"[RISK BLOCK] {key_id} score={a.score} {[r[0] for r in a.reasons]}")
+            self.send_json({"error": "Forbidden", "risk": a.score,
+                            "message": "This request was blocked by automated abuse "
+                                       "protection. Contact support if this is wrong."}, status=403)
+            return False
+        if behaviour["requests_last_minute"] > a.limits["requests_per_min"]:
+            self.send_json({"error": "Too Many Requests", "tier": a.tier,
+                            "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
+            return False
+        return True
+
     def resolve_clerk_id(self, claimed_id: str) -> str:
         """Returns the clerk_id this request is actually allowed to act as.
 
@@ -712,6 +827,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
         query = urllib.parse.parse_qs(parsed_path.query)
+
+        # The flat limit above still backstops static/template requests; the risk gate
+        # only governs the API, which is where the data worth scraping actually is.
+        if path.startswith("/api/") and not self.risk_gate(path):
+            return
 
         # 1. Main Unified UI (Landing Page + Onboarding + App)
         if path == "/":
@@ -1096,6 +1216,53 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # 12. Admin: Risk review queue — what the scoring actually flagged, and the
+        # current deny registry. Nothing here bans anyone by itself; a human reads this
+        # and calls /api/admin/risk-action.
+        elif path == "/api/admin/risk":
+            if not self.require_admin_auth():
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"events": [], "denylist": [], "shared_devices": []})
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        SELECT clerk_id, ip, device_id, score, tier, reasons, path, created_at
+                        FROM risk_events WHERE created_at > NOW() - INTERVAL '7 days'
+                        ORDER BY score DESC, created_at DESC LIMIT 200;
+                    """)
+                    events = [{"clerk_id": r[0], "ip": r[1], "device_id": r[2] or "",
+                               "score": r[3], "tier": r[4], "reasons": r[5], "path": r[6],
+                               "at": r[7].isoformat() if r[7] else None} for r in cur.fetchall()]
+                    cur.execute("""
+                        SELECT kind, identifier, reason, score, created_at, expires_at
+                        FROM risk_denylist ORDER BY created_at DESC LIMIT 200;
+                    """)
+                    denylist = [{"kind": r[0], "identifier": r[1], "reason": r[2],
+                                 "score": r[3], "created_at": r[4].isoformat() if r[4] else None,
+                                 "expires_at": r[5].isoformat() if r[5] else None}
+                                for r in cur.fetchall()]
+                    # The account-sharing view: one piece of hardware, several accounts.
+                    cur.execute("""
+                        SELECT device_id, COUNT(DISTINCT clerk_id) AS n,
+                               ARRAY_AGG(DISTINCT clerk_id), MAX(last_seen_at)
+                        FROM device_profiles GROUP BY device_id
+                        HAVING COUNT(DISTINCT clerk_id) > 1
+                        ORDER BY n DESC LIMIT 100;
+                    """)
+                    shared = [{"device_id": r[0], "accounts": r[1], "clerk_ids": r[2],
+                               "last_seen": r[3].isoformat() if r[3] else None}
+                              for r in cur.fetchall()]
+                db_pool.putconn(conn)
+                self.send_json({"events": events, "denylist": denylist,
+                                "shared_devices": shared})
+            except Exception as e:
+                log.error(f"Database error in GET /api/admin/risk: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
         else:
             self.send_json({"error": "Endpoint not found"}, 404)
 
@@ -1108,6 +1275,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
         body = self.parse_body_json()
+
+        # Clerk's webhook is signed and comes from Clerk's own IPs, not the user's — it
+        # must not be scored against the caller's risk profile or it would be throttled
+        # on someone else's behaviour.
+        if path != "/api/webhooks/clerk" and not self.risk_gate(path):
+            return
 
         # 1. Onboarding Completion API
         if path == "/api/user/onboarding":
@@ -1393,6 +1566,99 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 7. Clerk Billing Webhook — the only thing that keeps users.is_pro/plan_tier in
         # sync with what a user actually paid for in Clerk. Without this, upgrading in
         # Clerk's checkout has zero effect on the platform (real bug, real money).
+        elif path == "/api/security/device":
+            # The browser posts its fingerprint components once per page load; the server
+            # derives the id so the hashing algorithm can change without shipping new JS,
+            # and so a client can't invent an id that collides with someone else's.
+            #
+            # A caller can of course lie about the components — but a rotating liar never
+            # accumulates a device history, and "hardware first seen today" is itself one
+            # of the signals, so evasion costs score rather than saving it.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            comps = body.get("components") or {}
+            device_id = risk_engine.stable_device_id(comps)
+            if not device_id:
+                self.send_json({"error": "no usable fingerprint components"}, 400)
+                return
+            try:
+                if db_pool and clerk_id != "dev_admin":
+                    conn = db_pool.getconn()
+                    try:
+                        risk_engine.touch_device(
+                            conn, clerk_id, device_id,
+                            risk_engine.volatile_signature(comps),
+                            self.get_client_ip(), _ASN_CACHE.get(self.get_client_ip(), ""))
+                    finally:
+                        db_pool.putconn(conn)
+                self.send_json({"device_id": device_id,
+                                "tier": getattr(self, "_risk", None).tier if getattr(self, "_risk", None) else "allow"})
+            except Exception as e:
+                log.error(f"Error in /api/security/device: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        elif path == "/api/security/signup-check":
+            # Called before the sign-up form is shown, so a serial abuser is turned away
+            # at the door rather than after they've collected another free tier. The
+            # webhook branch on user.created is the non-bypassable backstop.
+            comps = body.get("components") or {}
+            ip = self.get_client_ip()
+            ctx = risk_engine.RiskContext(
+                ip=ip, ip_country=(self.headers.get("CF-IPCountry") or "").upper(),
+                asn_org=_ASN_CACHE.get(ip, ""), device_components=comps,
+                timezone=body.get("timezone", ""), email=body.get("email", ""),
+                account_age_days=0.0)
+            _resolve_asn_async(ip)
+            hits = {}
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    try:
+                        hits = risk_engine.check_denylist(
+                            conn, risk_engine.identifier_hashes(ctx))
+                        counts = risk_engine.load_counts(
+                            conn, "", risk_engine.stable_device_id(comps), ip)
+                        ctx.accounts_on_device = counts["accounts_on_device"]
+                        ctx.accounts_on_ip_subnet = counts["accounts_on_ip_subnet"]
+                    finally:
+                        db_pool.putconn(conn)
+            except Exception as e:
+                log.warning(f"signup-check degraded (no registry lookup): {e}")
+            a = risk_engine.assess_signup(ctx, hits)
+            if a.tier == risk_engine.BLOCK:
+                log.error(f"[RISK SIGNUP BLOCK] ip={ip} score={a.score} {[r[0] for r in a.reasons]}")
+            self.send_json({"allowed": a.tier != risk_engine.BLOCK, "tier": a.tier,
+                            "step_up": a.limits.get("step_up", [])})
+            return
+
+        elif path == "/api/admin/risk-action":
+            if not self.require_admin_auth():
+                return
+            action = body.get("action", "")
+            try:
+                conn = db_pool.getconn()
+                try:
+                    if action == "deny":
+                        # `days` is required and bounded here: an admin can make an entry
+                        # permanent by passing 0, but nothing automated can.
+                        days = body.get("days", 90)
+                        days = None if days == 0 else max(1, min(int(days), 3650))
+                        n = risk_engine.add_denylist(
+                            conn, {body["kind"]: body["identifier"]},
+                            body.get("reason", "manual"), 100, days)
+                        self.send_json({"success": True, "added": n})
+                    elif action == "clear":
+                        n = risk_engine.clear_denylist(conn, body["kind"], body["identifier"])
+                        self.send_json({"success": True, "cleared": n})
+                    else:
+                        self.send_json({"error": "unknown action"}, 400)
+                finally:
+                    db_pool.putconn(conn)
+            except Exception as e:
+                log.error(f"Error in /api/admin/risk-action: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
         elif path == "/api/webhooks/clerk":
             evt = verify_clerk_webhook(getattr(self, "_raw_body", b""), self.headers)
             if evt is None:
@@ -1424,6 +1690,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 conn.commit()
                             db_pool.putconn(conn)
                             log.info(f"Clerk webhook: {clerk_id} -> plan_tier={plan_slug} is_pro={is_pro}")
+                elif evt_type == "user.created":
+                    # The authoritative half of the signup gate. /api/security/signup-check
+                    # gives the browser an answer before it shows Clerk's form, but that
+                    # check runs on the client's side of the wire and is bypassable; this
+                    # one runs on a signed event Clerk sends us directly.
+                    #
+                    # Clerk owns account creation, so we can't refuse it — we suspend
+                    # immediately instead, which is the same outcome one request later.
+                    clerk_id = data.get("id")
+                    emails = data.get("email_addresses") or []
+                    email = emails[0].get("email_address", "") if emails else ""
+                    if clerk_id and db_pool:
+                        conn = db_pool.getconn()
+                        try:
+                            hashes = risk_engine.identifier_hashes(
+                                risk_engine.RiskContext(email=email))
+                            hits = risk_engine.check_denylist(
+                                conn, {"email": hashes["email"]})
+                            if hits.get("email"):
+                                with conn.cursor() as cur:
+                                    cur.execute(
+                                        "INSERT INTO users (clerk_id, email, name, is_suspended, suspension_reason) "
+                                        "VALUES (%s, %s, 'User', TRUE, %s) "
+                                        "ON CONFLICT (clerk_id) DO UPDATE SET is_suspended = TRUE, "
+                                        "suspension_reason = EXCLUDED.suspension_reason;",
+                                        (clerk_id, email, "Signup blocked: identifier on deny registry"))
+                                    conn.commit()
+                                log.error(f"[RISK SIGNUP BLOCK] {clerk_id} ({email}) matched deny registry")
+                        finally:
+                            db_pool.putconn(conn)
                 elif evt_type == "subscriptionItem.canceled":
                     # Item events carry the item itself, not the parent subscription — no
                     # items[] array here, payer/plan are top-level fields on `data`.
@@ -1482,10 +1778,95 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     <a href="/" class="btn" style="text-decoration:none;">Back to Live Feed ↗</a>
   </div>
   <div class="card">
-    <h3 style="margin-bottom: 0.5rem;">Registered Users & Subscriptions</h3>
+    <h3 style="margin-bottom: 0.5rem;">Registered Users &amp; Subscriptions</h3>
     <div id="users-table-container">Loading admin user metrics...</div>
   </div>
+  <div class="card">
+    <h3 style="margin-bottom: 0.25rem;">Abuse Risk Review</h3>
+    <p style="color:var(--text-muted); font-size:0.8rem;">
+      Scored requests from the last 7 days. Nothing here bans anyone on its own &mdash;
+      denying an identifier is a decision you take below.
+    </p>
+    <div id="risk-container">Loading risk signals...</div>
+  </div>
   <script>
+    const TIER_COLOR = {allow:'#71717a', monitor:'#a1a1aa', verify:'#f59e0b',
+                        restrict:'#fb923c', block:'#ef4444'};
+
+    async function riskAction(action, kind, identifier) {
+      const reason = action === 'deny'
+        ? prompt('Reason for denying this ' + kind + '? (90 days; enter 0 days below for permanent)')
+        : 'cleared by admin';
+      if (action === 'deny' && reason === null) return;
+      const days = action === 'deny' ? Number(prompt('Days to deny (0 = permanent)', '90')) : 0;
+      await fetch('/api/admin/risk-action', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action, kind, identifier, reason, days})
+      });
+      loadRisk();
+    }
+
+    async function loadRisk() {
+      const el = document.getElementById('risk-container');
+      try {
+        const d = await (await fetch('/api/admin/risk')).json();
+        let html = '';
+
+        html += '<h4 style="margin-top:1rem;">Flagged requests</h4>';
+        if (!(d.events || []).length) {
+          html += '<p style="color:var(--text-muted); font-size:0.85rem;">Nothing scored above the log threshold.</p>';
+        } else {
+          html += '<table><thead><tr><th>Score</th><th>Tier</th><th>Account</th><th>IP</th><th>Signals</th><th>When</th><th></th></tr></thead><tbody>';
+          d.events.forEach(e => {
+            const sig = (e.reasons || []).map(r => r.signal + ' +' + r.points).join(', ');
+            html += `<tr>
+              <td style="font-variant-numeric:tabular-nums;"><b>${e.score}</b></td>
+              <td><span style="color:${TIER_COLOR[e.tier] || 'inherit'};">${e.tier}</span></td>
+              <td><code>${e.clerk_id || '-'}</code></td>
+              <td><code>${e.ip || '-'}</code></td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${sig}</td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${(e.at || '').replace('T', ' ').slice(0, 16)}</td>
+              <td>${e.device_id ? `<button class="btn" onclick="riskAction('deny','device','${e.device_id}')">Deny device</button>` : ''}</td>
+            </tr>`;
+          });
+          html += '</tbody></table>';
+        }
+
+        html += '<h4 style="margin-top:1.5rem;">Accounts sharing one device</h4>';
+        if (!(d.shared_devices || []).length) {
+          html += '<p style="color:var(--text-muted); font-size:0.85rem;">No shared hardware seen.</p>';
+        } else {
+          html += '<table><thead><tr><th>Device</th><th>Accounts</th><th>Clerk IDs</th><th>Last seen</th><th></th></tr></thead><tbody>';
+          d.shared_devices.forEach(s => {
+            html += `<tr><td><code>${s.device_id.slice(0,12)}…</code></td>
+              <td style="font-variant-numeric:tabular-nums;"><b>${s.accounts}</b></td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${(s.clerk_ids || []).join(', ')}</td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${(s.last_seen || '').replace('T', ' ').slice(0, 16)}</td>
+              <td><button class="btn" onclick="riskAction('deny','device','${s.device_id}')">Deny device</button></td></tr>`;
+          });
+          html += '</tbody></table>';
+        }
+
+        html += '<h4 style="margin-top:1.5rem;">Deny registry</h4>';
+        if (!(d.denylist || []).length) {
+          html += '<p style="color:var(--text-muted); font-size:0.85rem;">Empty.</p>';
+        } else {
+          html += '<table><thead><tr><th>Kind</th><th>Identifier</th><th>Reason</th><th>Expires</th><th></th></tr></thead><tbody>';
+          d.denylist.forEach(r => {
+            html += `<tr><td>${r.kind}</td>
+              <td><code>${(r.identifier || '').slice(0, 16)}…</code></td>
+              <td style="color:var(--text-muted); font-size:0.75rem;">${r.reason || ''}</td>
+              <td style="font-size:0.75rem;">${r.expires_at ? r.expires_at.slice(0, 10) : 'permanent'}</td>
+              <td><button class="btn" onclick="riskAction('clear','${r.kind}','${r.identifier}')">Clear</button></td></tr>`;
+          });
+          html += '</tbody></table>';
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = '<p style="color:#ef4444;">Error loading risk signals.</p>';
+      }
+    }
+
     async function loadAdminUsers() {
       try {
         const res = await fetch('/api/admin/users');
@@ -1512,6 +1893,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
     }
     loadAdminUsers();
+    loadRisk();
   </script>
 </body>
 </html>
