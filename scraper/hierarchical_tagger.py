@@ -155,6 +155,9 @@ VISA_KEYWORDS = re.compile(
 # Deliberately broad: refusing sponsorship is stated in many ways, and a false "sponsors"
 # is far more costly to an international applicant than a false "doesn't".
 NO_VISA_KEYWORDS = re.compile(
+    # "No OPT or Sponsorship Available" is a refusal whose words sit apart — a live row
+    # matched the positive "sponsorship available" and was published as sponsoring.
+    r"\bno\s+(?:\w+\s+){0,3}sponsorship\b|"
     r"\b(no\s+sponsorship|not?\s+visa\s+sponsorship|without\s+sponsorship|"
     r"(?:un(?:able|willing)|not\s+able|cannot|can\s?not|do(?:es)?\s+not|will\s+not)"
     r"\s+(?:to\s+)?(?:offer|provide|support)?\s*(?:visa\s+)?sponsor\w*|"

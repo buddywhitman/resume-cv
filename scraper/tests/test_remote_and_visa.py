@@ -110,6 +110,16 @@ class TestVisaSponsorship(unittest.TestCase):
             with self.subTest(d=d[:40]):
                 self.assertIsNone(tag(desc=d)["visa_supported"])
 
+    def test_a_split_refusal_is_not_read_as_an_offer(self):
+        """Live false positive: "Designer (AutoCAD) (No OPT or Sponsorship Available)"
+        matched the positive "sponsorship available" and was published as sponsoring — the
+        "no" and the "sponsorship" sit three words apart."""
+        for d in ["Designer (AutoCAD) (No OPT or Sponsorship Available)",
+                  "No visa or sponsorship provided",
+                  "No H1B or sponsorship offered"]:
+            with self.subTest(d=d[:40]):
+                self.assertIs(tag(title=d)["visa_supported"], False)
+
     def test_a_refusal_containing_the_positive_phrase_reads_as_refusal(self):
         """"unable to offer visa sponsorship" contains "visa sponsorship" — the negative
         list has to be checked first or every refusal reads as an offer."""
@@ -137,6 +147,26 @@ class TestDescriptionTailIsScanned(unittest.TestCase):
                          url="https://boards.greenhouse.io/c/jobs/2",
                          location="London", description=desc)
         self.assertIs(p.visa_supported, True)
+
+
+class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(unittest.TestCase):
+    """The onboarding-city pushdown ORs remote roles back in so a location-constrained
+    user still sees jobs they can take. It must key on location_scope, not
+    work_arrangement: a region-restricted remote role keeps work_arrangement='remote'
+    while scoping to its region, so ORing on the arrangement let exactly the roles that
+    restriction identifies straight back in — 17 EMEA-only rows reached an SF profile."""
+
+    def test_pushdown_keys_on_location_scope_only(self):
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        # Anchor on the OR itself: the explicit city *chip* filter also uses
+        # "location ILIKE ANY", and it is a plain AND with no remote clause at all.
+        i = src.find('" OR LOWER(COALESCE(')
+        self.assertGreater(i, -1, "remote-inclusive OR not found in the city pushdown")
+        clause = src[i:i + 220]
+        self.assertIn("location_scope, '')) = 'remote'", clause)
+        self.assertNotIn("work_arrangement", clause)
 
 
 if __name__ == "__main__":

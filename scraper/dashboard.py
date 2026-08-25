@@ -707,9 +707,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         pref_pats = city_like_patterns(_prefs.get("cities") or [])
         if pref_pats:
             conditions.append(
+                # location_scope='remote' only, NOT work_arrangement='remote'. Since
+                # region-restricted remote now scopes to its region ('Remote - EMEA' ->
+                # multiple) while keeping work_arrangement='remote', ORing on the
+                # arrangement let exactly the roles that restriction identifies back in —
+                # measured, 17 EMEA-only rows reached a San Francisco profile.
                 "(location ILIKE ANY(%s)"
-                " OR LOWER(COALESCE(location_scope, '')) = 'remote'"
-                " OR LOWER(COALESCE(work_arrangement, '')) = 'remote')")
+                " OR LOWER(COALESCE(location_scope, '')) = 'remote')")
             params.append(pref_pats)
 
     where_clause = " WHERE " + " AND ".join(conditions)
