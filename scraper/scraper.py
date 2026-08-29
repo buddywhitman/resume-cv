@@ -48,6 +48,7 @@ from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope
 import taxonomy
+import inference
 import telemetry
 
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and
@@ -1060,6 +1061,12 @@ class JobPosting:
     org_type: str = "unspecified"
     is_campus: bool = False
     grad_years: list[int] = field(default_factory=list)
+    # What is probably true where the posting says nothing. See inference.py — the index
+    # states sponsorship on well under 1% of rows, so a feed built only on the stated
+    # value shows a candidate three roles when tens of thousands are open to them.
+    visa_likelihood: Optional[float] = None
+    visa_basis: str = ""
+    inferred_signals: list[str] = field(default_factory=list)
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -1188,6 +1195,34 @@ class JobPosting:
         except Exception as e:
             log.debug(f"taxonomy tagging failed for {self.title!r}: {e}")
 
+        # --- probabilistic layer (see inference.py) -----------------------------------
+        # Runs last and in its own try: it reads everything the extractors produced, and a
+        # bug in a *guess* must never cost a posting the facts already established.
+        try:
+            blob = f"{self.title or ''}\n{self.location or ''}\n{desc}"
+            self.visa_likelihood, self.visa_basis = inference.sponsorship_likelihood(
+                self.visa_supported, self.location_scope, blob,
+                role_type=self.role_type, org_type=self.org_type)
+            inferred = []
+            if self.visa_supported is None and self.visa_basis not in ("blocked",):
+                inferred.append("visa")
+            # Education: fill the silence so an education filter has something to rank on,
+            # but never overwrite a stated requirement, and never invent one for a field
+            # that does not ask ("no degree required" roles are exactly who the filter is
+            # for). `education_req` keeps the inferred value; `inferred_signals` is what
+            # tells the feed to rank it below a stated one.
+            edu, edu_conf, _basis = inference.education_likelihood(
+                self.education_req, self.category_path, blob, self.role_type)
+            if edu_conf < 1.0 and edu != self.education_req:
+                self.education_req = edu
+                if edu != "unspecified":
+                    inferred.append("education")
+            if getattr(self, "level_inferred", False):
+                inferred.append("seniority")
+            self.inferred_signals = inferred
+        except Exception as e:
+            log.debug(f"inference failed for {self.title!r}: {e}")
+
     def compute_fingerprint(self) -> None:
         """Identity of a posting is its apply URL, and nothing else.
 
@@ -1293,7 +1328,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1309,7 +1344,10 @@ class DB:
                         leadership = EXCLUDED.leadership,
                         org_type = EXCLUDED.org_type,
                         is_campus = EXCLUDED.is_campus,
-                        grad_years = EXCLUDED.grad_years
+                        grad_years = EXCLUDED.grad_years,
+                        visa_likelihood = EXCLUDED.visa_likelihood,
+                        visa_basis = EXCLUDED.visa_basis,
+                        inferred_signals = EXCLUDED.inferred_signals
                 """
                 values = [
                     (
@@ -1354,6 +1392,9 @@ class DB:
                         # getting it wrong fails the whole batch with "malformed array
                         # literal", which is how it has bitten twice before.
                         list(j.grad_years or []),
+                        j.visa_likelihood,
+                        j.visa_basis or None,
+                        list(j.inferred_signals or []),
                     ) for j in jobs
                 ]
                 

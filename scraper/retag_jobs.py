@@ -45,7 +45,8 @@ UPDATE jobs SET industry_domain = %s, role_type = %s, yoe_min = %s, grad_year = 
                 employment_type = %s, certifications = %s, location_scope = %s,
                 work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
                 category_path = %s, seniority_label = %s, leadership = %s,
-                org_type = %s, is_campus = %s, grad_years = %s
+                org_type = %s, is_campus = %s, grad_years = %s,
+                visa_likelihood = %s, visa_basis = %s, inferred_signals = %s
 WHERE id = %s
 """
 
@@ -122,7 +123,16 @@ def classify(title, location, url, existing=None, force=False):
             # "" -> NULL so the category prefix filter never has to reason about an empty
             # path; grad_years is INTEGER[] and takes a bare list.
             j.category_path or None, j.seniority_label or None, j.leadership or None,
-            j.org_type or None, bool(j.is_campus), list(j.grad_years or []))
+            j.org_type or None, bool(j.is_campus), list(j.grad_years or []),
+            # Sponsorship likelihood is computable from the location alone — the country
+            # prior does not need a description — so this pass can populate it across the
+            # whole index immediately rather than waiting for the description backfill to
+            # reach every row. A row that HAS been backfilled keeps its richer value:
+            # relocation language raises the estimate and a title-only pass cannot see it.
+            (old.get("visa_likelihood") if (not force and old.get("visa_likelihood") is not None)
+             else j.visa_likelihood),
+            (old.get("visa_basis") if (not force and old.get("visa_basis")) else (j.visa_basis or None)),
+            list(j.inferred_signals or []))
 
 
 def main():
@@ -149,7 +159,8 @@ def main():
     # is what made the first version a blind overwrite.
     cols = ("id, title, location, url, industry_domain, role_type, yoe_min, grad_year, "
             "tech_stack, education_req, clearance_req, employment_type, certifications, "
-            "work_arrangement, visa_supported, relocation_supported")
+            "work_arrangement, visa_supported, relocation_supported, "
+            "visa_likelihood, visa_basis")
     with conn.cursor() as cur:
         cur.execute(f"SELECT {cols} FROM jobs WHERE {where};")
         rows = cur.fetchall()
@@ -163,7 +174,8 @@ def main():
             "grad_year": r[7], "tech_stack": r[8], "education_req": r[9],
             "clearance_req": r[10], "employment_type": r[11], "certifications": r[12],
             "work_arrangement": r[13], "visa_supported": r[14],
-            "relocation_supported": r[15],
+            "relocation_supported": r[15], "visa_likelihood": r[16],
+            "visa_basis": r[17],
         }
         vals = classify(title, location, url, existing, force=args.force)
         if vals[0] != old_dom:

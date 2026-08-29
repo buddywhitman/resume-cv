@@ -69,6 +69,7 @@ UPDATE_SQL = """
         work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
         category_path = %s, seniority_label = %s, leadership = %s,
         org_type = %s, is_campus = %s, grad_years = %s,
+        visa_likelihood = %s, visa_basis = %s, inferred_signals = %s,
         description_fetched_at = NOW()
     WHERE id = %s
 """
@@ -123,7 +124,12 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 # silent, which is the whole reason this backfill exists.
                 posting.category_path or None, posting.seniority_label or None,
                 posting.leadership or None, posting.org_type or None,
-                bool(posting.is_campus), list(posting.grad_years or []), job_id))
+                bool(posting.is_campus), list(posting.grad_years or []),
+                # Always written here, unlike in retag_jobs: this pass HAS the description,
+                # so its estimate sees relocation and visa-support language a title-only
+                # pass cannot, and is strictly better than whatever is stored.
+                posting.visa_likelihood, posting.visa_basis or None,
+                list(posting.inferred_signals or []), job_id))
 
         results = await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
         errs = [r for r in results if isinstance(r, Exception)]

@@ -32,6 +32,7 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_dodo_webhook)
 import risk_engine
 import taxonomy
+import inference
 import dodo_payments
 import telemetry
 
@@ -1172,10 +1173,20 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             " OR LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified'))")
         params.append(_auth_scopes)
     elif auth_mode == "international" and _auth_scopes:
+        # Not `visa_supported IS TRUE`. That is stated on well under 1% of the index, and
+        # its absence is not a "no" — an Indian role advertised to Indians has no reason
+        # to mention a visa, and a Singapore role at a global firm does not either because
+        # an Employment Pass is the ordinary route there. Requiring the literal statement
+        # showed a candidate three roles when tens of thousands were open to them.
+        #
+        # A stated refusal is still absolute; everything else is ranked by likelihood, and
+        # the scorer puts the explicit ones on top. See inference.py.
         conditions.append(
             "(LOWER(COALESCE(location_scope,'unspecified')) <> ALL(%s)"
-            " AND visa_supported IS TRUE)")
+            " AND visa_supported IS NOT FALSE"
+            " AND (visa_supported IS TRUE OR COALESCE(visa_likelihood, 0) >= %s))")
         params.append(_auth_scopes)
+        params.append(inference.SPONSOR_FEED_THRESHOLD)
 
     if not cities and not search_query:
         _prefs = _p
@@ -1195,7 +1206,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -1218,7 +1229,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack,
          education_req, clearance_req, employment_type, certifications, loc_scope_col,
          work_arrangement, visa_supported, relocation_supported,
-         category_path, seniority_label, leadership, org_type, is_campus, grad_years) = row
+         category_path, seniority_label, leadership, org_type, is_campus, grad_years,
+         visa_likelihood, visa_basis, inferred_signals) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -1251,7 +1263,17 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "grad_years": list(grad_years or []),
             "is_campus": bool(is_campus),
             "location_scope": m_loc,
+            # How much of this row's matching is a stated fact versus a deduction. The
+            # scorer discounts the latter so an explicit match always outranks a likely
+            # one, rather than the two being indistinguishable in the list.
+            "visa_likelihood": visa_likelihood,
+            "visa_supported": visa_supported,
+            "inferred_signals": list(inferred_signals or []),
         }
+        if auth_mode == "international":
+            # Derived from the request, not stored: "needs sponsorship" is not a property
+            # of the person, it is what they are asking for right now.
+            user_prefs = dict(user_prefs, needs_sponsorship=True)
         suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
         scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
@@ -1331,6 +1353,12 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "org_type": org_type or "unspecified",
             "campus": bool(is_campus),
             "grad_years": list(grad_years or []),
+            # Tri-state stays as-is for the "SPONSORS VISA" badge; the likelihood drives a
+            # separate, visibly weaker "LIKELY SPONSORS" one. Conflating them would present
+            # a deduction as a promise, which for a visa is the worst kind of wrong.
+            "visa_odds": round(visa_likelihood, 2) if visa_likelihood is not None else None,
+            "visa_basis": visa_basis or "",
+            "inferred": list(inferred_signals or []),
             "loc_scope": m_loc,
             "_domain": p_domain,
             "_role_level": r_level,

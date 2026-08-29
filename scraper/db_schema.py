@@ -93,6 +93,18 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_years INTEGER[];
 -- for ever and every subsequent chunk re-fetches the same newest rows. Set on every
 -- attempt, success or not.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS description_fetched_at TIMESTAMPTZ;
+-- How likely it is that this posting would sponsor a foreign hire, 0..1, and why.
+-- `visa_supported` stays as the tri-state the posting actually stated; it is non-null on
+-- well under 1% of rows, and that is not an extraction bug — an Indian role advertised to
+-- Indians has no reason to mention a visa, and a Singapore role at a global firm does not
+-- either because an Employment Pass is the ordinary route there. Filtering only on the
+-- stated value showed candidates three roles when tens of thousands were open to them.
+-- See inference.sponsorship_likelihood(). Explicit always outranks inferred.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_likelihood REAL;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_basis VARCHAR(24);
+-- Which signals on this row were inferred rather than read from the text. The feed ranks
+-- a stated fact above a deduced one, and this is what it reads to know the difference.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
 """
 
 JOBS_INDEXES_SQL = """
@@ -115,6 +127,9 @@ CREATE INDEX IF NOT EXISTS idx_jobs_campus ON jobs (is_campus) WHERE is_campus;
 -- Partial: the backfill only ever asks for rows it has not tried yet.
 CREATE INDEX IF NOT EXISTS idx_jobs_desc_pending ON jobs (scraped_at DESC)
   WHERE description_fetched_at IS NULL;
+-- The international feed filters on this, and it is selective.
+CREATE INDEX IF NOT EXISTS idx_jobs_visa_likelihood ON jobs (visa_likelihood DESC)
+  WHERE visa_likelihood IS NOT NULL;
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

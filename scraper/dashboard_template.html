@@ -280,6 +280,9 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
 .b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
+/* Visibly weaker than .b.visa: outlined rather than filled, because it is an
+   estimate and must not read like the employer's own promise. */
+.b.likely{background:transparent;color:var(--ink);border:2px dashed var(--ink)}
 .hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .switch{width:46px;height:26px;border:2px solid var(--line);background:var(--surface-2);flex:none;display:flex;align-items:center;padding:2px}
@@ -1514,6 +1517,21 @@ function myCityOptions(){
 }
 
 /* ── Job Cards & List ────────────────────────────────── */
+// Why we think this role would sponsor. Shown on hover, because a number on its own
+// invites "says who?" — and the honest answer is short.
+var VISA_BASIS = {
+  explicit_yes: "The posting says it sponsors.",
+  relocation: "The posting offers relocation or visa support.",
+  hub: "In a market where a work visa is the normal route for professional hires.",
+  scarce_skill: "A specialism employers routinely hire abroad for.",
+  country_prior: "Typical for this country — the posting does not say either way.",
+  local_only: "Asks for existing right to work.",
+  blocked: "Requires clearance or citizenship."
+};
+function visaWhy(j){
+  var why = VISA_BASIS[j.visa_basis] || "Estimated from where this role is and what it is.";
+  return "Likely, not stated: " + why + " (" + Math.round((j.visa_odds || 0) * 100) + "% likely)";
+}
 function logoTile(j, size){
   var st = 'background:' + j.brand + (size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + (size/2.4) + 'px' : '');
   return '<span class="co-tile" style="' + st + '" aria-hidden="true">' + esc(j.co.charAt(0)) + '</span>';
@@ -1536,7 +1554,12 @@ function card(j){
       // Only shown when the employer actually said yes. `visa` is tri-state and the vast
       // majority of postings never mention sponsorship, so absence is not a "no" and must
       // not be rendered as one.
-      (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>' : '') +
+      // Two distinct badges, never one. `visa === true` is the employer's own statement;
+      // `visa_odds` is our estimate from where the role is and what it is. Showing a
+      // deduction in the same badge as a promise would be the worst kind of wrong for a
+      // visa — someone books a flight on it.
+      (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
+        : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
       '</div>' +
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span></div>' +
     '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +

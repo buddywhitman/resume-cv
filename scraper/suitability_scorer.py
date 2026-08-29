@@ -343,6 +343,45 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     if pref_org and job_org != 'unspecified':
         final_score += 6.0 if job_org in pref_org else -6.0
 
+    # --- stated facts outrank deductions ------------------------------------------------
+    # Most of the index states almost nothing, so `inference.py` fills the silence with a
+    # probability. That makes a feed possible where an exact-match-only rule returned three
+    # rows — but a deduced match must never sit level with one the employer wrote down.
+    #
+    # This is the whole of "show vague/implicit roles, ranked below explicit ones": the
+    # rows still appear, they just sort underneath.
+    inferred = set(job_meta.get('inferred_signals') or [])
+
+    # Sponsorship, when the user is looking somewhere they need it. A stated yes is worth
+    # the full bonus; a likelihood is worth a fraction of it, scaled by the odds, so
+    # Singapore-at-a-global-firm ranks above Germany ranks above a US role that never
+    # mentioned it — which is the real ordering of a candidate's chances.
+    if user_prefs.get('needs_sponsorship'):
+        if job_meta.get('visa_supported') is True:
+            final_score += 15.0
+        elif job_meta.get('visa_supported') is False:
+            # A stated refusal is not a low probability, it is a closed door — this person
+            # cannot take the job at all. The feed's SQL already excludes these, but the
+            # scorer has to agree on its own or a caller that skips the filter ranks a
+            # refusal above a genuine long shot.
+            final_score -= 30.0
+        else:
+            odds = job_meta.get('visa_likelihood')
+            if odds is not None:
+                final_score += 12.0 * float(odds) - 4.0
+
+    # Every other axis the user actually filtered on: if the value that matched was a
+    # deduction, discount it. Small per signal on purpose — the point is to break ties in
+    # favour of certainty, not to bury a good inferred match beneath a bad explicit one.
+    _MATCHED_BY = (
+        ('education', bool(user_prefs.get('education'))),
+        ('seniority', bool(user_prefs.get('kinds') or user_prefs.get('exp'))),
+        ('visa', bool(user_prefs.get('needs_sponsorship'))),
+    )
+    for signal, user_cares in _MATCHED_BY:
+        if user_cares and signal in inferred:
+            final_score -= 3.0
+
     # Floor is 5, not the old 45 — a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just
     # avoids a nonsensical negative percentage after stacked penalties.
