@@ -50,7 +50,7 @@ python review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -649,6 +649,92 @@ number, when there isn't enough closed-posting data yet); `top_in_demand_skills`
 `tech_stack[]` column; `ats_market_share` joins live `jobs.target_id` counts against `targets.json`'s
 per-target `ats` field via the new `get_target_ats()` (module-level `target_ats` dict, loaded alongside the
 existing `target_tracks`).
+
+### Job taxonomy, seniority and profile matching (`taxonomy.py`)
+`industry_domain`'s 18 buckets stay — right granularity for a coarse Field chip, and the
+whole index is tagged with them — but they cannot express what people search on: Anthropic
+has ~10 teams under "AI", JPMC ~10 under finance, Narayana Health ~20 clinical departments.
+`taxonomy.py` adds a **226-node tree** stored per posting as `jobs.category_path`
+("engineering/software/backend"), so a parent filter is a SQL prefix and reaches every
+child *plus* the parent's own misc roles (dropping those is how a category filter quietly
+loses real jobs).
+- **Matching is n-gram dict lookup, not a big alternation regex.** ~1,800 keywords in one
+  compiled alternation is measurably slow on a description and gives no longest-match
+  guarantee. Longest-phrase-wins-and-consume is the entire disambiguation strategy and is
+  what resolves the real naming traps: "IT Support" vs "Customer Support", "Solution
+  Architect" (software, despite the name), "Security Guard" vs security engineering. Put
+  the specific phrase on the specific node; you never need a negative lookahead.
+- **Description credit per category is capped (`_DESC_CAP`).** Without it, a description
+  saying "partner with marketing and sales" thirty times outvoted the title outright and
+  "Senior Backend Engineer" classified as marketing. The description still decides alone
+  when the title names nothing, which is the case the scan exists for.
+- **Two words carry a rank sense and an ordinary sense, and `strip_non_rank_senses()`
+  removes the ordinary one before any ladder matches.** `partner` put 73 live rows at
+  lead_exec that are ordinary sales jobs ("Partner Sales Manager", "Cloud Partner
+  Enablement Lead") plus every "HR Business Partner"; `staff` made "Staff Nurse" (a
+  base-grade RN) and "Kitchen Staff" senior. Neither is expressible as a lookbehind
+  (variable width) or a lookahead qualifier (the rank sense puts unbounded words before the
+  role noun — "Staff Memory Circuit Design Engineer"). `hierarchical_tagger.EXP_LEVELS` had
+  the identical bug and calls the same function; do not add a second copy.
+- **Rank and leadership are separate passes.** One table forced an impossible precedence:
+  the generic "manager" rule above "senior" made "Senior Product Manager" mid, below it
+  made "Engineering Manager" an IC. `leadership` ('ic'/'manager') is orthogonal to the rung
+  — a Staff Engineer and an Engineering Manager sit on the same one and are different jobs
+  — and deliberately stays *unknown* for Product/Program/Project/Account Manager, which are
+  normally ICs. Asserting otherwise hides every PM from anyone filtering for IC roles.
+- `EMPLOYMENT_TYPE_PATTERNS` lives here because onboarding offers these as choices and the
+  feed filters on them. The tagger knew only internship/contract/full-time, so Part time,
+  Apprenticeship, Trainee, Fellowship, Postdoc and Volunteer were all offered and all
+  matched nothing. `EMPLOYMENT_TYPE_ALIASES` keeps the ~200k rows spelling it "full-time"
+  reachable — a filter that only knows the new id silently loses the whole existing index.
+- `is_campus_url()` flags postings from student/early-careers boards, and
+  `discover_campus_boards.py` finds the *separate* boards employers run alongside their main
+  site (higher.gs.com/campus, /students-and-graduates). Those roles are frequently absent
+  from the board we scrape, and no amount of parsing recovers a posting never fetched. It
+  probes only hosts a target already names and keeps only boards that verifiably list roles
+  — the discipline that separates discover_targets.py from the generators of ADR 015.
+- `org_type` is decided by explicit text first ("founding engineer", "Fortune 500"), then by
+  how many roles the employer's board returned — free, already counted, and a better signal
+  than any title: a board with 400 open roles is not a startup whatever its copy says.
+
+### Profile-driven eligibility (`dashboard.py`)
+Every axis the onboarding collects gets **both** a SQL pushdown and a scorer term. `fields`
+once had a scorer bonus and no pushdown for months, which is how a preference becomes
+something nothing acts on.
+- `categories` push down as a path prefix; `work_auth` gates roles outside the user's
+  authorised countries on an explicit sponsorship statement; new-grad postings are hidden
+  from students more than `NEW_GRAD_HORIZON_MONTHS` (18) from graduating.
+- The scorer ranks exact category > generic parent > sibling, own graduation cohort >
+  generic early-career, and named city > same country elsewhere. Matching city and country
+  at the same weight collapses the "parent country still visible, ranked lower" requirement.
+- **Absent must never exclude, but an explicitly clicked chip may narrow strictly.** The
+  first rule governs a saved preference applied to every request; the second governs a
+  filter the user just clicked. ORing unknowns back into `org_type` was tried and made
+  "Startup" and "Large company" both return the entire feed.
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 15). It
+  used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
+  put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
+  the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
+
+### Billing (`dodo_payments.py`)
+Two bands: INR 199/799 and USD 19/79. **Client-side or IP-based band detection cannot be
+made foolproof** — a $3 VPN defeats it — so the split is enforced by Dodo's localized
+pricing with `pricing_mode = by_country`, which resolves from the billing country of the
+payment method. Our own band is *display only*, derived from Cloudflare's `CF-IPCountry`
+(added by our edge, so a client cannot set it), with hosting/VPN networks resolving to the
+high band and an unknown country falling back to the high band. The old `/api/pricing/ppp`
+took `country` straight off the query string — anyone could ask for Indian pricing by
+typing `?country=IN`.
+- `create_checkout()` takes a **tier name**, never a product id or an amount: if the browser
+  could name either, it could name a cheaper one.
+- The webhook is the only thing that may change `plan_tier`. Dodo and Clerk both implement
+  Standard Webhooks, so there is one HMAC routine (`security_engine.verify_standard_webhook`)
+  rather than a second hand-copied security control that can drift.
+- Run `python dodo_payments.py --setup --apply` once after creating the products, or
+  `by_country` has nothing to resolve to and everyone silently pays the base price.
+- Set `DODO_API_KEY`, `DODO_WEBHOOK_KEY`, `DODO_PRODUCT_PRO`, `DODO_PRODUCT_ULTIMATE`,
+  and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both degrade to
+  "not configured" rather than failing — PostHog in particular ships no script at all.
 
 ### Auxiliary scripts
 `referral_finder.py` / `referral_dorking.py` / `referral_autofill.py` — find and prefill employee-referral
