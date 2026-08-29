@@ -79,6 +79,60 @@ def verify_clerk_session_token(token: Optional[str]) -> Optional[Dict[str, Any]]
 CLERK_WEBHOOK_SIGNING_SECRET = os.getenv("CLERK_WEBHOOK_SIGNING_SECRET", "")
 
 
+def verify_standard_webhook(raw_body: bytes, headers: Dict[str, str], secret: str,
+                            prefix: str = "svix") -> Optional[Dict[str, Any]]:
+    """Standard Webhooks signature check. Returns the parsed event, or None if invalid.
+
+    Clerk (via Svix) and Dodo Payments both implement the same specification and differ
+    only in header prefix — `svix-id`/`svix-timestamp`/`svix-signature` versus
+    `webhook-id`/`webhook-timestamp`/`webhook-signature`. One implementation rather than
+    two: a second hand-copied HMAC routine is a security control that can drift.
+
+    Signature is HMAC-SHA256 over "{id}.{timestamp}.{raw_body}" keyed with the base64
+    portion of the whsec_ secret, compared against any of the space-separated "v1,<sig>"
+    values. No svix package needed — this is stdlib hmac/base64.
+
+    `raw_body` must be the exact bytes the sender signed. A round-tripped
+    json.dumps(json.loads(...)) will not verify.
+    """
+    import hmac
+    import base64
+    if not secret:
+        log.warning(f"{prefix} webhook secret not set — rejecting webhook")
+        return None
+    msg_id = headers.get(f"{prefix}-id")
+    msg_ts = headers.get(f"{prefix}-timestamp")
+    msg_sig = headers.get(f"{prefix}-signature")
+    if not (msg_id and msg_ts and msg_sig):
+        return None
+    try:
+        if abs(time.time() - int(msg_ts)) > 300:      # 5-minute replay tolerance
+            log.info(f"{prefix} webhook rejected: timestamp outside tolerance")
+            return None
+        # Secrets are conventionally "whsec_<base64>"; tolerate a bare base64 secret too.
+        key_part = secret.split("_", 1)[1] if "_" in secret else secret
+        secret_bytes = base64.b64decode(key_part)
+        signed = f"{msg_id}.{msg_ts}.{raw_body.decode('utf-8')}".encode("utf-8")
+        expected = base64.b64encode(
+            hmac.new(secret_bytes, signed, hashlib.sha256).digest()).decode()
+        for part in msg_sig.split():
+            _, _, sig = part.partition(",")
+            if sig and hmac.compare_digest(sig, expected):
+                return json.loads(raw_body)
+        log.info(f"{prefix} webhook rejected: signature mismatch")
+        return None
+    except Exception as e:
+        log.info(f"{prefix} webhook rejected: {e}")
+        return None
+
+
+def verify_dodo_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    """Dodo Payments subscription webhook. Same spec as Clerk's, `webhook-` prefixed."""
+    import dodo_payments
+    return verify_standard_webhook(raw_body, headers, dodo_payments.WEBHOOK_KEY,
+                                   prefix="webhook")
+
+
 def verify_clerk_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
     """Verifies a Clerk (Svix) webhook signature and returns the parsed event dict, or
     None if unset/missing/malformed/expired/forged. Svix spec: HMAC-SHA256 over
@@ -87,33 +141,12 @@ def verify_clerk_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[D
     svix-signature. No svix package needed — this is ~15 lines of stdlib hmac/base64.
     Real webhook bodies must be verified against the exact raw bytes Clerk signed, not
     a round-tripped json.dumps(json.loads(...)) reserialization, so callers must pass
-    the untouched request body."""
-    import hmac
-    import base64
-    if not CLERK_WEBHOOK_SIGNING_SECRET:
-        log.warning("CLERK_WEBHOOK_SIGNING_SECRET not set — rejecting webhook")
-        return None
-    svix_id = headers.get("svix-id")
-    svix_timestamp = headers.get("svix-timestamp")
-    svix_signature = headers.get("svix-signature")
-    if not (svix_id and svix_timestamp and svix_signature):
-        return None
-    try:
-        if abs(time.time() - int(svix_timestamp)) > 300:  # 5-minute replay tolerance
-            log.info("Clerk webhook rejected: timestamp outside tolerance")
-            return None
-        secret_bytes = base64.b64decode(CLERK_WEBHOOK_SIGNING_SECRET.split("_", 1)[1])
-        signed_content = f"{svix_id}.{svix_timestamp}.{raw_body.decode('utf-8')}".encode("utf-8")
-        expected = base64.b64encode(hmac.new(secret_bytes, signed_content, hashlib.sha256).digest()).decode()
-        for part in svix_signature.split():
-            _, _, sig = part.partition(",")
-            if sig and hmac.compare_digest(sig, expected):
-                return json.loads(raw_body)
-        log.info("Clerk webhook rejected: signature mismatch")
-        return None
-    except Exception as e:
-        log.info(f"Clerk webhook rejected: {e}")
-        return None
+    the untouched request body.
+
+    Implementation now lives in verify_standard_webhook(), shared with the Dodo Payments
+    webhook, which is the same specification under a different header prefix."""
+    return verify_standard_webhook(raw_body, headers, CLERK_WEBHOOK_SIGNING_SECRET,
+                                   prefix="svix")
 
 
 PRICING_MATRIX = {

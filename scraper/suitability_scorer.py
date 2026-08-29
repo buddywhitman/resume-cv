@@ -1,8 +1,11 @@
 import re
 import json
 import math
+import datetime
 from pathlib import Path
 from typing import List, Dict, Set, Tuple
+
+import taxonomy
 
 # Comprehensive Tech & Multi-Domain Skill Dictionary for Matching
 SKILL_DICTIONARY: Dict[str, List[str]] = {
@@ -272,9 +275,73 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         elif "Hybrid" in pref_modes and "hybrid" in loc_lower:
             final_score += 5.0
 
+    # Location is a two-tier preference, not a boolean. Someone who named Bengaluru wants
+    # Bengaluru roles first, but a role elsewhere in India is still worth showing above an
+    # unrelated country — the product requirement is "parent country roles still visible,
+    # ranked lower". Matching city and country with the same weight collapses that.
+    city_hit = False
     if pref_cities:
-        if any(c.lower() in loc_lower for c in pref_cities) or "remote" in loc_lower:
+        for c in pref_cities:
+            if any(pat.strip("%") in loc_lower for pat in taxonomy.city_patterns(c)):
+                city_hit = True
+                break
+        if city_hit:
+            final_score += 12.0
+        elif "remote" in loc_lower:
+            final_score += 6.0
+    if not city_hit:
+        wanted_countries = {taxonomy.COUNTRY_TO_SCOPE.get(str(c).strip().lower(), str(c).strip().lower())
+                            for c in (user_prefs.get('location_countries') or [])}
+        if wanted_countries and (job_meta.get('location_scope') or '') in wanted_countries:
             final_score += 5.0
+
+    # --- taxonomy axes -----------------------------------------------------------------
+    # Category. Exact leaf beats "somewhere inside a category you picked" beats "the
+    # generic parent of what you picked" beats a sibling — see taxonomy.category_affinity.
+    # This is the strongest content signal available, because unlike TF-IDF over a
+    # four-word title it is a classification, not a keyword coincidence.
+    wanted_cats = user_prefs.get('categories') or []
+    job_cat = job_meta.get('category_path') or ''
+    if wanted_cats and job_cat:
+        affinity = taxonomy.category_affinity(job_cat, wanted_cats)
+        # -10 rather than a hard exclusion: the tree cannot be complete, and a
+        # misclassified posting should sink, not vanish.
+        final_score += (affinity * 22.0) if affinity else -10.0
+
+    # Graduation cohort. A posting that names the user's own batch is aimed at them
+    # specifically, which outranks any generic early-career listing — that is the whole
+    # point of a student asking us to find "2026 batch" roles.
+    job_batches = job_meta.get('grad_years') or []
+    user_grad = user_prefs.get('grad_year')
+    if job_batches and user_grad:
+        try:
+            if int(user_grad) in job_batches:
+                final_score += 18.0
+            else:
+                # It names cohorts and none of them is this person's. Ranked down, not
+                # removed: "Summer 2026" is a start season on many internships, not a
+                # graduation requirement, so treating it as a hard gate would hide roles
+                # a 2027 grad can genuinely take.
+                final_score -= 12.0
+        except (TypeError, ValueError):
+            pass
+
+    # A posting from a student board is aimed at exactly this audience.
+    if job_meta.get('is_campus') and str(user_prefs.get('stage', '')) == 'in_college':
+        final_score += 8.0
+
+    # IC vs people management. Only scored when the posting actually says which it is —
+    # 'unknown' is the common case and must not be read as a mismatch.
+    track = user_prefs.get('leadership_track') or ''
+    job_lead = job_meta.get('leadership') or ''
+    if track and job_lead:
+        final_score += 8.0 if track == job_lead else -12.0
+
+    # Employer size, same rule: only when known.
+    pref_org = user_prefs.get('org_types') or []
+    job_org = job_meta.get('org_type') or 'unspecified'
+    if pref_org and job_org != 'unspecified':
+        final_score += 6.0 if job_org in pref_org else -6.0
 
     # Floor is 5, not the old 45 — a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just

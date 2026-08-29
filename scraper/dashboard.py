@@ -14,6 +14,7 @@ import datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import psycopg2
+import psycopg2.extras          # Json() for the jsonb columns; not pulled in by `import psycopg2`
 from psycopg2 import pool
 from dotenv import load_dotenv
 
@@ -26,8 +27,12 @@ from sector_adapters import (
     get_all_supported_domains,
 )
 from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP
-from security_engine import verify_ppp_eligibility, admin_manage_user, verify_clerk_session_token, verify_clerk_webhook
+from security_engine import (verify_ppp_eligibility, admin_manage_user,
+                             verify_clerk_session_token, verify_clerk_webhook,
+                             verify_dodo_webhook)
 import risk_engine
+import taxonomy
+import dodo_payments
 from db_schema import JOBS_FULL_SCHEMA_SQL
 
 # Configure logging
@@ -221,6 +226,28 @@ def init_db_schema():
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS company_size_pref TEXT;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS employment_type TEXT;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS certifications TEXT[];
+                -- The rebuilt onboarding's axes. Every one of these is a long-lived fact
+                -- about the person rather than a momentary filter, which is why they live
+                -- on the profile and are applied to every request.
+                --
+                -- 'in_college' | 'professional'. Decides which questions get asked at all
+                -- (a student is never shown a YOE slider full of senior roles) and which
+                -- employment types are offered.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS stage TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS field_of_study TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS grad_month INT;
+                -- taxonomy.py category paths ("engineering/software/backend"). Stored as
+                -- paths, not ids, so a parent selection is a prefix and reaches children.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS categories TEXT[];
+                -- {"us": ["citizen"], "in": ["citizen"]} — country -> the statuses held.
+                -- jsonb because the value is a map, and because the visa vocabulary is
+                -- per-country and will keep changing.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS work_auth JSONB;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS location_countries TEXT[];
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS employment_types TEXT[];
+                -- 'ic' | 'manager'. Only asked once there is enough experience for the
+                -- question to mean anything.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS leadership_track TEXT;
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -535,25 +562,12 @@ PREF_FIELD_DOMAIN_MAP = {
                  "product", "research"],
 }
 
-CITY_SYNONYMS = {
-    "bangalore": ["bangalore", "bengaluru"],
-    "bengaluru": ["bangalore", "bengaluru"],
-    "mumbai": ["mumbai", "bombay"],
-    "delhi": ["delhi", "ncr"],
-    "gurgaon": ["gurgaon", "gurugram"],
-    "noida": ["noida"],
-    "hyderabad": ["hyderabad", "secunderabad"],
-    "chennai": ["chennai", "madras"],
-    "kolkata": ["kolkata", "calcutta"],
-    "pune": ["pune"],
-    "ahmedabad": ["ahmedabad"],
-    "san francisco": ["san francisco", "sf bay", "bay area"],
-    "new york": ["new york", "nyc", "manhattan"],
-    "london": ["london"],
-    "singapore": ["singapore"],
-    "dubai": ["dubai"],
-    "remote": ["remote", "anywhere", "work from home"],
-}
+# The city alias map now lives in taxonomy.py, alongside the country and region cards
+# that produce these chips, so the onboarding picker, the feed filter and the scorer all
+# match a city the same way. This module kept its own copy for a while and it had already
+# started to drift (it spelled the Gurgaon/Gurugram pair one way and the onboarding list
+# the other). Anything not in the map matches itself, so an unlisted city still works.
+CITY_SYNONYMS = taxonomy.CITY_ALIASES
 
 
 def _live_location_options() -> list[dict]:
@@ -596,6 +610,172 @@ def _live_location_options() -> list[dict]:
     return opts
 
 
+# ---------------------------------------------------------------------------
+# PROFILE-DERIVED ELIGIBILITY
+# ---------------------------------------------------------------------------
+# These read the saved profile and answer "can this person actually take this job".
+# They are applied on every request rather than sitting behind a toggle, because the
+# old "Only what I fully qualify for" switch was a similarity threshold wearing an
+# eligibility label and, once the scorer was corrected, silently emptied the feed.
+#
+# The governing rule throughout: an *absent* signal must never exclude. A posting that
+# states no education requirement, no visa position and no cohort is open to everyone,
+# and most postings state none of them. Filtering on a field the data usually doesn't
+# carry hides eligible roles instead of revealing ineligible ones.
+
+# How far ahead of graduation a new-grad posting still makes sense to show. A first-year
+# student applying to a role that starts in eight months is not a match; an internship is.
+NEW_GRAD_HORIZON_MONTHS = 18
+
+# Rows a free account sees. Enforced server-side in /api/jobs — see the comment there for
+# why sending the full list and hiding it in the browser is not a paywall.
+FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
+# Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
+# unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
+PLAN_TIERS = ("free", "pro", "ultimate")
+
+
+def tier_allows(plan_tier: str, feature: str) -> bool:
+    """Single place that answers "does this plan include X".
+
+    Every gate reads this rather than testing `is_pro` inline — the referral finder was
+    sold as an Ultimate benefit while its endpoint checked nothing at all.
+    """
+    tier = (plan_tier or "free").strip().lower()
+    if feature == "unlimited_feed":
+        return tier in ("pro", "ultimate")
+    if feature == "referrals":
+        return tier == "ultimate"
+    return False
+
+
+def months_until(grad_year, grad_month) -> int | None:
+    """Months from now until the stated graduation, or None if we weren't told."""
+    try:
+        y = int(grad_year)
+    except (TypeError, ValueError):
+        return None
+    try:
+        m = int(grad_month)
+    except (TypeError, ValueError):
+        m = 6                        # mid-year is the least-wrong guess for "some time in Y"
+    if not (1 <= m <= 12) or not (2000 <= y <= 2100):
+        return None
+    today = datetime.date.today()
+    return (y - today.year) * 12 + (m - today.month)
+
+
+def authorised_scopes(prefs: dict) -> list[str]:
+    """The `location_scope` values this person can work in without sponsorship."""
+    auth = prefs.get("work_auth") or {}
+    if not isinstance(auth, dict):
+        return []
+    out = []
+    for code, statuses in auth.items():
+        if not statuses:
+            continue
+        scope = taxonomy.COUNTRY_TO_SCOPE.get(str(code).strip().lower())
+        # "I would need sponsorship" is the one status that is *not* authorisation — it
+        # is the user telling us this country is the international case for them.
+        if scope and any(s != "need_sponsorship" for s in statuses):
+            out.append(scope)
+    return sorted(set(out))
+
+
+def category_prefix_conditions(paths) -> tuple[str, list]:
+    """SQL for "the job is in any of these categories, or in a child of one".
+
+    A prefix match, not equality, so choosing a parent card ("Engineering") reaches every
+    subcategory beneath it *and* the roles that only matched the parent itself — the misc
+    roles no subcategory names. Dropping those is how a category filter quietly loses real
+    jobs, which is the failure this codebase keeps re-learning in a new place each time.
+    """
+    clean = sorted({str(p).strip().lower() for p in (paths or []) if str(p).strip()})
+    if not clean:
+        return "", []
+    # Reject anything that isn't a real path: this reaches SQL as a LIKE pattern, and an
+    # unvalidated value would let a caller inject wildcards that match everything.
+    clean = [p for p in clean if p in taxonomy.CATEGORY_INDEX]
+    if not clean:
+        return "", []
+    return ("(category_path = ANY(%s) OR category_path LIKE ANY(%s))",
+            [clean, [p + "/%" for p in clean]])
+
+
+def new_grad_is_plausible(prefs: dict) -> bool:
+    """Whether new-grad postings should be shown to this profile at all.
+
+    A student graduating in three years cannot take a new-grad role that starts next
+    summer, and showing them is what makes a fresher's feed read as noise. Professionals
+    and anyone who didn't tell us keep seeing them — an unknown must widen, never narrow.
+    """
+    m = months_until(prefs.get("grad_year"), prefs.get("grad_month"))
+    if m is None:
+        return True
+    return m <= NEW_GRAD_HORIZON_MONTHS
+
+
+def _live_city_options() -> dict[str, list[dict]]:
+    """{country_scope: [{"value","label","count"}, ...]} — the cities that actually exist.
+
+    Built from the index rather than hardcoded, for the reason every other option list
+    here is: a card that returns zero rows reads to the user as "there are no jobs in
+    Pune", which is worse than not offering Pune at all. Ordered by live count, which is
+    also the order the product wants ("sorted by most common cities").
+
+    `location` is free scraped text, so this counts *substring* hits per known city name
+    rather than grouping by it — grouping by the raw string would produce thousands of
+    one-row "cities" like "Bengaluru, Karnataka, India (Hybrid)".
+    """
+    cached = get_cached_response("city_options", ttl_seconds=600)
+    if cached is not None:
+        return cached
+    out: dict[str, list[dict]] = {}
+    if not db_pool:
+        return out
+    # Which cities to count, per country. The alias map is the vocabulary; a name with no
+    # aliases is counted under itself.
+    by_country = {
+        "india": ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune",
+                  "Gurugram", "Noida", "Kolkata", "Ahmedabad", "Kochi", "Jaipur",
+                  "Indore", "Coimbatore", "Chandigarh"],
+        "us": ["Bay Area", "New York", "Seattle", "Los Angeles", "Washington DC",
+               "Boston", "Austin", "Chicago", "Denver", "Atlanta", "San Diego",
+               "Dallas", "Phoenix", "Portland"],
+        "uk": ["London", "Manchester", "Edinburgh", "Cambridge", "Bristol", "Leeds"],
+        "de": ["Berlin", "Munich", "Hamburg", "Frankfurt", "Stuttgart"],
+        "ca": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Calgary"],
+        "sg": ["Singapore"], "ae": ["Dubai"], "ie": ["Dublin"],
+        "nl": ["Amsterdam"], "fr": ["Paris"], "ch": ["Zurich", "Geneva"],
+        "au": ["Sydney", "Melbourne"], "jp": ["Tokyo", "Osaka"],
+        "br": ["Sao Paulo"], "pl": ["Warsaw", "Krakow"], "es": ["Madrid", "Barcelona"],
+    }
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                for scope, cities in by_country.items():
+                    rows = []
+                    for city in cities:
+                        pats = taxonomy.city_patterns(city)
+                        cur.execute(
+                            "SELECT COUNT(*) FROM jobs WHERE is_active "
+                            "AND LOWER(COALESCE(location_scope,'')) = %s "
+                            "AND location ILIKE ANY(%s);", (scope, pats))
+                        n = cur.fetchone()[0]
+                        if n >= 10:
+                            rows.append({"value": city.lower(), "label": city, "count": n})
+                    if rows:
+                        out[scope] = sorted(rows, key=lambda r: -r["count"])
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"could not build city options: {e}")
+        return {}
+    set_cached_response("city_options", out, ttl_seconds=600)
+    return out
+
+
 def city_like_patterns(cities) -> list[str]:
     """ILIKE patterns covering every spelling of the requested cities."""
     pats = []
@@ -624,7 +804,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       location_scope: str = "all", work_mode: str = "all",
                       visa_required: bool = False,
                       domains: list = None, role_types: list = None,
-                      location_scopes: list = None, cities: list = None) -> list[dict]:
+                      location_scopes: list = None, cities: list = None,
+                      categories: list = None, org_types: list = None,
+                      work_modes: list = None, employment_kinds: list = None,
+                      auth_mode: str = "all") -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -756,6 +939,60 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("(yoe_min IS NULL OR yoe_min <= %s)")
         params.append(int(_exp[1]))
 
+    # --- the rebuilt onboarding's axes -------------------------------------------------
+    # Explicit chips beat the saved preference everywhere below, exactly as fields/kinds
+    # already worked: a user who is actively filtering must not also have their signup
+    # answers ANDed in on top.
+    _saved_cats = (_p.get("categories") or []) if not (
+        domains or (domain_filter and domain_filter != "all") or search_query) else []
+    cat_sql, cat_params = category_prefix_conditions(categories or _saved_cats)
+    if cat_sql:
+        conditions.append(cat_sql)
+        params.extend(cat_params)
+
+    # These three are strict — an explicitly clicked chip narrows to rows that actually
+    # carry the value, and does NOT OR in the unspecified ones. "Unspecified must be
+    # shown" governs *default* behaviour (a preference the user stated once, applied to
+    # every request); a filter the user just clicked is an opt-in narrowing, and the
+    # sponsorship chip has always worked this way. ORing unknowns back in was tried and
+    # made org_type a no-op: with the size proxy unresolved on most rows, "Startup" and
+    # "Large company" both returned the entire feed.
+    if org_types:
+        conditions.append("LOWER(COALESCE(org_type,'unspecified')) = ANY(%s)")
+        params.append(sorted(set(org_types)))
+
+    if work_modes:
+        conditions.append("LOWER(COALESCE(work_arrangement,'unspecified')) = ANY(%s)")
+        params.append(sorted(set(work_modes)))
+
+    if employment_kinds:
+        conditions.append("LOWER(COALESCE(employment_type,'full-time')) = ANY(%s)")
+        params.append(sorted(set(employment_kinds)))
+
+    # New-grad roles are hidden from students who are too far out to take one. Internships
+    # are not — those are exactly what a first- or second-year should be seeing.
+    if not new_grad_is_plausible(_p) and not role_types:
+        conditions.append("COALESCE(role_type,'') <> 'new_grad'")
+
+    # --- work authorisation ------------------------------------------------------------
+    # The hard one, and the reason this can't just be a location filter: a role outside
+    # the countries you can work in is only reachable if the employer says it sponsors.
+    # Sponsorship is stated on a small minority of postings, so this MUST stay opt-in per
+    # request ("show me international roles") rather than being ANDed in by default —
+    # applying it always would delete almost the whole international index.
+    _auth_scopes = authorised_scopes(_p)
+    if auth_mode == "national" and _auth_scopes:
+        conditions.append(
+            # Remote is included: a remote role is one this person can take from home.
+            "(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
+            " OR LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified'))")
+        params.append(_auth_scopes)
+    elif auth_mode == "international" and _auth_scopes:
+        conditions.append(
+            "(LOWER(COALESCE(location_scope,'unspecified')) <> ALL(%s)"
+            " AND visa_supported IS TRUE)")
+        params.append(_auth_scopes)
+
     if not cities and not search_query:
         _prefs = _p
         pref_pats = city_like_patterns(_prefs.get("cities") or [])
@@ -774,7 +1011,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -796,7 +1033,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
          reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack,
          education_req, clearance_req, employment_type, certifications, loc_scope_col,
-         work_arrangement, visa_supported, relocation_supported) = row
+         work_arrangement, visa_supported, relocation_supported,
+         category_path, seniority_label, leadership, org_type, is_campus, grad_years) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -820,6 +1058,15 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # work-mode preference bonuses read an absent key and could never fire at all.
             "role_type": r_level,
             "location": location or "",
+            # taxonomy axes. The scorer reads all of these; without them a user's
+            # category, cohort and IC/manager answers would once again be preferences
+            # that nothing acts on — the exact failure `kinds` had.
+            "category_path": category_path or "",
+            "leadership": leadership or "",
+            "org_type": org_type or "unspecified",
+            "grad_years": list(grad_years or []),
+            "is_campus": bool(is_campus),
+            "location_scope": m_loc,
         }
         suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
@@ -889,6 +1136,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "grad_year": grad_year,
             "yoe_min": yoe_min or 0,
             "field": field,
+            # The finer axis. `category` is the stored path; `category_name` is what the
+            # card shows, resolved server-side so the browser never needs its own copy of
+            # the 226-node tree just to label a chip.
+            "category": category_path or "",
+            "category_name": (taxonomy.CATEGORY_INDEX[category_path]["name"]
+                              if category_path in taxonomy.CATEGORY_INDEX else ""),
+            "seniority": seniority_label or "",
+            "leadership": leadership or "",
+            "org_type": org_type or "unspecified",
+            "campus": bool(is_campus),
+            "grad_years": list(grad_years or []),
+            "loc_scope": m_loc,
             "_domain": p_domain,
             "_role_level": r_level,
             "_loc_scope": m_loc,
@@ -908,6 +1167,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if forwarded:
             return forwarded.split(",")[0].strip()
         return self.client_address[0]
+
+    def client_country(self) -> str:
+        """Two-letter country for the request, from the edge, or "" if we don't know.
+
+        Cloudflare's CF-IPCountry is the only trustworthy source here: it is added by our
+        own edge, after the connection, so a client cannot set it — unlike a timezone or
+        locale, which are just strings the browser volunteered. Everything downstream must
+        treat "" as "unknown" and fall back to the higher price band rather than guessing
+        a cheaper one.
+        """
+        cc = (self.headers.get("CF-IPCountry") or "").strip().upper()
+        return cc if len(cc) == 2 and cc != "XX" else ""
+
+    def price_band(self) -> str:
+        """"low"/"high" for this request. Server-derived; the client has no say."""
+        ip = self.get_client_ip()
+        # risk_engine already reverse-DNSes every caller to spot hosting networks, so the
+        # VPN check is free here. A datacentre IP is not evidence of living anywhere.
+        is_dc = False
+        try:
+            asn_org = _ASN_CACHE.get(ip, "")
+            is_dc = bool(asn_org) and bool(risk_engine._DATACENTER_ORG.search(asn_org))
+        except Exception:
+            is_dc = False
+        return dodo_payments.resolve_price_band(self.client_country(), is_dc)
 
     def risk_gate(self, path: str) -> bool:
         """Score this request and enforce the tier's limits. False = already refused.
@@ -1001,6 +1285,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not claimed_id or claimed_id == "dev_admin" or ENABLE_DEV_BYPASS:
             return claimed_id or "dev_admin"
         return "dev_admin"
+
+    def plan_tier_for(self, claimed_id: str) -> str:
+        """The caller's real plan, resolved through the same identity gate as everything
+        else. Never trust a tier the client sends — it is the thing being paid for."""
+        clerk_id = self.resolve_clerk_id(claimed_id)
+        if not db_pool:
+            return "free"
+        try:
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT COALESCE(plan_tier,'free'), is_pro "
+                                "FROM users WHERE clerk_id = %s;", (clerk_id,))
+                    row = cur.fetchone()
+            finally:
+                db_pool.putconn(conn)
+        except Exception:
+            return "free"
+        if not row:
+            return "free"
+        tier, is_pro = row
+        # is_pro predates plan_tier and some rows only carry it.
+        if tier == "free" and is_pro:
+            return "pro"
+        return tier or "free"
 
     def require_admin_auth(self) -> bool:
         """HTTP Basic Auth against ADMIN_EMAIL/ADMIN_PASSWORD_HASH, for /admin and
@@ -1200,7 +1509,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "preferences": {
                         "status": "Student", "college": "", "branch": "", "cgpa": 7.5,
                         "exp": [0, 3], "skills": [], "fields": [], "cities": [],
-                        "modes": [], "kinds": [], "pay": [0, 1000]
+                        "modes": [], "kinds": [], "pay": [0, 1000],
+                        "stage": "", "field_of_study": "", "grad_month": None,
+                        "grad_year": None, "categories": [], "work_auth": {},
+                        "location_countries": [], "employment_types": [],
+                        "leadership_track": "", "education": "",
                     }
                 }
                 if db_pool:
@@ -1216,10 +1529,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
                             if p_row:
-                                status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on, edu_level = p_row
+                                (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
+                                 cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
+                                 edu_level, stage, field_of_study, grad_month, grad_year,
+                                 categories, work_auth, location_countries, employment_types,
+                                 leadership_track) = p_row
                                 user_info["onboarding_completed"] = bool(ob_done)
                                 user_info["preferences"] = {
                                     "status": status or "Student",
@@ -1233,7 +1550,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "modes": modes or [],
                                     "kinds": kinds or [],
                                     "education": edu_level or "",
-                                    "pay": [pay_min or 0, pay_max or 1000]
+                                    "pay": [pay_min or 0, pay_max or 1000],
+                                    "stage": stage or ("in_college" if (status or "Student") == "Student" else "professional"),
+                                    "field_of_study": field_of_study or "",
+                                    "grad_month": grad_month,
+                                    "grad_year": grad_year,
+                                    "categories": categories or [],
+                                    "work_auth": work_auth or {},
+                                    "location_countries": location_countries or [],
+                                    "employment_types": employment_types or [],
+                                    "leadership_track": leadership_track or "",
                                 }
                                 user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
                     db_pool.putconn(conn)
@@ -1251,6 +1577,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS,
                             "locations": _live_location_options(),
                             "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]})
+            return
+
+        # 6b. The onboarding + filter vocabulary: the category tree, geography, fields of
+        # study, employment types. Served rather than duplicated in the template because a
+        # second hand-maintained copy of a 226-node tree is guaranteed to drift, and a
+        # category the UI offers that the classifier can't emit returns zero rows for ever.
+        elif path == "/api/taxonomy":
+            cached = get_cached_response("taxonomy_payload", ttl_seconds=300)
+            if cached is None:
+                cached = {
+                    "categories": taxonomy.ui_tree(),
+                    "regions": taxonomy.REGIONS,
+                    "visa_labels": taxonomy.VISA_LABEL,
+                    "education": [[v, lbl, hint]
+                                  for v, lbl, hint in taxonomy.EDUCATION_LEVELS],
+                    "fields_of_study": [[fid, name, [[c, cn] for c, cn in kids]]
+                                        for fid, name, kids in taxonomy.FIELDS_OF_STUDY],
+                    "employment_types": [[v, lbl, grp]
+                                         for v, lbl, grp in taxonomy.EMPLOYMENT_TYPES],
+                    "work_arrangements": [[v, lbl]
+                                          for v, lbl in taxonomy.WORK_ARRANGEMENTS_UI],
+                    "seniority": [[v, lbl] for v, lbl in taxonomy.SENIORITY_UI],
+                    "org_types": [["startup", "Startup / early stage"],
+                                  ["mnc", "Large company / MNC"]],
+                    # Real cities from the live index, so no city card can return zero.
+                    "cities": _live_city_options(),
+                }
+                set_cached_response("taxonomy_payload", cached, ttl_seconds=300)
+            self.send_json(cached)
             return
 
         # 7. Jobs Feed API
@@ -1274,21 +1629,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
             for sc in _csv(query.get("location_scopes", [])):
                 sel_scopes.extend(LOCATION_GROUPS.get(sc, [sc]))
             sel_cities = _csv(query.get("cities", []))
+            # The rebuilt filter pane. `categories` are taxonomy paths, validated against
+            # the tree in category_prefix_conditions() before they reach a LIKE pattern.
+            sel_categories = _csv(query.get("categories", []))
+            sel_org_types = _csv(query.get("org_types", []))
+            sel_work_modes = _csv(query.get("work_modes", []))
+            sel_employment = _csv(query.get("employment_types", []))
+            # "national" = roles where the user is already authorised to work;
+            # "international" = roles elsewhere that explicitly say they sponsor.
+            auth_mode = (query.get("auth", ["all"])[0] or "all").lower()
+            if auth_mode not in ("all", "national", "international"):
+                auth_mode = "all"
             sort_by = query.get("sort_by", ["fresh"])[0].lower()
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
 
             is_pro_access = ENABLE_DEV_BYPASS
+            plan_tier = "pro" if ENABLE_DEV_BYPASS else "free"
             resume_text = ""
             try:
                 conn = db_pool.getconn() if db_pool else None
                 if conn:
                     with conn.cursor() as cur:
-                        cur.execute("SELECT is_pro, resume_text FROM users WHERE clerk_id = %s;", (user_clerk_id,))
+                        cur.execute("SELECT is_pro, resume_text, COALESCE(plan_tier,'free') FROM users WHERE clerk_id = %s;", (user_clerk_id,))
                         u_row = cur.fetchone()
                         if u_row:
                             if u_row[0]: is_pro_access = True
                             resume_text = u_row[1] or ""
+                            if not ENABLE_DEV_BYPASS:
+                                plan_tier = u_row[2] or "free"
 
                         # The expensive part of this endpoint is scoring every active job
                         # against the user's résumé/prefs (TF-IDF over up to 1500 rows).
@@ -1304,7 +1673,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -1315,6 +1684,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 work_mode, visa_required,
                                 domains=sel_domains, role_types=sel_role_types,
                                 location_scopes=sel_scopes, cities=sel_cities,
+                                categories=sel_categories, org_types=sel_org_types,
+                                work_modes=sel_work_modes,
+                                employment_kinds=sel_employment, auth_mode=auth_mode,
                             )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
@@ -1348,14 +1720,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             jobs.sort(key=lambda x: x["mins"])
 
                         total_eligible = len(jobs)
-                        paywall_triggered = False
-                        if not is_pro_access and total_eligible > 8:
-                            paywall_triggered = True
+                        # The free tier is enforced HERE, by not sending the rows — it
+                        # used to ship the whole list and merely hide the tail with
+                        # `list.slice(0, 8)` in the browser, so the paid product was one
+                        # devtools Network tab away for anyone who looked. A paywall the
+                        # server does not enforce is not a paywall.
+                        paywall_triggered = not is_pro_access and total_eligible > FREE_TIER_ROWS
+                        if not is_pro_access:
+                            jobs = jobs[:FREE_TIER_ROWS]
 
                         self.send_json({
                             "jobs": jobs,
+                            # The true count stays, so the upgrade prompt can say how many
+                            # are behind it. A count is not the data.
                             "total_count": total_eligible,
+                            "shown_count": len(jobs),
+                            "free_tier_rows": FREE_TIER_ROWS,
                             "is_pro": is_pro_access,
+                            "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered
                         })
                     db_pool.putconn(conn)
@@ -1371,6 +1753,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             parts = path.split("/")
             if len(parts) >= 5:
                 job_db_id = parts[3]
+                # Gated on the tier that sells it. The referral finder is the Ultimate
+                # benefit and this endpoint checked nothing at all — anyone who found the
+                # URL got the paid feature, whatever their plan said.
+                if not (ENABLE_DEV_BYPASS or tier_allows(
+                        self.plan_tier_for(query.get("clerk_id", ["dev_admin"])[0]),
+                        "referrals")):
+                    self.send_json({"error": "Referral contacts are an Ultimate feature.",
+                                    "upgrade_required": "ultimate"}, 402)
+                    return
                 try:
                     conn = db_pool.getconn() if db_pool else None
                     if conn:
@@ -1489,15 +1880,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 10. Launch Week PPP Pricing API
+        elif path == "/api/pricing":
+            # The band is derived server-side, from the request IP and whether that IP is
+            # a hosting/VPN network — never from a country the client sends. The old
+            # /api/pricing/ppp route took `country` straight off the query string, so any
+            # visitor could ask for Indian pricing by typing ?country=IN.
+            #
+            # This still only decides what the page *shows*. The amount actually charged
+            # is resolved by Dodo from the billing country of the payment method, which is
+            # the one part of this a VPN cannot reach. See dodo_payments.py.
+            self.send_json(dodo_payments.pricing_table(self.price_band()))
+            return
+
         elif path == "/api/pricing/ppp":
-            # No GeoIP lookup wired up yet — accepts client-detected signals as query
-            # params (Intl timezone / navigator.language) and defaults to India, since
-            # that's this platform's primary market. See verify_ppp_eligibility().
-            country = query.get("country", ["IN"])[0]
-            tz = query.get("timezone", ["Asia/Kolkata"])[0]
-            lang = query.get("language", ["en-IN"])[0]
-            card_bin_country = query.get("card_bin_country", [None])[0]
-            self.send_json(verify_ppp_eligibility(country, tz, lang, card_bin_country))
+            # Kept for any client still calling it. Same server-derived band, reported in
+            # the older response shape.
+            band = self.price_band()
+            table = dodo_payments.pricing_table(band)
+            plans = {p["tier"]: p["amount"] for p in table["plans"]}
+            self.send_json({
+                "eligible_for_ppp": band == "low",
+                "country": self.client_country() or "",
+                "currency": table["currency"],
+                "pro_monthly": plans.get("pro"),
+                "ultimate_monthly": plans.get("ultimate"),
+                "note": table["note"],
+            })
             return
 
         # 11. Admin: Registered Users List (backs the /admin portal's user table)
@@ -1743,6 +2151,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
             pay = body.get("pay", [0, 1000])
             education_level = (body.get("education") or "").strip().lower() or None
 
+            # --- rebuilt onboarding axes ---------------------------------------------
+            # Validated here, at the trust boundary. `categories` in particular becomes a
+            # SQL LIKE prefix later, so anything not in the tree is dropped rather than
+            # stored and reasoned about downstream.
+            stage = (body.get("stage") or "").strip().lower()
+            if stage not in ("in_college", "professional"):
+                stage = "in_college" if status_val == "Student" else "professional"
+            field_of_study = (body.get("field_of_study") or "").strip()[:120] or None
+            categories = [c for c in (body.get("categories") or [])
+                          if isinstance(c, str) and c in taxonomy.CATEGORY_INDEX]
+            work_auth_raw = body.get("work_auth") or {}
+            work_auth = {}
+            if isinstance(work_auth_raw, dict):
+                for code, statuses in list(work_auth_raw.items())[:40]:
+                    code = str(code).strip().lower()
+                    if code not in taxonomy.COUNTRY_TO_SCOPE:
+                        continue
+                    keep = [s for s in (statuses or [])
+                            if isinstance(s, str) and s in taxonomy.VISA_LABEL]
+                    if keep:
+                        work_auth[code] = keep
+            location_countries = [c for c in (body.get("location_countries") or [])
+                                  if isinstance(c, str)
+                                  and c.lower() in taxonomy.COUNTRY_TO_SCOPE][:40]
+            _valid_emp = {v for v, _l, _g in taxonomy.EMPLOYMENT_TYPES}
+            employment_types = [e for e in (body.get("employment_types") or [])
+                                if isinstance(e, str) and e in _valid_emp]
+            leadership_track = (body.get("leadership_track") or "").strip().lower()
+            if leadership_track not in ("ic", "manager"):
+                leadership_track = None
+            try:
+                grad_month = int(body.get("grad_month") or 0) or None
+                if grad_month is not None and not (1 <= grad_month <= 12):
+                    grad_month = None
+            except (TypeError, ValueError):
+                grad_month = None
+            try:
+                grad_year = int(body.get("grad_year") or 0) or None
+                if grad_year is not None and not (2000 <= grad_year <= 2100):
+                    grad_year = None
+            except (TypeError, ValueError):
+                grad_year = None
+
             try:
                 if db_pool:
                     conn = db_pool.getconn()
@@ -1785,9 +2236,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             INSERT INTO user_preferences (
                                 user_id, status, college, branch, cgpa, exp_min, exp_max,
                                 skills, fields, cities, modes, kinds, pay_min, pay_max,
-                                education_level, onboarding_completed
+                                education_level, stage, field_of_study, grad_month,
+                                grad_year, categories, work_auth, location_countries,
+                                employment_types, leadership_track, onboarding_completed
                             )
-                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -1803,11 +2257,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 education_level = EXCLUDED.education_level,
                                 pay_min = EXCLUDED.pay_min,
                                 pay_max = EXCLUDED.pay_max,
+                                stage = EXCLUDED.stage,
+                                field_of_study = EXCLUDED.field_of_study,
+                                grad_month = EXCLUDED.grad_month,
+                                grad_year = EXCLUDED.grad_year,
+                                categories = EXCLUDED.categories,
+                                work_auth = EXCLUDED.work_auth,
+                                location_countries = EXCLUDED.location_countries,
+                                employment_types = EXCLUDED.employment_types,
+                                leadership_track = EXCLUDED.leadership_track,
                                 onboarding_completed = TRUE;
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
-                             education_level)
+                             education_level, stage, field_of_study, grad_month, grad_year,
+                             categories,
+                             # work_auth is jsonb (a country -> statuses map); the arrays
+                             # beside it are text[] and take bare lists. Same distinction
+                             # as tech_stack vs certifications on the jobs table.
+                             psycopg2.extras.Json(work_auth),
+                             location_countries, employment_types, leadership_track)
                         )
                         conn.commit()
                     db_pool.putconn(conn)
@@ -2106,6 +2575,60 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 log.error(f"Error in /api/admin/risk-action: {e}")
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        # Start a Dodo Payments checkout. The client names a *tier*, never a product id
+        # or an amount — if it could name either, it could name a cheaper one. The price
+        # itself is resolved by Dodo from the billing country of the payment method.
+        elif path == "/api/billing/checkout":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            tier = str(body.get("tier", "")).strip().lower()
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to upgrade."}, 401)
+                return
+            origin = self.headers.get("Origin") or f"https://{self.headers.get('Host', '')}"
+            result = dodo_payments.create_checkout(
+                tier, clerk_id,
+                email=str(body.get("email", ""))[:200],
+                name=str(body.get("name", ""))[:120],
+                return_url=f"{origin}/?upgraded=1",
+                cancel_url=f"{origin}/",
+            )
+            self.send_json(result, 200 if "checkout_url" in result else 400)
+            return
+
+        # The only thing that may change a plan. A client claiming it paid is not payment,
+        # which is why nothing else in this file writes plan_tier.
+        elif path == "/api/webhooks/dodo":
+            evt = verify_dodo_webhook(getattr(self, "_raw_body", b""), self.headers)
+            if evt is None:
+                self.send_json({"error": "Verification failed"}, 400)
+                return
+            change = dodo_payments.plan_change_from_event(evt)
+            if not change:
+                # Acknowledge anything we don't act on, or Dodo retries it for ever.
+                self.send_json({"received": True, "applied": False})
+                return
+            clerk_id, new_tier = change
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    try:
+                        with conn.cursor() as cur:
+                            cur.execute(
+                                "UPDATE users SET plan_tier = %s, is_pro = %s "
+                                "WHERE clerk_id = %s;",
+                                (new_tier, new_tier in ("pro", "ultimate"), clerk_id))
+                            conn.commit()
+                    finally:
+                        db_pool.putconn(conn)
+                log.info(f"Dodo webhook: {clerk_id} -> {new_tier}")
+                self.send_json({"received": True, "applied": True})
+            except Exception as e:
+                log.error(f"Dodo webhook DB write failed: {e}")
+                # 500 so Dodo retries — a dropped upgrade is a customer who paid and got
+                # nothing, which is the one failure here that must not be silent.
+                self.send_json({"error": "could not apply"}, 500)
             return
 
         elif path == "/api/webhooks/clerk":

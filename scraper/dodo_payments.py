@@ -1,0 +1,293 @@
+"""Dodo Payments: checkout, purchasing-power-parity pricing, and the subscription webhook.
+
+Why the price band is advisory and Dodo decides the real one
+------------------------------------------------------------
+The requirement is two price bands — ₹199/₹799 for India and other lower-income markets,
+$19/$79 for the US, EU and other higher-income ones — and for that split to survive people
+trying to evade it. There is no way to make client-side or IP-based detection foolproof: a
+$3 VPN defeats IP geolocation, and a timezone or locale header is whatever the browser
+says it is. Anything decided from the browser is a suggestion.
+
+So the split is enforced where it cannot be spoofed: Dodo's own **localized pricing** with
+`pricing_mode = by_country`, which resolves the charged amount from the billing country of
+the payment method at checkout time. Changing that means actually holding a card issued in
+another country.
+
+What this module does on our side:
+  * Derives a *display* band server-side, from the request IP, never from anything the
+    client sends — and treats a hosting/VPN network as the high band, because a datacentre
+    IP is not evidence of living anywhere. risk_engine already resolves that by reverse
+    DNS on every request, so it costs nothing here.
+  * Never lets the client choose its own price. The checkout session is created
+    server-side, from a tier name; the browser never names an amount or a product id.
+  * Treats the webhook as the only thing that may change `users.plan_tier`. A client
+    saying it paid is not payment.
+
+Configuration (all via environment, nothing committed):
+    DODO_API_KEY            secret key from the Dodo dashboard
+    DODO_ENVIRONMENT        test_mode | live_mode   (default test_mode)
+    DODO_WEBHOOK_KEY        webhook signing secret
+    DODO_PRODUCT_PRO        product id for the Pro plan
+    DODO_PRODUCT_ULTIMATE   product id for the Ultimate plan
+
+Unconfigured, every function here degrades to "payments are not set up" rather than
+raising — a missing key must not take the feed down.
+
+Run `python dodo_payments.py --setup` once after creating the two products to push the
+localized prices and set the pricing mode.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import urllib.error
+import urllib.request
+
+log = logging.getLogger("job_scraper.dodo")
+
+API_KEY = os.getenv("DODO_API_KEY", "")
+ENVIRONMENT = os.getenv("DODO_ENVIRONMENT", "test_mode")
+WEBHOOK_KEY = os.getenv("DODO_WEBHOOK_KEY", "")
+API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
+            else "https://test.dodopayments.com")
+
+PRODUCT_IDS = {
+    "pro": os.getenv("DODO_PRODUCT_PRO", ""),
+    "ultimate": os.getenv("DODO_PRODUCT_ULTIMATE", ""),
+}
+
+# What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
+# list that no gate enforces — dashboard.tier_allows() is the enforcement side.
+PLAN_FEATURES = {
+    "free": ["The first 15 matches, ranked", "Every filter", "Save jobs"],
+    "pro": ["Every matching role, no cap", "Instant Telegram alerts",
+            "Full eligibility filtering"],
+    "ultimate": ["Everything in Pro", "Referral contacts for any role",
+                 "Cold-DM openers written for you"],
+}
+
+# Amounts are in the smallest currency unit, which is what the Dodo API takes: paise for
+# INR, cents for USD.
+PRICE_BANDS = {
+    "low": {
+        "currency": "INR", "symbol": "₹",
+        "pro": 19900,          # ₹199
+        "ultimate": 79900,     # ₹799
+    },
+    "high": {
+        "currency": "USD", "symbol": "$",
+        "pro": 1900,           # $19
+        "ultimate": 7900,      # $79
+    },
+}
+
+# Which countries get the low band. Everything not listed gets the high band, which is the
+# safe default: charging someone too little because we guessed wrong is the expensive
+# mistake, and the country list is short enough to be explicit.
+LOW_BAND_COUNTRIES = {
+    "IN", "PK", "BD", "LK", "NP", "ID", "PH", "VN", "TH", "MY", "MM", "KH",
+    "BR", "AR", "CO", "PE", "CL", "MX", "EC", "BO", "PY", "UY", "VE",
+    "NG", "KE", "GH", "ZA", "EG", "MA", "TZ", "UG", "ET", "DZ", "TN",
+    "TR", "UA", "RS", "RO", "BG", "GE", "AM", "AZ", "KZ", "UZ", "MD",
+    "LK", "MN", "IQ", "JO", "LB", "IR", "BY", "AL", "MK", "BA",
+}
+
+# One localized price per country per plan, so `pricing_mode: by_country` has something to
+# resolve to. Without this Dodo silently falls back to the product's base price, which
+# would charge an Indian customer $19 while our page said ₹199.
+BAND_FOR_COUNTRY = {c: "low" for c in LOW_BAND_COUNTRIES}
+
+
+def is_configured() -> bool:
+    return bool(API_KEY and PRODUCT_IDS["pro"] and PRODUCT_IDS["ultimate"])
+
+
+def _api(method: str, path: str, body: dict | None = None, timeout: int = 20) -> dict:
+    """One thin call. urllib rather than a new dependency, same as the Svix verifier."""
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(
+        f"{API_BASE}{path}", data=data, method=method,
+        headers={"Authorization": f"Bearer {API_KEY}",
+                 "Content-Type": "application/json",
+                 "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        raw = r.read().decode("utf-8", "replace")
+    return json.loads(raw) if raw else {}
+
+
+# ---------------------------------------------------------------------------
+# PRICE BAND
+# ---------------------------------------------------------------------------
+def resolve_price_band(country_code: str | None, is_datacenter: bool = False) -> str:
+    """"low" | "high" from a *server-derived* country. Never pass a client-supplied one.
+
+    A hosting/VPN network resolves to "high": a datacentre IP tells us where a server is,
+    not where a person lives, and treating it as evidence of residence is precisely the
+    hole a VPN is bought to exploit. The customer is not blocked — if they genuinely live
+    in a low-band country, the billing country of their card gives them the low price at
+    Dodo regardless of what this display band said.
+    """
+    if is_datacenter:
+        return "high"
+    cc = (country_code or "").strip().upper()
+    return BAND_FOR_COUNTRY.get(cc, "high")
+
+
+def pricing_table(band: str) -> dict:
+    """What the pricing UI should show. Display only — Dodo charges by billing country."""
+    band = band if band in PRICE_BANDS else "high"
+    b = PRICE_BANDS[band]
+    minor = 100  # both INR and USD have 2 decimal places
+    return {
+        "band": band,
+        "currency": b["currency"],
+        "symbol": b["symbol"],
+        "configured": is_configured(),
+        "plans": [
+            {"tier": "free", "amount": 0, "display": "Free",
+             "features": PLAN_FEATURES["free"]},
+            {"tier": "pro", "amount": b["pro"] // minor,
+             "display": f"{b['symbol']}{b['pro'] // minor}",
+             "features": PLAN_FEATURES["pro"]},
+            {"tier": "ultimate", "amount": b["ultimate"] // minor,
+             "display": f"{b['symbol']}{b['ultimate'] // minor}",
+             "features": PLAN_FEATURES["ultimate"]},
+        ],
+        # Said out loud in the UI rather than hidden, because it is the honest answer to
+        # "why does this say ₹199 when I'm on a VPN in Berlin".
+        "note": "Your final price is set by the billing country of your payment method.",
+    }
+
+
+# ---------------------------------------------------------------------------
+# CHECKOUT
+# ---------------------------------------------------------------------------
+def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
+                    return_url: str = "", cancel_url: str = "") -> dict:
+    """Create a hosted checkout session for one plan. Returns {"checkout_url": ...}.
+
+    The caller passes a *tier name*, never a product id or an amount. That is the whole
+    point: if the browser could name either, it could name a cheaper one.
+    """
+    tier = (tier or "").strip().lower()
+    if tier not in ("pro", "ultimate"):
+        return {"error": "Unknown plan."}
+    if not is_configured():
+        return {"error": "Payments are not configured on this deployment."}
+
+    payload = {
+        "product_cart": [{"product_id": PRODUCT_IDS[tier], "quantity": 1}],
+        # metadata is how the webhook knows which account paid. The email alone is not
+        # enough — a Clerk account can change its primary address.
+        "metadata": {"clerk_id": clerk_id, "tier": tier},
+        "return_url": return_url or "",
+        "feature_flags": {"allow_discount_code": True},
+    }
+    if cancel_url:
+        payload["cancel_url"] = cancel_url
+    if email:
+        payload["customer"] = {"email": email, "name": name or email.split("@")[0]}
+    # Deliberately NOT sending billing_currency. Doing so would let our IP guess override
+    # the billing-country resolution, which is the one part of this that a VPN can't
+    # touch — see the module docstring.
+    try:
+        resp = _api("POST", "/checkouts", payload)
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:400]
+        log.warning(f"Dodo checkout failed ({e.code}): {detail}")
+        return {"error": "Could not start checkout. Please try again."}
+    except Exception as e:
+        log.warning(f"Dodo checkout failed: {e}")
+        return {"error": "Could not start checkout. Please try again."}
+    url = resp.get("checkout_url")
+    if not url:
+        return {"error": "Checkout session did not return a URL."}
+    return {"checkout_url": url, "session_id": resp.get("session_id", "")}
+
+
+# ---------------------------------------------------------------------------
+# WEBHOOK
+# ---------------------------------------------------------------------------
+# Which events mean "this account now has / no longer has" a paid plan. Dodo emits the
+# subscription lifecycle under these types.
+ACTIVATING_EVENTS = {"subscription.active", "subscription.renewed", "subscription.plan_changed"}
+DEACTIVATING_EVENTS = {"subscription.cancelled", "subscription.canceled",
+                       "subscription.expired", "subscription.failed",
+                       "subscription.on_hold"}
+
+
+def plan_change_from_event(event: dict) -> tuple[str, str] | None:
+    """(clerk_id, new_tier) for a subscription event, or None if it isn't one.
+
+    Downgrades resolve to "free". The tier comes from our own metadata rather than from
+    the product name, so renaming a product in the Dodo dashboard cannot silently change
+    who gets what.
+    """
+    if not isinstance(event, dict):
+        return None
+    etype = str(event.get("type") or event.get("event_type") or "").lower()
+    data = event.get("data") or {}
+    if not isinstance(data, dict):
+        return None
+    meta = data.get("metadata") or {}
+    clerk_id = str(meta.get("clerk_id") or "").strip()
+    if not clerk_id:
+        return None
+    if etype in ACTIVATING_EVENTS:
+        tier = str(meta.get("tier") or "pro").strip().lower()
+        return clerk_id, (tier if tier in ("pro", "ultimate") else "pro")
+    if etype in DEACTIVATING_EVENTS:
+        return clerk_id, "free"
+    return None
+
+
+# ---------------------------------------------------------------------------
+# ONE-TIME SETUP
+# ---------------------------------------------------------------------------
+def setup_localized_pricing(dry_run: bool = True) -> int:
+    """Push a localized price per low-band country and set pricing_mode = by_country.
+
+    Run once after creating the two products. Without it, `by_country` has nothing to
+    resolve to and every customer silently pays the product's base price — the exact
+    failure the Dodo docs call out, and the one that would make our page a lie.
+    """
+    if not is_configured():
+        print("DODO_API_KEY / DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE not set.")
+        return 1
+    for tier in ("pro", "ultimate"):
+        pid = PRODUCT_IDS[tier]
+        print(f"\n{tier}  ({pid})")
+        if dry_run:
+            print("  would set pricing_mode=by_country")
+        else:
+            _api("PATCH", f"/products/{pid}", {"pricing_mode": "by_country"})
+            print("  pricing_mode=by_country")
+        amount = PRICE_BANDS["low"][tier]
+        for cc in sorted(LOW_BAND_COUNTRIES):
+            if dry_run:
+                continue
+            try:
+                _api("POST", f"/products/{pid}/localized-prices",
+                     {"currency": "INR", "country_code": cc, "amount": amount})
+            except urllib.error.HTTPError as e:
+                # An existing price for this country is not an error worth stopping for.
+                print(f"  {cc}: {e.code} {e.read().decode('utf-8','replace')[:120]}")
+                continue
+        print(f"  {len(LOW_BAND_COUNTRIES)} localized prices at "
+              f"INR {amount // 100}" + ("  (dry run)" if dry_run else ""))
+    if dry_run:
+        print("\ndry run — pass --apply to write")
+    return 0
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--setup", action="store_true", help="configure localized pricing")
+    ap.add_argument("--apply", action="store_true", help="actually write (default: dry run)")
+    args = ap.parse_args()
+    if args.setup:
+        raise SystemExit(setup_localized_pricing(dry_run=not args.apply))
+    print(json.dumps(pricing_table(resolve_price_band("IN")), indent=2, ensure_ascii=False))
+    print(json.dumps(pricing_table(resolve_price_band("US")), indent=2, ensure_ascii=False))
