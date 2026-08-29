@@ -6,6 +6,10 @@ from sector_adapters import (
     _extend_with_intl as _add_intl,
     _extend_with_supplementary as _add_supp,
 )
+# One copy of the "this word isn't being used as a rank" rule, shared with taxonomy.py's
+# own ladder. Two hand-maintained copies of one rule is exactly how the domain lists in
+# this file and sector_adapters.py silently drifted apart.
+from taxonomy import strip_non_rank_senses
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -381,8 +385,16 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # Check title first for strong signals. EXP_LEVELS is ordered by precedence, so the
     # first hit wins — that's what keeps "Sr. Data Engineer I" senior rather than junior,
     # and "New Grad Software Engineer" out of the generic bucket.
+    #
+    # Matched against the *rank-sense* title: "staff" and "partner" each carry an ordinary
+    # meaning that this ladder must not read as a rank. Measured on the live index, 73
+    # rows were classified lead_exec purely because the title contained "partner" —
+    # "Partner Sales Manager", "Partner Account Manager, DACH", "Cloud Partner Enablement
+    # Lead" — and "Staff Nurse" (a base-grade RN) read as senior. taxonomy.py owns the
+    # rule so the two classifiers cannot disagree about it.
+    rank_title = strip_non_rank_senses(text_title)
     for e_id, pat in EXP_LEVELS.items():
-        if pat.search(text_title):
+        if pat.search(rank_title):
             e_level = e_id
             matched_signals += 1
             break

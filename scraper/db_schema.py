@@ -63,6 +63,30 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scope VARCHAR(24);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS work_arrangement VARCHAR(16);
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_supported BOOLEAN;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS relocation_supported BOOLEAN;
+-- The nested job-category path from taxonomy.py ("engineering/software/backend").
+-- `industry_domain` stays: 18 coarse buckets is the right granularity for a Field chip
+-- and the whole index is already tagged with it. This is the finer axis the onboarding
+-- card cascade and the feed's category filter run on, stored as a path so a parent filter
+-- is a prefix match and therefore reaches every child for free.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS category_path TEXT;
+-- The employer's own seniority word ("vp", "associate", "principal"), kept alongside the
+-- normalised role_type. Careers portals filter on these and they do not agree with each
+-- other: a bank VP and a tech VP are years apart. Storing both means the normalised
+-- ladder can drive matching while the original word stays available.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS seniority_label VARCHAR(24);
+-- 'ic' | 'manager' | NULL. Orthogonal to role_type on purpose: a Staff Engineer and an
+-- Engineering Manager sit at the same rung and are completely different jobs.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS leadership VARCHAR(12);
+-- 'startup' | 'midsize' | 'mnc' | 'unspecified'.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS org_type VARCHAR(16);
+-- Came from a student / early-careers board (higher.gs.com/campus and friends) rather
+-- than the employer's main search. These are the roles this platform's core audience
+-- wants and the main board frequently does not list them at all.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_campus BOOLEAN DEFAULT FALSE;
+-- Every graduation cohort the posting names. `grad_year` (a single int) predates this and
+-- stays as the first one; postings routinely say "2026/2027 batch" and matching a
+-- student's own cohort exactly is the strongest relevance signal they have.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_years INTEGER[];
 """
 
 JOBS_INDEXES_SQL = """
@@ -76,6 +100,12 @@ CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
 CREATE INDEX IF NOT EXISTS idx_jobs_work_arrangement ON jobs (work_arrangement);
 CREATE INDEX IF NOT EXISTS idx_jobs_visa ON jobs (visa_supported);
+-- text_pattern_ops, not the default: the category filter is a prefix match
+-- (category_path LIKE 'engineering/%') and the default collation's opclass cannot serve
+-- a LIKE prefix scan. Without this the filter degrades to a seq scan over the whole index.
+CREATE INDEX IF NOT EXISTS idx_jobs_category_path ON jobs (category_path text_pattern_ops);
+CREATE INDEX IF NOT EXISTS idx_jobs_org_type ON jobs (org_type);
+CREATE INDEX IF NOT EXISTS idx_jobs_campus ON jobs (is_campus) WHERE is_campus;
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

@@ -61,7 +61,9 @@ UPDATE_SQL = """
         role_type = %s, industry_domain = %s, yoe_min = %s, grad_year = %s,
         tech_stack = %s, education_req = %s, clearance_req = %s,
         employment_type = %s, certifications = %s, location_scope = %s,
-        work_arrangement = %s, visa_supported = %s, relocation_supported = %s
+        work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
+        category_path = %s, seniority_label = %s, leadership = %s,
+        org_type = %s, is_campus = %s, grad_years = %s
     WHERE id = %s
 """
 
@@ -109,7 +111,13 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 posting.employment_type,
                 psycopg2.extras.Json(posting.certifications or []),
                 posting.location_scope, posting.work_arrangement,
-                posting.visa_supported, posting.relocation_supported, job_id))
+                posting.visa_supported, posting.relocation_supported,
+                # taxonomy.py axes. A fetched description is exactly what these need:
+                # category_path and leadership both fall back to it when the title is
+                # silent, which is the whole reason this backfill exists.
+                posting.category_path or None, posting.seniority_label or None,
+                posting.leadership or None, posting.org_type or None,
+                bool(posting.is_campus), list(posting.grad_years or []), job_id))
 
         results = await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
         errs = [r for r in results if isinstance(r, Exception)]

@@ -1,0 +1,1597 @@
+"""The job-category, seniority, geography and education vocabulary — one source of truth
+for onboarding (what the user picks), ingestion (what a posting is tagged as) and the feed
+(what gets filtered and scored).
+
+Why this exists as its own module
+---------------------------------
+`industry_domain` has 18 buckets. That is the right granularity for a coarse "Field" chip
+and it is what the whole index is already tagged with, so it stays. But it cannot express
+what job seekers actually search on: Anthropic has ~10 distinct teams under "AI", JPMC ~10
+under "finance", Narayana Health ~20 clinical departments, Rockstar ~10 game teams. A
+single flat list of 18 either buries all of that under "tech"/"life_sciences", or explodes
+into 300 sibling chips nobody can scan.
+
+So this file holds a *tree*. The UI walks it one level at a time (progressive disclosure);
+ingestion stores the deepest node a posting matches as `jobs.category_path`
+("engineering/software/backend"); the feed filters on a path prefix, which means picking a
+parent transparently includes every child — and, deliberately, also includes roles that
+only matched the parent itself. Those are the misc roles no subcategory names, and
+dropping them would silently hide real jobs (the failure this codebase keeps re-learning).
+
+Three naming traps this taxonomy is built to survive, all of them real:
+  * "IT & Support" is not "Customer Support". Different tree, different people.
+  * "Solution Architect" has no "software" in its name and is a software role.
+  * "Security Guard" is not cybersecurity.
+Longest-phrase-wins matching (see `_phrase_hits`) is what resolves all three: the longer,
+more specific phrase consumes the tokens before the shorter ambiguous one can match.
+
+Matching is n-gram lookup against a dict, not a big alternation regex. With ~1,800
+keywords a single compiled alternation is measurably slow on a 12KB description and gives
+no longest-match guarantee; a dict of phrases keyed by their token join is O(tokens x 4)
+and picks the longest match at each position for free.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Iterable
+
+# ---------------------------------------------------------------------------
+# CATEGORY TREE
+# ---------------------------------------------------------------------------
+# Node form: (id, "Display Name", "kw|kw|kw", [children])
+#
+# Keywords are lowercase phrases, matched on whole-token boundaries. Put the *specific*
+# phrase on the specific node ("security guard" on trades) and the general one on the
+# general node ("security" on cyber) — longest-match-wins does the disambiguation, so you
+# never need a negative lookahead.
+#
+# A parent's own keywords are for roles that genuinely belong to it but to no child
+# ("engineer" alone, "medical", "operations"). Those postings get stored at the parent
+# path, which is exactly what makes "show me the parent's misc roles too" possible.
+
+_T = [
+ ("engineering", "Engineering & Technology",
+  "engineer|engineering|technologist|technical|technology",
+  [
+   ("software", "Software Engineering",
+    "software|software engineer|sde|swe|developer|programmer|software development|"
+    "application developer|solution architect|solutions architect|software architect|"
+    "technical architect|principal architect|coding|programming",
+    [
+     ("backend", "Backend", "backend|back end|back-end|server side|api engineer|"
+      "microservices|distributed systems|golang developer|node developer", []),
+     ("frontend", "Frontend", "frontend|front end|front-end|ui engineer|ui developer|"
+      "react developer|angular developer|vue developer|web developer|javascript developer", []),
+     ("fullstack", "Full Stack", "full stack|fullstack|full-stack|mern|mean stack", []),
+     ("mobile", "Mobile", "mobile|android|ios|swift developer|kotlin developer|"
+      "react native|flutter|mobile app", []),
+     ("systems", "Systems & Low Level", "systems engineer|systems software|kernel|"
+      "compiler|operating system|low level|firmware engineer|c++ developer|rust developer|"
+      "performance engineer", []),
+     ("platform", "Platform & Developer Tools", "platform engineer|developer platform|"
+      "developer tools|internal tools|build engineer|developer productivity|"
+      "developer experience", []),
+     ("qa", "QA & Test Engineering", "qa engineer|quality engineer|sdet|test engineer|"
+      "automation tester|software tester|test automation|quality assurance engineer", []),
+     ("solutions", "Solutions & Sales Engineering", "sales engineer|solutions engineer|"
+      "presales|pre-sales|implementation engineer|integration engineer|"
+      "customer engineer|forward deployed|deployment strategist|deployment engineer", []),
+     ("devrel", "Developer Relations", "developer relations|developer advocate|devrel|"
+      "developer evangelist|community engineer", []),
+     ("blockchain", "Blockchain & Web3", "blockchain|web3|solidity|smart contract|"
+      "crypto engineer|defi engineer", []),
+    ]),
+   ("infra", "Infrastructure & Cloud",
+    "infrastructure|infra engineer",
+    [
+     ("devops", "DevOps & SRE", "devops|site reliability|sre|reliability engineer|"
+      "release engineer|ci/cd|cicd", []),
+     ("cloud", "Cloud Engineering", "cloud engineer|cloud architect|aws engineer|"
+      "azure engineer|gcp engineer|cloud infrastructure|kubernetes engineer", []),
+     ("network", "Networking", "network engineer|network architect|noc engineer|"
+      "networking|routing and switching|ccna|ccnp|sdn", []),
+     ("datacenter", "Datacenter & Field Engineering", "datacenter|data centre|data center|"
+      "field engineer|field service engineer|deployment engineer|"
+      "critical facilities|colocation", []),
+     ("dba", "Database Administration", "database administrator|dba|database engineer|"
+      "oracle dba|postgres administrator", []),
+     ("storage", "Storage & Virtualisation", "storage engineer|san engineer|"
+      "virtualization engineer|virtualisation engineer|vmware", []),
+    ]),
+   ("security", "Cybersecurity",
+    "security|cybersecurity|cyber security|infosec|information security",
+    [
+     ("appsec", "Application Security", "application security|appsec|product security|"
+      "secure code|devsecops", []),
+     ("secops", "Security Operations & Detection", "security operations|soc analyst|"
+      "security analyst|threat detection|incident response|threat hunting|siem|"
+      "detection engineer|blue team", []),
+     ("offensive", "Offensive Security", "penetration tester|pentester|red team|"
+      "offensive security|ethical hacker|vulnerability research|exploit development|"
+      "bug bounty", []),
+     ("secarch", "Security Engineering & Architecture", "security engineer|"
+      "security architect|iam engineer|identity and access|zero trust|"
+      "cloud security|network security", []),
+     ("crypto", "Cryptography", "cryptography|cryptographer|cryptographic engineer|"
+      "pki engineer|applied cryptography", []),
+     ("secgrc", "Security GRC", "security compliance|iso 27001|soc 2|security governance|"
+      "security risk", []),
+    ]),
+   ("hardware", "Hardware Engineering",
+    "hardware|hardware engineer|electronics|electrical engineer",
+    [
+     ("silicon", "Silicon, ASIC & VLSI", "asic|vlsi|rtl design|physical design|"
+      "design verification|dv engineer|soc design|chip design|silicon engineer|"
+      "silicon design|silicon design engineer|semiconductor|dft engineer|synthesis|"
+      "timing closure|analog design|analog designer|analog ic|mixed signal|"
+      "layout engineer|layout designer|layout design|ic designer|ic design|"
+      "circuit design|circuit designer|rfic|fpga|verilog|vhdl|systemverilog|"
+      "wafer|fab engineer|process integration|tapeout|standard cell", []),
+     ("compute", "GPU & Compute Architecture", "gpu architect|compute architecture|"
+      "cpu architect|accelerator|hpc engineer|cuda engineer|kernel engineer|"
+      "computer architecture|performance architect", []),
+     ("pcb", "PCB & Board Design", "pcb|board design|schematic|altium|hardware layout|"
+      "power electronics|signal integrity", []),
+     ("embedded", "Embedded & Firmware", "embedded|firmware|rtos|microcontroller|"
+      "bare metal|device driver|bsp engineer|iot engineer|embedded linux", []),
+     ("rf", "RF & Wireless", "rf engineer|radio frequency|wireless engineer|antenna|"
+      "5g engineer|baseband|microwave engineer", []),
+     ("hwtest", "Test & Validation", "hardware test|validation engineer|"
+      "product validation|reliability engineering hardware|ate engineer|"
+      "characterization engineer", []),
+     ("quantum", "Quantum Engineering", "quantum|qubit|quantum computing|"
+      "quantum engineer|cryogenic", []),
+     ("robotics", "Robotics & Mechatronics", "robotics|robotics engineer|mechatronics|"
+      "motion control|autonomous systems|controls engineer", []),
+    ]),
+   ("core_eng", "Mechanical, Civil & Process Engineering",
+    "design engineer|design engineering|product design engineer|"
+    "systems design engineer|design and analysis engineer|design validation",
+    [
+     ("mechanical", "Mechanical", "mechanical engineer|mechanical design|cad engineer|"
+      "solidworks|thermal engineer|hvac engineer|tooling engineer|cae|fea engineer", []),
+     ("civil", "Civil & Structural", "civil engineer|structural engineer|"
+      "construction engineer|site engineer|geotechnical|surveyor|quantity surveyor|"
+      "bridge engineer|highway engineer", []),
+     ("chemical", "Chemical & Process", "chemical engineer|process engineer|"
+      "petrochemical|refinery|polymer engineer|process safety", []),
+     ("aerospace", "Aerospace & Defence Engineering", "aerospace|aeronautical|avionics|"
+      "flight software|propulsion|spacecraft|satellite engineer|aerodynamics", []),
+     ("automotive", "Automotive", "automotive engineer|vehicle engineer|powertrain|"
+      "adas|autonomous driving|battery engineer|ev engineer|nvh", []),
+     ("industrial", "Industrial & Manufacturing Engineering", "industrial engineer|"
+      "manufacturing engineer|production engineer|process improvement engineer|"
+      "lean engineer|tool and die", []),
+     ("energy", "Energy & Power", "power engineer|energy engineer|renewable energy|"
+      "solar engineer|wind engineer|nuclear engineer|grid engineer|substation|"
+      "transmission engineer|oil and gas", []),
+     ("marine_eng", "Marine & Naval Engineering", "marine engineer|naval architect|"
+      "shipbuilding|offshore engineer|subsea", []),
+     ("biomedical_eng", "Biomedical Engineering", "biomedical engineer|"
+      "medical device engineer|clinical engineer|bioengineering", []),
+    ]),
+   ("it_support", "IT & Technical Support",
+    "it support|information technology|it engineer|it specialist|it analyst|"
+    "service desk|help desk|helpdesk|desktop support|it operations|"
+    "technical support engineer|end user computing",
+    [
+     ("sysadmin", "Systems Administration", "system administrator|sysadmin|"
+      "windows administrator|linux administrator|server administrator|"
+      "active directory", []),
+     ("enterprise_apps", "Enterprise Applications", "sap consultant|salesforce administrator|"
+      "salesforce developer|erp consultant|workday consultant|servicenow|"
+      "oracle consultant|dynamics 365|sharepoint", []),
+     ("itsm", "IT Service Management", "itsm|itil|change management it|"
+      "problem management|it asset management|configuration management", []),
+    ]),
+  ]),
+
+ ("data_ai", "Data, AI & Research",
+  "",
+  [
+   ("ai_ml", "AI & Machine Learning",
+   "machine learning|artificial intelligence|ai|ai engineer|ai developer|ai researcher|"
+   "ai scientist|ai builder|ml engineer|deep learning|neural network|foundation model",
+    [
+     ("mle", "ML Engineering", "machine learning engineer|ml engineer|mlops|"
+      "ml infrastructure|ml platform|model deployment|feature store", []),
+     ("applied_science", "Applied Science", "applied scientist|research scientist ai|"
+      "machine learning scientist|decision scientist", []),
+     ("nlp", "NLP & Large Language Models", "nlp|natural language processing|"
+      "large language model|llm engineer|llm|prompt engineer|conversational ai|"
+      "speech recognition|generative ai", []),
+     ("cv", "Computer Vision", "computer vision|image processing|perception|perception engineer|"
+      "visual recognition|slam", []),
+     ("ai_safety", "AI Safety & Alignment", "ai safety|alignment researcher|"
+      "responsible ai|ai policy|model evaluation|red teaming ai|interpretability", []),
+     ("ai_infra", "AI Infrastructure & GPU Compute", "ml systems|training infrastructure|"
+      "inference engineer|gpu cluster|distributed training|model serving|"
+      "triton|tensorrt", []),
+     ("rl", "Reinforcement Learning & Robotics Learning",
+      "reinforcement learning|rlhf|imitation learning|control policy", []),
+    ]),
+   ("data", "Data",
+    "data|data professional",
+    [
+     ("data_eng", "Data Engineering", "data engineer|etl developer|elt|data pipeline|"
+      "big data engineer|spark engineer|databricks|snowflake engineer|"
+      "streaming engineer|kafka engineer", []),
+     ("data_sci", "Data Science", "data scientist|data science|statistical modeling|"
+      "predictive modeling|experimentation scientist", []),
+     ("analytics", "Analytics & Business Intelligence", "data analyst|business analyst data|"
+      "business intelligence|bi developer|bi analyst|tableau developer|power bi developer|"
+      "looker|analytics engineer|reporting analyst|insights analyst|"
+      "marketing analyst|product analyst", []),
+     ("data_gov", "Data Governance & Quality", "data governance|data steward|"
+      "data quality|master data management|data catalog|metadata management", []),
+     ("data_arch", "Data Architecture", "data architect|data modeler|data modelling|"
+      "warehouse architect|lakehouse", []),
+    ]),
+   ("research", "Research & Science",
+    "research|researcher|scientist|r&d",
+    [
+     ("research_sci", "Research Scientist", "research scientist|senior researcher|"
+      "principal researcher|research fellow", []),
+     ("postdoc", "Postdoc & Academic Research", "postdoc|post-doctoral|post doctoral|"
+      "phd position|doctoral researcher|research associate|research assistant", []),
+     ("research_eng", "Research Engineering", "research engineer|research software engineer|"
+      "prototype engineer", []),
+     ("physical_sci", "Physical Sciences", "physicist|chemist|materials scientist|"
+      "computational chemistry|photonics|optics engineer|astronomy", []),
+    ]),
+  ]),
+
+ ("design", "Design & Creative",
+  "design|designer|creative",
+  [
+   ("product_design", "Product Design",
+    "product designer|ux|ui/ux|user experience|user interface",
+    [
+     ("ux_design", "UX & Interaction Design", "ux designer|interaction designer|"
+      "experience designer|service designer|information architecture", []),
+     ("ui_design", "UI & Visual Product Design", "ui designer|visual designer|"
+      "digital designer|web designer", []),
+     ("ux_research", "UX Research", "ux researcher|user researcher|design researcher|"
+      "usability", []),
+     # NOT "design engineer" / bare "designer". Measured against the live index, 279 rows
+     # landed here on "design engineer" alone and essentially all of them were hardware or
+     # mechanical: "Silicon Design Engineer", "Principal Design Engineer (Layout Design)",
+     # "Mechanical Control Systems Design Engineer". In job titles "design engineer" means
+     # a physical-product engineer far more often than a UX one, so it belongs to
+     # core_eng, and the specific silicon phrasings below outrank it there.
+     ("design_systems", "Design Systems", "design systems|design technologist", []),
+    ]),
+   ("graphic", "Graphic & Brand Design",
+    "graphic designer|graphic design|brand designer|visual identity|"
+    "illustrator|illustration|packaging design|print design|layout artist|"
+    "presentation designer",
+    []),
+   ("motion_video", "Video, Motion & Post Production",
+    "video editor|video editing|motion graphics|motion designer|post production|"
+    "post-production|vfx|visual effects|compositor|colorist|color grading|"
+    "animator|animation|3d artist|cgi|storyboard|videographer|cinematographer|"
+    "camera operator",
+    []),
+   ("industrial_design", "Industrial & Physical Design",
+    "industrial designer|product design engineer|cmf designer|"
+    "furniture designer|fashion designer|textile designer|apparel design|"
+    "interior designer|architect|architecture designer|space planner|jewellery design",
+    []),
+   ("writing", "Writing & Content",
+    "writer|copywriter|copywriting|content writer|content designer|ux writer|"
+    "technical writer|technical writing|documentation|editor|editorial|"
+    "scriptwriter|content strategist|proofreader",
+    []),
+   ("audio", "Audio & Sound",
+    "sound designer|audio engineer|sound engineer|music producer|audio producer|"
+    "foley|mixing engineer|mastering engineer|voice over",
+    []),
+  ]),
+
+ ("product", "Product & Program",
+  "",
+  [
+   ("pm", "Product Management", "product manager|product management|"
+    "associate product manager|apm|group product manager|"
+    "principal product manager|head of product|product owner|"
+    "technical product manager", []),
+   ("tpm", "Technical Program Management", "technical program manager|tpm|"
+    "engineering program manager|technical project manager", []),
+   ("program", "Program & Project Management", "program manager|project manager|"
+    "delivery manager|scrum master|agile coach|pmo|project coordinator|"
+    "project lead|release manager", []),
+   ("product_ops", "Product Operations", "product operations|product ops|"
+    "product analyst ops", []),
+   ("pmm", "Product Marketing", "product marketing|product marketing manager|pmm|"
+    "go to market manager|competitive intelligence", []),
+   ("biz_analysis", "Business Analysis", "business analyst|systems analyst|"
+    "functional consultant|requirements analyst|process analyst", []),
+  ]),
+
+ ("finance", "Finance & Accounting",
+  "finance|financial|banking",
+  [
+   ("ib", "Investment Banking & Advisory", "investment banking|m&a|mergers and acquisitions|"
+    "capital markets|debt capital markets|equity capital markets|"
+    "corporate banking|leveraged finance|restructuring|advisory banking", []),
+   ("markets", "Markets, Trading & Quant", "trader|trading|quantitative analyst|"
+    "quantitative researcher|quant|quantitative developer|"
+    "algorithmic trading|market maker|derivatives|structuring|"
+    "sales and trading|execution trader|fixed income|commodities trading", []),
+   ("research_fin", "Equity & Investment Research", "equity research|"
+    "investment research|credit research|buy side analyst|sell side analyst|"
+    "research analyst finance", []),
+   ("am", "Asset & Wealth Management", "asset management|wealth management|"
+    "portfolio manager|fund manager|investment analyst|relationship manager wealth|"
+    "private banking|financial advisor|financial planner", []),
+   ("pe_vc", "Private Equity & Venture Capital", "private equity|venture capital|"
+    "growth equity|investment associate|deal team|portfolio operations|"
+    "fund accounting|limited partner", []),
+   ("corpfin", "Corporate Finance & FP&A", "fp&a|financial planning and analysis|"
+    "corporate finance|finance business partner|financial analyst|budgeting analyst|"
+    "commercial finance|business finance", []),
+   ("accounting", "Accounting & Audit", "accountant|accounting|bookkeeper|"
+    "chartered accountant|cpa|general ledger|accounts payable|accounts receivable|"
+    "financial reporting|statutory audit|external audit|internal audit|auditor|"
+    "record to report|controller|financial controller", []),
+   ("tax", "Tax", "tax analyst|tax manager|taxation|transfer pricing|indirect tax|"
+    "direct tax|gst|vat|tax consultant|tax associate", []),
+   ("treasury", "Treasury & Capital", "treasury|cash management|liquidity management|"
+    "fx trader corporate|capital planning", []),
+   ("credit_risk", "Credit, Risk & Underwriting", "credit analyst|credit risk|"
+    "underwriter|underwriting|loan officer|collections analyst|"
+    "market risk|counterparty risk|model risk|risk analyst|risk manager", []),
+   ("insurance", "Insurance & Actuarial", "actuary|actuarial|insurance analyst|"
+    "claims adjuster|claims manager|reinsurance|policy administration|"
+    "insurance underwriter", []),
+   ("fin_ops", "Banking & Finance Operations", "banking operations|trade settlement|order to cash|procure to pay|o2c|p2p process|"
+    "reconciliation analyst|clearing operations|custody operations|"
+    "payments operations|kyc analyst|aml analyst|fund administration|"
+    "middle office|back office", []),
+   ("fintech", "Fintech & Payments", "payments product|fintech|merchant operations|"
+    "card operations|lending operations|chargeback", []),
+  ]),
+
+ ("business", "Business, Sales & Marketing",
+  "business",
+  [
+   ("sales", "Sales",
+    "sales|selling|revenue",
+    [
+     ("ae", "Account Executive & Field Sales", "account executive|enterprise sales|"
+      "field sales|territory manager|regional sales manager|"
+      "key account manager|strategic account", []),
+     ("sdr", "SDR / BDR & Inside Sales", "sales development representative|sdr|bdr|"
+      "business development representative|inside sales|lead generation|"
+      "demand generation rep|telecaller|telesales", []),
+     ("retail_sales", "Retail & Counter Sales", "retail sales|sales associate|"
+      "showroom sales|counter sales|store sales|sales executive retail", []),
+     ("channel", "Channel & Partnerships", "channel sales|partner manager|"
+      "partnerships|alliance manager|distributor management|reseller", []),
+     ("sales_ops", "Sales Operations & Enablement", "sales operations|sales ops|"
+      "revenue operations|revops|sales enablement|deal desk|"
+      "sales compensation", []),
+    ]),
+   ("marketing", "Marketing",
+    "marketing|marketer|advertising|brand",
+    [
+     ("growth", "Growth Marketing", "growth marketing|growth manager|"
+      "user acquisition|retention marketing|lifecycle marketing|crm marketing|"
+      "email marketing|conversion rate optimization", []),
+     ("performance", "Performance & Paid Media", "performance marketing|paid media|"
+      "paid search|ppc|sem|media buyer|google ads|meta ads|programmatic|"
+      "campaign manager", []),
+     ("seo_content", "SEO & Content Marketing", "seo|search engine optimization|"
+      "content marketing|content marketer|blog manager|link building", []),
+     ("brand_mktg", "Brand & Communications Marketing", "brand manager|brand marketing|"
+      "creative strategist|marketing communications|campaign strategist", []),
+     ("social", "Social Media & Influencer", "social media|community manager|"
+      "influencer marketing|social media manager|creator partnerships", []),
+     ("field_mktg", "Field & Event Marketing", "field marketing|event marketing|"
+      "trade show|conference marketing|webinar", []),
+    ]),
+   ("bd_strategy", "Business Development & Strategy",
+    "business development|corporate development|strategy|strategic|"
+    "chief of staff|founder's office|founders office|founder's associate|founders associate|gtm strategy|"
+    "commercial strategy|corporate strategy|market entry",
+    []),
+   ("consulting", "Consulting",
+    "consultant|consulting|advisory|management consulting|strategy consulting|"
+    "technology consulting|implementation consultant|transformation consultant|"
+    "engagement manager",
+    []),
+   ("customer", "Customer Success & Support",
+    "customer",
+    [
+     ("cs", "Customer Success & Account Management", "customer success|"
+      "customer success manager|csm|account manager|client servicing|"
+      "client partner|renewals manager|onboarding manager", []),
+     ("support", "Customer Support & Service", "customer support|customer service|"
+      "customer care|support specialist|support associate|contact center|"
+      "call center|call centre|voice process|non voice process|"
+      "chat support|customer experience|technical support associate|"
+      "customer relations|bpo", []),
+    ]),
+   ("comms", "Communications & PR",
+    "public relations|corporate communications|corporate communication|communications|communications manager|communications lead|"
+    "internal communications|media relations|investor relations|"
+    "press officer|publicist|spokesperson|corporate affairs",
+    []),
+  ]),
+
+ ("operations", "Operations & Supply Chain",
+  "operations|operational|ops",
+  [
+   ("supply_chain", "Supply Chain & Logistics",
+    "supply chain|logistics|transportation|shipping|freight",
+    [
+     ("warehouse", "Warehouse & Fulfilment", "warehouse|fulfilment|fulfillment|"
+      "picker|packer|inventory associate|material handler|stock associate|"
+      "warehouse supervisor|distribution centre|distribution center", []),
+     ("freight", "Freight, Air & Ocean", "air freight|ocean freight|freight forwarder|"
+      "customs broker|customs clearance|import export|cargo|"
+      "shipping coordinator|linehaul", []),
+     ("lastmile", "Last Mile & Delivery", "delivery associate|delivery executive|"
+      "delivery partner|last mile|courier|rider|dispatch coordinator|"
+      "fleet manager|route planner", []),
+     ("planning", "Planning & Inventory", "demand planner|supply planner|"
+      "inventory planner|production planner|s&op|materials planner|"
+      "inventory analyst|forecasting analyst", []),
+     ("procurement", "Procurement & Sourcing", "procurement|sourcing manager|"
+      "purchasing|buyer|category manager|vendor manager|supplier quality|"
+      "contract manager procurement|strategic sourcing", []),
+    ]),
+   ("manufacturing", "Manufacturing & Quality",
+    "manufacturing|production|factory|plant|shop floor|assembly",
+    [
+     ("prod_ops", "Production Operations", "production operator|machine operator|"
+      "production supervisor|plant manager|shift incharge|line leader|"
+      "assembly technician", []),
+     ("quality", "Quality Assurance & Control", "quality control|quality assurance|"
+      "qa/qc|quality inspector|quality engineer manufacturing|"
+      "six sigma|quality manager|calibration|metrology|"
+      "supplier audit|gmp|iso 9001", []),
+     ("ehs", "EHS & Safety", "ehs|health and safety|safety officer|"
+      "environmental health|hse|industrial safety|fire safety", []),
+     ("maintenance", "Maintenance & Reliability", "maintenance technician|"
+      "maintenance engineer|preventive maintenance|plant maintenance|"
+      "reliability technician|breakdown maintenance", []),
+    ]),
+   ("bizops", "Business Operations",
+    "business operations|bizops|strategy and operations|operations analyst|"
+    "operations manager|city operations|market operations|"
+    "process excellence|operational excellence|central operations",
+    []),
+   ("facilities", "Facilities & Real Estate",
+    "facilities|facility manager|workplace|real estate|property manager|"
+    "leasing|space management|building operations|janitorial supervisor|"
+    "campus services|soft services",
+    []),
+   ("admin", "Administration & Office",
+    "administrative assistant|executive assistant|office administrator|"
+    "office manager|receptionist|front desk|data entry|back office executive|"
+    "secretary|personal assistant|clerk|office coordinator",
+    []),
+   ("maritime_aviation", "Maritime & Aviation Operations",
+    "",
+    [
+     ("seafarer", "Seafaring & Ship Crew", "seafarer|able seaman|deck officer|"
+      "chief officer|second officer|ship captain|master mariner|"
+      "chief engineer ship|marine crew|bosun|oiler|"
+      "ship steward|offshore crew|dredging", []),
+     ("aviation_crew", "Flight & Cabin Crew", "pilot|first officer|cabin crew|"
+      "flight attendant|air hostess|flight steward|aircrew", []),
+     ("ground_ops", "Airport & Ground Operations", "ground staff|ground handling|"
+      "ramp agent|airport operations|baggage handler|"
+      "load controller|air traffic|flight dispatcher", []),
+     ("aircraft_maint", "Aircraft Maintenance", "aircraft maintenance|ame|"
+      "licensed aircraft engineer|line maintenance|aircraft technician|"
+      "avionics technician|avionic technician|avionics|aircraft structures", []),
+    ]),
+  ]),
+
+ ("healthcare", "Healthcare & Life Sciences",
+  "healthcare|health care|hospital|clinic|medical|clinical|patient",
+  [
+   ("physician", "Physicians & Clinical Specialties",
+    "physician|doctor|consultant physician|resident doctor|medical officer|"
+    "registrar|surgeon|surgery",
+    [
+     ("cardio", "Cardiology", "cardiology|cardiologist|cardiac surgeon|"
+      "cardiothoracic|interventional cardiology|electrophysiology", []),
+     ("neuro", "Neurology & Neurosurgery", "neurology|neurologist|neurosurgeon|"
+      "neurosurgery|neurophysiology", []),
+     ("onco", "Oncology", "oncology|oncologist|radiation oncology|medical oncology|"
+      "surgical oncology|haemato oncology|hematology oncology", []),
+     ("derm", "Dermatology", "dermatology|dermatologist|cosmetology|"
+      "aesthetic medicine|trichology", []),
+     ("obgyn", "Obstetrics & Gynaecology", "gynaecology|gynecology|gynaecologist|"
+      "gynecologist|obstetrics|obstetrician|maternity consultant|fertility specialist|"
+      "ivf consultant", []),
+     ("paeds", "Paediatrics & Neonatology", "paediatrics|pediatrics|paediatrician|"
+      "pediatrician|neonatology|neonatal|child specialist", []),
+     ("ortho", "Orthopaedics", "orthopaedic|orthopedic|orthopaedics|orthopedics|"
+      "joint replacement|spine surgeon|sports medicine surgeon", []),
+     ("psych", "Psychiatry & Mental Health", "psychiatry|psychiatrist|psychologist|"
+      "clinical psychology|counsellor|counselor|mental health|therapist mental", []),
+     ("radiology", "Radiology & Imaging", "radiology|radiologist|"
+      "interventional radiology|nuclear medicine|sonologist", []),
+     ("anaesthesia", "Anaesthesia & Critical Care", "anaesthesia|anesthesia|"
+      "anaesthesiologist|anesthesiologist|intensivist|critical care physician", []),
+     ("emergency_med", "Emergency Medicine", "emergency medicine|emergency physician|"
+      "casualty medical officer|trauma surgeon|accident and emergency", []),
+     ("general_med", "General & Internal Medicine", "general medicine|"
+      "internal medicine|family physician|general practitioner|"
+      "physician assistant|gastroenterology|nephrology|pulmonology|"
+      "endocrinology|rheumatology|urology|ent specialist|ophthalmology|"
+      "ophthalmologist", []),
+     ("dental", "Dentistry", "dentist|dental surgeon|dental|orthodontist|"
+      "endodontist|periodontist|dental hygienist", []),
+    ]),
+   ("nursing", "Nursing & Patient Care",
+    "nurse|nursing|staff nurse|registered nurse|rn|gnm|anm|nursing officer|"
+    "ward incharge|nurse practitioner|midwife|midwifery|"
+    "patient care|caregiver|care assistant|home health aide|"
+    "operation theatre|ot technician|icu nurse|critical care nurse|"
+    "nursing superintendent",
+    []),
+   ("allied_health", "Allied Health & Therapy",
+    "physiotherapy|physiotherapist|occupational therapy|occupational therapist|"
+    "speech therapy|speech language pathologist|audiologist|"
+    "radiographer|radiology technician|imaging technician|mri technician|"
+    "ct technician|lab technician|laboratory technician|"
+    "medical laboratory technologist|phlebotomist|dietitian|nutritionist|"
+    "optometrist|prosthetist|respiratory therapist|dialysis technician|"
+    "perfusionist|rehabilitation",
+    []),
+   ("emergency", "Emergency & Paramedical",
+    "paramedic|emt|emergency medical technician|ambulance|first responder|"
+    "emergency response|trauma technician",
+    []),
+   ("pharma", "Pharmacy & Pharmaceuticals",
+    "pharmacist|pharmacy|pharmaceutical",
+    [
+     ("clinical_research", "Clinical Research & Trials", "clinical research|"
+      "clinical trial|clinical research associate|cra|clinical data manager|"
+      "site coordinator|principal investigator|clinical operations", []),
+     ("reg_affairs", "Regulatory Affairs", "regulatory affairs|drug regulatory|"
+      "dossier|cmc regulatory|fda submission|regulatory writer", []),
+     ("pv", "Pharmacovigilance & Drug Safety", "pharmacovigilance|drug safety|"
+      "adverse event|signal detection safety|aggregate reporting", []),
+     ("medical_affairs", "Medical Affairs & MSL", "medical affairs|"
+      "medical science liaison|msl|medical writer|medical advisor|"
+      "medical information", []),
+     ("formulation", "Formulation & Drug Development", "formulation|"
+      "drug discovery|medicinal chemistry|analytical development|"
+      "process chemistry|api manufacturing|adl|qc chemist", []),
+    ]),
+   ("biotech", "Biotech & Life Science R&D",
+    "biotech|biotechnology|life sciences|molecular biology|microbiology|"
+    "bioinformatics|genomics|computational biology|cell culture|"
+    "immunology|biochemistry|biostatistics|assay development|"
+    "protein engineering|crispr|sequencing|biomanufacturing|"
+    "laboratory scientist|research technician",
+    []),
+   ("health_admin", "Healthcare Administration & Billing",
+    "medical billing|medical coding|medical coder|revenue cycle|"
+    "hospital administration|healthcare administrator|patient coordinator|"
+    "front office hospital|health information management|"
+    "claims processing medical|utilization review|credentialing",
+    []),
+   ("veterinary", "Veterinary",
+    "veterinary|veterinarian|animal health|vet technician|livestock health",
+    []),
+   ("public_health", "Public & Community Health",
+    "public health|epidemiology|epidemiologist|community health|"
+    "health promotion|immunization|asha|health worker|"
+    "global health|health policy",
+    []),
+  ]),
+
+ ("legal", "Legal, Risk & Compliance",
+  "legal|law|attorney|lawyer|counsel",
+  [
+   ("counsel", "Legal Counsel",
+    "general counsel|corporate counsel|in-house counsel|legal counsel|"
+    "commercial counsel|associate general counsel",
+    [
+     ("ip", "IP & Patents", "patent attorney|patent agent|intellectual property|"
+      "trademark|patent prosecution|patent engineer|ip counsel", []),
+     ("contracts", "Contracts & Commercial", "contract manager|contracts manager|contracts counsel|"
+      "commercial contracts|contract negotiation|contract administrator|"
+      "procurement counsel", []),
+     ("corp_law", "Corporate & M&A Law", "corporate law|m&a counsel|"
+      "securities counsel|capital markets counsel|company law", []),
+     ("employment_law", "Employment & Labour Law", "employment law|labour law|"
+      "labor law|employment counsel|industrial relations legal", []),
+     ("privacy_law", "Privacy & Data Protection", "data protection officer|"
+      "privacy counsel|gdpr|privacy program|data privacy", []),
+    ]),
+   ("litigation", "Litigation & Advocacy",
+    "litigation|litigator|advocate|barrister|solicitor|"
+    "dispute resolution|arbitration|trial attorney|prosecutor|"
+    "public defender|court",
+    []),
+   ("paralegal", "Paralegal & Legal Operations",
+    "paralegal|legal operations|legal assistant|legal executive|"
+    "company secretary|cs trainee|legal researcher|documentation executive legal|"
+    "notary|conveyancer",
+    []),
+   ("compliance", "Compliance, Risk & Governance",
+    "compliance|regulatory compliance|governance|risk and compliance|"
+    "grc|aml compliance|kyc compliance|sanctions|financial crime|"
+    "fraud investigation|forensic audit|internal control|sox|"
+    "operational risk|enterprise risk|third party risk|"
+    "regulatory reporting|conduct risk|ethics officer",
+    []),
+  ]),
+
+ ("people", "People & HR",
+  "human resources|hr|people team|people operations|talent",
+  [
+   ("recruiting", "Talent Acquisition & Recruiting", "recruiter|recruitment|"
+    "talent acquisition|technical recruiter|sourcer|staffing|"
+    "hiring manager role|executive search|headhunter|"
+    "recruitment consultant", []),
+   ("campus_recruiting", "Campus & Early Careers Recruiting", "campus recruiter|"
+    "university recruiting|early careers recruiter|"
+    "graduate recruitment|early talent program manager", []),
+   ("hrbp", "HR Business Partnering", "hr business partner|hrbp|"
+    "people business partner|employee relations|hr generalist|"
+    "hr manager|people partner", []),
+   ("hr_ops", "HR Operations & Payroll", "hr operations|hr shared services|"
+    "payroll|hris|workday hcm|hr analyst|onboarding specialist|"
+    "employee lifecycle|hr administrator", []),
+   ("comp_ben", "Compensation & Benefits", "compensation and benefits|"
+    "total rewards|comp and ben|benefits administrator|"
+    "compensation analyst|equity administration", []),
+   ("learning", "Learning & Development", "learning and development|"
+    "l&d|training manager|corporate trainer|capability development|"
+    "leadership development|instructional design corporate", []),
+   ("dei", "DEI & Culture", "diversity|inclusion|dei|belonging|"
+    "culture manager|employee engagement", []),
+  ]),
+
+ ("education", "Education & Training",
+  "education|teaching|academic|school|institute",
+  [
+   ("school_teaching", "School Teaching",
+    "teacher|tgt|pgt|prt|primary teacher|nursery teacher|"
+    "subject teacher|class teacher|montessori|kindergarten teacher|"
+    "special educator|special education|homeroom",
+    []),
+   ("higher_ed", "Higher Education & Faculty",
+    "professor|assistant professor|associate professor|lecturer|"
+    "faculty|academic staff|dean|visiting faculty|adjunct|"
+    "teaching assistant|research supervisor",
+    []),
+   ("edtech", "EdTech, Tutoring & Instructional Design",
+    "tutor|tutoring|academic counsellor|academic counselor|mentor|"
+    "instructional designer|curriculum developer|curriculum designer|"
+    "content developer education|subject matter expert|"
+    "learning experience designer|assessment developer|"
+    "doubt solving|academic content",
+    []),
+   ("edu_admin", "Education Administration & Admissions",
+    "principal school|vice principal|academic coordinator|"
+    "admissions counsellor|admissions officer|registrar academic|"
+    "school administrator|education coordinator|placement officer",
+    []),
+   ("coaching", "Coaching & Skill Training",
+    "career coach|life coach|skill trainer|vocational trainer|"
+    "soft skills trainer|language trainer|sports coach|fitness trainer|"
+    "yoga instructor|personal trainer",
+    []),
+  ]),
+
+ ("public", "Public Sector, Policy & Social Impact",
+  "government|public sector|civil service|ngo|non profit|nonprofit",
+  [
+   ("policy", "Public Policy & Government Affairs", "public policy|policy analyst|"
+    "policy manager|government affairs|government relations|"
+    "legislative affairs|regulatory policy|policy research|"
+    "think tank|lobbying", []),
+   ("development", "Development & Social Impact", "development sector|"
+    "programme officer|program officer ngo|monitoring and evaluation|"
+    "livelihoods|community mobilizer|csr|social impact|"
+    "grant writer|fundraising|philanthropy|humanitarian", []),
+   ("urban", "Urban Planning & Infrastructure Policy", "urban planner|"
+    "town planning|transport planner|gis analyst|smart city|"
+    "infrastructure policy", []),
+   ("diplomacy", "International Relations & Diplomacy", "diplomat|foreign service|"
+    "international relations|multilateral|united nations|"
+    "trade policy|geopolitical analyst", []),
+   ("defence", "Defence, Armed Forces & Intelligence", "armed forces|"
+    "defence services|military|soldier|officer cadet|"
+    "intelligence analyst|border security|coast guard|"
+    "defence research", []),
+  ]),
+
+ ("trades", "Skilled Trades & Field Services",
+  "technician|tradesman|field service",
+  [
+   ("electrical_trade", "Electrical & Instrumentation", "electrician|"
+    "electrical technician|instrumentation technician|wireman|"
+    "lineman|panel wiring|electrical supervisor", []),
+   ("mech_trade", "Mechanical Trades", "plumber|welder|fitter|machinist|"
+    "cnc operator|turner|lathe operator|hvac technician|"
+    "refrigeration technician|millwright|rigger|boilermaker", []),
+   ("construction", "Construction & Site Work", "construction worker|mason|"
+    "carpenter|painter|scaffolder|site supervisor|foreman|"
+    "steel fixer|plasterer|roofer|heavy equipment operator|"
+    "crane operator", []),
+   ("auto_trade", "Automotive Service", "automotive technician|auto mechanic|"
+    "vehicle technician|service advisor|body shop|"
+    "two wheeler mechanic|diesel mechanic", []),
+   ("driving", "Driving & Transport", "driver|truck driver|hgv|cdl driver|"
+    "chauffeur|bus driver|forklift operator|cab driver", []),
+   ("security_services", "Security Services", "security guard|security officer|"
+    "security supervisor|bouncer|patrol officer|cctv operator|"
+    "loss prevention|gunman|watchman", []),
+   ("cleaning", "Cleaning & Housekeeping Services", "housekeeping|janitor|"
+    "cleaner|custodian|sanitation worker|pest control|"
+    "laundry attendant", []),
+   ("landscaping", "Landscaping & Agriculture", "landscaping|gardener|"
+    "horticulture|agronomist|farm supervisor|agriculture officer|"
+    "dairy|aquaculture|plantation", []),
+  ]),
+
+ ("hospitality", "Hospitality, Travel & Retail",
+  "hospitality|hotel|resort|guest|restaurant|retail|store",
+  [
+   ("hotel_ops", "Hotel Operations", "front office executive|guest relations|"
+    "concierge|duty manager|hotel manager|reservations executive|"
+    "housekeeping supervisor|bell desk|night auditor|"
+    "rooms division|revenue manager hotel", []),
+   ("fnb", "Food & Beverage", "chef|sous chef|commis|kitchen staff|cook|"
+    "baker|pastry|bartender|barista|waiter|waitress|server restaurant|"
+    "steward|f&b|food and beverage|catering|banquet|"
+    "restaurant manager|kitchen manager|food safety", []),
+   ("travel", "Travel & Tourism", "travel consultant|travel agent|"
+    "tour guide|tour operator|holiday consultant|"
+    "visa consultant|cruise staff|destination manager|"
+    "ticketing executive", []),
+   ("retail_ops", "Retail Operations", "store manager|retail manager|"
+    "assistant store manager|visual merchandiser|merchandising|"
+    "cashier|checkout|stock associate retail|"
+    "category buyer|retail operations|shop floor", []),
+   ("events", "Events & Banqueting", "event manager|event coordinator|"
+    "event executive|wedding planner|banquet manager|"
+    "conference producer|exhibition manager", []),
+  ]),
+
+ ("media", "Media, Entertainment & Gaming",
+  "media|entertainment|studio|publishing",
+  [
+   ("gaming", "Gaming",
+    "game|gaming|video game",
+    [
+     ("game_design", "Game Design", "game designer|level designer|"
+      "systems designer game|narrative designer|combat designer|"
+      "economy designer|quest designer", []),
+     ("game_art", "Game Art & Animation", "game artist|character artist|"
+      "environment artist|concept artist|technical artist|"
+      "3d modeler game|rigging artist|vfx artist game", []),
+     ("game_eng", "Game Programming", "game programmer|gameplay|gameplay engineer|"
+      "gameplay programmer|game developer|engine programmer|graphics programmer|"
+      "rendering engineer|unreal engine|unreal developer|unity developer|"
+      "game engine|physics programmer|network programmer game", []),
+     ("game_prod", "Game Production & QA", "game producer|"
+      "game qa|game tester|live ops|player support|"
+      "release manager game", []),
+    ]),
+   ("film_tv", "Film, TV & Broadcast",
+    "film|television|broadcast|production house|ott",
+    [
+     ("film_prod", "Production & Direction", "line producer|"
+      "assistant director|production manager film|director film|"
+      "showrunner|casting director|location manager|"
+      "production coordinator", []),
+     ("film_craft", "Camera, Lighting & Craft", "gaffer|grip|"
+      "director of photography|dop|lighting technician|"
+      "sound recordist|boom operator|art director film|"
+      "production designer film|costume designer|makeup artist", []),
+     ("screenwriting", "Screenwriting & Development",
+      "screenwriter|script writer|story editor|development executive", []),
+    ]),
+   ("journalism", "Journalism & Publishing",
+    "journalist|reporter|correspondent|news editor|sub editor|"
+    "news anchor|newsroom|photojournalist|fact checker|"
+    "publishing editor|acquisitions editor|commissioning editor",
+    []),
+   ("sports", "Sports & Athletics",
+    "athlete|sports manager|sports analyst|team manager sports|"
+    "scout|referee|umpire|sports physiotherapist|strength and conditioning",
+    []),
+  ]),
+]
+
+
+def _build(nodes, prefix=""):
+    out = {}
+    order = []
+    for nid, name, kw, children in nodes:
+        path = f"{prefix}{nid}"
+        keywords = [k.strip() for k in kw.split("|") if k.strip()] if kw else []
+        child_paths = []
+        sub, sub_order = _build(children, path + "/")
+        for cid, _n, _k, _c in children:
+            child_paths.append(f"{path}/{cid}")
+        out[path] = {
+            "id": nid, "path": path, "name": name,
+            "kw": keywords, "children": child_paths,
+            "depth": path.count("/") + 1,
+        }
+        order.append(path)
+        out.update(sub)
+        order.extend(sub_order)
+    return out, order
+
+
+CATEGORY_INDEX, CATEGORY_ORDER = _build(_T)
+ROOT_CATEGORIES = [p for p in CATEGORY_ORDER if "/" not in p]
+
+# phrase -> [paths]. Built once; the same phrase may legitimately belong to several nodes
+# (a role that is honestly both), in which case each gets credit.
+_KW_INDEX: dict[str, list[str]] = {}
+for _path, _node in CATEGORY_INDEX.items():
+    for _kw in _node["kw"]:
+        _KW_INDEX.setdefault(" ".join(_kw.split()), []).append(_path)
+
+_MAX_NGRAM = max((len(k.split()) for k in _KW_INDEX), default=1)
+_TOKEN_RE = re.compile(r"[a-z0-9&+#']+")
+
+# How much of a description the category scan reads. Same reasoning as
+# hierarchical_tagger.DOMAIN_SCAN_CHARS: what a posting *is* is stated in its title and
+# opening paragraphs, never in the closing EEO boilerplate, and this is the one signal
+# whose cost scales with text length. Every *other* signal still reads the whole posting.
+DESC_SCAN_CHARS = 6000
+
+
+def _phrase_hits(text: str, max_tokens: int = _MAX_NGRAM):
+    """Yield (phrase, paths, token_index) for the longest keyword at each position.
+
+    Longest-match-and-consume is the entire disambiguation strategy: "security guard"
+    matches as one phrase and never lets "security" match those tokens, so a guard is
+    never filed as a cybersecurity engineer. Same for "customer support" vs "it support",
+    and "solution architect" (software) vs a bare "architect" (building design).
+    """
+    toks = _TOKEN_RE.findall((text or "").lower())
+    n = len(toks)
+    i = 0
+    while i < n:
+        upper = min(max_tokens, n - i)
+        for size in range(upper, 0, -1):
+            phrase = " ".join(toks[i:i + size])
+            paths = _KW_INDEX.get(phrase)
+            if paths:
+                yield phrase, paths, i
+                i += size
+                break
+        else:
+            i += 1
+
+
+# A title hit is worth far more than a description hit, for the reason the domain
+# classifier already encodes: a title names the role, a description mentions everything
+# the role touches. Depth multiplies both, so a leaf match beats its own parent.
+_W_TITLE = 10
+_W_DESC = 1
+# Ceiling on how much one description can contribute to a single category, chosen to sit
+# just under the weakest possible title hit (10 x depth 1). A posting that says "partner
+# with our marketing and sales teams" thirty times is not thirty times the evidence — it
+# is one weak signal — and without this cap that repetition outvoted the title outright:
+# "Senior Backend Engineer" classified as marketing. The description still decides on its
+# own when the title names nothing, which is the case this scan exists for.
+_DESC_CAP = 9.0
+
+
+def classify_category(title: str, description: str = "") -> str:
+    """The deepest category path this posting belongs to, or "" when nothing matched.
+
+    Ancestors are implicit in the returned path, so a job stored at
+    "engineering/software/backend" is reachable by filtering on "engineering",
+    "engineering/software" or the leaf.
+    """
+    scores: dict[str, float] = {}
+    first_at: dict[str, int] = {}
+
+    def _scan(into: dict, text: str, weight: int, record_pos: bool):
+        for _phrase, paths, idx in _phrase_hits(text):
+            for path in paths:
+                node = CATEGORY_INDEX[path]
+                into[path] = into.get(path, 0.0) + weight * node["depth"]
+                if record_pos and path not in first_at:
+                    first_at[path] = idx
+                # A leaf hit is also evidence for its ancestors, at a discount. Without
+                # this, a posting whose only signal is "gameplay engineer" would score
+                # nothing for "media" and a user who picked the parent card would miss it.
+                parent = path
+                while "/" in parent:
+                    parent = parent.rsplit("/", 1)[0]
+                    into[parent] = into.get(parent, 0.0) + weight * 0.5
+                    if record_pos and parent not in first_at:
+                        first_at[parent] = idx
+
+    _scan(scores, title or "", _W_TITLE, True)
+    if description:
+        desc_scores: dict[str, float] = {}
+        _scan(desc_scores, description[:DESC_SCAN_CHARS], _W_DESC, False)
+        for path, val in desc_scores.items():
+            scores[path] = scores.get(path, 0.0) + min(val, _DESC_CAP)
+
+    if not scores:
+        return ""
+    # Highest score, then deepest (most specific), then earliest in the title — the same
+    # tie-break the domain classifier uses, and for the same reason: a title names the
+    # role first and its subject matter after.
+    best = max(scores.items(),
+               key=lambda kv: (kv[1], CATEGORY_INDEX[kv[0]]["depth"],
+                               -first_at.get(kv[0], 10_000)))
+    return best[0]
+
+
+def category_ancestors(path: str) -> list[str]:
+    """["engineering", "engineering/software", "engineering/software/backend"]."""
+    if not path:
+        return []
+    parts = path.split("/")
+    return ["/".join(parts[:i + 1]) for i in range(len(parts))]
+
+
+def category_affinity(job_path: str, wanted: Iterable[str]) -> float:
+    """0..1 — how well a posting's category answers what the user asked for.
+
+    Exact match is 1.0. A posting *inside* a category the user picked is also 1.0 (picking
+    "Engineering" means you want backend roles). A posting at an ancestor of what they
+    picked scores 0.55: they asked for "Backend" and this is a generic "Software Engineer"
+    that might be it — worth showing, ranked below the exact ones, which is precisely the
+    "parent roles still visible but lower" behaviour the product needs. Siblings sharing a
+    parent get 0.25. Nothing in common is 0.
+    """
+    wanted = [w for w in (wanted or []) if w]
+    if not job_path or not wanted:
+        return 0.0
+    job_anc = category_ancestors(job_path)
+    best = 0.0
+    for w in wanted:
+        if w == job_path:
+            return 1.0
+        if w in job_anc:                       # job is inside a category they picked
+            best = max(best, 1.0)
+        elif job_path in category_ancestors(w):  # job is the generic parent of their pick
+            best = max(best, 0.55)
+        else:
+            w_anc = category_ancestors(w)
+            shared = len(set(w_anc) & set(job_anc))
+            if shared:
+                best = max(best, 0.25)
+    return best
+
+
+def ui_tree() -> list[dict]:
+    """The tree as the browser needs it: id/name/children only, no keywords.
+
+    Keywords are ~60KB of matcher vocabulary the UI has no use for; shipping them would
+    triple the payload of every page load to render a card list.
+    """
+    def node(path):
+        n = CATEGORY_INDEX[path]
+        return {"path": path, "name": n["name"],
+                "children": [node(c) for c in n["children"]]}
+    return [node(p) for p in ROOT_CATEGORIES]
+
+
+# ---------------------------------------------------------------------------
+# SENIORITY
+# ---------------------------------------------------------------------------
+# Careers portals do not agree on a ladder. Google/Microsoft filter on "Early/Mid/Senior";
+# banks use Analyst -> Associate -> VP -> Director -> MD, where "VP" is roughly six years
+# in and emphatically not an executive; consulting uses Analyst -> Consultant -> Manager
+# -> Partner. Mapping all of them onto the single `role_type` ladder this index already
+# stores is what lets one filter work across every employer.
+#
+# (label, regex, role_type, leadership) — leadership: "ic" | "manager" | "" (unknown).
+# Order is precedence: the first match wins, so the most specific phrasings come first.
+# Rank and leadership are two independent questions and were one rule table, which forced
+# an impossible precedence: putting the generic "manager" rule above "senior" made "Senior
+# Product Manager" mid, and below it made "Engineering Manager" an IC. They are separate
+# passes now. Order within each table is precedence — first match wins.
+#
+# (label, regex, role_type)
+RANK_RULES = [
+    ("intern",      r"\bintern(ship)?s?\b|\bco[\s-]?op\b|\bapprentice(ship)?\b|"
+                    r"\bsummer analyst\b|\bindustrial trainee\b|\bwerkstudent\b|"
+                    r"\bpraktikum\b|\bbecario\b", "internship"),
+    # "Graduate Engineer Trainee" and "Management Trainee" are full-time new-grad
+    # programmes, especially in India — not internships. `intern` comes first so
+    # "Graduate Engineering Internship" is still an internship.
+    ("new_grad",    r"\bnew grad(uate)?\b|\bcampus hire\b|\buniversity graduate\b|"
+                    r"\bgraduate (engineer|trainee|program|programme|scheme|analyst|developer|role)\b|"
+                    r"\bmanagement trainee\b|\bfresher\b|\bentry[\s-]?level\b|"
+                    r"\bearly career\b|\bcampus\b|\btrainee\b|\bgraduate rotational\b",
+                    "new_grad"),
+    # Assistants named after the executive they support are not executives. Measured:
+    # "Executive Assistant, Chief People Officer" and "AO/Executive Assistant to CEO" both
+    # read as CXO roles, so this has to be decided before the cxo rule sees the title.
+    ("exec_assistant",
+                    r"\bexecutive assistant\b|\bassistant to (the )?c[teofmr]o\b|"
+                    r"\bassistant to the\b|\bpersonal assistant\b|\bsecretary to\b|"
+                    r"\badministrative (assistant|officer)\b", "junior"),
+    # A bank AVP is roughly a senior IC, nowhere near a real vice president. Must precede
+    # the vp rule, which would otherwise promote every one of them to lead_exec.
+    ("avp",         r"\bassistant vice president\b|\bavp\b", "senior"),
+    # Consulting/PE/law use a bare "Partner" as the top title, but partner-*facing* roles
+    # are ordinary sales jobs — measured, "Cloud Partner Enablement Lead" and "Partner
+    # Account Manager, DACH" both read as executives, and "HR Business Partner" did too.
+    # An exclusion list cannot win that (the noun after "partner" is unbounded), so the
+    # rank sense is positionally anchored, which is how it is actually written.
+    ("cxo",         r"\bchief [a-z]+ officer\b|\bc[teofmr]o\b|\bchief of staff\b|"
+                    r"\bpresident\b|\bmanaging director\b|\bfounder\b|"
+                    r"\b(?:managing|senior|equity|general|founding|named)\s+partner\s*(?:[,\-(]|$)|"
+                    r"^partner\s*(?:[,\-(]|$)", "lead_exec"),
+    ("vp",          r"\bvice president\b|\b[se]vp\b|\bvp\b|\bhead of\b|\bglobal head\b|"
+                    r"\bgeneral manager\b|\bcountry manager\b", "lead_exec"),
+    ("director",    r"\bdirector\b", "lead_exec"),
+    ("sr_manager",  r"\bsenior manager\b|\bsr\.? manager\b|\bgroup manager\b", "senior"),
+    # Bare \bstaff\b is safe here only because strip_non_rank_senses() has already removed
+    # the noun senses ("Staff Nurse", "Kitchen Staff"). Trying to express that as a
+    # qualifier instead — \bstaff\s+(?:\w+\s+){0,2}(engineer|...) — was tried and dropped:
+    # it missed "Staff+ Application Security Engineer", "Staff Memory Circuit Design
+    # Engineer" and "Principal Member of Technical Staff", because the rank sense puts an
+    # unbounded number of words between "staff" and the role noun.
+    ("principal",   r"\bprincipal\b|\bdistinguished\b|\bfellow\b|\barchitect\b|\bstaff\b",
+                    "senior"),
+    # Above the generic manager rule, so "Senior Product Manager" is senior, not mid.
+    ("senior",      r"\bsenior\b|\bsr\.?\b|\biii\b", "senior"),
+    # A team lead / supervisor / foreman is a first-line role, not a senior IC — so it
+    # sits below "senior" but above the generic "lead", which it would otherwise lose to.
+    ("team_lead",   r"\bteam lead(er)?\b|\bsupervisor\b|\bforeman\b|\bshift in-?charge\b|"
+                    r"\bward in-?charge\b", "mid"),
+    ("lead",        r"\blead\b", "senior"),
+    ("manager",     r"\bmanager\b|\bmanagement\b", "mid"),
+    ("mid",         r"\bmid[\s-]?level\b|\bii\b|\bengineer 2\b|\bconsultant\b|"
+                    r"\bspecialist\b|\bofficer\b", "mid"),
+    ("associate",   r"\bassociate\b|\bexecutive\b", "junior"),
+    ("analyst",     r"\banalyst\b", "junior"),
+    # `\s+i$` and not `\bi\b`: a bare "I" matches the English pronoun anywhere, whereas a
+    # level suffix only ever appears at the end of a title.
+    ("junior",      r"\bjunior\b|\bjr\.?\b|\bengineer 1\b|\s+i$|\bassistant\b", "junior"),
+]
+_RANK_COMPILED = [(lbl, re.compile(pat, re.I), rt) for lbl, pat, rt in RANK_RULES]
+
+# Two words carry both a rank sense and an ordinary sense, and the ordinary sense is
+# common enough in real titles that leaving it in mislabels hundreds of live rows.
+# Stripping the ordinary sense before rank matching is the only approach that works:
+# Python cannot express it as a lookbehind (variable width), and expressing it as a
+# lookahead qualifier fails the rank sense, which puts unbounded words between the rank
+# word and the role noun ("Staff Memory Circuit Design Engineer").
+#
+#   staff   — "Staff Engineer" is a rank; "Staff Nurse" is a base-grade RN, "Staff
+#             Accountant" is the US entry grade, and "Kitchen Staff" is the workforce.
+#   partner — "Partner, Corporate Law" is the top of the ladder; "Partner Sales Manager"
+#             and "HR Business Partner" are ordinary mid-level roles. Measured on the
+#             live index, 73 rows were classified lead_exec purely on this word.
+# Only the unambiguous workforce senses. "technical staff" and "security staff" were
+# tried and removed: "Member of Technical Staff" and "SoC Offensive Security Staff
+# Engineer" are senior IC titles, and stripping the word demoted both.
+_STAFF_NOUN_RE = re.compile(
+    r"\b(?:kitchen|ground|cabin|support|office|catering|hotel|cruise|nursing|"
+    r"housekeeping|cleaning|waiting)\s+staff\b"
+    r"|\bstaff\s+(?:nurse|accountant|attendant|assistant|augmentation)\b", re.I)
+_PARTNER_RANK_RE = re.compile(
+    r"\b(?:managing|senior|equity|general|founding|named)\s+partner\s*(?:[,\-(]|$)"
+    r"|^partner\s*(?:[,\-(]|$)", re.I)
+_PARTNER_ANY_RE = re.compile(r"\bpartner\w*\b", re.I)
+
+
+def strip_non_rank_senses(title: str) -> str:
+    """Remove occurrences of rank words that are not being used as a rank.
+
+    Shared with hierarchical_tagger.EXP_LEVELS, which had the identical bug — two
+    hand-maintained copies of one rule is exactly how this codebase's domain lists drifted
+    apart before, so there is one copy and both classifiers call it.
+    """
+    t = title or ""
+    t = _STAFF_NOUN_RE.sub(" ", t)
+    if not _PARTNER_RANK_RE.search(t):
+        t = _PARTNER_ANY_RE.sub(" ", t)
+    return t
+
+# Titles that genuinely carry direct reports. Deliberately does NOT include Product /
+# Program / Project / Account / Marketing Manager: those are normally individual
+# contributors, and asserting otherwise hides every PM from anyone filtering for IC roles.
+# When neither table matches, leadership stays unknown rather than being guessed.
+_TITLE_MANAGER = re.compile(
+    r"\b(engineering|people|plant|floor|shift|store|branch|restaurant|hotel|nurse|"
+    r"nursing|warehouse|site|production|team|dept|department)\s+manager\b|"
+    r"\bpeople manager\b|\bsenior manager\b|\bgroup manager\b|\bsupervisor\b|"
+    r"\bteam lead(er)?\b|\bforeman\b|\bward in-?charge\b|\bshift in-?charge\b|"
+    r"\bhead of\b|\bglobal head\b|\bdirector\b|\bvice president\b|\b[se]vp\b|\bvp\b|"
+    r"\bchief [a-z]+ officer\b|\bmanaging director\b|\bgeneral manager\b",
+    re.I)
+_TITLE_IC = re.compile(
+    # Bare \bstaff\b, like the principal rank rule — strip_non_rank_senses() ran first.
+    r"\bstaff\b|"
+    r"\bprincipal\b|\bdistinguished\b|\bfellow\b|\barchitect\b|\bindividual contributor\b|"
+    r"\bintern(ship)?\b|\bexecutive assistant\b|\bassistant vice president\b|\bavp\b",
+    re.I)
+
+# What the onboarding slider / the feed's level chips show. Ordered least -> most senior.
+SENIORITY_UI = [
+    ("internship", "Internship"),
+    ("new_grad", "New grad / Campus"),
+    ("junior", "Junior / Analyst / Associate"),
+    ("mid", "Mid / Consultant / Manager"),
+    ("senior", "Senior / Staff / Principal"),
+    ("lead_exec", "Director / VP / CXO"),
+]
+
+
+def classify_seniority(title: str) -> tuple[str, str, str]:
+    """(label, role_type, leadership) from a title. ("", "", "") when nothing matched.
+
+    `label` is the employer's own word, `role_type` the normalised rung, `leadership` the
+    IC-vs-people-manager axis. The last is deliberately independent of the rung: a Staff
+    Engineer and an Engineering Manager sit at the same one and are different jobs.
+    """
+    if not title:
+        return "", "", ""
+    t = strip_non_rank_senses(title)
+    label = role_type = ""
+    for lbl, pat, rt in _RANK_COMPILED:
+        if pat.search(t):
+            label, role_type = lbl, rt
+            break
+    # IC checked first: "Assistant Vice President" and "Executive Assistant" both contain
+    # a manager phrase they are not.
+    if _TITLE_IC.search(t):
+        leadership = "ic"
+    elif _TITLE_MANAGER.search(t):
+        leadership = "manager"
+    elif role_type in ("internship", "new_grad", "junior"):
+        leadership = "ic"          # nobody enters at this rung with direct reports
+    else:
+        leadership = ""
+    return label, role_type, leadership
+
+
+_IC_HINT = re.compile(
+    r"\bindividual contributor\b|\bic role\b|\bhands[\s-]on (engineer|coder|builder)\b|"
+    r"\bno direct reports\b", re.I)
+_MGR_HINT = re.compile(
+    r"\bpeople manager\b|\bmanage a team\b|\bdirect reports\b|\bteam of \d+\b|"
+    r"\bhiring and (developing|growing)\b|\bline management\b|\bmanaging a team\b", re.I)
+
+
+def classify_leadership(title: str, description: str = "") -> str:
+    """"ic" | "manager" | "" — read from the title first, description as backup."""
+    lead = classify_seniority(title)[2]
+    if lead:
+        return lead
+    text = (description or "")[:DESC_SCAN_CHARS]
+    if _MGR_HINT.search(text):
+        return "manager"
+    if _IC_HINT.search(text):
+        return "ic"
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# CAMPUS / EARLY-CAREERS SOURCES
+# ---------------------------------------------------------------------------
+# Several large employers run a *separate* board for students that their main careers
+# search does not surface — Goldman Sachs at higher.gs.com/campus, Jane Street at
+# janestreet.com/join-jane-street/internships, JPMorgan's "students and graduates" site.
+# Scraping only the main board silently loses exactly the roles this platform's core
+# audience wants, and no amount of title parsing recovers a posting that was never fetched.
+#
+# Detection is on the URL, because that is the one thing every such board has in common
+# and it is available before a single byte of the page is parsed.
+CAMPUS_URL_RE = re.compile(
+    # A path *segment* that starts with one of these words. The trailing (?![a-z]) is a
+    # word boundary rather than a strict "/" or end-of-string, because these boards spell
+    # it every way there is: /students-and-graduates, /campus_hiring, /early-careers.
+    r"/(campus|students?|university|universities|college|graduates?|grad|"
+    r"early-?careers?|earlytalent|early-?talent|freshers?|internships?|"
+    r"student-?programs?|campus-?hiring|school-?leavers?)(?![a-z])"
+    r"|(^|\.)(higher|campus|students?|university|grad|careers-?campus)\.",
+    re.I)
+
+
+def is_campus_url(url: str) -> bool:
+    """True when this apply link comes from a student / early-careers board."""
+    return bool(url) and bool(CAMPUS_URL_RE.search(url))
+
+
+# ---------------------------------------------------------------------------
+# ORGANISATION TYPE
+# ---------------------------------------------------------------------------
+_STARTUP_TEXT = re.compile(
+    r"\bfounding (engineer|team|member|designer)\b|\bearly[\s-]stage\b|"
+    r"\bseed[\s-]stage\b|\bseries [abc]\b|\bpre[\s-]seed\b|\b0 to 1\b|\bzero to one\b|"
+    r"\bfirst (engineering|technical) hire\b|\bwear many hats\b|\bstartup\b|\bstart-up\b|"
+    r"\byc[\s-]backed\b|\bventure[\s-]backed\b", re.I)
+_ENTERPRISE_TEXT = re.compile(
+    r"\bfortune (500|100)\b|\bmultinational\b|\bmnc\b|\bglobal capability (centre|center)\b|"
+    r"\bgcc\b|\bglobal leader\b|\bfortune global\b|\bnyse[:\s]|\bnasdaq[:\s]", re.I)
+
+# How many live roles a single employer's board returns, used as a size proxy. This is
+# free — the scrape already knows the count — and it is a far better signal than anything
+# a title can say. A board with 400 open roles is not a startup whatever its copy claims.
+MNC_ROLE_COUNT = 150
+STARTUP_ROLE_COUNT = 25
+
+
+def classify_org_type(title: str, description: str = "", target_role_count: int | None = None,
+                      role_type: str = "", yoe_min: int = 0) -> str:
+    """"startup" | "mnc" | "midsize" | "unspecified".
+
+    Explicit text wins over the size proxy: a Series A company posting on a big shared
+    board is still a startup, and "Fortune 500" in the description is not something a
+    small company writes about itself.
+    """
+    blob = f"{title or ''}\n{(description or '')[:DESC_SCAN_CHARS]}"
+    if _STARTUP_TEXT.search(blob):
+        return "startup"
+    # A senior/lead title asking for almost no experience is the shape of an early-stage
+    # role — "Head of Engineering, 2+ years" is not a job a large company posts.
+    if role_type in ("senior", "lead_exec", "founding_engineer") and (yoe_min or 0) <= 2:
+        return "startup"
+    if _ENTERPRISE_TEXT.search(blob):
+        return "mnc"
+    if target_role_count is not None:
+        if target_role_count >= MNC_ROLE_COUNT:
+            return "mnc"
+        if target_role_count <= STARTUP_ROLE_COUNT:
+            return "startup"
+        return "midsize"
+    return "unspecified"
+
+
+# ---------------------------------------------------------------------------
+# GRADUATION BATCH
+# ---------------------------------------------------------------------------
+# Postings aimed at a specific cohort say so — "Class of 2026", "2026 batch",
+# "graduating in 2025/2026", "Summer 2026 Internship". Matching that against the user's
+# own graduation month/year is the single strongest relevance signal a student has, and
+# it is worth more than any keyword overlap: a 2027 grad cannot take a 2025 start date.
+_BATCH_RE = re.compile(
+    r"\b(?:class of|batch of|batch|graduating (?:in|by)?|graduation year|"
+    r"passing out(?: in)?|cohort)\s*[:\-]?\s*(20\d{2})\b"
+    r"|\b(20\d{2})\s*(?:batch|grad(?:uates?)?|passouts?|pass[\s-]?outs?)\b"
+    r"|\b(?:summer|fall|autumn|winter|spring)\s+(20\d{2})\b",
+    re.I)
+
+
+def extract_grad_batches(text: str) -> list[int]:
+    """Every graduation/start year a posting names, in order of appearance."""
+    out = []
+    for m in _BATCH_RE.finditer(text or ""):
+        for g in m.groups():
+            if g:
+                y = int(g)
+                if 2000 <= y <= 2100 and y not in out:
+                    out.append(y)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# GEOGRAPHY
+# ---------------------------------------------------------------------------
+# Region -> country cards for the work-authorisation and location steps. `visas` is the
+# work-authorisation vocabulary that country's postings actually name; it is only offered
+# for countries where a posting realistically states a specific status, because a picker
+# full of statuses no employer ever writes down is noise the user has to click through.
+REGIONS = [
+    {"id": "south_asia", "name": "South Asia", "countries": [
+        {"code": "in", "name": "India",
+         "visas": ["citizen", "oci", "work_permit"]},
+        {"code": "pk", "name": "Pakistan", "visas": ["citizen", "work_permit"]},
+        {"code": "bd", "name": "Bangladesh", "visas": ["citizen", "work_permit"]},
+        {"code": "lk", "name": "Sri Lanka", "visas": ["citizen", "work_permit"]},
+        {"code": "np", "name": "Nepal", "visas": ["citizen", "work_permit"]},
+    ]},
+    {"id": "north_america", "name": "North America", "countries": [
+        {"code": "us", "name": "United States",
+         "visas": ["citizen", "green_card", "h1b", "l1", "o1", "tn",
+                   "f1_opt", "f1_cpt", "j1", "e3", "need_sponsorship"]},
+        {"code": "ca", "name": "Canada",
+         "visas": ["citizen", "pr", "work_permit", "pgwp", "need_sponsorship"]},
+        {"code": "mx", "name": "Mexico", "visas": ["citizen", "work_permit"]},
+    ]},
+    {"id": "europe_west", "name": "Western Europe", "countries": [
+        {"code": "uk", "name": "United Kingdom",
+         "visas": ["citizen", "settled_status", "skilled_worker", "graduate_visa",
+                   "need_sponsorship"]},
+        {"code": "ie", "name": "Ireland", "visas": ["citizen", "eu_national",
+                                                    "critical_skills", "need_sponsorship"]},
+        {"code": "de", "name": "Germany", "visas": ["citizen", "eu_national", "blue_card",
+                                                    "need_sponsorship"]},
+        {"code": "fr", "name": "France", "visas": ["citizen", "eu_national", "talent_passport",
+                                                   "need_sponsorship"]},
+        {"code": "nl", "name": "Netherlands", "visas": ["citizen", "eu_national",
+                                                        "highly_skilled_migrant",
+                                                        "need_sponsorship"]},
+        {"code": "ch", "name": "Switzerland", "visas": ["citizen", "b_permit", "c_permit",
+                                                        "need_sponsorship"]},
+        {"code": "be", "name": "Belgium", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "at", "name": "Austria", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "es", "name": "Spain", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "it", "name": "Italy", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "pt", "name": "Portugal", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+    ]},
+    {"id": "europe_nordic", "name": "Nordics & Eastern Europe", "countries": [
+        {"code": "se", "name": "Sweden", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "dk", "name": "Denmark", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "no", "name": "Norway", "visas": ["citizen", "work_permit", "need_sponsorship"]},
+        {"code": "fi", "name": "Finland", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+        {"code": "pl", "name": "Poland", "visas": ["citizen", "eu_national", "need_sponsorship"]},
+    ]},
+    {"id": "middle_east", "name": "Middle East & Africa", "countries": [
+        {"code": "ae", "name": "United Arab Emirates", "visas": ["citizen", "residence_visa",
+                                                                 "need_sponsorship"]},
+        {"code": "sa", "name": "Saudi Arabia", "visas": ["citizen", "iqama", "need_sponsorship"]},
+        {"code": "il", "name": "Israel", "visas": ["citizen", "work_permit"]},
+        {"code": "za", "name": "South Africa", "visas": ["citizen", "work_permit"]},
+    ]},
+    {"id": "asia_pacific", "name": "Asia Pacific", "countries": [
+        {"code": "sg", "name": "Singapore",
+         "visas": ["citizen", "pr", "employment_pass", "s_pass", "need_sponsorship"]},
+        {"code": "jp", "name": "Japan", "visas": ["citizen", "work_visa", "need_sponsorship"]},
+        {"code": "kr", "name": "South Korea", "visas": ["citizen", "work_visa", "need_sponsorship"]},
+        {"code": "cn", "name": "China", "visas": ["citizen", "work_permit"]},
+        {"code": "tw", "name": "Taiwan", "visas": ["citizen", "work_permit"]},
+        {"code": "hk", "name": "Hong Kong", "visas": ["citizen", "work_visa", "need_sponsorship"]},
+        {"code": "my", "name": "Malaysia", "visas": ["citizen", "employment_pass"]},
+        {"code": "id", "name": "Indonesia", "visas": ["citizen", "work_permit"]},
+        {"code": "ph", "name": "Philippines", "visas": ["citizen", "work_permit"]},
+        {"code": "vn", "name": "Vietnam", "visas": ["citizen", "work_permit"]},
+        {"code": "th", "name": "Thailand", "visas": ["citizen", "work_permit"]},
+        {"code": "au", "name": "Australia",
+         "visas": ["citizen", "pr", "482_visa", "485_visa", "need_sponsorship"]},
+        {"code": "nz", "name": "New Zealand", "visas": ["citizen", "pr", "work_visa"]},
+    ]},
+    {"id": "latam", "name": "Latin America", "countries": [
+        {"code": "br", "name": "Brazil", "visas": ["citizen", "work_permit"]},
+        {"code": "ar", "name": "Argentina", "visas": ["citizen", "work_permit"]},
+        {"code": "cl", "name": "Chile", "visas": ["citizen", "work_permit"]},
+        {"code": "co", "name": "Colombia", "visas": ["citizen", "work_permit"]},
+    ]},
+]
+
+VISA_LABEL = {
+    "citizen": "Citizen / National", "oci": "OCI", "pr": "Permanent resident",
+    "green_card": "Green card", "eu_national": "EU / EEA national",
+    "settled_status": "Settled / pre-settled status",
+    "work_permit": "Existing work permit", "work_visa": "Existing work visa",
+    "h1b": "H-1B", "l1": "L-1", "o1": "O-1", "tn": "TN", "e3": "E-3",
+    "f1_opt": "F-1 OPT / STEM OPT", "f1_cpt": "F-1 CPT", "j1": "J-1",
+    "pgwp": "PGWP", "skilled_worker": "Skilled Worker visa",
+    "graduate_visa": "UK Graduate visa", "critical_skills": "Critical Skills permit",
+    "blue_card": "EU Blue Card", "talent_passport": "Talent Passport",
+    "highly_skilled_migrant": "Highly Skilled Migrant",
+    "b_permit": "B permit", "c_permit": "C permit",
+    "employment_pass": "Employment Pass", "s_pass": "S Pass",
+    "residence_visa": "Residence visa", "iqama": "Iqama",
+    "482_visa": "TSS 482", "485_visa": "Temporary Graduate 485",
+    "need_sponsorship": "I would need sponsorship",
+}
+
+# code -> the location_scope value the index stores, so a country card can be pushed
+# straight into SQL. They agree for almost everything; the exceptions are here.
+COUNTRY_TO_SCOPE = {c["code"]: c["code"]
+                    for r in REGIONS for c in r["countries"]}
+COUNTRY_TO_SCOPE["in"] = "india"
+COUNTRY_NAME = {c["code"]: c["name"] for r in REGIONS for c in r["countries"]}
+SCOPE_TO_COUNTRY = {v: k for k, v in COUNTRY_TO_SCOPE.items()}
+
+# Same-place-different-spelling. `location` is free scraped text, so a city card has to
+# reach every spelling an employer might use or picking it hides more than it shows —
+# "Bangalore" is a substring of 4,510 live rows and "Bengaluru" of another 3,050.
+CITY_ALIASES = {
+    "bengaluru": ["bengaluru", "bangalore", "bangaluru"],
+    "mumbai": ["mumbai", "bombay", "navi mumbai", "thane"],
+    "delhi": ["delhi", "new delhi", "ncr", "noida", "gurgaon", "gurugram"],
+    "gurugram": ["gurugram", "gurgaon"],
+    "hyderabad": ["hyderabad", "secunderabad", "hitec city"],
+    "chennai": ["chennai", "madras"],
+    "kolkata": ["kolkata", "calcutta"],
+    "pune": ["pune", "pimpri"],
+    "ahmedabad": ["ahmedabad", "gandhinagar"],
+    "new york": ["new york", "nyc", "manhattan", "brooklyn", "new york city"],
+    "san francisco": ["san francisco", "sf bay", "bay area", "south san francisco"],
+    "bay area": ["bay area", "san francisco", "palo alto", "mountain view", "sunnyvale",
+                 "san jose", "santa clara", "menlo park", "cupertino", "redwood city"],
+    "seattle": ["seattle", "bellevue", "redmond", "kirkland"],
+    "los angeles": ["los angeles", "la ", "santa monica", "culver city", "burbank"],
+    "washington dc": ["washington", "dc", "arlington", "bethesda", "mclean"],
+    "boston": ["boston", "cambridge, ma", "somerville"],
+    "london": ["london", "greater london"],
+    "dublin": ["dublin, ireland", "dublin, co", "dublin 1", "dublin 2", "dublin 4"],
+    "munich": ["munich", "münchen", "muenchen"],
+    "berlin": ["berlin"],
+    "zurich": ["zurich", "zürich"],
+    "amsterdam": ["amsterdam"],
+    "paris": ["paris", "la défense", "la defense"],
+    "singapore": ["singapore"],
+    "tokyo": ["tokyo", "東京"],
+    "dubai": ["dubai", "abu dhabi"],
+    "sydney": ["sydney, australia", "sydney nsw"],
+    "toronto": ["toronto", "mississauga", "north york"],
+    "sao paulo": ["são paulo", "sao paulo"],
+}
+
+
+def city_patterns(city: str) -> list[str]:
+    """ILIKE patterns covering every spelling of one city card."""
+    key = (city or "").strip().lower()
+    if not key:
+        return []
+    return [f"%{v}%" for v in CITY_ALIASES.get(key, [key])]
+
+
+# ---------------------------------------------------------------------------
+# EDUCATION
+# ---------------------------------------------------------------------------
+# Ordinal, so eligibility is "the role asks for no more than I hold". Mirrors
+# dashboard.EDUCATION_LADDER, which stays the SQL-side authority; this adds the levels a
+# person can actually *be at* (including "no degree" and "currently studying") plus the
+# field-of-study tree the onboarding needs.
+EDUCATION_LEVELS = [
+    ("high_school", "High school / Secondary",
+     "Never went to or finished college."),
+    ("diploma", "Vocational / Diploma / Associate",
+     "Polytechnic, ITI, associate degree, HND, foundation degree."),
+    ("bachelors", "Bachelor's degree",
+     "B.Tech / B.E. / B.Sc / BA / BBA / BCom / MBBS-equivalent undergraduate."),
+    ("masters", "Master's degree",
+     "M.Tech / M.Sc / MA / MBA / MS and equivalents."),
+    ("phd", "Doctorate",
+     "PhD, MD, JD and other terminal degrees."),
+]
+
+# Fields of study, one tree reused at every level — a "Mechanical Engineering" diploma and
+# a "Mechanical Engineering" PhD name the same field, so duplicating the list per level
+# would just be four copies to drift apart. `levels` narrows the ones that genuinely do
+# not exist below a rung.
+FIELDS_OF_STUDY = [
+    ("engineering", "Engineering & Technology", [
+        ("cs", "Computer Science & IT"), ("ece", "Electronics & Communication"),
+        ("ee", "Electrical Engineering"), ("mech", "Mechanical Engineering"),
+        ("civil", "Civil Engineering"), ("chem_eng", "Chemical Engineering"),
+        ("aero", "Aerospace Engineering"), ("biotech_eng", "Biotechnology & Biomedical"),
+        ("industrial", "Industrial & Production"), ("mat_sci", "Materials & Metallurgy"),
+        ("mining", "Mining & Petroleum"), ("marine", "Marine & Naval Architecture"),
+        ("agri_eng", "Agricultural Engineering"), ("other_eng", "Other engineering"),
+    ]),
+    ("sciences", "Natural & Formal Sciences", [
+        ("physics", "Physics"), ("chemistry", "Chemistry"), ("maths", "Mathematics"),
+        ("statistics", "Statistics & Data Science"), ("biology", "Biology & Life Sciences"),
+        ("earth", "Earth & Environmental Science"), ("astronomy", "Astronomy & Astrophysics"),
+        ("other_sci", "Other sciences"),
+    ]),
+    ("medicine", "Medicine & Health Sciences", [
+        ("mbbs", "Medicine (MBBS / MD)"), ("dental", "Dentistry"),
+        ("nursing", "Nursing & Midwifery"), ("pharmacy", "Pharmacy"),
+        ("allied", "Allied Health & Therapy"), ("public_health", "Public Health"),
+        ("veterinary", "Veterinary Science"), ("ayush", "Ayurveda / Homeopathy / AYUSH"),
+    ]),
+    ("business", "Business & Management", [
+        ("management", "General Management / MBA"), ("finance", "Finance & Accounting"),
+        ("marketing", "Marketing"), ("hr", "Human Resources"),
+        ("operations", "Operations & Supply Chain"), ("economics", "Economics"),
+        ("commerce", "Commerce"), ("entrepreneurship", "Entrepreneurship"),
+        ("hospitality_mgmt", "Hotel & Hospitality Management"),
+    ]),
+    ("arts", "Arts, Design & Humanities", [
+        ("design", "Design (Product / Graphic / Industrial)"),
+        ("fine_arts", "Fine Arts"), ("architecture", "Architecture & Planning"),
+        ("film_media", "Film, Media & Communication"),
+        ("literature", "Literature & Languages"), ("history", "History & Archaeology"),
+        ("philosophy", "Philosophy"), ("performing", "Performing Arts & Music"),
+        ("fashion", "Fashion & Textile"),
+    ]),
+    ("social", "Social Sciences & Policy", [
+        ("psychology", "Psychology"), ("sociology", "Sociology & Anthropology"),
+        ("polsci", "Political Science & IR"), ("public_policy", "Public Policy & Administration"),
+        ("social_work", "Social Work & Development"), ("geography", "Geography & Urban Studies"),
+    ]),
+    ("law", "Law", [
+        ("llb", "Law (LLB / JD)"), ("corporate_law", "Corporate & Commercial Law"),
+        ("ip_law", "Intellectual Property Law"), ("criminal_law", "Criminal Law"),
+        ("company_sec", "Company Secretaryship"),
+    ]),
+    ("education_fos", "Education", [
+        ("bed", "Education (B.Ed / M.Ed)"), ("special_ed", "Special Education"),
+        ("elementary_ed", "Elementary Education"), ("edtech_fos", "Educational Technology"),
+    ]),
+    ("vocational", "Vocational & Trades", [
+        ("iti_electrical", "Electrical & Electronics trades"),
+        ("iti_mech", "Mechanical & Fitter trades"),
+        ("iti_auto", "Automotive trades"), ("culinary", "Culinary Arts"),
+        ("beauty", "Beauty & Wellness"), ("aviation_voc", "Aviation & Ground Handling"),
+        ("maritime_voc", "Maritime & Seafaring"), ("other_voc", "Other vocational"),
+    ]),
+    ("other_fos", "Other / Not listed", []),
+]
+
+
+# ---------------------------------------------------------------------------
+# EMPLOYMENT TYPE
+# ---------------------------------------------------------------------------
+# Three groups, offered in the order that matters to whoever is answering: a student is
+# choosing among internships, a graduating student among new-grad programmes, and
+# everybody else among full-time shapes. Nothing is mutually exclusive.
+EMPLOYMENT_TYPES = [
+    ("internship", "Internship", "student"),
+    ("apprenticeship", "Apprenticeship", "student"),
+    ("trainee", "Trainee / Articleship", "student"),
+    ("new_grad_program", "New grad / Graduate programme", "grad"),
+    ("campus_hire", "Campus placement", "grad"),
+    ("full_time", "Full time", "pro"),
+    ("part_time", "Part time", "pro"),
+    ("contract", "Contract / Temporary", "pro"),
+    ("permanent", "Permanent", "pro"),
+    ("fellowship", "Fellowship / Residency", "pro"),
+    ("postdoc", "Postdoc", "pro"),
+    ("freelance", "Freelance / Consulting", "pro"),
+    ("volunteer", "Volunteer", "pro"),
+]
+
+WORK_ARRANGEMENTS_UI = [
+    ("on_site", "In office"), ("hybrid", "Hybrid"), ("remote", "Remote"),
+]
+
+
+def demo() -> None:
+    """Self-check: the disambiguation traps this taxonomy exists to survive."""
+    cases = [
+        ("Senior Backend Engineer", "engineering/software/backend"),
+        ("Solution Architect", "engineering/software"),
+        ("Security Guard", "trades/security_services"),
+        ("Security Engineer", "engineering/security/secarch"),
+        ("Customer Support Associate", "business/customer/support"),
+        ("IT Support Engineer", "engineering/it_support"),
+        ("Staff Nurse - ICU", "healthcare/nursing"),
+        ("Consultant Gynaecologist", "healthcare/physician/obgyn"),
+        ("PGT Physics Teacher", "education/school_teaching"),
+        ("Gameplay Programmer", "media/gaming/game_eng"),
+        ("Able Seaman", "operations/maritime_aviation/seafarer"),
+        ("Air Freight Coordinator", "operations/supply_chain/freight"),
+        ("Investment Banking Analyst", "finance/ib"),
+        ("Patent Attorney", "legal/counsel/ip"),
+        ("Motion Graphics Designer", "design/motion_video"),
+    ]
+    for title, expected in cases:
+        got = classify_category(title)
+        assert got == expected, f"{title!r}: expected {expected}, got {got!r}"
+
+    # Seniority across the three ladders employers actually use.
+    assert classify_seniority("Summer Analyst")[1] == "internship"
+    assert classify_seniority("Vice President, Equity Derivatives")[1] == "lead_exec"
+    assert classify_seniority("Engineering Manager")[2] == "manager"
+    assert classify_seniority("Staff Software Engineer")[2] == "ic"
+    assert classify_seniority("Graduate Engineer Trainee")[1] == "new_grad"
+
+    # Parent roles stay reachable from a child pick and rank below exact matches.
+    assert category_affinity("engineering/software/backend", ["engineering"]) == 1.0
+    assert category_affinity("engineering/software", ["engineering/software/backend"]) == 0.55
+    assert category_affinity("engineering/software/frontend",
+                             ["engineering/software/backend"]) == 0.25
+    assert category_affinity("healthcare/nursing", ["engineering"]) == 0.0
+
+    assert is_campus_url("https://higher.gs.com/campus/roles/123")
+    assert is_campus_url("https://www.jpmorgan.com/careers/students-and-graduates")
+    assert not is_campus_url("https://boards.greenhouse.io/acme/jobs/9")
+
+    assert extract_grad_batches("Class of 2026 hires, batch 2027 also welcome") == [2026, 2027]
+    assert classify_org_type("Founding Engineer") == "startup"
+    assert classify_org_type("Software Engineer", target_role_count=400) == "mnc"
+    print("taxonomy self-check ok — "
+          f"{len(CATEGORY_INDEX)} categories, {len(_KW_INDEX)} phrases")
+
+
+if __name__ == "__main__":
+    demo()

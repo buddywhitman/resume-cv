@@ -43,7 +43,9 @@ UPDATE_SQL = """
 UPDATE jobs SET industry_domain = %s, role_type = %s, yoe_min = %s, grad_year = %s,
                 tech_stack = %s, education_req = %s, clearance_req = %s,
                 employment_type = %s, certifications = %s, location_scope = %s,
-                work_arrangement = %s, visa_supported = %s, relocation_supported = %s
+                work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
+                category_path = %s, seniority_label = %s, leadership = %s,
+                org_type = %s, is_campus = %s, grad_years = %s
 WHERE id = %s
 """
 
@@ -63,7 +65,11 @@ def classify(title, location, url):
             # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
             psycopg2.extras.Json(j.certifications or []), j.location_scope,
-            j.work_arrangement, j.visa_supported, j.relocation_supported)
+            j.work_arrangement, j.visa_supported, j.relocation_supported,
+            # taxonomy.py axes. "" -> NULL so the category prefix filter never has to
+            # reason about an empty path; grad_years is INTEGER[] and takes a bare list.
+            j.category_path or None, j.seniority_label or None, j.leadership or None,
+            j.org_type or None, bool(j.is_campus), list(j.grad_years or []))
 
 
 def main():

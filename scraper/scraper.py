@@ -47,6 +47,7 @@ from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope
+import taxonomy
 from playwright_stealth import Stealth
 
 load_dotenv()
@@ -999,6 +1000,16 @@ class JobPosting:
     # a local run did not.
     visa_supported: Optional[bool] = None
     relocation_supported: bool = False
+    # The nested taxonomy path ("engineering/software/backend"), the employer's own
+    # seniority word, IC-vs-manager, employer size and whether this came off a student
+    # board. See taxonomy.py — these are the axes the rebuilt onboarding asks about, and
+    # a preference nothing reads is worse than no preference at all.
+    category_path: str = ""
+    seniority_label: str = ""
+    leadership: str = ""
+    org_type: str = "unspecified"
+    is_campus: bool = False
+    grad_years: list[int] = field(default_factory=list)
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -1094,6 +1105,33 @@ class JobPosting:
         # reported to the user as "does not sponsor".
         self.visa_supported = tags.get("visa_supported")
         self.relocation_supported = bool(tags.get("relocation_supported"))
+
+        # --- taxonomy axes (see taxonomy.py) ------------------------------------------
+        # Wrapped separately from the block above so a bug in the newer classifiers can
+        # never cost a posting the signals the older ones already extracted.
+        try:
+            self.category_path = taxonomy.classify_category(self.title or "", desc)
+            label, ladder_hint, lead = taxonomy.classify_seniority(self.title or "")
+            self.seniority_label = label
+            self.leadership = lead or taxonomy.classify_leadership(self.title or "", desc)
+            # The employer's own word only ever *fills a gap*. It never overrides the
+            # tagger's ladder, which reads the description as well as the title and
+            # carries guards this one doesn't — notably that a campus *recruiting* role
+            # is not a campus opening ("Campus Recruiter") and that an explicit seniority
+            # word outranks a graduate-programme one ("Senior Graduate Program Manager").
+            # An earlier version overrode on internship/new_grad and re-broke both.
+            if ladder_hint and (exp or "") in ("", "unspecified"):
+                self.role_type = ladder_hint
+            # A posting can name several cohorts ("2026/2027 batch"); grad_year keeps the
+            # first for backwards compatibility.
+            self.grad_years = taxonomy.extract_grad_batches(f"{self.title or ''}\n{desc}")
+            if self.grad_years and not self.grad_year:
+                self.grad_year = self.grad_years[0]
+            self.is_campus = taxonomy.is_campus_url(self.url or "")
+            self.org_type = taxonomy.classify_org_type(
+                self.title or "", desc, role_type=self.role_type, yoe_min=self.yoe_min or 0)
+        except Exception as e:
+            log.debug(f"taxonomy tagging failed for {self.title!r}: {e}")
 
     def compute_fingerprint(self) -> None:
         """Identity of a posting is its apply URL, and nothing else.
@@ -1200,7 +1238,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1210,7 +1248,13 @@ class DB:
                         location_scope = EXCLUDED.location_scope,
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
-                        relocation_supported = EXCLUDED.relocation_supported
+                        relocation_supported = EXCLUDED.relocation_supported,
+                        category_path = EXCLUDED.category_path,
+                        seniority_label = EXCLUDED.seniority_label,
+                        leadership = EXCLUDED.leadership,
+                        org_type = EXCLUDED.org_type,
+                        is_campus = EXCLUDED.is_campus,
+                        grad_years = EXCLUDED.grad_years
                 """
                 values = [
                     (
@@ -1243,6 +1287,18 @@ class DB:
                         j.work_arrangement,
                         j.visa_supported,
                         j.relocation_supported,
+                        # "" is stored as NULL: an empty path is not a category and a
+                        # LIKE 'x/%' prefix filter must not have to reason about it.
+                        j.category_path or None,
+                        j.seniority_label or None,
+                        j.leadership or None,
+                        j.org_type or None,
+                        bool(j.is_campus),
+                        # grad_years is INTEGER[] — a bare list, never Json(). Same
+                        # distinction as tech_stack (text[]) vs certifications (jsonb);
+                        # getting it wrong fails the whole batch with "malformed array
+                        # literal", which is how it has bitten twice before.
+                        list(j.grad_years or []),
                     ) for j in jobs
                 ]
                 
@@ -4862,6 +4918,25 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             await backfill_descriptions(gh.client, jobs, existing_fps, target)
                         except Exception as bf_e:
                             log.debug(f"description backfill skipped for {target['id']}: {bf_e}")
+
+                    # How many live roles this employer's board returns is the best size
+                    # proxy available, it is free (the scrape already counted them), and
+                    # it beats anything a title can say: a board with 400 open roles is
+                    # not a startup whatever its copy claims. Only fills the gap — an
+                    # explicit "founding engineer" or "Fortune 500" already decided at
+                    # enrich() time and is not overwritten here.
+                    _board_size = len(jobs)
+                    for job in jobs:
+                        if job.org_type in ("", "unspecified", None):
+                            job.org_type = (
+                                "mnc" if _board_size >= taxonomy.MNC_ROLE_COUNT
+                                else "startup" if _board_size <= taxonomy.STARTUP_ROLE_COUNT
+                                else "midsize")
+                        # A target that *is* a campus board marks every row it returns,
+                        # not just the ones whose apply URL happens to say so — some
+                        # student boards hand out generic ATS links.
+                        if target.get("is_campus_board"):
+                            job.is_campus = True
 
                     jobs_to_insert = []
                     jobs_kept_count = 0

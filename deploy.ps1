@@ -17,6 +17,7 @@ $Files = @(
     "dashboard.py",
     "dashboard_template.html",
     "hierarchical_tagger.py",
+    "taxonomy.py",
     "suitability_scorer.py",
     "sector_adapters.py",
     "security_engine.py",
@@ -41,7 +42,8 @@ $Files = @(
     "prune_dead_targets.py",
     "discover_targets.py",
     "dedupe_by_url.py",
-    "backfill_descriptions.py"
+    "backfill_descriptions.py",
+    "discover_campus_boards.py"
 )
 
 # Files the compose file bind-mounts into the container (scraper/deployment/docker-compose.yml).
