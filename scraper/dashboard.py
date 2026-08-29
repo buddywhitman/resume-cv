@@ -2075,6 +2075,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["top_companies"] = [{"key": c, "n": n} for c, n in rows(
                         "SELECT company, COUNT(*) FROM jobs WHERE is_active"
                         " GROUP BY 1 ORDER BY 2 DESC LIMIT 20")]
+
+                    # One person, two accounts. Clerk links a social sign-in to an
+                    # existing account only when the instance is configured to, and when
+                    # it isn't, signing in with Google after having signed up by email
+                    # creates a second user — with its own preferences, its own onboarding
+                    # and its own plan. Someone who paid on one identity is on the free
+                    # tier on the other, and neither they nor we would see why.
+                    #
+                    # Surfaced as data rather than fixed here: merging accounts on a
+                    # matching email is only safe for *verified* addresses, and the right
+                    # place to enforce that is Clerk's own account-linking setting.
+                    out["duplicate_accounts"] = [
+                        {"key": e, "n": n} for e, n in rows(
+                            "SELECT LOWER(email), COUNT(*) FROM users"
+                            " WHERE email IS NOT NULL AND email <> ''"
+                            " GROUP BY 1 HAVING COUNT(*) > 1 ORDER BY 2 DESC LIMIT 25")]
+                    out["totals"]["duplicate_identities"] = sum(
+                        d["n"] - 1 for d in out["duplicate_accounts"])
                 db_pool.putconn(conn)
                 set_cached_response("observability", out, ttl_seconds=60)
                 self.send_json(out)
@@ -2978,8 +2996,22 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<div class="sect">Top employers</div>' + bars((D.top_companies||[]).slice(0,12), {tone:false}) +
       '</div></div>');
 
-    html += panel("users", "Accounts", "registered users and plan tier", null,
-      '<div id="usersBox" class="empty">Loading…</div>');
+    // Open when there is something wrong, closed when there isn't — the panel is only
+    // worth a click if an answer is waiting behind it.
+    var dupes = D.duplicate_accounts || [];
+    html += panel("accounts", "Accounts", "registered users, plan tier, split identities",
+      dupes.length ? {tone: "warn", text: D.totals.duplicate_identities + " split"} : null,
+      (dupes.length
+        ? '<div class="sect">One person, more than one account</div>' +
+          '<p class="note">Clerk creates a second user when a social sign-in is not linked ' +
+          'to an existing verified email. Each one carries its own preferences, its own ' +
+          'onboarding and its own plan — someone who paid on one is on the free tier on ' +
+          'the other. Fix in Clerk Dashboard &rarr; User &amp; Authentication &rarr; ' +
+          'Account linking; this panel is how you would ever know.</p>' +
+          bars(dupes, {tone: false})
+        : '<p class="note">No email is attached to more than one account.</p>') +
+      '<div class="sect">All accounts</div>' +
+      '<div id="usersBox" class="empty">Loading…</div>', dupes.length > 0);
 
     html += panel("risk", "Abuse review",
       "flagged requests and the deny registry", null,
@@ -2994,10 +3026,18 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     uPanel.forEach(function(d){
       d.addEventListener("toggle", function(){
         if (!d.open) return;
-        if (d.querySelector("#usersBox") && !d.dataset.loaded) { d.dataset.loaded="1"; loadUsers(); }
-        if (d.querySelector("#riskBox")  && !d.dataset.loaded) { d.dataset.loaded="1"; loadRisk(); }
+        maybeLoad(d);
       });
+      // A panel rendered already-open never fires `toggle`, so its on-demand content
+      // would sit on "Loading…" for ever. The Accounts panel opens itself when there are
+      // split identities to look at, which is exactly when it must not be empty.
+      if (d.open) maybeLoad(d);
     });
+    function maybeLoad(d){
+      if (d.dataset.loaded) return;
+      if (d.querySelector("#usersBox")) { d.dataset.loaded="1"; loadUsers(); }
+      else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
+    }
   }
 
   async function loadUsers(){
