@@ -103,6 +103,14 @@ def is_configured() -> bool:
     return bool(API_KEY and PRODUCT_IDS["pro"] and PRODUCT_IDS["ultimate"])
 
 
+# Dodo's API sits behind Cloudflare, which rejects urllib's default agent outright:
+# "Error 1010: Access denied — the site owner has blocked access based on your browser's
+# signature". Not rate limiting and not auth — the request never reaches Dodo. Same class
+# of trap as the Darwinbox WAF, which fingerprints the client rather than the headers.
+_UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+       "Chrome/126.0.0.0 Safari/537.36")
+
+
 def _api(method: str, path: str, body: dict | None = None, timeout: int = 20) -> dict:
     """One thin call. urllib rather than a new dependency, same as the Svix verifier."""
     data = json.dumps(body).encode() if body is not None else None
@@ -110,7 +118,8 @@ def _api(method: str, path: str, body: dict | None = None, timeout: int = 20) ->
         f"{API_BASE}{path}", data=data, method=method,
         headers={"Authorization": f"Bearer {API_KEY}",
                  "Content-Type": "application/json",
-                 "Accept": "application/json"})
+                 "Accept": "application/json",
+                 "User-Agent": _UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         raw = r.read().decode("utf-8", "replace")
     return json.loads(raw) if raw else {}
@@ -156,7 +165,16 @@ def pricing_table(band: str) -> dict:
         ],
         # Said out loud in the UI rather than hidden, because it is the honest answer to
         # "why does this say ₹199 when I'm on a VPN in Berlin".
-        "note": "Your final price is set by the billing country of your payment method.",
+        #
+        # The second half is there because it is currently true and would otherwise read
+        # as a bait-and-switch. Verified against the live test account: a subscription
+        # with an Indian billing address resolves to the localized ₹199 and is presented
+        # as its USD equivalent ($2.09), because INR is not enabled as a billing currency
+        # on the account. The amount is right; only the symbol differs. Enabling INR in
+        # the Dodo dashboard makes checkout show ₹199 natively, at which point this
+        # sentence can go.
+        "note": ("Your final price is set by the billing country of your payment method."
+                 + (" Checkout may show the equivalent in USD." if band == "low" else "")),
     }
 
 
@@ -245,6 +263,63 @@ def plan_change_from_event(event: dict) -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 # ONE-TIME SETUP
 # ---------------------------------------------------------------------------
+def create_products(dry_run: bool = True) -> int:
+    """Create the two subscription products, once, and print their ids.
+
+    Separate from setup_localized_pricing() on purpose: creating a product is not
+    idempotent, so running it twice leaves duplicates that both look valid in the
+    dashboard. This prints the ids to put in DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE and
+    then never needs to run again.
+    """
+    if not API_KEY:
+        print("DODO_API_KEY not set.")
+        return 1
+    made = {}
+    for tier, name in (("pro", "CareerAlerts Pro"), ("ultimate", "CareerAlerts Ultimate")):
+        body = {
+            "name": name,
+            "description": " · ".join(PLAN_FEATURES[tier]),
+            "tax_category": "saas",
+            # Base price is the high band. Localized prices for the low-band countries are
+            # added by setup_localized_pricing(); `by_country` resolves between them from
+            # the billing country of the payment method.
+            "price": {
+                "type": "recurring_price",
+                "price": PRICE_BANDS["high"][tier],
+                "currency": "USD",
+                "discount": 0,
+                # Dodo's own PPP applies a percentage discount it decides. We want exact
+                # advertised prices (₹199 / ₹799), so the split is done with localized
+                # prices instead and this stays off.
+                "purchasing_power_parity": False,
+                "payment_frequency_count": 1,
+                "payment_frequency_interval": "Month",
+                "subscription_period_count": 1,
+                "subscription_period_interval": "Year",
+                "trial_period_days": 0,
+                "tax_inclusive": False,
+            },
+            "pricing_mode": "by_country",
+        }
+        if dry_run:
+            print(f"would create {name}: {json.dumps(body['price'])}")
+            continue
+        try:
+            resp = _api("POST", "/products", body)
+        except urllib.error.HTTPError as e:
+            print(f"{name}: {e.code} {e.read().decode('utf-8', 'replace')[:500]}")
+            return 1
+        made[tier] = resp.get("product_id", "")
+        print(f"created {name} -> {made[tier]}")
+    if made:
+        print("\nAdd to the deployment .env:")
+        for tier, pid in made.items():
+            print(f"  DODO_PRODUCT_{tier.upper()}={pid}")
+    elif dry_run:
+        print("\ndry run — pass --apply to create")
+    return 0
+
+
 def setup_localized_pricing(dry_run: bool = True) -> int:
     """Push a localized price per low-band country and set pricing_mode = by_country.
 
@@ -284,9 +359,13 @@ def setup_localized_pricing(dry_run: bool = True) -> int:
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--create-products", action="store_true",
+                    help="create the two subscription products (run once)")
     ap.add_argument("--setup", action="store_true", help="configure localized pricing")
     ap.add_argument("--apply", action="store_true", help="actually write (default: dry run)")
     args = ap.parse_args()
+    if args.create_products:
+        raise SystemExit(create_products(dry_run=not args.apply))
     if args.setup:
         raise SystemExit(setup_localized_pricing(dry_run=not args.apply))
     print(json.dumps(pricing_table(resolve_price_band("IN")), indent=2, ensure_ascii=False))

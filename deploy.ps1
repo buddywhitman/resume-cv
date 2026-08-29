@@ -23,6 +23,7 @@ $Files = @(
     "security_engine.py",
     "risk_engine.py",
     "dodo_payments.py",
+    "telemetry.py",
     "scraper.py",
     "db_schema.py",
     "target_resolver.py",
@@ -44,7 +45,8 @@ $Files = @(
     "discover_targets.py",
     "dedupe_by_url.py",
     "backfill_descriptions.py",
-    "discover_campus_boards.py"
+    "discover_campus_boards.py",
+    "merge_accounts.py"
 )
 
 # Files the compose file bind-mounts into the container (scraper/deployment/docker-compose.yml).

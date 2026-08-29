@@ -33,6 +33,12 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
 import risk_engine
 import taxonomy
 import dodo_payments
+import telemetry
+
+# Before anything else touches the database or the network: an exception raised while
+# the schema is being initialised is exactly the kind that currently only exists as a
+# log line on a box nobody is looking at.
+telemetry.init_sentry("dashboard")
 from db_schema import JOBS_FULL_SCHEMA_SQL
 
 # Configure logging
@@ -161,6 +167,16 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
+                -- One person, more than one Clerk identity. Clerk creates a second user
+                -- when a social sign-in isn't linked to an existing verified email, and
+                -- each one otherwise carries its own preferences, onboarding and plan —
+                -- so someone who paid on one is on the free tier on the other. A merged
+                -- row points at the canonical one and everything follows the link rather
+                -- than the rows being deleted: the old clerk_id keeps working, which
+                -- matters because Dodo's subscription metadata still names it.
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS merged_into INT;
+                CREATE INDEX IF NOT EXISTS idx_users_merged_into ON users (merged_into);
+                CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
 
                 CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users (clerk_id);
 
@@ -644,6 +660,149 @@ FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 # Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
+
+
+# ---------------------------------------------------------------------------
+# ACCOUNT MERGING
+# ---------------------------------------------------------------------------
+# Ordered worst to best, so max() picks the tier a merged person should end up on.
+_TIER_RANK = {"free": 0, "pro": 1, "ultimate": 2}
+
+
+def best_tier(tiers) -> str:
+    """The highest plan among several identities. Merging must never demote anyone."""
+    return max((t or "free" for t in tiers),
+               key=lambda t: _TIER_RANK.get(str(t).strip().lower(), 0),
+               default="free")
+
+
+def canonical_user(cur, clerk_id: str):
+    """(user_id, clerk_id, plan_tier, is_pro) for the row this identity resolves to.
+
+    Follows `merged_into` so a person who signed in with Google after signing up by email
+    sees one profile and one plan whichever identity they arrive on. Bounded to a few hops
+    — the merge always points at a row that is itself canonical, but a loop introduced by
+    hand should not hang a request.
+    """
+    cur.execute("SELECT id, clerk_id, COALESCE(plan_tier,'free'), COALESCE(is_pro,FALSE), "
+                "merged_into FROM users WHERE clerk_id = %s;", (clerk_id,))
+    row = cur.fetchone()
+    if not row:
+        return None
+    for _ in range(4):
+        if not row[4]:
+            break
+        cur.execute("SELECT id, clerk_id, COALESCE(plan_tier,'free'), COALESCE(is_pro,FALSE), "
+                    "merged_into FROM users WHERE id = %s;", (row[4],))
+        nxt = cur.fetchone()
+        if not nxt:
+            break
+        row = nxt
+    return row[:4]
+
+
+def merge_accounts_by_email(conn, email: str) -> dict | None:
+    """Fold every account sharing a verified email into one. Returns what changed.
+
+    Canonical is the **paid** identity, not the oldest: Dodo's subscription metadata names
+    a specific clerk_id, so making the free identity canonical would leave the next renewal
+    webhook upgrading a row nothing reads. Ties break toward the one that finished
+    onboarding, then the oldest.
+
+    Preferences are moved rather than merged field-by-field. Two half-filled onboarding
+    answers cannot be reconciled into one honest profile, and the completed one is
+    unambiguously the better answer.
+    """
+    email = (email or "").strip().lower()
+    if not email or "@" not in email:
+        return None
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT u.id, u.clerk_id, COALESCE(u.plan_tier,'free'), COALESCE(u.is_pro,FALSE),"
+            "       COALESCE(p.onboarding_completed, FALSE), u.created_at,"
+            "       COALESCE(u.coins,0), COALESCE(u.friends_joined,0)"
+            "  FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id"
+            " WHERE LOWER(u.email) = %s AND u.merged_into IS NULL"
+            " ORDER BY u.created_at ASC;", (email,))
+        rows = cur.fetchall()
+        if len(rows) < 2:
+            return None
+
+        winner = max(rows, key=lambda r: (_TIER_RANK.get(r[2], 0), 1 if r[4] else 0,
+                                          -r[0]))
+        losers = [r for r in rows if r[0] != winner[0]]
+        tier = best_tier([r[2] for r in rows])
+        # Referral coins and friend counts are earned by the person, not the identity.
+        coins = sum(r[6] for r in rows)
+        friends = sum(r[7] for r in rows)
+
+        # If the canonical row never onboarded but one of the others did, move that
+        # profile across — otherwise merging would hand the person an empty feed.
+        if not winner[4]:
+            donor = next((r for r in losers if r[4]), None)
+            if donor:
+                cur.execute("DELETE FROM user_preferences WHERE user_id = %s;", (winner[0],))
+                cur.execute("UPDATE user_preferences SET user_id = %s WHERE user_id = %s;",
+                            (winner[0], donor[0]))
+
+        cur.execute("UPDATE users SET plan_tier = %s, is_pro = %s, coins = %s,"
+                    " friends_joined = %s WHERE id = %s;",
+                    (tier, tier in ("pro", "ultimate"), coins, friends, winner[0]))
+        cur.execute("UPDATE users SET merged_into = %s, plan_tier = %s, is_pro = %s"
+                    " WHERE id = ANY(%s);",
+                    (winner[0], tier, tier in ("pro", "ultimate"), [r[0] for r in losers]))
+        conn.commit()
+    return {"email": email, "canonical": winner[1], "tier": tier,
+            "merged": [r[1] for r in losers]}
+
+
+def verified_primary_email(clerk_user: dict) -> str:
+    """The user's primary email, but only when Clerk says it is verified.
+
+    An unverified address is a claim, not an identity — merging on one would let anyone
+    take over an account by signing up with someone else's email and never confirming it.
+    """
+    if not isinstance(clerk_user, dict):
+        return ""
+    primary_id = clerk_user.get("primary_email_address_id")
+    for e in (clerk_user.get("email_addresses") or []):
+        if not isinstance(e, dict):
+            continue
+        if primary_id and e.get("id") != primary_id:
+            continue
+        status = ((e.get("verification") or {}).get("status") or "").lower()
+        if status == "verified":
+            return (e.get("email_address") or "").strip().lower()
+    return ""
+
+
+def _merge_from_clerk_event(data: dict):
+    """Fold duplicate identities for the verified email on a signed Clerk user event."""
+    email = verified_primary_email(data)
+    if not email or not db_pool:
+        return None
+    conn = db_pool.getconn()
+    try:
+        # Keep this row's email in step first, or a user who *changed* their address to
+        # one they already own would never be seen as a duplicate.
+        clerk_id = data.get("id")
+        if clerk_id:
+            with conn.cursor() as cur:
+                cur.execute("UPDATE users SET email = %s WHERE clerk_id = %s AND "
+                            "(email IS NULL OR LOWER(email) <> %s);",
+                            (email, clerk_id, email))
+                conn.commit()
+        return merge_accounts_by_email(conn, email)
+    except Exception as e:
+        log.warning(f"account merge failed for {email}: {e}")
+        telemetry.capture(e, route="clerk-webhook-merge")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return None
+    finally:
+        db_pool.putconn(conn)
 
 
 def tier_allows(plan_tier: str, feature: str) -> bool:
@@ -1310,16 +1469,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    cur.execute("SELECT COALESCE(plan_tier,'free'), is_pro "
-                                "FROM users WHERE clerk_id = %s;", (clerk_id,))
-                    row = cur.fetchone()
+                    # Follows `merged_into`: someone who paid on their email identity and
+                    # arrives on their Google one is the same customer.
+                    row = canonical_user(cur, clerk_id)
             finally:
                 db_pool.putconn(conn)
         except Exception:
             return "free"
         if not row:
             return "free"
-        tier, is_pro = row
+        _uid, _cid, tier, is_pro = row
         # is_pro predates plan_tier and some rows only carry it.
         if tier == "free" and is_pro:
             return "pro"
@@ -1533,7 +1692,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if db_pool:
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
-                        cur.execute("SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, COALESCE(coins, 0), COALESCE(friends_joined, 0) FROM users WHERE clerk_id = %s;", (clerk_id,))
+                        # Resolve through `merged_into` first: someone who signed up by
+                        # email and later signed in with Google is one person, and must
+                        # see one profile and one plan whichever identity they arrive on.
+                        _canon = canonical_user(cur, clerk_id)
+                        _lookup_id = _canon[0] if _canon else None
+                        cur.execute("SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, COALESCE(coins, 0), COALESCE(friends_joined, 0) FROM users WHERE "
+                                    + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
+                                    (_lookup_id or clerk_id,))
                         u_row = cur.fetchone()
                         if u_row:
                             user_id, is_pro, plan_tier, ref_code, coins, friends = u_row
@@ -1759,6 +1925,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.send_json({"jobs": [], "total_count": 0, "is_pro": is_pro_access, "paywall_triggered": False})
             except Exception as e:
                 log.error(f"Database error in GET /api/jobs: {e}")
+                # The feed failing is the single worst thing that can happen here, and
+                # until now its only record was a line in a log file on the edge node.
+                telemetry.capture(e, route="/api/jobs", clerk_id=user_clerk_id)
                 self.send_json({"error": str(e)}, 500)
             return
 
@@ -2694,7 +2863,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 conn.commit()
                             db_pool.putconn(conn)
                             log.info(f"Clerk webhook: {clerk_id} -> plan_tier={plan_slug} is_pro={is_pro}")
-                elif evt_type == "user.created":
+                if evt_type in ("user.created", "user.updated"):
+                    # The only place a *verified* email reaches us from a source the user
+                    # cannot forge: this event is signed by Clerk. The email in a profile
+                    # POST is whatever the browser sent, which is not something to merge
+                    # accounts on.
+                    merged = _merge_from_clerk_event(data)
+                    if merged:
+                        log.info(f"Clerk webhook: merged {merged['merged']} into "
+                                 f"{merged['canonical']} at tier={merged['tier']}")
+
+                if evt_type == "user.created":
                     # The authoritative half of the signup gate. /api/security/signup-check
                     # gives the browser an answer before it shows Clerk's form, but that
                     # check runs on the client's side of the wire and is bypassable; this

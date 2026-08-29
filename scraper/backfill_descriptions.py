@@ -51,6 +51,11 @@ UNTAGGED_SQL = """
       AND visa_supported IS NULL
       AND COALESCE(education_req, 'unspecified') = 'unspecified'
       AND (tech_stack IS NULL OR tech_stack::text IN ('[]', '{}'))
+      -- Never tried before. This is what makes the job resumable across chunks: without
+      -- it, a row whose description states none of these signals stays a candidate for
+      -- ever, and chunk 2 re-fetches everything chunk 1 just did.
+      AND description_fetched_at IS NULL
+      --SCOPE--
       --METHOD--
     ORDER BY scraped_at DESC
     LIMIT %s
@@ -63,7 +68,8 @@ UPDATE_SQL = """
         employment_type = %s, certifications = %s, location_scope = %s,
         work_arrangement = %s, visa_supported = %s, relocation_supported = %s,
         category_path = %s, seniority_label = %s, leadership = %s,
-        org_type = %s, is_campus = %s, grad_years = %s
+        org_type = %s, is_campus = %s, grad_years = %s,
+        description_fetched_at = NOW()
     WHERE id = %s
 """
 
@@ -149,6 +155,10 @@ def main():
     ap.add_argument("--limit", type=int, default=500)
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--method", default="", help="only rows from targets using this scrape_method")
+    ap.add_argument("--scope", default="",
+                    help="only rows in this location_scope (e.g. india, us). Lets the "
+                         "audience that needs the signals most be backfilled first "
+                         "instead of waiting for a whole-index pass to reach them.")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -156,18 +166,24 @@ def main():
     by_id = {t["id"]: t for t in targets}
 
     method_clause = ""
-    params = [args.limit]
+    scope_clause = ""
+    params = []
+    if args.scope:
+        scope_clause = "AND LOWER(COALESCE(location_scope,'')) = %s"
+        params.append(args.scope.strip().lower())
     if args.method:
         wanted = [t["id"] for t in targets if t.get("scrape_method") == args.method]
         if not wanted:
             print(f"no targets use scrape_method={args.method}")
             return
         method_clause = "AND target_id = ANY(%s)"
-        params = [wanted, args.limit]
+        params.append(wanted)
+    params.append(args.limit)
 
     conn = psycopg2.connect(args.dsn, connect_timeout=15)
     with conn.cursor() as cur:
-        cur.execute(UNTAGGED_SQL.replace('--METHOD--', method_clause), params)
+        cur.execute(UNTAGGED_SQL.replace('--SCOPE--', scope_clause)
+                                .replace('--METHOD--', method_clause), params)
         rows = cur.fetchall()
     print(f"rows with no description-derived signal: {len(rows)} (limit {args.limit})")
     if not rows:
@@ -176,6 +192,14 @@ def main():
 
     stats = asyncio.run(process(rows, by_id, args.concurrency, args.apply, conn))
     if args.apply:
+        # Mark every row we *attempted*, not just the ones that produced a signal. A page
+        # that 404s or states nothing is still answered — leaving it unmarked would make
+        # it a candidate for ever and every later chunk would re-fetch it.
+        attempted = [r[0] for r in rows]
+        with conn.cursor() as cur:
+            cur.execute("UPDATE jobs SET description_fetched_at = NOW() "
+                        "WHERE id = ANY(%s) AND description_fetched_at IS NULL;",
+                        (attempted,))
         conn.commit()
     conn.close()
 

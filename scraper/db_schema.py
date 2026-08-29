@@ -87,6 +87,12 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_campus BOOLEAN DEFAULT FALSE;
 -- stays as the first one; postings routinely say "2026/2027 batch" and matching a
 -- student's own cohort exactly is the strongest relevance signal they have.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_years INTEGER[];
+-- When backfill_descriptions.py last fetched this posting's page. Without it the backfill
+-- is not resumable: its candidate query selects rows *lacking* description-derived
+-- signals, so a row whose description turned out to state none of them stays a candidate
+-- for ever and every subsequent chunk re-fetches the same newest rows. Set on every
+-- attempt, success or not.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS description_fetched_at TIMESTAMPTZ;
 """
 
 JOBS_INDEXES_SQL = """
@@ -106,6 +112,9 @@ CREATE INDEX IF NOT EXISTS idx_jobs_visa ON jobs (visa_supported);
 CREATE INDEX IF NOT EXISTS idx_jobs_category_path ON jobs (category_path text_pattern_ops);
 CREATE INDEX IF NOT EXISTS idx_jobs_org_type ON jobs (org_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_campus ON jobs (is_campus) WHERE is_campus;
+-- Partial: the backfill only ever asks for rows it has not tried yet.
+CREATE INDEX IF NOT EXISTS idx_jobs_desc_pending ON jobs (scraped_at DESC)
+  WHERE description_fetched_at IS NULL;
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

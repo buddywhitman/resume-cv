@@ -326,3 +326,70 @@ class TestRetagNeverDowngrades(unittest.TestCase):
         got = self._retag("Specialist", self.RICH, force=True)
         self.assertEqual(got["role_type"], "mid")
         self.assertNotEqual(got["industry_domain"], "life_sciences")
+
+
+class TestAccountMerging(unittest.TestCase):
+    """One person with two Clerk identities. Found in production: an email with two
+    clerk_ids, so a plan bought on one left the other on the free tier."""
+
+    def test_the_highest_plan_wins(self):
+        """Merging must never demote anyone."""
+        self.assertEqual(D.best_tier(["free", "pro"]), "pro")
+        self.assertEqual(D.best_tier(["ultimate", "pro", "free"]), "ultimate")
+        self.assertEqual(D.best_tier(["free", "free"]), "free")
+        self.assertEqual(D.best_tier([]), "free")
+
+    def test_an_unknown_tier_does_not_win(self):
+        """A junk value must not out-rank a real paid plan just by being unrecognised."""
+        self.assertEqual(D.best_tier(["pro", "enterprise_plus"]), "pro")
+        self.assertEqual(D.best_tier([None, "ultimate"]), "ultimate")
+
+    def test_only_a_verified_email_can_merge(self):
+        """An unverified address is a claim, not an identity — merging on one would let
+        anyone take over an account by signing up with someone else's email and never
+        confirming it."""
+        verified = {
+            "primary_email_address_id": "idn_1",
+            "email_addresses": [
+                {"id": "idn_1", "email_address": "A@Example.com",
+                 "verification": {"status": "verified"}}],
+        }
+        self.assertEqual(D.verified_primary_email(verified), "a@example.com")
+
+        unverified = {
+            "primary_email_address_id": "idn_1",
+            "email_addresses": [
+                {"id": "idn_1", "email_address": "a@example.com",
+                 "verification": {"status": "unverified"}}],
+        }
+        self.assertEqual(D.verified_primary_email(unverified), "")
+
+    def test_a_verified_secondary_address_is_not_the_identity(self):
+        """Only the primary. A verified alias someone added is not who the account is."""
+        payload = {
+            "primary_email_address_id": "idn_1",
+            "email_addresses": [
+                {"id": "idn_1", "email_address": "primary@example.com",
+                 "verification": {"status": "unverified"}},
+                {"id": "idn_2", "email_address": "other@example.com",
+                 "verification": {"status": "verified"}}],
+        }
+        self.assertEqual(D.verified_primary_email(payload), "")
+
+    def test_malformed_payloads_merge_nothing(self):
+        for payload in (None, {}, {"email_addresses": None},
+                        {"email_addresses": ["not-a-dict"]},
+                        {"email_addresses": [{"email_address": "x@y.com"}]}):
+            self.assertEqual(D.verified_primary_email(payload), "", repr(payload))
+
+    def test_merge_needs_a_real_email(self):
+        self.assertIsNone(D.merge_accounts_by_email(None, ""))
+        self.assertIsNone(D.merge_accounts_by_email(None, "not-an-email"))
+
+    def test_the_paid_identity_is_canonical(self):
+        """Pinned on the source. Dodo's subscription metadata names a specific clerk_id,
+        so making the free identity canonical would leave the next renewal webhook
+        upgrading a row nothing reads."""
+        import inspect
+        src = inspect.getsource(D.merge_accounts_by_email)
+        self.assertIn("_TIER_RANK.get(r[2], 0)", src)

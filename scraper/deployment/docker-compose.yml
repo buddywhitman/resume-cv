@@ -25,6 +25,33 @@ services:
       # Required for POST /api/webhooks/clerk to accept anything — set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
       - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      # Clerk Backend API key — only needed by merge_accounts.py --require-clerk, which
+      # confirms an address is verified before folding two identities together.
+      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
+      # This block is an explicit allowlist, not a pass-through of the host .env: a
+      # variable that isn't named here simply never reaches the process, however it is
+      # set. That cost an afternoon once — POSTHOG_KEY and SENTRY_DSN were in .env, the
+      # container was recreated, and both were still unset inside it.
+      #
+      # Billing. Unset means /api/billing/checkout answers "not configured" rather than
+      # failing; see dodo_payments.py.
+      - DODO_API_KEY=${DODO_API_KEY:-}
+      - DODO_ENVIRONMENT=${DODO_ENVIRONMENT:-test_mode}
+      - DODO_WEBHOOK_KEY=${DODO_WEBHOOK_KEY:-}
+      - DODO_PRODUCT_PRO=${DODO_PRODUCT_PRO:-}
+      - DODO_PRODUCT_ULTIMATE=${DODO_PRODUCT_ULTIMATE:-}
+      # Analytics. Unset means the page ships no third-party script at all.
+      - POSTHOG_KEY=${POSTHOG_KEY:-}
+      - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
+      # Error tracking. Unset means telemetry.py is a no-op.
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-1.0}
+      - SENTRY_PROFILE_SAMPLE_RATE=${SENTRY_PROFILE_SAMPLE_RATE:-1.0}
+      # Rows a free account sees. Enforced server-side in /api/jobs.
+      - FREE_TIER_ROWS=${FREE_TIER_ROWS:-15}
+      # Salts the deny-registry identifier hashes. Changing it invalidates every entry.
+      - RISK_HASH_SALT=${RISK_HASH_SALT:-}
     volumes:
       - ../page_hashes.json:/app/page_hashes.json
       # Mount the targets.json to allow auto-resolver updates to persist on host

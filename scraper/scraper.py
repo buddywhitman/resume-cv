@@ -48,6 +48,12 @@ from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope
 import taxonomy
+import telemetry
+
+# A scrape runs unattended on a cron for hours. Every per-target failure is caught and
+# logged so one broken source cannot stop the other ~4,900 — which also means a whole
+# class of real failure has never been visible anywhere but scraper.log.
+telemetry.init_sentry("scraper")
 from playwright_stealth import Stealth
 
 load_dotenv()
@@ -4895,6 +4901,13 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         target_status, target_error = "timeout", f"exceeded {TARGET_TIMEOUT_SECONDS}s hard timeout"
                     except Exception as t_err:
                         log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
+                        # Deliberately swallowed — one broken source must not stop the
+                        # other ~4,900 — which is exactly why it needs reporting: a whole
+                        # class of real failure has only ever existed as a WARNING line.
+                        # `target_health` already records *that* it failed; this records
+                        # the stack, which is what tells you why.
+                        telemetry.capture(t_err, target=target.get("id"),
+                                          scrape_method=target.get("scrape_method"))
                         jobs = []
                         target_status, target_error = "error", str(t_err)
 

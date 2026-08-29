@@ -1147,6 +1147,10 @@ if (PH_ON) {
     o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
   posthog.init(PH_KEY, {
     api_host: PH_HOST,
+    // Pins the defaults PostHog shipped on this date. Without it, a future SDK release
+    // can silently change what is captured — which for an analytics library means the
+    // numbers move without anyone changing anything.
+    defaults: "2026-05-30",
     // The cookie banner is the consent gate; until it is accepted nothing is persisted.
     persistence: "localStorage+cookie",
     capture_pageview: true,
