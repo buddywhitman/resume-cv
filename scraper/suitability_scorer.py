@@ -382,6 +382,13 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         if user_cares and signal in inferred:
             final_score -= 3.0
 
+    # Education specifically: the SQL lets an inferred requirement through rather than
+    # excluding on a guess, so the ranking has to carry the weight instead. A role that
+    # *states* a bar this person clears is a better match than one we assumed had one.
+    if user_prefs.get('education') and 'education' not in inferred:
+        if (job_meta.get('education_req') or 'unspecified') != 'unspecified':
+            final_score += 4.0
+
     # Floor is 5, not the old 45 — a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just
     # avoids a nonsensical negative percentage after stacked penalties.

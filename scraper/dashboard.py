@@ -1111,7 +1111,17 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         _p = {}
     allowed_edu = education_reqs_allowed(_p.get("education") or "")
     if allowed_edu:
-        conditions.append("LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)")
+        # Only a *stated* requirement excludes. inference.py fills the silence so the
+        # filter has something to rank on — but a degree we merely deduced must not lock
+        # someone out of a job the employer never said they needed one for. That is a
+        # false negative manufactured by a guess, and it lands hardest on exactly the
+        # people this filter is meant to serve: 31,218 rows carry an inferred education,
+        # against ~2,700 that state one.
+        #
+        # Inferred rows come through and the scorer ranks them below the explicit matches.
+        conditions.append(
+            "(LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)"
+            " OR 'education' = ANY(COALESCE(inferred_signals, '{}')))")
         params.append(sorted(allowed_edu))
     # A role asking for more years than the user has is one they cannot get. Rows where
     # yoe_min is null are kept for the same reason unspecified education is: the posting

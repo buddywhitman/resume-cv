@@ -175,3 +175,47 @@ class TestFeedThreshold(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestAnInferenceNeverExcludes(unittest.TestCase):
+    """The direction that matters. Filling silence with a guess makes a filter usable;
+    letting that guess *hide* a job makes the product lie.
+
+    Measured after the inference layer landed: 31,218 rows carry an inferred education
+    requirement against roughly 2,700 that state one. If the deduced ones excluded, a
+    candidate without a degree would lose ten times more roles to our guess than to any
+    employer's actual requirement.
+    """
+
+    def test_education_pushdown_admits_inferred_rows(self):
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        i = src.find("allowed_edu = education_reqs_allowed")
+        self.assertGreater(i, -1)
+        clause = src[i:i + 1200]
+        self.assertIn("'education' = ANY(COALESCE(inferred_signals", clause,
+                      "an inferred education requirement must not exclude a row")
+
+    def test_a_stated_requirement_outranks_an_inferred_one(self):
+        prefs = {"education": "bachelors"}
+        stated = score_job_match("", "Engineer", "", [],
+                                 {"education_req": "bachelors", "inferred_signals": []},
+                                 prefs)
+        guessed = score_job_match("", "Engineer", "", [],
+                                  {"education_req": "bachelors",
+                                   "inferred_signals": ["education"]}, prefs)
+        self.assertGreater(stated, guessed)
+
+    def test_sponsorship_pushdown_admits_likely_rows(self):
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        i = src.find('auth_mode == "international"')
+        self.assertGreater(i, -1)
+        clause = src[i:i + 900]
+        self.assertIn("visa_likelihood", clause,
+                      "the international feed must rank on likelihood, not just the "
+                      "stated value — that is set on under 1% of the index")
+        self.assertIn("visa_supported IS NOT FALSE", clause,
+                      "a stated refusal must still be excluded")
