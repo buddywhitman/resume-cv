@@ -334,8 +334,13 @@ class PersonaFeedAudit(unittest.TestCase):
                 why.append(f"yoe_min {j.get('yoe_min')} > {exp['max_yoe']}")
 
             edu = (j.get("education") or "unspecified").lower()
-            if exp.get("forbid_education") and edu in exp["forbid_education"]:
-                why.append(f"education_req {edu!r} above this profile")
+            # Only a *stated* requirement is a false positive. An inferred one is shown on
+            # purpose and ranked down — hiding a job because we guessed it needed a degree
+            # is a false negative we manufactured, and it lands on exactly the people an
+            # education filter is meant to serve. See inference.education_likelihood.
+            if (exp.get("forbid_education") and edu in exp["forbid_education"]
+                    and "education" not in (j.get("inferred") or [])):
+                why.append(f"education_req {edu!r} is STATED and above this profile")
 
             if exp.get("city_substr"):
                 loc = (j.get("city") or "").lower()
