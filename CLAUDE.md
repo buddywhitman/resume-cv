@@ -740,6 +740,34 @@ typing `?country=IN`.
   and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both degrade to
   "not configured" rather than failing — PostHog in particular ships no script at all.
 
+### Probabilistic signals (`inference.py`)
+The explicit extractors answer "what does this posting say". For most eligibility signals
+the answer is "nothing", and that is not an extraction bug — it is how postings are
+written. `visa_supported` is stated on 0.2% of the live index. A feed gated on the literal
+statement showed a candidate **three roles**; the same feed on inferred likelihood shows
+**63,844**.
+- **Sponsorship is a country prior, not a keyword.** An Indian role advertised to Indians
+  has no reason to mention a visa. A US posting usually only mentions it to *refuse* it,
+  because the H-1B lottery makes it expensive — so silence there leans negative (prior
+  0.20). Singapore/Hong Kong/UAE roles at global firms almost never mention it because an
+  Employment Pass is the ordinary route and firms run whole regions from those cities
+  (0.82–0.85). The EU mentions it most, since Blue Card / highly-skilled-migrant routes are
+  named processes (0.55–0.70). Measured averages on the live index match these priors.
+- Relocation or visa-*support* language lifts any prior to 0.80 (an employer does not offer
+  to move someone it cannot hire); a scarce specialism (quant, silicon, research) adds
+  0.25; clearance/citizenship requirements return **0.0 outright**, not a low probability.
+- **The rule that makes this safe: a deduction can never pass for a fact.**
+  `visa_supported` keeps its tri-state meaning and is never overwritten; the card shows a
+  filled "SPONSORS VISA" badge only for a statement and a dashed "LIKELY SPONSORS" one
+  (with the reason on hover) for an estimate; the scorer ranks stated > likely and orders
+  the likely by odds; `inferred_signals[]` records which signals were deduced and the
+  scorer discounts a match made on one.
+- **An inference must never *exclude*.** The education pushdown admits rows whose
+  requirement was inferred and lets the ranking do the work. This was got wrong once: 31k
+  rows carry an inferred degree requirement against ~2,700 that state one, so hard-filtering
+  on it lost a candidate ten times more roles to our guess than to any employer's actual
+  rule — and it landed on exactly the people an education filter exists to serve.
+
 ### Observability and payments configuration
 - **`telemetry.py` (Sentry)** and **PostHog** are both no-ops unless their key is set, so
   local dev, CI and the Playwright suites ship no third-party script and send no events.
@@ -794,6 +822,19 @@ typing `?country=IN`.
   title naming no level resolves to `mid`, which is why India held 15,429 mid roles and
   125 new-grad ones. `backfill_descriptions.py` is the fix and gains a real YOE on ~93% of
   rows it fetches, an education requirement on ~25% and a visa signal on ~8%.
+- **`target_health` rows outlive their targets.** `prune_dead_targets.py` removes an entry
+  from `targets.json` and nothing removed its health row, so the table held 5,482 rows for
+  2,352 configured targets and every ghost counted as a broken source — the report said 59%
+  of targets were erroring when the real figure was 4.5%. A full scrape run prunes them now
+  (only a full run: `--target`/`--methods`/`--sample` scrape a subset).
+- **`discover_targets.py` is the highest-yield coverage lever, by a distance.** It reads ATS
+  URLs out of already-ingested postings, so more scraping produces more targets. One run
+  added 585 verified boards (2,352 -> 2,937) including NVIDIA, Cisco, Barclays, Philips.
+  `repair_targets.py` is worth running too but its probes get throttled — 172 of 200 came
+  back "inconclusive", which means re-run later, not broken.
+- **`targets.json` is bind-mounted on the edge node AND in `deploy.ps1`'s file list.** Any
+  repair/prune/discovery run writes it on the host; `scp` the file back into the repo and
+  commit it before the next deploy, or the deploy silently reverts all of that work.
 - **Run the backfill in small chunks.** `process()` holds every fetched description in
   memory until the chunk completes, so a 2,000-row chunk died silently seven minutes in
   and lost all its work. 300 rows at `--concurrency 4` completes in ~90s and commits.
