@@ -50,24 +50,77 @@ WHERE id = %s
 """
 
 
-def classify(title, location, url):
-    """Single source of truth: the same enrichment a freshly-scraped posting gets.
+# Columns whose value can only come from a description, and the "we don't know" value each
+# uses. This script has only a title and a location, so for these it can add knowledge but
+# never remove it: writing the unknown value over one a real description produced is a
+# silent downgrade of the catalogue.
+_UNKNOWN = {
+    "industry_domain": ("unspecified", "", None),
+    "education_req": ("unspecified", "", None),
+    "clearance_req": ("none", "", None),
+    "work_arrangement": ("unspecified", "", None),
+    "employment_type": ("full_time", "full-time", "", None),
+}
 
-    NB the backfill has only title+location to work with — descriptions are not stored —
-    so description-derived signals (tech_stack, visa, work_arrangement) will be weaker on
-    backfilled rows than on freshly-scraped ones. They fill in properly as each target is
-    re-scraped.
+
+def classify(title, location, url, existing=None, force=False):
+    """Single source of truth: the same enrichment a freshly-scraped posting gets, then
+    merged over what the row already holds.
+
+    The merge is the important half. This script has only title+location — descriptions
+    are not stored — so every description-derived signal it computes is weaker than what
+    the ingest path produced. Overwriting unconditionally is a downgrade, and it was
+    measured: a first production run reclassified **29,722 rows' domain** (3,971
+    operations -> unspecified alone) and **15,214 rows' seniority**, almost all of the
+    latter to the tagger's "mid" fallback, because a title that names no level defaults to
+    mid while a description had said otherwise.
+
+    So: a computed value wins only when it is *more* informative than the stored one.
     """
     j = JobPosting(target_id="", company="", title=title or "", url=url or "",
                    location=location or "")
-    return (j.industry_domain, j.role_type, j.yoe_min, j.grad_year, j.tech_stack,
-            j.education_req, j.clearance_req, j.employment_type,
+    old = existing or {}
+
+    def keep(field, new):
+        """New value unless it is this field's "unknown", in which case keep what's there."""
+        prev = old.get(field)
+        if new in _UNKNOWN.get(field, ()) and prev not in _UNKNOWN.get(field, ()):
+            return prev
+        return new
+
+    def fill_only(field, new):
+        """Only write when the row has nothing. A title-only pass has strictly less
+        information than whatever produced the stored value, so it has no business
+        overruling one specific answer with another — "Specialist" reads as business and
+        would have overwritten a description-derived life_sciences. Pass --force when you
+        have deliberately changed the matchers and want a full reclassification."""
+        prev = old.get(field)
+        if force or prev in _UNKNOWN.get(field, ()):
+            return new
+        return prev
+
+    # Seniority: only overwrite when the text actually stated a level. `level_inferred`
+    # marks the "mid" fallback — see hierarchical_tagger's exp_level_inferred.
+    role_type = old.get("role_type") if (not force and j.level_inferred and old.get("role_type")) else j.role_type
+    # yoe_min pairs with it: the same fallback stamps a representative 2.
+    yoe_min = old.get("yoe_min") if (not force and j.level_inferred and old.get("yoe_min")) else j.yoe_min
+    # A parsed skill list is real knowledge; an empty one is just this script's blindness.
+    tech_stack = j.tech_stack or (old.get("tech_stack") or [])
+    visa = j.visa_supported if j.visa_supported is not None else old.get("visa_supported")
+    certs = j.certifications or (old.get("certifications") or [])
+
+    return (fill_only("industry_domain", j.industry_domain), role_type, yoe_min,
+            j.grad_year or old.get("grad_year"), tech_stack,
+            keep("education_req", j.education_req), keep("clearance_req", j.clearance_req),
+            keep("employment_type", j.employment_type),
             # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
-            psycopg2.extras.Json(j.certifications or []), j.location_scope,
-            j.work_arrangement, j.visa_supported, j.relocation_supported,
-            # taxonomy.py axes. "" -> NULL so the category prefix filter never has to
-            # reason about an empty path; grad_years is INTEGER[] and takes a bare list.
+            psycopg2.extras.Json(certs), j.location_scope,
+            keep("work_arrangement", j.work_arrangement), visa,
+            j.relocation_supported or bool(old.get("relocation_supported")),
+            # taxonomy.py axes, all derived from the title/URL — safe to compute here.
+            # "" -> NULL so the category prefix filter never has to reason about an empty
+            # path; grad_years is INTEGER[] and takes a bare list.
             j.category_path or None, j.seniority_label or None, j.leadership or None,
             j.org_type or None, bool(j.is_campus), list(j.grad_years or []))
 
@@ -77,6 +130,9 @@ def main():
     ap.add_argument("--apply", action="store_true", help="actually write changes")
     ap.add_argument("--only-untagged", action="store_true",
                     help="only rows that still look like scraper defaults")
+    ap.add_argument("--force", action="store_true",
+                    help="reclassify even where the stored value is more specific; use "
+                         "only after deliberately changing the matchers")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -89,19 +145,31 @@ def main():
                   "     AND (tech_stack = '{}' OR tech_stack IS NULL)))")
 
     conn = psycopg2.connect(args.dsn)
+    # Every column the merge in classify() consults. Selecting only id/title/location/url
+    # is what made the first version a blind overwrite.
+    cols = ("id, title, location, url, industry_domain, role_type, yoe_min, grad_year, "
+            "tech_stack, education_req, clearance_req, employment_type, certifications, "
+            "work_arrangement, visa_supported, relocation_supported")
     with conn.cursor() as cur:
-        cur.execute(f"SELECT id, title, location, url, industry_domain, role_type FROM jobs WHERE {where};")
+        cur.execute(f"SELECT {cols} FROM jobs WHERE {where};")
         rows = cur.fetchall()
     print(f"scanned {len(rows)} rows")
 
     updates, dom_moves, role_moves = [], Counter(), Counter()
-    for jid, title, location, url, old_dom, old_role in rows:
-        vals = classify(title, location, url)
-        if (vals[0], vals[1]) != (old_dom, old_role):
-            if vals[0] != old_dom:
-                dom_moves[f"{old_dom} -> {vals[0]}"] += 1
-            if vals[1] != old_role:
-                role_moves[f"{old_role} -> {vals[1]}"] += 1
+    for r in rows:
+        (jid, title, location, url, old_dom, old_role) = r[:6]
+        existing = {
+            "industry_domain": old_dom, "role_type": old_role, "yoe_min": r[6],
+            "grad_year": r[7], "tech_stack": r[8], "education_req": r[9],
+            "clearance_req": r[10], "employment_type": r[11], "certifications": r[12],
+            "work_arrangement": r[13], "visa_supported": r[14],
+            "relocation_supported": r[15],
+        }
+        vals = classify(title, location, url, existing, force=args.force)
+        if vals[0] != old_dom:
+            dom_moves[f"{old_dom} -> {vals[0]}"] += 1
+        if vals[1] != old_role:
+            role_moves[f"{old_role} -> {vals[1]}"] += 1
         updates.append(vals + (jid,))
 
     print(f"\n  domain reclassifications ({sum(dom_moves.values())}):")

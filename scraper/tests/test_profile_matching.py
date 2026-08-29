@@ -252,3 +252,77 @@ class TestTaxonomyPayloadMatchesWhatTheIndexStores(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestRetagNeverDowngrades(unittest.TestCase):
+    """retag_jobs.py has only a title and a location. Every description-derived signal it
+    computes is therefore weaker than what the ingest path produced, and a first
+    production run proved what happens when it writes anyway: **29,722 rows' domain**
+    changed (3,971 operations -> unspecified alone) and **15,214 rows' seniority**, almost
+    all of the latter to the tagger's "mid" fallback — a title naming no level defaults to
+    mid, while a real description had said otherwise.
+
+    The rule is now: a computed value wins only when it is more informative than the
+    stored one. These tests pin it, because the failure is silent and only visible by
+    diffing the catalogue afterwards.
+    """
+
+    RICH = {
+        "industry_domain": "life_sciences", "role_type": "senior", "yoe_min": 8,
+        "education_req": "masters", "clearance_req": "secret",
+        "employment_type": "contract", "work_arrangement": "remote",
+        "visa_supported": True, "tech_stack": ["python"], "relocation_supported": True,
+    }
+
+    def _retag(self, title, existing, **kw):
+        import retag_jobs
+        v = retag_jobs.classify(title, "Remote", "https://example.com/jobs/1",
+                                existing, **kw)
+        keys = ["industry_domain", "role_type", "yoe_min", "grad_year", "tech_stack",
+                "education_req", "clearance_req", "employment_type", "certifications",
+                "location_scope", "work_arrangement", "visa_supported",
+                "relocation_supported", "category_path", "seniority_label",
+                "leadership", "org_type", "is_campus", "grad_years"]
+        return dict(zip(keys, v))
+
+    def test_a_title_naming_no_level_keeps_the_stored_one(self):
+        got = self._retag("Specialist", self.RICH)
+        self.assertEqual(got["role_type"], "senior")
+        self.assertEqual(got["yoe_min"], 8)
+
+    def test_a_title_that_does_name_a_level_wins(self):
+        got = self._retag("Senior Backend Engineer", dict(self.RICH, role_type="junior"))
+        self.assertEqual(got["role_type"], "senior")
+
+    def test_one_specific_domain_is_never_swapped_for_another(self):
+        """"Specialist" reads as business and would have overwritten life_sciences."""
+        self.assertEqual(self._retag("Specialist", self.RICH)["industry_domain"],
+                         "life_sciences")
+
+    def test_a_missing_domain_is_filled_in(self):
+        got = self._retag("Registered Nurse", dict(self.RICH, industry_domain="unspecified"))
+        self.assertNotEqual(got["industry_domain"], "unspecified")
+
+    def test_description_derived_signals_survive(self):
+        got = self._retag("Specialist", self.RICH)
+        self.assertEqual(got["education_req"], "masters")
+        self.assertEqual(got["clearance_req"], "secret")
+        self.assertEqual(got["employment_type"], "contract")
+        self.assertEqual(got["work_arrangement"], "remote")
+        self.assertIs(got["visa_supported"], True)
+        self.assertEqual(got["tech_stack"], ["python"])
+        self.assertIs(got["relocation_supported"], True)
+
+    def test_an_empty_row_gets_the_full_computed_classification(self):
+        """Gap-filling must not become a no-op: a row with nothing stored still gets
+        everything the title can produce, including the taxonomy columns."""
+        got = self._retag("Senior Backend Engineer", {})
+        self.assertEqual(got["role_type"], "senior")
+        self.assertEqual(got["category_path"], "engineering/software/backend")
+        self.assertEqual(got["seniority_label"], "senior")
+
+    def test_force_reclassifies_everything(self):
+        """The escape hatch for a deliberate matcher change."""
+        got = self._retag("Specialist", self.RICH, force=True)
+        self.assertEqual(got["role_type"], "mid")
+        self.assertNotEqual(got["industry_domain"], "life_sciences")

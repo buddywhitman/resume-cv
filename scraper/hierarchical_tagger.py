@@ -421,6 +421,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # ("2+ years preferred") rather than the level of the role. YOE used to override the
     # title unconditionally, which demoted "Senior Engineer ... 2+ years experience" to
     # junior. Title wins; YOE only fills in when the title says nothing.
+    # Whether the level below is *evidence* or a *fallback*. Callers that only have a
+    # title (retag_jobs.py) must not overwrite a level derived from a real description
+    # with this default — doing so silently reclassified 15,214 live rows to "mid".
+    exp_level_inferred = e_level == "unspecified"
     if e_level == "unspecified":
         e_level = yoe_says or "mid"
         if yoe_min is None:
@@ -589,6 +593,9 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     return {
         "primary_domain": p_domain,
         "exp_level": e_level,
+        # False when a title or a stated YOE actually said so; True when the value above
+        # is the "mid" fallback. Only a caller working from a title alone needs this.
+        "exp_level_inferred": exp_level_inferred,
         "yoe_min": yoe_min,
         "grad_year": grad_year,
         "work_arrangement": w_arr,

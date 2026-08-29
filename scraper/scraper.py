@@ -1013,6 +1013,10 @@ class JobPosting:
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
+    # Not persisted either. True when `role_type` above is the tagger's "mid" fallback
+    # rather than something the text actually said. Only retag_jobs.py reads it, to avoid
+    # overwriting a level derived from a real description with a title-only default.
+    level_inferred: bool = False
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
@@ -1055,6 +1059,7 @@ class JobPosting:
             return
 
         self.industry_domain = tags.get("primary_domain") or self.industry_domain
+        self.level_inferred = bool(tags.get("exp_level_inferred"))
         # The tagger's ladder (internship/junior/mid/senior/lead_exec) is a real seniority
         # signal; the old value was "internship" or a blanket "new_grad" for everything
         # else, which made the role-level filter meaningless above entry level. Keep an
