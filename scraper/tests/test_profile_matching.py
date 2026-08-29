@@ -393,3 +393,13 @@ class TestAccountMerging(unittest.TestCase):
         import inspect
         src = inspect.getsource(D.merge_accounts_by_email)
         self.assertIn("_TIER_RANK.get(r[2], 0)", src)
+
+    def test_synthetic_identities_are_never_merged(self):
+        """`dev_admin` is the fallback every unauthenticated request resolves to and the
+        identity ?e2e_bypass=1 browses as, so it carries whatever email the last request
+        sent. Merging it folded the E2E identity into a real customer's account — anyone
+        hitting the bypass would have been shown that person's saved profile."""
+        self.assertIn("dev_admin", D.SYNTHETIC_IDENTITIES)
+        import inspect
+        src = inspect.getsource(D.merge_accounts_by_email)
+        self.assertIn("SYNTHETIC_IDENTITIES", src)

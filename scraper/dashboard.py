@@ -668,6 +668,11 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # Ordered worst to best, so max() picks the tier a merged person should end up on.
 _TIER_RANK = {"free": 0, "pro": 1, "ultimate": 2}
 
+# clerk_ids that are not people. `dev_admin` is the identity every unauthenticated request
+# falls back to and the one ?e2e_bypass=1 browses as, so it accumulates whatever email the
+# last request sent — never merge it with anything.
+SYNTHETIC_IDENTITIES = frozenset({"dev_admin", "test_user", "anonymous"})
+
 
 def best_tier(tiers) -> str:
     """The highest plan among several identities. Merging must never demote anyone."""
@@ -723,7 +728,13 @@ def merge_accounts_by_email(conn, email: str) -> dict | None:
             "       COALESCE(u.coins,0), COALESCE(u.friends_joined,0)"
             "  FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id"
             " WHERE LOWER(u.email) = %s AND u.merged_into IS NULL"
-            " ORDER BY u.created_at ASC;", (email,))
+            # Synthetic identities are not people. `dev_admin` is the fallback every
+            # unauthenticated request resolves to and the identity ?e2e_bypass=1 browses
+            # as, so it shares whatever email the last onboarding POST happened to send.
+            # Merging it folded the E2E identity into a real customer's account, which
+            # would have shown that person's saved profile to anyone hitting the bypass.
+            "   AND u.clerk_id <> ALL(%s)"
+            " ORDER BY u.created_at ASC;", (email, list(SYNTHETIC_IDENTITIES)))
         rows = cur.fetchall()
         if len(rows) < 2:
             return None

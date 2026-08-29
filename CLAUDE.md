@@ -51,6 +51,10 @@ python review.py --mark 37
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
 python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching
+# Persona feed audit — builds the profile a real person would have after onboarding, asks
+# /api/jobs for their feed, and checks EVERY returned row against what they are eligible
+# for. Needs a populated database, so run it against production, not CI:
+TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_persona_feeds_e2e
 # Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
@@ -735,6 +739,67 @@ typing `?country=IN`.
 - Set `DODO_API_KEY`, `DODO_WEBHOOK_KEY`, `DODO_PRODUCT_PRO`, `DODO_PRODUCT_ULTIMATE`,
   and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both degrade to
   "not configured" rather than failing — PostHog in particular ships no script at all.
+
+### Observability and payments configuration
+- **`telemetry.py` (Sentry)** and **PostHog** are both no-ops unless their key is set, so
+  local dev, CI and the Playwright suites ship no third-party script and send no events.
+  PostHog's key is substituted into the template at serve time (`get_dashboard_html`);
+  the literal `__POSTHOG_KEY__` placeholder is what the page's `PH_ON` check tests for.
+- **Sentry init is version-tolerant on purpose.** The container had sentry-sdk 2.20, which
+  rejects `enable_logs` and fails the *entire* init over one unknown keyword — losing all
+  error reporting. It now drops an unsupported option and retries. `_scrub` removes
+  credentials and `resume_text` before any event leaves the process.
+- **`scraper/deployment/docker-compose.yml`'s `environment:` block is an allowlist, not a
+  pass-through.** A variable not named there never reaches the process however it is set
+  in `.env`. Compose also reads `.env` from the *compose file's* directory, so the edge
+  node needs `docker compose --env-file ../.env up -d --force-recreate` — without the
+  flag every `${VAR:-default}` silently takes its default. Both of these cost an afternoon:
+  POSTHOG_KEY and SENTRY_DSN were in `.env` and still unset inside the container, and the
+  deployed compose file was additionally stale, still pinning the `SCRAPE_ROLE_TYPE=both`
+  coverage ceiling because `deploy.ps1` does not ship `deployment/`.
+- **Dodo's API is behind Cloudflare, which rejects urllib's default agent** with "Error
+  1010: Access denied — blocked based on your browser's signature". Not auth, not rate
+  limiting: the request never reaches Dodo. `dodo_payments._api` sends a browser UA. Same
+  class of trap as the Darwinbox WAF.
+- Verified against the live test account that the price band is decided by **billing
+  country**, not by our IP guess: an Indian billing address resolves to the ₹199 localized
+  price, a US one to $19, and a US address sending an INR currency hint still charges the
+  US amount. INR is not enabled as a billing currency on the account, so checkout presents
+  the low band as its USD equivalent ($2.09) — the amount is right, the symbol is not, and
+  `pricing_table()`'s note says so rather than letting the page overstate it.
+
+### Data-quality traps that have already shipped
+- **A regex written through a shell heredoc turns `` into an actual backspace byte
+  (0x08).** The file parses, the pattern compiles, and it matches nothing. Found in
+  `scraper.py` (24 bytes), `hierarchical_tagger.py`, and two test files — one a live
+  assertion in the feed-integrity audit whose HTML-fragment branch could never fire.
+  `tests/test_source_integrity.py` fails on any control character in source; do not
+  delete it, and prefer the Edit tool or a script *file* over a heredoc for regex work.
+- **`retag_jobs.py` fills gaps; it does not overwrite.** It has only a title and a
+  location, so every description-derived signal it computes is weaker than what ingest
+  produced. A blind run against production reclassified 29,722 rows' domain and 15,214
+  rows' seniority (almost all to the tagger's `mid` fallback, which is what an
+  unclassifiable title resolves to). `--force` restores the old behaviour for a deliberate
+  matcher change.
+- **"Join Our Talent Community" reaches the feed through the ATS shortcut.** Employers
+  publish those pages via their own ATS, so they arrive with a myworkdayjobs.com URL and
+  `is_probably_a_job_title` waves them through on "a row on an ATS host is a posting by
+  construction". `_NOT_A_POSTING_RE` applies to both tiers and is deliberately narrow —
+  "Talent Acquisition Partner" and "Community Manager" are real jobs.
+- **The feed's quality ceiling is description coverage, not the filters.** Audited across
+  12 personas: zero false positives, but three feeds were starved — Hyderabad new-grad
+  data (0), and both sponsorship feeds (0 and 3). Cause: `visa_supported` was non-null on
+  16 of 334,581 rows and `education_req` known on 1,310, so anything gated on a
+  description-derived signal has almost nothing to match. Seniority has the same shape: a
+  title naming no level resolves to `mid`, which is why India held 15,429 mid roles and
+  125 new-grad ones. `backfill_descriptions.py` is the fix and gains a real YOE on ~93% of
+  rows it fetches, an education requirement on ~25% and a visa signal on ~8%.
+- **Run the backfill in small chunks.** `process()` holds every fetched description in
+  memory until the chunk completes, so a 2,000-row chunk died silently seven minutes in
+  and lost all its work. 300 rows at `--concurrency 4` completes in ~90s and commits.
+  Concurrency 12 once saturated the home router's NAT and took SSH and the public site
+  down with it. `description_fetched_at` makes the job resumable; `--scope india` lets the
+  audience that needs the signals most be done first.
 
 ### Auxiliary scripts
 `referral_finder.py` / `referral_dorking.py` / `referral_autofill.py` — find and prefill employee-referral
