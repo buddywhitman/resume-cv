@@ -1446,6 +1446,23 @@ class DB:
             log.debug(f"could not load target backoff state: {e}")
         return out
 
+    def prune_stale_target_health(self, configured_ids: set) -> int:
+        """Drop health rows for targets that are no longer configured.
+
+        A pruned or renamed target leaves its row behind for ever otherwise, and it keeps
+        being counted as a broken source. See the call site for the measured damage.
+        """
+        if not configured_ids:
+            return 0
+        with self.conn.cursor() as cur:
+            cur.execute("DELETE FROM target_health WHERE target_id <> ALL(%s);",
+                        (sorted(configured_ids),))
+            removed = cur.rowcount or 0
+        self.conn.commit()
+        if removed:
+            log.info(f"pruned {removed} target_health rows for targets no longer configured")
+        return removed
+
     def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
                              jobs_inserted: int = 0, error_message: str = "",
                              jobs_kept: Optional[int] = None, apply_host: str = "") -> None:
@@ -4806,6 +4823,22 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
         log.info(f"Stratified sample: {len(targets)} targets across {len(by_method)} methods")
 
     db = DB(DB_DSN) if not dry_run else None
+
+    # Health rows outlive the targets they describe. `prune_dead_targets.py` removes an
+    # entry from targets.json but nothing ever removed its target_health row, so the table
+    # accumulated records for sources that no longer exist — measured, 5,482 rows for
+    # 2,352 configured targets. Every one of those ghosts counted as a failure in the
+    # health report and in the ops console, which made the numbers say 59% of targets were
+    # erroring when the real figure among configured ones was a quarter of that. A report
+    # nobody can trust is the thing target_health was built to replace.
+    #
+    # Only on a full run: `--target x` and the method/sample filters scrape a subset, and
+    # deleting everything outside that subset would be worse than the ghosts.
+    if db and not only_target and not only_methods and not sample_n and not targets_file:
+        try:
+            db.prune_stale_target_health({t["id"] for t in targets})
+        except Exception as e:
+            log.warning(f"could not prune stale target_health rows: {e}")
 
     # Retry transient connection failures at the transport layer. Every scraper in this
     # file gives up on a target the moment a request raises — one flaky TCP/TLS handshake
