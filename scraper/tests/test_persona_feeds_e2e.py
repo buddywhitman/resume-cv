@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import taxonomy  # noqa: E402
+from inference import SPONSOR_FEED_THRESHOLD as SPONSOR_MIN  # noqa: E402
 
 BASE_URL = os.getenv("TEST_BASE_URL", "").rstrip("/")
 PORT = 8079
@@ -318,8 +319,16 @@ class PersonaFeedAudit(unittest.TestCase):
             if exp.get("forbid_location_scope") and scope in exp["forbid_location_scope"]:
                 why.append(f"location_scope {scope!r} must not appear")
 
-            if exp.get("requires_visa") and j.get("visa") is not True:
-                why.append(f"visa={j.get('visa')!r} but only sponsoring roles were asked for")
+            # "Sponsoring" is no longer "the posting contains the word sponsorship" —
+            # that is stated on under 1% of the index, and its absence is not a no. A row
+            # qualifies if the employer said yes OR the odds clear the feed threshold; a
+            # stated refusal never qualifies. See inference.py.
+            if exp.get("requires_visa"):
+                odds = j.get("visa_odds")
+                if j.get("visa") is False:
+                    why.append("the posting states it does not sponsor")
+                elif j.get("visa") is not True and (odds is None or odds < SPONSOR_MIN):
+                    why.append(f"visa odds {odds!r} below the {SPONSOR_MIN} threshold")
 
             if exp.get("max_yoe") is not None and (j.get("yoe_min") or 0) > exp["max_yoe"]:
                 why.append(f"yoe_min {j.get('yoe_min')} > {exp['max_yoe']}")
@@ -415,9 +424,19 @@ class PersonaFeedAudit(unittest.TestCase):
         cannot legally take the job."""
         prof = {"work_auth": {"in": ["citizen"]}, "location_countries": ["in", "us", "de"]}
         jobs = feed(prof, auth="international")["jobs"]
-        leaked = [(j["role"], j.get("visa"), j.get("loc_scope"))
-                  for j in jobs if j.get("visa") is not True]
-        self.assertEqual(leaked[:10], [], "non-sponsoring roles in the international feed")
+        # A stated refusal must never appear — that is a closed door, not a long shot.
+        refused = [j["role"] for j in jobs if j.get("visa") is False]
+        self.assertEqual(refused[:10], [],
+                         "roles that state they do not sponsor, in a sponsorship feed")
+        # Everything else must at least clear the threshold.
+        weak = [(j["role"], j.get("visa_odds")) for j in jobs
+                if j.get("visa") is not True
+                and (j.get("visa_odds") is None or j["visa_odds"] < SPONSOR_MIN)]
+        self.assertEqual(weak[:10], [], "roles below the sponsorship threshold")
+        # And the certain ones must sort above the merely likely.
+        ordered = [j.get("visa") is True for j in jobs]
+        self.assertEqual(ordered, sorted(ordered, reverse=True),
+                         "explicitly-sponsoring roles must rank above inferred ones")
         home = [j["role"] for j in jobs if (j.get("loc_scope") or "") == "india"]
         self.assertEqual(home[:10], [],
                          "home-country roles in a feed that asked for roles abroad")
