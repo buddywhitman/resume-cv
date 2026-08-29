@@ -198,7 +198,7 @@ class TestDomainHintGate(unittest.TestCase):
     The gate is only correct if it is a strict superset of the regex. Proved here rather
     than assumed: the first three attempts each silently lost matches — a greedy `(?:`
     strip deleted every non-capturing group's contents, an ASCII-only character class
-    dropped all CJK vocabulary, and a lost backslash left `` unstripped so literals came
+    dropped all CJK vocabulary, and a lost backslash left `\b` unstripped so literals came
     out as "bpcb". Against 160,182 checks on live rows the final version misses nothing.
     """
 
@@ -235,7 +235,7 @@ class TestDomainHintGate(unittest.TestCase):
 
     def test_literals_survive_regex_syntax(self):
         from hierarchical_tagger import _pattern_literals
-        got = _pattern_literals(r"(?:pcb)|(?:m&a)|(?:mechanic\w*)")
+        got = _pattern_literals(r"(?:\bpcb\b)|(?:\bm&a\b)|(?:\bmechanic\w*)")
         self.assertIn("pcb", got)
         self.assertIn("m&a", got)
         self.assertIn("mechanic", got)

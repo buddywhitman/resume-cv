@@ -674,10 +674,46 @@ def is_valid_job_url(url: Optional[str]) -> bool:
     if not url or not url.strip().lower().startswith(("http://", "https://")):
         return False
     parts = urllib.parse.urlparse(url)
+    # Whole sections of a corporate site that never contain a posting. A generic careers
+    # page links to these alongside its job list, so a playwright_html scrape picks them
+    # up as rows: measured on the live index, 367 rows were press releases ("Geopolitics
+    # tops the CEO agenda"), analyst reports, executive bios, privacy pages and partner
+    # sign-up forms. Checked before the query test, because a marketing page can carry a
+    # query string too.
+    if _NON_JOB_SECTION_RE.search(parts.path or ""):
+        return False
     if _has_job_identifier(parts.query):
         return True
     return not _GENERIC_LANDING_PATH_RE.match(parts.path or "")
 
+
+# Matched against the URL *path* only. Each segment is anchored so "/contact" is rejected
+# while "/contact-center-agent" — a real role — is not.
+_NON_JOB_SECTION_RE = re.compile(
+    r"/(?:newsroom|press|press-release|press-releases|privacy|cookies?|legal|terms|"
+    r"about|about-us|contact|events|webinars?|blog|news-and-trends|investors?|"
+    r"analyst-reports?|media-cent(?:er|re))(?:/|$)",
+    re.I)
+
+
+# Deliberately narrow: every phrase here has to be one that cannot also occur in a real
+# role. "Talent Acquisition Partner" and "Community Manager" are real jobs, so the match
+# requires the specific pairing ("talent community", "talent network") rather than either
+# word alone.
+_NOT_A_POSTING_RE = re.compile(
+    r"\btalent\s+(?:community|network|pool|pipeline)\b"
+    r"|\bjoin\s+(?:our|the)\s+talent\b"
+    r"|\bfuture\s+opportunit(?:y|ies)\b"
+    r"|\bregister\s+your\s+interest\b"
+    r"|\b(?:general|speculative|spontaneous|open)\s+application\b"
+    r"|\bsubmit\s+your\s+(?:cv|r[ée]sum[ée])\b"
+    r"|\bcandidate\s+(?:pool|profile)\b"
+    r"|\bkeep\s+in\s+touch\b|\bstay\s+connected\b"
+    r"|\bdo\s+not\s+sell\b"
+    r"|\bexecutive\s+bios\b"
+    r"|\bbecome\s+an?\s+(?:partner|reseller|installer)\b"
+    r"|^click\s+here$",
+    re.I)
 
 _GENERIC_TITLE_BLOCKLIST = {
     "careers", "career", "jobs", "job openings", "open positions", "open roles",
@@ -896,6 +932,14 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     if len(collapsed) < 3:
         return False
     if collapsed.lower().rstrip(".!:").strip() in _GENERIC_TITLE_BLOCKLIST:
+        return False
+    # Applies to BOTH tiers, unlike everything below it. The ATS shortcut exists because a
+    # row on an ATS host is a posting by construction — but these are the exception:
+    # employers publish them *through* their ATS, so they arrive with a myworkdayjobs.com
+    # URL and sail past every other check. Measured on the live index: 303 rows, almost
+    # all "Join Our Talent Community" / "Talent Network" / "Future Opportunities". They
+    # are not roles; nobody can be eligible for one, and they cost a click to find out.
+    if _NOT_A_POSTING_RE.search(collapsed):
         return False
     if url and _ATS_HOST_RE.match(url):
         return True

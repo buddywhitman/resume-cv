@@ -477,7 +477,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             m_scope = m_id
 
     # 5. Tech Stack Extraction
-    # Substring-gated: `python` over 38k chars costs real time, `"python" in text`
+    # Substring-gated: `\bpython\b` over 38k chars costs real time, `"python" in text`
     # costs almost none, and most postings mention only a handful of these.
     tech_stack = [t for t, pat in TECH_KEYWORDS.items()
                   if _has_any(text_all, TECH_KEYWORD_HINTS[t]) and pat.search(text_all)]
