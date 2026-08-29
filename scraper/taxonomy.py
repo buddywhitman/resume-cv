@@ -1362,6 +1362,11 @@ REGIONS = [
 ]
 
 VISA_LABEL = {
+    # The answer to "can you work here" when the person does not want to name which
+    # document says so. Picking a country card without drilling into a status is a real
+    # answer, and without a value to store it silently sent nothing — the user saw their
+    # country ticked and the server saw an empty work_auth map.
+    "authorised": "I can work here",
     "citizen": "Citizen / National", "oci": "OCI", "pr": "Permanent resident",
     "green_card": "Green card", "eu_national": "EU / EEA national",
     "settled_status": "Settled / pre-settled status",
@@ -1543,6 +1548,67 @@ EMPLOYMENT_TYPES = [
 WORK_ARRANGEMENTS_UI = [
     ("on_site", "In office"), ("hybrid", "Hybrid"), ("remote", "Remote"),
 ]
+
+# What `jobs.employment_type` may contain, and how to detect it. This lives here rather
+# than inside the tagger because the onboarding offers these as choices and the feed
+# filters on them: three copies of one vocabulary is how a chip ends up offering a value
+# the classifier cannot produce, which reads to the user as "there are no part-time jobs".
+#
+# The tagger previously knew only internship / contract / full-time — so "Part time",
+# "Apprenticeship", "Fellowship" and "Postdoc" were all offered and all matched nothing.
+#
+# Order is precedence, first match wins; the most specific forms come first.
+EMPLOYMENT_TYPE_PATTERNS = [
+    ("internship", r"\bintern(ship)?s?\b|\bco[\s-]?op\b|\bsummer (analyst|associate)\b"),
+    ("apprenticeship", r"\bapprentice(ship)?s?\b|\bausbildung\b|\bearn while you learn\b"),
+    ("trainee", r"\btrainee\b|\barticleship\b|\barticled clerk\b|\bgraduate trainee\b"),
+    ("postdoc", r"\bpost[\s-]?doc(toral)?\b"),
+    ("fellowship", r"\bfellowship\b|\bresidency\b|\bfellow programme?\b"),
+    ("volunteer", r"\bvolunteer\b|\bpro bono\b|\bunpaid\b"),
+    ("part_time", r"\bpart[\s-]?time\b|\bpart time\b|\bteilzeit\b|\btiempo parcial\b|"
+                  r"\b(20|24|25|30)\s*(hours|hrs)\s*(a|per)\s*week\b"),
+    ("freelance", r"\bfreelance\b|\bfreelancer\b|\bindependent contractor\b|\b1099\b"),
+    ("contract", r"\bcontract\b|\bcontractor\b|\bfixed[\s-]term\b|\btemporary\b|"
+                 r"\btemp\b|\bsecondment\b|\bc2h\b|\bcontract to hire\b"),
+    ("permanent", r"\bpermanent\b|\bregular full[\s-]?time\b"),
+    ("full_time", r"\bfull[\s-]?time\b|\bvollzeit\b|\btiempo completo\b"),
+]
+_EMP_COMPILED = [(v, re.compile(p, re.I)) for v, p in EMPLOYMENT_TYPE_PATTERNS]
+
+# Rows written before this vocabulary existed spell it with a hyphen, and there are tens
+# of thousands of them. A filter has to reach both spellings or it silently loses the
+# entire pre-existing catalogue the day the ids change.
+EMPLOYMENT_TYPE_ALIASES = {
+    "full_time": ["full_time", "full-time", "fulltime"],
+    "part_time": ["part_time", "part-time", "parttime"],
+    "new_grad_program": ["new_grad_program", "full_time", "full-time"],
+    "campus_hire": ["campus_hire", "full_time", "full-time"],
+}
+
+
+def employment_type_values(chosen) -> list[str]:
+    """Every DB spelling covered by the chosen employment-type ids."""
+    out = []
+    for c in (chosen or []):
+        for v in EMPLOYMENT_TYPE_ALIASES.get(c, [c]):
+            if v not in out:
+                out.append(v)
+    return out
+
+
+def classify_employment_type(text: str) -> str:
+    """The posting's engagement shape, defaulting to full_time when it says nothing.
+
+    Full time is the honest default here, unlike everywhere else in this codebase where an
+    absent signal returns "unspecified": a job posting that does not qualify itself IS a
+    full-time role, and treating the majority of the index as unknown would make the
+    filter useless in the other direction.
+    """
+    t = text or ""
+    for value, pat in _EMP_COMPILED:
+        if pat.search(t):
+            return value
+    return "full_time"
 
 
 def demo() -> None:

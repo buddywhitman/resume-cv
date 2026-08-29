@@ -9,7 +9,7 @@ from sector_adapters import (
 # One copy of the "this word isn't being used as a rank" rule, shared with taxonomy.py's
 # own ladder. Two hand-maintained copies of one rule is exactly how the domain lists in
 # this file and sector_adapters.py silently drifted apart.
-from taxonomy import strip_non_rank_senses
+from taxonomy import strip_non_rank_senses, classify_employment_type
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -567,15 +567,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             break
 
     # 10. Employment Type
-    EMP_TYPE_PATTERNS = {
-        "internship": re.compile(r"\b(internship|co-op)\b", re.I),
-        "contract": re.compile(r"\b(contract|contractor|freelance|1099)\b", re.I)
-    }
-    emp_type = "full-time"
-    for et_lvl, pat in EMP_TYPE_PATTERNS.items():
-        if pat.search(text_all):
-            emp_type = et_lvl
-            break
+    # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices
+    # and the feed filters on them. This used to know only internship / contract /
+    # full-time, while the UI offered Part time, Apprenticeship, Fellowship, Trainee,
+    # Postdoc and Volunteer — six chips that could never match a single row.
+    emp_type = classify_employment_type(text_all)
 
     # 11. Certifications
     CERT_PATTERNS = {

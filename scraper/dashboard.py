@@ -44,6 +44,10 @@ load_dotenv()
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DASHBOARD_HTML_FILE = SCRAPER_DIR / "dashboard_template.html"
+# PostHog. Unset means the page loads no analytics script at all, which is what local dev,
+# CI and the Playwright suites want — not a broken one pointing at nothing.
+POSTHOG_KEY = os.getenv("POSTHOG_KEY", "")
+POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
 
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # Secure by default: dev/paywall-bypass must be explicitly opted into, never assumed.
@@ -105,6 +109,13 @@ def get_dashboard_html() -> str:
         return cached
     if DASHBOARD_HTML_FILE.exists():
         html = DASHBOARD_HTML_FILE.read_text(encoding="utf-8")
+        # PostHog's project key is public (it only allows writes), but it is still
+        # deployment configuration, not source — a repo-committed key would follow a fork
+        # into someone else's analytics. Substituted here so the template stays a static
+        # file, and left as the literal placeholder when unset, which is what the
+        # template's PH_ON check tests for: no key, no third-party script at all.
+        html = (html.replace("__POSTHOG_KEY__", POSTHOG_KEY)
+                    .replace("__POSTHOG_HOST__", POSTHOG_HOST)) if POSTHOG_KEY else html
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -966,8 +977,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         params.append(sorted(set(work_modes)))
 
     if employment_kinds:
-        conditions.append("LOWER(COALESCE(employment_type,'full-time')) = ANY(%s)")
-        params.append(sorted(set(employment_kinds)))
+        # Expanded through the alias map: tens of thousands of rows predate the current
+        # ids and spell it "full-time". A filter that reaches only the new spelling
+        # silently loses the entire existing catalogue.
+        conditions.append("LOWER(COALESCE(employment_type,'full_time')) = ANY(%s)")
+        params.append(sorted(set(taxonomy.employment_type_values(employment_kinds))))
 
     # New-grad roles are hidden from students who are too far out to take one. Internships
     # are not — those are exactly what a first- or second-year should be seeing.

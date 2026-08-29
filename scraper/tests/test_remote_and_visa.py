@@ -149,6 +149,12 @@ class TestDescriptionTailIsScanned(unittest.TestCase):
         self.assertIs(p.visa_supported, True)
 
 
+def _sql_only(block: str) -> str:
+    """Drop `#` comment lines. These assertions are about the SQL a clause emits, and the
+    comment above it necessarily names the very thing the clause must not contain."""
+    return "\n".join(ln for ln in block.splitlines() if not ln.lstrip().startswith("#"))
+
+
 class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(unittest.TestCase):
     """The onboarding-city pushdown ORs remote roles back in so a location-constrained
     user still sees jobs they can take. It must key on location_scope, not
@@ -160,12 +166,27 @@ class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(unittest.TestCase):
         import inspect
         import dashboard
         src = inspect.getsource(dashboard.build_scored_jobs)
-        # Anchor on the OR itself: the explicit city *chip* filter also uses
-        # "location ILIKE ANY", and it is a plain AND with no remote clause at all.
-        i = src.find('" OR LOWER(COALESCE(')
-        self.assertGreater(i, -1, "remote-inclusive OR not found in the city pushdown")
-        clause = src[i:i + 220]
+        # Anchored on the onboarding-city pushdown itself (`pref_pats`), not on the first
+        # `" OR LOWER(COALESCE(` in the function — the work-authorisation filter is
+        # another remote-inclusive OR and now appears earlier, which silently moved this
+        # assertion onto the wrong clause.
+        i = src.find("pref_pats = city_like_patterns")
+        self.assertGreater(i, -1, "onboarding-city pushdown not found")
+        clause = _sql_only(src[i:i + 900])
         self.assertIn("location_scope, '')) = 'remote'", clause)
+        self.assertNotIn("work_arrangement", clause)
+
+    def test_the_work_auth_filter_does_not_readmit_region_restricted_remote_either(self):
+        """Same trap, new filter. "Where I can work" ORs remote roles in — it must do so
+        on location_scope, because a "Remote - EMEA" posting keeps
+        work_arrangement='remote' while scoping to 'multiple'."""
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        i = src.find('auth_mode == "national"')
+        self.assertGreater(i, -1)
+        clause = _sql_only(src[i:i + 500])
+        self.assertIn("location_scope", clause)
         self.assertNotIn("work_arrangement", clause)
 
 

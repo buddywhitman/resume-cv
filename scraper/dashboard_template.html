@@ -315,11 +315,19 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .b.match{background:var(--violet);color:#FFF9EC}
 .b.soon{background:var(--yellow);color:var(--ink)}
 .b.plain{background:var(--surface);color:var(--text)}
-.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-width:0}
 .fact{font-size:12.5px;font-weight:700;padding:4px 9px;border:2px solid var(--line);background:var(--surface-2);color:var(--text)}
-.verified{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:2px dashed var(--line);background:var(--surface-2);font-size:10.5px;color:var(--text)}
+/* wrap + min-width:0 — the source hostname is arbitrary scraped text and a long one
+   ('careers.mercedes-benz-tech-innovation.com') set the card's min-content width
+   above the column, which pushed the whole page into horizontal scroll at 360px. */
+.verified{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:2px dashed var(--line);background:var(--surface-2);font-size:10.5px;color:var(--text);flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
 .verified .tick{width:16px;height:16px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:10px;font-weight:700}
-.actions{display:flex;gap:9px;margin-top:14px}
+/* flex-wrap + min-width:0, so the two action buttons stack instead of forcing the card
+   wider than the column. Without it a card's min-content width was 360px inside a 320px
+   list at 360px viewport, and the whole page scrolled sideways — the grid item cannot
+   shrink below its content, so the overflow surfaced three ancestors up on <html>. */
+.actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.actions .btn{min-width:0}
 .sk{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
 .sk .bar{height:13px;background:var(--surface-2);border:2px solid var(--line);margin-bottom:10px;animation:sh 1.1s infinite}
 .sk .w1{width:58%}.sk .w2{width:36%}.sk .w3{width:86%}
@@ -386,6 +394,52 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .path{border:var(--bd);background:var(--surface);padding:20px;text-align:left;box-shadow:var(--sh)}
 .path[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 
+/* ── Cascading card picker (Miller columns) ──────────────
+   Every deep taxonomy in this product — job categories (226 nodes, 3 levels), work
+   authorisation (region -> country -> status), location (region -> country -> city) —
+   is picked through this one component. Opening a card reveals its children in a new
+   column to its right and scrolls to it, so at any moment you see the path you took
+   rather than a flat list of 226 chips nobody can scan.
+   Selection is multi and allowed at ANY level: picking a parent means "everything under
+   here", which is also how the server filters it (a path prefix). */
+.cascade{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;margin-top:22px;
+         padding-bottom:10px;scroll-behavior:smooth}
+.casc-col{flex:0 0 236px;min-width:236px;border:var(--bd);background:var(--surface);
+          box-shadow:var(--sh);max-height:52vh;overflow-y:auto}
+.casc-head{position:sticky;top:0;background:var(--surface-2);border-bottom:2px solid var(--line);
+           padding:9px 12px;font-family:'Space Mono',monospace;font-size:10.5px;
+           text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;z-index:1}
+.casc-item{width:100%;display:flex;align-items:center;gap:8px;padding:11px 12px;
+           text-align:left;font-size:13.5px;font-weight:600;border:0;
+           border-bottom:1px solid var(--surface-2);background:transparent;color:var(--text)}
+.casc-item:hover{background:var(--surface-2)}
+.casc-item[aria-pressed="true"]{background:var(--lime);color:var(--ink)}
+.casc-item.open{background:var(--surface-2)}
+.casc-item[aria-pressed="true"].open{background:var(--lime)}
+/* The tick is the selection affordance; the chevron says "this one has more inside". */
+.casc-tick{width:16px;height:16px;flex:none;border:2px solid var(--line);display:grid;
+           place-items:center;font-size:10px;line-height:1;background:var(--bg)}
+.casc-item[aria-pressed="true"] .casc-tick{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.casc-more{margin-left:auto;font-family:'Space Mono',monospace;color:var(--muted);flex:none}
+.casc-item[aria-pressed="true"] .casc-more{color:var(--ink)}
+.casc-empty{padding:14px 12px;font-size:12.5px;color:var(--muted)}
+/* Chosen-so-far summary. Without it the only record of a selection three columns deep is
+   a tick you have to scroll back to find. */
+.casc-picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:2px}
+.casc-chip{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);
+           border:2px solid var(--ink);padding:4px 8px;font-size:11.5px;font-weight:700}
+.casc-chip button{background:transparent;border:0;color:inherit;font-weight:900;padding:0 0 0 2px;line-height:1}
+@media (max-width:640px){
+  /* One column at a time on a phone: 236px columns side by side would each be a sliver.
+     The cascade still scrolls, and opening a card scrolls the new column into view. */
+  .casc-col{flex:0 0 82vw;min-width:82vw;max-height:46vh}
+}
+/* Month/year graduation picker */
+.gradrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.gradrow select{border:var(--bd);background:var(--surface);color:var(--text);
+                padding:12px;font-weight:700;font-size:14px;min-width:130px}
+.pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
+
 /* ── Paywall Modal & Toast ───────────────────────────── */
 .sheet{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
 .sheet.on{display:flex}
@@ -411,8 +465,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <a href="#what" class="n">What we do</a>
         <a href="#boards" class="n">Vs job boards</a>
         <a href="#refer" class="n">Get paid</a>
-        <button onclick="openClerkAuth('sign-in')" class="btn">Sign In</button>
-        <button onclick="openClerkAuth('sign-up')" class="btn primary">Go to platform</button>
+        <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
+             modal and only differed in which tab it opened — and on a phone the pair
+             widened the sticky header enough to push the wordmark off. Clerk's combined
+             flow already routes an unrecognised email to sign-up, so a single entry point
+             loses nothing and one fewer decision is one fewer place to bounce. -->
+        <button onclick="openClerkAuth('sign-in')" class="btn primary">Sign in ↗</button>
       </nav>
     </div>
   </header>
@@ -666,12 +724,22 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
         <button class="tab" data-go="refer" aria-current="false">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false">Feedback</button>
-        <button class="tab" data-go="profile" aria-current="false">Profile</button>
+        <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
+             idea sitting side by side in the same header, and on a phone they were two of
+             the six things competing for the row. The avatar IS the profile button now —
+             clicking it opens our own profile screen, and Clerk's account modal is reached
+             from "Manage account" inside it. -->
         <!-- Account controls live inside #tabs (not after .searchwrap) so the hamburger's
              open/close toggle on #tabs collapses them together with nav on narrow
              viewports instead of leaving them stranded in the header row. -->
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
-        <div id="clerk-user-button" style="margin-left:8px;"></div>
+        <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
+                aria-label="Your profile" title="Your profile"
+                style="margin-left:8px;display:flex;align-items:center;gap:7px">
+          <span id="avatarTile" class="co-tile" style="width:26px;height:26px;font-size:12px"></span>
+          <span class="profile-word">Profile</span>
+        </button>
+        <div id="clerk-user-button" style="display:none"></div>
       </nav>
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs">
@@ -801,12 +869,15 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   <div class="panel">
     <div class="sec-h" style="font-size:26px">Get the fresh ones first.</div>
     <p class="sub"><span class="s">You have seen what the engine indexes.</span> <span class="s">This unlocks all <span class="live-jobcount">42,000+</span> roles, instant Telegram alerts, and Cold DM hiring contacts.</span></p>
-    <!-- Clerk's own PricingTable — real plans/prices from the Clerk Dashboard, and
-         picking one opens Clerk's in-app checkout drawer directly. This replaces a
-         hardcoded "Get Premium" button that opened the generic account-settings modal
-         (Clerk.openUserProfile) instead of going straight to checkout. -->
-    <div id="clerk-pricing-table" style="margin-top:16px"></div>
-    <button class="btn wide" data-close="shPay" style="margin-top:10px">Maybe later</button>
+    <!-- Prices come from /api/pricing, which derives the band server-side from the
+         request's edge country and whether that address is a hosting/VPN network. The
+         browser never sends a country: the old endpoint took one off the query string,
+         so anyone could ask for Indian pricing by typing ?country=IN.
+         Checkout is created server-side from a tier name — the client never names a
+         product or an amount, or it could name a cheaper one. -->
+    <div id="pricingBox" class="pricegrid"></div>
+    <div class="hint" id="pricingNote"></div>
+    <button class="btn wide" data-close="shPay" style="margin-top:14px">Maybe later</button>
   </div>
 </div>
 
@@ -846,6 +917,166 @@ var FRESHMAX = 336;
 var RAW_JOBS = [];
 var IDEAS = [];
 
+// The onboarding + filter vocabulary, fetched from /api/taxonomy on load. Deliberately
+// NOT hardcoded here: it is a 226-node category tree plus every country's work-auth
+// vocabulary, and a second hand-maintained copy of it would drift from the classifier
+// that produces the values — which shows up as a filter that silently returns nothing.
+// Until it arrives the onboarding shows a loading state rather than a wrong tree.
+var TAX = {
+  categories: [], regions: [], visa_labels: {}, education: [], fields_of_study: [],
+  employment_types: [], work_arrangements: [], seniority: [], org_types: [], cities: {}
+};
+var TAX_READY = false;
+// Server-derived pricing band. The client never chooses this — see dodo_payments.py.
+var PRICING = null;
+
+/* ── Cascading card picker ───────────────────────────────
+   One component for all three deep pickers (categories, work auth, location). A "node"
+   is {key, label, children, meta}. The caller supplies the roots, a selection Set and
+   what to do when it changes; everything else — opening columns, the picked-chip
+   summary, scrolling the newest column into view — is handled here. */
+function Cascade(mountId, opts){
+  this.mount = mountId;
+  this.roots = opts.roots || [];
+  this.selected = opts.selected;          // array, mutated in place
+  this.onChange = opts.onChange || function(){};
+  this.headings = opts.headings || [];
+  this.open = [];                          // keys of the opened node at each level
+  this.labelFor = opts.labelFor || function(k){ return k; };
+}
+Cascade.prototype.nodesAt = function(level){
+  if (level === 0) return this.roots;
+  var list = this.roots;
+  for (var i = 0; i < level; i++) {
+    var found = null;
+    for (var j = 0; j < list.length; j++) if (list[j].key === this.open[i]) { found = list[j]; break; }
+    if (!found) return null;
+    list = found.children || [];
+  }
+  return list;
+};
+Cascade.prototype.render = function(){
+  var self = this, html = "";
+  for (var lvl = 0; lvl <= this.open.length; lvl++) {
+    var nodes = this.nodesAt(lvl);
+    if (!nodes || !nodes.length) break;
+    var head = this.headings[lvl] || (lvl === 0 ? "Pick one or more" : "More specific");
+    html += '<div class="casc-col" data-level="' + lvl + '">' +
+            '<div class="casc-head">' + esc(head) + '</div>' +
+            nodes.map(function(n){
+              var on = self.selected.indexOf(n.key) > -1;
+              var isOpen = self.open[lvl] === n.key;
+              var kids = (n.children || []).length;
+              return '<button class="casc-item' + (isOpen ? " open" : "") + '"' +
+                ' data-casc="' + esc(self.mount) + '" data-level="' + lvl + '"' +
+                ' data-key="' + esc(n.key) + '" aria-pressed="' + on + '">' +
+                // A nav node is a way through, not an answer — a continent is not a
+                // place you are authorised to work. Rendering a tick on one invited
+                // people to "select" Asia Pacific and then wonder why nothing changed.
+                (n.nav ? '' : '<span class="casc-tick" aria-hidden="true">' + (on ? "✓" : "") + '</span>') +
+                '<span>' + esc(n.label) + '</span>' +
+                (kids ? '<span class="casc-more" aria-hidden="true">›</span>' : '') +
+                '</button>';
+            }).join("") + '</div>';
+  }
+  var el = $(this.mount);
+  if (!el) return;
+  el.innerHTML = html || '<div class="casc-empty">Nothing to pick here yet.</div>';
+  // Summary of what is chosen. A tick three columns deep is otherwise invisible without
+  // scrolling back to find it.
+  var picked = $(this.mount + "Picked");
+  if (picked) {
+    picked.innerHTML = this.selected.map(function(k){
+      return '<span class="casc-chip">' + esc(self.labelFor(k)) +
+             '<button data-cascdrop="' + esc(self.mount) + '" data-key="' + esc(k) +
+             '" aria-label="Remove">×</button></span>';
+    }).join("");
+  }
+  // Scroll the deepest column into view so opening a card doesn't hide its own children
+  // off the right edge on a narrow screen.
+  if (this.open.length) el.scrollLeft = el.scrollWidth;
+};
+Cascade.prototype.click = function(level, key){
+  var lvl = parseInt(level, 10);
+  var nodes = this.nodesAt(lvl) || [];
+  var node = null;
+  for (var i = 0; i < nodes.length; i++) if (nodes[i].key === key) { node = nodes[i]; break; }
+  if (!node) return;
+  // Toggle selection, unless this node exists only to navigate through.
+  if (!node.nav) {
+    var at = this.selected.indexOf(key);
+    if (at > -1) this.selected.splice(at, 1); else this.selected.push(key);
+  }
+  // ...and open its children, whichever way the toggle went. Selecting a parent means
+  // "all of this", and the natural next thing is to look inside and narrow it.
+  if ((node.children || []).length) {
+    this.open = this.open.slice(0, lvl);
+    this.open[lvl] = key;
+  } else {
+    this.open = this.open.slice(0, lvl);
+  }
+  this.render();
+  this.onChange(this.selected);
+};
+Cascade.prototype.drop = function(key){
+  var at = this.selected.indexOf(key);
+  if (at > -1) this.selected.splice(at, 1);
+  this.render();
+  this.onChange(this.selected);
+};
+var CASCADES = {};
+
+// taxonomy category tree -> Cascade nodes. Paths are the keys, because that is what the
+// server filters on (a prefix match), so nothing has to be translated on the way out.
+function catNodes(list){
+  return (list || []).map(function(n){
+    return { key: n.path, label: n.name, children: catNodes(n.children) };
+  });
+}
+var CAT_LABEL = {};
+function indexCatLabels(list){
+  (list || []).forEach(function(n){ CAT_LABEL[n.path] = n.name; indexCatLabels(n.children); });
+}
+// Region -> country -> work-authorisation status.
+function authNodes(){
+  return (TAX.regions || []).map(function(r){
+    return { key: "region:" + r.id, label: r.name, nav: true, children: (r.countries || []).map(function(c){
+      return { key: c.code, label: c.name, children: (c.visas || []).map(function(v){
+        return { key: c.code + ":" + v, label: TAX.visa_labels[v] || v, children: [] };
+      })};
+    })};
+  });
+}
+// Region -> country -> city. Cities come from the live index, ordered by how many jobs
+// each actually has, so no city card can return zero.
+function placeNodes(){
+  return (TAX.regions || []).map(function(r){
+    return { key: "region:" + r.id, label: r.name, nav: true, children: (r.countries || []).map(function(c){
+      var scope = c.code === "in" ? "india" : c.code;
+      var cities = (TAX.cities[scope] || []).map(function(ct){
+        return { key: "city:" + ct.value, label: ct.label + " (" + ct.count + ")", children: [] };
+      });
+      return { key: c.code, label: c.name, children: cities };
+    })};
+  });
+}
+function placeLabel(k){
+  if (k.indexOf("city:") === 0) return k.slice(5).replace(/\b\w/g, function(m){ return m.toUpperCase(); });
+  if (k.indexOf("region:") === 0) return k.slice(7);
+  for (var i = 0; i < (TAX.regions || []).length; i++) {
+    var cs = TAX.regions[i].countries || [];
+    for (var j = 0; j < cs.length; j++) if (cs[j].code === k) return cs[j].name;
+  }
+  return k;
+}
+function authLabel(k){
+  if (k.indexOf(":") > -1) {
+    var parts = k.split(":");
+    return placeLabel(parts[0]) + " · " + (TAX.visa_labels[parts[1]] || parts[1]);
+  }
+  return placeLabel(k);
+}
+
 var state = {
   screen: "feed",
   loading: true,
@@ -856,26 +1087,77 @@ var state = {
   saved: {},
   savedOrder: [],
   refreshedAt: new Date(),
-  open: { kind: true, level: true, field: true },
+  // Which filter groups start expanded. The three that answer "can I even take this job"
+  // are open; the rest are one click away rather than a wall of chips on first paint.
+  open: { auth: true, cities: true, kinds: true },
   refLink: "",
   coins: 0,
   joined: 0,
   fbKind: "Feature request",
+  // The feed's filter pane, rebuilt around what actually decides whether someone can take
+  // a job. The old set (Type / Experience level / Field / Location / Sponsors a visa /
+  // Only what I fully qualify for / Match score / Where it came from) is gone: three of
+  // those were eligibility facts that now apply automatically from the profile, and the
+  // rest asked the user to reason about scraper internals.
   f: {
-    kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
-    match: [0, 100], fresh: FRESHMAX,
-    eligibleOnly: false, visaOnly: false, sort: "match"
+    auth: "all",          // all | national | international
+    cities: [],           // city cards, shown when scoped to work-authorised countries
+    places: [],           // region/country cards, shown when looking abroad
+    kinds: [],            // internship / full time / part time / new grad
+    mode: [],             // in office / remote / hybrid
+    org: [],              // startup / mnc
+    cats: [],             // limited to what the user picked at onboarding
+    fresh: FRESHMAX, sort: "match"
   },
   profile: {
-    status: "Student", college: "", branch: "", exp: [0, 3],
-    education: "", skills: [], fields: [], cities: [], modes: [], kinds: [],
-    pay: [0, PAYMAX], cgpa: 7.5, other: {}
+    status: "Student", stage: "", college: "", branch: "", exp: [0, 3],
+    education: "", field_of_study: "", grad_month: null, grad_year: null,
+    categories: [], work_auth: {}, location_countries: [], employment_types: [],
+    leadership_track: "",
+    skills: [], fields: [], cities: [], modes: [], kinds: [],
+    pay: [0, PAYMAX], cgpa: 7.5, other: {},
+    // Scratch state for the cascading pickers, flattened into the fields above on save.
+    _authPicks: [], _placePicks: []
   },
   ob: { i: 0 },
   user: null
 };
 
 var $ = function(id){ return document.getElementById(id); };
+
+/* ── Product analytics (PostHog) ─────────────────────────
+   Loaded only when the server supplies a key, so a deployment without one — local dev,
+   CI, the E2E suites — ships no third-party script at all rather than a broken one.
+   track() is safe to call before (or without) PostHog: every call site is a real product
+   question, and none of them should have to guard. */
+var PH_KEY = "__POSTHOG_KEY__", PH_HOST = "__POSTHOG_HOST__";
+var PH_ON = PH_KEY.indexOf("__") !== 0;
+function track(name, props){
+  try { if (PH_ON && window.posthog) window.posthog.capture(name, props || {}); }
+  catch (e) {}
+}
+function identify(id, props){
+  try { if (PH_ON && window.posthog && id) window.posthog.identify(id, props || {}); }
+  catch (e) {}
+}
+if (PH_ON) {
+  (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){
+    var s=o.createElement("script");s.type="text/javascript";s.async=true;
+    s.src=(c&&c.api_host||"https://us.i.posthog.com")+"/static/array.js";
+    o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
+  posthog.init(PH_KEY, {
+    api_host: PH_HOST,
+    // The cookie banner is the consent gate; until it is accepted nothing is persisted.
+    persistence: "localStorage+cookie",
+    capture_pageview: true,
+    capture_pageleave: true,
+    // Job titles and company names are not secrets, but a résumé paste or an email in an
+    // input is. Mask inputs by default and opt specific elements in instead.
+    mask_all_text: false,
+    autocapture: { dom_event_allowlist: ["click"] },
+    session_recording: { maskAllInputs: true }
+  });
+}
 // Attaches the real Clerk session token (when signed in) so the server can verify who's
 // actually asking instead of trusting whatever clerk_id a request claims — use this for
 // every fetch that reads or writes data tied to a specific user (jobs feed, profile,
@@ -982,12 +1264,19 @@ var FMT = {
 };
 
 window.openClerkAuth = function(mode){
-  if (window.Clerk) {
-    if (mode === 'sign-in') Clerk.openSignIn();
-    else Clerk.openSignUp();
-  } else {
-    alert("Authentication is loading. Please wait a moment.");
+  if (!window.Clerk) {
+    // Clerk's script is deferred, so an early click can land before it exists. Retry once
+    // rather than telling the user to wait and doing nothing about it.
+    setTimeout(function(){ if (window.Clerk) window.openClerkAuth(mode); }, 700);
+    return;
   }
+  // Always the combined flow. Whichever entry point the user came through, Clerk asks for
+  // an identifier first and routes an address it has never seen straight into sign-up —
+  // so someone without an account is never dead-ended on a sign-in form, and someone who
+  // already has one is never asked to create a second. Passing an unknown option is
+  // harmless on older clerk-js, which just ignores it and shows the sign-in view.
+  try { Clerk.openSignIn({ withSignUp: true }); }
+  catch (e) { if (mode === 'sign-up') Clerk.openSignUp(); else Clerk.openSignIn(); }
 };
 
 /* ── Range Components ───────────────────────────────── */
@@ -1064,50 +1353,52 @@ function cityMatches(chip, raw){
   for (var i = 0; i < pats.length; i++) if (hay.indexOf(pats[i]) > -1) return true;
   return false;
 }
+// The client-side pass. It exists only to make a chip feel instant while the real,
+// SQL-filtered result is fetched — it can narrow what has already arrived, never widen
+// it, so every rule here must mirror one the server applies. Anything it cannot evaluate
+// locally is simply left to the refetch.
 function visible(){
   var f = state.f, q = state.q.toLowerCase().trim();
+  var wantRoles = kindRoleTypes(f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) > -1; }));
+  var wantEmp = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) === -1; });
   var out = RAW_JOBS.filter(function(j){
-    if (q && (j.role + " " + j.co + " " + j.city + " " + j.field + " " + j.kind).toLowerCase().indexOf(q) === -1) return false;
-    if (f.kind.length && f.kind.indexOf(j.kind) === -1) return false;
-    if (f.level.length && f.level.indexOf(j.level) === -1) return false;
-    if (f.mode.length && f.mode.indexOf(j.mode) === -1) return false;
+    if (q && (j.role + " " + j.co + " " + j.city + " " + j.field + " " + j.kind + " " +
+              (j.category_name || "")).toLowerCase().indexOf(q) === -1) return false;
+    // Kinds map through the same table the server uses, on role_type — not on the card's
+    // coarse label, which is derived from it.
+    if (wantRoles && wantRoles.length && wantRoles.indexOf(roleTypeOf(j)) === -1) return false;
+    if (wantEmp.length && wantEmp.indexOf(normEmp(j.employment)) === -1) return false;
+    if (f.mode.length && f.mode.indexOf(modeKeyOf(j)) === -1) return false;
+    if (f.org.length && f.org.indexOf(j.org_type) === -1) return false;
     // Substring, not equality: j.city is the raw scraped string ("Bengaluru, Karnataka,
     // India"), so `indexOf(j.city)` against a bare chip name matched 613 rows out of
     // 4,510 on the live index — and none of the 3,050 spelled "Bengaluru". The server
     // applies the same match (with the same synonyms) before the row LIMIT.
-    if (f.city.length && !f.city.some(function(c){ return cityMatches(c, j.city); })) return false;
-    if (f.field.length && f.field.indexOf(j.field) === -1) return false;
-    if (f.source.length && f.source.indexOf(srcType(j.src)) === -1) return false;
-    if (j.match < f.match[0] || j.match > f.match[1]) return false;
+    if (f.cities.length && !f.cities.some(function(c){ return cityMatches(c, j.city); })) return false;
+    if (f.places.length && f.places.indexOf(j.loc_scope) === -1) return false;
+    // Category is a path prefix, exactly as in SQL, so picking a parent keeps its
+    // children *and* the parent's own general roles.
+    if (f.cats.length && !f.cats.some(function(c){
+          return j.category === c || (j.category || "").indexOf(c + "/") === 0; })) return false;
     if (j.mins > f.fresh * 60) return false;
-
-      // "Only what I fully qualify for" has to test qualification, not the match score.
-      // It used to be `j.match < 65`, which is a similarity threshold wearing an
-      // eligibility label — and after the scorer was corrected almost nothing cleared 65,
-      // so the toggle silently emptied the feed (measured: 0 of 1500).
-      //
-      // Only constraints we can actually evaluate are applied. Work mode (90.4% of rows
-      // are "unspecified"), education (98.7% unspecified) and visa sponsorship (TRUE on
-      // 11 rows out of 186,250) are deliberately NOT gated on: filtering by a field the
-      // data doesn't carry hides eligible roles rather than revealing ineligible ones.
-      if (f.eligibleOnly) {
-        var exp = state.profile.exp || [0, 99];
-        var maxExp = (exp.length > 1 && exp[1] != null) ? exp[1] : 99;
-        // yoe_min is derived from the seniority ladder, not parsed from a description
-        // (descriptions aren't scraped) — so this is a seniority test stated in years.
-        if ((j.yoe_min || 0) > maxExp) return false;
-        // A clearance requirement we have no way to confirm the user holds.
-        if (j.clearance && j.clearance !== "none" && j.clearance !== "unspecified") return false;
-        // Their own stated kind, when they gave one.
-        var pk = state.profile.kinds || [];
-        if (pk.length && pk.indexOf(j.kind) === -1) return false;
-      }
-
     return true;
   });
   var s = f.sort;
   out.sort(function(a, b){ return s === "match" ? b.match - a.match : a.mins - b.mins; });
   return out;
+}
+// The card carries the coarse label; these recover the underlying values the filters and
+// the server both key on.
+var KIND_TO_ROLE = { "Internship": "internship", "New grad": "new_grad" };
+var LEVEL_TO_ROLE = { "Junior": "junior", "Mid": "mid", "Senior": "senior",
+                      "Lead / Exec": "lead_exec", "Founding": "founding_engineer",
+                      "Internship": "internship", "New grad": "new_grad" };
+function roleTypeOf(j){ return LEVEL_TO_ROLE[j.level] || KIND_TO_ROLE[j.kind] || ""; }
+// Rows written before the employment vocabulary was unified spell it with a hyphen.
+function normEmp(v){ return String(v || "full_time").replace(/-/g, "_"); }
+function modeKeyOf(j){
+  return j.mode === "Remote" ? "remote" : j.mode === "Hybrid" ? "hybrid"
+       : j.mode === "Onsite" ? "on_site" : "unspecified";
 }
 
 function chips(name, list, sel, small){
@@ -1129,31 +1420,93 @@ function group(id, label, count, inner){
     (count ? '<span class="cnt">' + count + '</span>' : '') + '<span class="chev">›</span></button>' +
     '<div class="fbody' + (open ? " on" : "") + '">' + inner + '</div></div>';
 }
+// The feed's filter pane. What is *not* here is deliberate: Type, Experience level,
+// Field, Location, "Sponsors a visa", "Only what I fully qualify for", Match score and
+// "Where it came from" are all gone. Four of those were eligibility facts the profile
+// already knows and the server now applies to every request — a user should not have to
+// re-state their degree or work permit as a filter. The rest asked people to reason about
+// scraper internals ("where it came from") or about a similarity number they cannot
+// interpret ("match score >= 65" hid everything once the scorer stopped inflating).
+//
+// What remains is the set of things that genuinely change between one search and the next.
 function renderFilters(){
-  var f = state.f;
-  var matchOn = (f.match[0] > 0 || f.match[1] < 100) ? 1 : 0;
-  var flags = (f.eligibleOnly ? 1 : 0) + (f.visaOnly ? 1 : 0);
-  // Real id is "appFilters" — the landing page has its own unrelated <section id="filters">
-  // (just a decorative marketing block, not a nav anchor). That ID collision meant this
-  // used to render the entire filter panel into a hidden landing-page element instead of
-  // the visible app sidebar — the filter UI has never actually been usable.
-  $("appFilters").innerHTML =
-    group("kind", "Type", f.kind.length, chips("kind", KINDS, f.kind)) +
-    group("level", "Experience level", f.level.length, chips("level", LEVELS, f.level, true)) +
-    group("mode", "Work mode", f.mode.length, chips("mode", MODES, f.mode)) +
-    group("field", "Field", f.field.length, chips("field", FIELDS, f.field, true)) +
-    group("loc", "Location", f.loc.length,
-      chips2("loc", LOCATIONS.map(function(o){ return [o.value, o.label + " (" + o.count + ")"]; }), f.loc, true)) +
-    group("city", "City", f.city.length, chips("city", CITIES, f.city, true)) +
-    group("source", "Where it came from", f.source.length, chips("source", SOURCES, f.source, true)) +
-    group("match", "Match score", matchOn, rangeHTML({ name: "match", min: 0, max: 100, step: 5, value: f.match, fmt: "pct", label: "Match" })) +
-    group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0, singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" })) +
-    group("flags", "More", flags,
-      '<div class="toggle"><span class="lbl">Only what I fully qualify for</span><button class="switch" data-flag="eligibleOnly" aria-pressed="' + f.eligibleOnly + '"><i></i></button></div>' +
-      '<div class="toggle"><span class="lbl">Sponsors a visa</span><button class="switch" data-flag="visaOnly" aria-pressed="' + f.visaOnly + '"><i></i></button></div>' +
-      '<div class="hint">Sponsorship is only known where the employer states it in the posting, so this shows the roles that say yes &mdash; not every role that would.</div>') +
-    '<button class="btn wide" id="clearF" style="margin-top:16px">Clear all filters</button>';
-  wireRanges($("appFilters"), function(n, v){ state.f[n] = v; renderList(); });
+  var f = state.f, p = state.profile;
+  var el = $("appFilters");   // NOT "filters" — that id belongs to a hidden landing-page
+  if (!el) return;            // section, and writing there made this panel invisible.
+
+  // Work authorisation first, because it decides what the location group can even mean.
+  var authOpts = [["all", "Anywhere"], ["national", "Where I can work"],
+                  ["international", "Abroad · sponsors a visa"]];
+  var html = group("auth", "Work authorisation", f.auth !== "all" ? 1 : 0,
+    '<div class="opts">' + authOpts.map(function(o){
+      return '<button class="opt sm" data-radio="auth" data-val="' + o[0] + '" aria-pressed="' +
+             (f.auth === o[0]) + '">' + esc(o[1]) + '</button>';
+    }).join("") + '</div>' +
+    (f.auth === "international"
+      ? '<div class="hint">Only roles whose posting explicitly says it sponsors. Most employers never mention sponsorship either way, so this is the ones that said yes — not every role that would.</div>'
+      : ''));
+
+  // Geography: cities when you are looking where you can already work, countries when
+  // you are looking abroad. Asking for a city in a country you have not picked yet is a
+  // dead end, so the two are never shown together.
+  if (f.auth === "international") {
+    var places = [];
+    (TAX.regions || []).forEach(function(r){
+      (r.countries || []).forEach(function(c){
+        places.push([c.code === "in" ? "india" : c.code, c.name]);
+      });
+    });
+    html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
+  } else {
+    var cityOpts = myCityOptions();
+    html += group("cities", "City", f.cities.length,
+      cityOpts.length ? chips2("cities", cityOpts, f.cities, true)
+                      : '<div class="hint">Pick countries in your profile to see their cities here.</div>');
+  }
+
+  var kindOpts = [["internship", "Internship"], ["full_time", "Full time"],
+                  ["part_time", "Part time"]];
+  // "New grad" is only offered to someone close enough to graduation for it to be real.
+  if (newGradRelevant()) kindOpts.splice(1, 0, ["new_grad", "New grad"]);
+  html += group("kinds", "Type of role", f.kinds.length, chips2("kinds", kindOpts, f.kinds));
+
+  html += group("mode", "How you work", f.mode.length,
+    chips2("mode", (TAX.work_arrangements || [["on_site","In office"],["remote","Remote"],["hybrid","Hybrid"]]),
+           f.mode));
+
+  html += group("org", "Company", f.org.length,
+    chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
+    '<div class="hint">Read from the posting and the size of the employer’s board. Roles where we cannot tell are hidden while this is on.</div>');
+
+  // Field, limited to what the user chose at onboarding — this is a toggle between the
+  // areas they already told us they work in, not a second chance to pick a career.
+  var mine = (p.categories || []).map(function(c){ return [c, CAT_LABEL[c] || c]; });
+  html += group("cats", "Field", f.cats.length,
+    mine.length ? chips2("cats", mine, f.cats, true)
+                : '<div class="hint">Set your fields in Profile → Redo onboarding to filter by them here.</div>');
+
+  html += group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
+    singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" }));
+  html += '<button class="btn wide" id="clearF" style="margin-top:16px">Clear all filters</button>';
+
+  el.innerHTML = html;
+  wireRanges(el, function(n, v){ state.f[n] = v; renderList(); });
+}
+
+// Cities worth offering: those in the countries this user actually cares about. Offering
+// every city we know would put chips in front of people that can only ever return zero.
+function myCityOptions(){
+  var p = state.profile, out = [], seen = {};
+  var scopes = (p.location_countries || []).map(function(c){ return c === "in" ? "india" : c; });
+  if (!scopes.length) scopes = Object.keys(TAX.cities || {});
+  scopes.forEach(function(s){
+    (TAX.cities[s] || []).forEach(function(c){
+      if (seen[c.value]) return;
+      seen[c.value] = 1;
+      out.push([c.value, c.label + " (" + c.count + ")"]);
+    });
+  });
+  return out;
 }
 
 /* ── Job Cards & List ────────────────────────────────── */
@@ -1205,17 +1558,84 @@ function renderList(){
     return;
   }
 
-  var shown = state.paid ? list : list.slice(0, 8);
-  var html = shown.map(card).join("");
-  if (!state.paid && list.length > shown.length) {
+  // No client-side slice. The server sends a free account exactly FREE_TIER_ROWS rows and
+  // reports the true total separately — the old `list.slice(0, 8)` shipped every row and
+  // merely hid the tail, which put the paid product one devtools Network tab away.
+  var html = list.map(card).join("");
+  var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
+  if (!state.paid && hidden > 0) {
     html += '<div class="empty" style="border-style:solid;box-shadow:var(--sh);margin-top:16px">' +
-      '<div class="big">' + (list.length - shown.length) + ' more live matches indexed.</div>' +
-      '<p style="margin-bottom:14px"><span class="s">Free preview shows the first 8 matches.</span></p>' +
-      '<button class="btn primary" data-pay="1">Unlock All ' + list.length + ' Positions ↗</button></div>';
+      '<div class="big">' + hidden.toLocaleString() + ' more roles match you.</div>' +
+      '<p style="margin-bottom:14px"><span class="s">Free shows the first ' +
+      (state.freeRows || 15) + ', ranked best-match first.</span></p>' +
+      '<button class="btn primary" data-pay="1">See all ' +
+      (state.totalCount || list.length).toLocaleString() + ' ↗</button></div>';
   }
   box.innerHTML = html;
   renderLive();
 }
+// The header Profile control wears the user's own face. Falls back to their initial on a
+// coloured tile — the same treatment company logos get — so it never renders as an empty
+// box while an image loads or when there is no photo at all.
+function paintAvatar(){
+  var tile = $("avatarTile");
+  if (!tile) return;
+  var u = state.user;
+  var name = (u && (u.fullName || u.firstName)) ||
+             (u && u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || "You";
+  var img = u && u.imageUrl;
+  if (img) {
+    tile.style.background = "center/cover no-repeat url('" + img.replace(/'/g, "%27") + "')";
+    tile.textContent = "";
+  } else {
+    tile.style.background = "var(--turq)";
+    tile.textContent = name.charAt(0).toUpperCase();
+  }
+  var btn = $("profileBtn");
+  if (btn) btn.setAttribute("title", name + " — your profile");
+}
+
+function renderPricing(){
+  var box = $("pricingBox");
+  if (!box || !PRICING) return;
+  var current = (state.user && state.planTier) || "free";
+  box.innerHTML = PRICING.plans.map(function(pl){
+    var isCurrent = pl.tier === current;
+    return '<div class="plan">' +
+      '<span class="k">' + esc(pl.tier === "free" ? "Free" : pl.tier === "pro" ? "Pro" : "Ultimate") + '</span>' +
+      '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
+      '<ul>' + pl.features.map(function(ft){
+        return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
+      (pl.tier === "free" || isCurrent
+        ? '<button class="btn wide" disabled style="margin-top:14px;opacity:.55">' +
+          (isCurrent ? "Your plan" : "Included") + '</button>'
+        : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
+          'Get ' + esc(pl.tier === "pro" ? "Pro" : "Ultimate") + ' ↗</button>') +
+      '</div>';
+  }).join("");
+  var note = $("pricingNote");
+  if (note) note.textContent = PRICING.configured ? (PRICING.note || "")
+    : "Checkout is not configured on this deployment yet.";
+}
+
+function startCheckout(tier){
+  if (!PRICING || !PRICING.configured) { toast("Checkout isn’t available yet."); return; }
+  track("checkout_started", { tier: tier, band: PRICING.band });
+  authFetch("/api/billing/checkout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      clerk_id: state.user ? state.user.id : "dev_admin",
+      tier: tier,
+      email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "",
+      name: state.user ? (state.user.fullName || "") : ""
+    })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.checkout_url) window.location.href = d.checkout_url;
+    else toast((d && d.error) || "Could not start checkout.");
+  }).catch(function(){ toast("Could not start checkout."); });
+}
+
 function renderLive(){
   var fresh = RAW_JOBS.filter(function(j){ return j.mins <= 240; }).length;
   $("freshCount").textContent = fresh + " fresh matches";
@@ -1426,22 +1846,77 @@ function doApply(id){
   if (!j) return;
   window.open(j.url, "_blank", "noopener");
   toast("Opened " + j.co + " career page in a new tab.");
+  // The event this whole product exists to produce. Company and role are the two
+  // properties that make it answerable ("which sources actually convert to applications").
+  track("apply_clicked", {
+    company: j.co, category: j.category, level: j.level, match: j.match,
+    source: j.src, campus: !!j.campus, org_type: j.org_type
+  });
   state.seen++;
   if (!state.paid && state.seen >= 3) {
-    setTimeout(function(){ $("shPay").classList.add("on"); }, 600);
+    setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
   }
 }
 
 /* ── Guided Onboarding Wizard ────────────────────────── */
+// Which questions this person is asked, in order. Branches on stage rather than asking
+// everyone everything: a first-year has no years of experience to slide, and someone
+// eight years into a career does not need a graduation-month picker.
 function steps(){
-  var st = [{ k: "status" }];
-  if (state.profile.status === "Student") st.push({ k: "college" }, { k: "branch" }, { k: "cgpa" });
-  // Everyone gets the experience slider. Students used to skip it, so their `exp` stayed
-  // at the default and the years-of-experience gate had nothing real to compare against —
-  // a first-year and a final-year student were treated identically.
-  st.push({ k: "exp" }, { k: "education" });
-  st.push({ k: "skills" }, { k: "fields" }, { k: "cities" }, { k: "modes" }, { k: "pay" }, { k: "referral" });
+  var p = state.profile;
+  var inCollege = p.stage === "in_college";
+  var st = [{ k: "stage" }, { k: "education" }];
+  if (inCollege) {
+    st.push({ k: "grad" }, { k: "college" });
+  } else {
+    st.push({ k: "exp" });
+    // Individual contributor vs people manager only becomes a real question once there
+    // is enough experience for both to be on the table. Asking a new grad to choose
+    // between them is asking them to guess.
+    if ((p.exp && p.exp[1] || 0) >= 3) st.push({ k: "leadership" });
+  }
+  st.push({ k: "categories" }, { k: "workauth" }, { k: "location" },
+          { k: "employment" }, { k: "skills" }, { k: "referral" });
   return st;
+}
+
+var MONTHS = ["January","February","March","April","May","June",
+              "July","August","September","October","November","December"];
+
+// Employment types offered, filtered to the ones that make sense for this person. A
+// student three years out is choosing among internships; someone graduating next spring
+// should see graduate programmes first; everyone else wants the full-time shapes.
+function employmentOptions(){
+  var p = state.profile, groups, extra = [];
+  var months = monthsToGraduation();
+  if (p.stage === "in_college" && months !== null && months > 14) {
+    // Still years out: the only thing they can actually take is an internship.
+    groups = ["student"];
+  } else if (p.stage === "in_college") {
+    // Final year — internships, graduate programmes, and the two full-time shapes they
+    // might start in. Not the whole professional list: a graduating student does not
+    // need "Postdoc", "Fellowship" and "Volunteer" in front of them to answer this.
+    groups = ["student", "grad"];
+    extra = ["full_time", "part_time"];
+  } else {
+    groups = ["pro"];
+  }
+  return (TAX.employment_types || []).filter(function(t){
+    return groups.indexOf(t[2]) > -1 || extra.indexOf(t[0]) > -1;
+  });
+}
+function monthsToGraduation(){
+  var p = state.profile;
+  if (!p.grad_year) return null;
+  var now = new Date();
+  var m = p.grad_month || 6;
+  return (p.grad_year - now.getFullYear()) * 12 + (m - (now.getMonth() + 1));
+}
+// "New grad" is only a meaningful chip for someone within about a year of graduating.
+// Showing it to a first-year fills their feed with roles that start before they finish.
+function newGradRelevant(){
+  var m = monthsToGraduation();
+  return m === null || (m <= 14 && m >= -14);
 }
 function otherChips(key){
   return (state.profile.other[key] || []).map(function(v){
@@ -1456,39 +1931,107 @@ function renderOnboard(){
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '');
   }
   var body = "";
-  if (k === "status") {
-    body = head("Where are you right now?", "We crawl every company career page. This tells us which questions to customize for you.") +
+  if (k === "stage") {
+    body = head("Where are you right now?", "We index every company career page. This decides which questions are worth asking you — and which roles can even be yours.") +
       '<div class="pathpick">' +
-        '<button class="path" data-status="Student" aria-pressed="' + (p.status === "Student") + '"><div class="t">I am studying</div><div class="d">We will ask about your college, branch and CGPA.</div></button>' +
-        '<button class="path" data-status="Already working" aria-pressed="' + (p.status === "Already working") + '"><div class="t">I am already working</div><div class="d">We skip college/CGPA and pitch roles at your experience level.</div></button>' +
+        '<button class="path" data-stage="in_college" aria-pressed="' + (p.stage === "in_college") + '"><div class="t">I am in college</div><div class="d">Internships, new-grad programmes and university hiring. We will ask when you graduate, not how many years you have worked.</div></button>' +
+        '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional") + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>' +
       '</div>';
   }
   if (k === "education") {
-    body = head("What is your highest completed education?",
-                "Roles that ask for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
+    var eduList = (TAX.education && TAX.education.length) ? TAX.education
+                  : EDU_LEVELS.map(function(o){ return [o[0], o[1], ""]; });
+    // Level, then field of study — the second column only appears once a level is
+    // chosen, because "Mechanical Engineering" means something different as a diploma
+    // than as a PhD only in degree, not in field.
+    body = head("What is your highest education, and in what?",
+                "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
       '<div class="block"><div class="opts">' +
-      EDU_LEVELS.map(function(o){
-        return '<button class="opt" data-pick="education" data-val="' + o[0] + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
-      }).join("") + '</div></div>';
+      eduList.map(function(o){
+        return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
+      }).join("") + '</div>' +
+      (eduList.filter(function(o){ return o[0] === p.education && o[2]; })
+              .map(function(o){ return '<div class="hint">' + esc(o[2]) + '</div>'; }).join("")) +
+      '</div>' +
+      (p.education ?
+        '<div class="block"><span class="k">Field of study</span>' +
+        '<div class="cascade" id="fosCascade"></div><div class="casc-picked" id="fosCascadePicked"></div></div>'
+        : '');
+  }
+  if (k === "grad") {
+    var yNow = new Date().getFullYear(), years = [];
+    for (var yy = yNow - 6; yy <= yNow + 7; yy++) years.push(yy);
+    body = head("When do you graduate?",
+                "Postings name a batch — “Class of 2026”, “2027 batch”. Roles that name yours are shown first, and new-grad roles are hidden until you are close enough to actually take one.") +
+      '<div class="gradrow">' +
+      '<select id="obGradMonth" aria-label="Graduation month"><option value="">Month</option>' +
+      MONTHS.map(function(m, i){ return '<option value="' + (i+1) + '"' + (p.grad_month === i+1 ? " selected" : "") + '>' + m + '</option>'; }).join("") +
+      '</select>' +
+      '<select id="obGradYear" aria-label="Graduation year"><option value="">Year</option>' +
+      years.map(function(y){ return '<option value="' + y + '"' + (p.grad_year === y ? " selected" : "") + '>' + y + '</option>'; }).join("") +
+      '</select></div>';
   }
   if (k === "college") {
-    body = head("Which college or university are you at?") +
-      '<div class="block"><input type="text" id="obCollege" placeholder="e.g. IIT Delhi, BITS Pilani, NIT Trichy, DTU..." value="' + esc(p.college) + '"></div>';
-  }
-  if (k === "branch") {
-    var br = ["Computer Science", "Electronics", "Mechanical", "Civil", "Commerce", "Design", "Economics"];
-    body = head("What are you studying?") + '<div class="block"><div class="opts">' +
-      br.map(function(o){ return '<button class="opt" data-pick="branch" data-val="' + o + '" aria-pressed="' + (p.branch === o) + '">' + o + '</button>'; }).join("") +
-      (p.other.branch || []).map(function(v){ return '<button class="opt" data-pick="branch" data-val="' + esc(v) + '" aria-pressed="' + (p.branch === v) + '">' + esc(v) + '</button>'; }).join("") +
-      '<button class="opt" data-other="branch">+ Other, type it</button><span data-otherbox="branch"></span></div></div>';
-  }
-  if (k === "cgpa") {
-    body = head("What is your current CGPA?", "Drag the handle. We hide anything that asks for a higher cutoff than you have.") +
+    body = head("Which college or university are you at?", "Optional — some employers hire from specific campuses.") +
+      '<div class="block"><input type="text" id="obCollege" placeholder="e.g. IIT Delhi, BITS Pilani, NIT Trichy, DTU..." value="' + esc(p.college) + '"></div>' +
       '<div class="block">' + singleHTML({ name: "cgpa", min: 0, max: 10, step: .1, value: p.cgpa, fmt: "cgpaPlain", label: "Your CGPA" }) + '</div>';
   }
   if (k === "exp") {
-    body = head("How much experience do you have?", "Drag both ends to set the range you want roles pitched at.") +
-      '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 15, step: 1, value: p.exp, fmt: "yrs", label: "Experience" }) + '</div>';
+    // Employers name the same rung a dozen different ways — Analyst, Associate, VP, MD in
+    // a bank; Early/Mid/Senior at Google; Consultant/Manager/Partner in consulting. We map
+    // all of them onto one ladder server-side, so a slider in years is the only question
+    // that means the same thing to everyone.
+    body = head("How much experience do you have?",
+                "Drag both ends. Employers name levels differently — Analyst, Associate, VP, Consultant, Staff — so we match on years and translate their labels for you.") +
+      '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 25, step: 1, value: p.exp, fmt: "yrs", label: "Experience" }) + '</div>' +
+      '<div class="hint">At ' + (p.exp[1] || 0) + ' years that is roughly: ' +
+      esc(levelLabelForYears(p.exp[1] || 0)) + '</div>';
+  }
+  if (k === "leadership") {
+    var defTrack = p.leadership_track || ((p.exp[1] || 0) >= 5 ? "manager" : "ic");
+    body = head("Do you want to build, or to lead?",
+                "A Staff Engineer and an Engineering Manager sit at the same level and are completely different jobs. We only apply this where the posting actually says which it is.") +
+      '<div class="pathpick">' +
+        '<button class="path" data-pick="leadership_track" data-val="ic" aria-pressed="' + (defTrack === "ic") + '"><div class="t">Individual contributor</div><div class="d">Senior, Staff, Principal, Architect. Hands on the work.</div></button>' +
+        '<button class="path" data-pick="leadership_track" data-val="manager" aria-pressed="' + (defTrack === "manager") + '"><div class="t">People manager</div><div class="d">Engineering Manager, Director, VP. Responsible for a team.</div></button>' +
+      '</div>';
+  }
+  if (k === "categories") {
+    body = head("What kind of work do you want?",
+                "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too — they just rank below your exact matches, never disappear.") +
+      (TAX_READY
+        ? '<div class="cascade" id="catCascade"></div><div class="casc-picked" id="catCascadePicked"></div>' +
+          '<div class="block"><div class="opts">' + otherChips("fields") + '</div>' +
+          '<div class="hint">Nothing here fits? Type it — we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
+        : '<div class="casc-empty">Loading the role taxonomy…</div>');
+  }
+  if (k === "workauth") {
+    body = head("Where are you allowed to work?",
+                "Pick every country you can already work in, and how. Anywhere else, we only show you roles that explicitly say they sponsor — otherwise the feed fills with jobs you cannot apply to.") +
+      (TAX_READY
+        ? '<div class="cascade" id="authCascade"></div><div class="casc-picked" id="authCascadePicked"></div>'
+        : '<div class="casc-empty">Loading…</div>');
+  }
+  if (k === "location") {
+    body = head("Where do you want to work?",
+                "Your work-authorised countries are already in. Add cities to rank them first — roles elsewhere in the same country stay visible, just lower.") +
+      (TAX_READY
+        ? '<div class="cascade" id="placeCascade"></div><div class="casc-picked" id="placeCascadePicked"></div>'
+        : '<div class="casc-empty">Loading…</div>');
+  }
+  if (k === "employment") {
+    var emp = employmentOptions();
+    body = head("What kind of engagement?", "All of these are on by default. Turn off anything you would not take.") +
+      '<div class="block"><div class="opts">' +
+      emp.map(function(t){
+        var on = p.employment_types.indexOf(t[0]) > -1;
+        return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
+      }).join("") + '</div></div>' +
+      '<div class="block"><span class="k">How you work</span><div class="opts">' +
+      (TAX.work_arrangements || []).map(function(w){
+        var on = p.modes.indexOf(w[1]) > -1;
+        return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
+      }).join("") + '</div></div>';
   }
   if (k === "skills") {
     var sk_soft = ["Python", "JavaScript", "TypeScript", "C++", "Java", "Go", "Rust", "Swift", "Kotlin", "C#", "Ruby", "PHP"];
@@ -1510,29 +2053,6 @@ function renderOnboard(){
       chipRow("Design & Business", sk_other) +
       '<div class="opts" style="margin-top:10px">' + otherChips("skills") + '</div></div>';
   }
-  if (k === "fields") {
-    body = head("What kind of work are you looking for?", "Pick as many domains as you like.") +
-      '<div class="block"><div class="opts">' +
-      FIELDS.map(function(o){ return '<button class="opt" data-multi="fields" data-val="' + o + '" aria-pressed="' + (p.fields.indexOf(o) > -1) + '">' + o + '</button>'; }).join("") +
-      otherChips("fields") + '</div></div>' +
-      '<div class="block" style="margin-top:20px"><span class="k">Role Type</span><div class="opts">' +
-      KINDS.map(function(o){ return '<button class="opt" data-multi="kinds" data-val="' + o + '" aria-pressed="' + (p.kinds.indexOf(o) > -1) + '">' + o + '</button>'; }).join("") + '</div></div>';
-  }
-  if (k === "cities") {
-    body = head("Where do you want to work?", "Pick your preferred locations.") +
-      '<div class="block"><div class="opts">' +
-      CITIES.map(function(o){ return '<button class="opt" data-multi="cities" data-val="' + o + '" aria-pressed="' + (p.cities.indexOf(o) > -1) + '">' + o + '</button>'; }).join("") +
-      otherChips("cities") + '</div></div>';
-  }
-  if (k === "modes") {
-    body = head("How do you want to work?") +
-      '<div class="block"><div class="opts">' +
-      MODES.map(function(o){ return '<button class="opt" data-multi="modes" data-val="' + o + '" aria-pressed="' + (p.modes.indexOf(o) > -1) + '">' + o + '</button>'; }).join("") + '</div></div>';
-  }
-  if (k === "pay") {
-    body = head("What compensation are you willing to accept?", "Drag both ends. Push the right handle all the way for no upper limit.") +
-      '<div class="block">' + rangeHTML({ name: "pay", min: 0, max: PAYMAX, step: 5, value: p.pay, fmt: "pay", label: "Pay" }) + '</div>';
-  }
   if (k === "referral") {
     body = head("Were you referred by a friend?", "Enter their referral code below to get a 500 Coin bonus when you complete your profile.") +
       '<div class="block"><input type="text" id="obReferral" class="field" placeholder="e.g. ref_1a2b3c4d" style="text-align:center; font-family: monospace; font-size:1.2rem; max-width: 300px; margin: 0 auto; display: block;"></div>';
@@ -1543,12 +2063,125 @@ function renderOnboard(){
     (i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
 
   $("obBody").innerHTML = body;
-  wireRanges($("obBody"), function(n, v){ state.profile[n] = v; });
+  wireRanges($("obBody"), function(n, v){
+    state.profile[n] = v;
+    // The experience slider decides whether the IC/manager question is asked at all and
+    // what the "roughly this level" hint says, so it has to re-render as it moves.
+    if (n === "exp") renderOnboard();
+  });
+  mountCascades(k);
+}
+
+// Employers' own level words for a given number of years. Shown as reassurance that the
+// years slider is being translated into the vocabulary they will actually see on a
+// careers portal — Google filters on Early/Mid/Senior, a bank on Analyst/Associate/VP.
+function levelLabelForYears(y){
+  if (y <= 0) return "Entry level · Analyst · Graduate";
+  if (y <= 2) return "Junior · Associate · Analyst";
+  if (y <= 5) return "Mid · Consultant · Engineer II";
+  if (y <= 9) return "Senior · Staff · Senior Manager · AVP";
+  if (y <= 14) return "Principal · Lead · Director · VP";
+  return "Director · VP · Partner · CXO";
+}
+
+// Cascades are built on demand, once their step is on screen — three of them exist and
+// each walks a tree of a few hundred nodes.
+function mountCascades(stepKey){
+  if (!TAX_READY) return;
+  var p = state.profile;
+  if (stepKey === "categories" && $("catCascade")) {
+    CASCADES.catCascade = new Cascade("catCascade", {
+      roots: catNodes(TAX.categories), selected: p.categories,
+      headings: ["Area of work", "Speciality", "Focus"],
+      labelFor: function(k){ return CAT_LABEL[k] || k; }
+    });
+    CASCADES.catCascade.render();
+  }
+  if (stepKey === "workauth" && $("authCascade")) {
+    CASCADES.authCascade = new Cascade("authCascade", {
+      roots: authNodes(), selected: p._authPicks,
+      headings: ["Region", "Country", "Your status there"],
+      labelFor: authLabel
+    });
+    CASCADES.authCascade.render();
+  }
+  if (stepKey === "location" && $("placeCascade")) {
+    // Seed with the countries they can already work in — that is where most people want
+    // to work, and making them pick the same countries twice is friction for nothing.
+    if (!p._placePicks.length) {
+      p._placePicks = authCountries().slice();
+      p.location_countries = p._placePicks.slice();
+    }
+    CASCADES.placeCascade = new Cascade("placeCascade", {
+      roots: placeNodes(), selected: p._placePicks,
+      headings: ["Region", "Country", "City"],
+      labelFor: placeLabel,
+      onChange: function(sel){
+        p.location_countries = sel.filter(function(k){ return k.indexOf(":") === -1; });
+        p.cities = sel.filter(function(k){ return k.indexOf("city:") === 0; })
+                      .map(function(k){ return k.slice(5); });
+      }
+    });
+    CASCADES.placeCascade.render();
+  }
+  if (stepKey === "education" && $("fosCascade")) {
+    CASCADES.fosCascade = new Cascade("fosCascade", {
+      roots: (TAX.fields_of_study || []).map(function(g){
+        return { key: g[0], label: g[1], children: (g[2] || []).map(function(c){
+          return { key: c[0], label: c[1], children: [] }; }) };
+      }),
+      // Single-select: a person has one highest qualification in one field.
+      selected: p.field_of_study ? [p.field_of_study] : [],
+      headings: ["Broad field", "Specifically"],
+      onChange: function(sel){
+        if (sel.length > 1) sel.splice(0, sel.length - 1);
+        p.field_of_study = sel[0] || "";
+      }
+    });
+    CASCADES.fosCascade.render();
+  }
+}
+
+// Countries the user said they can already work in. "I would need sponsorship" is not
+// authorisation — it is them telling us that country is their international case.
+function authCountries(){
+  var out = [];
+  state.profile._authPicks.forEach(function(k){
+    if (k.indexOf("region:") === 0) return;
+    var parts = k.split(":");
+    var code = parts[0];
+    if (parts.length === 2 && parts[1] === "need_sponsorship") return;
+    if (out.indexOf(code) === -1) out.push(code);
+  });
+  return out;
+}
+// _authPicks ("us", "us:h1b", "region:north_america") -> {country: [statuses]} for the API.
+function workAuthMap(){
+  var map = {};
+  state.profile._authPicks.forEach(function(k){
+    if (k.indexOf("region:") === 0) return;
+    var parts = k.split(":");
+    if (parts.length === 2) { (map[parts[0]] = map[parts[0]] || []).push(parts[1]); return; }
+    // A bare country card is a complete answer on its own — "I can work here", without
+    // naming the document. It needs a value or the pick is silently dropped: the user
+    // sees their country ticked and the server receives an empty map.
+    map[k] = map[k] || [];
+    if (map[k].indexOf("authorised") === -1) map[k].push("authorised");
+  });
+  return map;
 }
 
 function obNext(){
   var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
-  if (k === "status" && !state.profile.status) { toast("Pick one to continue."); return; }
+  var p = state.profile;
+  // The two answers everything downstream branches on. Everything else can be skipped —
+  // an absent preference widens the feed, it never narrows it.
+  if (k === "stage" && !p.stage) { toast("Pick one to continue."); return; }
+  if (k === "grad") {
+    p.grad_month = parseInt(($("obGradMonth") || {}).value, 10) || null;
+    p.grad_year = parseInt(($("obGradYear") || {}).value, 10) || null;
+    if (!p.grad_year) { toast("Pick your graduation year — it decides which roles are open to you."); return; }
+  }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
   if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); return; }
@@ -1569,7 +2202,8 @@ function finishOnboard(){
     clerk_id: clerkId,
     email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local",
     name: state.user ? (state.user.fullName || "User") : "User",
-    status: p.status,
+    status: p.stage === "in_college" ? "Student" : "Already working",
+    stage: p.stage,
     college: p.college,
     branch: p.branch,
     cgpa: p.cgpa,
@@ -1581,6 +2215,16 @@ function finishOnboard(){
     kinds: p.kinds,
     education: p.education,
     pay: p.pay,
+    // The rebuilt axes. Every one of these is read by both the SQL pushdown and the
+    // scorer — see build_scored_jobs() and score_job_match().
+    field_of_study: p.field_of_study,
+    grad_month: p.grad_month,
+    grad_year: p.grad_year,
+    categories: p.categories,
+    work_auth: workAuthMap(),
+    location_countries: p.location_countries,
+    employment_types: p.employment_types,
+    leadership_track: p.leadership_track,
     referred_by_code: p.referred_by_code
   };
 
@@ -1589,6 +2233,11 @@ function finishOnboard(){
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   }).then(function(r){ return r.json(); }).then(function(){
+    track("onboarding_completed", {
+      stage: p.stage, education: p.education, categories: (p.categories || []).length,
+      countries: (p.location_countries || []).length, cities: (p.cities || []).length,
+      grad_year: p.grad_year, leadership: p.leadership_track
+    });
     toast("Profile saved. Here are your personalized matches.");
     renderFilters();
     fetchBackendJobs();
@@ -1607,20 +2256,43 @@ function finishOnboard(){
 // spends the 1500-row budget on rows that can actually match.
 function filterQuery(){
   var f = state.f, p = [];
-  if (f.field.length)  p.push("fields=" + encodeURIComponent(f.field.join(",")));
-  if (f.loc.length)    p.push("location_scopes=" + encodeURIComponent(f.loc.join(",")));
-  if (f.city.length)   p.push("cities=" + encodeURIComponent(f.city.join(",")));
-  if (f.mode.length === 1) p.push("work_mode=" + encodeURIComponent(MODE_PARAM[f.mode[0]] || ""));
-  // Sponsorship is a hard gate and the matching rows are a small slice of the index,
-  // so it has to narrow the SQL rather than the fetched page — filtering it client
-  // side would search for a needle inside whatever 1500 rows happened to arrive.
-  if (f.visaOnly) p.push("visa=1");
+  if (f.auth !== "all")  p.push("auth=" + encodeURIComponent(f.auth));
+  if (f.cats.length)     p.push("categories=" + encodeURIComponent(f.cats.join(",")));
+  if (f.cities.length)   p.push("cities=" + encodeURIComponent(f.cities.join(",")));
+  if (f.places.length)   p.push("location_scopes=" + encodeURIComponent(f.places.join(",")));
+  if (f.mode.length)     p.push("work_modes=" + encodeURIComponent(f.mode.join(",")));
+  if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
+  // Two different columns wear the "Type of role" label: internship/new grad are rungs
+  // on the seniority ladder (role_type), full/part time is the engagement shape
+  // (employment_type). Sending part_time as a role_type matched junior+mid+senior — i.e.
+  // most of the feed — which is worse than the filter not existing.
+  var rt = kindRoleTypes(f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) > -1; }));
+  var et = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) === -1; });
+  if (rt.length) p.push("role_types=" + encodeURIComponent(rt.join(",")));
+  if (et.length) p.push("employment_types=" + encodeURIComponent(et.join(",")));
   return p.length ? "&" + p.join("&") : "";
+}
+var ROLE_KINDS = ["internship", "new_grad"];
+// The coarse chips -> the role_type values each covers. Mirrors
+// suitability_scorer.KIND_ROLE_MAP, which is what the server filters on; a new-grad
+// posting *is* full time, so ticking "Full time" must not hide it.
+var KIND_ROLE_TYPES = {
+  internship: ["internship"],
+  new_grad: ["new_grad"]
+};
+function kindRoleTypes(kinds){
+  var out = [];
+  kinds.forEach(function(k){
+    (KIND_ROLE_TYPES[k] || []).forEach(function(rt){ if (out.indexOf(rt) === -1) out.push(rt); });
+  });
+  return out;
 }
 var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" };
 
-var SERVER_FILTER_KEYS = ["field", "loc", "city", "mode"];
-var SERVER_FILTER_FLAGS = ["visaOnly"];
+// Changing any of these has to reach SQL — filtering client-side over the newest 1500 is
+// ADR 010's starvation bug one layer up.
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds"];
+var SERVER_FILTER_FLAGS = ["auth"];
 var _filterTimer = null;
 function scheduleFilterRefetch(){
   // Debounced: picking three chips in a row should cost one query, not three.
@@ -1642,12 +2314,23 @@ function fetchBackendJobs(opts){
   // the list with the previous filter's rows.
   var seq = ++_fetchSeq;
 
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + filterQuery())
+  // Text search has to reach SQL. Filtering the loaded page for a company name finds
+  // nothing whenever that employer's rows sit outside the newest 1,500 — the same
+  // starvation the chips had.
+  var q = (state.q || "").trim();
+  var search = q ? "&search=" + encodeURIComponent(q) : "";
+
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery())
     .then(function(r){ return r.json(); })
     .then(function(data){
       if (seq !== _fetchSeq) return;
       RAW_JOBS = data.jobs || [];
       state.paid = !!data.is_pro;
+      state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
+      // The server sends only what this plan may see, so the count of what exists has to
+      // come from the response rather than from RAW_JOBS.length.
+      state.totalCount = data.total_count || RAW_JOBS.length;
+      state.freeRows = data.free_tier_rows || 15;
       state.loading = false;
       state.refreshedAt = new Date();
       renderList();
@@ -1761,10 +2444,43 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.apply) return doApply(+b.dataset.apply);
   if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
-  if (b.dataset.pay) { $("shPay").classList.add("on"); return; }
+  if (b.dataset.pay) { renderPricing(); $("shPay").classList.add("on");
+                       track("paywall_shown", { total: RAW_JOBS.length }); return; }
+  if (b.dataset.buy) return startCheckout(b.dataset.buy);
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }
   if (b.dataset.status) { state.profile.status = b.dataset.status; renderOnboard(); return; }
-  if (b.dataset.pick) { state.profile[b.dataset.pick] = b.dataset.val; renderOnboard(); return; }
+  if (b.dataset.stage) {
+    state.profile.stage = b.dataset.stage;
+    state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
+    // Employment types default to whatever suits this stage; the next step lets them
+    // turn any off. Defaulting to nothing selected would read as "I'll take nothing".
+    state.profile.employment_types = employmentOptions().map(function(t){ return t[0]; });
+    renderOnboard();
+    return;
+  }
+  if (b.dataset.casc) {
+    var cs = CASCADES[b.dataset.casc];
+    if (cs) cs.click(b.dataset.level, b.dataset.key);
+    return;
+  }
+  if (b.dataset.cascdrop) {
+    var cs2 = CASCADES[b.dataset.cascdrop];
+    if (cs2) cs2.drop(b.dataset.key);
+    return;
+  }
+  // Single-select filter chip (work authorisation). Unlike data-multi, picking one
+  // replaces the choice instead of adding to it. Named data-radio, not data-single:
+  // singleHTML() already puts data-single on its .range wrapper and wireRanges() reads it.
+  if (b.dataset.radio) {
+    state.f[b.dataset.radio] = b.dataset.val;
+    renderFilters(); renderList(); scheduleFilterRefetch();
+    return;
+  }
+  if (b.dataset.pick) {
+    state.profile[b.dataset.pick] = b.dataset.val;
+    renderOnboard();
+    return;
+  }
   if (b.dataset.multi) {
     var key = b.dataset.multi, val = b.dataset.val, inOb = $("obWrap").classList.contains("on");
     var arr = inOb ? state.profile[key] : state.f[key], ix = arr.indexOf(val);
@@ -1838,9 +2554,8 @@ document.addEventListener("click", function(e){
       break;
     case "clearF":
       state.f = {
-        kind: [], level: [], mode: [], city: [], field: [], source: [], loc: [],
-        match: [0, 100], fresh: FRESHMAX,
-        eligibleOnly: false, visaOnly: false, sort: state.f.sort
+        auth: "all", cities: [], places: [], kinds: [], mode: [], org: [], cats: [],
+        fresh: FRESHMAX, sort: state.f.sort
       };
       renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "navHamburger":
@@ -1902,7 +2617,20 @@ document.addEventListener("click", function(e){
   }
 });
 
-$("q").addEventListener("input", function(){ state.q = this.value; renderList(); });
+// Search. The instant pass narrows what has already arrived; the debounced refetch asks
+// the server, which searches company/title/location across the whole index rather than
+// the 1,500 rows that happen to be loaded. Without the second half, searching for a
+// company outside the current page returned "Nothing matches that yet" while the index
+// held hundreds of its roles.
+$("q").addEventListener("input", function(){
+  state.q = this.value;
+  if (state.screen !== "feed") go("feed");
+  renderList();
+  scheduleFilterRefetch();
+});
+$("q").addEventListener("keydown", function(e){
+  if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
+});
 $("shPay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 
 function toggleTheme(){
@@ -1941,6 +2669,22 @@ window.addEventListener('load', async function(){
     }
   }).catch(function(){});
 
+  // The onboarding and filter vocabulary. Everything that walks the category tree,
+  // country list or city list waits on this rather than shipping a stale copy of it.
+  fetch("/api/taxonomy").then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.categories) return;
+    TAX = d;
+    TAX_READY = true;
+    indexCatLabels(d.categories);
+    if ($("obWrap").classList.contains("on")) renderOnboard();
+    if ($("view-app").style.display === "block") renderFilters();
+  }).catch(function(){});
+
+  // Server-derived price band. Never sent as a query param — see /api/pricing.
+  fetch("/api/pricing").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.plans) { PRICING = d; renderPricing(); }
+  }).catch(function(){});
+
   // E2E test hook only — ?e2e_bypass=1 skips real Clerk sign-in and shows the app
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and
   // friends already use for any unauthenticated request). Doesn't widen what's
@@ -1968,11 +2712,18 @@ window.addEventListener('load', async function(){
         $("view-landing").style.display = "none";
         $("view-app").style.display = "block";
 
+        // The header's Profile control shows the user's own avatar rather than a second
+        // Clerk button beside our own tab — they were two controls for one idea. Clerk's
+        // UserButton is still mounted (hidden) so "Manage account", sign-out and the
+        // organisation list stay reachable; the Profile screen links into it.
         var userBtnDiv = $("clerk-user-button");
         if (userBtnDiv) Clerk.mountUserButton(userBtnDiv);
+        paintAvatar();
 
-        var pricingDiv = $("clerk-pricing-table");
-        if (pricingDiv) Clerk.mountPricingTable(pricingDiv);
+        // Pricing is Dodo's, not Clerk Billing's — Clerk's PricingTable renders the
+        // plans configured in the Clerk dashboard and cannot express the two-band
+        // purchasing-power split, which is resolved from the billing country at Dodo.
+        renderPricing();
 
         // Only show the org switcher for users who actually belong to an organization —
         // mounting it unconditionally gave every individual user a second, redundant
@@ -2041,6 +2792,10 @@ window.addEventListener('load', async function(){
           .then(function(r){ return r.json(); })
           .then(function(prof){
             state.paid = !!prof.is_pro;
+            state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            // Ties every later event to this account, so funnels can follow one person
+            // across sessions instead of counting anonymous devices.
+            identify(clerkId, { plan: state.planTier, onboarded: !!prof.onboarding_completed });
             state.coins = prof.coins || 0;
             state.joined = prof.friends_joined || 0;
             state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));

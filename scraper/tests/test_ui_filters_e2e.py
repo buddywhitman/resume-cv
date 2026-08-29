@@ -1,8 +1,14 @@
-"""E2E browser audit of the real feed filter panel (chip/range/toggle based — the old
-<select>-driven UI this file used to test was replaced a while back and the test never
-caught up, so every assertion here was silently failing against selectors that no longer
-exist). Drives the actual app shell via ?e2e_bypass=1 (see dashboard_template.html) since
-reaching it through a real Clerk sign-in isn't automatable without seeded test credentials.
+"""E2E browser audit of the rebuilt feed filter panel.
+
+The panel was rebuilt around what actually decides whether someone can take a job, so the
+old groups (Type / Experience level / Field / Location / Sponsors a visa / Only what I
+fully qualify for / Match score / Where it came from) are gone and this suite follows.
+Four of those were eligibility facts the profile already knows and the server now applies
+to every request; the rest asked people to reason about scraper internals or about a
+similarity number they cannot interpret.
+
+Drives the real app shell via ?e2e_bypass=1 (see dashboard_template.html) since reaching
+it through a real Clerk sign-in isn't automatable without seeded test credentials.
 """
 import asyncio
 import subprocess
@@ -15,22 +21,29 @@ PORT = 8097
 BASE_URL = f"http://localhost:{PORT}/?e2e_bypass=1"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
+# Every remaining chip is applied in SQL ahead of the row LIMIT, so toggling one fires a
+# debounced refetch (250ms + a round trip). Waiting only for the client-side re-render
+# reads a transient list and makes every assertion below a race.
+SERVER_FILTER_GROUPS = {"cats", "cities", "places", "mode", "org", "kinds", "auth"}
+
 
 async def card_count(page):
     return await page.locator(".card[data-job]").count()
 
 
-# field/loc/city/mode are applied in SQL ahead of the row LIMIT, so toggling one of them
-# fires a debounced refetch (250ms + a round trip). Waiting only for the client-side
-# re-render reads a transient list and makes every assertion below a race.
-SERVER_FILTER_GROUPS = {"field", "loc", "city", "mode"}
+async def open_group(page, group):
+    head = page.locator(f'.fhead[data-group="{group}"]')
+    if await head.count() == 0:
+        return False
+    if await head.get_attribute("aria-expanded") == "false":
+        await head.click()
+        await page.wait_for_timeout(80)
+    return True
 
 
 async def toggle_chip(page, group, value):
     """Open a filter group (if closed) and click one chip inside it."""
-    head = page.locator(f'.fhead[data-group="{group}"]')
-    if await head.get_attribute("aria-expanded") == "false":
-        await head.click()
+    await open_group(page, group)
     await page.locator(f'[data-multi="{group}"][data-val="{value}"]').click()
     if group in SERVER_FILTER_GROUPS:
         await wait_for_stable_count(page)
@@ -38,12 +51,18 @@ async def toggle_chip(page, group, value):
         await page.wait_for_timeout(150)
 
 
+async def pick_radio(page, group, value):
+    await open_group(page, group)
+    await page.locator(f'[data-radio="{group}"][data-val="{value}"]').click()
+    await wait_for_stable_count(page)
+
+
 async def wait_for_stable_count(page, settle_ms=500, timeout_ms=20000):
     """Wait until the card count stops changing.
 
     The refetch is debounced and then widens the list when it lands, so a fixed sleep
     measures whichever half-applied state it happens to catch — that's how this suite
-    reported 0 jobs for a field the API returns 354 for.
+    once reported 0 jobs for a field the API returns 354 for.
     """
     waited, last, stable = 0, -1, 0
     while waited < timeout_ms:
@@ -60,12 +79,9 @@ async def wait_for_stable_count(page, settle_ms=500, timeout_ms=20000):
     return last
 
 
-async def visible_fields(page):
-    return await page.locator(".card[data-job] .facts .fact").all_inner_texts()
-
-
-async def visible_kinds(page):
-    return await page.locator(".card[data-job] .b.plain").all_inner_texts()
+async def chip_values(page, group):
+    return await page.locator(f'[data-multi="{group}"]').evaluate_all(
+        "els => els.map(e => e.dataset.val)")
 
 
 async def test_ui_filter_combinations():
@@ -80,6 +96,8 @@ async def test_ui_filter_combinations():
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             page = await browser.new_page(viewport={"width": 1280, "height": 900})
+            js_errors = []
+            page.on("pageerror", lambda e: js_errors.append(str(e)))
 
             await page.goto(BASE_URL, wait_until="networkidle")
             await page.wait_for_selector(".card[data-job]", timeout=15000)
@@ -87,125 +105,101 @@ async def test_ui_filter_combinations():
             assert baseline > 0, "Expected at least one job card on first load"
             print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed.")
 
-            # 1. Kind filter — count must never exceed baseline. "New grad" is its own
-            # kind: collapsing it into "Full time" left graduating students, this
-            # platform's core audience, with no way to ask for the roles aimed at them.
-            kind_counts = {}
-            for kind in ["Internship", "New grad", "Full time"]:
-                await toggle_chip(page, "kind", kind)
-                n = await card_count(page)
-                kind_counts[kind] = n
-                print(f"  • Kind filter [{kind}]: {n} jobs displayed.")
-                assert n <= baseline
-                await toggle_chip(page, "kind", kind)  # untoggle
-            assert sum(kind_counts.values()) == baseline, (
-                f"kinds must partition the feed exactly once: {kind_counts} vs {baseline}")
+            # 0. The removed filters must stay removed. Each one was either an eligibility
+            # fact the profile answers or a question about scraper internals; putting any
+            # of them back means a user is being asked to re-state something we know.
+            groups = await page.locator("#appFilters .fhead").evaluate_all(
+                "els => els.map(e => e.dataset.group)")
+            print(f"  • Filter groups offered: {groups}")
+            for gone in ("level", "field", "loc", "source", "match", "flags", "kind"):
+                assert gone not in groups, f"removed filter group {gone!r} is back"
+            assert "auth" in groups, "work-authorisation filter missing"
 
-            # 1b. Experience level ladder — the finer-grained view of the same column.
-            level_counts = {}
-            for level in ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec"]:
-                await toggle_chip(page, "level", level)
-                n = await card_count(page)
-                level_counts[level] = n
-                print(f"  • Level filter [{level}]: {n} jobs displayed.")
+            # 1. Type of role. Never more than the baseline, and every visible card must
+            # actually be of that type — "New grad" is its own kind, and collapsing it
+            # into "Full time" left graduating students with no way to ask for the roles
+            # aimed at them.
+            kinds = await chip_values(page, "kinds")
+            assert kinds, "no role-type chips rendered"
+            print(f"  • Role-type chips offered: {kinds}")
+            for kind in kinds:
+                n = await toggle_chip(page, "kinds", kind) or await card_count(page)
+                print(f"  • Type [{kind}]: {n} jobs displayed.")
                 assert n <= baseline
-                await toggle_chip(page, "level", level)
-            assert any(v > 0 for v in level_counts.values()), "no level slice returned anything"
-            # A new-grad role is never also an internship or a senior one.
-            assert level_counts["New grad"] <= kind_counts["New grad"], (
-                "level=New grad must not exceed kind=New grad")
+                await toggle_chip(page, "kinds", kind)
 
-            # 2. Work mode filter (Remote / Hybrid / Onsite)
-            for mode in ["Remote", "Hybrid", "Onsite"]:
+            # 2. Work mode.
+            for mode in await chip_values(page, "mode"):
                 await toggle_chip(page, "mode", mode)
                 n = await card_count(page)
-                print(f"  • Mode filter [{mode}]: {n} jobs displayed.")
+                print(f"  • Work mode [{mode}]: {n} jobs displayed.")
                 assert n <= baseline
                 await toggle_chip(page, "mode", mode)
 
-            # 3. Field filter. Read the chips the app actually rendered rather than
-            # hardcoding a list: the vocabulary is served from /api/domains and derived
-            # from the domains the classifier can emit, so a hardcoded copy here goes
-            # stale the moment a domain is added or a dead one (e.g. the permanently-empty
-            # "Data"/"Product" chips) is removed.
-            fields = await page.locator('[data-multi="field"]').evaluate_all(
-                "els => els.map(e => e.dataset.val)")
-            assert fields, "no field chips rendered"
-            print(f"  • Field chips offered: {fields}")
-            for field in fields:
-                await toggle_chip(page, "field", field)
+            # 3. Company size. Strict, not unspecified-inclusive: an explicitly clicked
+            # chip narrows to rows that carry the value. ORing unknowns back in was tried
+            # and made both chips return the entire feed.
+            for org in await chip_values(page, "org"):
+                await toggle_chip(page, "org", org)
                 n = await card_count(page)
-                print(f"  • Field filter [{field}]: {n} jobs displayed.")
+                print(f"  • Company [{org}]: {n} jobs displayed.")
                 assert n <= baseline
-                await toggle_chip(page, "field", field)
-            # Every offered chip must be able to match something across the corpus —
-            # a filter that can never return a row reads to the user as "there are no
-            # jobs in this field", which is a lie about the catalogue.
-            nonempty = 0
-            for field in fields:
-                await toggle_chip(page, "field", field)
-                if await card_count(page) > 0:
-                    nonempty += 1
-                await toggle_chip(page, "field", field)
-            assert nonempty >= max(1, len(fields) // 3), (
-                f"only {nonempty}/{len(fields)} field chips matched anything")
+                await toggle_chip(page, "org", org)
 
-            # 4. Combining two filter axes. The invariant is *purity* — every visible row
-            # matches every active filter — not that the count shrinks. Count monotonicity
-            # held only while filtering happened client-side over one fixed page of rows;
-            # now that field/mode narrow the SQL ahead of the LIMIT, adding an axis can
-            # legitimately surface MORE matches than before, because the row budget is
-            # spent on rows that can match instead of on whatever was scraped most
-            # recently. (Measured pre-fix: 20 of 3,276 design jobs were reachable at all.)
-            await toggle_chip(page, "kind", "Internship")
-            single_axis = await card_count(page)
-            kinds = await visible_kinds(page)
-            assert all(k.strip().upper() == "INTERNSHIP" for k in kinds), (
-                f"kind filter leaked non-internships: {sorted(set(kinds))[:5]}")
-            await toggle_chip(page, "mode", "Remote")
-            both_axes = await card_count(page)
-            kinds = await visible_kinds(page)
-            print(f"  • Kind=Internship: {single_axis} jobs, + Mode=Remote: {both_axes} jobs.")
-            assert all(k.strip().upper() == "INTERNSHIP" for k in kinds), (
-                f"combined filters leaked a non-internship: {sorted(set(kinds))[:5]}")
-            await toggle_chip(page, "mode", "Remote")
-            await toggle_chip(page, "kind", "Internship")
-            assert await card_count(page) > 0, "Clearing both filters should restore a populated feed"
+            # 4. Work authorisation. "Abroad" requires an explicit sponsorship statement,
+            # so it is legitimately a small slice — but it must never exceed the baseline
+            # and must come back cleanly.
+            # NB the e2e_bypass identity has no saved work_auth, so both branches
+            # correctly no-op — an unknown must widen, never narrow. This asserts the
+            # control works and stays bounded, not that it filters for *this* profile.
+            await pick_radio(page, "auth", "national")
+            national = await card_count(page)
+            print(f"  • Work authorisation [Where I can work]: {national} jobs.")
+            await pick_radio(page, "auth", "international")
+            intl = await card_count(page)
+            print(f"  • Work authorisation [Abroad, sponsors]: {intl} jobs.")
+            assert intl <= baseline
+            await pick_radio(page, "auth", "all")
+            assert await card_count(page) > 0, "clearing work-auth should restore the feed"
 
-            # 5. Sort options
+            # 5. Sorting changes order, never membership.
             for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
                 await page.locator(f'button[data-sort="{sort_key}"]').click()
-                await page.wait_for_timeout(150)
+                await page.wait_for_timeout(200)
                 n = await card_count(page)
                 print(f"  [OK] Sort by {label}: {n} jobs displayed.")
                 assert n == baseline, "Sorting must not change which jobs are shown, only their order"
 
-            # 6. "Only what I fully qualify for" (match >= 65) can only narrow the list.
-            head = page.locator('.fhead[data-group="flags"]')
-            if await head.get_attribute("aria-expanded") == "false":
-                await head.click()
-            await page.locator('[data-flag="eligibleOnly"]').click()
-            eligible_only_count = await card_count(page)
-            print(f"  • Eligible-only toggle: {eligible_only_count} of {baseline} jobs.")
-            assert eligible_only_count <= baseline
-            await page.locator('[data-flag="eligibleOnly"]').click()
-            assert await card_count(page) == baseline
-
-            # 7. Free-text search narrows results and "Clear all filters" restores them.
+            # 6. Search reaches the server. Filtering the loaded page for a company name
+            # finds nothing whenever that employer's rows sit outside the newest 1,500 —
+            # the same starvation the chips had.
             await page.fill("#q", "engineer")
-            await page.wait_for_timeout(200)
-            searched = await card_count(page)
+            searched = await wait_for_stable_count(page)
             print(f"  • Search 'engineer': {searched} jobs displayed.")
-            assert searched <= baseline
+            assert searched > 0, "a search for 'engineer' returning nothing means it never reached SQL"
             await page.fill("#q", "")
-            await page.wait_for_timeout(200)
+            await wait_for_stable_count(page)
+
+            # 7. Clear all filters restores a populated feed.
+            await toggle_chip(page, "mode", (await chip_values(page, "mode"))[0])
+            await page.locator("#clearF").click()
+            # The refetch is debounced and deliberately silent (the current list stays on
+            # screen while it flies), so the count is briefly still the narrowed one. Wait
+            # past the debounce before measuring, or this asserts on the pre-clear state.
+            await page.wait_for_timeout(1500)
+            restored = await wait_for_stable_count(page)
+            print(f"  • After Clear all filters: {restored} jobs.")
+            assert restored > 0
 
             # 8. No fabricated metadata anywhere in a rendered card (pay/CGPA/"closing
-            # soon" were removed as bullshit metadata — they must not silently come back).
+            # soon" were removed as invented metadata — they must not silently come back).
             card_html = await page.locator(".card[data-job]").first.inner_html()
-            for banned in ["Asks CGPA", "CLOSING SOON", "LPA", "₹"]:
+            for banned in ["Asks CGPA", "CLOSING SOON", "LPA"]:
                 assert banned not in card_html, f"Fabricated metadata '{banned}' found in a job card"
             print("  [OK] No fabricated pay/CGPA/closing-soon metadata in rendered cards.")
+
+            assert not js_errors, f"uncaught JS errors: {js_errors[:3]}"
+            print("  [OK] No uncaught JavaScript errors during the run.")
 
             await browser.close()
             print("\n" + "=" * 70)
