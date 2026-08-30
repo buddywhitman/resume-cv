@@ -57,14 +57,36 @@ INDIA_MASS_RECRUITERS = [
 ]
 
 # slug candidates are derived from the name: exact, de-hyphenated, and first-word.
+# Suffixes a target id carries that an ATS slug will not. `uber_india` is Uber's board,
+# `temporaltechnologies` is Temporal's — deriving only the literal id meant the migration
+# search never tried the name the employer actually registered under.
+_ID_SUFFIXES = (
+    "india", "us", "usa", "uk", "emea", "apac", "global", "careers", "career",
+    "jobs", "corp", "inc", "group", "technologies", "technology", "tech", "labs",
+    "software", "systems", "solutions", "external", "ext",
+)
+
+
 def slug_candidates(name: str):
     base = name.lower().strip()
-    out = [base, base.replace("-", ""), base.replace("-", "_")]
-    if "-" in base:
-        out.append(base.split("-")[0])
+    parts = [p for p in base.replace("_", "-").split("-") if p]
+    out = [base, base.replace("-", ""), base.replace("-", "_"), base.replace("_", "-"),
+           "-".join(parts), "".join(parts)]
+    # Drop trailing qualifiers, one at a time, longest form first.
+    trimmed = list(parts)
+    while len(trimmed) > 1 and trimmed[-1] in _ID_SUFFIXES:
+        trimmed.pop()
+        out.append("-".join(trimmed))
+        out.append("".join(trimmed))
+    if parts:
+        out.append(parts[0])
+    # A single run-together id ("temporaltechnologies") hides the same suffix.
+    for suf in _ID_SUFFIXES:
+        if base.endswith(suf) and len(base) > len(suf) + 2:
+            out.append(base[: -len(suf)].rstrip("-_"))
     seen, uniq = set(), []
     for s in out:
-        if s and s not in seen:
+        if s and len(s) >= 2 and s not in seen:
             seen.add(s)
             uniq.append(s)
     return uniq
@@ -241,13 +263,16 @@ def main() -> int:
     ap.add_argument("--apply", action="store_true", help="write verified boards")
     ap.add_argument("--names", default="", help="comma-separated employers to probe")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--include-configured", action="store_true",
+                    help="probe names that already exist as targets — the case where an "
+                         "employer's configured board is dead and we want the new one")
     args = ap.parse_args()
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     have = {t["id"] for t in targets}
     names = ([n.strip() for n in args.names.split(",") if n.strip()]
              if args.names else INDIA_MASS_RECRUITERS)
-    todo = [n for n in names if n not in have]
+    todo = names if args.include_configured else [n for n in names if n not in have]
     print(f"probing {len(todo)} employers ({len(names) - len(todo)} already configured)")
 
     found = []
@@ -260,6 +285,12 @@ def main() -> int:
                 print(f"    {name:<24} no verified board")
 
     print(f"\n{len(found)} verified boards")
+    if args.include_configured:
+        # Replacement mode reports; wiring the result into an existing target is a
+        # separate, deliberate step (verify_targets --apply), because overwriting a
+        # configured board is not something to do as a side effect of a search.
+        print("(replacement mode — apply these with verify_targets.py or by hand)")
+        return 0
     if not found or not args.apply:
         if found:
             print("dry run — pass --apply to write them into targets.json")

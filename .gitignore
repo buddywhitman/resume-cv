@@ -11,3 +11,6 @@ __pycache__/
 scraper_state.json
 scratch/
 
+
+# targets.json backups written by verify_targets.py / repair_targets.py
+scraper/targets.json.bak-*

@@ -3657,8 +3657,9 @@
   "ats": "workday",
   "careers_url": "https://www.biogen.com/careers",
   "scrape_url": "https://www.biogen.com/careers",
-  "scrape_method": "workday_api",
-  "region": "us_pharma_healthcare"
+  "scrape_method": "playwright_html",
+  "region": "us_pharma_healthcare",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "biontech",
@@ -4467,8 +4468,9 @@
   "ats": "workday",
   "careers_url": "https://www.broadridge.com/careers",
   "scrape_url": "https://www.broadridge.com/careers",
-  "scrape_method": "workday_api",
-  "region": "us_finance_pe_banking"
+  "scrape_method": "playwright_html",
+  "region": "us_finance_pe_banking",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "brookings",
@@ -6615,8 +6617,9 @@
   "ats": "workday",
   "careers_url": "https://www.conocophillips.com/careers",
   "scrape_url": "https://www.conocophillips.com/careers",
-  "scrape_method": "workday_api",
-  "market": "us"
+  "scrape_method": "playwright_html",
+  "market": "us",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "conocophillips-external",
@@ -8921,9 +8924,10 @@
    "life_sciences"
   ],
   "ats": "workday",
-  "scrape_method": "workday_api",
+  "scrape_method": "playwright_html",
   "careers_url": "https://www.elililly.com/careers",
-  "scrape_url": "https://www.elililly.com/careers"
+  "scrape_url": "https://www.elililly.com/careers",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "elise",
@@ -9237,8 +9241,9 @@
   "ats": "workday",
   "careers_url": "https://www.equinor.com/careers",
   "scrape_url": "https://www.equinor.com/careers",
-  "scrape_method": "workday_api",
-  "region": "nordics"
+  "scrape_method": "playwright_html",
+  "region": "nordics",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "equityzen",
@@ -12935,9 +12940,10 @@
    "life_sciences"
   ],
   "ats": "workday",
-  "scrape_method": "workday_api",
+  "scrape_method": "playwright_html",
   "careers_url": "https://www.illumina.com/careers",
-  "scrape_url": "https://www.illumina.com/careers"
+  "scrape_url": "https://www.illumina.com/careers",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "image-line",
@@ -13481,8 +13487,9 @@
   "ats": "workday",
   "careers_url": "https://www.iqvia.com/careers",
   "scrape_url": "https://www.iqvia.com/careers",
-  "scrape_method": "workday_api",
-  "region": "us_pharma_healthcare"
+  "scrape_method": "playwright_html",
+  "region": "us_pharma_healthcare",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "iqvia-iqvia",
@@ -15420,7 +15427,8 @@
   "ats": "workday",
   "careers_url": "https://careers.linklaters.com",
   "scrape_url": "https://careers.linklaters.com",
-  "scrape_method": "workday_api"
+  "scrape_method": "playwright_html",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "lionsgate",
@@ -15745,8 +15753,9 @@
   "ats": "workday",
   "careers_url": "https://www.lumentum.com/careers",
   "scrape_url": "https://www.lumentum.com/careers",
-  "scrape_method": "workday_api",
-  "region": "us_tech_and_defense"
+  "scrape_method": "playwright_html",
+  "region": "us_tech_and_defense",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "lumentum-lite",
@@ -18323,7 +18332,8 @@
   "ats": "workday",
   "careers_url": "https://careers.nike.com/",
   "scrape_url": "https://careers.nike.com/",
-  "scrape_method": "workday_api"
+  "scrape_method": "playwright_html",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "ninjacart",
@@ -27335,8 +27345,9 @@
   "ats": "workday",
   "careers_url": "https://www.uob.com/careers",
   "scrape_url": "https://www.uob.com/careers",
-  "scrape_method": "workday_api",
-  "market": "sg"
+  "scrape_method": "playwright_html",
+  "market": "sg",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "uobgroup-uobexternal",
@@ -28914,7 +28925,8 @@
   "ats": "workday",
   "careers_url": "https://workday.com/careers",
   "scrape_url": "https://workday.com/careers",
-  "scrape_method": "workday_api"
+  "scrape_method": "playwright_html",
+  "repaired_from": "verify_targets:mismethod"
  },
  {
   "id": "workday-workday",

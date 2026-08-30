@@ -213,6 +213,46 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   probe per datacentre locates the datacentre in ~10 requests and a company not on Workday stops there. Found
   20 boards unattended. Expect a tail it cannot place: real site names are arbitrary strings
   (`External_Career_Site_Barclays`, `Careers_at_Quantiphi`, Flowserve's `applied`).
+- **`verify_targets.py` asks every configured endpoint whether it still exists**, which is the other half of
+  `target_health`: health says a target produced nothing, this says whether the *URL* is the reason. It is the
+  only thing that deletes from `targets.json`, so its buckets are the safety property — `live` / `empty` /
+  `malformed` / `mismethod` / `gone` / `error` / `unknown`, and **only `gone` AND never-produced is removable**
+  (job counts unreadable ⇒ nothing is removed at all). Four rules it has already had to learn:
+  - **Run it against production, or it deletes working employers.** `scraper/.env` sets
+    `DATABASE_URL=postgresql://postgres@localhost/job_alerts`, so any of these tools run from `scraper/`
+    silently reads the *dev* database — 8,899 rows across 122 targets against production's 335,303 across
+    ~1,900. "Has this target ever produced a job" then answers *no* for nearly everything, and every 404
+    becomes a removal: one run marked **122 live employers removable** (Canon, Bose, DHL, Danaher,
+    Deere, Asian Paints, CME Group…) and wrote it to `targets.json` before the DSN was checked.
+    `MIN_PROVEN_TARGETS = 500` now makes `load_job_counts()` fail closed below that bar, the same rule
+    `prune_dead_targets.py` already had. Run it inside the edge-node container, and treat any tool that
+    decides deletions on "has it ever produced" as production-only.
+  - **Never truncate the response before parsing it.** A `read(cap)` on JSON made valid Greenhouse boards
+    unparseable and reported **402 healthy targets as errors** — the tool's own bug, one step from deleting
+    them. Cap HTML if you like; never JSON.
+  - **A 403/429/5xx is not evidence.** Only 404/410 (and Workday's 422) mean the board is gone; everything
+    else is throttling, and the run prints an error breakdown so a wall of 429s is visibly a bad probe rather
+    than 200 broken employers. For `playwright_html` targets a page that loads but looks empty proves nothing
+    — they are JS-rendered, which is why they use Playwright.
+  - **Distinguish "gone" from "configured wrong".** 25 `workday_api` targets could never be read at all: 13
+    pointed at the human-facing URL (`…/en-US/SiteName`) rather than the CXS API, and 12 were not Workday
+    URLs at all after the employer migrated. Both reported clean runs forever. `cxs_url_from_human()` is an
+    exact transform, so applying it is a repair, not a guess — and if the derived endpoint 404s, the *board*
+    is gone (that used to be filed as `error`, which meant it was never removed). A non-Workday URL on
+    `workday_api` is `mismethod`: reclassified to `playwright_html`, never deleted, because the page is
+    usually still a real careers page.
+- **India's largest graduate employers are not on any ATS we can read, and that is a known, measured gap.**
+  Cognizant, Mphasis, Coforge, Hexaware, Virtusa, Zensar, Cyient and Tech Mahindra are absent from
+  `targets.json` entirely; TCS, Infosys, Capgemini and LTIMindtree are configured but point at marketing
+  pages. Together they hire graduates in the tens of thousands, which is most of the "there are only N
+  new-grad roles in Hyderabad" gap. Three approaches were tried and **all failed, so don't repeat them**:
+  (1) HTML fingerprinting the careers page — every one is a JS shell that names no ATS; (2) the Phenom
+  `refNum`-in-page trick — no `refNum` on any of them; (3) probing each known ATS API endpoint
+  (SuccessFactors `/search/`, iCIMS `/api/jobs`, Eightfold `/api/apply/v2/jobs`, SmartRecruiters, Oracle
+  CX) against their careers hosts — nothing answered. Only two were placeable at all: Mphasis is Phenom
+  (careers.mphasis.com) and Virtusa is on Taleo (`virtusa.taleo.net/careersection/`, and there is no Taleo
+  scraper here). The rest run bespoke portals — TCS iBegin/NextStep, Infosys's own career portal,
+  Cognizant's — which need a per-site Playwright scraper each. That is real work, not a config fix.
 - **Do not widen ATS/domain guessing to more TLDs.** Tried and reverted: probing `.se/.ca/.cn/.co.in/...`
   for a company stem matches unrelated organisations that share a short name — `drdo.se`, `dor.se`, `cpp.se`,
   `dehaat.cn`, `dribble.co.in` all "verified" by title match. Same class as the `felxport` -> Flexport and

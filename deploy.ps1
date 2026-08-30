@@ -48,6 +48,7 @@ $Files = @(
     "backfill_descriptions.py",
     "discover_campus_boards.py",
     "probe_employer_boards.py",
+    "verify_targets.py",
     "merge_accounts.py"
 )
 
