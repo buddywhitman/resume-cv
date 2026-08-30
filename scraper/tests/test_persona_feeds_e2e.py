@@ -428,7 +428,10 @@ class PersonaFeedAudit(unittest.TestCase):
         likely to leak: one non-sponsoring row is a wasted application for someone who
         cannot legally take the job."""
         prof = {"work_auth": {"in": ["citizen"]}, "location_countries": ["in", "us", "de"]}
-        jobs = feed(prof, auth="international")["jobs"]
+        # Best-match order, because that is where the certainty ranking lives. Under
+        # "freshest" the newest role wins by definition, and asserting on position there
+        # would be demanding that recency stop working.
+        jobs = feed(prof, auth="international", sort_by="match")["jobs"]
         # A stated refusal must never appear — that is a closed door, not a long shot.
         refused = [j["role"] for j in jobs if j.get("visa") is False]
         self.assertEqual(refused[:10], [],
@@ -438,10 +441,14 @@ class PersonaFeedAudit(unittest.TestCase):
                 if j.get("visa") is not True
                 and (j.get("visa_odds") is None or j["visa_odds"] < SPONSOR_MIN)]
         self.assertEqual(weak[:10], [], "roles below the sponsorship threshold")
-        # And the certain ones must sort above the merely likely.
-        ordered = [j.get("visa") is True for j in jobs]
-        self.assertEqual(ordered, sorted(ordered, reverse=True),
-                         "explicitly-sponsoring roles must rank above inferred ones")
+        # And the certain ones must sort above the merely likely — by score, which is what
+        # "best match" orders on. A stated yes is worth more than any estimate.
+        explicit = [j["match"] for j in jobs if j.get("visa") is True]
+        inferred = [j["match"] for j in jobs if j.get("visa") is not True]
+        if explicit and inferred:
+            self.assertGreaterEqual(
+                min(explicit), max(inferred),
+                "a role that states it sponsors must outscore every merely-likely one")
         home = [j["role"] for j in jobs if (j.get("loc_scope") or "") == "india"]
         self.assertEqual(home[:10], [],
                          "home-country roles in a feed that asked for roles abroad")
