@@ -1195,6 +1195,20 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if not new_grad_is_plausible(_p) and not role_types:
         conditions.append("COALESCE(role_type,'') <> 'new_grad'")
 
+    # The mirror image, and the one that was missing: someone with real experience should
+    # not be shown internships. Nothing excluded them — an internship has yoe_min = 0, so
+    # it passes the "asks for no more years than I have" gate every time — and a person
+    # three to eight years into a career was getting "VLSI Design Internship" in their
+    # feed. That is the same failure as a senior role in a student's feed, just the way
+    # round nobody checks.
+    #
+    # Keyed on the *minimum* of their stated range: someone whose range starts at zero may
+    # be switching careers, and an internship is a real option for them.
+    if not role_types and str(_p.get("stage") or "") == "professional":
+        _exp_lo = _exp[0] if isinstance(_exp, list) and _exp else 0
+        if isinstance(_exp_lo, (int, float)) and _exp_lo >= 1:
+            conditions.append("COALESCE(role_type,'') <> 'internship'")
+
     # --- work authorisation ------------------------------------------------------------
     # The hard one, and the reason this can't just be a location filter: a role outside
     # the countries you can work in is only reachable if the employer says it sponsors.

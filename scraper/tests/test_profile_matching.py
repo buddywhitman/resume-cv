@@ -433,3 +433,35 @@ class TestNewGradIsNotJustTheLabel(unittest.TestCase):
 
     def test_the_widening_survives_case_and_whitespace(self):
         self.assertIn("junior", D.role_type_condition([" New_Grad "]))
+
+
+class TestExperiencedPeopleDoNotSeeInternships(unittest.TestCase):
+    """The mirror of "no senior roles in a student's feed", and the direction nobody
+    checks. An internship has yoe_min = 0, so it passes the "asks for no more years than
+    I have" gate every time — a person three to eight years into a career was being shown
+    "VLSI Design Internship"."""
+
+    def test_the_exclusion_exists_and_is_keyed_on_the_range_minimum(self):
+        import inspect
+        src = inspect.getsource(D.build_scored_jobs)
+        i = src.find("<> 'internship'")
+        self.assertGreater(i, -1, "nothing excludes internships from an experienced feed")
+        clause = src[max(0, i - 700):i]
+        self.assertIn('stage") or "") == "professional"', clause)
+        self.assertIn("_exp_lo >= 1", clause)
+
+    def test_a_career_switcher_still_sees_them(self):
+        """Someone whose stated range starts at zero may be changing field, and an
+        internship is a real option for them — so the gate is the minimum, not the stage
+        alone."""
+        import inspect
+        src = inspect.getsource(D.build_scored_jobs)
+        i = src.find("<> 'internship'")
+        self.assertIn("_exp[0]", src[max(0, i - 700):i])
+
+    def test_an_explicit_request_still_wins(self):
+        """Someone who ticks Internship gets internships, whatever their experience."""
+        import inspect
+        src = inspect.getsource(D.build_scored_jobs)
+        i = src.find("<> 'internship'")
+        self.assertIn("not role_types", src[max(0, i - 700):i])

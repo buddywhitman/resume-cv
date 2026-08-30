@@ -67,6 +67,17 @@ def tearDownModule():
         _server.terminate()
 
 
+def _safe(v, width=None):
+    """Printable on any console. Job titles and company names are scraped text and carry
+    every script there is; a Windows cp1252 stdout raises on the first Devanagari or
+    macron, which crashed the audit *while it was reporting its findings* — the failures
+    were real and invisible."""
+    t = str(v)
+    if width:
+        t = t[:width]
+    return t.encode("ascii", "replace").decode("ascii")
+
+
 def api(path):
     req = urllib.request.Request(BASE_URL + path, headers={"User-Agent": UA,
                                                            "Accept": "application/json"})
@@ -302,8 +313,14 @@ class PersonaFeedAudit(unittest.TestCase):
 
             role = (j.get("level") or "").strip()
             rt = _ROLE_FROM_LABEL.get(role) or _KIND_FROM_LABEL.get(j.get("kind") or "")
-            if exp.get("role_types") and rt and rt not in exp["role_types"]:
-                why.append(f"role_type {rt!r} not in {sorted(exp['role_types'])}")
+            # Mirrors the server's one deliberate widening: asking for new-grad roles
+            # also admits juniors that state no experience, because "Software Engineer I,
+            # 0 years" is a new-grad role whatever the classifier labels it.
+            allowed = set(exp.get("role_types") or ())
+            if "new_grad" in allowed and (j.get("yoe_min") or 0) <= 1:
+                allowed.add("junior")
+            if exp.get("role_types") and rt and rt not in allowed:
+                why.append(f"role_type {rt!r} not in {sorted(allowed)}")
             if exp.get("forbid_role_types") and rt in exp["forbid_role_types"]:
                 why.append(f"role_type {rt!r} must not appear")
 
@@ -368,18 +385,20 @@ class PersonaFeedAudit(unittest.TestCase):
         print("=" * 92)
         for name, shown, total, bad in summary:
             mark = "FAIL" if bad else " ok "
-            print(f"  [{mark}] {name:<52} {shown:>4} shown / {total:>5} match"
-                  f"  {bad} bad")
+            print("  [%s] %-52s %4d shown / %5d match  %d bad"
+                  % (mark, _safe(name, 52), shown, total, bad))
 
         if failures:
             print("\n" + "-" * 92)
             for name, problems in failures:
                 print(f"\n{name} — {len(problems)} bad rows:")
                 for pr in problems[:8]:
-                    print(f"   {pr['role'][:44]!r} @ {pr['co'][:18]} "
-                          f"[{pr['level']}] {pr['cat'][:26]} {str(pr['loc'])[:22]}")
+                    print("   %-46s @ %-18s [%s] %s %s"
+                          % (_safe(pr["role"], 46), _safe(pr["co"], 18),
+                             _safe(pr["level"]), _safe(pr["cat"], 26),
+                             _safe(pr["loc"], 22)))
                     for w in pr["why"]:
-                        print(f"       - {w}")
+                        print("       - " + _safe(w))
         self.assertEqual(failures, [], f"{len(failures)} persona feeds contain bad rows")
 
     def test_every_persona_has_enough_to_choose_from(self):
