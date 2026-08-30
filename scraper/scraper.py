@@ -4514,16 +4514,28 @@ class LinkedInJobsIndiaScraper:
         self.client = client
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        keywords_list = [
-            "Software Engineer",
-            "Frontend Developer",
-            "Backend Developer",
-            "Full Stack Developer",
-            "AI Engineer",
-            "Embedded Systems",
-            "Hardware Engineer"
-        ]
-        
+        # Keywords, location and depth all come from the target now. They were hardcoded
+        # to seven software/hardware terms, "India", and three pages — a ceiling of about
+        # 200 roles that could never contain a finance, design, healthcare or operations
+        # job, and could not be pointed at a city. One aggregator with one query is not a
+        # source, it is a sample.
+        #
+        # Several LinkedIn targets can now cover different slices (a city, a discipline)
+        # as configuration rather than more code, the same way the Unstop feeds do.
+        keywords_list = [k.strip() for k in
+                         (target.get("linkedin_keywords") or "").split(",") if k.strip()]
+        if not keywords_list:
+            keywords_list = [
+                "Software Engineer", "Frontend Developer", "Backend Developer",
+                "Full Stack Developer", "AI Engineer", "Embedded Systems",
+                "Hardware Engineer",
+            ]
+        location = target.get("linkedin_location") or "India"
+        # LinkedIn's guest endpoint pages 10 at a time and starts 429ing when pushed, so
+        # this is deliberately shallow per keyword and wide across them; the loop below
+        # breaks on the first 429 rather than hammering.
+        max_start = int(target.get("linkedin_depth") or 60)
+
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
         
@@ -4532,10 +4544,14 @@ class LinkedInJobsIndiaScraper:
             "Accept-Language": "en-US,en;q=0.9",
         }
         
+        escaped_loc = urllib.parse.quote(location)
         for kw in keywords_list:
-            escaped_kw = kw.replace(" ", "+")
-            for start in (0, 10, 20):
-                url = f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords={escaped_kw}&location=India&start={start}"
+            escaped_kw = urllib.parse.quote(kw)
+            for start in range(0, max_start + 1, 10):
+                if len(jobs) >= MAX_JOBS_PER_TARGET:
+                    break
+                url = (f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/"
+                       f"search?keywords={escaped_kw}&location={escaped_loc}&start={start}")
                 try:
                     r = await self.client.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
                     if r.status_code == 429:

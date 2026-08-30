@@ -10967,19 +10967,6 @@
   "region": "india_pharma_manufacturing"
  },
  {
-  "id": "glassdoor",
-  "name": "Glassdoor",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "greenhouse",
-  "careers_url": "https://boards.greenhouse.io/glassdoor",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/glassdoor/jobs?content=true",
-  "scrape_method": "greenhouse_api",
-  "greenhouse_id": "glassdoor"
- },
- {
   "id": "glean",
   "name": "Glean",
   "tier": 2,
@@ -12978,19 +12965,6 @@
   "scrape_url": "https://boards-api.greenhouse.io/v1/boards/imc/jobs?content=true",
   "scrape_method": "greenhouse_api",
   "greenhouse_id": "imc"
- },
- {
-  "id": "indeed",
-  "name": "Indeed",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "greenhouse",
-  "careers_url": "https://boards.greenhouse.io/indeed",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/indeed/jobs?content=true",
-  "scrape_method": "greenhouse_api",
-  "greenhouse_id": "indeed"
  },
  {
   "id": "index-dev",
@@ -35461,5 +35435,133 @@
   "scrape_url": "https://fractal.wd1.myworkdayjobs.com/wday/cxs/fractal/careers/jobs",
   "scrape_method": "workday_api",
   "discovered_from": "probe_employer_boards"
+ },
+ {
+  "id": "linkedin-early-hyderabad",
+  "name": "LinkedIn early careers (Hyderabad)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Hyderabad, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-bengaluru",
+  "name": "LinkedIn early careers (Bengaluru)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Bengaluru, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-pune",
+  "name": "LinkedIn early careers (Pune)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Pune, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-chennai",
+  "name": "LinkedIn early careers (Chennai)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Chennai, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-gurugram",
+  "name": "LinkedIn early careers (Gurugram)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Gurugram, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-mumbai",
+  "name": "LinkedIn early careers (Mumbai)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Mumbai, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-early-noida",
+  "name": "LinkedIn early careers (Noida)",
+  "tier": 1,
+  "track": [
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
+  "linkedin_location": "Noida, India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "linkedin-nontech-india",
+  "name": "LinkedIn non-tech (India)",
+  "tier": 1,
+  "track": [
+   "business"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.linkedin.com/jobs/",
+  "scrape_url": "https://www.linkedin.com/jobs/",
+  "scrape_method": "linkedin_jobs_api",
+  "linkedin_keywords": "Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+  "linkedin_location": "India",
+  "linkedin_depth": 40,
+  "discovered_from": "linkedin-slice"
  }
 ]
