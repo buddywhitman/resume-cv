@@ -47,6 +47,7 @@ $Files = @(
     "dedupe_by_url.py",
     "backfill_descriptions.py",
     "discover_campus_boards.py",
+    "probe_employer_boards.py",
     "merge_accounts.py"
 )
 

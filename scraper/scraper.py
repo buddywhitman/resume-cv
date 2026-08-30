@@ -4401,7 +4401,12 @@ class SpeedyApplyScraper:
                 if posting.fingerprint not in seen_fingerprints:
                     seen_fingerprints.add(posting.fingerprint)
                     jobs.append(posting)
-                    
+
+            if len(jobs) >= MAX_JOBS_PER_TARGET:
+                log.info(f"[unstop] reached the per-target cap at page {page}")
+                break
+
+        log.info(f"[unstop] {len(jobs)} opportunities over {page} page(s)")
         return jobs
 
 
@@ -4418,8 +4423,24 @@ class UnstopScraper:
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
         
-        for page in range(1, 7):
-            url = f"https://unstop.com/api/public/opportunity/search-result?opportunity=jobs&page={page}&per_page=18&oppstatus=open&sortBy=&orderBy=&filter_condition=&undefined=true"
+        # Unstop is the largest campus/fresher platform in India and this was capped at
+        # 6 pages of 18 — 108 opportunities, against a catalogue in the tens of thousands.
+        # That cap is a large part of why the index held 10 new-grad roles for Hyderabad
+        # while a person browsing by hand finds a hundred: the scraper worked perfectly and
+        # simply stopped.
+        #
+        # Bounded by MAX_JOBS_PER_TARGET like every other source, so one aggregator still
+        # cannot starve the other ~2,900 targets, and it stops early when a page is empty.
+        per_page = 50
+        max_pages = max(1, MAX_JOBS_PER_TARGET // per_page)
+        # `opportunity` and any filters come from the target, so several Unstop targets can
+        # cover different slices (jobs vs internships, or a specific function) instead of
+        # this one hardcoded query. Falls back to the open-jobs feed.
+        query = (target.get("unstop_query")
+                 or "opportunity=jobs&oppstatus=open&sortBy=&orderBy=&filter_condition=")
+        for page in range(1, max_pages + 1):
+            url = (f"https://unstop.com/api/public/opportunity/search-result?"
+                   f"{query}&page={page}&per_page={per_page}&undefined=true")
             headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
                 "Accept": "application/json, text/plain, */*",

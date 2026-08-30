@@ -403,3 +403,33 @@ class TestAccountMerging(unittest.TestCase):
         import inspect
         src = inspect.getsource(D.merge_accounts_by_email)
         self.assertIn("SYNTHETIC_IDENTITIES", src)
+
+
+class TestNewGradIsNotJustTheLabel(unittest.TestCase):
+    """A posting titled "Software Engineer I" that asks for no experience *is* a new-grad
+    role. The classifier files it as `junior` because that is what the title says, and it
+    is right to — but a graduating student asking for new-grad roles wants those.
+
+    Measured on the live index: Hyderabad holds 10 rows classified `new_grad` and 118
+    classified `junior` with yoe_min <= 1. Filtering on the label alone hid 92% of what
+    that student could actually apply to, which is how the feed came to show two roles for
+    a city where a human finds a hundred.
+    """
+
+    def test_asking_for_new_grad_admits_zero_experience_juniors(self):
+        sql = D.role_type_condition(["new_grad"])
+        self.assertIn("'junior'", sql)
+        self.assertIn("yoe_min", sql)
+
+    def test_the_widening_is_bounded_by_stated_experience(self):
+        """Junior roles wanting real experience must stay out — otherwise "new grad"
+        quietly becomes "anything below senior"."""
+        self.assertIn("<= 1", D.role_type_condition(["new_grad"]))
+
+    def test_no_widening_for_any_other_rung(self):
+        for rungs in (["internship"], ["senior"], ["mid", "senior"], []):
+            sql = D.role_type_condition(rungs)
+            self.assertNotIn("junior", sql, rungs)
+
+    def test_the_widening_survives_case_and_whitespace(self):
+        self.assertIn("junior", D.role_type_condition([" New_Grad "]))

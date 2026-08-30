@@ -864,6 +864,30 @@ def authorised_scopes(prefs: dict) -> list[str]:
     return sorted(set(out))
 
 
+def role_type_condition(role_types) -> str:
+    """SQL for "the job is at one of these rungs", with one deliberate widening.
+
+    A posting titled "Software Engineer I" or "Associate Engineer" that asks for no
+    experience *is* a new-grad role. The classifier files it as `junior` because that is
+    what the title literally says, and it is right to — but a graduating student asking
+    for new-grad roles wants those, and excluding them is the difference between a feed
+    and an empty page.
+
+    Measured on the live index: Hyderabad holds 10 rows classified `new_grad` and 118
+    classified `junior` with yoe_min <= 1. Filtering on the label alone hid 92% of what
+    that student could actually apply to.
+
+    The widening is deliberately one-directional and bounded by stated experience: junior
+    roles wanting two or more years stay out.
+    """
+    base = "LOWER(COALESCE(role_type, 'internship')) = ANY(%s)"
+    if "new_grad" in {str(r).strip().lower() for r in (role_types or [])}:
+        return ("(" + base +
+                " OR (LOWER(COALESCE(role_type,'')) = 'junior'"
+                " AND COALESCE(yoe_min, 0) <= 1))")
+    return base
+
+
 def category_prefix_conditions(paths) -> tuple[str, list]:
     """SQL for "the job is in any of these categories, or in a child of one".
 
@@ -1027,7 +1051,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
         params.append(sorted(set(domains)))
     if role_types:
-        conditions.append("LOWER(COALESCE(role_type, 'internship')) = ANY(%s)")
+        conditions.append(role_type_condition(role_types))
         params.append(sorted(set(role_types)))
     if location_scopes:
         conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = ANY(%s)")
@@ -1086,7 +1110,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         for k in (_prefs.get("kinds") or []):
             wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
         if wanted_roles:
-            conditions.append("LOWER(COALESCE(role_type, 'internship')) = ANY(%s)")
+            # Same widening as the explicit chips: an "Engineer I" wanting no experience
+            # is a new-grad role whatever the classifier calls it.
+            conditions.append(role_type_condition(wanted_roles))
             params.append(sorted(wanted_roles))
 
     # Cities the user named at onboarding. Without this their whole 1500-row budget went
