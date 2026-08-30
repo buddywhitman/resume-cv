@@ -279,6 +279,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .opt[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
+/* The field filter is a tree, not a chip cloud: one per line so the indent reads as
+   hierarchy, which a wrapped row of chips cannot express. */
+.cattree{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.catopt{display:inline-flex;align-items:center;gap:6px;text-align:left;max-width:100%}
+.catdash{font-family:'Space Mono',monospace;opacity:.5;flex:none}
+.catmore{font-family:'Space Mono',monospace;margin-left:auto;padding-left:6px;opacity:.6}
 .b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
 /* Visibly weaker than .b.visa: outlined rather than filled, because it is an
    estimate and must not read like the employer's own promise. */
@@ -1036,9 +1042,22 @@ function catNodes(list){
     return { key: n.path, label: n.name, children: catNodes(n.children) };
   });
 }
-var CAT_LABEL = {};
+var CAT_LABEL = {}, CAT_KIDS = {};
 function indexCatLabels(list){
-  (list || []).forEach(function(n){ CAT_LABEL[n.path] = n.name; indexCatLabels(n.children); });
+  (list || []).forEach(function(n){
+    CAT_LABEL[n.path] = n.name;
+    CAT_KIDS[n.path] = (n.children || []).map(function(c){ return c.path; });
+    indexCatLabels(n.children);
+  });
+}
+// The categories the user picked, minus any whose parent they also picked — otherwise
+// choosing "Engineering" and "Engineering > Software" would render Software twice, once
+// as a root and once as its own parent's child.
+function catRoots(){
+  var chosen = state.profile.categories || [];
+  return chosen.filter(function(p){
+    return !chosen.some(function(q){ return q !== p && p.indexOf(q + "/") === 0; });
+  });
 }
 // Region -> country -> work-authorisation status.
 function authNodes(){
@@ -1122,7 +1141,7 @@ var state = {
     // Scratch state for the cascading pickers, flattened into the fields above on save.
     _authPicks: [], _placePicks: []
   },
-  ob: { i: 0 },
+  ob: { i: 0, editOnly: null },
   user: null
 };
 
@@ -1485,12 +1504,13 @@ function renderFilters(){
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
     '<div class="hint">Read from the posting and the size of the employer’s board. Roles where we cannot tell are hidden while this is on.</div>');
 
-  // Field, limited to what the user chose at onboarding — this is a toggle between the
-  // areas they already told us they work in, not a second chance to pick a career.
-  var mine = (p.categories || []).map(function(c){ return [c, CAT_LABEL[c] || c]; });
+  // Field. Rooted in what the user chose at onboarding, but it drills: picking a broad
+  // area reveals its subsets right there in the sidebar, so narrowing from "Engineering"
+  // to "Embedded" mid-browse costs one click and never sends anyone back to the profile
+  // tab. Same progressive disclosure as the onboarding cascade, in a 290px column.
   html += group("cats", "Field", f.cats.length,
-    mine.length ? chips2("cats", mine, f.cats, true)
-                : '<div class="hint">Set your fields in Profile → Redo onboarding to filter by them here.</div>');
+    catRoots().length ? catFilterHTML()
+                      : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
 
   html += group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
     singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" }));
@@ -1498,6 +1518,41 @@ function renderFilters(){
 
   el.innerHTML = html;
   wireRanges(el, function(n, v){ state.f[n] = v; renderList(); });
+}
+
+// A branch of the field filter: the chip itself, plus its children once it is selected.
+// Children appear on selection rather than always, because a user with five broad areas
+// picked would otherwise face thirty chips before touching anything.
+// A branch is *open* when the selection lies on or below it — not when it is itself
+// selected. The two differ the moment someone narrows: choosing "Embedded" deselects
+// "Engineering", and if expansion tracked selection the branch would collapse under the
+// click that just opened it.
+function catIsOpen(path){
+  return state.f.cats.some(function(c){
+    return c === path || c.indexOf(path + "/") === 0;
+  });
+}
+function catBranchHTML(path, depth){
+  var on = state.f.cats.indexOf(path) > -1;
+  var open = catIsOpen(path);
+  var kids = CAT_KIDS[path] || [];
+  var out = '<button class="opt sm catopt" data-cat="' + esc(path) + '"' +
+    ' style="margin-left:' + (depth * 12) + 'px" aria-pressed="' + on + '">' +
+    (depth ? '<span class="catdash" aria-hidden="true">└</span>' : '') +
+    esc(CAT_LABEL[path] || path) +
+    (kids.length ? '<span class="catmore" aria-hidden="true">' + (open ? "▾" : "›") + '</span>' : '') +
+    '</button>';
+  if (open && kids.length) {
+    out += kids.map(function(k){ return catBranchHTML(k, depth + 1); }).join("");
+  }
+  return out;
+}
+function catFilterHTML(){
+  var roots = catRoots();
+  return '<div class="cattree">' +
+    roots.map(function(r){ return catBranchHTML(r, 0); }).join("") + '</div>' +
+    (roots.some(function(r){ return (CAT_KIDS[r] || []).length; })
+      ? '<div class="hint">Pick an area to narrow it further.</div>' : '');
 }
 
 // Cities worth offering: those in the countries this user actually cares about. Offering
@@ -1608,6 +1663,8 @@ function paintAvatar(){
   var tile = $("avatarTile");
   if (!tile) return;
   var u = state.user;
+  // No Clerk user at all on the bypass path, and briefly none while Clerk loads — the
+  // tile must still render something rather than an empty white square.
   var name = (u && (u.fullName || u.firstName)) ||
              (u && u.primaryEmailAddress && u.primaryEmailAddress.emailAddress) || "You";
   var img = u && u.imageUrl;
@@ -1769,57 +1826,22 @@ function renderFeedback(){
   }).join("");
 }
 
-window.editProfileField = function(field) {
-  var p = state.profile;
-  var newVal;
-  if (field === 'College') {
-    newVal = prompt("Enter your College:", p.college || "");
-    if (newVal !== null) p.college = newVal;
-  } else if (field === 'Branch') {
-    newVal = prompt("Enter your Branch:", p.branch || "");
-    if (newVal !== null) p.branch = newVal;
-  } else if (field === 'Your CGPA') {
-    newVal = prompt("Enter your CGPA (5.0 to 10.0):", p.cgpa || 7.5);
-    if (newVal !== null && !isNaN(parseFloat(newVal))) p.cgpa = parseFloat(newVal);
-  } else if (field === 'Skills') {
-    newVal = prompt("Enter your skills (comma separated):", p.skills.join(", "));
-    if (newVal !== null) p.skills = newVal.split(",").map(function(s){return s.trim()}).filter(Boolean);
-  } else if (field === 'Home city') {
-    newVal = prompt("Enter your Home City:", p.cities.length ? p.cities[0] : "");
-    if (newVal !== null) p.cities = [newVal.trim()];
-  } else if (field === 'Status') {
-    newVal = prompt("Enter 'Student' or 'Already working':", p.status || "Student");
-    if (newVal === "Student" || newVal === "Already working") p.status = newVal;
-  }
-  
-  if (newVal !== null) {
-    renderProfile();
-    // Save to backend
-    var clerkId = state.user ? state.user.id : "dev_admin";
-    var payload = {
-      clerk_id: clerkId,
-      email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local",
-      name: state.user ? (state.user.fullName || "User") : "User",
-      status: p.status,
-      college: p.college,
-      branch: p.branch,
-      cgpa: p.cgpa,
-      exp: p.exp,
-      skills: p.skills,
-      fields: p.fields,
-      cities: p.cities,
-      modes: p.modes,
-      kinds: p.kinds,
-    education: p.education,
-      education: p.education,
-      pay: p.pay,
-      referred_by_code: p.referred_by_code
-    };
-    authFetch("/api/user/onboarding", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    }).then(function(){ toast("Profile updated successfully!"); });
-  }
+// Editing one profile answer reopens the onboarding at exactly that question.
+//
+// This replaces a set of prompt() dialogs that each POSTed a *partial* onboarding payload
+// — no stage, categories, work_auth, location_countries, employment_types,
+// leadership_track, grad_year or field_of_study. Since the save does EXCLUDED.<col> on
+// every column, editing "Home city" silently erased everything the rebuilt onboarding had
+// collected. Reusing the wizard means one editor per question instead of two that drift.
+window.editProfileStep = function(stepKey) {
+  var S = steps();
+  var i = -1;
+  for (var n = 0; n < S.length; n++) if (S[n].k === stepKey) { i = n; break; }
+  if (i < 0) { toast("That answer is set during onboarding."); return; }
+  state.ob.i = i;
+  state.ob.editOnly = stepKey;      // one question, then straight back to the profile
+  $("obWrap").classList.add("on");
+  renderOnboard();
 };
 
 function saveTelegram(sendTest){
@@ -1843,16 +1865,86 @@ function saveTelegram(sendTest){
   }).catch(function(){ if (st) st.textContent = "Could not save Telegram settings."; });
 }
 
+function monthName(m){ return (m >= 1 && m <= 12) ? MONTHS[m - 1] : ""; }
+function catNames(paths){
+  return (paths || []).map(function(c){ return CAT_LABEL[c] || c; });
+}
+function titleCase(s){
+  return String(s || "").replace(/\b\w/g, function(m){ return m.toUpperCase(); });
+}
+function authSummary(){
+  var m = workAuthMap(), out = [];
+  Object.keys(m).forEach(function(cc){
+    var named = m[cc].filter(function(v){ return v !== "authorised"; })
+                     .map(function(v){ return (TAX.visa_labels || {})[v] || v; });
+    out.push(placeLabel(cc) + (named.length ? " (" + named.join(", ") + ")" : ""));
+  });
+  return out;
+}
+function eduLabelFor(level){
+  var from = (TAX.education || []).concat(EDU_LEVELS);
+  for (var i = 0; i < from.length; i++) if (from[i][0] === level) return from[i][1];
+  return "";
+}
+function fieldOfStudyLabel(id){
+  var found = "";
+  (TAX.fields_of_study || []).forEach(function(g){
+    if (g[0] === id) found = g[1];
+    (g[2] || []).forEach(function(c){ if (c[0] === id) found = c[1]; });
+  });
+  return found;
+}
+
+// The profile page shows what onboarding actually asked, and nothing it didn't. The old
+// one showed College, Branch and CGPA to everyone — including people years into a career
+// — and showed none of the axes the rebuilt onboarding collects, so the page and the feed
+// disagreed about who you are.
 function renderProfile(){
-  var p = state.profile, rows = [["Status", p.status || "Student"]];
-  if (p.status === "Student") rows.push(["College", p.college || "Not set"], ["Branch", p.branch || "Not set"], ["Your CGPA", FMT.cgpaPlain(p.cgpa)]);
-  else rows.push(["Experience", FMT.yrs(p.exp[0]) + " to " + FMT.yrs(p.exp[1])]);
-  rows.push(["Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
-            ["Home city", p.cities.length ? p.cities[0] : "Not set"],
-            ["Referral coins", String(state.coins)]);
+  var p = state.profile;
+  var inCollege = p.stage === "in_college";
+  var edu = eduLabelFor(p.education), fos = fieldOfStudyLabel(p.field_of_study);
+
+  var rows = [
+    ["stage", "Where you are", inCollege ? "In college" : "Working"],
+    ["education", "Education", (edu || "Not set") + (fos ? " · " + fos : "")],
+  ];
+  if (inCollege) {
+    rows.push(["grad", "Graduating", p.grad_year
+      ? ((monthName(p.grad_month) ? monthName(p.grad_month) + " " : "") + p.grad_year)
+      : "Not set"]);
+    rows.push(["college", "College", p.college || "Not set"]);
+  } else {
+    rows.push(["exp", "Experience", FMT.yrs(p.exp[0]) + " to " + FMT.yrs(p.exp[1])]);
+    if ((p.exp[1] || 0) >= 3) {
+      rows.push(["leadership", "Track",
+        p.leadership_track === "manager" ? "People manager"
+          : p.leadership_track === "ic" ? "Individual contributor" : "Not set"]);
+    }
+  }
+  rows.push(
+    ["categories", "Fields", catNames(p.categories).join(", ") || "Not set"],
+    ["workauth", "Work authorisation", authSummary().join(" · ") || "Not set"],
+    ["location", "Locations",
+      (p.location_countries || []).map(placeLabel)
+        .concat((p.cities || []).map(titleCase)).join(", ") || "Not set"],
+    ["employment", "Engagement",
+      (p.employment_types || []).map(function(t){
+        var hit = (TAX.employment_types || []).filter(function(e){ return e[0] === t; })[0];
+        return hit ? hit[1] : t;
+      }).concat(p.modes || []).join(", ") || "Not set"],
+    ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
+    [null, "Referral coins", String(state.coins)]
+  );
+
   $("pfRows").innerHTML = rows.map(function(r){
-    var editBtn = (r[0] === "Referral coins" || r[0] === "Experience") ? "" : '<button class="btn sm" onclick="editProfileField(\'' + r[0] + '\')">Edit</button>';
-    return '<div class="pf"><div><span class="k">' + r[0] + '</span><div class="v">' + esc(r[1]) + '</div></div>' + editBtn + '</div>';
+    // Editing reopens the onboarding at that question. Every one of these already has a
+    // proper editor there — the cascading pickers, the graduation selects, the experience
+    // slider — and the prompt() dialogs this replaces posted a *partial* payload that
+    // silently wiped categories, work auth, locations and graduation on every save.
+    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
+    return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
+           '<div class="v" style="font-size:15px;line-height:1.35">' + esc(r[2]) + '</div></div>' +
+           edit + '</div>';
   }).join("");
   var tgEl = $("tgChat");
   if (tgEl && !tgEl.value && state.profile.telegram && state.profile.telegram.chat_id) {
@@ -2085,9 +2177,15 @@ function renderOnboard(){
       '<div class="block"><input type="text" id="obReferral" class="field" placeholder="e.g. ref_1a2b3c4d" style="text-align:center; font-family: monospace; font-size:1.2rem; max-width: 300px; margin: 0 auto; display: block;"></div>';
   }
 
-  body += '<div class="foot">' + (i > 0 ? '<button class="btn" id="obBack">Back</button>' : '') +
-    '<button class="btn primary" id="obNext">' + (i === S.length - 1 ? "Show my matched jobs ↗" : "Next") + '</button>' +
-    (i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
+  // Editing one answer from the profile is not a wizard run: there is nothing to go back
+  // to and nothing to skip, and the button must say what it does.
+  var editing = !!state.ob.editOnly;
+  body += '<div class="foot">' +
+    (editing ? '<button class="btn" id="obCancel">Cancel</button>'
+             : (i > 0 ? '<button class="btn" id="obBack">Back</button>' : '')) +
+    '<button class="btn primary" id="obNext">' +
+      (editing ? "Save" : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next")) + '</button>' +
+    (!editing && i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
 
   $("obBody").innerHTML = body;
   wireRanges($("obBody"), function(n, v){
@@ -2182,6 +2280,18 @@ function authCountries(){
   });
   return out;
 }
+// {country: [statuses]} -> the cascade's own selection keys. The inverse of
+// workAuthMap(), needed whenever a saved profile is loaded back into the picker: without
+// it, editing work authorisation opened on an empty tree and re-saving wiped the answer.
+function authPicksFromMap(map){
+  var out = [];
+  Object.keys(map || {}).forEach(function(cc){
+    (map[cc] || []).forEach(function(v){
+      out.push(v === "authorised" ? cc : cc + ":" + v);
+    });
+  });
+  return out;
+}
 // _authPicks ("us", "us:h1b", "region:north_america") -> {country: [statuses]} for the API.
 function workAuthMap(){
   var map = {};
@@ -2210,6 +2320,7 @@ function obNext(){
     if (!p.grad_year) { toast("Pick your graduation year — it decides which roles are open to you."); return; }
   }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
+  if (state.ob.editOnly) { finishOnboard(); return; }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
   if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); return; }
   finishOnboard();
@@ -2217,6 +2328,8 @@ function obNext(){
 
 function finishOnboard(){
   var p = state.profile;
+  var wasEditing = !!state.ob.editOnly;
+  state.ob.editOnly = null;
   // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
   // match score, not the feed filters — auto-applying them here as hard AND-ed
   // filters used to silently hide roles a user was genuinely eligible for just
@@ -2260,6 +2373,12 @@ function finishOnboard(){
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   }).then(function(r){ return r.json(); }).then(function(){
+    if (wasEditing) {
+      toast("Saved.");
+      renderProfile(); renderFilters(); fetchBackendJobs({ silent: true });
+      go("profile");
+      return;
+    }
     track("onboarding_completed", {
       stage: p.stage, education: p.education, categories: (p.categories || []).length,
       countries: (p.location_countries || []).length, cities: (p.cities || []).length,
@@ -2335,6 +2454,11 @@ var _fetchSeq = 0;
 function fetchBackendJobs(opts){
   var silent = !!(opts && opts.silent);
   if (!silent) { state.loading = true; renderList(); }
+  // A refetch is deliberately silent — the current list stays on screen while it flies —
+  // which means "the row count stopped changing" does not mean "the result has arrived".
+  // Every browser test that measured a count was really racing the debounce, and a filter
+  // returning zero settled instantly and looked final. This is the honest signal.
+  document.body.dataset.fetching = "1";
   var clerkId = state.user ? state.user.id : "dev_admin";
   var userPrefsStr = encodeURIComponent(JSON.stringify(state.profile));
   // Guards against an older, slower response landing after a newer one and repopulating
@@ -2363,10 +2487,12 @@ function fetchBackendJobs(opts){
       renderList();
       renderDetail();
     })
+    .then(function(){ if (seq === _fetchSeq) delete document.body.dataset.fetching; })
     .catch(function(err){
       if (seq !== _fetchSeq) return;
       console.error("Error fetching jobs:", err);
       state.loading = false;
+      delete document.body.dataset.fetching;
       renderList();
     });
 }
@@ -2485,6 +2611,24 @@ document.addEventListener("click", function(e){
     renderOnboard();
     return;
   }
+  // Field tree. Selecting narrows *along one line*: picking a child drops the ancestor
+  // that was standing in for it, and picking a parent drops the children it now covers.
+  // Keeping both would be a union — the click would visibly do nothing, which is the one
+  // thing a filter must never do.
+  if (b.dataset.editstep) return editProfileStep(b.dataset.editstep);
+  if (b.dataset.cat) {
+    var path = b.dataset.cat, cats = state.f.cats, at = cats.indexOf(path);
+    if (at > -1) {
+      cats.splice(at, 1);
+    } else {
+      state.f.cats = cats.filter(function(c){
+        return c.indexOf(path + "/") !== 0 && path.indexOf(c + "/") !== 0;
+      });
+      state.f.cats.push(path);
+    }
+    renderFilters(); renderList(); scheduleFilterRefetch();
+    return;
+  }
   if (b.dataset.casc) {
     var cs = CASCADES[b.dataset.casc];
     if (cs) cs.click(b.dataset.level, b.dataset.key);
@@ -2573,6 +2717,11 @@ document.addEventListener("click", function(e){
 
   switch(b.id){
     case "obNext": obNext(); break;
+    case "obCancel":
+      state.ob.editOnly = null;
+      $("obWrap").classList.remove("on");
+      go("profile");
+      break;
     case "obBack": state.ob.i = Math.max(0, state.ob.i - 1); renderOnboard(); break;
     case "obSkip":
       var S = steps();
@@ -2719,9 +2868,27 @@ window.addEventListener('load', async function(){
   if (new URLSearchParams(location.search).get("e2e_bypass") === "1") {
     $("view-landing").style.display = "none";
     $("view-app").style.display = "block";
-    renderFilters();
     renderDetail();
-    fetchBackendJobs();
+    // Load the saved profile, exactly as the signed-in path does. Without this the bypass
+    // browsed with an empty `state.profile`: the Profile page read "Not set" for every
+    // row, the Field filter had no categories to offer, and the feed was scored against
+    // nobody — so every E2E run was validating a path no real user takes.
+    authFetch("/api/user/profile?clerk_id=dev_admin")
+      .then(function(r){ return r.json(); })
+      .then(function(prof){
+        if (prof && prof.preferences) {
+          state.profile = Object.assign({}, state.profile, prof.preferences);
+          // The cascading pickers keep their own scratch selections; rebuild them from
+          // what was saved so an edit opens on the real answer rather than an empty tree.
+          state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
+          state.profile._placePicks = (state.profile.location_countries || [])
+            .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
+        }
+        state.paid = !!prof.is_pro;
+        state.planTier = prof.plan_tier || "free";
+      })
+      .catch(function(){})
+      .then(function(){ paintAvatar(); renderFilters(); renderProfile(); fetchBackendJobs(); });
     return;
   }
 
@@ -2829,6 +2996,12 @@ window.addEventListener('load', async function(){
 
             if (prof.preferences) {
               state.profile = Object.assign({}, state.profile, prof.preferences);
+              // Same rehydration as the bypass path: the cascades store their selections
+              // in their own shape, so a loaded profile has to be translated back or an
+              // edit opens empty and saving erases the answer.
+              state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
+              state.profile._placePicks = (state.profile.location_countries || [])
+                .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
             }
 
             if (!prof.onboarding_completed) {

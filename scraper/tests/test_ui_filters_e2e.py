@@ -57,26 +57,27 @@ async def pick_radio(page, group, value):
     await wait_for_stable_count(page)
 
 
-async def wait_for_stable_count(page, settle_ms=500, timeout_ms=20000):
-    """Wait until the card count stops changing.
+async def wait_for_stable_count(page, settle_ms=300, timeout_ms=25000):
+    """Wait for the refetch to actually land, then read the count.
 
-    The refetch is debounced and then widens the list when it lands, so a fixed sleep
-    measures whichever half-applied state it happens to catch — that's how this suite
-    once reported 0 jobs for a field the API returns 354 for.
+    Counting rows and waiting for the number to stop moving is not enough: the refetch is
+    debounced by 250ms and deliberately silent, so the previous filter's list is still on
+    screen and perfectly stable while the real answer is in flight. A filter that returns
+    zero was the worst case — it settled instantly and looked final.
+
+    `document.body[data-fetching]` is set for the whole round trip, so this waits on the
+    thing that is actually happening rather than on a proxy for it.
     """
-    waited, last, stable = 0, -1, 0
-    while waited < timeout_ms:
-        n = await card_count(page)
-        if n == last:
-            stable += 100
-            if stable >= settle_ms:
-                return n
-        else:
-            stable = 0
-            last = n
-        await page.wait_for_timeout(100)
-        waited += 100
-    return last
+    # Past the debounce, so a request that has not been issued yet is not mistaken for one
+    # that has already finished.
+    await page.wait_for_timeout(400)
+    try:
+        await page.wait_for_function(
+            "() => !document.body.dataset.fetching", timeout=timeout_ms)
+    except Exception:
+        pass
+    await page.wait_for_timeout(settle_ms)
+    return await card_count(page)
 
 
 async def chip_values(page, group):
@@ -160,7 +161,8 @@ async def test_ui_filter_combinations():
             print(f"  • Work authorisation [Abroad, sponsors]: {intl} jobs.")
             assert intl <= baseline
             await pick_radio(page, "auth", "all")
-            assert await card_count(page) > 0, "clearing work-auth should restore the feed"
+            restored = await wait_for_stable_count(page)
+            assert restored > 0,                 f"clearing work-auth should restore the feed, got {restored}"
 
             # 5. Sorting changes order, never membership.
             for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
@@ -183,10 +185,6 @@ async def test_ui_filter_combinations():
             # 7. Clear all filters restores a populated feed.
             await toggle_chip(page, "mode", (await chip_values(page, "mode"))[0])
             await page.locator("#clearF").click()
-            # The refetch is debounced and deliberately silent (the current list stays on
-            # screen while it flies), so the count is briefly still the narrowed one. Wait
-            # past the debounce before measuring, or this asserts on the pre-clear state.
-            await page.wait_for_timeout(1500)
             restored = await wait_for_stable_count(page)
             print(f"  • After Clear all filters: {restored} jobs.")
             assert restored > 0
