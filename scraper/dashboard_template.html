@@ -4,11 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employed by Guaq AI</title>
-<meta name="description" content="Employed by Guaq AI is the only place where you can find every single listed job anywhere on the internet, on every company career page. Over 40,000 live listings indexed daily.">
+<meta name="description" content="Employed by Guaq AI is the only place where you can find every single listed job anywhere on the internet, on every company career page. Hundreds of thousands of live listings, indexed continuously.">
 <meta name="theme-color" content="#FFF9EC">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<!-- The wordmark's stylised E, as the tab icon. There was no favicon at all, so every tab
+     showed the browser's default globe and the product was unfindable in a row of tabs.
+     Inline SVG rather than a file: this template is served as one document with no static
+     asset route, and an <img>-shaped dependency would be one more thing to deploy. Colours
+     are the brand's own — lime ground, ink rule, ink letter — and the -4deg tilt matches
+     `.logo .emp-box` so the tab and the header read as the same mark. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-4 16 16)'%3E%3Crect x='4' y='5' width='24' height='23' fill='%2314110F'/%3E%3Crect x='2.5' y='3' width='24' height='23' fill='%23CCFF33' stroke='%2314110F' stroke-width='2.5'/%3E%3Ctext x='14.5' y='21.5' font-family='Georgia,serif' font-size='19' font-weight='bold' fill='%2314110F' text-anchor='middle'%3EE%3C/text%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{
   --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
@@ -36,11 +43,11 @@ button{background:none;border:none;cursor:pointer}
 /* ── Typography & Measure ───────────────────────────── */
 .dsp{font-family:'Bricolage Grotesque',sans-serif;font-variation-settings:'wdth' 100,'opsz' 72;font-weight:800;line-height:1.04;letter-spacing:-.028em}
 .dsp.lh{line-height:1.16}
-.eyebrow{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.eyebrow{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .brand,.btn,.tab,.opt,.chip,.role,.sec-h,.fhead,.path .t,.elig .hd,.pf .v,.idea h4,.stepcard h4,.logo,.trow .r{
   font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.028em;
 }
-.mono,.k,.b,.ends,.step,.verified,.when,.proof,.per,.rlink,.count,.score,.tagline,.live-strip{font-family:'Space Mono',monospace}
+.mono,.k,.b,.ends,.step,.verified,.when,.proof,.per,.rlink,.count,.score,.tagline,.live-strip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .s{display:inline-block}
 h1{font-size:clamp(30px,6.2vw,74px)}
 h2{font-size:clamp(25px,4vw,50px)}
@@ -67,7 +74,7 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .btn.premium{background:linear-gradient(135deg,var(--violet) 0%,var(--pink) 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
 .btn.wide{width:100%;display:block}
 .btn.grow{flex:1}
-.btn .out{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;margin-left:5px}
+.btn .out{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;margin-left:5px}
 
 /* ── Common Header Nav ───────────────────────────────── */
 header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-bottom:var(--bd)}
@@ -81,7 +88,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:var(--bd);background:var(--surface);color:var(--text);padding:8px 13px;font-size:13.5px;box-shadow:2px 2px 0 var(--line)}
 .tab[aria-current="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
-.tab .n{font-family:'Space Mono',monospace;font-size:10.5px;margin-left:6px}
+.tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;margin-left:6px}
 .searchwrap{flex:1;max-width:320px;margin-left:auto;display:flex;gap:8px}
 .searchwrap input{flex:1;border:var(--bd);background:var(--surface);padding:8px 12px;font-weight:600;min-width:0}
 .icon-btn{width:38px;height:38px;border:var(--bd);background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--line)}
@@ -106,10 +113,10 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .slot{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);margin-top:52px;text-align:left}
 .slot .bar{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:var(--bd);background:var(--lime);color:var(--ink)}
 .slot .bar b{width:11px;height:11px;border:2px solid var(--ink);display:block;border-radius:50%;background:var(--cream)}
-.slot .bar .u{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;margin-left:10px}
+.slot .bar .u{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;margin-left:10px}
 .slot .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:34px 26px;color:var(--ink);background-image:linear-gradient(rgba(20,17,15,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(20,17,15,.08) 2px,transparent 2px);background-size:34px 34px}
 .slot .drop.wide{aspect-ratio:16/9}
-.slot .tg{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--yellow);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
+.slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--yellow);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
 .band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:14px 0;overflow:hidden}
 .band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
 .band span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px}
@@ -122,7 +129,7 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .sec-turq{background:var(--turq);color:var(--ink)}
 .intro{text-align:center}
 .intro .copy{max-width:66ch;margin:32px auto 0}
-.q-tag{display:inline-block;font-family:'Space Mono',monospace;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
+.q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 .trio .card:nth-child(1){background:var(--turq)}
 .trio .card:nth-child(2){background:var(--yellow)}
@@ -132,7 +139,7 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .counts>div{padding:24px 22px;border-right:2px solid var(--ink)}
 .counts>div:last-child{border-right:0}
 .counts .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1}
-.counts .k{font-family:'Space Mono',monospace;font-size:11.5px;margin-top:10px;color:var(--muted)}
+.counts .k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;margin-top:10px;color:var(--muted)}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:46px}
 .vs .panel{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .vs .panel .head{padding:14px 18px;border-bottom:var(--bd);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px}
@@ -141,21 +148,21 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .vs .panel .in{padding:20px 18px}
 .stack{display:flex;flex-direction:column;gap:11px}
 .stack .row{border:2px solid #B9B4A8;padding:12px 13px;background:#F1EEE6;color:#4F4A41;font-size:15px;font-weight:600}
-.stack .row .k{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;color:#625D53}
+.stack .row .k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;color:#625D53}
 .clean{display:flex;flex-direction:column;gap:11px}
 .clean .row{border:2.5px solid var(--ink);padding:12px 13px;background:var(--cream);font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.clean .row .tick{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px}
+.clean .row .tick{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px}
 .chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;justify-content:center}
 .chip{border:var(--bd);box-shadow:var(--sh);background:var(--cream);color:var(--ink);padding:13px 18px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:11px}
-.chip .v{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.chip .v{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
 .bigstat{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:44px;text-align:left;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);padding:28px 30px}
 .bigstat .pct{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(58px,10vw,118px);line-height:.9;letter-spacing:-.04em}
 .bigstat .cap{font-weight:700;font-size:19px;max-width:33ch}
 .tl{margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .tl-row{display:grid;grid-template-columns:118px 1fr auto;gap:18px;padding:18px 20px;border-bottom:2px solid var(--ink);align-items:center}
 .tl-row:last-child{border-bottom:0}
-.tl-row .tm{font-family:'Space Mono',monospace;font-weight:700;font-size:15px}
-.tl-row .who{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px}
+.tl-row .tm{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.tl-row .who{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px}
 .tl-row.mine{background:var(--lime);font-weight:800}
 .tblwrap{overflow-x:auto;margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream)}
 table{width:100%;min-width:660px;border-collapse:collapse;font-size:15px;color:var(--ink)}
@@ -172,8 +179,8 @@ td.them{color:#5B564D;font-weight:600}
 footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
 .f-links{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
-.f-links a{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
-.f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:11.5px;color:#CFC9BC}
+.f-links a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;color:#CFC9BC}
 
 /* ── Landing/Header Responsive (tablet & mobile) ──────── */
 @media (max-width:700px){
@@ -269,9 +276,9 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 /* ── Filters & Cards in App ──────────────────────────── */
 .fgroup{border-bottom:2px solid var(--surface-2)}
 .fhead{width:100%;display:flex;align-items:center;gap:9px;padding:13px 0;font-size:13.5px;text-align:left}
-.fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Space Mono',monospace;font-size:14px}
+.fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px}
 .fhead[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.fhead .cnt{background:var(--lime);color:var(--ink);border:2px solid var(--ink);font-family:'Space Mono',monospace;font-size:10px;padding:0 6px;font-weight:700}
+.fhead .cnt{background:var(--lime);color:var(--ink);border:2px solid var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;padding:0 6px;font-weight:700}
 .fbody{display:none;padding:0 0 16px}
 .fbody.on{display:block}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
@@ -283,8 +290,8 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    hierarchy, which a wrapped row of chips cannot express. */
 .cattree{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .catopt{display:inline-flex;align-items:center;gap:6px;text-align:left;max-width:100%}
-.catdash{font-family:'Space Mono',monospace;opacity:.5;flex:none}
-.catmore{font-family:'Space Mono',monospace;margin-left:auto;padding-left:6px;opacity:.6}
+.catdash{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;opacity:.5;flex:none}
+.catmore{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:6px;opacity:.6}
 .b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
 /* Visibly weaker than .b.visa: outlined rather than filled, because it is an
    estimate and must not read like the employer's own promise. */
@@ -316,7 +323,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    inside a 142px box and pushed the whole document into horizontal scroll. */
 .role{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
 .co{font-size:13.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
-.savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
+.savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--pink);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
 .b{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
@@ -366,7 +373,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .coin.c2{background:var(--lime)}
 .coin.c3{background:var(--turq)}
 .coinnum{font-size:54px;margin-top:2px}
-.coinlbl{font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.coinlbl{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .rlink{border:var(--bd);background:var(--surface);color:var(--text);padding:13px;font-size:13.5px;word-break:break-all;margin-top:14px;box-shadow:var(--sh)}
 .step3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
 @media (max-width:820px){.step3{grid-template-columns:1fr}}
@@ -397,7 +404,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .ob .block{margin-top:26px}
 .ob input[type=text]{width:100%;border:var(--bd);background:var(--surface);padding:13px;font-weight:700}
 .ob .foot{display:flex;gap:10px;margin-top:34px;align-items:center}
-.skip{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
+.skip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
 .pathpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
 @media (max-width:640px){.pathpick{grid-template-columns:1fr}}
 .path{border:var(--bd);background:var(--surface);padding:20px;text-align:left;box-shadow:var(--sh)}
@@ -416,7 +423,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .casc-col{flex:0 0 236px;min-width:236px;border:var(--bd);background:var(--surface);
           box-shadow:var(--sh);max-height:52vh;overflow-y:auto}
 .casc-head{position:sticky;top:0;background:var(--surface-2);border-bottom:2px solid var(--line);
-           padding:9px 12px;font-family:'Space Mono',monospace;font-size:10.5px;
+           padding:9px 12px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;
            text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;z-index:1}
 .casc-item{width:100%;display:flex;align-items:center;gap:8px;padding:11px 12px;
            text-align:left;font-size:13.5px;font-weight:600;border:0;
@@ -429,12 +436,23 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .casc-tick{width:16px;height:16px;flex:none;border:2px solid var(--line);display:grid;
            place-items:center;font-size:10px;line-height:1;background:var(--bg)}
 .casc-item[aria-pressed="true"] .casc-tick{background:var(--ink);color:var(--lime);border-color:var(--ink)}
-.casc-more{margin-left:auto;font-family:'Space Mono',monospace;color:var(--muted);flex:none}
+.casc-more{margin-left:auto;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
 .casc-item[aria-pressed="true"] .casc-more{color:var(--ink)}
 .casc-empty{padding:14px 12px;font-size:12.5px;color:var(--muted)}
 /* Chosen-so-far summary. Without it the only record of a selection three columns deep is
    a tick you have to scroll back to find. */
-.casc-picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:2px}
+.casc-picked{margin-top:14px;min-height:2px}
+.casc-picked-row{display:flex;flex-wrap:wrap;gap:6px}
+/* The chips used to sit with no heading, which read as a stray coloured box at the
+   bottom of the step rather than as "this is your answer". Naming it fixes that. */
+.casc-picked-h{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+               color:var(--muted);margin-bottom:7px}
+/* Specialities under every chosen area, laid out per area so it is never ambiguous
+   which parent a speciality belongs to. */
+.casc-narrow-wrap{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.casc-narrow{border-left:3px solid var(--lime);padding-left:11px}
+.casc-narrow-h{font-size:11.5px;font-weight:800;margin-bottom:7px;color:var(--ink)}
+.casc-narrow-h em{font-style:normal;font-weight:600;color:var(--muted)}
 .casc-chip{display:inline-flex;align-items:center;gap:6px;background:var(--lime);color:var(--ink);
            border:2px solid var(--ink);padding:4px 8px;font-size:11.5px;font-weight:700}
 .casc-chip button{background:transparent;border:0;color:inherit;font-weight:900;padding:0 0 0 2px;line-height:1}
@@ -454,7 +472,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .sheet.on{display:flex}
 .panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--sh-lg);padding:26px;max-height:90vh;overflow-y:auto}
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
-.dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:13px;font-family:'Space Mono',monospace;resize:vertical;margin-top:6px}
+.dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:13px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;resize:vertical;margin-top:6px}
 .price{font-size:44px}
 .plan ul{list-style:none;margin-top:14px}
 .plan li{display:flex;gap:9px;font-size:14.5px;padding:6px 0;font-weight:600}
@@ -469,7 +487,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 <div id="view-landing" style="display:block;">
   <header class="site-header">
     <div class="wrap nav">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Space Mono', monospace; letter-spacing: 0;">by Guaq AI</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
       <nav class="links">
         <a href="#what" class="n">What we do</a>
         <a href="#boards" class="n">Vs job boards</a>
@@ -486,7 +504,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
   <section class="hero">
     <div class="wrap hero-inner">
-      <span class="eyebrow">40,000+ new listings scraped every day</span>
+      <span class="eyebrow"><span class="live-dailycount">40,000+</span> new listings scraped every day</span>
       <h1 class="dsp lh">The <span class="hl">Google</span> for finding jobs</h1>
       <p class="sub">
         <span class="s">Every single listed job, anywhere on the internet.</span> <span class="s">Every company career page.</span> <span class="s">Plus everything on the job boards too.</span>
@@ -500,8 +518,8 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <div class="bar"><b></b><b></b><b></b><span class="u">jobs.guaqai.me</span></div>
         <div class="drop wide">
           <span class="tg">Live ATS & Feeds Ingestion Engine</span>
-          <p style="font-size:18px;font-weight:700;">Indexing <span class="live-jobcount">42,000+</span> open positions across 4,962+ global company career pages in real time.</p>
-          <span style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)">Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</span>
+          <p style="font-size:18px;font-weight:700;">Indexing <span class="live-jobcount">42,000+</span> open positions across <span class="live-targetcount">4,000+</span> global company career pages in real time.</p>
+          <span style="font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)">Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</span>
         </div>
       </div>
     </div>
@@ -514,7 +532,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
       <div class="intro">
         <div class="q-tag">The obvious question</div>
         <div class="ask">What do we actually do?</div>
-        <h2 class="dsp lh"><span class="s">We scrape over <span class="hl">40,000 jobs</span> a day.</span></h2>
+        <h2 class="dsp lh"><span class="s">We scrape over <span class="hl live-dailycount">40,000 jobs</span> a day.</span></h2>
         <div class="copy">
           <p class="lead"><span class="s">You get them the second they are posted.</span> <span class="s"><strong>So the only page you need to track is this one.</strong></span></p>
         </div>
@@ -660,7 +678,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     <div class="wrap">
       <div class="f-top">
         <div>
-          <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Space Mono', monospace; letter-spacing: 0;">by Guaq AI</span></a>
+          <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
         <button onclick="openClerkAuth('sign-up')" class="btn primary">Go to the platform ↗</button>
@@ -681,7 +699,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 <div id="view-org" style="display:none;">
   <header class="site-header">
     <div class="nav" style="padding:0 22px;">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Space Mono', monospace; letter-spacing: 0;">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
       <nav class="tabs">
         <button class="tab" aria-current="true">Hiring Intelligence</button>
       </nav>
@@ -724,7 +742,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 <div id="view-app" style="display:none;">
   <header class="site-header">
     <div class="nav" style="padding:0 22px;">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Space Mono', monospace; letter-spacing: 0;">by Guaq AI</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
       <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -964,6 +982,20 @@ Cascade.prototype.nodesAt = function(level){
   }
   return list;
 };
+// Find a node anywhere in the tree, with the path taken to reach it. Needed because the
+// "narrow down" block below works from the selection, which can name a node in a branch
+// the columns are not currently showing.
+Cascade.prototype.findNode = function(key){
+  var stack = this.roots.map(function(n){ return { node: n, path: [] }; });
+  while (stack.length) {
+    var cur = stack.pop();
+    if (cur.node.key === key) return cur;
+    (cur.node.children || []).forEach(function(c){
+      stack.push({ node: c, path: cur.path.concat([cur.node]) });
+    });
+  }
+  return null;
+};
 Cascade.prototype.render = function(){
   var self = this, html = "";
   for (var lvl = 0; lvl <= this.open.length; lvl++) {
@@ -988,18 +1020,46 @@ Cascade.prototype.render = function(){
                 '</button>';
             }).join("") + '</div>';
   }
+  // The specialities under EVERY chosen area, not just the one column happens to be
+  // open on. `this.open` is a single path, so picking Design and then Engineering left
+  // Design's specialities unreachable without navigating back to it — a tester hit
+  // exactly this and reported that choosing both Design and Engineering never offered
+  // Product Design. Selecting a parent is still a complete answer on its own; this is
+  // the optional narrowing, and it is laid out per parent so it is obvious which
+  // speciality belongs to which area.
+  var narrow = this.selected.map(function(k){
+    var hit = self.findNode(k);
+    if (!hit || !(hit.node.children || []).length) return "";
+    return '<div class="casc-narrow"><div class="casc-narrow-h">Narrow down ' +
+      esc(hit.node.label) + ' <em>— optional, ' + esc(hit.node.label) +
+      ' on its own already counts</em></div><div class="opts">' +
+      hit.node.children.map(function(c){
+        var on = self.selected.indexOf(c.key) > -1;
+        return '<button class="opt sm" data-cascpick="' + esc(self.mount) +
+          '" data-key="' + esc(c.key) + '" aria-pressed="' + on + '">' + esc(c.label) + '</button>';
+      }).join("") + '</div></div>';
+  }).join("");
+
   var el = $(this.mount);
   if (!el) return;
   el.innerHTML = html || '<div class="casc-empty">Nothing to pick here yet.</div>';
+  var nb = $(this.mount + "Narrow");
+  if (nb) nb.innerHTML = narrow;
   // Summary of what is chosen. A tick three columns deep is otherwise invisible without
-  // scrolling back to find it.
+  // scrolling back to find it. It carries a heading because without one it reads as a
+  // stray green box at the bottom of the step rather than as the answer so far — which
+  // is what a tester called it.
   var picked = $(this.mount + "Picked");
   if (picked) {
-    picked.innerHTML = this.selected.map(function(k){
-      return '<span class="casc-chip">' + esc(self.labelFor(k)) +
-             '<button data-cascdrop="' + esc(self.mount) + '" data-key="' + esc(k) +
-             '" aria-label="Remove">×</button></span>';
-    }).join("");
+    picked.innerHTML = this.selected.length
+      ? '<div class="casc-picked-h">Your choices so far — ' + this.selected.length +
+        ' selected. Tap × to remove.</div><div class="casc-picked-row">' +
+        this.selected.map(function(k){
+          return '<span class="casc-chip">' + esc(self.labelFor(k)) +
+                 '<button data-cascdrop="' + esc(self.mount) + '" data-key="' + esc(k) +
+                 '" aria-label="Remove">×</button></span>';
+        }).join("") + '</div>'
+      : '';
   }
   // Scroll the deepest column into view so opening a card doesn't hide its own children
   // off the right edge on a narrow screen.
@@ -1030,6 +1090,15 @@ Cascade.prototype.click = function(level, key){
 Cascade.prototype.drop = function(key){
   var at = this.selected.indexOf(key);
   if (at > -1) this.selected.splice(at, 1);
+  this.render();
+  this.onChange(this.selected);
+};
+// Select or deselect without touching which column is open. `click` also navigates,
+// which is right when you are working down the columns and wrong when you are picking
+// a speciality out of the narrow-down block.
+Cascade.prototype.toggle = function(key){
+  var at = this.selected.indexOf(key);
+  if (at > -1) this.selected.splice(at, 1); else this.selected.push(key);
   this.render();
   this.onChange(this.selected);
 };
@@ -1278,6 +1347,25 @@ async function authFetch(url, opts){
 }
 function esc(t){ return String(t||'').replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
+// The age badge, said in the words the number actually supports. `mins` is time since
+// the employer posted when we have that date, and time since we first saw the row when
+// we don't — those are different claims and the badge must not blur them. It used to be
+// the scrape time in every case, which is why two rows of one role showed different
+// ages and why "fresh" could read zero on a full feed.
+function agoLabel(j){
+  return (j.posted_known ? "POSTED " : "SEEN ") + ago(j.mins).toUpperCase();
+}
+// Absolute date, for the tooltip — "12 Aug" answers "is this stale?" faster than "22d".
+function postedOn(j){
+  var d = new Date(Date.now() - j.mins * 60000);
+  var s = d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return (j.posted_known ? "Posted " : "First seen by us ") + s;
+}
+// One definition of "new", used by the badge and the header count so they can never
+// disagree. 24h, not the old 4h: that threshold was set against a scrape clock, where it
+// meant "crawled since the last run" rather than anything a job seeker would recognise.
+var FRESH_MINS = 1440;
+function isFresh(j){ return j.mins <= FRESH_MINS; }
 function money(k){ return k >= 100 ? "₹" + (k*12/100).toFixed(1).replace(/\.0$/, "") + " LPA" : "₹" + k + "k / mo"; }
 function toast(m){ var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 
@@ -1459,6 +1547,12 @@ function renderFilters(){
   var f = state.f, p = state.profile;
   var el = $("appFilters");   // NOT "filters" — that id belongs to a hidden landing-page
   if (!el) return;            // section, and writing there made this panel invisible.
+  // Replacing innerHTML below resets this element's scrollTop to zero, and the window
+  // follows if the panel was taller than the viewport. That is the whole of the "click a
+  // filter and it throws you back to the top" complaint — nothing to do with the filter
+  // logic, everything to do with rebuilding the DOM under the scroller. Captured here,
+  // restored at the end.
+  var keepPane = el.scrollTop, keepWin = window.scrollY;
 
   // Work authorisation first, because it decides what the location group can even mean.
   var authOpts = [["all", "Anywhere"], ["national", "Where I can work"],
@@ -1518,6 +1612,11 @@ function renderFilters(){
 
   el.innerHTML = html;
   wireRanges(el, function(n, v){ state.f[n] = v; renderList(); });
+  // Put the reader back exactly where they were. Assigning scrollTop past the new
+  // content height is clamped by the browser, so a group collapsing to something
+  // shorter lands at the bottom rather than jumping.
+  el.scrollTop = keepPane;
+  if (window.scrollY !== keepWin) window.scrollTo(0, keepWin);
 }
 
 // A branch of the field filter: the chip itself, plus its children once it is selected.
@@ -1597,13 +1696,14 @@ function saveBtn(j){
     '<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:' + (on ? 'currentColor' : 'none') + ';stroke-width:2.4"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>' + (on ? "Saved" : "Save") + '</button>';
 }
 function card(j){
-  var fresh = j.mins <= 240;
+  var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(j.mode) + '</div></div>' + saveBtn(j) + '</div>' +
     '<div class="badges">' +
-      (fresh ? '<span class="b fresh">NEW · ' + ago(j.mins).toUpperCase() + '</span>' : '<span class="b">' + ago(j.mins).toUpperCase() + '</span>') +
+      (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
+             : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
       '<span class="b match">' + j.match + '% MATCH</span>' +
       '<span class="b plain">' + esc(j.kind).toUpperCase() + '</span>' +
       // Only shown when the employer actually said yes. `visa` is tri-state and the vast
@@ -1630,7 +1730,20 @@ function renderList(){
     return;
   }
   var list = visible();
-  $("count").textContent = list.length + (list.length === 1 ? " job" : " jobs");
+  // The real number of matching roles, not the number that fitted in the scoring window
+  // and not the number on screen. This read `list.length`, which is why a broad filter
+  // always said exactly "1500 jobs" — the SQL row cap — while the city chips next to it
+  // counted the whole index and read 12,669. When the client has narrowed the list
+  // further in the browser, say both numbers rather than silently showing one.
+  var total = state.totalCount || list.length;
+  var shownDiffers = list.length < total;
+  $("count").textContent = shownDiffers
+    ? list.length.toLocaleString() + " of " + total.toLocaleString() + (total === 1 ? " job" : " jobs")
+    : total.toLocaleString() + (total === 1 ? " job" : " jobs");
+  $("count").title = state.windowSaturated
+    ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
+      " most recent of " + total.toLocaleString() + " matches"
+    : "";
   $("sort").innerHTML = [["fresh", "Freshest"], ["match", "Best match"]].map(function(o){
     return '<button class="opt sm" data-sort="' + o[0] + '" aria-pressed="' + (state.f.sort === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
   }).join("");
@@ -1721,8 +1834,12 @@ function startCheckout(tier){
 }
 
 function renderLive(){
-  var fresh = RAW_JOBS.filter(function(j){ return j.mins <= 240; }).length;
-  $("freshCount").textContent = fresh + " fresh matches";
+  // "Fresh" means posted recently, and 4 hours was far too tight once `mins` became a
+  // real posting age: against the old scrape clock this counted rows crawled in the last
+  // 4h, which read 0 on a feed full of jobs whenever the last crawl was older than that.
+  // 24h is what a job seeker means by new, and the label says which clock it is on.
+  var fresh = RAW_JOBS.filter(isFresh).length;
+  $("freshCount").textContent = fresh.toLocaleString() + " posted today";
   $("freshAgo").textContent = "· updated " + Math.max(1, Math.round((new Date() - state.refreshedAt) / 60000)) + " min ago";
 }
 function renderSaved(){
@@ -1748,14 +1865,16 @@ function renderDetail(){
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
       '<div><div class="role" style="font-size:21px">' + esc(j.role) + '</div><div class="co">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(j.mode) + '</div></div></div>' +
     '<div class="badges">' +
-      (j.mins <= 240 ? '<span class="b fresh">NEW · ' + ago(j.mins).toUpperCase() + '</span>' : '<span class="b">' + ago(j.mins).toUpperCase() + '</span>') +
+      (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
+                     : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
       '<span class="b match">' + j.match + '% MATCH</span></div>' +
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span><span class="fact">' + esc(j.kind) + '</span></div>' +
-    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + ' · checked ' + ago(j.mins) + '</div>' +
+    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + ' · checked ' + ago(j.checked_mins != null ? j.checked_mins : j.mins) + '</div>' +
     '<div class="sec-h" style="font-size:18px">What the role is</div>' +
     '<p><span class="s">' + esc(j.co) + ' is actively recruiting for ' + esc(j.role) + ' in ' + esc(j.city) + '.</span> ' +
     '<span class="s">This listing was scraped straight from ' + esc(j.src) + '.</span> ' +
-    '<span class="s">We checked it ' + ago(j.mins) + ' and confirmed it is currently open.</span></p>' +
+    '<span class="s">' + esc(postedOn(j)) + '.</span> ' +
+    '<span class="s">We checked it ' + ago(j.checked_mins != null ? j.checked_mins : j.mins) + ' and confirmed it is currently open.</span></p>' +
     '<div style="display:flex;gap:9px;margin-top:18px">' + saveBtn(j) +
     '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button></div>' +
     // Employee-referral finder. The backend (/api/job/<id>/referral-contacts) has always
@@ -2002,6 +2121,24 @@ function steps(){
 var MONTHS = ["January","February","March","April","May","June",
               "July","August","September","October","November","December"];
 
+// Suggestions only — the input accepts anything typed. Deliberately a starter list of
+// the campuses that recur most in Indian hiring rather than an attempt at completeness,
+// because the field never rejects a value not on it.
+var COLLEGES = ["IIT Bombay","IIT Delhi","IIT Madras","IIT Kanpur","IIT Kharagpur","IIT Roorkee",
+ "IIT Guwahati","IIT Hyderabad","IIT BHU","IIT Indore","IIT Gandhinagar","IIT Ropar",
+ "IIIT Hyderabad","IIIT Bangalore","IIIT Delhi","IIIT Allahabad",
+ "BITS Pilani","BITS Goa","BITS Hyderabad",
+ "NIT Trichy","NIT Surathkal","NIT Warangal","NIT Calicut","NIT Rourkela","NIT Kurukshetra",
+ "VIT Vellore","SRM Chennai","Manipal Institute of Technology","Amrita Coimbatore",
+ "Delhi Technological University","NSUT Delhi","IIIT Naya Raipur","Anna University",
+ "Jadavpur University","PES University","RV College of Engineering","BMS College of Engineering",
+ "MS Ramaiah Institute of Technology","Thapar University","COEP Pune","VJTI Mumbai",
+ "Christ University","St. Xavier's Mumbai","Shri Ram College of Commerce",
+ "Lady Shri Ram College","Hindu College","Miranda House","Symbiosis Pune",
+ "NLSIU Bangalore","NALSAR Hyderabad","NLU Delhi","AIIMS Delhi","CMC Vellore",
+ "NID Ahmedabad","NIFT Delhi","CEPT Ahmedabad","IIM Ahmedabad","IIM Bangalore","IIM Calcutta",
+ "ISB Hyderabad","XLRI Jamshedpur","FMS Delhi","JBIMS Mumbai"];
+
 // Employment types offered, filtered to the ones that make sense for this person. A
 // student three years out is choosing among internships; someone graduating next spring
 // should see graduate programmes first; everyone else wants the full-time shapes.
@@ -2037,6 +2174,26 @@ function newGradRelevant(){
   var m = monthsToGraduation();
   return m === null || (m <= 14 && m >= -14);
 }
+// Which skill groups to open first, from what the user said they want to do. Their
+// chosen category paths are matched longest-prefix-first against the taxonomy's map, so
+// "engineering/mechanical/design" finds the mechanical group. Nothing matching means we
+// show every group — the honest fallback, and never worse than the old always-software.
+function relevantSkillGroups(){
+  var map = TAX.skill_group_for_category || {};
+  var keys = Object.keys(map).sort(function(a, b){ return b.length - a.length; });
+  var out = [];
+  (state.profile.categories || []).forEach(function(path){
+    for (var i = 0; i < keys.length; i++) {
+      if (path === keys[i] || path.indexOf(keys[i] + "/") === 0) {
+        if (out.indexOf(map[keys[i]]) === -1) out.push(map[keys[i]]);
+        break;
+      }
+    }
+  });
+  // Ways of working applies to everyone, so it rides along once anything else matched.
+  if (out.length && out.indexOf("ways_of_working") === -1) out.push("ways_of_working");
+  return out;
+}
 function otherChips(key){
   return (state.profile.other[key] || []).map(function(v){
     return '<button class="opt" data-multi="' + key + '" data-val="' + esc(v) + '" aria-pressed="' + (state.profile[key].indexOf(v) > -1) + '">' + esc(v) + '</button>';
@@ -2063,18 +2220,34 @@ function renderOnboard(){
     // Level, then field of study — the second column only appears once a level is
     // chosen, because "Mechanical Engineering" means something different as a diploma
     // than as a PhD only in degree, not in field.
-    body = head("What is your highest education, and in what?",
+    // A student's degree is in progress, and asking them for their "highest education"
+    // makes them choose between understating it (the degree they hold) and overstating it
+    // (the one they are part-way through). A tester asked for exactly this: an option to
+    // say bachelor's *currently pursuing*. Both facts are kept — the level, and whether
+    // it is finished — because an employer's bar is about the level and the eligibility
+    // question is about the date.
+    var studying = p.stage === "in_college";
+    body = head(studying ? "What are you studying, and in what?"
+                         : "What is your highest education, and in what?",
                 "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
       '<div class="block"><div class="opts">' +
       eduList.map(function(o){
         return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join("") + '</div>' +
+      (p.education ?
+        '<div class="block" style="margin-top:12px"><span class="k">Where are you with it?</span><div class="opts">' +
+        [["pursuing", studying ? "Currently pursuing" : "Currently pursuing"],
+         ["completed", "Already completed"]].map(function(o){
+          var on = (p.education_status || (studying ? "pursuing" : "completed")) === o[0];
+          return '<button class="opt" data-pick="education_status" data-val="' + o[0] + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>';
+        }).join("") + '</div>' +
+        '<div class="hint">Employers asking for a completed degree still show while you are in your final year — most graduate roles start after you finish.</div></div>' : '') +
       (eduList.filter(function(o){ return o[0] === p.education && o[2]; })
               .map(function(o){ return '<div class="hint">' + esc(o[2]) + '</div>'; }).join("")) +
       '</div>' +
       (p.education ?
         '<div class="block"><span class="k">Field of study</span>' +
-        '<div class="cascade" id="fosCascade"></div><div class="casc-picked" id="fosCascadePicked"></div></div>'
+        '<div class="cascade" id="fosCascade"></div><div class="casc-narrow-wrap" id="fosCascadeNarrow"></div><div class="casc-picked" id="fosCascadePicked"></div></div>'
         : '');
   }
   if (k === "grad") {
@@ -2091,8 +2264,17 @@ function renderOnboard(){
       '</select></div>';
   }
   if (k === "college") {
-    body = head("Which college or university are you at?", "Optional — some employers hire from specific campuses.") +
-      '<div class="block"><input type="text" id="obCollege" placeholder="e.g. IIT Delhi, BITS Pilani, NIT Trichy, DTU..." value="' + esc(p.college) + '"></div>' +
+    // A datalist, not a dropdown: typing narrows the suggestions and anything not on the
+    // list is still accepted exactly as typed. The field was previously a bare text input
+    // with only a placeholder, so a tester reported being unable to "choose my specific
+    // college from the list" — there was no list. A closed dropdown would be worse: no
+    // starter list can hold every institution, and one that cannot hold yours is a wall.
+    body = head("Which college or university are you at?",
+                "Start typing and we will suggest matches. Not listed? Type it anyway — we take it exactly as you write it.") +
+      '<div class="block"><input type="text" id="obCollege" list="collegeList" autocomplete="off" ' +
+      'placeholder="Start typing your college" value="' + esc(p.college) + '">' +
+      '<datalist id="collegeList">' + COLLEGES.map(function(c){
+        return '<option value="' + esc(c) + '"></option>'; }).join("") + '</datalist></div>' +
       '<div class="block">' + singleHTML({ name: "cgpa", min: 0, max: 10, step: .1, value: p.cgpa, fmt: "cgpaPlain", label: "Your CGPA" }) + '</div>';
   }
   if (k === "exp") {
@@ -2119,7 +2301,7 @@ function renderOnboard(){
     body = head("What kind of work do you want?",
                 "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too — they just rank below your exact matches, never disappear.") +
       (TAX_READY
-        ? '<div class="cascade" id="catCascade"></div><div class="casc-picked" id="catCascadePicked"></div>' +
+        ? '<div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
           '<div class="block"><div class="opts">' + otherChips("fields") + '</div>' +
           '<div class="hint">Nothing here fits? Type it — we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');
@@ -2128,19 +2310,20 @@ function renderOnboard(){
     body = head("Where are you allowed to work?",
                 "Pick every country you can already work in, and how. Anywhere else, we only show you roles that explicitly say they sponsor — otherwise the feed fills with jobs you cannot apply to.") +
       (TAX_READY
-        ? '<div class="cascade" id="authCascade"></div><div class="casc-picked" id="authCascadePicked"></div>'
+        ? '<div class="cascade" id="authCascade"></div><div class="casc-narrow-wrap" id="authCascadeNarrow"></div><div class="casc-picked" id="authCascadePicked"></div>'
         : '<div class="casc-empty">Loading…</div>');
   }
   if (k === "location") {
     body = head("Where do you want to work?",
                 "Your work-authorised countries are already in. Add cities to rank them first — roles elsewhere in the same country stay visible, just lower.") +
       (TAX_READY
-        ? '<div class="cascade" id="placeCascade"></div><div class="casc-picked" id="placeCascadePicked"></div>'
+        ? '<div class="cascade" id="placeCascade"></div><div class="casc-narrow-wrap" id="placeCascadeNarrow"></div><div class="casc-picked" id="placeCascadePicked"></div>'
         : '<div class="casc-empty">Loading…</div>');
   }
   if (k === "employment") {
     var emp = employmentOptions();
-    body = head("What kind of engagement?", "All of these are on by default. Turn off anything you would not take.") +
+    body = head("What kind of engagement?",
+                "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
       '<div class="block"><div class="opts">' +
       emp.map(function(t){
         var on = p.employment_types.indexOf(t[0]) > -1;
@@ -2153,23 +2336,37 @@ function renderOnboard(){
       }).join("") + '</div></div>';
   }
   if (k === "skills") {
-    var sk_soft = ["Python", "JavaScript", "TypeScript", "C++", "Java", "Go", "Rust", "Swift", "Kotlin", "C#", "Ruby", "PHP"];
-    var sk_data = ["SQL", "Pandas", "PyTorch", "TensorFlow", "Scikit-Learn", "Hadoop", "Spark", "LLM", "RAG"];
-    var sk_web = ["React", "Next.js", "Node.js", "Django", "Flask", "FastAPI", "GraphQL", "Tailwind", "AWS", "Docker", "Kubernetes"];
-    var sk_other = ["Figma", "UI/UX", "Excel", "Financial Modeling", "Power BI", "Tableau", "Agile", "Jira", "SEO"];
-    
+    // Skills come from the taxonomy, which covers every discipline the index classifies.
+    // They used to be four arrays hardcoded here, all of them software — so a mechanical
+    // engineer was shown twelve programming languages and nothing that described them.
+    // The groups matching their chosen field open first; the rest are one click away.
+    var groups = TAX.skill_groups || [];
+    var relevant = relevantSkillGroups();
     function chipRow(title, arr) {
-      return '<div style="margin-bottom:14px"><span class="k" style="display:block;margin-bottom:6px">' + title + '</span><div class="opts">' +
-      arr.map(function(o){ return '<button class="opt" data-multi="skills" data-val="' + o + '" aria-pressed="' + (p.skills.indexOf(o) > -1) + '">' + o + '</button>'; }).join("") +
+      return '<div style="margin-bottom:14px"><span class="k" style="display:block;margin-bottom:6px">' + esc(title) + '</span><div class="opts">' +
+      arr.map(function(o){ return '<button class="opt" data-multi="skills" data-val="' + esc(o) + '" aria-pressed="' + (p.skills.indexOf(o) > -1) + '">' + esc(o) + '</button>'; }).join("") +
       '</div></div>';
     }
+    var primary = groups.filter(function(g){ return relevant.indexOf(g[0]) > -1; });
+    var rest = groups.filter(function(g){ return relevant.indexOf(g[0]) === -1; });
+    // A skill the user already picked keeps its group open, or editing the step would
+    // hide their own answer behind "show everything".
+    rest.forEach(function(g){
+      if (g[2].some(function(s){ return p.skills.indexOf(s) > -1; })) { primary.push(g); }
+    });
+    rest = rest.filter(function(g){ return primary.indexOf(g) === -1; });
 
-    body = head("What are your core skills?", "Pick as many as you like. We use this to calculate your exact Match Score for every role.") +
+    body = head("What are your core skills?",
+                "Pick as many as you like. We use these to work out your match score for every role.") +
       '<div class="block">' +
-      chipRow("Programming Languages", sk_soft) +
-      chipRow("Data & AI", sk_data) +
-      chipRow("Web & Cloud", sk_web) +
-      chipRow("Design & Business", sk_other) +
+      (primary.length ? primary.map(function(g){ return chipRow(g[1], g[2]); }).join("")
+                      : groups.map(function(g){ return chipRow(g[1], g[2]); }).join("")) +
+      (primary.length && rest.length
+        ? '<button class="btn sm" id="skillsMore" aria-expanded="' + (!!state.ob.skillsAll) + '">' +
+          (state.ob.skillsAll ? "Show fewer" : "Show all " + groups.length + " areas") + '</button>' +
+          (state.ob.skillsAll ? '<div style="margin-top:14px">' +
+            rest.map(function(g){ return chipRow(g[1], g[2]); }).join("") + '</div>' : '')
+        : '') +
       '<div class="opts" style="margin-top:10px">' + otherChips("skills") + '</div></div>';
   }
   if (k === "referral") {
@@ -2481,6 +2678,11 @@ function fetchBackendJobs(opts){
       // The server sends only what this plan may see, so the count of what exists has to
       // come from the response rather than from RAW_JOBS.length.
       state.totalCount = data.total_count || RAW_JOBS.length;
+      // How many the server was able to rank, and whether there were more matches than
+      // it could look at. Shown as a tooltip on the count so "1,500 of 12,669" never
+      // implies we weighed all 12,669.
+      state.scoredCount = data.scored_count || RAW_JOBS.length;
+      state.windowSaturated = !!data.window_saturated;
       state.freeRows = data.free_tier_rows || 15;
       state.loading = false;
       state.refreshedAt = new Date();
@@ -2524,6 +2726,22 @@ function fetchLiveLandingStats(){
         var txt = Number(s.total_jobs).toLocaleString('en-IN') + "+";
         Array.prototype.forEach.call(document.querySelectorAll(".live-jobcount"), function(el){
           el.textContent = txt;
+        });
+      }
+      // The daily crawl rate and the company count were hardcoded too, and both were
+      // wrong in the direction that matters: a visitor can check them. The rate claim in
+      // particular is the one a reader can least verify and we can least defend, so it
+      // comes from scraped_24h or it does not get made.
+      if (s.scraped_24h) {
+        var dtxt = Number(s.scraped_24h).toLocaleString('en-IN') + "+";
+        Array.prototype.forEach.call(document.querySelectorAll(".live-dailycount"), function(el){
+          el.textContent = el.classList.contains("hl") ? dtxt + " jobs" : dtxt;
+        });
+      }
+      if (s.total_targets) {
+        var ttxt = Number(s.total_targets).toLocaleString('en-IN') + "+";
+        Array.prototype.forEach.call(document.querySelectorAll(".live-targetcount"), function(el){
+          el.textContent = ttxt;
         });
       }
     }).catch(function(){});
@@ -2605,9 +2823,14 @@ document.addEventListener("click", function(e){
   if (b.dataset.stage) {
     state.profile.stage = b.dataset.stage;
     state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
-    // Employment types default to whatever suits this stage; the next step lets them
-    // turn any off. Defaulting to nothing selected would read as "I'll take nothing".
-    state.profile.employment_types = employmentOptions().map(function(t){ return t[0]; });
+    // Nothing pre-selected. These used to arrive with every option already ticked, on
+    // the reasoning that an empty set would read as "I'll take nothing" — but a tester
+    // read the pre-ticked version as the app having decided for them, and an empty set
+    // is already how every other filter here means "no restriction" (see the
+    // `if (et.length)` guard on the query string: unsent means unfiltered). So leave it
+    // empty and say what empty means, rather than pre-answering a question on their
+    // behalf and hoping they notice.
+    state.profile.employment_types = [];
     renderOnboard();
     return;
   }
@@ -2637,6 +2860,19 @@ document.addEventListener("click", function(e){
   if (b.dataset.cascdrop) {
     var cs2 = CASCADES[b.dataset.cascdrop];
     if (cs2) cs2.drop(b.dataset.key);
+    return;
+  }
+  // A speciality chip in the "narrow down" block. It toggles selection without moving
+  // the columns — the point of that block is to reach a child of any chosen parent
+  // without navigating away from where you are.
+  if (b.dataset.cascpick) {
+    var cs3 = CASCADES[b.dataset.cascpick];
+    if (cs3) cs3.toggle(b.dataset.key);
+    return;
+  }
+  if (b.id === "skillsMore") {
+    state.ob.skillsAll = !state.ob.skillsAll;
+    renderOnboard();
     return;
   }
   // Single-select filter chip (work authorisation). Unlike data-multi, picking one

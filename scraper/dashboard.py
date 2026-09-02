@@ -1005,6 +1005,63 @@ def _csv(values) -> list[str]:
     return out
 
 
+def parse_posted_at(value):
+    """`jobs.posted_at` -> an aware datetime, or None if it cannot be trusted.
+
+    The column is TEXT and every source writes what it happens to have, so one parser has
+    to cope with all of it. Measured on the live index, the forms that actually occur are:
+
+        '2026-08-21'                 a plain ISO date (most ATS list endpoints)
+        '2026-08-21T10:30:00Z'       ISO with a time, sometimes with an offset
+        '1781507031822'              epoch milliseconds (Workday, some Greenhouse rows)
+        '1781507031'                 epoch seconds
+
+    Returning None rather than guessing is the whole point: the caller falls back to the
+    scrape time and *says so on the card*. A wrong date here is worse than no date,
+    because "posted 3 days ago" is a claim a user acts on.
+    """
+    if value is None:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value if value.tzinfo else value.replace(tzinfo=datetime.timezone.utc)
+    if isinstance(value, datetime.date):
+        return datetime.datetime(value.year, value.month, value.day,
+                                 tzinfo=datetime.timezone.utc)
+    s = str(value).strip()
+    if not s:
+        return None
+    # All-digits is an epoch stamp. Length tells the unit apart: seconds are 10 digits
+    # until 2286, milliseconds 13. Guessing wrong puts the date in 1970 or the year 58000,
+    # so anything outside a sane window is discarded rather than clamped.
+    if s.isdigit():
+        n = int(s)
+        if len(s) >= 12:
+            n /= 1000.0
+        try:
+            dt = datetime.datetime.fromtimestamp(n, datetime.timezone.utc)
+        except (OverflowError, OSError, ValueError):
+            return None
+        return dt if 2000 <= dt.year <= 2100 else None
+    try:
+        dt = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt if dt.tzinfo else dt.replace(tzinfo=datetime.timezone.utc)
+
+
+class ScoredJobs(list):
+    """The scored rows, plus how many rows the filter actually matched.
+
+    These are two different numbers whenever the filter matches more than the 1500-row
+    scoring window, and conflating them is what made the feed header disagree with the
+    filter chips beside it. `len()` is what was scored; `match_total` is what exists.
+    A list subclass keeps every existing caller working unchanged — they iterate and
+    slice, and only the header needs the extra figure.
+    """
+    match_total = 0
+    window_saturated = False
+
+
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
                       location_scope: str = "all", work_mode: str = "all",
@@ -1254,6 +1311,15 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
+    # How many rows actually match, as opposed to how many fit in the scoring window.
+    # The feed header used to report `len(jobs)`, which is capped by the LIMIT below, so
+    # any filter matching more than the window said exactly "1500 jobs" — next to city
+    # chips counting the whole index and reading 12,669. Neither number was wrong; they
+    # were answering different questions under one label. One extra COUNT against the
+    # same predicate is cheap next to TF-IDF scoring 1500 rows.
+    cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
+    match_total = cur.fetchone()[0]
+
     cur.execute(
         f"""
         SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals
@@ -1272,7 +1338,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         user_prefs = {}
 
     now_ts = datetime.datetime.now(datetime.timezone.utc)
-    jobs = []
+    jobs = ScoredJobs()
+    jobs.match_total = match_total
+    jobs.window_saturated = len(rows) >= 1500
 
     for row in rows:
         (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
@@ -1326,8 +1394,36 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             user_prefs = dict(user_prefs, needs_sponsorship=True)
         suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
+        # Age is the employer's clock when we know it, ours only when we don't.
+        #
+        # This used to be `scraped_at` unconditionally, which answers a different
+        # question than the one the card asks: "7d ago" meant "we crawled this row a
+        # week ago", not "posted a week ago". Three separate symptoms came out of that
+        # one substitution — the badge was meaningless, "fresh" (mins <= 240) read zero
+        # against a feed full of jobs because it was measuring time since the last
+        # crawl, and two rows of the same role showed different ages purely because
+        # they were picked up in different scrape batches. `posted_at` was already
+        # being selected and then thrown away.
+        #
+        # `posted_known` travels with it because the two are not interchangeable and
+        # the UI must not imply otherwise: a real posting date is labelled "posted",
+        # a fallback is labelled "first seen". Claiming a scrape time as a posting
+        # date is the same class of mistake as the fabricated per-job metadata that
+        # was already cut from this response.
         scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
-        mins_ago = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+        checked_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+
+        posted_dt = parse_posted_at(posted_at)
+        posted_known = posted_dt is not None
+        mins_ago = checked_mins
+        if posted_known:
+            delta = (now_ts - posted_dt).total_seconds()
+            # A posting dated in the future, or absurdly far back, is a parsing artefact
+            # rather than a fact about the role; fall back rather than show "-3d ago".
+            if 0 <= delta <= 400 * 86400:
+                mins_ago = max(1, int(delta / 60))
+            else:
+                posted_known = False
 
         # Work mode from the stored tagger signal, which reads the description, not from
         # a substring check on the location string. That check produced 99.3% "Onsite" and
@@ -1376,6 +1472,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "mode": mode,
             "match": suitability,
             "mins": mins_ago,
+            # True when `mins` is measured from the employer's own posting date. False
+            # means we only know when we first saw it, and the card says so.
+            "posted_known": posted_known,
+            # When we last confirmed the row, which is a different fact from when the
+            # employer posted it. "verified live · checked 2h ago" needs this one; using
+            # `mins` there would claim we re-checked it the day it was posted.
+            "checked_mins": checked_mins,
             "src": extract_domain_host(url),
             "url": url,
             "kind": kind,
@@ -1868,6 +1971,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "work_arrangements": [[v, lbl]
                                           for v, lbl in taxonomy.WORK_ARRANGEMENTS_UI],
                     "seniority": [[v, lbl] for v, lbl in taxonomy.SENIORITY_UI],
+                    # Skills for every discipline the index actually classifies, not the
+                    # four programming-shaped lists that used to be hardcoded in the
+                    # template. See taxonomy.SKILL_GROUPS.
+                    "skill_groups": [[gid, label, items]
+                                     for gid, label, items in taxonomy.SKILL_GROUPS],
+                    "skill_group_for_category": taxonomy.SKILL_GROUP_FOR_CATEGORY,
                     "org_types": [["startup", "Startup / early stage"],
                                   ["mnc", "Large company / MNC"]],
                     # Real cities from the live index, so no city card can return zero.
@@ -1988,7 +2097,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         else:
                             jobs.sort(key=lambda x: x["mins"])
 
-                        total_eligible = len(jobs)
+                        # What the filter matches in the database, not what fitted in the
+                        # scoring window. `len(jobs)` is capped at the 1500-row LIMIT, so
+                        # it reported a flat "1500 jobs" for every broad filter while the
+                        # city chips beside it counted the whole index. getattr keeps a
+                        # cached plain list from a previous build working.
+                        total_eligible = getattr(scored_jobs, "match_total", len(jobs))
+                        # True when there are more matches than we could score, so the UI
+                        # can rank honestly ("top 1500 of 12,669") instead of implying the
+                        # whole set was considered.
+                        window_saturated = getattr(scored_jobs, "window_saturated", False)
+                        # Captured before the free-tier slice below, or it would just
+                        # repeat shown_count.
+                        scored_count = len(jobs)
                         # The free tier is enforced HERE, by not sending the rows — it
                         # used to ship the whole list and merely hide the tail with
                         # `list.slice(0, 8)` in the browser, so the paid product was one
@@ -2004,6 +2125,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # are behind it. A count is not the data.
                             "total_count": total_eligible,
                             "shown_count": len(jobs),
+                            "scored_count": scored_count,
+                            "window_saturated": window_saturated,
                             "free_tier_rows": FREE_TIER_ROWS,
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,

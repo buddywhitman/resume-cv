@@ -1549,6 +1549,110 @@ WORK_ARRANGEMENTS_UI = [
     ("on_site", "In office"), ("hybrid", "Hybrid"), ("remote", "Remote"),
 ]
 
+# Skills offered at onboarding, grouped by discipline.
+#
+# This existed as four hardcoded arrays in the template — programming languages, data/AI,
+# web/cloud, and a short "design & business" tail. The index classifies roles into
+# eighteen domains and the taxonomy above reaches nursing, litigation and structural
+# engineering, so a mechanical engineer opening the skills step was shown twelve
+# programming languages and nothing else. A tester said so directly: "no skills related
+# to mechanical engineering", "in skills only programming languages are there". A list
+# that cannot describe the user is worse than no list — it says the product is not for
+# them.
+#
+# Groups are ordered so the first four stay where the old hardcoded ones were (a returning
+# user's saved skills keep their place in the UI), with the rest appended. The template
+# shows the group matching the user's chosen field first and the others behind a toggle,
+# so nobody scrolls past eight disciplines to find their own.
+#
+# Keep the labels here in step with `suitability_scorer.SKILL_DICTIONARY`: a skill offered
+# here that the scorer has never heard of contributes nothing to a match score, which is
+# the same "offered but matches nothing" trap EMPLOYMENT_TYPE_PATTERNS documents above.
+SKILL_GROUPS = [
+    ("programming", "Programming languages", [
+        "Python", "JavaScript", "TypeScript", "C++", "C", "Java", "Go", "Rust",
+        "Swift", "Kotlin", "C#", "Ruby", "PHP", "Scala", "R", "MATLAB",
+    ]),
+    ("data_ai", "Data & AI", [
+        "SQL", "Pandas", "NumPy", "PyTorch", "TensorFlow", "Scikit-Learn", "Spark",
+        "Hadoop", "Airflow", "LLM", "RAG", "NLP", "Computer Vision", "Statistics",
+        "Power BI", "Tableau",
+    ]),
+    ("web_cloud", "Web & cloud", [
+        "React", "Next.js", "Node.js", "Django", "Flask", "FastAPI", "Spring",
+        "GraphQL", "Tailwind", "AWS", "Azure", "GCP", "Docker", "Kubernetes",
+        "Terraform", "CI/CD",
+    ]),
+    ("design", "Design", [
+        "Figma", "UI/UX", "Adobe XD", "Photoshop", "Illustrator", "After Effects",
+        "Blender", "Prototyping", "Design systems", "User research", "Wireframing",
+    ]),
+    ("mechanical", "Mechanical & manufacturing", [
+        "SolidWorks", "AutoCAD", "CATIA", "Creo", "NX", "ANSYS", "Fusion 360",
+        "GD&T", "FEA", "CFD", "Thermodynamics", "CNC machining", "Six Sigma",
+        "Lean manufacturing", "Injection moulding", "Sheet metal design",
+    ]),
+    ("electrical", "Electrical & electronics", [
+        "Circuit design", "PCB design", "Altium", "KiCad", "VLSI", "Verilog",
+        "VHDL", "Embedded C", "RTOS", "Arduino", "Raspberry Pi", "PLC / SCADA",
+        "Power systems", "Signal processing", "RF design", "Motor control",
+    ]),
+    ("civil", "Civil & construction", [
+        "AutoCAD Civil 3D", "STAAD Pro", "ETABS", "Revit", "BIM", "Primavera",
+        "Surveying", "Quantity estimation", "Structural analysis",
+        "Geotechnical analysis", "Site supervision",
+    ]),
+    ("business", "Business & finance", [
+        "Financial modelling", "Valuation", "Advanced Excel", "Accounting",
+        "Audit", "Taxation", "Market research", "Business analysis", "Consulting",
+        "Product management", "Agile", "Jira", "Roadmapping", "SQL for analysis",
+    ]),
+    ("marketing", "Marketing & sales", [
+        "SEO", "SEM", "Google Ads", "Meta Ads", "Content writing", "Copywriting",
+        "Email marketing", "Social media", "Google Analytics", "CRM", "Salesforce",
+        "HubSpot", "Brand strategy",
+    ]),
+    ("law", "Law & compliance", [
+        "Legal research", "Contract drafting", "Due diligence", "Litigation support",
+        "Corporate law", "Intellectual property", "Regulatory compliance",
+        "Company secretarial", "Arbitration",
+    ]),
+    ("healthcare", "Healthcare & life sciences", [
+        "Clinical research", "Patient care", "Pharmacovigilance", "Regulatory affairs",
+        "GMP", "GCP", "Molecular biology", "Cell culture", "Bioinformatics",
+        "Medical coding", "Clinical trials", "Lab techniques",
+    ]),
+    ("media", "Media & creative", [
+        "Photography", "Videography", "Video editing", "Premiere Pro", "DaVinci Resolve",
+        "Illustration", "Animation", "Audio production", "Scriptwriting", "Journalism",
+    ]),
+    ("ways_of_working", "Ways of working", [
+        "Communication", "Project management", "Stakeholder management",
+        "Public speaking", "Problem solving", "Mentoring", "Technical writing",
+    ]),
+]
+
+# Which skill group to surface first for a given top-level category path. Anything not
+# named here falls back to showing every group, which is the old behaviour minus the
+# assumption that everyone writes code.
+SKILL_GROUP_FOR_CATEGORY = {
+    "engineering/software": "programming",
+    "engineering/data": "data_ai",
+    "engineering/hardware": "electrical",
+    "engineering/mechanical": "mechanical",
+    "engineering/civil": "civil",
+    "engineering/electrical": "electrical",
+    "design": "design",
+    "business": "business",
+    "finance": "business",
+    "marketing": "marketing",
+    "sales": "marketing",
+    "legal": "law",
+    "healthcare": "healthcare",
+    "media": "media",
+    "operations": "business",
+}
+
 # What `jobs.employment_type` may contain, and how to detect it. This lives here rather
 # than inside the tagger because the onboarding offers these as choices and the feed
 # filters on them: three copies of one vocabulary is how a chip ends up offering a value
