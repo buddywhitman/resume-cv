@@ -19,7 +19,11 @@
 <style>
 :root{
   --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
-  --pink:#FF4F81;--turq:#1DE9B6;--yellow:#FFD300;--muted:#544F47;
+  --turq:#1DE9B6;--muted:#544F47;
+  /* RETIRED: --pink (#FF4F81) and --yellow (#FFD300). Testers called them out by name
+     ("mustard and pink are not good", "we are only cool colours"). The palette is
+     violet, lime and turquoise on ink/cream; urgency is expressed by inverting ink and
+     cream rather than by reaching for a warm hue. Do not reintroduce them. */
   --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;
   --text:#14110F;--sh:4px 4px 0 var(--line);--sh-lg:6px 6px 0 var(--line);
   --bd:2.5px solid var(--line);--top-h:64px;
@@ -71,7 +75,7 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .btn.primary:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .btn.cream{background:var(--cream);color:var(--ink)}
 .btn.big{font-size:19px;padding:18px 32px;box-shadow:var(--sh-lg)}
-.btn.premium{background:linear-gradient(135deg,var(--violet) 0%,var(--pink) 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
+.btn.premium{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
 .btn.wide{width:100%;display:block}
 .btn.grow{flex:1}
 .btn .out{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;margin-left:5px}
@@ -128,7 +132,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .slot .bar .u{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;margin-left:10px}
 .slot .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:34px 26px;color:var(--ink);background-image:linear-gradient(rgba(20,17,15,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(20,17,15,.08) 2px,transparent 2px);background-size:34px 34px}
 .slot .drop.wide{aspect-ratio:16/9}
-.slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--yellow);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
+.slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
 .band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:14px 0;overflow:hidden}
 .band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
 .band span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px}
@@ -136,16 +140,15 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 section.q{border-bottom:var(--bd);padding:86px 0}
-.sec-yellow{background:var(--yellow);color:var(--ink)}
-.sec-pink{background:var(--pink);color:var(--ink)}
 .sec-turq{background:var(--turq);color:var(--ink)}
+.sec-lime{background:var(--lime);color:var(--ink)}
 .intro{text-align:center}
 .intro .copy{max-width:66ch;margin:32px auto 0}
 .q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 .trio .card:nth-child(1){background:var(--turq)}
-.trio .card:nth-child(2){background:var(--yellow)}
-.trio .card:nth-child(3){background:var(--pink)}
+.trio .card:nth-child(2){background:var(--turq)}
+.trio .card:nth-child(3){background:var(--lime)}
 .trio.plain .card{background:var(--surface)}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .counts>div{padding:24px 22px;border-right:2px solid var(--ink)}
@@ -340,12 +343,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .role{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
 .co{font-size:13.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
 .savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
-.savebtn[aria-pressed="true"]{background:var(--pink);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.savebtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
 .b{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
 .b.match{background:var(--violet);color:#FFF9EC}
-.b.soon{background:var(--yellow);color:var(--ink)}
+.b.soon{background:var(--turq);color:var(--ink)}
 .b.plain{background:var(--surface);color:var(--text)}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-width:0}
 .fact{font-size:12.5px;font-weight:700;padding:4px 9px;border:2px solid var(--line);background:var(--surface-2);color:var(--text)}
@@ -384,7 +387,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .pf{display:flex;justify-content:space-between;gap:12px;align-items:center;border:var(--bd);background:var(--surface);padding:13px;box-shadow:2px 2px 0 var(--line)}
 .coinbox{border:var(--bd);background:var(--violet);color:var(--cream);box-shadow:var(--sh-lg);padding:32px;text-align:center}
 .coins{display:flex;justify-content:center;align-items:center;margin-bottom:16px}
-.coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
+.coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--turq);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
 .coin:first-child{margin-left:0}
 .coin.c2{background:var(--lime)}
 .coin.c3{background:var(--turq)}
@@ -395,15 +398,15 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 @media (max-width:820px){.step3{grid-template-columns:1fr}}
 .stepcard{border:var(--bd);padding:18px;box-shadow:var(--sh);color:var(--ink)}
 .stepcard:nth-child(1){background:var(--turq)}
-.stepcard:nth-child(2){background:var(--yellow)}
-.stepcard:nth-child(3){background:var(--pink)}
+.stepcard:nth-child(2){background:var(--turq)}
+.stepcard:nth-child(3){background:var(--lime)}
 .fbform{border:var(--bd);background:var(--surface);padding:18px;box-shadow:var(--sh);margin-bottom:22px}
 .fbform textarea{width:100%;border:2px solid var(--line);background:var(--surface-2);padding:12px;min-height:92px;resize:vertical;font-weight:600}
 .idea{display:flex;gap:14px;border:var(--bd);background:var(--surface);padding:15px;box-shadow:var(--sh);margin-bottom:14px;align-items:flex-start}
 .votes{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:52px}
 .vbtn{width:44px;height:30px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;font-size:12px;font-weight:800}
 .vbtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
-.vbtn.down[aria-pressed="true"]{background:var(--pink)}
+.vbtn.down[aria-pressed="true"]{background:var(--lime)}
 .score{font-weight:700;font-size:15px}
 .tagline{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block}
 .premiumband{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;border:var(--bd);background:var(--surface);padding:22px;box-shadow:var(--sh-lg);margin-bottom:20px}
@@ -457,6 +460,14 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .casc-empty{padding:14px 12px;font-size:12.5px;color:var(--muted)}
 /* Chosen-so-far summary. Without it the only record of a selection three columns deep is
    a tick you have to scroll back to find. */
+/* Filter panel footer: the controls sit where the filtering happens, and the panel
+   reports its own state instead of leaving the reader to guess whether a chip took. */
+.filter-foot{margin-top:16px;padding-top:12px;border-top:2px solid var(--line);
+             display:flex;flex-direction:column;gap:9px}
+.filter-acts{display:flex;gap:8px}
+.filter-acts .btn{flex:1}
+.filter-state{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);
+              min-height:14px}
 .casc-picked{margin-top:14px;min-height:2px}
 .casc-picked-row{display:flex;flex-wrap:wrap;gap:6px}
 /* The chips used to sit with no heading, which read as a stray coloured box at the
@@ -593,7 +604,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     </div>
   </section>
 
-  <section class="q sec-yellow" id="boards">
+  <section class="q sec-turq" id="boards">
     <div class="wrap">
       <div class="intro">
         <div class="q-tag">Fair question</div>
@@ -653,7 +664,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     </div>
   </section>
 
-  <section class="q sec-turq" id="refer">
+  <section class="q sec-lime" id="refer">
     <div class="wrap">
       <div class="intro">
         <div class="q-tag">Still deciding?</div>
@@ -1624,7 +1635,17 @@ function renderFilters(){
 
   html += group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
     singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" }));
-  html += '<button class="btn wide" id="clearF" style="margin-top:16px">Clear all filters</button>';
+  // Filters already refetch themselves, debounced and silently, so the top-right Refresh
+  // was never actually required after changing one. But a tester reached for it every
+  // time and found it inconvenient, which says the panel gave no sign the change had
+  // registered. So: the controls live where the filtering happens, and the panel says
+  // when a refetch is in flight rather than leaving the list looking stale.
+  html += '<div class="filter-foot">' +
+    '<span class="filter-state" id="filterState" aria-live="polite"></span>' +
+    '<div class="filter-acts">' +
+      '<button class="btn sm" id="clearF">Clear all</button>' +
+      '<button class="btn sm" id="refreshFilters">Refresh</button>' +
+    '</div></div>';
 
   el.innerHTML = html;
   wireRanges(el, function(n, v){ state.f[n] = v; renderList(); });
@@ -2697,9 +2718,17 @@ var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" }
 var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds"];
 var SERVER_FILTER_FLAGS = ["auth"];
 var _filterTimer = null;
+// Says what the filter panel is doing, in the panel. Without this the refetch is silent
+// and a chip click looks like it did nothing until the numbers happen to change, which is
+// why a tester kept reaching for the Refresh button in the far corner.
+function setFilterState(msg){
+  var el = $("filterState");
+  if (el) el.textContent = msg || "";
+}
 function scheduleFilterRefetch(){
   // Debounced: picking three chips in a row should cost one query, not three.
   clearTimeout(_filterTimer);
+  setFilterState("Updating…");
   _filterTimer = setTimeout(function(){ fetchBackendJobs({ silent: true }); }, 250);
 }
 
@@ -2748,6 +2777,7 @@ function fetchBackendJobs(opts){
       state.refreshedAt = new Date();
       renderList();
       renderDetail();
+      setFilterState("Showing " + (state.totalCount || 0).toLocaleString() + " matching roles");
     })
     .then(function(){ if (seq === _fetchSeq) delete document.body.dataset.fetching; })
     .catch(function(err){
@@ -2807,7 +2837,28 @@ function fetchLiveLandingStats(){
     }).catch(function(){});
 }
 
-function go(s){
+// Screen <-> URL. Must stay in step with APP_SCREEN_PATHS in dashboard.py: a path the
+// client pushes that the server does not serve gives a 404 on reload, which is a worse
+// bug than the one this fixes.
+var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
+                     feedback: "/feedback", profile: "/profile" };
+function screenForPath(p){
+  p = (p || "/").replace(/\/+$/, "") || "/";
+  if (p === "/profile/edit") return "profile";
+  for (var k in SCREEN_PATHS) if (SCREEN_PATHS[k] === p) return k;
+  return "feed";
+}
+// `replace` is for the initial load and for popstate, where pushing would add an entry
+// for a navigation the user did not make — and, on Back, would trap them in a loop.
+function go(s, opts){
+  var histMode = (opts && opts.history) || "push";
+  var path = SCREEN_PATHS[s] || "/feed";
+  if (window.history && window.history.pushState && location.pathname !== path) {
+    try {
+      if (histMode === "push") window.history.pushState({ screen: s }, "", path);
+      else if (histMode === "replace") window.history.replaceState({ screen: s }, "", path);
+    } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
+  }
   state.screen = s;
   ["feed", "saved", "refer", "feedback", "profile"].forEach(function(x){
     var el = $("s-" + x);
@@ -2826,6 +2877,24 @@ function go(s){
   if (s === "profile") renderProfile();
   window.scrollTo(0, 0);
 }
+
+// Called wherever the shell is revealed, by any of the sign-in paths. Opens the screen
+// the URL asks for, so /profile loads on Profile rather than the feed, and marks the app
+// ready so popstate does not fire against a half-built shell. `replace`, not `push`: the
+// first entry is this page, not a navigation the user made.
+function enterApp(){
+  if (document.body.dataset.appReady === "1") return;
+  document.body.dataset.appReady = "1";
+  go(screenForPath(location.pathname), { history: "replace" });
+}
+
+// Back and Forward move between screens instead of leaving the site. Without this the
+// whole app was one history entry, so Back from any tab went wherever the user came from
+// — Google, for the tester who reported it.
+window.addEventListener("popstate", function(e){
+  var s = (e.state && e.state.screen) || screenForPath(location.pathname);
+  if (document.body.dataset.appReady === "1") go(s, { history: "none" });
+});
 
 /* ── Global Event Delegation ─────────────────────────── */
 document.addEventListener("click", function(e){
@@ -3048,6 +3117,7 @@ document.addEventListener("click", function(e){
       b.setAttribute("aria-expanded", filtersOpen);
       break;
     case "refreshBtn":
+    case "refreshFilters":
       fetchBackendJobs();
       toast("Refreshed live from all ATS sources.");
       break;
@@ -3194,7 +3264,7 @@ window.addEventListener('load', async function(){
   // reachable: those endpoints never checked a real session token to begin with.
   if (new URLSearchParams(location.search).get("e2e_bypass") === "1") {
     $("view-landing").style.display = "none";
-    $("view-app").style.display = "block";
+    $("view-app").style.display = "block"; enterApp();
     renderDetail();
     // Load the saved profile, exactly as the signed-in path does. Without this the bypass
     // browsed with an empty `state.profile`: the Profile page read "Not set" for every
@@ -3231,7 +3301,7 @@ window.addEventListener('load', async function(){
         state.user = Clerk.user;
         await registerDevice();
         $("view-landing").style.display = "none";
-        $("view-app").style.display = "block";
+        $("view-app").style.display = "block"; enterApp();
 
         // The header's Profile control shows the user's own avatar rather than a second
         // Clerk button beside our own tab — they were two controls for one idea. Clerk's
@@ -3298,7 +3368,7 @@ window.addEventListener('load', async function(){
                 $("orgKpiAts").innerHTML = kvList(data.ats_market_share, function(v){ return Number(v).toLocaleString() + " roles"; });
               });
           } else {
-            $("view-app").style.display = "block";
+            $("view-app").style.display = "block"; enterApp();
             $("view-org").style.display = "none";
           }
         });
@@ -3354,7 +3424,7 @@ window.addEventListener('load', async function(){
       // Show the app shell under the dev_admin identity rather than leaving the user
       // stuck on the landing page with jobs fetched into a view they can't see.
       $("view-landing").style.display = "none";
-      $("view-app").style.display = "block";
+      $("view-app").style.display = "block"; enterApp();
       renderFilters();
       renderDetail();
       fetchBackendJobs();
@@ -3362,7 +3432,7 @@ window.addEventListener('load', async function(){
   } catch (err) {
     console.error("Clerk load error:", err);
     $("view-landing").style.display = "none";
-    $("view-app").style.display = "block";
+    $("view-app").style.display = "block"; enterApp();
     renderFilters();
     fetchBackendJobs();
   }

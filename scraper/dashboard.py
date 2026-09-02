@@ -662,6 +662,14 @@ FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
 
+# Deep-linkable screens of the app shell. Each is served the same single-page document,
+# which reads the path on load and opens that screen. Keep in step with SCREEN_PATHS in
+# dashboard_template.html — a path here that the client does not know opens the feed, and
+# a path the client pushes that is missing here 404s on reload, which is worse.
+APP_SCREEN_PATHS = frozenset({
+    "/feed", "/saved", "/referrals", "/feedback", "/profile", "/profile/edit",
+})
+
 
 # ---------------------------------------------------------------------------
 # ACCOUNT MERGING
@@ -1799,7 +1807,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Main Unified UI (Landing Page + Onboarding + App)
-        if path == "/":
+        # The app shell is one document with five screens, but each screen needs a real
+        # URL: without one the browser has a single history entry, so Back leaves the site
+        # entirely (a tester landed on Google from the Profile tab) and no screen can be
+        # linked, bookmarked or reloaded in place. The client pushes these paths and the
+        # server answers all of them with the same shell, which then opens the right
+        # screen — the standard history-API arrangement, and the only server-side part of
+        # it is not 404ing on a deep link.
+        if path == "/" or path in APP_SCREEN_PATHS:
             self.send_html(get_dashboard_html())
             return
 
