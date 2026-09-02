@@ -518,6 +518,22 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   visually overlaid the job list on mobile. Fixed by moving all three `.shell`/`.filters`/`.detail`
   `@media` overrides to *after* their base rules (see the comment block above them in the CSS). If you add a
   new responsive override for an existing base rule, it must go after that base rule in the file, not before.
+- **Specificity is the other half of that, and it has now bitten the same element twice.** `.btn.wide` is
+  (0,2,0); a bare `.filters-toggle-btn` is (0,1,0). Source order never enters into it and **media queries add
+  no specificity**, so `.filters-toggle-btn{display:none}` lost at *every* width and the mobile-only Filters
+  control rendered as a full-width bar across the desktop layout for as long as it has existed. The identical
+  trap had already been found on the same element for `width` and is documented in a comment a few lines
+  away — the `display` rule was just missed. Any rule targeting a `.btn`-classed element must carry the same
+  classes the `.btn` rule does (`.btn.wide.filters-toggle-btn{...}`), and both the hidden and shown halves
+  must be written at matching weight so one cannot drift. `tests/test_feed_counts_and_age.py` pins both.
+- **In dark mode the offset shadow has to be far quieter than its light-mode twin.** It was cream at `.85`
+  alpha behind ~44 shadowed elements, on a theme whose borders are *also* cream, so every card carried a
+  bright outline and a bright block behind it. A light mark on a dark ground advances much harder than a dark
+  mark on a light one, so the same geometry that reads as depth in light mode reads as glare — which is what
+  "even night mode is very overstimulating" was describing. Same offsets, `.22` alpha.
+- **The company avatar tile palette (`COMPANY_COLORS`) is deliberately not restricted to the brand palette.**
+  Those colours are employer identity, not product chrome; the "mustard and pink" complaint was about the
+  product's own surfaces, and `--pink`/`--yellow` are retired from those (see the token block).
 - Mobile/tablet nav is a real hamburger menu now (`#navHamburger` toggles `#tabs.open`, ≤900px — widened from
   700px because `.tabs`'s own `flex-wrap` let tab buttons wrap onto a second line at tablet widths while
   `.nav` kept a fixed height, spilling the wrapped row out below the header border), and the filters sidebar
@@ -545,7 +561,62 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   dashboard.py vs `fetch(` in the template) is cheap to re-run.
 - User-facing counts must come from `/api/stats/live`, not be hardcoded. "92,000+ open positions" sat in three
   places in the template while the index held ~42k; the `.live-jobcount` spans are populated from the real
-  `total_jobs` now. Same principle as the fabricated per-job metadata that was already removed.
+  `total_jobs` now. Same principle as the fabricated per-job metadata that was already removed. **The daily
+  rate and the target count were hardcoded too** and are now `.live-dailycount` / `.live-targetcount`, driven
+  from `scraped_24h` / `total_targets`. The rate claim is the one a visitor can least verify and we can least
+  defend, so it comes from the endpoint or it does not get made.
+- **`jobs.posted_at` is TEXT, not a timestamp, and holds four different formats** — ISO date, ISO datetime
+  (sometimes with an offset), epoch seconds, and epoch **milliseconds**. `dashboard.parse_posted_at` takes all
+  four and returns `None` for anything else, including a date in the future, which is a parsing artefact
+  rather than a fact. 98% of rows carry a usable value, which is why this is worth doing properly.
+- **The age badge is on the employer's clock, `checked_mins` is on ours, and the card must never blur them.**
+  `mins` used to be `scraped_at` unconditionally, so "7d ago" meant "we crawled this a week ago". That one
+  substitution produced three separate complaints: a meaningless badge, "0 fresh matches" above a full feed
+  (freshness was `mins <= 240` against a scrape clock), and two rows of the same role showing different ages
+  because different scrape batches caught them. `posted_known` travels with the row so the badge can say
+  POSTED or SEEN; a fallback presented as a posting date is the same class of error as fabricated metadata.
+  Freshness has exactly one definition (`isFresh`, 24h) shared by the badge and the header count.
+- **`total_count` is a `COUNT(*)`, never `len(scored_rows)`.** The scored list is capped by `LIMIT 1500`, so
+  reporting its length made every broad filter say exactly "1500 jobs" next to city chips counting the whole
+  index and reading 12,669. Neither figure was wrong; they answered different questions under one label.
+  `build_scored_jobs` returns a `ScoredJobs` list subclass carrying `match_total` and `window_saturated` so
+  no caller had to change and the UI can say "ranking the newest 1,500 of 12,669" rather than implying it
+  weighed them all.
+- **A refusal must never render as an absence, and a no-op must never render as a success.** Two paid
+  features were reported as broken and neither was: `/api/job/<id>/referral-contacts` answers 402 with
+  `upgrade_required` and carries no `referral_data`, so the client fell through to "No referral contacts
+  found for this role" — for the exact capability the upgrade sheet sells on the same screen. And the
+  Telegram test returned `True` with no bot token configured, so the UI said "test sent" and nothing was.
+  Check the paywall branch *before* the empty branch, and keep "not configured" distinct from "failed".
+- **`TELEGRAM_BOT_TOKEN` has to be in `deployment/docker-compose.yml`'s environment block.** It was not, so
+  the token was always empty inside the container however the host `.env` was written — the feature had never
+  worked in any deployment. Same allowlist trap as POSTHOG_KEY and SENTRY_DSN.
+- **Each app screen has a real URL** (`/feed`, `/saved`, `/referrals`, `/feedback`, `/profile`), pushed by
+  `go()` and served by `APP_SCREEN_PATHS` in `dashboard.py`. Three parts have to hold together and each fails
+  differently: no pushState and Back leaves the site; no server route and a reload 404s (worse than the
+  original bug, because it breaks a URL we invited the user to keep); no path read on load and every deep
+  link opens the feed. `popstate` must use `replace`, not `push`, or Back traps the user in a loop.
+  `tests/test_routing_e2e.py` runs its plain-HTTP and browser checks against separate server processes on
+  purpose — sharing one made the HTTP checks hang after Chromium had driven the same process.
+- **Work authorisation is the one onboarding answer that seeds a feed filter.** Everything else the wizard
+  collects is a preference and only affects ranking — copying preferences into hard filters is what once hid
+  roles people were eligible for over a single mis-tagged field. Authorisation is a legal fact the user
+  stated explicitly, and leaving the chip on "Anywhere" showed a tester roles in a country he had no way to
+  work in. It stays visible, one click from "Anywhere", defaults only when a country was named, and
+  "Where I can work" keeps remote and unspecified-location roles.
+- **When it is not known whether someone has onboarded, ask.** A failed `/api/user/profile` lookup used to
+  render the feed and stop, silently skipping the wizard — and right after sign-up is exactly when that
+  lookup is most likely to fail. Showing the wizard twice costs a click on Skip; skipping it leaves a user
+  with no profile and an unranked feed.
+- **Skills come from `taxonomy.SKILL_GROUPS`, not from arrays in the template.** They were four hardcoded
+  software lists, so a mechanical engineer was offered twelve programming languages and nothing that
+  described them. 13 disciplines, 167 skills, with the groups matching the user's chosen categories opened
+  first via `SKILL_GROUP_FOR_CATEGORY`. Keep the labels in step with `suitability_scorer.SKILL_DICTIONARY` —
+  a skill offered here that the scorer cannot match contributes nothing to a score.
+- **A `Cascade` shows the children of every selected parent, not just the open one.** `this.open` is a single
+  path, so picking Design and then Engineering left Design's specialities unreachable without navigating
+  back — a tester reported exactly that. The narrow-down block below the columns is grouped per parent, and
+  the chosen-so-far chips carry a heading, without which they read as a stray coloured box.
 - Two routes exist in `dashboard.py` whose business logic already lived, fully written and imported, in
   `security_engine.py` but were never wired to an HTTP path: `GET /api/pricing/ppp` (→
   `verify_ppp_eligibility`) and `GET /api/admin/users` / `POST /api/admin/manage-user` (→
