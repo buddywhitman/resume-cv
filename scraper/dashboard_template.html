@@ -30,8 +30,17 @@
 }
 :root[data-theme="dark"]{
   --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
-  --text:#FFF9EC;--muted:#BDB4A6;--sh:4px 4px 0 rgba(255,249,236,.85);
-  --sh-lg:6px 6px 0 rgba(255,249,236,.85);--bd:2.5px solid var(--line);
+  --text:#FFF9EC;--muted:#BDB4A6;
+  /* The offset shadow was near-opaque cream (alpha .85) on an ink ground, behind every
+     one of ~44 shadowed elements — and the borders are already cream in this theme, so
+     each card carried a bright outline *and* a bright block behind it. That is what
+     "even night mode is very overstimulating" describes. In light mode the shadow is ink
+     on cream and reads as depth; the dark equivalent has to be much quieter to say the
+     same thing, because a light mark on a dark ground advances far harder than the
+     reverse. Same geometry, a quarter of the shout. */
+  --sh:4px 4px 0 rgba(255,249,236,.22);
+  --sh-lg:6px 6px 0 rgba(255,249,236,.22);
+  --bd:2.5px solid var(--line);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -241,7 +250,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
-.filters-toggle-btn{display:none}
+/* Both selectors must carry .btn.wide, for the same reason the width rule further down
+   already documents: `.btn.wide{display:block}` is specificity (0,2,0) and a bare
+   `.filters-toggle-btn` is (0,1,0), so `display:none` lost at every width and this
+   mobile-only control was showing as a full-width bar across the desktop layout too.
+   Media queries add no specificity, so getting this wrong is invisible until you look
+   at a wide screen. */
+.btn.wide.filters-toggle-btn{display:none}
 /* 700px used to be the hamburger cutoff, but .tabs's own flex-wrap let the 5 tab
    buttons wrap onto a second line at tablet widths (700-900px) while .nav kept a
    fixed height — the wrapped row spilled out below the header's bottom border.
@@ -1199,6 +1214,10 @@ var state = {
   screen: "feed",
   loading: true,
   paid: false,
+  // Whether this account has been through the wizard. Defaults to false so that if the
+  // profile lookup fails we ask rather than assume — skipping onboarding for someone who
+  // never did it is the expensive mistake, showing it twice is not.
+  onboarded: false,
   seen: 0,
   sel: null,
   q: "",
@@ -2657,6 +2676,7 @@ function finishOnboard(){
       go("profile");
       return;
     }
+    state.onboarded = true;
     track("onboarding_completed", {
       stage: p.stage, education: p.education, categories: (p.categories || []).length,
       countries: (p.location_countries || []).length, cities: (p.cities || []).length,
@@ -3386,7 +3406,8 @@ window.addEventListener('load', async function(){
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
-            identify(clerkId, { plan: state.planTier, onboarded: !!prof.onboarding_completed });
+            state.onboarded = !!prof.onboarding_completed;
+            identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
             state.coins = prof.coins || 0;
             state.joined = prof.friends_joined || 0;
             state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));
@@ -3410,6 +3431,20 @@ window.addEventListener('load', async function(){
             }
           })
           .catch(function(){
+            // This used to render the feed and stop, which silently skipped onboarding
+            // for anyone whose profile lookup failed — right after sign-up being exactly
+            // when it is most likely to (the token is newly minted and the user row may
+            // be seconds old). A tester reported precisely that: "onboarding didn't
+            // happen initially, I had to go to profile to update all my filters".
+            //
+            // The two mistakes are not symmetric. Showing the wizard to someone who has
+            // already done it costs them one click on Skip; skipping it for someone who
+            // has not leaves them with no profile, an unranked feed, and no idea the
+            // setup existed. So when we do not know, ask.
+            if (!state.onboarded) {
+              $("obWrap").classList.add("on");
+              renderOnboard();
+            }
             renderFilters();
             fetchBackendJobs();
           });

@@ -202,5 +202,55 @@ class TestTemplateReadsBothClocks(unittest.TestCase):
         self.assertIn("live-targetcount", self.tpl)
 
 
+class TestResponsiveSpecificity(unittest.TestCase):
+    """A `display` rule for a mobile-only control has to outrank `.btn.wide`.
+
+    `.btn.wide{display:block}` is specificity (0,2,0). A bare `.filters-toggle-btn` is
+    (0,1,0), so its `display:none` lost at every width and the mobile Filters button
+    rendered as a full-width bar across the desktop layout. Media queries add no
+    specificity, so nothing about the media block saves it — and the same trap had
+    already been found and fixed once in this file for `width`, on the same element.
+    """
+
+    def setUp(self):
+        self.tpl = template_src()
+
+    def test_the_base_hidden_rule_outranks_btn_wide(self):
+        self.assertIn(".btn.wide.filters-toggle-btn{display:none}", self.tpl)
+        self.assertNotIn("\n.filters-toggle-btn{display:none}", self.tpl)
+
+    def test_the_shown_rule_carries_the_same_weight(self):
+        """The rule that reveals it below the breakpoint has always been written
+        correctly; keep both halves matched so one cannot drift."""
+        self.assertIn(".btn.wide.filters-toggle-btn{display:block", self.tpl)
+
+    def test_dark_shadow_is_not_a_near_opaque_light_block(self):
+        """A light mark on a dark ground advances much harder than the reverse. At .85
+        alpha, behind every shadowed element, that is what read as "night mode is very
+        overstimulating"."""
+        i = self.tpl.index(':root[data-theme="dark"]')
+        block = self.tpl[i:i + 900]
+        self.assertNotIn("rgba(255,249,236,.85)", block)
+        self.assertIn("rgba(255,249,236,.22)", block)
+
+
+class TestOnboardingIsAskedWhenUnknown(unittest.TestCase):
+    def test_a_failed_profile_lookup_still_offers_onboarding(self):
+        """The two mistakes are not symmetric: showing the wizard twice costs a click,
+        skipping it leaves a user with no profile and an unranked feed. A tester hit the
+        skip, right after sign-up, which is when the lookup is most likely to fail."""
+        tpl = template_src()
+        i = tpl.index("            renderFilters();\n            fetchBackendJobs();\n          });")
+        # Walk back to the catch that precedes it and confirm it opens onboarding.
+        catch = tpl.rindex(".catch(function(){", 0, i)
+        self.assertIn("if (!state.onboarded)", tpl[catch:i])
+
+    def test_the_flag_is_maintained_from_both_sources(self):
+        tpl = template_src()
+        self.assertIn("state.onboarded = !!prof.onboarding_completed;", tpl)
+        self.assertIn("state.onboarded = true;", tpl)
+        self.assertIn("onboarded: false,", tpl)
+
+
 if __name__ == "__main__":
     unittest.main()
