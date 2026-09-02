@@ -64,6 +64,13 @@ _ID_SUFFIXES = (
     "india", "us", "usa", "uk", "emea", "apac", "global", "careers", "career",
     "jobs", "corp", "inc", "group", "technologies", "technology", "tech", "labs",
     "software", "systems", "solutions", "external", "ext",
+    # Corporate forms and the one-word product qualifier a company drops from its
+    # own board slug: Harvey AI registers as `harvey`, Evolution AB as `evolution`.
+    # These are here so the trimming loop below can reach those boards *by rule*,
+    # rather than by falling back to "just try the first word", which is what
+    # actually found them before and cost four wrong employers to do it.
+    "ai", "ab", "ag", "sa", "nv", "bv", "plc", "ltd", "limited", "llc", "gmbh",
+    "holdings", "international",
 )
 
 
@@ -78,8 +85,19 @@ def slug_candidates(name: str):
         trimmed.pop()
         out.append("-".join(trimmed))
         out.append("".join(trimmed))
-    if parts:
-        out.append(parts[0])
+    # NOT the bare first word. `parts[0]` used to be offered unconditionally, which
+    # is a different claim from everything else in this list: every other candidate
+    # says "the same name, spelled another way", while the first word alone says
+    # "some company whose name starts like this". On a shared ATS host the slug is
+    # the *only* identity evidence there is, so that claim gets accepted by any
+    # employer who got there first, and the roles are filed under our name:
+    #     us-bancorp  -> greenhouse `us`     -> itel International
+    #     galaxy_eye  -> greenhouse `galaxy` -> Galaxy Digital, Boston
+    #     fi-money    -> lever `fi`          -> a New York company
+    #     knight-swift-> smartrecruiters `knight` -> Knight Gayles, healthcare staffing
+    # All four were live, populated boards, so a content check passes them happily —
+    # the same trap as `felxport` -> Flexport. The suffix loop above already reaches
+    # every legitimate shortening by rule; this line only added the illegitimate ones.
     # A single run-together id ("temporaltechnologies") hides the same suffix.
     for suf in _ID_SUFFIXES:
         if base.endswith(suf) and len(base) > len(suf) + 2:

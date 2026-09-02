@@ -2308,11 +2308,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.asianpaints.com/careers",
-  "scrape_url": "https://www.asianpaints.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "india"
+  "scrape_url": "https://careers.asianpaints.com/search/",
+  "scrape_method": "successfactors_api",
+  "market": "india",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "asm-international",
@@ -4375,11 +4376,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "workday",
   "careers_url": "https://www.bridgestone.com/careers",
-  "scrape_url": "https://www.bridgestone.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "singapore_apac"
+  "scrape_url": "https://bridgestone.wd5.myworkdayjobs.com/wday/cxs/bridgestone/External/jobs",
+  "scrape_method": "workday_api",
+  "region": "singapore_apac",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "bridgewater",
@@ -5089,11 +5091,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.carlsberg.com/careers",
-  "scrape_url": "https://www.carlsberg.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "nordics"
+  "scrape_url": "https://careers.carlsberg.com/search/",
+  "scrape_method": "successfactors_api",
+  "region": "nordics",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "carlyle",
@@ -5849,11 +5852,12 @@
   "track": [
    "hardware"
   ],
-  "ats": "phenom",
+  "ats": "ashby",
   "careers_url": "https://careers.circle.com/us/en/search-results",
-  "scrape_url": "https://careers.circle.com/widgets",
-  "scrape_method": "phenom_api",
-  "ref_num": "CIICIRUS"
+  "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/circle",
+  "scrape_method": "ashby_api",
+  "ref_num": "CIICIRUS",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "cirrus",
@@ -6093,23 +6097,26 @@
    "systems",
    "infra"
   ],
-  "ats": "greenhouse",
+  "ats": "ashby",
   "careers_url": "https://clickhouse.com/company/careers",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/clickhouse/jobs?content=true",
-  "scrape_method": "greenhouse_api",
+  "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/clickhouse",
+  "scrape_method": "ashby_api",
   "greenhouse_id": "clickhouse",
   "india_offices": [],
-  "notes": "C++ storage engine, remote-first. Contribute to repo first. Core DB team."
+  "notes": "C++ storage engine, remote-first. Contribute to repo first. Core DB team.",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "clickhouse-greenhouse",
   "name": "ClickHouse",
-  "scrape_method": "greenhouse_api",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/clickhouse/jobs?content=true",
+  "scrape_method": "ashby_api",
+  "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/clickhouse",
   "careers_url": "https://boards-api.greenhouse.io/v1/boards/clickhouse/jobs?content=true",
   "tier": 3,
   "track": "general",
-  "discovered_from": "ingested_job_urls"
+  "discovered_from": "ingested_job_urls",
+  "ats": "ashby",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "clifford-chance",
@@ -9551,11 +9558,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "smartrecruiters",
   "careers_url": "https://www.evolutionab.com/careers",
-  "scrape_url": "https://www.evolutionab.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "nordics"
+  "scrape_url": "https://api.smartrecruiters.com/v1/companies/evolution/postings",
+  "scrape_method": "smartrecruiters_api",
+  "region": "nordics",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "evonik",
@@ -11705,11 +11713,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "ashby",
   "careers_url": "https://www.harvey-ai.com/careers",
-  "scrape_url": "https://www.harvey-ai.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
+  "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/harvey",
+  "scrape_method": "ashby_api",
+  "category": "series_b_plus_and_global_mnc",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "hashicorp",
@@ -11942,11 +11951,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.hero-motocorp.com/careers",
-  "scrape_url": "https://www.hero-motocorp.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "india"
+  "scrape_url": "https://jobs.heromotocorp.com/search/",
+  "scrape_method": "successfactors_api",
+  "market": "india",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "hershey",
@@ -15774,11 +15784,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.lupin.com/careers",
-  "scrape_url": "https://www.lupin.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "india_pharma_manufacturing"
+  "scrape_url": "https://careers.lupin.com/search/",
+  "scrape_method": "successfactors_api",
+  "region": "india_pharma_manufacturing",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "luxoft",
@@ -18079,11 +18090,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.neste.com/careers",
-  "scrape_url": "https://www.neste.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "nordics"
+  "scrape_url": "https://jobs.neste.com/search/",
+  "scrape_method": "successfactors_api",
+  "region": "nordics",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "nestle",
@@ -19182,11 +19194,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.omv.com/careers",
-  "scrape_url": "https://www.omv.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "germany_austria"
+  "scrape_url": "https://careers.omv.com/search/",
+  "scrape_method": "successfactors_api",
+  "region": "germany_austria",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "on-semiconductor",
@@ -21438,11 +21451,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "workday",
   "careers_url": "https://www.razer.com/careers",
-  "scrape_url": "https://www.razer.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "sg"
+  "scrape_url": "https://razer.wd3.myworkdayjobs.com/wday/cxs/razer/careers/jobs",
+  "scrape_method": "workday_api",
+  "market": "sg",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "razorpay",
@@ -21670,11 +21684,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "workday",
   "careers_url": "https://www.regeneron.com/careers",
-  "scrape_url": "https://www.regeneron.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "us"
+  "scrape_url": "https://regeneron.wd1.myworkdayjobs.com/wday/cxs/regeneron/careers/jobs",
+  "scrape_method": "workday_api",
+  "market": "us",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "regeneron-pharmaceuticals",
@@ -22715,11 +22730,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.ryanair.com/careers",
-  "scrape_url": "https://www.ryanair.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "uk_ireland"
+  "scrape_url": "https://jobs.ryanair.com/search/",
+  "scrape_method": "successfactors_api",
+  "region": "uk_ireland",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "ryder",
@@ -25303,11 +25319,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "successfactors",
   "careers_url": "https://www.tataconsumer.com/careers",
-  "scrape_url": "https://www.tataconsumer.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "india"
+  "scrape_url": "https://careers.tataconsumer.com/search/",
+  "scrape_method": "successfactors_api",
+  "market": "india",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "tata-consumer-products",
@@ -25669,12 +25686,14 @@
  {
   "id": "temporaltechnologies",
   "name": "Temporal.io",
-  "scrape_method": "greenhouse_api",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/temporaltechnologies/jobs?content=true",
+  "scrape_method": "ashby_api",
+  "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/temporal",
   "careers_url": "https://boards-api.greenhouse.io/v1/boards/temporaltechnologies/jobs?content=true",
   "tier": 3,
   "track": "general",
-  "discovered_from": "ingested_job_urls"
+  "discovered_from": "ingested_job_urls",
+  "ats": "ashby",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "tencent",
@@ -27614,11 +27633,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "greenhouse",
   "careers_url": "https://www.vardaspace.com/careers",
-  "scrape_url": "https://www.vardaspace.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
+  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vardaspace/jobs?content=true",
+  "scrape_method": "greenhouse_api",
+  "category": "series_b_plus_and_global_mnc",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "varian-medical",
@@ -28686,11 +28706,12 @@
   "track": [
    "software"
   ],
-  "ats": "custom",
+  "ats": "workday",
   "careers_url": "https://www.williamscompanies.com/careers",
-  "scrape_url": "https://www.williamscompanies.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_industrial_energy_logistics"
+  "scrape_url": "https://williams.wd5.myworkdayjobs.com/wday/cxs/williams/External/jobs",
+  "scrape_method": "workday_api",
+  "region": "us_industrial_energy_logistics",
+  "repaired_from": "verify_targets:migrated(hand-verified)"
  },
  {
   "id": "williams-sonoma",

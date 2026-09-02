@@ -257,6 +257,23 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   for a company stem matches unrelated organisations that share a short name — `drdo.se`, `dor.se`, `cpp.se`,
   `dehaat.cn`, `dribble.co.in` all "verified" by title match. Same class as the `felxport` -> Flexport and
   `splunk` -> Cisco traps: a live, populated, wrong-company board is the worst failure mode here.
+- **Never probe the bare first word of a target id as an ATS slug** (`probe_employer_boards.slug_candidates`).
+  Every other candidate that function emits says "the same name, spelled another way"; the first word alone
+  says "some company whose name *starts* like this", which on a shared ATS host is a claim any employer who
+  registered that slug first will happily satisfy. One `verify_targets --apply` run mis-resolved four
+  employers this way, all to live boards with real jobs on them, so no content check would have caught any
+  of them: `us-bancorp` -> greenhouse `us` (itel International), `galaxy_eye` -> `galaxy` (Galaxy Digital,
+  Boston), `fi-money` -> lever `fi` (a New York company, not the Bengaluru neobank), `knight-swift` ->
+  smartrecruiters `knight` (Knight Gayles, healthcare staffing). The suffix-trimming loop above it is the
+  correct mechanism and reaches every legitimate shortening *by rule* — a trailing token is droppable only
+  when it is a corporate form or a geography (`ai`, `ab`, `technologies`, `india`), never when it is the
+  distinctive half of the name (`swift`, `bancorp`, `eye`, `money`). `tests/test_probe_slug_candidates.py`
+  pins both directions. Note `stems_match` does **not** help here: it is containment both ways, so it passes
+  `knight` ⊂ `knight-swift` exactly as it passes the `abb` ⊂ `abb-india` it exists to accept.
+- **A migration found on a shared ATS host is weaker evidence than one on the employer's own domain.** A
+  SuccessFactors board at `careers.asianpaints.com` or a Workday tenant at `bridgestone.wd5...` proves
+  identity by the hostname itself; a Greenhouse/Lever/Ashby/SmartRecruiters slug proves nothing on its own.
+  When `verify_targets --apply` reports migrations, the shared-host ones are worth opening before trusting.
 - Scrapers disagree on how they signal failure — some return `None`, some log a warning and return `[]`. The
   Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
   (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
