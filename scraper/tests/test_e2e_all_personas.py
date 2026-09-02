@@ -44,12 +44,26 @@ class TestE2EAllUserPersonas(unittest.TestCase):
         self.assertIn("jobs", res)
         self.assertGreater(res["total_count"], 0)
 
-        # 2. Check Launch Week PPP Pricing
+        # 2. Purchasing-power pricing, and the direction it fails in.
+        #
+        # This used to assert the low band unconditionally, from a time when
+        # /api/pricing/ppp read `country` straight off the query string — so anyone
+        # could ask for Indian pricing by typing ?country=IN. The band is now derived
+        # server-side from Cloudflare's CF-IPCountry, which our own edge adds after the
+        # connection and a client therefore cannot set.
+        #
+        # There is no such header in a test (or in any direct request), so what is being
+        # asserted here is the safe default: an origin we cannot verify gets the HIGH
+        # band. A test demanding the discount without evidence of eligibility would be
+        # pinning the hole shut against us.
         ppp_req = urllib.request.urlopen(f"{BASE_URL}/api/pricing/ppp")
         ppp_res = json.loads(ppp_req.read().decode())
-        self.assertTrue(ppp_res["eligible_for_ppp"])
-        self.assertEqual(ppp_res["pro_monthly"], 199)
-        self.assertEqual(ppp_res["ultimate_monthly"], 699)
+        self.assertFalse(ppp_res["eligible_for_ppp"],
+                         "an unverifiable origin must not receive the discounted band")
+        self.assertEqual(ppp_res["country"], "")
+        self.assertIsNotNone(ppp_res["pro_monthly"])
+        self.assertIsNotNone(ppp_res["ultimate_monthly"])
+        self.assertGreater(ppp_res["ultimate_monthly"], ppp_res["pro_monthly"])
 
     def test_persona_2_pro_ultimate_candidate_user(self):
         """User Story 2: Upgraded candidate using Resume Matcher, Referral Dorks, & Settings."""
