@@ -67,8 +67,13 @@ async def test_full_ui_e2e():
                 assert "on" in (await page.locator(f"#{screen_id}").get_attribute("class") or ""), f"{tab} tab did not activate its screen"
                 print(f"  [OK] Tab '{tab}' -> #{screen_id} active.")
 
-            # 4. Job detail pane
-            await first_card.locator('[data-detail]').click()
+            # 4. Job detail pane.
+            # Click the card, which is the desktop interaction: above 1300px the detail
+            # pane is a permanently visible side column that follows the selected card,
+            # and the card's "Details" button is hidden there precisely because it only
+            # repeated this. The button survives below 1300px, where the pane sits under
+            # the list and needs scrolling to.
+            await first_card.click()
             await page.wait_for_timeout(200)
             detail = page.locator("#detail")
             detail_text = await detail.inner_text()

@@ -77,7 +77,19 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .btn .out{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;margin-left:5px}
 
 /* ── Common Header Nav ───────────────────────────────── */
-header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-bottom:var(--bd)}
+header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-bottom:var(--bd);
+  transition:transform .24s cubic-bezier(.2,.9,.3,1)}
+/* The header plus the live strip eat ~98px of a 360px-tall phone viewport before a single
+   job is visible, and a tester said so ("top banner is too big on mobile, should go away
+   when you scroll off"). It retracts on the way down and comes straight back on the way
+   up, so it costs nothing while reading and is never hunted for. Only below the tablet
+   breakpoint: on a desktop there is height to spare and a moving header is just motion. */
+@media (max-width:900px){
+  header.site-header.tucked{transform:translateY(-100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  header.site-header{transition:none}
+}
 .nav{display:flex;align-items:center;gap:20px;height:var(--top-h);padding:0 24px}
 .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:center;gap:3px;letter-spacing:-.04em}
 .logo .emp-box{background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);padding:0 6px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);display:inline-block;margin-right:4px;line-height:1.1;font-size:26px}
@@ -212,6 +224,10 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    base .filters rule and silently lost every cascade.) */
 @media (min-width:1301px){.shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}}
 @media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
+/* Above that width the detail pane is a permanently visible side column, so the card's
+   "Details" button repeats what clicking the card already does. It stays below 1300px,
+   where the pane sits under the list and the button is what scrolls you to it. */
+@media (min-width:1301px){.card-details{display:none}}
 /* minmax(0,1fr), not 1fr: a grid item's min-width defaults to auto (= min-content), so a
    plain 1fr column silently grows to whatever the widest card content demands instead of
    capping at the viewport. Measured at a 360px viewport: the column rendered 491px wide
@@ -1719,7 +1735,9 @@ function card(j){
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span></div>' +
     '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
     '<div class="actions">' +
-      '<button class="btn grow" data-detail="' + j.id + '">Details</button>' +
+      // Hidden on wide screens: there the detail pane is a side column that already
+      // updates when the card is clicked, so this button did nothing the card did not.
+      '<button class="btn grow card-details" data-detail="' + j.id + '">Details</button>' +
       '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button>' +
     '</div></article>';
 }
@@ -1897,6 +1915,19 @@ function renderReferralContacts(jobId){
     .then(function(d){
       var box2 = $("refBox");
       if (!box2) return;   // user navigated away while it loaded
+      // A paywall is not an empty result. The endpoint answers 402 with
+      // `upgrade_required` for anyone below Ultimate, and that response carries no
+      // referral_data — so this fell through to "No referral contacts found for this
+      // role", which is both untrue and unactionable. A tester read it as the feature
+      // being broken, and it is the version of broken that costs a sale: the upgrade
+      // sheet sells this exact capability.
+      if (d && d.upgrade_required) {
+        box2.innerHTML = '<div class="pf" style="display:block">' +
+          '<div class="v" style="font-size:15px">Referral contacts are an Ultimate feature.</div>' +
+          '<p class="sub" style="margin:6px 0 10px"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
+          '<button class="btn primary" data-pay="1">See plans</button></div>';
+        return;
+      }
       var data = d && d.referral_data;
       if (!data || !data.contacts || !data.contacts.length) {
         box2.innerHTML = '<div class="sub">No referral contacts found for this role.</div>';
@@ -1978,8 +2009,18 @@ function saveTelegram(sendTest){
     state.profile.telegram = { chat_id: chat, enabled: true };
     // Report the delivery result honestly: a chat ID that silently doesn't work is worse
     // than none, because the user stops checking for alerts that were never sent.
-    if (sendTest) st.textContent = d.test_sent ? "Test message sent — check Telegram." :
-      "Saved, but the test message could not be delivered. Double-check the chat ID.";
+    // Three outcomes, not two. "not_configured" means this server has no bot token, so
+    // nothing was sent and the chat ID is not the problem — telling the user to
+    // "double-check the chat ID" there sends them to debug something that is fine.
+    if (sendTest) {
+      if (d.delivery === "not_configured") {
+        st.textContent = "Saved — but alerts are not switched on for this server yet, so no test was sent. Nothing wrong with your chat ID.";
+      } else if (d.delivery === "sent") {
+        st.textContent = "Test message sent — check Telegram.";
+      } else {
+        st.textContent = "Saved, but the test message could not be delivered. Double-check the chat ID.";
+      }
+    }
     else st.textContent = "Saved. Alerts will go to this chat.";
   }).catch(function(){ if (st) st.textContent = "Could not save Telegram settings."; });
 }
@@ -2523,6 +2564,21 @@ function obNext(){
   finishOnboard();
 }
 
+// Work authorisation is the one profile answer that becomes a filter by default, and the
+// distinction matters: everything else the onboarding collects is a *preference* and only
+// affects ranking (copying preferences into hard filters is what once hid roles people
+// were eligible for over a single mis-tagged field). Authorisation is not a preference —
+// it is a fact about which jobs the person can legally accept, which they stated
+// explicitly. Left on "Anywhere", the feed showed a tester roles in Israel he had no way
+// to take and had never asked to see.
+//
+// It stays a visible chip, switchable to "Anywhere" in one click, and it is only defaulted
+// when they actually told us somewhere they can work. "Where I can work" also keeps remote
+// and unspecified-location roles, so this narrows noise rather than coverage.
+function defaultAuthMode(){
+  var countries = authCountries();
+  return countries.length ? "national" : "all";
+}
 function finishOnboard(){
   var p = state.profile;
   var wasEditing = !!state.ob.editOnly;
@@ -2532,6 +2588,10 @@ function finishOnboard(){
   // filters used to silently hide roles a user was genuinely eligible for just
   // because one axis (e.g. city) didn't exactly match. Leave state.f untouched;
   // filtering stays opt-in via the filter panel.
+  //
+  // The single exception is work authorisation — a legal fact, not a taste — and only
+  // when they named a country. See defaultAuthMode().
+  if (!wasEditing) state.f.auth = defaultAuthMode();
   $("obWrap").classList.remove("on");
 
   var clerkId = state.user ? state.user.id : "dev_admin";
@@ -2811,6 +2871,15 @@ document.addEventListener("click", function(e){
     state.sel = +b.dataset.detail;
     if (state.screen !== "feed") go("feed");
     renderList(); renderDetail();
+    // Below 1300px the detail pane is a full-width block *under* the list rather than a
+    // side column, so selecting a job appears to do nothing until you scroll. Take the
+    // reader there. On a wide screen the pane is already in view and this button is
+    // hidden entirely — it duplicated the card click, which is what a tester meant by
+    // "some buttons are redundant before and after you click the details".
+    if (window.matchMedia("(max-width:1300px)").matches) {
+      var pane = document.querySelector(".detail");
+      if (pane && pane.scrollIntoView) pane.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     return;
   }
   if (b.dataset.apply) return doApply(+b.dataset.apply);
@@ -3065,6 +3134,28 @@ if (band) {
 }
 
 /* ── Clerk Authentication State Sync ─────────────────── */
+// Retract the header on the way down, restore it on the way up. The 6px deadband stops
+// trackpad and momentum jitter flapping it open and shut, and the 120px floor keeps it
+// present at the top of the page where it is the only navigation on a phone. The CSS
+// applies the transform only below 900px, so this is inert on a desktop.
+(function(){
+  var hdr = document.querySelector("header.site-header");
+  if (!hdr) return;
+  var lastY = 0, ticking = false;
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var dy = y - lastY;
+    if (Math.abs(dy) > 6) {
+      hdr.classList.toggle("tucked", dy > 0 && y > 120);
+      lastY = y;
+    }
+    ticking = false;
+  }
+  window.addEventListener("scroll", function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+})();
+
 window.addEventListener('load', async function(){
   fetchLiveLandingStats();
 

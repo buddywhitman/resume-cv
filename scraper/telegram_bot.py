@@ -37,11 +37,30 @@ async def send_telegram_message(bot_token: str, chat_id: str, text: str) -> bool
         return False
 
 
-async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[str] = None) -> bool:
-    """Send OpenClaw-style test notification to user."""
+async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[str] = None):
+    """Send the "alerts are connected" message. True sent, False failed, **None** means
+    this server has no bot token and nothing was sent.
+
+    None is not the same as False and both matter. Without a token this used to fall back
+    to a `MOCK_TOKEN` branch that logged the message and **returned True**, so the UI told
+    the user their test had been sent and then nothing ever arrived — the exact failure the
+    caller's own comment says this function exists to prevent ("a chat ID that silently
+    doesn't work is worse than none, because the user stops checking"). A tester reported
+    it as "telegram bot testing isn't working", and it had never worked in any deployment:
+    TELEGRAM_BOT_TOKEN was absent from the compose allowlist, so the token was always
+    empty and every test took the mock path.
+
+    Reporting success for a no-op is the one outcome not allowed here.
+    """
     token = custom_bot_token if custom_bot_token else SYSTEM_TELEGRAM_BOT_TOKEN
     if not token:
-        token = "MOCK_TOKEN" # Fallback log mode if token not set
+        log.warning(
+            "Telegram test requested but TELEGRAM_BOT_TOKEN is not set — nothing was "
+            "sent. Set it in the deployment .env AND add it to the environment block in "
+            "deployment/docker-compose.yml, which is an allowlist: a variable not named "
+            "there never reaches the container."
+        )
+        return None
 
     msg = (
         "⚡ <b>CareerAlerts PRO - Telegram Alert Connected!</b>\n\n"
@@ -51,10 +70,6 @@ async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[s
         "• <b>Location Focus</b>: Configured in UI\n"
         "• <b>Domain Tracks</b>: Configured in UI"
     )
-
-    if token == "MOCK_TOKEN":
-        log.info(f"[Mock Telegram Alert] Chat ID: {chat_id} | Message:\n{msg}")
-        return True
 
     return await send_telegram_message(token, chat_id, msg)
 

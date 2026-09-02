@@ -2785,17 +2785,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
 
                 test_sent = None
+                delivery = "not_attempted"
                 if send_test and chat_id:
                     # Confirming delivery here is the whole point — a chat ID that silently
                     # doesn't work is worse than none, because the user stops checking.
+                    # Three outcomes, not two: sent, failed, or "this server has no bot
+                    # token so nothing was even attempted". That last one used to report
+                    # itself as success.
                     import asyncio as _asyncio
                     from telegram_bot import send_user_test_notification
                     try:
                         test_sent = _asyncio.run(send_user_test_notification(chat_id))
+                        if test_sent is None:
+                            delivery = "not_configured"
+                        else:
+                            delivery = "sent" if test_sent else "failed"
                     except Exception as te:
                         log.warning(f"Telegram test send failed for {clerk_id}: {te}")
                         test_sent = False
-                self.send_json({"success": True, "enabled": enabled, "test_sent": test_sent})
+                        delivery = "failed"
+                self.send_json({"success": True, "enabled": enabled,
+                                "test_sent": bool(test_sent), "delivery": delivery})
             except Exception as e:
                 log.error(f"Error in /api/user/telegram: {e}")
                 self.send_json({"error": str(e)}, 500)
