@@ -990,6 +990,22 @@ def _live_city_options() -> dict[str, list[dict]]:
     return out
 
 
+# Any spelling of a city -> every spelling of it. CITY_ALIASES is keyed on the canonical
+# name ("bengaluru" -> [bengaluru, bangalore, bangaluru]), so a forward lookup only works
+# when the caller already happens to say "Bengaluru". Ask for "Bangalore" — which is what
+# the onboarding stores, and what most people type — and the lookup missed, leaving a bare
+# `%bangalore%` that matches none of the rows spelled "Bengaluru". On the live index that
+# is ~3,050 rows silently invisible to anyone filtering on the city they actually live in.
+#
+# Built once at import: every variant becomes a key pointing at the whole group.
+_CITY_VARIANTS = {}
+for _canonical, _variants in CITY_SYNONYMS.items():
+    _group = sorted({str(_canonical).lower(), *(str(v).lower() for v in _variants)})
+    for _v in _group:
+        _CITY_VARIANTS.setdefault(_v, set()).update(_group)
+_CITY_VARIANTS = {k: sorted(v) for k, v in _CITY_VARIANTS.items()}
+
+
 def city_like_patterns(cities) -> list[str]:
     """ILIKE patterns covering every spelling of the requested cities."""
     pats = []
@@ -997,7 +1013,7 @@ def city_like_patterns(cities) -> list[str]:
         key = str(c).strip().lower()
         if not key:
             continue
-        for variant in CITY_SYNONYMS.get(key, [key]):
+        for variant in _CITY_VARIANTS.get(key, [key]):
             pats.append(f"%{variant}%")
     return sorted(set(pats))
 

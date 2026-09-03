@@ -234,6 +234,40 @@ class TestResponsiveSpecificity(unittest.TestCase):
         self.assertIn("rgba(255,249,236,.22)", block)
 
 
+class TestCityAliasesResolveBothWays(unittest.TestCase):
+    """Asking for a city by any of its names must find rows spelled with any other.
+
+    `CITY_ALIASES` is keyed on the canonical name — "bengaluru" -> [bengaluru, bangalore,
+    bangaluru] — and the lookup used to be forward-only. So a request for "Bangalore",
+    which is what the onboarding stores and what most people type, missed the map
+    entirely and searched a bare `%bangalore%`, matching none of the rows spelled
+    "Bengaluru". On the live index that is roughly 3,050 rows invisible to someone
+    filtering on the city they live in, and the failure is silent: a shorter list looks
+    like a quiet job market, not like a bug.
+    """
+
+    def setUp(self):
+        import dashboard
+        self.pats = dashboard.city_like_patterns
+
+    def test_lookup_is_symmetric(self):
+        for a, b in (("Bangalore", "Bengaluru"), ("Bombay", "Mumbai"),
+                     ("Gurgaon", "Gurugram")):
+            self.assertEqual(self.pats([a]), self.pats([b]),
+                             f"{a} and {b} must search the same spellings")
+
+    def test_a_variant_reaches_the_canonical_spelling(self):
+        self.assertIn("%bengaluru%", self.pats(["Bangalore"]))
+        self.assertIn("%mumbai%", self.pats(["Bombay"]))
+
+    def test_an_unknown_city_still_searches_for_itself(self):
+        """No alias group is not an error — most cities have one spelling."""
+        self.assertEqual(self.pats(["Reykjavik"]), ["%reykjavik%"])
+
+    def test_case_and_padding_are_ignored(self):
+        self.assertEqual(self.pats(["  BANGALORE "]), self.pats(["bangalore"]))
+
+
 class TestOnboardingIsAskedWhenUnknown(unittest.TestCase):
     def test_a_failed_profile_lookup_still_offers_onboarding(self):
         """The two mistakes are not symmetric: showing the wizard twice costs a click,

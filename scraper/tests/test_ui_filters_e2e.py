@@ -167,8 +167,13 @@ async def test_ui_filter_combinations():
             # 5. Sorting changes order, never membership.
             for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
                 await page.locator(f'button[data-sort="{sort_key}"]').click()
-                await page.wait_for_timeout(200)
-                n = await card_count(page)
+                # `wait_for_stable_count`, not a flat 200ms: the refetch debounce is
+                # 250ms, so a fixed wait shorter than it can read the count while the
+                # previous action's request is still in flight and see it change under
+                # the assertion. Caught as an intermittent "sorting changed membership"
+                # failure that passed on a re-run — which is the shape of a test bug,
+                # not a product one.
+                n = await wait_for_stable_count(page)
                 print(f"  [OK] Sort by {label}: {n} jobs displayed.")
                 assert n == baseline, "Sorting must not change which jobs are shown, only their order"
 
