@@ -913,22 +913,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
           <button class="btn" id="pfReset">Redo onboarding</button></div>
       </div>
 
-      <!-- Telegram alert delivery. The columns, telegram_bot.py and the "instant Telegram
-           alerts" line in the upgrade sheet all pre-dated any way to actually set this. -->
-      <div class="pf" style="display:block;margin-top:16px">
-        <span class="k">Telegram alerts</span>
-        <p class="sub" style="margin:6px 0 10px">
-          <span class="s">Message <b>@userinfobot</b> on Telegram to get your chat ID, paste it here, and new matches reach you the moment they are indexed.</span>
-        </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="tgChat" type="text" inputmode="numeric" placeholder="Telegram chat ID"
-                 aria-label="Telegram chat ID"
-                 style="flex:1;min-width:180px;border:var(--bd);background:var(--surface);padding:9px 12px;font-weight:600">
-          <button class="btn" id="tgSave">Save</button>
-          <button class="btn" id="tgTest">Send test</button>
-        </div>
-        <div class="sub" id="tgStatus" style="margin-top:8px"></div>
-      </div>
+      <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
+           A raw input asks the same question every visit — what is your ID — with no way
+           to see whether alerts are actually on, or to turn them off without erasing the
+           ID and having to hunt it down again next time. This renders connected/
+           disconnected state explicitly, and a disable toggle that keeps the chat ID on
+           file. See renderTelegramPanel(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
     </div>
   </div>
 </div>
@@ -993,9 +984,48 @@ var IDEAS = [];
 // Until it arrives the onboarding shows a loading state rather than a wrong tree.
 var TAX = {
   categories: [], regions: [], visa_labels: {}, education: [], fields_of_study: [],
-  employment_types: [], work_arrangements: [], seniority: [], org_types: [], cities: {}
+  employment_types: [], work_arrangements: [], seniority: [], org_types: [], cities: {},
+  skill_areas: [], skill_area_for_category: {}
 };
 var TAX_READY = false;
+
+// {step: {option_key: clicks}} from /api/onboarding/popularity. Empty until it loads,
+// which is a valid, common state (cold start, offline) and must render as "leave the
+// order alone", never as an error.
+var ONBOARD_POPULARITY = {};
+
+// Stable-sorts `items` by how often each one has been picked at this onboarding step,
+// most-picked first. `items` may be plain strings or objects; `keyFn` gets the popularity
+// lookup key for one (defaults to the item itself). Ties — including the all-zero,
+// nothing-clicked-yet case that is true for every step until real users start choosing —
+// keep the original order, because Array.prototype.sort is stable and every original
+// count defaults to the same 0. That is what makes a cold-start table safe to sort by:
+// it changes nothing until it has an actual opinion.
+function sortByPopularity(items, step, keyFn){
+  var counts = ONBOARD_POPULARITY[step] || {};
+  var get = keyFn || function(x){ return x; };
+  return items.map(function(item, i){ return { item: item, i: i }; })
+    .sort(function(a, b){
+      var d = (counts[get(b.item)] || 0) - (counts[get(a.item)] || 0);
+      return d !== 0 ? d : a.i - b.i;
+    })
+    .map(function(x){ return x.item; });
+}
+// Fire-and-forget: records that `option` was picked at onboarding `step`. Never awaited,
+// never allowed to affect the UI — a dropped click costs one count in a popularity
+// ranking, not a broken flow. Gated on the wizard actually being open, not merely on
+// `state.ob` existing (it is always a plain object, on or off) — filter-panel clicks
+// share the same event delegation and must never be counted as onboarding answers.
+function trackOnboardingClick(step, option){
+  var wrap = $("obWrap");
+  if (!wrap || !wrap.classList.contains("on")) return;
+  try {
+    fetch("/api/onboarding/click", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ step: step, option: option })
+    }).catch(function(){});
+  } catch (e) { /* fetch itself can throw in exotic environments; never let it propagate */ }
+}
 // Server-derived pricing band. The client never chooses this — see dodo_payments.py.
 var PRICING = null;
 
@@ -1010,8 +1040,15 @@ function Cascade(mountId, opts){
   this.selected = opts.selected;          // array, mutated in place
   this.onChange = opts.onChange || function(){};
   this.headings = opts.headings || [];
-  this.open = [];                          // keys of the opened node at each level
+  // Keys of the opened node at each level. Seeded from opts.initialOpen when given (the
+  // skills cascade uses this to land on the area matching the user's chosen categories,
+  // so it opens somewhere relevant instead of always on the alphabetically-first area).
+  this.open = (opts.initialOpen || []).slice();
   this.labelFor = opts.labelFor || function(k){ return k; };
+  // Popularity-tracking step name (e.g. "categories", "workauth"). A cascade node's key
+  // is already a full path ("engineering/software"), unique across the whole tree, so
+  // one step name per Cascade instance is enough — no per-level namespacing needed.
+  this.popStep = opts.popStep || mountId;
 }
 Cascade.prototype.nodesAt = function(level){
   if (level === 0) return this.roots;
@@ -1043,6 +1080,9 @@ Cascade.prototype.render = function(){
   for (var lvl = 0; lvl <= this.open.length; lvl++) {
     var nodes = this.nodesAt(lvl);
     if (!nodes || !nodes.length) break;
+    // Most-picked first at every level, not just the top one — a tester should find the
+    // popular specialities under a parent just as easily as the popular parents.
+    nodes = sortByPopularity(nodes, this.popStep, function(n){ return n.key; });
     var head = this.headings[lvl] || (lvl === 0 ? "Pick one or more" : "More specific");
     html += '<div class="casc-col" data-level="' + lvl + '">' +
             '<div class="casc-head">' + esc(head) + '</div>' +
@@ -1072,10 +1112,11 @@ Cascade.prototype.render = function(){
   var narrow = this.selected.map(function(k){
     var hit = self.findNode(k);
     if (!hit || !(hit.node.children || []).length) return "";
+    var kids = sortByPopularity(hit.node.children, self.popStep, function(n){ return n.key; });
     return '<div class="casc-narrow"><div class="casc-narrow-h">Narrow down ' +
       esc(hit.node.label) + ' <em>— optional, ' + esc(hit.node.label) +
       ' on its own already counts</em></div><div class="opts">' +
-      hit.node.children.map(function(c){
+      kids.map(function(c){
         var on = self.selected.indexOf(c.key) > -1;
         return '<button class="opt sm" data-cascpick="' + esc(self.mount) +
           '" data-key="' + esc(c.key) + '" aria-pressed="' + on + '">' + esc(c.label) + '</button>';
@@ -1116,7 +1157,8 @@ Cascade.prototype.click = function(level, key){
   // Toggle selection, unless this node exists only to navigate through.
   if (!node.nav) {
     var at = this.selected.indexOf(key);
-    if (at > -1) this.selected.splice(at, 1); else this.selected.push(key);
+    if (at > -1) this.selected.splice(at, 1);
+    else { this.selected.push(key); trackOnboardingClick(this.popStep, key); }
   }
   // ...and open its children, whichever way the toggle went. Selecting a parent means
   // "all of this", and the natural next thing is to look inside and narrow it.
@@ -1140,7 +1182,8 @@ Cascade.prototype.drop = function(key){
 // a speciality out of the narrow-down block.
 Cascade.prototype.toggle = function(key){
   var at = this.selected.indexOf(key);
-  if (at > -1) this.selected.splice(at, 1); else this.selected.push(key);
+  if (at > -1) this.selected.splice(at, 1);
+  else { this.selected.push(key); trackOnboardingClick(this.popStep, key); }
   this.render();
   this.onChange(this.selected);
 };
@@ -1218,6 +1261,9 @@ var state = {
   // profile lookup fails we ask rather than assume — skipping onboarding for someone who
   // never did it is the expensive mistake, showing it twice is not.
   onboarded: false,
+  // UI-only: is the Telegram panel showing the chat-ID input rather than the connected
+  // status view. Reset to false every time Profile opens.
+  tgEditing: false,
   seen: 0,
   sel: null,
   q: "",
@@ -2034,35 +2080,108 @@ window.editProfileStep = function(stepKey) {
   renderOnboard();
 };
 
-function saveTelegram(sendTest){
-  var el = $("tgChat"), st = $("tgStatus");
-  var chat = (el && el.value || "").trim();
-  if (!chat) { if (st) st.textContent = "Enter your Telegram chat ID first."; return; }
-  if (st) st.textContent = sendTest ? "Sending test message…" : "Saving…";
-  authFetch("/api/user/telegram", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ clerk_id: (state.user ? state.user.id : "dev_admin"), chat_id: chat, enabled: true, send_test: !!sendTest })
+// "Manage alerts" rather than a bare chat-ID field that asks the same question every
+// visit. Renders one of two views: connected (status + toggle + test + change/
+// disconnect) or editing (the chat-ID input — shown automatically the first time, or on
+// request via "Change chat ID"). `state.tgEditing` is UI-only scratch state, reset
+// whenever Profile is (re)opened.
+function renderTelegramPanel(){
+  var box = $("tgPanel");
+  if (!box) return;
+  var tg = state.profile.telegram || { chat_id: "", enabled: false };
+  var connected = !!tg.chat_id;
+  var editing = !!state.tgEditing || !connected;
+
+  var html = '<span class="k">Manage alerts</span>';
+  if (connected && !editing) {
+    html += '<p class="sub" style="margin:6px 0 10px">' +
+      '<span class="s">Connected to Telegram chat <b>' + esc(tg.chat_id) + '</b>.</span> ' +
+      '<span class="s">' + (tg.enabled
+        ? "New matches reach you the moment they're indexed."
+        : "Alerts are currently switched off.") + '</span></p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<button class="btn' + (tg.enabled ? '' : ' primary') + '" id="tgToggle" aria-pressed="' + tg.enabled + '">' +
+          (tg.enabled ? "Turn off alerts" : "Turn on alerts") + '</button>' +
+        '<button class="btn" id="tgTest">Send test</button>' +
+        '<button class="btn" id="tgEdit">Change chat ID</button>' +
+        '<button class="btn" id="tgDisconnect">Disconnect</button>' +
+      '</div>';
+  } else {
+    html += '<p class="sub" style="margin:6px 0 10px">' +
+      '<span class="s">Message <b>@userinfobot</b> on Telegram to get your chat ID, ' +
+      'then open our bot and press <b>Start</b> — Telegram only lets a bot message ' +
+      'someone who has started it first. Paste the ID below.</span></p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+        '<input id="tgChat" type="text" inputmode="numeric" placeholder="Telegram chat ID" ' +
+        'aria-label="Telegram chat ID" value="' + esc(tg.chat_id || "") + '" ' +
+        'style="flex:1;min-width:180px;border:var(--bd);background:var(--surface);padding:9px 12px;font-weight:600">' +
+        '<button class="btn primary" id="tgSave">' + (connected ? "Save new ID" : "Connect") + '</button>' +
+        (connected ? '<button class="btn" id="tgCancelEdit">Cancel</button>' : '') +
+      '</div>';
+  }
+  html += '<div class="sub" id="tgStatus" style="margin-top:8px"></div>';
+  box.innerHTML = html;
+}
+
+// One request function for every alert action — connect a new ID, toggle on/off,
+// disconnect, and test-send — so the "three outcomes, not two" delivery reporting
+// (sent / failed / not_configured, the last being "this server has no bot token, so the
+// chat ID you entered is not the problem") lives in exactly one place rather than
+// drifting across four separate handlers.
+function telegramAction(payload, opts){
+  var st = $("tgStatus");
+  if (st) st.textContent = (opts && opts.pending) || "Saving…";
+  return authFetch("/api/user/telegram", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ clerk_id: (state.user ? state.user.id : "dev_admin") }, payload))
   }).then(function(r){ return r.json(); }).then(function(d){
-    if (!st) return;
-    if (d.error) { st.textContent = d.error; return; }
-    state.profile.telegram = { chat_id: chat, enabled: true };
-    // Report the delivery result honestly: a chat ID that silently doesn't work is worse
-    // than none, because the user stops checking for alerts that were never sent.
-    // Three outcomes, not two. "not_configured" means this server has no bot token, so
-    // nothing was sent and the chat ID is not the problem — telling the user to
-    // "double-check the chat ID" there sends them to debug something that is fine.
-    if (sendTest) {
-      if (d.delivery === "not_configured") {
-        st.textContent = "Saved — but alerts are not switched on for this server yet, so no test was sent. Nothing wrong with your chat ID.";
-      } else if (d.delivery === "sent") {
-        st.textContent = "Test message sent — check Telegram.";
-      } else {
-        st.textContent = "Saved, but the test message could not be delivered. Double-check the chat ID.";
-      }
-    }
-    else st.textContent = "Saved. Alerts will go to this chat.";
-  }).catch(function(){ if (st) st.textContent = "Could not save Telegram settings."; });
+    if (d.error) { if (st) st.textContent = d.error; return d; }
+    state.profile.telegram = { chat_id: d.chat_id || "", enabled: !!d.enabled };
+    state.tgEditing = false;
+    renderTelegramPanel();
+    var st2 = $("tgStatus");
+    if (st2 && opts && opts.done) st2.textContent = opts.done(d);
+    return d;
+  }).catch(function(){ if (st) st.textContent = "Could not reach the server."; });
+}
+function saveTelegram(sendTest){
+  var chat = ($("tgChat") && $("tgChat").value || "").trim();
+  if (!chat) { var st = $("tgStatus"); if (st) st.textContent = "Enter your Telegram chat ID first."; return; }
+  telegramAction({ chat_id: chat, enabled: true, send_test: !!sendTest }, {
+    pending: sendTest ? "Connecting and sending a test…" : "Connecting…",
+    done: function(d){ return deliveryMessage(d, "Connected. Alerts will go to this chat."); }
+  });
+}
+function testTelegram(){
+  telegramAction({ send_test: true }, {
+    pending: "Sending test message…",
+    done: function(d){ return deliveryMessage(d, ""); }
+  });
+}
+function toggleTelegram(){
+  var next = !(state.profile.telegram && state.profile.telegram.enabled);
+  telegramAction({ enabled: next }, {
+    pending: next ? "Turning alerts on…" : "Turning alerts off…",
+    done: function(){ return next ? "Alerts are on." : "Alerts are off. Your chat ID is still saved."; }
+  });
+}
+function disconnectTelegram(){
+  telegramAction({ disconnect: true }, {
+    pending: "Disconnecting…",
+    done: function(){ return "Disconnected. Enter a chat ID any time to reconnect."; }
+  });
+  state.tgEditing = true;
+}
+// Delivery result -> the one line shown for it. "not_configured" means this server has
+// no bot token, so nothing was sent and the chat ID the user just typed is not the
+// problem — telling them to double-check it would send them to debug the wrong thing.
+function deliveryMessage(d, defaultMsg){
+  if (d.delivery === "not_configured") {
+    return "Saved — but alerts aren't switched on for this server yet, so no test was sent. Nothing wrong with your chat ID.";
+  }
+  if (d.delivery === "sent") return "Test message sent — check Telegram.";
+  if (d.delivery === "failed") return "Could not deliver the test message. Double-check the chat ID, and that you've pressed Start on our bot.";
+  return defaultMsg;
 }
 
 function monthName(m){ return (m >= 1 && m <= 12) ? MONTHS[m - 1] : ""; }
@@ -2146,10 +2265,10 @@ function renderProfile(){
            '<div class="v" style="font-size:15px;line-height:1.35">' + esc(r[2]) + '</div></div>' +
            edit + '</div>';
   }).join("");
-  var tgEl = $("tgChat");
-  if (tgEl && !tgEl.value && state.profile.telegram && state.profile.telegram.chat_id) {
-    tgEl.value = state.profile.telegram.chat_id;
-  }
+  // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
+  // deliberate action rather than a state that leaks in from a previous visit.
+  state.tgEditing = false;
+  renderTelegramPanel();
   $("planLabel").textContent = state.paid ? "Active" : "Free preview";
   [$("pfUpgrade"), $("pfUpgradeBanner")].forEach(function(btn){
     if (!btn) return;
@@ -2255,25 +2374,22 @@ function newGradRelevant(){
   var m = monthsToGraduation();
   return m === null || (m <= 14 && m >= -14);
 }
-// Which skill groups to open first, from what the user said they want to do. Their
-// chosen category paths are matched longest-prefix-first against the taxonomy's map, so
-// "engineering/mechanical/design" finds the mechanical group. Nothing matching means we
-// show every group — the honest fallback, and never worse than the old always-software.
-function relevantSkillGroups(){
-  var map = TAX.skill_group_for_category || {};
+// Which skill area's branch to open first in the skills cascade, from the category paths
+// the user already picked. Longest-prefix-first against the taxonomy's map, so
+// "engineering/core_eng/mechanical" matches the mechanical entry before the bare
+// "engineering" one. Returns the first category's match, or null — nothing pre-opened is
+// the honest fallback for a category with no obvious skill area, never worse than the old
+// always-programming default.
+function skillAreaForCategories(cats){
+  var map = TAX.skill_area_for_category || {};
   var keys = Object.keys(map).sort(function(a, b){ return b.length - a.length; });
-  var out = [];
-  (state.profile.categories || []).forEach(function(path){
+  for (var c = 0; c < (cats || []).length; c++) {
+    var path = cats[c];
     for (var i = 0; i < keys.length; i++) {
-      if (path === keys[i] || path.indexOf(keys[i] + "/") === 0) {
-        if (out.indexOf(map[keys[i]]) === -1) out.push(map[keys[i]]);
-        break;
-      }
+      if (path === keys[i] || path.indexOf(keys[i] + "/") === 0) return map[keys[i]];
     }
-  });
-  // Ways of working applies to everyone, so it rides along once anything else matched.
-  if (out.length && out.indexOf("ways_of_working") === -1) out.push("ways_of_working");
-  return out;
+  }
+  return null;
 }
 function otherChips(key){
   return (state.profile.other[key] || []).map(function(v){
@@ -2289,11 +2405,12 @@ function renderOnboard(){
   }
   var body = "";
   if (k === "stage") {
+    var stageOpts = sortByPopularity([
+      ["in_college", '<button class="path" data-stage="in_college" aria-pressed="' + (p.stage === "in_college") + '"><div class="t">I am in college</div><div class="d">Internships, new-grad programmes and university hiring. We will ask when you graduate, not how many years you have worked.</div></button>'],
+      ["professional", '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional") + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>']
+    ], "stage", function(o){ return o[0]; });
     body = head("Where are you right now?", "We index every company career page. This decides which questions are worth asking you — and which roles can even be yours.") +
-      '<div class="pathpick">' +
-        '<button class="path" data-stage="in_college" aria-pressed="' + (p.stage === "in_college") + '"><div class="t">I am in college</div><div class="d">Internships, new-grad programmes and university hiring. We will ask when you graduate, not how many years you have worked.</div></button>' +
-        '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional") + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>' +
-      '</div>';
+      '<div class="pathpick">' + stageOpts.map(function(o){ return o[1]; }).join("") + '</div>';
   }
   if (k === "education") {
     var eduList = (TAX.education && TAX.education.length) ? TAX.education
@@ -2312,13 +2429,13 @@ function renderOnboard(){
                          : "What is your highest education, and in what?",
                 "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
       '<div class="block"><div class="opts">' +
-      eduList.map(function(o){
+      sortByPopularity(eduList, "education", function(o){ return o[0]; }).map(function(o){
         return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join("") + '</div>' +
       (p.education ?
         '<div class="block" style="margin-top:12px"><span class="k">Where are you with it?</span><div class="opts">' +
-        [["pursuing", studying ? "Currently pursuing" : "Currently pursuing"],
-         ["completed", "Already completed"]].map(function(o){
+        sortByPopularity([["pursuing", studying ? "Currently pursuing" : "Currently pursuing"],
+         ["completed", "Already completed"]], "education_status", function(o){ return o[0]; }).map(function(o){
           var on = (p.education_status || (studying ? "pursuing" : "completed")) === o[0];
           return '<button class="opt" data-pick="education_status" data-val="' + o[0] + '" aria-pressed="' + on + '">' + esc(o[1]) + '</button>';
         }).join("") + '</div>' +
@@ -2371,12 +2488,13 @@ function renderOnboard(){
   }
   if (k === "leadership") {
     var defTrack = p.leadership_track || ((p.exp[1] || 0) >= 5 ? "manager" : "ic");
+    var leadOpts = sortByPopularity([
+      ["ic", '<button class="path" data-pick="leadership_track" data-val="ic" aria-pressed="' + (defTrack === "ic") + '"><div class="t">Individual contributor</div><div class="d">Senior, Staff, Principal, Architect. Hands on the work.</div></button>'],
+      ["manager", '<button class="path" data-pick="leadership_track" data-val="manager" aria-pressed="' + (defTrack === "manager") + '"><div class="t">People manager</div><div class="d">Engineering Manager, Director, VP. Responsible for a team.</div></button>']
+    ], "leadership_track", function(o){ return o[0]; });
     body = head("Do you want to build, or to lead?",
                 "A Staff Engineer and an Engineering Manager sit at the same level and are completely different jobs. We only apply this where the posting actually says which it is.") +
-      '<div class="pathpick">' +
-        '<button class="path" data-pick="leadership_track" data-val="ic" aria-pressed="' + (defTrack === "ic") + '"><div class="t">Individual contributor</div><div class="d">Senior, Staff, Principal, Architect. Hands on the work.</div></button>' +
-        '<button class="path" data-pick="leadership_track" data-val="manager" aria-pressed="' + (defTrack === "manager") + '"><div class="t">People manager</div><div class="d">Engineering Manager, Director, VP. Responsible for a team.</div></button>' +
-      '</div>';
+      '<div class="pathpick">' + leadOpts.map(function(o){ return o[1]; }).join("") + '</div>';
   }
   if (k === "categories") {
     body = head("What kind of work do you want?",
@@ -2406,49 +2524,31 @@ function renderOnboard(){
     body = head("What kind of engagement?",
                 "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
       '<div class="block"><div class="opts">' +
-      emp.map(function(t){
+      sortByPopularity(emp, "employment_types", function(t){ return t[0]; }).map(function(t){
         var on = p.employment_types.indexOf(t[0]) > -1;
         return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
       }).join("") + '</div></div>' +
       '<div class="block"><span class="k">How you work</span><div class="opts">' +
-      (TAX.work_arrangements || []).map(function(w){
+      sortByPopularity(TAX.work_arrangements || [], "modes", function(w){ return w[1]; }).map(function(w){
         var on = p.modes.indexOf(w[1]) > -1;
         return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
       }).join("") + '</div></div>';
   }
   if (k === "skills") {
-    // Skills come from the taxonomy, which covers every discipline the index classifies.
-    // They used to be four arrays hardcoded here, all of them software — so a mechanical
-    // engineer was shown twelve programming languages and nothing that described them.
-    // The groups matching their chosen field open first; the rest are one click away.
-    var groups = TAX.skill_groups || [];
-    var relevant = relevantSkillGroups();
-    function chipRow(title, arr) {
-      return '<div style="margin-bottom:14px"><span class="k" style="display:block;margin-bottom:6px">' + esc(title) + '</span><div class="opts">' +
-      arr.map(function(o){ return '<button class="opt" data-multi="skills" data-val="' + esc(o) + '" aria-pressed="' + (p.skills.indexOf(o) > -1) + '">' + esc(o) + '</button>'; }).join("") +
-      '</div></div>';
-    }
-    var primary = groups.filter(function(g){ return relevant.indexOf(g[0]) > -1; });
-    var rest = groups.filter(function(g){ return relevant.indexOf(g[0]) === -1; });
-    // A skill the user already picked keeps its group open, or editing the step would
-    // hide their own answer behind "show everything".
-    rest.forEach(function(g){
-      if (g[2].some(function(s){ return p.skills.indexOf(s) > -1; })) { primary.push(g); }
-    });
-    rest = rest.filter(function(g){ return primary.indexOf(g) === -1; });
-
+    // Skills are a two-level cascade — Area, then Skill — the same drill-down component
+    // as categories/work-authorisation/location, rather than a wall of chip rows. That
+    // wall was 13 areas of flat headings; a mechanical engineer had to scroll past
+    // twelve headings that weren't theirs to find one that was, and there was nowhere
+    // for HR, teaching, government, the trades or hospitality to live inside it at all.
+    // 25 areas and ~380 skills now, opening on the area that matches whatever the
+    // Categories step already told us, via SKILL_AREA_FOR_CATEGORY.
     body = head("What are your core skills?",
-                "Pick as many as you like. We use these to work out your match score for every role.") +
-      '<div class="block">' +
-      (primary.length ? primary.map(function(g){ return chipRow(g[1], g[2]); }).join("")
-                      : groups.map(function(g){ return chipRow(g[1], g[2]); }).join("")) +
-      (primary.length && rest.length
-        ? '<button class="btn sm" id="skillsMore" aria-expanded="' + (!!state.ob.skillsAll) + '">' +
-          (state.ob.skillsAll ? "Show fewer" : "Show all " + groups.length + " areas") + '</button>' +
-          (state.ob.skillsAll ? '<div style="margin-top:14px">' +
-            rest.map(function(g){ return chipRow(g[1], g[2]); }).join("") + '</div>' : '')
-        : '') +
-      '<div class="opts" style="margin-top:10px">' + otherChips("skills") + '</div></div>';
+                "Pick as many as you like, from any area — not just the one that opens first. We use these to work out your match score for every role.") +
+      (TAX_READY
+        ? '<div class="cascade" id="skillCascade"></div><div class="casc-narrow-wrap" id="skillCascadeNarrow"></div><div class="casc-picked" id="skillCascadePicked"></div>' +
+          '<div class="block"><div class="opts">' + otherChips("skills") + '</div>' +
+          '<div class="hint">Don’t see it? Type it — we look for it on the next run and add it to the list if it keeps coming up.</div></div>'
+        : '<div class="casc-empty">Loading the skills list…</div>');
   }
   if (k === "referral") {
     body = head("Were you referred by a friend?", "Enter their referral code below to get a 500 Coin bonus when you complete your profile.") +
@@ -2494,6 +2594,7 @@ function mountCascades(stepKey){
   var p = state.profile;
   if (stepKey === "categories" && $("catCascade")) {
     CASCADES.catCascade = new Cascade("catCascade", {
+      popStep: "categories",
       roots: catNodes(TAX.categories), selected: p.categories,
       headings: ["Area of work", "Speciality", "Focus"],
       labelFor: function(k){ return CAT_LABEL[k] || k; }
@@ -2502,6 +2603,7 @@ function mountCascades(stepKey){
   }
   if (stepKey === "workauth" && $("authCascade")) {
     CASCADES.authCascade = new Cascade("authCascade", {
+      popStep: "workauth",
       roots: authNodes(), selected: p._authPicks,
       headings: ["Region", "Country", "Your status there"],
       labelFor: authLabel
@@ -2516,6 +2618,7 @@ function mountCascades(stepKey){
       p.location_countries = p._placePicks.slice();
     }
     CASCADES.placeCascade = new Cascade("placeCascade", {
+      popStep: "location",
       roots: placeNodes(), selected: p._placePicks,
       headings: ["Region", "Country", "City"],
       labelFor: placeLabel,
@@ -2529,6 +2632,7 @@ function mountCascades(stepKey){
   }
   if (stepKey === "education" && $("fosCascade")) {
     CASCADES.fosCascade = new Cascade("fosCascade", {
+      popStep: "field_of_study",
       roots: (TAX.fields_of_study || []).map(function(g){
         return { key: g[0], label: g[1], children: (g[2] || []).map(function(c){
           return { key: c[0], label: c[1], children: [] }; }) };
@@ -2542,6 +2646,25 @@ function mountCascades(stepKey){
       }
     });
     CASCADES.fosCascade.render();
+  }
+  if (stepKey === "skills" && $("skillCascade")) {
+    CASCADES.skillCascade = new Cascade("skillCascade", {
+      popStep: "skills",
+      // Areas are a way through, not a skill — "Programming languages" is not something
+      // to claim as an ability. `nav: true` is the same flag the location cascade uses
+      // for a continent: it opens the children without adding a tick or joining
+      // `selected`. Caught by screenshotting this step: the area rendered with a
+      // checkbox and one click would have written the area's own name into the user's
+      // skill list.
+      roots: (TAX.skill_areas || []).map(function(a){
+        return { key: a[0], label: a[1], nav: true,
+                 children: (a[2] || []).map(function(s){ return { key: s, label: s, children: [] }; }) };
+      }),
+      selected: p.skills,
+      headings: ["Area", "Skill"],
+      initialOpen: [skillAreaForCategories(p.categories)].filter(Boolean)
+    });
+    CASCADES.skillCascade.render();
   }
 }
 
@@ -2979,6 +3102,7 @@ document.addEventListener("click", function(e){
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }
   if (b.dataset.status) { state.profile.status = b.dataset.status; renderOnboard(); return; }
   if (b.dataset.stage) {
+    trackOnboardingClick("stage", b.dataset.stage);
     state.profile.stage = b.dataset.stage;
     state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
     // Nothing pre-selected. These used to arrive with every option already ticked, on
@@ -3028,11 +3152,6 @@ document.addEventListener("click", function(e){
     if (cs3) cs3.toggle(b.dataset.key);
     return;
   }
-  if (b.id === "skillsMore") {
-    state.ob.skillsAll = !state.ob.skillsAll;
-    renderOnboard();
-    return;
-  }
   // Single-select filter chip (work authorisation). Unlike data-multi, picking one
   // replaces the choice instead of adding to it. Named data-radio, not data-single:
   // singleHTML() already puts data-single on its .range wrapper and wireRanges() reads it.
@@ -3042,6 +3161,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.pick) {
+    trackOnboardingClick(b.dataset.pick, b.dataset.val);
     state.profile[b.dataset.pick] = b.dataset.val;
     renderOnboard();
     return;
@@ -3049,6 +3169,9 @@ document.addEventListener("click", function(e){
   if (b.dataset.multi) {
     var key = b.dataset.multi, val = b.dataset.val, inOb = $("obWrap").classList.contains("on");
     var arr = inOb ? state.profile[key] : state.f[key], ix = arr.indexOf(val);
+    // Track only the add, not the remove — popularity means "chosen", and counting a
+    // deselect the same way would understate exactly the options people keep.
+    if (inOb && ix === -1) trackOnboardingClick(key, val);
     if (ix > -1) arr.splice(ix, 1); else arr.push(val);
     if (inOb) { renderOnboard(); }
     else {
@@ -3147,8 +3270,24 @@ document.addEventListener("click", function(e){
     case "pfUpgradeBanner":
       $("shPay").classList.add("on"); break;
     case "tgSave":
+      saveTelegram(false);
+      break;
     case "tgTest":
-      saveTelegram(b.id === "tgTest");
+      testTelegram();
+      break;
+    case "tgToggle":
+      toggleTelegram();
+      break;
+    case "tgEdit":
+      state.tgEditing = true;
+      renderTelegramPanel();
+      break;
+    case "tgCancelEdit":
+      state.tgEditing = false;
+      renderTelegramPanel();
+      break;
+    case "tgDisconnect":
+      disconnectTelegram();
       break;
     case "pfReset":
       state.ob.i = 0;
@@ -3271,6 +3410,16 @@ window.addEventListener('load', async function(){
     indexCatLabels(d.categories);
     if ($("obWrap").classList.contains("on")) renderOnboard();
     if ($("view-app").style.display === "block") renderFilters();
+  }).catch(function(){});
+
+  // How often each onboarding option has actually been picked, so the wizard can put the
+  // popular cards first instead of leaving every step in the order they happen to be
+  // declared in. Best-effort: an empty {} (fetch failed, table empty, cold start) leaves
+  // every step in its original order, which is `sortByPopularity`'s own tie-break — never
+  // a broken render, just no reordering yet.
+  fetch("/api/onboarding/popularity").then(function(r){ return r.json(); }).then(function(d){
+    ONBOARD_POPULARITY = d || {};
+    if ($("obWrap").classList.contains("on")) renderOnboard();
   }).catch(function(){});
 
   // Server-derived price band. Never sent as a query param — see /api/pricing.

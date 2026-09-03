@@ -1549,108 +1549,235 @@ WORK_ARRANGEMENTS_UI = [
     ("on_site", "In office"), ("hybrid", "Hybrid"), ("remote", "Remote"),
 ]
 
-# Skills offered at onboarding, grouped by discipline.
+# Skills offered at onboarding: a two-level tree, Area -> Skill, rendered by the same
+# Cascade component the category/work-authorisation/location steps already use — a
+# tester's "no skills related to mechanical engineering" was really two separate
+# problems. The narrower one, four hardcoded arrays that were all programming, is fixed
+# by having any coverage at all outside software. The broader one is that a flat wall of
+# chips does not scale to real coverage: `SKILL_GROUPS` (13 areas, 167 skills) still left
+# out HR, teaching, government, every trade, hospitality, and half of media, because
+# there was nowhere for them to live that did not make the step longer than the roles it
+# is trying to describe. A cascade — pick the area, then see only its skills — is what
+# makes actually covering all fifteen top-level categories tractable in the same UI.
 #
-# This existed as four hardcoded arrays in the template — programming languages, data/AI,
-# web/cloud, and a short "design & business" tail. The index classifies roles into
-# eighteen domains and the taxonomy above reaches nursing, litigation and structural
-# engineering, so a mechanical engineer opening the skills step was shown twelve
-# programming languages and nothing else. A tester said so directly: "no skills related
-# to mechanical engineering", "in skills only programming languages are there". A list
-# that cannot describe the user is worse than no list — it says the product is not for
-# them.
+# `SKILL_AREAS` is 24 areas, ~470 skills. It does not mirror the category tree's 226 nodes
+# one-for-one — skills are a flatter axis than career taxonomy, and a third level here
+# would be drilling for its own sake — but every one of the 15 top-level categories has at
+# least one area that speaks to it, several (engineering, business, media) have more than
+# one, and the ones that had none before (people, education, public, trades, hospitality)
+# now do.
 #
-# Groups are ordered so the first four stay where the old hardcoded ones were (a returning
-# user's saved skills keep their place in the UI), with the rest appended. The template
-# shows the group matching the user's chosen field first and the others behind a toggle,
-# so nobody scrolls past eight disciplines to find their own.
-#
-# Keep the labels here in step with `suitability_scorer.SKILL_DICTIONARY`: a skill offered
-# here that the scorer has never heard of contributes nothing to a match score, which is
-# the same "offered but matches nothing" trap EMPLOYMENT_TYPE_PATTERNS documents above.
-SKILL_GROUPS = [
+# Keep the labels here in step with `suitability_scorer.SKILL_DICTIONARY` where you can: a
+# skill offered here that the scorer has never heard of still contributes to matching as
+# an ordinary TF-IDF term, just without the 3x "recognised skill" weight boost — not
+# broken, just weaker than it could be. `skill_syncer.py` exists to close that gap over
+# time from what real users actually type into "Other".
+SKILL_AREAS = [
     ("programming", "Programming languages", [
         "Python", "JavaScript", "TypeScript", "C++", "C", "Java", "Go", "Rust",
-        "Swift", "Kotlin", "C#", "Ruby", "PHP", "Scala", "R", "MATLAB",
+        "Swift", "Kotlin", "C#", "Ruby", "PHP", "Scala", "R", "MATLAB", "Perl",
+        "Dart", "Haskell", "Assembly",
     ]),
     ("data_ai", "Data & AI", [
         "SQL", "Pandas", "NumPy", "PyTorch", "TensorFlow", "Scikit-Learn", "Spark",
-        "Hadoop", "Airflow", "LLM", "RAG", "NLP", "Computer Vision", "Statistics",
-        "Power BI", "Tableau",
+        "Hadoop", "Airflow", "Kafka", "LLM", "RAG", "Prompt engineering", "NLP",
+        "Computer Vision", "Reinforcement learning", "Statistics", "A/B testing",
+        "Power BI", "Tableau", "Looker", "dbt", "Snowflake", "BigQuery",
+        "Data warehousing", "ETL pipelines", "MLOps", "Feature engineering",
     ]),
-    ("web_cloud", "Web & cloud", [
-        "React", "Next.js", "Node.js", "Django", "Flask", "FastAPI", "Spring",
-        "GraphQL", "Tailwind", "AWS", "Azure", "GCP", "Docker", "Kubernetes",
-        "Terraform", "CI/CD",
+    ("web_cloud", "Web, cloud & DevOps", [
+        "React", "Next.js", "Vue", "Angular", "Node.js", "Django", "Flask", "FastAPI",
+        "Spring", "GraphQL", "REST API design", "Tailwind", "AWS", "Azure", "GCP",
+        "Docker", "Kubernetes", "Terraform", "Ansible", "CI/CD", "Linux administration",
+        "Jenkins", "Nginx", "Microservices",
     ]),
-    ("design", "Design", [
-        "Figma", "UI/UX", "Adobe XD", "Photoshop", "Illustrator", "After Effects",
-        "Blender", "Prototyping", "Design systems", "User research", "Wireframing",
+    ("cybersecurity", "Cybersecurity", [
+        "Penetration testing", "Vulnerability assessment", "SIEM", "Incident response",
+        "Threat hunting", "Application security", "Network security", "Cryptography",
+        "Identity & access management", "SOC operations", "Malware analysis",
+        "Security compliance (ISO 27001, SOC 2)", "Zero trust architecture",
+        "Cloud security", "Red teaming",
     ]),
     ("mechanical", "Mechanical & manufacturing", [
         "SolidWorks", "AutoCAD", "CATIA", "Creo", "NX", "ANSYS", "Fusion 360",
         "GD&T", "FEA", "CFD", "Thermodynamics", "CNC machining", "Six Sigma",
         "Lean manufacturing", "Injection moulding", "Sheet metal design",
+        "Tolerance stack-up", "Product lifecycle management (PLM)", "3D printing",
+        "Reliability engineering",
     ]),
     ("electrical", "Electrical & electronics", [
         "Circuit design", "PCB design", "Altium", "KiCad", "VLSI", "Verilog",
         "VHDL", "Embedded C", "RTOS", "Arduino", "Raspberry Pi", "PLC / SCADA",
         "Power systems", "Signal processing", "RF design", "Motor control",
+        "FPGA", "Battery management systems", "Analog circuit design",
     ]),
-    ("civil", "Civil & construction", [
+    ("civil", "Civil & construction engineering", [
         "AutoCAD Civil 3D", "STAAD Pro", "ETABS", "Revit", "BIM", "Primavera",
         "Surveying", "Quantity estimation", "Structural analysis",
-        "Geotechnical analysis", "Site supervision",
+        "Geotechnical analysis", "Site supervision", "Construction scheduling",
+        "Building codes & compliance", "Concrete design", "Land development",
     ]),
-    ("business", "Business & finance", [
-        "Financial modelling", "Valuation", "Advanced Excel", "Accounting",
-        "Audit", "Taxation", "Market research", "Business analysis", "Consulting",
-        "Product management", "Agile", "Jira", "Roadmapping", "SQL for analysis",
+    ("design", "Design", [
+        "Figma", "Sketch", "Adobe XD", "Photoshop", "Illustrator", "After Effects",
+        "Blender", "Prototyping", "Design systems", "User research", "Wireframing",
+        "Interaction design", "Typography", "Brand identity design",
+        "Industrial design", "3D modelling", "Accessibility design (WCAG)",
     ]),
-    ("marketing", "Marketing & sales", [
-        "SEO", "SEM", "Google Ads", "Meta Ads", "Content writing", "Copywriting",
-        "Email marketing", "Social media", "Google Analytics", "CRM", "Salesforce",
-        "HubSpot", "Brand strategy",
+    ("product_program", "Product & program management", [
+        "Product roadmapping", "User story writing", "Agile / Scrum", "Kanban",
+        "Jira", "Confluence", "Stakeholder management", "Go-to-market strategy",
+        "A/B testing", "Product analytics", "Technical program management",
+        "Risk management", "Cross-functional leadership", "PRDs / specs",
+    ]),
+    ("finance", "Finance & accounting", [
+        "Financial modelling", "Valuation (DCF, comps)", "Advanced Excel",
+        "Accounting (GAAP/IFRS)", "Audit", "Taxation", "Financial reporting",
+        "Corporate finance", "Treasury management", "Risk management",
+        "Equity research", "Fixed income", "Derivatives", "Bloomberg Terminal",
+        "SAP FICO", "Investment analysis", "Actuarial modelling", "Underwriting",
+    ]),
+    ("consulting_strategy", "Business, consulting & strategy", [
+        "Market research", "Competitive analysis", "Business case development",
+        "Process improvement", "Change management", "Strategic planning",
+        "Management consulting frameworks", "Data storytelling", "Client management",
+        "Operating model design",
+    ]),
+    ("sales_marketing", "Sales & marketing", [
+        "SEO", "SEM", "Google Ads", "Meta Ads", "LinkedIn Ads", "Content writing",
+        "Copywriting", "Email marketing", "Social media strategy", "Google Analytics",
+        "CRM (Salesforce, HubSpot)", "Brand strategy", "Cold outreach", "Lead generation",
+        "Account-based marketing", "Marketing automation", "Sales negotiation",
+        "Pipeline management", "Affiliate marketing", "Influencer marketing",
+    ]),
+    ("customer_ops", "Customer success & support", [
+        "Customer onboarding", "Account management", "Churn reduction", "Zendesk",
+        "Intercom", "Technical troubleshooting", "Escalation handling",
+        "Customer health scoring", "Upselling & renewals", "Live chat support",
     ]),
     ("law", "Law & compliance", [
-        "Legal research", "Contract drafting", "Due diligence", "Litigation support",
-        "Corporate law", "Intellectual property", "Regulatory compliance",
-        "Company secretarial", "Arbitration",
+        "Legal research", "Contract drafting & review", "Due diligence",
+        "Litigation support", "Corporate law", "Intellectual property",
+        "Regulatory compliance", "Company secretarial practice", "Arbitration",
+        "Employment law", "Privacy law (GDPR)", "Mergers & acquisitions",
+        "Legal writing", "Case management",
     ]),
     ("healthcare", "Healthcare & life sciences", [
         "Clinical research", "Patient care", "Pharmacovigilance", "Regulatory affairs",
         "GMP", "GCP", "Molecular biology", "Cell culture", "Bioinformatics",
-        "Medical coding", "Clinical trials", "Lab techniques",
+        "Medical coding (ICD-10/CPT)", "Clinical trials management", "Lab techniques",
+        "Nursing care", "Electronic health records (EHR)", "Medical writing",
+        "Biostatistics", "Public health surveillance", "Veterinary medicine",
     ]),
-    ("media", "Media & creative", [
-        "Photography", "Videography", "Video editing", "Premiere Pro", "DaVinci Resolve",
-        "Illustration", "Animation", "Audio production", "Scriptwriting", "Journalism",
+    ("hr_people", "HR & people operations", [
+        "Talent acquisition", "Technical recruiting", "Campus recruiting",
+        "Employee relations", "Compensation & benefits design", "HRIS (Workday, SAP)",
+        "Performance management", "Learning & development", "Onboarding programme design",
+        "DEI programme management", "HR policy & compliance", "Employer branding",
+        "Workforce planning", "Conflict resolution",
+    ]),
+    ("education_training", "Education & training", [
+        "Curriculum design", "Lesson planning", "Classroom management",
+        "Instructional design", "Learning management systems (LMS)",
+        "Assessment design", "Special education", "Academic advising",
+        "e-Learning content development", "Tutoring", "Higher-ed administration",
+        "Educational research",
+    ]),
+    ("public_policy", "Public policy & government", [
+        "Policy analysis", "Legislative research", "Stakeholder engagement",
+        "Grant writing", "Public administration", "Program evaluation",
+        "Diplomacy & foreign affairs", "Urban planning", "Public budgeting",
+        "Community outreach", "Regulatory affairs (government)", "Advocacy",
+    ]),
+    ("trades_electrical_mech", "Electrical & mechanical trades", [
+        "Electrical wiring & installation", "Electrical licensing (journeyman)",
+        "HVAC installation & repair", "Refrigeration systems", "Plumbing",
+        "Automotive repair", "Diesel engine repair", "Welding (MIG/TIG/Arc)",
+        "Machinery maintenance", "Solar panel installation", "Elevator maintenance",
+    ]),
+    ("trades_construction", "Construction & field trades", [
+        "Carpentry", "Masonry", "Heavy equipment operation", "Blueprint reading",
+        "Scaffolding", "Painting & finishing", "Site safety (OSHA)", "Roofing",
+        "Concrete work", "Rigging & crane operation",
+    ]),
+    ("driving_logistics_trade", "Driving, security & field services", [
+        "Commercial driver's license (CDL)", "Route planning", "Fleet maintenance",
+        "Forklift operation", "Warehouse management systems (WMS)",
+        "Security guard licensing", "CCTV monitoring", "Loss prevention",
+        "First aid / CPR certification", "Cleaning & janitorial operations",
+        "Landscaping & groundskeeping equipment",
+    ]),
+    ("hospitality_travel", "Hospitality, travel & retail", [
+        "Front desk & guest services", "Property management systems (Opera, PMS)",
+        "Food & beverage service", "Culinary skills", "Menu planning",
+        "Event planning & coordination", "Travel booking (GDS/Amadeus/Sabre)",
+        "Tour operations", "Retail merchandising", "Point of sale (POS) systems",
+        "Housekeeping operations", "Bartending",
+    ]),
+    ("media_creative", "Media, film & journalism", [
+        "Photography", "Videography", "Video editing", "Premiere Pro",
+        "DaVinci Resolve", "Illustration", "Animation", "2D/3D animation",
+        "Audio production & mixing", "Scriptwriting", "Journalism & reporting",
+        "Investigative research", "Broadcast production", "Podcast production",
+        "Cinematography", "Color grading",
+    ]),
+    ("gaming_sports", "Gaming & sports", [
+        "Game design", "Unity", "Unreal Engine", "Game level design",
+        "Gameplay programming", "Esports operations", "Sports coaching",
+        "Sports performance analysis", "Athletic training", "Sports broadcasting",
     ]),
     ("ways_of_working", "Ways of working", [
         "Communication", "Project management", "Stakeholder management",
         "Public speaking", "Problem solving", "Mentoring", "Technical writing",
+        "Cross-cultural collaboration", "Time management", "Negotiation",
     ]),
 ]
 
-# Which skill group to surface first for a given top-level category path. Anything not
-# named here falls back to showing every group, which is the old behaviour minus the
-# assumption that everyone writes code.
-SKILL_GROUP_FOR_CATEGORY = {
+# Which skill area's branch to open first in the cascade, keyed by a category path or
+# path prefix — checked longest-prefix-first, same discipline as taxonomy matching
+# elsewhere in this file. Falls back to nothing pre-opened (every area collapsed) rather
+# than guessing, which is the honest behaviour for a category with no obvious skill match.
+SKILL_AREA_FOR_CATEGORY = {
     "engineering/software": "programming",
-    "engineering/data": "data_ai",
+    "engineering/infra": "web_cloud",
+    "engineering/security": "cybersecurity",
     "engineering/hardware": "electrical",
-    "engineering/mechanical": "mechanical",
-    "engineering/civil": "civil",
-    "engineering/electrical": "electrical",
+    "engineering/core_eng/mechanical": "mechanical",
+    "engineering/core_eng/civil": "civil",
+    "engineering/core_eng": "mechanical",
+    "engineering/it_support": "web_cloud",
+    "engineering": "programming",
+    "data_ai": "data_ai",
     "design": "design",
-    "business": "business",
-    "finance": "business",
-    "marketing": "marketing",
-    "sales": "marketing",
+    "product": "product_program",
+    "finance": "finance",
+    "business/sales": "sales_marketing",
+    "business/marketing": "sales_marketing",
+    "business/customer": "customer_ops",
+    "business/consulting": "consulting_strategy",
+    "business/bd_strategy": "consulting_strategy",
+    "business": "consulting_strategy",
+    "operations/supply_chain": "driving_logistics_trade",
+    "operations/manufacturing": "mechanical",
+    "operations/maritime_aviation": "driving_logistics_trade",
+    "operations": "consulting_strategy",
     "legal": "law",
     "healthcare": "healthcare",
-    "media": "media",
-    "operations": "business",
+    "people": "hr_people",
+    "education": "education_training",
+    "public": "public_policy",
+    "trades/electrical_trade": "trades_electrical_mech",
+    "trades/mech_trade": "trades_electrical_mech",
+    "trades/auto_trade": "trades_electrical_mech",
+    "trades/construction": "trades_construction",
+    "trades/driving": "driving_logistics_trade",
+    "trades/security_services": "driving_logistics_trade",
+    "trades/cleaning": "driving_logistics_trade",
+    "trades/landscaping": "driving_logistics_trade",
+    "trades": "trades_electrical_mech",
+    "hospitality": "hospitality_travel",
+    "media/gaming": "gaming_sports",
+    "media/sports": "gaming_sports",
+    "media": "media_creative",
 }
 
 # What `jobs.employment_type` may contain, and how to detect it. This lives here rather

@@ -306,6 +306,19 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
+                -- One row per (step, option), incremented every time a real user picks that
+                -- option during onboarding. Backs "sort onboarding cards by popularity" —
+                -- the whole point is showing the options most people actually pick first, so
+                -- a fresh cold-start table (every count 0) has to leave the original order
+                -- alone rather than reshuffling on a coin flip; see the tie-break in
+                -- taxonomy.sort_by_popularity.
+                CREATE TABLE IF NOT EXISTS onboarding_option_clicks (
+                    step TEXT NOT NULL,
+                    option_key TEXT NOT NULL,
+                    clicks BIGINT NOT NULL DEFAULT 0,
+                    PRIMARY KEY (step, option_key)
+                );
+
                 CREATE TABLE IF NOT EXISTS admin_users (
                     id SERIAL PRIMARY KEY,
                     email TEXT UNIQUE NOT NULL,
@@ -2004,16 +2017,43 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "seniority": [[v, lbl] for v, lbl in taxonomy.SENIORITY_UI],
                     # Skills for every discipline the index actually classifies, not the
                     # four programming-shaped lists that used to be hardcoded in the
-                    # template. See taxonomy.SKILL_GROUPS.
-                    "skill_groups": [[gid, label, items]
-                                     for gid, label, items in taxonomy.SKILL_GROUPS],
-                    "skill_group_for_category": taxonomy.SKILL_GROUP_FOR_CATEGORY,
+                    # template. Two-level tree (area -> skill) so the client renders it
+                    # with the same Cascade component as categories/work-auth/location.
+                    # See taxonomy.SKILL_AREAS.
+                    "skill_areas": [[aid, label, items]
+                                    for aid, label, items in taxonomy.SKILL_AREAS],
+                    "skill_area_for_category": taxonomy.SKILL_AREA_FOR_CATEGORY,
                     "org_types": [["startup", "Startup / early stage"],
                                   ["mnc", "Large company / MNC"]],
                     # Real cities from the live index, so no city card can return zero.
                     "cities": _live_city_options(),
                 }
                 set_cached_response("taxonomy_payload", cached, ttl_seconds=300)
+            self.send_json(cached)
+            return
+
+        # Click counts backing "sort onboarding cards by popularity". Nested
+        # {step: {option: clicks}} rather than a flat table — the client looks up by
+        # (step, option) at render time and a nested dict is one key lookup instead of a
+        # linear scan over every row ever recorded. Cached briefly: this is read once per
+        # onboarding step render, and a table that only grows on individual clicks does
+        # not need to be re-summed on every single request.
+        elif path == "/api/onboarding/popularity":
+            cached = get_cached_response("onboarding_popularity", ttl_seconds=60)
+            if cached is None:
+                cached = {}
+                try:
+                    if db_pool:
+                        conn = db_pool.getconn()
+                        with conn.cursor() as cur:
+                            cur.execute("SELECT step, option_key, clicks FROM onboarding_option_clicks;")
+                            for step, option_key, clicks in cur.fetchall():
+                                cached.setdefault(step, {})[option_key] = clicks
+                        db_pool.putconn(conn)
+                except Exception as e:
+                    log.warning(f"onboarding popularity read failed: {e}")
+                    cached = {}
+                set_cached_response("onboarding_popularity", cached, ttl_seconds=60)
             self.send_json(cached)
             return
 
@@ -2786,12 +2826,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # so the columns were never populated and the promise was unkeepable.
         elif path == "/api/user/telegram":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
-            chat_id = str(body.get("chat_id", "")).strip()
-            enabled = bool(body.get("enabled", bool(chat_id)))
+            disconnect = bool(body.get("disconnect", False))
             send_test = bool(body.get("send_test", False))
-            if enabled and not chat_id:
-                self.send_json({"error": "A Telegram chat ID is required to enable alerts."}, 400)
-                return
+            # `chat_id` is OPTIONAL on this request now. A "Manage alerts" panel's disable
+            # toggle sends only {enabled: false} — no chat_id — because the user is not
+            # re-entering their ID to turn alerts off. The old contract treated "no
+            # chat_id in the body" the same as "clear the chat_id", so toggling the
+            # switch off silently forgot who to message and toggling it back on demanded
+            # the ID again. `chat_id_given` distinguishes "wasn't sent" from "sent empty".
+            chat_id_given = "chat_id" in body
+            chat_id = str(body.get("chat_id", "")).strip()
+            enabled = bool(body.get("enabled", bool(chat_id))) if not disconnect else False
+            if disconnect:
+                chat_id_given = True
+                chat_id = ""
             try:
                 if db_pool:
                     conn = db_pool.getconn()
@@ -2801,6 +2849,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         if not row:
                             db_pool.putconn(conn)
                             self.send_json({"error": "Complete onboarding first."}, 400)
+                            return
+                        if not chat_id_given:
+                            # Preserve whatever is already stored — this request is only
+                            # touching `enabled`.
+                            cur.execute("SELECT telegram_chat_id FROM user_preferences WHERE user_id = %s;", (row[0],))
+                            existing = cur.fetchone()
+                            chat_id = (existing[0] if existing and existing[0] else "")
+                        if enabled and not chat_id:
+                            db_pool.putconn(conn)
+                            self.send_json({"error": "A Telegram chat ID is required to enable alerts."}, 400)
                             return
                         cur.execute(
                             """
@@ -2835,11 +2893,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         log.warning(f"Telegram test send failed for {clerk_id}: {te}")
                         test_sent = False
                         delivery = "failed"
-                self.send_json({"success": True, "enabled": enabled,
+                # chat_id in the response so a toggle-only request (which never sent one)
+                # can still confirm what's connected, without a second round trip.
+                self.send_json({"success": True, "enabled": enabled, "chat_id": chat_id,
                                 "test_sent": bool(test_sent), "delivery": delivery})
             except Exception as e:
                 log.error(f"Error in /api/user/telegram: {e}")
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        # 2c. Onboarding popularity tracking. One row per (step, option) in
+        # onboarding_option_clicks, incremented every time a real user picks that option.
+        # Backs "sort onboarding cards by popularity" — the client fetches the counts via
+        # GET /api/onboarding/popularity and reorders each step's cards itself; this route
+        # only records the click. Fire-and-forget from the client's side: a dropped click
+        # here costs nothing but one count, so it must never be allowed to slow down or
+        # break the onboarding flow it is instrumenting.
+        elif path == "/api/onboarding/click":
+            step = str(body.get("step", "")).strip()[:64]
+            option = str(body.get("option", "")).strip()[:200]
+            if not step or not option:
+                self.send_json({"ok": False}, 400)
+                return
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        cur.execute(
+                            """
+                            INSERT INTO onboarding_option_clicks (step, option_key, clicks)
+                            VALUES (%s, %s, 1)
+                            ON CONFLICT (step, option_key) DO UPDATE SET
+                                clicks = onboarding_option_clicks.clicks + 1;
+                            """,
+                            (step, option)
+                        )
+                        conn.commit()
+                    db_pool.putconn(conn)
+            except Exception as e:
+                # Never let a tracking failure surface as an onboarding error — the click
+                # itself already happened and the user's answer is already recorded in
+                # their profile; this is purely a secondary, best-effort statistic.
+                log.warning(f"onboarding click tracking failed ({step}/{option}): {e}")
+            self.send_json({"ok": True})
             return
 
         # 3. Feedback Creation API

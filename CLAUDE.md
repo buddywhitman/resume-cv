@@ -617,6 +617,40 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   path, so picking Design and then Engineering left Design's specialities unreachable without navigating
   back — a tester reported exactly that. The narrow-down block below the columns is grouped per parent, and
   the chosen-so-far chips carry a heading, without which they read as a stray coloured box.
+- **A `Cascade` root node that exists only to navigate must set `nav: true`, or it becomes a selectable
+  "skill".** Caught by screenshotting the skills cascade before shipping it: the area node ("Programming
+  languages") rendered with its own checkbox and, unmarked, one click would have written the area's own name
+  into the user's skill list as a false answer. `nav: true` is the same flag the location cascade's continent
+  nodes already use — it still opens the children, it just skips the toggle-into-`selected` half of a click.
+- **Skills come from `taxonomy.SKILL_AREAS` (25 areas, ~380 skills), a two-level tree walked by the same
+  `Cascade` component as categories/work-auth/location** — not a wall of chip-row groups. `SKILL_GROUPS` (13
+  areas, 167 skills, flat chips) covered the shape of the problem but not its size: HR, teaching, government,
+  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 15 top-level
+  categories tractable without the step outscrolling the roles it describes. `SKILL_AREA_FOR_CATEGORY` opens
+  the branch matching the user's chosen category (longest-prefix-first, mirrored on the client in
+  `skillAreaForCategories`) — nothing matching leaves the cascade collapsed rather than guessing.
+- **Onboarding cards are sorted by how often real users actually pick them**, most-picked first, stable-sorted
+  so an all-zero cold start changes nothing. One table (`onboarding_option_clicks`, step+option_key+clicks,
+  upserted via `POST /api/onboarding/click`, read via `GET /api/onboarding/popularity`) backs every flat list
+  and every cascade level in the wizard. `trackOnboardingClick` is gated on the wizard actually being open
+  (`#obWrap.on`), not on `state.ob` existing — `state.ob` is always a plain object whether the wizard is open
+  or not, and filter-panel clicks share the same `data-multi`/`data-pick` event delegation with different key
+  names. A deselect is never tracked as a pick, or popularity would understate exactly the options people keep.
+- **Work authorisation now defaults to "Where I can work", not "Anywhere" — but only once a country is
+  named.** A tester was shown roles in a country he had no way to work in, because `state.f.auth` stayed on
+  its "Anywhere" default even after he'd just finished telling onboarding where he's authorised. Everything
+  else the wizard collects stays a preference (ranking-only, per ADR — copying preferences into hard filters
+  is the mistake that once hid roles people were eligible for); work authorisation is a legal fact the user
+  stated explicitly, which is why it alone gets a default filter value. `defaultAuthMode()` checks
+  `authCountries().length` before switching it, so a user who skipped that step still sees everything.
+- **Telegram's "Manage alerts" panel has to preserve the chat ID across an enable/disable toggle.** The old
+  single chat-ID-field contract read "no chat_id in this request" as "clear it", so disabling alerts also
+  forgot who to message — turning them back on demanded a fresh @userinfobot round trip. `POST
+  /api/user/telegram` now distinguishes "chat_id omitted" (preserve what's stored) from "chat_id sent empty"
+  (an explicit `disconnect: true`), and the response echoes the resolved chat_id so a toggle-only request can
+  still render the connected status without a second round trip. The instruction text also had to grow a
+  second step: Telegram refuses to message a chat that has never pressed Start on the bot, which
+  @userinfobot's own instructions don't mention.
 - Two routes exist in `dashboard.py` whose business logic already lived, fully written and imported, in
   `security_engine.py` but were never wired to an HTTP path: `GET /api/pricing/ppp` (→
   `verify_ppp_eligibility`) and `GET /api/admin/users` / `POST /api/admin/manage-user` (→
