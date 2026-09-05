@@ -35085,5 +35085,183 @@
    "Noida"
   ],
   "notes": "IB/IGCSE/CBSE school group across India, Singapore, Japan, Thailand, Malaysia, UAE."
+ },
+ {
+  "id": "sail",
+  "name": "SAIL",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://sailcareers.com/",
+  "scrape_url": "https://sailcareers.com/",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU, Ministry of Steel."
+ },
+ {
+  "id": "iocl",
+  "name": "Indian Oil Corporation",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://iocl.com/pages/careers-overview",
+  "scrape_url": "https://iocl.com/latest-job-opening",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU, Ministry of Petroleum and Natural Gas."
+ },
+ {
+  "id": "gail",
+  "name": "GAIL India",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.gailonline.com",
+  "scrape_url": "https://www.gailonline.com",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU."
+ },
+ {
+  "id": "bpcl",
+  "name": "Bharat Petroleum",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.bharatpetroleum.in/careers/job-openings",
+  "scrape_url": "https://www.bharatpetroleum.in/careers/job-openings",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU."
+ },
+ {
+  "id": "hpcl",
+  "name": "Hindustan Petroleum",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.hindustanpetroleum.com/job-openings",
+  "scrape_url": "https://www.hindustanpetroleum.com/job-openings",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU."
+ },
+ {
+  "id": "pfc-india",
+  "name": "Power Finance Corporation",
+  "tier": 2,
+  "track": [
+   "finance"
+  ],
+  "ats": "custom",
+  "careers_url": "https://pfcindia.co.in/en/data/careers/jobs-on-offer",
+  "scrape_url": "https://pfcindia.co.in/en/data/careers/jobs-on-offer",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU."
+ },
+ {
+  "id": "oil-india",
+  "name": "Oil India Limited",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.oil-india.com",
+  "scrape_url": "https://www.oil-india.com",
+  "scrape_method": "playwright_html",
+  "notes": "Maharatna PSU."
+ },
+ {
+  "id": "nhpc",
+  "name": "NHPC",
+  "tier": 3,
+  "track": [
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.nhpcindia.com",
+  "scrape_url": "https://www.nhpcindia.com",
+  "scrape_method": "playwright_html",
+  "notes": "Navratna PSU (hydro power)."
+ },
+ {
+  "id": "sjvn",
+  "name": "SJVN",
+  "tier": 3,
+  "track": [
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://sjvn.nic.in",
+  "scrape_url": "https://sjvn.nic.in",
+  "scrape_method": "playwright_html",
+  "notes": "Navratna PSU (hydro power)."
+ },
+ {
+  "id": "railtel",
+  "name": "RailTel",
+  "tier": 3,
+  "track": [
+   "embedded",
+   "software"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.railtel.in/current-job-openings.html",
+  "scrape_url": "https://www.railtel.in/current-job-openings.html",
+  "scrape_method": "playwright_html",
+  "notes": "Navratna PSU, Ministry of Railways telecom arm."
+ },
+ {
+  "id": "concor",
+  "name": "Container Corporation of India",
+  "tier": 3,
+  "track": [
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.concorindia.co.in",
+  "scrape_url": "https://www.concorindia.co.in",
+  "scrape_method": "playwright_html",
+  "notes": "Navratna PSU, Ministry of Railways logistics arm."
+ },
+ {
+  "id": "nalco",
+  "name": "National Aluminium Company",
+  "tier": 3,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "custom",
+  "careers_url": "https://mudira.nalcoindia.co.in/rec_portal/default.aspx",
+  "scrape_url": "https://mudira.nalcoindia.co.in/rec_portal/default.aspx",
+  "scrape_method": "playwright_html",
+  "notes": "Navratna PSU, Ministry of Mines."
+ },
+ {
+  "id": "nmdc",
+  "name": "NMDC",
+  "tier": 2,
+  "track": [
+   "hardware",
+   "embedded"
+  ],
+  "ats": "oracle",
+  "careers_url": "https://fa-evft-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/nmdccareers/jobs",
+  "scrape_url": "https://fa-evft-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=nmdccareers,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=100,sortBy=POSTING_DATES_DESC",
+  "scrape_method": "oracle_api",
+  "notes": "Navratna PSU, Ministry of Steel. Real Oracle HCM API confirmed live, TotalJobsCount=144."
  }
 ]
