@@ -3316,8 +3316,8 @@
    "software"
   ],
   "ats": "custom",
-  "careers_url": "https://bel.com",
-  "scrape_url": "https://bel.com",
+  "careers_url": "https://bel-india.in/job-notifications/",
+  "scrape_url": "https://bel-india.in/job-notifications/",
   "scrape_method": "playwright_html"
  },
  {
@@ -3444,8 +3444,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://bhel.com",
-  "scrape_url": "https://bhel.com",
+  "careers_url": "https://careers.bhel.in",
+  "scrape_url": "https://careers.bhel.in",
   "scrape_method": "playwright_html"
  },
  {
@@ -4735,8 +4735,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://caltech.io/careers",
-  "scrape_url": "https://caltech.io/careers",
+  "careers_url": "https://hr.caltech.edu/careers",
+  "scrape_url": "https://hr.caltech.edu/careers",
   "scrape_method": "playwright_html"
  },
  {
@@ -5212,8 +5212,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://cdac.com",
-  "scrape_url": "https://cdac.com",
+  "careers_url": "https://careers.cdac.in/",
+  "scrape_url": "https://careers.cdac.in/",
   "scrape_method": "playwright_html"
  },
  {
@@ -5403,8 +5403,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://cfr.ai/careers",
-  "scrape_url": "https://cfr.ai/careers",
+  "careers_url": "https://careers-cfr.icims.com/jobs/search",
+  "scrape_url": "https://careers-cfr.icims.com/jobs/search",
   "scrape_method": "playwright_html"
  },
  {
@@ -6140,8 +6140,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://cmu.ai/careers",
-  "scrape_url": "https://cmu.ai/careers",
+  "careers_url": "https://www.cmu.edu/jobs/",
+  "scrape_url": "https://www.cmu.edu/jobs/",
   "scrape_method": "playwright_html"
  },
  {
@@ -7050,8 +7050,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://csir.com/careers",
-  "scrape_url": "https://csir.com/careers",
+  "careers_url": "https://www.csir.res.in/en/career-opportunities/recruitment",
+  "scrape_url": "https://www.csir.res.in/en/career-opportunities/recruitment",
   "scrape_method": "playwright_html"
  },
  {
@@ -7062,8 +7062,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://csis.ai/careers",
-  "scrape_url": "https://csis.ai/careers",
+  "careers_url": "https://careers.csis.org/opportunities",
+  "scrape_url": "https://careers.csis.org/opportunities",
   "scrape_method": "playwright_html"
  },
  {
@@ -8238,8 +8238,8 @@
    "software"
   ],
   "ats": "custom",
-  "careers_url": "https://drdo.com",
-  "scrape_url": "https://drdo.com",
+  "careers_url": "https://drdo.gov.in/drdo/en/offerings/vacancies",
+  "scrape_url": "https://drdo.gov.in/drdo/en/offerings/vacancies",
   "scrape_method": "playwright_html"
  },
  {
@@ -8672,8 +8672,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://eff.ai/careers",
-  "scrape_url": "https://eff.ai/careers",
+  "careers_url": "https://www.eff.org/about/opportunities/",
+  "scrape_url": "https://www.eff.org/about/opportunities/",
   "scrape_method": "playwright_html"
  },
  {
@@ -9045,8 +9045,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://epfl.com",
-  "scrape_url": "https://epfl.com",
+  "careers_url": "https://careers.epfl.ch/",
+  "scrape_url": "https://careers.epfl.ch/",
   "scrape_method": "playwright_html"
  },
  {
@@ -9334,8 +9334,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://eth.ai/careers",
-  "scrape_url": "https://eth.ai/careers",
+  "careers_url": "https://eth-gethired.ch/en/jobs/",
+  "scrape_url": "https://eth-gethired.ch/en/jobs/",
   "scrape_method": "playwright_html"
  },
  {
@@ -12731,8 +12731,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://iisc.com/careers",
-  "scrape_url": "https://iisc.com/careers",
+  "careers_url": "https://www.iisc.ac.in/careers/",
+  "scrape_url": "https://www.iisc.ac.in/careers/",
   "scrape_method": "playwright_html"
  },
  {
@@ -13437,8 +13437,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://isro.io/careers",
-  "scrape_url": "https://isro.io/careers",
+  "careers_url": "https://www.isro.gov.in/Careers.html",
+  "scrape_url": "https://www.isro.gov.in/Careers.html",
   "scrape_method": "playwright_html"
  },
  {
@@ -13819,10 +13819,10 @@
    "embedded",
    "research-govt"
   ],
-  "ats": "custom",
-  "careers_url": "https://jpl.io/careers",
-  "scrape_url": "https://jpl.io/careers",
-  "scrape_method": "playwright_html"
+  "ats": "workday",
+  "careers_url": "https://www.jpl.jobs/",
+  "scrape_url": "https://citjpl.wd5.myworkdayjobs.com/wday/cxs/citjpl/Jobs/jobs",
+  "scrape_method": "workday_api"
  },
  {
   "id": "jpmorgan",
@@ -16116,8 +16116,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://max-planck.com",
-  "scrape_url": "https://max-planck.com",
+  "careers_url": "https://www.mpg.de/jobboard",
+  "scrape_url": "https://www.mpg.de/jobboard",
   "scrape_method": "playwright_html"
  },
  {
@@ -17460,8 +17460,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://nasa.com/careers",
-  "scrape_url": "https://nasa.com/careers",
+  "careers_url": "https://nasa.usajobs.gov/search/results?d=NN&s=relevance&sd=asc&p=1",
+  "scrape_url": "https://nasa.usajobs.gov/search/results?d=NN&s=relevance&sd=asc&p=1",
   "scrape_method": "playwright_html"
  },
  {
@@ -18090,8 +18090,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://niti.ai/careers",
-  "scrape_url": "https://niti.ai/careers",
+  "careers_url": "https://www.niti.gov.in/work-niti/vacancy-circular",
+  "scrape_url": "https://www.niti.gov.in/work-niti/vacancy-circular",
   "scrape_method": "playwright_html"
  },
  {
@@ -20103,8 +20103,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://princeton.ai/careers",
-  "scrape_url": "https://princeton.ai/careers",
+  "careers_url": "https://hr.princeton.edu/careers/search-opportunities",
+  "scrape_url": "https://hr.princeton.edu/careers/search-opportunities",
   "scrape_method": "playwright_html"
  },
  {
@@ -24027,8 +24027,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://stanford.com",
-  "scrape_url": "https://stanford.com",
+  "careers_url": "https://stanford.referrals.selectminds.com/latest-jobs",
+  "scrape_url": "https://stanford.referrals.selectminds.com/latest-jobs",
   "scrape_method": "playwright_html"
  },
  {
@@ -25520,8 +25520,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://tifr.com",
-  "scrape_url": "https://tifr.com",
+  "careers_url": "https://www.tifr.res.in/maincampus/careers.php",
+  "scrape_url": "https://www.tifr.res.in/maincampus/careers.php",
   "scrape_method": "playwright_html"
  },
  {
@@ -26211,8 +26211,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://tum.com/careers",
-  "scrape_url": "https://tum.com/careers",
+  "careers_url": "https://www.tum.de/en/about-tum/careers-and-jobs/careers-at-tum",
+  "scrape_url": "https://www.tum.de/en/about-tum/careers-and-jobs/careers-at-tum",
   "scrape_method": "playwright_html"
  },
  {
@@ -28566,8 +28566,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://yale.com",
-  "scrape_url": "https://yale.com",
+  "careers_url": "https://careers.yale.edu/us/en",
+  "scrape_url": "https://careers.yale.edu/us/en",
   "scrape_method": "playwright_html"
  },
  {
