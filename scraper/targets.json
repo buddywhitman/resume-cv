@@ -8573,8 +8573,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://ecole.io/careers",
-  "scrape_url": "https://ecole.io/careers",
+  "careers_url": "https://recrutement.polytechnique.edu/",
+  "scrape_url": "https://recrutement.polytechnique.edu/",
   "scrape_method": "playwright_html"
  },
  {
@@ -10697,8 +10697,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://georgia.com/careers",
-  "scrape_url": "https://georgia.com/careers",
+  "careers_url": "https://hr.gatech.edu/careers/",
+  "scrape_url": "https://hr.gatech.edu/careers/",
   "scrape_method": "playwright_html"
  },
  {
@@ -11397,8 +11397,8 @@
    "software"
   ],
   "ats": "custom",
-  "careers_url": "https://hal.ai",
-  "scrape_url": "https://hal.ai",
+  "careers_url": "https://www.hal-india.co.in",
+  "scrape_url": "https://www.hal-india.co.in",
   "scrape_method": "playwright_html"
  },
  {
@@ -18377,9 +18377,10 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://ntro.com",
-  "scrape_url": "https://ntro.com",
-  "scrape_method": "playwright_html"
+  "careers_url": "https://ntro.gov.in/ntroWeb/loadRecruitmentsHome.do",
+  "scrape_url": "https://ntro.gov.in/ntroWeb/loadRecruitmentsHome.do",
+  "scrape_method": "playwright_html",
+  "notes": "India technical intelligence agency -- like CIA/UPSC, expect near-zero yield: limited public hiring, site may geo-restrict."
  },
  {
   "id": "nttlimited-ntt-careers",
@@ -19064,8 +19065,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://orf.io/careers",
-  "scrape_url": "https://orf.io/careers",
+  "careers_url": "https://www.orfonline.org/tags/jobs",
+  "scrape_url": "https://www.orfonline.org/tags/jobs",
   "scrape_method": "playwright_html"
  },
  {
@@ -26538,8 +26539,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://uiuc.io/careers",
-  "scrape_url": "https://uiuc.io/careers",
+  "careers_url": "https://hr.uillinois.edu/employment",
+  "scrape_url": "https://hr.uillinois.edu/employment",
   "scrape_method": "playwright_html"
  },
  {
