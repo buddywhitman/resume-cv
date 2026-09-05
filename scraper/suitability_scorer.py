@@ -123,6 +123,35 @@ KIND_ROLE_MAP = {
     "full time": ["new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"],
 }
 
+# taxonomy.EMPLOYMENT_TYPES' richer vocabulary -> the same role_type values, for the
+# onboarding wizard's "engagement" step (which writes `employment_types`, not `kinds`).
+#
+# The onboarding rewrite that introduced `employment_types` never updated this scorer,
+# which still only read `user_prefs['kinds']` — and nothing in the current wizard ever
+# sets `p.kinds` (it is declared, initialised to [], and never assigned again). So the
+# entire seniority-matching block below — documented as deliberately dominating the
+# TF-IDF term, built to stop exactly "an internship-seeker being shown senior roles" —
+# has been silently inert for every account created since that rewrite: `wanted_roles`
+# was always empty, so a Business/Transport role with zero category overlap could still
+# score in the 90s purely because nothing was checking seniority at all.
+#
+# Only the entries that genuinely name a seniority rung are mapped. Part-time, contract,
+# permanent, freelance, fellowship and postdoc are schedule/appointment concepts, not
+# positions on ROLE_LADDER, and forcing one would be a guess this file's own conventions
+# argue against (see the "no artificial floor" and "absent must never exclude" rules) —
+# left unmapped, they contribute no seniority signal, same as an unanswered kind chip.
+EMPLOYMENT_TYPE_ROLE_MAP = {
+    "internship": ["internship"],
+    "apprenticeship": ["internship"],
+    # Bare "trainee" is a full-time new-grad programme in Indian hiring (Graduate
+    # Engineer Trainee, Management Trainee), not an internship — see taxonomy.py's
+    # EMPLOYMENT_TYPE_PATTERNS, which classifies it the same way.
+    "trainee": ["new_grad"],
+    "new_grad_program": ["new_grad"],
+    "campus_hire": ["new_grad"],
+    "full_time": ["new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"],
+}
+
 
 def _ladder_gap(job_role: str, wanted: set) -> int:
     """How many rungs the job sits from the nearest role the user asked for.
@@ -215,10 +244,21 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Engineer, Perception" out-ranked an actual internship 98% to 90% for a user whose
     # only stated preference was Internship. The old `is_internship` check was substring
     # matching on the title too, so "International ..." read as an internship.
+    # Two vocabularies feed this, because two different UIs have written user_prefs over
+    # this product's life: the filter panel's coarse `kinds` chips (Internship/New grad/
+    # Full time — still real, still read here) and the onboarding wizard's richer
+    # `employment_types` (Trainee/Campus placement/Apprenticeship/...), which replaced an
+    # earlier onboarding step that also wrote `kinds` — a write this scorer kept expecting
+    # after the wizard stopped producing it. Reading both and taking the union means either
+    # source lights this up; neither can shadow the other since the two chip sets do not
+    # overlap.
     pref_kinds = user_prefs.get('kinds', [])
+    pref_employment_types = user_prefs.get('employment_types', [])
     wanted_roles = set()
     for k in pref_kinds:
         wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
+    for k in pref_employment_types:
+        wanted_roles.update(EMPLOYMENT_TYPE_ROLE_MAP.get(str(k).strip().lower(), []))
     job_role = (job_meta.get('role_type') or '').lower()
 
     if wanted_roles and job_role:

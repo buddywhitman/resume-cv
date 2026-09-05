@@ -598,6 +598,55 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   link opens the feed. `popstate` must use `replace`, not `push`, or Back traps the user in a loop.
   `tests/test_routing_e2e.py` runs its plain-HTTP and browser checks against separate server processes on
   purpose — sharing one made the HTTP checks hang after Chromium had driven the same process.
+- **A client-side default that filters must be checked against what the field it filters on can actually
+  contain, every time that field's meaning changes.** `FRESHMAX` (the default value of the "Posted within"
+  slider) was 336 hours (14 days) and had been harmless for as long as `mins` was `scraped_at`-based —
+  almost every row is "fresh" on that clock, so the default never excluded anything in practice. The moment
+  `mins` started preferring `posted_at` (see the age-clock entry above), that same 336 became a real,
+  aggressive cutoff nobody had touched: measured on a real onboarded feed, the server correctly returned 656
+  matches and the client's own `visible()` filter (`j.mins > f.fresh * 60`) discarded 655 of them, because
+  655 of 656 real, currently-open postings were simply put up more than 14 days ago. Reported as "the feed
+  looks very random" and reproduced as literally "1 of 656 jobs" shown. `FRESHMAX` is now 8760 (a year,
+  comfortably past the ~315-day maximum observed) and the `hrs` formatter reads "any time" at that value
+  rather than an alarming day count. The general lesson: this codebase has fixed the "absent must never
+  exclude" bug on `fields`, `kinds`, `cities`, `location_scope` and `categories` already, each time because a
+  filter's default was implicitly relying on a property of the data (small values, a particular vocabulary)
+  that a later change quietly broke. Any default worth calling "no restriction" needs a comment saying what
+  data shape makes that true, so the next change to that data can check its assumption.
+- **`state.profile.kinds` was declared, defaulted to `[]`, and never written again after the onboarding
+  wizard's "kinds" step was replaced by "employment_types" — so every account onboarded since then saved a
+  profile with `kinds: []`, and every real user has one.** Two consequences, in two different files, from
+  one dead key: `suitability_scorer.score_job_match`'s seniority-matching block (`KIND_ROLE_MAP`, explicitly
+  documented as weighted to dominate the TF-IDF term "on purpose", built to stop an internship-seeker being
+  shown senior roles) silently stopped firing for anyone, because `wanted_roles` was always empty; and
+  `dashboard.build_scored_jobs`'s SQL row-budget pushdown (the fix for "a user whose only preference was
+  Internship spent their whole 1500-row window on senior/mid postings") stopped narrowing anything for the
+  same reason. Both read `EMPLOYMENT_TYPE_ROLE_MAP` now, a second table mapping `taxonomy.EMPLOYMENT_TYPES`'
+  richer vocabulary (`trainee`, `campus_hire`, `new_grad_program`, ...) onto the same `role_type` values, unioned
+  with whatever `kinds` still holds so neither UI's write can shadow the other. Reported live: a student with
+  Business never selected among their categories saw a Business "Transport Executive" role scoring 91% —
+  partly the dead-`kinds` bug (no seniority signal being applied at all to break the tie), and partly the
+  FRESHMAX bug above narrowing the visible pool down to almost nothing, so whatever survived looked highly
+  ranked by default. `tests/test_kind_preference_scoring.py`'s new `TestEmploymentTypesReachTheSameScoring`
+  pins both the scorer and the SQL-pushdown half so a third onboarding rewrite can't repeat this silently.
+- **`education/school_teaching` was a flat leaf while `healthcare/physician` (13 specialties) and
+  `legal/counsel` (5 practice areas) were already nested** — the same specialty-axis pattern this taxonomy
+  already uses elsewhere, just never applied to teaching. Added six curriculum-board children (IB, IGCSE/
+  Cambridge, CBSE, ICSE, American/AP, State board), each written as *plain literal phrases* for
+  `_KW_INDEX`/`_phrase_hits` — this file's keyword strings are never regex, whatever they look like, and a
+  short acronym that is genuinely ambiguous elsewhere in English ("IB" as investment banking, "AP" as
+  accounts payable) must stay glued to a word that only occurs in a curriculum context rather than being
+  matched bare. `PYP`/`MYP` (IB's own programme names) and `CBSE`/`ICSE` are safe as bare tokens; `IB`, `AP`,
+  `DP` and `ISC` are not. A title that interposes the subject between the board and "teacher" ("IB Hindi
+  Teacher") can still resolve to the parent rather than the specific board when the title also independently
+  matches two of the parent's own keywords (e.g. "homeroom" and "teacher" both firing) — accepted as within
+  the same tolerance `category_affinity` already designs for everywhere else (a parent match still surfaces
+  the row, just ranked below an exact one), not chased further. Also added 7 real international-school
+  employer targets (GEMS, Cognita, Inspired Education, Dwight, UWC, Nord Anglia, GIIS) — teaching had *zero*
+  dedicated sources before this (the closest existing entry was an ed-tech company tagged for its own
+  software engineering hiring, not teacher hiring), so the taxonomy had nothing to classify. `finance` was
+  checked for the same asymmetry and does not have it — it already has 13 second-level categories, more than
+  legal's 4, so no changes were made there.
 - **Work authorisation is the one onboarding answer that seeds a feed filter.** Everything else the wizard
   collects is a preference and only affects ranking — copying preferences into hard filters is what once hid
   roles people were eligible for over a single mis-tagged field. Authorisation is a legal fact the user

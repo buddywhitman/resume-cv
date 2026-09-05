@@ -301,6 +301,46 @@ class TestCityAliasesResolveBothWays(unittest.TestCase):
         self.assertEqual(self.pats(["  BANGALORE "]), self.pats(["bangalore"]))
 
 
+class TestFreshnessDefaultDoesNotExcludeByAccident(unittest.TestCase):
+    """The client-side "Posted within" filter's default value must not silently exclude
+    the vast majority of real, matching jobs.
+
+    Reported live and reproduced exactly: a real onboarded profile's feed showed "1 of
+    656 jobs" — the server correctly returned 656 matches, but the client's own
+    `visible()` filter (`j.mins > f.fresh * 60`) discarded 655 of them. FRESHMAX (the
+    default value of `f.fresh`) was 336 hours (14 days), which was harmless right up
+    until `mins` started preferring `posted_at` over `scraped_at` — before that change
+    `mins` was always the scrape clock, always small, and this default never actually
+    excluded anything. Once `mins` reflects a real posting date, 14 days excludes nearly
+    every currently-open role that was simply posted a while ago: measured on that same
+    feed, 655 of 656 real matches were older than 14 days.
+
+    Same failure class as every other "absent must never exclude" bug this codebase has
+    already fixed elsewhere — just introduced fresh by the age-clock change rather than
+    inherited from one.
+    """
+
+    def setUp(self):
+        self.tpl = template_src()
+
+    def test_freshmax_covers_a_realistic_posting_age(self):
+        i = self.tpl.index("var FRESHMAX = ")
+        line = self.tpl[i:self.tpl.index(";", i)]
+        value = int(line.split("=")[1].strip())
+        # 336 (14 days) is the exact value that caused the reported bug; anything in that
+        # neighbourhood reintroduces it. A year is the deliberate replacement — see the
+        # comment directly above this line in the template for the measured justification.
+        self.assertGreaterEqual(value, 8760, "FRESHMAX must comfortably cover a year-old "
+                                "posting, or this regresses to excluding most real jobs")
+
+    def test_the_formatter_reads_sensibly_at_the_new_default(self):
+        """A default value the slider actually reaches has to display as something a
+        user reads as "no limit", not as a literal, alarming day count."""
+        i = self.tpl.index("hrs: function(h)")
+        block = self.tpl[i:i + 400]
+        self.assertIn("any time", block)
+
+
 class TestOnboardingIsAskedWhenUnknown(unittest.TestCase):
     def test_a_failed_profile_lookup_still_offers_onboarding(self):
         """The two mistakes are not symmetric: showing the wizard twice costs a click,

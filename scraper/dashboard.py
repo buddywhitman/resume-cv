@@ -26,7 +26,7 @@ from sector_adapters import (
     SECTOR_DOMAINS,
     get_all_supported_domains,
 )
-from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP
+from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP
 from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_clerk_session_token, verify_clerk_webhook,
                              verify_dodo_webhook)
@@ -1203,6 +1203,15 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         wanted_roles = set()
         for k in (_prefs.get("kinds") or []):
             wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
+        # `kinds` is the filter panel's coarse chips; the onboarding wizard writes the
+        # richer `employment_types` instead (Trainee/Campus placement/Apprenticeship/...)
+        # and has done since it replaced an earlier step that also wrote `kinds` — a write
+        # this pushdown kept expecting. Every real account's saved profile carries
+        # `employment_types`, not `kinds`, so without this the whole safeguard above
+        # silently narrowed nothing for any of them: the exact starvation this block's own
+        # comment describes, regressed by the onboarding rewrite rather than fixed by it.
+        for k in (_prefs.get("employment_types") or []):
+            wanted_roles.update(EMPLOYMENT_TYPE_ROLE_MAP.get(str(k).strip().lower(), []))
         if wanted_roles:
             # Same widening as the explicit chips: an "Engineer I" wanting no experience
             # is a new-grad role whatever the classifier calls it.

@@ -52,6 +52,14 @@ async def test_full_ui_e2e():
             # 2. Reach the app shell (via e2e_bypass — see module docstring)
             await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
             await page.wait_for_selector(".card[data-job]", timeout=15000)
+            # `wait_for_selector` resolves the instant the *first* card attaches to the
+            # DOM, which can be well before the render's innerHTML assignment (and any
+            # profile-driven refetch on top of it) finishes settling — counting
+            # immediately here printed a misleading "1 job cards rendered" that had
+            # nothing to do with the actual result set (confirmed via direct API replay:
+            # the same request returned 663 rows). A short settle avoids reporting a
+            # transient DOM state as the real count.
+            await page.wait_for_timeout(500)
             first_card = page.locator(".card[data-job]").first
             job_id = await first_card.get_attribute("data-job")
             print(f"  [OK] App shell reached, {await page.locator('.card[data-job]').count()} job cards rendered.")

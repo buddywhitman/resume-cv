@@ -972,7 +972,19 @@ var KINDS = ["Internship", "New grad", "Full time"];
 var LEVELS = ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"];
 var SOURCES = ["Career page", "Greenhouse", "Lever", "Ashby", "Workday", "Eightfold", "SmartRecruiters", "iCIMS", "Job board"];
 var PAYMAX = 1000;
-var FRESHMAX = 336;
+// "No limit" for a filter now measured on the employer's real posting date, not our
+// scrape clock. This used to be 336 (14 days) and was harmless: `mins` was always
+// scraped_at-based, so it was almost always well under 14 days regardless, and the
+// filter never actually excluded anything by default. Once `mins` started preferring
+// posted_at, that same 336 silently became a real, aggressive cutoff — measured on a
+// live feed, 655 of 656 matching jobs are legitimately posted (and still open) more
+// than 14 days ago, so the default "Posted within" setting excluded 99.8% of a user's
+// own matches with no chip ever clicked. Same class of bug as every other "absent must
+// never exclude" violation this codebase has already fixed elsewhere, just introduced
+// fresh by the age-clock change rather than inherited from one. A year comfortably
+// covers the oldest real posted_at observed (~315 days) with margin for older, still-
+// genuinely-open roles, while still bounding the slider to something finite.
+var FRESHMAX = 8760;
 
 var RAW_JOBS = [];
 var IDEAS = [];
@@ -1466,7 +1478,16 @@ var FMT = {
   pct: function(n){ return n + "%"; },
   yrs: function(n){ return n === 1 ? "1 year" : n + " years"; },
   cgpaPlain: function(n){ return Number(n).toFixed(1); },
-  hrs: function(h){ return h < 24 ? (h + (h === 1 ? " hour" : " hours")) : (Math.round(h/24) + " days"); }
+  // FRESHMAX now reaches a full year (see its own comment for why), so this has to read
+  // sensibly at that scale too — "365 days" tells a user nothing "any time" wouldn't.
+  hrs: function(h){
+    if (h < 24) return h + (h === 1 ? " hour" : " hours");
+    var d = Math.round(h / 24);
+    if (d < 60) return d + " days";
+    if (d < 330) return Math.round(d / 30) + " months";
+    if (d >= 360) return "any time";
+    return "~1 year";
+  }
 };
 
 window.openClerkAuth = function(mode){

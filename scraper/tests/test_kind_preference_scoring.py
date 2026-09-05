@@ -14,7 +14,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from suitability_scorer import (score_job_match, KIND_ROLE_MAP, ROLE_LADDER, _ladder_gap)
+from suitability_scorer import (score_job_match, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP,
+                                ROLE_LADDER, _ladder_gap)
 
 # The three real rows from the reported feed, with their real tagged values.
 ML_ENGINEER = ("Machine Learning Engineer, Perception",
@@ -153,6 +154,63 @@ class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
         src = inspect.getsource(dashboard.build_scored_jobs)
         self.assertNotIn('"intern" in (title', src)
         self.assertIn("ROLE_TYPE_KIND.get(r_level", src)
+
+class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
+    """The onboarding wizard writes `employment_types` (Trainee / Campus placement /
+    Apprenticeship / ...), not `kinds` — it replaced an earlier step that wrote `kinds`,
+    and `state.profile.kinds` in the template is declared, defaulted to [], and never
+    assigned again by the current wizard. So every account onboarded since that rewrite
+    saved a profile with `kinds: []`, and this entire seniority-matching mechanism —
+    reinstated by the fix this file is named for — went silently dead a second time
+    without a single test noticing, because every existing test here still passed
+    `kinds` directly rather than going through the real onboarding shape.
+
+    Reported live: a student who selected Internship/New-grad/Full-time/Campus placement
+    (no `kinds`) saw a Business "Transport Executive" role at 91% match despite never
+    picking Business, on a feed that "looked very random" under Best match.
+    """
+
+    def test_new_grad_program_is_understood_without_kinds(self):
+        prefs = {"status": "Student",
+                 "employment_types": ["new_grad_program"], "kinds": []}
+        matched = score(("Software Engineer New Grad", {"role_type": "new_grad", "yoe_min": 0}), prefs)
+        mismatched = score(("Senior Software Engineer", {"role_type": "senior", "yoe_min": 6}), prefs)
+        self.assertGreater(matched, mismatched)
+
+    def test_trainee_is_treated_as_new_grad_not_internship(self):
+        """Matches taxonomy.EMPLOYMENT_TYPE_PATTERNS' own rule for the same word."""
+        self.assertEqual(EMPLOYMENT_TYPE_ROLE_MAP["trainee"], ["new_grad"])
+
+    def test_full_time_covers_every_professional_rung_here_too(self):
+        prefs = {"status": "Student", "employment_types": ["full_time"], "kinds": []}
+        for role in ("new_grad", "junior", "mid", "senior", "lead_exec"):
+            with self.subTest(role=role):
+                job = (f"{role} role", {"role_type": role, "yoe_min": 2})
+                no_pref = score(job, {"status": "Student", "employment_types": [], "kinds": []})
+                self.assertGreaterEqual(score(job, prefs), no_pref)
+
+    def test_kinds_and_employment_types_union_rather_than_shadow(self):
+        """Whichever UI wrote the profile, both are honoured — the two vocabularies name
+        disjoint values, so there is nothing to reconcile, only to not silently drop."""
+        prefs = {"status": "Student", "kinds": ["Internship"],
+                 "employment_types": ["new_grad_program"]}
+        intern_job = ("Internship", {"role_type": "internship", "yoe_min": 0})
+        new_grad_job = ("New Grad Engineer", {"role_type": "new_grad", "yoe_min": 0})
+        senior_job = ("Senior Engineer", {"role_type": "senior", "yoe_min": 6})
+        self.assertGreater(score(intern_job, prefs), score(senior_job, prefs))
+        self.assertGreater(score(new_grad_job, prefs), score(senior_job, prefs))
+
+    def test_sql_pushdown_reads_employment_types_too(self):
+        """The other half of the same bug: the row-budget narrowing in dashboard.py's
+        /api/jobs read only `kinds` from the saved profile, so a profile with only
+        `employment_types` set spent its whole 1500-row window unnarrowed — the exact
+        starvation this pushdown exists to prevent, quietly reintroduced."""
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        self.assertIn('_prefs.get("employment_types")', src)
+        self.assertIn("EMPLOYMENT_TYPE_ROLE_MAP", src)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
