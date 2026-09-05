@@ -417,18 +417,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "adobe-creative",
-  "name": "Adobe Creative",
-  "tier": 1,
-  "track": [
-   "design_media"
-  ],
-  "ats": "workday",
-  "careers_url": "https://adobe.wd5.myworkdayjobs.com/external_experience",
-  "scrape_url": "https://adobe.wd5.myworkdayjobs.com/external_experience",
-  "scrape_method": "workday_api"
- },
- {
   "id": "adobe-external-experienced",
   "name": "Behance",
   "scrape_method": "workday_api",
@@ -573,19 +561,6 @@
   "tier": 3,
   "track": "general",
   "discovered_from": "ingested_job_urls"
- },
- {
-  "id": "agilent-technologies",
-  "name": "Agilent Technologies",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.agilent-technologies.com/careers",
-  "scrape_url": "https://www.agilent-technologies.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_pharma_healthcare"
  },
  {
   "id": "agoda",
@@ -1229,19 +1204,6 @@
   "discovered_from": "ingested_job_urls"
  },
  {
-  "id": "alphabet",
-  "name": "Alphabet",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.alphabet.com/careers",
-  "scrape_url": "https://www.alphabet.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "us"
- },
- {
   "id": "alphadesign",
   "name": "Alphadesign",
   "tier": 2,
@@ -1516,19 +1478,6 @@
   "greenhouse_id": "amwell"
  },
  {
-  "id": "amyris",
-  "name": "Amyris",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.amyris.com/careers",
-  "scrape_url": "https://www.amyris.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
- },
- {
   "id": "anakin",
   "name": "Anakin",
   "tier": 2,
@@ -1759,18 +1708,6 @@
   "tier": 3,
   "track": "general",
   "discovered_from": "ingested_job_urls"
- },
- {
-  "id": "apixio",
-  "name": "Apixio",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://apixio.com",
-  "scrape_url": "https://apixio.com",
-  "scrape_method": "playwright_html"
  },
  {
   "id": "apna",
@@ -2287,19 +2224,6 @@
   "scrape_url": "https://boards-api.greenhouse.io/v1/boards/asana/jobs?content=true",
   "scrape_method": "greenhouse_api",
   "greenhouse_id": "asana"
- },
- {
-  "id": "ashtead-group",
-  "name": "Ashtead Group",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.ashtead-group.com/careers",
-  "scrape_url": "https://www.ashtead-group.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "uk"
  },
  {
   "id": "asian-paints",
@@ -4028,18 +3952,6 @@
   "discovered_from": "ingested_job_urls"
  },
  {
-  "id": "bms",
-  "name": "Bristol Myers Squibb",
-  "tier": 1,
-  "track": [
-   "life_sciences"
-  ],
-  "ats": "workday",
-  "careers_url": "https://bms.wd5.myworkdayjobs.com/BMS",
-  "scrape_url": "https://bms.wd5.myworkdayjobs.com/BMS",
-  "scrape_method": "workday_api"
- },
- {
   "id": "bmw",
   "name": "Bmw",
   "tier": 2,
@@ -4851,19 +4763,6 @@
   "scrape_url": "https://www.campbellsoup.com/careers",
   "scrape_method": "playwright_html",
   "region": "us_fmcG_retail_consumer"
- },
- {
-  "id": "canon",
-  "name": "Canon",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.canon.com/careers",
-  "scrape_url": "https://www.canon.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "singapore_apac"
  },
  {
   "id": "canonical",
@@ -6804,19 +6703,6 @@
   "scrape_url": "https://careers.coty.com/search/",
   "scrape_method": "successfactors_api",
   "discovered_from": "mnc_expansion"
- },
- {
-  "id": "country-delight",
-  "name": "Country Delight",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.countrydelight.com/careers",
-  "scrape_url": "https://www.countrydelight.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
  },
  {
   "id": "coupa",
@@ -9078,19 +8964,6 @@
   "discovered_from": "ingested_job_urls"
  },
  {
-  "id": "enphase-energy",
-  "name": "Enphase Energy",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.enphase-energy.com/careers",
-  "scrape_url": "https://www.enphase-energy.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_tech_and_defense"
- },
- {
   "id": "enterpret",
   "name": "Enterpret",
   "scrape_method": "greenhouse_api",
@@ -10169,19 +10042,6 @@
   "repaired_from": "playwright_html"
  },
  {
-  "id": "flutter-entertainment",
-  "name": "FLutter Entertainment",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.flutter-entertainment.com/careers",
-  "scrape_url": "https://www.flutter-entertainment.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "uk"
- },
- {
   "id": "fly_io",
   "name": "Fly.io",
   "tier": 2,
@@ -10480,22 +10340,6 @@
   "careers_url": "https://galaxeye.com/careers",
   "scrape_url": "https://galaxeye.com/careers",
   "scrape_method": "playwright_html"
- },
- {
-  "id": "galaxy_eye",
-  "name": "GalaxEye Space",
-  "tier": 2,
-  "track": [
-   "embedded"
-  ],
-  "ats": "custom",
-  "careers_url": "https://galaxeye.space/careers",
-  "scrape_url": "https://galaxeye.space/careers",
-  "scrape_method": "playwright_html",
-  "india_offices": [
-   "Bengaluru"
-  ],
-  "notes": "Satellite SAR imaging startup, Bengaluru. Onboard SW, edge processing, perception."
  },
  {
   "id": "galileo",
@@ -11534,19 +11378,6 @@
   "repaired_from": "playwright_html"
  },
  {
-  "id": "hadrian",
-  "name": "Hadrian",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.hadrian.com/careers",
-  "scrape_url": "https://www.hadrian.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
- },
- {
   "id": "haemonetics-hae",
   "name": "Haemonetics",
   "scrape_method": "workday_api",
@@ -12161,19 +11992,6 @@
   "scrape_url": "https://hitachi.wd1.myworkdayjobs.com/wday/cxs/hitachi/Hitachi/jobs",
   "scrape_method": "workday_api",
   "repaired_from": "workday_api"
- },
- {
-  "id": "hitachi-energy-india",
-  "name": "Hitachi Energy India",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.hitachienergyindia.com/careers",
-  "scrape_url": "https://www.hitachienergyindia.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "india_pharma_manufacturing"
  },
  {
   "id": "hitachi-hitachi",
@@ -13748,19 +13566,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "jb-chemicals",
-  "name": "JB Chemicals",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.jbchemicals.com/careers",
-  "scrape_url": "https://www.jbchemicals.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "india_pharma_manufacturing"
- },
- {
   "id": "jb-hunt",
   "name": "JB Hunt",
   "tier": 1,
@@ -14094,18 +13899,6 @@
   "greenhouse_id": "jumptrading"
  },
  {
-  "id": "juniper",
-  "name": "Juniper",
-  "tier": 2,
-  "track": [
-   "hardware"
-  ],
-  "ats": "workday",
-  "careers_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-  "scrape_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-  "scrape_method": "workday_api"
- },
- {
   "id": "juniper-networks",
   "name": "Juniper Networks",
   "tier": 1,
@@ -14117,24 +13910,6 @@
   "scrape_url": "https://www.juniper-networks.com/careers",
   "scrape_method": "playwright_html",
   "region": "us_tech_and_defense"
- },
- {
-  "id": "juniper_india",
-  "name": "Juniper Networks India",
-  "tier": 2,
-  "track": [
-   "systems",
-   "embedded"
-  ],
-  "ats": "workday",
-  "careers_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-  "scrape_url": "https://juniper.wd1.myworkdayjobs.com/JuniperCareers",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Hyderabad"
-  ],
-  "notes": "Networking OS, ASIC SW, embedded. Large Bengaluru centre. Custom Playwright."
  },
  {
   "id": "jupiter",
@@ -14244,19 +14019,6 @@
   "scrape_url": "https://www.kearney.com/careers"
  },
  {
-  "id": "keka-hr",
-  "name": "Keka HR",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.kekahr.com/careers",
-  "scrape_url": "https://www.kekahr.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
- },
- {
   "id": "kensho",
   "name": "Kensho",
   "tier": 2,
@@ -14343,19 +14105,6 @@
   "scrape_url": "https://www.kerry-group.com/careers",
   "scrape_method": "playwright_html",
   "region": "uk_ireland"
- },
- {
-  "id": "keurig-dr-pepper",
-  "name": "Keurig Dr Pepper",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.keurigdrpepper.com/careers",
-  "scrape_url": "https://www.keurigdrpepper.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_fmcG_retail_consumer"
  },
  {
   "id": "keycorp",
@@ -14580,19 +14329,6 @@
   "scrape_method": "workday_api"
  },
  {
-  "id": "kla-corporation",
-  "name": "KLA Corporation",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.klacorporation.com/careers",
-  "scrape_url": "https://www.klacorporation.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_tech_and_defense"
- },
- {
   "id": "kla-search",
   "name": "KLA",
   "scrape_method": "workday_api",
@@ -14614,19 +14350,6 @@
   "scrape_url": "https://www.klarna.com/careers",
   "scrape_method": "playwright_html",
   "category": "series_b_plus_and_global_mnc"
- },
- {
-  "id": "knight-swift",
-  "name": "Knight-Swift",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.knight-swift.com/careers",
-  "scrape_url": "https://www.knight-swift.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_industrial_energy_logistics"
  },
  {
   "id": "knorr-bremse",
@@ -14653,19 +14376,6 @@
   "scrape_url": "https://www.kodiakrobotics.com/careers",
   "scrape_method": "playwright_html",
   "category": "series_b_plus_and_global_mnc"
- },
- {
-  "id": "komatsu",
-  "name": "Komatsu",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.komatsu.com/careers",
-  "scrape_url": "https://www.komatsu.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "singapore_apac"
  },
  {
   "id": "kone",
@@ -16462,22 +16172,6 @@
   "region": "india_pharma_manufacturing"
  },
  {
-  "id": "mbrdi",
-  "name": "Mercedes-Benz R&D India (MBRDI)",
-  "tier": 2,
-  "track": [
-   "embedded"
-  ],
-  "ats": "workday",
-  "careers_url": "https://daimler.wd3.myworkdayjobs.com/MBCareers",
-  "scrape_url": "https://daimler.wd3.myworkdayjobs.com/MBCareers",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru"
-  ],
-  "notes": "ADAS, autonomous, embedded ECU SW. Custom Playwright."
- },
- {
   "id": "mccormick",
   "name": "McCormick",
   "tier": 1,
@@ -16551,24 +16245,6 @@
   "careers_url": "https://mediatek.com/careers",
   "scrape_url": "https://mediatek.com/careers",
   "scrape_method": "playwright_html"
- },
- {
-  "id": "mediatek_india",
-  "name": "MediaTek India",
-  "tier": 2,
-  "track": [
-   "embedded",
-   "systems"
-  ],
-  "ats": "workday",
-  "careers_url": "https://mediatek.wd1.myworkdayjobs.com/MTK_Careers",
-  "scrape_url": "https://mediatek.wd1.myworkdayjobs.com/MTK_Careers",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Hyderabad"
-  ],
-  "notes": "SoC SW, modem, AI edge. Custom Playwright."
  },
  {
   "id": "medium",
@@ -17287,18 +16963,6 @@
   "scrape_url": "https://www.moengage.com/careers",
   "scrape_method": "playwright_html",
   "category": "series_b_plus_and_global_mnc"
- },
- {
-  "id": "monarch-tractor",
-  "name": "Monarch Tractor",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.monarchtractor.com",
-  "scrape_url": "https://www.monarchtractor.com",
-  "scrape_method": "playwright_html"
  },
  {
   "id": "monday",
@@ -18497,25 +18161,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "nokia_india",
-  "name": "Nokia India (Bell Labs)",
-  "tier": 2,
-  "track": [
-   "systems",
-   "embedded"
-  ],
-  "ats": "workday",
-  "careers_url": "https://nokia.wd3.myworkdayjobs.com/Nokia_External_Career_Site",
-  "scrape_url": "https://nokia.wd3.myworkdayjobs.com/Nokia_External_Career_Site",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Chennai",
-   "Hyderabad"
-  ],
-  "notes": "5G, telecom embedded SW, DSP, FPGA. Custom Playwright."
- },
- {
   "id": "nomura",
   "name": "Nomura",
   "tier": 2,
@@ -18833,36 +18478,6 @@
   "repaired_from": "playwright_html"
  },
  {
-  "id": "nutanix",
-  "name": "Nutanix",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "workday",
-  "careers_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
-  "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
-  "scrape_method": "workday_api"
- },
- {
-  "id": "nutanix_india",
-  "name": "Nutanix India",
-  "tier": 2,
-  "track": [
-   "systems",
-   "infra"
-  ],
-  "ats": "workday",
-  "careers_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
-  "scrape_url": "https://nutanix.wd1.myworkdayjobs.com/Nutanix",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Pune"
-  ],
-  "notes": "HCI infra, storage, virtualisation. Bengaluru is a major eng centre. Custom Playwright."
- },
- {
   "id": "nvidia",
   "name": "NVIDIA",
   "tier": 1,
@@ -19007,18 +18622,6 @@
   "tier": 3,
   "track": "general",
   "discovered_from": "ingested_job_urls"
- },
- {
-  "id": "ofbusiness",
-  "name": "Ofbusiness",
-  "tier": 2,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://ofbusiness.com/careers",
-  "scrape_url": "https://ofbusiness.com/careers",
-  "scrape_method": "playwright_html"
  },
  {
   "id": "offensive-security",
@@ -19299,23 +18902,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "onsemi",
-  "name": "onsemi (ON Semiconductor)",
-  "tier": 2,
-  "track": [
-   "embedded"
-  ],
-  "ats": "workday",
-  "careers_url": "https://onsemi.wd1.myworkdayjobs.com/ext",
-  "scrape_url": "https://onsemi.wd1.myworkdayjobs.com/ext",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Pune"
-  ],
-  "notes": "Automotive/industrial embedded, power management ICs. Custom Playwright."
- },
- {
   "id": "onto-innovation",
   "name": "Onto Innovation",
   "tier": 1,
@@ -19494,19 +19080,6 @@
   ]
  },
  {
-  "id": "oreilly-auto-parts",
-  "name": "O'Reilly Auto Parts",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.oreillyautoparts.com/careers",
-  "scrape_url": "https://www.oreillyautoparts.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_fmcG_retail_consumer"
- },
- {
   "id": "orf",
   "name": "Orf",
   "tier": 2,
@@ -19631,19 +19204,6 @@
   "scrape_method": "ashby_api",
   "ashby_slug": "oxa",
   "relax_location": true
- },
- {
-  "id": "oxford-nanopore",
-  "name": "Oxford Nanopore",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.oxfordnanopore.com/careers",
-  "scrape_url": "https://www.oxfordnanopore.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "uk_ireland"
  },
  {
   "id": "oxide",
@@ -19784,23 +19344,6 @@
   "scrape_method": "workday_api",
   "market": "us",
   "repaired_from": "playwright_html"
- },
- {
-  "id": "palo_alto_networks_india",
-  "name": "Palo Alto Networks India",
-  "tier": 2,
-  "track": [
-   "systems"
-  ],
-  "ats": "workday",
-  "careers_url": "https://paloaltonetworks.wd1.myworkdayjobs.com/External",
-  "scrape_url": "https://paloaltonetworks.wd1.myworkdayjobs.com/External",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Hyderabad"
-  ],
-  "notes": "Network security, Bengaluru. Platform/infra teams. Custom Playwright."
  },
  {
   "id": "panasonic",
@@ -20179,19 +19722,6 @@
   "greenhouse_id": "phonepe"
  },
  {
-  "id": "physics-wallah",
-  "name": "Physics Wallah",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.physics-wallah.com/careers",
-  "scrape_url": "https://www.physics-wallah.com/careers",
-  "scrape_method": "playwright_html",
-  "category": "series_b_plus_and_global_mnc"
- },
- {
   "id": "picsart",
   "name": "Picsart",
   "tier": 2,
@@ -20462,19 +19992,6 @@
   "tier": 3,
   "track": "general",
   "discovered_from": "ingested_job_urls"
- },
- {
-  "id": "polycab",
-  "name": "Polycab",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.polycab.com/careers",
-  "scrape_url": "https://www.polycab.com/careers",
-  "scrape_method": "playwright_html",
-  "market": "india"
  },
  {
   "id": "poolside",
@@ -22426,19 +21943,6 @@
   "careers_url": "https://robodh.com",
   "scrape_url": "https://robodh.com",
   "scrape_method": "playwright_html"
- },
- {
-  "id": "roche",
-  "name": "Roche",
-  "tier": 1,
-  "track": [
-   "life_sciences"
-  ],
-  "ats": "workday",
-  "careers_url": "https://roche.wd3.myworkdayjobs.com/roche-careers",
-  "scrape_url": "https://roche.wd3.myworkdayjobs.com/wday/cxs/roche/roche-careers/jobs",
-  "scrape_method": "workday_api",
-  "workday_id": "roche/roche-careers"
  },
  {
   "id": "roche-roche-ext",
@@ -25110,25 +24614,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "synopsys_india",
-  "name": "Synopsys India",
-  "tier": 2,
-  "track": [
-   "embedded",
-   "systems"
-  ],
-  "ats": "workday",
-  "careers_url": "https://synopsys.wd1.myworkdayjobs.com/Synopsys_Careers",
-  "scrape_url": "https://synopsys.wd1.myworkdayjobs.com/Synopsys_Careers",
-  "scrape_method": "workday_api",
-  "india_offices": [
-   "Bengaluru",
-   "Hyderabad",
-   "Pune"
-  ],
-  "notes": "EDA, verification, ARC processor. RTL + SV verification background fits."
- },
- {
   "id": "synthesia",
   "name": "Synthesia",
   "tier": 2,
@@ -25225,19 +24710,6 @@
   "scrape_url": "https://takeda.wd502.myworkdayjobs.com/wday/cxs/takeda/External/jobs",
   "scrape_method": "workday_api",
   "discovered_from": "mnc_expansion"
- },
- {
-  "id": "takeda-pharmaceutical",
-  "name": "Takeda Pharmaceutical",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.takeda-pharmaceutical.com/careers",
-  "scrape_url": "https://www.takeda-pharmaceutical.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "singapore_apac"
  },
  {
   "id": "talan",
@@ -27543,19 +27015,6 @@
   "discovered_from": "mnc_expansion_2"
  },
  {
-  "id": "us-bancorp",
-  "name": "U.S. Bancorp",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.usbancorp.com/careers",
-  "scrape_url": "https://www.usbancorp.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_finance_pe_banking"
- },
- {
   "id": "utaustin-utstaff",
   "name": "The University of Texas at Austin",
   "scrape_method": "workday_api",
@@ -28354,18 +27813,6 @@
   "scrape_method": "smartrecruiters_api",
   "smartrecruiters_id": "wandelbots",
   "relax_location": true
- },
- {
-  "id": "warner-bros-discovery",
-  "name": "Warner Bros. Discovery",
-  "tier": 1,
-  "track": [
-   "design_media"
-  ],
-  "ats": "workday",
-  "careers_url": "https://wbd.wd5.myworkdayjobs.com/WBD",
-  "scrape_url": "https://wbd.wd5.myworkdayjobs.com/WBD",
-  "scrape_method": "workday_api"
  },
  {
   "id": "warnerbros-global",
@@ -29352,19 +28799,6 @@
   "scrape_url": "https://www.zimmer-biomet.com/careers",
   "scrape_method": "playwright_html",
   "region": "us_pharma_healthcare"
- },
- {
-  "id": "zions-bancorporation",
-  "name": "Zions Bancorporation",
-  "tier": 1,
-  "track": [
-   "software"
-  ],
-  "ats": "custom",
-  "careers_url": "https://www.zionsbancorporation.com/careers",
-  "scrape_url": "https://www.zionsbancorporation.com/careers",
-  "scrape_method": "playwright_html",
-  "region": "us_finance_pe_banking"
  },
  {
   "id": "zip",
@@ -35286,16 +34720,6 @@
   "scrape_method": "greenhouse_api",
   "scrape_url": "https://boards-api.greenhouse.io/v1/boards/heygen/jobs?content=true",
   "careers_url": "https://boards-api.greenhouse.io/v1/boards/heygen/jobs?content=true",
-  "tier": 3,
-  "track": "general",
-  "discovered_from": "ingested_job_urls"
- },
- {
-  "id": "marqeta-greenhouse",
-  "name": "Marqeta",
-  "scrape_method": "greenhouse_api",
-  "scrape_url": "https://boards-api.greenhouse.io/v1/boards/marqeta/jobs?content=true",
-  "careers_url": "https://boards-api.greenhouse.io/v1/boards/marqeta/jobs?content=true",
   "tier": 3,
   "track": "general",
   "discovered_from": "ingested_job_urls"
