@@ -2348,8 +2348,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://astar.ai",
-  "scrape_url": "https://astar.ai",
+  "careers_url": "https://careers.a-star.edu.sg/",
+  "scrape_url": "https://careers.a-star.edu.sg/",
   "scrape_method": "playwright_html"
  },
  {
@@ -3112,8 +3112,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://barc.com/jobs",
-  "scrape_url": "https://barc.com/jobs",
+  "careers_url": "https://www.barc.gov.in/careers/",
+  "scrape_url": "https://www.barc.gov.in/careers/",
   "scrape_method": "playwright_html"
  },
  {
@@ -5547,10 +5547,10 @@
   "track": [
    "research-govt"
   ],
-  "ats": "custom",
-  "careers_url": "https://chathamhouse.com/careers",
-  "scrape_url": "https://chathamhouse.com/careers",
-  "scrape_method": "playwright_html"
+  "ats": "workable",
+  "careers_url": "https://careers.chathamhouse.org/",
+  "scrape_url": "https://apply.workable.com/api/v3/accounts/chathamhouse/jobs",
+  "scrape_method": "workable_api"
  },
  {
   "id": "check-point",
@@ -10424,8 +10424,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://gatewayhouse.com",
-  "scrape_url": "https://gatewayhouse.com",
+  "careers_url": "https://www.gatewayhouse.in/about-us/participate/work-us/",
+  "scrape_url": "https://www.gatewayhouse.in/about-us/participate/work-us/",
   "scrape_method": "playwright_html"
  },
  {
@@ -12576,8 +12576,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://icrier.com",
-  "scrape_url": "https://icrier.com",
+  "careers_url": "https://icrier.org/work-with-us/",
+  "scrape_url": "https://icrier.org/work-with-us/",
   "scrape_method": "playwright_html"
  },
  {
@@ -12683,20 +12683,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://ifri.com/careers",
-  "scrape_url": "https://ifri.com/careers",
-  "scrape_method": "playwright_html"
- },
- {
-  "id": "ifri-france",
-  "name": "Ifri France",
-  "tier": 2,
-  "track": [
-   "research-govt"
-  ],
-  "ats": "custom",
-  "careers_url": "https://ifrifrance.com",
-  "scrape_url": "https://ifrifrance.com",
+  "careers_url": "https://www.ifri.org/en/about-ifri",
+  "scrape_url": "https://www.ifri.org/en/about-ifri",
   "scrape_method": "playwright_html"
  },
  {
@@ -17435,8 +17423,8 @@
    "software"
   ],
   "ats": "custom",
-  "careers_url": "https://nal.com",
-  "scrape_url": "https://nal.com",
+  "careers_url": "https://recruit.nal.res.in/",
+  "scrape_url": "https://recruit.nal.res.in/",
   "scrape_method": "playwright_html"
  },
  {
@@ -17632,8 +17620,8 @@
    "research-govt"
   ],
   "ats": "custom",
-  "careers_url": "https://ncaer.com/careers",
-  "scrape_url": "https://ncaer.com/careers",
+  "careers_url": "https://ncaer.org/careers/",
+  "scrape_url": "https://ncaer.org/careers/",
   "scrape_method": "playwright_html"
  },
  {
