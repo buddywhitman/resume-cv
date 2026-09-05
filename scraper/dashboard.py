@@ -2156,17 +2156,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # employer. Ranking by (score, Nth-posting-from-this-company)
                             # never reorders across scores, it only decides who goes first
                             # among equals.
-                            jobs.sort(key=lambda x: (-x["match"], x["mins"]))
+                            #
+                            # That tiebreak is `checked_mins` (scraped_at), not `mins`
+                            # (posted_at-preferred) — and for a sparse or un-onboarded
+                            # profile, where almost everything ties on score, this tiebreak
+                            # *is* the visible order. Breaking it on `mins` mixed two clocks
+                            # depending on whether each row happened to have a parseable
+                            # posted_at: some jobs sorted by "when the employer says it
+                            # posted", others by "when we scraped it", interleaved in one
+                            # list — which is exactly what reads as "random" rather than
+                            # "freshest first".
+                            jobs.sort(key=lambda x: (-x["match"], x["checked_mins"]))
                             company_seen = {}
                             ranked = []
                             for j in jobs:
                                 n = company_seen.get(j["co"], 0)
                                 company_seen[j["co"]] = n + 1
-                                ranked.append((-j["match"], n, j["mins"], j))
+                                ranked.append((-j["match"], n, j["checked_mins"], j))
                             ranked.sort(key=lambda t: t[:3])
                             jobs = [t[3] for t in ranked]
                         else:
-                            jobs.sort(key=lambda x: x["mins"])
+                            # "Freshest" means "just found", not "employer says it's new".
+                            # `mins` prefers posted_at (the badge's clock, and correctly so —
+                            # a card should say when the job was actually posted when we
+                            # know it). But the SQL feeding this is already
+                            # `ORDER BY scraped_at DESC LIMIT 1500`, i.e. "the 1500 rows we
+                            # most recently discovered" — and resorting *that* pool by a
+                            # different clock (posted_at) is how a role genuinely posted 3
+                            # days ago outranked things scraped an hour ago: two clocks
+                            # blended under one sort. `checked_mins` is always scraped_at,
+                            # so sorting on it here reproduces what "Freshest" always meant —
+                            # newest to *our* index — while the badge keeps showing the
+                            # employer's real posting date wherever we have one.
+                            jobs.sort(key=lambda x: x["checked_mins"])
 
                         # What the filter matches in the database, not what fitted in the
                         # scoring window. `len(jobs)` is capped at the 1500-row LIMIT, so

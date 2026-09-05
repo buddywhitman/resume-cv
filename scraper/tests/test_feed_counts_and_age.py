@@ -140,6 +140,39 @@ class TestPostedAtParsing(unittest.TestCase):
         self.assertEqual(got.hour, 9)
 
 
+class TestSortUsesTheScrapeClockNotThePostedClock(unittest.TestCase):
+    """"Freshest" and the match-score tiebreak both have to sort on `checked_mins`
+    (scraped_at), never on `mins` (posted_at-preferred).
+
+    Reported by a real user: "Freshest" showed a 3-day-old posting as the top result
+    despite the scraper having ingested 40,000+ rows in the previous 24 hours, and the
+    match-sorted feed "looked very random". Root cause was the same substitution in two
+    places: the SQL pool for both sort modes is already `ORDER BY scraped_at DESC LIMIT
+    1500` — "the rows we most recently discovered" — and re-sorting that pool by `mins`
+    resorts it by a *different* clock (the employer's claimed posting date) that happens
+    to be missing or stale on an arbitrary subset of rows. Two clocks blended under one
+    sort key is indistinguishable from random to whoever is looking at the result.
+
+    For a sparse or un-onboarded profile, where most rows tie on match score, the
+    tiebreak *is* the visible order — so this bug's effect was far bigger under "Best
+    match" than the "Freshest" toggle where it was first noticed.
+    """
+
+    def setUp(self):
+        self.src = dashboard_src()
+
+    def test_freshest_sort_key_is_checked_mins(self):
+        i = self.src.index('jobs.sort(key=lambda x: x["checked_mins"])')
+        self.assertGreater(i, 0)
+        self.assertNotIn('jobs.sort(key=lambda x: x["mins"])', self.src)
+
+    def test_match_tiebreak_is_checked_mins(self):
+        self.assertIn('jobs.sort(key=lambda x: (-x["match"], x["checked_mins"]))', self.src)
+        self.assertIn('ranked.append((-j["match"], n, j["checked_mins"], j))', self.src)
+        self.assertNotIn('x["mins"]))', self.src)
+        self.assertNotIn('n, j["mins"], j))', self.src)
+
+
 class TestMatchCount(unittest.TestCase):
     """The header counts what matched, not what fitted in the scoring window."""
 
