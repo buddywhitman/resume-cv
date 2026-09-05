@@ -324,10 +324,10 @@
   "track": [
    "hardware"
   ],
-  "ats": "custom",
-  "careers_url": "https://ad.io/careers",
-  "scrape_url": "https://ad.io/careers",
-  "scrape_method": "playwright_html"
+  "careers_url": "https://www.analog.com/en/careers.html",
+  "scrape_url": "https://www.analog.com/en/careers.html",
+  "scrape_method": "playwright_html",
+  "ats": "custom"
  },
  {
   "id": "ada",
@@ -2128,11 +2128,11 @@
    "embedded",
    "hardware"
   ],
-  "ats": "custom",
-  "careers_url": "https://arm.ai/careers",
-  "scrape_url": "https://arm.ai/careers",
+  "careers_url": "https://careers.arm.com/en/search-jobs",
+  "scrape_url": "https://careers.arm.com/en/search-jobs",
   "scrape_method": "playwright_html",
-  "relax_location": true
+  "relax_location": true,
+  "ats": "custom"
  },
  {
   "id": "arm-uk",
@@ -9728,11 +9728,11 @@
   "track": [
    "finance"
   ],
-  "ats": "lever",
-  "careers_url": "https://jobs.lever.co/fi",
-  "scrape_url": "https://api.lever.co/v0/postings/fi?mode=json",
-  "scrape_method": "lever_api",
-  "lever_slug": "fi"
+  "careers_url": "https://fi.money/careers",
+  "scrape_url": "https://fi.money/careers",
+  "scrape_method": "playwright_html",
+  "lever_slug": "fi",
+  "ats": "custom"
  },
  {
   "id": "fi-money",
@@ -17946,7 +17946,7 @@
   "ats": "custom",
   "careers_url": "https://ni.com/careers",
   "scrape_url": "https://ni.com/careers",
-  "scrape_method": "oracle_api"
+  "scrape_method": "playwright_html"
  },
  {
   "id": "nibe-industrier",
