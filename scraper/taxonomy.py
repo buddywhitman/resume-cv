@@ -1855,6 +1855,13 @@ EMPLOYMENT_TYPE_PATTERNS = [
 ]
 _EMP_COMPILED = [(v, re.compile(p, re.I)) for v, p in EMPLOYMENT_TYPE_PATTERNS]
 
+# "volunteer" collides with an extremely common HR benefits term ("paid Volunteer Time
+# Off", "employees are encouraged to volunteer in the community") that says nothing about
+# the posting's own engagement shape. Trusting it from the description made real full-time
+# Boeing postings classify as volunteer roles off a benefits blurb. Only the title is
+# specific enough to mean the job itself is voluntary.
+_TITLE_ONLY_EMP_TYPES = {"volunteer"}
+
 # Rows written before this vocabulary existed spell it with a hyphen, and there are tens
 # of thousands of them. A filter has to reach both spellings or it silently loses the
 # entire pre-existing catalogue the day the ids change.
@@ -1876,16 +1883,28 @@ def employment_type_values(chosen) -> list[str]:
     return out
 
 
-def classify_employment_type(text: str) -> str:
+def classify_employment_type(text: str, title: str = "") -> str:
     """The posting's engagement shape, defaulting to full_time when it says nothing.
 
     Full time is the honest default here, unlike everywhere else in this codebase where an
     absent signal returns "unspecified": a job posting that does not qualify itself IS a
     full-time role, and treating the majority of the index as unknown would make the
     filter useless in the other direction.
+
+    The title is checked alone first, same precedent as role_type/EXP_LEVELS ("an explicit
+    level in the title beats a YOE phrase"). A real "Senior Systems Engineer" description
+    routinely says "employees can take paid volunteer time off" or similar EEO/benefits
+    boilerplate — scanning the whole blob flipped real full-time senior roles (Boeing) to
+    employment_type=volunteer on that one word. The description still decides when the
+    title names nothing, which is the case this fallback exists for.
     """
+    for value, pat in _EMP_COMPILED:
+        if pat.search(title or ""):
+            return value
     t = text or ""
     for value, pat in _EMP_COMPILED:
+        if value in _TITLE_ONLY_EMP_TYPES:
+            continue
         if pat.search(t):
             return value
     return "full_time"

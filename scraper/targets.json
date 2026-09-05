@@ -6806,7 +6806,7 @@
   "india_offices": [
    "Bengaluru"
   ],
-  "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different â€” verify."
+  "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different \u00e2\u20ac\u201d verify."
  },
  {
   "id": "cred-lever",
@@ -13825,18 +13825,6 @@
   "scrape_method": "playwright_html"
  },
  {
-  "id": "jpmc",
-  "name": "Jpmc",
-  "tier": 2,
-  "track": [
-   "finance"
-  ],
-  "ats": "oracle",
-  "careers_url": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/jobs",
-  "scrape_url": "https://jpmc.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=100,sortBy=POSTING_DATES_DESC",
-  "scrape_method": "oracle_api"
- },
- {
   "id": "jpmorgan",
   "name": "JPMorgan Chase",
   "tier": 1,
@@ -13846,7 +13834,7 @@
   "ats": "oracle",
   "scrape_method": "oracle_api",
   "careers_url": "https://www.jpmorgan.com/careers",
-  "scrape_url": "https://www.jpmorgan.com/careers"
+  "scrape_url": "https://jpmc.fa.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1001,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=100,sortBy=POSTING_DATES_DESC"
  },
  {
   "id": "jpmorgan-chase",
@@ -15372,7 +15360,7 @@
  },
  {
   "id": "loreal",
-  "name": "L'Oréal",
+  "name": "L'Or\u00e9al",
   "tier": 1,
   "track": [
    "business"
@@ -17763,7 +17751,7 @@
  },
  {
   "id": "nestle",
-  "name": "Nestlé",
+  "name": "Nestl\u00e9",
   "tier": 1,
   "track": [
    "business"
@@ -27586,7 +27574,7 @@
   "scrape_url": "https://api.github.com/repos/vllm-project/vllm/issues?labels=good+first+issue&state=open",
   "scrape_method": "github_api",
   "india_offices": [],
-  "notes": "Not a company â€” this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
+  "notes": "Not a company \u00e2\u20ac\u201d this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
  },
  {
   "id": "vmock",
@@ -34025,16 +34013,6 @@
   "discovered_from": "ingested_job_urls"
  },
  {
-  "id": "raytheontechnologies",
-  "name": "Raytheon Technologies",
-  "scrape_method": "smartrecruiters_api",
-  "scrape_url": "https://api.smartrecruiters.com/v1/companies/raytheontechnologies/postings",
-  "careers_url": "https://api.smartrecruiters.com/v1/companies/raytheontechnologies/postings",
-  "tier": 3,
-  "track": "general",
-  "discovered_from": "ingested_job_urls"
- },
- {
   "id": "resmed-smartrecruiters",
   "name": "ResMed",
   "scrape_method": "smartrecruiters_api",
@@ -34456,7 +34434,7 @@
  },
  {
   "id": "loral",
-  "name": "L'Oréal",
+  "name": "L'Or\u00e9al",
   "scrape_method": "smartrecruiters_api",
   "scrape_url": "https://api.smartrecruiters.com/v1/companies/loral/postings",
   "careers_url": "https://api.smartrecruiters.com/v1/companies/loral/postings",

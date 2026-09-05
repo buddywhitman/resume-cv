@@ -50,6 +50,17 @@ class TestTagJobHierarchical(unittest.TestCase):
         self.assertIn("aws", r["tech_stack"])
         self.assertIn("kubernetes", r["tech_stack"])
 
+    def test_benefits_boilerplate_does_not_override_a_real_full_time_title(self):
+        """Reported live: real Boeing senior/associate engineering postings were tagged
+        employment_type=volunteer because their descriptions mention paid volunteer time
+        off — a benefits-blurb word, not the job's engagement shape. The title alone must
+        decide when it says something; the description scan is a fallback for titles that
+        don't, same precedent as role_type/EXP_LEVELS."""
+        r = tag_job_hierarchical(
+            "Systems Engineer (Associate, Mid-Level, Senior)", "Seattle, USA",
+            "Employees are encouraged to volunteer in the community; paid volunteer time off included.")
+        self.assertEqual(r["employment_type"], "full_time")
+
 
 if __name__ == "__main__":
     unittest.main()
