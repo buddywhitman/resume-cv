@@ -2606,8 +2606,8 @@
    "software"
   ],
   "ats": "custom",
-  "careers_url": "https://audible.ai",
-  "scrape_url": "https://audible.ai",
+  "careers_url": "https://www.audiblecareers.com/search-jobs",
+  "scrape_url": "https://www.audiblecareers.com/search-jobs",
   "scrape_method": "playwright_html"
  },
  {
@@ -6851,9 +6851,10 @@
    "finance"
   ],
   "ats": "custom",
-  "careers_url": "https://creditsuisse.ai",
-  "scrape_url": "https://creditsuisse.ai",
-  "scrape_method": "playwright_html"
+  "careers_url": "https://www.ubs.com/global/en/careers.html",
+  "scrape_url": "https://www.ubs.com/global/en/careers.html",
+  "scrape_method": "playwright_html",
+  "notes": "Credit Suisse was absorbed into UBS in 2023; roles now come through UBS careers."
  },
  {
   "id": "credo",
@@ -19265,8 +19266,8 @@
    "embedded"
   ],
   "ats": "custom",
-  "careers_url": "https://pagani.ai/careers",
-  "scrape_url": "https://pagani.ai/careers",
+  "careers_url": "https://www.pagani.com/job-opportunities/",
+  "scrape_url": "https://www.pagani.com/job-opportunities/",
   "scrape_method": "playwright_html"
  },
  {
@@ -20989,8 +20990,8 @@
    "hardware"
   ],
   "ats": "custom",
-  "careers_url": "https://realtek.io/careers",
-  "scrape_url": "https://realtek.io/careers",
+  "careers_url": "https://www.realtek.com/en/careers",
+  "scrape_url": "https://www.realtek.com/en/careers",
   "scrape_method": "playwright_html"
  },
  {
