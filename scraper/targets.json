@@ -35263,5 +35263,70 @@
   "scrape_url": "https://fa-evft-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=nmdccareers,facetsList=LOCATIONS%3BWORK_LOCATIONS%3BWORKPLACE_TYPES%3BTITLES%3BCATEGORIES%3BORGANIZATIONS%3BPOSTING_DATES%3BFLEX_FIELDS,limit=100,sortBy=POSTING_DATES_DESC",
   "scrape_method": "oracle_api",
   "notes": "Navratna PSU, Ministry of Steel. Real Oracle HCM API confirmed live, TotalJobsCount=144."
+ },
+ {
+  "id": "uk-find-a-job",
+  "name": "UK Find a Job (DWP)",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "custom",
+  "careers_url": "https://find-a-job.dwp.gov.uk/",
+  "scrape_url": "https://find-a-job.dwp.gov.uk/",
+  "scrape_method": "playwright_html",
+  "notes": "UK government job search (all sectors incl. civil service). civil-service-jobs.service.gov.uk itself blocks automated indexing -- this is the real alternative. Unreachable from the dev sandbox (000/connection fail), likely geo/network filtering; DNS pre-check will skip it non-destructively if the edge node hits the same wall."
+ },
+ {
+  "id": "eu-careers",
+  "name": "EU Careers (EPSO)",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "custom",
+  "careers_url": "https://eu-careers.europa.eu/en/job-opportunities/open-vacancies",
+  "scrape_url": "https://eu-careers.europa.eu/en/job-opportunities/open-vacancies",
+  "scrape_method": "playwright_html",
+  "notes": "No confirmed free/official EPSO API found (only a third-party api.store listing of unclear terms) -- direct playwright scrape instead."
+ },
+ {
+  "id": "canada-gc-jobs",
+  "name": "Government of Canada Jobs",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.canada.ca/en/services/jobs/opportunities/government.html",
+  "scrape_url": "https://www.canada.ca/en/services/jobs/opportunities/government.html",
+  "scrape_method": "playwright_html",
+  "notes": "No public API found for jobs.gc.ca. Unreachable from the dev sandbox (000); real domain, well-known, trust it non-destructively."
+ },
+ {
+  "id": "australia-aps-jobs",
+  "name": "Australian Public Service Jobs",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.apsjobs.gov.au/s/",
+  "scrape_url": "https://www.apsjobs.gov.au/s/",
+  "scrape_method": "playwright_html",
+  "notes": "No public API found for APS Jobs."
+ },
+ {
+  "id": "india-ncs",
+  "name": "National Career Service (India)",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "custom",
+  "careers_url": "https://ncs.gov.in/",
+  "scrape_url": "https://ncs.gov.in/",
+  "scrape_method": "playwright_html",
+  "notes": "India's unified govt+private jobs portal. data.gov.in only carries aggregate registration stats, not a live-jobs API -- direct scrape instead."
  }
 ]
