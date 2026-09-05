@@ -660,7 +660,56 @@ _T = [
     "teacher|tgt|pgt|prt|primary teacher|nursery teacher|"
     "subject teacher|class teacher|montessori|kindergarten teacher|"
     "special educator|special education|homeroom",
-    []),
+    [
+     # Curriculum board, nested under teaching the same way medical specialty is nested
+     # under "Physicians" and practice area under "Counsel" above — a school hiring an
+     # IB Hindi teacher and one hiring a CBSE Hindi teacher are looking for genuinely
+     # different qualifications and experience, and a parent asking for "Teaching" still
+     # gets both (ancestor credit, same as everywhere else in this tree).
+     #
+     # Every phrase here is a *plain literal phrase*, matched by exact n-gram lookup
+     # (`_KW_INDEX`/`_phrase_hits`) — this file's keyword strings are not regex, whatever
+     # they look like; `|` only separates alternatives, `_TOKEN_RE` only ever extracts
+     # alnum words. That ruled out several natural-looking short forms: "IB" and "AP" are
+     # both real acronyms elsewhere in ordinary English (investment banking, accounts
+     # payable, Associated Press...) and matching them bare here would have miscategorised
+     # any unrelated posting whose description happened to contain the letters, so every
+     # short acronym below is written glued to a word that only occurs in a curriculum
+     # context ("ib teacher", "ib pyp", "ap biology"), never on its own.
+     ("board_ib", "IB (PYP / MYP / DP)",
+      # Bare "pyp"/"myp" are safe — they name nothing outside the IB system. Bare "ib"
+      # and "dp" are not (investment banking; deputy/down payment/display picture), so
+      # those stay glued to a word that only occurs in a curriculum context. Titles
+      # interpose the subject ("IB Hindi Teacher"), which an exact-phrase index cannot
+      # bridge — accepted as a real, bounded miss rather than loosening the acronym.
+      "pyp|myp|international baccalaureate|ib teacher|ib school|ib curriculum|"
+      "ib coordinator|ib diploma|ib dp|dp teacher|dp coordinator|"
+      "diploma programme coordinator|primary years programme|middle years programme",
+      []),
+     ("board_igcse", "IGCSE / Cambridge / A-Level",
+      "igcse|cambridge international|cambridge curriculum|cambridge teacher|"
+      "a level teacher|a levels teacher|edexcel|british curriculum|"
+      "cie examiner|cambridge assessment",
+      []),
+     ("board_cbse", "CBSE",
+      # Unlike IB/AP, CBSE (Central Board of Secondary Education) names nothing else in
+      # ordinary English — safe bare.
+      "cbse",
+      []),
+     ("board_icse", "ICSE / ISC",
+      # ICSE is similarly unambiguous; bare "isc" is not (International Society for...,
+      # exchange tickers), so that one stays glued to "school"/"board".
+      "icse|isc school|isc board|council for the indian school",
+      []),
+     ("board_american", "American Curriculum (AP / Common Core)",
+      "ap teacher|ap biology|ap chemistry|ap physics|ap calculus|"
+      "advanced placement teacher|common core curriculum|american curriculum school",
+      []),
+     ("board_state", "State Board / NIOS",
+      "state board teacher|state syllabus|state board school|"
+      "nios teacher|matriculation board",
+      []),
+    ]),
    ("higher_ed", "Higher Education & Faculty",
     "professor|assistant professor|associate professor|lecturer|"
     "faculty|academic staff|dean|visiting faculty|adjunct|"

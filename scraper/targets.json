@@ -35020,5 +35020,102 @@
   "linkedin_location": "India",
   "linkedin_depth": 40,
   "discovered_from": "linkedin-slice"
+ },
+ {
+  "id": "gems-education",
+  "name": "GEMS Education",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://careers.gemseducation.com",
+  "scrape_url": "https://careers.gemseducation.com",
+  "scrape_method": "playwright_html",
+  "notes": "International school group (UAE, Qatar, Singapore, Egypt...). British/IB/IGCSE curriculum teaching roles across 50+ schools."
+ },
+ {
+  "id": "cognita-schools",
+  "name": "Cognita Schools",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.cognita.com/our-careers/",
+  "scrape_url": "https://www.cognita.com/our-careers/",
+  "scrape_method": "playwright_html",
+  "notes": "Global international school group, 100+ schools. IB/IGCSE and national curricula."
+ },
+ {
+  "id": "inspired-education",
+  "name": "Inspired Education Group",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://careers.inspirededu.com",
+  "scrape_url": "https://careers.inspirededu.com",
+  "scrape_method": "playwright_html",
+  "notes": "Global premium schools group, 100+ schools across 24 countries. IB/IGCSE/British/American curricula."
+ },
+ {
+  "id": "dwight-school",
+  "name": "Dwight School",
+  "tier": 3,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.dwight.edu/careers",
+  "scrape_url": "https://www.dwight.edu/careers",
+  "scrape_method": "playwright_html",
+  "notes": "IB World School network (New York, London, Dubai, Seoul, Shanghai...)."
+ },
+ {
+  "id": "uwc-international",
+  "name": "United World Colleges (UWC)",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://uwc.org/careers/",
+  "scrape_url": "https://uwc.org/careers/",
+  "scrape_method": "playwright_html",
+  "notes": "Global network of IB World Schools (18 colleges across 5 continents). Server-rendered vacancy listings confirmed."
+ },
+ {
+  "id": "nord-anglia-education",
+  "name": "Nord Anglia Education",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.nordangliaeducation.com/careers",
+  "scrape_url": "https://www.nordangliaeducation.com/careers",
+  "scrape_method": "playwright_html",
+  "notes": "One of the largest premium international school groups, 80+ schools worldwide. British/IB/IGCSE/American curricula."
+ },
+ {
+  "id": "giis-group",
+  "name": "Global Indian International School (GIIS)",
+  "tier": 2,
+  "track": [
+   "education"
+  ],
+  "ats": "custom",
+  "careers_url": "https://www.giisgroup.com/careers",
+  "scrape_url": "https://www.giisgroup.com/careers",
+  "scrape_method": "playwright_html",
+  "india_offices": [
+   "Bengaluru",
+   "Pune",
+   "Ahmedabad",
+   "Noida"
+  ],
+  "notes": "IB/IGCSE/CBSE school group across India, Singapore, Japan, Thailand, Malaysia, UAE."
  }
 ]
