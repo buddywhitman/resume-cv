@@ -50,6 +50,7 @@ $Files = @(
     "probe_employer_boards.py",
     "verify_targets.py",
     "merge_accounts.py",
+    "market_panel.py",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never

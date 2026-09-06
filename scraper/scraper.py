@@ -5294,6 +5294,32 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
         except Exception as e:
             log.warning(f"Skill sync skipped: {e}")
 
+    # Market panel: write today's immutable point-in-time row per company.
+    #
+    # This is the one thing in the pipeline that cannot be backfilled later. `jobs` is
+    # mutable and `last_seen_at` only advances when a target is actually revisited, so a
+    # panel reconstructed after the fact traces our crawl schedule rather than the labour
+    # market (measured: a 171k -> 18k "collapse" across four days that was purely
+    # un-revisited postings). Every day this does not run is a day of history that can
+    # never be recovered, which is why it sits here — at the end of the job that already
+    # runs on a schedule — rather than in a separate cron somebody has to remember.
+    #
+    # Only for full runs: a --target/--methods/--sample pass touches a slice of the
+    # catalogue, and writing that as the day's panel would record a fake collapse for
+    # every company the partial run didn't reach.
+    # Same full-run condition prune_stale_target_health uses above, for the same
+    # reason: a subset run must not be recorded as the day's whole-market state.
+    if (db and not dry_run and not only_target and not only_methods
+            and not sample_n and not targets_file):
+        try:
+            from market_panel import write_daily_snapshot
+            summary = write_daily_snapshot(db.conn, targets_total=len(targets),
+                                           notes="scrape run")
+            log.info(f"Market panel: {summary['companies']} companies, "
+                     f"coverage {summary['coverage_ratio']}")
+        except Exception as e:
+            log.warning(f"Market panel snapshot skipped: {e}")
+
     # Summary
     log.info(f"\n{'='*60}")
     log.info(f"Scrape complete. {len(all_new)} NEW roles found.")

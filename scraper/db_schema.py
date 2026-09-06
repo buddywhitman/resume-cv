@@ -210,8 +210,87 @@ CREATE INDEX IF NOT EXISTS idx_target_repairs_target ON target_repairs (target_i
 CREATE INDEX IF NOT EXISTS idx_target_repairs_outcome ON target_repairs (outcome);
 """
 
+# ---------------------------------------------------------------------------
+# MARKET PANEL — the point-in-time record the investment-signal product is built on.
+# ---------------------------------------------------------------------------
+#
+# The `jobs` table cannot answer "how many roles was Nvidia advertising on 12 August".
+# It holds one mutable row per posting with `scraped_at` / `last_seen_at`, and
+# `last_seen_at` only advances when the scraper actually revisits that target. Trying to
+# reconstruct a daily panel from it produces the shape of the CRAWLER, not the employer.
+# Measured on live data before this table existed:
+#
+#     Aug 23  46,658      Aug 29 171,191  <- "peak"
+#     Aug 25 106,542      Sep 02  18,568  <- "collapse"
+#     Aug 27 148,168      Sep 05  10,490
+#
+# Nothing happened in the labour market on 2 September; that is the tail of postings
+# whose targets had not been re-crawled yet. A signal built on that curve measures our
+# own coverage. It is the same "a default masquerading as a finding" trap this codebase
+# has hit repeatedly, and for a product sold to funds it would be the whole product.
+#
+# So the panel is WRITTEN, never inferred: one immutable row per company per day, plus an
+# explicit record of whether that company was actually observed. Three properties matter
+# more than anything else here, because they are what makes a panel backtestable:
+#
+#   1. APPEND-ONLY / POINT-IN-TIME. A row states what we believed on that date. It is
+#      never revised later, because a series that silently restates history cannot be
+#      backtested against — the backtest sees knowledge the trader could not have had.
+#   2. ABSENCE IS EXPLICIT. `observed = FALSE` means "we did not look", which is a
+#      different fact from `open_roles = 0` ("we looked and they had none"). Collapsing
+#      the two manufactures fake hiring freezes, which is precisely the event a fund
+#      would trade on.
+#   3. COVERAGE IS PART OF THE DATA. `panel_coverage` records what the run actually
+#      reached, so any series can be quality-filtered instead of trusted blindly.
+MARKET_PANEL_SQL = """
+CREATE TABLE IF NOT EXISTS company_daily (
+    snapshot_date   DATE NOT NULL,
+    company         TEXT NOT NULL,
+    -- The headline series: postings we could see open on this date.
+    open_roles      INTEGER NOT NULL DEFAULT 0,
+    -- Flow, not just stock. Gross opens/closes are what separate "hiring 20 and losing
+    -- 20" from "static at 20" — the same net number, completely different companies.
+    opened          INTEGER NOT NULL DEFAULT 0,
+    closed          INTEGER NOT NULL DEFAULT 0,
+    -- Mix, for the shift signals: sales-led expansion vs engineering build-out vs a
+    -- backfill-only quarter all look identical in a headcount total.
+    by_function     JSONB,
+    by_seniority    JSONB,
+    by_country      JSONB,
+    by_city         JSONB,
+    by_skill        JSONB,
+    -- Median days a posting had been open on this date: a tightness/difficulty proxy
+    -- that moves before the headline count does.
+    median_age_days NUMERIC(6,1),
+    -- FALSE = we did not crawl this employer on this date. See property 2 above.
+    observed        BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (snapshot_date, company)
+);
+-- Company time series ("give me Nvidia's last 400 days") is THE access pattern.
+CREATE INDEX IF NOT EXISTS idx_company_daily_company ON company_daily (company, snapshot_date DESC);
+CREATE INDEX IF NOT EXISTS idx_company_daily_date ON company_daily (snapshot_date DESC);
+
+-- What the run actually reached, per day. Without this a series cannot tell a hiring
+-- freeze from a broken scraper, which is the difference between a signal and a lawsuit.
+CREATE TABLE IF NOT EXISTS panel_coverage (
+    snapshot_date     DATE PRIMARY KEY,
+    targets_total     INTEGER NOT NULL DEFAULT 0,
+    targets_attempted INTEGER NOT NULL DEFAULT 0,
+    targets_ok        INTEGER NOT NULL DEFAULT 0,
+    companies_observed INTEGER NOT NULL DEFAULT 0,
+    jobs_active       INTEGER NOT NULL DEFAULT 0,
+    -- Fraction of configured targets that produced a healthy read. Any series crossing a
+    -- day below the caller's threshold should be treated as interpolated, not measured.
+    coverage_ratio    NUMERIC(5,4),
+    notes             TEXT,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
+    + MARKET_PANEL_SQL
 )
