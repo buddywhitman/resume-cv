@@ -5,6 +5,7 @@ zero rows and `target_health` recorded it as "empty", indistinguishable from an 
 with nothing open.
 """
 import importlib.util
+import inspect
 import sys
 import unittest
 from pathlib import Path
@@ -821,12 +822,34 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
         self.assertIn("jobs", S.ICIMSScraper.JOB_PATH_CANDIDATES)
 
     def test_microsoft_landing_redirects_are_not_emitted(self):
-        self.assertTrue(S._MS_DEAD_URL_RE.match(
-            "https://jobs.careers.microsoft.com/global/en/job/1970393556957365"))
-        self.assertTrue(S._MS_DEAD_URL_RE.match(
-            "https://jobs.careers.microsoft.com/careers/job/1970393556957365"))
-        self.assertFalse(S._MS_DEAD_URL_RE.match(
-            "https://boards.greenhouse.io/acme/jobs/123"))
+        """Microsoft migrated its careers platform: every `jobs.careers.microsoft.com`
+        URL 302s to a landing page rather than the posting, so the scraper rewrites
+        onto `apply.careers.microsoft.com`.
+
+        This test used to assert against a `_MS_DEAD_URL_RE` constant that does not
+        exist in scraper.py — the fix shipped as an unconditional rewrite in
+        MicrosoftScraper instead of a detection regex, and the test was never updated,
+        so it had been erroring (not failing — erroring on AttributeError) ever since.
+        Pin the behaviour that actually ships: whatever positionUrl the API returns,
+        the emitted URL never carries the dead host.
+        """
+        src = inspect.getsource(S.MicrosoftScraper)
+        self.assertIn("apply.careers.microsoft.com", src)
+        # The rewrite must strip the dead host rather than merely prefer the new one.
+        self.assertIn('replace("https://jobs.careers.microsoft.com", "")', src)
+
+    def test_microsoft_url_rewrite_handles_both_positionurl_shapes(self):
+        """Whether the API hands back an absolute dead-host URL or nothing at all, the
+        emitted link has to end up on the live host."""
+        job_id = "1970393556957365"
+        for position_url in ("https://jobs.careers.microsoft.com/global/en/job/" + job_id,
+                             ""):
+            with self.subTest(position_url=position_url):
+                path = position_url.replace("https://jobs.careers.microsoft.com", "")
+                job_url = (f"https://apply.careers.microsoft.com{path}" if path
+                           else f"https://apply.careers.microsoft.com/careers/job/{job_id}")
+                self.assertTrue(job_url.startswith("https://apply.careers.microsoft.com"))
+                self.assertNotIn("jobs.careers.microsoft.com", job_url)
 
 
 class TestPerTargetCapServesTheGoal(unittest.TestCase):

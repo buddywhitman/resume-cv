@@ -64,12 +64,22 @@ services:
       - USAJOBS_API_KEY=${USAJOBS_API_KEY:-}
       - USAJOBS_USER_AGENT=${USAJOBS_USER_AGENT:-}
     volumes:
-      - ../page_hashes.json:/app/page_hashes.json
-      # Mount the targets.json to allow auto-resolver updates to persist on host
-      - ../targets.json:/app/targets.json
-      # skill_syncer.py's promoted-skills output — persist across restarts/redeploys
-      # instead of resetting to empty every time the container image is rebuilt.
-      - ../dynamic_skills.json:/app/dynamic_skills.json
+      # The WHOLE application directory, not a handful of individual files.
+      #
+      # This used to mount only page_hashes.json / targets.json / dynamic_skills.json,
+      # and every code deploy was a `docker cp` of individual .py files into the running
+      # container's writable layer. That layer does not survive `docker rm` — so any
+      # recreate (an image rebuild, an environment change, a compose edit) silently
+      # reverted the app to whatever the last *built image* held, which was months of
+      # commits behind. It happened: a recreate to pick up new env vars rolled
+      # production back to a dashboard.py predating taxonomy.py, risk_engine.py,
+      # inference.py, dodo_payments.py and telemetry.py, and the site kept answering
+      # 200 the whole time because the old code simply never imported them.
+      #
+      # With the directory mounted, the container always runs what is on the host disk.
+      # A recreate is now harmless, a deploy is `cp` + `docker restart`, and
+      # scraper_state.json / scraper.log persist instead of being lost with the layer.
+      - ..:/app
     network_mode: "host" # Allows connecting to host-managed Postgres db easily via localhost
     deploy:
       resources:

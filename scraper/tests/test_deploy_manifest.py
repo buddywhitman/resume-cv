@@ -113,6 +113,31 @@ class TestDeployManifest(unittest.TestCase):
         self.assertIn("targets.json", _deploy_ps1_files())
         self.assertIn("targets.json", _ci_files())
 
+    def test_requirements_txt_is_deployed(self):
+        """Also not an import — but the edge node builds its image FROM the host copy,
+        so a stale one installs the wrong dependency set on every rebuild.
+
+        Measured: sentry-sdk sat in the repo's requirements.txt while the host copy
+        predated it, so a rebuild installed everything *except* sentry-sdk and
+        telemetry.py stayed a silent no-op — the deployment had no error reporting at
+        all, and nothing anywhere said so.
+        """
+        self.assertIn("requirements.txt", _deploy_ps1_files())
+        self.assertIn("requirements.txt", _ci_files())
+
+    def test_no_docker_cp_in_either_deploy_path(self):
+        """The whole scraper directory is bind-mounted at /app now, so `docker cp` is
+        both fatal ("device or resource busy" onto a mount) and the source of the
+        recreate-wipe bug: it wrote into the container's writable layer, which
+        `docker rm` discards, silently reverting production to the last built image.
+        The scp/cp onto the host directory is the deploy; a restart re-imports it."""
+        ps1 = DEPLOY_PS1.read_text(encoding="utf-8")
+        ci = CI_WORKFLOW.read_text(encoding="utf-8")
+        for name, text in (("deploy.ps1", ps1), ("scraper-ci.yml", ci)):
+            offenders = [ln.strip() for ln in text.splitlines()
+                         if "docker cp" in ln and not ln.strip().startswith("#")]
+            self.assertFalse(offenders, f"{name} still runs docker cp: {offenders}")
+
     def test_every_deployed_file_exists(self):
         """A name in the list that isn't in the repo aborts the whole deploy on `scp`."""
         for f in _deploy_ps1_files():

@@ -49,12 +49,17 @@ $Files = @(
     "discover_campus_boards.py",
     "probe_employer_boards.py",
     "verify_targets.py",
-    "merge_accounts.py"
+    "merge_accounts.py",
+    # Not imported by anything — shipped because the image is built FROM it on the edge
+    # node. The host copy had drifted behind the repo, so a rebuild installed the old
+    # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
+    # once got installed, leaving error reporting a silent no-op in production.
+    "requirements.txt"
 )
 
-# Files the compose file bind-mounts into the container (scraper/deployment/docker-compose.yml).
-# They are updated by the scp above; docker cp on a mount is both redundant and fatal.
-$BindMounted = @("targets.json", "page_hashes.json", "dynamic_skills.json")
+# NOTE: docker-compose.yml now mounts the ENTIRE scraper directory at /app, so every
+# file below is bind-mounted and the scp *is* the deploy. There is no docker cp step
+# any more (see the restart section at the bottom).
 
 if (-not $SkipTests) {
     Write-Host "Running local test suite..." -ForegroundColor Cyan
@@ -76,13 +81,13 @@ foreach ($f in $Files) {
     }
 }
 
-Write-Host "Hot-swapping files into Docker container on Edge Node..." -ForegroundColor Cyan
-# Bind-mounted files must NOT be docker cp'd. The container already sees the host file
-# through the mount, so the scp above is the whole update — and `docker cp` onto a mount
-# fails with "device or resource busy", which aborted the chained command *before*
-# `docker restart` and left the container running the previous code.
-$copyCmd = ($Files | Where-Object { $_ -notin $BindMounted } |
-    ForEach-Object { "docker cp ~/job-alerts/scraper/$_ job-scraper-dashboard:/app/$_" }) -join " && "
-ssh "buddywhitman@$EdgeHost" "$copyCmd && docker restart job-scraper-dashboard"
+Write-Host "Restarting container on Edge Node..." -ForegroundColor Cyan
+# The scp above is the entire deploy: the compose file mounts the whole scraper
+# directory at /app, so the container sees the new files immediately and only needs a
+# restart to re-import them. `docker cp` is gone — onto a mount it fails with "device
+# or resource busy", and writing into the container layer (what it used to do) was
+# itself the bug: `docker rm` discards that layer, so any recreate silently rolled
+# production back to the last built image.
+ssh "buddywhitman@$EdgeHost" "docker restart job-scraper-dashboard"
 
 Write-Host "Deployment to Edge Node complete! Service is restarting." -ForegroundColor Green

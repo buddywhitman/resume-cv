@@ -124,23 +124,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Hot-swap files into the running dashboard container
+      - name: Deploy files to the host directory the container mounts
         run: |
           set -e
           DEST=~/job-alerts/scraper
           mkdir -p "$DEST"
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py telemetry.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py"
-          # Bind-mounted files (see scraper/deployment/docker-compose.yml) must not be
-          # docker cp'd: the container already sees the host file, and copying onto a
-          # mount fails with "device or resource busy".
-          BIND_MOUNTED="targets.json page_hashes.json dynamic_skills.json"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py telemetry.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py requirements.txt"
+          # No `docker cp` any more. The compose file mounts the whole scraper directory
+          # at /app, so the container already sees these the moment they land on disk —
+          # and copying onto a mount fails outright with "device or resource busy".
+          #
+          # This also removes the failure mode the old flow had: docker cp wrote into the
+          # container's writable layer, which `docker rm` discards, so any recreate
+          # silently reverted the app to the last built image. Now the host directory is
+          # the deployed artifact and a recreate is harmless.
           for f in $FILES; do
             cp "scraper/$f" "$DEST/$f"
-            case " $BIND_MOUNTED " in
-              *" $f "*) echo "skipping docker cp for bind-mounted $f" ;;
-              *) docker cp "$DEST/$f" "job-scraper-dashboard:/app/$f" ;;
-            esac
           done
           docker restart job-scraper-dashboard
 
