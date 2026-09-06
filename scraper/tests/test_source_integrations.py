@@ -19,8 +19,9 @@ _spec.loader.exec_module(S)
 
 
 class _FakeResponse:
-    def __init__(self, payload):
+    def __init__(self, payload, status_code=200):
         self._payload = payload
+        self.status_code = status_code
 
     def raise_for_status(self):
         return None
@@ -42,6 +43,41 @@ class _FakeClient:
 def _run(coro):
     import asyncio
     return asyncio.run(coro)
+
+
+class TestUsajobsScraper(unittest.TestCase):
+    """USAJOBS is the one national civil-service source with a real public API --
+    covers every US federal agency in a single feed, so `company` has to come from
+    each posting's own OrganizationName rather than the target's name."""
+
+    TARGET = {"id": "usajobs", "name": "USAJOBS (US Federal Government)"}
+
+    def _scrape(self, payload):
+        with mock.patch.object(S, "USAJOBS_API_KEY", "test-key"), \
+             mock.patch.object(S, "USAJOBS_USER_AGENT", "test@example.com"):
+            return _run(S.UsajobsScraper(_FakeClient(payload)).scrape(self.TARGET))
+
+    def test_parses_real_response_shape_and_keeps_the_real_agency_as_company(self):
+        jobs = self._scrape({"SearchResult": {"SearchResultCountAll": 1, "SearchResultItems": [{
+            "MatchedObjectDescriptor": {
+                "PositionTitle": "Aerospace Engineer",
+                "OrganizationName": "National Aeronautics and Space Administration",
+                "PositionLocationDisplay": "Houston, Texas",
+                "PublicationStartDate": "2026-08-01",
+                "ApplyURI": ["https://www.usajobs.gov/job/123456700"],
+                "PositionID": "NASA-26-001",
+            }
+        }]}})
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].title, "Aerospace Engineer")
+        self.assertEqual(jobs[0].company, "National Aeronautics and Space Administration")
+        self.assertEqual(jobs[0].url, "https://www.usajobs.gov/job/123456700")
+
+    def test_skips_entirely_without_credentials(self):
+        """Never silently scrapes unauthenticated (USAJOBS would just 401) -- and never
+        crashes a run over a missing key either."""
+        jobs = _run(S.UsajobsScraper(_FakeClient({})).scrape(self.TARGET))
+        self.assertEqual(jobs, [])
 
 
 class TestAshbyResponseShape(unittest.TestCase):

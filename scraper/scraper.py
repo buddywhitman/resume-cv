@@ -78,6 +78,11 @@ DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 REDDIT_CLIENT_ID = os.getenv("REDDIT_CLIENT_ID", "")
 REDDIT_CLIENT_SECRET = os.getenv("REDDIT_CLIENT_SECRET", "")
+# USAJOBS requires both a per-app Authorization-Key and a User-Agent identifying the
+# caller (their own convention is the registered contact email) -- neither is safe to
+# hardcode, same as every other credential in this file.
+USAJOBS_API_KEY = os.getenv("USAJOBS_API_KEY", "")
+USAJOBS_USER_AGENT = os.getenv("USAJOBS_USER_AGENT", "")
 REQUEST_TIMEOUT = 20  # seconds
 
 # How many roles to pull from a single target before moving on. Only relevant to the
@@ -3108,6 +3113,86 @@ class WorkableScraper:
         return jobs
 
 
+class UsajobsScraper:
+    """
+    USAJOBS Search API (data.usajobs.gov) -- the real, official public API for the
+    entire US federal government, covering every agency in one feed (this is why NASA
+    doesn't need its own separate federal-hiring target: its postings arrive here under
+    their own OrganizationName). GET https://data.usajobs.gov/api/search, auth via two
+    headers (Host is set by httpx from the URL): User-Agent (the registered contact
+    email) and Authorization-Key.
+
+    Unlike every other scraper here, `company` is taken per-posting from
+    OrganizationName rather than from `target["name"]` -- one target genuinely covers
+    thousands of different employers, which is the whole point of using this API
+    instead of scraping each federal agency's own careers page one at a time.
+    """
+
+    BASE_URL = "https://data.usajobs.gov/api/search"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        if not USAJOBS_API_KEY or not USAJOBS_USER_AGENT:
+            log.warning("[usajobs] USAJOBS_API_KEY/USAJOBS_USER_AGENT not set — skipping")
+            return []
+
+        headers = {
+            "Host": "data.usajobs.gov",
+            "User-Agent": USAJOBS_USER_AGENT,
+            "Authorization-Key": USAJOBS_API_KEY,
+        }
+        jobs: list[JobPosting] = []
+        page = 1
+        per_page = 500  # USAJOBS' own documented max
+        while len(jobs) < MAX_JOBS_PER_TARGET:
+            params = {"ResultsPerPage": per_page, "Page": page}
+            r = await self.client.get(self.BASE_URL, params=params, headers=headers, timeout=20)
+            if r.status_code != 200:
+                log.warning(f"[usajobs] {r.status_code} on page {page}")
+                break
+
+            items = (r.json().get("SearchResult") or {}).get("SearchResultItems") or []
+            if not items:
+                break
+
+            for item in items:
+                d = item.get("MatchedObjectDescriptor") or {}
+                title = d.get("PositionTitle", "")
+                company = d.get("OrganizationName", "") or "US Federal Government"
+                location = d.get("PositionLocationDisplay", "")
+                apply_uris = d.get("ApplyURI") or []
+                url = apply_uris[0] if apply_uris else d.get("PositionURI", "")
+
+                if not is_eligible(title, location):
+                    continue
+
+                posted_at = parse_posted_date(d.get("PublicationStartDate"))
+
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=company,
+                    title=title,
+                    url=url,
+                    location=location,
+                    posted_at=posted_at,
+                    job_id=d.get("PositionID", ""),
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+                if len(jobs) >= MAX_JOBS_PER_TARGET:
+                    break
+
+            if len(items) < per_page:
+                break
+            page += 1
+            await asyncio.sleep(0.2)
+
+        return jobs
+
+
 class OracleCloudHCMScraper:
     """
     Oracle Cloud HCM Careers JSON API.
@@ -4697,6 +4782,7 @@ async def scrape_target(
     icims_scraper: Optional["ICIMSScraper"] = None,
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
+    usajobs_scraper: Optional[UsajobsScraper] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -4735,6 +4821,7 @@ async def scrape_target(
         "icims_api": icims_scraper,
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
+        "usajobs_api": usajobs_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -4932,6 +5019,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             icims = ICIMSScraper(client)
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
+            usajobs = UsajobsScraper(client)
 
             # Load scraper state
             STATE_FILE = Path(__file__).parent / "scraper_state.json"
@@ -5045,7 +5133,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
-                                greyorange_scraper=greyorange
+                                greyorange_scraper=greyorange, usajobs_scraper=usajobs
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS
                         )

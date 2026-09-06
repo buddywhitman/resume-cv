@@ -17442,18 +17442,6 @@
   "discovered_from": "mnc_expansion_2"
  },
  {
-  "id": "nasa",
-  "name": "Nasa",
-  "tier": 2,
-  "track": [
-   "research-govt"
-  ],
-  "ats": "custom",
-  "careers_url": "https://nasa.usajobs.gov/search/results?d=NN&s=relevance&sd=asc&p=1",
-  "scrape_url": "https://nasa.usajobs.gov/search/results?d=NN&s=relevance&sd=asc&p=1",
-  "scrape_method": "playwright_html"
- },
- {
   "id": "nasdaq",
   "name": "Nasdaq",
   "tier": 1,
@@ -35328,5 +35316,18 @@
   "scrape_url": "https://ncs.gov.in/",
   "scrape_method": "playwright_html",
   "notes": "India's unified govt+private jobs portal. data.gov.in only carries aggregate registration stats, not a live-jobs API -- direct scrape instead."
+ },
+ {
+  "id": "usajobs",
+  "name": "USAJOBS (US Federal Government)",
+  "tier": 1,
+  "track": [
+   "research-govt"
+  ],
+  "ats": "usajobs",
+  "careers_url": "https://www.usajobs.gov/",
+  "scrape_url": "https://data.usajobs.gov/api/search",
+  "scrape_method": "usajobs_api",
+  "notes": "Real official public API, covers every US federal agency at once (NASA included) -- see UsajobsScraper. Needs USAJOBS_API_KEY + USAJOBS_USER_AGENT in the deployment env."
  }
 ]

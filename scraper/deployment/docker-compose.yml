@@ -58,6 +58,11 @@ services:
       - FREE_TIER_ROWS=${FREE_TIER_ROWS:-15}
       # Salts the deny-registry identifier hashes. Changing it invalidates every entry.
       - RISK_HASH_SALT=${RISK_HASH_SALT:-}
+      # USAJOBS Search API (data.usajobs.gov) -- covers every US federal agency in one
+      # feed. Both are required or UsajobsScraper skips itself rather than call
+      # unauthenticated. USER_AGENT is the email the key was registered with.
+      - USAJOBS_API_KEY=${USAJOBS_API_KEY:-}
+      - USAJOBS_USER_AGENT=${USAJOBS_USER_AGENT:-}
     volumes:
       - ../page_hashes.json:/app/page_hashes.json
       # Mount the targets.json to allow auto-resolver updates to persist on host
