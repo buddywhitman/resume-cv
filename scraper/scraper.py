@@ -1254,7 +1254,7 @@ class JobPosting:
 # DATABASE
 # ---------------------------------------------------------------------------
 
-from db_schema import JOBS_FULL_SCHEMA_SQL as SCHEMA_SQL
+from db_schema import JOBS_FULL_SCHEMA_SQL as SCHEMA_SQL, JOBS_TRGM_SQL
 
 def normalize_company(name: str) -> str:
     name = name.lower()
@@ -1302,6 +1302,12 @@ class DB:
             # 'bachelors' there), where whichever process happened to run first silently
             # won the actual column shape.
             cur.execute(SCHEMA_SQL)
+            # Own failure domain — see dashboard.py's copy and db_schema.JOBS_TRGM_SQL.
+            try:
+                cur.execute(JOBS_TRGM_SQL)
+            except Exception as e:
+                log.warning(f"pg_trgm search indexes unavailable ({e}) — text search "
+                            "will fall back to sequential scans")
 
     def get_existing_fingerprints(self, target_id: str) -> set[str]:
         """Fetch all existing fingerprints for a specific target_id to allow in-memory dedup."""

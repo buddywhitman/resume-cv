@@ -106,7 +106,9 @@ class TestTierGates(unittest.TestCase):
         `list.slice(0, 8)` in the browser, so the paid product was one devtools Network
         tab away. If this assertion ever needs relaxing, check why."""
         import inspect
-        src = inspect.getsource(D.DashboardHandler.do_GET)
+        src = inspect.getsource(D.DashboardHandler._do_GET)  # _do_GET is the real
+        # handler; do_GET is the thin wrapper that guarantees pooled
+        # connections are returned even when a request raises.
         self.assertIn("jobs[:FREE_TIER_ROWS]", src.replace(" ", ""))
 
 
@@ -245,7 +247,9 @@ class TestTaxonomyPayloadMatchesWhatTheIndexStores(unittest.TestCase):
         """A value the onboarding offers but the save path drops is a silently lost
         answer — the user picks it, it never lands, and nothing says so."""
         import inspect
-        src = inspect.getsource(D.DashboardHandler.do_POST)
+        src = inspect.getsource(D.DashboardHandler._do_POST)  # _do_POST is the real
+        # handler; do_POST is the thin wrapper that guarantees pooled
+        # connections are returned even when a request raises.
         self.assertIn("_valid_emp", src)
         self.assertIn("taxonomy.EMPLOYMENT_TYPES", src)
 

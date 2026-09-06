@@ -130,6 +130,31 @@ CREATE INDEX IF NOT EXISTS idx_jobs_desc_pending ON jobs (scraped_at DESC)
 -- The international feed filters on this, and it is selective.
 CREATE INDEX IF NOT EXISTS idx_jobs_visa_likelihood ON jobs (visa_likelihood DESC)
   WHERE visa_likelihood IS NOT NULL;
+
+"""
+
+# Text search indexes, kept OUT of JOBS_FULL_SCHEMA_SQL on purpose.
+#
+# /api/jobs?search= runs LOWER(col) LIKE '%term%' against company, title and location.
+# A leading wildcard can never use a btree index, so every search was a parallel seq
+# scan over the whole table: measured on 485k live rows, 542ms per search with three CPU
+# workers saturated — search cost scaled with catalogue size and collapsed under
+# concurrency, exactly the wrong shape for a public launch. Trigram GIN turns each into a
+# bitmap index scan: the same query drops to 20ms, "google" to 3.5ms.
+#
+# Separate because callers run JOBS_FULL_SCHEMA_SQL as ONE cur.execute(), which is one
+# transaction: if CREATE EXTENSION fails for want of privileges (very normal on a managed
+# Postgres, where creating extensions is superuser-only) the whole statement aborts and
+# takes the jobs table and every migration down with it. So this runs in its own
+# try/except and a failure costs only search speed.
+JOBS_TRGM_SQL = """
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX IF NOT EXISTS idx_jobs_company_trgm
+  ON jobs USING gin (LOWER(company) gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_jobs_title_trgm
+  ON jobs USING gin (LOWER(title) gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_jobs_location_trgm
+  ON jobs USING gin (LOWER(COALESCE(location, '')) gin_trgm_ops);
 """
 
 # One row per configured target, rewritten on every scrape run. Exists because the only

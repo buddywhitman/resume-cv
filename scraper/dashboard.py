@@ -40,7 +40,7 @@ import telemetry
 # the schema is being initialised is exactly the kind that currently only exists as a
 # log line on a box nobody is looking at.
 telemetry.init_sentry("dashboard")
-from db_schema import JOBS_FULL_SCHEMA_SQL
+from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -128,8 +128,73 @@ def get_dashboard_html() -> str:
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
 
 # Initialize Connection Pool
+class _LeakProofPool:
+    """The pool, plus a guarantee that a request thread cannot walk off with a connection.
+
+    Nearly every handler here borrows with `conn = db_pool.getconn()` and returns it with
+    a `db_pool.putconn(conn)` placed *after* the work, inside the same `try`. Any
+    exception in between — a DB error, a bad input, a bug — skips the putconn and the
+    connection is gone for good. `maxconn` is 30, so thirty such exceptions over the
+    process's whole lifetime permanently wedge the site with "connection pool exhausted",
+    and psycopg2's pool raises that rather than queueing. Low traffic hides it (production
+    sits at 4 connections); a launch spike is exactly when exceptions get common.
+
+    Rather than restructure 31 call sites into try/finally — a large, risky diff for a
+    latent bug — this tracks what each thread borrowed and hands it back when the request
+    ends. ThreadingHTTPServer gives one thread per request, so "end of request" is a real
+    boundary. Call sites keep working unchanged; a leaked connection now costs one
+    request, not the pool.
+    """
+
+    def __init__(self, pool):
+        self._pool = pool
+        self._local = threading.local()
+
+    def _borrowed(self):
+        got = getattr(self._local, "conns", None)
+        if got is None:
+            got = set()
+            self._local.conns = got
+        return got
+
+    def getconn(self, *a, **kw):
+        conn = self._pool.getconn(*a, **kw)
+        self._borrowed().add(conn)
+        return conn
+
+    def putconn(self, conn, *a, **kw):
+        self._borrowed().discard(conn)
+        return self._pool.putconn(conn, *a, **kw)
+
+    def release_thread(self):
+        """Return anything this thread still holds. Safe to call when it holds nothing."""
+        held = self._borrowed()
+        if not held:
+            return 0
+        n = 0
+        for conn in list(held):
+            try:
+                # A connection abandoned mid-exception may be in a failed transaction;
+                # rolling back before returning it keeps the next borrower from
+                # inheriting "current transaction is aborted".
+                if not conn.closed:
+                    conn.rollback()
+                self._pool.putconn(conn)
+                n += 1
+            except Exception:
+                try:
+                    self._pool.putconn(conn, close=True)
+                except Exception:
+                    pass
+        held.clear()
+        return n
+
+    def __getattr__(self, name):
+        return getattr(self._pool, name)
+
+
 try:
-    db_pool = psycopg2.pool.ThreadedConnectionPool(2, 30, DB_DSN)
+    db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(2, 30, DB_DSN))
 except Exception as e:
     log.error(f"Failed to initialize DB connection pool: {e}")
     db_pool = None
@@ -146,6 +211,16 @@ def init_db_schema():
             # file's docstring for why (this and scraper.py's copy had already drifted:
             # different types/defaults for the same columns, whichever ran first won).
             cur.execute(JOBS_FULL_SCHEMA_SQL)
+            # Separate statement, separate failure domain: CREATE EXTENSION is
+            # superuser-only on many managed instances, and folding it into the block
+            # above would abort the whole schema — jobs table included — on a permission
+            # error. Losing it costs search speed, nothing else.
+            try:
+                cur.execute(JOBS_TRGM_SQL)
+            except Exception as e:
+                conn.rollback()
+                log.warning("pg_trgm search indexes unavailable (%s) — text search will "
+                            "fall back to sequential scans", e)
             cur.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id SERIAL PRIMARY KEY,
@@ -1829,7 +1904,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
+    def _release_pool(self):
+        """Hand back anything this request borrowed. See _LeakProofPool."""
+        if db_pool is not None:
+            try:
+                n = db_pool.release_thread()
+                if n:
+                    log.warning("released %d leaked DB connection(s) after %s %s",
+                                n, self.command, self.path)
+            except Exception:
+                pass
+
     def do_GET(self):
+        try:
+            self._do_GET()
+        finally:
+            self._release_pool()
+
+    def do_POST(self):
+        try:
+            self._do_POST()
+        finally:
+            self._release_pool()
+
+    def _do_GET(self):
         client_ip = self.get_client_ip()
         if is_rate_limited(client_ip):
             self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
@@ -2649,7 +2747,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         else:
             self.send_json({"error": "Endpoint not found"}, 404)
 
-    def do_POST(self):
+    def _do_POST(self):
         client_ip = self.get_client_ip()
         if is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
             self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
