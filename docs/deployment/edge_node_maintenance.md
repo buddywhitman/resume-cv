@@ -115,3 +115,49 @@ sudo iw dev wlp2s0 set power_save off
 
 That alone won't fix the weak signal, only the power-save contribution — the cable is the
 actual fix.
+
+---
+
+# Self-improvement loop (`~/maintenance.sh`, added 2026-09-07)
+
+Every tool it runs already existed and **none of them ever ran**. `discover_targets.py`
+is documented in CLAUDE.md as "the highest-yield coverage lever, by a distance" (585
+verified boards on its first run) and was a script somebody had to remember to type. So
+were `repair_targets.py`, `verify_targets.py`, `purge_junk_listings.py`, `retag_jobs.py`
+and `dedupe_by_url.py`. A capability nobody invokes is the same as one that doesn't exist.
+
+```
+maintenance.sh {daily|weekly|monthly}
+```
+
+| Profile | Cron | Does |
+|---|---|---|
+| `daily` | 03:15 | `retag_jobs --only-untagged` (fills tagging gaps for rows whose description arrived later via the backfill), `purge_junk_listings --apply` (retro-applies the quality gate; converges at ~0 and writes an undo file) |
+| `weekly` | Sun 05:00 | `discover_targets --apply` (**the self-improving part** — reads ATS URLs out of already-ingested postings, so more scraping yields more employers), `repair_targets --apply` (re-detects a target's ATS and rewrites `scrape_method`, i.e. assigns an API where one exists and falls back to Playwright where none does), `repair_targets --update-outcomes` (scores last week's repairs improved/no_change/reverted from real job counts), `dedupe_by_url --apply` |
+| `monthly` | 1st 06:00 | `verify_targets --apply` (repairs human-facing URLs into CXS endpoints, reclassifies mismethod targets; only `gone` AND never-produced is ever removable), `prune_dead_targets --apply`, `discover_campus_boards --apply` |
+
+## The five rules it enforces
+
+1. **Everything runs inside the container.** The host shell's `.env` resolves
+   `DATABASE_URL` to a *dev* database with a fraction of the rows. Tools that decide
+   removals on "has this target ever produced a job" then answer *no* for nearly
+   everything — one such run marked 122 live employers removable.
+2. **Never overlap the scrape.** Both want the same home uplink, and running too much at
+   once has taken SSH and the public site down. It checks for a running `scraper.py` and
+   skips the tick (verified: the first live run did exactly this).
+3. **`targets.json` is committed back to the repo.** It is in the deploy manifest, so the
+   next CI deploy overwrites the host copy — without this, every discovered board would
+   be silently reverted. The node is `gh`-authenticated and pushes to `main`.
+4. **Destructive work is rare and guarded.** Removal only runs monthly, and both tools
+   refuse to act against a database with fewer than 500 proven targets (their own gate).
+5. **Failures push, they don't just log.** ntfy, same as the watchdog.
+
+Each job has its own timeout so one wedged tool can't hold the lock all day, and the
+whole run logs to `~/job-alerts/maintenance.log`.
+
+## Backup retention
+
+`pg_backup.sh` keeps 14 daily + 8 weekly dumps and prunes **by count, not age** — an age
+filter deletes everything if backups stop running for a fortnight, which is exactly when
+the old ones matter most. At ~44MB compressed that is roughly 1GB steady-state, against a
+437GB disk that sat at 91% from Docker images alone.
