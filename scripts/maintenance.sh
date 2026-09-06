@@ -70,6 +70,13 @@ case "$PROFILE" in
     # Retro-applies the data-quality gate to rows already in Postgres. Converges at 0,
     # and every run writes a purge_undo_*.json that --restore reverses.
     run purge_junk          20 purge_junk_listings.py --apply
+    # Panel backstop. The scrape writes company_daily itself, but the panel is the one
+    # artefact that CANNOT be backfilled — a day with no row is a permanent hole in every
+    # series built on it. If all three of today's scrapes failed, this still records the
+    # day (honestly, with whatever coverage was achieved) rather than leaving a gap that
+    # later looks like a market event. Idempotent: re-running ORs `observed`, never
+    # downgrades it.
+    run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
     ;;
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own
