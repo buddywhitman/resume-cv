@@ -1865,32 +1865,47 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 3. Live Stats API (for Landing Page ticker & marquee)
         elif path == "/api/stats/live":
-            total_jobs = 92408
-            total_targets = 4962
-            scraped_24h = 40217
+            # No hardcoded fallback numbers here on purpose -- this endpoint was caught
+            # doing exactly that (92408/4962/40217, a stale snapshot from whenever this
+            # was last edited) as the silent result on any DB hiccup. That is the same
+            # "fabricated metadata" bug this file's own history already fixed once for
+            # the landing page's static copy; a query failure must read as absent, never
+            # as a specific, confident, wrong number. The frontend already guards on
+            # truthiness (see fetchLiveLandingStats), so 0/None here just keeps its
+            # existing static placeholder text instead of asserting a fake count.
+            #
+            # Cached: every landing-page load hits this, and it was three uncached
+            # full-table scans (COUNT DISTINCT company in particular) per request.
+            # These numbers don't need to be fresher than a minute for a marketing
+            # ticker.
+            cached = get_cached_response("stats_live", ttl_seconds=60)
+            if cached is not None:
+                self.send_json(cached)
+                return
+
+            total_jobs = total_targets = scraped_24h = 0
             try:
                 if db_pool:
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
                         cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE;")
-                        tj = cur.fetchone()[0]
-                        if tj > 0: total_jobs = tj
+                        total_jobs = cur.fetchone()[0]
                         cur.execute("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active = TRUE;")
-                        tt = cur.fetchone()[0]
-                        if tt > 0: total_targets = tt
+                        total_targets = cur.fetchone()[0]
                         cur.execute("SELECT COUNT(*) FROM jobs WHERE scraped_at >= NOW() - INTERVAL '24 hours';")
-                        s24 = cur.fetchone()[0]
-                        if s24 > 0: scraped_24h = s24
+                        scraped_24h = cur.fetchone()[0]
                     db_pool.putconn(conn)
             except Exception as e:
                 log.warning(f"Error fetching live stats: {e}")
 
-            self.send_json({
+            payload = {
                 "total_jobs": total_jobs,
                 "total_targets": total_targets,
                 "scraped_24h": scraped_24h,
                 "fresh_jobs": scraped_24h
-            })
+            }
+            set_cached_response("stats_live", payload, ttl_seconds=60)
+            self.send_json(payload)
             return
 
         # 4. Feedback Ideas API
