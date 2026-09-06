@@ -78,3 +78,71 @@ until requirements.txt or an env var changes again.
 
 ## Testing the Deployed GUI
 Since user preferences (such as Clearance, Education Level, and Visa requirements) heavily modify the frontend presentation via client-side calculations and AJAX polling, any core engine updates are validated against Playwright E2E browser automation scripts targeting `http://192.168.1.200:8050/`.
+
+## Data safety and self-healing (added after a near-miss)
+
+### The recreate trap — now fixed structurally
+Deploys used to `docker cp` individual `.py` files into the **running container's
+writable layer**. `docker rm` discards that layer, so any recreate — an image rebuild,
+an env change, a compose edit — silently reverted the app to whatever the last *built
+image* held. This happened for real: a `docker compose up -d --force-recreate` to pick
+up new env vars rolled production back to a `dashboard.py` predating `taxonomy.py`,
+`risk_engine.py`, `inference.py`, `dodo_payments.py` and `telemetry.py`. The site kept
+answering `200` throughout, because the old code simply never imported them.
+
+`docker-compose.yml` now mounts the **whole scraper directory** at `/app`. The
+container runs what is on host disk, so:
+
+- a recreate is harmless; nothing to re-copy afterwards
+- a deploy is `scp`/`cp` onto `~/job-alerts/scraper` + `docker restart`
+- `scraper_state.json` and `scraper.log` persist instead of dying with the layer
+- **never reintroduce `docker cp`** — onto a mount it fails with *device or resource
+  busy*, and `tests/test_deploy_manifest.py` fails the build if it reappears
+
+### requirements.txt is a deployed file
+The edge node **builds its image from the host copy**. That copy had drifted behind
+the repo, so every rebuild installed the old dependency set — `sentry-sdk` was pinned
+in the repo for months and never once installed, leaving error reporting a silent
+no-op. It is in both deploy manifests now, pinned by a test.
+
+After any dependency change:
+```bash
+cd ~/job-alerts/scraper/deployment
+docker compose --env-file ../.env build          # --env-file matters, see above
+docker compose --env-file ../.env up -d --force-recreate
+docker exec job-scraper-dashboard pip list | grep -i sentry   # confirm it landed
+```
+
+### Backups (`~/pg_backup.sh`, nightly 02:30)
+There were none. 396k job rows plus every user account, preference set and referral
+lived on one host with no copy anywhere.
+
+- `pg_dump -Fc` **from inside `guaq-ai-postgres-1`** (the host has only the pg_wrapper
+  stub, and dumping inside guarantees client/server major versions match)
+- gzipped to `~/backups/postgres/{daily,weekly}`; 14 daily + 8 Sunday weeklies
+- pruned **by count, not age** — an age filter deletes everything if backups stop for a
+  fortnight, exactly when the old ones matter most
+- fails loudly if a dump comes back under 1 MB (a failed dump that exited 0)
+
+Restore one table, or everything:
+```bash
+gunzip -c ~/backups/postgres/daily/job_alerts-<stamp>.dump.gz | \
+  docker exec -i guaq-ai-postgres-1 pg_restore -U admin -d job_alerts --clean --if-exists
+# inspect first:  ... | docker exec -i guaq-ai-postgres-1 pg_restore --list
+```
+
+### Watchdog (`~/watchdog.sh`, every 30 min)
+`autoheal` already restarts a container whose healthcheck fails. The watchdog covers
+the *silent* failures, where the process serves 200s while the product rots:
+
+| check | threshold |
+|---|---|
+| dashboard responds on :8050 | immediate |
+| new jobs ingested | none in 26h (≈3 missed 8-hourly runs) |
+| database backup exists | none newer than 48h |
+| disk usage on `/` | ≥ 90% |
+
+Alerts push to **ntfy** (`http://localhost:8087/guaq-alerts`), not a log file — a
+WARNING nobody reads is not observability, which is the same reason `target_health`
+exists. It only notifies on a *state change*, so a persistent problem doesn't push
+every 30 minutes and train you to ignore it.
