@@ -14,3 +14,12 @@ scratch/
 
 # targets.json backups written by verify_targets.py / repair_targets.py
 scraper/targets.json.bak-*
+
+# Empty scaffolding dirs that were once accidentally `git add`ed while they contained
+# their own .git, leaving gitlinks (mode 160000) in the index with no .gitmodules.
+# actions/checkout fails a FRESH clone on those ("no submodule mapping found"), which
+# is invisible until the runner recreates its workspace — then every deploy dies.
+ai-job-search/
+ai-resume-analyzer/
+n8n-automation/
+n8n-job-automation-system/
