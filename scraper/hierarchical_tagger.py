@@ -176,6 +176,16 @@ TECH_KEYWORDS = {
     "nosql": re.compile(r"\b(nosql|mongodb|cassandra)\b", re.I)
 }
 
+# Enterprise vendors, merged in from vendors.py. The 23 entries above are developer
+# languages and clouds — enough to match a candidate to a job, blind to the question the
+# B2B product is sold on ("is Snowflake winning accounts against Databricks"). Kept in a
+# separate module because that list is a market taxonomy that will churn with the market,
+# while the list above is stable.
+from vendors import VENDOR_PATTERNS as _VENDOR_PATTERNS, VENDOR_HINTS as _VENDOR_HINTS
+TECH_KEYWORDS.update(_VENDOR_PATTERNS)
+TECH_KEYWORD_HINTS.update(_VENDOR_HINTS)
+
+
 # Sponsorship is stated in the job *description*, essentially never in the title — so
 # these only ever fire for sources that hand us description text (Greenhouse, Lever,
 # Ashby). Coverage is therefore partial by construction, which is exactly why
