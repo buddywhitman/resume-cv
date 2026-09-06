@@ -50,6 +50,34 @@ class TestTagJobHierarchical(unittest.TestCase):
         self.assertIn("aws", r["tech_stack"])
         self.assertIn("kubernetes", r["tech_stack"])
 
+    def test_go_is_not_matched_from_the_english_verb(self):
+        """Bare \\bgo\\b made Go the #1 skill on the B2B hiring-intelligence dashboard —
+        35,737 roles, ahead of Python — by matching "go-to-market", "ready to go live"
+        and "go the extra mile". Only 37% of go-tagged rows had a technical title,
+        against 71-80% for python/rust/js/ts. On a product sold as market intelligence,
+        a visibly wrong headline number discredits every other number next to it."""
+        for phrase in ("ready to go live in Q3", "go-to-market strategy",
+                       "willingness to go the extra mile", "must be able to go on patrol"):
+            with self.subTest(phrase=phrase):
+                r = tag_job_hierarchical("Security Officer", "Remote", phrase)
+                self.assertNotIn("go", r["tech_stack"])
+
+    def test_go_is_still_matched_when_it_really_is_the_language(self):
+        for phrase in ("experience with golang and kubernetes", "Go programming language",
+                       "Backend: Python, Go, Rust", "python/go backend", "Go developer"):
+            with self.subTest(phrase=phrase):
+                r = tag_job_hierarchical("Backend Engineer", "Remote", phrase)
+                self.assertIn("go", r["tech_stack"])
+
+    def test_ts_sci_clearance_is_not_typescript(self):
+        """This index carries Raytheon, Boeing, Lockheed and BAE. Bare "ts" tagged every
+        "TS/SCI clearance" posting as a TypeScript role."""
+        r = tag_job_hierarchical("Systems Engineer", "Virginia",
+                                 "Must hold an active TS/SCI clearance with polygraph.")
+        self.assertNotIn("typescript", r["tech_stack"])
+        r2 = tag_job_hierarchical("Frontend Engineer", "Remote", "Strong TypeScript skills.")
+        self.assertIn("typescript", r2["tech_stack"])
+
     def test_benefits_boilerplate_does_not_override_a_real_full_time_title(self):
         """Reported live: real Boeing senior/associate engineering postings were tagged
         employment_type=volunteer because their descriptions mention paid volunteer time

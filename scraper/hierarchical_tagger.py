@@ -112,7 +112,7 @@ TECH_KEYWORD_HINTS = {
     "python": ("python",), "pytorch": ("pytorch",), "cuda": ("cuda",), "rust": ("rust",),
     "cpp": ("c++", "cpp"), "java": ("java",), "go": ("go", "golang"), "swift": ("swift",),
     "kotlin": ("kotlin",), "javascript": ("javascript", "js", "node"),
-    "typescript": ("typescript", "ts"), "fpga": ("fpga",), "react": ("react",),
+    "typescript": ("typescript",), "fpga": ("fpga",), "react": ("react",),
     "vue": ("vue",), "angular": ("angular",), "aws": ("aws",),
     "gcp": ("gcp", "google cloud"), "azure": ("azure",),
     "kubernetes": ("k8s", "kubernetes"), "docker": ("docker",),
@@ -136,11 +136,32 @@ TECH_KEYWORDS = {
     "rust": re.compile(r"\brust\b", re.I),
     "cpp": re.compile(r"\b(c\+\+|cpp)\b", re.I),
     "java": re.compile(r"\bjava\b", re.I),
-    "go": re.compile(r"\b(go|golang)\b", re.I),
+    # Bare \bgo\b matches the English verb, which is everywhere in job copy ("go-to-market",
+    # "ready to go live", "go the extra mile"). It made Go the #1 skill on the B2B hiring-
+    # intelligence dashboard at 35,737 roles — ahead of Python — while tagging "Relief
+    # Security Officer" and "Commercial Account Executive" as Go programmers. Measured:
+    # only 37% of go-tagged rows had a technical title, against 71-80% for python/rust/js/ts.
+    # An analyst spots that in one glance and stops trusting the whole dataset.
+    #
+    # Same discipline taxonomy.py already applies to "IB"/"AP": an ambiguous short token
+    # has to stay glued to something that only occurs in the right context. Precision over
+    # recall here on purpose — "in Go, at scale" is not matched, because it is genuinely
+    # indistinguishable from "ready to go, then".
+    "go": re.compile(
+        r"\bgolang\b"
+        r"|\bgo\s+(?:lang|programming|language|developer|engineer|dev|services?|microservices?)\b"
+        r"|(?:^|[,/|(\[\n;])\s*go\s*(?=[,/|)\]\n;]|$)"
+        r"|\bgo\s*/\s*[a-z]"
+        r"|[a-z]\s*/\s*go\b",
+        re.I,
+    ),
     "swift": re.compile(r"\bswift\b", re.I),
     "kotlin": re.compile(r"\bkotlin\b", re.I),
     "javascript": re.compile(r"\b(javascript|js|node\.js|nodejs)\b", re.I),
-    "typescript": re.compile(r"\b(typescript|ts)\b", re.I),
+    # Not bare "ts": this index is full of defence employers (Raytheon, Boeing, Lockheed,
+    # BAE) whose postings say "TS/SCI clearance", which would tag every one of them as a
+    # TypeScript role. Nobody writes "TS" for TypeScript in a job ad anyway.
+    "typescript": re.compile(r"\btypescript\b", re.I),
     "fpga": re.compile(r"\bfpga\b", re.I),
     "react": re.compile(r"\breact\b", re.I),
     "vue": re.compile(r"\bvue\b", re.I),
