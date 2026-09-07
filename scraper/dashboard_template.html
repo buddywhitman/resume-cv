@@ -723,6 +723,69 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     </div>
   </section>
 
+
+  <!-- ENTERPRISE / HIRING INTELLIGENCE.
+       Deliberately not a self-serve price card: seats, entitlements and the data
+       licence are negotiated, and putting a number here would either understate a
+       multi-seat desk or scare off a two-analyst shop. The consumer tiers stay
+       self-serve above; this is the only place that asks someone to talk to a human. -->
+  <section class="wrap" id="enterprise" style="padding:64px 0;">
+    <div class="card" style="padding:36px; border:2px solid var(--ink);">
+      <div style="display:flex; gap:36px; flex-wrap:wrap; align-items:flex-start;">
+        <div style="flex:1.4; min-width:320px;">
+          <span class="k" style="letter-spacing:.08em;">FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY</span>
+          <h2 class="dsp" style="font-size:34px; letter-spacing:-1px; margin:10px 0 14px;">
+            Hiring intelligence, priced per seat
+          </h2>
+          <p class="sub" style="font-size:16px; max-width:60ch; margin-bottom:22px;">
+            Filings and transcripts tell you what a company chose to say, on its own
+            schedule. Hiring is observed behaviour, published continuously — and it moves
+            first, because capability has to be recruited before the revenue arrives.
+            We index roles across employers worldwide, resolve them to issuers and
+            tickers, and record a point-in-time panel you can measure against.
+          </p>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 26px;">
+            <div><b>Issuer-level series</b><div class="sub" style="font-size:13px">Openings, gross opens and closes, and posting age — rolled up to a ticker, not an employer string.</div></div>
+            <div><b>Function &amp; seniority mix</b><div class="sub" style="font-size:13px">Sales-led expansion, an engineering build-out and a backfill quarter look identical in a headcount total.</div></div>
+            <div><b>Vendor share of wallet</b><div class="sub" style="font-size:13px">Which technologies employers are actually staffing for, measured in distinct employers rather than postings.</div></div>
+            <div><b>GCC intensity</b><div class="sub" style="font-size:13px">India's share of an employer's global hiring — a capability-relocation signal, not a headcount one.</div></div>
+            <div><b>Supply-chain layers</b><div class="sub" style="font-size:13px">Semiconductor hiring split by EDA, equipment, foundry and fabless, because the layers turn at different times.</div></div>
+            <div><b>Coverage, stated</b><div class="sub" style="font-size:13px">Every series carries breadth and how much of it we actually observed. A gap is never dressed up as a decline.</div></div>
+          </div>
+
+          <div style="margin-top:24px; padding-top:18px; border-top:1px dotted rgba(0,0,0,.2);">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 26px; font-size:14px;">
+              <div><b>Seats</b><div class="sub" style="font-size:13px">Per-analyst, with admin, analyst and read-only roles.</div></div>
+              <div><b>Delivery</b><div class="sub" style="font-size:13px">Web workspace, REST API and bulk export — a desk pulls files, it does not click dashboards.</div></div>
+              <div><b>Onboarding</b><div class="sub" style="font-size:13px">Coverage review against your universe before you commit.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex:1; min-width:280px;">
+          <div class="pf" style="display:block; padding:24px;">
+            <span class="k">TALK TO US</span>
+            <div class="sec-h" style="font-size:20px; margin:8px 0 14px;">Enterprise &amp; per-seat pricing</div>
+            <p class="sub" style="font-size:14px; margin-bottom:18px;">
+              Tell us the universe you cover and how many analysts need access. We will
+              come back with a coverage read on your names and a per-seat quote.
+            </p>
+            <a class="btn primary wide" style="display:block;text-align:center;margin-bottom:10px;"
+               href="mailto:hello@guaqai.me?subject=Enterprise%20hiring%20intelligence%20enquiry&amp;body=Firm%3A%20%0AUniverse%20/%20sectors%20covered%3A%20%0ANumber%20of%20seats%3A%20%0AWhat%20you%20would%20want%20to%20measure%3A%20%0A"
+               id="entContactEmail">Contact sales — hello@guaqai.me</a>
+            <a class="btn wide" style="display:block;text-align:center;"
+               href="tel:+919945117488" id="entContactPhone">+91 99451 17488</a>
+            <p class="sub" style="font-size:12px;margin-top:14px;">
+              Prefer a written brief? Email is faster — it reaches the people who built the
+              pipeline, not a queue.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="wrap">
       <div class="f-top">
@@ -730,7 +793,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
           <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
-        <button onclick="openClerkAuth('sign-up')" class="btn primary">Go to the platform ↗</button>
+        <a href="#enterprise" class="btn" style="margin-right:8px">For enterprise</a><button onclick="openClerkAuth('sign-up')" class="btn primary">Go to the platform ↗</button>
       </div>
       <div class="f-base">
         <span>© 2026 Employed · Universal 24/7 ATS Ingestion Engine</span>

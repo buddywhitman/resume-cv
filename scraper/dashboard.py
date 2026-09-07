@@ -32,6 +32,7 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_dodo_webhook)
 import risk_engine
 import device_manager
+import organizations as orgs
 import taxonomy
 import inference
 import dodo_payments
@@ -230,6 +231,7 @@ def init_db_schema():
                 # first maintenance run.
                 import entities as _entities
                 cur.execute(_entities.SCHEMA_SQL)
+                cur.execute(orgs.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("device/risk schema not applied (%s)", e)
@@ -1910,8 +1912,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
         accept_encoding = self.headers.get("Accept-Encoding", "")
         return "gzip" in accept_encoding.lower()
 
+    @staticmethod
+    def _json_default(o):
+        """Serialise what Postgres actually returns.
+
+        psycopg2 hands back Decimal for every NUMERIC and datetime/date for timestamps,
+        and json.dumps refuses both — so any endpoint returning a raw DB row 500s for
+        EVERY input while the page around it looks fine. That has now happened three
+        times in this file (the intel company drill-down, the market panel, the
+        organisations admin API), each time fixed in the module that noticed it.
+
+        Fixed here instead because send_json is the single point every response goes
+        through: a fourth endpoint cannot reintroduce it. Decimal becomes float, not str,
+        because these are quantities a client charts and compares.
+        """
+        from decimal import Decimal as _D
+        from datetime import date as _date, datetime as _dt, timedelta as _td
+        if isinstance(o, _D):
+            return float(o)
+        if isinstance(o, (_dt, _date)):
+            return o.isoformat()
+        if isinstance(o, _td):
+            return o.total_seconds()
+        if isinstance(o, (set, frozenset)):
+            return sorted(o)
+        if isinstance(o, bytes):
+            return o.decode("utf-8", "replace")
+        raise TypeError(f"{type(o).__name__} is not JSON serialisable")
+
     def send_json(self, data, status=200):
-        body_bytes = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        body_bytes = json.dumps(data, ensure_ascii=False,
+                                default=self._json_default).encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
 
         self.send_response(status)
@@ -2203,6 +2234,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # onboarding_completed from the row, and staff legitimately have no
                 # consumer profile — which is exactly how the owner ended up in the
                 # onboarding wizard. Entitlements follow the role, not a purchase.
+                # An org seat grants access because the ORGANISATION pays. Applied here,
+                # next to the staff override, so both entitlement sources land after the
+                # preferences load rather than being overwritten by it.
+                try:
+                    if db_pool and clerk_id != "dev_admin":
+                        _c = db_pool.getconn()
+                        try:
+                            _m = orgs.membership_for(_c, clerk_id,
+                                                     query.get("email", [""])[0])
+                        finally:
+                            db_pool.putconn(_c)
+                        if _m:
+                            user_info["organization"] = {
+                                "org_key": _m["org_key"], "name": _m["name"],
+                                "tier": _m["tier"], "role": _m["role"],
+                                "entitlements": _m["entitlements"],
+                            }
+                            # An analyst seat reaches the intelligence workspace; a viewer
+                            # seat does not get write-scoped features.
+                            if _m["role"] in ("org_admin", "analyst"):
+                                user_info["platform_role"] = "analyst"
+                            user_info["is_pro"] = True
+                            user_info["onboarding_completed"] = True
+                except Exception as e:
+                    log.warning("org membership lookup failed for %s: %s", clerk_id, e)
+
                 if user_info.get("platform_role") in ("admin", "analyst"):
                     user_info["is_pro"] = True
                     user_info["plan_tier"] = "ultimate"
@@ -2551,6 +2608,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 log.warning("intel endpoint %s failed: %s", path, e)
                 self.send_json({"error": str(e)}, status=500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/admin/orgs":
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                key = query.get("org_key", [""])[0]
+                if key:
+                    payload = {"org_key": key, "seats": orgs.list_seats(conn, key),
+                               "roles": list(orgs.ROLES), "tiers": orgs.TIERS}
+                else:
+                    payload = {"organizations": orgs.list_orgs(conn),
+                               "roles": list(orgs.ROLES), "tiers": orgs.TIERS}
+                self.send_json(payload)
+            except Exception as e:
+                log.warning("admin orgs list failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
             finally:
                 if conn:
                     db_pool.putconn(conn)
@@ -3365,6 +3444,53 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 7. Clerk Billing Webhook — the only thing that keeps users.is_pro/plan_tier in
         # sync with what a user actually paid for in Clerk. Without this, upgrading in
         # Clerk's checkout has zero effect on the platform (real bug, real money).
+        elif path.startswith("/api/admin/orgs"):
+            # Every one of these is an entitlement change, so they all sit behind the same
+            # admin gate as the rest of /api/admin/* — and behind it on the SERVER, not on
+            # whether the admin console happened to render the button.
+            if not self.require_admin_auth():
+                return
+            action = path[len("/api/admin/orgs"):].strip("/")
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                if action == "" or action == "create":
+                    org = orgs.create_org(
+                        conn,
+                        name=body.get("name", ""),
+                        tier=body.get("tier", "trial"),
+                        billing_email=body.get("billing_email", ""),
+                        created_by=ADMIN_EMAIL,
+                        seats=body.get("seats"))
+                    self.send_json({"organization": org})
+                elif action == "seats":
+                    org_key = body.get("org_key", "")
+                    if body.get("remove"):
+                        ok = orgs.remove_seat(conn, org_key, body.get("email", ""))
+                        self.send_json({"removed": ok,
+                                        "seats": orgs.list_seats(conn, org_key)})
+                    else:
+                        orgs.add_seat(conn, org_key, body.get("email", ""),
+                                      body.get("role", "analyst"), invited_by=ADMIN_EMAIL)
+                        self.send_json({"seats": orgs.list_seats(conn, org_key)})
+                elif action == "tier":
+                    orgs.set_tier(conn, body.get("org_key", ""), body.get("tier", "trial"),
+                                  body.get("seats"))
+                    self.send_json({"organizations": orgs.list_orgs(conn)})
+                else:
+                    self.send_json({"error": "unknown org action"}, 404)
+            except ValueError as e:
+                # Seat limits and last-admin protection surface as a message the operator
+                # can act on, not a 500 they have to read the logs to understand.
+                self.send_json({"error": str(e)}, 400)
+            except Exception as e:
+                log.warning("admin orgs action %s failed: %s", action, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/security/devices/revoke":
             # Self-service, deliberately: a seat limit a user cannot clear without support
             # is the failure the deleted predecessor was built out of.
@@ -3738,6 +3864,13 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       margin:16px 0 2px}
     .empty{color:var(--muted);font-size:12.5px;padding:10px 0}
     @media (max-width:640px){ body{padding:14px} .bar{grid-template-columns:minmax(78px,40%) 1fr auto} }
+  .orgform { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+  .orgform input, .orgform select { padding:6px 8px; border:1px solid #ccc; border-radius:6px; font:inherit; }
+  .orgrow { border:1px solid #e3e3e3; border-radius:8px; padding:8px 10px; margin-bottom:8px; }
+  .orgrow summary { cursor:pointer; }
+  .orgbody { padding:8px 0 4px; }
+  .abtn { padding:6px 10px; border:1px solid #222; background:#fff; border-radius:6px; cursor:pointer; font:inherit; }
+  .abtn:hover { background:#f2f2f2; }
   </style>
 </head>
 <body>
@@ -3909,6 +4042,23 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div class="sect">All accounts</div>' +
       '<div id="usersBox" class="empty">Loading…</div>', dupes.length > 0);
 
+    html += panel("orgs", "Enterprise organisations",
+      "seats, roles and tier — entitlement lives on the org, not the person", null,
+      '<p class="note">A seat grants access because the organisation pays, so removing ' +
+      'someone removes their access immediately. Seats are deactivated rather than ' +
+      'deleted (an accidental removal is one click back, and who-had-access-when is what ' +
+      'a security review asks), and the last admin of an org cannot remove themselves.</p>' +
+      '<div class="sect">Create an organisation</div>' +
+      '<div class="orgform">' +
+        '<input id="orgName" placeholder="Firm name">' +
+        '<input id="orgEmail" placeholder="Billing email">' +
+        '<select id="orgTier"></select>' +
+        '<button class="abtn" id="orgCreate">Create</button>' +
+      '</div>' +
+      '<div id="orgErr" class="note" style="color:#b00"></div>' +
+      '<div class="sect">Organisations</div>' +
+      '<div id="orgBox" class="empty">Loading…</div>', false);
+
     html += panel("risk", "Abuse review",
       "flagged requests and the deny registry", null,
       '<div id="riskBox" class="empty">Loading…</div>');
@@ -3929,8 +4079,127 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       // split identities to look at, which is exactly when it must not be empty.
       if (d.open) maybeLoad(d);
     });
+    function fmtSeats(o){
+      return o.seats_used + "/" + (o.seats_limit == null ? "\u221e" : o.seats_limit);
+    }
+
+    function renderOrgs(data){
+      var tiers = data.tiers || {};
+      var sel = document.getElementById("orgTier");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = Object.keys(tiers).map(function(t){
+          return '<option value="'+esc(t)+'">'+esc(t)+' ('+tiers[t].seats+' seats)</option>';
+        }).join("");
+      }
+      var orgs = data.organizations || [];
+      var box = document.getElementById("orgBox");
+      if (!orgs.length) { box.className = "empty"; box.textContent = "No organisations yet."; return; }
+      box.className = "";
+      box.innerHTML = orgs.map(function(o){
+        return '<details class="orgrow"><summary><b>' + esc(o.name) + '</b> ' +
+          '<span class="hint">' + esc(o.tier) + ' · seats ' + fmtSeats(o) + ' · ' +
+          esc(o.billing_email || "no billing email") + '</span></summary>' +
+          '<div class="orgbody" data-org="' + esc(o.org_key) + '">' +
+            '<div class="orgform">' +
+              '<input class="seatEmail" placeholder="analyst@firm.com">' +
+              '<select class="seatRole">' +
+                (data.roles||[]).map(function(r){ return '<option>'+esc(r)+'</option>'; }).join("") +
+              '</select>' +
+              '<button class="abtn seatAdd">Add seat</button>' +
+              '<select class="tierSel">' +
+                Object.keys(tiers).map(function(t){
+                  return '<option value="'+esc(t)+'"'+(t===o.tier?" selected":"")+'>'+esc(t)+'</option>';
+                }).join("") +
+              '</select>' +
+              '<button class="abtn tierSet">Change tier</button>' +
+            '</div>' +
+            '<div class="seats">Loading seats…</div>' +
+          '</div></details>';
+      }).join("");
+
+      box.querySelectorAll("details.orgrow").forEach(function(d){
+        d.addEventListener("toggle", function(){ if (d.open) loadSeats(d.querySelector(".orgbody")); });
+      });
+    }
+
+    function loadSeats(body){
+      if (!body) return;
+      var key = body.dataset.org;
+      fetch("/api/admin/orgs?org_key=" + encodeURIComponent(key))
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var seats = d.seats || [];
+          body.querySelector(".seats").innerHTML = seats.length
+            ? table(["Email","Role","Status","Accepted",""], seats, function(r){
+                return ['<td>'+esc(r.email)+'</td>',
+                        '<td>'+esc(r.role)+'</td>',
+                        '<td>'+(r.is_active ? "active" : "removed")+'</td>',
+                        '<td>'+esc(r.accepted_at ? String(r.accepted_at).slice(0,10) : "invited")+'</td>',
+                        '<td>' + (r.is_active
+                          ? '<button class="abtn seatDel" data-email="'+esc(r.email)+'">Remove</button>'
+                          : '') + '</td>'];
+              })
+            : '<div class="empty">No seats yet.</div>';
+        });
+    }
+
+    function orgErr(msg){
+      var e = document.getElementById("orgErr");
+      if (e) e.textContent = msg || "";
+    }
+
+    function postOrg(path, payload, done){
+      orgErr("");
+      fetch(path, {method:"POST", headers:{"Content-Type":"application/json"},
+                   body: JSON.stringify(payload)})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(res){
+          // A seat limit or the last-admin rule comes back as a 400 with a message the
+          // operator can act on — surfaced, not swallowed into a generic failure.
+          if (!res.ok || res.j.error) { orgErr(res.j.error || "request failed"); return; }
+          done && done(res.j);
+        })
+        .catch(function(){ orgErr("request failed"); });
+    }
+
+    document.addEventListener("click", function(e){
+      var t = e.target;
+      if (t.id === "orgCreate") {
+        postOrg("/api/admin/orgs", {
+          name: document.getElementById("orgName").value.trim(),
+          billing_email: document.getElementById("orgEmail").value.trim(),
+          tier: document.getElementById("orgTier").value
+        }, function(){ loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("seatAdd")) {
+        var body = t.closest(".orgbody");
+        postOrg("/api/admin/orgs/seats", {
+          org_key: body.dataset.org,
+          email: body.querySelector(".seatEmail").value.trim(),
+          role: body.querySelector(".seatRole").value
+        }, function(){ loadSeats(body); loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("seatDel")) {
+        var body2 = t.closest(".orgbody");
+        postOrg("/api/admin/orgs/seats", {
+          org_key: body2.dataset.org, email: t.dataset.email, remove: true
+        }, function(){ loadSeats(body2); loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("tierSet")) {
+        var body3 = t.closest(".orgbody");
+        postOrg("/api/admin/orgs/tier", {
+          org_key: body3.dataset.org, tier: body3.querySelector(".tierSel").value
+        }, function(){ loadOrgs(); });
+      }
+    });
+
+    function loadOrgs(){
+      fetch("/api/admin/orgs").then(function(r){ return r.json(); }).then(renderOrgs);
+    }
+
     function maybeLoad(d){
       if (d.dataset.loaded) return;
+      if (d.id === "orgs") { d.dataset.loaded = "1"; loadOrgs(); return; }
       if (d.querySelector("#usersBox")) { d.dataset.loaded="1"; loadUsers(); }
       else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
     }

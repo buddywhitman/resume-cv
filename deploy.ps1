@@ -54,6 +54,7 @@ $Files = @(
     "signals.py",
     "device_manager.py",
     "entities.py",
+    "organizations.py",
     "vendors.py",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
