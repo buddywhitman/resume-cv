@@ -96,15 +96,20 @@ class TestRoleIsEnforcedServerSide(unittest.TestCase):
 
 class TestStaffRoutingInTheClient(unittest.TestCase):
     def test_staff_skip_the_consumer_onboarding_wizard(self):
-        self.assertIn("state.isStaff", TPL)
-        i = TPL.index("if (state.isStaff)")
-        branch = TPL[i:i + 900]
-        self.assertIn("enterIntel()", branch)
+        """Staff have no consumer job-seeking profile and must never be asked to build
+        one. Admin and analyst go to different places — the ops console and the analyst
+        workspace are different products for different people, and conflating them is
+        what sent the platform owner to an empty hiring-intelligence dashboard."""
+        self.assertIn('state.role === "admin"', TPL)
+        admin_branch = TPL[TPL.index('if (state.role === "admin")'):][:700]
+        self.assertIn('window.location.href = "/admin"', admin_branch)
+        analyst_branch = TPL[TPL.index('} else if (state.role === "analyst")'):][:400]
+        self.assertIn("enterIntel()", analyst_branch)
 
     def test_the_staff_check_runs_before_the_onboarding_branch(self):
         """Ordering is the whole fix: onboarding is checked first for everyone else, and
         staff have no consumer profile to complete."""
-        self.assertLess(TPL.index("if (state.isStaff)"),
+        self.assertLess(TPL.index('if (state.role === "admin")'),
                         TPL.index("if (!prof.onboarding_completed)"))
 
     def test_entitlements_are_applied_after_the_preferences_load(self):

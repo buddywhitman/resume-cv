@@ -965,6 +965,23 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
            disconnected state explicitly, and a disable toggle that keeps the chat ID on
            file. See renderTelegramPanel(). -->
       <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
+
+      <!-- Account & devices.
+           There was no way to sign out. Anywhere. The header avatar was repurposed to
+           open this profile screen, and Clerk's UserButton — which carries "Manage
+           account" and "Sign out" — was left mounted inside a display:none div, so the
+           comment claiming sign-out "stays reachable" described something a user cannot
+           click. Reported as "there's no logout button in profile section anymore". -->
+      <div class="pf" style="display:block;margin-top:16px" id="accountPanel">
+        <span class="k">Account</span>
+        <div class="v" id="acctEmail" style="margin:6px 0 10px;">—</div>
+        <div id="deviceList" style="margin:10px 0;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn" id="btnManageAccount">Manage account</button>
+          <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
+          <button class="btn" id="btnSignOut" style="font-weight:700;">Sign out</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -2284,7 +2301,75 @@ function fieldOfStudyLabel(id){
 // one showed College, Branch and CGPA to everyone — including people years into a career
 // — and showed none of the axes the rebuilt onboarding collects, so the page and the feed
 // disagreed about who you are.
+// Account & devices. Sign-out had simply gone missing: the header avatar was
+// repurposed to open our own profile screen and Clerk's UserButton (which carries
+// "Manage account" and "Sign out") was left mounted in a display:none div, so a signed-in
+// user had no way out of their own account.
+//
+// Sessions come from Clerk rather than our own active_sessions rows, because Clerk is
+// what actually authorises a request: revoking there ends the session, whereas deleting
+// one of our rows would only lose our record of it while the browser stayed signed in.
+function renderAccountPanel(){
+  var panel = $("accountPanel");
+  if (!panel) return;
+  var signedIn = !!(window.Clerk && Clerk.user);
+
+  var em = $("acctEmail");
+  if (em) {
+    em.textContent = signedIn
+      ? ((Clerk.user.primaryEmailAddress && Clerk.user.primaryEmailAddress.emailAddress) || "Signed in")
+      : "Not signed in";
+  }
+  // On the E2E bypass path there is no Clerk user; showing dead buttons would be worse
+  // than hiding them.
+  panel.style.display = signedIn ? "block" : "none";
+  if (!signedIn) return;
+
+  var mgr = $("btnManageAccount"), out = $("btnSignOut"), others = $("btnSignOutOthers");
+  if (mgr) mgr.onclick = function(){ Clerk.openUserProfile(); };
+  if (out) out.onclick = function(){ Clerk.signOut(function(){ window.location.href = "/"; }); };
+
+  if (others) {
+    others.onclick = function(){
+      if (!Clerk.user.getSessions) { toast("Session list unavailable"); return; }
+      others.disabled = true;
+      Clerk.user.getSessions().then(function(sessions){
+        var current = Clerk.session ? Clerk.session.id : null;
+        var stale = sessions.filter(function(s){ return s.id !== current; });
+        if (!stale.length) { toast("No other devices are signed in"); others.disabled = false; return; }
+        return Promise.all(stale.map(function(s){ return s.revoke(); })).then(function(){
+          toast("Signed out " + stale.length + " other device" + (stale.length > 1 ? "s" : ""));
+          loadDevices();
+        });
+      }).catch(function(){ toast("Could not sign out other devices"); })
+        .then(function(){ others.disabled = false; });
+    };
+  }
+  loadDevices();
+}
+
+function loadDevices(){
+  var list = $("deviceList");
+  if (!list || !(window.Clerk && Clerk.user && Clerk.user.getSessions)) return;
+  Clerk.user.getSessions().then(function(sessions){
+    var current = Clerk.session ? Clerk.session.id : null;
+    if (!sessions.length) { list.innerHTML = ""; return; }
+    list.innerHTML = "<div class='k' style='margin-bottom:6px'>Signed in on " +
+      sessions.length + " device" + (sessions.length > 1 ? "s" : "") + "</div>" +
+      sessions.map(function(s){
+        var a = s.latestActivity || {};
+        var who = [a.browserName, a.deviceType || "device", a.city, a.country]
+                    .filter(Boolean).join(" · ") || "Unknown device";
+        var isNow = s.id === current;
+        return "<div class='kvrow'><span class='kvk'>" + esc(who) +
+               (isNow ? " <b>(this device)</b>" : "") + "</span>" +
+               "<span class='kvv'>" + esc(String(s.lastActiveAt || "").slice(0, 10)) + "</span></div>";
+      }).join("");
+  }).catch(function(){ /* session list is a nicety; never break the profile screen */ });
+}
+
 function renderProfile(){
+  renderAccountPanel();
   var p = state.profile;
   var inCollege = p.stage === "in_college";
   var edu = eduLabelFor(p.education), fos = fieldOfStudyLabel(p.field_of_study);
@@ -3758,12 +3843,17 @@ window.addEventListener('load', async function(){
                 .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
             }
 
-            if (state.isStaff) {
-              // Staff operate the platform; they have no consumer job-seeking profile and
-              // should never be asked to build one. Reported: signing in as the owner
-              // landed on the onboarding wizard, because nothing connected the Clerk
-              // identity to ADMIN_EMAIL. The consumer app stays reachable — this only
-              // decides where they land.
+            if (state.role === "admin") {
+              // The OPS CONSOLE — accounts, scraper status, target health, risk queue.
+              // Not the B2B hiring-intelligence workspace: those are different products
+              // for different people, and conflating them sent the platform owner to an
+              // empty analyst dashboard instead of the console they actually run the
+              // system from. /admin now accepts this same Clerk session, so there is no
+              // second password prompt.
+              window.location.href = "/admin";
+            } else if (state.role === "analyst") {
+              // Analysts are the B2B customer, not staff — hiring intelligence is their
+              // product.
               enterIntel();
             } else if (!prof.onboarding_completed) {
               $("obWrap").classList.add("on");

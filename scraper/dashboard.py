@@ -1857,6 +1857,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return True
             except Exception:
                 pass
+
+        # A Clerk session belonging to a platform admin is also sufficient. Without this,
+        # an owner who has just signed in with Clerk still gets a browser Basic-Auth box
+        # and has to type a second, separate password to reach their own ops console —
+        # two credentials for one identity. The Bearer token is verified by
+        # resolve_clerk_id (Clerk's JWKS, RS256) exactly as everywhere else, and the role
+        # is then read from the database, so this is not a weaker door: it is the same
+        # door the rest of the product uses.
+        if auth_header.startswith("Bearer ") and db_pool:
+            conn = None
+            try:
+                claimed = self.headers.get("X-Clerk-User-Id", "") or ""
+                clerk_id = self.resolve_clerk_id(claimed) if claimed else ""
+                if clerk_id and clerk_id != "dev_admin":
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        if self.platform_role(cur, clerk_id) == "admin":
+                            return True
+            except Exception as e:
+                log.warning("admin session check failed: %s", e)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+
         self.send_response(401)
         self.send_header("WWW-Authenticate", 'Basic realm="Admin"')
         self.send_header("Content-Length", "0")
