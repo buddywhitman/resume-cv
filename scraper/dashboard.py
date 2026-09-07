@@ -31,6 +31,7 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_clerk_session_token, verify_clerk_webhook,
                              verify_dodo_webhook)
 import risk_engine
+import device_manager
 import taxonomy
 import inference
 import dodo_payments
@@ -252,6 +253,10 @@ def init_db_schema():
                 -- Roles are checked SERVER-side on every request that depends on them. A
                 -- role held only in the browser is a suggestion, not an authorisation.
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS platform_role TEXT DEFAULT 'member';
+                -- Device authorisation columns live with the risk engine's own table;
+                -- applied here because this is the process that runs migrations.
+                ALTER TABLE device_profiles ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
+                ALTER TABLE device_profiles ADD COLUMN IF NOT EXISTS label TEXT;
                 CREATE INDEX IF NOT EXISTS idx_users_platform_role ON users (platform_role)
                     WHERE platform_role <> 'member';
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
@@ -2537,6 +2542,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/security/devices":
+            # Readable even by a device that has just been REFUSED. Otherwise the only
+            # way to clear "too many devices" would be from a device you are already
+            # locked out of, which is a trap rather than a limit.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            current = query.get("device_id", [""])[0]
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"devices": [], "limit": device_manager.DEVICE_LIMIT})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json({"devices": device_manager.list_devices(conn, clerk_id, current),
+                                "limit": device_manager.DEVICE_LIMIT,
+                                "idle_release_days": device_manager.DEVICE_IDLE_RELEASE_DAYS})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/org/hiring-intel":
             org_id = query.get("org_id", ["org_default"])[0]
             try:
@@ -3324,6 +3351,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 7. Clerk Billing Webhook — the only thing that keeps users.is_pro/plan_tier in
         # sync with what a user actually paid for in Clerk. Without this, upgrading in
         # Clerk's checkout has zero effect on the platform (real bug, real money).
+        elif path == "/api/security/devices/revoke":
+            # Self-service, deliberately: a seat limit a user cannot clear without support
+            # is the failure the deleted predecessor was built out of.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            target = (body.get("device_id") or "").strip()
+            if clerk_id == "dev_admin" or not db_pool or not target:
+                self.send_json({"error": "device_id required"}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                changed = device_manager.revoke(conn, clerk_id, target)
+                self.send_json({"revoked": changed,
+                                "devices": device_manager.list_devices(conn, clerk_id)})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/security/device":
             # The browser posts its fingerprint components once per page load; the server
             # derives the id so the hashing algorithm can change without shipping new JS,
@@ -3348,7 +3396,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             self.get_client_ip(), _ASN_CACHE.get(self.get_client_ip(), ""))
                     finally:
                         db_pool.putconn(conn)
+                # Seat limit. Refuses THIS DEVICE and nothing else — the account keeps
+                # working everywhere it already worked, and the user clears it themselves
+                # by revoking a device they no longer use. The predecessor suspended the
+                # whole account on a third device, which cost paying customers their
+                # access for buying a laptop.
+                auth = {"allowed": True, "reason": "unchecked", "devices": [], "limit": device_manager.DEVICE_LIMIT}
+                if db_pool and clerk_id != "dev_admin":
+                    _c = db_pool.getconn()
+                    try:
+                        auth = device_manager.authorize(_c, clerk_id, device_id)
+                    finally:
+                        db_pool.putconn(_c)
                 self.send_json({"device_id": device_id,
+                                "device_authorized": auth.get("allowed", True),
+                                "device_limit": auth.get("limit"),
+                                "device_message": auth.get("message"),
+                                "devices": auth.get("devices", []),
                                 "tier": getattr(self, "_risk", None).tier if getattr(self, "_risk", None) else "allow"})
             except Exception as e:
                 log.error(f"Error in /api/security/device: {e}")

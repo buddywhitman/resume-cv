@@ -976,6 +976,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <span class="k">Account</span>
         <div class="v" id="acctEmail" style="margin:6px 0 10px;">—</div>
         <div id="deviceList" style="margin:10px 0;"></div>
+        <div id="deviceSlots" style="margin:10px 0;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button class="btn" id="btnManageAccount">Manage account</button>
           <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
@@ -2348,7 +2349,60 @@ function renderAccountPanel(){
   loadDevices();
 }
 
+// Our own device slots, from the risk engine's stable fingerprint (platform/GPU/cores/
+// memory/screen — it survives a browser update, unlike the User-Agent hash the deleted
+// predecessor used, where a Chrome auto-update burned a slot).
+//
+// Shown ALONGSIDE Clerk's sessions rather than instead of them: they answer different
+// questions. Clerk knows what is authorised right now; this knows which hardware holds a
+// seat against the plan limit, which is what the user has to act on.
+function loadDeviceSlots(){
+  var list = $("deviceSlots");
+  if (!list) return;
+  var cid = (window.Clerk && Clerk.user) ? Clerk.user.id : "";
+  if (!cid) { list.innerHTML = ""; return; }
+  authFetch("/api/security/devices?clerk_id=" + encodeURIComponent(cid) +
+            "&device_id=" + encodeURIComponent(state.deviceId || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var devs = d.devices || [];
+      if (!devs.length) { list.innerHTML = ""; return; }
+      list.innerHTML = "<div class='k' style='margin:10px 0 6px'>Devices using your plan (" +
+        devs.length + " of " + d.limit + ")</div>" +
+        devs.map(function(v){
+          var meta = [v.last_ip_prefix, v.idle ? "idle" : null].filter(Boolean).join(" · ");
+          return "<div class='kvrow'><span class='kvk'>" + esc(v.label) +
+                 (v.is_current ? " <b>(this device)</b>" : "") +
+                 (meta ? " <span style='opacity:.6'>" + esc(meta) + "</span>" : "") + "</span>" +
+                 "<span class='kvv'>" +
+                 (v.is_current ? "—" :
+                   "<button class='btn' data-revoke-device='" + esc(v.device_id) +
+                   "' style='padding:2px 8px;font-size:12px'>Sign out</button>") +
+                 "</span></div>";
+        }).join("") +
+        (d.idle_release_days ? "<p class='sub' style='font-size:12px;margin-top:8px'>A device unused for " +
+          d.idle_release_days + " days releases its slot automatically.</p>" : "");
+    })
+    .catch(function(){ /* never break the profile screen over the device list */ });
+}
+
+// Delegated so it keeps working after the list re-renders.
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-revoke-device]") : null;
+  if (!btn) return;
+  var cid = (window.Clerk && Clerk.user) ? Clerk.user.id : "";
+  if (!cid) return;
+  btn.disabled = true;
+  authFetch("/api/security/devices/revoke", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: cid, device_id: btn.getAttribute("data-revoke-device") })
+  }).then(function(r){ return r.json(); })
+    .then(function(){ toast("Device signed out"); loadDeviceSlots(); })
+    .catch(function(){ toast("Could not sign out that device"); btn.disabled = false; });
+});
+
 function loadDevices(){
+  loadDeviceSlots();
   var list = $("deviceList");
   if (!list || !(window.Clerk && Clerk.user && Clerk.user.getSessions)) return;
   Clerk.user.getSessions().then(function(sessions){
