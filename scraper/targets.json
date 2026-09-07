@@ -1266,10 +1266,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://alteryx.com",
-    "scrape_url": "https://alteryx.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://www.alteryx.com/about-us/careers",
+    "scrape_url": "https://alteryx.wd108.myworkdayjobs.com/wday/cxs/alteryx/AlteryxCareers/jobs",
+    "scrape_method": "workday_api"
   },
   {
     "id": "altimetrik",
@@ -3172,10 +3172,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.bayer.com/careers",
-    "scrape_url": "https://www.bayer.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "successfactors",
+    "careers_url": "https://www.bayer.com/en/careers",
+    "scrape_url": "https://jobs.bayer.com/search/",
+    "scrape_method": "successfactors_api",
     "market": "eu"
   },
   {
@@ -4649,10 +4649,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://cadence.com",
-    "scrape_url": "https://cadence.com",
-    "scrape_method": "playwright_html"
+    "ats": "workday",
+    "careers_url": "https://www.cadence.com/en_US/home/company/careers.html",
+    "scrape_url": "https://cadence.wd1.myworkdayjobs.com/wday/cxs/cadence/External_Careers/jobs",
+    "scrape_method": "workday_api"
   },
   {
     "id": "cadence-external-careers",
@@ -5197,13 +5197,14 @@
   {
     "id": "cd-projekt",
     "name": "CD Projekt",
-    "careers_url": "https://www.cdprojekt.com/en/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.cdprojekt.com/en/careers",
+    "careers_url": "https://www.cdprojektred.com/en/jobs",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CDPROJEKTRED/postings",
     "category": "software",
     "track": [
       "software"
-    ]
+    ],
+    "ats": "smartrecruiters"
   },
   {
     "id": "cdac",
@@ -9562,10 +9563,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://ey.com/careers",
-    "scrape_url": "https://ey.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://www.ey.com/en_gl/careers",
+    "scrape_url": "https://careers.ey.com/search/",
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "ezest",
@@ -10104,10 +10105,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.fortinet.com/careers",
-    "scrape_url": "https://www.fortinet.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "oracle",
+    "careers_url": "https://www.fortinet.com/corporate/careers",
+    "scrape_url": "https://edel.fa.us2.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_2001,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
     "market": "us"
   },
   {
@@ -16382,11 +16383,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.merck-kgaa.com/careers",
-    "scrape_url": "https://www.merck-kgaa.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "germany_austria"
+    "ats": "phenom",
+    "careers_url": "https://careers.merckgroup.com/global/en",
+    "scrape_url": "https://careers.merckgroup.com/widgets",
+    "scrape_method": "phenom_api",
+    "region": "germany_austria",
+    "ref_num": "MQAMKDGLOBAL"
   },
   {
     "id": "mercor",
@@ -20390,10 +20392,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://pwc.com/careers",
-    "scrape_url": "https://pwc.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://www.pwc.com/careers",
+    "scrape_url": "https://careers.pwc.com/search/",
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "pwc-us-experienced-careers",
@@ -22192,10 +22194,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.rwe.com/careers",
-    "scrape_url": "https://www.rwe.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "successfactors",
+    "careers_url": "https://www.rwe.com/en/career/",
+    "scrape_url": "https://jobs.rwe.com/search/",
+    "scrape_method": "successfactors_api",
     "region": "germany_austria"
   },
   {
@@ -23346,10 +23348,10 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://skyworks.com/careers",
-    "scrape_url": "https://skyworks.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://www.skyworksinc.com/en/Careers",
+    "scrape_url": "https://careers.skyworksinc.com/search/",
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "skyworks-solutions",
@@ -23358,10 +23360,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.skyworkssolutions.com/careers",
-    "scrape_url": "https://www.skyworkssolutions.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "successfactors",
+    "careers_url": "https://www.skyworksinc.com/en/Careers",
+    "scrape_url": "https://careers.skyworksinc.com/search/",
+    "scrape_method": "successfactors_api",
     "region": "us_tech_and_defense"
   },
   {
@@ -27169,10 +27171,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.veevasystems.com/careers",
-    "scrape_url": "https://www.veevasystems.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "lever",
+    "careers_url": "https://www.veeva.com/careers/",
+    "scrape_url": "https://api.lever.co/v0/postings/veeva?mode=json",
+    "scrape_method": "lever_api",
     "region": "us_tech_and_defense"
   },
   {
