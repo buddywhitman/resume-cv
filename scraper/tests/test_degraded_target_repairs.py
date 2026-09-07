@@ -90,6 +90,78 @@ class TestDegradedTargetsWereRepairedNotJustReconfigured(unittest.TestCase):
         self.assertIn("recruitingCEJobRequisitions", t["scrape_url"])
 
 
+# Fabricated ADR-015 hostnames confirmed NXDOMAIN in production, repaired by
+# de-hyphenating/correcting to the real domain (never a shared-ATS-slug guess).
+# id -> (scrape_method, host fragment that must appear, roles measured live or None
+#        when the target stays on Playwright and role count isn't separately verifiable
+#        by this test suite).
+DNS_REPAIRS = {
+    "dollar-general":          ("icims_api", "careers.dollargeneral.com", 5000),
+    "fresenius-medical-care":  ("workday_api", "freseniusmedicalcare.wd3.myworkdayjobs.com", 2000),
+    "arm-uk":                  ("playwright_html", "careers.arm.com", None),
+    "checkoutcom":             ("playwright_html", "www.checkout.com", None),
+    "siemens-ag":              ("playwright_html", "www.siemens.com", None),
+    "ideaforge":               ("playwright_html", "ideaforgetech.com", None),
+    "vedantu":                 ("playwright_html", "courses.vedantu.com", None),
+    "urban-company":           ("playwright_html", "www.urbancompany.com", None),
+}
+
+OLD_FABRICATED_URLS = {
+    "dollar-general": "https://www.dollar-general.com/careers",
+    "fresenius-medical-care": "https://www.fresenius-medical-care.com/careers",
+    "arm-uk": "https://www.armuk.com/careers",
+    "checkoutcom": "https://www.checkoutcom.com/careers",
+    "siemens-ag": "https://www.siemensag.com/careers",
+    "ideaforge": "https://ideaforge.com",
+    "vedantu": "https://www.vedantu.com/careers",
+    "urban-company": "https://www.urban-company.com/careers",
+}
+
+
+class TestNxdomainTargetsWereDehyphenatedNotGuessed(unittest.TestCase):
+    """Each of these was a `https://www.<id>.com/careers`-shaped guess — exactly ADR
+    015's fabrication pattern — confirmed NXDOMAIN in production and repaired only after
+    the real hostname was confirmed to resolve AND serve a real page."""
+
+    def test_every_repair_landed(self):
+        for tid in DNS_REPAIRS:
+            self.assertIn(tid, TARGETS, tid)
+
+    def test_none_still_carries_its_fabricated_hostname(self):
+        for tid, old_url in OLD_FABRICATED_URLS.items():
+            self.assertNotEqual(TARGETS[tid]["scrape_url"], old_url,
+                                f"{tid} still points at its fabricated URL")
+
+    def test_two_of_them_turned_out_to_sit_on_a_real_ats(self):
+        """dollar-general and fresenius-medical-care were about to be repaired onto the
+        generic Playwright path; a fingerprint check first found each already sits on a
+        real ATS, which is worth more than a rendered-page scrape."""
+        self.assertEqual(TARGETS["dollar-general"]["scrape_method"], "icims_api")
+        self.assertEqual(TARGETS["fresenius-medical-care"]["scrape_method"], "workday_api")
+
+    def test_each_uses_the_method_and_host_verified_live(self):
+        for tid, (method, host_fragment, _roles) in DNS_REPAIRS.items():
+            t = TARGETS[tid]
+            self.assertEqual(t["scrape_method"], method, tid)
+            self.assertIn(host_fragment, t["scrape_url"], tid)
+
+    def test_cypress_was_left_alone_rather_than_pointed_at_a_competitor_it_was_bought_by(self):
+        """cypress.com (the real domain) redirects straight to Infineon, which already
+        acquired Cypress Semiconductor and is already a separately configured target.
+        Repointing this one there would duplicate coverage, not add any."""
+        t = TARGETS.get("cypress")
+        if t:
+            self.assertNotIn("infineon", (t.get("scrape_url") or "").lower())
+
+    def test_iisc_was_left_alone_because_it_already_resolves(self):
+        """A resolver hiccup must not be treated the same as a genuinely dead hostname —
+        ADR 016. iisc.ac.in resolves fine; production's NXDOMAIN was almost certainly
+        transient, and this target should self-heal rather than be rewritten on a guess."""
+        t = TARGETS.get("iisc")
+        if t:
+            self.assertIn("iisc.ac.in", t["scrape_url"])
+
+
 class TestTheRejectedGreenhouseSlugStaysRejected(unittest.TestCase):
     """A future repair pass re-probing `tcs` will find the exact same board and, if this
     test did not exist, might reapply it — the mis-resolution is a property of the slug,

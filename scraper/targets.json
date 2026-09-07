@@ -2142,8 +2142,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://www.armuk.com/careers",
-    "scrape_url": "https://www.armuk.com/careers",
+    "careers_url": "https://careers.arm.com/",
+    "scrape_url": "https://careers.arm.com/",
     "scrape_method": "playwright_html",
     "region": "uk_ireland"
   },
@@ -5574,8 +5574,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://www.checkoutcom.com/careers",
-    "scrape_url": "https://www.checkoutcom.com/careers",
+    "careers_url": "https://www.checkout.com/careers",
+    "scrape_url": "https://www.checkout.com/careers",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
   },
@@ -8100,10 +8100,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.dollar-general.com/careers",
-    "scrape_url": "https://www.dollar-general.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "icims",
+    "careers_url": "https://careers.dollargeneral.com/",
+    "scrape_url": "https://careers.dollargeneral.com/api/jobs?page=1&limit=100",
+    "scrape_method": "icims_api",
     "region": "us_fmcG_retail_consumer"
   },
   {
@@ -10231,10 +10231,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.fresenius-medical-care.com/careers",
-    "scrape_url": "https://www.fresenius-medical-care.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "workday",
+    "careers_url": "https://jobs.freseniusmedicalcare.com/",
+    "scrape_url": "https://freseniusmedicalcare.wd3.myworkdayjobs.com/wday/cxs/freseniusmedicalcare/fme/jobs",
+    "scrape_method": "workday_api",
     "region": "germany_austria"
   },
   {
@@ -12594,8 +12594,8 @@
       "embedded"
     ],
     "ats": "custom",
-    "careers_url": "https://ideaforge.com",
-    "scrape_url": "https://ideaforge.com",
+    "careers_url": "https://ideaforgetech.com/careers",
+    "scrape_url": "https://ideaforgetech.com/careers",
     "scrape_method": "playwright_html"
   },
   {
@@ -23080,8 +23080,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://www.siemensag.com/careers",
-    "scrape_url": "https://www.siemensag.com/careers",
+    "careers_url": "https://www.siemens.com/en-us/company/jobs/",
+    "scrape_url": "https://www.siemens.com/en-us/company/jobs/",
     "scrape_method": "playwright_html",
     "region": "germany_austria"
   },
@@ -26945,8 +26945,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://www.urban-company.com/careers",
-    "scrape_url": "https://www.urban-company.com/careers",
+    "careers_url": "https://www.urbancompany.com/about-us/careers",
+    "scrape_url": "https://www.urbancompany.com/about-us/careers",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
   },
@@ -27133,8 +27133,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://www.vedantu.com/careers",
-    "scrape_url": "https://www.vedantu.com/careers",
+    "careers_url": "https://courses.vedantu.com/career-page/",
+    "scrape_url": "https://courses.vedantu.com/career-page/",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
   },
