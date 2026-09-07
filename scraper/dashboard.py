@@ -216,6 +216,24 @@ def init_db_schema():
             # superuser-only on many managed instances, and folding it into the block
             # above would abort the whole schema — jobs table included — on a permission
             # error. Losing it costs search speed, nothing else.
+            # Risk/device tables, then the device-authorisation columns on top. Their
+            # own execute() and their own except: device_profiles belongs to
+            # risk_engine, so on a fresh database it does not exist when this block
+            # starts, and an ALTER against a missing table inside the main statement
+            # aborts everything before it — which is how a device-limit change deleted
+            # the users table in CI.
+            try:
+                cur.execute(risk_engine.RISK_TABLES_SQL)
+                cur.execute(device_manager.SCHEMA_SQL)
+                # Entity resolution cache. Created here so a fresh deployment has it
+                # before anything tries to read a ticker, rather than only after the
+                # first maintenance run.
+                import entities as _entities
+                cur.execute(_entities.SCHEMA_SQL)
+            except Exception as e:
+                conn.rollback()
+                log.warning("device/risk schema not applied (%s)", e)
+
             try:
                 cur.execute(JOBS_TRGM_SQL)
             except Exception as e:
@@ -253,10 +271,6 @@ def init_db_schema():
                 -- Roles are checked SERVER-side on every request that depends on them. A
                 -- role held only in the browser is a suggestion, not an authorisation.
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS platform_role TEXT DEFAULT 'member';
-                -- Device authorisation columns live with the risk engine's own table;
-                -- applied here because this is the process that runs migrations.
-                ALTER TABLE device_profiles ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
-                ALTER TABLE device_profiles ADD COLUMN IF NOT EXISTS label TEXT;
                 CREATE INDEX IF NOT EXISTS idx_users_platform_role ON users (platform_role)
                     WHERE platform_role <> 'member';
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
