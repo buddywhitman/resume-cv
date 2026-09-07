@@ -521,6 +521,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .plan li .m{width:18px;height:18px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;font-size:10px;color:var(--ink);font-weight:700}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:100;background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:13px 18px;font-weight:800;font-size:14.5px;opacity:0;pointer-events:none;transition:all .22s ease}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* Intelligence workspace: label left, figure right, digits aligned so a column of
+   numbers can actually be compared down the page. */
+.kvlist { font-size: 13px; line-height: 1.9; }
+.kvrow { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted rgba(0,0,0,.12); }
+.kvk { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kvv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -750,31 +757,69 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
       <div id="clerk-user-button-b2b" style="margin-left:8px;"></div>
     </div>
   </header>
-  <div class="screen on" style="padding: 40px; max-width: 1200px; margin: 0 auto; height: 100vh; overflow-y: auto;">
-    <div style="margin-bottom:40px;">
-      <h1 style="font-size:32px; letter-spacing:-1px; margin-bottom:8px;">Market Intelligence</h1>
-      <p class="sub" style="font-size:16px;" id="orgKpiSubtitle">Live data aggregated from active roles on the platform.</p>
+  <div class="screen on" id="intelScreen" style="padding:32px; max-width:1280px; margin:0 auto; height:100vh; overflow-y:auto;">
+    <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
+      <div style="flex:1; min-width:260px;">
+        <h1 style="font-size:30px; letter-spacing:-1px; margin-bottom:6px;">Hiring Intelligence</h1>
+        <p class="sub" style="font-size:15px; margin:0;" id="intelSubtitle">Loading market structure…</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="intelCompany" placeholder="Company (e.g. NVIDIA)" style="padding:10px 12px; border:1px solid var(--ink); border-radius:8px; min-width:220px;">
+        <button class="btn" id="intelGo">Analyse</button>
+      </div>
     </div>
-    <div class="grid2" id="orgKpis" style="margin-bottom:40px;">
-      <div class="pf"><div><span class="k">Candidate Pool Size</span><div class="v" id="orgKpiPool">-</div></div></div>
-      <div class="pf"><div><span class="k">Avg Time-to-Fill (Days)</span><div class="v" id="orgKpiTtf">-</div></div></div>
+
+    <!-- Coverage banner. A hiring series that cannot distinguish "they stopped hiring"
+         from "we did not crawl them" is worse than no series, so the panel's own
+         coverage is shown on the page rather than buried. -->
+    <div id="intelCoverage" class="card" style="padding:12px 16px; margin:16px 0; font-size:13px;"></div>
+
+    <div class="grid2" style="margin-bottom:24px;">
+      <div class="pf"><div><span class="k">Live postings</span><div class="v" id="intelPool">–</div></div></div>
+      <div class="pf"><div><span class="k">Employers covered</span><div class="v" id="intelCos">–</div></div></div>
     </div>
-    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
-      <div class="card" style="padding:24px;">
-        <div class="sec-h" style="margin-bottom:16px;">Experience Demand Spread</div>
-        <div id="orgKpiExp" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+
+    <div id="intelCompanyPanel" style="display:none; margin-bottom:28px;">
+      <div class="sec-h" style="margin-bottom:12px;" id="intelCoName">Company</div>
+      <div class="grid2" style="margin-bottom:16px;">
+        <div class="pf"><div><span class="k">Open roles</span><div class="v" id="intelCoOpen">–</div></div></div>
+        <div class="pf"><div><span class="k">Median days open</span><div class="v" id="intelCoAge">–</div></div></div>
       </div>
-      <div class="card" style="padding:24px;">
-        <div class="sec-h" style="margin-bottom:16px;">Top Sector Velocity</div>
-        <div id="orgKpiSector" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div class="card" style="padding:20px;">
+          <div class="sec-h" style="margin-bottom:10px;">Seniority pyramid</div>
+          <div id="intelCoSeniority" class="kvlist"></div>
+          <p class="sub" style="font-size:12px; margin-top:10px;">Senior-weighted hiring buys capability or backfills attrition; junior-weighted scales a known playbook. The same headcount delta, opposite readings.</p>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="sec-h" style="margin-bottom:10px;">Function mix</div>
+          <div id="intelCoFunction" class="kvlist"></div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="sec-h" style="margin-bottom:10px;">Competing for the same talent</div>
+          <div id="intelCoCompetitors" class="kvlist"></div>
+          <p class="sub" style="font-size:12px; margin-top:10px;">Derived from shared skill+city demand, not an industry label — it surfaces the bank competing with a chipmaker for the same engineers.</p>
+        </div>
+        <div class="card" style="padding:20px;">
+          <div class="sec-h" style="margin-bottom:10px;">Hardest to fill</div>
+          <div id="intelCoLongest" class="kvlist"></div>
+          <p class="sub" style="font-size:12px; margin-top:10px;">Reqs open far longer than this employer's median — the capability they cannot buy.</p>
+        </div>
       </div>
-      <div class="card" style="padding:24px;">
-        <div class="sec-h" style="margin-bottom:16px;">Top In-Demand Skills</div>
-        <div id="orgKpiSkills" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div class="card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div class="sec-h">Vendor share of wallet</div>
+          <select id="intelVendorCat" style="padding:6px 8px; border:1px solid var(--ink); border-radius:6px;"></select>
+        </div>
+        <div id="intelVendors" class="kvlist"></div>
+        <p class="sub" style="font-size:12px; margin-top:10px;">Share of employers who run <em>any</em> product in the category — the competitive number, not a restatement of customer size.</p>
       </div>
-      <div class="card" style="padding:24px;">
-        <div class="sec-h" style="margin-bottom:16px;">ATS Market Share</div>
-        <div id="orgKpiAts" style="font-family: monospace; font-size: 14px; line-height: 1.6;"></div>
+      <div class="card" style="padding:20px;">
+        <div class="sec-h" style="margin-bottom:10px;">Market structure</div>
+        <div id="intelMarket" class="kvlist"></div>
       </div>
     </div>
   </div>
@@ -3519,6 +3564,107 @@ window.addEventListener('load', async function(){
           Clerk.mountOrganizationSwitcher(orgSwitcherDiv);
         }
 
+        // ---- Hiring intelligence workspace -------------------------------------
+        function kv(obj, fmt){
+          var keys = Object.keys(obj || {});
+          if (!keys.length) return "<span style='opacity:.6'>No data yet.</span>";
+          return keys.map(function(k){
+            return "<div class='kvrow'><span class='kvk'>" + esc(k) + "</span>" +
+                   "<span class='kvv'>" + esc(fmt ? fmt(obj[k]) : obj[k]) + "</span></div>";
+          }).join("");
+        }
+        function intelFetch(p){
+          return authFetch(p + (p.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
+                           encodeURIComponent(state.user ? state.user.id : "dev_admin"))
+                 .then(function(r){ return r.json(); });
+        }
+        function renderCoverage(panel){
+          var el = $("intelCoverage"); if (!el) return;
+          if (!panel || !panel.length) {
+            el.innerHTML = "<b>Panel:</b> no snapshots yet. Time-series signals begin once the daily panel accrues.";
+            return;
+          }
+          var d = panel[0];
+          var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
+          // Stated plainly rather than hidden: a reader who does not know coverage was
+          // 13% will read every dip as a hiring slowdown.
+          el.innerHTML = "<b>Panel coverage " + esc(String(d.snapshot_date)) + ":</b> " +
+            Number(d.companies_observed || 0).toLocaleString() + " employers observed" +
+            (pct == null ? "" : " · " + pct + "% of targets read cleanly") +
+            " · <span style='opacity:.7'>days below your threshold should be treated as interpolated, not measured.</span>";
+        }
+        function loadIntelOverview(){
+          intelFetch("/api/intel/overview").then(function(d){
+            if (d.error) { $("intelSubtitle").textContent = d.message || d.error; return; }
+            var totalPostings = (d.by_function || []).reduce(function(a,r){ return a + Number(r.postings||0); }, 0);
+            var employers = Math.max.apply(null, (d.by_function || [{employers:0}]).map(function(r){ return Number(r.employers||0); }));
+            $("intelPool").textContent = totalPostings.toLocaleString();
+            $("intelCos").textContent = employers.toLocaleString();
+            $("intelSubtitle").textContent = "Cross-sectional signals over the live corpus. Time series accrue from the daily panel.";
+            var m = {};
+            (d.by_function || []).slice(0,8).forEach(function(r){ m[r.function] = Number(r.postings).toLocaleString() + " roles · " + r.employers + " employers"; });
+            var ce = d.clearance_exposure || {};
+            m["— cleared roles (govt exposure)"] = Number(ce.cleared_roles||0).toLocaleString() + " · " + Number(ce.cleared_employers||0) + " employers";
+            $("intelMarket").innerHTML = kv(m);
+            renderCoverage(d.panel);
+          });
+        }
+        function loadVendors(cat){
+          intelFetch("/api/intel/vendors?category=" + encodeURIComponent(cat || "data_platform")).then(function(d){
+            if (d.error) return;
+            var sel = $("intelVendorCat");
+            if (sel && !sel.options.length && d.categories) {
+              sel.innerHTML = d.categories.map(function(c){
+                return "<option value='" + esc(c) + "'>" + esc(c.replace(/_/g," ")) + "</option>";
+              }).join("");
+              sel.value = d.category;
+              sel.onchange = function(){ loadVendors(sel.value); };
+            }
+            var out = {};
+            (d.vendors || []).forEach(function(v){
+              out[v.skill] = (v.share_pct == null ? "–" : v.share_pct + "%") + "  (" + v.employers + " employers)";
+            });
+            if (!Object.keys(out).length) {
+              $("intelVendors").innerHTML = "<span style='opacity:.6'>No vendor signal in this category yet — tags populate as postings are re-read with descriptions.</span>";
+            } else {
+              $("intelVendors").innerHTML = kv(out);
+            }
+          });
+        }
+        function loadCompany(name){
+          if (!name) return;
+          intelFetch("/api/intel/company?name=" + encodeURIComponent(name)).then(function(d){
+            if (d.error) return;
+            $("intelCompanyPanel").style.display = "block";
+            $("intelCoName").textContent = d.company;
+            $("intelCoOpen").textContent = Number(d.open_roles || 0).toLocaleString();
+            $("intelCoAge").textContent = d.avg_days_open == null ? "–" : d.avg_days_open;
+            $("intelCoSeniority").innerHTML = kv(d.seniority_mix, function(v){ return Number(v).toLocaleString(); });
+            $("intelCoFunction").innerHTML = kv(d.function_mix, function(v){ return Number(v).toLocaleString(); });
+            var comp = {};
+            (d.talent_competitors || []).forEach(function(c){
+              comp[c.company] = c.shared_skill_city_pairs + " shared skill·city";
+            });
+            $("intelCoCompetitors").innerHTML = kv(comp);
+            var lo = {};
+            (d.longest_open_roles || []).slice(0,6).forEach(function(r){
+              lo[r.title] = r.days_open + "d";
+            });
+            $("intelCoLongest").innerHTML = kv(lo);
+          });
+        }
+        window.enterIntel = function(){
+          $("view-app").style.display = "none";
+          $("view-org").style.display = "block";
+          var ub = $("clerk-user-button-b2b");
+          if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
+          loadIntelOverview();
+          loadVendors("data_platform");
+          var go = $("intelGo"), inp = $("intelCompany");
+          if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
+          if (inp) inp.onkeydown = function(e){ if (e.key === "Enter") loadCompany(inp.value.trim()); };
+        };
+
         Clerk.addListener(function(ev){
           if (ev.organization) {
             $("view-app").style.display = "none";
@@ -3577,6 +3723,10 @@ window.addEventListener('load', async function(){
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
             state.onboarded = !!prof.onboarding_completed;
+            // Server-resolved, never asserted by the browser: the role is only a routing
+            // hint here, and every endpoint that depends on it re-checks it.
+            state.role = prof.platform_role || "member";
+            state.isStaff = (state.role === "admin" || state.role === "analyst");
             identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
             state.coins = prof.coins || 0;
             state.joined = prof.friends_joined || 0;
@@ -3592,7 +3742,14 @@ window.addEventListener('load', async function(){
                 .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
             }
 
-            if (!prof.onboarding_completed) {
+            if (state.isStaff) {
+              // Staff operate the platform; they have no consumer job-seeking profile and
+              // should never be asked to build one. Reported: signing in as the owner
+              // landed on the onboarding wizard, because nothing connected the Clerk
+              // identity to ADMIN_EMAIL. The consumer app stays reachable — this only
+              // decides where they land.
+              enterIntel();
+            } else if (!prof.onboarding_completed) {
               $("obWrap").classList.add("on");
               renderOnboard();
             } else {

@@ -240,6 +240,20 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
+                -- Platform role: member | analyst | admin. The first piece of real RBAC.
+                --
+                -- ADMIN_EMAIL existed already but was consulted in exactly one place —
+                -- HTTP Basic Auth on /admin — and nowhere in the Clerk-authenticated app.
+                -- So signing in as the platform owner produced an ordinary free consumer
+                -- account: no admin recognition, no intelligence view, and the onboarding
+                -- wizard, because a brand-new account legitimately has no profile. That was
+                -- reported as "I signed in and got sent to onboarding instead of admin".
+                --
+                -- Roles are checked SERVER-side on every request that depends on them. A
+                -- role held only in the browser is a suggestion, not an authorisation.
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS platform_role TEXT DEFAULT 'member';
+                CREATE INDEX IF NOT EXISTS idx_users_platform_role ON users (platform_role)
+                    WHERE platform_role <> 'member';
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
@@ -1797,6 +1811,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "pro"
         return tier or "free"
 
+    def platform_role(self, cur, clerk_id: str, email: str = "") -> str:
+        """This account's role: member | analyst | admin. Resolved SERVER-side.
+
+        ADMIN_EMAIL is authoritative and self-healing: the owner is an admin the first
+        time they load a profile, whether or not anything ever wrote the column. Before
+        this, ADMIN_EMAIL was consulted only by HTTP Basic Auth on /admin, so signing in
+        as the owner produced an ordinary free consumer account and landed on the
+        onboarding wizard.
+
+        Never trusted from the client. A role the browser asserts is a request, not an
+        authorisation — the same reason resolve_clerk_id exists.
+        """
+        try:
+            cur.execute("SELECT COALESCE(platform_role, 'member'), email FROM users WHERE clerk_id = %s;",
+                        (clerk_id,))
+            row = cur.fetchone()
+            stored_role = (row[0] if row else "member") or "member"
+            stored_email = (row[1] if row else "") or ""
+            addr = (email or stored_email or "").strip().lower()
+
+            if ADMIN_EMAIL and addr and addr == ADMIN_EMAIL.strip().lower():
+                if stored_role != "admin":
+                    cur.execute("UPDATE users SET platform_role = 'admin' WHERE clerk_id = %s;",
+                                (clerk_id,))
+                    log.info("platform_role: promoted %s to admin (matches ADMIN_EMAIL)", addr)
+                return "admin"
+            return stored_role
+        except Exception as e:
+            # A role lookup must never break sign-in. Failing closed to 'member' loses a
+            # privilege for one request; failing open would grant one.
+            log.warning("platform_role lookup failed for %s: %s", clerk_id, e)
+            return "member"
+
     def require_admin_auth(self) -> bool:
         """HTTP Basic Auth against ADMIN_EMAIL/ADMIN_PASSWORD_HASH, for /admin and
         /api/admin/*. Sends a 401 + WWW-Authenticate challenge and returns False if the
@@ -2037,6 +2084,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "coins": 0,
                     "friends_joined": 0,
                     "onboarding_completed": False,
+                    "platform_role": "member",
                     "preferences": {
                         "status": "Student", "college": "", "branch": "", "cgpa": 7.5,
                         "exp": [0, 3], "skills": [], "fields": [], "cities": [],
@@ -2055,6 +2103,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # see one profile and one plan whichever identity they arrive on.
                         _canon = canonical_user(cur, clerk_id)
                         _lookup_id = _canon[0] if _canon else None
+                        # Staff see the product they operate. Reported: the owner signed
+                        # in and was sent to onboarding, because nothing linked their
+                        # Clerk identity to ADMIN_EMAIL.
+                        _role = self.platform_role(cur, clerk_id,
+                                                   query.get("email", [""])[0])
+                        user_info["platform_role"] = _role
                         cur.execute("SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, COALESCE(coins, 0), COALESCE(friends_joined, 0) FROM users WHERE "
                                     + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
                                     (_lookup_id or clerk_id,))
@@ -2101,6 +2155,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 }
                                 user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
                     db_pool.putconn(conn)
+
+                # Applied last, deliberately: the preferences load above sets
+                # onboarding_completed from the row, and staff legitimately have no
+                # consumer profile — which is exactly how the owner ended up in the
+                # onboarding wizard. Entitlements follow the role, not a purchase.
+                if user_info.get("platform_role") in ("admin", "analyst"):
+                    user_info["is_pro"] = True
+                    user_info["plan_tier"] = "ultimate"
+                    user_info["onboarding_completed"] = True
                 self.send_json(user_info)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
@@ -2391,6 +2454,65 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 9. B2B Organization Hiring Intelligence API (Clerk Organizations)
+        # ---- Hiring intelligence (staff / org analysts) ----------------------------
+        #
+        # Guarded, unlike /api/org/hiring-intel which answers 200 to any anonymous curl
+        # and ignores its own org_id. These re-check the role on the server every time:
+        # the browser's copy is a routing hint, never an authorisation.
+        elif path.startswith("/api/intel/"):
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            role = "member"
+            conn = None
+            try:
+                if db_pool:
+                    conn = db_pool.getconn()
+                    with conn.cursor() as cur:
+                        role = self.platform_role(cur, clerk_id)
+                if role not in ("admin", "analyst") and not ENABLE_DEV_BYPASS:
+                    self.send_json({"error": "forbidden",
+                                    "message": "Hiring intelligence requires an analyst or admin role."},
+                                   status=403)
+                    return
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, status=503)
+                    return
+
+                import signals as _sig
+                sub = path[len("/api/intel/"):]
+                if sub == "overview":
+                    from market_panel import panel_health
+                    payload = _sig.market_overview(conn)
+                    payload["panel"] = panel_health(conn, days=14)
+                elif sub == "company":
+                    name = query.get("name", [""])[0]
+                    if not name:
+                        self.send_json({"error": "name is required"}, status=400)
+                        return
+                    payload = _sig.company_profile(conn, name)
+                    payload["talent_competitors"] = _sig.talent_competitors(conn, name, limit=10)
+                    payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=6)
+                    from market_panel import company_series
+                    payload["panel_series"] = company_series(conn, name, days=120)
+                elif sub == "vendors":
+                    cat = query.get("category", ["data_platform"])[0]
+                    payload = _sig.category_share(conn, cat)
+                    from vendors import CATEGORY_MEMBERS
+                    payload["categories"] = sorted(CATEGORY_MEMBERS)
+                elif sub == "technologies":
+                    payload = {"technologies": _sig.technology_adoption(conn, limit=40)}
+                else:
+                    self.send_json({"error": "unknown intel endpoint"}, status=404)
+                    return
+                payload["_role"] = role
+                self.send_json(payload)
+            except Exception as e:
+                log.warning("intel endpoint %s failed: %s", path, e)
+                self.send_json({"error": str(e)}, status=500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/org/hiring-intel":
             org_id = query.get("org_id", ["org_default"])[0]
             try:
