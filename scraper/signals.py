@@ -331,3 +331,340 @@ def market_overview(conn) -> dict:
         """)
         out["work_arrangement"] = _rows(cur)
     return out
+
+# ---------------------------------------------------------------------------
+# 6. India. The primary B2B buyers are Indian quant shops, and their questions are
+#    different from a US long-only's: who is bidding for the same engineers in
+#    Bengaluru, and which multinational is scaling its India centre.
+# ---------------------------------------------------------------------------
+
+# Matching on location text, not on location_scope alone: 1.8% of rows are non-empty but
+# unparsed, and the big Indian metros are unambiguous enough to catch by name. Bengaluru
+# and Bangalore are the same city under two spellings and both are live in the corpus.
+_INDIA_PRED = """(
+    j.location_scope = 'india' OR j.location ILIKE '%%india%%'
+ OR j.location ILIKE '%%bengaluru%%' OR j.location ILIKE '%%bangalore%%'
+ OR j.location ILIKE '%%hyderabad%%' OR j.location ILIKE '%%pune%%'
+ OR j.location ILIKE '%%chennai%%'   OR j.location ILIKE '%%gurugram%%'
+ OR j.location ILIKE '%%gurgaon%%'   OR j.location ILIKE '%%noida%%'
+ OR j.location ILIKE '%%mumbai%%'    OR j.location ILIKE '%%delhi%%'
+ OR j.location ILIKE '%%kolkata%%'   OR j.location ILIKE '%%ahmedabad%%'
+ OR j.location ILIKE '%%coimbatore%%' OR j.location ILIKE '%%kochi%%'
+ OR j.location ILIKE '%%trivandrum%%' OR j.location ILIKE '%%indore%%'
+ OR j.location ILIKE '%%jaipur%%'    OR j.location ILIKE '%%chandigarh%%'
+)"""
+
+_INDIA_CITY_CASE = """
+    CASE
+      WHEN j.location ILIKE '%%bengaluru%%' OR j.location ILIKE '%%bangalore%%' THEN 'Bengaluru'
+      WHEN j.location ILIKE '%%hyderabad%%' THEN 'Hyderabad'
+      WHEN j.location ILIKE '%%pune%%' THEN 'Pune'
+      WHEN j.location ILIKE '%%chennai%%' THEN 'Chennai'
+      WHEN j.location ILIKE '%%gurugram%%' OR j.location ILIKE '%%gurgaon%%'
+        OR j.location ILIKE '%%noida%%' OR j.location ILIKE '%%delhi%%' THEN 'Delhi NCR'
+      WHEN j.location ILIKE '%%mumbai%%' THEN 'Mumbai'
+      WHEN j.location ILIKE '%%kolkata%%' THEN 'Kolkata'
+      WHEN j.location ILIKE '%%ahmedabad%%' THEN 'Ahmedabad'
+      WHEN j.location ILIKE '%%coimbatore%%' THEN 'Coimbatore'
+      WHEN j.location ILIKE '%%kochi%%' OR j.location ILIKE '%%trivandrum%%' THEN 'Kerala'
+      ELSE 'Other India'
+    END
+"""
+
+
+def india_overview(conn) -> dict:
+    """India hiring structure: cities, functions, and who is hiring most."""
+    out: dict = {}
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT {_INDIA_CITY_CASE} AS city, COUNT(*) AS postings,
+                   COUNT(DISTINCT j.company) AS employers
+            FROM jobs j WHERE j.is_active AND {_INDIA_PRED}
+            GROUP BY 1 ORDER BY postings DESC;
+        """)
+        out["by_city"] = _rows(cur)
+
+        cur.execute(f"""
+            SELECT split_part(COALESCE(NULLIF(j.category_path,''),'unclassified'),'/',1) AS function,
+                   COUNT(*) AS postings, COUNT(DISTINCT j.company) AS employers
+            FROM jobs j WHERE j.is_active AND {_INDIA_PRED}
+            GROUP BY 1 ORDER BY postings DESC LIMIT 12;
+        """)
+        out["by_function"] = _rows(cur)
+
+        cur.execute(f"""
+            SELECT j.company, ce.ticker, COUNT(*) AS postings
+            FROM jobs j
+            LEFT JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND {_INDIA_PRED}
+            GROUP BY j.company, ce.ticker ORDER BY postings DESC LIMIT 25;
+        """)
+        out["top_employers"] = _rows(cur)
+    return out
+
+
+def gcc_intensity(conn, limit: int = 30) -> list[dict]:
+    """India share of each employer's global hiring — the GCC expansion signal.
+
+    A multinational scaling its India capability centre shows up here long before it
+    shows up in a filing, and the SHARE matters more than the count: a company moving
+    from 5% to 25% of its openings into India is relocating capability, which is a
+    margin story. The absolute count alone just re-measures company size.
+
+    Only employers with enough global postings to make a share meaningful — a company
+    with four openings, three of them in Pune, is not evidence of anything.
+    """
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            WITH totals AS (
+                SELECT company, COUNT(*) AS global_postings FROM jobs
+                WHERE is_active GROUP BY company
+            ),
+            ind AS (
+                SELECT j.company, COUNT(*) AS india_postings
+                FROM jobs j WHERE j.is_active AND {_INDIA_PRED}
+                GROUP BY j.company
+            )
+            SELECT t.company, ce.ticker, t.global_postings, i.india_postings,
+                   ROUND(100.0 * i.india_postings / NULLIF(t.global_postings,0), 1) AS india_share_pct
+            FROM totals t
+            JOIN ind i ON i.company = t.company
+            LEFT JOIN company_entities ce ON ce.raw_company = t.company
+            WHERE t.global_postings >= 50
+            ORDER BY i.india_postings DESC
+            LIMIT %s;
+        """, (limit,))
+        return _rows(cur)
+
+
+# Firms that bid for the same engineers as a quant shop. Curated, because "is this a
+# trading firm" is not inferable from a job posting — and a peer list with a wrong member
+# is worse than a short one when it is used to benchmark comp and headcount.
+QUANT_PEERS = [
+    "jane street", "optiver", "imc trading", "jump trading", "tower research capital",
+    "worldquant", "quadeye securities", "graviton research capital",
+    "alphagrep securities", "de shaw", "squarepoint capital", "millennium management",
+    "citadel securities", "citadel", "hudson river trading",
+    "qube research & technologies", "dolat capital", "irage capital",
+]
+
+
+def quant_talent_market(conn, city: str = "", peers: Optional[list] = None) -> dict:
+    """What the trading firms are hiring for, and where.
+
+    This is the buyers' own market: an Indian quant shop's most immediate competitive
+    question is who else is bidding for the same people, at what seniority, with what
+    skills. Resolved through company_entities so 'Tower Research Capital India' and
+    'Tower Research Capital' are one firm rather than two.
+    """
+    peers = peers or QUANT_PEERS
+    # A single ILIKE on the raw string was wrong: "Bengaluru" and "Bangalore" are the
+    # same city under two spellings and BOTH are live in this corpus, so filtering on one
+    # returned almost nothing and read as "the quant firms are not hiring here". Reuses
+    # taxonomy.CITY_ALIASES, which dashboard.py already treats as authoritative for
+    # exactly this reason.
+    city_clause = ""
+    params: list = [peers]
+    if city:
+        try:
+            from taxonomy import CITY_ALIASES
+        except Exception:
+            CITY_ALIASES = {}
+        key = city.strip().lower()
+        variants = None
+        for canonical, alts in (CITY_ALIASES or {}).items():
+            pool = [canonical.lower()] + [a.lower() for a in alts]
+            if key in pool or any(key in p for p in pool):
+                variants = pool
+                break
+        variants = variants or [key]
+        city_clause = " AND (" + " OR ".join(["j.location ILIKE %s"] * len(variants)) + ")"
+        params.extend(f"%{v}%" for v in variants)
+
+    out: dict = {"peers_matched": [], "by_firm": [], "skills": [], "seniority": []}
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT ce.canonical AS firm, COUNT(*) AS postings,
+                   COUNT(DISTINCT j.location) AS locations
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND ce.canonical = ANY(%s){city_clause}
+            GROUP BY ce.canonical ORDER BY postings DESC;
+        """, params)
+        out["by_firm"] = _rows(cur)
+        out["peers_matched"] = [r["firm"] for r in out["by_firm"]]
+
+        cur.execute(f"""
+            SELECT skill, COUNT(*) AS postings, COUNT(DISTINCT ce.canonical) AS firms
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company,
+                 LATERAL unnest(COALESCE(j.tech_stack, ARRAY[]::text[])) AS skill
+            WHERE j.is_active AND ce.canonical = ANY(%s){city_clause}
+            GROUP BY skill ORDER BY postings DESC LIMIT 20;
+        """, params)
+        out["skills"] = _rows(cur)
+
+        cur.execute(f"""
+            SELECT COALESCE(j.role_type,'unclassified') AS seniority, COUNT(*) AS postings
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND ce.canonical = ANY(%s){city_clause}
+            GROUP BY 1 ORDER BY postings DESC;
+        """, params)
+        out["seniority"] = _rows(cur)
+    return out
+
+
+def it_services_headcount_proxy(conn) -> list[dict]:
+    """Indian IT services, where posting volume is an unusually direct revenue proxy.
+
+    For TCS/Infosys/Wipro/HCL/LTIM headcount IS the product — revenue is billed people —
+    so open positions track demand far more tightly than they do at a product company,
+    where a role is an investment against a roadmap. Grouped by ticker so a firm's
+    subsidiaries and regional arms count once.
+    """
+    tickers = ["TCS", "INFY", "WIPRO", "HCLTECH", "LTIM", "TECHM", "MPHASIS",
+               "COFORGE", "PERSISTENT", "BSOFT", "HEXT", "CYIENT", "ZENSARTECH"]
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT ce.ticker, ce.canonical, COUNT(*) AS open_roles,
+                   COUNT(*) FILTER (WHERE {_INDIA_PRED}) AS india_roles,
+                   ROUND(AVG(EXTRACT(EPOCH FROM (NOW() - j.scraped_at))/86400.0)::numeric,1) AS avg_days_open
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND ce.ticker = ANY(%s)
+            GROUP BY ce.ticker, ce.canonical
+            ORDER BY open_roles DESC;
+        """, (tickers,))
+        return _rows(cur)
+
+# ---------------------------------------------------------------------------
+# 7. Desk-side aggregates. Positioned against AlphaSense/Bloomberg as a supplement:
+#    those carry filings, transcripts and sell-side notes — all of which are the
+#    company TELLING you something, on the company's schedule. Hiring is observed
+#    behaviour, published continuously, and it moves first because a firm must recruit
+#    the capability a quarter or two before the revenue or the product ships.
+#
+#    Everything here aggregates to a TICKER (via company_entities), because a research
+#    desk works in instruments, not employer strings.
+# ---------------------------------------------------------------------------
+
+def sector_index(conn, tickers: list[str], label: str = "") -> dict:
+    """A hiring index over a basket, aggregated by issuer.
+
+    Deliberately reports breadth (how many constituents are hiring at all) alongside
+    the total: a total dominated by one name is a single-stock story wearing a sector
+    costume, and a desk needs to see which it is holding.
+    """
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT ce.ticker, ce.canonical,
+                   COUNT(*) AS open_roles,
+                   COUNT(*) FILTER (WHERE j.scraped_at >= NOW() - INTERVAL '7 days') AS added_7d,
+                   ROUND(AVG(EXTRACT(EPOCH FROM (NOW() - j.scraped_at))/86400.0)::numeric,1) AS avg_days_open
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND ce.ticker = ANY(%s)
+            GROUP BY ce.ticker, ce.canonical
+            ORDER BY open_roles DESC;
+        """, (tickers,))
+        rows = _rows(cur)
+
+    total = sum(r["open_roles"] for r in rows)
+    top = rows[0]["open_roles"] if rows else 0
+    return {
+        "label": label or "basket",
+        "requested": len(tickers),
+        "constituents_with_postings": len(rows),
+        "total_open_roles": total,
+        # Concentration: 1.0 means the whole "index" is one company.
+        "top_constituent_share": round(top / total, 3) if total else None,
+        "constituents": rows,
+        "coverage_warning": (
+            None if len(rows) >= max(3, len(tickers) // 2)
+            else f"only {len(rows)} of {len(tickers)} constituents have any postings in "
+                 f"the index — treat this basket as unrepresentative, not as a decline"),
+    }
+
+
+def function_mix_shift(conn, ticker: str) -> dict:
+    """Where an issuer is adding people, as shares of its own openings.
+
+    The mix is the readable part. Sales-led hiring is a revenue push; engineering-led is
+    a product cycle; a swing into operations usually means capacity or fulfilment. The
+    headline count cannot separate any of those, and it is also the number most polluted
+    by our own crawl coverage — shares are far more robust to that.
+    """
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT split_part(COALESCE(NULLIF(j.category_path,''),'unclassified'),'/',1) AS function,
+                   COUNT(*) AS roles
+            FROM jobs j
+            JOIN company_entities ce ON ce.raw_company = j.company
+            WHERE j.is_active AND ce.ticker = %s
+            GROUP BY 1 ORDER BY roles DESC;
+        """, (ticker,))
+        rows = _rows(cur)
+    total = sum(r["roles"] for r in rows) or 1
+    for r in rows:
+        r["share_pct"] = round(100.0 * r["roles"] / total, 1)
+    return {"ticker": ticker, "total_open_roles": total, "functions": rows}
+
+
+# Supply-chain layers, for the semiconductor read specifically. The cycle shows up at
+# different layers at different times — EDA and equipment lead, fabs follow, and the
+# fabless designers sit in between — so the LAYER a firm sits in is the interesting axis,
+# not its market cap.
+SEMI_LAYERS = {
+    "eda_tools":    ["CDNS", "SNPS"],
+    "equipment":    ["AMAT", "KLAC", "ASML"],
+    "foundry":      ["TSM"],
+    "fabless":      ["NVDA", "AMD", "QCOM", "AVGO", "MRVL", "NXPI"],
+    "idm_memory":   ["INTC", "MU", "TXN", "ADI", "IFX", "6723"],
+    "ip":           ["ARM"],
+}
+
+
+def semiconductor_cycle(conn) -> dict:
+    """Semiconductor hiring by supply-chain layer.
+
+    Reported per layer because an aggregate over the whole sector hides the thing worth
+    knowing: equipment and EDA hiring turning while fabless is still flat is a different
+    trade from all of them moving together.
+    """
+    out = {}
+    for layer, tickers in SEMI_LAYERS.items():
+        idx = sector_index(conn, tickers, label=layer)
+        out[layer] = {
+            "total_open_roles": idx["total_open_roles"],
+            "constituents_with_postings": idx["constituents_with_postings"],
+            "requested": idx["requested"],
+            "constituents": {c["ticker"]: c["open_roles"] for c in idx["constituents"]},
+            "coverage_warning": idx["coverage_warning"],
+        }
+    return out
+
+
+# NSE baskets a Mumbai desk actually trades.
+NSE_BASKETS = {
+    "it_services": ["TCS", "INFY", "WIPRO", "HCLTECH", "LTIM", "TECHM", "MPHASIS",
+                    "COFORGE", "PERSISTENT", "BSOFT", "HEXT", "CYIENT"],
+    "banks":       ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "SBIN", "INDUSINDBK"],
+    "auto":        ["TATAMOTORS", "M&M", "MARUTI", "BAJAJ-AUTO"],
+    "pharma":      ["SUNPHARMA", "DRREDDY", "CIPLA", "DIVISLAB", "BIOCON"],
+    "new_economy": ["ZOMATO", "PAYTM", "POLICYBZR", "NYKAA", "SWIGGY"],
+    "psu_defence": ["HAL", "BEL", "BHEL", "SAIL", "IOC", "ONGC", "NTPC", "COALINDIA"],
+}
+
+
+def nse_baskets(conn) -> dict:
+    """NSE sector baskets, each carrying its own coverage warning.
+
+    The warning is not decoration. Indian IT services is the most obvious hiring trade on
+    the NSE and our coverage of it is currently poor — TCS, Infosys and HCLTech run
+    bespoke portals (iBegin/NextStep and their own career sites) that this pipeline cannot
+    read, a gap CLAUDE.md already records as measured and unsolved. A desk must see that
+    on the number, not discover it after trading on it.
+    """
+    return {name: sector_index(conn, tickers, label=name)
+            for name, tickers in NSE_BASKETS.items()}
