@@ -1,4 +1,5 @@
 import gzip
+import itertools
 import os
 import re
 import json
@@ -33,6 +34,8 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
 import risk_engine
 import device_manager
 import organizations as orgs
+import api_keys
+import public_api
 import taxonomy
 import inference
 import dodo_payments
@@ -232,6 +235,7 @@ def init_db_schema():
                 import entities as _entities
                 cur.execute(_entities.SCHEMA_SQL)
                 cur.execute(orgs.SCHEMA_SQL)
+                cur.execute(api_keys.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("device/risk schema not applied (%s)", e)
@@ -946,6 +950,48 @@ def _merge_from_clerk_event(data: dict):
         return None
     finally:
         db_pool.putconn(conn)
+
+
+def api_index() -> dict:
+    """What /v1 answers, served at /v1 without a key.
+
+    Unauthenticated on purpose: the first thing anyone does with an API is try to find
+    out what it offers, and making that step require the credential they are trying to
+    decide whether to buy is a self-inflicted wound. It exposes no data.
+    """
+    return {
+        "name": "Guaq AI jobs API",
+        "version": "1",
+        "auth": "Authorization: Bearer guaq_sk_...  (or X-API-Key, or ?api_key=)",
+        "keys": "Create one in your profile at https://jobs.guaqai.me/profile",
+        "endpoints": {
+            "GET /v1/jobs": "Filtered, cursor-paginated postings. Filters: q, company, "
+                            "domain, category, role_type, employment_type, seniority, "
+                            "leadership, org_type, education, location_scope, city, "
+                            "work_mode, tech, visa, campus, yoe_min, yoe_max, grad_year, "
+                            "seen_after, scraped_after, active, limit, cursor",
+            "GET /v1/jobs/count": "How many rows the same filters match",
+            "GET /v1/jobs/{id}": "One posting",
+            "GET /v1/companies": "Employers with live role counts",
+            "GET /v1/companies/{name}": "One employer's hiring profile and flow",
+            "GET /v1/export": "Bulk pull of the same filters. format=jsonl|csv|parquet",
+            "GET /v1/signals/{name}": "Market intelligence (organisation seats). "
+                                      "overview, technologies, vendors, flow, india, gcc, "
+                                      "quant, it_services, semis, baskets, sector, "
+                                      "function_mix",
+            "GET /v1/meta": "Your plan, quota, and the vocabularies the filters accept",
+        },
+        "quota": "Every response carries X-RateLimit-Used and X-RateLimit-Limit.",
+        "clients": {
+            "cli": "https://jobs.guaqai.me/v1/cli   (save as guaq_cli.py)",
+            "mcp": "https://jobs.guaqai.me/v1/mcp   (save as guaq_mcp.py, point your MCP "
+                   "host at it with GUAQ_API_KEY set)",
+            "shared": "https://jobs.guaqai.me/v1/client   (save as guaq_client.py beside "
+                      "either of the above — both import it)",
+            "note": "Stdlib only. No pip install.",
+        },
+        "enterprise": "hello@guaqai.me",
+    }
 
 
 def tier_allows(plan_tier: str, feature: str) -> bool:
@@ -1714,6 +1760,231 @@ class DashboardHandler(BaseHTTPRequestHandler):
             is_dc = False
         return dodo_payments.resolve_price_band(self.client_country(), is_dc)
 
+    # ----------------------------------------------------------------------------------
+    # /v1 — the programmatic API (HTTP, CLI and MCP all land here)
+    # ----------------------------------------------------------------------------------
+    def api_key_from_request(self, query) -> str:
+        """`Authorization: Bearer`, `X-API-Key`, or `?api_key=`.
+
+        The header is the right way and the query parameter is the one that works from a
+        shell, a notebook and a browser tab. Both are accepted; the query form is logged
+        the same as any other URL, which is why the docs lead with the header.
+        """
+        auth = self.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            return auth[7:].strip()
+        return (self.headers.get("X-API-Key")
+                or (query.get("api_key", [""])[0] if query else "")).strip()
+
+    def handle_v1(self, path: str, query: dict):
+        if not db_pool:
+            self.send_json({"error": "database unavailable"}, status=503)
+            return
+
+        if path == "/v1" or path == "/v1/":
+            self.send_json(api_index())
+            return
+
+        # The CLI and the MCP server run on the CUSTOMER's machine, so they have to be
+        # downloadable from somewhere. Serving them here means "pip install nothing, save
+        # two files" — and it is the only distribution channel that exists, since the
+        # repository is private. Unauthenticated for the same reason as the index: they
+        # are inert without a key, and gating the client behind the credential it is
+        # meant to carry helps nobody.
+        if path in ("/v1/cli", "/v1/mcp", "/v1/client"):
+            name = {"/v1/cli": "guaq_cli.py", "/v1/mcp": "guaq_mcp.py",
+                    "/v1/client": "guaq_client.py"}[path]
+            try:
+                body = (Path(__file__).parent / name).read_bytes()
+            except OSError:
+                self.send_json({"error": f"{name} is not available on this deployment"},
+                               status=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/x-python; charset=utf-8")
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Connection", "close")
+            self.close_connection = True
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            try:
+                caller = api_keys.verify(conn, self.api_key_from_request(query))
+            except api_keys.AuthError as e:
+                payload = {"error": str(e)}
+                payload.update(e.extra)
+                payload["docs"] = "https://jobs.guaqai.me/v1"
+                self.send_json(payload, status=e.status)
+                return
+
+            ent = caller["entitlements"]
+            self.send_quota_headers(caller)
+            sub = path[len("/v1/"):].strip("/")
+            params = {k: v for k, v in (query or {}).items()}
+
+            if sub == "jobs":
+                payload = public_api.search_jobs(conn, params,
+                                                 max_page_size=ent.get("max_page_size", 100))
+            elif sub == "jobs/count":
+                payload = public_api.count_jobs(conn, params)
+            elif sub.startswith("jobs/"):
+                payload = public_api.get_job(conn, int(sub.split("/", 1)[1]))
+            elif sub == "companies":
+                payload = public_api.companies(conn, params)
+            elif sub.startswith("companies/"):
+                import signals as _sig
+                name = urllib.parse.unquote(sub.split("/", 1)[1])
+                payload = _sig.company_profile(conn, name)
+                payload["posting_flow"] = _sig.posting_flow(conn, company=name, weeks=8)
+            elif sub == "export":
+                self.stream_export(conn, params, ent)
+                return
+            elif sub.startswith("signals"):
+                if not ent.get("signals"):
+                    self.send_json(
+                        {"error": "Market signals are part of an organisation seat, not "
+                                  "an individual plan. Contact hello@guaqai.me.",
+                         "upgrade_required": True, "tier": ent.get("tier")}, status=403)
+                    return
+                payload = self.v1_signals(conn, sub[len("signals"):].strip("/"), params)
+                if payload is None:
+                    return
+            elif sub == "meta":
+                payload = {
+                    "tier": ent.get("tier"), "scope": ent.get("scope"),
+                    "entitlements": {k: v for k, v in ent.items()
+                                     if k not in ("tier", "scope")},
+                    "calls_today": caller["calls_today"], "quota": caller["quota"],
+                    "job_fields": public_api.JOB_FIELDS,
+                    "domains": sorted(d["id"] for d in SECTOR_DOMAINS),
+                    "role_types": ["internship", "new_grad", "junior", "mid", "senior",
+                                   "lead_exec", "founding_engineer"],
+                    "employment_types": [e[0] for e in taxonomy.EMPLOYMENT_TYPES],
+                    "cities": sorted(taxonomy.CITY_ALIASES),
+                }
+            else:
+                self.send_json({"error": f"Unknown endpoint /v1/{sub}",
+                                "endpoints": api_index()["endpoints"]}, status=404)
+                return
+            self.send_json(payload)
+        except public_api.ApiError as e:
+            self.send_json({"error": str(e)}, status=e.status)
+        except ValueError as e:
+            self.send_json({"error": str(e)}, status=400)
+        except Exception as e:
+            log.warning("v1 endpoint %s failed: %s", path, e)
+            telemetry.capture(e, route=path)
+            self.send_json({"error": "internal error"}, status=500)
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+
+    def v1_signals(self, conn, name: str, params: dict):
+        """The market-intelligence half, over the same key. Returns None if it answered."""
+        import signals as _sig
+        one = lambda k, d="": (params.get(k, [d]) or [d])[0]
+        if name in ("", "overview"):
+            from market_panel import panel_health
+            payload = _sig.market_overview(conn)
+            payload["panel"] = panel_health(conn, days=14)
+            return payload
+        if name == "technologies":
+            return {"technologies": _sig.technology_adoption(conn, limit=int(one("limit", "40")))}
+        if name == "vendors":
+            payload = _sig.category_share(conn, one("category", "data_platform"))
+            from vendors import CATEGORY_MEMBERS
+            payload["categories"] = sorted(CATEGORY_MEMBERS)
+            return payload
+        if name == "flow":
+            return _sig.posting_flow(conn, company=one("company") or None,
+                                     weeks=int(one("weeks", "8")))
+        if name == "india":
+            return _sig.india_overview(conn)
+        if name == "gcc":
+            return {"gcc": _sig.gcc_intensity(conn, limit=int(one("limit", "30")))}
+        if name == "quant":
+            return _sig.quant_talent_market(conn, city=one("city"))
+        if name == "it_services":
+            return {"it_services": _sig.it_services_headcount_proxy(conn)}
+        if name == "semis":
+            return _sig.semiconductor_cycle(conn)
+        if name == "baskets":
+            return _sig.nse_baskets(conn)
+        if name == "sector":
+            tickers = [t for t in one("tickers").split(",") if t]
+            if not tickers:
+                raise public_api.ApiError("sector needs ?tickers=A,B,C")
+            return _sig.sector_index(conn, tickers, label=one("label"))
+        if name == "function_mix":
+            ticker = one("ticker")
+            if not ticker:
+                raise public_api.ApiError("function_mix needs ?ticker=")
+            return _sig.function_mix_shift(conn, ticker)
+        self.send_json({"error": f"Unknown signal '{name}'",
+                        "signals": ["overview", "technologies", "vendors", "flow", "india",
+                                    "gcc", "quant", "it_services", "semis", "baskets",
+                                    "sector", "function_mix"]}, status=404)
+        return None
+
+    def stream_export(self, conn, params, ent):
+        """Bulk pull, written straight to the socket as it comes off a server cursor."""
+        if not ent.get("bulk_export"):
+            self.send_json(
+                {"error": "Bulk export is included with Ultimate and with every "
+                          "organisation seat above trial. Your plan can page through "
+                          "/v1/jobs with a cursor instead.",
+                 "upgrade_required": True, "tier": ent.get("tier")}, status=403)
+            return
+        fmt = (params.get("format", ["jsonl"]) or ["jsonl"])[0]
+        cap = ent.get("export_row_cap", public_api.MAX_EXPORT_ROWS_DEFAULT)
+        chunks, ctype, filename = public_api.export(conn, params, fmt, max_rows=cap)
+
+        # Pull the first chunk BEFORE sending a status. A generator body does not run
+        # until it is iterated, so anything that can go wrong — a bad filter, a missing
+        # optional dependency, a cursor the database refuses — surfaces here, where it
+        # can still be a clean 4xx/5xx. Draining it after the 200 gives the client a
+        # truncated file under a success status, which is the worst possible shape: no
+        # error to notice, and a dataset quietly missing rows.
+        chunks = iter(chunks)
+        try:
+            first = next(chunks)
+        except StopIteration:
+            first = b""
+        except public_api.ApiError as e:
+            self.send_json({"error": str(e)}, status=e.status)
+            return
+
+        # No Content-Length: the row count is unknown until the cursor is drained, and
+        # counting first would double the query cost of every export. Chunked instead.
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Transfer-Encoding", "chunked")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.close_connection = True
+        self.end_headers()
+        try:
+            for chunk in itertools.chain([first] if first else [], chunks):
+                self.wfile.write(b"%x\r\n" % len(chunk) + chunk + b"\r\n")
+            self.wfile.write(b"0\r\n\r\n")
+        except (BrokenPipeError, ConnectionResetError):
+            # The caller hung up mid-download. Normal for a large export; not an error
+            # worth a Sentry event.
+            log.info("export aborted by client")
+
+    def send_quota_headers(self, caller):
+        """Stashed for send_json to emit — every response says where the caller stands
+        against their quota, so a script can back off before it is refused."""
+        self._quota = (caller.get("calls_today"), caller.get("quota"))
+
     def risk_gate(self, path: str) -> bool:
         """Score this request and enforce the tier's limits. False = already refused.
 
@@ -1957,6 +2228,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
 
+        # Every API-key response says where the caller stands, so a script can slow down
+        # before it gets a 429 rather than after.
+        used, quota = getattr(self, "_quota", (None, None))
+        if used is not None:
+            self.send_header("X-RateLimit-Used", str(used))
+            self.send_header("X-RateLimit-Limit", "unlimited" if quota is None else str(quota))
+
         self.send_header("Connection", "close")
         self.close_connection = True
 
@@ -2061,6 +2339,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The flat limit above still backstops static/template requests; the risk gate
         # only governs the API, which is where the data worth scraping actually is.
         if path.startswith("/api/") and not self.risk_gate(path):
+            return
+
+        # The programmatic API is authenticated by API key, not a Clerk session, and is
+        # deliberately NOT put through risk_gate: that gate scores browser signals (a
+        # device fingerprint, UI events) which a cron job or an MCP server has none of,
+        # so every legitimate machine caller looks maximally suspicious to it. The key's
+        # own per-day quota is the limit that applies here.
+        if path == "/v1" or path.startswith("/v1/"):
+            self.handle_v1(path, query)
             return
 
         # 1. Main Unified UI (Landing Page + Onboarding + App)
@@ -2651,6 +2938,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 "limit": device_manager.DEVICE_LIMIT,
                                 "idle_release_days": device_manager.DEVICE_IDLE_RELEASE_DAYS})
             except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/api-keys":
+            # Listing shows prefixes and usage, never a key: the plaintext existed once,
+            # in the response that created it. A "reveal" button would require storing it.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"keys": [], "entitlements": None})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                m = orgs.membership_for(conn, clerk_id, query.get("email", [""])[0])
+                org_key = m["org_key"] if m else ""
+                self.send_json({
+                    "keys": api_keys.list_keys(conn, clerk_id, org_key),
+                    "org_key": org_key,
+                    "entitlements": api_keys.entitlements_for(conn, clerk_id, org_key),
+                    "docs": "/v1",
+                })
+            except Exception as e:
+                log.warning("api key list failed for %s: %s", clerk_id, e)
                 self.send_json({"error": str(e)}, 500)
             finally:
                 if conn:
@@ -3485,6 +3798,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 400)
             except Exception as e:
                 log.warning("admin orgs action %s failed: %s", action, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/api-keys":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in to manage API keys."}, 401)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                m = orgs.membership_for(conn, clerk_id, body.get("email", ""))
+                org_key = m["org_key"] if m else ""
+                if body.get("revoke"):
+                    ok = api_keys.revoke(conn, int(body["revoke"]), clerk_id, org_key)
+                    self.send_json({"revoked": ok,
+                                    "keys": api_keys.list_keys(conn, clerk_id, org_key)})
+                    return
+                ent = api_keys.entitlements_for(conn, clerk_id, org_key)
+                # Refused here rather than at first use: a key that exists but answers 403
+                # to everything is a worse experience than being told why up front.
+                # None = unlimited, 0 = no access. A truthiness check here locks out the
+                # enterprise tier, which is the one with the most access.
+                if not ent or ent.get("api_calls_per_day") == 0:
+                    self.send_json(
+                        {"error": "The API is available on Pro and Ultimate, and on every "
+                                  "organisation seat.", "upgrade_required": True,
+                         "tier": (ent or {}).get("tier", "free")}, 403)
+                    return
+                if len(api_keys.list_keys(conn, clerk_id, org_key)) >= 10:
+                    self.send_json({"error": "You already have 10 keys. Revoke one first."},
+                                   400)
+                    return
+                created = api_keys.issue(conn, clerk_id, org_key,
+                                         (body.get("name") or "default")[:60])
+                self.send_json({"created": created,
+                                "warning": "This is the only time the key is shown. "
+                                           "Store it now — it is not recoverable."})
+            except Exception as e:
+                log.warning("api key issue failed for %s: %s", clerk_id, e)
                 self.send_json({"error": str(e)}, 500)
             finally:
                 if conn:

@@ -1029,6 +1029,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
            file. See renderTelegramPanel(). -->
       <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
 
+      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
+           without one, and there is no other way to get one: this panel is the only
+           issuer. A capability with no caller is the gap this codebase has already found
+           twice (the referral finder and Telegram alerts were both fully built server-
+           side with no UI at all while the upgrade sheet sold them). -->
+      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
+
       <!-- Account & devices.
            There was no way to sign out. Anywhere. The header avatar was repurposed to
            open this profile screen, and Clerk's UserButton — which carries "Manage
@@ -2485,6 +2492,135 @@ function loadDevices(){
   }).catch(function(){ /* session list is a nicety; never break the profile screen */ });
 }
 
+// API keys. The panel is the ONLY issuer — /v1, the CLI and the MCP server are all
+// unreachable without a key, and nothing else mints one.
+//
+// The plaintext is shown exactly once, in the response that creates it, because only its
+// sha256 is ever stored. That is a deliberate trade: a database dump cannot hand over
+// anyone's API access, and the cost is that "show me my key again" is a question we
+// answer with "revoke it and make another" rather than with the key.
+function loadApiKeys(){
+  var box = $("apiPanel");
+  if (!box) return;
+  box.innerHTML = '<span class="k">API access</span><p class="sub" style="margin:6px 0">' +
+                  '<span class="s">Loading…</span></p>';
+  authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
+            "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ state.apiEnt = d.entitlements; renderApiKeys(d); })
+    .catch(function(){ box.innerHTML = '<span class="k">API access</span>' +
+      '<p class="sub"><span class="s">Could not load your keys. Reload to try again.</span></p>'; });
+}
+
+function renderApiKeys(d, justCreated){
+  var box = $("apiPanel");
+  if (!box) return;
+  var ent = d.entitlements || {};
+  // 0 means the plan has no API access; null means unlimited. Reading this as a
+  // truthiness check is what once locked the enterprise tier out of its own API.
+  var allowed = ent.api_calls_per_day !== 0 && ent.api_calls_per_day !== undefined;
+  var html = '<span class="k">API access</span>';
+
+  if (!allowed) {
+    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">The API, the CLI ' +
+      'and the MCP server are available on Pro and Ultimate, and on every organisation ' +
+      'seat.</span> <span class="s">They let you query the index from a script, a ' +
+      'notebook or an LLM instead of this page.</span></p>' +
+      '<button class="btn premium" id="apiUpgrade">★ Get Premium</button>';
+    box.innerHTML = html;
+    var up = $("apiUpgrade");
+    if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    return;
+  }
+
+  var quota = ent.api_calls_per_day === null ? "unlimited" :
+              Number(ent.api_calls_per_day).toLocaleString() + " calls/day";
+  html += '<p class="sub" style="margin:6px 0 10px">' +
+    '<span class="s">' + esc(quota) + (ent.bulk_export ? ", bulk export" : "") +
+    (ent.signals ? ", market signals" : "") + '.</span> ' +
+    '<span class="s">Docs at <a href="/v1" target="_blank" rel="noopener">/v1</a>.</span></p>';
+
+  if (justCreated) {
+    // Shown once, and said so plainly. A key the user assumes they can come back for is
+    // one they will not copy.
+    html += '<div style="border:var(--bd);background:var(--surface);padding:10px;' +
+      'margin-bottom:10px;border-radius:8px">' +
+      '<div class="s" style="margin-bottom:6px"><b>Copy this now — it is not shown ' +
+      'again.</b></div>' +
+      '<code id="apiNewKey" style="word-break:break-all;font-size:13px">' +
+      esc(justCreated.key) + '</code>' +
+      '<div style="margin-top:8px"><button class="btn sm" id="apiCopy">Copy</button></div>' +
+      '</div>';
+  }
+
+  var keys = d.keys || [];
+  html += keys.length
+    ? keys.map(function(k){
+        var used = k.last_used_at ? String(k.last_used_at).slice(0, 10) : "never used";
+        return '<div class="kvrow"><span class="kvk">' + esc(k.key_prefix) + '…' +
+          ' <span class="s">' + esc(k.name || "") + '</span></span>' +
+          '<span class="kvv">' + (k.revoked_at
+            ? "revoked"
+            : esc(used) + ' <button class="btn sm" data-revokekey="' + k.id +
+              '">Revoke</button>') + '</span></div>';
+      }).join("")
+    : '<p class="sub"><span class="s">No keys yet.</span></p>';
+
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+    '<input id="apiKeyName" placeholder="What is this key for?" ' +
+    'style="flex:1;min-width:170px;border:var(--bd);background:var(--surface);' +
+    'padding:9px 12px;font-weight:600">' +
+    '<button class="btn primary" id="apiCreate">Create key</button></div>' +
+    '<div class="sub" id="apiStatus" style="margin-top:8px"></div>';
+  box.innerHTML = html;
+
+  var copy = $("apiCopy");
+  if (copy) copy.onclick = function(){
+    navigator.clipboard.writeText($("apiNewKey").textContent).then(function(){
+      toast("API key copied.");
+    });
+  };
+  var create = $("apiCreate");
+  if (create) create.onclick = function(){
+    apiKeyAction({ name: ($("apiKeyName").value || "").trim() || "default" });
+  };
+  box.querySelectorAll("[data-revokekey]").forEach(function(b){
+    b.onclick = function(){ apiKeyAction({ revoke: Number(b.dataset.revokekey) }); };
+  });
+}
+
+function apiKeyAction(payload){
+  var st = $("apiStatus");
+  if (st) st.textContent = payload.revoke ? "Revoking…" : "Creating…";
+  payload.clerk_id = state.clerkId || "";
+  payload.email = state.email || "";
+  authFetch("/api/user/api-keys", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.error) { if (st) st.textContent = d.error; return; }
+      if (d.created) {
+        // Re-list rather than patching the DOM, so the row and the one-time secret come
+        // from the same response the server actually wrote.
+        loadApiKeysThen(function(list){ renderApiKeys(list, d.created); });
+        toast("API key created.");
+      } else {
+        renderApiKeys({ keys: d.keys, entitlements: (state.apiEnt || {}) });
+        toast("API key revoked.");
+      }
+    })
+    .catch(function(){ if (st) st.textContent = "Request failed."; });
+}
+
+function loadApiKeysThen(cb){
+  authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
+            "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ state.apiEnt = d.entitlements; cb(d); })
+    .catch(function(){});
+}
+
 function renderProfile(){
   renderAccountPanel();
   var p = state.profile;
@@ -2537,6 +2673,7 @@ function renderProfile(){
   // deliberate action rather than a state that leaks in from a previous visit.
   state.tgEditing = false;
   renderTelegramPanel();
+  loadApiKeys();
   $("planLabel").textContent = state.paid ? "Active" : "Free preview";
   [$("pfUpgrade"), $("pfUpgradeBanner")].forEach(function(btn){
     if (!btn) return;

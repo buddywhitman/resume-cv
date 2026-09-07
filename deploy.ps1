@@ -55,6 +55,11 @@ $Files = @(
     "device_manager.py",
     "entities.py",
     "organizations.py",
+    "api_keys.py",
+    "public_api.py",
+    "guaq_client.py",
+    "guaq_cli.py",
+    "guaq_mcp.py",
     "vendors.py",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old

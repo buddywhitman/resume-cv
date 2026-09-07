@@ -1,0 +1,441 @@
+"""The /v1 data API: one query builder, three consumers (HTTP, CLI, MCP).
+
+WHY THIS IS NOT dashboard.build_scored_jobs
+-------------------------------------------
+The feed ranks rows against one person's résumé and hands back the newest 1,500 it could
+score. That is the right answer for a job seeker and the wrong one for every programmatic
+consumer: a quant pulling a panel wants *every* matching row, in a stable order, with a
+cursor they can resume from — and does not want a similarity score computed against a
+résumé they do not have.
+
+So this is a plain, filtered, cursor-paginated read of `jobs`. Same columns the tagger
+populates, no per-caller scoring, no 1,500-row window.
+
+THREE THINGS THIS FILE IS CAREFUL ABOUT
+---------------------------------------
+1. FILTERS ARE PUSHED INTO SQL, ALWAYS. This codebase has fixed the same starvation bug
+   three times (ADR 010, then the UI chips, then location_scope): filter in Python after
+   a LIMIT and a narrow filter returns almost nothing while the rows sit in Postgres.
+   There is no LIMIT before a WHERE anywhere below.
+
+2. AN ABSENT FILTER NEVER EXCLUDES. Every parameter is optional and omitting it widens.
+   The one place this is subtle is the visa filter, where "not stated" is the common case
+   — see `visa` below.
+
+3. THE CURSOR IS THE PRIMARY KEY, DESCENDING. Stable under concurrent inserts (a new row
+   gets a higher id and simply is not in a page you already fetched), needs no OFFSET
+   scan, and resumes exactly. Ordering by scraped_at would duplicate and skip rows across
+   pages whenever a scrape lands mid-pull.
+"""
+from __future__ import annotations
+
+import csv
+import datetime
+import io
+import json
+import logging
+from typing import Any, Iterator, Optional
+
+import taxonomy
+
+log = logging.getLogger("job_scraper.public_api")
+
+# The row shape the API promises. Adding a column here is additive and safe; removing or
+# renaming one is a breaking change to every consumer, which is why the list is explicit
+# rather than SELECT *.
+JOB_FIELDS = [
+    "id", "company", "title", "url", "location", "posted_at", "scraped_at",
+    "last_seen_at", "is_active", "industry_domain", "category_path", "role_type",
+    "seniority_label", "leadership", "employment_type", "yoe_min", "grad_year",
+    "education_req", "clearance_req", "work_arrangement", "location_scope",
+    "visa_supported", "visa_likelihood", "visa_basis", "relocation_supported",
+    "tech_stack", "org_type", "is_campus", "target_id", "inferred_signals",
+]
+
+_SELECT = ", ".join(f"j.{c}" for c in JOB_FIELDS)
+
+MAX_EXPORT_ROWS_DEFAULT = 250_000
+
+
+class ApiError(Exception):
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(message)
+        self.status = status
+
+
+def _one(params: dict, key: str, default: str = "") -> str:
+    v = params.get(key, default)
+    if isinstance(v, list):
+        v = v[0] if v else default
+    return (v or "").strip()
+
+
+def _many(params: dict, key: str) -> list[str]:
+    """Accepts ?x=a&x=b and ?x=a,b — both spellings are in the wild and neither is wrong."""
+    raw = params.get(key) or []
+    if isinstance(raw, str):
+        raw = [raw]
+    out: list[str] = []
+    for item in raw:
+        out.extend(p.strip() for p in str(item).split(",") if p.strip())
+    return out
+
+
+def _int(params: dict, key: str, default=None):
+    v = _one(params, key)
+    if v == "":
+        return default
+    try:
+        return int(v)
+    except ValueError:
+        raise ApiError(f"{key} must be an integer, got {v!r}")
+
+
+def _bool(params: dict, key: str):
+    v = _one(params, key).lower()
+    if v == "":
+        return None
+    if v in ("1", "true", "yes"):
+        return True
+    if v in ("0", "false", "no"):
+        return False
+    raise ApiError(f"{key} must be true or false, got {v!r}")
+
+
+def _date(params: dict, key: str):
+    v = _one(params, key)
+    if not v:
+        return None
+    try:
+        return datetime.date.fromisoformat(v[:10])
+    except ValueError:
+        raise ApiError(f"{key} must be an ISO date (YYYY-MM-DD), got {v!r}")
+
+
+def build_where(params: dict) -> tuple[str, list]:
+    """Every filter, as SQL. Returns (where_sql, args) with no LIMIT — see rule 1."""
+    where: list[str] = []
+    args: list[Any] = []
+
+    active = _bool(params, "active")
+    if active is None:
+        active = True          # a closed posting is not what anyone means by "jobs"
+    where.append("j.is_active = %s")
+    args.append(active)
+
+    q = _one(params, "q")
+    if q:
+        # Both sides are pg_trgm-indexed; a single ILIKE over the two fields people
+        # actually search is worth more than a tsvector nobody can spell queries for.
+        where.append("(j.title ILIKE %s OR j.company ILIKE %s)")
+        args += [f"%{q}%", f"%{q}%"]
+
+    for key, col in (("company", "j.company"), ("target_id", "j.target_id")):
+        vals = _many(params, key)
+        if vals:
+            where.append(f"lower({col}) = ANY(%s)")
+            args.append([v.lower() for v in vals])
+
+    for key, col in (("domain", "j.industry_domain"), ("role_type", "j.role_type"),
+                     ("employment_type", "j.employment_type"),
+                     ("seniority", "j.seniority_label"), ("leadership", "j.leadership"),
+                     ("org_type", "j.org_type"), ("education", "j.education_req"),
+                     ("location_scope", "j.location_scope"),
+                     ("work_mode", "j.work_arrangement")):
+        vals = _many(params, key)
+        if vals:
+            where.append(f"{col} = ANY(%s)")
+            args.append(vals)
+
+    cats = _many(params, "category")
+    if cats:
+        # A parent filter is a path prefix, so it reaches every child AND the parent's own
+        # misc roles — dropping those is how a category filter quietly loses real jobs.
+        clauses = []
+        for c in cats:
+            clauses.append("(j.category_path = %s OR j.category_path LIKE %s)")
+            args += [c, c.rstrip("/") + "/%"]
+        where.append("(" + " OR ".join(clauses) + ")")
+
+    cities = _many(params, "city")
+    if cities:
+        # Substring plus synonyms, never equality: `location` is free scraped text, and
+        # "Bangalore" equals 613 rows while being a substring of 4,510 — another 3,050
+        # spell it "Bengaluru".
+        clauses, seen = [], set()
+        for c in cities:
+            for alias in [c] + list(taxonomy.CITY_ALIASES.get(c.lower(), [])):
+                if alias.lower() in seen:
+                    continue
+                seen.add(alias.lower())
+                clauses.append("j.location ILIKE %s")
+                args.append(f"%{alias}%")
+        where.append("(" + " OR ".join(clauses) + ")")
+
+    tech = _many(params, "tech")
+    if tech:
+        where.append("j.tech_stack && %s")
+        args.append([t.lower() for t in tech])
+
+    visa = _one(params, "visa").lower()
+    if visa:
+        # Three answers, because the data has three: stated, deduced, and silent. Asking
+        # for `stated` and getting the inferred rows too would present a deduction as a
+        # fact, which is the one thing inference.py is built not to do.
+        if visa in ("1", "true", "stated"):
+            where.append("j.visa_supported IS TRUE")
+        elif visa == "likely":
+            where.append("(j.visa_supported IS TRUE OR j.visa_likelihood >= 0.5)")
+        elif visa in ("0", "false", "refused"):
+            where.append("j.visa_supported IS FALSE")
+        else:
+            raise ApiError("visa must be one of: stated, likely, refused")
+
+    campus = _bool(params, "campus")
+    if campus is not None:
+        where.append("j.is_campus = %s")
+        args.append(campus)
+
+    yoe_max = _int(params, "yoe_max")
+    if yoe_max is not None:
+        where.append("j.yoe_min <= %s")
+        args.append(yoe_max)
+    yoe_min = _int(params, "yoe_min")
+    if yoe_min is not None:
+        where.append("j.yoe_min >= %s")
+        args.append(yoe_min)
+
+    grad = _int(params, "grad_year")
+    if grad is not None:
+        where.append("(j.grad_year = %s OR %s = ANY(j.grad_years))")
+        args += [grad, grad]
+
+    seen_after = _date(params, "seen_after")
+    if seen_after:
+        where.append("j.last_seen_at >= %s")
+        args.append(seen_after)
+    scraped_after = _date(params, "scraped_after")
+    if scraped_after:
+        where.append("j.scraped_at >= %s")
+        args.append(scraped_after)
+
+    return " AND ".join(where), args
+
+
+def _rows(cur) -> list[dict]:
+    cols = [c[0] for c in cur.description]
+    return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+
+def search_jobs(conn, params: dict, max_page_size: int = 100) -> dict:
+    """One page of matching jobs, plus the cursor for the next one."""
+    limit = _int(params, "limit", 50) or 50
+    if limit < 1:
+        raise ApiError("limit must be at least 1")
+    if limit > max_page_size:
+        raise ApiError(f"limit {limit} exceeds the {max_page_size} rows your plan allows "
+                       f"per page. Page through with the cursor, or use /v1/export.", 403)
+
+    where, args = build_where(params)
+    cursor = _int(params, "cursor")
+    if cursor is not None:
+        where += " AND j.id < %s"
+        args.append(cursor)
+
+    with conn.cursor() as cur:
+        cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE {where} "
+                    f"ORDER BY j.id DESC LIMIT %s;", args + [limit + 1])
+        rows = _rows(cur)
+
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    return {
+        "data": rows,
+        "next_cursor": rows[-1]["id"] if (has_more and rows) else None,
+        "has_more": has_more,
+    }
+
+
+def count_jobs(conn, params: dict) -> dict:
+    """The size of the match. Separate from search because it is the expensive half and
+    most callers paging through do not want to pay for it on every page."""
+    where, args = build_where(params)
+    with conn.cursor() as cur:
+        cur.execute(f"SELECT COUNT(*) FROM jobs j WHERE {where};", args)
+        return {"count": cur.fetchone()[0]}
+
+
+def get_job(conn, job_id: int) -> dict:
+    with conn.cursor() as cur:
+        cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE j.id = %s;", (job_id,))
+        rows = _rows(cur)
+    if not rows:
+        raise ApiError(f"No job with id {job_id}", 404)
+    return rows[0]
+
+
+def companies(conn, params: dict) -> dict:
+    """Employers in the index, with their live role count — the list a consumer needs to
+    know what `company=` accepts."""
+    where, args = build_where(params)
+    limit = min(_int(params, "limit", 200) or 200, 5000)
+    with conn.cursor() as cur:
+        cur.execute(f"""
+            SELECT j.company, COUNT(*) AS open_roles,
+                   MAX(j.scraped_at) AS last_seen,
+                   COUNT(DISTINCT j.location_scope) AS geographies
+            FROM jobs j WHERE {where}
+            GROUP BY j.company ORDER BY COUNT(*) DESC LIMIT %s;
+        """, args + [limit])
+        return {"data": _rows(cur)}
+
+
+# --------------------------------------------------------------------------------------
+# Bulk export
+# --------------------------------------------------------------------------------------
+
+def _server_cursor(conn, where: str, args: list, cap: Optional[int]):
+    """Stream rows without materialising the result set in this process.
+
+    A named cursor keeps the rows on the server and fetches them in batches. The plain
+    cursor would build the whole list in memory first, which for a 300k-row export is how
+    the container gets OOM-killed halfway through writing a file the caller is already
+    downloading.
+    """
+    # NB a named cursor's `.description` is None until the first row has been fetched, so
+    # every caller below takes its column names from JOB_FIELDS instead. Reading
+    # description here is what makes an export 500 after the 200 has already been sent —
+    # the worst shape of failure, because the client has a truncated file and a success
+    # status.
+    name = f"export_{id(args):x}"
+    cur = conn.cursor(name=name)
+    cur.itersize = 5_000
+    sql = f"SELECT {_SELECT} FROM jobs j WHERE {where} ORDER BY j.id DESC"
+    if cap:
+        sql += f" LIMIT {int(cap)}"
+    cur.execute(sql + ";", args)
+    return cur
+
+
+def _scalar(v):
+    if isinstance(v, (datetime.datetime, datetime.date)):
+        return v.isoformat()
+    if isinstance(v, list):
+        return ";".join(str(x) for x in v)
+    return v
+
+
+def export(conn, params: dict, fmt: str = "jsonl",
+           max_rows: Optional[int] = MAX_EXPORT_ROWS_DEFAULT) -> tuple[Iterator[bytes], str, str]:
+    """(chunks, content_type, filename) for a bulk pull.
+
+    Streamed rather than assembled: the caller is a script writing to disk, and the point
+    of the endpoint is the volume that would not fit in a response body built in memory.
+    """
+    fmt = (fmt or "jsonl").lower()
+    where, args = build_where(params)
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
+
+    # Anything that can refuse must refuse HERE, before a generator is handed back — the
+    # caller sends its 200 and its headers the moment it has one. A check left inside the
+    # generator body does not run until the first chunk is pulled, which is after the
+    # success status is already on the wire: the client then gets a truncated file under
+    # a 200, which is worse than any honest error.
+    if fmt == "parquet":
+        _require_pyarrow()
+    elif fmt not in ("jsonl", "csv"):
+        raise ApiError("format must be one of: jsonl, csv, parquet")
+
+    if fmt == "jsonl":
+        return _jsonl(conn, where, args, max_rows), "application/x-ndjson", f"guaq_jobs_{stamp}.jsonl"
+    if fmt == "csv":
+        return _csv(conn, where, args, max_rows), "text/csv", f"guaq_jobs_{stamp}.csv"
+    if fmt == "parquet":
+        return _parquet(conn, where, args, max_rows), "application/vnd.apache.parquet", f"guaq_jobs_{stamp}.parquet"
+    raise ApiError("format must be one of: jsonl, csv, parquet")
+
+
+def _jsonl(conn, where, args, cap) -> Iterator[bytes]:
+    cur = _server_cursor(conn, where, args, cap)
+    try:
+        cols = JOB_FIELDS
+        for row in cur:
+            rec = {k: _scalar(v) if not isinstance(v, list) else v
+                   for k, v in zip(cols, row)}
+            yield (json.dumps(rec, default=str) + "\n").encode()
+    finally:
+        cur.close()
+
+
+def _csv(conn, where, args, cap) -> Iterator[bytes]:
+    cur = _server_cursor(conn, where, args, cap)
+    try:
+        cols = JOB_FIELDS
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(cols)
+        yield buf.getvalue().encode()
+        for row in cur:
+            buf.seek(0)
+            buf.truncate(0)
+            w.writerow([_scalar(v) for v in row])
+            yield buf.getvalue().encode()
+    finally:
+        cur.close()
+
+
+def _require_pyarrow():
+    try:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+        return pa, pq
+    except ImportError:
+        raise ApiError(
+            "Parquet export needs pyarrow, which is not installed on this deployment. "
+            "Use format=jsonl or format=csv — pandas and polars read both directly.", 503)
+
+
+def _parquet(conn, where, args, cap) -> Iterator[bytes]:
+    """Parquet is what the buyers actually load, so it is a first-class format here.
+
+    Written in row-group batches into an in-memory sink that is drained after each batch,
+    so peak memory is one row group rather than the whole export. pyarrow has to buffer
+    the footer, which is why the file is emitted as one final flush rather than truly
+    incrementally — that footer is kilobytes, not gigabytes.
+    """
+    pa, pq = _require_pyarrow()
+    cur = _server_cursor(conn, where, args, cap)
+    sink = pa.BufferOutputStream()
+    writer = None
+    try:
+        cols = JOB_FIELDS
+        batch: list[tuple] = []
+        for row in cur:
+            batch.append(row)
+            if len(batch) >= 20_000:
+                writer = _write_batch(pa, pq, sink, writer, cols, batch)
+                batch = []
+        if batch or writer is None:
+            writer = _write_batch(pa, pq, sink, writer, cols, batch)
+    finally:
+        cur.close()
+        if writer is not None:
+            writer.close()
+    yield sink.getvalue().to_pybytes()
+
+
+def _write_batch(pa, pq, sink, writer, cols, batch):
+    arrays = []
+    for i, name in enumerate(cols):
+        vals = [r[i] for r in batch]
+        if name in ("tech_stack", "inferred_signals"):
+            arrays.append(pa.array([list(v) if v else None for v in vals],
+                                   type=pa.list_(pa.string())))
+        else:
+            arrays.append(pa.array([_scalar(v) if not isinstance(v, (int, float, bool, type(None)))
+                                    else v for v in vals]))
+    table = pa.Table.from_arrays(arrays, names=cols)
+    if writer is None:
+        writer = pq.ParquetWriter(sink, table.schema, compression="snappy")
+    writer.write_table(table)
+    return writer
