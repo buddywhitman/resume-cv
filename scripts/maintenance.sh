@@ -77,6 +77,10 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Entity resolution: raw company strings -> canonical issuers and tickers. Cheap,
+    # and it is what makes the panel joinable to a portfolio at all. Curated corrections
+    # (reviewed_by set) are never overwritten by this pass.
+    run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
     ;;
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own

@@ -1,0 +1,411 @@
+"""Entity resolution: company strings -> canonical issuers and tickers.
+
+WHY
+---
+`jobs.company` is free text scraped from career sites. The corpus holds 4,100 distinct
+strings, and the same issuer appears as many of them:
+
+    Bosch | Bosch India (RBEI) | Bosch Global Software Technologies
+    NVIDIA | NVIDIA AI | NVIDIA Corporation
+    Harman | HARMAN | HARMAN India | Harman International | Harman International Industries Incorporated
+
+Until these collapse to one entity with a ticker, nothing here joins to a portfolio, and
+a fund cannot ask "what is my position's hiring doing" at all.
+
+THE RULE: NEVER GUESS A MERGE
+-----------------------------
+Everything in this module is either a mechanical, meaning-preserving transform (case,
+whitespace, legal suffix) or an EXPLICIT curated mapping. There is no fuzzy matching, no
+shared-prefix rollup, no edit distance. The corpus is full of pairs that any similarity
+metric merges and a human never would:
+
+    Bank of America        vs  Bank of Ireland          (different issuers)
+    Applied Intuition      vs  Applied Materials        (different issuers)
+    The Cigna Group        vs  The Bike Club            (29 unrelated "The X" companies)
+
+and — the subtle one that matters most for an investment product —
+
+    GE Aerospace (GE)  vs  GE HealthCare (GEHC)  vs  GE Vernova (GEV)
+
+which share a name, a history and a stem, and are three separately listed issuers. A
+rollup that folded GEHC into GE would silently mis-attribute another company's hiring to
+your position. This is the same discipline `target_resolver.stems_match` already enforces
+for a different reason ("a typo is one edit away, so edit-distance matching passes exactly
+the cases this must reject") — here the cost of a wrong merge is a wrong trade.
+
+Unmapped is a first-class, honest outcome: `ticker` is None and `method` says why. An
+unresolved company is a coverage gap you can measure and fix. A wrongly-resolved one is
+a number nobody can audit.
+"""
+from __future__ import annotations
+
+import re
+from typing import Optional
+
+# Legal forms and corporate suffixes. Stripping these is meaning-preserving: "Magna
+# International Inc" and "Magna International" are the same issuer by any reading.
+_SUFFIXES = (
+    r"incorporated", r"inc", r"corporation", r"corp", r"company", r"co",
+    r"limited", r"ltd", r"llc", r"llp", r"plc", r"lp",
+    r"gmbh", r"ag", r"nv", r"bv", r"sa", r"se", r"srl", r"spa", r"oyj", r"ab", r"as",
+    r"pvt", r"private", r"pte", r"pty", r"kk", r"kg",
+    r"holdings?", r"group", r"technologies", r"technology",
+)
+_SUFFIX_RE = re.compile(
+    r"[\s,]+(?:" + "|".join(_SUFFIXES) + r")\.?$", re.I)
+
+# Regional arms. "Bosch India" and "Bosch" are the same issuer; the geography is already
+# captured per-posting in `location`, so keeping it in the entity name only fragments it.
+# The negative lookbehind is load-bearing. Without it "Bank of Ireland" normalises to
+# "bank of" — the country is part of the NAME, not a regional arm. Same for "Bank of
+# America", "University of Texas", "Government of Singapore". A grammatical connector
+# before the country means the country is the subject, not a suffix.
+#
+# "of" and "the" are protected; "in" deliberately is NOT, and the difference is the whole
+# rule. "Bank of Ireland" and "University of Texas" put the place in the subject, so the
+# country is part of the name. "Accenture in India" puts it in a prepositional phrase,
+# which is how a regional arm is written — so the optional `\s+in` is consumed with it.
+_REGION_RE = re.compile(
+    r"(?<!\bof)(?<!\bthe)(?:\s+in)?\s+"
+    r"(?:india|usa|uk|emea|apac|americas|europe|china|japan|korea|singapore|"
+    r"germany|france|israel|canada|australia|mexico|brazil|poland|ireland)$", re.I)
+
+# Trailing business-unit parentheticals: "Cisco (Silicon One)", "Intel India (AI SoC /
+# Compiler)", "MongoDB (WiredTiger)". The unit is useful signal but it is not a separate
+# issuer, and it is preserved separately by `business_unit()`.
+_PAREN_RE = re.compile(r"\s*\(([^)]*)\)\s*$")
+
+
+def business_unit(name: str) -> str:
+    """The parenthetical, kept rather than discarded — 'Cisco (Silicon One)' says which
+    part of Cisco is hiring, which is exactly the granularity a sector analyst wants."""
+    m = _PAREN_RE.search(name or "")
+    return m.group(1).strip() if m else ""
+
+
+def normalize(name: str) -> str:
+    """Mechanical normalisation only. Never merges two different issuers.
+
+    Repeated suffix stripping, because real strings stack them: "Harman International
+    Industries Incorporated" -> "harman international industries".
+    """
+    s = (name or "").strip()
+    if not s:
+        return ""
+    s = _PAREN_RE.sub("", s)
+    s = re.sub(r"[’']", "", s)          # O'Reilly -> OReilly
+    s = re.sub(r"[.,]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    s = _REGION_RE.sub("", s).strip()
+    for _ in range(4):                        # bounded: suffixes genuinely stack
+        new = _SUFFIX_RE.sub("", s).strip()
+        if new == s:
+            break
+        s = new
+    return s.lower().strip()
+
+
+# ---------------------------------------------------------------------------
+# Curated issuer registry. Hand-maintained on purpose — every row is a claim that
+# somebody could be asked to defend, which is the standard a fund holds this to.
+#
+# canonical -> (ticker, exchange, country, parent_canonical or None)
+# parent is for genuine subsidiaries only, NOT for separately listed spin-offs.
+# ---------------------------------------------------------------------------
+ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
+    "nvidia":                  ("NVDA", "NASDAQ", "US", None),
+    "intel":                   ("INTC", "NASDAQ", "US", None),
+    "advanced micro devices":  ("AMD", "NASDAQ", "US", None),
+    "qualcomm":                ("QCOM", "NASDAQ", "US", None),
+    "broadcom":                ("AVGO", "NASDAQ", "US", None),
+    "micron":                  ("MU", "NASDAQ", "US", None),
+    "texas instruments":       ("TXN", "NASDAQ", "US", None),
+    "analog devices":          ("ADI", "NASDAQ", "US", None),
+    "marvell":                 ("MRVL", "NASDAQ", "US", None),
+    "nxp semiconductors":      ("NXPI", "NASDAQ", "NL", None),
+    "infineon":                ("IFX", "XETRA", "DE", None),
+    "renesas electronics":     ("6723", "TSE", "JP", None),
+    "arm":                     ("ARM", "NASDAQ", "GB", None),
+    "cadence design systems":  ("CDNS", "NASDAQ", "US", None),
+    "synopsys":                ("SNPS", "NASDAQ", "US", None),
+    "applied materials":       ("AMAT", "NASDAQ", "US", None),
+    "kla":                     ("KLAC", "NASDAQ", "US", None),
+    "asml":                    ("ASML", "AMS", "NL", None),
+    "tsmc":                    ("TSM", "NYSE", "TW", None),
+
+    "microsoft":               ("MSFT", "NASDAQ", "US", None),
+    "alphabet":                ("GOOGL", "NASDAQ", "US", None),
+    "google":                  ("GOOGL", "NASDAQ", "US", "alphabet"),
+    "amazon":                  ("AMZN", "NASDAQ", "US", None),
+    "amazon web services":     ("AMZN", "NASDAQ", "US", "amazon"),
+    "apple":                   ("AAPL", "NASDAQ", "US", None),
+    "meta":                    ("META", "NASDAQ", "US", None),
+    "netflix":                 ("NFLX", "NASDAQ", "US", None),
+    "cisco":                   ("CSCO", "NASDAQ", "US", None),
+    "oracle":                  ("ORCL", "NYSE", "US", None),
+    "salesforce":              ("CRM", "NYSE", "US", None),
+    "sap":                     ("SAP", "XETRA", "DE", None),
+    "ibm":                     ("IBM", "NYSE", "US", None),
+    "accenture":               ("ACN", "NYSE", "IE", None),
+    "snowflake":               ("SNOW", "NYSE", "US", None),
+    "databricks":              (None, "PRIVATE", "US", None),
+    "mongodb":                 ("MDB", "NASDAQ", "US", None),
+    "datadog":                 ("DDOG", "NASDAQ", "US", None),
+    "crowdstrike":             ("CRWD", "NASDAQ", "US", None),
+    "palo alto networks":      ("PANW", "NASDAQ", "US", None),
+    "zscaler":                 ("ZS", "NASDAQ", "US", None),
+    "okta":                    ("OKTA", "NASDAQ", "US", None),
+    "servicenow":              ("NOW", "NYSE", "US", None),
+    "workday":                 ("WDAY", "NASDAQ", "US", None),
+    "adobe":                   ("ADBE", "NASDAQ", "US", None),
+    "uber":                    ("UBER", "NYSE", "US", None),
+    "airbnb":                  ("ABNB", "NASDAQ", "US", None),
+    "stripe":                  (None, "PRIVATE", "US", None),
+    "openai":                  (None, "PRIVATE", "US", None),
+    "anthropic":               (None, "PRIVATE", "US", None),
+    "akamai":                  ("AKAM", "NASDAQ", "US", None),
+    "cohesity":                (None, "PRIVATE", "US", None),
+    "trimble":                 ("TRMB", "NASDAQ", "US", None),
+    "hewlett packard enterprise": ("HPE", "NYSE", "US", None),
+    "dell":                    ("DELL", "NYSE", "US", None),
+
+    # The GE split. Three SEPARATELY LISTED issuers — deliberately NOT parented to one
+    # another. Folding GEHC or GEV into GE would attribute another company's hiring to a
+    # GE position, which is precisely the error this module exists to prevent.
+    "ge aerospace":            ("GE", "NYSE", "US", None),
+    "ge healthcare":           ("GEHC", "NASDAQ", "US", None),
+    "ge vernova":              ("GEV", "NYSE", "US", None),
+
+    "bosch":                   (None, "PRIVATE", "DE", None),
+    "bosch global software":   (None, "PRIVATE", "DE", "bosch"),
+    "continental":             ("CON", "XETRA", "DE", None),
+    "harman international":    ("005930", "KRX", "KR", "samsung electronics"),
+    "samsung electronics":     ("005930", "KRX", "KR", None),
+    "siemens":                 ("SIE", "XETRA", "DE", None),
+    "philips":                 ("PHIA", "AMS", "NL", None),
+    "hitachi":                 ("6501", "TSE", "JP", None),
+    "magna international":     ("MGA", "NYSE", "CA", None),
+
+    "jpmorgan chase":          ("JPM", "NYSE", "US", None),
+    "goldman sachs":           ("GS", "NYSE", "US", None),
+    "morgan stanley":          ("MS", "NYSE", "US", None),
+    "bank of america":         ("BAC", "NYSE", "US", None),
+    "capital one":             ("COF", "NYSE", "US", None),
+    "citigroup":               ("C", "NYSE", "US", None),
+    "wells fargo":             ("WFC", "NYSE", "US", None),
+    "barclays":                ("BARC", "LSE", "GB", None),
+    "hsbc":                    ("HSBA", "LSE", "GB", None),
+    "geico":                   ("BRK.B", "NYSE", "US", "berkshire hathaway"),
+    "berkshire hathaway":      ("BRK.B", "NYSE", "US", None),
+
+    "infosys":                 ("INFY", "NSE", "IN", None),
+    "tata consultancy services": ("TCS", "NSE", "IN", None),
+    "wipro":                   ("WIPRO", "NSE", "IN", None),
+    "hcltech":                 ("HCLTECH", "NSE", "IN", None),
+    "reliance industries":     ("RELIANCE", "NSE", "IN", None),
+    "hindustan aeronautics":   ("HAL", "NSE", "IN", None),
+    "bharat electronics":      ("BEL", "NSE", "IN", None),
+    "bharat heavy electricals": ("BHEL", "NSE", "IN", None),
+    "steel authority of india": ("SAIL", "NSE", "IN", None),
+    "indian oil":              ("IOC", "NSE", "IN", None),
+    "oil and natural gas":     ("ONGC", "NSE", "IN", None),
+    "ntpc":                    ("NTPC", "NSE", "IN", None),
+    "general dynamics":        ("GD", "NYSE", "US", None),
+
+    # Curated from the resolver's own backlog, which ranks unresolved employers by
+    # postings — so the list is worked in order of how much coverage each row buys.
+    "airbus":                  ("AIR", "EPA", "FR", None),
+    "deutsche post dhl":       ("DHL", "XETRA", "DE", None),
+    "northrop grumman":        ("NOC", "NYSE", "US", None),
+    "medtronic":               ("MDT", "NYSE", "US", None),
+    "royal bank of canada":    ("RY", "NYSE", "CA", None),
+    "caterpillar":             ("CAT", "NYSE", "US", None),
+    "citigroup inc":           ("C", "NYSE", "US", None),
+    "thermo fisher scientific": ("TMO", "NYSE", "US", None),
+    "jones lang lasalle":      ("JLL", "NYSE", "US", None),
+    "spacex":                  (None, "PRIVATE", "US", None),
+    "abbott":                  ("ABT", "NYSE", "US", None),
+    "abbvie":                  ("ABBV", "NYSE", "US", None),
+    "cvs health":              ("CVS", "NYSE", "US", None),
+    "anduril":                 (None, "PRIVATE", "US", None),
+    "abb":                     ("ABBN", "SIX", "CH", None),
+    "h&m":                     ("HM-B", "STO", "SE", None),
+    "jabil":                   ("JBL", "NYSE", "US", None),
+    "hp":                      ("HPQ", "NYSE", "US", None),
+    "genuine parts":           ("GPC", "NYSE", "US", None),
+    "caci":                    ("CACI", "NYSE", "US", None),
+    "eiffage":                 ("FGR", "EPA", "FR", None),
+    "bae systems":             ("BA", "LSE", "GB", None),
+    "genpact":                 ("G", "NYSE", "US", None),
+    "target":                  ("TGT", "NYSE", "US", None),
+    "bbva":                    ("BBVA", "BME", "ES", None),
+    "dicks sporting goods":    ("DKS", "NYSE", "US", None),
+    "iqvia":                   ("IQV", "NYSE", "US", None),
+    "thales":                  ("HO", "EPA", "FR", None),
+    "sysco":                   ("SYY", "NYSE", "US", None),
+    "takeda":                  ("4502", "TSE", "JP", None),
+    "flex":                    ("FLEX", "NASDAQ", "US", None),
+    "alten":                   ("ATE", "EPA", "FR", None),
+    "astrazeneca":             ("AZN", "LSE", "GB", None),
+    "blue origin":             (None, "PRIVATE", "US", None),
+    "trane":                   ("TT", "NYSE", "IE", None),
+    "state street":            ("STT", "NYSE", "US", None),
+    "stryker":                 ("SYK", "NYSE", "US", None),
+    "carrier":                 ("CARR", "NYSE", "US", None),
+    "kion":                    ("KGX", "XETRA", "DE", None),
+}
+
+# Variant -> canonical. Only strings a person has confirmed; never generated.
+ALIASES: dict[str, str] = {
+    "nvidia ai": "nvidia",
+    "amd": "advanced micro devices",
+    "aws": "amazon web services",
+    "alphabet inc": "alphabet",
+    "google deepmind": "alphabet",
+    "deepmind": "alphabet",
+    "harman": "harman international",
+    "harman international industries": "harman international",
+    "bosch global software technologies": "bosch global software",
+    "rbei": "bosch global software",
+    "tcs": "tata consultancy services",
+    "hcl technologies": "hcltech",
+    "ongc": "oil and natural gas",
+    "iocl": "indian oil",
+    "hal": "hindustan aeronautics",
+    "bel": "bharat electronics",
+    "bhel": "bharat heavy electricals",
+    "sail": "steel authority of india",
+    "hpe": "hewlett packard enterprise",
+    "hewlett packard": "hewlett packard enterprise",
+    "ge": "ge aerospace",            # bare "GE" is the aerospace issuer post-split
+    "general electric": "ge aerospace",
+    "jpmc": "jpmorgan chase",
+    "jpmorgan": "jpmorgan chase",
+    "j p morgan": "jpmorgan chase",
+    "micron technology": "micron",
+    "cadence": "cadence design systems",
+    "arm holdings": "arm",
+    "meta platforms": "meta",
+    "palo alto": "palo alto networks",
+    "kla tencor": "kla",
+    "dhl": "deutsche post dhl",
+    "northrop": "northrop grumman",
+    "rbc": "royal bank of canada",
+    "citi": "citigroup",
+    "citigroup inc": "citigroup",
+    "jll": "jones lang lasalle",
+    "bae": "bae systems",
+    "gpc": "genuine parts",
+    "gdit": "general dynamics",
+    "general dynamics information technology": "general dynamics",
+    "h&m group": "h&m",
+    "samsung": "samsung electronics",
+    "trane technologies": "trane",
+    "kion group": "kion",
+    "magna": "magna international",
+    "accenture services": "accenture",
+    "accenture in": "accenture",
+    "taiwan semiconductor manufacturing": "tsmc",
+}
+
+
+def resolve(name: str) -> dict:
+    """Resolve a raw company string to an issuer.
+
+    Returns canonical/ticker/exchange/country/parent/business_unit/method. `method` is
+    part of the answer: a consumer must be able to tell a curated identification from a
+    string we merely tidied up, because only the first can be traded on.
+    """
+    raw = (name or "").strip()
+    if not raw:
+        return {"raw": raw, "canonical": "", "ticker": None, "method": "empty",
+                "business_unit": "", "exchange": None, "country": None, "parent": None}
+
+    unit = business_unit(raw)
+    norm = normalize(raw)
+    canonical = ALIASES.get(norm, norm)
+
+    if canonical in ENTITIES:
+        ticker, exchange, country, parent = ENTITIES[canonical]
+        return {"raw": raw, "canonical": canonical, "ticker": ticker,
+                "exchange": exchange, "country": country, "parent": parent,
+                "business_unit": unit,
+                "method": "alias" if norm in ALIASES else "registry"}
+
+    # Normalised but unknown. Deliberately NOT guessed: an unresolved company is a
+    # measurable coverage gap, a wrongly-resolved one is an unauditable number.
+    return {"raw": raw, "canonical": canonical, "ticker": None, "exchange": None,
+            "country": None, "parent": None, "business_unit": unit,
+            "method": "normalized_only"}
+
+
+def rollup_key(name: str) -> str:
+    """What to group by for a portfolio view: the ticker if we have one, else the
+    canonical string. Never the raw string, which fragments an issuer across variants."""
+    r = resolve(name)
+    return r["ticker"] or r["canonical"] or (name or "").strip().lower()
+
+
+SCHEMA_SQL = """
+-- Resolution cached per raw string, so the mapping is inspectable and correctable in
+-- place rather than living only in code. `method` travels with the row: a consumer must
+-- be able to tell a curated identification from a string we merely tidied.
+CREATE TABLE IF NOT EXISTS company_entities (
+    raw_company   TEXT PRIMARY KEY,
+    canonical     TEXT NOT NULL,
+    ticker        TEXT,
+    exchange      TEXT,
+    country       TEXT,
+    parent        TEXT,
+    business_unit TEXT,
+    method        TEXT NOT NULL,
+    postings      INTEGER DEFAULT 0,
+    reviewed_by   TEXT,          -- set when a human confirms or corrects a row
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_company_entities_ticker ON company_entities (ticker)
+    WHERE ticker IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_company_entities_canonical ON company_entities (canonical);
+"""
+
+
+def refresh(conn, limit: int = 0) -> dict:
+    """Resolve every distinct company in the corpus into company_entities.
+
+    A human correction (reviewed_by set) is never overwritten by the automatic pass —
+    curation has to survive the next run or nobody will invest the effort.
+    """
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT company, COUNT(*) FROM jobs
+            WHERE is_active AND company IS NOT NULL AND company <> ''
+            GROUP BY company ORDER BY COUNT(*) DESC
+        """ + (" LIMIT %s" % int(limit) if limit else "") + ";")
+        rows = cur.fetchall()
+
+        stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0}
+        for company, postings in rows:
+            r = resolve(company)
+            if r["ticker"]:
+                stats["with_ticker"] += 1
+            if r["method"] == "normalized_only":
+                stats["normalized_only"] += 1
+            cur.execute("""
+                INSERT INTO company_entities (raw_company, canonical, ticker, exchange,
+                    country, parent, business_unit, method, postings, updated_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s, NOW())
+                ON CONFLICT (raw_company) DO UPDATE SET
+                    canonical = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.canonical ELSE company_entities.canonical END,
+                    ticker    = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.ticker ELSE company_entities.ticker END,
+                    exchange  = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.exchange ELSE company_entities.exchange END,
+                    method    = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.method ELSE company_entities.method END,
+                    postings  = EXCLUDED.postings,
+                    updated_at = NOW();
+            """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],
+                  r["parent"], r["business_unit"], r["method"], postings))
+    conn.commit()
+    return stats
