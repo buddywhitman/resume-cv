@@ -3091,6 +3091,114 @@ function go(s, opts){
 // the URL asks for, so /profile loads on Profile rather than the feed, and marks the app
 // ready so popstate does not fire against a half-built shell. `replace`, not `push`: the
 // first entry is this page, not a navigation the user made.
+// Defined at module scope, NOT inside Clerk's load callback.
+//
+// It lived inside that callback and ?e2e_bypass=1 skips Clerk entirely, so
+// window.enterIntel was simply never assigned on the bypass path — the exact gap the
+// B2B review flagged (the whole org surface being unreachable without a real Clerk org,
+// and therefore having zero automated coverage) reproduced while fixing it. Out here the
+// workspace is reachable by the E2E suites like every other screen.
+// ---- Hiring intelligence workspace -------------------------------------
+function kv(obj, fmt){
+  var keys = Object.keys(obj || {});
+  if (!keys.length) return "<span style='opacity:.6'>No data yet.</span>";
+  return keys.map(function(k){
+    return "<div class='kvrow'><span class='kvk'>" + esc(k) + "</span>" +
+           "<span class='kvv'>" + esc(fmt ? fmt(obj[k]) : obj[k]) + "</span></div>";
+  }).join("");
+}
+function intelFetch(p){
+  return authFetch(p + (p.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
+                   encodeURIComponent(state.user ? state.user.id : "dev_admin"))
+         .then(function(r){ return r.json(); });
+}
+function renderCoverage(panel){
+  var el = $("intelCoverage"); if (!el) return;
+  if (!panel || !panel.length) {
+    el.innerHTML = "<b>Panel:</b> no snapshots yet. Time-series signals begin once the daily panel accrues.";
+    return;
+  }
+  var d = panel[0];
+  var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
+  // Stated plainly rather than hidden: a reader who does not know coverage was
+  // 13% will read every dip as a hiring slowdown.
+  el.innerHTML = "<b>Panel coverage " + esc(String(d.snapshot_date)) + ":</b> " +
+    Number(d.companies_observed || 0).toLocaleString() + " employers observed" +
+    (pct == null ? "" : " · " + pct + "% of targets read cleanly") +
+    " · <span style='opacity:.7'>days below your threshold should be treated as interpolated, not measured.</span>";
+}
+function loadIntelOverview(){
+  intelFetch("/api/intel/overview").then(function(d){
+    if (d.error) { $("intelSubtitle").textContent = d.message || d.error; return; }
+    var totalPostings = (d.by_function || []).reduce(function(a,r){ return a + Number(r.postings||0); }, 0);
+    var employers = Math.max.apply(null, (d.by_function || [{employers:0}]).map(function(r){ return Number(r.employers||0); }));
+    $("intelPool").textContent = totalPostings.toLocaleString();
+    $("intelCos").textContent = employers.toLocaleString();
+    $("intelSubtitle").textContent = "Cross-sectional signals over the live corpus. Time series accrue from the daily panel.";
+    var m = {};
+    (d.by_function || []).slice(0,8).forEach(function(r){ m[r.function] = Number(r.postings).toLocaleString() + " roles · " + r.employers + " employers"; });
+    var ce = d.clearance_exposure || {};
+    m["— cleared roles (govt exposure)"] = Number(ce.cleared_roles||0).toLocaleString() + " · " + Number(ce.cleared_employers||0) + " employers";
+    $("intelMarket").innerHTML = kv(m);
+    renderCoverage(d.panel);
+  });
+}
+function loadVendors(cat){
+  intelFetch("/api/intel/vendors?category=" + encodeURIComponent(cat || "data_platform")).then(function(d){
+    if (d.error) return;
+    var sel = $("intelVendorCat");
+    if (sel && !sel.options.length && d.categories) {
+      sel.innerHTML = d.categories.map(function(c){
+        return "<option value='" + esc(c) + "'>" + esc(c.replace(/_/g," ")) + "</option>";
+      }).join("");
+      sel.value = d.category;
+      sel.onchange = function(){ loadVendors(sel.value); };
+    }
+    var out = {};
+    (d.vendors || []).forEach(function(v){
+      out[v.skill] = (v.share_pct == null ? "–" : v.share_pct + "%") + "  (" + v.employers + " employers)";
+    });
+    if (!Object.keys(out).length) {
+      $("intelVendors").innerHTML = "<span style='opacity:.6'>No vendor signal in this category yet — tags populate as postings are re-read with descriptions.</span>";
+    } else {
+      $("intelVendors").innerHTML = kv(out);
+    }
+  });
+}
+function loadCompany(name){
+  if (!name) return;
+  intelFetch("/api/intel/company?name=" + encodeURIComponent(name)).then(function(d){
+    if (d.error) return;
+    $("intelCompanyPanel").style.display = "block";
+    $("intelCoName").textContent = d.company;
+    $("intelCoOpen").textContent = Number(d.open_roles || 0).toLocaleString();
+    $("intelCoAge").textContent = d.avg_days_open == null ? "–" : d.avg_days_open;
+    $("intelCoSeniority").innerHTML = kv(d.seniority_mix, function(v){ return Number(v).toLocaleString(); });
+    $("intelCoFunction").innerHTML = kv(d.function_mix, function(v){ return Number(v).toLocaleString(); });
+    var comp = {};
+    (d.talent_competitors || []).forEach(function(c){
+      comp[c.company] = c.shared_skill_city_pairs + " shared skill·city";
+    });
+    $("intelCoCompetitors").innerHTML = kv(comp);
+    var lo = {};
+    (d.longest_open_roles || []).slice(0,6).forEach(function(r){
+      lo[r.title] = r.days_open + "d";
+    });
+    $("intelCoLongest").innerHTML = kv(lo);
+  });
+}
+window.enterIntel = function(){
+  $("view-app").style.display = "none";
+  $("view-org").style.display = "block";
+  var ub = $("clerk-user-button-b2b");
+  if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
+  loadIntelOverview();
+  loadVendors("data_platform");
+  var go = $("intelGo"), inp = $("intelCompany");
+  if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
+  if (inp) inp.onkeydown = function(e){ if (e.key === "Enter") loadCompany(inp.value.trim()); };
+};
+
 function enterApp(){
   if (document.body.dataset.appReady === "1") return;
   document.body.dataset.appReady = "1";
@@ -3499,6 +3607,15 @@ window.addEventListener('load', async function(){
   // reachable: those endpoints never checked a real session token to begin with.
   if (new URLSearchParams(location.search).get("e2e_bypass") === "1") {
     $("view-landing").style.display = "none";
+    // ?e2e_bypass=1&view=intel reaches the hiring-intelligence workspace without a real
+    // Clerk organisation. Until now that surface could only be opened by switching org
+    // in Clerk, so no automated test could reach it at all and the entire B2B product
+    // shipped with zero coverage. Grants nothing extra: /api/intel/* re-checks the role
+    // server-side and answers 403 to anyone who is not staff.
+    if (new URLSearchParams(location.search).get("view") === "intel") {
+      enterIntel();
+      return;
+    }
     $("view-app").style.display = "block"; enterApp();
     renderDetail();
     // Load the saved profile, exactly as the signed-in path does. Without this the bypass
@@ -3563,107 +3680,6 @@ window.addEventListener('load', async function(){
           orgSwitcherDiv.style.display = "block";
           Clerk.mountOrganizationSwitcher(orgSwitcherDiv);
         }
-
-        // ---- Hiring intelligence workspace -------------------------------------
-        function kv(obj, fmt){
-          var keys = Object.keys(obj || {});
-          if (!keys.length) return "<span style='opacity:.6'>No data yet.</span>";
-          return keys.map(function(k){
-            return "<div class='kvrow'><span class='kvk'>" + esc(k) + "</span>" +
-                   "<span class='kvv'>" + esc(fmt ? fmt(obj[k]) : obj[k]) + "</span></div>";
-          }).join("");
-        }
-        function intelFetch(p){
-          return authFetch(p + (p.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
-                           encodeURIComponent(state.user ? state.user.id : "dev_admin"))
-                 .then(function(r){ return r.json(); });
-        }
-        function renderCoverage(panel){
-          var el = $("intelCoverage"); if (!el) return;
-          if (!panel || !panel.length) {
-            el.innerHTML = "<b>Panel:</b> no snapshots yet. Time-series signals begin once the daily panel accrues.";
-            return;
-          }
-          var d = panel[0];
-          var pct = d.coverage_ratio == null ? null : Math.round(d.coverage_ratio * 1000) / 10;
-          // Stated plainly rather than hidden: a reader who does not know coverage was
-          // 13% will read every dip as a hiring slowdown.
-          el.innerHTML = "<b>Panel coverage " + esc(String(d.snapshot_date)) + ":</b> " +
-            Number(d.companies_observed || 0).toLocaleString() + " employers observed" +
-            (pct == null ? "" : " · " + pct + "% of targets read cleanly") +
-            " · <span style='opacity:.7'>days below your threshold should be treated as interpolated, not measured.</span>";
-        }
-        function loadIntelOverview(){
-          intelFetch("/api/intel/overview").then(function(d){
-            if (d.error) { $("intelSubtitle").textContent = d.message || d.error; return; }
-            var totalPostings = (d.by_function || []).reduce(function(a,r){ return a + Number(r.postings||0); }, 0);
-            var employers = Math.max.apply(null, (d.by_function || [{employers:0}]).map(function(r){ return Number(r.employers||0); }));
-            $("intelPool").textContent = totalPostings.toLocaleString();
-            $("intelCos").textContent = employers.toLocaleString();
-            $("intelSubtitle").textContent = "Cross-sectional signals over the live corpus. Time series accrue from the daily panel.";
-            var m = {};
-            (d.by_function || []).slice(0,8).forEach(function(r){ m[r.function] = Number(r.postings).toLocaleString() + " roles · " + r.employers + " employers"; });
-            var ce = d.clearance_exposure || {};
-            m["— cleared roles (govt exposure)"] = Number(ce.cleared_roles||0).toLocaleString() + " · " + Number(ce.cleared_employers||0) + " employers";
-            $("intelMarket").innerHTML = kv(m);
-            renderCoverage(d.panel);
-          });
-        }
-        function loadVendors(cat){
-          intelFetch("/api/intel/vendors?category=" + encodeURIComponent(cat || "data_platform")).then(function(d){
-            if (d.error) return;
-            var sel = $("intelVendorCat");
-            if (sel && !sel.options.length && d.categories) {
-              sel.innerHTML = d.categories.map(function(c){
-                return "<option value='" + esc(c) + "'>" + esc(c.replace(/_/g," ")) + "</option>";
-              }).join("");
-              sel.value = d.category;
-              sel.onchange = function(){ loadVendors(sel.value); };
-            }
-            var out = {};
-            (d.vendors || []).forEach(function(v){
-              out[v.skill] = (v.share_pct == null ? "–" : v.share_pct + "%") + "  (" + v.employers + " employers)";
-            });
-            if (!Object.keys(out).length) {
-              $("intelVendors").innerHTML = "<span style='opacity:.6'>No vendor signal in this category yet — tags populate as postings are re-read with descriptions.</span>";
-            } else {
-              $("intelVendors").innerHTML = kv(out);
-            }
-          });
-        }
-        function loadCompany(name){
-          if (!name) return;
-          intelFetch("/api/intel/company?name=" + encodeURIComponent(name)).then(function(d){
-            if (d.error) return;
-            $("intelCompanyPanel").style.display = "block";
-            $("intelCoName").textContent = d.company;
-            $("intelCoOpen").textContent = Number(d.open_roles || 0).toLocaleString();
-            $("intelCoAge").textContent = d.avg_days_open == null ? "–" : d.avg_days_open;
-            $("intelCoSeniority").innerHTML = kv(d.seniority_mix, function(v){ return Number(v).toLocaleString(); });
-            $("intelCoFunction").innerHTML = kv(d.function_mix, function(v){ return Number(v).toLocaleString(); });
-            var comp = {};
-            (d.talent_competitors || []).forEach(function(c){
-              comp[c.company] = c.shared_skill_city_pairs + " shared skill·city";
-            });
-            $("intelCoCompetitors").innerHTML = kv(comp);
-            var lo = {};
-            (d.longest_open_roles || []).slice(0,6).forEach(function(r){
-              lo[r.title] = r.days_open + "d";
-            });
-            $("intelCoLongest").innerHTML = kv(lo);
-          });
-        }
-        window.enterIntel = function(){
-          $("view-app").style.display = "none";
-          $("view-org").style.display = "block";
-          var ub = $("clerk-user-button-b2b");
-          if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
-          loadIntelOverview();
-          loadVendors("data_platform");
-          var go = $("intelGo"), inp = $("intelCompany");
-          if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
-          if (inp) inp.onkeydown = function(e){ if (e.key === "Enter") loadCompany(inp.value.trim()); };
-        };
 
         Clerk.addListener(function(ev){
           if (ev.organization) {

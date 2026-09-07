@@ -214,8 +214,9 @@ def company_series(conn, company: str, days: int = 180) -> list[dict]:
             WHERE company = %s AND snapshot_date >= %s
             ORDER BY snapshot_date;
         """, (company, date.today() - timedelta(days=days)))
+        from signals import _jsonable
         cols = [d[0] for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        return [{c: _jsonable(v) for c, v in zip(cols, r)} for r in cur.fetchall()]
 
 
 def panel_health(conn, days: int = 30) -> list[dict]:
@@ -228,5 +229,6 @@ def panel_health(conn, days: int = 30) -> list[dict]:
             WHERE snapshot_date >= %s
             ORDER BY snapshot_date DESC;
         """, (date.today() - timedelta(days=days),))
+        from signals import _jsonable
         cols = [d[0] for d in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        return [{c: _jsonable(v) for c, v in zip(cols, r)} for r in cur.fetchall()]

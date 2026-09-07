@@ -36,7 +36,8 @@ stands right now, which needs no history at all and is fully valid today.
 from __future__ import annotations
 
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 from typing import Optional
 
 log = logging.getLogger("job_scraper.signals")
@@ -60,9 +61,25 @@ _POSTED_AT_TS = """
 """
 
 
+def _jsonable(v):
+    """Postgres numerics arrive as Decimal, and json.dumps cannot serialise them.
+
+    Caught by the workspace E2E, not by any unit test: every ROUND()/AVG()/PERCENTILE
+    column in here comes back as Decimal, so /api/intel/company answered 500 for every
+    company — the flagship drill-down, broken for all inputs. Converted once, here, rather
+    than at each of the dozen call sites that would each have to remember.
+    """
+    if isinstance(v, Decimal):
+        # float, not str: these are quantities a client will chart and compare.
+        return float(v)
+    if isinstance(v, (date, datetime)):
+        return v.isoformat()
+    return v
+
+
 def _rows(cur) -> list[dict]:
     cols = [d[0] for d in cur.description]
-    return [dict(zip(cols, r)) for r in cur.fetchall()]
+    return [{c: _jsonable(v) for c, v in zip(cols, r)} for r in cur.fetchall()]
 
 
 # ---------------------------------------------------------------------------
