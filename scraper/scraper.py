@@ -2903,7 +2903,125 @@ class SuccessFactorsScraper:
     Paging is `?startrow=N` on the same search URL, with the page size differing per
     tenant (25 and 50 both observed), so it is measured from the first page rather than
     assumed.
+
+    JSON FIRST, HTML SECOND
+    ----------------------
+    Newer RMK tenants also expose `POST /services/recruiting/v1/jobs` with a body of
+    `{"locale": "en_US"}`, which answers with structured records and a real `totalJobs`.
+    That is strictly better than scraping the rendered list — measured on the two tenants
+    that matter most here, HCLTech returns **12,520** roles and Wipro **5,011**, against
+    the few hundred the HTML path reaches before the page structure defeats it.
+
+    It is tried first and falls back to HTML on anything other than a usable answer,
+    because it is NOT universal: careers.ltm.com, asianpaints and halliburton all answer
+    401 to the same request, with or without the site's own session cookie. Those tenants
+    have it switched off, and for them the rendered list is still the only way in. Trying
+    the endpoint costs one request and upgrades every tenant that has it without touching
+    a single line of targets.json.
     """
+
+    JSON_PATH = "/services/recruiting/v1/jobs"
+
+    # Tenants describe location with different fields — RMK lets each customer pick which
+    # ones to publish — so the city/state/country are each taken from the first key that
+    # is present rather than from one assumed schema.
+    _CITY_KEYS = ("custprimecity", "jobLocationShort", "city", "sfstd_jobLocation_obj")
+    _STATE_KEYS = ("jobLocationState", "state")
+    _COUNTRY_KEYS = ("custCountryRegion", "jobLocationCountry", "country")
+
+    @staticmethod
+    def _first(rec: dict, keys) -> str:
+        for k in keys:
+            v = rec.get(k)
+            if isinstance(v, list):
+                v = ", ".join(str(x) for x in v if x)
+            if isinstance(v, str) and v.strip() and v.strip().lower() != "others":
+                return v.strip()
+        return ""
+
+    @classmethod
+    def _json_location(cls, rec: dict) -> str:
+        parts = [cls._first(rec, cls._CITY_KEYS),
+                 cls._first(rec, cls._STATE_KEYS),
+                 cls._first(rec, cls._COUNTRY_KEYS)]
+        return ", ".join(p for p in parts if p)
+
+    async def _scrape_json(self, target: dict, origin: str) -> list[JobPosting] | None:
+        """The structured path. Returns None to mean "not available here, use HTML"."""
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        page = 0
+        headers = dict(self.HEADERS)
+        headers.update({"Content-Type": "application/json",
+                        "Accept": "application/json, text/plain, */*",
+                        "Origin": origin, "Referer": f"{origin}/search/"})
+
+        while True:
+            try:
+                r = await self.client.post(
+                    origin + self.JSON_PATH,
+                    json={"locale": "en_US", "pageNumber": page},
+                    headers=headers, timeout=REQUEST_TIMEOUT, follow_redirects=True)
+            except Exception as e:
+                if page == 0:
+                    log.debug(f"[successfactors:{target['id']}] json path unavailable: {e}")
+                    return None
+                break
+            if r.status_code != 200:
+                # 401/404 here is the ordinary "this tenant has it switched off" answer,
+                # not a broken target — say so quietly and let HTML handle it.
+                if page == 0:
+                    log.debug(f"[successfactors:{target['id']}] json path HTTP "
+                              f"{r.status_code}, falling back to HTML")
+                    return None
+                break
+            try:
+                payload = r.json()
+            except Exception:
+                return None if page == 0 else None
+            rows = payload.get("jobSearchResult") or []
+            if not rows:
+                break
+
+            unseen = 0
+            for row in rows:
+                rec = row.get("response") or row
+                job_id = str(rec.get("id") or "").strip()
+                title = (rec.get("unifiedStandardTitle") or rec.get("urlTitle")
+                         or rec.get("jobTitle") or "").strip()
+                if not job_id or not title:
+                    continue
+                slug = (rec.get("unifiedUrlTitle") or rec.get("urlTitle")
+                        or title).replace(" ", "-")
+                url = f"{origin}/job/{urllib.parse.quote(slug)}/{job_id}-en_US"
+                if url in seen:
+                    continue
+                seen.add(url)
+                unseen += 1
+                location = self._json_location(rec)
+                if not is_eligible(title, location):
+                    continue
+                posting = JobPosting(target_id=target["id"], company=target["name"],
+                                     title=title, url=url, location=location)
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            # Same rule as the HTML path: a tenant that ignores the page number would
+            # serve page one for ever, so a page with nothing new on it is the end.
+            if unseen == 0:
+                break
+            page += 1
+            if len(seen) >= MAX_JOBS_PER_TARGET:
+                log.info(f"[successfactors:{target['id']}] stopping at "
+                         f"{MAX_JOBS_PER_TARGET} (per-target cap)")
+                break
+            await asyncio.sleep(0.2)
+
+        if not seen:
+            return None          # nothing at all came back; let HTML have a go
+        log.info(f"[successfactors:{target['id']}] json path: {len(jobs)} eligible of "
+                 f"{len(seen)} listed")
+        return jobs
 
     HEADERS = {
         "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -2962,6 +3080,10 @@ class SuccessFactorsScraper:
             return []
         parts = urllib.parse.urlparse(search)
         origin = f"{parts.scheme}://{parts.netloc}"
+
+        structured = await self._scrape_json(target, origin)
+        if structured is not None:
+            return structured
 
         jobs: list[JobPosting] = []
         seen: set[str] = set()
@@ -3024,6 +3146,238 @@ class SuccessFactorsScraper:
                 break
             await asyncio.sleep(0.3)
 
+        return jobs
+
+
+class TcsIbeginScraper:
+    """TCS iBegin — India's single largest graduate and lateral employer.
+
+    TCS was absent from the index for as long as it has existed, and CLAUDE.md recorded
+    the gap as unfixable-without-real-work: `ibegin.tcs.com` and `nextstep.tcs.com` do not
+    resolve, and the marketing page at tcs.com/careers is an AEM shell with a video on it.
+    Both facts are still true. What changed is that TCS moved iBegin to a different
+    domain — **ibegin.tcsapps.com** — and the new one runs a plain JSON API with no
+    authentication at all. 3,607 live roles at the time of writing.
+
+    THE PAYLOAD IS NOT OPTIONAL, AND NOT GUESSABLE. `POST api/v1/jobs/searchJ` answers 200
+    with an empty body to `{}`, and **500** to any subset of its fields — including the
+    obvious ones. Every field below has to be present, `userText` in particular, because
+    the server splits it on commas before doing anything else. The shape was read out of
+    the site's own `JobSearchController.js` rather than guessed; there is no combination
+    of plausible field names that gets there by trial.
+
+    Ten results a page, `pageNumber` as a *string*.
+
+    VERIFIED, THEN THE SITE WENT DOWN. The endpoint above was confirmed live end to end —
+    3,607 roles, ten a page, page 5 returning different ids from page 1 — and then iBegin
+    entered a maintenance window and began answering **404 with an HTML page** on every
+    route, including ones that had just worked. Worth knowing for the next person who
+    reads a 404 here: it is the app being down, not the endpoint being wrong. A real
+    browser gets the same 404 and a page titled "App Maintenance", which is how the
+    difference was established.
+
+    Nothing special is needed to handle that — `target_health` backs a failing target off
+    and never disables it (ADR 018), so this heals itself when TCS comes back.
+
+    It uses the stdlib client on a worker thread like `DarwinboxScraper`, because urllib
+    is the client this was verified against. That is a weaker reason than Darwinbox's
+    (whose WAF genuinely rejects httpx); no fingerprinting has been demonstrated here.
+    """
+
+    URL = "https://ibegin.tcsapps.com/candidate/api/v1/jobs/searchJ"
+    HEADERS = {
+        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://ibegin.tcsapps.com",
+        "Referer": "https://ibegin.tcsapps.com/candidate/",
+    }
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client        # unused; kept so construction matches its peers
+
+    @staticmethod
+    def _post_json(url: str, payload: dict, headers: dict, timeout: int):
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                     headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "replace"))
+
+    @staticmethod
+    def _payload(page: int) -> dict:
+        # Exactly the object the site posts. Dropping a key is a 500, not a default.
+        return {
+            "jobTitle": None, "jobCity": None, "jobFunction": None,
+            "jobExperience": None, "jobSkill": None,
+            "pageNumber": str(page), "userText": "",
+            "jobTitleOrder": False, "jobCityOrder": False, "jobFunctionOrder": False,
+            "jobExperienceOrder": False, "applyByOrder": False,
+            "regular": True, "walkin": True,
+        }
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        page = 1
+        total = None
+
+        while True:
+            try:
+                status, body = await asyncio.to_thread(
+                    self._post_json, self.URL, self._payload(page), self.HEADERS,
+                    REQUEST_TIMEOUT)
+                if status != 200:
+                    log.warning(f"[tcs_ibegin] HTTP {status} on page {page}")
+                    return None if page == 1 else jobs
+                data = (body or {}).get("data") or {}
+            except Exception as e:
+                log.warning(f"[tcs_ibegin] fetch error on page {page}: {e}")
+                return None if page == 1 else jobs
+
+            if total is None:
+                try:
+                    total = int(data.get("totalJobs") or 0)
+                except (TypeError, ValueError):
+                    total = 0
+                log.info(f"[tcs_ibegin] {total} roles advertised")
+
+            rows = data.get("jobs") or []
+            if not rows:
+                break
+
+            unseen = 0
+            for row in rows:
+                job_id = str(row.get("id") or "").strip()
+                title = (row.get("jobTitle") or "").strip()
+                if not job_id or not title:
+                    continue
+                # The listing carries no per-job href; iBegin routes to a job by id, and
+                # that route is a real, specific, linkable page.
+                url = f"https://ibegin.tcsapps.com/candidate/#/jobs/{job_id}"
+                if url in seen:
+                    continue
+                seen.add(url)
+                unseen += 1
+                location = (row.get("location") or "").strip()
+                if not is_eligible(title, location):
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"], company=target["name"],
+                    title=title, url=url, location=location,
+                    job_id=job_id,
+                    # The skills field is the only description-ish text on the listing and
+                    # it is genuinely the posting's stated requirement, not filler.
+                    description=(row.get("skills") or ""),
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            if unseen == 0:
+                break            # a server that ignores pageNumber would loop for ever
+            if total and len(seen) >= total:
+                break
+            page += 1
+            if len(seen) >= MAX_JOBS_PER_TARGET:
+                log.info(f"[tcs_ibegin] stopping at {MAX_JOBS_PER_TARGET} (per-target cap)")
+                break
+            await asyncio.sleep(0.15)
+
+        log.info(f"[tcs_ibegin] {len(jobs)} eligible of {len(seen)} listed")
+        return jobs
+
+
+class InfosysScraper:
+    """Infosys's own career portal — the second of India's two biggest graduate employers.
+
+    Like TCS, recorded in CLAUDE.md as a bespoke portal needing per-site work: the page at
+    career.infosys.com/jobs is an Angular shell that names no ATS and yields zero job
+    links to any HTML pass. It does, however, ship its API base in
+    `assets/environments/environment.json` and its endpoint in its own bundle.
+
+    The endpoint returns **the entire catalogue in one unauthenticated GET** — 1,639 roles
+    — and, unusually for anything here, each record carries the full posting text,
+    experience band, skills and education requirement. That matters beyond Infosys: most
+    of this index's rows arrive title-only and need `backfill_descriptions.py` to learn
+    anything about sponsorship, degree or real YOE. These arrive already knowing.
+
+    `sourceId` selects the hiring entity — 1 and 21 are Infosys Limited (lateral and
+    fresher), 41 is Infosys BPM. Fresher requisitions are the ones this platform's core
+    audience is looking for, so the default asks for both.
+    """
+
+    BASE = "https://intapgateway.infosysapps.com/careersci/search/intapjbsrch/"
+    HEADERS = {
+        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://career.infosys.com",
+        "Referer": "https://career.infosys.com/",
+    }
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        sources = str(target.get("infosys_source_ids") or "1,21")
+        url = f"{self.BASE}getCareerSearchJobs?sourceId={sources}&searchText=ALL"
+        try:
+            r = await self.client.get(url, headers=self.HEADERS,
+                                      timeout=max(REQUEST_TIMEOUT, 90))
+        except Exception as e:
+            log.warning(f"[infosys:{target['id']}] fetch error: {e}")
+            return None
+        if r.status_code != 200:
+            log.warning(f"[infosys:{target['id']}] HTTP {r.status_code}")
+            return None
+        try:
+            rows = r.json()
+        except Exception as e:
+            log.warning(f"[infosys:{target['id']}] unparseable response: {e}")
+            return None
+        if not isinstance(rows, list):
+            rows = rows.get("data") or rows.get("jobs") or []
+
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        for row in rows:
+            ref = (row.get("referenceCode") or "").strip()
+            title = (row.get("postingTitle") or row.get("roleDesignation") or "").strip()
+            if not ref or not title:
+                continue
+            url_j = ("https://career.infosys.com/jobdesc?jobReferenceCode="
+                     f"{urllib.parse.quote(ref)}&sourceid={row.get('sourceId') or ''}")
+            if url_j in seen:
+                continue
+            seen.add(url_j)
+            location = (row.get("location") or row.get("country") or "").strip()
+            if not is_eligible(title, location):
+                continue
+
+            # Everything the posting actually says, concatenated for the tagger. This is
+            # the signal `backfill_descriptions.py` normally has to go and fetch per row.
+            description = "\n".join(
+                str(row.get(k) or "") for k in
+                ("postingDescription", "rolesResponsibilities", "technicalRequirement",
+                 "additionalResponsibility", "skills", "preferredSkills", "genericSkills",
+                 "educationalRequirement")).strip()
+
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title,
+                url=url_j, location=location, job_id=ref,
+                description=description,
+            )
+            # The API states the experience band outright, which is far better than the
+            # seniority proxy a bare title gets.
+            try:
+                if row.get("minExperienceLevel") is not None:
+                    posting.yoe_min = int(row["minExperienceLevel"])
+            except (TypeError, ValueError):
+                pass
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        log.info(f"[infosys:{target['id']}] {len(jobs)} eligible of {len(seen)} listed")
         return jobs
 
 
@@ -4789,6 +5143,8 @@ async def scrape_target(
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
     usajobs_scraper: Optional[UsajobsScraper] = None,
+    tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
+    infosys_scraper: Optional["InfosysScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -4828,6 +5184,8 @@ async def scrape_target(
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
         "usajobs_api": usajobs_scraper,
+        "tcs_ibegin_api": tcs_ibegin_scraper,
+        "infosys_api": infosys_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -5021,6 +5379,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             cohesity = CohesityScraper(client)
             phenom = PhenomPeopleScraper(client)
             successfactors = SuccessFactorsScraper(client)
+            tcs_ibegin = TcsIbeginScraper(client)
+            infosys = InfosysScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             talentbrew = TalentBrewScraper(client)
@@ -5139,7 +5499,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
-                                greyorange_scraper=greyorange, usajobs_scraper=usajobs
+                                greyorange_scraper=greyorange, usajobs_scraper=usajobs,
+                                tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS
                         )
