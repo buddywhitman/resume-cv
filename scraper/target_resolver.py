@@ -439,7 +439,15 @@ async def sync_targets():
     for name in subfolders:
         if name in targets_map:
             target = targets_map[name]
-            current_tracks = set(target.get("track", []))
+            # `track` is a bare string on 8,085 of the ~10,100 targets — every entry
+            # written by discover_targets.py / discover_ats_tenants.py uses "general".
+            # set("general") is {'g','e','n','r','a','l'}, so merging would silently
+            # replace the track with a bag of letters and every track-based lookup for
+            # that employer would miss. It has never fired only because no such id has
+            # yet matched a vault subfolder name; normalising here fixes all of them at
+            # the one place that reads the field, rather than rewriting targets.json.
+            raw_track = target.get("track") or []
+            current_tracks = {raw_track} if isinstance(raw_track, str) else set(raw_track)
             repo_tracks = folder_categories[name]
             # Merge
             if not repo_tracks.issubset(current_tracks):
