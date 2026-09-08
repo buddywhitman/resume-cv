@@ -146,3 +146,29 @@ Alerts push to **ntfy** (`http://localhost:8087/guaq-alerts`), not a log file �
 WARNING nobody reads is not observability, which is the same reason `target_health`
 exists. It only notifies on a *state change*, so a persistent problem doesn't push
 every 30 minutes and train you to ignore it.
+
+### GitHub Actions runner watchdog (`~/runner_watchdog.sh`, every 10 min)
+Source of truth: `scraper/deployment/runner_watchdog.sh` — copy it to
+`/home/buddywhitman/runner_watchdog.sh` and `chmod +x` it. It lived only on the box for a
+while, which meant a host rebuild would have silently lost it.
+
+The runner is **not** a systemd service (the deploy account has no root), so nothing else
+restarts it. Two distinct failure modes, both observed in production:
+
+| failure | symptom | detection |
+|---|---|---|
+| listener process dies | no `Runner.Listener` | `pgrep` |
+| listener alive but stops accepting work | GitHub reports the runner **online and idle** while a queued job sits unclaimed | `_diag` log stops advancing |
+
+The second one is the nastier of the two and is why `pgrep` alone was not enough. Observed
+2026-09-08: the broker long-poll dropped with `BrokerServer System.Net.Sockets.
+SocketException (125): Operation canceled … Back off N seconds`, the listener went quiet,
+and a `deploy` job stayed queued for **40 minutes** with `gh api …/actions/runners`
+cheerfully reporting `status=online busy=false`. Neither `pgrep` nor the GitHub API can see
+this; the only local symptom is that the runner stops writing `_diag`. A restart cleared it
+instantly and the queued job ran within four seconds.
+
+Restarting an idle runner costs ~15s and is harmless, so a false positive is cheap — but a
+restart *during* a job would kill the deploy the watchdog exists to protect, hence the
+`Runner.Worker` guard. This connectivity fault appears to be chronic on this host: the same
+backoff signature reappeared immediately after the next job completed.
