@@ -390,3 +390,39 @@ class TestOccupationalCoverage(unittest.TestCase):
         for t in ["Scrum Master", "Product Owner", "Penetration Tester", "Threat Hunter",
                   "Credit Risk Modeller", "Motion Graphics Artist"]:
             self.assertTrue(self._kept(t), t)
+
+
+class TestDomainParkingPagesAreNotJobs(unittest.TestCase):
+    """A target whose domain lapsed resolves to whoever squatted it, and the Playwright
+    path then scrapes the parking page as a careers page. Found by censusing apply-link
+    hosts across the live index: hugedomains.com was the apply URL for 18 active rows
+    across 2 employers, with titles like "Do you offer payment plans?" and "See more
+    testimonials".
+
+    The decision is made on the HOST, not the title, and that is the point. One of those
+    rows is titled "How do I transfer to another registrar such as GoDaddy?" — which
+    clears the role-noun bar honestly, because **registrar is a real job** (university
+    registrar, medical registrar). Tightening the title rules to catch it would reject
+    genuine registrar postings; a domain marketplace never serves a posting under any
+    title, so the host is the safe place to decide.
+    """
+
+    def test_parking_hosts_are_rejected(self):
+        for url in [
+            "https://www.hugedomains.com/domain_profile.cfm?d=trydan.com",
+            "https://www.hugedomains.com/payment-plan-setup.cfm?d=TryDan.com",
+            "https://afternic.com/forsale/example.com",
+            "https://sedo.com/search/details/?domain=foo.com",
+            "https://dan.com/buy-domain/example.com",
+        ]:
+            self.assertFalse(is_valid_job_url(url), url)
+
+    def test_a_real_employer_whose_domain_merely_contains_the_word_is_kept(self):
+        """The host pattern is end-anchored so it cannot swallow a legitimate employer."""
+        for url in [
+            "https://boards.greenhouse.io/sedona/jobs/4012345",
+            "https://jobs.lever.co/dandb/1234-5678",
+            "https://careers.danaher.com/global/en/job/R123456/Scientist",
+            "https://hugedomains.example.com/careers/job/99",
+        ]:
+            self.assertTrue(is_valid_job_url(url), url)

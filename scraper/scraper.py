@@ -23,6 +23,7 @@ import asyncio
 import base64
 import hashlib
 import html
+import itertools
 import json
 import logging
 import os
@@ -129,10 +130,28 @@ PLAYWRIGHT_CONCURRENCY = int(os.getenv("PLAYWRIGHT_CONCURRENCY", "4"))
 # first pass the ongoing cost is only genuinely new listings.
 FETCH_DESCRIPTIONS = os.getenv("FETCH_DESCRIPTIONS", "true").lower() not in ("0", "false", "no")
 MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_TARGET", "400"))
+# scrape_methods whose targets were acquired in bulk from one vendor, where the per-target
+# description cap is meaningless because the *number of targets* is the large number. Their
+# descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
+BULK_VENDOR_METHODS = {"jazzhr_api"}
 DESCRIPTION_FETCH_CONCURRENCY = int(os.getenv("DESCRIPTION_FETCH_CONCURRENCY", "6"))
 DESCRIPTION_FETCH_TIMEOUT = float(os.getenv("DESCRIPTION_FETCH_TIMEOUT", "12"))
 # Courtesy delay between pages of a paginated ATS API.
 WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
+# JazzHR is the first vendor where one ATS backs thousands of separate targets (its own
+# published directory lists 7,600 tenants), so politeness has to be enforced per *vendor*
+# across targets rather than per target. See JazzHRScraper._vendor_gate.
+#
+# It defaults to SCRAPE_CONCURRENCY rather than something smaller, and that is deliberate:
+# the per-target task acquires the GLOBAL semaphore first and the vendor gate second, so a
+# gate narrower than the global limit does not slow the vendor down — it parks the
+# difference *holding global slots*, starving every other target behind it. With ~70% of
+# the catalogue on this one vendor that would throttle the entire run to gate width. The
+# real rate limiter here is JAZZHR_DELAY (held across the gate), which puts the sustained
+# vendor rate at roughly SCRAPE_CONCURRENCY / (request + delay) ≈ 9 req/s. The gate stays
+# as the ceiling that bites if someone raises SCRAPE_CONCURRENCY sharply.
+JAZZHR_CONCURRENCY = int(os.getenv("JAZZHR_CONCURRENCY", str(SCRAPE_CONCURRENCY)))
+JAZZHR_DELAY = float(os.getenv("JAZZHR_DELAY", "0.3"))
 # How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
 # so a 1,200-role tenant is 60 requests — sequentially that exceeds the per-target budget
 # on its own. Pages are independent offsets, so they parallelise; the bound stops a single
@@ -344,6 +363,19 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     new listings rather than to catalogue size.
     """
     if not FETCH_DESCRIPTIONS:
+        return 0
+    # Bulk-acquired vendors are excluded from the *ingest-time* fetch and handed to
+    # `backfill_descriptions.py` instead. This is not a downgrade — it is the same
+    # treatment Workday (43% of the index) already gets, and the reason is arithmetic:
+    # `discover_ats_tenants.py` added 7,073 JazzHR boards holding ~110,000 postings, all
+    # of them new to Postgres at once. The per-target cap (400) never binds at ~15 roles
+    # per employer, so the first run would fire ~110k description requests at a single
+    # vendor, up to DESCRIPTION_FETCH_CONCURRENCY x SCRAPE_CONCURRENCY = 72 at a time. That
+    # is both abusive to the vendor and self-defeating: the wait would push targets past
+    # TARGET_TIMEOUT_SECONDS and record healthy employers as timeouts. The standalone
+    # script is resumable, chunked and rate-controllable, which is what a one-time
+    # six-figure backfill actually needs — see CLAUDE.md.
+    if target.get("scrape_method") in BULK_VENDOR_METHODS:
         return 0
     todo = [j for j in jobs
             if not (j.description or "").strip()
@@ -662,6 +694,31 @@ def _has_job_identifier(query: str) -> bool:
     return False
 
 
+def interleave_by_method(targets: list[dict]) -> list[dict]:
+    """Round-robin targets across `scrape_method` so no vendor is ever contiguous.
+
+    Entries land in targets.json in discovery order, so a bulk acquisition appends
+    thousands of same-vendor targets in one block — `discover_ats_tenants.py` added 7,073
+    JazzHR boards at once, ~70% of the catalogue, consecutively. Every concurrency slot
+    would then hold the same vendor for that whole stretch, which is exactly the clustering
+    measured to cause timeouts (see the comment beside the scrape loop: ABB, Accenture, BNY
+    and Blizzard all completed interleaved and all timed out clustered).
+
+    Deterministic, no RNG — dict insertion order and stable per-method order mean two runs
+    schedule identically, so a failure stays reproducible. Every input target appears
+    exactly once.
+    """
+    by_method: dict[str, list] = {}
+    for t in targets:
+        by_method.setdefault(t.get("scrape_method", "?"), []).append(t)
+    if len(by_method) < 2:
+        return list(targets)
+    out: list[dict] = []
+    for row in itertools.zip_longest(*by_method.values()):
+        out.extend(t for t in row if t is not None)
+    return out
+
+
 def is_valid_job_url(url: Optional[str]) -> bool:
     """True only for a real, specific job link. Rejects empty/missing urls, JS-handler
     placeholder anchors (e.g. "javascript:;", "#") some playwright_html targets capture
@@ -680,6 +737,18 @@ def is_valid_job_url(url: Optional[str]) -> bool:
     if not url or not url.strip().lower().startswith(("http://", "https://")):
         return False
     parts = urllib.parse.urlparse(url)
+    # A target whose domain lapsed now resolves to whoever squatted it, and the Playwright
+    # path scrapes the parking page as if it were a careers page. Found on the live index
+    # via the apply-host census: `hugedomains.com` was the apply link for 18 active rows
+    # across 2 employers (trydan, waters-corporation), titled "Do you offer payment plans?",
+    # "See more testimonials", "How do I transfer to another registrar such as GoDaddy?".
+    # That last one is why this belongs on the URL and not on the title: **registrar is a
+    # real job** (university registrar, medical registrar), so it clears `_ROLE_NOUN_RE`
+    # legitimately, and tightening the role-noun bar to catch it would reject genuine
+    # registrar postings. A domain-parking host, by contrast, never serves a job posting
+    # under any title, which makes the host the safe place to decide.
+    if _PARKED_DOMAIN_HOST_RE.search(parts.netloc or ""):
+        return False
     # Whole sections of a corporate site that never contain a posting. A generic careers
     # page links to these alongside its job list, so a playwright_html scrape picks them
     # up as rows: measured on the live index, 367 rows were press releases ("Geopolitics
@@ -691,6 +760,15 @@ def is_valid_job_url(url: Optional[str]) -> bool:
     if _has_job_identifier(parts.query):
         return True
     return not _GENERIC_LANDING_PATH_RE.match(parts.path or "")
+
+
+# Domain marketplaces / parking pages. Matched against the HOST, anchored to the end so a
+# real employer whose own domain merely contains one of these strings cannot be caught.
+# Kept to hosts whose entire business is selling domains — nothing here ever publishes a
+# job, so this cannot cost a real posting.
+_PARKED_DOMAIN_HOST_RE = re.compile(
+    r"(?:^|\.)(?:hugedomains|afternic|sedo|dan|buydomains|domainmarket|undeveloped|"
+    r"namebright|bodis|parkingcrew|sav|squadhelp|brandbucket)\.com$", re.I)
 
 
 # Matched against the URL *path* only. Each segment is anchored so "/contact" is rejected
@@ -3473,6 +3551,143 @@ class WorkableScraper:
         return jobs
 
 
+class JazzHRScraper:
+    """
+    JazzHR boards, served at https://<tenant>.applytojob.com/apply/.
+
+    JazzHR has no public JSON API (probed: /apply/feed and /apply/rss are 410, /jobs.json
+    404s), but its board page carries everything ingest needs in ONE request per employer:
+    each role's URL, title and location in a `list-group-item`, plus the employer's real
+    name in an `Organization` JSON-LD block. That last part matters more than it looks —
+    the tenant subdomain is a slug (`easeinc`, `160drivingacademy`), and a feed row reading
+    "easeinc" instead of "Ease Inc" is the same class of defect as fabricated metadata.
+    Descriptions are deliberately NOT fetched here: that is one request per posting rather
+    than per employer, and `backfill_descriptions.py` already covers exactly this case for
+    Workday, which is 43% of the index and has the identical list-endpoint limitation.
+
+    A tenant whose subscription has lapsed keeps serving a page titled "JazzHR - Inactive
+    Career Page" with zero roles. That reads as a healthy-but-empty board to anything that
+    only counts rows, so it is detected explicitly and warned about — `ScrapeWarningCapture`
+    then records the run as `error` rather than `empty`, which is the distinction
+    `target_health` exists to draw (an employer with no openings this week must not look
+    the same as a board that is gone).
+    """
+
+    # Rows are found by SPLITTING on the row-start marker rather than matching a start..end
+    # pair. A row's location sits in a nested <ul><li>…</li></ul>, so an end-anchored
+    # pattern has to stop at an inner </li> — and on a row whose location list is empty it
+    # would run into the *next* row instead, silently merging two postings into one and
+    # dropping the other. Splitting cannot do that: a chunk ends where the next row begins.
+    _ROW_SPLIT_RE = re.compile(r"<li\s+class=[\"']list-group-item[\"']", re.I)
+    # `https?`, not `https`. Measured: easeinc's board emits href="http://…" while
+    # 10Pearls' and Brennan Center's emit https, and an https-only pattern returned zero
+    # roles for a board that visibly had one. The URL is normalised to https before it
+    # becomes a fingerprint, since dedup is sha1(url) (ADR 020) and the same posting
+    # reachable under both schemes would otherwise store as two rows.
+    _HREF_RE = re.compile(
+        r"<a\s+href=[\"']https?://([a-z0-9-]+\.applytojob\.com/apply/[^\"'#?]+)[\"']\s*>\s*(.*?)\s*</a>",
+        re.S | re.I)
+    _LOC_RE = re.compile(r"fa-map-marker[\"'][^>]*>\s*</i>\s*([^<]+)", re.I)
+    _ORG_RE = re.compile(
+        r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
+    _INACTIVE_RE = re.compile(r"Inactive\s+Career\s+Page", re.I)
+
+    # Every other scraper here throttles *within* one target (page N to page N+1), because
+    # one target is one host. JazzHR inverts that: one request per target, but thousands of
+    # targets all resolving to the same vendor. `SCRAPE_CONCURRENCY` is explicitly not a
+    # rate limit (ADR 014 — it bounds sockets and Chromium pages across *different* hosts),
+    # so at 12-wide this vendor alone would see ~23 sustained requests/second. This gate is
+    # per-vendor and shared by every target in a run, which is the only place the limit can
+    # live. Created lazily so importing this module never touches an event loop.
+    _gate: Optional[asyncio.Semaphore] = None
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @classmethod
+    def _vendor_gate(cls) -> asyncio.Semaphore:
+        if cls._gate is None:
+            cls._gate = asyncio.Semaphore(JAZZHR_CONCURRENCY)
+        return cls._gate
+
+    def _org_name(self, html: str) -> str:
+        """The employer's own stated name, from its board's Organization JSON-LD."""
+        for block in self._ORG_RE.findall(html):
+            try:
+                data = json.loads(block.strip())
+            except Exception:
+                continue
+            if isinstance(data, list):
+                data = data[0] if data else {}
+            if isinstance(data, dict) and str(data.get("@type")) == "Organization":
+                name = (data.get("name") or "").strip()
+                if name:
+                    return name
+        return ""
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        url = target.get("scrape_url") or target.get("careers_url") or ""
+        if not url:
+            return []
+        if not url.rstrip("/").endswith("/apply"):
+            url = url.rstrip("/") + "/apply/"
+
+        async with self._vendor_gate():
+            r = await self.client.get(url, timeout=25, follow_redirects=True)
+            await asyncio.sleep(JAZZHR_DELAY)
+        if r.status_code != 200:
+            log.warning(f"[jazzhr:{target['id']}] board returned {r.status_code} for {url}")
+            return None
+
+        html = r.text
+        if self._INACTIVE_RE.search(html):
+            log.warning(f"[jazzhr:{target['id']}] board is an inactive career page — "
+                        f"the tenant exists but no longer publishes roles")
+            return []
+
+        company = self._org_name(html) or target.get("name") or target["id"]
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+
+        for block in self._ROW_SPLIT_RE.split(html)[1:]:
+            m = self._HREF_RE.search(block)
+            if not m:
+                continue
+            job_url = "https://" + m.group(1)
+            # The anchor text is the title, but it is wrapped across lines and padded.
+            title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(2))).strip()
+            if not title or job_url in seen:
+                continue
+            seen.add(job_url)
+
+            loc_m = self._LOC_RE.search(block)
+            location = re.sub(r"\s+", " ", loc_m.group(1)).strip() if loc_m else ""
+
+            if not is_eligible(title, location, ""):
+                continue
+
+            # posted_at is left unset because the board page states no posting date.
+            # NB that does NOT currently mean the row carries no date: `__post_init__`
+            # runs it through `parse_posted_date`, which returns *today* for None — so
+            # every dateless source here (this one, Playwright, several others) stores a
+            # scrape-clock value in an employer-clock column. That is a pre-existing,
+            # platform-wide default, not something this scraper introduces, and fixing it
+            # means changing `parse_posted_date` for all ~30 sources at once. Flagged
+            # rather than silently worked around in one scraper.
+            posting = JobPosting(
+                target_id=target["id"],
+                company=company,
+                title=title,
+                url=job_url,
+                location=location,
+                job_id=job_url.rstrip("/").split("/")[-2] if "/apply/" in job_url else "",
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
 class UsajobsScraper:
     """
     USAJOBS Search API (data.usajobs.gov) -- the real, official public API for the
@@ -5145,6 +5360,7 @@ async def scrape_target(
     usajobs_scraper: Optional[UsajobsScraper] = None,
     tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
     infosys_scraper: Optional["InfosysScraper"] = None,
+    jazzhr_scraper: Optional["JazzHRScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -5195,6 +5411,7 @@ async def scrape_target(
         "usajobs_api": usajobs_scraper,
         "tcs_ibegin_api": tcs_ibegin_scraper,
         "infosys_api": infosys_scraper,
+        "jazzhr_api": jazzhr_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -5390,6 +5607,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             successfactors = SuccessFactorsScraper(client)
             tcs_ibegin = TcsIbeginScraper(client)
             infosys = InfosysScraper(client)
+            jazzhr = JazzHRScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             talentbrew = TalentBrewScraper(client)
@@ -5436,6 +5654,22 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     log.info(f"Backing off {len(deferred)} repeatedly-failing targets this run "
                              f"(they are retried on a schedule, never disabled)")
                 pending = kept
+
+            # Round-robin the run across scrape methods so no one vendor is ever contiguous.
+            # This is the same principle as the paragraph below, applied to the ordering of
+            # targets.json itself rather than to a deliberate sort: entries land in the file
+            # in the order they were discovered, so a bulk acquisition appends thousands of
+            # same-vendor targets in one block. `discover_ats_tenants.py` added 7,073 JazzHR
+            # boards at once, which is ~70% of the catalogue sitting consecutively — every
+            # concurrency slot would hold the same vendor for that whole stretch, which is
+            # precisely the clustering measured below to cause timeouts. Deterministic (no
+            # RNG): a stable interleave, so two runs schedule identically and a failure
+            # stays reproducible.
+            if len(pending) > SCRAPE_CONCURRENCY:
+                before = len({t.get("scrape_method", "?") for t in pending})
+                pending = interleave_by_method(pending)
+                log.info(f"Interleaved {len(pending)} targets across {before} scrape "
+                         f"methods so no vendor runs contiguously")
 
             # Do NOT sort API targets ahead of browser targets. It looks obviously right —
             # stop the cheap, productive targets competing with Chromium for CPU — and
@@ -5509,7 +5743,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs,
-                                tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys
+                                tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
+                                jazzhr_scraper=jazzhr
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS
                         )

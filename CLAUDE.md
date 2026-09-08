@@ -120,8 +120,21 @@ missing a role someone qualifies for, and showing a role they don't. A bigger nu
 metadata, a mis-resolved employer, or a stale posting counted as fresh are all worse than
 not having the row at all, because they cost the user's trust rather than their time.
 
-**How this actually gets bigger over time — three real, running mechanisms, not one:**
-1. **More employers**: `discover_targets.py` reads ATS URLs out of postings already
+**How this actually gets bigger over time — four real, running mechanisms, not one:**
+0. **More employers, without a seed** (`discover_ats_tenants.py`): an ATS vendor publishes
+   a directory of *all* its tenants so Google can index its customers' jobs, and that
+   directory is a complete employer list we can read directly. This exists because
+   mechanism 1 below is **seed-bound** — it can only reach an employer whose board is
+   already linked from a posting we ingested, so an entire vendor none of our sources link
+   to is invisible to it for ever. Measured: `applytojob.com` (JazzHR) appeared in **0** of
+   386,014 live rows while JazzHR's own directory listed **7,600 tenants and ~115,000 open
+   roles**. Being listed is not sufficient — every candidate is fetched, must not be a
+   lapsed tenant, and must return real roles before an entry is written (91% did on the
+   first measured batch; 34 lapsed tenants were correctly refused). Note this is still not
+   web crawling: it reads one file the vendor publishes for exactly this purpose, then
+   verifies each board independently.
+1. **More employers, from what we already have**: `discover_targets.py` reads ATS URLs out
+   of postings already
    ingested (every scrape that finds a new board is a lead for the next one),
    `repair_targets.py` re-detects an employer that migrated ATS, and `verify_targets.py`
    removes only what's provably gone. None of these guess — every addition is verified to
@@ -371,6 +384,64 @@ platform's own scope, to be closed the same way the tech-side gaps already have 
   verified to answer its API *and* return roles before being written; that check is the whole difference
   between this and the generators that invented `targets.json`. Self-improving: more scrapes -> more ATS URLs
   -> more boards. Run it after a prune, not on the 8-hour cron (it makes a network call per candidate).
+- **`discover_ats_tenants.py` enumerates a vendor's tenants from the vendor's own published
+  directory**, which is the only discovery mechanism here that needs no seed. `VENDOR_DIRECTORIES`
+  is the registry; a vendor goes in it only after its directory has been fetched and its
+  tenant regex checked against the real bytes, or we'd be reintroducing ADR 015 one level up.
+  Three things it has already had to learn:
+  - **Certificate Transparency does not work for this. Do not retry it.** The idea is sound
+    on paper — every ATS-hosted board has a TLS cert, so crt.sh should enumerate the tenant
+    universe — and it fails on both ATS shapes. Subdomain-per-tenant vendors (Workday,
+    iCIMS, Phenom) serve tenants off a **wildcard** cert, so `%.myworkdayjobs.com` returned
+    124 names of which *every one* was infrastructure (`dr`, `cp2-wd10`, `aade-wd106`) and
+    not one was an employer. Path-per-tenant vendors (Greenhouse, Lever, Ashby,
+    SmartRecruiters, Workable — `jobs.lever.co/<slug>`) have no tenant hostname for CT to
+    have logged at all. crt.sh also 502s on the second heavy query, so a run that looks
+    partially successful is mostly rate limiting.
+  - **The directory inverts the identity trap, so use it that way.** The six recorded
+    mis-resolutions here (us-bancorp, galaxy_eye, fi-money, knight-swift, greenhouse `tcs`,
+    lever `oliverwyman`) all come from starting with a company name and guessing its slug. A
+    directory starts from the other end: slug `foo` demonstrably exists, so ask *its own
+    board* who it belongs to. Every target written carries the name from the board's
+    `Organization` JSON-LD — `1647` is "Engineer Up", `easeinc` is "Ease Inc" — never the
+    slug and never our inference. Where the board states no name, the slug is used as-is
+    rather than prettified into a guess.
+  - **Verify on posting links, not on layout markup.** The first liveness probe keyed on
+    JazzHR's row CSS class, which JazzHR inlines into *every* board's stylesheet whether or
+    not it has roles — that would have promoted empty boards. Counting links that match the
+    posting URL shape answers the actual question and survives a redesign.
+- **`jazzhr_api` reads a board in one request per employer, and is the first vendor where
+  one ATS backs thousands of separate targets.** Two things follow from that and both are
+  load-bearing:
+  - **Politeness has to be per-vendor, across targets.** Every other scraper here throttles
+    *within* one target (page N to page N+1) because one target is one host. `SCRAPE_CONCURRENCY`
+    is explicitly not a rate limit (ADR 014 — it bounds sockets and Chromium pages across
+    *different* hosts), so 7,600 same-vendor targets at 12-wide is ~23 sustained req/s at one
+    vendor. `JazzHRScraper._vendor_gate()` is a module-level semaphore (`JAZZHR_CONCURRENCY`,
+    `JAZZHR_DELAY`) shared by every target in a run — the only place that limit can live.
+  - **Match `https?`, not `https`.** Boards differ in scheme: `easeinc` emits `http://` hrefs
+    where `10pearls` emits `https://`. An https-only pattern returned **zero roles for a board
+    that visibly had one**, with no error and a clean `empty` health status — across 7,600
+    tenants, an unknown but certainly non-zero slice of a whole vendor missing silently. The
+    URL is normalised to https before fingerprinting, since dedup is sha1(url) (ADR 020) and
+    the same posting under two schemes would otherwise store twice.
+  - Rows are found by **splitting on the row-start marker**, not by matching a start..end
+    pair: a row's location lives in a nested `<ul><li>…</li></ul>`, so an end-anchored pattern
+    stops at that inner `</li>` and a row with an *empty* location list runs on into the next
+    row, merging two postings and dropping one.
+  - A lapsed tenant serves a 200 page titled "Inactive Career Page" with no roles. That reads
+    as a healthy-but-empty board to anything counting rows, so it is detected explicitly and
+    warned about — `ScrapeWarningCapture` then records `error`, not `empty`, which is exactly
+    the distinction `target_health` exists to draw.
+- **`discover_ats_tenants.py --vendor-gaps` censuses apply-link hosts across the live index**
+  and names the ATS vendors we have no integration for, counted in *distinct employers*
+  rather than postings (a 5,000-role tenant is not market share; 200 employers with 5 roles
+  each is). This is what stops discovery being a one-off import: `discover_targets.py` can
+  only ever verify vendors it already knows, so a vendor with no reader is invisible to it
+  however many employers sit on it. First run surfaced `brassring.com` (IBM/Kenexa — 2,164
+  jobs, 3 employers, no scraper) and the parked-domain rows below. It also showed the
+  catalogue is heavily concentrated: Workday alone is 601 employers and 251,782 jobs, ~65%
+  of the index.
 - Older dedup note: fingerprint on the `jobs` table; a target's postings not seen in the latest scan get
   `is_active = FALSE` via `last_seen_at` tracking rather than being deleted.
 - `job_board_aggregator.py` pulls in non-ATS sources: RSS boards (WeWorkRemotely, RemoteOK) and Reddit JSON APIs,
@@ -1118,6 +1189,17 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
   title naming no level resolves to `mid`, which is why India held 15,429 mid roles and
   125 new-grad ones. `backfill_descriptions.py` is the fix and gains a real YOE on ~93% of
   rows it fetches, an education requirement on ~25% and a visa signal on ~8%.
+- **A lapsed domain gets squatted, and the parking page scrapes as a careers page.** Found
+  by censusing apply-link hosts (`discover_ats_tenants.py --vendor-gaps`): `hugedomains.com`
+  was the apply URL for 18 *active* rows across 2 employers (`trydan`, `waters-corporation`),
+  titled "Do you offer payment plans?", "See more testimonials", "See domain". The fix is on
+  the **host** (`_PARKED_DOMAIN_HOST_RE` in `is_valid_job_url`), and that placement is the
+  interesting part: one of those rows is "How do I transfer to another registrar such as
+  GoDaddy?", which clears `_ROLE_NOUN_RE` *honestly*, because **registrar is a real job**
+  (university registrar, medical registrar). Tightening the title rules to catch it would
+  reject genuine registrar postings; a domain marketplace never serves a posting under any
+  title, so the host is the only safe place to decide. The pattern is end-anchored on the
+  host so a real employer whose domain merely contains one of those strings is unaffected.
 - **`target_health` rows outlive their targets.** `prune_dead_targets.py` removes an entry
   from `targets.json` and nothing removed its health row, so the table held 5,482 rows for
   2,352 configured targets and every ghost counted as a broken source — the report said 59%
