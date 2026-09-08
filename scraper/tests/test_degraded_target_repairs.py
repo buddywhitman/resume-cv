@@ -175,5 +175,39 @@ class TestTheRejectedGreenhouseSlugStaysRejected(unittest.TestCase):
         self.assertEqual(TARGETS["tcs"]["scrape_method"], "tcs_ibegin_api")
 
 
+class TestOliverWymanWasAMisResolvedSlug(unittest.TestCase):
+    """Surfaced by the `reverted` outcome flag doing exactly its job: a repair scored
+    52 -> 2 roles, and the board turned out not to be Oliver Wyman at all.
+
+    The Lever slug `oliverwyman` serves two San Francisco postings — "Account Executive"
+    and "Software Engineer" — whose descriptions are generic startup boilerplate ("help
+    us build out our core product"). That is not the shape of a 6,000-person management
+    consultancy. Same shared-ATS-slug mis-resolution as greenhouse `tcs` = Thornbury
+    Community Services, and the sixth recorded instance of it.
+
+    Three separate target ids all pointed at that same wrong slug.
+    """
+
+    def test_all_three_duplicate_ids_are_retired(self):
+        for tid in ("oliver-wyman", "oliverwyman", "oliverwyman-lever"):
+            self.assertIn(tid, TARGETS, tid)
+            self.assertTrue(TARGETS[tid].get("unresolvable"), tid)
+            self.assertIn("Thornbury", TARGETS[tid].get("unresolvable_reason", ""),
+                          f"{tid} should name the trap it belongs to")
+
+    def test_the_parent_group_covers_them_instead(self):
+        """Oliver Wyman's real roles come through Marsh McLennan's Phenom board, which
+        is why retiring the three ids costs no coverage. Verified live: 1,927 eligible
+        roles through the real scraper, against nothing before."""
+        m = TARGETS["marsh-mclennan"]
+        self.assertEqual(m["scrape_method"], "phenom_api")
+        self.assertEqual(m.get("ref_num"), "MAMCGLOBAL")
+        self.assertIn("/widgets", m["scrape_url"])
+
+    def test_marsh_mclennan_is_not_left_on_a_marketing_page(self):
+        self.assertNotEqual(TARGETS["marsh-mclennan"]["scrape_url"],
+                            "https://www.marshmclennan.com/careers")
+
+
 if __name__ == "__main__":
     unittest.main()

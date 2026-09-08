@@ -15900,11 +15900,12 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.marshmclennan.com/careers",
-    "scrape_url": "https://www.marshmclennan.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "us"
+    "ats": "phenom",
+    "careers_url": "https://careers.marsh.com/global/en",
+    "scrape_url": "https://careers.marsh.com/widgets",
+    "scrape_method": "phenom_api",
+    "market": "us",
+    "ref_num": "MAMCGLOBAL"
   },
   {
     "id": "maruti-suzuki",
@@ -18732,7 +18733,9 @@
     "careers_url": "https://www.oliverwyman.com/careers.html",
     "scrape_url": "https://api.lever.co/v0/postings/oliverwyman?mode=json",
     "scrape_method": "lever_api",
-    "repaired_from": "playwright_html"
+    "repaired_from": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "The Lever slug `oliverwyman` is not Oliver Wyman: it serves two San Francisco postings ('Account Executive', 'Software Engineer') whose descriptions are generic startup boilerplate ('help us build out our core product'), which is not the shape of a 6,000-person management consultancy. Same shared-ATS-slug mis-resolution as greenhouse `tcs` = Thornbury Community Services. Oliver Wyman's real roles come through its parent group's Phenom board, already configured as `marsh-mclennan`, so this id would only duplicate it."
   },
   {
     "id": "oliverwyman",
@@ -18745,7 +18748,9 @@
     "careers_url": "https://www.oliverwyman.com/careers",
     "scrape_url": "https://api.lever.co/v0/postings/oliverwyman?mode=json",
     "scrape_method": "lever_api",
-    "repaired_from": "playwright_html"
+    "repaired_from": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "The Lever slug `oliverwyman` is not Oliver Wyman: it serves two San Francisco postings ('Account Executive', 'Software Engineer') whose descriptions are generic startup boilerplate ('help us build out our core product'), which is not the shape of a 6,000-person management consultancy. Same shared-ATS-slug mis-resolution as greenhouse `tcs` = Thornbury Community Services. Oliver Wyman's real roles come through its parent group's Phenom board, already configured as `marsh-mclennan`, so this id would only duplicate it."
   },
   {
     "id": "omnicom",
@@ -34647,7 +34652,9 @@
     "careers_url": "https://api.lever.co/v0/postings/oliverwyman?mode=json",
     "tier": 3,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "unresolvable": true,
+    "unresolvable_reason": "The Lever slug `oliverwyman` is not Oliver Wyman: it serves two San Francisco postings ('Account Executive', 'Software Engineer') whose descriptions are generic startup boilerplate ('help us build out our core product'), which is not the shape of a 6,000-person management consultancy. Same shared-ATS-slug mis-resolution as greenhouse `tcs` = Thornbury Community Services. Oliver Wyman's real roles come through its parent group's Phenom board, already configured as `marsh-mclennan`, so this id would only duplicate it."
   },
   {
     "id": "juvare-greenhouse",
