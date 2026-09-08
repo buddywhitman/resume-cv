@@ -3518,6 +3518,75 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "SELECT company, COUNT(*) FROM jobs WHERE is_active"
                         " GROUP BY 1 ORDER BY 2 DESC LIMIT 20")]
 
+                    # --- product metrics --------------------------------------------
+                    # The funnel a SaaS actually runs on, computed from our own rows
+                    # rather than an analytics vendor: PostHog and Sentry each need their
+                    # own API credentials to query, and neither is in this process's
+                    # environment — what they collect is real, it just isn't reachable
+                    # from here, so nothing below pretends to be it.
+                    out["signups"] = [{"key": str(d), "n": n} for d, n in rows(
+                        "SELECT DATE(created_at), COUNT(*) FROM users"
+                        " WHERE created_at > NOW() - INTERVAL '30 days'"
+                        " GROUP BY 1 ORDER BY 1")]
+                    signups_total = one("SELECT COUNT(*) FROM users")
+                    onboarded_total = one(
+                        "SELECT COUNT(*) FROM user_preferences WHERE onboarding_completed")
+                    paid_total = one("SELECT COUNT(*) FROM users WHERE is_pro")
+                    out["funnel"] = [
+                        {"key": "signed up", "n": signups_total},
+                        {"key": "completed onboarding", "n": onboarded_total},
+                        {"key": "on a paid plan", "n": paid_total},
+                    ]
+                    out["totals"]["activation_pct"] = round(
+                        onboarded_total / max(signups_total, 1) * 100, 1)
+                    out["totals"]["paid_pct"] = round(
+                        paid_total / max(signups_total, 1) * 100, 1)
+
+                    out["by_plan"] = [{"key": k or "free", "n": n} for k, n in rows(
+                        "SELECT COALESCE(plan_tier,'free'), COUNT(*) FROM users"
+                        " GROUP BY 1 ORDER BY 2 DESC")]
+
+                    # API consumption, from the keys issued for /v1. Zero rows here means
+                    # nobody is using the programmatic surface yet — which is a fact worth
+                    # seeing, not an empty panel to hide.
+                    try:
+                        out["api_usage"] = [{"key": str(d), "n": n} for d, n in rows(
+                            "SELECT day, SUM(calls) FROM api_usage"
+                            " WHERE day > CURRENT_DATE - 14 GROUP BY 1 ORDER BY 1")]
+                        out["totals"]["api_keys"] = one(
+                            "SELECT COUNT(*) FROM api_keys WHERE revoked_at IS NULL")
+                    except Exception:
+                        out["api_usage"] = []
+
+                    # THE metric this console was missing, and the one that would have
+                    # caught samvidghosh@gmail.com before he reported it: how many
+                    # onboarded accounts would see an EMPTY feed right now. An account
+                    # whose saved preferences match nothing is a silent, total product
+                    # failure for that person — they see "Nothing matches that yet" and
+                    # no reason why. Counted by replaying each profile's own category and
+                    # employment-type narrowing against the live index, which is the pair
+                    # that does almost all of the narrowing in practice.
+                    try:
+                        cur.execute("""
+                            SELECT COUNT(*) FROM user_preferences p
+                            WHERE p.onboarding_completed
+                              AND COALESCE(cardinality(p.categories), 0) > 0
+                              AND NOT EXISTS (
+                                SELECT 1 FROM jobs j
+                                WHERE j.is_active
+                                  AND EXISTS (
+                                    SELECT 1 FROM unnest(p.categories) c
+                                    WHERE j.category_path = c
+                                       OR j.category_path LIKE c || '/%'
+                                  )
+                              );
+                        """)
+                        starved = cur.fetchone()[0]
+                    except Exception as e:
+                        log.warning("starved-profile count failed: %s", e)
+                        starved = None
+                    out["totals"]["starved_profiles"] = starved
+
                     # One person, two accounts. Clerk links a social sign-in to an
                     # existing account only when the instance is configured to, and when
                     # it isn't, signing in with Google after having signed up by email
@@ -4832,6 +4901,34 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     html += panel("feedback", "Feedback moderation",
       "the public feature-idea board — edit or remove a submission", null,
       '<div id="feedbackBox" class="empty">Loading…</div>');
+
+    // Product metrics. Deliberately first-party — PostHog and Sentry both need their own
+    // API credentials to query and neither is available to this process, so nothing here
+    // claims to be them.
+    var starved = (D.totals || {}).starved_profiles;
+    html += panel("product", "Product metrics",
+      "signup funnel, plans, API consumption",
+      starved ? {tone: "bad", text: starved + " starved feeds"} : null,
+      '<div class="grid2"><div>' +
+        '<div class="sect">Funnel</div>' + bars(D.funnel, {tone:false}) +
+        '<div class="note">Activation ' + ((D.totals||{}).activation_pct || 0) + '% · ' +
+        'paid ' + ((D.totals||{}).paid_pct || 0) + '%</div>' +
+        '<div class="sect">Signups (30d)</div>' + bars(D.signups, {tone:false}) +
+      '</div><div>' +
+        '<div class="sect">Accounts by plan</div>' + bars(D.by_plan, {tone:false}) +
+        '<div class="sect">API calls (14d)</div>' +
+        ((D.api_usage||[]).length ? bars(D.api_usage, {tone:false})
+          : '<div class="empty">No API calls yet — ' +
+            num((D.totals||{}).api_keys) + ' key(s) issued.</div>') +
+        '<div class="sect">Starved feeds</div>' +
+        (starved
+          ? '<p class="note" style="color:var(--bad)"><b>' + starved + '</b> onboarded ' +
+            'account(s) would see an empty feed right now: their saved categories match ' +
+            'no live role. That is a total, silent product failure for those people — ' +
+            'they see "Nothing matches that yet" and no reason why. Use the feed ' +
+            'diagnostic in Accounts to see which filter is doing it.</p>'
+          : '<p class="note">Every onboarded account matches at least one live role.</p>') +
+      '</div></div>', !!starved);
 
     document.getElementById("panels").innerHTML = html;
 

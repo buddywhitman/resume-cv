@@ -4139,7 +4139,41 @@ window.addEventListener('load', async function(){
       if (window.__internal_ClerkUICtor) {
         loadOpts.ui = { ClerkUI: window.__internal_ClerkUICtor };
       }
-      await Clerk.load(loadOpts);
+      // `Clerk.load()` can hang instead of rejecting. Diagnosed from a real production
+      // session (samvidghosh@gmail.com, 07 Sep): the page reloaded every ~30s for four
+      // minutes and issued NOT ONE api call in that time — no /api/user/profile, no
+      // /api/jobs — ending in a `__clerk_handshake` navigation that cleared and re-set
+      // the session cookie. A hung load resolves nothing and rejects nothing, so the
+      // `catch` below never fires, no view is ever shown, and the feed sits at zero rows
+      // with no error anywhere. Reported, accurately, as "the feed shows zero jobs".
+      //
+      // Racing it against a timeout converts an indefinite hang into the degraded path
+      // this file already has for a blocked/absent Clerk script: show the app, fetch the
+      // feed, let the user see something. A signed-in session that resolves later still
+      // arrives — `Clerk.addListener` below re-renders when it does.
+      var CLERK_LOAD_TIMEOUT_MS = 8000;
+      var _clerkTimedOut = false;
+      await Promise.race([
+        Clerk.load(loadOpts),
+        new Promise(function(resolve){
+          setTimeout(function(){ _clerkTimedOut = true; resolve(); }, CLERK_LOAD_TIMEOUT_MS);
+        })
+      ]);
+      if (_clerkTimedOut && !Clerk.isSignedIn) {
+        console.warn("Clerk.load() did not settle in " + CLERK_LOAD_TIMEOUT_MS +
+                     "ms — showing the app shell rather than an empty page.");
+        $("view-landing").style.display = "none";
+        $("view-app").style.display = "block"; enterApp();
+        renderFilters();
+        renderDetail();
+        fetchBackendJobs();
+        // If Clerk finishes afterwards, pick the session up rather than leaving the user
+        // anonymous for the rest of the visit.
+        Clerk.addListener(function(ev){
+          if (ev && ev.user && !state.user) { window.location.reload(); }
+        });
+        return;
+      }
 
       if (Clerk.isSignedIn) {
         state.user = Clerk.user;
@@ -4265,6 +4299,13 @@ window.addEventListener('load', async function(){
             } else if (!prof.onboarding_completed) {
               $("obWrap").classList.add("on");
               renderOnboard();
+              // Fetch the feed behind the wizard too. finishOnboard() refetches with the
+              // new answers, so this costs one query — and it means every route out of
+              // the wizard (Skip, closing it, an error part-way) lands on a populated
+              // feed rather than on "Nothing matches that yet", which is indistinguishable
+              // from the product being broken.
+              renderFilters();
+              fetchBackendJobs({ silent: true });
             } else {
               renderFilters();
               fetchBackendJobs();
