@@ -985,6 +985,14 @@ def clean_job_title(raw: Optional[str]) -> Optional[str]:
     dropping it from the title loses nothing."""
     if not raw:
         return raw
+    # HTML entities, decoded once here so every source benefits rather than each scraper
+    # remembering to. Measured on the live index: 39 active rows across 12 unrelated
+    # targets (airbus, amgen, lg, hn-hiring, remote-ok, rupeek…) were showing users
+    # "Software Engineer, Data &amp; ML" and "Sr Manager (Growth &amp; Strategy)". A
+    # scraper that has already decoded (JazzHR must, since it strips tags first) passes
+    # through untouched, because there is no entity left to decode.
+    if "&" in raw:
+        raw = html.unescape(raw).replace("\xa0", " ")
     first_line = raw.split("\n")[0]
     collapsed = " ".join(first_line.split())
     t = _TITLE_LEADING_DATE_RE.sub("", first_line)

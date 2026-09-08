@@ -426,3 +426,30 @@ class TestDomainParkingPagesAreNotJobs(unittest.TestCase):
             "https://hugedomains.example.com/careers/job/99",
         ]:
             self.assertTrue(is_valid_job_url(url), url)
+
+
+class TestHtmlEntitiesAreDecodedInTitles(unittest.TestCase):
+    """Measured on the live index: 39 active rows across 12 unrelated targets (airbus,
+    amgen, lg, hn-hiring, remote-ok, rupeek, techgig…) were showing users literal entity
+    text — "Software Engineer, Data &amp; ML", "Sr Manager (Growth &amp; Strategy)".
+
+    Decoded in `clean_job_title` rather than in each scraper, because that is the single
+    choke point every source already routes through; fixing it per-source would mean
+    remembering it ~30 times and getting it wrong on the next one."""
+
+    def test_common_entities_are_decoded(self):
+        for raw, want in [
+            ("Software Engineer, Data &amp; ML", "Software Engineer, Data & ML"),
+            ("Sr Manager (Growth &amp; Strategy)", "Sr Manager (Growth & Strategy)"),
+            ("Developer &ndash; Platform", "Developer – Platform"),
+            ("Engineer&#39;s Assistant", "Engineer's Assistant"),
+            ("Data&nbsp;Analyst", "Data Analyst"),
+        ]:
+            self.assertEqual(clean_job_title(raw), want)
+
+    def test_a_title_with_no_entities_is_untouched(self):
+        for t in ["Senior Backend Engineer", "R&D Scientist", "Head Chef"]:
+            self.assertEqual(clean_job_title(t), t)
+
+    def test_it_still_only_shortens_and_never_empties(self):
+        self.assertTrue(clean_job_title("&amp;"))
