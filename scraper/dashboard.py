@@ -1100,9 +1100,19 @@ def category_prefix_conditions(paths) -> tuple[str, list]:
         return "", []
     # Reject anything that isn't a real path: this reaches SQL as a LIKE pattern, and an
     # unvalidated value would let a caller inject wildcards that match everything.
-    clean = [p for p in clean if p in taxonomy.CATEGORY_INDEX]
-    if not clean:
+    known = [p for p in clean if p in taxonomy.CATEGORY_INDEX]
+    if not known:
+        # The caller DID choose categories; we just don't recognise any of them. Returning
+        # no condition means the feed silently widens to the entire index while the user
+        # believes it is filtered — the inverse of the starvation bug this file keeps
+        # re-learning, and just as dishonest. It can't be made to narrow to nothing either
+        # (that is an empty feed with no explanation), so it stays wide and says so, which
+        # is the only version an operator can actually act on. Reachable in practice when
+        # a saved preference names a category a later taxonomy edit renamed or removed.
+        log.warning("category filter ignored — none of %s is a known category path; "
+                    "this request is NOT category-filtered", clean[:8])
         return "", []
+    clean = known
     return ("(category_path = ANY(%s) OR category_path LIKE ANY(%s))",
             [clean, [p + "/%" for p in clean]])
 

@@ -787,7 +787,15 @@ _T = [
   ]),
 
  ("hospitality", "Hospitality, Travel & Retail",
-  "hospitality|hotel|resort|guest|restaurant|retail|store",
+  # `retail`, `store` and `guest` were bare tokens here and pulled in roles that have
+  # nothing to do with hospitality — measured on the live index: "RETAIL RISK ASSOCIATE I"
+  # at BBVA (a bank), "Senior Manager, Commerce & Retail Media" at Dentsu (advertising),
+  # and a "Windows Systems Administrator" at BAE all sat under `hospitality`. Same rule
+  # this file already applies to short ambiguous acronyms: a token that is ordinary
+  # English elsewhere has to stay glued to a word that only occurs in this context. The
+  # qualified forms ("retail manager", "retail operations", "store manager") already live
+  # on hospitality/retail_ops, which is where they belong.
+  "hospitality|hotel|resort|restaurant|guest services|guest relations|front office hotel",
   [
    ("hotel_ops", "Hotel Operations", "front office executive|guest relations|"
     "concierge|duty manager|hotel manager|reservations executive|"
