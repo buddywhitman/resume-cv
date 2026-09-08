@@ -2979,8 +2979,8 @@
     ],
     "ats": "custom",
     "scrape_method": "playwright_html",
-    "careers_url": "https://www.bakermckenzie.com/careers",
-    "scrape_url": "https://www.bakermckenzie.com/careers"
+    "careers_url": "https://careers.bakermckenzie.com/en_US/opportunities",
+    "scrape_url": "https://careers.bakermckenzie.com/en_US/opportunities"
   },
   {
     "id": "balasmiq",
@@ -12147,9 +12147,9 @@
     "track": [
       "hardware"
     ],
-    "ats": "custom",
-    "careers_url": "https://honeywell.com/careers",
-    "scrape_url": "https://honeywell.com/careers",
+    "ats": "oracle",
+    "careers_url": "https://careers.honeywell.com/",
+    "scrape_url": "https://ibqbjb.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.secondaryLocations,flexFieldsFacet.values&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
     "scrape_method": "oracle_api"
   },
   {

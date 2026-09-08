@@ -108,6 +108,59 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
   repos/<owner>/<repo>/actions/runners/registration-token -X POST`) — that's a one-time,
   human-run setup step, not something to automate from CI itself.
 
+## The platform's actual mission — read this before "improve coverage" work
+
+**The goal is completeness with accuracy, not volume.** Every person who could plausibly
+be job-hunting — any domain, any seniority, any geography, any visa situation — should be
+able to find every live role they are actually eligible for, and only roles they are
+actually eligible for. Two failure directions are equally real and equally worth fixing:
+missing a role someone qualifies for, and showing a role they don't. A bigger number in
+`/api/admin/observability` is not the win condition on its own; a bigger number of
+*correctly tagged, currently-live, ingested-from-a-real-ATS* roles is. Fabricated
+metadata, a mis-resolved employer, or a stale posting counted as fresh are all worse than
+not having the row at all, because they cost the user's trust rather than their time.
+
+**How this actually gets bigger over time — three real, running mechanisms, not one:**
+1. **More employers**: `discover_targets.py` reads ATS URLs out of postings already
+   ingested (every scrape that finds a new board is a lead for the next one),
+   `repair_targets.py` re-detects an employer that migrated ATS, and `verify_targets.py`
+   removes only what's provably gone. None of these guess — every addition is verified to
+   answer its own API and return live roles first (ADR 015/019/022's whole point).
+2. **Better tagging**: `hierarchical_tagger.py`/`sector_adapters.py`/`taxonomy.py` decide
+   domain, seniority, category, and eligibility signals from title+description text —
+   *deterministic pattern matching, not an LLM* (cheap enough to run at ingest on every
+   row, and its failure modes are auditable and fixable in a diff, unlike a model's).
+   `skill_syncer.py` promotes real user-typed skills the dictionary didn't know into
+   `dynamic_skills.json`, so unusual or emerging terms stop being dead weight in a résumé
+   match. `inference.py` fills the silence on signals employers rarely state outright
+   (visa sponsorship above all) with a stated confidence, never presented as a fact.
+3. **Fixing what's already wrong**: `target_health` + `classify_health_status` catch a
+   source that goes quiet or drifts (`degraded`) before a user ever files a complaint
+   about it, and every repair this file documents (India's IT majors, the ~30 degraded
+   targets, the ADR-015 hostname guesses) came from reading that signal, not from a bug
+   report. **This is expected, ongoing work, not a one-time cleanup** — the correct
+   response to "not enough roles for X" is always to check `target_health` /
+   `/api/admin/diagnose-feed` for what's actually broken for that domain, the same way
+   the sessions that produced ADR 015/019/022/024 did, rather than assuming employers are
+   simply absent.
+
+**None of this is an LLM crawling "the whole internet" autonomously**, and it should not
+be sold or described that way. It is closer to a large, disciplined, continuously-run
+verification pipeline: a fixed catalogue of ~5,000 known employer boards, each on a
+specific ATS integration or Playwright, re-scraped on a schedule, with automated discovery
+adding *candidates* that are only kept once they are independently proven live. If asked
+to make it "search all of Google/the web for jobs" or similar — that is a different,
+much lower-precision product (an aggregator, not an index), and should be flagged as a
+material change in what the platform promises, not implemented quietly under the same
+"index every job" claim.
+
+**Niche and non-tech profiles are a first-class target, not an afterthought.** Hardware
+(RTL/verification/DFT/physical-design, not just "C++"), legal, medical, mechanical/heavy-
+industrial, hospitality, and every other vertical taxonomy.py names deserve the same
+granular skills, categories and target coverage tech roles already have — a gap here
+(as opposed to a gap from an actually-nonexistent employer or role) is a bug in this
+platform's own scope, to be closed the same way the tech-side gaps already have been.
+
 ## Architecture
 
 ### Ingestion (`scraper.py`, `target_resolver.py`)
@@ -470,6 +523,38 @@ tailnet). Docker/Compose files are in `scraper/deployment/`.
     `POST /api/security/signup-check` (pre-signup, bypassable) with the `user.created` webhook branch as the
     non-bypassable backstop, and `GET /api/admin/risk` / `POST /api/admin/risk-action` backing the review
     queue in the `/admin` portal.
+- **The live site's Clerk app (`Employed by GuaqAI`) has only a development instance** —
+  `dashboard_template.html` loads `pk_test_...clerk.accounts.dev`, verified via `clerk apps
+  list`/`clerk config pull` (the Clerk CLI is authenticated on the dev machine; `clerk link`
+  targets this app by its `application_id`). Dev instances carry Clerk's own user-count cap
+  and a "Development mode" posture never meant for real signups — moving to a paid
+  production instance (custom domain verification, `clerk deploy`) is the highest-leverage
+  fix available here and needs the account owner's go-ahead (billing, DNS), not something
+  to switch silently.
+  - **The dev instance's own config was the direct cause of a real, reported signup bug.**
+    `auth_email.verification_strategies` had both `email_code` and `email_link` enabled
+    together, `auth_username.required_for_sign_up` was `true`, and `user_model.last_name.
+    required` was `true` — none of `username`/`lastName` are read anywhere in this codebase
+    (grepped `dashboard.py`/`dashboard_template.html`; the only hit is a `fullName ||
+    firstName` display fallback), so both were pure friction. Combining required custom
+    fields with email-**link** verification is a documented Clerk failure pattern in a
+    modal/SPA context: the emailed link completes verification in a *different* browser
+    tab/session than the one the custom fields were typed into, so that second context has
+    to ask for them again (reported as "the same redundant fields in a clerk page"), the
+    original tab is never told verification finished (reported as "missing feed
+    redirects"), and a person who already completed it can land back on the sign-up form
+    on a later visit (reported as "taken back to the sign-up page"). Reproduced directly by
+    pulling the config (`clerk config pull`) rather than guessed at from symptoms.
+  - **The fix is a `clerk config patch`**, prepared and dry-run validated but requiring
+    explicit confirmation before applying (it changes live auth behaviour for a real
+    product): drop `email_link` from both `verification_strategies` and
+    `sign_in_strategies` (keep `email_code` alone — no cross-tab problem, since the code is
+    entered in the same tab/session that requested it), set `auth_username.
+    required_for_sign_up = false`, and set `user_model.last_name.required = false` (kept
+    `enabled` for anyone who wants to add it, just not gating signup). Re-run `clerk config
+    pull` after applying to confirm, and re-test the exact reported sequence (fill the
+    modal, receive the code, verify, land on the feed) before considering this closed —
+    this analysis was not accompanied by a live re-test of the *applied* fix.
 - **Auth is real, not just cosmetic** (see ADR 008 for the full writeup — this used to have no server-side
   verification at all). `DashboardHandler.resolve_clerk_id(claimed_id)` is the gate every identity-sensitive
   route (`/api/jobs`, `/api/user/profile`, `/api/user/onboarding`) calls: a valid
