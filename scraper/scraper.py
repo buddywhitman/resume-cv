@@ -5150,6 +5150,15 @@ async def scrape_target(
     name = target["name"]
     if method == "github_api" or "OSS contribution" in name:
         return []
+    # `unresolvable`: an acronym too ambiguous to place (many organisations share it), or
+    # a real domain that turned out to be an employer already covered under a different
+    # target id. Skipped before any network call, so it writes no target_health row and
+    # cannot show up as "failing" in the ops console — the console is meant to answer
+    # "is anything we're actually attempting broken", not "how many targets exist that we
+    # already know we can't place". See target["unresolvable_reason"] for why.
+    if target.get("unresolvable"):
+        log.debug(f"[{target['id']}] unresolvable, skipped: {target.get('unresolvable_reason', '')}")
+        return []
     log.info(f"Scraping [{method}] {name}")
 
     dispatch = {

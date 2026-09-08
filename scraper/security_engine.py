@@ -217,11 +217,38 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
     try:
         with conn.cursor() as cur:
             if action == "suspend":
-                reason = extra_data.get("reason", "Admin manual suspension")
-                cur.execute("UPDATE users SET is_suspended = TRUE, suspension_reason = %s WHERE id = %s;", (reason, target_user_id))
+                # A reason is required, not defaulted — it is shown to the user verbatim
+                # (see /api/user/profile) and an admin who cannot state one shouldn't be
+                # taking the action. `duration_days` unset or 0 means no end date: a ban,
+                # not a suspension. Anything positive lifts itself at read time, the same
+                # "compare against NOW(), no cron needed" shape as risk_engine's
+                # deny-registry expiry.
+                reason = (extra_data.get("reason") or "").strip()
+                if not reason:
+                    return {"error": "A reason is required — it is shown to the user."}
+                days = extra_data.get("duration_days")
+                try:
+                    days = int(days) if days else 0
+                except (TypeError, ValueError):
+                    days = 0
+                if days > 0:
+                    cur.execute(
+                        "UPDATE users SET is_suspended = TRUE, suspension_reason = %s, "
+                        "suspended_at = NOW(), suspended_until = NOW() + (%s || ' days')::interval, "
+                        "appeal_text = NULL, appeal_submitted_at = NULL WHERE id = %s;",
+                        (reason, days, target_user_id))
+                else:
+                    cur.execute(
+                        "UPDATE users SET is_suspended = TRUE, suspension_reason = %s, "
+                        "suspended_at = NOW(), suspended_until = NULL, "
+                        "appeal_text = NULL, appeal_submitted_at = NULL WHERE id = %s;",
+                        (reason, target_user_id))
                 cur.execute("DELETE FROM active_sessions WHERE user_id = %s;", (target_user_id,))
             elif action == "unsuspend":
-                cur.execute("UPDATE users SET is_suspended = FALSE, suspension_reason = NULL WHERE id = %s;", (target_user_id,))
+                cur.execute(
+                    "UPDATE users SET is_suspended = FALSE, suspension_reason = NULL, "
+                    "suspended_until = NULL, suspended_at = NULL, appeal_text = NULL, "
+                    "appeal_submitted_at = NULL WHERE id = %s;", (target_user_id,))
             elif action == "issue_warning":
                 msg = extra_data.get("warning_message", "Warning: Unauthorized activity detected on your account.")
                 cur.execute("UPDATE users SET warning_message = %s WHERE id = %s;", (msg, target_user_id))
@@ -234,14 +261,30 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 p_hash = hashlib.sha256(new_pass.encode("utf-8")).hexdigest()
                 cur.execute("UPDATE users SET password_hash = %s WHERE id = %s;", (p_hash, target_user_id))
             elif action == "submit_appeal":
-                appeal_text = extra_data.get("appeal_text", "")
-                cur.execute("UPDATE users SET suspension_reason = %s WHERE id = %s;", (f"APPEAL PENDING: {appeal_text}", target_user_id))
+                # Called by the suspended user themselves (see /api/user/appeal in
+                # dashboard.py, which is NOT behind require_admin_auth — it verifies the
+                # caller's own clerk session instead) as well as by an admin acting on
+                # their behalf. Kept in its own column rather than folded into
+                # suspension_reason as a prefixed string, so the admin queue can list and
+                # query appeals without parsing text back out of a field meant for the
+                # ban reason.
+                appeal_text = (extra_data.get("appeal_text") or "").strip()
+                cur.execute(
+                    "UPDATE users SET appeal_text = %s, appeal_submitted_at = NOW() "
+                    "WHERE id = %s;", (appeal_text, target_user_id))
             elif action == "resolve_appeal":
                 approved = extra_data.get("approved", True)
                 if approved:
-                    cur.execute("UPDATE users SET is_suspended = FALSE, suspension_reason = NULL WHERE id = %s;", (target_user_id,))
+                    cur.execute(
+                        "UPDATE users SET is_suspended = FALSE, suspension_reason = NULL, "
+                        "suspended_until = NULL, suspended_at = NULL, appeal_text = NULL, "
+                        "appeal_submitted_at = NULL WHERE id = %s;", (target_user_id,))
                 else:
-                    cur.execute("UPDATE users SET suspension_reason = 'APPEAL REJECTED' WHERE id = %s;", (target_user_id,))
+                    # The appeal is cleared either way — a rejected appeal must not keep
+                    # showing as "pending review" to the user or in the admin queue.
+                    cur.execute(
+                        "UPDATE users SET appeal_text = NULL, appeal_submitted_at = NULL "
+                        "WHERE id = %s;", (target_user_id,))
             elif action == "delete_account":
                 cur.execute("DELETE FROM users WHERE id = %s;", (target_user_id,))
             elif action == "process_referral_payout":

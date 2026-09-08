@@ -7237,7 +7237,9 @@
     "ats": "custom",
     "careers_url": "https://cypress.ai/careers",
     "scrape_url": "https://cypress.ai/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "cypress.com (Cypress Semiconductor) redirects to Infineon, already a separately configured target (infineon-technologies); this id would only duplicate its coverage."
   },
   {
     "id": "cyril-amarchand",
@@ -11972,7 +11974,9 @@
     "careers_url": "https://www.hindustanunilever.com/careers",
     "scrape_url": "https://www.hindustanunilever.com/careers",
     "scrape_method": "lever_api",
-    "market": "india"
+    "market": "india",
+    "unresolvable": true,
+    "unresolvable_reason": "Real domain (hul.co.in) does not match any ATS fingerprint tried; the right scrape_method for it was not identified."
   },
   {
     "id": "hired",
@@ -12739,7 +12743,9 @@
     "ats": "custom",
     "careers_url": "https://iit.io/careers",
     "scrape_url": "https://iit.io/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "Acronym shared by dozens of real Indian Institutes of Technology; which one this id was ever meant to mean cannot be recovered."
   },
   {
     "id": "illinois-tool-works",
@@ -12887,7 +12893,9 @@
     "ats": "custom",
     "careers_url": "https://infinitylabs.io/careers",
     "scrape_url": "https://infinitylabs.io/careers",
-    "scrape_method": "playwright_html"
+    "scrape_method": "playwright_html",
+    "unresolvable": true,
+    "unresolvable_reason": "No candidate domain resolves at all; likely a fabricated ADR-015 hostname with no real employer behind it."
   },
   {
     "id": "inflection-ai",
@@ -16638,7 +16646,9 @@
       "Bengaluru",
       "Hyderabad"
     ],
-    "notes": "MSR India Bengaluru. API: GET https://gcswebapi.microsoft.com/v2/jobs?keywords=intern&locations=India&pg=1&pgSz=20. Also check research.microsoft.com/en-us/jobs separately."
+    "notes": "MSR India Bengaluru. API: GET https://gcswebapi.microsoft.com/v2/jobs?keywords=intern&locations=India&pg=1&pgSz=20. Also check research.microsoft.com/en-us/jobs separately.",
+    "unresolvable": true,
+    "unresolvable_reason": "Microsoft Research's roles surface through careers.microsoft.com's own search, already covered by the separately configured 'microsoft' target; an MSR-only view of that is a content filter, not a URL."
   },
   {
     "id": "midjourney",

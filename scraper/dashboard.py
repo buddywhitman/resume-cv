@@ -72,6 +72,10 @@ POSTHOG_API_KEY = os.getenv("POSTHOG_API_KEY", "phc_mock_dev_key")
 POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
 
 ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@marketintel.local")
+# Where a suspended user is told to appeal. Shown on the block screen and in the appeal
+# confirmation — never buried, since the whole point of naming it is that a wrongly
+# suspended account has a real path back rather than a dead end.
+SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@guaqai.me")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 if not ADMIN_PASSWORD:
     # No hardcoded fallback password — a known default checked into source is a
@@ -87,12 +91,21 @@ ADMIN_PASSWORD_HASH = hashlib.sha256(ADMIN_PASSWORD.encode("utf-8")).hexdigest()
 
 target_tracks = {}
 target_ats = {}
+# Targets marked `"unresolvable": true` — a name too ambiguous to place (many
+# organisations share the acronym), or a real domain that resolves to an employer
+# already covered under a different target id. See scraper.py's dispatch: these are
+# skipped before any network call, so they carry no target_health row at all and cannot
+# show up as "failing" in the ops console — the console reflects only targets we are
+# actually attempting, which is the whole point of it being an accuracy tool.
+unresolvable_targets = set()
 if TARGETS_FILE.exists():
     try:
         targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
         for t in targets:
             target_tracks[t["id"].lower()] = t.get("track", [])
             target_ats[t["id"].lower()] = t.get("ats", "custom")
+            if t.get("unresolvable"):
+                unresolvable_targets.add(t["id"].lower())
     except Exception as e:
         log.error(f"Failed to read targets.json: {e}")
 
@@ -263,6 +276,15 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_suspended BOOLEAN DEFAULT FALSE;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS suspension_reason TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS warning_message TEXT;
+                -- NULL = a suspension has no end date, i.e. a ban. A real timestamp is a
+                -- temporary suspension that lifts itself. Same "no permanent action
+                -- without a human choosing it explicitly" shape as risk_engine's
+                -- deny-registry expiry, deliberately: an admin who forgets to set a
+                -- duration bans by default, which is the safer accident to make.
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_until TIMESTAMPTZ;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS suspended_at TIMESTAMPTZ;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS appeal_text TEXT;
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS appeal_submitted_at TIMESTAMPTZ;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier TEXT DEFAULT 'free';
                 -- Platform role: member | analyst | admin. The first piece of real RBAC.
@@ -1255,6 +1277,35 @@ class ScoredJobs(list):
     window_saturated = False
 
 
+def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
+    """Plain-English read of a diagnose-feed funnel — the actual explanation, not just
+    the numbers, since a support answer is "here's what to do" not "here's a table"."""
+    if not ob_done:
+        return ("Onboarding was never marked complete — the wizard may have been "
+                "abandoned partway through, so no saved preferences narrow this feed "
+                "at all. If the person insists they finished it, check whether the "
+                "browser lost the session mid-wizard.")
+    final = stages[-1]["remaining"] if stages else 0
+    if final > 0:
+        return (f"Not empty: {final} rows survive every filter in this simulated "
+                "default load. If the account's real feed still looks empty, the cause "
+                "is upstream of this — the client sending different `user_prefs` than "
+                "what's stored, or an explicit search/chip filter set in the UI that "
+                "narrows further than this default view does.")
+    # The first stage (in application order) that hit zero is the filter to loosen —
+    # everything before it still had matches, so it's the one that actually excluded.
+    culprit = None
+    for s in stages:
+        if s["remaining"] == 0:
+            culprit = s
+            break
+    return (f"Empty. \"{culprit['stage']}\" is the filter that took the count to zero — "
+           "every stage before it still had matches. Loosen or clear that preference "
+           "for this account to restore results.") if culprit else (
+           "Empty, but no single stage in the funnel reached zero on its own — check "
+           "for a combination of narrow preferences rather than one filter.")
+
+
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
                       location_scope: str = "all", work_mode: str = "all",
@@ -1263,7 +1314,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       location_scopes: list = None, cities: list = None,
                       categories: list = None, org_types: list = None,
                       work_modes: list = None, employment_kinds: list = None,
-                      auth_mode: str = "all") -> list[dict]:
+                      auth_mode: str = "all", diag_stages: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -1280,6 +1331,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     row budget on rows that can actually match."""
     conditions = ["is_active = TRUE"]
     params = []
+
+    # Diagnostic hook for /api/admin/diagnose-feed: a support question ("why is my feed
+    # empty") used to mean reading this whole function by eye against one user's raw
+    # preferences row. `_mark()` snapshots (label, conditions-so-far, params-so-far) at
+    # each meaningful stage; the caller re-runs COUNT(*) at each snapshot to show exactly
+    # which filter took the row count to zero, using the identical SQL this function
+    # would actually run — not a second, hand-written approximation of it.
+    def _mark(label: str):
+        if diag_stages is not None:
+            diag_stages.append((label, len(conditions), len(params)))
+
+    _mark("active jobs")
     if search_query:
         conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s OR LOWER(COALESCE(location, '')) LIKE %s)")
         params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
@@ -1346,6 +1409,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         if wanted:
             conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
             params.append(sorted(wanted))
+    _mark("your 'fields' preference")
 
     # Same treatment for the onboarding "kind" chips. `fields` got a scorer bonus *and* a
     # SQL pushdown; `kinds` got neither, so a user whose only stated preference was
@@ -1373,6 +1437,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # is a new-grad role whatever the classifier calls it.
             conditions.append(role_type_condition(wanted_roles))
             params.append(sorted(wanted_roles))
+    _mark("your 'kinds'/employment type preference")
 
     # Cities the user named at onboarding. Without this their whole 1500-row budget went
     # to wherever happened to be scraped last — audited, a student who asked for Bangalore
@@ -1408,6 +1473,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "(LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)"
             " OR 'education' = ANY(COALESCE(inferred_signals, '{}')))")
         params.append(sorted(allowed_edu))
+    _mark("your education level")
     # A role asking for more years than the user has is one they cannot get. Rows where
     # yoe_min is null are kept for the same reason unspecified education is: the posting
     # never set a bar.
@@ -1415,6 +1481,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
         conditions.append("(yoe_min IS NULL OR yoe_min <= %s)")
         params.append(int(_exp[1]))
+    _mark("your years-of-experience range")
 
     # --- the rebuilt onboarding's axes -------------------------------------------------
     # Explicit chips beat the saved preference everywhere below, exactly as fields/kinds
@@ -1426,6 +1493,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if cat_sql:
         conditions.append(cat_sql)
         params.extend(cat_params)
+    _mark("your chosen categories")
 
     # These three are strict — an explicitly clicked chip narrows to rows that actually
     # carry the value, and does NOT OR in the unspecified ones. "Unspecified must be
@@ -1448,11 +1516,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # silently loses the entire existing catalogue.
         conditions.append("LOWER(COALESCE(employment_type,'full_time')) = ANY(%s)")
         params.append(sorted(set(taxonomy.employment_type_values(employment_kinds))))
+    _mark("explicit chip filters (org type / work mode / employment type)")
 
     # New-grad roles are hidden from students who are too far out to take one. Internships
     # are not — those are exactly what a first- or second-year should be seeing.
     if not new_grad_is_plausible(_p) and not role_types:
         conditions.append("COALESCE(role_type,'') <> 'new_grad'")
+    _mark("new-grad-roles-hidden-until-close-to-graduation rule")
 
     # The mirror image, and the one that was missing: someone with real experience should
     # not be shown internships. Nothing excluded them — an internship has yoe_min = 0, so
@@ -1467,6 +1537,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         _exp_lo = _exp[0] if isinstance(_exp, list) and _exp else 0
         if isinstance(_exp_lo, (int, float)) and _exp_lo >= 1:
             conditions.append("COALESCE(role_type,'') <> 'internship'")
+    _mark("internships-hidden-from-experienced-professionals rule")
 
     # --- work authorisation ------------------------------------------------------------
     # The hard one, and the reason this can't just be a location filter: a role outside
@@ -1496,6 +1567,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             " AND (visa_supported IS TRUE OR COALESCE(visa_likelihood, 0) >= %s))")
         params.append(_auth_scopes)
         params.append(inference.SPONSOR_FEED_THRESHOLD)
+    _mark("work authorisation")
 
     if not cities and not search_query:
         _prefs = _p
@@ -1510,6 +1582,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                 "(location ILIKE ANY(%s)"
                 " OR LOWER(COALESCE(location_scope, '')) = 'remote')")
             params.append(pref_pats)
+    _mark("your preferred cities")
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
@@ -1521,6 +1594,19 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # same predicate is cheap next to TF-IDF scoring 1500 rows.
     cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
     match_total = cur.fetchone()[0]
+
+    # Run the funnel AFTER match_total, using the exact same conditions/params lists this
+    # call actually built — never a second, hand-written reconstruction that could drift
+    # from what the real query does.
+    if diag_stages is not None:
+        funnel = []
+        for label, n_cond, n_param in diag_stages:
+            stage_where = " WHERE " + " AND ".join(conditions[:n_cond])
+            cur.execute(f"SELECT COUNT(*) FROM jobs {stage_where}", params[:n_param])
+            funnel.append({"stage": label, "remaining": cur.fetchone()[0]})
+        funnel.append({"stage": "final (all filters)", "remaining": match_total})
+        diag_stages.clear()
+        diag_stages.extend(funnel)
 
     cur.execute(
         f"""
@@ -2470,17 +2556,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         _role = self.platform_role(cur, clerk_id,
                                                    query.get("email", [""])[0])
                         user_info["platform_role"] = _role
-                        cur.execute("SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, COALESCE(coins, 0), COALESCE(friends_joined, 0) FROM users WHERE "
-                                    + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
-                                    (_lookup_id or clerk_id,))
+                        cur.execute(
+                            "SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, "
+                            "COALESCE(coins, 0), COALESCE(friends_joined, 0), "
+                            "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "
+                            "appeal_text, appeal_submitted_at FROM users WHERE "
+                            + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
+                            (_lookup_id or clerk_id,))
                         u_row = cur.fetchone()
                         if u_row:
-                            user_id, is_pro, plan_tier, ref_code, coins, friends = u_row
+                            (user_id, is_pro, plan_tier, ref_code, coins, friends,
+                             is_suspended, susp_reason, susp_until, appeal_text,
+                             appeal_at) = u_row
                             user_info["is_pro"] = is_pro or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
                             user_info["referral_code"] = ref_code or f"ref_{clerk_id[:8]}"
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
+
+                            # A suspension with an end date lifts itself here — no cron
+                            # needed to flip the row back, same as risk_engine's deny
+                            # registry. A NULL end date is a ban and never lifts on its own.
+                            still_active = is_suspended and (
+                                susp_until is None
+                                or susp_until > datetime.datetime.now(datetime.timezone.utc))
+                            if still_active:
+                                user_info["suspended"] = {
+                                    "reason": susp_reason or "Account suspended.",
+                                    "until": susp_until.isoformat() if susp_until else None,
+                                    "permanent": susp_until is None,
+                                    "appeal_email": SUPPORT_EMAIL,
+                                    "appeal_submitted": bool(appeal_text),
+                                    "appeal_text": appeal_text or "",
+                                }
 
                             cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
@@ -2672,13 +2780,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 conn = db_pool.getconn() if db_pool else None
                 if conn:
                     with conn.cursor() as cur:
-                        cur.execute("SELECT is_pro, resume_text, COALESCE(plan_tier,'free') FROM users WHERE clerk_id = %s;", (user_clerk_id,))
+                        cur.execute(
+                            "SELECT is_pro, resume_text, COALESCE(plan_tier,'free'), "
+                            "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until "
+                            "FROM users WHERE clerk_id = %s;", (user_clerk_id,))
                         u_row = cur.fetchone()
                         if u_row:
                             if u_row[0]: is_pro_access = True
                             resume_text = u_row[1] or ""
                             if not ENABLE_DEV_BYPASS:
                                 plan_tier = u_row[2] or "free"
+                            _susp, _reason, _until = u_row[3], u_row[4], u_row[5]
+                            if _susp and (_until is None or
+                                          _until > datetime.datetime.now(datetime.timezone.utc)):
+                                db_pool.putconn(conn)
+                                self.send_json({
+                                    "jobs": [], "total_count": 0, "match_total": 0,
+                                    "suspended": {
+                                        "reason": _reason or "Account suspended.",
+                                        "until": _until.isoformat() if _until else None,
+                                        "permanent": _until is None,
+                                        "appeal_email": SUPPORT_EMAIL,
+                                    },
+                                }, status=403)
+                                return
 
                         # The expensive part of this endpoint is scoring every active job
                         # against the user's résumé/prefs (TF-IDF over up to 1500 rows).
@@ -3101,16 +3226,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/admin/users":
             if not self.require_admin_auth():
                 return
+            # `q` searches email/name/clerk_id — added because a support question always
+            # names a person, and the previous version returned only the latest 500 rows
+            # with no way to find anyone further back than that.
+            q = (query.get("q", [""])[0] or "").strip()
             try:
                 conn = db_pool.getconn() if db_pool else None
                 if conn:
                     with conn.cursor() as cur:
-                        cur.execute("""
-                            SELECT id, email, name, clerk_id, COALESCE(plan_tier, 'free'), COALESCE(is_suspended, FALSE)
-                            FROM users ORDER BY id DESC LIMIT 500;
-                        """)
+                        if q:
+                            cur.execute("""
+                                SELECT id, email, name, clerk_id, COALESCE(plan_tier, 'free'),
+                                       COALESCE(is_suspended, FALSE), suspension_reason,
+                                       suspended_until, appeal_submitted_at
+                                FROM users
+                                WHERE LOWER(email) LIKE %s OR LOWER(name) LIKE %s
+                                   OR LOWER(clerk_id) LIKE %s
+                                ORDER BY id DESC LIMIT 200;
+                            """, tuple([f"%{q.lower()}%"] * 3))
+                        else:
+                            cur.execute("""
+                                SELECT id, email, name, clerk_id, COALESCE(plan_tier, 'free'),
+                                       COALESCE(is_suspended, FALSE), suspension_reason,
+                                       suspended_until, appeal_submitted_at
+                                FROM users ORDER BY id DESC LIMIT 500;
+                            """)
                         users = [
-                            {"id": r[0], "email": r[1], "name": r[2], "clerk_id": r[3], "plan_tier": r[4], "is_suspended": r[5]}
+                            {"id": r[0], "email": r[1], "name": r[2], "clerk_id": r[3],
+                             "plan_tier": r[4], "is_suspended": r[5],
+                             "suspension_reason": r[6],
+                             "suspended_until": r[7].isoformat() if r[7] else None,
+                             "has_pending_appeal": r[8] is not None}
                             for r in cur.fetchall()
                         ]
                     db_pool.putconn(conn)
@@ -3122,6 +3268,116 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # Admin: accounts with a pending appeal — the review queue. Separate from the
+        # main user list rather than a client-side filter, because it needs to stay
+        # small and fast to check even once the user table is thousands of rows.
+        elif path == "/api/admin/appeals":
+            if not self.require_admin_auth():
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT id, email, name, suspension_reason, appeal_text,
+                                   appeal_submitted_at, suspended_until
+                            FROM users WHERE appeal_text IS NOT NULL
+                            ORDER BY appeal_submitted_at ASC LIMIT 200;
+                        """)
+                        appeals = [{
+                            "id": r[0], "email": r[1], "name": r[2],
+                            "suspension_reason": r[3], "appeal_text": r[4],
+                            "appeal_submitted_at": r[5].isoformat() if r[5] else None,
+                            "permanent": r[6] is None,
+                        } for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({"appeals": appeals})
+                else:
+                    self.send_json({"appeals": []})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # Admin: diagnose why a specific person's feed looks the way it does. Turns "why
+        # is my feed empty" from reading build_scored_jobs by eye against a raw
+        # preferences row into one request that runs the exact same filter pipeline and
+        # shows which stage took the count to zero.
+        elif path == "/api/admin/diagnose-feed":
+            if not self.require_admin_auth():
+                return
+            ident = (query.get("email", [""])[0] or query.get("clerk_id", [""])[0]).strip()
+            if not ident:
+                self.send_json({"error": "pass ?email= or ?clerk_id="}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    if "@" in ident:
+                        cur.execute("SELECT id, clerk_id, is_pro, resume_text FROM users "
+                                    "WHERE LOWER(email) = LOWER(%s) LIMIT 1;", (ident,))
+                    else:
+                        cur.execute("SELECT id, clerk_id, is_pro, resume_text FROM users "
+                                    "WHERE clerk_id = %s LIMIT 1;", (ident,))
+                    u_row = cur.fetchone()
+                    if not u_row:
+                        self.send_json({"error": f"No account matches {ident!r}"}, 404)
+                        return
+                    user_id, clerk_id, is_pro, resume_text = u_row
+
+                    cur.execute(
+                        "SELECT status, college, branch, cgpa, exp_min, exp_max, skills, "
+                        "fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, "
+                        "education_level, stage, field_of_study, grad_month, grad_year, "
+                        "categories, work_auth, location_countries, employment_types, "
+                        "leadership_track FROM user_preferences WHERE user_id = %s;",
+                        (user_id,))
+                    p_row = cur.fetchone()
+                    if not p_row:
+                        self.send_json({
+                            "clerk_id": clerk_id, "onboarded": False,
+                            "diagnosis": "This account has never completed onboarding — "
+                                        "there is no preferences row at all, so the feed "
+                                        "runs with no narrowing and should show the "
+                                        "newest active postings.",
+                        })
+                        return
+                    (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
+                     cities, modes, kinds, pay_min, pay_max, ob_done, edu_level, stage,
+                     field_of_study, grad_month, grad_year, categories, work_auth,
+                     location_countries, employment_types, leadership_track) = p_row
+                    prefs = {
+                        "status": status or "Student", "exp": [exp_min or 0, exp_max or 3],
+                        "fields": fields or [], "cities": cities or [], "kinds": kinds or [],
+                        "education": edu_level or "", "stage": stage or "",
+                        "field_of_study": field_of_study or "", "grad_month": grad_month,
+                        "grad_year": grad_year, "categories": categories or [],
+                        "work_auth": work_auth or {},
+                        "location_countries": location_countries or [],
+                        "employment_types": employment_types or [],
+                        "leadership_track": leadership_track or "",
+                    }
+                    stages = []
+                    build_scored_jobs(cur, "", resume_text or "", json.dumps(prefs),
+                                      diag_stages=stages)
+                    self.send_json({
+                        "clerk_id": clerk_id, "onboarded": bool(ob_done),
+                        "has_resume_text": bool(resume_text),
+                        "preferences": prefs,
+                        "funnel": stages,
+                        "diagnosis": _diagnose_feed_verdict(ob_done, stages),
+                    })
+            except Exception as e:
+                log.warning(f"diagnose-feed failed for {ident}: {e}")
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         # 12b. Admin: full system observability. One endpoint rather than a dozen, because
         # the panels are read together and every query here is an aggregate — issuing them
         # separately would mean a dozen round trips for one page load. Cached briefly:
@@ -3129,7 +3385,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/admin/observability":
             if not self.require_admin_auth():
                 return
-            cached = get_cached_response("observability", ttl_seconds=60)
+            cached = get_cached_response("observability", ttl_seconds=15)
             if cached is not None:
                 self.send_json(cached)
                 return
@@ -3152,7 +3408,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "active_jobs": one("SELECT COUNT(*) FROM jobs WHERE is_active"),
                         "all_jobs": one("SELECT COUNT(*) FROM jobs"),
                         "companies": one("SELECT COUNT(DISTINCT company) FROM jobs WHERE is_active"),
-                        "targets_configured": len(target_tracks or {}),
+                        "targets_configured": len(target_tracks or {}) - len(unresolvable_targets),
                         "added_24h": one("SELECT COUNT(*) FROM jobs WHERE scraped_at > NOW() - INTERVAL '24 hours'"),
                         "added_7d": one("SELECT COUNT(*) FROM jobs WHERE scraped_at > NOW() - INTERVAL '7 days'"),
                         "users": one("SELECT COUNT(*) FROM users"),
@@ -3195,31 +3451,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out["by_work_mode"] = dist("work_arrangement")
                     out["by_education"] = dist("education_req")
 
+                    # Targets marked `unresolvable` in targets.json (an ambiguous acronym
+                    # shared by many real organisations, or a domain that turned out to be
+                    # an employer already covered elsewhere) are excluded from every count
+                    # below. scraper.py skips them before any network call, so a stale
+                    # target_health row from before they were marked is the only way one
+                    # could still appear here — and the whole point of this page is that
+                    # "failing" means "a target we are actually attempting and it isn't
+                    # working", not "a target we already know we can't place".
+                    _excl = sorted(unresolvable_targets)
                     out["target_status"] = [{"key": k or "never run", "n": n} for k, n in rows(
                         "SELECT COALESCE(status,'never run'), COUNT(*) FROM target_health"
-                        " GROUP BY 1 ORDER BY 2 DESC")]
+                        " WHERE target_id != ALL(%s) GROUP BY 1 ORDER BY 2 DESC", [_excl])]
                     out["by_method"] = [
                         {"method": m or "?", "targets": t, "ok": ok, "roles": int(roles or 0)}
                         for m, t, ok, roles in rows(
                             "SELECT scrape_method, COUNT(*),"
                             " COUNT(*) FILTER (WHERE status = 'ok'),"
                             " SUM(COALESCE(jobs_found,0))"
-                            " FROM target_health GROUP BY 1 ORDER BY 4 DESC NULLS LAST LIMIT 30")]
+                            " FROM target_health WHERE target_id != ALL(%s)"
+                            " GROUP BY 1 ORDER BY 4 DESC NULLS LAST LIMIT 30", [_excl])]
                     out["worst_targets"] = [
                         {"target": t, "method": m, "status": st, "fails": f or 0,
                          "found": fo or 0, "error": (err or "")[:120]}
                         for t, m, st, f, fo, err in rows(
                             "SELECT target_id, scrape_method, status, consecutive_failures,"
                             " jobs_found, error_message FROM target_health"
-                            " WHERE status IN ('error','timeout')"
-                            " ORDER BY consecutive_failures DESC NULLS LAST LIMIT 40")]
+                            " WHERE status IN ('error','timeout') AND target_id != ALL(%s)"
+                            " ORDER BY consecutive_failures DESC NULLS LAST LIMIT 40", [_excl])]
                     out["degraded"] = [
                         {"target": t, "reason": (r or "")[:140], "found": f or 0,
                          "peak": mx or 0}
                         for t, r, f, mx in rows(
                             "SELECT target_id, degraded_reason, jobs_found, jobs_found_max"
-                            " FROM target_health WHERE status = 'degraded'"
-                            " ORDER BY jobs_found_max DESC NULLS LAST LIMIT 30")]
+                            " FROM target_health WHERE status = 'degraded' AND target_id != ALL(%s)"
+                            " ORDER BY jobs_found_max DESC NULLS LAST LIMIT 30", [_excl])]
+                    out["unresolvable_count"] = len(unresolvable_targets)
                     out["repairs"] = [{"key": o or "pending", "n": n} for o, n in rows(
                         "SELECT outcome, COUNT(*) FROM target_repairs GROUP BY 1 ORDER BY 2 DESC")]
 
@@ -3268,8 +3535,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             " GROUP BY 1 HAVING COUNT(*) > 1 ORDER BY 2 DESC LIMIT 25")]
                     out["totals"]["duplicate_identities"] = sum(
                         d["n"] - 1 for d in out["duplicate_accounts"])
+                # Every panel comes from one aggregate query pass, cached for 15s (down
+                # from 60s — this page is checked precisely when something looks wrong,
+                # and a minute-old "everything's fine" is the worst moment to be stale).
+                # `generated_at` lets the page itself say how fresh its numbers are
+                # instead of leaving that to be assumed.
+                out["generated_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
                 db_pool.putconn(conn)
-                set_cached_response("observability", out, ttl_seconds=60)
+                set_cached_response("observability", out, ttl_seconds=15)
                 self.send_json(out)
             except Exception as e:
                 log.error(f"Database error in GET /api/admin/observability: {e}")
@@ -3547,6 +3820,48 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # schema was written, telegram_bot.py is complete, and the upgrade sheet sells
         # "instant Telegram alerts" as a paid benefit — but there was no route and no UI,
         # so the columns were never populated and the promise was unkeepable.
+        elif path == "/api/user/appeal":
+            # Self-service, deliberately NOT behind require_admin_auth: a suspended
+            # person's only way back is this, and gating it on admin auth would mean the
+            # one control they can reach is one they're locked out of using. Scoped to
+            # the caller's OWN account via resolve_clerk_id — verified session identity,
+            # never a user_id the client could name to affect someone else's account.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            appeal_text = (body.get("appeal_text") or "").strip()
+            if clerk_id == "dev_admin":
+                self.send_json({"error": "Sign in to submit an appeal."}, 401)
+                return
+            if not appeal_text:
+                self.send_json({"error": "Tell us why this suspension should be reviewed."}, 400)
+                return
+            if len(appeal_text) > 4000:
+                appeal_text = appeal_text[:4000]
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id, COALESCE(is_suspended, FALSE) FROM users "
+                                "WHERE clerk_id = %s;", (clerk_id,))
+                    row = cur.fetchone()
+                if not row or not row[1]:
+                    self.send_json({"error": "This account is not currently suspended."}, 400)
+                    return
+                result = admin_manage_user(conn, "submit_appeal", row[0],
+                                           {"appeal_text": appeal_text})
+                self.send_json({"submitted": True, "appeal_email": SUPPORT_EMAIL}
+                               if result.get("success") else result,
+                               200 if result.get("success") else 500)
+            except Exception as e:
+                log.warning(f"appeal submission failed for {clerk_id}: {e}")
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/user/telegram":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             disconnect = bool(body.get("disconnect", False))
@@ -3734,6 +4049,78 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 6. Admin: Manage User (suspend/unsuspend/warn/tier/appeal/delete — see security_engine.admin_manage_user)
+        elif path == "/api/admin/manage-feedback":
+            # UGC moderation for the public feedback/idea board: correct a submission
+            # that names a real user by handle, or remove one entirely. Hard-deletes
+            # rather than soft-hiding — feedback_ideas carries no flag column and no
+            # audit trail is expected here the way one is for account suspensions.
+            if not self.require_admin_auth():
+                return
+            action = body.get("action", "")
+            idea_id = body.get("id")
+            if not idea_id or action not in ("update", "delete"):
+                self.send_json({"error": "id and action (update|delete) are required"}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    if action == "delete":
+                        cur.execute("DELETE FROM feedback_ideas WHERE id = %s;", (idea_id,))
+                    else:
+                        title = (body.get("title") or "").strip()
+                        description = (body.get("description") or "").strip()
+                        tag = (body.get("tag") or "").strip()
+                        if not title:
+                            self.send_json({"error": "title is required"}, 400)
+                            return
+                        cur.execute(
+                            "UPDATE feedback_ideas SET title = %s, description = %s, "
+                            "tag = COALESCE(NULLIF(%s, ''), tag) WHERE id = %s;",
+                            (title, description, tag, idea_id))
+                    changed = cur.rowcount
+                    conn.commit()
+                self.send_json({"success": True, "changed": changed})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        # Admin: safe, idempotent maintenance operations that only need the DB
+        # connection this process already holds — no shell/SSH access to the edge node
+        # required. Extend the dispatch dict below for future one-click maintenance
+        # actions rather than adding a new endpoint per task.
+        elif path == "/api/admin/run-maintenance":
+            if not self.require_admin_auth():
+                return
+            task = body.get("task", "")
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                if task == "update_repair_outcomes":
+                    import repair_targets
+                    results = repair_targets.update_repair_outcomes_on(conn)
+                    self.send_json({"task": task, "updated": len(results),
+                                    "results": results})
+                else:
+                    self.send_json({"error": f"unknown task {task!r}",
+                                    "tasks": ["update_repair_outcomes"]}, 404)
+            except Exception as e:
+                log.warning(f"run-maintenance task {task} failed: {e}")
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/admin/manage-user":
             if not self.require_admin_auth():
                 return
@@ -4236,6 +4623,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     <span class="spacer"></span>
     <button class="btn" id="refresh">Refresh</button>
     <a class="btn" href="/">Live feed ↗</a>
+    <button class="btn" id="adminLogout" title="Sign out of this admin session so a different admin login can be used in the same browser">Log out</button>
   </header>
 
   <div class="kpis" id="kpis"></div>
@@ -4301,8 +4689,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   function render(){
     var t = D.totals || {};
     document.getElementById("lastScrape").textContent =
-      D.last_scrape ? ("last scrape " + D.last_scrape.replace("T"," ").slice(0,16))
-                    : "no scrape recorded";
+      (D.last_scrape ? ("last scrape " + D.last_scrape.replace("T"," ").slice(0,16))
+                     : "no scrape recorded") +
+      (D.generated_at ? " · numbers as of " + D.generated_at.replace("T"," ").slice(11,19) + " UTC" : "");
 
     document.getElementById("kpis").innerHTML =
       kpi("Live roles", num(t.active_jobs), num(t.companies)+" companies") +
@@ -4320,14 +4709,23 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
     var html = "";
 
+    var pendingRepairs = (D.repairs||[]).filter(function(r){return r.key==="pending";})
+                          .reduce(function(a,r){return a+r.n;}, 0);
     html += panel("ingest", "Ingestion health",
-      "per-target scrape outcome",
+      "per-target scrape outcome" + (D.unresolvable_count
+        ? " · " + D.unresolvable_count + " unresolvable target(s) excluded from these counts"
+        : ""),
       { tone: broken ? "bad" : "ok", text: broken ? (broken+" failing") : "all reachable" },
       '<div class="grid2"><div>' +
         '<div class="sect">Target status</div>' + bars(st) +
         '<div class="sect">Index freshness</div>' + bars(D.freshness) +
       '</div><div>' +
         '<div class="sect">Repairs applied</div>' + bars(D.repairs) +
+        (pendingRepairs
+          ? '<button class="btn" id="runRepairOutcomes" style="margin-top:6px">' +
+            'Score ' + pendingRepairs + ' pending repair(s) now</button>' +
+            '<div class="note" id="repairOutcomeStatus" style="margin-top:6px"></div>'
+          : '') +
         '<div class="sect">Risk tiers (7d)</div>' + bars(D.risk_tiers) +
       '</div></div>', true);
 
@@ -4395,7 +4793,19 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           'Account linking; this panel is how you would ever know.</p>' +
           bars(dupes, {tone: false})
         : '<p class="note">No email is attached to more than one account.</p>') +
+      '<div class="sect">Pending appeals</div>' +
+      '<div id="appealsBox" class="empty">Loading…</div>' +
+      '<div class="sect">Diagnose a feed</div>' +
+      '<p class="note">Runs the exact same filter pipeline /api/jobs uses for this ' +
+      'account and shows which stage removed the last row — "why is my feed empty", ' +
+      'answered from data instead of by eye.</p>' +
+      '<div class="orgform">' +
+        '<input id="diagIdent" placeholder="email or clerk_id" style="flex:1;min-width:220px">' +
+        '<button class="abtn" id="diagRun">Diagnose</button>' +
+      '</div>' +
+      '<div id="diagOut"></div>' +
       '<div class="sect">All accounts</div>' +
+      '<div class="orgform"><input id="userSearch" placeholder="search email / name / clerk_id" style="flex:1"></div>' +
       '<div id="usersBox" class="empty">Loading…</div>', dupes.length > 0);
 
     html += panel("orgs", "Enterprise organisations",
@@ -4418,6 +4828,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     html += panel("risk", "Abuse review",
       "flagged requests and the deny registry", null,
       '<div id="riskBox" class="empty">Loading…</div>');
+
+    html += panel("feedback", "Feedback moderation",
+      "the public feature-idea board — edit or remove a submission", null,
+      '<div id="feedbackBox" class="empty">Loading…</div>');
 
     document.getElementById("panels").innerHTML = html;
 
@@ -4547,7 +4961,93 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           org_key: body3.dataset.org, tier: body3.querySelector(".tierSel").value
         }, function(){ loadOrgs(); });
       }
+      if (t.id === "runRepairOutcomes") {
+        var st = document.getElementById("repairOutcomeStatus");
+        st.textContent = "Scoring…";
+        fetch("/api/admin/run-maintenance", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({task: "update_repair_outcomes"})
+        }).then(function(r){ return r.json(); }).then(function(d){
+          if (d.error) { st.textContent = d.error; return; }
+          st.textContent = d.updated + " repair(s) scored.";
+          load();
+        }).catch(function(){ st.textContent = "Request failed."; });
+      }
+      // Suspend / ban. `data-days` empty means no end date, i.e. a ban rather than a
+      // temporary suspension — the same distinction the backend makes.
+      if (t.classList && t.classList.contains("suspendBtn")) {
+        var row = t.closest("[data-userid]");
+        var reason = prompt("Reason (shown to the user):", "");
+        if (reason === null || !reason.trim()) return;
+        var daysStr = prompt("Days to suspend for. Leave blank for a permanent ban:", "7");
+        if (daysStr === null) return;
+        manageUser(row.dataset.userid, "suspend",
+          {reason: reason.trim(), duration_days: daysStr.trim() ? Number(daysStr) : 0});
+      }
+      if (t.classList && t.classList.contains("unsuspendBtn")) {
+        manageUser(t.closest("[data-userid]").dataset.userid, "unsuspend", {});
+      }
+      if (t.classList && t.classList.contains("approveAppeal")) {
+        manageUser(t.dataset.userid, "resolve_appeal", {approved: true}, loadAppeals);
+      }
+      if (t.classList && t.classList.contains("rejectAppeal")) {
+        manageUser(t.dataset.userid, "resolve_appeal", {approved: false}, loadAppeals);
+      }
+      if (t.id === "diagRun") {
+        var ident = document.getElementById("diagIdent").value.trim();
+        var out = document.getElementById("diagOut");
+        if (!ident) { out.textContent = "Enter an email or clerk_id."; return; }
+        out.textContent = "Running…";
+        fetch("/api/admin/diagnose-feed?email=" + encodeURIComponent(ident))
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            if (d.error) { out.textContent = d.error; return; }
+            var lines = (d.funnel||[]).map(function(s){
+              return s.stage.padEnd ? s.stage : s.stage;
+            });
+            var html = '<div class="sect">Filter funnel</div>' +
+              table(["Stage","Rows remaining"], d.funnel||[], function(r){
+                return ['<td>'+esc(r.stage)+'</td>',
+                        '<td class="num tnum">'+num(r.remaining)+'</td>'];
+              }) +
+              '<div class="sect">Diagnosis</div><p class="note">'+esc(d.diagnosis||"")+'</p>' +
+              '<div class="sect">Stored preferences</div>' +
+              '<pre class="mono" style="white-space:pre-wrap;font-size:11.5px;color:var(--muted)">'+
+              esc(JSON.stringify(d.preferences||{}, null, 1))+'</pre>';
+            out.innerHTML = html;
+          })
+          .catch(function(){ out.textContent = "Request failed."; });
+      }
+      if (t.classList && t.classList.contains("fbDelete")) {
+        if (!confirm("Delete this feedback post permanently?")) return;
+        fetch("/api/admin/manage-feedback", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({action:"delete", id: Number(t.dataset.id)})
+        }).then(function(){ loadFeedback(); });
+      }
+      if (t.classList && t.classList.contains("fbEdit")) {
+        var card = t.closest("[data-fbid]");
+        var newTitle = prompt("Title:", card.dataset.title);
+        if (newTitle === null) return;
+        var newDesc = prompt("Description:", card.dataset.desc);
+        if (newDesc === null) return;
+        fetch("/api/admin/manage-feedback", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({action:"update", id: Number(card.dataset.fbid),
+                                title: newTitle, description: newDesc})
+        }).then(function(){ loadFeedback(); });
+      }
     });
+
+    function manageUser(userId, action, extra, done){
+      fetch("/api/admin/manage-user", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(Object.assign({action: action, user_id: Number(userId)}, extra))
+      }).then(function(r){ return r.json(); }).then(function(d){
+        if (d.error) { alert(d.error); return; }
+        (done || loadUsers)();
+      }).catch(function(){ alert("Request failed."); });
+    }
 
     function loadOrgs(){
       fetch("/api/admin/orgs").then(function(r){ return r.json(); }).then(renderOrgs);
@@ -4556,27 +5056,87 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     function maybeLoad(d){
       if (d.dataset.loaded) return;
       if (d.id === "orgs") { d.dataset.loaded = "1"; loadOrgs(); return; }
-      if (d.querySelector("#usersBox")) { d.dataset.loaded="1"; loadUsers(); }
+      if (d.querySelector("#usersBox")) {
+        d.dataset.loaded="1"; loadUsers(); loadAppeals();
+        var search = document.getElementById("userSearch");
+        var t = null;
+        search.addEventListener("input", function(){
+          clearTimeout(t);
+          t = setTimeout(function(){ loadUsers(search.value.trim()); }, 250);
+        });
+      }
       else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
+      else if (d.querySelector("#feedbackBox")) { d.dataset.loaded="1"; loadFeedback(); }
     }
   }
 
-  async function loadUsers(){
+  async function loadUsers(q){
     var box = document.getElementById("usersBox");
+    box.innerHTML = "Loading…";
     try{
-      var d = await (await fetch("/api/admin/users")).json();
+      var url = "/api/admin/users" + (q ? "?q=" + encodeURIComponent(q) : "");
+      var d = await (await fetch(url)).json();
       var u = d.users || [];
-      if (!u.length){ box.outerHTML = '<div id="usersBox" class="empty">No registered users yet.</div>'; return; }
-      box.outerHTML = '<div id="usersBox">' + table(["ID","Email","Clerk ID","Plan","Status"], u, function(r){
-        return ['<td class="num tnum">'+num(r.id)+'</td>',
+      if (!u.length){ box.innerHTML = '<div class="empty">No matching accounts.</div>'; return; }
+      box.innerHTML = table(["ID","Email","Clerk ID","Plan","Status","Action"], u, function(r){
+        var statusCell = r.is_suspended
+          ? '<span class="pill bad" title="'+esc(r.suspension_reason||"")+'">' +
+            (r.suspended_until ? "suspended until "+esc(String(r.suspended_until).slice(0,10))
+                               : "banned") + '</span>' +
+            (r.has_pending_appeal ? ' <span class="pill warn">appeal pending</span>' : '')
+          : '<span class="pill ok">active</span>';
+        var actionCell = r.is_suspended
+          ? '<button class="abtn unsuspendBtn">Reinstate</button>'
+          : '<button class="abtn suspendBtn">Suspend/Ban</button>';
+        return ['<td class="num tnum" data-userid="'+r.id+'">'+num(r.id)+'</td>',
                 '<td>'+esc(r.email)+'</td>',
                 '<td class="mono" style="color:var(--muted)">'+esc(r.clerk_id)+'</td>',
                 '<td><span class="pill">'+esc(r.plan_tier)+'</span></td>',
-                '<td>'+(r.is_suspended
-                  ? '<span class="pill bad">suspended</span>'
-                  : '<span class="pill ok">active</span>')+'</td>'];
-      }) + '</div>';
-    }catch(e){ box.textContent = "Error loading users."; }
+                '<td>'+statusCell+'</td>',
+                '<td data-userid="'+r.id+'">'+actionCell+'</td>'];
+      });
+    }catch(e){ box.innerHTML = '<div class="empty">Error loading users.</div>'; }
+  }
+
+  async function loadAppeals(){
+    var box = document.getElementById("appealsBox");
+    if (!box) return;
+    box.innerHTML = "Loading…";
+    try{
+      var d = await (await fetch("/api/admin/appeals")).json();
+      var a = d.appeals || [];
+      if (!a.length){ box.innerHTML = '<div class="empty">No pending appeals.</div>'; return; }
+      box.innerHTML = a.map(function(r){
+        return '<div class="orgrow" data-userid="'+r.id+'">' +
+          '<div><b>'+esc(r.email)+'</b> <span class="hint">'+
+          (r.permanent ? "banned" : "suspended")+' — '+esc(r.suspension_reason||"")+'</span></div>' +
+          '<p class="note" style="margin:6px 0">'+esc(r.appeal_text||"")+'</p>' +
+          '<div style="display:flex;gap:8px">' +
+          '<button class="abtn approveAppeal" data-userid="'+r.id+'">Reinstate account</button>' +
+          '<button class="abtn rejectAppeal" data-userid="'+r.id+'">Reject appeal</button>' +
+          '</div></div>';
+      }).join("");
+    }catch(e){ box.innerHTML = '<div class="empty">Error loading appeals.</div>'; }
+  }
+
+  async function loadFeedback(){
+    var box = document.getElementById("feedbackBox");
+    if (!box) return;
+    box.innerHTML = "Loading…";
+    try{
+      var d = await (await fetch("/api/feedback")).json();
+      var items = d.ideas || [];
+      if (!items.length){ box.innerHTML = '<div class="empty">No feedback submitted yet.</div>'; return; }
+      box.innerHTML = items.map(function(r){
+        return '<div class="orgrow" data-fbid="'+r.id+'" data-title="'+esc(r.t)+'" data-desc="'+esc(r.d)+'">' +
+          '<div><b>'+esc(r.t)+'</b> <span class="hint">'+esc(r.tag||"")+' · +'+num(r.up)+' / -'+num(r.down)+'</span></div>' +
+          '<p class="note" style="margin:6px 0;white-space:pre-wrap">'+esc(r.d)+'</p>' +
+          '<div style="display:flex;gap:8px">' +
+          '<button class="abtn fbEdit">Edit</button>' +
+          '<button class="abtn fbDelete" data-id="'+r.id+'">Delete</button>' +
+          '</div></div>';
+      }).join("");
+    }catch(e){ box.innerHTML = '<div class="empty">Error loading feedback.</div>'; }
   }
 
   async function loadRisk(){
@@ -4638,6 +5198,17 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     }
   }
   document.getElementById("refresh").addEventListener("click", load);
+
+  // HTTP Basic Auth has no session to end from JS — the browser just remembers the
+  // credential and keeps sending it. Navigating to the same origin with a bogus
+  // userinfo component in the URL is the standard trick that makes Chrome/Firefox/Edge
+  // discard the cached credential and re-prompt, which is what actually lets a second
+  // admin sign in on the same browser without an incognito window.
+  document.getElementById("adminLogout").addEventListener("click", function(){
+    var out = location.protocol + "//logout:" + Date.now() + "@" + location.host + "/admin";
+    window.location.href = out;
+  });
+
   load();
   </script>
 </body>

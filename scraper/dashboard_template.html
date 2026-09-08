@@ -342,8 +342,20 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .range .rail{position:relative;height:34px}
 .range .track{position:absolute;top:13px;left:0;right:0;height:8px;background:var(--surface-2);border:2px solid var(--line)}
 .range .fill{position:absolute;top:0;bottom:0;background:var(--lime)}
-.range input[type=range]{position:absolute;top:8px;left:0;width:100%;height:18px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
-.range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--surface);border:2.5px solid var(--line);cursor:grab;pointer-events:auto;box-shadow:2px 2px 0 var(--line)}
+.range input[type=range]{position:absolute;top:4px;left:0;width:100%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
+.range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;background:var(--surface);border:2.5px solid var(--line);border-radius:50%;cursor:grab;pointer-events:auto;box-shadow:2px 2px 0 var(--line)}
+/* Firefox needs its own pseudo-element for both the thumb's look AND the pointer-events
+   override — without this rule the slider had no thumb style on Firefox and, because
+   pointer-events:none sits on the input itself with only ::-webkit-slider-thumb carved
+   back out, was not draggable there AT ALL. That is almost certainly the real "pain in
+   the ass to drag" complaint for anyone not on a Chromium browser. */
+.range input[type=range]::-moz-range-thumb{width:26px;height:26px;background:var(--surface);border:2.5px solid var(--line);border-radius:50%;cursor:grab;pointer-events:auto;box-shadow:2px 2px 0 var(--line)}
+.range input[type=range]::-moz-range-track{background:none;border:none}
+.range .quickpicks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.range .qp{border:2px solid var(--line);background:var(--surface);padding:6px 12px;
+           font-weight:700;font-size:12.5px;cursor:pointer}
+.range .qp[aria-pressed="true"]{background:var(--lime);color:var(--ink)}
+.range .qp:hover{background:var(--surface-2)}
 
 .card{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px;cursor:pointer}
 .card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
@@ -453,7 +465,22 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    Selection is multi and allowed at ANY level: picking a parent means "everything under
    here", which is also how the server filters it (a path prefix). */
 .cascade{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;margin-top:22px;
-         padding-bottom:10px;scroll-behavior:smooth}
+         padding-bottom:10px;scroll-behavior:smooth;
+         /* Scroll-shadow: a soft fade plus a hairline edge wherever there is more to
+            scroll to, so opening a third or fourth column reads as "there's more this
+            way", not as the box being cut off. Pure CSS (background-attachment:local
+            vs scroll is what makes the edge marks track the CONTENT while the fades
+            track the VIEWPORT) — no scroll listener needed, and it holds correctly
+            through the render() rebuilds above. */
+         background:
+           linear-gradient(to right, var(--bg) 50%, rgba(0,0,0,0) 100%) local,
+           linear-gradient(to left, var(--bg) 50%, rgba(0,0,0,0) 100%) local,
+           linear-gradient(to right, var(--line) 0%, rgba(0,0,0,0) 100%) scroll,
+           linear-gradient(to left, var(--line) 0%, rgba(0,0,0,0) 100%) scroll;
+         background-repeat:no-repeat;
+         background-color:var(--bg);
+         background-size:28px 100%, 28px 100%, 5px 100%, 5px 100%;
+         background-position:left center, right center, left center, right center;}
 .casc-col{flex:0 0 236px;min-width:236px;border:var(--bd);background:var(--surface);
           box-shadow:var(--sh);max-height:52vh;overflow-y:auto}
 .casc-head{position:sticky;top:0;background:var(--surface-2);border-bottom:2px solid var(--line);
@@ -473,6 +500,15 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .casc-more{margin-left:auto;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
 .casc-item[aria-pressed="true"] .casc-more{color:var(--ink)}
 .casc-empty{padding:14px 12px;font-size:12.5px;color:var(--muted)}
+/* Breadcrumb of the columns currently open, so getting back to an earlier one is a tap
+   instead of a manual scroll-and-hunt — the friction that mattered most once opening a
+   third or fourth level pushed the first column off-screen on anything but a wide
+   monitor. Only rendered once there is a path worth naming. */
+.casc-crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:14px;
+             font-size:12px;color:var(--muted)}
+.casc-crumb{background:var(--surface);border:1px solid var(--line);padding:4px 9px;
+            font-weight:700;color:var(--text);cursor:pointer}
+.casc-crumb:hover{background:var(--surface-2)}
 /* Chosen-so-far summary. Without it the only record of a selection three columns deep is
    a tick you have to scroll back to find. */
 /* Filter panel footer: the controls sit where the filtering happens, and the panel
@@ -1270,7 +1306,42 @@ Cascade.prototype.render = function(){
 
   var el = $(this.mount);
   if (!el) return;
+  // Breadcrumb strip, inserted once as a sibling right before the cascade itself so no
+  // template that mounts a Cascade has to carry a dedicated slot for it.
+  var crumbBox = $(this.mount + "Crumbs");
+  if (!crumbBox) {
+    crumbBox = document.createElement("div");
+    crumbBox.id = this.mount + "Crumbs";
+    crumbBox.className = "casc-crumbs";
+    el.parentNode.insertBefore(crumbBox, el);
+  }
+  if (this.open.length) {
+    crumbBox.innerHTML = '<span>Jump back to:</span>' + this.open.map(function(key, lvl){
+      var node = self.findNode(key);
+      var label = node ? node.node.label : key;
+      return '<button class="casc-crumb" data-casccrumb="' + esc(self.mount) +
+        '" data-level="' + lvl + '">' + esc(label) + '</button>';
+    }).join("");
+  } else {
+    crumbBox.innerHTML = "";
+  }
+  // Ticking a row rebuilds every column from scratch (the tree can reorder by
+  // popularity as you go), which wipes each column's own scroll position along with
+  // it — a tester reported exactly this as "ticking the same rows resets scroll".
+  // Snapshot each column's scrollTop by level before the rebuild and restore it after,
+  // so toggling an item never moves you anywhere you weren't already looking.
+  var prevScrollTop = {};
+  el.querySelectorAll(".casc-col").forEach(function(c){
+    prevScrollTop[c.dataset.level] = c.scrollTop;
+  });
+  var openPath = this.open.join(" ");
+  var pathChanged = openPath !== this._lastOpenPath;
+  this._lastOpenPath = openPath;
+
   el.innerHTML = html || '<div class="casc-empty">Nothing to pick here yet.</div>';
+  el.querySelectorAll(".casc-col").forEach(function(c){
+    if (prevScrollTop[c.dataset.level] != null) c.scrollTop = prevScrollTop[c.dataset.level];
+  });
   var nb = $(this.mount + "Narrow");
   if (nb) nb.innerHTML = narrow;
   // Summary of what is chosen. A tick three columns deep is otherwise invisible without
@@ -1289,9 +1360,15 @@ Cascade.prototype.render = function(){
         }).join("") + '</div>'
       : '';
   }
-  // Scroll the deepest column into view so opening a card doesn't hide its own children
-  // off the right edge on a narrow screen.
-  if (this.open.length) el.scrollLeft = el.scrollWidth;
+  // Scroll the deepest column into view — but ONLY when a new one was actually opened
+  // (the path down the tree changed). Ticking an item in a column that's already open
+  // (or removing a chip from the "your choices" summary) doesn't touch `open` at all,
+  // and used to still snap the whole cascade to its rightmost edge on every click —
+  // the same report as the scroll-reset above, on the horizontal axis instead of the
+  // vertical one, and worse: it could shove the column you were looking at off-screen
+  // entirely, which is what read as "cropped" on a normal desktop viewport once three
+  // or four columns were open.
+  if (this.open.length && pathChanged) el.scrollLeft = el.scrollWidth;
 };
 Cascade.prototype.click = function(level, key){
   var lvl = parseInt(level, 10);
@@ -1315,6 +1392,15 @@ Cascade.prototype.click = function(level, key){
   }
   this.render();
   this.onChange(this.selected);
+};
+// Scroll a given column fully into view without changing what's open — a breadcrumb tap,
+// not a navigation. `scrollIntoView` alone can drag the whole PAGE to follow it on some
+// browsers when the cascade sits inside a scrolling wizard body; scrolling the cascade's
+// own scrollLeft instead never touches the page's scroll position.
+Cascade.prototype.scrollToLevel = function(level){
+  var el = $(this.mount);
+  var col = el && el.querySelector('.casc-col[data-level="' + level + '"]');
+  if (col) el.scrollLeft = col.offsetLeft - 8;
 };
 Cascade.prototype.drop = function(key){
   var at = this.selected.indexOf(key);
@@ -1642,7 +1728,17 @@ window.openClerkAuth = function(mode){
 /* ── Range Components ───────────────────────────────── */
 function rangeHTML(o){
   var F = FMT[o.fmt], lo = o.value[0], hi = o.value[1];
+  // Quick-pick chips answer the common case (a first-year picking "0-1 years") in one
+  // tap instead of a precise two-handed drag, which was reported as "a pain in the ass"
+  // — the drag is still there for anyone who wants an exact, unusual range, but it is no
+  // longer the ONLY way in.
+  var qp = (o.quickPicks || []).map(function(p){
+    var on = lo === p[0] && hi === p[1];
+    return '<button type="button" class="qp" data-qp="'+o.name+'" data-lo="'+p[0]+
+           '" data-hi="'+p[1]+'" aria-pressed="'+on+'">'+esc(p[2])+'</button>';
+  }).join("");
   return '<div class="range" data-range="'+o.name+'" data-fmt="'+o.fmt+'" data-min="'+o.min+'" data-max="'+o.max+'">'+
+    (qp ? '<div class="quickpicks">'+qp+'</div>' : '') +
     '<div class="val" data-out>'+F(lo)+' to '+F(hi)+'</div><div class="rail">'+
     '<div class="track"><div class="fill" style="left:'+((lo-o.min)/(o.max-o.min)*100)+'%;right:'+(100-(hi-o.min)/(o.max-o.min)*100)+'%"></div></div>'+
     '<input type="range" data-h="lo" min="'+o.min+'" max="'+o.max+'" step="'+o.step+'" value="'+lo+'" aria-label="'+o.label+' minimum">'+
@@ -1663,6 +1759,12 @@ function wireRanges(root, onChange){
         one = r.querySelector('[data-h="one"]'), fill = r.querySelector(".fill"), out = r.querySelector("[data-out]"),
         min = +r.dataset.min, max = +r.dataset.max, name = r.dataset.range || r.dataset.single,
         single = !!r.dataset.single, F = FMT[r.dataset.fmt] || function(v){ return v; };
+    var qpBtns = root.querySelectorAll('.qp[data-qp="'+name+'"]');
+    function syncQuickPicks(a, b){
+      qpBtns.forEach(function(btn){
+        btn.setAttribute("aria-pressed", String(+btn.dataset.lo === a && +btn.dataset.hi === b));
+      });
+    }
     function paint(){
       if (single) {
         var v = +one.value;
@@ -1674,9 +1776,36 @@ function wireRanges(root, onChange){
         fill.style.left = ((a - min)/(max - min)*100) + "%";
         fill.style.right = (100 - (b - min)/(max - min)*100) + "%";
         out.textContent = F(a) + " to " + F(b); onChange(name, [a, b]);
+        syncQuickPicks(a, b);
       }
     }
     [lo, hi, one].forEach(function(i){ if(i) i.addEventListener("input", paint); });
+    // Quick-pick chips: the fast path for the common ranges, so a first-year picking
+    // "0-1 yrs" is one tap instead of dragging two handles to an exact spot.
+    qpBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        lo.value = btn.dataset.lo; hi.value = btn.dataset.hi; paint();
+      });
+    });
+    // Tap-to-jump on the track itself. The two overlapping <input type=range> elements
+    // are deliberately pointer-events:none (so clicking near one handle can't drag the
+    // other one instead) — which had the side effect that the track could not be
+    // clicked at all, only the ~20px handle itself, on every browser. This restores a
+    // click/tap anywhere on the rail as "move the NEAREST handle here", the ordinary
+    // slider affordance, without reopening the handle-stealing problem the CSS avoids.
+    var rail = r.querySelector(".rail");
+    if (rail && !single) {
+      rail.addEventListener("pointerdown", function(e){
+        if (e.target === lo || e.target === hi) return;   // let a real handle-grab through
+        var rect = rail.getBoundingClientRect();
+        var pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        var step = +r.querySelector('[data-h="lo"]').step || 1;
+        var val = Math.round((min + pct * (max - min)) / step) * step;
+        var a = +lo.value, b = +hi.value;
+        if (Math.abs(val - a) <= Math.abs(val - b)) lo.value = val; else hi.value = val;
+        paint();
+      });
+    }
     paint();
   });
 }
@@ -2635,7 +2764,6 @@ function renderProfile(){
     rows.push(["grad", "Graduating", p.grad_year
       ? ((monthName(p.grad_month) ? monthName(p.grad_month) + " " : "") + p.grad_year)
       : "Not set"]);
-    rows.push(["college", "College", p.college || "Not set"]);
   } else {
     rows.push(["exp", "Experience", FMT.yrs(p.exp[0]) + " to " + FMT.yrs(p.exp[1])]);
     if ((p.exp[1] || 0) >= 3) {
@@ -2710,7 +2838,12 @@ function steps(){
   var inCollege = p.stage === "in_college";
   var st = [{ k: "stage" }, { k: "education" }];
   if (inCollege) {
-    st.push({ k: "grad" }, { k: "college" });
+    // "college" (name + CGPA) used to be asked here. Dropped: with almost nothing in
+    // the index actually gated on either — no employer board states a CGPA cutoff we
+    // scrape, and college name matches nothing on the ATS side — the two extra taps
+    // bought no better matching, just more friction before the categories/skills steps
+    // that do change the feed. Existing profiles keep whatever they already saved.
+    st.push({ k: "grad" });
   } else {
     st.push({ k: "exp" });
     // Individual contributor vs people manager only becomes a real question once there
@@ -2887,7 +3020,8 @@ function renderOnboard(){
     // that means the same thing to everyone.
     body = head("How much experience do you have?",
                 "Drag both ends. Employers name levels differently — Analyst, Associate, VP, Consultant, Staff — so we match on years and translate their labels for you.") +
-      '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 25, step: 1, value: p.exp, fmt: "yrs", label: "Experience" }) + '</div>' +
+      '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 25, step: 1, value: p.exp, fmt: "yrs", label: "Experience",
+        quickPicks: [[0,1,"0-1 yrs"],[1,3,"1-3 yrs"],[3,5,"3-5 yrs"],[5,8,"5-8 yrs"],[8,15,"8-15 yrs"],[15,25,"15+ yrs"]] }) + '</div>' +
       '<div class="hint">At ' + (p.exp[1] || 0) + ' years that is roughly: ' +
       esc(levelLabelForYears(p.exp[1] || 0)) + '</div>';
   }
@@ -2971,11 +3105,25 @@ function renderOnboard(){
     (!editing && i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
 
   $("obBody").innerHTML = body;
+  // wireRanges() fires its onChange once immediately on setup, with the value the slider
+  // was already seeded to — not just on a real drag. Re-rendering unconditionally on
+  // that call recreates the same range element, which fires the same setup-time
+  // onChange again, forever: a real stack overflow, reproduced by opening "Edit" on the
+  // Experience row from the Profile screen (editProfileStep("exp")), which is one tap
+  // any professional-track user can reach. Only re-render when the value actually moved.
+  var lastExp = (p.exp || []).join(",");
   wireRanges($("obBody"), function(n, v){
     state.profile[n] = v;
     // The experience slider decides whether the IC/manager question is asked at all and
-    // what the "roughly this level" hint says, so it has to re-render as it moves.
-    if (n === "exp") renderOnboard();
+    // what the "roughly this level" hint says, so it has to re-render as it moves — but
+    // only on an actual move, never on the initial paint that merely echoes back what
+    // the slider was already set to.
+    if (n === "exp") {
+      var next = v.join(",");
+      if (next === lastExp) return;
+      lastExp = next;
+      renderOnboard();
+    }
   });
   mountCascades(k);
 }
@@ -3650,6 +3798,11 @@ document.addEventListener("click", function(e){
   if (b.dataset.casc) {
     var cs = CASCADES[b.dataset.casc];
     if (cs) cs.click(b.dataset.level, b.dataset.key);
+    return;
+  }
+  if (b.dataset.casccrumb) {
+    var csC = CASCADES[b.dataset.casccrumb];
+    if (csC) csC.scrollToLevel(Number(b.dataset.level));
     return;
   }
   if (b.dataset.cascdrop) {

@@ -1512,7 +1512,15 @@ EDUCATION_LEVELS = [
 # not exist below a rung.
 FIELDS_OF_STUDY = [
     ("engineering", "Engineering & Technology", [
-        ("cs", "Computer Science & IT"), ("ece", "Electronics & Communication"),
+        ("cs", "Computer Science & IT"),
+        # BCA/MCA (Bachelor's/Master's of Computer Applications) is its own recognised
+        # stream at Indian universities, run alongside — not underneath — a B.Tech/M.Tech
+        # CS programme, and graduates from it don't read "Computer Science & IT" as their
+        # degree. Reported directly: a software architect with an MCA opened this list at
+        # the postgrad level and found nothing that named his degree, only "Engineering &
+        # Technology" as the top-level bucket he'd had to guess into.
+        ("comp_apps", "Computer Applications (BCA / MCA)"),
+        ("ece", "Electronics & Communication"),
         ("ee", "Electrical Engineering"), ("mech", "Mechanical Engineering"),
         ("civil", "Civil Engineering"), ("chem_eng", "Chemical Engineering"),
         ("aero", "Aerospace Engineering"), ("biotech_eng", "Biotechnology & Biomedical"),
@@ -1646,6 +1654,12 @@ SKILL_AREAS = [
         "Identity & access management", "SOC operations", "Malware analysis",
         "Security compliance (ISO 27001, SOC 2)", "Zero trust architecture",
         "Cloud security", "Red teaming",
+        # A red-teaming analyst's own toolkit and adjacent disciplines — named directly
+        # by a test user's feedback as missing, alongside the verification/RTL gap below.
+        "Purple teaming", "Social engineering assessment", "OSINT",
+        "Exploit development", "Reverse engineering", "CTF / wargames",
+        "Metasploit / Cobalt Strike", "Burp Suite", "Nmap", "MITRE ATT&CK framework",
+        "Physical security assessment", "Digital forensics", "GRC (governance, risk, compliance)",
     ]),
     ("mechanical", "Mechanical & manufacturing", [
         "SolidWorks", "AutoCAD", "CATIA", "Creo", "NX", "ANSYS", "Fusion 360",
@@ -1653,12 +1667,27 @@ SKILL_AREAS = [
         "Lean manufacturing", "Injection moulding", "Sheet metal design",
         "Tolerance stack-up", "Product lifecycle management (PLM)", "3D printing",
         "Reliability engineering",
+        "HVAC design", "Fluid mechanics", "Machine design", "Vibration analysis",
+        "DFM / DFA", "Robotics & mechatronics", "Powertrain design",
+        "Hydraulics & pneumatics", "Mold flow analysis", "Root cause analysis (8D/5-Why)",
+        "Manufacturing process planning", "Metrology & GD&T inspection",
     ]),
-    ("electrical", "Electrical & electronics", [
+    ("electrical", "Electrical, electronics & semiconductor", [
         "Circuit design", "PCB design", "Altium", "KiCad", "VLSI", "Verilog",
         "VHDL", "Embedded C", "RTOS", "Arduino", "Raspberry Pi", "PLC / SCADA",
         "Power systems", "Signal processing", "RF design", "Motor control",
         "FPGA", "Battery management systems", "Analog circuit design",
+        # Directly from a test user's own words — a hardware persona's skills were being
+        # reduced to "C/C++", which surfaces plain SDE roles instead of the RTL/
+        # verification/physical-design roles this vocabulary actually targets.
+        "SystemVerilog", "UVM (Universal Verification Methodology)", "RTL design",
+        "DFT (Design for Test)", "Static timing analysis (STA)",
+        "Logic synthesis", "Physical design / place & route",
+        "Formal verification", "Vivado", "Quartus", "ModelSim / QuestaSim",
+        "Cadence Virtuoso", "Synopsys Design Compiler", "SPICE simulation",
+        "CPU microarchitecture", "GPU architecture", "SoC design & integration",
+        "Memory systems (DDR/HBM)", "JTAG / boundary scan", "Perl / TCL scripting",
+        "AMS (analog mixed-signal) design", "Semiconductor process/device physics",
     ]),
     ("civil", "Civil & construction engineering", [
         "AutoCAD Civil 3D", "STAAD Pro", "ETABS", "Revit", "BIM", "Primavera",
@@ -1709,6 +1738,10 @@ SKILL_AREAS = [
         "Regulatory compliance", "Company secretarial practice", "Arbitration",
         "Employment law", "Privacy law (GDPR)", "Mergers & acquisitions",
         "Legal writing", "Case management",
+        "Patent drafting & prosecution", "Trademark law", "Litigation & trial advocacy",
+        "Real estate law", "Tax law", "Banking & finance law", "Competition/antitrust law",
+        "International trade law", "Legal tech / e-discovery", "Paralegal support",
+        "Court/tribunal procedure", "Contract negotiation",
     ]),
     ("healthcare", "Healthcare & life sciences", [
         "Clinical research", "Patient care", "Pharmacovigilance", "Regulatory affairs",
@@ -1716,6 +1749,10 @@ SKILL_AREAS = [
         "Medical coding (ICD-10/CPT)", "Clinical trials management", "Lab techniques",
         "Nursing care", "Electronic health records (EHR)", "Medical writing",
         "Biostatistics", "Public health surveillance", "Veterinary medicine",
+        "Diagnostic imaging (radiology)", "Surgical assistance", "Anesthesiology",
+        "Critical/ICU care", "Emergency medicine", "Telemedicine", "Physiotherapy",
+        "Medical device development", "Drug discovery", "Genomics & NGS analysis",
+        "Hospital administration", "Health informatics", "Epidemiology",
     ]),
     ("hr_people", "HR & people operations", [
         "Talent acquisition", "Technical recruiting", "Campus recruiting",

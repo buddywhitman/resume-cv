@@ -578,36 +578,48 @@ def record_repairs(repairs, health_before):
         print(f"warning: could not write target_repairs audit rows: {e}")
 
 
-def update_repair_outcomes():
-    """Close the loop on repairs applied by an earlier run: for every `pending` repair
-    whose target has since been rescraped, record whether it actually helped.
+def update_repair_outcomes_on(conn) -> list[dict]:
+    """The DB half of `update_repair_outcomes`, taking an existing connection.
 
-    This is what makes it safe to let repair_targets.py run unattended — a repair that
-    made things worse is visible in the DB as `outcome = 'reverted'`-worthy rather than
-    silently believed to have worked.
+    Split out so the running dashboard (which already holds a pool onto the real
+    production database) can trigger this from an admin action — `POST
+    /api/admin/run-maintenance` — without needing a second DSN or shell access to the
+    edge node. Pure classification of data already in Postgres; touches no target
+    outside `target_repairs`, so it is safe to expose as a one-click admin operation.
     """
+    results = []
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT r.id, r.target_id, r.jobs_before, h.jobs_found, h.status
+            FROM target_repairs r JOIN target_health h ON h.target_id = r.target_id
+            WHERE r.outcome = 'pending' AND h.last_run_at > r.repaired_at;
+        """)
+        rows = cur.fetchall()
+        for rid, tid, before, after, status in rows:
+            after = after or 0
+            if status in ("ok",) and after > max(before, 1) * 1.1:
+                outcome = "improved"
+            elif status in ("empty", "error", "timeout") or after < before * 0.5:
+                outcome = "reverted"   # candidate for a human to actually revert
+            else:
+                outcome = "no_change"
+            cur.execute(
+                "UPDATE target_repairs SET jobs_after = %s, outcome = %s WHERE id = %s;",
+                (after, outcome, rid))
+            results.append({"target": tid, "before": before, "after": after,
+                            "outcome": outcome})
+        conn.commit()
+    return results
+
+
+def update_repair_outcomes():
+    """CLI entry point — opens its own connection and prints, then delegates."""
     with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
-                SELECT r.id, r.target_id, r.jobs_before, h.jobs_found, h.status
-                FROM target_repairs r JOIN target_health h ON h.target_id = r.target_id
-                WHERE r.outcome = 'pending' AND h.last_run_at > r.repaired_at;
-            """)
-            rows = cur.fetchall()
-            for rid, tid, before, after, status in rows:
-                after = after or 0
-                if status in ("ok",) and after > max(before, 1) * 1.1:
-                    outcome = "improved"
-                elif status in ("empty", "error", "timeout") or after < before * 0.5:
-                    outcome = "reverted"   # candidate for a human to actually revert
-                else:
-                    outcome = "no_change"
-                cur.execute(
-                    "UPDATE target_repairs SET jobs_after = %s, outcome = %s WHERE id = %s;",
-                    (after, outcome, rid))
-                print(f"   {tid:26} before={before:<6} after={after:<6} -> {outcome}")
-            conn.commit()
-            print(f"updated {len(rows)} pending repair(s)")
+        results = update_repair_outcomes_on(conn)
+        for r in results:
+            print(f"   {r['target']:26} before={r['before']:<6} after={r['after']:<6} "
+                 f"-> {r['outcome']}")
+        print(f"updated {len(results)} pending repair(s)")
 
 
 def main():
