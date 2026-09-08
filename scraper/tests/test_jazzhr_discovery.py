@@ -298,3 +298,27 @@ class TestTheOneTimeBackfillIsNotRunInsideTheCron(unittest.TestCase):
         quality ceiling, so this must not quietly become the default for everything."""
         for method in ("greenhouse_api", "lever_api", "workday_api", "playwright_html"):
             self.assertNotIn(method, S.BULK_VENDOR_METHODS)
+
+
+class TestTitlesAreUnescapedNotJustDetagged(unittest.TestCase):
+    """Caught on the live index after the first production scrape: a stored title read
+    "Staff/Senior DevOps Consultant - SRE (BI &amp; Data Ecosystems)". Board markup is
+    HTML-escaped, and stripping tags alone leaves the entities behind."""
+
+    def test_entities_are_decoded(self):
+        html_ = _row("https://x.applytojob.com/apply/DDDDDD/R",
+                     "SRE (BI &amp; Data) &ndash; Sr&#39;s", LOC)
+        self.assertEqual(scrape(html_, tid="x")[0].title, "SRE (BI & Data) – Sr's")
+
+    def test_entities_in_the_location_are_decoded_too(self):
+        html_ = _row("https://x.applytojob.com/apply/EEEEEE/R", "Analyst",
+                     "<li><i class='fa fa-map-marker'></i>Rock &amp; Roll, TN</li>")
+        self.assertEqual(scrape(html_, tid="x")[0].location, "Rock & Roll, TN")
+
+    def test_tags_are_stripped_before_unescaping_not_after(self):
+        """Unescaping first would turn an escaped tag in the employer's own text into a
+        real one, which the strip would then eat — silently deleting part of the title."""
+        self.assertEqual(S._clean_text("Dev &lt;b&gt;Lead&lt;/b&gt;"), "Dev <b>Lead</b>")
+
+    def test_nbsp_collapses_to_a_normal_space(self):
+        self.assertEqual(S._clean_text("Senior&nbsp;&nbsp;Engineer"), "Senior Engineer")

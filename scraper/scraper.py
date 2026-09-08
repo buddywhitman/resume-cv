@@ -694,6 +694,18 @@ def _has_job_identifier(query: str) -> bool:
     return False
 
 
+def _clean_text(fragment: str) -> str:
+    """Strip tags, then unescape entities, then collapse whitespace.
+
+    The order matters and is the reason this is a function rather than three inline calls:
+    unescaping first would turn an escaped `&lt;b&gt;` inside the employer's own text into
+    a real tag that the strip then eats, silently deleting part of a job title.
+    """
+    text = re.sub(r"<[^>]+>", " ", fragment or "")
+    text = html.unescape(text).replace("\xa0", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def interleave_by_method(targets: list[dict]) -> list[dict]:
     """Round-robin targets across `scrape_method` so no vendor is ever contiguous.
 
@@ -3654,14 +3666,17 @@ class JazzHRScraper:
             if not m:
                 continue
             job_url = "https://" + m.group(1)
-            # The anchor text is the title, but it is wrapped across lines and padded.
-            title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(2))).strip()
+            # The anchor text is the title, wrapped across lines, padded, and HTML-escaped.
+            # Unescape AFTER stripping tags, never before: doing it first would turn an
+            # escaped `&lt;b&gt;` in the employer's own text into a tag that the strip then
+            # eats. Seen live without this: "SRE (BI &amp; Data Ecosystems)".
+            title = _clean_text(m.group(2))
             if not title or job_url in seen:
                 continue
             seen.add(job_url)
 
             loc_m = self._LOC_RE.search(block)
-            location = re.sub(r"\s+", " ", loc_m.group(1)).strip() if loc_m else ""
+            location = _clean_text(loc_m.group(1)) if loc_m else ""
 
             if not is_eligible(title, location, ""):
                 continue
