@@ -19,6 +19,10 @@ Two unrelated things live side by side:
      compiled with `pdflatex <file>.tex`.
    - `docs/adr/` — architecture decision records for the scraper platform; check these for *why* before changing
      ingestion, tagging, or dashboard auth/payment logic.
+   - `docs/ARCHITECTURE.md` — the whole pipeline end to end with mermaid diagrams: where
+     targets come from, every decision gate in a scrape run, the exact regex the quality
+     gate applies, the enrichment order, fact-vs-deduction, the feed query's filter chain,
+     and a table of invariants. Start here before changing ingestion or the feed.
    - `docs/deployment/edge_node.md` — details on the remote edge-node deployment target.
 
 ## Commands
