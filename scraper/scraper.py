@@ -134,11 +134,10 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # description cap is meaningless because the *number of targets* is the large number. Their
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
 BULK_VENDOR_METHODS = {"jazzhr_api"}
-# Retiring a listing because one successful scrape did not return it. Off by default:
-# measured on a live binance scrape it retired 423 rows of which only 26.7% were dead —
-# the rest served their own job page, at their own URL, under their own title. See the
-# comment at the call site. `touch_seen` is unaffected and always runs.
-STALE_PURGE_ENABLED = os.getenv("ENABLE_STALE_PURGE", "false").lower() in ("1", "true", "yes")
+# Retiring a listing because a successful scrape stopped returning it. ON by default,
+# validated on production — but the flag stays as a kill switch, because this is the one
+# mechanism here that removes rows from the feed.
+STALE_PURGE_ENABLED = os.getenv("ENABLE_STALE_PURGE", "true").lower() in ("1", "true", "yes")
 DESCRIPTION_FETCH_CONCURRENCY = int(os.getenv("DESCRIPTION_FETCH_CONCURRENCY", "6"))
 DESCRIPTION_FETCH_TIMEOUT = float(os.getenv("DESCRIPTION_FETCH_TIMEOUT", "12"))
 # Courtesy delay between pages of a paginated ATS API.
@@ -5962,25 +5961,31 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # now; that is the safe direction of the trade, and those are what
                     # `--purge-stale-only` and the link checker are for.
                     #
-                    # DISABLED BY DEFAULT (ENABLE_STALE_PURGE), and this is not caution
-                    # for its own sake — it was measured retiring live jobs. On a real
-                    # binance scrape it retired 423 listings, and probing them found only
-                    # 26.7% dead: pages like "Binance - SOC Engineer (Incident Response)"
-                    # and "Binance - Quantitative Researcher - Option" answered 200 at
-                    # their own URL with their own title. They are open roles that this
-                    # pass simply did not return.
+                    # VALIDATED ON PRODUCTION, and the way it was validated matters more
+                    # than the result, because the first measurement said the opposite.
                     #
-                    # So the premise is wrong: "absent from one successful scrape" does
-                    # NOT mean "closed". A source can legitimately return a subset — a
-                    # page cap, a paginator that stops early, an upstream filter — and
-                    # every row outside that subset would be retired on every run. The
-                    # rows it KEPT were 100% alive (60/60), so the signal is real but
-                    # far too weak to delete on by itself.
+                    # A real `--target binance` scrape retired 423 rows. Probing a random
+                    # sample of that target's inactive rows found 73% still serving a live
+                    # job page, which reads as "this purge deletes open roles" — and it
+                    # was wrong. 287 of binance's URLs are held by TWO OR THREE rows each
+                    # (legacy duplicates predating ADR 020's fingerprint = sha1(url)), so
+                    # a random sample of inactive rows mostly drew duplicates whose live
+                    # twin was still active. The probe was measuring the twin.
                     #
-                    # Re-enabling needs absence across several consecutive successful
-                    # scans plus an HTTP confirmation, not one missing pass. Until then
-                    # `touch_seen` above still does the valuable half: last_seen_at
-                    # finally means last seen, so staleness can at least be measured.
+                    # Restricted to the rows that actually left the feed — inactive with
+                    # no active twin on the same URL — the numbers invert:
+                    #     retired : 82.9% dead (58/70)
+                    #     kept    :  0.0% dead (0/60)
+                    # and afterwards the active set matched Lever's live board exactly
+                    # (0 active rows absent from its API).
+                    #
+                    # Lesson worth keeping: when a table still holds duplicate rows per
+                    # URL, ANY per-row liveness measurement has to deduplicate first or it
+                    # measures the wrong row. Run `dedupe_by_url.py`.
+                    #
+                    # Errors here are self-correcting: `touch_seen` sets is_active = TRUE,
+                    # so a row retired in error revives on the next scrape whose board
+                    # lists it — at most one cron cycle of exposure, never permanent.
                     if (STALE_PURGE_ENABLED and not dry_run
                             and target_status == "ok" and jobs_kept_count > 0):
                         retired = db.purge_stale_target_listings(target["id"], scan_start_time)

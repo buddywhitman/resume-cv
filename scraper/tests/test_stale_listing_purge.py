@@ -135,27 +135,33 @@ class TestTheGuardThatStopsItWipingAnEmployer(unittest.TestCase):
                                              target_status="ok", jobs_kept_count=12)))
 
 
-class TestThePurgeIsOffByDefault(unittest.TestCase):
-    """Switched on, it was measured deleting open roles.
+class TestThePurgeIsEnabledAndWasValidatedCarefully(unittest.TestCase):
+    """The first measurement of this purge said it was deleting open roles. It was wrong,
+    and how it was wrong is the part worth remembering.
 
-    A real binance scrape retired 423 listings. Probing them found only 26.7% dead —
-    the rest answered 200 at their own URL under their own title ("Binance - SOC Engineer
-    (Incident Response)", "Binance - Quantitative Researcher - Option"). They were open
-    roles that the run simply had not returned.
+    A real binance scrape retired 423 rows. A random sample of that target's inactive rows
+    probed 73% alive — damning, until you notice 287 of binance's URLs are held by TWO OR
+    THREE rows each (legacy duplicates predating ADR 020's fingerprint = sha1(url)). The
+    sample was mostly duplicates whose live twin was still active, so the probe was
+    measuring the twin, not the retirement.
 
-    So the premise is wrong: absent from ONE successful scrape does not mean closed. A
-    source can legitimately return a subset (a page cap, a paginator that stops early, an
-    upstream filter) and every row outside it would be retired every run. The rows the
-    same scrape KEPT were 100% alive (60/60), so the signal is real — just far too weak
-    to delete on. Re-enabling needs absence across several consecutive successful scans
-    plus an HTTP confirmation.
+    Restricted to rows that actually left the feed (inactive with no active twin on the
+    same URL):
+        retired : 82.9% dead (58/70)
+        kept    :  0.0% dead (0/60)
+    and afterwards the active set matched Lever's live board exactly.
+
+    General rule: while a table still holds duplicate rows per URL, any per-row liveness
+    measurement must deduplicate first or it measures the wrong row.
     """
 
-    def test_the_default_is_off(self):
+    def test_it_is_enabled_by_default(self):
         import scraper as S
-        self.assertFalse(S.STALE_PURGE_ENABLED,
-                         "the stale purge deletes live jobs; it must stay opt-in until "
-                         "it requires multi-scan absence plus an HTTP check")
+        self.assertTrue(S.STALE_PURGE_ENABLED)
+
+    def test_the_kill_switch_still_exists(self):
+        """It is the only mechanism here that removes rows from the feed."""
+        self.assertIn('os.getenv("ENABLE_STALE_PURGE"', SRC)
 
     def test_touch_seen_is_not_gated_by_the_flag(self):
         """The valuable half — making last_seen_at mean last seen — must keep running,
