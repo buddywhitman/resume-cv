@@ -1607,7 +1607,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         params.append(inference.SPONSOR_FEED_THRESHOLD)
     _mark("work authorisation")
 
-    if not cities and not search_query:
+    # The saved home-city preference must not survive an explicit request for roles
+    # ABROAD. Reported as "on choosing the abroad·sponsors a visa filter I get 0 jobs" —
+    # and there was nothing wrong with the sponsorship data (8,462 rows state sponsorship,
+    # 95,119 clear the likelihood threshold, spread across ca/de/uk/us/sg). The user's
+    # onboarding cities are Bangalore, Hyderabad and Remote, and those were ANDed on top
+    # of "not in India, and sponsors" — a condition nothing can satisfy, because a role in
+    # Zurich is not in Bangalore. The two filters are contradictory by construction.
+    #
+    # This is the codebase's own rule applied one level up: a preference may never
+    # override a filter the user just clicked. `national` keeps the city preference,
+    # because there "where I can work" and "where I live" agree.
+    if not cities and not search_query and auth_mode != "international":
         _prefs = _p
         pref_pats = city_like_patterns(_prefs.get("cities") or [])
         if pref_pats:

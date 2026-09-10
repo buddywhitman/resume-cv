@@ -636,6 +636,18 @@ def _norm_token(tok: str) -> str:
     return re.sub(r"[^a-z\s\.]", "", tok.strip().lower()).strip()
 
 
+# Words that are country ALIASES but, read inside a segment rather than as a whole
+# segment, are almost always ordinary English. `in` is the dangerous one: it is India's
+# alias, and step 1 only escapes it by matching whole comma-separated segments. The
+# word-level check for "<country> remote" strings lost that protection and immediately
+# reclassified 13 'Remote in EMEA' rows as India — Europe/Middle East/Africa read as
+# India because of a preposition.
+_NOT_A_COUNTRY_WORD = frozenset({
+    "in", "at", "or", "and", "the", "for", "from", "within", "on", "to", "of", "is",
+    "any", "all", "no", "we", "it",
+})
+
+
 def classify_market_location_scope(location_str: str) -> str:
     """Market code for a scraped location string.
 
@@ -733,8 +745,39 @@ def classify_market_location_scope(location_str: str) -> str:
     #    was being discarded. `worldwide`/`global` are excluded from the restricting set
     #    on purpose — they widen the role rather than narrow it.
     if _REMOTE_RE.search(low):
+        # A country named ALONGSIDE "remote" restricts it just as surely as a region does.
+        # Step 1 misses these because its suffix widening only adds TRAILING words of a
+        # segment, and this family puts the country first: 'US Remote', 'USA Remote',
+        # 'India Remote', 'Remote - US: Select locations', 'U.S. Remote'. All of them
+        # classified as location-independent and were shown to everyone on earth, which
+        # is the "I keep seeing remote US roles and I'm an Indian citizen" report.
+        #
+        # Deliberately scoped to strings that already say "remote": this is the one shape
+        # where a leading token is reliably a country rather than part of an address, so
+        # widening stays narrow. A general leading-prefix rule would read 'Georgia Tech
+        # Research Institute' as the country Georgia — the class of over-generalisation
+        # this function has already had to revert once.
+        for seg in seg_toks:
+            words = seg.split()
+            for n in (1, 2):
+                if len(words) > n:
+                    cand = " ".join(words[:n])
+                    if cand in COUNTRY_ALIASES and cand not in _NOT_A_COUNTRY_WORD:
+                        return COUNTRY_ALIASES[cand]
+            # 'Remote - US: Select locations' splits to a segment whose FIRST word is the
+            # marker, so also test the word right after it.
+            if len(words) > 1 and words[0] in ("remote", "remotely"):
+                if words[1] in COUNTRY_ALIASES and words[1] not in _NOT_A_COUNTRY_WORD:
+                    return COUNTRY_ALIASES[words[1]]
         if _RESTRICTING_REGION_RE.search(low) or _MULTI_RE.search(low):
             return "multiple"
+        # A named, unambiguous city pins the country even when the role is remote-friendly:
+        # 'San Francisco (Remote)' is a US role you may work remotely, not a role open to
+        # anyone anywhere. 676 rows read 'San Francisco (Remote)', 153 'London (Remote)'.
+        # Checked here rather than by reordering step 4, so a bare 'Remote' is untouched.
+        for t in toks:
+            if t in UNAMBIGUOUS_CITIES:
+                return UNAMBIGUOUS_CITIES[t]
         return "remote"
 
     # 4. An unambiguous city, only where it cannot mean somewhere else.

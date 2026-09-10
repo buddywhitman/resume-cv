@@ -266,3 +266,90 @@ class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):
         import dashboard as D
         for bad in ("{oops", "[1,2]", "", None, "null"):
             self.assertEqual(D._safe_prefs(bad), {})
+
+
+class TestAbroadIsNotNarrowedByHomeCities(unittest.TestCase):
+    """Reported: "on choosing the abroad · sponsors a visa filter I get 0 jobs — are you
+    telling me there are 0 jobs sponsoring visas abroad in tech".
+
+    No: the sponsorship data is there. 8,462 active rows STATE sponsorship, 95,119 clear
+    the likelihood threshold, spread across ca (13,974), de (11,106), uk (9,591), us
+    (8,803), sg (8,236). The filter was contradicting itself.
+
+    The reporting account's onboarding cities are Bangalore, Hyderabad and Remote. Those
+    were pushed down as a location filter and ANDed with international mode's "NOT in
+    India, and sponsors". A role in Zurich is not in Bangalore, so the intersection is
+    empty by construction — measured, 2,323 rows survived every other filter and 0
+    survived this pair.
+
+    A saved preference must never override a filter the user just clicked. `national`
+    keeps the city preference, because there "where I can work" and "where I live" agree.
+    """
+
+    def _pushdown_block(self):
+        import inspect
+        import dashboard
+        src = inspect.getsource(dashboard.build_scored_jobs)
+        i = src.index("pref_pats = city_like_patterns")
+        return src[max(0, i - 1400):i + 200]
+
+    def test_the_city_pushdown_is_skipped_for_international(self):
+        self.assertIn('auth_mode != "international"', self._pushdown_block())
+
+    def test_it_still_applies_when_looking_where_you_can_work(self):
+        """The guard must be specific to `international`; national and all keep it."""
+        block = self._pushdown_block()
+        self.assertNotIn('auth_mode != "national"', block)
+        self.assertNotIn('auth_mode == "all"', block)
+
+    def test_an_explicit_city_chip_still_wins(self):
+        """`cities` (a chip the user just clicked) already suppresses the preference; that
+        precedence is unchanged."""
+        self.assertIn("if not cities and not search_query", self._pushdown_block())
+
+
+class TestRemoteThatNamesACountryIsNotGlobal(unittest.TestCase):
+    """Reported: "I still see remote US roles when mentioning Indian citizen".
+
+    `location_scope='remote'` is treated by the work-authorisation gate as a role anyone
+    can take from home. That is only true when "remote" really means remote-from-anywhere.
+    Measured on the live index, 2,239 rows said otherwise — they named a country or an
+    unambiguous city right next to the word.
+
+    Step 1 missed them because its suffix widening only adds TRAILING words of a segment,
+    and this whole family puts the country first."""
+
+    def _s(self, loc):
+        from sector_adapters import classify_market_location_scope
+        return classify_market_location_scope(loc)
+
+    def test_a_leading_country_beside_remote_wins(self):
+        for loc, want in [("US Remote", "us"), ("U.S. Remote", "us"), ("USA Remote", "us"),
+                          ("India Remote", "india"), ("GB Remote", "uk"),
+                          ("Australia Remote", "au"), ("Brazil Remote", "br")]:
+            self.assertEqual(self._s(loc), want, loc)
+
+    def test_a_country_right_after_the_remote_marker_wins(self):
+        self.assertEqual(self._s("Remote - US: Select locations"), "us")
+
+    def test_an_unambiguous_city_pins_a_remote_role(self):
+        """'San Francisco (Remote)' is a US role you may work remotely from, not one open
+        to anyone on earth. 676 rows read exactly that; 153 read 'London (Remote)'."""
+        for loc, want in [("San Francisco (Remote)", "us"), ("London (Remote)", "uk"),
+                          ("Munich (Remote)", "de"), ("Jaipur (Remote)", "india")]:
+            self.assertEqual(self._s(loc), want, loc)
+
+    def test_genuinely_global_remote_is_untouched(self):
+        for loc in ("Remote", "Any Location / Remote", "Home based - Worldwide",
+                    "Distributed", "Remote Nationwide", "Remote (Any State)"):
+            self.assertEqual(self._s(loc), "remote", loc)
+
+    def test_a_region_restriction_still_wins_over_a_city(self):
+        self.assertEqual(self._s("Remote - EMEA"), "multiple")
+
+    def test_the_preposition_in_is_not_india(self):
+        """The exact regression this introduced and then fixed: 13 'Remote in EMEA' rows
+        became India, because `in` is India's country alias and the word-level check lost
+        step 1's whole-segment protection."""
+        self.assertEqual(self._s("Remote in EMEA"), "multiple")
+        self.assertEqual(self._s("Remote in India"), "india")
