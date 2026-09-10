@@ -44,6 +44,7 @@ $Files = @(
     "repair_targets.py",
     "prune_dead_targets.py",
     "discover_targets.py",
+    "discover_ats_tenants.py",
     "dedupe_by_url.py",
     "backfill_descriptions.py",
     "discover_campus_boards.py",

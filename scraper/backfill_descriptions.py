@@ -41,19 +41,30 @@ TARGETS_FILE = Path(__file__).parent / "targets.json"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 
-# Signals that only a description can supply. A row with none of them is one this script
-# can actually improve; a row that has them was already enriched and is skipped.
+# A row this script can improve is simply one whose posting we have never opened.
+#
+# This used to ALSO require visa_supported IS NULL, education_req = 'unspecified' and an
+# empty tech_stack — "a row that has them was already enriched and is skipped". That
+# reasoning was true when it was written and `inference.py` silently invalidated it: the
+# inference engine fills education_req probabilistically AT INGEST, so 52,497 rows read
+# "bachelors" having never had a single byte of their description fetched. Combined with
+# the other two, the intersection went to **exactly zero** — measured on production,
+# 97,243 rows were awaiting a description and this query returned 0 of them, every run,
+# reporting "postings not yet opened: 0" as though the work were done.
+#
+# It is the same rule this codebase states elsewhere and broke here: *a deduction can
+# never pass for a fact*. An inferred education requirement is precisely the evidence that
+# we should go and read the posting, not evidence that we already have.
+#
+# `description_fetched_at IS NULL` is both the honest test ("we have never opened this
+# posting") and the resumability marker — it is stamped whether or not the fetch found
+# anything, so a row whose description states none of these signals is tried once and
+# never re-queued. That makes the extra conditions redundant as well as wrong.
 UNTAGGED_SQL = """
     SELECT id, target_id, title, url, location
     FROM jobs
     WHERE is_active = TRUE
       AND url IS NOT NULL AND url <> ''
-      AND visa_supported IS NULL
-      AND COALESCE(education_req, 'unspecified') = 'unspecified'
-      AND (tech_stack IS NULL OR tech_stack::text IN ('[]', '{}'))
-      -- Never tried before. This is what makes the job resumable across chunks: without
-      -- it, a row whose description states none of these signals stays a candidate for
-      -- ever, and chunk 2 re-fetches everything chunk 1 just did.
       AND description_fetched_at IS NULL
       --SCOPE--
       --METHOD--
@@ -191,7 +202,7 @@ def main():
         cur.execute(UNTAGGED_SQL.replace('--SCOPE--', scope_clause)
                                 .replace('--METHOD--', method_clause), params)
         rows = cur.fetchall()
-    print(f"rows with no description-derived signal: {len(rows)} (limit {args.limit})")
+    print(f"postings not yet opened: {len(rows)} (limit {args.limit})")
     if not rows:
         conn.close()
         return

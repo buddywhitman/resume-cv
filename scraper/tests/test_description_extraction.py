@@ -253,3 +253,42 @@ class TestYoeExtraction(unittest.TestCase):
     def test_absurd_values_are_rejected(self):
         from hierarchical_tagger import extract_yoe
         self.assertIsNone(extract_yoe("99 years of experience"))
+
+
+class TestBackfillCandidateSelectionCannotBeKilledByInference(unittest.TestCase):
+    """`backfill_descriptions.py` selected literally ZERO rows on production.
+
+    Its candidate query also required `visa_supported IS NULL`, `education_req =
+    'unspecified'` and an empty `tech_stack` — "a row that has them was already enriched".
+    True when written, and `inference.py` silently invalidated it: the inference engine
+    fills education_req probabilistically AT INGEST, so 52,497 rows read "bachelors"
+    without a single byte of their description ever having been fetched. The three
+    conditions intersected to 0 while 97,243 rows were genuinely waiting, and every run
+    printed a reassuring zero.
+
+    This is the codebase's own rule broken in a new place: a deduction must never pass for
+    a fact. An inferred requirement is the reason TO open the posting, not evidence that we
+    already did. The honest test is `description_fetched_at IS NULL`, which is also the
+    resumability marker (stamped whether or not the fetch found anything).
+    """
+
+    def _where(self):
+        import backfill_descriptions as B
+        sql = B.UNTAGGED_SQL
+        return sql[sql.upper().index("WHERE"):].lower()
+
+    def test_selection_keys_on_never_having_opened_the_posting(self):
+        self.assertIn("description_fetched_at is null", self._where())
+
+    def test_selection_does_not_depend_on_signals_inference_can_fabricate(self):
+        where = self._where()
+        for col in ("visa_supported", "education_req", "tech_stack"):
+            self.assertNotIn(col, where,
+                             f"{col} is written by inference.py at ingest, so gating the "
+                             f"backfill on it means an inferred value suppresses the fetch "
+                             f"that would produce the real one")
+
+    def test_it_still_only_considers_live_rows_with_a_url(self):
+        where = self._where()
+        self.assertIn("is_active", where)
+        self.assertIn("url is not null", where)
