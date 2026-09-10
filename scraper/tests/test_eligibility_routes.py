@@ -157,6 +157,41 @@ class TestTheUIStatesTheConsequence(unittest.TestCase):
             self.assertNotIn(dead, code, f"leftover from the retired model: {dead}")
 
 
+class TestFilterStateHasOneDefinition(unittest.TestCase):
+    """`state.f` was written as an object literal twice — the initial value and the
+    "Clear all" handler — and they drifted the first time a key changed. Clear all kept
+    the retired `auth` and never got `routes`, so after clicking it `f.routes.length`
+    threw inside renderFilters, the pane stopped re-rendering, and the feed read zero.
+
+    A silent JS error is indistinguishable from "this filter matched nothing", which is
+    exactly why it reached CI instead of being obvious on screen.
+    """
+
+    def test_there_is_exactly_one_definition(self):
+        self.assertEqual(TEMPLATE.count("function blankFilters("), 1)
+
+    def test_both_callers_use_it(self):
+        self.assertIn("f: blankFilters(", TEMPLATE)
+        self.assertIn("state.f = blankFilters(", TEMPLATE)
+
+    def test_no_second_filter_literal_survives(self):
+        """A rebuilt literal anywhere else reintroduces the drift."""
+        code = "\n".join(ln for ln in TEMPLATE.splitlines()
+                         if not ln.lstrip().startswith(("//", "*", "/*")))
+        self.assertNotIn("cats: [], fresh:", code)
+        self.assertNotIn('auth: "all"', code)
+
+    def test_every_key_filterQuery_reads_is_defined(self):
+        """The actual failure mode: filterQuery() touches a key blankFilters does not
+        create, and the whole pane throws."""
+        i = TEMPLATE.index("function blankFilters(")
+        defined = set(re.findall(r"^\s*(\w+):", TEMPLATE[i:i + 900], re.M))
+        j = TEMPLATE.index("function filterQuery()")
+        used = set(re.findall(r"\bf\.(\w+)", TEMPLATE[j:j + 1600]))
+        self.assertTrue(used <= defined,
+                        f"filterQuery reads keys blankFilters never sets: {used - defined}")
+
+
 class TestAllSevenRealCasesAreExpressible(unittest.TestCase):
     """The cases as they were actually described, each as an (arrangement, route) pair.
     This test is documentation with an assertion attached: if a future change collapses

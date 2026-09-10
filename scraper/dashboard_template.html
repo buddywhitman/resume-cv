@@ -1710,6 +1710,35 @@ function authLabel(k){
   return placeLabel(k);
 }
 
+// The feed's filter state, defined in exactly ONE place.
+//
+// It used to be written as an object literal twice — once as the initial value and once
+// inside the "Clear all" handler — and the two drifted the first time a key changed:
+// Clear all kept the retired `auth` key and never got `routes`, so after clicking it
+// `f.routes.length` threw inside renderFilters, the pane stopped re-rendering, and the
+// feed showed zero. A silent JS error is indistinguishable from "the filter matched
+// nothing", which is how it reached CI rather than being obvious on the screen.
+//
+// `routes` is a parameter rather than defaulted here because the two callers want
+// genuinely different values: the initial state has no profile loaded yet and must not
+// narrow anything, while Clear all resets to the user's stated eligibility. Clearing
+// filters clears preferences; work authorisation is a legal fact, not a preference.
+//
+// A function declaration, so it is hoisted above the `state` literal that calls it.
+function blankFilters(routes, sort){
+  return {
+    routes: routes || [],   // authorized | sponsored | borderless, OR-ed. Server-side.
+    cities: [],             // city cards, shown when scoped to work-authorised countries
+    places: [],             // region/country cards, shown when looking abroad
+    kinds: [],              // internship / full time / part time / new grad
+    mode: [],               // in office / remote / hybrid
+    org: [],                // startup / mnc
+    cats: [],               // limited to what the user picked at onboarding
+    fresh: FRESHMAX,
+    sort: sort || "match"
+  };
+}
+
 var state = {
   screen: "feed",
   loading: true,
@@ -1739,20 +1768,7 @@ var state = {
   // Only what I fully qualify for / Match score / Where it came from) is gone: three of
   // those were eligibility facts that now apply automatically from the profile, and the
   // rest asked the user to reason about scraper internals.
-  f: {
-    // Eligibility routes, OR-ed: authorized | sponsored | borderless. See the server's
-    // eligibility_route_sql for the model. Seeded from the profile by defaultRoutes()
-    // once work authorisation is known — empty here so a user who has not told us where
-    // they may work is never silently narrowed.
-    routes: [],
-    cities: [],           // city cards, shown when scoped to work-authorised countries
-    places: [],           // region/country cards, shown when looking abroad
-    kinds: [],            // internship / full time / part time / new grad
-    mode: [],             // in office / remote / hybrid
-    org: [],              // startup / mnc
-    cats: [],             // limited to what the user picked at onboarding
-    fresh: FRESHMAX, sort: "match"
-  },
+  f: blankFilters([], "match"),
   profile: {
     status: "Student", stage: "", college: "", branch: "", exp: [0, 3],
     education: "", field_of_study: "", grad_month: null, grad_year: null,
@@ -4754,10 +4770,21 @@ document.addEventListener("click", function(e){
       else finishOnboard();
       break;
     case "clearF":
-      state.f = {
-        auth: "all", cities: [], places: [], kinds: [], mode: [], org: [], cats: [],
-        fresh: FRESHMAX, sort: state.f.sort
-      };
+      // Rebuilt wholesale rather than cleared key by key, which is why this broke the
+      // moment a key was added: `auth` was replaced by `routes`, this literal kept the
+      // dead key and dropped the live one, and `f.routes.length` then threw inside
+      // renderFilters — the pane stopped re-rendering and the feed read zero. A silent
+      // JS error looks exactly like "the filter returns nothing".
+      //
+      // `routes` resets to defaultRoutes(), not to empty. Clear-all clears preferences;
+      // work authorisation is not one. It is a legal fact the user stated, and the same
+      // reason it seeds a filter at all is the reason clearing the filters must not
+      // start showing roles they cannot take.
+      state.f = blankFilters(defaultRoutes(), state.f.sort);
+      // Search is part of "all filters" as far as anyone reading the button is
+      // concerned; leaving the box populated while everything around it resets is the
+      // kind of half-action that reads as a bug.
+      state.q = ""; if ($("q")) $("q").value = "";
       renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "navHamburger":
       var tabsOpen = $("tabs").classList.toggle("open");
