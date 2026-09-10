@@ -223,3 +223,36 @@ class TestTheTwoWrongNumbersItPutOnProduction(unittest.TestCase):
         c = parse_compensation("hourly rate review. Salary $120,000 annually")
         self.assertIsNotNone(c)
         self.assertEqual(c["period"], "year")
+
+
+class TestAQualifierMustBeNextToTheNumber(unittest.TestCase):
+    """Third variant of the period bug, from a live posting:
+
+        "Salary: $75,000- $85,000  Medical, Dental, Vision, and Life Insurance  Fully
+         remote, full-time position  Monthly work-from-home stipend  Generous paid time
+         off"
+
+    "Monthly" is ~85 characters away and belongs to a benefits bullet, but it was the
+    only period word in the window — so proximity alone still chose it and stored an
+    $85,000 ANNUAL salary as monthly. A word only qualifies a number it is next to.
+    """
+
+    SCALEMEDIA = ("What We Offer Salary: $75,000- $85,000 Medical, Dental, Vision, and "
+                  "Life Insurance Fully remote, full-time position Monthly "
+                  "work-from-home stipend Generous paid time off program")
+
+    def test_a_distant_period_word_does_not_win(self):
+        c = parse_compensation(self.SCALEMEDIA)
+        self.assertIsNotNone(c)
+        self.assertEqual(c["period"], "year")
+        self.assertEqual((c["min"], c["max"]), (75000.0, 85000.0))
+
+    def test_an_adjacent_period_word_still_wins(self):
+        """The guard must not break the phrasings that made it necessary."""
+        c = parse_compensation("Mexico Monthly Pay Range $43,500 — $48,333 MXN")
+        self.assertEqual(c["period"], "month")
+        self.assertEqual(c["currency"], "MXN")
+
+    def test_a_six_figure_monthly_salary_is_not_plausible_in_usd(self):
+        """Belt and braces behind the distance rule."""
+        self.assertIsNone(parse_compensation("Salary: $150,000 per month"))

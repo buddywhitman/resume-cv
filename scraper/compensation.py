@@ -57,6 +57,9 @@ _CONTEXT = (
 )
 _CONTEXT_RE = re.compile("|".join(re.escape(c) for c in _CONTEXT), re.I)
 CONTEXT_WINDOW = 260
+# How close a period word ('annually', 'per hour') must sit to the amount to be
+# taken as describing it. See _period_near for the posting that forced this.
+PERIOD_MAX_DISTANCE = 30
 
 # Things that look like money and are definitely not pay.
 _DISQUALIFY_RE = re.compile(
@@ -130,7 +133,7 @@ _PERIOD_RES = [(p, re.compile(r, re.I)) for p, r in _PERIOD_PATTERNS]
 # is always the right call: the card simply shows nothing, which is what it does today.
 _BOUNDS = {
     "year":  (8_000, 20_000_000),
-    "month": (500, 2_000_000),
+    "month": (500, 120_000),      # a monthly salary is not six figures in USD/GBP/EUR
     "week":  (100, 200_000),
     "day":   (20, 50_000),
     "hour":  (5, 5_000),
@@ -182,6 +185,18 @@ def _period_near(text: str, start: int, end: int) -> Optional[str]:
                 dist -= 1
             if best_dist is None or dist < best_dist:
                 best, best_dist = period, dist
+    # A qualifier only qualifies a number it is actually NEXT TO. Third variant of the
+    # same bug, from a live posting:
+    #     "Salary: $75,000- $85,000  Medical, Dental, Vision ... Monthly work-from-home
+    #      stipend  Generous paid time off"
+    # "Monthly" is ~85 characters away and belongs to a benefits bullet, but it was the
+    # only period word anywhere in the window, so proximity alone still chose it and
+    # stored an $85,000 annual salary as a monthly one. Beyond this distance the word is
+    # describing something else, and magnitude inference is the better guess.
+    # Kept generous enough for the real phrasings: "Mexico Monthly Pay Range $43,500"
+    # (~17 chars) and "$120,000 annually" (0) both stay well inside it.
+    if best_dist is not None and best_dist > PERIOD_MAX_DISTANCE:
+        return None
     return best
 
 
