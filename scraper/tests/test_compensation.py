@@ -175,3 +175,51 @@ class TestTheFabricatedBenchmarkStaysDeleted(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTheTwoWrongNumbersItPutOnProduction(unittest.TestCase):
+    """Both were caught by inspecting real parsed rows rather than trusting the suite.
+
+    They are the reason this module exists at all: a wrong salary is the most damaging
+    number this product can show, and both of these were wrong by a wide margin.
+    """
+
+    AIRBNB = ("The pay range shown below is monthly, is subject to change and may be "
+              "modified in the future. Mexico Monthly Pay Range $43,500 — $48,333 MXN "
+              "Offices: Mexico City, Mexico")
+
+    TRIO = ("Christmas Closure 2 weeks paid personal/sick time Health, Dental, Vision & "
+            "Life Insurance premiums paid by TRIO Flexible working hours Monthly internet "
+            "allowance Up to 5% RRSP Matching Program Pay Range $105,000.00 to "
+            "$140,000.00 annually - Salary to be influenced by the education, experience")
+
+    def test_a_trailing_iso_code_beats_the_dollar_sign(self):
+        """Stored as 43,500 USD/month — about 23x the truth. "$" is not a currency, it is
+        a family of them, and $43,500 MXN/month is roughly 2,500 USD, entirely normal for
+        the role and country."""
+        c = parse_compensation(self.AIRBNB)
+        self.assertIsNotNone(c)
+        self.assertEqual(c["currency"], "MXN")
+        self.assertEqual((c["min"], c["max"], c["period"]), (43500.0, 48333.0, "month"))
+
+    def test_a_non_usd_salary_is_not_discarded_as_implausible(self):
+        """The corollary: once the currency is right, the plausibility bounds have to be
+        right for that currency, or an ordinary Mexican salary gets thrown away."""
+        self.assertIsNotNone(parse_compensation(self.AIRBNB))
+
+    def test_the_period_word_next_to_the_figure_wins(self):
+        """Stored as $105,000-$140,000 per MONTH. "annually" sits immediately after the
+        range; "Monthly internet allowance" is a benefits bullet further up. The first
+        version returned whichever pattern appeared first in the list, so month beat
+        year regardless of distance."""
+        c = parse_compensation(self.TRIO)
+        self.assertIsNotNone(c)
+        self.assertEqual(c["period"], "year")
+        self.assertEqual((c["min"], c["max"], c["currency"]), (105000.0, 140000.0, "USD"))
+
+    def test_a_qualifier_after_the_amount_beats_an_equidistant_one_before(self):
+        """"$120,000 annually" is the normal phrasing; a word trailing the figure is
+        describing it."""
+        c = parse_compensation("hourly rate review. Salary $120,000 annually")
+        self.assertIsNotNone(c)
+        self.assertEqual(c["period"], "year")

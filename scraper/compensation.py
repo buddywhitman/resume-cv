@@ -88,6 +88,34 @@ _SINGLE_RE = re.compile(
     r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
     re.I)
 
+# An ISO code sitting right after the amount. "$" is shared by at least a dozen
+# currencies, so this is the only thing that disambiguates them in most postings.
+_ISO_AFTER_RE = re.compile(
+    r"\s*(USD|CAD|AUD|MXN|SGD|HKD|NZD|INR|GBP|EUR|CHF|SEK|NOK|DKK|PLN|BRL|ZAR|"
+    r"PHP|MYR|THB|IDR|VND|AED|SAR|ILS|TRY|JPY|KRW|CNY|TWD|CLP|COP|ARS)\b", re.I)
+
+# Currencies whose plausible pay bands are far from the USD-shaped defaults, because they
+# are quoted in much larger units. Without these an ordinary Mexican or Indonesian salary
+# reads as implausible and gets thrown away.
+_BOUNDS_BY_CUR = {
+    "INR": {"year": (50_000, 500_000_000), "month": (5_000, 40_000_000),
+            "hour": (50, 200_000)},
+    "MXN": {"year": (60_000, 100_000_000), "month": (5_000, 8_000_000),
+            "hour": (30, 100_000)},
+    "JPY": {"year": (1_000_000, 2_000_000_000), "month": (80_000, 100_000_000),
+            "hour": (700, 500_000)},
+    "KRW": {"year": (15_000_000, 20_000_000_000), "month": (1_000_000, 1_000_000_000),
+            "hour": (8_000, 5_000_000)},
+    "IDR": {"year": (30_000_000, 50_000_000_000), "month": (2_000_000, 4_000_000_000),
+            "hour": (15_000, 20_000_000)},
+    "VND": {"year": (50_000_000, 100_000_000_000), "month": (4_000_000, 8_000_000_000),
+            "hour": (30_000, 40_000_000)},
+    "COP": {"year": (10_000_000, 20_000_000_000), "month": (900_000, 1_500_000_000),
+            "hour": (5_000, 8_000_000)},
+    "CLP": {"year": (3_000_000, 5_000_000_000), "month": (300_000, 400_000_000),
+            "hour": (2_000, 2_000_000)},
+}
+
 _PERIOD_PATTERNS = (
     ("hour",  r"per\s*hour|/\s*hour|/\s*hr|\bhourly\b|an hour|/hr\b"),
     ("month", r"per\s*month|/\s*month|/\s*mo\b|\bmonthly\b|a month|per mensem"),
@@ -107,13 +135,6 @@ _BOUNDS = {
     "day":   (20, 50_000),
     "hour":  (5, 5_000),
 }
-# INR is quoted in units that make the generic bounds meaningless (₹12,00,000 a year is
-# ordinary), so annual INR gets its own floor/ceiling.
-_BOUNDS_INR = {
-    "year":  (50_000, 500_000_000),
-    "month": (5_000, 40_000_000),
-    "hour":  (50, 200_000),
-}
 
 
 def _scale(n: float, suffix: Optional[str], currency: str) -> float:
@@ -130,16 +151,43 @@ def _scale(n: float, suffix: Optional[str], currency: str) -> float:
 
 
 def _period_near(text: str, start: int, end: int) -> Optional[str]:
-    """Which period the figure is quoted in, read from the text around it."""
-    window = text[max(0, start - 120):min(len(text), end + 120)]
+    """Which period the figure is quoted in — decided by PROXIMITY, not by list order.
+
+    Returning the first pattern that matched anywhere in the window is wrong, and it put
+    a real six-figure salary on a card as a monthly rate. The posting read:
+
+        "... Monthly internet allowance ... Pay Range $105,000.00 to $140,000.00
+         annually - Salary to be influenced by ..."
+
+    "annually" sits immediately after the figure; "Monthly" belongs to a benefits bullet
+    further up. Because `month` precedes `year` in the pattern list, month won. Distance
+    to the figure is the signal — the word that qualifies a number is the one next to it.
+    """
+    lo = max(0, start - 120)
+    window = text[lo:min(len(text), end + 120)]
+    # Position of the figure inside the window, so distance is measured from it.
+    fig_lo, fig_hi = start - lo, end - lo
+    best, best_dist = None, None
     for period, rx in _PERIOD_RES:
-        if rx.search(window):
-            return period
-    return None
+        for m in rx.finditer(window):
+            if m.end() <= fig_lo:
+                dist = fig_lo - m.end()          # keyword before the figure
+            elif m.start() >= fig_hi:
+                dist = m.start() - fig_hi        # keyword after the figure
+            else:
+                dist = 0
+            # A qualifier that FOLLOWS the amount ("$120,000 annually") is the normal
+            # phrasing and beats an equidistant one before it.
+            if m.start() >= fig_hi:
+                dist -= 1
+            if best_dist is None or dist < best_dist:
+                best, best_dist = period, dist
+    return best
 
 
 def _plausible(lo: float, hi: float, period: str, currency: str) -> bool:
-    bounds = _BOUNDS_INR if currency == "INR" and period in _BOUNDS_INR else _BOUNDS
+    per_cur = _BOUNDS_BY_CUR.get(currency)
+    bounds = per_cur if per_cur and period in per_cur else _BOUNDS
     floor, ceil = bounds.get(period, _BOUNDS["year"])
     if not (floor <= lo <= ceil) or not (floor <= hi <= ceil):
         return False
@@ -182,6 +230,17 @@ def parse_compensation(text: str) -> Optional[dict]:
         currency = _CUR.get(cur_raw) or _CUR.get(cur_raw.strip()) or None
         if not currency:
             continue
+
+        # A trailing ISO code overrides the symbol, and getting this wrong is the worst
+        # error this module can make. Airbnb's Mexico posting reads:
+        #     "Mexico Monthly Pay Range $43,500 — $48,333 MXN"
+        # A bare "$" made that 43,500 US dollars a month — about 23x the real figure,
+        # which is ~2,500 USD and entirely normal for the role and country. "$" is not a
+        # currency; it is a family of them.
+        after = text[seg_start + m.end():seg_start + m.end() + 12]
+        iso = _ISO_AFTER_RE.match(after)
+        if iso:
+            currency = iso.group(1).upper()
 
         try:
             lo = _scale(float(m.group("lo").replace(",", "")), m.group("lok"), currency)
