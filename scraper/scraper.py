@@ -134,6 +134,11 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # description cap is meaningless because the *number of targets* is the large number. Their
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
 BULK_VENDOR_METHODS = {"jazzhr_api"}
+# Retiring a listing because one successful scrape did not return it. Off by default:
+# measured on a live binance scrape it retired 423 rows of which only 26.7% were dead —
+# the rest served their own job page, at their own URL, under their own title. See the
+# comment at the call site. `touch_seen` is unaffected and always runs.
+STALE_PURGE_ENABLED = os.getenv("ENABLE_STALE_PURGE", "false").lower() in ("1", "true", "yes")
 DESCRIPTION_FETCH_CONCURRENCY = int(os.getenv("DESCRIPTION_FETCH_CONCURRENCY", "6"))
 DESCRIPTION_FETCH_TIMEOUT = float(os.getenv("DESCRIPTION_FETCH_TIMEOUT", "12"))
 # Courtesy delay between pages of a paginated ATS API.
@@ -5956,7 +5961,28 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # A target that legitimately has zero openings keeps its old rows for
                     # now; that is the safe direction of the trade, and those are what
                     # `--purge-stale-only` and the link checker are for.
-                    if not dry_run and target_status == "ok" and jobs_kept_count > 0:
+                    #
+                    # DISABLED BY DEFAULT (ENABLE_STALE_PURGE), and this is not caution
+                    # for its own sake — it was measured retiring live jobs. On a real
+                    # binance scrape it retired 423 listings, and probing them found only
+                    # 26.7% dead: pages like "Binance - SOC Engineer (Incident Response)"
+                    # and "Binance - Quantitative Researcher - Option" answered 200 at
+                    # their own URL with their own title. They are open roles that this
+                    # pass simply did not return.
+                    #
+                    # So the premise is wrong: "absent from one successful scrape" does
+                    # NOT mean "closed". A source can legitimately return a subset — a
+                    # page cap, a paginator that stops early, an upstream filter — and
+                    # every row outside that subset would be retired on every run. The
+                    # rows it KEPT were 100% alive (60/60), so the signal is real but
+                    # far too weak to delete on by itself.
+                    #
+                    # Re-enabling needs absence across several consecutive successful
+                    # scans plus an HTTP confirmation, not one missing pass. Until then
+                    # `touch_seen` above still does the valuable half: last_seen_at
+                    # finally means last seen, so staleness can at least be measured.
+                    if (STALE_PURGE_ENABLED and not dry_run
+                            and target_status == "ok" and jobs_kept_count > 0):
                         retired = db.purge_stale_target_listings(target["id"], scan_start_time)
                         if retired:
                             log.info(f"  - RETIRED {retired} listing(s) no longer on "

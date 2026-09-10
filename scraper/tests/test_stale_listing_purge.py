@@ -68,7 +68,8 @@ def _db(cur):
 
 
 class TestThePurgeIsActuallyWired(unittest.TestCase):
-    """It was dead code. The point of this file is that it stops being dead code."""
+    """It was dead code. It now has a caller — behind a default-off flag, because when it
+    was switched on it was measured retiring live jobs (see TestThePurgeIsOffByDefault)."""
 
     def test_it_has_a_caller(self):
         calls = re.findall(r"db\.purge_stale_target_listings\(", SRC)
@@ -102,9 +103,10 @@ class TestTheGuardThatStopsItWipingAnEmployer(unittest.TestCase):
         """The catastrophic case, stated as an assertion rather than a comment: an empty
         or failed run must not be able to satisfy the guard."""
         site = self._call_site()
-        m = re.search(r"if (not dry_run[^\n:]*):", site)
+        m = re.search(r"if \((STALE_PURGE_ENABLED[^:]*)\):", site, re.S)
+        cond_raw = m.group(1) if m else ""
         self.assertIsNotNone(m, "guard condition not found")
-        cond = m.group(1)
+        cond = " ".join(cond_raw.split())
         for dry_run, target_status, jobs_kept_count in [
             (False, "ok", 0),        # scraper returned nothing usable
             (False, "empty", 0),     # board genuinely empty this pass
@@ -113,7 +115,8 @@ class TestTheGuardThatStopsItWipingAnEmployer(unittest.TestCase):
             (False, "error", 5),     # rows found but the run is not trustworthy
             (True,  "ok", 5),        # dry run
         ]:
-            self.assertFalse(eval(cond, {}, dict(dry_run=dry_run,
+            self.assertFalse(eval(cond, {}, dict(STALE_PURGE_ENABLED=True,
+                                                 dry_run=dry_run,
                                                  target_status=target_status,
                                                  jobs_kept_count=jobs_kept_count)),
                              f"guard admitted status={target_status} "
@@ -121,9 +124,45 @@ class TestTheGuardThatStopsItWipingAnEmployer(unittest.TestCase):
 
     def test_a_good_read_of_the_board_does_reach_the_purge(self):
         site = self._call_site()
-        cond = re.search(r"if (not dry_run[^\n:]*):", site).group(1)
-        self.assertTrue(eval(cond, {}, dict(dry_run=False, target_status="ok",
-                                            jobs_kept_count=12)))
+        cond = " ".join(re.search(r"if \((STALE_PURGE_ENABLED[^:]*)\):", site, re.S).group(1).split())
+        self.assertTrue(eval(cond, {}, dict(STALE_PURGE_ENABLED=True, dry_run=False,
+                                            target_status="ok", jobs_kept_count=12)))
+
+    def test_the_flag_gates_it(self):
+        site = self._call_site()
+        cond = " ".join(re.search(r"if \((STALE_PURGE_ENABLED[^:]*)\):", site, re.S).group(1).split())
+        self.assertFalse(eval(cond, {}, dict(STALE_PURGE_ENABLED=False, dry_run=False,
+                                             target_status="ok", jobs_kept_count=12)))
+
+
+class TestThePurgeIsOffByDefault(unittest.TestCase):
+    """Switched on, it was measured deleting open roles.
+
+    A real binance scrape retired 423 listings. Probing them found only 26.7% dead —
+    the rest answered 200 at their own URL under their own title ("Binance - SOC Engineer
+    (Incident Response)", "Binance - Quantitative Researcher - Option"). They were open
+    roles that the run simply had not returned.
+
+    So the premise is wrong: absent from ONE successful scrape does not mean closed. A
+    source can legitimately return a subset (a page cap, a paginator that stops early, an
+    upstream filter) and every row outside it would be retired every run. The rows the
+    same scrape KEPT were 100% alive (60/60), so the signal is real — just far too weak
+    to delete on. Re-enabling needs absence across several consecutive successful scans
+    plus an HTTP confirmation.
+    """
+
+    def test_the_default_is_off(self):
+        import scraper as S
+        self.assertFalse(S.STALE_PURGE_ENABLED,
+                         "the stale purge deletes live jobs; it must stay opt-in until "
+                         "it requires multi-scan absence plus an HTTP check")
+
+    def test_touch_seen_is_not_gated_by_the_flag(self):
+        """The valuable half — making last_seen_at mean last seen — must keep running,
+        or staleness cannot even be measured."""
+        i = SRC.index('db.touch_seen(target["id"], seen_fps)')
+        window = SRC[max(0, i - 260):i]
+        self.assertNotIn("STALE_PURGE_ENABLED", window)
 
 
 class TestThePurgeSqlItself(unittest.TestCase):
