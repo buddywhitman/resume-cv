@@ -33,12 +33,16 @@ async def test_full_ui_e2e():
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
-            # http_credentials cover /admin's HTTP Basic Auth challenge; harmless for
-            # every other route (they don't check the Authorization header for "Basic ").
-            page = await browser.new_page(
-                viewport={"width": 1440, "height": 900},
-                http_credentials={"username": ADMIN_EMAIL, "password": ADMIN_PASSWORD},
-            )
+            # No http_credentials any more. Playwright only sends those in ANSWER to a
+            # `WWW-Authenticate` challenge, and /admin deliberately no longer issues one
+            # — that header is both what raises the browser's native password box and
+            # what teaches it to cache a credential it can never be made to forget,
+            # which is why "Log out" was impossible for as long as the console existed.
+            #
+            # So this signs in the way a person does, through the form, which is also
+            # the path that actually broke. Basic auth is still accepted for curl and
+            # scripts; that is asserted in test_admin_session_and_suspension.py.
+            page = await browser.new_page(viewport={"width": 1440, "height": 900})
 
             # 1. Landing page (unauthenticated)
             await page.goto(BASE_URL, wait_until="networkidle")
@@ -121,6 +125,14 @@ async def test_full_ui_e2e():
             # assertion is on the headline KPIs and the panel set, then on a panel's
             # contents once expanded.
             await page.goto(f"{BASE_URL}/admin", wait_until="networkidle")
+            # Unauthenticated, /admin serves the login form — a page, never a 401 with a
+            # challenge header.
+            assert await page.locator('form[action="/admin/login"]').count() == 1,                 "/admin should serve a login form when signed out"
+            await page.fill("#email", ADMIN_EMAIL)
+            await page.fill("#password", ADMIN_PASSWORD)
+            await page.locator('button[type="submit"]').click()
+            await page.wait_for_load_state("networkidle")
+            print("  [OK] Ops console sign-in form accepted the admin credentials.")
             admin_title = await page.title()
             await page.wait_for_selector(".kpi .val", timeout=10000)
             kpis = await page.locator(".kpi").count()
@@ -137,6 +149,21 @@ async def test_full_ui_e2e():
             assert any(ch.isdigit() for ch in head_text), "KPI cards rendered without numbers"
             print(f"  [OK] Ops console loaded: '{admin_title}' "
                   f"({kpis} KPIs, {panels} panels, {bars} bars)")
+
+            # 7b. Log out actually logs out. This had NO coverage, and the console
+            # shipped for its whole life with a Log out button that could not work:
+            # HTTP Basic Auth has no session to end, and the button navigated to
+            # `https://logout:<ts>@host/admin`, a trick browsers stopped honouring when
+            # Chrome began stripping the userinfo component from top-level navigations.
+            # It landed straight back on the console, still signed in — reported exactly
+            # that way. The test that existed asserted the broken trick was present.
+            await page.locator("#adminLogout").click()
+            await page.wait_for_load_state("networkidle")
+            assert "/admin" not in page.url, f"logout stayed on the console: {page.url}"
+            await page.goto(f"{BASE_URL}/admin", wait_until="networkidle")
+            assert await page.locator('form[action="/admin/login"]').count() == 1,                 "after logout /admin must ask for credentials again"
+            assert await page.locator(".kpi").count() == 0,                 "the console is still reachable after logging out"
+            print("  [OK] Ops console logout ends the session; /admin asks again.")
 
             # 8. Mobile viewport: filters must not overlay the job list, and the nav must
             # collapse into a hamburger menu instead of overflowing. This is exactly the
