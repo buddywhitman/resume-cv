@@ -1493,6 +1493,19 @@ class DB:
                         visa_likelihood = EXCLUDED.visa_likelihood,
                         visa_basis = EXCLUDED.visa_basis,
                         inferred_signals = EXCLUDED.inferred_signals,
+                        -- Converge on what the source says NOW. 234,628 existing rows
+                        -- carry a fabricated posting date (the old today's-date fallback)
+                        -- and, because dedup means a known posting is never re-inserted,
+                        -- nothing would ever clear them: they would claim "POSTED <the
+                        -- day we first saw it>" for as long as the row lives.
+                        --
+                        -- Plain assignment, not COALESCE(EXCLUDED.posted_at, posted_at).
+                        -- COALESCE would preserve the old value whenever the new one is
+                        -- NULL, which is exactly the fabricated case, so the bad dates
+                        -- would never clear. The cost is that a source which supplies a
+                        -- date once and then stops loses it — rare, and far less harmful
+                        -- than half the index misreporting when a job was posted.
+                        posted_at = EXCLUDED.posted_at,
                         -- Refreshed on re-scrape like the other derived columns:
                         -- a posting that gains a pay range under a transparency
                         -- law should show it without waiting to be re-inserted,

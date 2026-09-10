@@ -79,3 +79,31 @@ class TestTheRowReflectsIt(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFabricatedDatesConvergeOnReScrape(unittest.TestCase):
+    """Fixing the parser only helps NEW rows unless the column is refreshed.
+
+    Dedup means a posting already in Postgres is never re-inserted, so the 234,628 rows
+    carrying a fabricated date would keep claiming "POSTED <the day we first saw it>" for
+    as long as the row lives. `posted_at` therefore joins the derived columns the upsert
+    refreshes.
+    """
+
+    SRC = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "scraper.py"), encoding="utf-8").read()
+
+    def test_posted_at_is_refreshed_on_conflict(self):
+        self.assertIn("posted_at = EXCLUDED.posted_at", self.SRC)
+
+    def test_it_is_not_coalesced(self):
+        """Coalescing onto the existing value would preserve the old date whenever the new
+        one is NULL — precisely the fabricated case — so the bad dates would never clear.
+        It looks safer and achieves nothing.
+
+        Comment lines are stripped first: the SQL is documented with an explanation that
+        necessarily spells out the very construct this forbids, and matching against the
+        raw file makes the test fail on its own rationale."""
+        sql_only = "\n".join(ln for ln in self.SRC.splitlines()
+                             if not ln.lstrip().startswith(("--", "#")))
+        self.assertNotIn("COALESCE(EXCLUDED.posted_at", sql_only)
