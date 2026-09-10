@@ -24,7 +24,7 @@ DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 # Every remaining chip is applied in SQL ahead of the row LIMIT, so toggling one fires a
 # debounced refetch (250ms + a round trip). Waiting only for the client-side re-render
 # reads a transient list and makes every assertion below a race.
-SERVER_FILTER_GROUPS = {"cats", "cities", "places", "mode", "org", "kinds", "auth"}
+SERVER_FILTER_GROUPS = {"cats", "cities", "places", "mode", "org", "kinds", "routes"}
 
 
 async def card_count(page):
@@ -49,12 +49,6 @@ async def toggle_chip(page, group, value):
         await wait_for_stable_count(page)
     else:
         await page.wait_for_timeout(150)
-
-
-async def pick_radio(page, group, value):
-    await open_group(page, group)
-    await page.locator(f'[data-radio="{group}"][data-val="{value}"]').click()
-    await wait_for_stable_count(page)
 
 
 async def wait_for_stable_count(page, settle_ms=300, timeout_ms=25000):
@@ -114,7 +108,7 @@ async def test_ui_filter_combinations():
             print(f"  • Filter groups offered: {groups}")
             for gone in ("level", "field", "loc", "source", "match", "flags", "kind"):
                 assert gone not in groups, f"removed filter group {gone!r} is back"
-            assert "auth" in groups, "work-authorisation filter missing"
+            assert "routes" in groups, "eligibility-route filter missing"
 
             # 1. Type of role. Never more than the baseline, and every visible card must
             # actually be of that type — "New grad" is its own kind, and collapsing it
@@ -147,22 +141,26 @@ async def test_ui_filter_combinations():
                 assert n <= baseline
                 await toggle_chip(page, "org", org)
 
-            # 4. Work authorisation. "Abroad" requires an explicit sponsorship statement,
-            # so it is legitimately a small slice — but it must never exceed the baseline
-            # and must come back cleanly.
-            # NB the e2e_bypass identity has no saved work_auth, so both branches
-            # correctly no-op — an unknown must widen, never narrow. This asserts the
-            # control works and stays bounded, not that it filters for *this* profile.
-            await pick_radio(page, "auth", "national")
-            national = await card_count(page)
-            print(f"  • Work authorisation [Where I can work]: {national} jobs.")
-            await pick_radio(page, "auth", "international")
-            intl = await card_count(page)
-            print(f"  • Work authorisation [Abroad, sponsors]: {intl} jobs.")
-            assert intl <= baseline
-            await pick_radio(page, "auth", "all")
+            # 4. Eligibility routes. Three independent checkboxes, not a three-state
+            # radio: "where I can already work", "abroad if they sponsor", and "remote
+            # for a foreign employer, no visa". They replaced the radio because they are
+            # three separate yes/no questions and most people answer yes to more than
+            # one — which is also why this loops rather than picking one at a time.
+            #
+            # NB the e2e_bypass identity has no saved work_auth, so eligibility_route_sql
+            # returns no restriction at all and every route correctly no-ops. An unknown
+            # must widen, never narrow. This asserts the controls work and stay bounded,
+            # not that they filter for *this* profile.
+            routes = await chip_values(page, "routes")
+            assert set(routes) == {"authorized", "sponsored", "borderless"}, routes
+            for route in routes:
+                await toggle_chip(page, "routes", route)
+                n = await wait_for_stable_count(page)
+                print(f"  • Route [{route}]: {n} jobs displayed.")
+                assert n <= baseline, f"route {route} widened the feed beyond baseline"
+                await toggle_chip(page, "routes", route)
             restored = await wait_for_stable_count(page)
-            assert restored > 0,                 f"clearing work-auth should restore the feed, got {restored}"
+            assert restored > 0, f"clearing routes should restore the feed, got {restored}"
 
             # 5. Sorting changes order, never membership.
             for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
