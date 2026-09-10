@@ -61,7 +61,11 @@ HOMEPAGE_URL_RE = re.compile(
     r"home|opportunities|work-with-us|hiring|join(-us)?|search)/?$",
     re.IGNORECASE,
 )
-FABRICATED_KEYS = {"pay", "cgpa", "need", "has", "closing", "salary", "deadline", "cutoff"}
+# NB `salary` is deliberately NOT here any more: it now carries pay the employer
+# STATED in the posting (compensation.py), is NULL when the posting is silent, and
+# is guarded by TestStatedPayIsQuotedNotInvented below. The banned `pay` key — a
+# hardcoded lookup keyed on title keywords — stays banned.
+FABRICATED_KEYS = {"pay", "cgpa", "need", "has", "closing", "deadline", "cutoff"}
 
 
 def fetch(path, _attempts=4):
@@ -333,6 +337,40 @@ class TestNoFabricatedMetadata(FeedIntegrityBase):
             self.skipTest("empty feed")
         leaked = FABRICATED_KEYS & set(js[0].keys())
         self.assertFalse(leaked, f"fabricated metadata back in the payload: {leaked}")
+
+    def test_stated_pay_is_quoted_not_invented(self):
+        """`salary` may only ever be null or a complete, plausible, employer-stated range.
+
+        The field it replaces (`pay`) was a hardcoded table keyed on title keywords and
+        shipped as if it were real. The properties below are what make this one different,
+        and each would fail loudly if someone reintroduced an estimate here:
+          * no partial values — a figure without its currency and period is not a salary;
+          * min <= max;
+          * inside the same plausibility bounds the parser enforces, so a stray number
+            cannot arrive via some other path;
+          * absent far more often than present, because most postings say nothing. A
+            payload where nearly every row has pay is a synthesised one.
+        """
+        js = jobs_for()["jobs"]
+        if not js:
+            self.skipTest("empty feed")
+        stated = 0
+        for j in js:
+            comp = j.get("salary")
+            if comp is None:
+                continue
+            stated += 1
+            self.assertIsNotNone(comp.get("min"), f"{j['role']}: pay without a minimum")
+            self.assertTrue(comp.get("currency"), f"{j['role']}: pay without a currency")
+            self.assertTrue(comp.get("period"), f"{j['role']}: pay without a period")
+            self.assertLessEqual(comp["min"], comp["max"], f"{j['role']}: min > max")
+            self.assertGreater(comp["min"], 0, f"{j['role']}: non-positive pay")
+            if comp["period"] == "year":
+                self.assertGreater(comp["max"], 1000, f"{j['role']}: implausible annual pay")
+            if comp["period"] == "hour":
+                self.assertLess(comp["max"], 5000, f"{j['role']}: implausible hourly rate")
+        # Silence is the common case; a feed where everything has pay is fabricated.
+        self.assertLess(stated, len(js), "every row states pay, which no real feed does")
 
     def test_no_placeholder_filler_in_visible_strings(self):
         placeholders = {"n/a", "na", "none", "null", "undefined", "tbd", "-", "--",
