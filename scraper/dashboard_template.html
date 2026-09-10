@@ -44,7 +44,7 @@
      is the third pass at the same complaint. */
   --line-soft:rgba(20,17,15,.62);
   --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);
-  --bd:1.5px solid var(--line-soft);--top-h:64px;
+  --bd:1.5px solid var(--line-soft);--top-h:64px;--ctl-h:40px;
   --lime-soft:#EDF7C8;
 }
 :root[data-theme="dark"]{
@@ -125,20 +125,40 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 @media (prefers-reduced-motion:reduce){
   header.site-header{transition:none}
 }
-.nav{display:flex;align-items:center;gap:20px;height:var(--top-h);padding:0 24px}
-.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:center;gap:3px;letter-spacing:-.04em}
-.logo .emp-box{background:var(--lime);color:var(--ink);border:2.5px solid var(--ink);padding:0 6px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);display:inline-block;margin-right:4px;line-height:1.1;font-size:26px}
-.logo .emp-text{text-transform:lowercase;font-size:25px}
+.nav{display:flex;align-items:center;gap:16px;min-height:var(--top-h);padding:0 24px}
+/* The wordmark reads as one word: "E" in its tile, then "mployed" tight against it.
+   It used to carry gap:3px AND margin-right:4px — 7px of air plus the tile's own 6px
+   right padding, so it read as "E  mployed", two things rather than one. The tile is
+   rotated -4deg, which visually opens the gap further at the baseline, so the text is
+   pulled back by a negative margin to compensate. gap:0 on the flex row keeps the
+   byline spacing under the byline's own control. */
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:baseline;gap:0;letter-spacing:-.04em;white-space:nowrap;min-width:0}
+.logo .emp-box{background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:0 5px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);display:inline-block;margin-right:-1px;line-height:1.1;font-size:26px}
+.logo .emp-text{text-transform:lowercase;font-size:25px;margin-left:1px}
+/* One class, four call sites. It is secondary information, so it is the first thing to
+   go when the row runs out of room — it was previously an inline style repeated
+   verbatim four times, which is why it could not be made responsive and wrapped onto a
+   second line inside the header. */
+.logo-by{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;opacity:.6;font-weight:500;letter-spacing:0;margin-left:8px;white-space:nowrap}
 .nav .links{margin-left:auto;display:flex;align-items:center;gap:18px}
 .nav .links a.n{font-weight:700;font-size:14.5px}
 .nav .links a.n:hover{background:var(--lime);color:var(--ink);box-shadow:0 2px 0 var(--line)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{border:var(--bd);background:var(--surface);color:var(--text);padding:8px 13px;font-size:13.5px;box-shadow:2px 2px 0 var(--line)}
+/* nowrap, not wrap. Wrapping was the old escape hatch and it is what the
+   report shows: the row silently became two rows inside a fixed-height
+   header. The row now collapses into the hamburger before it runs out of
+   space instead (see the breakpoint below), so there is nothing to wrap. */
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0}
+.tab{border:var(--bd);background:var(--surface);color:var(--text);padding:0 13px;height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;font-size:13.5px;box-shadow:2px 2px 0 var(--line);white-space:nowrap;flex:none}
 .tab[aria-current="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none}
 .tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;margin-left:6px}
 .searchwrap{flex:1;max-width:320px;margin-left:auto;display:flex;gap:8px}
-.searchwrap input{flex:1;border:var(--bd);background:var(--surface);padding:8px 12px;font-weight:600;min-width:0}
-.icon-btn{width:38px;height:38px;border:var(--bd);background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--line)}
+.searchwrap input{flex:1;height:var(--ctl-h);border:var(--bd);background:var(--surface);padding:0 12px;font-weight:600;min-width:0}
+/* --ctl-h is the single source of truth for header control height. The theme
+   toggle was a hardcoded 38px square next to a padding-sized input that
+   computes to ~44px, so it sat visibly short — reported as 'dark mode toggle
+   button height isn't the same as the search bar height'. Both now derive
+   from the same token. */
+.icon-btn{width:var(--ctl-h);height:var(--ctl-h);border:var(--bd);background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--line)}
 .icon-btn:active{transform:translate(2px,2px);box-shadow:none}
 .icon-btn svg{width:18px;height:18px;stroke:var(--text);fill:none;stroke-width:2.2}
 
@@ -331,7 +351,15 @@ body.detail-open{overflow:hidden}
    fixed height — the wrapped row spilled out below the header's bottom border.
    900px matches the .shell/.filters tablet breakpoint already used above, so tabs
    collapse into the hamburger before they run out of room instead of after. */
-@media (max-width:900px){
+/* 1100px, not 900px. The tab row needs 540px and the header also carries the wordmark
+   (~230px) and the search box (320px); below ~1080px the tabs were being CLIPPED inside
+   their own container rather than overflowing the viewport, so nothing caught it — the
+   buttons were simply cut off. Measured: full 540px width down to 1100, 494px at 1024,
+   448px at 960. Collapsing into the hamburger before that point is what stops it.
+   Deliberately decoupled from the .shell/.filters 900px breakpoint below: those are
+   about column layout, this is about one row running out of room, and they do not run
+   out at the same width. */
+@media (max-width:1100px){
   .nav{position:relative}
   .hamburger-btn{display:grid}
   /* The nav wraps the search box onto a second row on narrow screens, so it renders
@@ -346,8 +374,13 @@ body.detail-open{overflow:hidden}
   .nav{height:auto;min-height:var(--top-h);flex-wrap:wrap;row-gap:10px;padding-top:8px;padding-bottom:8px}
   .tabs{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;padding:12px 16px;z-index:60;box-shadow:var(--sh-lg)}
   .tabs.open{display:flex}
-  .tab{width:100%;text-align:left}
+  /* Stretched to full width in the dropdown, so `flex:none` from the base rule must be
+     released or every item collapses to its content width in a column layout. */
+  .tab{width:100%;text-align:left;flex:0 0 auto;justify-content:flex-start}
 }
+/* The byline is the first thing to go: it is decorative, and below this width the row
+   is wordmark + hamburger + search with nothing to spare. */
+@media (max-width:560px){ .logo-by{display:none} }
 /* Give the search its own full-width row only once it genuinely stops fitting beside the
    logo: logo(227) + hamburger(38) + search(320) + two 20px gaps ≈ 625px. Above that it
    fits inline, and forcing it to wrap at tablet widths just wastes a row.
@@ -382,7 +415,37 @@ body.detail-open{overflow:hidden}
 .kvk{color:var(--muted);font-size:13px}
 .kvv{text-align:right;font-size:14px;font-weight:600}
 
-/* ── Filters & Cards in App ──────────────────────────── */
+.fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ── Focus, keyboard & motion ─────────────────────────
+   There was no :focus rule anywhere in this file. Everything below is the baseline a
+   keyboard or screen-reader user needs, and none of it is visible to a mouse user
+   (:focus-visible only paints when the browser judges focus to be keyboard-driven). */
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:1px}
+.btn:focus-visible,.opt:focus-visible,.tab:focus-visible,.icon-btn:focus-visible,
+.casc-item:focus-visible,.card:focus-visible,.fhead:focus-visible{
+  outline:3px solid var(--violet);outline-offset:2px}
+/* A roving-tabindex group exposes ONE tab stop; the arrow keys move within it. Without
+   a visible marker for "this is the current item" the group is unusable when it is not
+   focused, so the current item keeps a quiet ring. */
+[data-kbd-group] [tabindex="0"]{box-shadow:inset 0 0 0 1.5px var(--line-soft)}
+[data-kbd-group] [tabindex="0"]:focus-visible{box-shadow:none}
+
+/* Skip link: the first tab stop on the page, invisible until focused. Without it a
+   keyboard user crosses the whole header and filter sidebar to reach the job list on
+   every single page load. */
+.skip-link{position:absolute;left:-9999px;top:0;z-index:200;background:var(--ink);
+  color:var(--cream);padding:10px 16px;font-weight:700}
+.skip-link:focus{left:8px;top:8px}
+
+/* Anyone who has asked their OS for less motion gets none of ours. */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+  html{scroll-behavior:auto}
+}
+
+/* ── Filters & Cards in App ──────────────────────────────────────────────────── */
 .fgroup{border-bottom:2px solid var(--surface-2)}
 .fhead{width:100%;display:flex;align-items:center;gap:9px;padding:13px 0;font-size:13.5px;text-align:left}
 .fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px}
@@ -642,12 +705,13 @@ body.detail-open{overflow:hidden}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#list">Skip to job list</a>
 
 <!-- VIEW 1: LANDING PAGE -->
 <div id="view-landing" style="display:block;">
   <header class="site-header">
     <div class="wrap nav">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="links">
         <a href="#what" class="n">What we do</a>
         <a href="#boards" class="n">Vs job boards</a>
@@ -901,7 +965,7 @@ body.detail-open{overflow:hidden}
     <div class="wrap">
       <div class="f-top">
         <div>
-          <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
+          <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
         <a href="#enterprise" class="btn" style="margin-right:8px">For enterprise</a><button onclick="openClerkAuth('sign-up')" class="btn primary">Go to the platform ↗</button>
@@ -922,7 +986,7 @@ body.detail-open{overflow:hidden}
 <div id="view-org" style="display:none;">
   <header class="site-header">
     <div class="nav" style="padding:0 22px;">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
       <nav class="tabs">
         <button class="tab" aria-current="true">Hiring Intelligence</button>
       </nav>
@@ -1003,7 +1067,7 @@ body.detail-open{overflow:hidden}
 <div id="view-app" style="display:none;">
   <header class="site-header">
     <div class="nav" style="padding:0 22px;">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span style="font-size:14px; opacity: 0.6; font-weight: 500; font-family: 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums; letter-spacing: 0;">by Guaq AI</span></a>
+      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -1096,7 +1160,7 @@ body.detail-open{overflow:hidden}
       <div class="fbform">
         <textarea id="fbText" placeholder="What would make this better for you?" aria-label="Your feedback"></textarea>
         <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
-          <span class="opts" id="fbKind"></span>
+          <span class="opts" data-kbd-group="opts" id="fbKind"></span>
           <button class="btn primary" id="fbSend" style="margin-left:auto">Post it</button>
         </div>
       </div>
@@ -1335,7 +1399,7 @@ Cascade.prototype.render = function(){
     // popular specialities under a parent just as easily as the popular parents.
     nodes = sortByPopularity(nodes, this.popStep, function(n){ return n.key; });
     var head = this.headings[lvl] || (lvl === 0 ? "Pick one or more" : "More specific");
-    html += '<div class="casc-col" data-level="' + lvl + '">' +
+    html += '<div class="casc-col" data-kbd-group="casc" data-level="' + lvl + '">' +
             '<div class="casc-head">' + esc(head) + '</div>' +
             nodes.map(function(n){
               var on = self.selected.indexOf(n.key) > -1;
@@ -1366,7 +1430,7 @@ Cascade.prototype.render = function(){
     var kids = sortByPopularity(hit.node.children, self.popStep, function(n){ return n.key; });
     return '<div class="casc-narrow"><div class="casc-narrow-h">Narrow down ' +
       esc(hit.node.label) + ' <em>— optional, ' + esc(hit.node.label) +
-      ' on its own already counts</em></div><div class="opts">' +
+      ' on its own already counts</em></div><div class="opts" data-kbd-group="opts">' +
       kids.map(function(c){
         var on = self.selected.indexOf(c.key) > -1;
         return '<button class="opt sm" data-cascpick="' + esc(self.mount) +
@@ -1439,6 +1503,9 @@ Cascade.prototype.render = function(){
   // entirely, which is what read as "cropped" on a normal desktop viewport once three
   // or four columns were open.
   if (this.open.length && pathChanged) el.scrollLeft = el.scrollWidth;
+  // Rebuilding these panels destroys the focused option; put the tab
+  // stop and the caret back where the user left them.
+  applyRovingTabindex(); restoreKbdFocus();
 };
 Cascade.prototype.click = function(level, key){
   var lvl = parseInt(level, 10);
@@ -1961,14 +2028,14 @@ function modeKeyOf(j){
 }
 
 function chips(name, list, sel, small){
-  return '<div class="opts">' + list.map(function(o){
+  return '<div class="opts" data-kbd-group="opts">' + list.map(function(o){
     return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(o) + '" aria-pressed="' + (sel.indexOf(o) > -1 ? "true" : "false") + '">' + esc(o) + '</button>';
   }).join("") + '</div>';
 }
 // Like chips(), but for options whose stored value differs from their visible label
 // (location scopes are codes: "india" -> "India (16950)").
 function chips2(name, pairs, sel, small){
-  return '<div class="opts">' + pairs.map(function(p){
+  return '<div class="opts" data-kbd-group="opts">' + pairs.map(function(p){
     return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(p[0]) + '" aria-pressed="' + (sel.indexOf(p[0]) > -1 ? "true" : "false") + '">' + esc(p[1]) + '</button>';
   }).join("") + '</div>';
 }
@@ -2003,7 +2070,7 @@ function renderFilters(){
   var authOpts = [["all", "Anywhere"], ["national", "Where I can work"],
                   ["international", "Abroad · sponsors a visa"]];
   var html = group("auth", "Work authorisation", f.auth !== "all" ? 1 : 0,
-    '<div class="opts">' + authOpts.map(function(o){
+    '<div class="opts" data-kbd-group="opts">' + authOpts.map(function(o){
       return '<button class="opt sm" data-radio="auth" data-val="' + o[0] + '" aria-pressed="' +
              (f.auth === o[0]) + '">' + esc(o[1]) + '</button>';
     }).join("") + '</div>' +
@@ -2072,6 +2139,9 @@ function renderFilters(){
   // shorter lands at the bottom rather than jumping.
   el.scrollTop = keepPane;
   if (window.scrollY !== keepWin) window.scrollTo(0, keepWin);
+  // Rebuilding these panels destroys the focused option; put the tab
+  // stop and the caret back where the user left them.
+  applyRovingTabindex(); restoreKbdFocus();
 }
 
 // A branch of the field filter: the chip itself, plus its children once it is selected.
@@ -2171,7 +2241,15 @@ function card(j){
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
       '</div>' +
-    '<div class="facts"><span class="fact">' + esc(j.field) + '</span></div>' +
+    // Pay sits beside the field chip, and only when the employer stated it. This is the
+    // single most-wanted fact on a job card and roughly a quarter of postings publish it
+    // (43% of US roles) under pay-transparency law — see compensation.py. Rendered as a
+    // distinct `.fact.pay` so it reads as data rather than another category tag, and
+    // omitted entirely when the posting is silent. There is no estimate fallback: a
+    // guessed salary is the most damaging number this card could carry.
+    '<div class="facts"><span class="fact">' + esc(j.field) + '</span>' +
+      (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
+                          esc(fmtPay(j.salary)) + '</span>' : '') + '</div>' +
     '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already
@@ -3143,12 +3221,12 @@ function renderOnboard(){
     body = head(studying ? "What are you studying, and in what?"
                          : "What is your highest education, and in what?",
                 "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
-      '<div class="block"><div class="opts">' +
+      '<div class="block"><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(eduList, "education", function(o){ return o[0]; }).map(function(o){
         return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join("") + '</div>' +
       (p.education ?
-        '<div class="block" style="margin-top:12px"><span class="k">Where are you with it?</span><div class="opts">' +
+        '<div class="block" style="margin-top:12px"><span class="k">Where are you with it?</span><div class="opts" data-kbd-group="opts">' +
         sortByPopularity([["pursuing", studying ? "Currently pursuing" : "Currently pursuing"],
          ["completed", "Already completed"]], "education_status", function(o){ return o[0]; }).map(function(o){
           var on = (p.education_status || (studying ? "pursuing" : "completed")) === o[0];
@@ -3217,7 +3295,7 @@ function renderOnboard(){
                 "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too — they just rank below your exact matches, never disappear.") +
       (TAX_READY
         ? '<div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
-          '<div class="block"><div class="opts">' + otherChips("fields") + '</div>' +
+          '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("fields") + '</div>' +
           '<div class="hint">Nothing here fits? Type it — we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');
   }
@@ -3239,12 +3317,12 @@ function renderOnboard(){
     var emp = employmentOptions();
     body = head("What kind of engagement?",
                 "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
-      '<div class="block"><div class="opts">' +
+      '<div class="block"><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(emp, "employment_types", function(t){ return t[0]; }).map(function(t){
         var on = p.employment_types.indexOf(t[0]) > -1;
         return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
       }).join("") + '</div></div>' +
-      '<div class="block"><span class="k">How you work</span><div class="opts">' +
+      '<div class="block"><span class="k">How you work</span><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(TAX.work_arrangements || [], "modes", function(w){ return w[1]; }).map(function(w){
         var on = p.modes.indexOf(w[1]) > -1;
         return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
@@ -3262,7 +3340,7 @@ function renderOnboard(){
                 "Pick as many as you like, from any area — not just the one that opens first. We use these to work out your match score for every role.") +
       (TAX_READY
         ? '<div class="cascade" id="skillCascade"></div><div class="casc-narrow-wrap" id="skillCascadeNarrow"></div><div class="casc-picked" id="skillCascadePicked"></div>' +
-          '<div class="block"><div class="opts">' + otherChips("skills") + '</div>' +
+          '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("skills") + '</div>' +
           '<div class="hint">Don’t see it? Type it — we look for it on the next run and add it to the list if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the skills list…</div>');
   }
@@ -3303,6 +3381,9 @@ function renderOnboard(){
     }
   });
   mountCascades(k);
+  // Rebuilding these panels destroys the focused option; put the tab
+  // stop and the caret back where the user left them.
+  applyRovingTabindex(); restoreKbdFocus();
 }
 
 // Employers' own level words for a given number of years. Shown as reassurance that the
@@ -3953,6 +4034,154 @@ function closeDetail(opts){
     // is still overflow:hidden and is discarded.
     requestAnimationFrame(function(){ window.scrollTo(0, y); });
   }
+}
+
+/* ── Keyboard navigation ──────────────────────────────
+   Arrow keys move within a group of options; Tab moves BETWEEN groups. That is the
+   WAI-ARIA roving-tabindex pattern, and it is what makes a 380-item skills cascade
+   usable without 380 key presses.
+
+   The hard part here is not the arrows, it is that every pick re-renders the panel and
+   destroys the element you were standing on. Focus then falls back to <body> and the
+   next arrow press starts from the beginning — the "excessive resets" in the report.
+   So focus is remembered by a STABLE KEY derived from the element's data attributes
+   (which survive the re-render because the same option is rebuilt with the same
+   attributes) rather than by node identity (which does not). */
+function kbdKey(el){
+  if (!el || !el.getAttribute) return null;
+  var d = el.dataset || {};
+  if (d.multi)     return '[data-multi="' + cssEsc(d.multi) + '"][data-val="' + cssEsc(d.val) + '"]';
+  if (d.radio)     return '[data-radio="' + cssEsc(d.radio) + '"][data-val="' + cssEsc(d.val) + '"]';
+  if (d.casc)      return '[data-casc="' + cssEsc(d.casc) + '"]';
+  if (d.pick)      return '[data-pick="' + cssEsc(d.pick) + '"]';
+  if (d.group)     return '[data-group="' + cssEsc(d.group) + '"]';
+  if (el.id)       return '#' + cssEsc(el.id);
+  return null;
+}
+function cssEsc(v){
+  v = String(v == null ? "" : v);
+  return (window.CSS && CSS.escape) ? CSS.escape(v).replace(/\\/g, "\\") : v.replace(/["\\]/g, "\\$&");
+}
+var _kbdLastKey = null;
+document.addEventListener("focusin", function(e){
+  var k = kbdKey(e.target);
+  if (k) _kbdLastKey = k;
+});
+/* Called at the end of the render functions that rebuild option DOM. Cheap and silent
+   when nothing was focused, so it is safe to call unconditionally. */
+function restoreKbdFocus(){
+  if (!_kbdLastKey) return;
+  if (document.activeElement && document.activeElement !== document.body) return;
+  var el;
+  try { el = document.querySelector(_kbdLastKey); } catch (err) { return; }
+  // preventScroll matters: without it the browser scrolls the restored element into
+  // view and undoes the scroll position the render just carefully preserved.
+  if (el && el.focus) el.focus({ preventScroll: true });
+}
+
+/* Which container is this element's arrow-key group? */
+function kbdGroupOf(el){
+  return el && el.closest ? el.closest("[data-kbd-group]") : null;
+}
+function kbdItems(group){
+  return Array.prototype.filter.call(
+    group.querySelectorAll("button:not([disabled]),a[href]"),
+    function(b){ return b.offsetParent !== null; });
+}
+/* Grid-aware: options wrap, so Up/Down should move a visual row, not one item. Rows are
+   detected from offsetTop rather than assumed, because the same markup renders as one
+   column on a phone and four across on a desktop. */
+function kbdMove(group, from, key){
+  var items = kbdItems(group);
+  var i = items.indexOf(from);
+  if (i < 0) return null;
+  if (key === "ArrowRight") return items[Math.min(i + 1, items.length - 1)];
+  if (key === "ArrowLeft")  return items[Math.max(i - 1, 0)];
+  if (key === "Home")       return items[0];
+  if (key === "End")        return items[items.length - 1];
+  var top = from.offsetTop, x = from.offsetLeft;
+  if (key === "ArrowDown") {
+    var below = items.filter(function(b){ return b.offsetTop > top; });
+    if (!below.length) return null;
+    var nextTop = Math.min.apply(null, below.map(function(b){ return b.offsetTop; }));
+    var row = below.filter(function(b){ return b.offsetTop === nextTop; });
+    return nearestByX(row, x);
+  }
+  if (key === "ArrowUp") {
+    var above = items.filter(function(b){ return b.offsetTop < top; });
+    if (!above.length) return null;
+    var prevTop = Math.max.apply(null, above.map(function(b){ return b.offsetTop; }));
+    var row2 = above.filter(function(b){ return b.offsetTop === prevTop; });
+    return nearestByX(row2, x);
+  }
+  return null;
+}
+function nearestByX(row, x){
+  var best = row[0], d = Math.abs(row[0].offsetLeft - x);
+  row.forEach(function(b){
+    var dd = Math.abs(b.offsetLeft - x);
+    if (dd < d) { d = dd; best = b; }
+  });
+  return best;
+}
+
+document.addEventListener("keydown", function(e){
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  var t = e.target;
+  if (!t || t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return;
+  var group = kbdGroupOf(t);
+  if (!group) return;
+
+  /* In a cascade, Right/Left mean "into the children" / "back a level" — the same thing
+     they mean in every file tree — rather than next/previous sibling. */
+  var isCascade = group.classList.contains("casc-col");
+  if (isCascade && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+    e.preventDefault();
+    if (e.key === "ArrowRight") { t.click(); return; }
+    var prevCol = group.previousElementSibling;
+    if (prevCol && prevCol.classList.contains("casc-col")) {
+      var open = prevCol.querySelector(".casc-item.open") || prevCol.querySelector("button");
+      if (open) open.focus({ preventScroll: true });
+    }
+    return;
+  }
+
+  if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End"].indexOf(e.key) > -1) {
+    var next = kbdMove(group, t, e.key);
+    if (next) {
+      e.preventDefault();
+      kbdItems(group).forEach(function(b){ b.tabIndex = -1; });
+      next.tabIndex = 0;
+      next.focus({ preventScroll: true });
+    }
+    return;
+  }
+  /* Space activates; Enter already does natively on a <button>. Prevented so the page
+     does not scroll underneath the selection. */
+  if (e.key === " " || e.key === "Spacebar") { e.preventDefault(); t.click(); }
+});
+
+/* One tab stop per group. Re-applied after every render, because the DOM those groups
+   contain is thrown away and rebuilt on each pick. */
+function applyRovingTabindex(){
+  document.querySelectorAll("[data-kbd-group]").forEach(function(g){
+    // ALL buttons, not just the visible ones. A collapsed filter group has no visible
+    // items, so keying off `kbdItems` skipped it entirely — and every button inside it
+    // kept the browser's default tab stop. Expanding that group then put N tab stops in
+    // the page instead of one, which is the whole thing this pattern exists to avoid.
+    // Movement still uses the visible list; only the tab stop is assigned here.
+    var items = Array.prototype.slice.call(g.querySelectorAll("button:not([disabled])"));
+    if (!items.length) return;
+    var current = g.querySelector('[tabindex="0"]');
+    if (!current || items.indexOf(current) < 0) {
+      items.forEach(function(b){ b.tabIndex = -1; });
+      // Prefer the selected option as the entry point, so Tab lands on what is on.
+      var on = items.filter(function(b){
+        return b.getAttribute("aria-pressed") === "true" || b.classList.contains("open");
+      })[0];
+      (on || items[0]).tabIndex = 0;
+    }
+  });
 }
 
 /* ── Global Event Delegation ─────────────────────────── */
