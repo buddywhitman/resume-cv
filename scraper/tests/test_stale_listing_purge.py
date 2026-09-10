@@ -5,18 +5,23 @@ repo** — the same shape of bug as `skill_syncer` (dead until wired) and the de
 limiter (never once ran). Nothing had ever deactivated a posting that vanished from its
 board, so closed roles stayed in the feed for ever.
 
-Measured on production before the fix:
-  * 117,239 active rows had not been seen in 14 days; 9,929 not in 30.
-  * a stratified probe of 1,117 live apply links found **8.4% already dead** — a 404/410
-    or a "this position has been filled" page served at a 200.
-  * concentrated exactly where an unrun purge predicts: jibe_api 57.5% dead, lever_api
-    35%, icims_api 17.5%, talentbrew_api 15%.
+Measured on production: a stratified probe of 1,117 live apply links found **8.4%
+already dead** — a 404/410, or a "this position has been filled" page served at a 200.
 That is the "clicked apply and got a 404 / not accepting applications" report.
 
-The guard is the whole feature, and these tests exist mostly to protect it: purging on a
-run that returned nothing would deactivate an employer's entire catalogue the first time
-their board rate-limited us, converting a transient upstream blip into total, silent
-coverage loss for that company.
+There was a second, worse bug underneath, and the story matters because the obvious fix
+was the dangerous one. `last_seen_at` looked like it identified stale rows: 117,239
+active rows appeared "unseen for 14 days". It did not. The column was written on first
+insert and never again, because the ingest loop skips fingerprints already in Postgres
+so they never reach the upsert that refreshes it. Probing 220 of those supposedly-stale
+rows found **92% still open** — a purge keyed on that column would have deleted ~168,000
+live jobs and reported it as cleanup. `DB.touch_seen` fixes the column; only then does
+any purge built on it mean anything.
+
+The guards are the whole feature, and these tests exist to protect them: purging on a run
+that returned nothing would deactivate an employer's entire catalogue the first time their
+board rate-limited us, converting a transient upstream blip into total, silent coverage
+loss for that company.
 """
 import os
 import re
@@ -142,6 +147,94 @@ class TestThePurgeSqlItself(unittest.TestCase):
         cur = _Cur(boom=RuntimeError("connection reset"))
         self.assertEqual(_db(cur).purge_stale_target_listings("acme", datetime(2026, 9, 10)), 0)
 
+
+
+class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
+    """The purge is only as good as the column it reads, and that column was a lie.
+
+    `last_seen_at` was written on first insert and never again: the ingest loop skips any
+    fingerprint already in Postgres (`existing_fps`), so a re-confirmed row never reached
+    the upsert whose ON CONFLICT sets `last_seen_at = NOW()`. A posting a board listed
+    unchanged for months therefore looked untouched for months.
+
+    That is not an academic bug. A live probe of 220 rows that a "board read since, row
+    not listed" query proposed retiring found **92% of them still open** — the sweep was
+    about to delete ~168,000 live jobs and call it cleanup. The 8.4% dead rate among them
+    was no better than the 8.4% baseline across the whole index, which is the tell.
+    """
+
+    def test_touch_seen_exists_and_is_called_from_the_ingest_loop(self):
+        self.assertIn("def touch_seen(", SRC)
+        self.assertIn('db.touch_seen(target["id"], seen_fps)', SRC)
+
+    def test_it_runs_before_the_purge_not_after(self):
+        """Order is load-bearing. The purge retires rows whose last_seen_at predates this
+        scan; refreshing afterwards would retire every re-confirmed row and then revive
+        it, churning is_active across the whole catalogue on every run."""
+        self.assertLess(SRC.index('db.touch_seen(target["id"], seen_fps)'),
+                        SRC.index("db.purge_stale_target_listings("))
+
+    def test_every_kept_row_is_recorded_as_seen(self):
+        """Including ones already in Postgres — those are the entire point, since they
+        are exactly the rows the insert path skips."""
+        i = SRC.index("jobs_kept_count += 1")
+        self.assertIn("seen_fps.append(job.fingerprint)", SRC[i:i + 200])
+
+    def test_touch_seen_revives_a_row_its_board_still_lists(self):
+        """Self-healing, the same property record_target_health has for a recovering
+        target. It is what makes the purge safe to be wrong about."""
+        cur = _Cur(rowcount=3)
+        n = _db(cur).touch_seen("acme", ["fp1", "fp2", "fp3"])
+        self.assertEqual(n, 3)
+        sql = " ".join(cur.sql.split())
+        self.assertIn("last_seen_at = NOW()", sql)
+        self.assertIn("is_active = TRUE", sql)
+        self.assertIn("target_id = %s", sql)
+
+    def test_touch_seen_is_a_no_op_on_an_empty_list(self):
+        cur = _Cur(rowcount=0)
+        self.assertEqual(_db(cur).touch_seen("acme", []), 0)
+        self.assertIsNone(cur.sql, "should not have issued a query")
+
+    def test_touch_seen_survives_a_database_error(self):
+        cur = _Cur(boom=RuntimeError("connection reset"))
+        self.assertEqual(_db(cur).touch_seen("acme", ["fp1"]), 0)
+
+
+class TestTheRetroSweepRefusesUntrustworthyData(unittest.TestCase):
+    """The retro sweep cannot use a pre-scrape timestamp (it has none), so it infers one
+    — and every inference it makes needs a guard that was learned by measurement."""
+
+    def _sql(self):
+        import purge_junk_listings as P
+        return " ".join(P.STALE_SQL.split())
+
+    def test_it_requires_a_margin_against_last_run_at(self):
+        """`last_run_at` is stamped after that run's rows are written, so a bare
+        comparison also matches rows re-confirmed seconds ago. Without the margin the
+        query proposed retiring 60.8% of the index."""
+        self.assertIn("last_seen_at < h.last_run_at - INTERVAL '24 hours'", self._sql())
+
+    def test_it_requires_a_trustworthy_read(self):
+        sql = self._sql()
+        self.assertIn("h.status = 'ok'", sql)
+        self.assertIn("COALESCE(h.jobs_kept, 0) > 0", sql)
+
+    def test_it_requires_proof_that_the_target_gets_its_rows_re_stamped(self):
+        """Without this the sweep silently resumes deleting live jobs the moment
+        touch_seen regresses — which is precisely how this bug existed unnoticed."""
+        sql = self._sql()
+        self.assertIn("EXISTS", sql)
+        self.assertIn("f.last_seen_at >= h.last_run_at", sql)
+
+    def test_it_soft_deletes_with_an_undo_file(self):
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "purge_junk_listings.py"), encoding="utf-8").read()
+        i = src.index("def purge_stale(")
+        block = src[i:i + 2000]
+        self.assertIn("is_active = FALSE", block)
+        self.assertIn("stale_undo_", block)
+        self.assertNotIn("DELETE FROM", block.upper())
 
 if __name__ == "__main__":
     unittest.main()

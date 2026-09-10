@@ -47,13 +47,41 @@ STALE_SQL = """
     JOIN target_health h ON h.target_id = j.target_id
     WHERE j.is_active
       -- The board was read AFTER we last saw this row, and did not list it.
-      AND j.last_seen_at < h.last_run_at
-      -- ...and that read is trustworthy. Same guard as the in-scrape purge, and for the
-      -- same reason: a run that failed or came back empty tells us nothing about which
-      -- postings are still open, and acting on it would retire an employer's whole
-      -- catalogue over one rate-limited request.
+      --
+      -- MARGIN. `last_run_at` is stamped by record_target_health AFTER that run's rows
+      -- are written, so a bare `last_seen_at < last_run_at` also matches rows
+      -- re-confirmed seconds earlier in the very same pass. Without the margin this
+      -- query proposed retiring 304,298 rows — 60.8% of the index. 24h is generous
+      -- against the 8-hourly cron and the 90s per-target timeout: a row qualifies only
+      -- after being absent across roughly three consecutive successful reads.
+      AND j.last_seen_at < h.last_run_at - INTERVAL '24 hours'
+
+      -- TRUSTWORTHY READ. Same guard as the in-scrape purge: a failed or empty run says
+      -- nothing about which postings are still open.
       AND h.status = 'ok'
       AND COALESCE(h.jobs_kept, 0) > 0
+
+      -- PROOF THAT last_seen_at MEANS ANYTHING FOR THIS TARGET.
+      --
+      -- This is the important one, and it exists because the obvious version of this
+      -- query was measured and found catastrophically wrong. `last_seen_at` used to be
+      -- set only on first insert: the ingest loop skips fingerprints already in
+      -- Postgres, so they never reached the upsert that refreshes it. Every row a board
+      -- listed unchanged for months looked untouched-for-months. A live probe of 220
+      -- rows this query would have retired found **92% of them still open** — it was
+      -- about to delete ~168,000 live jobs and call it cleanup.
+      --
+      -- `DB.touch_seen` now stamps re-confirmed rows during the scrape, but only from
+      -- the run in which it shipped. Rather than hardcode that date, require the target
+      -- to prove it: at least one of its rows must carry a last_seen_at from its most
+      -- recent run. If none does, the refresh has not reached this target yet (or has
+      -- regressed) and we cannot tell "closed" from "never re-stamped" — so we leave it
+      -- alone. A few stale rows cost a click; deleting live employers is unrecoverable.
+      AND EXISTS (
+            SELECT 1 FROM jobs f
+            WHERE f.target_id = j.target_id
+              AND f.last_seen_at >= h.last_run_at - INTERVAL '24 hours'
+      )
 """
 
 
@@ -61,12 +89,17 @@ def purge_stale(conn, apply):
     """Retire rows whose board has been read since and no longer lists them.
 
     `DB.purge_stale_target_listings` now does this during the scrape, but it had no
-    caller for a long time, so a backlog built up: 117,239 active rows had not been seen
-    in 14 days and 9,929 not in 30. A stratified probe of 1,117 live apply links found
-    8.4% already dead — a 404/410 or a "position has been filled" page behind a 200 —
-    which is the "clicked apply and got a 404" report. The in-scrape purge only clears
-    this as each target next runs and only for targets still producing rows; this sweeps
-    what has already accumulated.
+    caller for a long time, so closed roles accumulated: a stratified probe of 1,117
+    live apply links found 8.4% already dead (a 404/410, or a "position has been filled"
+    page behind a 200), which is the "clicked apply and got a 404" report.
+
+    Read the guards in STALE_SQL before touching this. The first version of this query
+    looked obviously right and was measured to be catastrophically wrong — it would have
+    retired ~168,000 rows that a live probe showed were 92% still open, because
+    `last_seen_at` was only ever written on first insert. The apparent "117,239 rows
+    unseen for 14 days" was an artefact of that, not a backlog of dead jobs. Expect this
+    sweep to report a SMALL number once the guards are satisfied; a large one means
+    something upstream has broken again, not that there is a lot to clean up.
     """
     with conn.cursor() as cur:
         cur.execute(STALE_SQL)

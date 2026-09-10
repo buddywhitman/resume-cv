@@ -1515,6 +1515,49 @@ class DB:
             log.error(f"DB batch insert error: {e}")
         return inserted_count
 
+    def touch_seen(self, target_id: str, fingerprints) -> int:
+        """Mark postings this scan re-confirmed as still on the board.
+
+        Without this, `last_seen_at` is a lie: it means *first* seen, not last seen.
+        The ingest loop skips any fingerprint already in Postgres (`existing_fps`) so it
+        never reaches `insert_many`, so the upsert's `last_seen_at = NOW()` never fires
+        for it. A posting listed on the same board every single run therefore keeps the
+        timestamp from the day it was discovered, and ages indefinitely.
+
+        That made every "stale" measurement meaningless and any purge built on it
+        actively destructive. Measured before this existed: 117,239 active rows
+        "unseen" for 14 days, and a live probe of a 220-row sample of exactly those rows
+        found **92% of them still open**. They were never stale — they were never
+        re-stamped.
+
+        `is_active = TRUE` is set here too, so a row wrongly retired earlier revives the
+        moment its board lists it again. That is the same self-healing property
+        `record_target_health` has for a recovering target, and it is what makes the
+        purge safe to run at all: it can be wrong without being permanent.
+        """
+        fps = [f for f in (fingerprints or []) if f]
+        if not fps:
+            return 0
+        touched = 0
+        try:
+            with self.conn.cursor() as cur:
+                # Chunked: a large board returns thousands of fingerprints and a single
+                # ANY(%s) with all of them makes a query Postgres has to plan badly.
+                for i in range(0, len(fps), 2000):
+                    cur.execute(
+                        """
+                        UPDATE jobs
+                        SET last_seen_at = NOW(), is_active = TRUE
+                        WHERE target_id = %s AND fingerprint = ANY(%s);
+                        """,
+                        (target_id, fps[i:i + 2000]),
+                    )
+                    touched += cur.rowcount
+        except Exception as e:
+            log.error(f"Error refreshing last_seen_at for {target_id}: {e}")
+            return 0
+        return touched
+
     def purge_stale_target_listings(self, target_id: str, scan_start_time) -> int:
         """Marks any listings for target_id as is_active = FALSE if not updated during latest scan."""
         try:
@@ -5839,6 +5882,11 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                     jobs_to_insert = []
                     jobs_kept_count = 0
+                    # Every fingerprint this board returned that cleared the quality
+                    # gate — including the ones already in Postgres, which are the
+                    # whole point. Those never reach insert_many, so nothing else
+                    # would ever refresh their last_seen_at.
+                    seen_fps = []
 
                     for job in jobs:
                         if not job.fingerprint:
@@ -5853,6 +5901,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         # (already in Postgres from an earlier run) must not look like a
                         # drift-triggering collapse just because the catalogue is stable.
                         jobs_kept_count += 1
+                        seen_fps.append(job.fingerprint)
 
                         if dry_run:
                             def safe_str(s: str) -> str:
@@ -5876,6 +5925,14 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         inserted_count = db.insert_many(jobs_to_insert)
                         all_new.extend(jobs_to_insert)
                         log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
+
+                    # Re-confirm what is still listed BEFORE retiring what is not.
+                    # Order is load-bearing: the purge retires rows whose
+                    # last_seen_at predates this scan, so if the refresh ran after
+                    # it, every re-confirmed row would be retired and immediately
+                    # revived — churning is_active on the whole catalogue twice a day.
+                    if not dry_run and seen_fps:
+                        db.touch_seen(target["id"], seen_fps)
 
                     # Retire rows this board has stopped listing.
                     #
