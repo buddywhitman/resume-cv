@@ -216,6 +216,59 @@ NO_VISA_KEYWORDS = re.compile(
     r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
     r"c2c\s+not\s+allowed|no\s+visa)\b", re.I)
 RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
+
+# The employer says it engages people wherever they already live. This is a DIFFERENT
+# fact from "remote" and from "sponsors a visa", and it is the one the feed had no way to
+# express: a role hired through an employer-of-record or on a contractor agreement needs
+# no work authorisation in the employer's country at all, because the employment does not
+# happen there. Reported from real experience — "friends have full time jobs at US and
+# Singapore SaaS companies, no discussion of visa ever" — and under the old model those
+# roles were unreachable, since the international filter demanded evidence of visa
+# sponsorship that such an employer has no reason to ever mention.
+#
+# Two families, both STATED, never inferred:
+#   1. explicit geography language — "work from anywhere", "hire globally"
+#   2. the named mechanism — an EOR, or one of the EOR providers by name. A posting that
+#      says "we employ through Deel" has told us the whole thing.
+#
+# What is deliberately NOT here, and must not be added: employment_type = contract or
+# freelance, "fully remote", "distributed team". A W2 staffing contract in Ohio is a
+# remote contract role that still requires US work authorisation, and there are ~50,000
+# contract rows in the index to get wrong. The BORDERLESS route is narrow on purpose —
+# a false positive here tells someone they can take a job they legally cannot.
+HIRES_GLOBALLY_KEYWORDS = re.compile(
+    r"\b(work\s+from\s+anywhere|"
+    r"(?:hire|employ|work\s+with)\s+(?:people\s+|talent\s+|team\s?mates\s+)?"
+    r"(?:from\s+)?anywhere(?:\s+in\s+the\s+world)?|"
+    r"anywhere\s+in\s+the\s+world|"
+    r"globally\s+distributed|fully\s+distributed|"
+    r"(?:we\s+)?hire\s+globally|hiring\s+globally|"
+    r"employer\s+of\s+record|\beor\b|"
+    r"(?:through|via|using)\s+(?:deel|remote\.com|oyster|velocity\s+global|papaya\s+global|multiplier|globalization\s+partners|g-?p\b)|"
+    r"no\s+(?:visa|work\s+permit)\s+(?:is\s+)?required|"
+    r"regardless\s+of\s+(?:where\s+you|your\s+)(?:are\s+)?(?:based|located|live))\b", re.I)
+# A stated restriction beats the marketing line. Checked FIRST, same precedence rule as
+# NO_VISA_KEYWORDS above: "work from anywhere in the US" contains "work from anywhere",
+# and reading that as borderless is precisely the error that shows someone a role they
+# cannot legally take. Live examples of this exact shape: "Remote — work from anywhere in
+# the United States", "anywhere in EMEA", "work from anywhere within Canada".
+NOT_ACTUALLY_GLOBAL = re.compile(
+    r"anywhere\s+(?:in|within|across)\s+(?:the\s+)?"
+    r"(?:us\b|u\.s\.|usa|united\s+states|uk\b|united\s+kingdom|canada|india|"
+    r"emea|apac|latam|eu\b|europe|european\s+union|country|us\s+states?)", re.I)
+
+
+def detect_hires_globally(text: str):
+    """Tri-state, like visa_supported: True stated, None never said.
+
+    Never returns False — a posting not saying "we hire anywhere" is silence, not a
+    statement that it does not, and there is no useful action to take on the difference.
+    """
+    if not text:
+        return None
+    if NOT_ACTUALLY_GLOBAL.search(text):
+        return None
+    return True if HIRES_GLOBALLY_KEYWORDS.search(text) else None
 SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?\s*(-|to)?\s*(\$|₹|£|€)?\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?|lac|pa|yr|year)?", re.I)
 
 # E.g. "3-5 years", "10+ years"
@@ -532,6 +585,14 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         _has_any(text_all, ("reloc", "moving expense", "move to"))
         and RELOCATION_KEYWORDS.search(text_all))
 
+    # Behind a substring pre-filter like every other full-text regex here — six cheap
+    # `in` checks (0.16ms) rather than an alternation over the whole description (8ms+).
+    # See the description-budget note in test_description_extraction.
+    hires_globally = None
+    if _has_any(text_all, ("anywhere", "globally", "distributed", "employer of record",
+                           "eor", "deel", "oyster", "multiplier", "regardless of where")):
+        hires_globally = detect_hires_globally(text_all)
+
     # 7. Compensation Salary Matcher
     comp_str = ""
     if _has_any(text_all, ("$", "£", "€", "₹", "salary", "compensation", "lpa", "per year",
@@ -633,6 +694,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "market_scope": m_scope,
         "tech_stack": tech_stack,
         "visa_supported": visa_supported,
+        "hires_globally": hires_globally,
         "relocation_supported": relocation_supported,
         "compensation": comp_str,
         "education_req": edu_req,

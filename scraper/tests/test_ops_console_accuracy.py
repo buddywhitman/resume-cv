@@ -84,10 +84,17 @@ class TestFeedDiagnostic(unittest.TestCase):
         i = DASH.index("def build_scored_jobs")
         j = DASH.index("\ndef ", i + 20)
         block = DASH[i:j]
+        # "work authorisation and preferred cities" is deliberately one stage. The city
+        # preference now lives INSIDE the authorized eligibility arm rather than as a
+        # separate AND — that placement is what fixed "abroad · sponsors a visa returns
+        # 0 jobs" — so they are a single SQL condition and reporting them as two funnel
+        # steps would claim a precision the query no longer has. A funnel that invents a
+        # stage boundary is worse than one with fewer stages: this panel exists to answer
+        # "which filter emptied my feed", and a fabricated split points at the wrong one.
         for label in ("active jobs", "your 'fields' preference",
                      "your 'kinds'/employment type preference", "your education level",
                      "your years-of-experience range", "your chosen categories",
-                     "work authorisation", "your preferred cities"):
+                     "work authorisation and preferred cities", "your preferred cities"):
             self.assertIn(f'_mark("{label}")', block, f"missing snapshot: {label}")
 
     def test_the_funnel_replays_the_same_conditions_the_real_query_used(self):
@@ -129,6 +136,20 @@ class TestFeedDiagnostic(unittest.TestCase):
         self.assertIn("require_admin_auth", DASH[i:i + 200])
 
 
+def _jobs_suspension_block() -> str:
+    """The suspension gate inside /api/jobs.
+
+    Anchored on the gate itself, not on a byte offset from the start of the route. Four
+    of these assertions failed at once when an unrelated comment was added forty lines
+    above — the code they check was untouched, it had merely slid past a fixed
+    `[i:i+4200]` window. A test that breaks on comment length is measuring the wrong
+    thing.
+    """
+    start = DASH.index('"SELECT is_pro, resume_text')     # /api/jobs' own user lookup
+    end = DASH.index("status=403", start)
+    return DASH[start:end + 40]
+
+
 class TestSuspensionEnforcement(unittest.TestCase):
     """A suspended account used to keep working normally — is_suspended was written by
     the admin panel and read by nothing. Both the profile load and the feed itself must
@@ -142,21 +163,18 @@ class TestSuspensionEnforcement(unittest.TestCase):
         self.assertIn("appeal_email", block)
 
     def test_jobs_endpoint_refuses_a_suspended_account(self):
-        i = DASH.index('elif path == "/api/jobs":')
-        block = DASH[i:i + 4200]
+        block = _jobs_suspension_block()
         self.assertIn("is_suspended", block)
         self.assertIn("status=403", block)
 
     def test_an_expiring_suspension_lifts_itself_without_a_cron(self):
         """Same shape as risk_engine's deny-registry expiry: compared against NOW() at
         read time, not flipped by a background job."""
-        i = DASH.index('elif path == "/api/jobs":')
-        block = DASH[i:i + 4200]
+        block = _jobs_suspension_block()
         self.assertIn("datetime.datetime.now(datetime.timezone.utc)", block)
 
     def test_null_suspended_until_means_permanent_not_expired(self):
-        i = DASH.index('elif path == "/api/jobs":')
-        block = DASH[i:i + 4200]
+        block = _jobs_suspension_block()
         self.assertIn("_until is None or", block)
 
     def test_appeal_endpoint_is_not_behind_admin_auth(self):
@@ -241,13 +259,27 @@ class TestAdminLogout(unittest.TestCase):
     def test_a_logout_control_exists(self):
         self.assertIn('id="adminLogout"', DASH)
 
-    def test_it_uses_the_bogus_credential_trick_not_a_cookie_clear(self):
-        """HTTP Basic Auth has no session to end from JS; a bogus userinfo component in
-        the URL is what actually makes the browser discard the cached credential."""
-        i = DASH.index('"adminLogout"', DASH.index('addEventListener("click"',
-                       DASH.index('id="adminLogout"')))
-        block = DASH[DASH.index('getElementById("adminLogout")'):]
-        self.assertIn("logout:", block[:600])
+    def test_it_clears_a_real_session_rather_than_trying_to_trick_the_browser(self):
+        """This assertion is the inverse of what it used to be, and the old one was
+        wrong — it pinned a technique that does not work as though it were the design.
+
+        The predecessor required the logout button to navigate to
+        `https://logout:<ts>@host/admin`, the standard trick for making a browser discard
+        a cached HTTP Basic credential. Browsers stopped honouring it: Chrome strips the
+        userinfo component from top-level navigations (59+), so the URL is rewritten to
+        plain /admin, the cached credential rides along, and "Log out" lands the admin
+        back on the console still signed in. Reported exactly that way from production,
+        with this test green the whole time.
+
+        The real fix is that /admin no longer sends a `WWW-Authenticate` challenge at
+        all — that header is both what raises the native password box and what teaches
+        the browser to cache the credential — and uses a revocable signed cookie
+        instead. See test_admin_session_and_suspension.py for the session mechanics.
+        """
+        block = DASH[DASH.index('getElementById("adminLogout")'):][:600]
+        self.assertIn("/admin/logout", block)
+        self.assertNotIn("logout:", block,
+                         "the userinfo-credential trick is back; it does not work")
 
 
 if __name__ == "__main__":

@@ -458,6 +458,16 @@ body.detail-open{overflow:hidden}
 .opt[aria-pressed="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none;font-weight:700}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
+/* Eligibility routes. One per line with its explanation, not a wrapped chip row: this
+   is the only filter where picking wrongly costs an application on a role the person
+   cannot legally take, so the consequence is written next to the label rather than
+   left to a tooltip nobody opens. */
+.opts.col{flex-direction:column;align-items:stretch;gap:8px}
+.opt.route{display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+  text-align:left;padding:9px 11px;width:100%}
+.opt.route .route-l{font-size:12.5px;font-weight:700;line-height:1.25}
+.opt.route .route-d{font-size:11.5px;font-weight:400;opacity:.72;line-height:1.35;
+  text-wrap:pretty}
 /* The field filter is a tree, not a chip cloud: one per line so the indent reads as
    hierarchy, which a wrapped row of chips cannot express. */
 .cattree{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
@@ -702,6 +712,43 @@ body.detail-open{overflow:hidden}
 .kvrow { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted rgba(0,0,0,.12); }
 .kvk { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kvv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Visible only to assistive tech. Needed wherever a control's label would be visual
+   noise but its absence leaves a screen reader announcing an unnamed field. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Suspended-account screen. Deliberately plain: this is the one screen where the
+   product is refusing the user something, so it says what and why, once, and gives a
+   real way out — not the brand's usual chrome dressed over a dead end. */
+.susp-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:var(--bg)}
+.susp-card{background:var(--surface);border:var(--bd);border-radius:14px;
+  box-shadow:var(--sh-lg);padding:clamp(20px,5vw,34px);width:min(100%,560px)}
+.susp-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:4px 10px;border-radius:999px;
+  border:1.5px solid #C0392B;color:#C0392B;background:rgba(192,57,43,.07)}
+.susp-card h1{font-size:clamp(20px,4vw,26px);margin:14px 0 0;letter-spacing:-.02em;
+  text-wrap:balance}
+.susp-card h2{font-size:15px;margin:22px 0 6px}
+.susp-reason-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);margin-top:18px}
+.susp-reason{margin:6px 0 0;padding:11px 14px;border-left:3px solid var(--line-soft);
+  background:var(--surface-2);border-radius:0 8px 8px 0;font-size:14.5px;
+  overflow-wrap:anywhere}
+.susp-until{font-size:13px;color:var(--muted);margin-top:12px}
+.susp-help{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+#suspAppeal{width:100%;padding:10px 12px;border:var(--bd);border-radius:9px;
+  background:var(--surface-2);color:var(--text);font:inherit;font-size:14px;resize:vertical}
+#suspAppeal:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.susp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.susp-actions .btn{flex:1 1 auto;text-align:center;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center}
+.susp-msg{font-size:13px;margin-top:10px;min-height:1.2em}
+.susp-msg.ok{color:#1B7F4B}
+.susp-msg.bad{color:#C0392B}
+.susp-foot{font-size:12.5px;color:var(--muted);margin-top:24px;
+  border-top:1px solid var(--line-soft);padding-top:14px}
 </style>
 </head>
 <body>
@@ -1059,6 +1106,48 @@ body.detail-open{overflow:hidden}
         <div class="sec-h" style="margin-bottom:10px;">Market structure</div>
         <div id="intelMarket" class="kvlist"></div>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 2b: SUSPENDED ACCOUNT
+     The server has enforced this since suspensions existed: /api/jobs answers 403 and
+     /api/user/profile carries a `suspended` object with the reason. Nothing in this file
+     ever read either, so a suspended person got the whole app with an empty feed and no
+     explanation — reported as "I can still access all the tabs except with no roles
+     actually visible". A refusal must never render as an absence. -->
+<div id="view-suspended" style="display:none;">
+  <div class="susp-wrap">
+    <div class="susp-card">
+      <span class="susp-badge" id="suspBadge">Account suspended</span>
+      <h1 id="suspTitle">Your account is suspended</h1>
+      <p class="susp-reason-label">Reason given</p>
+      <blockquote class="susp-reason" id="suspReason"></blockquote>
+      <p class="susp-until" id="suspUntil"></p>
+
+      <div id="suspAppealBox">
+        <h2>Think this is a mistake?</h2>
+        <p class="susp-help">Tell us what happened and a person will read it. You will get
+          a reply at the address on this account.</p>
+        <label class="sr-only" for="suspAppeal">Your appeal</label>
+        <textarea id="suspAppeal" rows="4" maxlength="2000"
+          placeholder="What happened, in your own words…"></textarea>
+        <div class="susp-actions">
+          <button class="btn primary" id="suspAppealBtn">Send appeal</button>
+          <a class="btn cream" id="suspMailto" href="#">Email support instead</a>
+        </div>
+        <p class="susp-msg" id="suspMsg" role="status"></p>
+      </div>
+
+      <div id="suspAppealSent" style="display:none;">
+        <h2>Appeal received</h2>
+        <p class="susp-help">We have your appeal and will reply by email. You do not need
+          to send it again.</p>
+        <blockquote class="susp-reason" id="suspAppealEcho"></blockquote>
+      </div>
+
+      <p class="susp-foot">Signed in as <span id="suspWho"></span> ·
+        <a href="#" id="suspSignOut">Sign out</a></p>
     </div>
   </div>
 </div>
@@ -1640,7 +1729,7 @@ var state = {
   refreshedAt: new Date(),
   // Which filter groups start expanded. The three that answer "can I even take this job"
   // are open; the rest are one click away rather than a wall of chips on first paint.
-  open: { auth: true, cities: true, kinds: true },
+  open: { routes: true, cities: true, kinds: true },
   refLink: "",
   coins: 0,
   joined: 0,
@@ -1651,7 +1740,11 @@ var state = {
   // those were eligibility facts that now apply automatically from the profile, and the
   // rest asked the user to reason about scraper internals.
   f: {
-    auth: "all",          // all | national | international
+    // Eligibility routes, OR-ed: authorized | sponsored | borderless. See the server's
+    // eligibility_route_sql for the model. Seeded from the profile by defaultRoutes()
+    // once work authorisation is known — empty here so a user who has not told us where
+    // they may work is never silently narrowed.
+    routes: [],
     cities: [],           // city cards, shown when scoped to work-authorised countries
     places: [],           // region/country cards, shown when looking abroad
     kinds: [],            // internship / full time / part time / new grad
@@ -1664,6 +1757,11 @@ var state = {
     status: "Student", stage: "", college: "", branch: "", exp: [0, 3],
     education: "", field_of_study: "", grad_month: null, grad_year: null,
     categories: [], work_auth: {}, location_countries: [], employment_types: [],
+    // How they said they would take a role somewhere they cannot already work.
+    // Persisted, because it is an answer to a question we asked — not something to
+    // re-derive from location_countries on every load, which is the inference this
+    // step exists to replace.
+    routes: [],
     leadership_track: "",
     skills: [], fields: [], cities: [], modes: [], kinds: [],
     pay: [0, PAYMAX], cgpa: 7.5, other: {},
@@ -2066,22 +2164,47 @@ function renderFilters(){
   // restored at the end.
   var keepPane = el.scrollTop, keepWin = window.scrollY;
 
-  // Work authorisation first, because it decides what the location group can even mean.
-  var authOpts = [["all", "Anywhere"], ["national", "Where I can work"],
-                  ["international", "Abroad · sponsors a visa"]];
-  var html = group("auth", "Work authorisation", f.auth !== "all" ? 1 : 0,
-    '<div class="opts" data-kbd-group="opts">' + authOpts.map(function(o){
-      return '<button class="opt sm" data-radio="auth" data-val="' + o[0] + '" aria-pressed="' +
-             (f.auth === o[0]) + '">' + esc(o[1]) + '</button>';
+  // Eligibility routes, first, because they decide what the location group can even
+  // mean. Three checkboxes, OR-ed, replacing a three-state radio ("Anywhere" / "Where I
+  // can work" / "Abroad · sponsors a visa") that could not express what people actually
+  // want. Two reports drove this: remote US roles shown to someone with no US work
+  // authorisation, and no way at all to reach the remote-for-a-foreign-employer roles
+  // that need no visa because they are contractor or employer-of-record engagements.
+  //
+  // The reason a radio could not work is that these are not three points on one scale —
+  // they are three independent yes/no questions, and most people answer yes to more than
+  // one. They are also deliberately NOT the same axis as "How you work" below: where the
+  // work happens and what makes you allowed to take it are orthogonal, and collapsing
+  // them is the original mistake. Remote × authorized, remote × sponsored and
+  // remote × borderless are three genuinely different kinds of job.
+  //
+  // Each carries its own one-line explanation. This is the one filter where a wrong
+  // guess wastes an application on a role the person legally cannot take, so it says
+  // exactly what it does rather than relying on the label.
+  var routeOpts = [
+    ["authorized", "Where I can already work",
+     "Office, hybrid or remote — in a country your profile says you are authorised in."],
+    ["sponsored", "Abroad, if they sponsor a visa",
+     "Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded."],
+    ["borderless", "Remote for a company abroad — no visa",
+     "They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so."]
+  ];
+  var html = group("routes", "How you could take the job",
+    (f.routes.length && f.routes.length < 3) ? f.routes.length : 0,
+    '<div class="opts col" data-kbd-group="opts">' + routeOpts.map(function(o){
+      var on = f.routes.indexOf(o[0]) >= 0;
+      return '<button class="opt route" data-multi="routes" data-val="' + o[0] + '" ' +
+             'aria-pressed="' + on + '">' +
+             '<span class="route-l">' + esc(o[1]) + '</span>' +
+             '<span class="route-d">' + esc(o[2]) + '</span></button>';
     }).join("") + '</div>' +
-    (f.auth === "international"
-      ? '<div class="hint">Only roles whose posting explicitly says it sponsors. Most employers never mention sponsorship either way, so this is the ones that said yes — not every role that would.</div>'
-      : ''));
+    (f.routes.length ? '' :
+      '<div class="hint">Nothing selected shows every role, including ones you may not be eligible for.</div>'));
 
   // Geography: cities when you are looking where you can already work, countries when
   // you are looking abroad. Asking for a city in a country you have not picked yet is a
   // dead end, so the two are never shown together.
-  if (f.auth === "international") {
+  if (routesAreAbroadOnly()) {
     var places = [];
     (TAX.regions || []).forEach(function(r){
       (r.countries || []).forEach(function(c){
@@ -3033,6 +3156,13 @@ function renderProfile(){
     ["location", "Locations",
       (p.location_countries || []).map(placeLabel)
         .concat((p.cities || []).map(titleCase)).join(", ") || "Not set"],
+    // Only listed once it is a real question for this person, matching the wizard: a
+    // row reading "Not applicable" is a row that teaches the reader nothing.
+    [abroadIsAmbiguous() ? "routes" : "", "Working abroad", abroadIsAmbiguous()
+      ? (ROUTE_LABELS_SHORT.filter(function(r){
+          return (p.routes || []).indexOf(r[0]) > -1;
+        }).map(function(r){ return r[1]; }).join(" · ") || "Not answered yet")
+      : "Only where you can already work"],
     ["employment", "Engagement",
       (p.employment_types || []).map(function(t){
         var hit = (TAX.employment_types || []).filter(function(e){ return e[0] === t; })[0];
@@ -3106,8 +3236,19 @@ function steps(){
     // between them is asking them to guess.
     if ((p.exp && p.exp[1] || 0) >= 3) st.push({ k: "leadership" });
   }
-  st.push({ k: "categories" }, { k: "workauth" }, { k: "location" },
-          { k: "employment" }, { k: "skills" }, { k: "referral" });
+  st.push({ k: "categories" }, { k: "workauth" }, { k: "location" });
+  // Asked ONLY when the two previous answers disagree — when they want to work
+  // somewhere they are not authorised. Until now that gap was closed by an assumption
+  // ("they must mean visa sponsorship") that is wrong for a large share of people:
+  // plenty want a remote contract with a foreign employer, where no visa is involved at
+  // all, and plenty want neither and were being shown roles they cannot take.
+  //
+  // An assumption the product cannot get right is a question the product should ask.
+  // But only when it arises: someone who wants to work exactly where they may already
+  // work has no ambiguity to resolve, and a step that always appears is a step most
+  // people answer without reading.
+  if (abroadIsAmbiguous()) st.push({ k: "routes" });
+  st.push({ k: "employment" }, { k: "skills" }, { k: "referral" });
   return st;
 }
 
@@ -3313,6 +3454,39 @@ function renderOnboard(){
         ? '<div class="cascade" id="placeCascade"></div><div class="casc-narrow-wrap" id="placeCascadeNarrow"></div><div class="casc-picked" id="placeCascadePicked"></div>'
         : '<div class="casc-empty">Loading…</div>');
   }
+  if (k === "routes") {
+    // The three eligibility routes, in the user's own terms, with the countries they
+    // named written into the copy — "Germany, Netherlands" reads as a question about
+    // their life, where "roles outside your authorised countries" reads as settings.
+    var away = abroadCountryNames();
+    var awayTxt = away.length
+      ? (away.length <= 3 ? away.join(", ")
+                          : away.slice(0, 2).join(", ") + " and " + (away.length - 2) + " more")
+      : "those places";
+    var rOpts = [
+      ["sponsored", "Move there, if they sponsor a visa",
+       "You would relocate to " + awayTxt + " and need the employer to sponsor your work visa."],
+      ["borderless", "Stay where I am and work remotely for them",
+       "No visa involved — they take you on as a contractor or through an employer of record. Fewer roles, but nothing to apply for beyond the job itself."],
+      ["authorized", "Only where I can already work",
+       "Skip " + awayTxt + " entirely and show me roles I am already allowed to take."]
+    ];
+    body = head("You picked somewhere you cannot work yet",
+                "You said you can work in " + (authCountryNames().join(", ") || "nowhere yet") +
+                ", and you asked for roles in " + awayTxt + ". There is more than one way " +
+                "that can work, and they lead to very different jobs — pick every one you " +
+                "would genuinely take.") +
+      '<div class="block"><div class="opts col" data-kbd-group="opts">' +
+      rOpts.map(function(o){
+        var on = (p.routes || []).indexOf(o[0]) > -1;
+        return '<button class="opt route" data-multi="routes" data-val="' + esc(o[0]) +
+               '" aria-pressed="' + on + '">' +
+               '<span class="route-l">' + esc(o[1]) + '</span>' +
+               '<span class="route-d">' + esc(o[2]) + '</span></button>';
+      }).join("") + '</div></div>' +
+      '<div class="hint">You can change this any time from the filters. Nothing here is ' +
+      'permanent, and picking none shows you everything.</div>';
+  }
   if (k === "employment") {
     var emp = employmentOptions();
     body = head("What kind of engagement?",
@@ -3492,6 +3666,45 @@ function authCountries(){
   });
   return out;
 }
+// Short forms for the profile summary row. The filter pane and the wizard each write
+// these three out in full with their consequences; a summary line needs the name only.
+var ROUTE_LABELS_SHORT = [
+  ["authorized", "Where I can work"],
+  ["sponsored", "Abroad with sponsorship"],
+  ["borderless", "Remote for a foreign employer"]
+];
+
+// Country code -> the name a person would recognise. Falls back to the code so an
+// unmapped country reads as "ch" rather than vanishing from a sentence about it.
+function countryName(code){
+  for (var i = 0; i < (TAX.regions || []).length; i++) {
+    var cs = TAX.regions[i].countries || [];
+    for (var j = 0; j < cs.length; j++) {
+      if (cs[j].code === code) return cs[j].name;
+    }
+  }
+  return String(code || "").toUpperCase();
+}
+function authCountryNames(){ return authCountries().map(countryName); }
+
+// The countries they asked for but cannot work in — the gap the routes question exists
+// to resolve.
+function abroadCountries(){
+  var authed = authCountries();
+  return (state.profile.location_countries || []).filter(function(c){
+    return authed.indexOf(c) < 0;
+  });
+}
+function abroadCountryNames(){ return abroadCountries().map(countryName); }
+
+// Only ambiguous when they have actually stated both halves and the halves disagree.
+// With no work authorisation recorded there is nothing to be outside OF, and asking
+// "how would you take a role abroad?" of someone who never said where they can work
+// is a question they cannot answer.
+function abroadIsAmbiguous(){
+  return authCountries().length > 0 && abroadCountries().length > 0;
+}
+
 // {country: [statuses]} -> the cascade's own selection keys. The inverse of
 // workAuthMap(), needed whenever a saved profile is loaded back into the picker: without
 // it, editing work authorisation opened on an empty tree and re-saving wiped the answer.
@@ -3549,13 +3762,63 @@ function obNext(){
 // It stays a visible chip, switchable to "Anywhere" in one click, and it is only defaulted
 // when they actually told us somewhere they can work. "Where I can work" also keeps remote
 // and unspecified-location roles, so this narrows noise rather than coverage.
-function defaultAuthMode(){
-  var countries = authCountries();
-  return countries.length ? "national" : "all";
+// Seeds the eligibility routes from what onboarding was told. Three separate reads,
+// because the three routes answer three separate questions and nothing about answering
+// one implies an answer to another:
+//
+//   authorized  — on whenever they named anywhere they may work. This is the one that
+//                 stops a feed offering roles the person legally cannot accept.
+//   sponsored   — on only when they asked for locations OUTSIDE those countries. Someone
+//                 who said "India, and I'm Indian" did not ask to relocate, and turning
+//                 this on for them fills the feed with roles requiring a visa they never
+//                 said they wanted.
+//   borderless  — on when they said they want remote work. Wanting remote is exactly the
+//                 preference this route serves, and the roles it reaches need no
+//                 permission from anyone, so it can never show something unreachable.
+//
+// Everything else onboarding collects stays a ranking preference. These are the
+// exception for the same reason the old single chip was: authorisation is a legal fact
+// the user stated, not a taste.
+function defaultRoutes(){
+  var authed = authCountries();
+  if (!authed.length) return [];   // nothing stated — narrowing would be a guess
+
+  // An explicit answer always wins over anything derived from other answers. This is
+  // the whole point of asking: the previous model *inferred* "they must want visa
+  // sponsorship" from a location outside their work auth, and that inference is wrong
+  // for everyone who meant a remote contract instead.
+  var stated = state.profile.routes || [];
+  if (stated.length) {
+    // "Only where I can already work" is a complete answer on its own; the other two
+    // are additions to it, since nobody picks a route abroad while refusing roles at
+    // home — and silently dropping `authorized` would empty their local feed.
+    return stated.indexOf("authorized") > -1 ? stated.slice()
+                                             : ["authorized"].concat(stated);
+  }
+
+  var out = ["authorized"];
+  if (abroadCountries().length) out.push("sponsored");
+
+  var modes = state.profile.modes || [];
+  var wantsRemote = modes.indexOf("remote") >= 0 ||
+    (state.profile.cities || []).some(function(c){
+      return String(c).toLowerCase() === "remote";
+    });
+  if (wantsRemote) out.push("borderless");
+
+  return out;
+}
+// True when every selected route is one whose roles are, by definition, not in the
+// user's own cities — so the sidebar should offer countries rather than home cities.
+function routesAreAbroadOnly(){
+  var r = state.f.routes || [];
+  return r.length > 0 && r.indexOf("authorized") < 0;
 }
 function finishOnboard(){
   var p = state.profile;
-  var wasEditing = !!state.ob.editOnly;
+  // The step key, not a boolean — which answer was edited decides whether the feed's
+  // eligibility routes have to be recomputed below.
+  var wasEditing = state.ob.editOnly || "";
   state.ob.editOnly = null;
   // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
   // match score, not the feed filters — auto-applying them here as hard AND-ed
@@ -3564,8 +3827,15 @@ function finishOnboard(){
   // filtering stays opt-in via the filter panel.
   //
   // The single exception is work authorisation — a legal fact, not a taste — and only
-  // when they named a country. See defaultAuthMode().
-  if (!wasEditing) state.f.auth = defaultAuthMode();
+  // when they named a country. See defaultRoutes().
+  //
+  // Also recomputed when the edit WAS one of the three answers the routes derive from.
+  // Without that, editing "Working abroad" from the Profile screen saved the new answer
+  // and left the feed running on the old one until the next full page load — the change
+  // appearing to do nothing is exactly how a filter loses a user's trust.
+  if (!wasEditing || ["routes", "workauth", "location"].indexOf(wasEditing) > -1) {
+    state.f.routes = defaultRoutes();
+  }
   $("obWrap").classList.remove("on");
 
   var clerkId = state.user ? state.user.id : "dev_admin";
@@ -3596,6 +3866,7 @@ function finishOnboard(){
     location_countries: p.location_countries,
     employment_types: p.employment_types,
     leadership_track: p.leadership_track,
+    routes: p.routes || [],
     referred_by_code: p.referred_by_code
   };
 
@@ -3634,7 +3905,11 @@ function finishOnboard(){
 // spends the 1500-row budget on rows that can actually match.
 function filterQuery(){
   var f = state.f, p = [];
-  if (f.auth !== "all")  p.push("auth=" + encodeURIComponent(f.auth));
+  // Only sent when it actually restricts. All three selected is the same query as none,
+  // and sending it would split the server's response cache for no reason.
+  if (f.routes.length && f.routes.length < 3) {
+    p.push("routes=" + encodeURIComponent(f.routes.join(",")));
+  }
   if (f.cats.length)     p.push("categories=" + encodeURIComponent(f.cats.join(",")));
   if (f.cities.length)   p.push("cities=" + encodeURIComponent(f.cities.join(",")));
   if (f.places.length)   p.push("location_scopes=" + encodeURIComponent(f.places.join(",")));
@@ -3669,8 +3944,10 @@ var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" }
 
 // Changing any of these has to reach SQL — filtering client-side over the newest 1500 is
 // ADR 010's starvation bug one layer up.
-var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds"];
-var SERVER_FILTER_FLAGS = ["auth"];
+// Every one of these is applied in SQL ahead of the row LIMIT, so a change to any of
+// them needs a refetch — narrowing the already-fetched page client-side is ADR 010's
+// starvation bug. `routes` is here because eligibility is decided entirely server-side.
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes"];
 var _filterTimer = null;
 // Says what the filter panel is doing, in the panel. Without this the refetch is silent
 // and a chip click looks like it did nothing until the numbers happen to change, which is
@@ -3715,6 +3992,15 @@ function fetchBackendJobs(opts){
     .then(function(r){ return r.json(); })
     .then(function(data){
       if (seq !== _fetchSeq) return;
+      // The feed is the surface a suspension is most likely to be discovered on, and an
+      // empty list is indistinguishable from "no matches". If the server refused, say so
+      // — this also covers an account suspended mid-session, where the profile call that
+      // normally routes here happened before the suspension existed.
+      if (data.suspended) {
+        showSuspended(data.suspended, state.user && state.user.primaryEmailAddress
+          ? state.user.primaryEmailAddress.emailAddress : "");
+        return;
+      }
       RAW_JOBS = data.jobs || [];
       state.paid = !!data.is_pro;
       state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
@@ -3944,6 +4230,90 @@ function loadCompany(name){
     $("intelCoLongest").innerHTML = kv(lo);
   });
 }
+// A suspended account sees this and nothing else. Every other view is hidden rather
+// than merely navigated away from, because the app shell's tabs are real anchors and a
+// hidden-but-present shell is one Back button away from looking like the product still
+// works. The reason is shown verbatim — an admin is required to state one (see
+// security_engine.admin_manage_user), precisely so this screen never has to say
+// "violation of our terms" and leave the person guessing.
+window.showSuspended = function(susp, email){
+  susp = susp || {};
+  ["view-landing", "view-app", "view-org"].forEach(function(id){
+    var el = $(id); if (el) el.style.display = "none";
+  });
+  var ob = $("obWrap"); if (ob) ob.classList.remove("on");
+  document.body.classList.remove("detail-open");
+  $("view-suspended").style.display = "block";
+
+  var permanent = !!susp.permanent;
+  $("suspBadge").textContent = permanent ? "Account banned" : "Account suspended";
+  $("suspTitle").textContent = permanent
+    ? "Your account has been permanently closed"
+    : "Your account is suspended";
+  $("suspReason").textContent = susp.reason || "Account suspended.";
+
+  if (!permanent && susp.until) {
+    var when = new Date(susp.until);
+    // Absolute date AND the relative gap: "in 3 days" alone is unverifiable, a bare
+    // timestamp alone makes the reader do arithmetic to learn the thing they care about.
+    var days = Math.max(0, Math.ceil((when - new Date()) / 86400000));
+    $("suspUntil").textContent = "Access returns automatically on "
+      + when.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+      + " (" + (days === 0 ? "later today" : days === 1 ? "tomorrow" : "in " + days + " days")
+      + "). You do not need to do anything.";
+  } else {
+    $("suspUntil").textContent = "This does not expire on its own.";
+  }
+
+  $("suspWho").textContent = email || "this account";
+  var support = susp.appeal_email || "support@guaqai.me";
+  var ml = $("suspMailto");
+  ml.href = "mailto:" + support + "?subject=" +
+    encodeURIComponent("Suspension appeal — " + (email || ""));
+  ml.textContent = "Email " + support;
+
+  if (susp.appeal_submitted) {
+    $("suspAppealBox").style.display = "none";
+    $("suspAppealSent").style.display = "block";
+    $("suspAppealEcho").textContent = susp.appeal_text || "";
+  }
+
+  $("suspSignOut").onclick = function(e){
+    e.preventDefault();
+    try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return; } } catch (er) {}
+    window.location.href = "/";
+  };
+
+  $("suspAppealBtn").onclick = function(){
+    var box = $("suspAppeal"), msg = $("suspMsg"), btn = $("suspAppealBtn");
+    var text = (box.value || "").trim();
+    msg.className = "susp-msg";
+    if (!text) { msg.className = "susp-msg bad"; msg.textContent = "Please say what happened."; box.focus(); return; }
+    btn.disabled = true; btn.textContent = "Sending…";
+    authFetch("/api/user/appeal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerk_id: state.user ? state.user.id : "", appeal_text: text })
+    }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(res){
+        if (res.ok && res.d.submitted) {
+          $("suspAppealBox").style.display = "none";
+          $("suspAppealSent").style.display = "block";
+          $("suspAppealEcho").textContent = text;
+        } else {
+          msg.className = "susp-msg bad";
+          msg.textContent = (res.d && res.d.error) || "Could not send that. Try emailing support.";
+          btn.disabled = false; btn.textContent = "Send appeal";
+        }
+      })
+      .catch(function(){
+        msg.className = "susp-msg bad";
+        msg.textContent = "Could not reach the server. Try emailing support.";
+        btn.disabled = false; btn.textContent = "Send appeal";
+      });
+  };
+};
+
 window.enterIntel = function(){
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
@@ -4299,14 +4669,6 @@ document.addEventListener("click", function(e){
     if (cs3) cs3.toggle(b.dataset.key);
     return;
   }
-  // Single-select filter chip (work authorisation). Unlike data-multi, picking one
-  // replaces the choice instead of adding to it. Named data-radio, not data-single:
-  // singleHTML() already puts data-single on its .range wrapper and wireRanges() reads it.
-  if (b.dataset.radio) {
-    state.f[b.dataset.radio] = b.dataset.val;
-    renderFilters(); renderList(); scheduleFilterRefetch();
-    return;
-  }
   if (b.dataset.pick) {
     trackOnboardingClick(b.dataset.pick, b.dataset.val);
     state.profile[b.dataset.pick] = b.dataset.val;
@@ -4347,7 +4709,6 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.flag) {
     state.f[b.dataset.flag] = !state.f[b.dataset.flag];
-      if (SERVER_FILTER_FLAGS.indexOf(b.dataset.flag) > -1) scheduleFilterRefetch();
     renderFilters(); renderList();
     return;
   }
@@ -4574,6 +4935,27 @@ window.addEventListener('load', async function(){
     if (d && d.plans) { PRICING = d; renderPricing(); }
   }).catch(function(){});
 
+  // Arriving from the ops console's Log out. The server has already cleared the admin
+  // cookie; the Clerk session is a separate thing living in this origin's storage, and
+  // leaving it signed in is what made "Log out" look like it did nothing. Strip the
+  // param first so a reload doesn't sign the user out a second time.
+  if (new URLSearchParams(location.search).get("signed_out") === "1") {
+    history.replaceState({}, "", "/");
+    var endClerk = function(){
+      try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return true; } }
+      catch (e) {}
+      return false;
+    };
+    // Clerk may not have finished loading when this runs; retry briefly rather than
+    // silently skipping the half of the sign-out the user actually asked for.
+    if (!endClerk()) {
+      var tries = 0;
+      var t = setInterval(function(){
+        if (endClerk() || ++tries > 40) clearInterval(t);
+      }, 150);
+    }
+  }
+
   // E2E test hook only — ?e2e_bypass=1 skips real Clerk sign-in and shows the app
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and
   // friends already use for any unauthenticated request). Doesn't widen what's
@@ -4605,6 +4987,11 @@ window.addEventListener('load', async function(){
           state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
           state.profile._placePicks = (state.profile.location_countries || [])
             .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
+          // Seed the eligibility routes from the saved profile, not just at the end of
+          // onboarding. Without this a returning user's feed silently reverted to "no
+          // eligibility restriction" on every page load — the default the wizard exists
+          // to move them off — and they were shown roles they cannot legally take.
+          state.f.routes = defaultRoutes();
         }
         state.paid = !!prof.is_pro;
         state.planTier = prof.plan_tier || "free";
@@ -4763,7 +5150,13 @@ window.addEventListener('load', async function(){
               state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
               state.profile._placePicks = (state.profile.location_countries || [])
                 .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
+              state.f.routes = defaultRoutes();
             }
+
+            // Before any routing decision. A suspended account gets one screen and no
+            // tabs — routing them to the console, the wizard or the feed first and then
+            // hoping the empty feed reads as an explanation is what produced the bug.
+            if (prof.suspended) { showSuspended(prof.suspended, email); return; }
 
             if (state.role === "admin") {
               // The OPS CONSOLE — accounts, scraper status, target health, risk queue.

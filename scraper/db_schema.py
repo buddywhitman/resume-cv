@@ -105,6 +105,18 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_basis VARCHAR(24);
 -- Which signals on this row were inferred rather than read from the text. The feed ranks
 -- a stated fact above a deduced one, and this is what it reads to know the difference.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
+-- The employer STATES it engages people wherever they live — an employer-of-record, a
+-- contractor agreement, "work from anywhere". This is the whole basis of the BORDERLESS
+-- eligibility route (see dashboard.eligibility_route_sql): such a role is takeable from
+-- another country with no visa at all, because work authorisation in the employer's
+-- country is not part of the arrangement.
+--
+-- A STATED fact, never inferred, and deliberately tri-state like visa_supported: NULL is
+-- "the posting did not say", which is not evidence either way. It is never written from
+-- a guess about company size, remoteness or employment_type — "remote contract" is a W2
+-- staffing contract in Ohio as often as it is a global one, and there are ~50k contract
+-- rows to get wrong.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS hires_globally BOOLEAN;
 -- Pay the EMPLOYER STATED in the posting, parsed by compensation.py. Not an estimate and
 -- not a benchmark: pay-transparency law means ~26% of live postings (43% of US ones)
 -- publish a real range, and the tagger was already finding it and throwing it away.

@@ -149,89 +149,177 @@ class TestDescriptionTailIsScanned(unittest.TestCase):
         self.assertIs(p.visa_supported, True)
 
 
-def _sql_only(block: str) -> str:
-    """Drop `#` comment lines. These assertions are about the SQL a clause emits, and the
-    comment above it necessarily names the very thing the clause must not contain."""
-    return "\n".join(ln for ln in block.splitlines() if not ln.lstrip().startswith("#"))
+class _RouteSQL(unittest.TestCase):
+    """Base: these assert on the SQL `eligibility_route_sql` actually emits, not on the
+    source text around it.
+
+    The predecessors of these tests searched dashboard.py for `auth_mode == "national"`
+    and sliced a fixed number of characters after it. That broke twice on comment growth
+    alone, and broke again the moment the clause moved into its own function — failing on
+    the shape of the code while the behaviour they exist to protect was intact. Reading
+    the emitted string tests the thing that actually reaches Postgres.
+    """
+
+    IN = ["india"]
+
+    def sql(self, *routes, cities=None):
+        import dashboard as D
+        out, _params = D.eligibility_route_sql(list(routes), self.IN, cities)
+        return out or ""
 
 
-class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(unittest.TestCase):
-    """The onboarding-city pushdown ORs remote roles back in so a location-constrained
-    user still sees jobs they can take. It must key on location_scope, not
-    work_arrangement: a region-restricted remote role keeps work_arrangement='remote'
-    while scoping to its region, so ORing on the arrangement let exactly the roles that
-    restriction identifies straight back in — 17 EMEA-only rows reached an SF profile."""
+class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(_RouteSQL):
+    """Every remote-inclusive OR in the feed must key on `location_scope`, never on
+    `work_arrangement`. A region-restricted posting ("Remote - EMEA") keeps
+    work_arrangement='remote' while scoping to 'multiple', so ORing on the arrangement
+    lets exactly the roles that restriction identifies straight back in — measured, 17
+    EMEA-only rows reached a San Francisco profile."""
 
-    def test_pushdown_keys_on_location_scope_only(self):
-        import inspect
-        import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
-        # Anchored on the onboarding-city pushdown itself (`pref_pats`), not on the first
-        # `" OR LOWER(COALESCE(` in the function — the work-authorisation filter is
-        # another remote-inclusive OR and now appears earlier, which silently moved this
-        # assertion onto the wrong clause.
-        i = src.find("pref_pats = city_like_patterns")
-        self.assertGreater(i, -1, "onboarding-city pushdown not found")
-        clause = _sql_only(src[i:i + 900])
-        self.assertIn("location_scope, '')) = 'remote'", clause)
-        self.assertNotIn("work_arrangement", clause)
+    def test_no_route_keys_on_work_arrangement(self):
+        for r in ("authorized", "sponsored", "borderless"):
+            with self.subTest(route=r):
+                self.assertNotIn("work_arrangement", self.sql(r))
 
-    def test_the_work_auth_filter_does_not_readmit_region_restricted_remote_either(self):
-        """Same trap, new filter. "Where I can work" ORs remote roles in — it must do so
-        on location_scope, because a "Remote - EMEA" posting keeps
-        work_arrangement='remote' while scoping to 'multiple'."""
-        import inspect
-        import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
-        i = src.find('auth_mode == "national"')
-        self.assertGreater(i, -1)
-        # Window widened from 500: the branch grew a long comment explaining why remote
-        # no longer bypasses a stated sponsorship refusal, which pushed the SQL itself
-        # past the old slice and failed this test on a comment rather than on behaviour.
-        clause = _sql_only(src[i:i + 2400])
-        self.assertIn("location_scope", clause)
+    def test_the_city_pushdown_widens_on_location_scope(self):
+        clause = self.sql("authorized", cities=["%bangalore%"])
+        self.assertIn("location_scope,'')) = 'remote'", clause)
         self.assertNotIn("work_arrangement", clause)
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
-
-class TestRemoteDoesNotBypassWorkAuthorisation(unittest.TestCase):
+class TestRemoteDoesNotBypassWorkAuthorisation(_RouteSQL):
     """Reported: "chose remote, but on clicking apply a lot of the requirements were
     needs to be us citizen/resident and they weren't".
 
-    The national-mode gate included every remote/unspecified row unconditionally, on the
-    reasoning that "a remote role is one this person can take from home". But "Remote"
-    overwhelmingly means *remote within this country* — measured on the live index, 4,434
-    remote/unspecified rows carry an EXPLICIT sponsorship refusal, and they read exactly
-    like Webflow's "U.S. Remote" and "CA Remote (BC & ON only)".
+    The gate included every remote/unspecified row unconditionally, reasoning that "a
+    remote role is one this person can take from home". But "Remote" overwhelmingly means
+    *remote within this country* — measured, 4,434 remote/unspecified rows carry an
+    EXPLICIT sponsorship refusal, reading exactly like Webflow's "U.S. Remote" and "CA
+    Remote (BC & ON only)".
 
     The fix keys on `visa_supported IS FALSE` — a stated refusal — and never on absence.
-    That distinction is the whole safety property: visa_supported is unknown on 168,955 of
-    193,254 US rows, so excluding on silence would delete most of the index for exactly
-    the people this gate protects.
-    """
+    That distinction is the whole safety property: visa_supported is unknown on 409,298
+    of 449,734 active rows, so excluding on silence would delete most of the index for
+    exactly the people this gate protects."""
 
-    def _national_sql(self):
-        import dashboard as D
-        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                                "dashboard.py"), encoding="utf-8").read()
-        i = src.index('if auth_mode == "national" and _auth_scopes:')
-        return src[i:i + 1800]
-
-    def test_the_remote_widening_now_excludes_a_stated_refusal(self):
-        block = self._national_sql()
-        self.assertIn("visa_supported IS NOT FALSE", block)
+    def test_the_remote_widening_excludes_a_stated_refusal(self):
+        self.assertIn("visa_supported IS NOT FALSE", self.sql("authorized"))
 
     def test_it_does_not_exclude_on_absence(self):
-        """`IS NULL` must not appear as an exclusion here — silence is not a refusal."""
-        block = self._national_sql()
-        self.assertNotIn("visa_supported IS NULL", block)
+        for r in ("authorized", "sponsored", "borderless"):
+            with self.subTest(route=r):
+                self.assertNotIn("visa_supported IS NULL", self.sql(r))
 
     def test_remote_is_still_included_when_sponsorship_is_merely_unstated(self):
-        block = self._national_sql()
-        self.assertIn("'remote','unspecified'", block.replace(", ", ","))
+        self.assertIn("'remote','unspecified'",
+                      self.sql("authorized").replace(", ", ","))
+
+
+class TestTheThreeRoutesAreOredNotAnded(_RouteSQL):
+    """No single row is simultaneously in my country and abroad, so ANDing the routes
+    would return nothing. This is the one place in the feed where OR is correct."""
+
+    def test_multiple_routes_are_ored(self):
+        self.assertIn(" OR ", self.sql("authorized", "sponsored"))
+
+    def test_selecting_all_three_is_not_a_short_circuit(self):
+        """"No eligibility restriction" is not the same as "no filter": a role abroad
+        that states it will not sponsor is reachable by none of the three routes, and
+        must stay excluded even with everything ticked."""
+        clause = self.sql("authorized", "sponsored", "borderless")
+        self.assertIn("visa_supported IS NOT FALSE", clause)
+
+    def test_no_stated_authorisation_means_no_restriction(self):
+        """Nothing to compare against. Guessing a nationality would hide roles rather
+        than protect anyone — the same rule authorised_scopes already follows."""
+        import dashboard as D
+        self.assertEqual(D.eligibility_route_sql(["authorized"], [], None), (None, []))
+
+
+class TestBorderlessIsNarrowOnPurpose(_RouteSQL):
+    """The route that lets a role be taken from another country with NO permission at
+    all. A false positive here tells someone they can take a job they legally cannot, so
+    it admits only two things: the employer scoped the role to the whole world, or the
+    posting states it hires internationally (`hires_globally`)."""
+
+    def test_it_requires_a_stated_basis(self):
+        clause = self.sql("borderless")
+        self.assertIn("hires_globally IS TRUE", clause)
+        self.assertIn("location_scope,'')) = 'remote'", clause)
+
+    def test_employment_type_is_not_a_basis(self):
+        """"remote + contract" is NOT sufficient and must never be added: a W2 staffing
+        contract in Ohio is a remote contract role that still requires US work
+        authorisation, and there are 49,773 contract rows to get wrong."""
+        self.assertNotIn("employment_type", self.sql("borderless"))
+
+    def test_a_stated_refusal_still_wins(self):
+        self.assertIn("visa_supported IS NOT FALSE", self.sql("borderless"))
+
+
+class TestHiresGloballyIsStatedNeverInferred(unittest.TestCase):
+    def test_a_global_statement_is_read(self):
+        from hierarchical_tagger import detect_hires_globally as d
+        for text in ("We hire from anywhere in the world.",
+                     "Globally distributed team.",
+                     "We employ through Deel.",
+                     "Employer of record for international staff."):
+            with self.subTest(t=text):
+                self.assertIs(d(text), True)
+
+    def test_a_country_scoped_anywhere_is_not_global(self):
+        """"work from anywhere in the US" contains "work from anywhere". Reading that as
+        borderless is precisely the error that shows someone a role they cannot take."""
+        from hierarchical_tagger import detect_hires_globally as d
+        for text in ("Remote - work from anywhere in the US.",
+                     "Work from anywhere within Canada.",
+                     "Anywhere in EMEA."):
+            with self.subTest(t=text):
+                self.assertIsNone(d(text))
+
+    def test_silence_is_none_never_false(self):
+        """Same tri-state discipline as visa_supported: a posting that does not say it
+        hires globally has not said that it does not."""
+        from hierarchical_tagger import detect_hires_globally as d
+        for text in ("", "Fully remote contract position.", "Onsite in Bengaluru."):
+            with self.subTest(t=text):
+                self.assertIsNone(d(text))
+
+    def test_it_reaches_the_tagger_output(self):
+        self.assertIs(tag(desc="We are globally distributed and hire anywhere.")
+                      ["hires_globally"], True)
+
+
+class TestAbroadIsNotNarrowedByHomeCities(_RouteSQL):
+    """Reported: "on choosing the abroad · sponsors a visa filter I get 0 jobs — are you
+    telling me there are 0 jobs sponsoring visas abroad in tech".
+
+    No: 8,462 active rows STATE sponsorship and 95,119 clear the likelihood threshold,
+    across ca (13,974), de (11,106), uk (9,591), us (8,803), sg (8,236). The filter was
+    contradicting itself — the account's saved cities (Bangalore, Hyderabad) were ANDed
+    with "NOT in India, and sponsors", and a role in Zurich is not in Bangalore.
+
+    Fixed structurally rather than by special-casing one mode: the city preference lives
+    INSIDE the authorized arm, so it constrains only the roles it can meaningfully
+    describe. "Cities I want to live in" says nothing about a role I would relocate for
+    or invoice from home."""
+
+    PATS = ["%bangalore%", "%hyderabad%"]
+
+    def test_the_sponsored_route_is_not_narrowed_by_home_cities(self):
+        self.assertNotIn("location ILIKE", self.sql("sponsored", cities=self.PATS))
+
+    def test_the_borderless_route_is_not_either(self):
+        self.assertNotIn("location ILIKE", self.sql("borderless", cities=self.PATS))
+
+    def test_it_still_applies_to_roles_you_would_take_locally(self):
+        self.assertIn("location ILIKE", self.sql("authorized", cities=self.PATS))
+
+    def test_mixing_routes_narrows_only_the_local_arm(self):
+        """The bug in one line: with both selected, the city preference must reduce the
+        local roles and leave the sponsored ones alone. ANDing it across the whole query
+        is what emptied the feed."""
+        clause = self.sql("authorized", "sponsored", cities=self.PATS)
+        self.assertEqual(clause.count("location ILIKE"), 1)
 
 
 class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):
@@ -266,46 +354,6 @@ class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):
         import dashboard as D
         for bad in ("{oops", "[1,2]", "", None, "null"):
             self.assertEqual(D._safe_prefs(bad), {})
-
-
-class TestAbroadIsNotNarrowedByHomeCities(unittest.TestCase):
-    """Reported: "on choosing the abroad · sponsors a visa filter I get 0 jobs — are you
-    telling me there are 0 jobs sponsoring visas abroad in tech".
-
-    No: the sponsorship data is there. 8,462 active rows STATE sponsorship, 95,119 clear
-    the likelihood threshold, spread across ca (13,974), de (11,106), uk (9,591), us
-    (8,803), sg (8,236). The filter was contradicting itself.
-
-    The reporting account's onboarding cities are Bangalore, Hyderabad and Remote. Those
-    were pushed down as a location filter and ANDed with international mode's "NOT in
-    India, and sponsors". A role in Zurich is not in Bangalore, so the intersection is
-    empty by construction — measured, 2,323 rows survived every other filter and 0
-    survived this pair.
-
-    A saved preference must never override a filter the user just clicked. `national`
-    keeps the city preference, because there "where I can work" and "where I live" agree.
-    """
-
-    def _pushdown_block(self):
-        import inspect
-        import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
-        i = src.index("pref_pats = city_like_patterns")
-        return src[max(0, i - 1400):i + 200]
-
-    def test_the_city_pushdown_is_skipped_for_international(self):
-        self.assertIn('auth_mode != "international"', self._pushdown_block())
-
-    def test_it_still_applies_when_looking_where_you_can_work(self):
-        """The guard must be specific to `international`; national and all keep it."""
-        block = self._pushdown_block()
-        self.assertNotIn('auth_mode != "national"', block)
-        self.assertNotIn('auth_mode == "all"', block)
-
-    def test_an_explicit_city_chip_still_wins(self):
-        """`cities` (a chip the user just clicked) already suppresses the preference; that
-        precedence is unchanged."""
-        self.assertIn("if not cities and not search_query", self._pushdown_block())
 
 
 class TestRemoteThatNamesACountryIsNotGlobal(unittest.TestCase):
@@ -353,3 +401,7 @@ class TestRemoteThatNamesACountryIsNotGlobal(unittest.TestCase):
         step 1's whole-segment protection."""
         self.assertEqual(self._s("Remote in EMEA"), "multiple")
         self.assertEqual(self._s("Remote in India"), "india")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

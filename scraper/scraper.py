@@ -52,13 +52,13 @@ import taxonomy
 import inference
 import compensation
 import telemetry
+import analytics
 
-# A scrape runs unattended on a cron for hours. Every per-target failure is caught and
-# logged so one broken source cannot stop the other ~4,900 — which also means a whole
-# class of real failure has never been visible anywhere but scraper.log.
-telemetry.init_sentry("scraper")
 from playwright_stealth import Stealth
 
+# Same ordering rule as dashboard.py, and it was wrong here in the same two ways:
+# logging must be configured before anything logs, and .env must be loaded before
+# anything reads a credential out of the environment. init_sentry did both backwards.
 load_dotenv()
 logging.basicConfig(
     level=logging.INFO,
@@ -69,6 +69,12 @@ logging.basicConfig(
     ],
 )
 log = logging.getLogger("job_scraper")
+
+# A scrape runs unattended on a cron for hours. Every per-target failure is caught and
+# logged so one broken source cannot stop the other ~4,900 — which also means a whole
+# class of real failure has never been visible anywhere but scraper.log.
+telemetry.init_sentry("scraper")
+analytics.init("scraper")
 
 
 # ---------------------------------------------------------------------------
@@ -1167,6 +1173,10 @@ class JobPosting:
     # the whole module then fails to import with a bare AttributeError. CI caught this;
     # a local run did not.
     visa_supported: Optional[bool] = None
+    # Employer STATES it hires people wherever they live (EOR / contractor / "work
+    # from anywhere"). Tri-state like visa_supported; None means the posting was
+    # silent, which is not a denial. Backs the feed's BORDERLESS eligibility route.
+    hires_globally: Optional[bool] = None
     relocation_supported: bool = False
     # The nested taxonomy path ("engineering/software/backend"), the employer's own
     # seniority word, IC-vs-manager, employer size and whether this came off a student
@@ -1289,6 +1299,7 @@ class JobPosting:
         # Preserve the tri-state (None = the posting never said), so "unknown" is not
         # reported to the user as "does not sponsor".
         self.visa_supported = tags.get("visa_supported")
+        self.hires_globally = tags.get("hires_globally")
         self.relocation_supported = bool(tags.get("relocation_supported"))
 
         # --- taxonomy axes (see taxonomy.py) ------------------------------------------
@@ -1473,7 +1484,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1483,6 +1494,7 @@ class DB:
                         location_scope = EXCLUDED.location_scope,
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
+                        hires_globally = EXCLUDED.hires_globally,
                         relocation_supported = EXCLUDED.relocation_supported,
                         category_path = EXCLUDED.category_path,
                         seniority_label = EXCLUDED.seniority_label,
@@ -1545,6 +1557,7 @@ class DB:
                         j.location_scope,
                         j.work_arrangement,
                         j.visa_supported,
+                        j.hires_globally,
                         j.relocation_supported,
                         # "" is stored as NULL: an empty path is not a category and a
                         # LIKE 'x/%' prefix filter must not have to reason about it.
@@ -6134,6 +6147,28 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             print(f"  [{j.company}] {j.title}")
             print(f"    {j.location} -> {j.url}")
     
+    # A cron run has no browser anywhere near it, so nothing client-side can ever
+    # observe how a scrape went. This turns the ops console's point-in-time numbers into
+    # a trend, which is what "the last run only covered 219 of 9,937 targets" needed in
+    # order to be noticed on the day rather than a week later.
+    #
+    # flush() is not optional: this process exits immediately after, and the SDK batches
+    # on a background thread — without it the run-completed event, which by definition
+    # only ever fires at exit, would be the least reliable event in the system.
+    try:
+        analytics.capture(
+            "scrape_run_completed", "cron",
+            new_roles=len(all_new),
+            targets_configured=len(targets),
+            dry_run=bool(dry_run),
+            partial=bool(only_target or only_methods or sample_n or targets_file),
+            role_type=os.getenv("SCRAPE_ROLE_TYPE", "all").lower(),
+        )
+        analytics.flush()
+    except Exception:
+        # A scrape that succeeded must not report failure because analytics did.
+        pass
+
     if db:
         db.close()
 

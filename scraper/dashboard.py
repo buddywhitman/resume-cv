@@ -6,8 +6,10 @@ import json
 import time
 import logging
 import hashlib
+import hmac
 import secrets
 import base64
+from typing import Optional
 import socket
 import threading
 import urllib.parse
@@ -40,18 +42,30 @@ import taxonomy
 import inference
 import dodo_payments
 import telemetry
+import analytics
 
-# Before anything else touches the database or the network: an exception raised while
-# the schema is being initialised is exactly the kind that currently only exists as a
-# log line on a box nobody is looking at.
-telemetry.init_sentry("dashboard")
-from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
-
-# Configure logging
+# Order matters here and got it wrong twice, both silently.
+#
+#   1. logging first. `init_sentry` logs whether it started, and it used to run BEFORE
+#      basicConfig — so that line went to logging's last-resort handler, which drops
+#      anything below WARNING. The one line telling an operator whether error reporting
+#      is on was invisible, and this file's logs were read for weeks without noticing.
+#   2. load_dotenv SECOND, and before telemetry. `init_sentry` reads SENTRY_DSN at
+#      import time, and it used to run before the .env file was loaded at all. On the
+#      edge node that is masked because docker-compose injects the variable directly;
+#      anywhere the DSN comes from a .env — a local run, a bare-metal deploy — Sentry
+#      simply never started, and reported nothing about the fact.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("job_scraper.dashboard")
 
 load_dotenv()
+
+# Now the network-facing bits. Before anything touches the database: an exception raised
+# while the schema is being initialised is exactly the kind that otherwise only exists
+# as a log line on a box nobody is looking at.
+telemetry.init_sentry("dashboard")
+analytics.init("dashboard")
+from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
 
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
@@ -88,6 +102,57 @@ if not ADMIN_PASSWORD:
         ADMIN_PASSWORD,
     )
 ADMIN_PASSWORD_HASH = hashlib.sha256(ADMIN_PASSWORD.encode("utf-8")).hexdigest()
+
+# --- Admin session cookie -----------------------------------------------------------
+# HTTP Basic Auth cannot be logged out of, and that is not a UI bug to work around — it
+# is the protocol. Once the browser has cached a credential for an origin+realm it
+# re-sends it on every subsequent request, automatically, before any of our code runs.
+# The old Log out button navigated to `https://logout:<ts>@host/admin`, a trick that
+# stopped working when Chrome began stripping the userinfo component from top-level
+# navigations (Chrome 59+, matched since by Edge and Firefox): the URL is rewritten to
+# plain /admin, the cached credential rides along, and the "logout" lands the admin
+# straight back on the console still signed in. Reported exactly that way.
+#
+# So the browser path uses a cookie we can actually revoke, and /admin no longer sends a
+# `WWW-Authenticate` challenge — that header is the only thing that makes the native OS
+# password box appear, and it is also what teaches the browser to cache the credential
+# in the first place. Removing it is what makes logout possible at all.
+#
+# Basic auth still WORKS for `curl -u` and scripts (curl sends it preemptively, it does
+# not need to be challenged first); it is only no longer advertised to browsers.
+ADMIN_SESSION_TTL = int(os.getenv("ADMIN_SESSION_TTL_SECONDS", str(12 * 3600)))
+# Deriving the signing key from the password hash rather than storing a separate secret
+# gives one property worth having: changing ADMIN_PASSWORD invalidates every outstanding
+# admin cookie, which is what an operator rotating a leaked password expects to happen.
+_ADMIN_SIGNING_KEY = hashlib.sha256(
+    (os.getenv("ADMIN_SESSION_SECRET", "") or ADMIN_PASSWORD_HASH).encode("utf-8")
+    + b"|admin-session-v1"
+).digest()
+
+
+def issue_admin_session(now: Optional[float] = None) -> str:
+    """A signed `<expiry>.<hmac>` bearer string. No server-side session table: there is
+    exactly one admin identity, so there is nothing per-session to store."""
+    exp = int((now if now is not None else time.time()) + ADMIN_SESSION_TTL)
+    mac = hmac.new(_ADMIN_SIGNING_KEY, str(exp).encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{exp}.{mac}"
+
+
+def verify_admin_session(token: str, now: Optional[float] = None) -> bool:
+    """Constant-time verify + expiry check. Any malformed input is simply not a session."""
+    try:
+        exp_str, _, mac = (token or "").partition(".")
+        if not exp_str or not mac:
+            return False
+        expected = hmac.new(_ADMIN_SIGNING_KEY, exp_str.encode("ascii"),
+                            hashlib.sha256).hexdigest()
+        # compare_digest before the expiry check, so a bad signature and an expired
+        # signature take the same path and neither is distinguishable by timing.
+        if not hmac.compare_digest(expected, mac):
+            return False
+        return int(exp_str) > (now if now is not None else time.time())
+    except (ValueError, TypeError):
+        return False
 
 target_tracks = {}
 target_ats = {}
@@ -412,6 +477,14 @@ def init_db_schema():
                 -- 'ic' | 'manager'. Only asked once there is enough experience for the
                 -- question to mean anything.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS leadership_track TEXT;
+                -- How this person said they would take a role somewhere they are
+                -- not authorised to work: authorized / sponsored / borderless, any
+                -- combination. Stored rather than re-derived from
+                -- location_countries on every load, because deriving it is exactly
+                -- the inference the onboarding step exists to replace: 'they picked
+                -- Germany, so they must want a visa' is wrong for everyone who
+                -- meant a remote contract instead.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS eligibility_routes TEXT[];
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -1075,6 +1148,114 @@ def authorised_scopes(prefs: dict) -> list[str]:
     return sorted(set(out))
 
 
+# --- Eligibility routes ---------------------------------------------------------------
+# "Remote" is not one thing, and treating it as one is what produced two separate live
+# complaints: remote US roles shown to someone with no US work authorisation, and no way
+# at all to reach the roles a person genuinely CAN take abroad without a visa.
+#
+# The mistake was collapsing two independent questions into one three-state chip:
+#   * WHERE does the work physically happen — office / hybrid / remote
+#   * WHAT makes me allowed to take it — I already may / they sponsor / no permission needed
+#
+# Those are orthogonal. `work_arrangement` has always answered the first. These three
+# routes answer the second, and the product of the two axes expresses every case people
+# actually describe:
+#
+#   remote from home, in my own country ... arrangement=remote  × AUTHORIZED
+#   office job in my own country ......... arrangement=on_site × AUTHORIZED
+#   "Remote (US only)" and I'm in the US . arrangement=remote  × AUTHORIZED  (scope=us ∈ A)
+#   "Remote (US only)" and I'm not ....... excluded by AUTHORIZED, which is the point
+#   relocate abroad, they sponsor ........ arrangement=on_site × SPONSORED
+#   remote for a foreign employer ........ arrangement=remote  × SPONSORED (they'd sponsor later)
+#   remote contract/EOR gig abroad ....... arrangement=remote  × BORDERLESS
+#
+# BORDERLESS is the one that did not exist. It is the "my friend has a full-time job at a
+# US SaaS company and a visa was never mentioned" case: the employer engages people
+# wherever they are, through a contractor agreement or an employer-of-record, so work
+# authorisation in the employer's country is simply not part of the transaction. Under
+# the old model those roles were unreachable — `international` demanded evidence of visa
+# sponsorship, which such an employer has no reason to ever mention.
+ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
+# The legacy `?auth=` values, which still arrive from saved links and the E2E suites.
+LEGACY_AUTH_MODES = {
+    "all": ("authorized", "sponsored", "borderless"),
+    "national": ("authorized",),
+    "international": ("sponsored",),
+}
+
+
+def eligibility_route_sql(routes, auth_scopes, city_patterns):
+    """`(sql, params)` for "I could actually take this job", or `(None, [])` for no
+    restriction.
+
+    The arms are OR-ed: a role qualifies if ANY selected route reaches it. Everything
+    else in the feed AND-s, which is the right default, but AND-ing these would be
+    incoherent — no single row is simultaneously in my country and abroad.
+
+    `city_patterns` (the saved home-city preference) is folded INTO the authorized arm
+    rather than AND-ed across the whole query. That placement is the fix for a real
+    reported bug: a user's saved cities were Bangalore and Hyderabad, and AND-ing them on
+    top of "abroad, and sponsors a visa" is unsatisfiable by construction — a role in
+    Zurich is not in Bangalore — so the feed returned 0 and looked like missing data.
+    "Cities I want to live in" is a statement about roles I would take *locally*; it has
+    nothing to say about a role I would relocate for or invoice from home.
+    """
+    if not auth_scopes:
+        # Nothing to compare against — with no stated authorisation every route is
+        # vacuous, and guessing one would hide roles rather than protect anyone.
+        return None, []
+    routes = [r for r in (routes or ()) if r in ELIGIBILITY_ROUTES]
+    if not routes or len(routes) == len(ELIGIBILITY_ROUTES):
+        # All three selected is genuinely "no eligibility restriction" only if the
+        # unreachable rows are still excluded, so it is NOT a short-circuit: a role that
+        # states it will not sponsor, abroad, is reachable by none of the three.
+        routes = list(ELIGIBILITY_ROUTES)
+
+    arms, params = [], []
+    for route in routes:
+        if route == "authorized":
+            # `unspecified` scope is the plurality of the index (38,911 active rows) and
+            # absent must never exclude — a posting that failed to name a country is not
+            # evidence that it is abroad. It is admitted here unless it states a refusal.
+            arm = ("(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
+                   " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
+                   "     AND visa_supported IS NOT FALSE))")
+            arm_params = [auth_scopes]
+            if city_patterns:
+                # A globally-remote role has no city to match, so requiring one would
+                # discard exactly the roles a "Remote" city preference is asking for.
+                arm = ("(" + arm + " AND (location ILIKE ANY(%s)"
+                       " OR LOWER(COALESCE(location_scope,'')) = 'remote'))")
+                arm_params.append(city_patterns)
+            arms.append(arm)
+            params.extend(arm_params)
+        elif route == "sponsored":
+            # Not `visa_supported IS TRUE`: that is stated on under 2% of the index and
+            # its absence is not a no. A stated refusal stays absolute; everything else
+            # is ranked by likelihood. See inference.py.
+            arms.append(
+                "(LOWER(COALESCE(location_scope,'unspecified')) <> ALL(%s)"
+                " AND LOWER(COALESCE(location_scope,'')) NOT IN ('remote','unspecified')"
+                " AND visa_supported IS NOT FALSE"
+                " AND (visa_supported IS TRUE OR COALESCE(visa_likelihood, 0) >= %s))")
+            params.extend([auth_scopes, inference.SPONSOR_FEED_THRESHOLD])
+        elif route == "borderless":
+            # Deliberately narrow, and it must stay that way. Only two things make a role
+            # takeable from another country with no permission at all: the employer scoped
+            # it to the whole world, or it SAYS it hires internationally (an EOR, a
+            # contractor agreement — `hires_globally`, a stated fact, never inferred).
+            #
+            # "remote + employment_type=contract" is NOT sufficient and must not be added:
+            # a W2 staffing contract in Ohio is a contract role that still requires US
+            # work authorisation, and there are 49,773 contract rows to get wrong.
+            arms.append(
+                "(visa_supported IS NOT FALSE"
+                " AND (LOWER(COALESCE(location_scope,'')) = 'remote'"
+                "      OR hires_globally IS TRUE))")
+
+    return "(" + " OR ".join(arms) + ")", params
+
+
 def role_type_condition(role_types) -> str:
     """SQL for "the job is at one of these rungs", with one deliberate widening.
 
@@ -1336,7 +1517,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       location_scopes: list = None, cities: list = None,
                       categories: list = None, org_types: list = None,
                       work_modes: list = None, employment_kinds: list = None,
-                      auth_mode: str = "all", diag_stages: list = None) -> list[dict]:
+                      auth_mode: str = "all", routes: list = None,
+                      diag_stages: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -1561,77 +1743,39 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             conditions.append("COALESCE(role_type,'') <> 'internship'")
     _mark("internships-hidden-from-experienced-professionals rule")
 
-    # --- work authorisation ------------------------------------------------------------
-    # The hard one, and the reason this can't just be a location filter: a role outside
-    # the countries you can work in is only reachable if the employer says it sponsors.
-    # Sponsorship is stated on a small minority of postings, so this MUST stay opt-in per
-    # request ("show me international roles") rather than being ANDed in by default —
-    # applying it always would delete almost the whole international index.
+    # --- work authorisation --------------------------------------------------------
+    # One OR of eligibility routes, with the saved city preference folded into the
+    # authorized arm. See eligibility_route_sql for why those two belong together and
+    # why the routes are a separate axis from work_arrangement.
     _auth_scopes = authorised_scopes(_p)
-    if auth_mode == "national" and _auth_scopes:
-        conditions.append(
-            # Remote is included — a remote role is one this person can take from home —
-            # but NOT when the employer has explicitly said it will not sponsor.
-            #
-            # "Remote" overwhelmingly means "remote *within this country*", and the old
-            # blanket inclusion is what a user meant when they reported picking Remote and
-            # then hitting "must be a US citizen/resident" on the apply page. Measured on
-            # the live index: 4,434 remote/unspecified rows carry an explicit refusal, and
-            # they look exactly like this — Webflow "U.S. Remote", "CA Remote (BC & ON
-            # only)", Anduril "Remote". Every one was being shown to every national-mode
-            # user regardless of where they can actually work.
-            #
-            # Keyed on `IS FALSE`, never on absence. A stated refusal is a fact and this
-            # codebase treats it as absolute; silence is not a "no" (visa_supported is
-            # unknown on 168,955 of 193,254 US rows), and excluding on silence here would
-            # delete most of the index for the people this filter exists to protect. Same
-            # rule as the international branch below, which already gets this right.
-            "(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
-            " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
-            "     AND visa_supported IS NOT FALSE))")
-        params.append(_auth_scopes)
-    elif auth_mode == "international" and _auth_scopes:
-        # Not `visa_supported IS TRUE`. That is stated on well under 1% of the index, and
-        # its absence is not a "no" — an Indian role advertised to Indians has no reason
-        # to mention a visa, and a Singapore role at a global firm does not either because
-        # an Employment Pass is the ordinary route there. Requiring the literal statement
-        # showed a candidate three roles when tens of thousands were open to them.
-        #
-        # A stated refusal is still absolute; everything else is ranked by likelihood, and
-        # the scorer puts the explicit ones on top. See inference.py.
-        conditions.append(
-            "(LOWER(COALESCE(location_scope,'unspecified')) <> ALL(%s)"
-            " AND visa_supported IS NOT FALSE"
-            " AND (visa_supported IS TRUE OR COALESCE(visa_likelihood, 0) >= %s))")
-        params.append(_auth_scopes)
-        params.append(inference.SPONSOR_FEED_THRESHOLD)
-    _mark("work authorisation")
+    # `?auth=` predates `?routes=` and still arrives from saved links, the persona
+    # suites and the E2E suites. Mapped rather than dropped, so no existing URL changes
+    # meaning: national == authorized, international == sponsored.
+    _routes = routes if routes else LEGACY_AUTH_MODES.get(auth_mode, ELIGIBILITY_ROUTES)
+    _pref_city_pats = (city_like_patterns(_p.get("cities") or [])
+                       if (not cities and not search_query) else None)
+    _route_sql, _route_params = eligibility_route_sql(
+        _routes, _auth_scopes, _pref_city_pats)
+    if _route_sql:
+        conditions.append(_route_sql)
+        params.extend(_route_params)
+    _mark("work authorisation and preferred cities")
 
-    # The saved home-city preference must not survive an explicit request for roles
-    # ABROAD. Reported as "on choosing the abroad·sponsors a visa filter I get 0 jobs" —
-    # and there was nothing wrong with the sponsorship data (8,462 rows state sponsorship,
-    # 95,119 clear the likelihood threshold, spread across ca/de/uk/us/sg). The user's
-    # onboarding cities are Bangalore, Hyderabad and Remote, and those were ANDed on top
-    # of "not in India, and sponsors" — a condition nothing can satisfy, because a role in
-    # Zurich is not in Bangalore. The two filters are contradictory by construction.
-    #
-    # This is the codebase's own rule applied one level up: a preference may never
-    # override a filter the user just clicked. `national` keeps the city preference,
-    # because there "where I can work" and "where I live" agree.
-    if not cities and not search_query and auth_mode != "international":
-        _prefs = _p
-        pref_pats = city_like_patterns(_prefs.get("cities") or [])
-        if pref_pats:
-            conditions.append(
-                # location_scope='remote' only, NOT work_arrangement='remote'. Since
-                # region-restricted remote now scopes to its region ('Remote - EMEA' ->
-                # multiple) while keeping work_arrangement='remote', ORing on the
-                # arrangement let exactly the roles that restriction identifies back in —
-                # measured, 17 EMEA-only rows reached a San Francisco profile.
-                "(location ILIKE ANY(%s)"
-                " OR LOWER(COALESCE(location_scope, '')) = 'remote')")
-            params.append(pref_pats)
-    _mark("your preferred cities")
+    # The saved home-city preference still has to apply when there is no eligibility
+    # restriction at all (nobody stated where they may work), or it would silently stop
+    # narrowing for exactly the users who skipped that onboarding step.
+    if _route_sql is None and _pref_city_pats:
+        conditions.append(
+            # location_scope='remote' only, NOT work_arrangement='remote'. Since
+            # region-restricted remote scopes to its region ('Remote - EMEA' -> multiple)
+            # while keeping work_arrangement='remote', ORing on the arrangement lets
+            # exactly the roles that restriction identifies back in — measured, 17
+            # EMEA-only rows reached a San Francisco profile.
+            "(location ILIKE ANY(%s)"
+            " OR LOWER(COALESCE(location_scope, '')) = 'remote')")
+        params.append(_pref_city_pats)
+        _mark("your preferred cities")
+
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
@@ -2286,10 +2430,51 @@ class DashboardHandler(BaseHTTPRequestHandler):
             log.warning("platform_role lookup failed for %s: %s", clerk_id, e)
             return "member"
 
+    def cookies(self) -> dict:
+        """Parsed Cookie header. `http.cookies` would do this too, but it raises on the
+        malformed cookies real browsers occasionally send and this must never be the
+        reason an admin cannot reach the console."""
+        out = {}
+        for part in (self.headers.get("Cookie", "") or "").split(";"):
+            name, _, value = part.strip().partition("=")
+            if name:
+                out[name] = urllib.parse.unquote(value)
+        return out
+
+    def is_secure_request(self) -> bool:
+        """Behind Cloudflare the origin connection is plain HTTP, so `Secure` has to be
+        decided from the forwarded scheme or the cookie is dropped in production and set
+        in local dev — exactly backwards."""
+        return (self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+                or self.headers.get("CF-Visitor", "").find("https") >= 0)
+
+    def admin_cookie_header(self, token: Optional[str]) -> str:
+        """`token=None` clears the cookie. SameSite=Lax rather than Strict so that
+        arriving at /admin from a link in another tab still carries the session — Strict
+        would drop it on that first cross-site navigation and show a login form to
+        someone who is already signed in."""
+        flags = "Path=/; HttpOnly; SameSite=Lax"
+        if self.is_secure_request():
+            flags += "; Secure"
+        if token is None:
+            return f"adm_session=; {flags}; Max-Age=0"
+        return f"adm_session={token}; {flags}; Max-Age={ADMIN_SESSION_TTL}"
+
     def require_admin_auth(self) -> bool:
-        """HTTP Basic Auth against ADMIN_EMAIL/ADMIN_PASSWORD_HASH, for /admin and
-        /api/admin/*. Sends a 401 + WWW-Authenticate challenge and returns False if the
-        request isn't authenticated — callers must return immediately when this is False."""
+        """True if this request may act as the platform admin.
+
+        Three doors, all equivalent in strength because all three end at the same two
+        facts (the ADMIN_EMAIL credential, or a Clerk identity whose stored
+        platform_role is 'admin'):
+          - `adm_session` cookie  — the browser path, revocable, see issue_admin_session
+          - HTTP Basic            — scripts and curl, still accepted, no longer advertised
+          - Clerk Bearer token    — the signed-in owner, no second password
+
+        Callers must return immediately when this is False; the response is already sent.
+        """
+        if verify_admin_session(self.cookies().get("adm_session", "")):
+            return True
+
         auth_header = self.headers.get("Authorization", "")
         if auth_header.startswith("Basic "):
             try:
@@ -2323,10 +2508,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if conn:
                     db_pool.putconn(conn)
 
-        self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Admin"')
-        self.send_header("Content-Length", "0")
-        self.end_headers()
+        # Deliberately NO `WWW-Authenticate: Basic` header. That header is the sole
+        # reason the native OS password box appears, and the sole reason the browser
+        # caches the credential it then cannot be made to forget. Sending it here is
+        # what made "Log out" impossible for as long as this console has existed, and
+        # what asked an owner already signed in with Google for a second password.
+        # A browser navigating to /admin gets the login form instead (see the /admin
+        # route); an XHR gets JSON it can act on.
+        self.send_json({"error": "admin_auth_required",
+                        "login_url": "/admin/login"}, status=401)
         return False
 
     def supports_gzip(self) -> bool:
@@ -2514,9 +2704,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 2. Admin Market Intelligence Portal UI
         elif path == "/admin":
-            if not self.require_admin_auth():
-                return
-            self.send_html(ADMIN_PORTAL_HTML)
+            # A browser gets a page either way — the console when authorised, the login
+            # form when not. Never a 401 with a challenge header, which is what produced
+            # the un-loggable-out native password box.
+            if verify_admin_session(self.cookies().get("adm_session", "")):
+                self.send_html(ADMIN_PORTAL_HTML)
+            else:
+                self.send_html(ADMIN_LOGIN_HTML, status=401)
+            return
+
+        elif path == "/admin/logout":
+            # GET, because it is reached by a plain link as well as by the button, and
+            # because there is nothing to protect against CSRF in *ending* a session —
+            # the worst a forged request can do is sign the admin out.
+            self.send_response(303)
+            self.send_header("Location", "/?signed_out=1")
+            self.send_header("Set-Cookie", self.admin_cookie_header(None))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
 
         # 3. Live Stats API (for Landing Page ticker & marquee)
@@ -2603,7 +2808,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "stage": "", "field_of_study": "", "grad_month": None,
                         "grad_year": None, "categories": [], "work_auth": {},
                         "location_countries": [], "employment_types": [],
-                        "leadership_track": "", "education": "",
+                        "leadership_track": "", "education": "", "routes": [],
                     }
                 }
                 if db_pool:
@@ -2654,14 +2859,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "appeal_text": appeal_text or "",
                                 }
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
                             if p_row:
                                 (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
                                  cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
                                  edu_level, stage, field_of_study, grad_month, grad_year,
                                  categories, work_auth, location_countries, employment_types,
-                                 leadership_track) = p_row
+                                 leadership_track, eligibility_routes) = p_row
                                 user_info["onboarding_completed"] = bool(ob_done)
                                 user_info["preferences"] = {
                                     "status": status or "Student",
@@ -2685,6 +2890,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "location_countries": location_countries or [],
                                     "employment_types": employment_types or [],
                                     "leadership_track": leadership_track or "",
+                                    "routes": eligibility_routes or [],
                                 }
                                 user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
                     db_pool.putconn(conn)
@@ -2828,11 +3034,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             sel_org_types = _csv(query.get("org_types", []))
             sel_work_modes = _csv(query.get("work_modes", []))
             sel_employment = _csv(query.get("employment_types", []))
-            # "national" = roles where the user is already authorised to work;
-            # "international" = roles elsewhere that explicitly say they sponsor.
+            # Eligibility routes — "how could I take this job", OR-ed. See
+            # eligibility_route_sql for the model and why this is a separate axis from
+            # work_arrangement. `?auth=` is the retired three-state form, still honoured
+            # so saved links and the persona suites keep meaning what they meant.
             auth_mode = (query.get("auth", ["all"])[0] or "all").lower()
-            if auth_mode not in ("all", "national", "international"):
+            if auth_mode not in LEGACY_AUTH_MODES:
                 auth_mode = "all"
+            sel_routes = [r for r in _csv(query.get("routes", []))
+                          if r in ELIGIBILITY_ROUTES]
             sort_by = query.get("sort_by", ["fresh"])[0].lower()
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
@@ -2844,10 +3054,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 conn = db_pool.getconn() if db_pool else None
                 if conn:
                     with conn.cursor() as cur:
+                        # Resolved through `merged_into`, exactly as /api/user/profile
+                        # does. Looking the row up by clerk_id alone meant someone who
+                        # signed up by email and later signed in with Google had two
+                        # rows, and a suspension applied to one of them left the other
+                        # one's feed working — the same one-person-two-identities bug
+                        # canonical_user exists to close, just never applied here.
                         cur.execute(
                             "SELECT is_pro, resume_text, COALESCE(plan_tier,'free'), "
                             "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until "
-                            "FROM users WHERE clerk_id = %s;", (user_clerk_id,))
+                            "FROM users WHERE id = COALESCE("
+                            "  (SELECT merged_into FROM users WHERE clerk_id = %s),"
+                            "  (SELECT id FROM users WHERE clerk_id = %s));",
+                            (user_clerk_id, user_clerk_id))
                         u_row = cur.fetchone()
                         if u_row:
                             if u_row[0]: is_pro_access = True
@@ -2883,7 +3102,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -2897,6 +3116,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 categories=sel_categories, org_types=sel_org_types,
                                 work_modes=sel_work_modes,
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
+                                routes=sel_routes,
                             )
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
@@ -2999,6 +3219,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "work_auth_missing": not authorised_scopes(
                                 _safe_prefs(user_prefs_str)),
                         })
+
+                        # How big a real person's feed actually is, recorded where the
+                        # number is true. The browser can only report what it was handed,
+                        # which is capped by the scoring window — the same confusion that
+                        # made every broad filter say exactly "1500 jobs". `match_total`
+                        # is a COUNT(*) against the real predicate, so this is the one
+                        # place a starved feed ("this filter combination returns four
+                        # roles") is visible at all, and it is the metric that has driven
+                        # nearly every coverage fix in this codebase.
+                        #
+                        # No résumé text, no query string, no location — event volume and
+                        # shape only. Analytics must not become a second copy of the CV.
+                        analytics.capture(
+                            "feed_served", user_clerk_id,
+                            match_total=total_eligible,
+                            shown=len(jobs),
+                            window_saturated=window_saturated,
+                            routes=",".join(sorted(sel_routes)) or "unrestricted",
+                            has_work_auth=bool(authorised_scopes(
+                                _safe_prefs(user_prefs_str))),
+                            filtered=bool(sel_categories or sel_cities or sel_scopes
+                                          or sel_work_modes or sel_employment),
+                            searched=bool(search_query),
+                            plan_tier=plan_tier,
+                            paywall_triggered=paywall_triggered,
+                        )
                     db_pool.putconn(conn)
                 else:
                     self.send_json({"jobs": [], "total_count": 0, "is_pro": is_pro_access, "paywall_triggered": False})
@@ -3410,7 +3656,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, "
                         "education_level, stage, field_of_study, grad_month, grad_year, "
                         "categories, work_auth, location_countries, employment_types, "
-                        "leadership_track FROM user_preferences WHERE user_id = %s;",
+                        "leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;",
                         (user_id,))
                     p_row = cur.fetchone()
                     if not p_row:
@@ -3425,7 +3671,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
                      cities, modes, kinds, pay_min, pay_max, ob_done, edu_level, stage,
                      field_of_study, grad_month, grad_year, categories, work_auth,
-                     location_countries, employment_types, leadership_track) = p_row
+                     location_countries, employment_types, leadership_track,
+                     eligibility_routes) = p_row
                     prefs = {
                         "status": status or "Student", "exp": [exp_min or 0, exp_max or 3],
                         "fields": fields or [], "cities": cities or [], "kinds": kinds or [],
@@ -3436,6 +3683,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "location_countries": location_countries or [],
                         "employment_types": employment_types or [],
                         "leadership_track": leadership_track or "",
+                        "routes": eligibility_routes or [],
                     }
                     stages = []
                     build_scored_jobs(cur, "", resume_text or "", json.dumps(prefs),
@@ -3761,6 +4009,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path != "/api/webhooks/clerk" and not self.risk_gate(path):
             return
 
+        # 0. Admin sign-in. A form POST, not JSON — it is submitted by a plain <form> so
+        # that the console stays reachable with JavaScript broken, which is a state the
+        # ops console specifically needs to survive. Rate-limited by the sensitive-route
+        # limiter above (15/min) like every other credential-taking endpoint.
+        if path == "/admin/login":
+            raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
+            form = urllib.parse.parse_qs(raw)
+            email = (form.get("email", [""])[0] or "").strip()
+            password = form.get("password", [""])[0] or ""
+            ok = (email.lower() == (ADMIN_EMAIL or "").strip().lower()
+                  and hmac.compare_digest(
+                      hashlib.sha256(password.encode("utf-8")).hexdigest(),
+                      ADMIN_PASSWORD_HASH))
+            if not ok:
+                # Same message for a wrong address and a wrong password: which of the two
+                # was right is not something an unauthenticated caller gets to learn.
+                log.warning("admin login failed from %s", self.get_client_ip())
+                self.send_html(ADMIN_LOGIN_HTML.replace(
+                    "<!--ERR-->",
+                    '<p class="err" role="alert">That email and password did not match.</p>'
+                ), status=401)
+                return
+            log.info("admin login succeeded from %s", self.get_client_ip())
+            self.send_response(303)
+            self.send_header("Location", "/admin")
+            self.send_header("Set-Cookie",
+                             self.admin_cookie_header(issue_admin_session()))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         # 1. Onboarding Completion API
         if path == "/api/user/onboarding":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
@@ -3804,6 +4083,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _valid_emp = {v for v, _l, _g in taxonomy.EMPLOYMENT_TYPES}
             employment_types = [e for e in (body.get("employment_types") or [])
                                 if isinstance(e, str) and e in _valid_emp]
+            # Validated against the server's own list, never trusted as sent: this
+            # value reaches a SQL filter, and an unknown route would silently widen the
+            # feed rather than narrow it.
+            eligibility_routes = [r for r in (body.get("routes") or [])
+                                  if r in ELIGIBILITY_ROUTES]
             leadership_track = (body.get("leadership_track") or "").strip().lower()
             if leadership_track not in ("ic", "manager"):
                 leadership_track = None
@@ -3864,10 +4148,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 skills, fields, cities, modes, kinds, pay_min, pay_max,
                                 education_level, stage, field_of_study, grad_month,
                                 grad_year, categories, work_auth, location_countries,
-                                employment_types, leadership_track, onboarding_completed
+                                employment_types, leadership_track, eligibility_routes,
+                                onboarding_completed
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -3892,6 +4177,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 location_countries = EXCLUDED.location_countries,
                                 employment_types = EXCLUDED.employment_types,
                                 leadership_track = EXCLUDED.leadership_track,
+                                eligibility_routes = EXCLUDED.eligibility_routes,
                                 onboarding_completed = TRUE;
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
@@ -3902,7 +4188,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              # beside it are text[] and take bare lists. Same distinction
                              # as tech_stack vs certifications on the jobs table.
                              psycopg2.extras.Json(work_auth),
-                             location_countries, employment_types, leadership_track)
+                             location_countries, employment_types, leadership_track,
+                             eligibility_routes)
                         )
                         conn.commit()
                     db_pool.putconn(conn)
@@ -4280,6 +4567,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if conn:
                     result = admin_manage_user(conn, action, target_user_id, body)
                     db_pool.putconn(conn)
+                    if result.get("success"):
+                        # Staff acting on somebody else's account: by definition invisible
+                        # to that account's own client-side analytics, and the actions
+                        # most worth having an independent trail of. The reason text is
+                        # NOT sent — it is written by staff about a named user and
+                        # belongs in the database, not in an analytics product.
+                        analytics.capture("admin_user_action", "staff",
+                                          action=action,
+                                          target_user_id=target_user_id)
                     self.send_json(result, 200 if result.get("success") else 500)
                 else:
                     self.send_json({"error": "Database unavailable"}, 500)
@@ -4556,6 +4852,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     finally:
                         db_pool.putconn(conn)
                 log.info(f"Dodo webhook: {clerk_id} -> {new_tier}")
+                # The conversion the browser never sees. The page can report a click on
+                # Upgrade; only this knows whether money changed hands, and it arrives
+                # minutes later on a different connection.
+                analytics.capture("plan_changed", clerk_id, plan_tier=new_tier,
+                                  source="dodo", direction="upgrade")
+                analytics.identify(clerk_id, plan_tier=new_tier, billing="dodo")
                 self.send_json({"received": True, "applied": True})
             except Exception as e:
                 log.error(f"Dodo webhook DB write failed: {e}")
@@ -4595,6 +4897,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 conn.commit()
                             db_pool.putconn(conn)
                             log.info(f"Clerk webhook: {clerk_id} -> plan_tier={plan_slug} is_pro={is_pro}")
+                            analytics.capture("plan_changed", clerk_id,
+                                              plan_tier=plan_slug, source="clerk",
+                                              direction="upgrade")
+                            analytics.identify(clerk_id, plan_tier=plan_slug,
+                                               billing="clerk")
                 if evt_type in ("user.created", "user.updated"):
                     # The only place a *verified* email reaches us from a source the user
                     # cannot forge: this event is signed by Clerk. The email in a profile
@@ -4650,6 +4957,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             conn.commit()
                         db_pool.putconn(conn)
                         log.info(f"Clerk webhook: {clerk_id} -> canceled, downgraded to free")
+                        # Churn, measured where it actually happens. Nothing client-side
+                        # can observe a cancellation — the person is not in the product.
+                        analytics.capture("plan_changed", clerk_id, plan_tier="free",
+                                          source="clerk", direction="cancel")
+                        analytics.identify(clerk_id, plan_tier="free")
                 # Other events (pastDue, payment attempts, trial-ending, etc.) aren't acted
                 # on yet — add a branch here when a concrete behavior is needed for one.
                 self.send_json({"success": True})
@@ -4665,6 +4977,54 @@ class DashboardHandler(BaseHTTPRequestHandler):
 # ==============================================================================
 # ADMIN PORTAL HTML (Minimal Dark SaaS)
 # ==============================================================================
+ADMIN_LOGIN_HTML = """<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ops Console Sign-in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b0f14;--panel:#121922;--panel-2:#18212c;--line:#22303f;
+          --ink:#e8f0f7;--muted:#7d93a8;--accent:#35d6c4;--bad:#ff6b6b}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+         min-height:100vh;display:grid;place-items:center;padding:24px;line-height:1.5}
+    form{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+         padding:28px;width:min(100%,360px);display:flex;flex-direction:column;gap:14px}
+    h1{font-size:16px;font-weight:700;letter-spacing:-.01em}
+    p.sub{color:var(--muted);font-size:12.5px;margin-top:-8px}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+    input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line);
+          background:var(--panel-2);color:var(--ink);font:inherit;font-size:13.5px}
+    input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    button{padding:10px;border-radius:8px;border:1px solid var(--accent);
+           background:var(--accent);color:#06231f;font:inherit;font-weight:600;cursor:pointer}
+    .err{color:var(--bad);font-size:12.5px}
+    a{color:var(--accent);font-size:12.5px}
+  </style>
+</head>
+<body>
+  <form method="POST" action="/admin/login">
+    <h1>Ops console</h1>
+    <p class="sub">Staff access. Signed-in owners reach this without a second password.</p>
+    <!--ERR-->
+    <div>
+      <label for="email">Admin email</label>
+      <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit">Sign in</button>
+    <a href="/">← Back to the app</a>
+  </form>
+</body>
+</html>
+"""
+
 ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -5373,14 +5733,14 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   }
   document.getElementById("refresh").addEventListener("click", load);
 
-  // HTTP Basic Auth has no session to end from JS — the browser just remembers the
-  // credential and keeps sending it. Navigating to the same origin with a bogus
-  // userinfo component in the URL is the standard trick that makes Chrome/Firefox/Edge
-  // discard the cached credential and re-prompt, which is what actually lets a second
-  // admin sign in on the same browser without an incognito window.
+  // /admin/logout clears the `adm_session` cookie server-side and redirects to the app
+  // with ?signed_out=1, which the app shell reads to also end the Clerk session. Both
+  // halves are needed: an admin who clicks Log out means "sign me out", not "sign me out
+  // of one of the two sessions I did not know I had". The previous implementation used
+  // the `user:pass@host` URL trick against Basic Auth, which browsers stopped honouring
+  // years ago — it navigated straight back to the console, still signed in.
   document.getElementById("adminLogout").addEventListener("click", function(){
-    var out = location.protocol + "//logout:" + Date.now() + "@" + location.host + "/admin";
-    window.location.href = out;
+    window.location.href = "/admin/logout";
   });
 
   load();
