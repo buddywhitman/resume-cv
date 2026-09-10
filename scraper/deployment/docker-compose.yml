@@ -10,6 +10,22 @@ services:
     restart: always
     ports:
       - "8050:8050"
+    # Docker's default json-file driver has NO size limit, and this container is the
+    # noisiest thing on the box: BaseHTTPRequestHandler writes an access line per
+    # request, and a scrape run started with `docker exec` logs an httpx line per
+    # upstream call — tens of thousands per pass, all of it into one file under
+    # /var/lib/docker/containers/ that nothing rotates. On an edge node that also holds
+    # Postgres, filling the disk takes the database down with it, and the failure looks
+    # like a database problem rather than a logging one.
+    #
+    # 50MB x 5 is roughly a fortnight of normal traffic. Bounded here rather than in
+    # the host daemon config so it travels with the compose file; the cron already
+    # rotates the separate scraper_cron.log it redirects to.
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}

@@ -208,14 +208,25 @@ class TestAnInferenceNeverExcludes(unittest.TestCase):
         self.assertGreater(stated, guessed)
 
     def test_sponsorship_pushdown_admits_likely_rows(self):
+        """Reads the SQL the sponsored route actually emits, rather than slicing 900
+        characters after an `auth_mode == "international"` anchor. The anchor moved when
+        the three-state chip became three eligibility routes, and the slice then landed
+        on the scorer's sponsorship hint instead of on the query."""
+        import dashboard
+        clause, _params = dashboard.eligibility_route_sql(["sponsored"], ["india"], None)
+        self.assertIn("visa_likelihood", clause,
+                      "the sponsored feed must rank on likelihood, not just the "
+                      "stated value — that is set on under 2% of the index")
+        self.assertIn("visa_supported IS NOT FALSE", clause,
+                      "a stated refusal must still be excluded")
+
+    def test_the_scorer_is_told_sponsorship_is_wanted(self):
+        """The SQL admits rows by likelihood; this hint is what then ranks the stated
+        ones above them. It was keyed on the retired `auth_mode`, where it would have
+        silently stopped firing for every user of the new chip — the sponsored feed
+        would have come back in arbitrary order with nothing to show it had broken."""
         import inspect
         import dashboard
         src = inspect.getsource(dashboard.build_scored_jobs)
-        i = src.find('auth_mode == "international"')
-        self.assertGreater(i, -1)
-        clause = src[i:i + 900]
-        self.assertIn("visa_likelihood", clause,
-                      "the international feed must rank on likelihood, not just the "
-                      "stated value — that is set on under 1% of the index")
-        self.assertIn("visa_supported IS NOT FALSE", clause,
-                      "a stated refusal must still be excluded")
+        i = src.index("needs_sponsorship=True")
+        self.assertIn('"sponsored" in _routes', src[max(0, i - 900):i])

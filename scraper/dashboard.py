@@ -1870,9 +1870,16 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "visa_supported": visa_supported,
             "inferred_signals": list(inferred_signals or []),
         }
-        if auth_mode == "international":
+        if "sponsored" in _routes:
             # Derived from the request, not stored: "needs sponsorship" is not a property
             # of the person, it is what they are asking for right now.
+            #
+            # Keyed on the route rather than the retired `auth_mode`, and this is not a
+            # rename — it is what keeps the ranking working at all. The SQL admits rows
+            # by likelihood because sponsorship is stated on under 2% of the index; this
+            # hint is what then puts the stated ones on top. Left on `auth_mode` it would
+            # have stopped firing for everyone using the new chip, and the sponsored feed
+            # would have come back in arbitrary order with no visible error.
             user_prefs = dict(user_prefs, needs_sponsorship=True)
         suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
