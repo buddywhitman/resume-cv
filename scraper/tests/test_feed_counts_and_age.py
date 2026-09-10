@@ -260,11 +260,22 @@ class TestResponsiveSpecificity(unittest.TestCase):
     def test_dark_shadow_is_not_a_near_opaque_light_block(self):
         """A light mark on a dark ground advances much harder than the reverse. At .85
         alpha, behind every shadowed element, that is what read as "night mode is very
-        overstimulating"."""
+        overstimulating".
+
+        Asserts the PROPERTY (every dark-mode shadow alpha stays low), not one literal
+        value. It used to pin `.22` exactly, and a later calm pass that lowered it to
+        `.13` — strictly more compliant with what this test is protecting — failed it.
+        A threshold survives the next tuning pass; a magic number does not.
+        """
+        import re
         i = self.tpl.index(':root[data-theme="dark"]')
-        block = self.tpl[i:i + 900]
-        self.assertNotIn("rgba(255,249,236,.85)", block)
-        self.assertIn("rgba(255,249,236,.22)", block)
+        block = self.tpl[i:i + 1600]
+        alphas = [float(a) for a in
+                  re.findall(r"--sh(?:-lg)?:[^;]*rgba\(255,\s*249,\s*236,\s*([.\d]+)\)", block)]
+        self.assertTrue(alphas, "no dark-mode shadow alpha found — did the token move?")
+        for a in alphas:
+            self.assertLessEqual(a, 0.30, f"dark-mode shadow alpha {a} is back in "
+                                          f"'bright block' territory")
 
 
 class TestCityAliasesResolveBothWays(unittest.TestCase):

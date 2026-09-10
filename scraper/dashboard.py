@@ -1046,6 +1046,18 @@ def months_until(grad_year, grad_month) -> int | None:
     return (y - today.year) * 12 + (m - today.month)
 
 
+def _safe_prefs(prefs_str: str) -> dict:
+    """Parse a `user_prefs` query param, returning {} for anything unusable.
+
+    The caller controls this string, so a malformed one must not 500 the feed.
+    """
+    try:
+        p = json.loads(prefs_str or "{}")
+        return p if isinstance(p, dict) else {}
+    except Exception:
+        return {}
+
+
 def authorised_scopes(prefs: dict) -> list[str]:
     """The `location_scope` values this person can work in without sponsorship."""
     auth = prefs.get("work_auth") or {}
@@ -1558,9 +1570,25 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     _auth_scopes = authorised_scopes(_p)
     if auth_mode == "national" and _auth_scopes:
         conditions.append(
-            # Remote is included: a remote role is one this person can take from home.
+            # Remote is included — a remote role is one this person can take from home —
+            # but NOT when the employer has explicitly said it will not sponsor.
+            #
+            # "Remote" overwhelmingly means "remote *within this country*", and the old
+            # blanket inclusion is what a user meant when they reported picking Remote and
+            # then hitting "must be a US citizen/resident" on the apply page. Measured on
+            # the live index: 4,434 remote/unspecified rows carry an explicit refusal, and
+            # they look exactly like this — Webflow "U.S. Remote", "CA Remote (BC & ON
+            # only)", Anduril "Remote". Every one was being shown to every national-mode
+            # user regardless of where they can actually work.
+            #
+            # Keyed on `IS FALSE`, never on absence. A stated refusal is a fact and this
+            # codebase treats it as absolute; silence is not a "no" (visa_supported is
+            # unknown on 168,955 of 193,254 US rows), and excluding on silence here would
+            # delete most of the index for the people this filter exists to protect. Same
+            # rule as the international branch below, which already gets this right.
             "(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
-            " OR LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified'))")
+            " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
+            "     AND visa_supported IS NOT FALSE))")
         params.append(_auth_scopes)
     elif auth_mode == "international" and _auth_scopes:
         # Not `visa_supported IS TRUE`. That is stated on well under 1% of the index, and
@@ -1792,6 +1820,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "employment": employment_type or "full-time",
             "grad_year": grad_year,
             "yoe_min": yoe_min or 0,
+            # Real skills parsed out of the posting text. Already selected for the scorer
+            # and then dropped before the response, so the detail pane had nothing
+            # concrete to show and padded itself with a paragraph restating the company,
+            # role, city and source already printed directly above it.
+            "tech_stack": list(tech_stack or [])[:14],
             "field": field,
             # The finer axis. `category` is the stored path; `category_name` is what the
             # card shows, resolved server-side so the browser never needs its own copy of
@@ -2930,7 +2963,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "free_tier_rows": FREE_TIER_ROWS,
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
-                            "paywall_triggered": paywall_triggered
+                            "paywall_triggered": paywall_triggered,
+                            # Work authorisation is the one onboarding answer that seeds a
+                            # real filter, and it is the only one whose ABSENCE silently
+                            # disables a legal safeguard rather than merely weakening
+                            # ranking: with no countries recorded, `authorised_scopes()`
+                            # returns [] and the whole gate is skipped. Measured: 14 of 42
+                            # onboarded accounts are in exactly that state, and one of them
+                            # is the report that "I chose Remote and got roles needing US
+                            # citizenship". We cannot guess a nationality, and defaulting to
+                            # one would hide roles from the people it is meant to help — so
+                            # the honest move is the one this codebase already applies to
+                            # onboarding itself: when it is not known, ask.
+                            "work_auth_missing": not authorised_scopes(
+                                _safe_prefs(user_prefs_str)),
                         })
                     db_pool.putconn(conn)
                 else:

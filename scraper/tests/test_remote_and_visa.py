@@ -185,10 +185,84 @@ class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(unittest.TestCase):
         src = inspect.getsource(dashboard.build_scored_jobs)
         i = src.find('auth_mode == "national"')
         self.assertGreater(i, -1)
-        clause = _sql_only(src[i:i + 500])
+        # Window widened from 500: the branch grew a long comment explaining why remote
+        # no longer bypasses a stated sponsorship refusal, which pushed the SQL itself
+        # past the old slice and failed this test on a comment rather than on behaviour.
+        clause = _sql_only(src[i:i + 2400])
         self.assertIn("location_scope", clause)
         self.assertNotIn("work_arrangement", clause)
 
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestRemoteDoesNotBypassWorkAuthorisation(unittest.TestCase):
+    """Reported: "chose remote, but on clicking apply a lot of the requirements were
+    needs to be us citizen/resident and they weren't".
+
+    The national-mode gate included every remote/unspecified row unconditionally, on the
+    reasoning that "a remote role is one this person can take from home". But "Remote"
+    overwhelmingly means *remote within this country* — measured on the live index, 4,434
+    remote/unspecified rows carry an EXPLICIT sponsorship refusal, and they read exactly
+    like Webflow's "U.S. Remote" and "CA Remote (BC & ON only)".
+
+    The fix keys on `visa_supported IS FALSE` — a stated refusal — and never on absence.
+    That distinction is the whole safety property: visa_supported is unknown on 168,955 of
+    193,254 US rows, so excluding on silence would delete most of the index for exactly
+    the people this gate protects.
+    """
+
+    def _national_sql(self):
+        import dashboard as D
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "dashboard.py"), encoding="utf-8").read()
+        i = src.index('if auth_mode == "national" and _auth_scopes:')
+        return src[i:i + 1800]
+
+    def test_the_remote_widening_now_excludes_a_stated_refusal(self):
+        block = self._national_sql()
+        self.assertIn("visa_supported IS NOT FALSE", block)
+
+    def test_it_does_not_exclude_on_absence(self):
+        """`IS NULL` must not appear as an exclusion here — silence is not a refusal."""
+        block = self._national_sql()
+        self.assertNotIn("visa_supported IS NULL", block)
+
+    def test_remote_is_still_included_when_sponsorship_is_merely_unstated(self):
+        block = self._national_sql()
+        self.assertIn("'remote','unspecified'", block.replace(", ", ","))
+
+
+class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):
+    """With no countries recorded, `authorised_scopes()` returns [] and the entire work
+    authorisation gate is skipped — the one onboarding answer whose absence disables a
+    legal safeguard rather than just weakening ranking. 14 of 42 onboarded accounts are in
+    that state, including the account that filed the report above.
+
+    We cannot guess a nationality, and defaulting to one would hide roles from the people
+    the filter exists to help. So the feed reports the gap and the UI asks — the same rule
+    this codebase already applies to "when it is not known whether someone has onboarded"."""
+
+    def test_authorised_scopes_is_empty_without_work_auth(self):
+        import dashboard as D
+        self.assertEqual(D.authorised_scopes({}), [])
+        self.assertEqual(D.authorised_scopes({"work_auth": {}}), [])
+
+    def test_needing_sponsorship_is_not_authorisation(self):
+        import dashboard as D
+        self.assertEqual(D.authorised_scopes({"work_auth": {"us": ["need_sponsorship"]}}), [])
+
+    def test_a_real_authorisation_is_picked_up(self):
+        import dashboard as D
+        self.assertEqual(D.authorised_scopes({"work_auth": {"us": ["citizen"]}}), ["us"])
+
+    def test_the_feed_reports_the_gap(self):
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "dashboard.py"), encoding="utf-8").read()
+        self.assertIn('"work_auth_missing"', src)
+
+    def test_malformed_prefs_do_not_break_the_feed(self):
+        import dashboard as D
+        for bad in ("{oops", "[1,2]", "", None, "null"):
+            self.assertEqual(D._safe_prefs(bad), {})

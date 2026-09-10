@@ -25,8 +25,27 @@
      violet, lime and turquoise on ink/cream; urgency is expressed by inverting ink and
      cream rather than by reaching for a warm hue. Do not reintroduce them. */
   --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;
-  --text:#14110F;--sh:4px 4px 0 var(--line);--sh-lg:6px 6px 0 var(--line);
-  --bd:2.5px solid var(--line);--top-h:64px;
+  --text:#14110F;
+  /* CALM PASS (third report of "the UI is too overstimulating", after the dark-mode
+     shadow fix). The palette was never the problem — the *weight* is. Three things
+     shouted at once on every element: a 2.5px pure-ink border, a hard 4-6px offset
+     shadow in pure ink, and a full-chroma lime fill on every selected chip. Stacked
+     across a screen of ~30 cards that is roughly 90 hard-edged rectangles competing
+     for attention, none of which is the thing the user came for.
+     What changed, and what deliberately did not:
+       - borders keep the same colour but drop to 1.5px and sit at 62% alpha, so the
+         structure still reads without every box outlining itself in black;
+       - the offset shadow keeps its geometry (it is the brand's signature) at a
+         fraction of the contrast — depth, not a second outline;
+       - --lime stays exactly as it is, because it is the brand and testers have never
+         objected to it. It is now used as a *tint* for state (see --lime-soft) and kept
+         at full strength only for the one primary action per view.
+     Do not "restore" the heavier values without a fresh round of user feedback — this
+     is the third pass at the same complaint. */
+  --line-soft:rgba(20,17,15,.62);
+  --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);
+  --bd:1.5px solid var(--line-soft);--top-h:64px;
+  --lime-soft:#EDF7C8;
 }
 :root[data-theme="dark"]{
   --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
@@ -37,10 +56,13 @@
      "even night mode is very overstimulating" describes. In light mode the shadow is ink
      on cream and reads as depth; the dark equivalent has to be much quieter to say the
      same thing, because a light mark on a dark ground advances far harder than the
-     reverse. Same geometry, a quarter of the shout. */
-  --sh:4px 4px 0 rgba(255,249,236,.22);
-  --sh-lg:6px 6px 0 rgba(255,249,236,.22);
-  --bd:2.5px solid var(--line);
+     reverse. The calm pass in light mode took this down again for the same reason:
+     the same alpha reads louder here than it does there. */
+  --line-soft:rgba(255,249,236,.42);
+  --sh:3px 3px 0 rgba(255,249,236,.13);
+  --sh-lg:5px 5px 0 rgba(255,249,236,.13);
+  --bd:1.5px solid var(--line-soft);
+  --lime-soft:rgba(204,255,51,.16);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -112,7 +134,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .nav .links a.n:hover{background:var(--lime);color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:var(--bd);background:var(--surface);color:var(--text);padding:8px 13px;font-size:13.5px;box-shadow:2px 2px 0 var(--line)}
-.tab[aria-current="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.tab[aria-current="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none}
 .tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;margin-left:6px}
 .searchwrap{flex:1;max-width:320px;margin-left:auto;display:flex;gap:8px}
 .searchwrap input{flex:1;border:var(--bd);background:var(--surface);padding:8px 12px;font-weight:600;min-width:0}
@@ -220,13 +242,18 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 }
 
 /* ── App Shell Layout ────────────────────────────────── */
-.shell{display:grid;grid-template-columns:290px minmax(0,560px) minmax(340px,1fr);transition:grid-template-columns .2s ease}
+/* The list gets the whole width it is not sharing. Previously the detail column was
+   always in the grid (a permanent `minmax(340px,1fr)`) holding a "Pick a job." placeholder
+   — so on a 1440px screen roughly a third of the viewport was reserved, for ever, to say
+   nothing. The detail column now only exists once something is selected (`.has-sel`), and
+   `.no-filters` lets the sidebar be collapsed on desktop too. */
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);transition:grid-template-columns .2s ease}
 /* min-width:0 for the same reason the grid columns use minmax(0,...): without it a grid
    item refuses to shrink below its min-content width and pushes the whole page wider
    than the viewport. */
 .pane{padding:20px;min-width:0}
-.filters{border-right:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
-.detail{border-left:var(--bd);position:sticky;top:calc(var(--top-h) + 40px);max-height:calc(100vh - var(--top-h) - 40px);overflow-y:auto}
+.filters{border-right:var(--bd);position:sticky;top:var(--top-h);max-height:calc(100vh - var(--top-h));overflow-y:auto}
+.detail{border-left:var(--bd);position:sticky;top:var(--top-h);max-height:calc(100vh - var(--top-h));overflow-y:auto}
 .screen{display:none}
 .screen.on{display:block}
 /* These three MUST come after the base .shell/.filters/.detail rules above — same
@@ -234,8 +261,44 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    follows it. (This is exactly the bug that made the filters panel stick and overlay
    the job list on mobile: the max-width:900px override below used to sit above the
    base .filters rule and silently lost every cascade.) */
-@media (min-width:1301px){.shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}}
-@media (max-width:1300px){.shell{grid-template-columns:280px minmax(0,1fr)}.detail{grid-column:1/-1;border-left:0;border-top:var(--bd);position:static;max-height:none}}
+/* Desktop. No selection: filters + list only. With a selection: the detail takes its
+   column and the list narrows. Collapsing the filters (the new toggle) removes the first
+   column in either case. */
+@media (min-width:1301px){
+  .shell .detail{display:none}
+  .shell.has-sel .detail{display:block}
+  .shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}
+  .shell.no-filters{grid-template-columns:minmax(0,1fr)}
+  .shell.no-filters.has-sel{grid-template-columns:minmax(0,520px) minmax(480px,1fr)}
+  .shell.no-filters .filters{display:none}
+}
+/* Tablet and phone: the detail is an OVERLAY, not a grid row.
+   It used to be `grid-column:1/-1; position:static`, i.e. placed after the entire job
+   list — so tapping "Details" on the first card scrolled the user to a pane sitting below
+   all ~30 cards, and the only way back was to scroll up through every one of them. That
+   is the reported bug verbatim ("you go to the absolute bottom of all the jobs...
+   regardless of whether we clicked details on the first role or the 2nd").
+   As a fixed sheet it covers the list instead of following it, so closing it returns the
+   user exactly where they were with no scrolling at all. */
+@media (max-width:1300px){
+  .shell{grid-template-columns:280px minmax(0,1fr)}
+  .shell .detail{display:none}
+  .shell.has-sel .detail{
+    display:block;position:fixed;inset:0;z-index:80;background:var(--bg);
+    border:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding-bottom:40px;
+  }
+}
+/* While the sheet is up the page behind it must not scroll — otherwise the list moves
+   under the overlay and the user is somewhere else when they close it, which is the
+   second half of the same complaint. */
+body.detail-open{overflow:hidden}
+@media (min-width:1301px){body.detail-open{overflow:auto}}
+/* The sheet's own dismiss control. Sticky so it is reachable without scrolling back to
+   the top of a long description — "there is no option to just exit the details tab". */
+.detail-close{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;
+  padding:10px 0 6px;background:var(--bg)}
+@media (min-width:1301px){.detail-close{padding-top:0}}
 /* Above that width the detail pane is a permanently visible side column, so the card's
    "Details" button repeats what clicking the card already does. It stays below 1300px,
    where the pane sits under the list and the button is what scrolls you to it. */
@@ -247,6 +310,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    every card off-centre. Same trap as the .detail/.filters columns above, which is why
    those already use minmax(0,...). */
 @media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.filters{position:static;border-right:0;border-bottom:var(--bd);max-height:none}}
+/* Desktop-only filters toggle. Hidden at <=900px, where #filtersToggleBtn already does
+   this job as a full-width bar. Same specificity discipline as that button: any rule
+   targeting a .btn-classed element must carry the same classes .btn does, because media
+   queries add no specificity. */
+.btn.sm.filters-collapse{display:none}
+@media (min-width:1301px){.btn.sm.filters-collapse{display:inline-flex;align-items:center;gap:6px}}
 
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
@@ -307,17 +376,23 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   .filters.open{display:block}
 }
 
+.b.soft{background:transparent;border:1px solid var(--line-soft);color:var(--muted);font-weight:600;letter-spacing:.02em}
+.kvlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
+.kvk{color:var(--muted);font-size:13px}
+.kvv{text-align:right;font-size:14px;font-weight:600}
+
 /* ── Filters & Cards in App ──────────────────────────── */
 .fgroup{border-bottom:2px solid var(--surface-2)}
 .fhead{width:100%;display:flex;align-items:center;gap:9px;padding:13px 0;font-size:13.5px;text-align:left}
 .fhead .chev{margin-left:auto;transition:transform .15s;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:14px}
 .fhead[aria-expanded="true"] .chev{transform:rotate(90deg)}
-.fhead .cnt{background:var(--lime);color:var(--ink);border:2px solid var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;padding:0 6px;font-weight:700}
+.fhead .cnt{background:var(--lime-soft);color:var(--text);border:1px solid var(--line-soft);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;padding:0 6px;font-weight:700}
 .fbody{display:none;padding:0 0 16px}
 .fbody.on{display:block}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
 .opt{border:2px solid var(--line);background:var(--surface);color:var(--text);padding:7px 11px;font-size:12.5px;box-shadow:2px 2px 0 var(--line)}
-.opt[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.opt[aria-pressed="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none;font-weight:700}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
 /* The field filter is a tree, not a chip cloud: one per line so the indent reads as
@@ -945,6 +1020,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
         <!-- Account controls live inside #tabs (not after .searchwrap) so the hamburger's
              open/close toggle on #tabs collapses them together with nav on narrow
              viewports instead of leaving them stranded in the header row. -->
+        <button class="tab" id="refreshBtn" title="Check for new roles">Refresh</button>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
@@ -963,12 +1039,6 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     </div>
   </header>
 
-  <div class="live-strip" id="liveStrip">
-    <span class="pulse" aria-hidden="true"></span>
-    <span id="freshCount">0 fresh matches</span>
-    <span class="ago" id="freshAgo">· checking</span>
-    <span class="right"><button class="opt sm" id="refreshBtn">Refresh</button></span>
-  </div>
 
   <!-- Screen: Feed -->
   <div class="screen on" id="s-feed">
@@ -976,7 +1046,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
     <div class="shell">
       <aside class="pane filters" id="appFilters"></aside>
       <section class="pane">
-        <div class="list-head"><span class="count" id="count">0 jobs</span><span class="sort" id="sort"></span></div>
+        <div class="list-head"><span class="count" id="count">0 jobs</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="true" aria-controls="appFilters">Hide filters</button><span class="sort" id="sort"></span></div>
         <div id="list"></div>
       </section>
       <aside class="pane detail" id="detail"></aside>
@@ -2221,13 +2291,15 @@ function startCheckout(tier){
 }
 
 function renderLive(){
-  // "Fresh" means posted recently, and 4 hours was far too tight once `mins` became a
-  // real posting age: against the old scrape clock this counted rows crawled in the last
-  // 4h, which read 0 on a feed full of jobs whenever the last crawl was older than that.
-  // 24h is what a job seeker means by new, and the label says which clock it is on.
-  var fresh = RAW_JOBS.filter(isFresh).length;
-  $("freshCount").textContent = fresh.toLocaleString() + " posted today";
-  $("freshAgo").textContent = "· updated " + Math.max(1, Math.round((new Date() - state.refreshedAt) / 60000)) + " min ago";
+  // The "N posted today · updated M min ago" strip is gone — it was a permanently
+  // pinned full-width row spending the scarcest resource on a phone (vertical space)
+  // on a number nobody had asked for, and the only control in it (Refresh) now lives
+  // in the header with the tabs. `isFresh` itself is still very much alive: it drives
+  // the per-card NEW badge, which is where that information is actually actionable.
+  //
+  // Kept as a no-op rather than deleted because it is called from several places in
+  // the render path; making those callers conditional would be more moving parts than
+  // an empty function, and a future status readout would land here.
 }
 function renderSaved(){
   $("savedN").textContent = state.savedOrder.length;
@@ -2236,11 +2308,80 @@ function renderSaved(){
     : '<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job and it lands here.</span></p></div>';
 }
 
+/* What the tagger actually pulled out of the posting text, which is what the old
+   boilerplate paragraph conspicuously did not contain. Two rules, both learned here
+   the hard way:
+     - a field we do not know is OMITTED, never defaulted. A confident "Bachelor's" on a
+       posting that never said so is fabricated metadata, which this codebase already
+       removed once from the job cards.
+     - a value we DEDUCED is labelled as deduced. `j.inferred` names them, and
+       inference.py's whole safety property is that a deduction never passes for a fact. */
+var EDU_LABEL = { high_school:"High school", diploma:"Diploma", bachelors:"Bachelor's",
+                  masters:"Master's", phd:"PhD", mba:"MBA", jd:"JD", md:"MD" };
+function factRow(k, v, inferred){
+  return '<div class="kvrow"><span class="kvk">' + esc(k) + '</span><span class="kvv">' +
+         esc(v) + (inferred ? ' <span class="b soft" title="Deduced from the posting, not stated in it">estimated</span>' : '') +
+         '</span></div>';
+}
+function detailFacts(j){
+  var inf = j.inferred || [];
+  function was(name){ return inf.indexOf(name) >= 0; }
+  var rows = [];
+
+  if (j.category_name) rows.push(factRow("Category", j.category_name, false));
+  if (j.seniority)     rows.push(factRow("Level stated", j.seniority, false));
+  if (j.leadership === "ic")           rows.push(factRow("Track", "Individual contributor", false));
+  else if (j.leadership === "manager") rows.push(factRow("Track", "People management", false));
+  if (j.yoe_min > 0)   rows.push(factRow("Experience wanted", j.yoe_min + "+ years", was("yoe_min")));
+  if (j.education && j.education !== "unspecified")
+    rows.push(factRow("Education", EDU_LABEL[j.education] || j.education, was("education_req")));
+  if (j.employment && j.employment !== "full-time")
+    rows.push(factRow("Employment type", j.employment, false));
+  if (j.clearance && j.clearance !== "none")
+    rows.push(factRow("Clearance", j.clearance, false));
+  if (j.grad_year)     rows.push(factRow("Graduation year", j.grad_year, false));
+  if (j.relocation)    rows.push(factRow("Relocation", "Supported", false));
+  if (j.org_type && j.org_type !== "unspecified")
+    rows.push(factRow("Employer size", String(j.org_type).replace(/_/g, " "), false));
+
+  /* Visa keeps its tri-state meaning: stated yes / stated no / unknown-but-estimated.
+     Never collapse these into one line — for a visa, presenting a guess as a promise is
+     the worst kind of wrong, and the card badges already draw the same distinction. */
+  if (j.visa === true)       rows.push(factRow("Visa sponsorship", "Stated: sponsors", false));
+  else if (j.visa === false) rows.push(factRow("Visa sponsorship", "Stated: does not sponsor", false));
+  else if (j.visa_odds != null && j.visa_odds >= 0.5)
+    rows.push(factRow("Visa sponsorship",
+                      "Likely (" + Math.round(j.visa_odds * 100) + "%)" +
+                      (j.visa_basis ? " \u2014 " + j.visa_basis : ""), true));
+
+  var html = "";
+  if (rows.length) {
+    html += '<div class="sec-h" style="font-size:18px;margin-top:20px">What the posting asks for</div>' +
+            '<div class="kvlist">' + rows.join("") + '</div>';
+  }
+  if (j.tech_stack && j.tech_stack.length) {
+    html += '<div class="sec-h" style="font-size:18px;margin-top:20px">Skills named in the posting</div>' +
+            '<div class="facts">' + j.tech_stack.map(function(t){
+              return '<span class="fact">' + esc(t) + '</span>'; }).join("") + '</div>';
+  }
+  if (!html) {
+    /* Honest empty state. The alternative — inventing a paragraph — is what used to be
+       here, and is the thing being fixed. */
+    html = '<p class="sub" style="margin-top:20px"><span class="s">We have not read this ' +
+           'posting in full yet, so there are no extracted requirements to show. Open it ' +
+           'on the career page for the details.</span></p>';
+  }
+  return html;
+}
+
 /* ── Detail Pane ─────────────────────────────────────── */
 function renderDetail(){
   var box = $("detail");
   var shellEl = document.querySelector(".shell");
   if (shellEl) shellEl.classList.toggle("has-sel", state.sel !== null);
+  // Only bites below 1301px (see the CSS); on desktop the detail is a column, not
+  // an overlay, and locking the page there would be wrong.
+  document.body.classList.toggle("detail-open", state.sel !== null);
   if (state.sel === null) {
     box.innerHTML = '<div class="pad"><div class="empty"><div class="big">Pick a job.</div><p><span class="s">The full breakdown shows up here.</span></p></div></div>';
     return;
@@ -2249,6 +2390,9 @@ function renderDetail(){
   if (!j) return;
 
   box.innerHTML = '<div class="pad">' +
+    // "there is no option to just exit the details tab and it makes it distracting".
+    // Sticky, so it stays reachable part-way down a long posting.
+    '<div class="detail-close"><button class="btn sm" data-close-detail="1" ' + 'aria-label="Close details">Close \u2715</button></div>' +
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
       '<div><div class="role" style="font-size:21px">' + esc(j.role) + '</div><div class="co">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(j.mode) + '</div></div></div>' +
     '<div class="badges">' +
@@ -2257,11 +2401,13 @@ function renderDetail(){
       '<span class="b match">' + j.match + '% MATCH</span></div>' +
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span><span class="fact">' + esc(j.kind) + '</span></div>' +
     '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + ' · checked ' + ago(j.checked_mins != null ? j.checked_mins : j.mins) + '</div>' +
-    '<div class="sec-h" style="font-size:18px">What the role is</div>' +
-    '<p><span class="s">' + esc(j.co) + ' is actively recruiting for ' + esc(j.role) + ' in ' + esc(j.city) + '.</span> ' +
-    '<span class="s">This listing was scraped straight from ' + esc(j.src) + '.</span> ' +
-    '<span class="s">' + esc(postedOn(j)) + '.</span> ' +
-    '<span class="s">We checked it ' + ago(j.checked_mins != null ? j.checked_mins : j.mins) + ' and confirmed it is currently open.</span></p>' +
+    // WAS: a "What the role is" paragraph reading "<Co> is actively recruiting for
+    // <Role> in <City>. This listing was scraped straight from <src>. <postedOn>. We
+    // checked it <ago>..." — all five facts are already printed in the four lines
+    // directly above it, so the section restated the header and added nothing.
+    // Reported as "the exact same information which is already mentioned above, it is
+    // redundant and useless ... source and time/days ago is repeated twice".
+    detailFacts(j) +
     '<div style="display:flex;gap:9px;margin-top:18px">' + saveBtn(j) +
     '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button></div>' +
     // Employee-referral finder. The backend (/api/job/<id>/referral-contacts) has always
@@ -3533,6 +3679,19 @@ function fetchLiveLandingStats(){
     }).catch(function(){});
 }
 
+// The desktop filters pane remembers whether it was collapsed. Per-viewer UI
+// convenience, so localStorage is the right home for it (never profile state,
+// which belongs server-side and has to travel across devices).
+function restoreFiltersPref(){
+  var hidden = false;
+  try { hidden = localStorage.getItem('guaq.filtersHidden') === '1'; } catch (e) {}
+  if (!hidden) return;
+  var sh = document.querySelector('.shell');
+  var btn = $('filtersCollapse');
+  if (sh) sh.classList.add('no-filters');
+  if (btn) { btn.textContent = 'Show filters'; btn.setAttribute('aria-expanded','false'); }
+}
+
 // Screen <-> URL. Must stay in step with APP_SCREEN_PATHS in dashboard.py: a path the
 // client pushes that the server does not serve gives a 404 on reload, which is a worse
 // bug than the one this fixes.
@@ -3566,7 +3725,6 @@ function go(s, opts){
   // Close the mobile hamburger dropdown on navigation.
   $("tabs").classList.remove("open");
   $("navHamburger").setAttribute("aria-expanded", "false");
-  $("liveStrip").style.display = s === "feed" ? "flex" : "none";
   if (s === "saved") renderSaved();
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
@@ -3689,6 +3847,7 @@ window.enterIntel = function(){
 function enterApp(){
   if (document.body.dataset.appReady === "1") return;
   document.body.dataset.appReady = "1";
+  restoreFiltersPref();
   go(screenForPath(location.pathname), { history: "replace" });
 }
 
@@ -3696,20 +3855,81 @@ function enterApp(){
 // whole app was one history entry, so Back from any tab went wherever the user came from
 // — Google, for the tester who reported it.
 window.addEventListener("popstate", function(e){
+  if (document.body.dataset.appReady !== "1") return;
+  // A detail sheet is a layer on top of the feed, not a separate screen. If one is open
+  // and the entry we are moving to is not itself a job, Back means "close this" — the
+  // same thing it means for a modal. Handling it before the screen switch is what stops
+  // Back leaving the app entirely (it used to land on the pre-sign-in landing page and
+  // re-bootstrap, which is the "couple seconds lag" that was reported).
+  var goingToJob = e.state && e.state.job != null;
+  if (state.sel !== null && !goingToJob) { closeDetail({ fromPopstate: true }); return; }
+  if (goingToJob) { openJob(e.state.job); return; }
   var s = (e.state && e.state.screen) || screenForPath(location.pathname);
-  if (document.body.dataset.appReady === "1") go(s, { history: "none" });
+  go(s, { history: "none" });
 });
+
+// Escape closes the sheet, the same as the X. Cheap, and the thing a keyboard user
+// reaches for first.
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && state.sel !== null) closeDetail();
+});
+
+/* ── Opening and closing a job ───────────────────────
+   Both entry points (tapping the card, tapping "Details") route through openJob so the
+   history entry, the body scroll lock and the saved scroll position can never disagree.
+
+   The history entry is the fix for "when you go back from the detailed role view on
+   mobile you go to the landing page which then redirects you back to the top of the home
+   page with a couple seconds lag". Opening the detail changed no history at all, so the
+   Back button skipped straight past the feed to whatever preceded it — the pre-sign-in
+   landing page — which then re-bootstrapped the whole app. Now Back closes the sheet,
+   which is what Back means when something is open on top of the page. */
+function openJob(id){
+  if (state.screen !== "feed") go("feed");
+  var wasOpen = state.sel !== null;
+  state.sel = id;
+  // Remember where the list was so closing can put it back exactly. On mobile the sheet
+  // covers the list, and without this the browser restores an arbitrary offset.
+  state.listScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+  renderList();
+  renderDetail();
+  // Only push once per open — re-tapping another card while the sheet is up replaces
+  // rather than stacking, or Back would have to be pressed once per card viewed.
+  if (window.history && window.history.pushState) {
+    try {
+      var st = { screen: "feed", job: id };
+      if (wasOpen) window.history.replaceState(st, "", location.pathname);
+      else window.history.pushState(st, "", location.pathname);
+    } catch (e) { /* opaque origin; the sheet still works, Back just won't close it */ }
+  }
+}
+
+function closeDetail(opts){
+  if (state.sel === null) return;
+  state.sel = null;
+  renderList();
+  renderDetail();
+  // Popping the entry we pushed would fire popstate again; when the close came FROM
+  // popstate we must not.
+  if (!(opts && opts.fromPopstate) && window.history && window.history.state
+      && window.history.state.job != null) {
+    try { window.history.back(); return; } catch (e) {}
+  }
+  if (state.listScrollY != null) {
+    var y = state.listScrollY;
+    state.listScrollY = null;
+    // After the sheet unmounts, not during — otherwise the scroll lands on a page that
+    // is still overflow:hidden and is discarded.
+    requestAnimationFrame(function(){ window.scrollTo(0, y); });
+  }
+}
 
 /* ── Global Event Delegation ─────────────────────────── */
 document.addEventListener("click", function(e){
   var b = e.target.closest("button");
   if (!b) {
     var c = e.target.closest(".card");
-    if (c && state.screen === "feed") {
-      state.sel = +c.dataset.job;
-      renderList();
-      renderDetail();
-    }
+    if (c && state.screen === "feed") openJob(+c.dataset.job);
     return;
   }
   if (b.dataset.go) return go(b.dataset.go);
@@ -3740,18 +3960,19 @@ document.addEventListener("click", function(e){
     if (state.screen === "saved") renderSaved();
     return;
   }
-  if (b.dataset.detail) {
-    state.sel = +b.dataset.detail;
-    if (state.screen !== "feed") go("feed");
-    renderList(); renderDetail();
-    // Below 1300px the detail pane is a full-width block *under* the list rather than a
-    // side column, so selecting a job appears to do nothing until you scroll. Take the
-    // reader there. On a wide screen the pane is already in view and this button is
-    // hidden entirely — it duplicated the card click, which is what a tester meant by
-    // "some buttons are redundant before and after you click the details".
-    if (window.matchMedia("(max-width:1300px)").matches) {
-      var pane = document.querySelector(".detail");
-      if (pane && pane.scrollIntoView) pane.scrollIntoView({ behavior: "smooth", block: "start" });
+  // No scrollIntoView any more: below 1300px the detail is a fixed overlay sheet, so
+  // there is nothing to scroll to. Scrolling was the old workaround for the pane being
+  // laid out after the whole list, which is the bug that put users at the bottom of the
+  // feed with no way back but scrolling up through every card.
+  if (b.dataset.detail) { openJob(+b.dataset.detail); return; }
+  if (b.dataset.closeDetail) { closeDetail(); return; }
+  if (b.id === "filtersCollapse") {
+    var sh = document.querySelector(".shell");
+    if (sh) {
+      var hidden = sh.classList.toggle("no-filters");
+      b.setAttribute("aria-expanded", hidden ? "false" : "true");
+      b.textContent = hidden ? "Show filters" : "Hide filters";
+      try { localStorage.setItem("guaq.filtersHidden", hidden ? "1" : "0"); } catch (e) {}
     }
     return;
   }

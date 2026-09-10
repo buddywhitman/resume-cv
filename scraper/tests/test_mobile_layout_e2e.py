@@ -10,7 +10,10 @@ strip all sitting wrong. The cause wasn't the header. Three separate faults comp
    (specificity 0,1,0 vs 0,2,0). The file carried a comment saying this was fixed; it
    wasn't.
 3. `.live-strip{top:var(--top-h)}` pinned at a hardcoded 64px while the nav wrapped to
-   ~98px, so the strip stuck *inside* the header.
+   ~98px, so the strip stuck *inside* the header. (The strip itself has since been
+   removed — it spent a permanently-pinned row on one number — but the trap is a
+   property of anything sticky at a hardcoded offset, so the check now watches the
+   filters pane, which still pins itself that way.)
 
 Horizontal overflow is the assertion that catches all three, and it's cheap to check.
 Run: python tests/test_mobile_layout_e2e.py
@@ -78,13 +81,17 @@ async def run():
                   });
                   const nav = document.querySelector('#view-app .nav');
                   const tabs = document.getElementById('tabs');
-                  const strip = document.getElementById('liveStrip');
+                  // The live strip is gone (its one control, Refresh, moved into
+                  // the tab bar). The sticky-inside-a-wrapped-nav trap it used to
+                  // demonstrate still applies to the two panes that pin themselves
+                  // to top:var(--top-h), so the check follows them instead.
+                  const filters = document.getElementById('appFilters');
                   return {
                     vw, scrollW: de.scrollWidth,
                     over: [...new Set(over)].slice(0, 6),
                     tabsDisplay: getComputedStyle(tabs).display,
                     navH: Math.round(nav.getBoundingClientRect().height),
-                    stripPos: getComputedStyle(strip).position,
+                    filtersPos: filters ? getComputedStyle(filters).position : 'static',
                     hamburger: getComputedStyle(
                         document.getElementById('navHamburger')).display,
                   };
@@ -107,13 +114,13 @@ async def run():
                 check(m["tabsDisplay"] == "none",
                       f"tabs should be collapsed behind the hamburger, got {m['tabsDisplay']}")
                 # A wrapped nav must not leave the sticky strip pinned inside the header.
-                check(not (m["navH"] > 64 and m["stripPos"] == "sticky"),
-                      f"nav is {m['navH']}px tall but live strip is still sticky at "
-                      f"top:--top-h(64px) — it will overlap the header")
+                check(not (m["navH"] > 64 and m["filtersPos"] == "sticky"),
+                      f"nav is {m['navH']}px tall but the filters pane is still "
+                      f"sticky at top:--top-h(64px) — it will overlap the header")
 
                 print(f"  [{'OK ' if not failures else '...'}] {width}px  "
                       f"scrollW={m['scrollW']} navH={m['navH']} "
-                      f"tabs={m['tabsDisplay']} strip={m['stripPos']}")
+                      f"tabs={m['tabsDisplay']} filters={m['filtersPos']}")
                 await ctx.close()
             await browser.close()
     finally:
