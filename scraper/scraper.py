@@ -5756,6 +5756,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     await _scrape_one(target)
 
             async def _scrape_one(target):
+                # Stamped before the first request so that any row this pass re-confirms
+                # (the upsert sets last_seen_at = NOW()) sorts after it, and anything the
+                # board has stopped listing sorts before. Used by the stale purge below.
+                scan_start_time = datetime.now()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
                         jobs = await asyncio.wait_for(
@@ -5872,6 +5876,34 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         inserted_count = db.insert_many(jobs_to_insert)
                         all_new.extend(jobs_to_insert)
                         log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
+
+                    # Retire rows this board has stopped listing.
+                    #
+                    # `purge_stale_target_listings` has existed for a long time and had
+                    # NO CALLER — the same shape of bug as skill_syncer and the device
+                    # limiter before it. Nothing had ever deactivated a posting that
+                    # disappeared from its board, so closed roles stayed in the feed
+                    # indefinitely. Measured on production: 117,239 active rows had not
+                    # been seen in 14 days and 9,929 not in 30, and a stratified probe of
+                    # 1,117 live apply links found 8.4% already dead (404/410 or a
+                    # "position has been filled" page) — concentrated exactly where you
+                    # would expect from an unrun purge: jibe 57.5%, lever 35%, icims 17.5%.
+                    # That is the "clicked apply and got a 404" report.
+                    #
+                    # THE GUARD IS THE WHOLE FEATURE. Purging on a run that returned
+                    # nothing would deactivate an employer's entire catalogue the first
+                    # time their board rate-limited us — turning a transient upstream
+                    # blip into silent, total coverage loss for that company. So it runs
+                    # only when the scrape mechanically succeeded AND rows survived the
+                    # quality gate, i.e. we demonstrably have a good read of this board.
+                    # A target that legitimately has zero openings keeps its old rows for
+                    # now; that is the safe direction of the trade, and those are what
+                    # `--purge-stale-only` and the link checker are for.
+                    if not dry_run and target_status == "ok" and jobs_kept_count > 0:
+                        retired = db.purge_stale_target_listings(target["id"], scan_start_time)
+                        if retired:
+                            log.info(f"  - RETIRED {retired} listing(s) no longer on "
+                                     f"{target['id']}'s board")
 
                     if not dry_run:
                         db.record_target_health(target, target_status, len(jobs),

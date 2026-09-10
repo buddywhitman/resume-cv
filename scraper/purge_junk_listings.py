@@ -41,11 +41,67 @@ def classify(title, url):
     return None
 
 
+STALE_SQL = """
+    SELECT j.id
+    FROM jobs j
+    JOIN target_health h ON h.target_id = j.target_id
+    WHERE j.is_active
+      -- The board was read AFTER we last saw this row, and did not list it.
+      AND j.last_seen_at < h.last_run_at
+      -- ...and that read is trustworthy. Same guard as the in-scrape purge, and for the
+      -- same reason: a run that failed or came back empty tells us nothing about which
+      -- postings are still open, and acting on it would retire an employer's whole
+      -- catalogue over one rate-limited request.
+      AND h.status = 'ok'
+      AND COALESCE(h.jobs_kept, 0) > 0
+"""
+
+
+def purge_stale(conn, apply):
+    """Retire rows whose board has been read since and no longer lists them.
+
+    `DB.purge_stale_target_listings` now does this during the scrape, but it had no
+    caller for a long time, so a backlog built up: 117,239 active rows had not been seen
+    in 14 days and 9,929 not in 30. A stratified probe of 1,117 live apply links found
+    8.4% already dead — a 404/410 or a "position has been filled" page behind a 200 —
+    which is the "clicked apply and got a 404" report. The in-scrape purge only clears
+    this as each target next runs and only for targets still producing rows; this sweeps
+    what has already accumulated.
+    """
+    with conn.cursor() as cur:
+        cur.execute(STALE_SQL)
+        ids = [r[0] for r in cur.fetchall()]
+        cur.execute("SELECT count(*) FROM jobs WHERE is_active;")
+        total = cur.fetchone()[0]
+
+    print(f"active rows: {total}")
+    print(f"retire     : {len(ids)} ({len(ids)/max(total,1):.1%}) — board read since, "
+          f"row not listed")
+    if not apply:
+        print("\n(dry run — pass --apply to write)")
+        return
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo = Path(__file__).parent / f"stale_undo_{stamp}.json"
+    undo.write_text(json.dumps({"deactivated_ids": ids}))
+    print(f"\nundo file: {undo}   (restore with --restore that file)")
+
+    with conn.cursor() as cur:
+        for i in range(0, len(ids), 5000):
+            cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s);",
+                        (ids[i:i + 5000],))
+    conn.commit()
+    print(f"applied: {len(ids)} listings retired")
+
+
 def main():
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--apply", action="store_true", help="actually write changes")
     g.add_argument("--restore", metavar="FILE", help="undo a previous --apply")
+    ap.add_argument("--stale", action="store_true",
+                    help="retire rows their board has stopped listing, instead of "
+                         "applying the junk gate")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -59,6 +115,9 @@ def main():
             print(f"restored {cur.rowcount} rows to is_active = TRUE")
         conn.commit()
         return
+
+    if args.stale:
+        return purge_stale(conn, args.apply)
 
     with conn.cursor() as cur:
         cur.execute("SELECT id, title, url FROM jobs WHERE is_active;")
