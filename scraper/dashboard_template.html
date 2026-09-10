@@ -2316,6 +2316,32 @@ function renderSaved(){
        removed once from the job cards.
      - a value we DEDUCED is labelled as deduced. `j.inferred` names them, and
        inference.py's whole safety property is that a deduction never passes for a fact. */
+/* Employer-stated pay. The formatter is deliberately dumb: it renders exactly the four
+   fields the server sent and invents nothing. There is no fallback estimate and no
+   benchmark — if a posting does not state pay, the card says nothing, which is what it
+   did before and is the honest answer for ~74% of rows. */
+var CUR_SYM = { USD:"$", INR:"\u20b9", GBP:"\u00a3", EUR:"\u20ac",
+                CAD:"C$", AUD:"A$", SGD:"S$" };
+var PER_SUFFIX = { year:"/yr", month:"/mo", week:"/wk", day:"/day", hour:"/hr" };
+function fmtPayNum(v, comp){
+  /* Hourly and daily rates are small and meaningful to the cent; annual figures are not. */
+  if (comp.period === "hour" || comp.period === "day" || v < 1000) {
+    return (Math.round(v * 100) / 100).toString();
+  }
+  if (comp.currency === "INR") {
+    return v >= 100000 ? (Math.round(v / 10000) / 10).toString().replace(/\.0$/, "") + "L"
+                       : Math.round(v).toLocaleString();
+  }
+  return Math.round(v / 1000).toLocaleString() + "k";
+}
+function fmtPay(comp){
+  if (!comp || comp.min == null || !comp.currency) return "";
+  var sym = CUR_SYM[comp.currency] || (comp.currency + " ");
+  var per = PER_SUFFIX[comp.period] || "";
+  if (comp.min === comp.max) return sym + fmtPayNum(comp.min, comp) + per;
+  return sym + fmtPayNum(comp.min, comp) + " \u2013 " + sym + fmtPayNum(comp.max, comp) + per;
+}
+
 var EDU_LABEL = { high_school:"High school", diploma:"Diploma", bachelors:"Bachelor's",
                   masters:"Master's", phd:"PhD", mba:"MBA", jd:"JD", md:"MD" };
 function factRow(k, v, inferred){
@@ -2327,6 +2353,11 @@ function detailFacts(j){
   var inf = j.inferred || [];
   function was(name){ return inf.indexOf(name) >= 0; }
   var rows = [];
+
+  // Stated pay leads: it is the fact people look for first, and unlike everything else
+  // in this block it is quoted from the posting rather than classified out of it.
+  var pay = fmtPay(j.salary);
+  if (pay) rows.push(factRow("Pay (stated in posting)", pay, false));
 
   if (j.category_name) rows.push(factRow("Category", j.category_name, false));
   if (j.seniority)     rows.push(factRow("Level stated", j.seniority, false));

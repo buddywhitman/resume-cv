@@ -81,6 +81,8 @@ UPDATE_SQL = """
         category_path = %s, seniority_label = %s, leadership = %s,
         org_type = %s, is_campus = %s, grad_years = %s,
         visa_likelihood = %s, visa_basis = %s, inferred_signals = %s,
+        salary_min = %s, salary_max = %s,
+        salary_currency = %s, salary_period = %s,
         description_fetched_at = NOW()
     WHERE id = %s
 """
@@ -140,7 +142,12 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 # so its estimate sees relocation and visa-support language a title-only
                 # pass cannot, and is strictly better than whatever is stored.
                 posting.visa_likelihood, posting.visa_basis or None,
-                list(posting.inferred_signals or []), job_id))
+                list(posting.inferred_signals or []),
+                # Employer-stated pay, from the description this pass just fetched
+                # — the only place it can come from.
+                posting.salary_min, posting.salary_max,
+                posting.salary_currency or None, posting.salary_period or None,
+                job_id))
 
         results = await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
         errs = [r for r in results if isinstance(r, Exception)]

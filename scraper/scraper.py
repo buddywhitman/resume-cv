@@ -50,6 +50,7 @@ from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope
 import taxonomy
 import inference
+import compensation
 import telemetry
 
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and
@@ -1174,6 +1175,12 @@ class JobPosting:
     visa_likelihood: Optional[float] = None
     visa_basis: str = ""
     inferred_signals: list[str] = field(default_factory=list)
+    # Pay the employer STATED in the posting (compensation.py). All four travel together
+    # — a figure without its currency and period is not a salary, it is a number.
+    salary_min: Optional[float] = None
+    salary_max: Optional[float] = None
+    salary_currency: str = ""
+    salary_period: str = ""
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -1330,6 +1337,22 @@ class JobPosting:
         except Exception as e:
             log.debug(f"inference failed for {self.title!r}: {e}")
 
+        # Employer-stated pay. Deliberately OUTSIDE the inference block above and never
+        # added to `inferred_signals`: this is not a deduction, it is a quote from the
+        # posting. It only ever populates from text the employer wrote, and returns None
+        # for the ~74% of postings that say nothing — which stays blank on the card
+        # rather than being filled with a benchmark. See compensation.py for why
+        # levels.fyi is not the source.
+        try:
+            comp = compensation.parse_compensation(self.description or "")
+            if comp:
+                self.salary_min = comp["min"]
+                self.salary_max = comp["max"]
+                self.salary_currency = comp["currency"]
+                self.salary_period = comp["period"]
+        except Exception as e:
+            log.debug(f"compensation parse failed for {self.title!r}: {e}")
+
     def compute_fingerprint(self) -> None:
         """Identity of a posting is its apply URL, and nothing else.
 
@@ -1441,7 +1464,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1460,7 +1483,15 @@ class DB:
                         grad_years = EXCLUDED.grad_years,
                         visa_likelihood = EXCLUDED.visa_likelihood,
                         visa_basis = EXCLUDED.visa_basis,
-                        inferred_signals = EXCLUDED.inferred_signals
+                        inferred_signals = EXCLUDED.inferred_signals,
+                        -- Refreshed on re-scrape like the other derived columns:
+                        -- a posting that gains a pay range under a transparency
+                        -- law should show it without waiting to be re-inserted,
+                        -- and dedup means it never will be.
+                        salary_min = EXCLUDED.salary_min,
+                        salary_max = EXCLUDED.salary_max,
+                        salary_currency = EXCLUDED.salary_currency,
+                        salary_period = EXCLUDED.salary_period
                 """
                 values = [
                     (
@@ -1508,6 +1539,11 @@ class DB:
                         j.visa_likelihood,
                         j.visa_basis or None,
                         list(j.inferred_signals or []),
+                        # Employer-stated pay. NULL for the ~74% of postings that say
+                        # nothing, which is the honest value — the column stays empty
+                        # rather than being filled with a benchmark.
+                        j.salary_min, j.salary_max,
+                        j.salary_currency or None, j.salary_period or None,
                     ) for j in jobs
                 ]
                 

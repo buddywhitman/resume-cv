@@ -1648,7 +1648,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -1674,7 +1674,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          education_req, clearance_req, employment_type, certifications, loc_scope_col,
          work_arrangement, visa_supported, relocation_supported,
          category_path, seniority_label, leadership, org_type, is_campus, grad_years,
-         visa_likelihood, visa_basis, inferred_signals) = row
+         visa_likelihood, visa_basis, inferred_signals,
+         salary_min, salary_max, salary_currency, salary_period) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -1825,6 +1826,15 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # concrete to show and padded itself with a paragraph restating the company,
             # role, city and source already printed directly above it.
             "tech_stack": list(tech_stack or [])[:14],
+            # Pay the employer STATED in the posting — never an estimate, never a
+            # benchmark. Null on the ~74% of rows that say nothing, and the card shows
+            # nothing for those rather than guessing (see compensation.py for why
+            # levels.fyi is not a usable source). All four fields ship together: a
+            # figure without its currency and period is not a salary.
+            "salary": ({"min": float(salary_min), "max": float(salary_max),
+                        "currency": salary_currency or "",
+                        "period": salary_period or ""}
+                       if salary_min is not None and salary_currency else None),
             "field": field,
             # The finer axis. `category` is the stored path; `category_name` is what the
             # card shows, resolved server-side so the browser never needs its own copy of

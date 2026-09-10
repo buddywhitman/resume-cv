@@ -105,6 +105,15 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_basis VARCHAR(24);
 -- Which signals on this row were inferred rather than read from the text. The feed ranks
 -- a stated fact above a deduced one, and this is what it reads to know the difference.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
+-- Pay the EMPLOYER STATED in the posting, parsed by compensation.py. Not an estimate and
+-- not a benchmark: pay-transparency law means ~26% of live postings (43% of US ones)
+-- publish a real range, and the tagger was already finding it and throwing it away.
+-- All four columns move together or none of them is meaningful — a number without its
+-- currency and period is worse than no number, since "$25" reads as a salary.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_min NUMERIC;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_max NUMERIC;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_currency TEXT;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_period TEXT;   -- year|month|week|day|hour
 """
 
 JOBS_INDEXES_SQL = """

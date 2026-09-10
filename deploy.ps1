@@ -19,6 +19,7 @@ $Files = @(
     "hierarchical_tagger.py",
     "taxonomy.py",
     "inference.py",
+    "compensation.py",
     "suitability_scorer.py",
     "sector_adapters.py",
     "security_engine.py",

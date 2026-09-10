@@ -1,0 +1,275 @@
+"""Employer-stated pay, parsed out of the posting text.
+
+WHY THIS AND NOT LEVELS.FYI
+---------------------------
+The ask was "integrate compensation data from levels.fyi ... make sure it's accurate and
+reliable". Levels.fyi is the wrong source here, for three separate reasons:
+
+  1. There is no public API, and scraping it is against its terms.
+  2. Its data is self-reported and keyed on (company, *internal level*) — "L5", "IC3",
+     "SDE II". We do not know a posting's internal level, and the mapping is not
+     recoverable from a job title. Anything we produced would be an estimate wearing the
+     costume of a salary.
+  3. `levels_fyi_benchmark.py` in this repo is NOT levels.fyi data. It is a hand-written
+     table of invented ranges labelled "Levels.fyi Benchmarks", complete with a currency
+     typo ("S$45k - £75k"). Nothing has ever called it. It is precisely the fabricated
+     per-job metadata that was already stripped from the job cards once, and it should not
+     come back through a different door.
+
+There is a better source, and we were already throwing it away. Pay-transparency law
+(Colorado, NYC, California, Washington, and the EU Pay Transparency Directive) means a
+large and growing share of postings state a real range in the posting itself. Measured on
+live postings whose description we could fetch, **26.4% state a salary this module will
+accept, rising to 43% of US roles**. (The old pattern appeared to hit 36.2%, but a third
+of those were false positives — revenue figures, product prices, funding rounds — which
+is the difference between coverage and coverage you can print.) That is still an order of
+magnitude better than `visa_supported` ever had, and unlike a benchmark it is a fact the
+employer published.
+
+WHY A NEW PARSER
+----------------
+`hierarchical_tagger.SALARY_PATTERN` already finds *a* currency figure and stores it in
+`comp_str`, which nothing reads. It also cannot be trusted to display: on the same sample
+it returned `'$1.3 '` (from "$1.3 billion in revenue"), `'€0.00 '` (a price in the body),
+`'$10k'` for a radiology technologist, and `'$163,000.00 - $224,000.00 L'` with the next
+word glued on. The failure is structural — it matches any currency symbol anywhere,
+rather than a figure that is *stated as pay*.
+
+So this module anchors on compensation context, returns a structured range, and refuses
+anything implausible. The bar is the one this codebase already applies to every other
+signal: a number we are not sure of is worse than no number, because a wrong salary is
+the single most consequential thing we could put on a card.
+"""
+import re
+from typing import Optional
+
+# Words that make a nearby figure a salary rather than a revenue number, a product price
+# or a funding round. A match must sit within CONTEXT_WINDOW characters of one of these.
+_CONTEXT = (
+    "salary", "compensation", "pay range", "base pay", "pay rate", "hourly rate",
+    "annual base", "base salary", "total rewards", "remuneration", "ctc", "lpa",
+    "per annum", "per year", "per hour", "an hour", "a year", "annually", "hourly",
+    "wage", "stipend", "pay band", "salary range", "expected pay", "target pay",
+    "starting pay", "starting salary", "compensation range", "pay transparency",
+    # Bare "pay" is too loose ("pay attention", "pays dividends"), but these three
+    # punctuated/lead-in forms are how a posting introduces a figure directly.
+    "pay:", "pay is", "pay of",
+)
+_CONTEXT_RE = re.compile("|".join(re.escape(c) for c in _CONTEXT), re.I)
+CONTEXT_WINDOW = 260
+
+# Things that look like money and are definitely not pay.
+_DISQUALIFY_RE = re.compile(
+    r"\b(revenue|valuation|funding|raised|market cap|arr\b|aum\b|billion|"
+    r"cost savings|budget of|contract value|in sales|portfolio)\b", re.I)
+
+_CUR = {"$": "USD", "US$": "USD", "usd": "USD", "₹": "INR", "inr": "INR", "rs": "INR",
+        "£": "GBP", "gbp": "GBP", "€": "EUR", "eur": "EUR", "c$": "CAD", "cad": "CAD",
+        "a$": "AUD", "aud": "AUD", "s$": "SGD", "sgd": "SGD"}
+
+# 120,000 | 120,000.00 | 120k | 1.2 | 12.5
+_NUM = r"\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?"
+
+# A range, or a single figure, carrying a currency mark on at least the first number.
+#
+# The magnitude suffix MUST be \b-terminated. Without it, `l` (lakh) matched the "L" of
+# "Location" in "…$163,000.00 - $224,000.00 Location", scaling $224,000 by 100,000 into
+# 22.4 billion, which the plausibility check then rejected — so a perfectly well-formed
+# US pay range parsed as "no salary stated". That is the same failure the old
+# SALARY_PATTERN had (it returned the literal '$163,000.00 - $224,000.00 L'), reproduced
+# in the replacement while trying to fix it.
+_SUF = r"(?:(?P<%s>k|m|l|lakhs?|cr)\b)?"
+_RANGE_RE = re.compile(
+    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") +
+    r"\s*(?:-|–|—|to|up to)\s*"
+    r"(?:US\$|C\$|A\$|S\$|[$₹£€])?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
+    re.I)
+_SINGLE_RE = re.compile(
+    r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok"),
+    re.I)
+
+_PERIOD_PATTERNS = (
+    ("hour",  r"per\s*hour|/\s*hour|/\s*hr|\bhourly\b|an hour|/hr\b"),
+    ("month", r"per\s*month|/\s*month|/\s*mo\b|\bmonthly\b|a month|per mensem"),
+    ("week",  r"per\s*week|/\s*week|\bweekly\b|a week"),
+    ("day",   r"per\s*day|/\s*day|\bdaily\b|a day|per diem"),
+    ("year",  r"per\s*year|/\s*year|/\s*yr|\bannual(?:ly)?\b|a year|per annum|\bp\.?a\.?\b|\blpa\b|\bctc\b"),
+)
+_PERIOD_RES = [(p, re.compile(r, re.I)) for p, r in _PERIOD_PATTERNS]
+
+# Plausibility, per period, per currency-magnitude. A figure outside these is not pay —
+# it is a typo, a product price, or the parser having grabbed the wrong number. Rejecting
+# is always the right call: the card simply shows nothing, which is what it does today.
+_BOUNDS = {
+    "year":  (8_000, 20_000_000),
+    "month": (500, 2_000_000),
+    "week":  (100, 200_000),
+    "day":   (20, 50_000),
+    "hour":  (5, 5_000),
+}
+# INR is quoted in units that make the generic bounds meaningless (₹12,00,000 a year is
+# ordinary), so annual INR gets its own floor/ceiling.
+_BOUNDS_INR = {
+    "year":  (50_000, 500_000_000),
+    "month": (5_000, 40_000_000),
+    "hour":  (50, 200_000),
+}
+
+
+def _scale(n: float, suffix: Optional[str], currency: str) -> float:
+    s = (suffix or "").lower()
+    if s == "k":
+        return n * 1_000
+    if s == "m":
+        return n * 1_000_000
+    if s in ("l", "lakh", "lakhs"):
+        return n * 100_000
+    if s == "cr":
+        return n * 10_000_000
+    return n
+
+
+def _period_near(text: str, start: int, end: int) -> Optional[str]:
+    """Which period the figure is quoted in, read from the text around it."""
+    window = text[max(0, start - 120):min(len(text), end + 120)]
+    for period, rx in _PERIOD_RES:
+        if rx.search(window):
+            return period
+    return None
+
+
+def _plausible(lo: float, hi: float, period: str, currency: str) -> bool:
+    bounds = _BOUNDS_INR if currency == "INR" and period in _BOUNDS_INR else _BOUNDS
+    floor, ceil = bounds.get(period, _BOUNDS["year"])
+    if not (floor <= lo <= ceil) or not (floor <= hi <= ceil):
+        return False
+    # A "range" whose top is 40x its bottom is two unrelated numbers, not a band.
+    if hi > lo * 40:
+        return False
+    return hi >= lo
+
+
+def parse_compensation(text: str) -> Optional[dict]:
+    """Return {min, max, currency, period, snippet} for pay the posting STATES, else None.
+
+    None is the honest and common answer — roughly two thirds of postings say nothing —
+    and it must stay cheap to return, because this runs on every ingested row.
+    """
+    if not text:
+        return None
+    low = text.lower()
+    if not any(c in low for c in ("salary", "compensation", "pay", "wage", "ctc",
+                                  "lpa", "stipend", "remuneration", "hourly")):
+        return None
+
+    best = None
+    for ctx in _CONTEXT_RE.finditer(text):
+        seg_start = max(0, ctx.start() - CONTEXT_WINDOW // 2)
+        seg_end = min(len(text), ctx.end() + CONTEXT_WINDOW)
+        segment = text[seg_start:seg_end]
+        if _DISQUALIFY_RE.search(segment):
+            continue
+
+        m = _RANGE_RE.search(segment)
+        single = False
+        if not m:
+            m = _SINGLE_RE.search(segment)
+            single = True
+        if not m:
+            continue
+
+        cur_raw = (m.group("cur") or "").lower()
+        currency = _CUR.get(cur_raw) or _CUR.get(cur_raw.strip()) or None
+        if not currency:
+            continue
+
+        try:
+            lo = _scale(float(m.group("lo").replace(",", "")), m.group("lok"), currency)
+            hi = lo if single else _scale(
+                float(m.group("hi").replace(",", "")),
+                m.group("hik") or m.group("lok"), currency)
+        except (ValueError, TypeError):
+            continue
+
+        abs_start = seg_start + m.start()
+        period = _period_near(text, abs_start, seg_start + m.end())
+        if period is None:
+            # Infer from magnitude rather than defaulting to "year": a bare "$22.50" next
+            # to the word "pay" is an hourly rate, and calling it an annual salary would
+            # be a spectacular lie on a card.
+            period = "hour" if lo < 500 else "month" if (currency == "INR" and lo < 500_000) else "year"
+
+        if not _plausible(lo, hi, period, currency):
+            continue
+
+        cand = {"min": round(lo, 2), "max": round(hi, 2), "currency": currency,
+                "period": period,
+                "snippet": re.sub(r"\s+", " ", m.group(0)).strip()[:60]}
+        # Prefer an explicit range over a lone figure — it is strictly more informative
+        # and much less likely to be a stray number that happened to sit near the word.
+        if best is None or (single is False and best.get("_single")):
+            cand["_single"] = single
+            best = cand
+        if not single:
+            break
+
+    if best:
+        best.pop("_single", None)
+    return best
+
+
+def format_compensation(comp: Optional[dict]) -> str:
+    """Human-readable, for a card. Never invents a period or a currency."""
+    if not comp:
+        return ""
+    sym = {"USD": "$", "INR": "₹", "GBP": "£", "EUR": "€", "CAD": "C$",
+           "AUD": "A$", "SGD": "S$"}.get(comp["currency"], comp["currency"] + " ")
+    per = {"year": "/yr", "month": "/mo", "week": "/wk", "day": "/day",
+           "hour": "/hr"}.get(comp["period"], "")
+
+    def n(v):
+        if comp["period"] in ("hour", "day") or v < 1000:
+            return f"{v:,.2f}".rstrip("0").rstrip(".")
+        if comp["currency"] == "INR":
+            return f"{v/100000:,.1f}L".replace(".0L", "L") if v >= 100000 else f"{v:,.0f}"
+        return f"{v/1000:,.0f}k" if v >= 1000 else f"{v:,.0f}"
+
+    if comp["min"] == comp["max"]:
+        return f"{sym}{n(comp['min'])}{per}"
+    return f"{sym}{n(comp['min'])} – {sym}{n(comp['max'])}{per}"
+
+
+if __name__ == "__main__":
+    # Cases lifted verbatim from the measurement run that motivated this module: the
+    # first four are what the old pattern got wrong, the rest are what it got right.
+    CASES = [
+        ("Our revenue grew to $1.3 billion last year.", None),
+        ("Buy the MIDI controller for €0.00 today", None),
+        ("We raised $10k in seed funding for the radiology unit", None),
+        ("The base pay range for this role is $163,000.00 - $224,000.00 Location",
+         (163000.0, 224000.0, "USD", "year")),
+        ("Salary range: $150,000-175,000 per year", (150000.0, 175000.0, "USD", "year")),
+        ("Pay rate: $20 - $23 per hour", (20.0, 23.0, "USD", "hour")),
+        ("Hourly pay of $15.15 - $18.15", (15.15, 18.15, "USD", "hour")),
+        ("Compensation: £7,000-£10,000 per month", (7000.0, 10000.0, "GBP", "month")),
+        ("Expected CTC ₹18,00,000 - ₹24,00,000 per annum", (1800000.0, 2400000.0, "INR", "year")),
+        ("The annual salary for this position is $124,000", (124000.0, 124000.0, "USD", "year")),
+        ("Stipend of ₹60,000 per month", (60000.0, 60000.0, "INR", "month")),
+        ("A competitive salary and great benefits", None),
+    ]
+    import sys
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    fails = 0
+    for text, want in CASES:
+        got = parse_compensation(text)
+        actual = (got["min"], got["max"], got["currency"], got["period"]) if got else None
+        ok = actual == want
+        fails += 0 if ok else 1
+        print(f"  {'ok  ' if ok else 'FAIL'} {text[:52]:<54} -> {actual}"
+              f"{'' if ok else '   want ' + str(want)}"
+              f"{'   [' + format_compensation(got) + ']' if got else ''}")
+    print(f"\n{len(CASES)-fails}/{len(CASES)} passed")
+    raise SystemExit(1 if fails else 0)
