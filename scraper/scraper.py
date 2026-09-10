@@ -1061,19 +1061,28 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     return bool(_ROLE_NOUN_RE.search(collapsed) or _CJK_ROLE_RE.search(collapsed))
 
 
-def parse_posted_date(posted_str: Optional[str]) -> str:
-    """
-    Parses various date formats into a standard YYYY-MM-DD string.
-    Falls back to today's date if parsing fails or if posted_str is empty.
+def parse_posted_date(posted_str: Optional[str]) -> Optional[str]:
+    """Parse a stated posting date into YYYY-MM-DD, or **None** when there isn't one.
+
+    It used to return today's date for a missing or unparseable value, and that single
+    default wrote a scrape-clock value into an employer-clock column on 234,628 live rows
+    — 47% of the index. Every one then rendered as "POSTED today", because `posted_known`
+    is true whenever the column is non-null. A fallback presented as a posting date is the
+    same class of error as the fabricated pay and CGPA fields already stripped from the
+    cards: nothing downstream could tell it was reporting when WE first saw the row rather
+    than when the employer put it up.
+
+    None is what the read path already expects. `dashboard.parse_posted_at` treats null as
+    unknown, `mins` falls back to `scraped_at`, and the badge says SEEN instead of POSTED —
+    which is true, and is the distinction the age badge was rebuilt around.
     """
     from datetime import date, timedelta
-    default_str = str(date.today())
     if not posted_str:
-        return default_str
+        return None
         
     posted_str = str(posted_str).strip()
     if not posted_str:
-        return default_str
+        return None
         
     # 1. Try ISO date/timestamp formats (e.g. 2026-07-15, 2026-07-15T10:00:00Z)
     try:
@@ -1087,7 +1096,7 @@ def parse_posted_date(posted_str: Optional[str]) -> str:
     try:
         lower_str = posted_str.lower()
         if "today" in lower_str or "just now" in lower_str:
-            return default_str
+            return str(date.today())
         if "yesterday" in lower_str:
             return str(date.today() - timedelta(days=1))
             
@@ -1124,7 +1133,7 @@ def parse_posted_date(posted_str: Optional[str]) -> str:
         pass
 
     # 5. Generic fallback attempt
-    return default_str
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -3772,14 +3781,11 @@ class JazzHRScraper:
             if not is_eligible(title, location, ""):
                 continue
 
-            # posted_at is left unset because the board page states no posting date.
-            # NB that does NOT currently mean the row carries no date: `__post_init__`
-            # runs it through `parse_posted_date`, which returns *today* for None — so
-            # every dateless source here (this one, Playwright, several others) stores a
-            # scrape-clock value in an employer-clock column. That is a pre-existing,
-            # platform-wide default, not something this scraper introduces, and fixing it
-            # means changing `parse_posted_date` for all ~30 sources at once. Flagged
-            # rather than silently worked around in one scraper.
+            # posted_at is left unset because the board page states no posting date, and
+            # that now genuinely means the row carries no date: `parse_posted_date`
+            # returns None rather than today. The card says SEEN instead of POSTED, which
+            # is the true statement. (This comment used to flag the opposite as an
+            # outstanding platform-wide bug — it was fixed for all ~30 sources at once.)
             posting = JobPosting(
                 target_id=target["id"],
                 company=company,

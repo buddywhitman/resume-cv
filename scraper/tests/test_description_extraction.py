@@ -58,13 +58,22 @@ class TestFullDescriptionIsScanned(unittest.TestCase):
 
     def test_tagging_a_long_posting_stays_affordable(self):
         """A regression here is invisible in behaviour and fatal in throughput: at 350ms a
-        posting, tagging the live index is ~18 hours of CPU."""
+        posting, tagging the live index is ~18 hours of CPU.
+
+        Best-of-3 rather than a single timing. This is a CPU-bound budget, so the fastest
+        run is the honest measure of the code's cost; a slower one is measuring whatever
+        else the machine was doing. It failed twice in one session at ~158ms while passing
+        3/3 in isolation at ~72ms, purely because eleven suites were running together — a
+        flaky guard gets muted, and this one is worth keeping.
+        """
         n = 20
-        start = time.perf_counter()
-        for _ in range(n):
-            tag_job_hierarchical("Senior Software Engineer", "London", LONG_JD)
-        ms = (time.perf_counter() - start) / n * 1000
-        self.assertLess(ms, 150, f"tagging cost regressed to {ms:.0f} ms/posting")
+        best = float("inf")
+        for _ in range(3):
+            start = time.perf_counter()
+            for _ in range(n):
+                tag_job_hierarchical("Senior Software Engineer", "London", LONG_JD)
+            best = min(best, (time.perf_counter() - start) / n * 1000)
+        self.assertLess(best, 150, f"tagging cost regressed to {best:.0f} ms/posting")
 
 
 class TestScanWindows(unittest.TestCase):
