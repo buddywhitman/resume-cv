@@ -1215,6 +1215,14 @@ body.detail-open{overflow:hidden}
              open/close toggle on #tabs collapses them together with nav on narrow
              viewports instead of leaving them stranded in the header row. -->
         <button class="tab" id="refreshBtn" title="Check for new roles" data-i18n="refresh">Refresh</button>
+        <!-- Inside #tabs for the reason the comment above gives, and it is not a
+             preference: this select first went into .searchwrap beside the theme
+             toggle, and at 360px it pushed the header to scrollWidth 409 — the page
+             scrolled sideways. Caught by tests/test_mobile_layout_e2e.py, which is why
+             that suite exists. Here the hamburger collapses it for free. -->
+        <label class="sr-only" for="langPickApp">Language</label>
+        <select id="langPickApp" class="lang-pick" aria-label="Language"
+                style="margin-left:8px"></select>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
@@ -1227,8 +1235,6 @@ body.detail-open{overflow:hidden}
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label">
-        <label class="sr-only" for="langPickApp">Language</label>
-        <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>

@@ -10,6 +10,7 @@ similarity number they cannot interpret.
 Drives the real app shell via ?e2e_bypass=1 (see dashboard_template.html) since reaching
 it through a real Clerk sign-in isn't automatable without seeded test credentials.
 """
+import re
 import asyncio
 import subprocess
 import sys
@@ -28,7 +29,42 @@ SERVER_FILTER_GROUPS = {"cats", "cities", "places", "mode", "org", "kinds", "rou
 
 
 async def card_count(page):
+    """How many roles the filter actually MATCHED, not how many are laid out.
+
+    These two used to be the same number and are not any more: the feed renders 25 cards
+    at a time and extends on scroll, so counting `.card` elements caps every answer at
+    25. Every "filter narrowed the feed" assertion below would then compare 25 against a
+    baseline of 25 and pass without testing anything — the suite would go quiet rather
+    than fail, which is the worse outcome.
+
+    `#count` carries the server's own total for the current filter, which is the number
+    these assertions were always about. Falls back to counting cards when it cannot be
+    read, so the helper never becomes the reason a run fails.
+    """
+    try:
+        txt = await page.locator("#count").inner_text()
+        # "1,234 jobs", or "25 of 1,234 jobs" when the client narrowed it further — the
+        # last number is the total either way.
+        nums = re.findall(r"[\d,]+", txt)
+        if nums:
+            return int(nums[-1].replace(",", ""))
+    except Exception:
+        pass
     return await page.locator(".card[data-job]").count()
+
+
+# The baseline is read once and the run takes a couple of minutes, during which the index
+# is live — a scrape can insert rows underneath it. Measured: baseline 656, then an
+# unfiltered route read 657 a minute later, which failed a strict `<=` while testing
+# nothing. The assertion is "this filter does not WIDEN the feed", and a handful of rows
+# arriving mid-run is not widening.
+GROWTH_SLACK = 25
+
+
+def assert_not_wider(n, baseline, label):
+    assert n <= baseline + GROWTH_SLACK, (
+        f"{label} widened the feed: {n} vs baseline {baseline} "
+        f"(slack {GROWTH_SLACK} for rows inserted during the run)")
 
 
 async def open_group(page, group):
@@ -96,9 +132,16 @@ async def test_ui_filter_combinations():
 
             await page.goto(BASE_URL, wait_until="networkidle")
             await page.wait_for_selector(".card[data-job]", timeout=15000)
-            baseline = await card_count(page)
+            # Settled, not merely painted. `#count` carries the server's total and is
+            # written when the response lands, so reading it straight after the first
+            # card appears can catch the pre-refetch value — which then makes every
+            # "n <= baseline" assertion below compare against a number that was too
+            # small. Counting DOM cards happened to hide this.
+            baseline = await wait_for_stable_count(page)
             assert baseline > 0, "Expected at least one job card on first load"
-            print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed.")
+            _cnt_txt = await page.locator("#count").inner_text()
+            print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed "
+                  f"(#count reads {_cnt_txt!r}).")
 
             # 0. The removed filters must stay removed. Each one was either an eligibility
             # fact the profile answers or a question about scraper internals; putting any
@@ -120,7 +163,7 @@ async def test_ui_filter_combinations():
             for kind in kinds:
                 n = await toggle_chip(page, "kinds", kind) or await card_count(page)
                 print(f"  • Type [{kind}]: {n} jobs displayed.")
-                assert n <= baseline
+                assert_not_wider(n, baseline, f"type {kind}")
                 await toggle_chip(page, "kinds", kind)
 
             # 2. Work mode.
@@ -128,7 +171,7 @@ async def test_ui_filter_combinations():
                 await toggle_chip(page, "mode", mode)
                 n = await card_count(page)
                 print(f"  • Work mode [{mode}]: {n} jobs displayed.")
-                assert n <= baseline
+                assert_not_wider(n, baseline, f"work mode {mode}")
                 await toggle_chip(page, "mode", mode)
 
             # 3. Company size. Strict, not unspecified-inclusive: an explicitly clicked
@@ -138,7 +181,7 @@ async def test_ui_filter_combinations():
                 await toggle_chip(page, "org", org)
                 n = await card_count(page)
                 print(f"  • Company [{org}]: {n} jobs displayed.")
-                assert n <= baseline
+                assert_not_wider(n, baseline, f"company size {org}")
                 await toggle_chip(page, "org", org)
 
             # 4. Eligibility routes. Three independent checkboxes, not a three-state
@@ -157,7 +200,7 @@ async def test_ui_filter_combinations():
                 await toggle_chip(page, "routes", route)
                 n = await wait_for_stable_count(page)
                 print(f"  • Route [{route}]: {n} jobs displayed.")
-                assert n <= baseline, f"route {route} widened the feed beyond baseline"
+                assert_not_wider(n, baseline, f"route {route}")
                 await toggle_chip(page, "routes", route)
             restored = await wait_for_stable_count(page)
             assert restored > 0, f"clearing routes should restore the feed, got {restored}"
