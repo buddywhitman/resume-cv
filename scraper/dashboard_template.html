@@ -713,6 +713,21 @@ body.detail-open{overflow:hidden}
 .kvk { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kvv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* Landing header's enterprise link. Written at the same weight as the .btn rule it has
+   to beat — `.btn` is (0,1,0) and so is a bare `.nav-enterprise`, so source order alone
+   would decide it, and media queries add no specificity. The identical trap has already
+   shipped twice on `.btn.wide`. */
+.btn.sm.nav-enterprise{display:inline-flex;align-items:center;text-decoration:none;
+  white-space:nowrap}
+@media (max-width:760px){ .btn.sm.nav-enterprise{display:none} }
+
+/* Progressive feed loading. The controls are real buttons rather than a bare scroll
+   sentinel: an infinite list that only responds to a scroll gesture is unreachable by
+   keyboard and traps everything below the feed. */
+.feed-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:18px 2px 6px;justify-content:center}
+.feed-more-note{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
@@ -763,6 +778,14 @@ body.detail-open{overflow:hidden}
         <a href="#what" class="n">What we do</a>
         <a href="#boards" class="n">Vs job boards</a>
         <a href="#refer" class="n">Get paid</a>
+        <!-- Enterprise buyers are a different audience arriving with a different
+             question, and the only route to their section was a link in the footer —
+             past the entire consumer pitch. Same destination as that footer link, at
+             the top where a firm evaluating the product actually looks.
+             Hidden below 760px: on a phone the pair widens the sticky header enough to
+             push the wordmark off, which is the exact regression the note below records,
+             and the footer link is still there. -->
+        <a href="#enterprise" class="btn sm nav-enterprise">For enterprise</a>
         <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
              modal and only differed in which tab it opened — and on a phone the pair
              widened the sticky header enough to push the wordmark off. Clerk's combined
@@ -1201,6 +1224,10 @@ body.detail-open{overflow:hidden}
       <section class="pane">
         <div class="list-head"><span class="count" id="count">0 jobs</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="true" aria-controls="appFilters">Hide filters</button><span class="sort" id="sort"></span></div>
         <div id="list"></div>
+        <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
+             user gets no signal that anything happened — new content below the reading
+             position is silent. -->
+        <div id="feedStatus" class="sr-only" role="status" aria-live="polite"></div>
       </section>
       <aside class="pane detail" id="detail"></aside>
     </div>
@@ -2427,10 +2454,24 @@ function renderList(){
     return;
   }
 
-  // No client-side slice. The server sends a free account exactly FREE_TIER_ROWS rows and
-  // reports the true total separately — the old `list.slice(0, 8)` shipped every row and
-  // merely hid the tail, which put the paid product one devtools Network tab away.
-  var html = list.map(card).join("");
+  // Progressive rendering. This is NOT the old `list.slice(0, 8)` paywall, which shipped
+  // every row and merely hid the tail — the server still sends a free account exactly
+  // FREE_TIER_ROWS rows and reports the true total separately. This slices only what has
+  // already been sent and is already the user's to see, purely so the browser is not
+  // asked to lay out 1,500 cards at once on a phone.
+  //
+  // The distinction matters for how it behaves: everything below the cut is one scroll
+  // away with no round trip, and "Show all" is one click, because nothing is being
+  // withheld.
+  // How far the reader has scrolled is preserved across re-renders (a background refetch
+  // must not yank them back to the top of the list), but reset the moment the QUERY
+  // changes — a new filter is a new list, and keeping the old depth would render
+  // hundreds of cards nobody asked for. Keyed on a signature rather than reset by each
+  // caller, so a future filter cannot forget to do it.
+  var sig = JSON.stringify([state.f, state.q, state.totalCount]);
+  if (sig !== state._feedSig) { state._feedSig = sig; state.shown = FEED_PAGE; }
+  state.shown = Math.min(Math.max(state.shown || FEED_PAGE, FEED_PAGE), list.length);
+  var html = list.slice(0, state.shown).map(card).join("");
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   if (!state.paid && hidden > 0) {
     html += '<div class="empty" style="border-style:solid;box-shadow:var(--sh);margin-top:16px">' +
@@ -2440,8 +2481,76 @@ function renderList(){
       '<button class="btn primary" data-pay="1">See all ' +
       (state.totalCount || list.length).toLocaleString() + ' ↗</button></div>';
   }
+  // The sentinel the observer watches, plus a real control beside it. An infinite feed
+  // with no explicit control is an accessibility problem, not just a preference: a
+  // keyboard or screen-reader user has no scroll gesture to trigger it, and nothing
+  // below the feed is ever reachable. So the count and both controls are focusable
+  // elements, and the observer is an ADDITION to them rather than the only way through.
+  var remaining = list.length - state.shown;
+  if (remaining > 0) {
+    html += '<div class="feed-more" id="feedMore">' +
+      '<button class="btn sm" id="feedMoreBtn">Show ' +
+        Math.min(FEED_PAGE, remaining).toLocaleString() + ' more</button>' +
+      '<button class="btn sm cream" id="feedAllBtn">Show all ' +
+        list.length.toLocaleString() + '</button>' +
+      '<span class="feed-more-note">Showing ' + state.shown.toLocaleString() +
+        ' of ' + list.length.toLocaleString() + '</span>' +
+    '</div>';
+  }
   box.innerHTML = html;
+  wireFeedPaging(list.length);
   renderLive();
+}
+
+// How many cards are laid out at once. Not a page of results — everything below the cut
+// is already in memory (see renderList) — just a bound on DOM size, which is what
+// actually costs on a phone.
+var FEED_PAGE = 25;
+
+// Appends the next slice instead of re-rendering the whole list. A full re-render would
+// destroy every card above the fold, which throws away the reader's scroll anchor and
+// the keyboard focus — the "excessive resets" problem this UI has already had to fix
+// once for the filter pane.
+function extendFeed(all){
+  var list = visible();
+  var from = state.shown;
+  state.shown = all ? list.length : Math.min(list.length, from + FEED_PAGE);
+  if (state.shown <= from) return;
+  var more = $("feedMore");
+  var frag = list.slice(from, state.shown).map(card).join("");
+  if (more) more.insertAdjacentHTML("beforebegin", frag);
+  else $("list").insertAdjacentHTML("beforeend", frag);
+
+  if (state.shown >= list.length) {
+    if (more) more.remove();
+  } else if (more) {
+    var remaining = list.length - state.shown;
+    $("feedMoreBtn").textContent = "Show " + Math.min(FEED_PAGE, remaining).toLocaleString() + " more";
+    more.querySelector(".feed-more-note").textContent =
+      "Showing " + state.shown.toLocaleString() + " of " + list.length.toLocaleString();
+  }
+  // Announced, because for a screen-reader user new cards appearing silently below the
+  // current position is indistinguishable from nothing having happened.
+  var live = $("feedStatus");
+  if (live) live.textContent = "Showing " + state.shown + " of " + list.length + " roles.";
+  applyRovingTabindex();
+  renderLive();
+}
+
+var _feedObserver = null;
+function wireFeedPaging(total){
+  var more = $("feedMore");
+  if (_feedObserver) { _feedObserver.disconnect(); _feedObserver = null; }
+  if (!more) return;
+  $("feedMoreBtn").onclick = function(){ extendFeed(false); };
+  $("feedAllBtn").onclick = function(){ extendFeed(true); };
+  if (!("IntersectionObserver" in window)) return;   // buttons still work
+  // rootMargin loads the next slice before the sentinel is actually on screen, so the
+  // feed reads as continuous rather than as a pause at every boundary.
+  _feedObserver = new IntersectionObserver(function(entries){
+    if (entries.some(function(e){ return e.isIntersecting; })) extendFeed(false);
+  }, { rootMargin: "600px 0px" });
+  _feedObserver.observe(more);
 }
 // The header Profile control wears the user's own face. Falls back to their initial on a
 // coloured tile — the same treatment company logos get — so it never renders as an empty
