@@ -211,6 +211,17 @@ NO_VISA_KEYWORDS = re.compile(
     r"(?:un(?:able|willing)|not\s+able|cannot|can\s?not|do(?:es)?\s+not|will\s+not)"
     r"\s+(?:to\s+)?(?:offer|provide|support)?\s*(?:visa\s+)?sponsor\w*|"
     r"sponsorship\s+is\s+not\s+(?:available|offered|provided)|"
+    # "must be a US citizen" / "must be an Australian citizen" — the nationality sits
+    # BETWEEN "a" and "citizen", so the old `must be a citizen` matched none of them.
+    # Measured against eleven real refusal phrasings, this file caught one.
+    r"must\s+be\s+(?:a|an)\s+(?:\w+\s+){0,3}citizen|"
+    r"(?:us|u\.s\.|american|canadian|australian|uk|british|eu)\s+citizens?\s+only|"
+    r"citizenship\s+(?:is\s+)?required|require\w*\s+(?:us\s+|u\.s\.\s+)?citizenship|"
+    # Permanent residence is the same refusal by another name: an employer asking for a
+    # green card or ILR is saying it will not sponsor. None of these were detected.
+    r"green\s?card\s+holders?\s+only|must\s+(?:be\s+a\s+|hold\s+)?"
+    r"(?:permanent\s+resident|green\s?card)|permanent\s+residen(?:cy|ce)\s+(?:is\s+)?required|"
+    r"indefinite\s+leave\s+to\s+remain|"
     r"must\s+be\s+a\s+citizen|us\s+citizens?\s+only|citizens?\s+only|"
     r"must\s+(?:have|possess)\s+(?:the\s+)?(?:legal\s+)?right\s+to\s+work|"
     r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
@@ -256,6 +267,55 @@ NOT_ACTUALLY_GLOBAL = re.compile(
     r"anywhere\s+(?:in|within|across)\s+(?:the\s+)?"
     r"(?:us\b|u\.s\.|usa|united\s+states|uk\b|united\s+kingdom|canada|india|"
     r"emea|apac|latam|eu\b|europe|european\s+union|country|us\s+states?)", re.I)
+
+
+# "You must already live here." A DIFFERENT fact from refusing sponsorship, and kept
+# separate on purpose.
+#
+# Collapsing it into visa_supported=False was the obvious move and would have been
+# wrong: "must be based in the New York metro area" is a perfectly ordinary requirement
+# that a person with US work authorisation meets without thinking about it. Marking it
+# as a sponsorship refusal would delete those roles from the AUTHORIZED route as well —
+# the one place they belong — and that route is most of the index.
+#
+# Where it does decide something is the two routes that start from somewhere else:
+#   * BORDERLESS is "I stay where I am". A residency requirement is an absolute no.
+#   * SPONSORED is "I move there". An employer writing "must ALREADY reside in X" is
+#     saying it is not handling a relocation, so in practice this is a no there too.
+#
+# The modal is load-bearing in every branch. "Our team is based in Berlin" and "Resident
+# Physician" are not requirements on the candidate, and `resident`/`based in`/`located
+# in` are far too common in ordinary posting text to match bare — "Resident" is a real
+# job title in medicine, and "based in" appears in the company blurb of a large share of
+# postings. Every alternative below requires an explicit obligation word.
+_RESIDENCY_REQUIRED_RE = re.compile(
+    # The adverbs can sit on either side of "be" — "must physically be located" and
+    # "must be physically located" are both common, and allowing only the first order
+    # missed live postings.
+    r"\b(?:must|should|need\s+to|required\s+to|expected\s+to|has\s+to|have\s+to)\s+"
+    r"(?:currently\s+|already\s+|physically\s+)*(?:be\s+)?"
+    r"(?:currently\s+|already\s+|physically\s+)*"
+    r"(?:reside|residing|live|living|based|located|situated)\b"
+    r"|\bmust\s+(?:currently\s+)?(?:hold|have)\s+residency\b"
+    r"|\bresidency\s+(?:in\s+[\w\s,]{2,30}\s+)?is\s+required\b"
+    r"|\brequires?\s+residency\s+in\b"
+    r"|\bmust\s+be\s+a\s+resident\s+of\b"
+    r"|\bonly\s+(?:candidates\s+)?(?:currently\s+)?"
+    r"(?:residing|living|based|located)\s+in\b"
+    r"|\bwithin\s+commuting\s+distance\b"
+    r"|\bmust\s+be\s+willing\s+to\s+relocate\s+at\s+(?:your|their)\s+own\s+expense\b",
+    re.I)
+
+
+def detect_requires_local_residence(text: str):
+    """Tri-state, like visa_supported and hires_globally: True stated, None never said.
+
+    Never False — a posting that does not impose a residency requirement has not stated
+    that it has none, and there is nothing useful to do with the difference.
+    """
+    if not text:
+        return None
+    return True if _RESIDENCY_REQUIRED_RE.search(text) else None
 
 
 def detect_hires_globally(text: str):
@@ -574,8 +634,15 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # every international seeker that no job sponsors, which is the same "unknown dressed
     # as an answer" mistake that made a third of the index look remote.
     visa_supported = None
+    # The pre-filter decides which postings the regexes are even run against, so a
+    # refusal phrased without any of these words is invisible however good the pattern
+    # is. Three real refusals were reaching the feed as "sponsorship not mentioned" for
+    # exactly that reason — "permanent resident of the United States", "green card
+    # holders only" and "indefinite leave to remain" contain none of the original terms.
     if _has_any(text_all, ("sponsor", "citizen", "authoriz", "authoris", "right to work",
-                           "h1b", "h-1b", "visa", "work permit", "opt")):
+                           "h1b", "h-1b", "visa", "work permit", "opt",
+                           "permanent resident", "green card", "greencard",
+                           "leave to remain", "residency")):
         if NO_VISA_KEYWORDS.search(text_all):
             visa_supported = False
         elif VISA_KEYWORDS.search(text_all):
@@ -592,6 +659,13 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if _has_any(text_all, ("anywhere", "globally", "distributed", "employer of record",
                            "eor", "deel", "oyster", "multiplier", "regardless of where")):
         hires_globally = detect_hires_globally(text_all)
+
+    # "You must already live here" — see detect_requires_local_residence for why this is
+    # a separate signal from visa_supported rather than folded into it.
+    requires_local_residence = None
+    if _has_any(text_all, ("reside", "residing", "residency", "resident", "must live",
+                           "must be based", "based in", "located in", "commuting")):
+        requires_local_residence = detect_requires_local_residence(text_all)
 
     # 7. Compensation Salary Matcher
     comp_str = ""
@@ -695,6 +769,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "tech_stack": tech_stack,
         "visa_supported": visa_supported,
         "hires_globally": hires_globally,
+        "requires_local_residence": requires_local_residence,
         "relocation_supported": relocation_supported,
         "compensation": comp_str,
         "education_req": edu_req,

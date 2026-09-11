@@ -397,18 +397,42 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Singapore-at-a-global-firm ranks above Germany ranks above a US role that never
     # mentioned it — which is the real ordering of a candidate's chances.
     if user_prefs.get('needs_sponsorship'):
+        # The ordering this has to produce, strictly, top to bottom:
+        #
+        #   +20    the posting SAYS it sponsors
+        #   0..+10 it did not say, ranked by how likely it is to (by odds)
+        #   0      it did not say and we have no estimate
+        #   -25    it requires you to already live there
+        #   -30    it states it will not sponsor
+        #
+        # The gap between a statement and the best possible inference is deliberately
+        # wide — 20 against 10 — because they are different KINDS of thing, not two
+        # points on one scale. Someone filtering for sponsorship is making an
+        # application decision, and a posting that says the words is worth more than any
+        # deduction about one that stayed silent. The previous shape ran the inferred
+        # band from -4 to +8 against a stated +15, which let a strongly-inferred role
+        # outrank a stated one once any other term moved a few points.
         if job_meta.get('visa_supported') is True:
-            final_score += 15.0
+            final_score += 20.0
         elif job_meta.get('visa_supported') is False:
             # A stated refusal is not a low probability, it is a closed door — this person
             # cannot take the job at all. The feed's SQL already excludes these, but the
             # scorer has to agree on its own or a caller that skips the filter ranks a
             # refusal above a genuine long shot.
             final_score -= 30.0
+        elif job_meta.get('requires_local_residence') is True:
+            # "You must already live here" is a refusal too, for this person: they do
+            # not live there, which is the entire premise of asking for sponsorship.
+            # Scored just above an outright refusal because it is occasionally
+            # negotiable and an outright refusal never is.
+            final_score -= 25.0
         else:
             odds = job_meta.get('visa_likelihood')
             if odds is not None:
-                final_score += 12.0 * float(odds) - 4.0
+                # Stays non-negative so a weakly-likely role still ranks above one we
+                # know nothing about at all — a low estimate is more information than
+                # no estimate, and pushing it below zero would inverted that.
+                final_score += 10.0 * max(0.0, min(1.0, float(odds)))
 
     # Every other axis the user actually filtered on: if the value that matched was a
     # deduction, discount it. Small per signal on purpose — the point is to break ties in

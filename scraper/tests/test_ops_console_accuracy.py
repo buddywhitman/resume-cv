@@ -156,8 +156,12 @@ class TestSuspensionEnforcement(unittest.TestCase):
     refuse a suspended account, with the reason and appeal path in the response."""
 
     def test_profile_endpoint_checks_suspension(self):
-        i = DASH.index('elif path == "/api/user/profile":')
-        block = DASH[i:i + 4300]
+        """Anchored on the suspension read itself. Slicing a fixed 4,300 characters from
+        the start of the route broke the moment an unrelated comment was added above it —
+        the third time a byte-offset assertion in this file has failed on comment growth
+        rather than on behaviour."""
+        start = DASH.index('"COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "')
+        block = DASH[start:DASH.index('"appeal_email": SUPPORT_EMAIL', start) + 60]
         self.assertIn("is_suspended", block)
         self.assertIn("suspended_until", block)
         self.assertIn("appeal_email", block)

@@ -117,6 +117,29 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
 -- staffing contract in Ohio as often as it is a global one, and there are ~50k contract
 -- rows to get wrong.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS hires_globally BOOLEAN;
+-- The posting requires the candidate to ALREADY live in a particular place ("must be
+-- based in the New York metro area", "only candidates residing in Germany"). Stated,
+-- tri-state, never inferred.
+--
+-- Deliberately NOT folded into visa_supported, which was the obvious move and is wrong:
+-- a residency requirement is perfectly ordinary for someone who already works there, so
+-- marking it as a sponsorship refusal would delete those roles from the AUTHORIZED
+-- route too — the one route they belong in, and most of the index. It decides only the
+-- two routes that start from somewhere else: BORDERLESS ("I stay where I am") where it
+-- is an absolute no, and SPONSORED ("I move there") where an employer saying you must
+-- ALREADY reside there is saying it is not handling the move.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS requires_local_residence BOOLEAN;
+-- The apply link points at a job board (Unstop, LinkedIn, Naukri, WeWorkRemotely, HN)
+-- rather than the employer's own ATS. Not junk — discover_targets.py mines exactly these
+-- rows for the employer boards behind them — but a different kind of result: a second
+-- account to create, a listing that often outlives the original, and no guarantee the
+-- employer ever sees the application.
+--
+-- Persisted at ingest and filtered in SQL, like location_scope and for the same reason:
+-- deriving it at read time would put the filter after the row LIMIT, which is ADR 010's
+-- starvation bug. Set from the HOST SUFFIX only (scraper.is_aggregator_url) — a
+-- substring test matches `rumbleboxing….applytojob.com` on "xing".
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_aggregator BOOLEAN DEFAULT FALSE;
 -- Pay the EMPLOYER STATED in the posting, parsed by compensation.py. Not an estimate and
 -- not a benchmark: pay-transparency law means ~26% of live postings (43% of US ones)
 -- publish a real range, and the tagger was already finding it and throwing it away.
@@ -129,6 +152,9 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_period TEXT;   -- year|month|we
 """
 
 JOBS_INDEXES_SQL = """
+-- The aggregator filter is a chip on a feed that already filters on is_active;
+-- a partial index keeps it cheap without carrying the 98% of rows it never selects.
+CREATE INDEX IF NOT EXISTS idx_jobs_aggregator ON jobs (is_aggregator) WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_jobs_scraped_at ON jobs(scraped_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_reviewed ON jobs(reviewed);
 CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);

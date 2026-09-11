@@ -163,6 +163,17 @@ WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 # as the ceiling that bites if someone raises SCRAPE_CONCURRENCY sharply.
 JAZZHR_CONCURRENCY = int(os.getenv("JAZZHR_CONCURRENCY", str(SCRAPE_CONCURRENCY)))
 JAZZHR_DELAY = float(os.getenv("JAZZHR_DELAY", "0.3"))
+# One shared browser User-Agent instead of the same literal repeated at a dozen call
+# sites. Several vendors here fingerprint the client rather than the headers (Darwinbox's
+# WAF, Dodo's Cloudflare rule), so this is a real dependency, not cosmetics.
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+# Taleo and BrassRing are single-tenant-per-target, so unlike JazzHR these throttle
+# within one employer's board rather than across a vendor.
+TALEO_DELAY = float(os.getenv("TALEO_DELAY", "0.25"))
+BRASSRING_DELAY = float(os.getenv("BRASSRING_DELAY", "0.25"))
+# BrassRing's lastupdated is MM/DD/YYYY (US product, verified on Home Depot);
+# Taleo tenants emit either a textual month or the same US numeric order.
+BRASSRING_DAYFIRST = os.getenv("BRASSRING_DAYFIRST", "false").lower() in ("1","true","yes")
 # How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
 # so a 1,200-role tenant is 60 requests — sequentially that exceeds the per-target budget
 # on its own. Pages are independent offsets, so they parallelise; the bound stops a single
@@ -794,6 +805,52 @@ _PARKED_DOMAIN_HOST_RE = re.compile(
     r"namebright|bodis|parkingcrew|sav|squadhelp|brandbucket)\.com$", re.I)
 
 
+# Job boards and aggregators: sites that RE-LIST somebody else's opening rather than
+# being the employer's own board. Not junk — `discover_targets.py` mines exactly these
+# rows for the employer boards behind them, and WeWorkRemotely and Hacker News are
+# deliberately ingested sources. But they are a different KIND of result: a second
+# account to make, a listing that often outlives the original, and no guarantee the
+# employer ever sees the application. Reported as "my feed is flooded with unstop slop".
+#
+# Measured on the live index: 5,055 active rows, 1.3% of the catalogue, but heavily
+# concentrated — in.linkedin.com 2,293 across 1,415 employers and unstop.com 2,028
+# across 1,175, which is most of what an India-focused feed sees.
+#
+# Anchored on `(^|\.)…$`, matching a HOST SUFFIX and never a substring. That is not
+# defensive styling, it is the same trap this file already documents for parked domains:
+# a substring pass over these names matched `rumbleboxinglivingstonnj.applytojob.com`
+# and five of its siblings, because "bo-XING-" contains "xing", plus a real JazzHR
+# tenant called `linkedin48`. Forty-three legitimate rows from real employers.
+_AGGREGATOR_HOST_RE = re.compile(
+    r"(?:^|\.)(?:"
+    r"unstop\.com|linkedin\.com|indeed\.(?:com|co\.\w+|\w{2})|naukri\.com|"
+    r"glassdoor\.(?:com|co\.\w+)|monster\.(?:com|co\.\w+)|ziprecruiter\.com|"
+    r"simplyhired\.(?:com|co\.\w+)|dice\.com|internshala\.com|foundit\.(?:in|com)|"
+    r"shine\.com|timesjobs\.com|angel\.co|wellfound\.com|weworkremotely\.com|"
+    r"remoteok\.(?:com|io)|builtin\.com|jooble\.org|careerjet\.(?:com|co\.\w+)|"
+    r"neuvoo\.com|talent\.com|jobstreet\.(?:com|co\.\w+)|seek\.com(?:\.au)?|"
+    r"reed\.co\.uk|totaljobs\.com|cv-library\.co\.uk|stepstone\.(?:com|de)|"
+    r"xing\.com|upwork\.com|freelancer\.(?:com|in)|reddit\.com|"
+    r"ycombinator\.com|hirist\.(?:com|tech)|cutshort\.io|instahyre\.com|"
+    r"apna\.co|jobsforher\.com|iimjobs\.com|shine\.com|jobrapido\.com|"
+    r"adzuna\.(?:com|co\.\w+)|snagajob\.com|flexjobs\.com|remote\.co|himalayas\.app"
+    r")$", re.I)
+
+
+def is_aggregator_url(url: str) -> bool:
+    """True when the apply link points at a job board rather than the employer.
+
+    Host-suffix only. See _AGGREGATOR_HOST_RE for why a substring test is wrong here.
+    """
+    if not url:
+        return False
+    try:
+        host = urllib.parse.urlparse(url).netloc.split("@")[-1].split(":")[0]
+    except (ValueError, AttributeError):
+        return False
+    return bool(_AGGREGATOR_HOST_RE.search(host))
+
+
 # Matched against the URL *path* only. Each segment is anchored so "/contact" is rejected
 # while "/contact-center-agent" — a real role — is not.
 _NON_JOB_SECTION_RE = re.compile(
@@ -1067,7 +1124,7 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     return bool(_ROLE_NOUN_RE.search(collapsed) or _CJK_ROLE_RE.search(collapsed))
 
 
-def parse_posted_date(posted_str: Optional[str]) -> Optional[str]:
+def parse_posted_date(posted_str: Optional[str], dayfirst: bool = False) -> Optional[str]:
     """Parse a stated posting date into YYYY-MM-DD, or **None** when there isn't one.
 
     It used to return today's date for a missing or unparseable value, and that single
@@ -1081,6 +1138,11 @@ def parse_posted_date(posted_str: Optional[str]) -> Optional[str]:
     None is what the read path already expects. `dashboard.parse_posted_at` treats null as
     unknown, `mins` falls back to `scraped_at`, and the badge says SEEN instead of POSTED —
     which is true, and is the distinction the age badge was rebuilt around.
+
+    `dayfirst` resolves the one genuine ambiguity in date parsing: "09/10/2026" is Sep 10
+    in the US and 10 Sep almost everywhere else, and the string carries no clue. It is a
+    parameter rather than a global guess because the caller knows its vendor and this
+    function does not — see step 6. Callers that never see slash dates can ignore it.
     """
     from datetime import date, timedelta
     if not posted_str:
@@ -1138,7 +1200,48 @@ def parse_posted_date(posted_str: Optional[str]) -> Optional[str]:
     except Exception:
         pass
 
-    # 5. Generic fallback attempt
+    # 5. Textual month forms — "Sep 10, 2026", "10 Sep 2026", "September 10, 2026".
+    # Unambiguous by construction, so these are always safe to read. Taleo emits this
+    # shape and it was parsing as nothing at all.
+    for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y", "%b %d %Y"):
+        try:
+            return str(datetime.strptime(posted_str, fmt).date())
+        except ValueError:
+            continue
+
+    # 6. Numeric slash dates — and the reason this needs a flag rather than a guess.
+    #
+    # "09/10/2026" is Sep 10 in the US and 10 Sep in most of the rest of the world, and
+    # nothing in the string says which. Both BrassRing and Taleo emit it, so the choice
+    # decides real posting dates on tens of thousands of rows.
+    #
+    # Resolved in the only two ways that are honest:
+    #   * when one reading is impossible (a "month" above 12), take the other — this
+    #     settles roughly 61% of dates outright, whatever the source's locale;
+    #   * otherwise use `dayfirst`, which the CALLER sets because the caller knows its
+    #     vendor. Guessing here, with no context, is how a date becomes fiction.
+    #
+    # A future date is refused outright rather than stored. It is a parsing artefact,
+    # never a real posting date, and `dashboard.parse_posted_at` already discards them on
+    # the read side — better not to write one.
+    m = re.match(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$", posted_str)
+    if m:
+        a, b, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if a > 12 and b <= 12:
+            day, month = a, b            # unambiguous: day-first
+        elif b > 12 and a <= 12:
+            month, day = a, b            # unambiguous: month-first
+        elif dayfirst:
+            day, month = a, b
+        else:
+            month, day = a, b
+        try:
+            parsed = date(year, month, day)
+            if parsed <= date.today():
+                return str(parsed)
+        except ValueError:
+            pass
+
     return None
 
 
@@ -1177,6 +1280,11 @@ class JobPosting:
     # from anywhere"). Tri-state like visa_supported; None means the posting was
     # silent, which is not a denial. Backs the feed's BORDERLESS eligibility route.
     hires_globally: Optional[bool] = None
+    # Posting requires the candidate to already live somewhere specific. Separate
+    # from visa_supported on purpose — see db_schema.py.
+    requires_local_residence: Optional[bool] = None
+    # Apply link points at a job board rather than the employer's own ATS.
+    is_aggregator: bool = False
     relocation_supported: bool = False
     # The nested taxonomy path ("engineering/software/backend"), the employer's own
     # seniority word, IC-vs-manager, employer size and whether this came off a student
@@ -1300,6 +1408,10 @@ class JobPosting:
         # reported to the user as "does not sponsor".
         self.visa_supported = tags.get("visa_supported")
         self.hires_globally = tags.get("hires_globally")
+        self.requires_local_residence = tags.get("requires_local_residence")
+        # From the URL, not the description — nothing in the posting text says who is
+        # hosting it, and the host is the only reliable evidence.
+        self.is_aggregator = is_aggregator_url(self.url)
         self.relocation_supported = bool(tags.get("relocation_supported"))
 
         # --- taxonomy axes (see taxonomy.py) ------------------------------------------
@@ -1484,7 +1596,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1495,6 +1607,8 @@ class DB:
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
                         hires_globally = EXCLUDED.hires_globally,
+                        requires_local_residence = EXCLUDED.requires_local_residence,
+                        is_aggregator = EXCLUDED.is_aggregator,
                         relocation_supported = EXCLUDED.relocation_supported,
                         category_path = EXCLUDED.category_path,
                         seniority_label = EXCLUDED.seniority_label,
@@ -1558,6 +1672,8 @@ class DB:
                         j.work_arrangement,
                         j.visa_supported,
                         j.hires_globally,
+                        j.requires_local_residence,
+                        j.is_aggregator,
                         j.relocation_supported,
                         # "" is stored as NULL: an empty path is not a category and a
                         # LIKE 'x/%' prefix filter must not have to reason about it.
@@ -3004,6 +3120,374 @@ class ICIMSScraper:
 
         return jobs
 
+
+class TaleoScraper:
+    """Oracle Taleo Enterprise career sections (`<tenant>.taleo.net/careersection/...`).
+
+    Taleo is one of the largest remaining ATSs among big employers and had no scraper
+    here at all — CLAUDE.md records it twice as a known gap, once for Virtusa and once
+    generally. Every Taleo employer was therefore unreachable, not under-covered.
+
+    It looked unscrapeable for a good reason: the career section is a JS shell that
+    server-renders no job rows (measured: zero `jobdetail.ftl` links in 53KB of HTML),
+    and the obvious REST call answers `500 An Error Occurred in TEE` to a cold client.
+    Three things together make it work, and all three are required:
+
+      1. **Load the career section first, keeping cookies.** The REST endpoint is bound
+         to the session the page establishes. Without it, 500.
+      2. **Send a `Referer` pointing at that page.** Without it, 500.
+      3. **Use the tenant's own portal id**, scraped out of that page rather than
+         guessed. Portal ids are per-tenant (`101430233` for IEEE, `8140753014` for
+         Textron) and a wrong one answers `careerSectionUnAvailable: true` — a 200 with
+         no jobs, which is the failure mode that looks like an empty employer.
+
+    Verified live against three tenants before this was written: ieee 43 roles, textron
+    718, tas-daimler 482.
+
+    The response packs the visible fields into a positional `column` array whose contents
+    are configured per tenant — usually [title, locations, date] but not guaranteed — so
+    the title is taken from the first entry and the location from the index the response
+    itself names in `locationsColumns`, never from a fixed offset.
+    """
+
+    PAGE_SIZE = 25          # Taleo's own default; the API ignores larger requests.
+    MAX_PAGES = 60          # 1,500 roles per tenant, well past the largest observed.
+
+    _PORTAL_RE = re.compile(r'"portal"\s*:\s*"?(\d{6,})|portal=(\d{6,})', re.I)
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def _parts(target: dict):
+        """(tenant, section) from the configured URL.
+
+        Accepts either the human career-section URL or a bare tenant, because
+        targets.json has been hand-edited for years and both shapes exist.
+        """
+        raw = target.get("scrape_url") or target.get("careers_url") or ""
+        m = re.search(r"https?://([^./]+)\.taleo\.net/careersection/([^/?#]+)", raw, re.I)
+        if m:
+            return m.group(1), m.group(2)
+        m = re.search(r"https?://([^./]+)\.taleo\.net", raw, re.I)
+        if m:
+            # No section named. "careers" is the most common default; a wrong guess
+            # yields a 404 on the page fetch, which is recorded honestly as an error
+            # rather than as an empty board.
+            return m.group(1), "careers"
+        return "", ""
+
+    async def _portal(self, tenant: str, section: str) -> tuple[str, str]:
+        """(portal_id, page_url). Reads the id out of the tenant's own page — never a
+        guess, for the same reason discover_ats_tenants reads a board's own JSON-LD
+        rather than prettifying its slug."""
+        page = f"https://{tenant}.taleo.net/careersection/{section}/jobsearch.ftl"
+        r = await self.client.get(page, headers={
+            "User-Agent": BROWSER_UA,
+            "Accept": "text/html,application/xhtml+xml",
+        }, follow_redirects=True)
+        if r.status_code != 200:
+            log.warning("[taleo:%s] career section returned %s", tenant, r.status_code)
+            return "", page
+        m = self._PORTAL_RE.search(r.text)
+        if not m:
+            log.warning("[taleo:%s] no portal id in the career section page", tenant)
+            return "", page
+        return (m.group(1) or m.group(2)), page
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        tenant, section = self._parts(target)
+        if not tenant:
+            log.warning("[taleo:%s] scrape_url is not a taleo.net career section",
+                        target.get("id"))
+            return None
+
+        portal, page_url = await self._portal(tenant, section)
+        if not portal:
+            return None
+
+        headers = {
+            "User-Agent": BROWSER_UA,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            # All three are load-bearing: the endpoint answers `500 An Error Occurred in
+            # TEE` without them, which reads as a broken employer rather than a missing
+            # header. `tz` in particular is easy to lose — the exploratory request that
+            # first made this work happened to carry it, the first implementation did
+            # not, and the only visible difference was three tenants going from 1,243
+            # roles to zero.
+            "Referer": page_url,
+            "X-Requested-With": "XMLHttpRequest",
+            "tz": "GMT+00:00",
+        }
+        api = (f"https://{tenant}.taleo.net/careersection/rest/jobboard/searchjobs"
+               f"?lang=en&portal={portal}")
+
+        jobs: list[JobPosting] = []
+        seen_ids = set()
+        for page_no in range(1, self.MAX_PAGES + 1):
+            body = {
+                "multilineEnabled": False,
+                "sortingSelection": {"sortBySelectionParam": "3",
+                                     "ascendingSortingOrder": "false"},
+                "fieldData": {"fields": {"KEYWORD": "", "LOCATION": ""}, "valid": True},
+                "filterSelectionParam": {"searchFilterSelections": []},
+                "advancedSearchFiltersSelectionParam": {"searchFilterSelections": []},
+                "pageNo": page_no,
+            }
+            try:
+                r = await self.client.post(api, json=body, headers=headers)
+            except Exception as e:
+                log.warning("[taleo:%s] page %s failed: %s", tenant, page_no, e)
+                break
+            if r.status_code != 200:
+                log.warning("[taleo:%s] page %s -> HTTP %s", tenant, page_no, r.status_code)
+                break
+            try:
+                data = r.json()
+            except Exception:
+                log.warning("[taleo:%s] page %s was not JSON", tenant, page_no)
+                break
+
+            if data.get("careerSectionUnAvailable"):
+                # A 200 that means "wrong portal". Warned rather than returned as empty,
+                # so ScrapeWarningCapture records `error` and not `empty` — the exact
+                # distinction target_health exists to draw.
+                log.warning("[taleo:%s] career section unavailable for portal %s",
+                            tenant, portal)
+                break
+
+            rows = data.get("requisitionList") or []
+            if not rows:
+                break
+
+            for row in rows:
+                cols = row.get("column") or []
+                if not cols:
+                    continue
+                title = str(cols[0] or "").strip()
+                # The location column index is named by the response, because tenants
+                # configure which columns their board shows. Assuming index 1 puts the
+                # posting date in the location field on any tenant that reorders them.
+                loc = ""
+                for idx in (row.get("locationsColumns") or [1]):
+                    if isinstance(idx, int) and 0 <= idx < len(cols):
+                        loc = str(cols[idx] or "")
+                        break
+                # Locations arrive as a JSON-encoded list inside the column.
+                if loc.startswith("["):
+                    try:
+                        parsed = json.loads(loc)
+                        loc = ", ".join(str(x) for x in parsed) if isinstance(parsed, list) else loc
+                    except (ValueError, TypeError):
+                        pass
+                posted = cols[2] if len(cols) > 2 else None
+
+                # contestNo is the requisition number the detail page keys on; jobId is
+                # internal. Falling back matters — some tenants leave contestNo empty.
+                ref = str(row.get("contestNo") or row.get("jobId") or "").strip()
+                if not ref or ref in seen_ids:
+                    continue
+                seen_ids.add(ref)
+                jobs.append(JobPosting(
+                    target_id=target["id"],
+                    company=target.get("name") or target["id"],
+                    title=title,
+                    url=(f"https://{tenant}.taleo.net/careersection/{section}"
+                         f"/jobdetail.ftl?job={urllib.parse.quote(ref)}"),
+                    location=loc,
+                    job_id=ref,
+                    posted_at=parse_posted_date(posted),
+                ))
+
+            paging = data.get("pagingData") or {}
+            total = paging.get("totalCount")
+            if isinstance(total, int) and len(seen_ids) >= total:
+                break
+            if len(rows) < self.PAGE_SIZE:
+                break
+            await asyncio.sleep(TALEO_DELAY)
+
+        return jobs
+
+
+class BrassRingScraper:
+    """IBM Kenexa BrassRing (`sjobs.brassring.com/TGnewUI/...`).
+
+    Named in CLAUDE.md as a measured gap — `discover_ats_tenants --vendor-gaps` found
+    2,164 live rows on brassring.com with no scraper — and the reason it stayed a gap is
+    that the search page is an AngularJS shell whose obvious XHR answers 200 with zero
+    jobs to anything but the real page.
+
+    The missing piece is `encryptedSessionValue`, which the app reads from a hidden
+    `#CookieValue` input on the search page and posts back with every query. Without it
+    the endpoint returns a well-formed, empty, completely convincing result — which is
+    why endpoint sniffing kept "working" and finding nothing. Found by reading the
+    vendor's own `search.min.js` rather than by guessing payloads.
+
+    A tenant is a (partnerid, siteid) pair, both in the careers URL. Verified live
+    against Home Depot (25526/5032): 23,981 roles, 50 per page, pagination confirmed by
+    distinct requisition ids on page 2.
+
+    Fields live in a per-tenant `Questions[]` array of {QuestionName, Value} rather than
+    fixed keys, so they are read by name with fallbacks — a tenant that calls its title
+    field something else degrades to skipping that row, never to storing a wrong one.
+    """
+
+    AJAX = "https://sjobs.brassring.com/TgNewUI/Search/Ajax/ProcessSortAndShowMoreJobs"
+    PAGE_SIZE = 50
+    MAX_PAGES = 100         # 5,000 roles; MAX_JOBS_PER_TARGET bounds it again upstream.
+
+    _TITLE_KEYS = ("jobtitle", "title", "job_title")
+    _LOC_KEYS = ("location", "joblocation", "city", "formtext1")
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def _ids(target: dict) -> tuple[str, str]:
+        raw = target.get("scrape_url") or target.get("careers_url") or ""
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(raw).query)
+        # Case varies in the wild: `partnerid` on the home URL, `partnerId` elsewhere.
+        low = {k.lower(): v for k, v in q.items()}
+        return (low.get("partnerid", [""])[0], low.get("siteid", [""])[0])
+
+    @staticmethod
+    def _hidden(html: str, field: str) -> str:
+        """Value of a hidden input, matched with the id on either side of the value —
+        BrassRing emits both orders in the same document."""
+        quoted = r"""["']"""
+        m = (re.search("id=" + quoted + field + quoted + r"[^>]*value=" + quoted
+                       + r"([^\"']*)" + quoted, html)
+             or re.search("value=" + quoted + r"([^\"']*)" + quoted + r"[^>]*id="
+                          + quoted + field + quoted, html))
+        return m.group(1) if m else ""
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        partner_id, site_id = self._ids(target)
+        if not partner_id or not site_id:
+            log.warning("[brassring:%s] scrape_url has no partnerid/siteid",
+                        target.get("id"))
+            return None
+
+        home = ("https://sjobs.brassring.com/TGnewUI/Search/Home/Home"
+                f"?partnerid={partner_id}&siteid={site_id}")
+        try:
+            # Establishes tg_session_* and yields the session token. Cookies persist on
+            # the shared client for the POSTs below.
+            page = await self.client.get(home, headers={
+                "User-Agent": BROWSER_UA,
+                "Accept": "text/html,application/xhtml+xml",
+            }, follow_redirects=True)
+        except Exception as e:
+            log.warning("[brassring:%s] search page failed: %s", target.get("id"), e)
+            return None
+        if page.status_code != 200:
+            log.warning("[brassring:%s] search page -> HTTP %s",
+                        target.get("id"), page.status_code)
+            return None
+
+        html = page.text
+        session_value = self._hidden(html, "CookieValue")
+        if not session_value:
+            # Without this the endpoint answers 200 with an empty job list, which would
+            # be recorded as a healthy-but-empty board. Refuse loudly instead.
+            log.warning("[brassring:%s] no #CookieValue on the search page — the job "
+                        "query would return an empty result that looks legitimate",
+                        target.get("id"))
+            return None
+
+        payload_base = {
+            "partnerId": partner_id,
+            "siteId": site_id,
+            "keyword": "",
+            "location": "",
+            "keywordCustomSolrFields": self._hidden(html, "keywordCustomSolrFields"),
+            "locationCustomSolrFields": self._hidden(html, "locationCustomSolrFields"),
+            "linkId": self._hidden(html, "linkId"),
+            "Latitude": 0,
+            "Longitude": 0,
+            "facetfilterfields": {"Facet": []},
+            "powersearchoptions": {"PowerSearchOption": []},
+            "SortType": "LastUpdated",
+            "encryptedSessionValue": session_value,
+        }
+        headers = {
+            "User-Agent": BROWSER_UA,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Referer": home,
+            "Origin": "https://sjobs.brassring.com",
+            "X-Requested-With": "XMLHttpRequest",
+        }
+
+        jobs: list[JobPosting] = []
+        seen = set()
+        for page_no in range(1, self.MAX_PAGES + 1):
+            body = dict(payload_base, pageNumber=page_no)
+            try:
+                r = await self.client.post(self.AJAX, json=body, headers=headers)
+            except Exception as e:
+                log.warning("[brassring:%s] page %s failed: %s",
+                            target.get("id"), page_no, e)
+                break
+            if r.status_code != 200:
+                log.warning("[brassring:%s] page %s -> HTTP %s",
+                            target.get("id"), page_no, r.status_code)
+                break
+            try:
+                data = r.json()
+            except Exception:
+                log.warning("[brassring:%s] page %s was not JSON", target.get("id"), page_no)
+                break
+
+            rows = ((data.get("Jobs") or {}).get("Job")) or []
+            if not rows:
+                if page_no == 1:
+                    # Distinguishes "this tenant has no openings" from "we were refused
+                    # in a way that looks like none" — the same reason JazzHR detects an
+                    # inactive career page explicitly.
+                    log.warning("[brassring:%s] first page returned no jobs "
+                                "(JobsCount=%s)", target.get("id"), data.get("JobsCount"))
+                break
+
+            for row in rows:
+                q = {str(x.get("QuestionName") or "").lower(): x.get("Value")
+                     for x in (row.get("Questions") or [])}
+                req_id = str(q.get("reqid") or "").strip()
+                title = next((str(q[k]).strip() for k in self._TITLE_KEYS
+                              if q.get(k)), "")
+                if not req_id or not title or req_id in seen:
+                    continue
+                seen.add(req_id)
+                loc = next((str(q[k]).strip() for k in self._LOC_KEYS if q.get(k)), "")
+                url = row.get("Link") or (
+                    "https://sjobs.brassring.com/TGnewUI/Search/home/HomeWithPreLoad"
+                    f"?partnerid={partner_id}&siteid={site_id}"
+                    f"&PageType=JobDetails&jobid={req_id}")
+                jobs.append(JobPosting(
+                    target_id=target["id"],
+                    company=target.get("name") or target["id"],
+                    title=title,
+                    url=url,
+                    location=loc,
+                    job_id=req_id,
+                    posted_at=parse_posted_date(q.get("lastupdated"),
+                                                dayfirst=BRASSRING_DAYFIRST),
+                    # formtext5 holds the posting body on the tenants that publish it;
+                    # free description text means the tagger can read sponsorship,
+                    # education and residency signals off the list endpoint alone.
+                    description=str(q.get("formtext5") or "")[:60000],
+                ))
+
+            total = data.get("JobsCount")
+            if isinstance(total, int) and total and len(seen) >= total:
+                break
+            if len(rows) < self.PAGE_SIZE:
+                break
+            await asyncio.sleep(BRASSRING_DELAY)
+
+        return jobs
 
 class DarwinboxScraper:
     """Darwinbox career sites (`<tenant>.darwinbox.in`).
@@ -5493,6 +5977,8 @@ async def scrape_target(
     successfactors_scraper: Optional["SuccessFactorsScraper"] = None,
     darwinbox_scraper: Optional["DarwinboxScraper"] = None,
     icims_scraper: Optional["ICIMSScraper"] = None,
+    taleo_scraper: Optional["TaleoScraper"] = None,
+    brassring_scraper: Optional["BrassRingScraper"] = None,
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
     usajobs_scraper: Optional[UsajobsScraper] = None,
@@ -5544,6 +6030,8 @@ async def scrape_target(
         "successfactors_api": successfactors_scraper,
         "darwinbox_api": darwinbox_scraper,
         "icims_api": icims_scraper,
+        "taleo_api": taleo_scraper,
+        "brassring_api": brassring_scraper,
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
         "usajobs_api": usajobs_scraper,
@@ -5748,6 +6236,11 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             jazzhr = JazzHRScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
+            # Both were named in CLAUDE.md as measured gaps with no reader at all —
+            # BrassRing 2,164 live rows across 3 employers, Taleo the only placement
+            # found for Virtusa.
+            taleo = TaleoScraper(client)
+            brassring = BrassRingScraper(client)
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
             usajobs = UsajobsScraper(client)
@@ -5884,6 +6377,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 speedyapply_scraper=speedyapply, unstop_scraper=unstop, linkedin_jobs_scraper=linkedin_jobs,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
+                                taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr

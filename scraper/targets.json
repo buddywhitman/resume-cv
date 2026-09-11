@@ -6809,7 +6809,7 @@
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different \u00e2\u20ac\u201d verify."
+    "notes": "Selective, values systems depth. Infra/data teams. Greenhouse slug may be different â€” verify."
   },
   {
     "id": "cred-lever",
@@ -12080,15 +12080,13 @@
   },
   {
     "id": "home-depot",
-    "name": "Home Depot",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
+    "name": "The Home Depot",
+    "tier": "tier2",
+    "track": "non_tech",
+    "ats": "brassring",
     "careers_url": "https://www.homedepot.com/careers",
-    "scrape_url": "https://www.homedepot.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://sjobs.brassring.com/TGnewUI/Search/Home/Home?partnerid=25526&siteid=5032",
+    "scrape_method": "brassring_api",
     "market": "us"
   },
   {
@@ -12656,12 +12654,12 @@
     "id": "ieee",
     "name": "IEEE",
     "careers_url": "https://www.ieee.org/about/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://www.ieee.org/about/careers",
+    "scrape_method": "taleo_api",
+    "scrape_url": "https://ieee.taleo.net/careersection/2/jobsearch.ftl",
     "category": "research-govt",
-    "track": [
-      "research-govt"
-    ]
+    "track": "non_tech",
+    "tier": "tier2",
+    "ats": "taleo"
   },
   {
     "id": "iff-iff-careers",
@@ -15363,7 +15361,7 @@
   },
   {
     "id": "loreal",
-    "name": "L'Or\u00e9al",
+    "name": "L'Oréal",
     "tier": 1,
     "track": [
       "business"
@@ -16353,14 +16351,12 @@
   {
     "id": "mercedes-benz-group",
     "name": "Mercedes-Benz Group",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
+    "tier": "tier1",
+    "track": "core",
+    "ats": "taleo",
     "careers_url": "https://www.mercedes-benz-group.com/careers",
-    "scrape_url": "https://www.mercedes-benz-group.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://tas-daimler.taleo.net/careersection/ex/jobsearch.ftl",
+    "scrape_method": "taleo_api",
     "region": "germany_austria"
   },
   {
@@ -17746,7 +17742,7 @@
   },
   {
     "id": "nestle",
-    "name": "Nestl\u00e9",
+    "name": "Nestlé",
     "tier": 1,
     "track": [
       "business"
@@ -25284,14 +25280,12 @@
   {
     "id": "textron",
     "name": "Textron",
-    "tier": 1,
-    "track": [
-      "software"
-    ],
-    "ats": "custom",
+    "tier": "tier2",
+    "track": "core",
+    "ats": "taleo",
     "careers_url": "https://www.textron.com/careers",
-    "scrape_url": "https://www.textron.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://textron.taleo.net/careersection/textron/jobsearch.ftl",
+    "scrape_method": "taleo_api",
     "region": "us_tech_and_defense"
   },
   {
@@ -27575,7 +27569,7 @@
     "scrape_url": "https://api.github.com/repos/vllm-project/vllm/issues?labels=good+first+issue&state=open",
     "scrape_method": "github_api",
     "india_offices": [],
-    "notes": "Not a company \u00e2\u20ac\u201d this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
+    "notes": "Not a company â€” this is OSS contribution tracking. Track new issues to contribute to. Auth: GitHub token. GET returns JSON array."
   },
   {
     "id": "vmock",
@@ -34436,7 +34430,7 @@
   },
   {
     "id": "loral",
-    "name": "L'Or\u00e9al",
+    "name": "L'Oréal",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/loral/postings",
     "careers_url": "https://api.smartrecruiters.com/v1/companies/loral/postings",
@@ -39242,7 +39236,7 @@
   },
   {
     "id": "airr",
-    "name": "\u200bAdvocates for Immigrant Rights and Reconciliation",
+    "name": "​Advocates for Immigrant Rights and Reconciliation",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://airr.applytojob.com/apply/",
     "careers_url": "https://airr.applytojob.com/apply/",
@@ -41234,7 +41228,7 @@
   },
   {
     "id": "andyspipedream",
-    "name": "Andy\u2019s Pipe Dream",
+    "name": "Andy’s Pipe Dream",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://andyspipedream.applytojob.com/apply/",
     "careers_url": "https://andyspipedream.applytojob.com/apply/",
@@ -43622,7 +43616,7 @@
   },
   {
     "id": "auremodernmedicalspa",
-    "name": "AUR\u0100E Modern Medical + Spa",
+    "name": "AURĀE Modern Medical + Spa",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://auremodernmedicalspa.applytojob.com/apply/",
     "careers_url": "https://auremodernmedicalspa.applytojob.com/apply/",
@@ -46670,7 +46664,7 @@
   },
   {
     "id": "bluegrassspecialtyfoodsincdbazaxbys",
-    "name": "Bluegrass Specialty Foods, Inc. dba, Zaxby\u2019s",
+    "name": "Bluegrass Specialty Foods, Inc. dba, Zaxby’s",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://bluegrassspecialtyfoodsincdbazaxbys.applytojob.com/apply/",
     "careers_url": "https://bluegrassspecialtyfoodsincdbazaxbys.applytojob.com/apply/",
@@ -51542,7 +51536,7 @@
   },
   {
     "id": "childrensmuseumofmanhattan",
-    "name": "Children\u2019s Museum of Manhattan",
+    "name": "Children’s Museum of Manhattan",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://childrensmuseumofmanhattan.applytojob.com/apply/",
     "careers_url": "https://childrensmuseumofmanhattan.applytojob.com/apply/",
@@ -57650,7 +57644,7 @@
   },
   {
     "id": "depelchinchildrenscenter",
-    "name": "DePelchin Children\u2019s Center",
+    "name": "DePelchin Children’s Center",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://depelchinchildrenscenter.applytojob.com/apply/",
     "careers_url": "https://depelchinchildrenscenter.applytojob.com/apply/",
@@ -57962,7 +57956,7 @@
   },
   {
     "id": "diclementesiegeldesigninc",
-    "name": "DiClemente Siegel Design\u00a0Inc.",
+    "name": "DiClemente Siegel Design Inc.",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://diclementesiegeldesigninc.applytojob.com/apply/",
     "careers_url": "https://diclementesiegeldesigninc.applytojob.com/apply/",
@@ -59090,7 +59084,7 @@
   },
   {
     "id": "drsamsveterinaryhousecalls",
-    "name": "Dr. Sam\u201ds Veterinary House Calls",
+    "name": "Dr. Sam”s Veterinary House Calls",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://drsamsveterinaryhousecalls.applytojob.com/apply/",
     "careers_url": "https://drsamsveterinaryhousecalls.applytojob.com/apply/",
@@ -60806,7 +60800,7 @@
   },
   {
     "id": "elifin",
-    "name": "ELIFIN\u00ae",
+    "name": "ELIFIN®",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://elifin.applytojob.com/apply/",
     "careers_url": "https://elifin.applytojob.com/apply/",
@@ -68414,7 +68408,7 @@
   },
   {
     "id": "greenrack",
-    "name": "Green Rack\u00a0Solar",
+    "name": "Green Rack Solar",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://greenrack.applytojob.com/apply/",
     "careers_url": "https://greenrack.applytojob.com/apply/",
@@ -70310,7 +70304,7 @@
   },
   {
     "id": "henleypartners",
-    "name": "Henley & Partners - The Firm of Global Citizens\u00ae",
+    "name": "Henley & Partners - The Firm of Global Citizens®",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://henleypartners.applytojob.com/apply/",
     "careers_url": "https://henleypartners.applytojob.com/apply/",
@@ -71906,7 +71900,7 @@
   },
   {
     "id": "hrlacarte",
-    "name": "HR \u00e0 la carte",
+    "name": "HR à la carte",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://hrlacarte.applytojob.com/apply/",
     "careers_url": "https://hrlacarte.applytojob.com/apply/",
@@ -78122,7 +78116,7 @@
   },
   {
     "id": "kneeselectricalservice",
-    "name": "Knee\u2019s Electrical Service",
+    "name": "Knee’s Electrical Service",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://kneeselectricalservice.applytojob.com/apply/",
     "careers_url": "https://kneeselectricalservice.applytojob.com/apply/",
@@ -82766,7 +82760,7 @@
   },
   {
     "id": "manufacturersassociation",
-    "name": "The Manufacturers'\u200b Association",
+    "name": "The Manufacturers'​ Association",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://manufacturersassociation.applytojob.com/apply/",
     "careers_url": "https://manufacturersassociation.applytojob.com/apply/",
@@ -84902,7 +84896,7 @@
   },
   {
     "id": "middlesexsheriffsoffice",
-    "name": "Middlesex Sheriff\u2019s Office",
+    "name": "Middlesex Sheriff’s Office",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://middlesexsheriffsoffice.applytojob.com/apply/",
     "careers_url": "https://middlesexsheriffsoffice.applytojob.com/apply/",
@@ -85994,7 +85988,7 @@
   },
   {
     "id": "modanisa",
-    "name": "Modanisa Elektronik Ma\u011fazac\u0131l\u0131k ve Ticaret A.\u015e.",
+    "name": "Modanisa Elektronik Mağazacılık ve Ticaret A.Ş.",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://modanisa.applytojob.com/apply/",
     "careers_url": "https://modanisa.applytojob.com/apply/",
@@ -88598,7 +88592,7 @@
   },
   {
     "id": "nickscommunity",
-    "name": "Nick\u2019s Community",
+    "name": "Nick’s Community",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://nickscommunity.applytojob.com/apply/",
     "careers_url": "https://nickscommunity.applytojob.com/apply/",
@@ -91778,7 +91772,7 @@
   },
   {
     "id": "pacemate",
-    "name": "PaceMate\u2122",
+    "name": "PaceMate™",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://pacemate.applytojob.com/apply/",
     "careers_url": "https://pacemate.applytojob.com/apply/",
@@ -101618,7 +101612,7 @@
   },
   {
     "id": "sallysapizza",
-    "name": "Sally\u2019s Apizza",
+    "name": "Sally’s Apizza",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://sallysapizza.applytojob.com/apply/",
     "careers_url": "https://sallysapizza.applytojob.com/apply/",
@@ -105038,7 +105032,7 @@
   },
   {
     "id": "solutions3llc",
-    "name": "Solutions\u00b3 LLC",
+    "name": "Solutions³ LLC",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://solutions3llc.applytojob.com/apply/",
     "careers_url": "https://solutions3llc.applytojob.com/apply/",
@@ -107186,7 +107180,7 @@
   },
   {
     "id": "stmarksepiscopalschool",
-    "name": "St. Mark\u2019s Episcopal School",
+    "name": "St. Mark’s Episcopal School",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://stmarksepiscopalschool.applytojob.com/apply/",
     "careers_url": "https://stmarksepiscopalschool.applytojob.com/apply/",
@@ -110426,7 +110420,7 @@
   },
   {
     "id": "theacheroandplumbing",
-    "name": "The AC Hero and Plumbing\u00a0Solutions",
+    "name": "The AC Hero and Plumbing Solutions",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://theacheroandplumbing.applytojob.com/apply/",
     "careers_url": "https://theacheroandplumbing.applytojob.com/apply/",
@@ -110582,7 +110576,7 @@
   },
   {
     "id": "thebottomline",
-    "name": "The Bottom Line\u00ae",
+    "name": "The Bottom Line®",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://thebottomline.applytojob.com/apply/",
     "careers_url": "https://thebottomline.applytojob.com/apply/",
@@ -111698,7 +111692,7 @@
   },
   {
     "id": "thepottershouse",
-    "name": "The Potter\u2019s House",
+    "name": "The Potter’s House",
     "scrape_method": "jazzhr_api",
     "scrape_url": "https://thepottershouse.applytojob.com/apply/",
     "careers_url": "https://thepottershouse.applytojob.com/apply/",

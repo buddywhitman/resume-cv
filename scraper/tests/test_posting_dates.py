@@ -72,7 +72,10 @@ class TestTheRowReflectsIt(unittest.TestCase):
         does arithmetic on the result it must handle None."""
         src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                 "scraper.py"), encoding="utf-8").read()
-        self.assertIn("def parse_posted_date(posted_str: Optional[str]) -> Optional[str]:", src)
+        # `dayfirst` was added when Taleo and BrassRing brought slash dates in; the
+        # invariant being pinned is the RETURN type, not the arity.
+        self.assertIn("-> Optional[str]:", src)
+        self.assertIn("def parse_posted_date(posted_str: Optional[str]", src)
         self.assertNotIn("default_str", src,
                          "the today's-date fallback is back")
 

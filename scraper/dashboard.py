@@ -528,6 +528,27 @@ def init_db_schema():
                     PRIMARY KEY (step, option_key)
                 );
 
+                -- One row per write to user_preferences, holding the whole new value.
+                -- Exists because "did something reset my profile?" was unanswerable: the
+                -- row in Postgres was intact, the access log holds only a URL and a
+                -- status code, and nothing could distinguish "the client displayed
+                -- defaults" from "something wrote defaults and something else restored
+                -- them". A URL is not a diff.
+                --
+                -- Append-only, and the snapshot is jsonb so it survives the next column
+                -- being added to user_preferences without this table needing to know.
+                CREATE TABLE IF NOT EXISTS user_preference_audit (
+                    id BIGSERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    written_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    source TEXT NOT NULL,
+                    client_ip TEXT,
+                    user_agent TEXT,
+                    snapshot JSONB NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_pref_audit_user
+                    ON user_preference_audit (user_id, written_at DESC);
+
                 CREATE TABLE IF NOT EXISTS admin_users (
                     id SERIAL PRIMARY KEY,
                     email TEXT UNIQUE NOT NULL,
@@ -1233,10 +1254,18 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns):
             # Not `visa_supported IS TRUE`: that is stated on under 2% of the index and
             # its absence is not a no. A stated refusal stays absolute; everything else
             # is ranked by likelihood. See inference.py.
+            # `requires_local_residence IS NOT TRUE` is the other half of the refusal
+            # test, and it was missing. A stated refusal was only ever detected as
+            # citizenship or work-authorisation language, so "must be a permanent
+            # resident of the United States", "only candidates residing in Germany" and
+            # "must be based in the New York metro area" all read as "sponsorship not
+            # mentioned" and were served to people who would need a visa. An employer
+            # who says you must ALREADY live there is telling you it is not moving you.
             arms.append(
                 "(LOWER(COALESCE(location_scope,'unspecified')) <> ALL(%s)"
                 " AND LOWER(COALESCE(location_scope,'')) NOT IN ('remote','unspecified')"
                 " AND visa_supported IS NOT FALSE"
+                " AND requires_local_residence IS NOT TRUE"
                 " AND (visa_supported IS TRUE OR COALESCE(visa_likelihood, 0) >= %s))")
             params.extend([auth_scopes, inference.SPONSOR_FEED_THRESHOLD])
         elif route == "borderless":
@@ -1248,12 +1277,55 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns):
             # "remote + employment_type=contract" is NOT sufficient and must not be added:
             # a W2 staffing contract in Ohio is a contract role that still requires US
             # work authorisation, and there are 49,773 contract rows to get wrong.
+            # A residency requirement is absolute here, not merely a signal: this route
+            # is "I stay where I am", and "you must live in X" is the exact negation of
+            # it. A globally-remote posting that also says "must reside in the EU" is
+            # not globally remote.
             arms.append(
                 "(visa_supported IS NOT FALSE"
+                " AND requires_local_residence IS NOT TRUE"
                 " AND (LOWER(COALESCE(location_scope,'')) = 'remote'"
                 "      OR hires_globally IS TRUE))")
 
     return "(" + " OR ".join(arms) + ")", params
+
+
+def record_preference_write(cur, user_id: int, source: str, ip: str = "",
+                            user_agent: str = "") -> None:
+    """Snapshot a user's preferences immediately AFTER they are written, with who wrote
+    them and from where.
+
+    This exists because of a question nobody could answer: an account reported that its
+    profile had been "reset to empty" and the row in Postgres was completely intact —
+    college, CGPA, skills, categories, a July 2027 graduation, all present. Two
+    explanations fitted equally well (the client displayed defaults, or something really
+    did write and something else restored it) and there was NO record able to tell them
+    apart. The access log holds a URL and a status code; it cannot say what a request
+    changed.
+
+    So: one row per write, holding the full new value. That makes "was this profile ever
+    actually emptied, and by what" a query rather than an argument. Deliberately
+    append-only and deliberately cheap — one INSERT ... SELECT against a row already in
+    the buffer cache, on a path that runs a handful of times per user per lifetime.
+
+    Never raises: an audit-trail failure must not fail the write it is auditing. That
+    ordering is the point — the user's save is the thing that matters, this is the note
+    about it. It is written inside the caller's transaction so it commits with the change
+    it describes, and rolls back with it too; a log of a write that did not happen would
+    be worse than no log.
+    """
+    try:
+        cur.execute(
+            """
+            INSERT INTO user_preference_audit (user_id, source, client_ip, user_agent,
+                                               snapshot)
+            SELECT %s, %s, %s, %s, to_jsonb(p) - 'user_id'
+              FROM user_preferences p WHERE p.user_id = %s;
+            """,
+            (user_id, source, (ip or "")[:64], (user_agent or "")[:200], user_id))
+    except Exception as e:
+        log.warning("preference audit write failed for user %s (%s): %s",
+                    user_id, source, e)
 
 
 def role_type_condition(role_types) -> str:
@@ -1517,6 +1589,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       location_scopes: list = None, cities: list = None,
                       categories: list = None, org_types: list = None,
                       work_modes: list = None, employment_kinds: list = None,
+                      exclude_aggregators: bool = False,
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
@@ -1714,6 +1787,14 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("LOWER(COALESCE(work_arrangement,'unspecified')) = ANY(%s)")
         params.append(sorted(set(work_modes)))
 
+    if exclude_aggregators:
+        # `IS NOT TRUE`, not `= FALSE`: the column is NULL on every row ingested before
+        # it existed, and `= FALSE` would discard the entire back catalogue rather than
+        # the ~1.3% this is meant to remove. Absent must never exclude — the same rule
+        # that governs visa_supported and every other tri-state here.
+        conditions.append("is_aggregator IS NOT TRUE")
+    _mark("direct-from-employer only")
+
     if employment_kinds:
         # Expanded through the alias map: tens of thousands of rows predate the current
         # ids and spell it "full-time". A filter that reaches only the new spelling
@@ -1803,7 +1884,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, requires_local_residence, hires_globally
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -1830,7 +1911,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          work_arrangement, visa_supported, relocation_supported,
          category_path, seniority_label, leadership, org_type, is_campus, grad_years,
          visa_likelihood, visa_basis, inferred_signals,
-         salary_min, salary_max, salary_currency, salary_period) = row
+         salary_min, salary_max, salary_currency, salary_period,
+         # Appended to the SELECT rather than inserted mid-list, and unpacked in the
+         # same place: this is positional, so a column added in the middle of one and
+         # the end of the other silently shifts every field after it.
+         requires_local_residence, hires_globally) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -1867,6 +1952,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # scorer discounts the latter so an explicit match always outranks a likely
             # one, rather than the two being indistinguishable in the list.
             "visa_likelihood": visa_likelihood,
+            # "You must already live here" is a refusal for anyone asking for
+            # sponsorship, and the scorer has to see it to rank it as one.
+            "requires_local_residence": requires_local_residence,
             "visa_supported": visa_supported,
             "inferred_signals": list(inferred_signals or []),
         }
@@ -2373,10 +2461,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
         auth_header = self.headers.get("Authorization", "")
         token = auth_header[7:] if auth_header.startswith("Bearer ") else None
         verified = verify_clerk_session_token(token) if token else None
+        self.identity_downgraded = False
         if verified and verified.get("sub"):
             return verified["sub"]
         if not claimed_id or claimed_id == "dev_admin" or ENABLE_DEV_BYPASS:
             return claimed_id or "dev_admin"
+        # Refusing the claim is correct — an unverified assertion of someone's identity
+        # is how one user could once read another's profile. But falling silently to the
+        # anonymous identity is NOT: `dev_admin` has no user row, so /api/user/profile
+        # then answers 200 with its own hardcoded defaults (Student, exp 0-3, every
+        # array empty) and the client cannot tell that apart from a real saved profile.
+        #
+        # Reported as "suspending the account reset all my fields to empty, defaulting
+        # yoe to 0-3 and level to working" — and the database row was completely intact
+        # the whole time, with the college, CGPA, skills, categories and a July 2027
+        # graduation still in it. A defaulted profile rendered as a real one, which is
+        # the same class of error as a refusal rendering as an absence.
+        #
+        # Two things follow, and both matter: the flag, so the response can say the
+        # identity was not established, and the log line, so this is diagnosable at all.
+        # There was no record of it anywhere when it happened.
+        self.identity_downgraded = True
+        log.warning(
+            "identity downgraded to anonymous: claimed=%s token=%s path=%s ip=%s — "
+            "the caller will receive DEFAULT preferences, not their own",
+            claimed_id[:24], "absent" if not token else "unverifiable",
+            self.path.split("?")[0], self.get_client_ip())
         return "dev_admin"
 
     def plan_tier_for(self, claimed_id: str) -> str:
@@ -2808,6 +2918,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "friends_joined": 0,
                     "onboarding_completed": False,
                     "platform_role": "member",
+                    # True when the caller claimed a specific identity and we could not
+                    # verify it, so everything below this line is a DEFAULT rather than
+                    # their saved answer. Without this the client had no way to tell the
+                    # two apart, and rendered the defaults as though the profile had
+                    # been wiped. See resolve_clerk_id.
+                    "identity_unverified": bool(getattr(self, "identity_downgraded", False)),
                     "preferences": {
                         "status": "Student", "college": "", "branch": "", "cgpa": 7.5,
                         "exp": [0, 3], "skills": [], "fields": [], "cities": [],
@@ -3041,6 +3157,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             sel_org_types = _csv(query.get("org_types", []))
             sel_work_modes = _csv(query.get("work_modes", []))
             sel_employment = _csv(query.get("employment_types", []))
+            # "Direct from the employer only". Opt-in, never a default: an aggregator
+            # row is a lower-quality result, not an invalid one, and 5,055 active rows
+            # across ~2,700 employers sit behind this — most of them NOT duplicated by
+            # a direct listing, so defaulting it on would quietly cost real coverage.
+            exclude_aggregators = (
+                (query.get("direct_only", ["0"])[0] or "0").lower()
+                in ("1", "true", "yes"))
             # Eligibility routes — "how could I take this job", OR-ed. See
             # eligibility_route_sql for the model and why this is a separate axis from
             # work_arrangement. `?auth=` is the retired three-state form, still honoured
@@ -3109,7 +3232,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -3123,6 +3246,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 categories=sel_categories, org_types=sel_org_types,
                                 work_modes=sel_work_modes,
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
+                                exclude_aggregators=exclude_aggregators,
                                 routes=sel_routes,
                             )
                             if cache_key:
@@ -4002,18 +4126,37 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def _do_POST(self):
         client_ip = self.get_client_ip()
-        if is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
+        parsed_path = urllib.parse.urlparse(self.path)
+        path = parsed_path.path
+
+        # Every webhook we receive is signed, arrives from the vendor's own
+        # infrastructure rather than from a user, and is retried on any non-2xx. None of
+        # our abuse controls can say anything useful about such a request, and all of
+        # them can do harm:
+        #
+        #   * the flat 15/min sensitive limiter is per-IP, and a vendor posts every
+        #     event in a burst from a small pool of addresses — a busy minute would 429
+        #     real payment events;
+        #   * risk_gate scores browser signals (a device fingerprint, UI events) that a
+        #     server-to-server POST has none of, and additionally penalises datacentre
+        #     IPs, which is the only kind a webhook ever comes from.
+        #
+        # The signature is the authentication here, and it is checked in the handler. A
+        # dropped upgrade means a customer paid and got nothing, so this is the one path
+        # where a false positive is worse than a false negative.
+        #
+        # Clerk's was already exempt from the risk gate; Dodo's was not, and was subject
+        # to the rate limiter too.
+        is_signed_webhook = path in ("/api/webhooks/clerk", "/api/webhooks/dodo",
+                                     "/webhook/dodo")
+
+        if not is_signed_webhook and is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
             self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
             return
 
-        parsed_path = urllib.parse.urlparse(self.path)
-        path = parsed_path.path
         body = self.parse_body_json()
 
-        # Clerk's webhook is signed and comes from Clerk's own IPs, not the user's — it
-        # must not be scored against the caller's risk profile or it would be throttled
-        # on someone else's behaviour.
-        if path != "/api/webhooks/clerk" and not self.risk_gate(path):
+        if not is_signed_webhook and not self.risk_gate(path):
             return
 
         # 0. Admin sign-in. A form POST, not JSON — it is submitted by a plain <form> so
@@ -4198,6 +4341,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              location_countries, employment_types, leadership_track,
                              eligibility_routes)
                         )
+                        record_preference_write(cur, user_id, "onboarding",
+                                                self.get_client_ip(),
+                                                self.headers.get("User-Agent", ""))
                         conn.commit()
                     db_pool.putconn(conn)
                 self.send_json({"success": True, "message": "Onboarding completed successfully"})
@@ -4835,9 +4981,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # The only thing that may change a plan. A client claiming it paid is not payment,
         # which is why nothing else in this file writes plan_tier.
-        elif path == "/api/webhooks/dodo":
+        # `/webhook/dodo` is the URL actually registered in the Dodo dashboard; the
+        # `/api/...` form is what this file originally shipped. Both are served rather
+        # than picking one, because the endpoint URL lives in a third-party console
+        # nobody here can see from the code, and a webhook that 404s fails the way this
+        # one would hurt most: silently, on the request that says a customer has paid.
+        elif path in ("/api/webhooks/dodo", "/webhook/dodo"):
             evt = verify_dodo_webhook(getattr(self, "_raw_body", b""), self.headers)
             if evt is None:
+                # Logged, because a signature mismatch is indistinguishable from an
+                # attack and from a mis-copied signing secret, and the second is far
+                # more likely — it took a 400 with no explanation to notice last time.
+                log.warning("Dodo webhook rejected: signature did not verify "
+                            "(DODO_WEBHOOK_KEY set: %s)", bool(dodo_payments.WEBHOOK_KEY))
                 self.send_json({"error": "Verification failed"}, 400)
                 return
             change = dodo_payments.plan_change_from_event(evt)

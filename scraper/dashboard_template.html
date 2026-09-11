@@ -4252,6 +4252,32 @@ function loadCompany(name){
 // works. The reason is shown verbatim — an admin is required to state one (see
 // security_engine.admin_manage_user), precisely so this screen never has to say
 // "violation of our terms" and leave the person guessing.
+// The session could not be verified. Ask for a fresh sign-in rather than showing a
+// defaulted profile, because those two states look identical to the user and only one
+// of them is recoverable by waiting.
+window.signalSessionExpired = function(){
+  ["view-landing", "view-app", "view-org", "view-suspended"].forEach(function(id){
+    var el = $(id); if (el) el.style.display = "none";
+  });
+  var ob = $("obWrap"); if (ob) ob.classList.remove("on");
+  $("view-suspended").style.display = "block";
+  $("suspBadge").textContent = "Session expired";
+  $("suspTitle").textContent = "Please sign in again";
+  $("suspReason").textContent =
+    "We could not confirm your sign-in, so we have not loaded your profile. " +
+    "Nothing has been changed or lost — your saved preferences are still on your account.";
+  $("suspUntil").textContent = "";
+  $("suspAppealBox").style.display = "none";
+  $("suspAppealSent").style.display = "none";
+  $("suspWho").textContent = "an unverified session";
+  $("suspSignOut").textContent = "Sign in again";
+  $("suspSignOut").onclick = function(e){
+    e.preventDefault();
+    try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return; } } catch (er) {}
+    window.location.href = "/";
+  };
+};
+
 window.showSuspended = function(susp, email){
   susp = susp || {};
   ["view-landing", "view-app", "view-org"].forEach(function(id){
@@ -5155,6 +5181,21 @@ window.addEventListener('load', async function(){
         authFetch("/api/user/profile?clerk_id=" + clerkId)
           .then(function(r){ return r.json(); })
           .then(function(prof){
+            // The server could not verify who we are, so `prof` is a set of DEFAULTS,
+            // not this person's saved answers. Writing them into state.profile is what
+            // made a fully-populated account read as "wiped, working, 0-3 years" while
+            // its database row still held the college, CGPA, skills and a July 2027
+            // graduation date. Treated as the failure it is, not as data.
+            //
+            // Critically it must NOT fall through to the wizard either: completing it
+            // would then WRITE those defaults over the real profile, turning a display
+            // bug into permanent data loss.
+            if (prof.identity_unverified) {
+              console.warn("profile: identity could not be verified — showing nothing " +
+                           "rather than defaults");
+              signalSessionExpired();
+              return;
+            }
             state.paid = !!prof.is_pro;
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
             // Ties every later event to this account, so funnels can follow one person
