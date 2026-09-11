@@ -721,6 +721,19 @@ body.detail-open{overflow:hidden}
   white-space:nowrap}
 @media (max-width:760px){ .btn.sm.nav-enterprise{display:none} }
 
+/* Language controls. The suggestion bar is fixed to the bottom rather than the top so
+   it never covers the wordmark or the sign-in button — the two things a first-time
+   visitor is looking for at the moment it appears. */
+.lang-pick{height:var(--ctl-h);border:var(--bd);border-radius:9px;background:var(--surface);
+  color:var(--text);font:inherit;font-size:12.5px;padding:0 8px;max-width:150px}
+.lang-pick:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.lang-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:80;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  background:var(--surface);border:var(--bd);border-radius:12px;box-shadow:var(--sh-lg);
+  padding:12px 16px;width:min(calc(100% - 24px),560px)}
+.lang-bar-msg{font-size:13.5px;font-weight:600;flex:1 1 200px}
+@media (max-width:560px){ .lang-pick{max-width:110px} }
+
 /* Progressive feed loading. The controls are real buttons rather than a bare scroll
    sentinel: an infinite list that only responds to a scroll gesture is unreachable by
    keyboard and traps everything below the feed. */
@@ -785,13 +798,18 @@ body.detail-open{overflow:hidden}
              Hidden below 760px: on a phone the pair widens the sticky header enough to
              push the wordmark off, which is the exact regression the note below records,
              and the footer link is still there. -->
-        <a href="#enterprise" class="btn sm nav-enterprise">For enterprise</a>
+        <a href="#enterprise" class="btn sm nav-enterprise" data-i18n="for_enterprise">For enterprise</a>
+        <!-- A real <select>, not a custom dropdown: it is keyboard- and
+             screen-reader-operable for free, and it is the control people
+             already know how to find. -->
+        <label class="sr-only" for="langPick">Language</label>
+        <select id="langPick" class="lang-pick" aria-label="Language"></select>
         <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
              modal and only differed in which tab it opened — and on a phone the pair
              widened the sticky header enough to push the wordmark off. Clerk's combined
              flow already routes an unrecognised email to sign-up, so a single entry point
              loses nothing and one fewer decision is one fewer place to bounce. -->
-        <button onclick="openClerkAuth('sign-in')" class="btn primary">Sign in ↗</button>
+        <button onclick="openClerkAuth('sign-in')" class="btn primary" data-i18n="sign_in">Sign in ↗</button>
       </nav>
     </div>
   </header>
@@ -1184,10 +1202,10 @@ body.detail-open{overflow:hidden}
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
       <nav class="tabs" id="tabs">
-        <button class="tab" data-go="feed" aria-current="true">Feed</button>
+        <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="refer" aria-current="false">Referrals</button>
-        <button class="tab" data-go="feedback" aria-current="false">Feedback</button>
+        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
+        <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
         <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
              idea sitting side by side in the same header, and on a phone they were two of
              the six things competing for the row. The avatar IS the profile button now —
@@ -1196,7 +1214,7 @@ body.detail-open{overflow:hidden}
         <!-- Account controls live inside #tabs (not after .searchwrap) so the hamburger's
              open/close toggle on #tabs collapses them together with nav on narrow
              viewports instead of leaving them stranded in the header row. -->
-        <button class="tab" id="refreshBtn" title="Check for new roles">Refresh</button>
+        <button class="tab" id="refreshBtn" title="Check for new roles" data-i18n="refresh">Refresh</button>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
@@ -1207,7 +1225,10 @@ body.detail-open{overflow:hidden}
         <div id="clerk-user-button" style="display:none"></div>
       </nav>
       <div class="searchwrap">
-        <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs">
+        <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
+               data-i18n-ph="search_ph" data-i18n-aria="search_label">
+        <label class="sr-only" for="langPickApp">Language</label>
+        <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
@@ -1947,6 +1968,616 @@ async function authFetch(url, opts){
   return fetch(url, opts);
 }
 function esc(t){ return String(t||'').replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+/* ── Localisation ──────────────────────────────────────────────────────────────
+   No machine translation, no model, no third-party service: a static dictionary
+   shipped with the page. Every string below was written as a string, which is the only
+   way the wording can be reviewed, corrected and version-controlled like the rest of
+   the product. A translation produced at request time is a translation nobody has read.
+
+   WHAT IS TRANSLATED, and what is not — stated plainly because the gap is visible to
+   users. This covers the app-shell chrome: navigation, filters, feed controls, the
+   states a returning user reads every day. Job postings themselves stay in the language
+   the employer wrote them in — translating an employer's own words would change what
+   the posting says, and people apply against those words. The marketing landing copy is
+   not translated yet either.
+
+   HOW THE LANGUAGE IS CHOSEN, and why it is only ever a suggestion.
+
+   Geolocation by IP is the obvious signal and the weakest one: a $3 VPN defeats it, and
+   the platform already refuses to trust IP alone for the price band for exactly that
+   reason. Worse, IP answers the wrong question — where the request came from, not what
+   the reader reads. Someone in Frankfurt on holiday does not want a German interface.
+
+   So this agrees the way stable_device_id does: several independent signals, and at
+   least TWO must concur before anything is suggested.
+
+     1. navigator.languages  — what the reader set their own browser to. The strongest
+                               signal by a distance, because it is a stated preference
+                               rather than an inference, and it is not spoofed by a VPN.
+     2. the IANA timezone    — set by the operating system from where the device lives,
+                               and unchanged by a VPN, which rewrites routing and not
+                               the clock.
+     3. CF-IPCountry         — the network's opinion, added by our own edge so a client
+                               cannot set it. Weakest, and never sufficient alone.
+
+   And it is a SUGGESTION. The bar offers the switch and can be declined; the answer is
+   remembered either way so nobody is asked twice. English stays the default for
+   everyone, including for countries whose primary language is English, where there is
+   nothing to suggest.
+*/
+
+// Countries whose primary language is not English, mapped to the language we would
+// offer. Deliberately not "every country that speaks X" — the question is what a
+// first-time visitor from there most likely reads.
+var COUNTRY_LANG = {
+  fr: "fr", be: "fr", lu: "fr", mc: "fr", sn: "fr", ci: "fr",
+  de: "de", at: "de", ch: "de", li: "de",
+  es: "es", mx: "es", ar: "es", co: "es", cl: "es", pe: "es", ve: "es",
+  ec: "es", gt: "es", cu: "es", bo: "es", do: "es", hn: "es", py: "es",
+  sv: "es", ni: "es", cr: "es", pa: "es", uy: "es",
+  br: "pt", pt: "pt", ao: "pt", mz: "pt",
+  it: "it", sm: "it", va: "it",
+  nl: "nl", // Belgium resolves to fr above; Dutch speakers switch with the toggle.
+  jp: "ja", kr: "ko", cn: "zh", tw: "zh", hk: "zh", mo: "zh",
+  ru: "ru", by: "ru", kz: "ru", kg: "ru",
+  sa: "ar", ae: "ar", eg: "ar", qa: "ar", kw: "ar", bh: "ar", om: "ar",
+  jo: "ar", lb: "ar", iq: "ar", ma: "ar", dz: "ar", tn: "ar", ly: "ar",
+  id: "id", vn: "vi", th: "th", tr: "tr", pl: "pl",
+  se: "sv", no: "nb", dk: "da", fi: "fi", cz: "cs", gr: "el", ua: "uk",
+  ro: "ro", hu: "hu", il: "he", ir: "fa"
+};
+
+// Timezone -> country, for the zones that identify one unambiguously. Only the entries
+// that actually disambiguate are listed: a zone shared across countries with different
+// languages tells us nothing and is better absent than guessed.
+var TZ_COUNTRY = {
+  "Europe/Paris": "fr", "Europe/Berlin": "de", "Europe/Vienna": "at",
+  "Europe/Zurich": "ch", "Europe/Madrid": "es", "Europe/Lisbon": "pt",
+  "Europe/Rome": "it", "Europe/Amsterdam": "nl", "Europe/Brussels": "be",
+  "Europe/Warsaw": "pl", "Europe/Prague": "cz", "Europe/Athens": "gr",
+  "Europe/Stockholm": "se", "Europe/Oslo": "no", "Europe/Copenhagen": "dk",
+  "Europe/Helsinki": "fi", "Europe/Moscow": "ru", "Europe/Kyiv": "ua",
+  "Europe/Kiev": "ua", "Europe/Bucharest": "ro", "Europe/Budapest": "hu",
+  "Europe/Istanbul": "tr",
+  "Asia/Tokyo": "jp", "Asia/Seoul": "kr", "Asia/Shanghai": "cn",
+  "Asia/Chongqing": "cn", "Asia/Taipei": "tw", "Asia/Hong_Kong": "hk",
+  "Asia/Jakarta": "id", "Asia/Makassar": "id", "Asia/Ho_Chi_Minh": "vn",
+  "Asia/Saigon": "vn", "Asia/Bangkok": "th", "Asia/Jerusalem": "il",
+  "Asia/Tehran": "ir", "Asia/Riyadh": "sa", "Asia/Dubai": "ae",
+  "Asia/Qatar": "qa", "Asia/Kuwait": "kw", "Africa/Cairo": "eg",
+  "Africa/Casablanca": "ma", "Africa/Algiers": "dz", "Africa/Tunis": "tn",
+  "America/Sao_Paulo": "br", "America/Bahia": "br", "America/Fortaleza": "br",
+  "America/Mexico_City": "mx", "America/Bogota": "co", "America/Lima": "pe",
+  "America/Santiago": "cl", "America/Argentina/Buenos_Aires": "ar",
+  "America/Caracas": "ve", "America/Montevideo": "uy", "America/Guatemala": "gt"
+};
+
+// Right-to-left scripts. The document direction has to flip, not just the strings —
+// left-aligned Arabic reads as broken to anyone who reads Arabic.
+var RTL_LANGS = ["ar", "he", "fa", "ur"];
+
+// Languages with a dictionary below. A language detected but not present here is simply
+// never suggested — offering a switch that lands on English would be worse than not
+// offering one.
+var I18N = {
+  en: { _name: "English" },
+  fr: {
+    _name: "Français",
+    feed: "Flux", saved: "Enregistrés", referrals: "Parrainage",
+    feedback: "Retours", profile: "Profil", refresh: "Actualiser",
+    search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
+    filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
+    show_more: "Afficher plus", showing_x_of_y: "Affichage de {a} sur {b}",
+    nothing_matches: "Aucun résultat pour l’instant.",
+    loosen_filter: "Nous vérifions les sources en continu. Assouplissez un filtre et réessayez.",
+    jobs: "offres", job: "offre", details: "Détails", apply: "Postuler",
+    sort_fresh: "Plus récentes", sort_match: "Meilleure correspondance",
+    routes_head: "Comment vous pourriez accepter le poste",
+    route_authorized: "Là où je peux déjà travailler",
+    route_sponsored: "À l’étranger, s’ils parrainent un visa",
+    route_borderless: "À distance pour une entreprise étrangère — sans visa",
+    type_of_role: "Type de poste", how_you_work: "Mode de travail",
+    company: "Entreprise", city: "Ville", country: "Pays", field: "Domaine",
+    posted_within: "Publié depuis", any_time: "N’importe quand",
+    direct_only: "Directement auprès de l’employeur",
+    sign_in: "Se connecter", sign_out: "Se déconnecter",
+    for_enterprise: "Pour les entreprises",
+    lang_prompt: "Afficher ce site en français ?",
+    lang_yes: "Oui, changer", lang_no: "Non, garder l’anglais"
+  },
+  de: {
+    _name: "Deutsch",
+    feed: "Feed", saved: "Gespeichert", referrals: "Empfehlungen",
+    feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
+    search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
+    filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
+    show_more: "Mehr anzeigen", showing_x_of_y: "{a} von {b} werden angezeigt",
+    nothing_matches: "Dazu passt noch nichts.",
+    loosen_filter: "Wir prüfen die Quellen laufend. Lockern Sie einen Filter und versuchen Sie es erneut.",
+    jobs: "Stellen", job: "Stelle", details: "Details", apply: "Bewerben",
+    sort_fresh: "Neueste", sort_match: "Beste Übereinstimmung",
+    routes_head: "Wie Sie die Stelle annehmen könnten",
+    route_authorized: "Wo ich bereits arbeiten darf",
+    route_sponsored: "Im Ausland, mit Visum-Sponsoring",
+    route_borderless: "Remote für ein ausländisches Unternehmen — ohne Visum",
+    type_of_role: "Art der Stelle", how_you_work: "Arbeitsform",
+    company: "Unternehmen", city: "Stadt", country: "Land", field: "Bereich",
+    posted_within: "Veröffentlicht innerhalb", any_time: "Jederzeit",
+    direct_only: "Direkt vom Arbeitgeber",
+    sign_in: "Anmelden", sign_out: "Abmelden",
+    for_enterprise: "Für Unternehmen",
+    lang_prompt: "Diese Seite auf Deutsch anzeigen?",
+    lang_yes: "Ja, wechseln", lang_no: "Nein, bei Englisch bleiben"
+  },
+  es: {
+    _name: "Español",
+    feed: "Ofertas", saved: "Guardados", referrals: "Referidos",
+    feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
+    search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
+    filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
+    show_more: "Mostrar más", showing_x_of_y: "Mostrando {a} de {b}",
+    nothing_matches: "Todavía no hay coincidencias.",
+    loosen_filter: "Revisamos las fuentes continuamente. Relaja un filtro e inténtalo de nuevo.",
+    jobs: "empleos", job: "empleo", details: "Detalles", apply: "Postular",
+    sort_fresh: "Más recientes", sort_match: "Mejor coincidencia",
+    routes_head: "Cómo podrías aceptar el puesto",
+    route_authorized: "Donde ya puedo trabajar",
+    route_sponsored: "En el extranjero, si patrocinan la visa",
+    route_borderless: "En remoto para una empresa extranjera — sin visa",
+    type_of_role: "Tipo de puesto", how_you_work: "Modalidad de trabajo",
+    company: "Empresa", city: "Ciudad", country: "País", field: "Área",
+    posted_within: "Publicado en los últimos", any_time: "Cualquier fecha",
+    direct_only: "Directo del empleador",
+    sign_in: "Iniciar sesión", sign_out: "Cerrar sesión",
+    for_enterprise: "Para empresas",
+    lang_prompt: "¿Mostrar este sitio en español?",
+    lang_yes: "Sí, cambiar", lang_no: "No, seguir en inglés"
+  },
+  pt: {
+    _name: "Português",
+    feed: "Vagas", saved: "Salvos", referrals: "Indicações",
+    feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
+    search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
+    filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
+    show_more: "Mostrar mais", showing_x_of_y: "Mostrando {a} de {b}",
+    nothing_matches: "Nada corresponde ainda.",
+    loosen_filter: "Verificamos as fontes continuamente. Afrouxe um filtro e tente novamente.",
+    jobs: "vagas", job: "vaga", details: "Detalhes", apply: "Candidatar-se",
+    sort_fresh: "Mais recentes", sort_match: "Melhor correspondência",
+    routes_head: "Como você poderia aceitar a vaga",
+    route_authorized: "Onde já posso trabalhar",
+    route_sponsored: "No exterior, se patrocinarem o visto",
+    route_borderless: "Remoto para uma empresa estrangeira — sem visto",
+    type_of_role: "Tipo de vaga", how_you_work: "Forma de trabalho",
+    company: "Empresa", city: "Cidade", country: "País", field: "Área",
+    posted_within: "Publicado nos últimos", any_time: "Qualquer data",
+    direct_only: "Direto do empregador",
+    sign_in: "Entrar", sign_out: "Sair",
+    for_enterprise: "Para empresas",
+    lang_prompt: "Exibir este site em português?",
+    lang_yes: "Sim, mudar", lang_no: "Não, manter em inglês"
+  },
+  it: {
+    _name: "Italiano",
+    feed: "Offerte", saved: "Salvati", referrals: "Referral",
+    feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
+    search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
+    filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
+    show_more: "Mostra altri", showing_x_of_y: "Visualizzati {a} di {b}",
+    nothing_matches: "Nessun risultato al momento.",
+    loosen_filter: "Controlliamo le fonti di continuo. Allarga un filtro e riprova.",
+    jobs: "offerte", job: "offerta", details: "Dettagli", apply: "Candidati",
+    sort_fresh: "Più recenti", sort_match: "Corrispondenza migliore",
+    routes_head: "Come potresti accettare il lavoro",
+    route_authorized: "Dove posso già lavorare",
+    route_sponsored: "All’estero, se sponsorizzano il visto",
+    route_borderless: "Da remoto per un’azienda estera — senza visto",
+    type_of_role: "Tipo di ruolo", how_you_work: "Modalità di lavoro",
+    company: "Azienda", city: "Città", country: "Paese", field: "Settore",
+    posted_within: "Pubblicato negli ultimi", any_time: "Qualsiasi data",
+    direct_only: "Direttamente dal datore di lavoro",
+    sign_in: "Accedi", sign_out: "Esci",
+    for_enterprise: "Per le aziende",
+    lang_prompt: "Mostrare questo sito in italiano?",
+    lang_yes: "Sì, cambia", lang_no: "No, resta in inglese"
+  },
+  nl: {
+    _name: "Nederlands",
+    feed: "Vacatures", saved: "Opgeslagen", referrals: "Referrals",
+    feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
+    search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
+    filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
+    show_more: "Meer tonen", showing_x_of_y: "{a} van {b} getoond",
+    nothing_matches: "Nog geen resultaten.",
+    loosen_filter: "We controleren de bronnen doorlopend. Versoepel een filter en probeer opnieuw.",
+    jobs: "vacatures", job: "vacature", details: "Details", apply: "Solliciteren",
+    sort_fresh: "Nieuwste", sort_match: "Beste match",
+    routes_head: "Hoe je de baan zou kunnen aannemen",
+    route_authorized: "Waar ik al mag werken",
+    route_sponsored: "In het buitenland, als zij een visum sponsoren",
+    route_borderless: "Op afstand voor een buitenlands bedrijf — zonder visum",
+    type_of_role: "Soort functie", how_you_work: "Manier van werken",
+    company: "Bedrijf", city: "Stad", country: "Land", field: "Vakgebied",
+    posted_within: "Geplaatst binnen", any_time: "Elk moment",
+    direct_only: "Rechtstreeks van de werkgever",
+    sign_in: "Inloggen", sign_out: "Uitloggen",
+    for_enterprise: "Voor bedrijven",
+    lang_prompt: "Deze site in het Nederlands tonen?",
+    lang_yes: "Ja, wisselen", lang_no: "Nee, Engels houden"
+  },
+  ja: {
+    _name: "日本語",
+    feed: "求人", saved: "保存済み", referrals: "リファラル",
+    feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
+    search_ph: "職種・企業・都市", search_label: "求人を検索",
+    filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
+    show_more: "もっと見る", showing_x_of_y: "{b} 件中 {a} 件を表示",
+    nothing_matches: "該当する求人はまだありません。",
+    loosen_filter: "求人情報は随時確認しています。条件を緩めてお試しください。",
+    jobs: "件の求人", job: "件の求人", details: "詳細", apply: "応募する",
+    sort_fresh: "新着順", sort_match: "マッチ度順",
+    routes_head: "働き方の選択肢",
+    route_authorized: "すでに就労可能な国・地域",
+    route_sponsored: "海外（ビザサポートあり）",
+    route_borderless: "海外企業へのリモート勤務 — ビザ不要",
+    type_of_role: "雇用形態", how_you_work: "勤務形態",
+    company: "企業", city: "都市", country: "国", field: "分野",
+    posted_within: "掲載期間", any_time: "指定なし",
+    direct_only: "企業の公式採用ページのみ",
+    sign_in: "ログイン", sign_out: "ログアウト",
+    for_enterprise: "法人のお客様",
+    lang_prompt: "このサイトを日本語で表示しますか？",
+    lang_yes: "はい", lang_no: "いいえ、英語のまま"
+  },
+  zh: {
+    _name: "中文",
+    feed: "职位", saved: "已保存", referrals: "内推",
+    feedback: "反馈", profile: "个人资料", refresh: "刷新",
+    search_ph: "职位、公司或城市", search_label: "搜索职位",
+    filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
+    show_more: "显示更多", showing_x_of_y: "显示 {b} 个中的 {a} 个",
+    nothing_matches: "暂无匹配的职位。",
+    loosen_filter: "我们持续检查各来源。请放宽筛选条件后重试。",
+    jobs: "个职位", job: "个职位", details: "详情", apply: "申请",
+    sort_fresh: "最新", sort_match: "最匹配",
+    routes_head: "你可以怎样接受这份工作",
+    route_authorized: "我已有工作许可的地区",
+    route_sponsored: "海外，且提供签证担保",
+    route_borderless: "为海外公司远程工作 — 无需签证",
+    type_of_role: "职位类型", how_you_work: "工作方式",
+    company: "公司", city: "城市", country: "国家", field: "领域",
+    posted_within: "发布时间", any_time: "不限",
+    direct_only: "仅雇主官方渠道",
+    sign_in: "登录", sign_out: "退出登录",
+    for_enterprise: "企业服务",
+    lang_prompt: "是否以中文显示本网站？",
+    lang_yes: "是，切换", lang_no: "否，保持英文"
+  },
+  ko: {
+    _name: "한국어",
+    feed: "채용", saved: "저장됨", referrals: "리퍼럴",
+    feedback: "피드백", profile: "프로필", refresh: "새로고침",
+    search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
+    filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
+    show_more: "더 보기", showing_x_of_y: "{b}개 중 {a}개 표시",
+    nothing_matches: "아직 일치하는 채용이 없습니다.",
+    loosen_filter: "채용 정보를 계속 확인하고 있습니다. 필터를 완화한 뒤 다시 시도해 보세요.",
+    jobs: "개 채용", job: "개 채용", details: "상세", apply: "지원하기",
+    sort_fresh: "최신순", sort_match: "적합도순",
+    routes_head: "이 일자리를 어떻게 받아들일 수 있는지",
+    route_authorized: "이미 취업이 가능한 국가",
+    route_sponsored: "해외 — 비자 스폰서 제공 시",
+    route_borderless: "해외 기업 원격 근무 — 비자 불필요",
+    type_of_role: "채용 형태", how_you_work: "근무 형태",
+    company: "회사", city: "도시", country: "국가", field: "분야",
+    posted_within: "게시 기간", any_time: "전체 기간",
+    direct_only: "기업 공식 채용만",
+    sign_in: "로그인", sign_out: "로그아웃",
+    for_enterprise: "기업 고객",
+    lang_prompt: "이 사이트를 한국어로 표시할까요?",
+    lang_yes: "예, 변경", lang_no: "아니요, 영어 유지"
+  },
+  ru: {
+    _name: "Русский",
+    feed: "Вакансии", saved: "Сохранённые", referrals: "Рефералы",
+    feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
+    search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
+    filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
+    show_more: "Показать ещё", showing_x_of_y: "Показано {a} из {b}",
+    nothing_matches: "Пока ничего не найдено.",
+    loosen_filter: "Мы постоянно проверяем источники. Ослабьте фильтр и попробуйте снова.",
+    jobs: "вакансий", job: "вакансия", details: "Подробнее", apply: "Откликнуться",
+    sort_fresh: "Сначала новые", sort_match: "По соответствию",
+    routes_head: "Как вы могли бы получить эту работу",
+    route_authorized: "Там, где я уже могу работать",
+    route_sponsored: "За рубежом, если оформляют визу",
+    route_borderless: "Удалённо на зарубежную компанию — без визы",
+    type_of_role: "Тип вакансии", how_you_work: "Формат работы",
+    company: "Компания", city: "Город", country: "Страна", field: "Сфера",
+    posted_within: "Опубликовано за", any_time: "За всё время",
+    direct_only: "Только напрямую от работодателя",
+    sign_in: "Войти", sign_out: "Выйти",
+    for_enterprise: "Для компаний",
+    lang_prompt: "Показать сайт на русском?",
+    lang_yes: "Да, переключить", lang_no: "Нет, оставить английский"
+  },
+  ar: {
+    _name: "العربية",
+    feed: "الوظائف", saved: "المحفوظة", referrals: "الإحالات",
+    feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
+    search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
+    filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
+    show_more: "عرض المزيد", showing_x_of_y: "عرض {a} من {b}",
+    nothing_matches: "لا توجد نتائج مطابقة بعد.",
+    loosen_filter: "نتحقق من المصادر باستمرار. خفّف أحد عوامل التصفية وحاول مرة أخرى.",
+    jobs: "وظيفة", job: "وظيفة", details: "التفاصيل", apply: "التقديم",
+    sort_fresh: "الأحدث", sort_match: "الأنسب",
+    routes_head: "كيف يمكنك قبول هذه الوظيفة",
+    route_authorized: "حيث يمكنني العمل بالفعل",
+    route_sponsored: "في الخارج، إذا كفلوا التأشيرة",
+    route_borderless: "عن بُعد لشركة أجنبية — بدون تأشيرة",
+    type_of_role: "نوع الوظيفة", how_you_work: "طريقة العمل",
+    company: "الشركة", city: "المدينة", country: "الدولة", field: "المجال",
+    posted_within: "نُشرت خلال", any_time: "أي وقت",
+    direct_only: "من صاحب العمل مباشرة",
+    sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج",
+    for_enterprise: "للشركات",
+    lang_prompt: "هل تريد عرض هذا الموقع بالعربية؟",
+    lang_yes: "نعم، غيّر اللغة", lang_no: "لا، أبقِ الإنجليزية"
+  },
+  id: {
+    _name: "Bahasa Indonesia",
+    feed: "Lowongan", saved: "Tersimpan", referrals: "Referal",
+    feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
+    search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
+    filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
+    show_more: "Tampilkan lagi", showing_x_of_y: "Menampilkan {a} dari {b}",
+    nothing_matches: "Belum ada yang cocok.",
+    loosen_filter: "Kami memeriksa sumber secara berkala. Longgarkan filter lalu coba lagi.",
+    jobs: "lowongan", job: "lowongan", details: "Detail", apply: "Lamar",
+    sort_fresh: "Terbaru", sort_match: "Paling cocok",
+    routes_head: "Bagaimana Anda bisa mengambil pekerjaan ini",
+    route_authorized: "Tempat saya sudah boleh bekerja",
+    route_sponsored: "Luar negeri, jika mereka mensponsori visa",
+    route_borderless: "Remote untuk perusahaan luar negeri — tanpa visa",
+    type_of_role: "Jenis pekerjaan", how_you_work: "Cara bekerja",
+    company: "Perusahaan", city: "Kota", country: "Negara", field: "Bidang",
+    posted_within: "Diposting dalam", any_time: "Kapan saja",
+    direct_only: "Langsung dari perusahaan",
+    sign_in: "Masuk", sign_out: "Keluar",
+    for_enterprise: "Untuk perusahaan",
+    lang_prompt: "Tampilkan situs ini dalam Bahasa Indonesia?",
+    lang_yes: "Ya, ganti", lang_no: "Tidak, tetap Inggris"
+  },
+  vi: {
+    _name: "Tiếng Việt",
+    feed: "Việc làm", saved: "Đã lưu", referrals: "Giới thiệu",
+    feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
+    search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
+    filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
+    show_more: "Xem thêm", showing_x_of_y: "Hiển thị {a} trong {b}",
+    nothing_matches: "Chưa có kết quả phù hợp.",
+    loosen_filter: "Chúng tôi liên tục kiểm tra các nguồn. Hãy nới lỏng bộ lọc và thử lại.",
+    jobs: "việc làm", job: "việc làm", details: "Chi tiết", apply: "Ứng tuyển",
+    sort_fresh: "Mới nhất", sort_match: "Phù hợp nhất",
+    routes_head: "Cách bạn có thể nhận công việc này",
+    route_authorized: "Nơi tôi đã được phép làm việc",
+    route_sponsored: "Ở nước ngoài, nếu họ bảo lãnh visa",
+    route_borderless: "Làm từ xa cho công ty nước ngoài — không cần visa",
+    type_of_role: "Loại công việc", how_you_work: "Hình thức làm việc",
+    company: "Công ty", city: "Thành phố", country: "Quốc gia", field: "Lĩnh vực",
+    posted_within: "Đăng trong vòng", any_time: "Bất kỳ lúc nào",
+    direct_only: "Trực tiếp từ nhà tuyển dụng",
+    sign_in: "Đăng nhập", sign_out: "Đăng xuất",
+    for_enterprise: "Dành cho doanh nghiệp",
+    lang_prompt: "Hiển thị trang này bằng tiếng Việt?",
+    lang_yes: "Có, chuyển", lang_no: "Không, giữ tiếng Anh"
+  },
+  tr: {
+    _name: "Türkçe",
+    feed: "İlanlar", saved: "Kaydedilenler", referrals: "Referanslar",
+    feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
+    search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
+    filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
+    show_more: "Daha fazla göster", showing_x_of_y: "{b} ilandan {a} tanesi gösteriliyor",
+    nothing_matches: "Henüz eşleşen bir ilan yok.",
+    loosen_filter: "Kaynakları sürekli kontrol ediyoruz. Bir filtreyi gevşetip tekrar deneyin.",
+    jobs: "ilan", job: "ilan", details: "Ayrıntılar", apply: "Başvur",
+    sort_fresh: "En yeni", sort_match: "En uygun",
+    routes_head: "Bu işi nasıl kabul edebilirsiniz",
+    route_authorized: "Zaten çalışabildiğim yerler",
+    route_sponsored: "Yurt dışı — vize sponsorluğu varsa",
+    route_borderless: "Yurt dışındaki bir şirkete uzaktan — vizesiz",
+    type_of_role: "İlan türü", how_you_work: "Çalışma şekli",
+    company: "Şirket", city: "Şehir", country: "Ülke", field: "Alan",
+    posted_within: "Şu süre içinde yayınlandı", any_time: "Herhangi bir zaman",
+    direct_only: "Doğrudan işverenden",
+    sign_in: "Giriş yap", sign_out: "Çıkış yap",
+    for_enterprise: "Kurumsal",
+    lang_prompt: "Bu siteyi Türkçe göstermek ister misiniz?",
+    lang_yes: "Evet, değiştir", lang_no: "Hayır, İngilizce kalsın"
+  },
+  pl: {
+    _name: "Polski",
+    feed: "Oferty", saved: "Zapisane", referrals: "Polecenia",
+    feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
+    search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
+    filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
+    show_more: "Pokaż więcej", showing_x_of_y: "Wyświetlono {a} z {b}",
+    nothing_matches: "Na razie brak dopasowań.",
+    loosen_filter: "Stale sprawdzamy źródła. Poluzuj filtr i spróbuj ponownie.",
+    jobs: "ofert", job: "oferta", details: "Szczegóły", apply: "Aplikuj",
+    sort_fresh: "Najnowsze", sort_match: "Najlepiej dopasowane",
+    routes_head: "Jak możesz podjąć tę pracę",
+    route_authorized: "Tam, gdzie już mogę pracować",
+    route_sponsored: "Za granicą, jeśli sponsorują wizę",
+    route_borderless: "Zdalnie dla zagranicznej firmy — bez wizy",
+    type_of_role: "Rodzaj stanowiska", how_you_work: "Forma pracy",
+    company: "Firma", city: "Miasto", country: "Kraj", field: "Dziedzina",
+    posted_within: "Opublikowano w ciągu", any_time: "Dowolny czas",
+    direct_only: "Bezpośrednio od pracodawcy",
+    sign_in: "Zaloguj się", sign_out: "Wyloguj się",
+    for_enterprise: "Dla firm",
+    lang_prompt: "Wyświetlić tę stronę po polsku?",
+    lang_yes: "Tak, zmień", lang_no: "Nie, zostaw angielski"
+  }
+};
+
+var LANG_KEY = "guaq_lang";        // the chosen language
+var LANG_ASKED_KEY = "guaq_lang_asked";  // so nobody is asked twice
+
+function currentLang(){
+  try { return localStorage.getItem(LANG_KEY) || "en"; } catch (e) { return "en"; }
+}
+
+// Translate one key. Falls back to English, then to the key's own default text, so a
+// missing translation degrades to a readable string rather than to a blank element or
+// a raw key — the failure mode people actually notice.
+function t(key, fallback){
+  var d = I18N[currentLang()];
+  if (d && d[key]) return d[key];
+  return fallback || (I18N.en[key] || key);
+}
+
+function fmt(str, vals){
+  return String(str).replace(/\{(\w+)\}/g, function(_, k){
+    return vals && vals[k] != null ? vals[k] : "";
+  });
+}
+
+// Applies the current language to everything carrying data-i18n. Attributes are handled
+// separately because a placeholder and an aria-label are not text nodes and are exactly
+// the strings that get forgotten.
+function applyLang(){
+  var lang = currentLang();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = RTL_LANGS.indexOf(lang) > -1 ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n");
+    // The English text already in the markup IS the fallback, captured once so repeated
+    // switches do not translate a translation.
+    if (!el.dataset.i18nSrc) el.dataset.i18nSrc = el.textContent.trim();
+    el.textContent = t(k, el.dataset.i18nSrc);
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    var k = el.getAttribute("data-i18n-ph");
+    if (!el.dataset.i18nPhSrc) el.dataset.i18nPhSrc = el.getAttribute("placeholder") || "";
+    el.setAttribute("placeholder", t(k, el.dataset.i18nPhSrc));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){
+    var k = el.getAttribute("data-i18n-aria");
+    if (!el.dataset.i18nAriaSrc) el.dataset.i18nAriaSrc = el.getAttribute("aria-label") || "";
+    el.setAttribute("aria-label", t(k, el.dataset.i18nAriaSrc));
+  });
+  var pick = $("langPick");
+  if (pick) pick.value = lang;
+  // Rebuild the parts that are generated rather than written in the markup.
+  if ($("view-app") && $("view-app").style.display === "block") {
+    try { renderFilters(); renderList(); } catch (e) {}
+  }
+}
+
+function setLang(lang){
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+    localStorage.setItem(LANG_ASKED_KEY, "1");
+  } catch (e) {}
+  applyLang();
+  track("language_changed", { lang: lang });
+}
+
+// Returns a language code to offer, or "" — and "" is the common, correct answer.
+//
+// The two kinds of signal are NOT interchangeable, and treating them as interchangeable
+// was a bug worth keeping the note for. A first version simply summed weighted votes,
+// which let location outvote the reader: a German speaker travelling in Tokyo, on a
+// Japanese network, was offered Japanese. Their browser said German the whole time.
+//
+// So the shape is: the browser language says WHAT THIS PERSON READS and is the only
+// thing that can be offered; location says WHERE THE DEVICE IS and can only ever
+// corroborate. Location alone reaches a suggestion in exactly one case — the reader's
+// browser is English AND two independent location signals agree — because someone on an
+// English browser in France may well prefer French, but that is an inference about them
+// rather than something they told us, so it needs the stronger evidence.
+function detectLang(){
+  function known(l){
+    l = String(l || "").toLowerCase().split("-")[0];
+    return (l && l !== "en" && I18N[l]) ? l : "";
+  }
+  var langs = [];
+  try { langs = navigator.languages || [navigator.language || ""]; } catch (e) {}
+
+  var browser = "";
+  for (var i = 0; i < Math.min(langs.length, 3) && !browser; i++) browser = known(langs[i]);
+
+  var byZone = "";
+  try {
+    byZone = known(COUNTRY_LANG[TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone]]);
+  } catch (e) {}
+  // The network's opinion, from our own edge so a client cannot set it. Also the only
+  // one of the three a VPN defeats, which is why it never carries a suggestion alone.
+  var byIp = known(COUNTRY_LANG[String(window.__CF_COUNTRY || "").toLowerCase()]);
+
+  if (browser) {
+    // Corroboration for a stated preference. A second browser entry naming the same
+    // language counts: listing it twice is the reader being explicit.
+    var seconds = 0;
+    for (var j = 1; j < Math.min(langs.length, 3); j++) {
+      if (known(langs[j]) === browser) { seconds = 1; break; }
+    }
+    var support = seconds + (byZone === browser ? 1 : 0) + (byIp === browser ? 1 : 0);
+    return support >= 1 ? browser : "";
+  }
+
+  // No usable browser language. Both location signals must agree, and they must agree
+  // on the same non-English language.
+  return (byZone && byZone === byIp) ? byZone : "";
+}
+
+function maybeSuggestLang(){
+  try { if (localStorage.getItem(LANG_ASKED_KEY)) return; } catch (e) { return; }
+  var lang = detectLang();
+  if (!lang || lang === currentLang()) return;
+  var d = I18N[lang];
+  var bar = document.createElement("div");
+  bar.className = "lang-bar";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", "Language suggestion");
+  bar.innerHTML =
+    '<span class="lang-bar-msg">' + esc(d.lang_prompt) + '</span>' +
+    '<button class="btn sm primary" id="langYes">' + esc(d.lang_yes) + '</button>' +
+    '<button class="btn sm" id="langNo">' + esc(d.lang_no) + '</button>';
+  document.body.appendChild(bar);
+  // Focus the accept button: for a keyboard user a bar that appears out of tab order is
+  // a bar that cannot be dismissed without hunting for it.
+  var yes = $("langYes");
+  yes.focus();
+  yes.onclick = function(){ setLang(lang); bar.remove(); };
+  $("langNo").onclick = function(){
+    try { localStorage.setItem(LANG_ASKED_KEY, "1"); } catch (e) {}
+    bar.remove();
+  };
+}
+
+// The toggle. Present on the landing page and in the app shell, because someone who
+// declined the suggestion (or was never offered one) still needs a way in.
+function mountLangPickers(){
+  var langs = Object.keys(I18N).sort(function(a, b){
+    return a === "en" ? -1 : b === "en" ? 1 : I18N[a]._name.localeCompare(I18N[b]._name);
+  });
+  var opts = langs.map(function(l){
+    return '<option value="' + l + '">' + esc(I18N[l]._name) + '</option>';
+  }).join("");
+  ["langPick", "langPickApp"].forEach(function(id){
+    var sel = $(id);
+    if (!sel) return;
+    sel.innerHTML = opts;
+    sel.value = currentLang();
+    sel.onchange = function(){ setLang(sel.value); };
+  });
+}
+
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
 // The age badge, said in the words the number actually supports. `mins` is time since
 // the employer posted when we have that date, and time since we first saw the row when
@@ -2232,7 +2863,7 @@ function renderFilters(){
     ["borderless", "Remote for a company abroad — no visa",
      "They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so."]
   ];
-  var html = group("routes", "How you could take the job",
+  var html = group("routes", t("routes_head"),
     (f.routes.length && f.routes.length < 3) ? f.routes.length : 0,
     '<div class="opts col" data-kbd-group="opts">' + routeOpts.map(function(o){
       var on = f.routes.indexOf(o[0]) >= 0;
@@ -2445,12 +3076,12 @@ function renderList(){
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
-  $("sort").innerHTML = [["fresh", "Freshest"], ["match", "Best match"]].map(function(o){
+  $("sort").innerHTML = [["fresh", t("sort_fresh")], ["match", t("sort_match")]].map(function(o){
     return '<button class="opt sm" data-sort="' + o[0] + '" aria-pressed="' + (state.f.sort === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
   }).join("");
 
   if (!list.length) {
-    box.innerHTML = '<div class="empty"><div class="big">Nothing matches that yet.</div><p><span class="s">We check the sources every few minutes. Loosen a filter and try again.</span></p></div>';
+    box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p></div>';
     return;
   }
 
@@ -2489,12 +3120,10 @@ function renderList(){
   var remaining = list.length - state.shown;
   if (remaining > 0) {
     html += '<div class="feed-more" id="feedMore">' +
-      '<button class="btn sm" id="feedMoreBtn">Show ' +
-        Math.min(FEED_PAGE, remaining).toLocaleString() + ' more</button>' +
-      '<button class="btn sm cream" id="feedAllBtn">Show all ' +
-        list.length.toLocaleString() + '</button>' +
-      '<span class="feed-more-note">Showing ' + state.shown.toLocaleString() +
-        ' of ' + list.length.toLocaleString() + '</span>' +
+      '<button class="btn sm" id="feedMoreBtn">' + esc(t("show_more")) + '</button>' +
+      '<button class="btn sm cream" id="feedAllBtn">' + esc(t("show_all")) + '</button>' +
+      '<span class="feed-more-note">' + esc(fmt(t("showing_x_of_y"),
+          {a: state.shown.toLocaleString(), b: list.length.toLocaleString()})) + '</span>' +
     '</div>';
   }
   box.innerHTML = html;
@@ -2525,9 +3154,10 @@ function extendFeed(all){
     if (more) more.remove();
   } else if (more) {
     var remaining = list.length - state.shown;
-    $("feedMoreBtn").textContent = "Show " + Math.min(FEED_PAGE, remaining).toLocaleString() + " more";
+    $("feedMoreBtn").textContent = t("show_more");
     more.querySelector(".feed-more-note").textContent =
-      "Showing " + state.shown.toLocaleString() + " of " + list.length.toLocaleString();
+      fmt(t("showing_x_of_y"), { a: state.shown.toLocaleString(),
+                                 b: list.length.toLocaleString() });
   }
   // Announced, because for a screen-reader user new cards appearing silently below the
   // current position is indistinguishable from nothing having happened.
@@ -5095,6 +5725,14 @@ window.addEventListener('load', async function(){
   // Server-derived price band. Never sent as a query param — see /api/pricing.
   fetch("/api/pricing").then(function(r){ return r.json(); }).then(function(d){
     if (d && d.plans) { PRICING = d; renderPricing(); }
+    // The third language signal, from our own edge. Arrives after the first
+    // maybeSuggestLang() may already have run, which is fine and intended: the other
+    // two signals are available immediately and are the stronger ones, so this only
+    // ever adds corroboration for a case that was otherwise one vote short.
+    if (d && d.country) {
+      window.__CF_COUNTRY = d.country;
+      try { maybeSuggestLang(); } catch (e) {}
+    }
   }).catch(function(){});
 
   // Arriving from the ops console's Log out. The server has already cleared the admin
@@ -5405,6 +6043,11 @@ window.addEventListener('load', async function(){
   }
 });
 
+mountLangPickers();
+applyLang();
+// Deferred a beat: the bar is a suggestion about the page, and showing it
+// before the page exists is an interruption rather than an offer.
+setTimeout(maybeSuggestLang, 1200);
 renderFilters();
 renderDetail();
 renderOnboard();

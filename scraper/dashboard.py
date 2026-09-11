@@ -3657,7 +3657,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # This still only decides what the page *shows*. The amount actually charged
             # is resolved by Dodo from the billing country of the payment method, which is
             # the one part of this a VPN cannot reach. See dodo_payments.py.
-            self.send_json(dodo_payments.pricing_table(self.price_band()))
+            table = dodo_payments.pricing_table(self.price_band())
+            # The edge's view of where this request came from, reported so the language
+            # suggestion has a third signal. It rides on this endpoint because the app
+            # shell HTML is cached for 60s globally and cannot carry a per-request value,
+            # and because this route already resolves the same header.
+            #
+            # Deliberately the WEAKEST of the three signals the client weighs (see
+            # detectLang): it is the only one a VPN defeats, which is precisely why the
+            # price band it also feeds is display-only and the real charge is resolved by
+            # Dodo from the billing country instead.
+            table["country"] = (self.headers.get("CF-IPCountry", "") or "").upper()[:2]
+            self.send_json(table)
             return
 
         elif path == "/api/pricing/ppp":
