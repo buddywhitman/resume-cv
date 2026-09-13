@@ -4246,7 +4246,14 @@ function doApply(id){
 function steps(){
   var p = state.profile;
   var inCollege = p.stage === "in_college";
-  var st = [{ k: "stage" }, { k: "education" }];
+  var st = [];
+  // Only on a fresh wizard run, never when reopened to edit one answer (editProfileStep
+  // sets editOnly and jumps straight to that question — showing a re-upload prompt in
+  // front of it would make "edit my experience" require re-answering resume import
+  // first). Independent of any field resume import itself sets (stage, education, ...)
+  // so answering it can never shift what index "stage" itself lands on next render.
+  if (!state.ob.editOnly) st.push({ k: "resume" });
+  st.push({ k: "stage" }, { k: "education" });
   if (inCollege) {
     // "college" (name + CGPA) used to be asked here. Dropped: with almost nothing in
     // the index actually gated on either — no employer board states a CGPA cutoff we
@@ -4363,6 +4370,22 @@ function renderOnboard(){
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '');
   }
   var body = "";
+  if (k === "resume") {
+    body = head("Have a resume handy?",
+        "We can pre-fill some of what follows — skills, field, education, experience — " +
+        "by reading it. Pattern matching only, never AI, and you can still change " +
+        "anything it gets wrong. Totally optional.") +
+      '<div class="block" style="text-align:center">' +
+        '<input type="file" id="obResumeFile" accept=".pdf,.docx,.txt,.tex,.zip" style="display:none">' +
+        '<button class="btn primary" id="obResumePick" type="button">Choose a file</button>' +
+        '<div class="hint" style="margin-top:8px">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
+        '<div class="hint" style="margin-top:16px">Or a public Google Doc link (shared as "Anyone with the link can view"):</div>' +
+        '<input type="text" id="obResumeGdoc" class="field" placeholder="https://docs.google.com/document/d/…" ' +
+          'style="max-width:420px;margin:6px auto 0;display:block">' +
+        '<button class="btn" id="obResumeGdocGo" type="button" style="margin-top:8px">Import from link</button>' +
+        '<div id="obResumeStatus" class="hint" style="margin-top:12px;min-height:1.2em"></div>' +
+      '</div>';
+  }
   if (k === "stage") {
     var stageOpts = sortByPopularity([
       ["in_college", '<button class="path" data-stage="in_college" aria-pressed="' + (p.stage === "in_college") + '"><div class="t">I am in college</div><div class="d">Internships, new-grad programmes and university hiring. We will ask when you graduate, not how many years you have worked.</div></button>'],
@@ -4555,7 +4578,8 @@ function renderOnboard(){
     (editing ? '<button class="btn" id="obCancel">Cancel</button>'
              : (i > 0 ? '<button class="btn" id="obBack">Back</button>' : '')) +
     '<button class="btn primary" id="obNext">' +
-      (editing ? "Save" : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next")) + '</button>' +
+      (editing ? "Save" : k === "resume" ? "Skip — I'll answer the questions"
+                : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next")) + '</button>' +
     (!editing && i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
 
   $("obBody").innerHTML = body;
@@ -4580,9 +4604,68 @@ function renderOnboard(){
     }
   });
   mountCascades(k);
+  wireResumeUpload();
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
+}
+
+// Resume import — a plain onclick/onchange pair rather than the delegated data-act
+// click switch, because a file input's "change" event isn't a click at all and the
+// upload button only exists on this one step. Rebound every render since renderOnboard
+// rewrites #obBody's innerHTML from scratch each time (same reason wireRanges() is
+// re-called every render too).
+function wireResumeUpload(){
+  var fileInput = $("obResumeFile"), pickBtn = $("obResumePick");
+  if (!fileInput || !pickBtn) return;
+  pickBtn.onclick = function(){ fileInput.click(); };
+  fileInput.onchange = function(){
+    var f = fileInput.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      // readAsDataURL yields "data:<mime>;base64,<data>" — only the part after the
+      // comma is what the server's base64 decoder wants.
+      submitResumeImport({ filename: f.name, data_base64: String(reader.result).split(",")[1] });
+    };
+    reader.readAsDataURL(f);
+  };
+  var gdocBtn = $("obResumeGdocGo");
+  if (gdocBtn) gdocBtn.onclick = function(){
+    var url = ($("obResumeGdoc").value || "").trim();
+    if (!url) { toast("Paste a Google Doc link first."); return; }
+    submitResumeImport({ google_doc_url: url });
+  };
+}
+function submitResumeImport(payload){
+  var statusEl = $("obResumeStatus");
+  if (statusEl) statusEl.textContent = "Reading…";
+  fetch("/api/onboarding/import-resume", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, body: j }; }); })
+    .then(function(res){
+      if (!res.ok) {
+        if (statusEl) statusEl.textContent = res.body.error || "Could not read that file.";
+        return;
+      }
+      var fields = res.body.fields || {};
+      // Every key resume_parser.py returns already matches a real state.profile key
+      // (see resume_parser.parse_profile_fields) — this is a PRE-FILL, not a locked
+      // answer, so the wizard still walks through and shows each of these steps.
+      Object.keys(fields).forEach(function(key){ state.profile[key] = fields[key]; });
+      var n = Object.keys(fields).length;
+      track("resume_import", { fields: Object.keys(fields) });
+      if (statusEl) {
+        statusEl.textContent = n
+          ? ("Pre-filled " + n + " answer" + (n === 1 ? "" : "s") + " from it — you can still change any of them.")
+          : "Could not find anything to pre-fill in that — no problem, we'll just ask.";
+      }
+      setTimeout(obNext, n ? 900 : 150);
+    })
+    .catch(function(){
+      if (statusEl) statusEl.textContent = "Could not reach the server — try again, or skip this.";
+    });
 }
 
 // Employers' own level words for a given number of years. Shown as reassurance that the

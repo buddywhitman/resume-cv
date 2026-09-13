@@ -16,3 +16,9 @@ posthog==3.7.4
 # they do not click a dashboard. public_api degrades to a clear 503 pointing at jsonl/csv
 # if this is ever absent, so a deployment that cannot install it still serves the API.
 pyarrow==17.0.0
+# resume_parser.py: reads PDF/DOCX resume uploads to pre-fill onboarding (regex/dictionary
+# extraction only, no AI — see docs/resume_import_feasibility.md). defusedxml guards the
+# DOCX path's XML parse against XXE/billion-laughs since that XML comes from an untrusted
+# upload, not stdlib's own ElementTree.
+pypdf==6.6.0
+defusedxml==0.7.1

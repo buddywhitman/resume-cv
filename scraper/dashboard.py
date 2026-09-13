@@ -38,6 +38,7 @@ import device_manager
 import organizations as orgs
 import api_keys
 import public_api
+import resume_parser
 import taxonomy
 import inference
 import dodo_payments
@@ -4425,6 +4426,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              self.admin_cookie_header(issue_admin_session()))
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        # 0b. Resume import — pre-fills onboarding fields from an uploaded resume or a
+        # public Google Doc link. Regex/dictionary extraction only (resume_parser.py),
+        # no AI — see docs/resume_import_feasibility.md. The client treats every
+        # returned field as a PRE-FILL, never a silent answer (still shows the step).
+        if path == "/api/onboarding/import-resume":
+            try:
+                if body.get("google_doc_url"):
+                    text = resume_parser.fetch_google_doc_text(body["google_doc_url"])
+                else:
+                    filename = body.get("filename", "")
+                    data_b64 = body.get("data_base64", "")
+                    if not filename or not data_b64:
+                        self.send_json({"error": "No file provided."}, status=400)
+                        return
+                    data = base64.b64decode(data_b64)
+                    text = resume_parser.extract_text(data, filename)
+                fields = resume_parser.parse_profile_fields(text)
+                self.send_json({"fields": fields})
+            except ValueError as e:
+                self.send_json({"error": str(e)}, status=400)
+            except Exception as e:
+                log.error(f"Error in /api/onboarding/import-resume: {e}")
+                self.send_json({"error": "Could not read that resume."}, status=400)
             return
 
         # 1. Onboarding Completion API

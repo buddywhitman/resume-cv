@@ -1,0 +1,156 @@
+"""resume_parser.py — regex/dictionary extraction only (no AI), per
+docs/resume_import_feasibility.md. Pins the honest confidence split: skills/categories/
+education/stage are asserted; work_auth/location/pay are asserted ABSENT, because no
+resume reliably states them and a wrong guess on work_auth specifically gates a hard
+filter elsewhere in this platform.
+"""
+import io
+import os
+import sys
+import unittest
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import resume_parser as rp
+
+STUDENT_RESUME = """
+Priya Sharma
+priya@example.com
+
+EDUCATION
+B.Tech, Computer Science, IIT Delhi
+Expected 2026
+
+SKILLS
+Python, React, PostgreSQL, Docker, TensorFlow
+"""
+
+PRO_RESUME = """
+Alex Rao
+
+EXPERIENCE
+Senior Software Engineer, Acme Corp
+Jan 2020 - Present
+
+Software Engineer, Widget Inc
+Jun 2017 - Dec 2019
+
+EDUCATION
+B.E, Mechanical Engineering, VIT Vellore, 2013 - 2017
+
+SKILLS
+Python, Kubernetes, AWS, Docker
+"""
+
+MANAGER_RESUME = """
+Sam Lee
+Engineering Manager, Acme Corp, 2019 - Present
+Led a team of 8 engineers shipping the payments platform.
+Skills: Python, SQL, roadmap, agile
+"""
+
+
+class TestFieldExtraction(unittest.TestCase):
+    def test_student_resume_reads_as_in_college_with_grad_year(self):
+        fields = rp.parse_profile_fields(STUDENT_RESUME)
+        self.assertEqual(fields["education"], "bachelors")
+        self.assertEqual(fields["grad_year"], 2026)
+        self.assertEqual(fields["stage"], "in_college")
+        self.assertIn("python", fields["skills"])
+        self.assertIn("react", fields["skills"])
+
+    def test_professional_resume_reads_as_pro_with_yoe_range(self):
+        fields = rp.parse_profile_fields(PRO_RESUME)
+        self.assertEqual(fields["stage"], "professional")
+        self.assertIn("exp", fields)
+        lo, hi = fields["exp"]
+        self.assertGreaterEqual(lo, 0)
+        self.assertGreater(hi, lo)
+        self.assertIn("python", fields["skills"])
+        self.assertIn("docker", fields["skills"])
+
+    def test_education_date_range_is_not_double_counted_as_work_experience(self):
+        """The 2013-2017 degree range in PRO_RESUME must not inflate the YOE guess —
+        only the two EXPERIENCE ranges (2017-2019, 2020-Present) should count."""
+        fields = rp.parse_profile_fields(PRO_RESUME)
+        # ~2017-2019 (2y) + 2020-now: comfortably under double-counting the degree too.
+        self.assertLess(fields["exp"][1], 12)
+
+    def test_manager_title_sets_leadership_track(self):
+        fields = rp.parse_profile_fields(MANAGER_RESUME)
+        self.assertEqual(fields["leadership_track"], "manager")
+
+    def test_categories_reuses_the_real_taxonomy_classifier(self):
+        fields = rp.parse_profile_fields(PRO_RESUME)
+        self.assertIn("categories", fields)
+        self.assertEqual(len(fields["categories"]), 1, "just the leaf, see resume_parser.py")
+        self.assertIn("engineering", fields["categories"][0])
+
+    def test_never_fabricates_work_auth_location_or_pay(self):
+        """No resume text answers these — the platform's onboarding must keep asking,
+        and guessing work_auth wrong is the worst place to guess (it gates a filter)."""
+        for sample in (STUDENT_RESUME, PRO_RESUME, MANAGER_RESUME):
+            fields = rp.parse_profile_fields(sample)
+            self.assertNotIn("work_auth", fields)
+            self.assertNotIn("location_countries", fields)
+            self.assertNotIn("pay", fields)
+
+    def test_empty_text_returns_an_empty_prefill_not_a_crash(self):
+        self.assertEqual(rp.parse_profile_fields(""), {})
+
+
+class TestTextExtraction(unittest.TestCase):
+    def test_docx_extraction_reads_paragraph_text(self):
+        # A minimal real .docx: a zip with one paragraph in word/document.xml.
+        buf = io.BytesIO()
+        xml = (b'<?xml version="1.0"?>'
+               b'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+               b'<w:body><w:p><w:r><w:t>Python Engineer</w:t></w:r></w:p></w:body></w:document>')
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("word/document.xml", xml)
+        text = rp.extract_text_from_docx(buf.getvalue())
+        self.assertIn("Python Engineer", text)
+
+    def test_tex_strips_commands_but_keeps_literal_text(self):
+        text = rp.extract_text_from_tex(
+            b"\\section{Experience}\\textbf{Software Engineer} at \\emph{Acme}, 2020-2022")
+        self.assertIn("Software Engineer", text)
+        self.assertIn("Acme", text)
+        self.assertNotIn("\\section", text)
+        self.assertNotIn("\\textbf", text)
+
+    def test_linkedin_zip_reads_known_csv_names_only(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("Positions.csv", "Company Name,Title\nAcme,Software Engineer\n")
+            z.writestr("Skills.csv", "Name\nPython\n")
+            z.writestr("Some_Other_Unrelated_File.csv", "junk,data\nshould,notappear\n")
+        text = rp.extract_text_from_linkedin_zip(buf.getvalue())
+        self.assertIn("Software Engineer", text)
+        self.assertIn("Python", text)
+        self.assertNotIn("shouldnotappear", text.replace(" ", ""))
+
+    def test_unsupported_extension_raises_a_clear_error(self):
+        with self.assertRaises(ValueError):
+            rp.extract_text(b"whatever", "resume.exe")
+
+    def test_oversized_upload_is_rejected_before_parsing(self):
+        with self.assertRaises(ValueError):
+            rp.extract_text(b"x" * (16 * 1024 * 1024), "resume.txt")
+
+    def test_zip_bomb_sized_archive_is_rejected_before_reading_entries(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            # Highly compressible content, small on the wire, huge once inflated.
+            z.writestr("word/document.xml", b"0" * (30 * 1024 * 1024))
+        with self.assertRaises(ValueError):
+            rp.extract_text_from_docx(buf.getvalue())
+
+    def test_google_doc_url_without_a_document_id_is_rejected(self):
+        with self.assertRaises(ValueError):
+            rp.fetch_google_doc_text("https://example.com/not-a-doc")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

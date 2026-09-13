@@ -64,6 +64,7 @@ $Files = @(
     "guaq_cli.py",
     "guaq_mcp.py",
     "vendors.py",
+    "resume_parser.py",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
