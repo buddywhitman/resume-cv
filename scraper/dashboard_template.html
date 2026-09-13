@@ -200,6 +200,13 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .slot .bar .u{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;margin-left:10px}
 .slot .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:34px 26px;color:var(--ink);background-image:linear-gradient(rgba(20,17,15,.08) 2px,transparent 2px),linear-gradient(90deg,rgba(20,17,15,.08) 2px,transparent 2px);background-size:34px 34px}
 .slot .drop.wide{aspect-ratio:16/9}
+/* A real recording/screenshot of the product replaces the old grid-pattern mockup
+   text — this variant strips the padding/background pattern so the media fills the
+   frame edge to edge, same as any other embedded screenshot. */
+.slot .drop.media{padding:0;background-image:none;gap:0;overflow:hidden}
+.slot .drop.media video,.slot .drop.media img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .caption{padding:14px 20px 18px;font-size:13px;color:var(--muted);text-align:center;
+  border-top:var(--bd);font-family:'Hanken Grotesk',system-ui,sans-serif}
 .slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
 .band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:14px 0;overflow:hidden}
 .band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
@@ -883,11 +890,20 @@ body.detail-open{overflow:hidden}
 
       <div class="slot">
         <div class="bar"><b></b><b></b><b></b><span class="u">jobs.guaqai.me</span></div>
-        <div class="drop wide">
-          <span class="tg">Live ATS & Feeds Ingestion Engine</span>
-          <p style="font-size:18px;font-weight:700;">Indexing <span class="live-jobcount">42,000+</span> open positions across <span class="live-targetcount">4,000+</span> global company career pages in real time.</p>
-          <span style="font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)">Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</span>
+        <!-- A real recording of the actual product (search, open a role, see its match
+             breakdown) — not a mockup. Static hero-product.jpg is both the poster shown
+             before playback starts and the fallback for a browser/crawler that can't
+             play the <video> at all. Muted+autoplay+playsinline is what lets it
+             autoplay at all on mobile Safari; loop keeps it going without a control
+             bar cluttering the hero. -->
+        <div class="drop wide media">
+          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg"
+                 aria-label="A recording of the real product: searching, then opening a role to see why it matched">
+            <source src="/assets/hero-demo.mp4" type="video/mp4">
+            <img src="/assets/hero-product.jpg" alt="The job feed with filters open and a role's match details shown">
+          </video>
         </div>
+        <p class="caption">Indexing <span class="live-jobcount">42,000+</span> open positions across <span class="live-targetcount">4,000+</span> global company career pages in real time — Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
       </div>
     </div>
   </section>

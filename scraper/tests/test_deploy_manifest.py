@@ -125,6 +125,15 @@ class TestDeployManifest(unittest.TestCase):
         self.assertIn("requirements.txt", _deploy_ps1_files())
         self.assertIn("requirements.txt", _ci_files())
 
+    def test_landing_page_media_assets_are_deployed(self):
+        """Also not an import — the hero video/poster/fallback dashboard.py's /assets/
+        route reads from disk. Same failure shape as targets.json: an omission doesn't
+        crash the deploy, it just leaves the edge node 404ing the landing page's hero
+        media forever, invisibly, until someone happens to look."""
+        for name in ("assets/hero-product.jpg", "assets/hero-demo.mp4", "assets/hero-poster.jpg"):
+            self.assertIn(name, _deploy_ps1_files())
+            self.assertIn(name, _ci_files())
+
     def test_no_docker_cp_in_either_deploy_path(self):
         """The whole scraper directory is bind-mounted at /app now, so `docker cp` is
         both fatal ("device or resource busy" onto a mount) and the source of the

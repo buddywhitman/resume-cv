@@ -2782,6 +2782,40 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body_bytes)
 
+    # A fixed, small allowlist of static media the landing page embeds (real product
+    # screenshots/demo clips — see docs, "replace screenshot placeholders"). Not a
+    # general static-file server: only files actually shipped in scraper/assets/ are
+    # servable, keyed by extension to a content type, so nothing else on disk is
+    # reachable through this route regardless of what path a caller asks for.
+    _ASSET_CONTENT_TYPES = {
+        ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm",
+    }
+    _ASSETS_DIR = Path(__file__).parent / "assets"
+
+    def send_asset(self, filename: str):
+        # Path.name strips any directory component a caller puts in the URL
+        # (../../etc/passwd -> "passwd"), so this can only ever resolve to a file
+        # directly inside _ASSETS_DIR — the same trust boundary as every other
+        # user-suppliable path in this file.
+        safe_name = Path(filename).name
+        ext = Path(safe_name).suffix.lower()
+        content_type = self._ASSET_CONTENT_TYPES.get(ext)
+        path = self._ASSETS_DIR / safe_name
+        if not content_type or not path.is_file():
+            self.send_json({"error": "Not found"}, status=404)
+            return
+        data = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        # Long-lived: these are checked-in, versioned-by-filename assets, not something
+        # that changes under an existing name — unlike send_html's deliberately
+        # uncached template.
+        self.send_header("Cache-Control", "public, max-age=604800, immutable")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -2896,6 +2930,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # visitor is trying to decide whether to buy is a self-inflicted wound.
         elif path == "/docs" or path == "/docs/":
             self.send_html(DOCS_HTML)
+            return
+
+        # 2c. Static product media the landing page embeds (real screenshots/demo
+        # clips). See send_asset() for why this can't be tricked into serving anything
+        # outside scraper/assets/.
+        elif path.startswith("/assets/"):
+            self.send_asset(path[len("/assets/"):])
             return
 
         # 3. Live Stats API (for Landing Page ticker & marquee)

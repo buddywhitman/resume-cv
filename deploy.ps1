@@ -65,6 +65,12 @@ $Files = @(
     "guaq_mcp.py",
     "vendors.py",
     "resume_parser.py",
+    # Real product media the landing page embeds (see dashboard.py's /assets/ route) —
+    # not imports, but without them the hero slot 404s on every request for its video
+    # and poster/fallback image.
+    "assets/hero-product.jpg",
+    "assets/hero-demo.mp4",
+    "assets/hero-poster.jpg",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
@@ -86,7 +92,7 @@ if (-not $SkipTests) {
 }
 
 Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
-ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
+ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper/assets"
 
 foreach ($f in $Files) {
     scp "scraper/$f" "buddywhitman@${EdgeHost}:~/job-alerts/scraper/$f"
