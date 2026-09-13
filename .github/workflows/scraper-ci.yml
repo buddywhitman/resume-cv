@@ -141,6 +141,7 @@ jobs:
           # silently reverted the app to the last built image. Now the host directory is
           # the deployed artifact and a recreate is harmless.
           for f in $FILES; do
+            mkdir -p "$DEST/$(dirname "$f")"
             cp "scraper/$f" "$DEST/$f"
           done
           docker restart job-scraper-dashboard

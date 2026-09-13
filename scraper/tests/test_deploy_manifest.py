@@ -134,6 +134,22 @@ class TestDeployManifest(unittest.TestCase):
             self.assertIn(name, _deploy_ps1_files())
             self.assertIn(name, _ci_files())
 
+    def test_both_deploy_paths_create_a_files_own_subdirectory_before_writing_it(self):
+        """The real incident this pins: assets/hero-*.jpg were added to both file
+        lists, deploy.ps1 got a one-off `mkdir -p .../assets` for that specific
+        directory, and scraper-ci.yml got none — so its `cp scraper/assets/hero-*.jpg
+        ...` failed outright with "No such file or directory", `set -e` aborted the
+        whole deploy step, and a crash-looping production container went un-deployed
+        for two pushes before anyone noticed. Both paths must derive the mkdir from
+        each file's own path (dirname), not name one directory by hand, so the next
+        nested file can't repeat this silently."""
+        ps1 = DEPLOY_PS1.read_text(encoding="utf-8")
+        ci = CI_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("Split-Path $f -Parent", ps1,
+                      "deploy.ps1 must mkdir each file's own subdirectory, derived from its path")
+        self.assertIn('mkdir -p "$DEST/$(dirname "$f")"', ci,
+                      "scraper-ci.yml must mkdir each file's own subdirectory, derived from its path")
+
     def test_no_docker_cp_in_either_deploy_path(self):
         """The whole scraper directory is bind-mounted at /app now, so `docker cp` is
         both fatal ("device or resource busy" onto a mount) and the source of the

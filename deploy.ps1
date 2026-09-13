@@ -92,9 +92,21 @@ if (-not $SkipTests) {
 }
 
 Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
-ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper/assets"
+ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
 
+# A file's own subdirectory (assets/, or any future one) has to exist on the host
+# before scp can write into it — scp does not create parent directories itself. This
+# broke a real deploy: the assets/ entries below landed after `mkdir -p .../assets`
+# was added by hand for that one directory, but scraper-ci.yml's matching step had no
+# such line at all and failed outright on `cp: ... No such file or directory`, silently
+# leaving a crash-looping production container un-deployed for two pushes in a row.
+# Deriving the mkdir from each file's own path, not a hardcoded directory name, is what
+# makes that class of miss impossible for the next nested file.
 foreach ($f in $Files) {
+    $subdir = Split-Path $f -Parent
+    if ($subdir) {
+        ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper/$($subdir -replace '\\','/')"
+    }
     scp "scraper/$f" "buddywhitman@${EdgeHost}:~/job-alerts/scraper/$f"
     if ($LASTEXITCODE -ne 0) {
         Write-Host "scp failed for $f. Deployment aborted." -ForegroundColor Red
