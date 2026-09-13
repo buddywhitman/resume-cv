@@ -361,7 +361,13 @@ body.detail-open{overflow:hidden}
    out at the same width. */
 @media (max-width:1100px){
   .nav{position:relative}
-  .hamburger-btn{display:grid}
+  /* margin-left:auto pushes it to the true right edge of the row rather than sitting
+     immediately after the logo — `.tabs` contributes nothing to this row's flex layout
+     while closed (display:none, and position:absolute even when open), so without this
+     the hamburger was the second item in a two-item row with room to spare on the
+     right. Right-aligned here to land in the same column as the theme toggle on the
+     search row directly below it. */
+  .hamburger-btn{display:grid;margin-left:auto}
   /* The nav wraps the search box onto a second row on narrow screens, so it renders
      ~98px tall — but --top-h is a fixed 64px and .live-strip pins itself at
      top:var(--top-h). The strip therefore stuck 34px *inside* the header and sat on top
@@ -545,6 +551,10 @@ body.detail-open{overflow:hidden}
 .empty{border:2px dashed var(--line);background:var(--surface);padding:28px 22px;text-align:center}
 .empty .big{font-size:19px;margin-bottom:8px}
 .list-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+/* Pushed to the far right of the row, away from the count and the filters-collapse
+   button — sorting is a separate decision from either of those and reads better as its
+   own group at the opposite end, the way most feeds/marketplaces place it. */
+.sort{margin-left:auto;display:flex;gap:6px}
 
 /* ── Detail Pane ─────────────────────────────────────── */
 .detail .pad{padding:20px;max-width:640px;margin:0 auto}
@@ -1073,7 +1083,7 @@ body.detail-open{overflow:hidden}
 <!-- VIEW 4: ORG HIRING INTEL SHELL -->
 <div id="view-org" style="display:none;">
   <header class="site-header">
-    <div class="nav" style="padding:0 22px;">
+    <div class="nav">
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
       <nav class="tabs">
         <button class="tab" aria-current="true">Hiring Intelligence</button>
@@ -1196,7 +1206,7 @@ body.detail-open{overflow:hidden}
 <!-- VIEW 3: FULL APP SHELL -->
 <div id="view-app" style="display:none;">
   <header class="site-header">
-    <div class="nav" style="padding:0 22px;">
+    <div class="nav">
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -2073,7 +2083,38 @@ var RTL_LANGS = ["ar", "he", "fa", "ur"];
 // never suggested — offering a switch that lands on English would be worse than not
 // offering one.
 var I18N = {
-  en: { _name: "English" },
+  // A COMPLETE dictionary, not a marker object. It used to be just { _name: "English" }
+  // on the theory that the English text was already sitting in the DOM — true for the
+  // handful of strings written with data-i18n, but every string this file GENERATES in
+  // JS (sort labels, empty-state copy, "show more") has no DOM element to source
+  // English from at all. t("sort_fresh") with no fallback argument then fell through to
+  // returning the bare key "sort_fresh" — which is exactly what shipped, visibly, on
+  // the feed's own sort toggle. Filling this in properly removes the whole class of
+  // bug rather than patching each call site with its own fallback string to remember.
+  en: {
+    _name: "English",
+    feed: "Feed", saved: "Saved", referrals: "Referrals",
+    feedback: "Feedback", profile: "Profile", refresh: "Refresh",
+    search_ph: "Role, company or city", search_label: "Search jobs",
+    filters: "Filters", clear_all: "Clear all", show_all: "Show all",
+    show_more: "Show more", showing_x_of_y: "Showing {a} of {b}",
+    nothing_matches: "Nothing matches that yet.",
+    loosen_filter: "We check the sources every few minutes. Loosen a filter and try again.",
+    jobs: "jobs", job: "job", details: "Details", apply: "Apply",
+    sort_fresh: "Newest", sort_match: "Best match",
+    routes_head: "How you could take the job",
+    route_authorized: "Where I can already work",
+    route_sponsored: "Abroad, if they sponsor a visa",
+    route_borderless: "Remote for a company abroad — no visa",
+    type_of_role: "Type of role", how_you_work: "How you work",
+    company: "Company", city: "City", country: "Country", field: "Field",
+    posted_within: "Posted within", any_time: "Any time",
+    direct_only: "Directly from the employer",
+    sign_in: "Sign in", sign_out: "Sign out",
+    for_enterprise: "For enterprise",
+    lang_prompt: "Show this site in English?",
+    lang_yes: "Yes, switch", lang_no: "No, keep current language"
+  },
   fr: {
     _name: "Français",
     feed: "Flux", saved: "Enregistrés", referrals: "Parrainage",
@@ -2772,7 +2813,7 @@ function visible(){
   var wantRoles = kindRoleTypes(f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) > -1; }));
   var wantEmp = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) === -1; });
   var out = RAW_JOBS.filter(function(j){
-    if (q && (j.role + " " + j.co + " " + j.city + " " + j.field + " " + j.kind + " " +
+    if (q && (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
               (j.category_name || "")).toLowerCase().indexOf(q) === -1) return false;
     // Kinds map through the same table the server uses, on role_type — not on the card's
     // coarse label, which is derived from it.
@@ -3029,12 +3070,21 @@ function saveBtn(j){
   return '<button class="savebtn" data-save="' + j.id + '" aria-pressed="' + on + '" aria-label="Save this job">' +
     '<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:' + (on ? 'currentColor' : 'none') + ';stroke-width:2.4"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>' + (on ? "Saved" : "Save") + '</button>';
 }
+// Company · city · mode, joined so a missing field disappears cleanly instead of
+// leaving a stray " · " where it used to be. Both `city` and `mode` are None from the
+// server when the source genuinely said nothing — see dashboard.py — and interpolating
+// that unconditionally is exactly how "Location not specified" and "Unspecified" ended
+// up rendered as though they were facts about the role. Whitespace is the honest
+// answer; a company name with nothing after it is a complete, true sentence on its own.
+function coLine(j){
+  return [j.co, j.city, j.mode].filter(Boolean).map(esc).join(" · ");
+}
 function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
-      '<div class="co">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(j.mode) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
     '<div class="badges">' +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
              : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
@@ -3393,7 +3443,7 @@ function renderDetail(){
     // Sticky, so it stays reachable part-way down a long posting.
     '<div class="detail-close"><button class="btn sm" data-close-detail="1" ' + 'aria-label="Close details">Close \u2715</button></div>' +
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
-      '<div><div class="role" style="font-size:21px">' + esc(j.role) + '</div><div class="co">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(j.mode) + '</div></div></div>' +
+      '<div><div class="role" style="font-size:21px">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div></div>' +
     '<div class="badges">' +
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
@@ -5154,7 +5204,18 @@ window.signalSessionExpired = function(){
   $("suspSignOut").textContent = "Sign in again";
   $("suspSignOut").onclick = function(e){
     e.preventDefault();
-    try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return; } } catch (er) {}
+    // Explicit callback, never the no-callback form: with no callback Clerk performs
+    // its OWN navigation to whatever it considers the default post-signout URL, and
+    // this app configures no afterSignOutUrl anywhere — an unspecified target that has
+    // already been the cause of one real "logout redirected back to where I started"
+    // bug elsewhere in this file (see the ?signed_out=1 handler). Naming the
+    // destination ourselves removes the ambiguity instead of trusting a default.
+    try {
+      if (window.Clerk && Clerk.signOut) {
+        Clerk.signOut(function(){ window.location.href = "/"; });
+        return;
+      }
+    } catch (er) {}
     window.location.href = "/";
   };
 };
@@ -5203,7 +5264,18 @@ window.showSuspended = function(susp, email){
 
   $("suspSignOut").onclick = function(e){
     e.preventDefault();
-    try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return; } } catch (er) {}
+    // Explicit callback, never the no-callback form: with no callback Clerk performs
+    // its OWN navigation to whatever it considers the default post-signout URL, and
+    // this app configures no afterSignOutUrl anywhere — an unspecified target that has
+    // already been the cause of one real "logout redirected back to where I started"
+    // bug elsewhere in this file (see the ?signed_out=1 handler). Naming the
+    // destination ourselves removes the ambiguity instead of trusting a default.
+    try {
+      if (window.Clerk && Clerk.signOut) {
+        Clerk.signOut(function(){ window.location.href = "/"; });
+        return;
+      }
+    } catch (er) {}
     window.location.href = "/";
   };
 
@@ -5879,22 +5951,36 @@ window.addEventListener('load', async function(){
 
   // Arriving from the ops console's Log out. The server has already cleared the admin
   // cookie; the Clerk session is a separate thing living in this origin's storage, and
-  // leaving it signed in is what made "Log out" look like it did nothing. Strip the
-  // param first so a reload doesn't sign the user out a second time.
+  // leaving it signed in is what made "Log out" look like it did nothing to the person
+  // clicking it — reported exactly that way: click Log out, land back on the console.
+  //
+  // The bug was a race, not a missing call. `Clerk.signOut()` was fired and forgotten
+  // (no `await`), so execution fell straight through to `Clerk.load()` a few lines
+  // below while the sign-out request was still in flight at Clerk's servers. Clerk.load
+  // then rehydrated from whatever local session state existed at that exact instant —
+  // still valid, not yet revoked — so `Clerk.isSignedIn` came back true, the role
+  // re-resolved as admin from a session that was in the middle of being killed, and the
+  // page bounced straight back to /admin. The URL flashed to "/" for an instant and the
+  // console reappeared, which is indistinguishable from "logout did nothing" to whoever
+  // is watching.
+  //
+  // Fixed by making this the first thing that happens on the page — before Clerk.load,
+  // before any role check — and actually awaiting it. `Clerk.signOut()` returns a
+  // Promise whether or not a callback is given (confirmed against the current clerk-js
+  // source), so there is no need for the callback-vs-Promise dance the old retry-poll
+  // was working around.
   if (new URLSearchParams(location.search).get("signed_out") === "1") {
-    history.replaceState({}, "", "/");
-    var endClerk = function(){
-      try { if (window.Clerk && Clerk.signOut) { Clerk.signOut(); return true; } }
-      catch (e) {}
-      return false;
-    };
-    // Clerk may not have finished loading when this runs; retry briefly rather than
-    // silently skipping the half of the sign-out the user actually asked for.
-    if (!endClerk()) {
-      var tries = 0;
-      var t = setInterval(function(){
-        if (endClerk() || ++tries > 40) clearInterval(t);
-      }, 150);
+    history.replaceState({}, "", "/");    // a later reload must not repeat this
+    if (window.Clerk) {
+      try {
+        // Clerk may not have finished its own script-load yet; `load()` first
+        // guarantees `signOut` exists and is backed by a real session object to kill,
+        // rather than a no-op on a Clerk instance that hasn't initialised.
+        await Clerk.load();
+        await Clerk.signOut();
+      } catch (e) {
+        console.warn("Clerk sign-out after admin logout failed:", e);
+      }
     }
   }
 

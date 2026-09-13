@@ -206,7 +206,7 @@ async def test_ui_filter_combinations():
             assert restored > 0, f"clearing routes should restore the feed, got {restored}"
 
             # 5. Sorting changes order, never membership.
-            for sort_key, label in [("match", "Best match"), ("fresh", "Freshest")]:
+            for sort_key, label in [("match", "Best match"), ("fresh", "Newest")]:
                 await page.locator(f'button[data-sort="{sort_key}"]').click()
                 # `wait_for_stable_count`, not a flat 200ms: the refetch debounce is
                 # 250ms, so a fixed wait shorter than it can read the count while the

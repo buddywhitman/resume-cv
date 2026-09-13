@@ -2054,7 +2054,13 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             elif "hybrid" in loc_lower:
                 mode = "Hybrid"
             else:
-                mode = "Unspecified"
+                # None, not the string "Unspecified". "Unspecified" is a real answer for
+                # the FILTER (see the comment above — it must stay selectable and must
+                # not be OR'd away), but a job CARD is prose read by a person, and
+                # rendering a field's own absence as a labelled fact reads as data that
+                # isn't there. Reported: "not specified" showing on cards where nothing
+                # was actually known. Whitespace is honest here; a fabricated label is not.
+                mode = None
 
         # "New grad" is its own kind, not a flavour of full-time. It is the single most
         # requested filter for this platform's core audience, and collapsing it into
@@ -2083,7 +2089,12 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "role": title,
             "co": company,
             "brand": get_company_brand_color(company),
-            "city": location or "Location not specified",
+            # None when the source gave no location, not the fabricated string "Location
+            # not specified" — that string was itself fabricated metadata of the exact
+            # kind this codebase's own cards already refuse to show (see the "no
+            # fields we didn't scrape" note just above). The client omits the segment
+            # entirely rather than render an absence as a labelled fact.
+            "city": location or None,
             "mode": mode,
             "match": suitability,
             "mins": mins_ago,
