@@ -70,7 +70,7 @@ class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
 
 class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
     def test_landing_nav_has_a_plain_docs_link_not_wedged_between_buttons(self):
-        i = TPL.index('<a href="#refer" class="n">Get paid</a>')
+        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
         j = TPL.index('<a href="#enterprise"', i)
         between = TPL[i:j]
         self.assertIn('href="/docs"', between)
@@ -87,7 +87,7 @@ class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
 
 class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):
     def test_order_is_links_then_docs_then_lang_then_enterprise_then_signin(self):
-        i = TPL.index('<a href="#refer" class="n">Get paid</a>')
+        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
         j = TPL.index('data-i18n="sign_in"', i)
         header = TPL[i:j]
         self.assertLess(header.index("/docs"), header.index('id="langPick"'))
