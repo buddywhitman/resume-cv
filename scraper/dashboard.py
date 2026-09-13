@@ -556,6 +556,44 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
+                -- Support tickets. `email`/`phone` are what THIS ticket should be
+                -- reached at, deliberately separate from the account's own email —
+                -- someone locked out of their account, or asking on a colleague's
+                -- behalf, still needs a place to be answered. `clerk_id` is nullable so
+                -- an unauthenticated visitor can still raise one (e.g. "I can't sign
+                -- in"), the one case that would otherwise have no route to support at
+                -- all.
+                CREATE TABLE IF NOT EXISTS support_tickets (
+                    id SERIAL PRIMARY KEY,
+                    clerk_id TEXT,
+                    email TEXT NOT NULL,
+                    phone TEXT,
+                    subject TEXT NOT NULL,
+                    message TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'open',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                CREATE INDEX IF NOT EXISTS idx_tickets_clerk ON support_tickets (clerk_id)
+                    WHERE clerk_id IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS idx_tickets_status_updated
+                    ON support_tickets (status, updated_at DESC);
+
+                -- A real thread, not a single "admin response" column. A ticket that
+                -- needs a follow-up question either from support or from the user would
+                -- otherwise overwrite the previous message with no record either side
+                -- ever said the first thing.
+                CREATE TABLE IF NOT EXISTS support_ticket_replies (
+                    id SERIAL PRIMARY KEY,
+                    ticket_id INTEGER NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+                    author TEXT NOT NULL,       -- 'user' | 'admin'
+                    author_label TEXT,           -- who on the support side replied, for the user's view
+                    message TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket
+                    ON support_ticket_replies (ticket_id, created_at);
+
                 INSERT INTO admin_users (email, password_hash)
                 VALUES (%s, %s)
                 ON CONFLICT (email) DO NOTHING;
@@ -3763,6 +3801,176 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # Support tickets — user side. Scoped to the caller's OWN clerk_id, resolved
+        # server-side exactly like every other identity-sensitive route: the client
+        # cannot list someone else's tickets by naming their clerk_id in the query string.
+        elif path == "/api/support/tickets":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to view your support tickets."}, 401)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT t.id, t.subject, t.status, t.created_at, t.updated_at,
+                                   (SELECT COUNT(*) FROM support_ticket_replies r
+                                    WHERE r.ticket_id = t.id) AS reply_count
+                            FROM support_tickets t WHERE t.clerk_id = %s
+                            ORDER BY t.updated_at DESC LIMIT 100;
+                        """, (clerk_id,))
+                        tickets = [{
+                            "id": r[0], "subject": r[1], "status": r[2],
+                            "created_at": r[3].isoformat() if r[3] else None,
+                            "updated_at": r[4].isoformat() if r[4] else None,
+                            "reply_count": r[5],
+                        } for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({"tickets": tickets})
+                else:
+                    self.send_json({"tickets": []})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # One ticket + its thread. Ownership is checked on the row, not assumed from the
+        # URL — the id alone is not authorisation, same principle as revoke() in
+        # api_keys.py refusing a key id without checking who owns it.
+        elif path.startswith("/api/support/tickets/"):
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            ticket_id = path[len("/api/support/tickets/"):].strip("/")
+            if not ticket_id.isdigit():
+                self.send_json({"error": "Not found"}, 404)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT id, subject, message, status, email, phone,
+                                   created_at, clerk_id
+                            FROM support_tickets WHERE id = %s;
+                        """, (ticket_id,))
+                        row = cur.fetchone()
+                        if not row or row[7] != clerk_id:
+                            db_pool.putconn(conn)
+                            self.send_json({"error": "Not found"}, 404)
+                            return
+                        cur.execute("""
+                            SELECT author, author_label, message, created_at
+                            FROM support_ticket_replies WHERE ticket_id = %s
+                            ORDER BY created_at ASC;
+                        """, (ticket_id,))
+                        replies = [{"author": r[0], "author_label": r[1],
+                                   "message": r[2],
+                                   "created_at": r[3].isoformat() if r[3] else None}
+                                  for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({
+                        "id": row[0], "subject": row[1], "message": row[2],
+                        "status": row[3], "email": row[4], "phone": row[5],
+                        "created_at": row[6].isoformat() if row[6] else None,
+                        "replies": replies,
+                    })
+                else:
+                    self.send_json({"error": "database unavailable"}, 503)
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # Admin: every support ticket, newest-active first. `status` narrows to one
+        # bucket (open/in_progress/resolved/closed); omitted, everything except closed —
+        # a closed ticket is done, and defaulting to "everything" would put a growing
+        # pile of resolved history above the handful that actually need attention.
+        elif path == "/api/admin/tickets":
+            if not self.require_admin_auth():
+                return
+            status_filter = (query.get("status", [""])[0] or "").strip().lower()
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        if status_filter:
+                            cur.execute("""
+                                SELECT t.id, t.subject, t.status, t.email, t.phone,
+                                       t.clerk_id, t.created_at, t.updated_at,
+                                       (SELECT COUNT(*) FROM support_ticket_replies r
+                                        WHERE r.ticket_id = t.id) AS reply_count
+                                FROM support_tickets t WHERE t.status = %s
+                                ORDER BY t.updated_at DESC LIMIT 300;
+                            """, (status_filter,))
+                        else:
+                            cur.execute("""
+                                SELECT t.id, t.subject, t.status, t.email, t.phone,
+                                       t.clerk_id, t.created_at, t.updated_at,
+                                       (SELECT COUNT(*) FROM support_ticket_replies r
+                                        WHERE r.ticket_id = t.id) AS reply_count
+                                FROM support_tickets t WHERE t.status <> 'closed'
+                                ORDER BY t.updated_at DESC LIMIT 300;
+                            """)
+                        tickets = [{
+                            "id": r[0], "subject": r[1], "status": r[2], "email": r[3],
+                            "phone": r[4], "clerk_id": r[5],
+                            "created_at": r[6].isoformat() if r[6] else None,
+                            "updated_at": r[7].isoformat() if r[7] else None,
+                            "reply_count": r[8],
+                        } for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({"tickets": tickets})
+                else:
+                    self.send_json({"tickets": []})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        # Admin: one ticket's full thread, plus the contact details a rep needs to call
+        # or email the person back on — the whole reason `email`/`phone` are columns and
+        # not tucked inside the message body.
+        elif path.startswith("/api/admin/tickets/"):
+            if not self.require_admin_auth():
+                return
+            ticket_id = path[len("/api/admin/tickets/"):].strip("/")
+            if not ticket_id.isdigit():
+                self.send_json({"error": "Not found"}, 404)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT id, subject, message, status, email, phone,
+                                   clerk_id, created_at
+                            FROM support_tickets WHERE id = %s;
+                        """, (ticket_id,))
+                        row = cur.fetchone()
+                        if not row:
+                            db_pool.putconn(conn)
+                            self.send_json({"error": "Not found"}, 404)
+                            return
+                        cur.execute("""
+                            SELECT author, author_label, message, created_at
+                            FROM support_ticket_replies WHERE ticket_id = %s
+                            ORDER BY created_at ASC;
+                        """, (ticket_id,))
+                        replies = [{"author": r[0], "author_label": r[1],
+                                   "message": r[2],
+                                   "created_at": r[3].isoformat() if r[3] else None}
+                                  for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({
+                        "id": row[0], "subject": row[1], "message": row[2],
+                        "status": row[3], "email": row[4], "phone": row[5],
+                        "clerk_id": row[6],
+                        "created_at": row[7].isoformat() if row[7] else None,
+                        "replies": replies,
+                    })
+                else:
+                    self.send_json({"error": "database unavailable"}, 503)
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
         # Admin: diagnose why a specific person's feed looks the way it does. Turns "why
         # is my feed empty" from reading build_scored_jobs by eye against a raw
         # preferences row into one request that runs the exact same filter pipeline and
@@ -4457,6 +4665,153 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 if conn:
                     db_pool.putconn(conn)
+            return
+
+        elif path == "/api/support/tickets":
+            # Self-service, same shape as /api/user/appeal: scoped to the caller's OWN
+            # verified session, never a clerk_id the client could name for someone else.
+            # Requires sign-in — this route is reached from the Profile screen, which
+            # already sits behind one, so a genuinely signed-out visitor is directed to
+            # the enterprise mailto or support@ instead of a form that would silently
+            # write clerk_id=NULL and then have no "my tickets" view able to find it
+            # again.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to raise a support ticket."}, 401)
+                return
+            email = (body.get("email") or "").strip()
+            phone = (body.get("phone") or "").strip()
+            subject = (body.get("subject") or "").strip()
+            message = (body.get("message") or "").strip()
+            if not email or "@" not in email:
+                self.send_json({"error": "A valid contact email is required."}, 400)
+                return
+            if not subject:
+                self.send_json({"error": "Subject is required."}, 400)
+                return
+            if not message:
+                self.send_json({"error": "Tell us what's going on."}, 400)
+                return
+            subject, message = subject[:200], message[:4000]
+            phone = phone[:40]
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        INSERT INTO support_tickets (clerk_id, email, phone, subject, message)
+                        VALUES (%s, %s, %s, %s, %s) RETURNING id, created_at;
+                    """, (clerk_id, email, phone or None, subject, message))
+                    tid, created = cur.fetchone()
+                conn.commit()
+                db_pool.putconn(conn)
+                analytics.capture("support_ticket_created", clerk_id, ticket_id=tid)
+                self.send_json({"success": True, "id": tid,
+                               "created_at": created.isoformat() if created else None})
+            except Exception as e:
+                log.warning(f"support ticket creation failed for {clerk_id}: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        elif path.startswith("/api/support/tickets/") and path.endswith("/reply"):
+            # A user following up on their own ticket — the one write path here that is
+            # NOT behind require_admin_auth, for the same reason /api/user/appeal isn't:
+            # the one control this screen offers must still work for the person it is
+            # for. Ownership is re-checked on the row, exactly like the read side.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            ticket_id = path[len("/api/support/tickets/"):-len("/reply")].strip("/")
+            message = (body.get("message") or "").strip()[:4000]
+            if not ticket_id.isdigit():
+                self.send_json({"error": "Not found"}, 404)
+                return
+            if not message:
+                self.send_json({"error": "Message is empty."}, 400)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("SELECT clerk_id, status FROM support_tickets WHERE id = %s;",
+                               (ticket_id,))
+                    row = cur.fetchone()
+                    if not row or row[0] != clerk_id:
+                        db_pool.putconn(conn)
+                        self.send_json({"error": "Not found"}, 404)
+                        return
+                    # A reply from the user re-opens a resolved ticket — the fact that
+                    # they had to write back at all means "resolved" was wrong or the
+                    # issue came back, and leaving it marked resolved would bury it at
+                    # the bottom of the admin queue's default filter.
+                    cur.execute("""
+                        INSERT INTO support_ticket_replies (ticket_id, author, message)
+                        VALUES (%s, 'user', %s);
+                    """, (ticket_id, message))
+                    new_status = "open" if row[1] in ("resolved", "closed") else row[1]
+                    cur.execute("""
+                        UPDATE support_tickets SET status = %s, updated_at = NOW()
+                        WHERE id = %s;
+                    """, (new_status, ticket_id))
+                conn.commit()
+                db_pool.putconn(conn)
+                self.send_json({"success": True})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        elif path.startswith("/api/admin/tickets/") and path.endswith("/reply"):
+            if not self.require_admin_auth():
+                return
+            ticket_id = path[len("/api/admin/tickets/"):-len("/reply")].strip("/")
+            message = (body.get("message") or "").strip()[:4000]
+            # Optional in the same call, so a rep can answer and close a resolved
+            # question in one action instead of two round trips.
+            new_status = (body.get("status") or "").strip().lower()
+            if not ticket_id.isdigit():
+                self.send_json({"error": "Not found"}, 404)
+                return
+            if not message and not new_status:
+                self.send_json({"error": "Nothing to do — send a message or a status."}, 400)
+                return
+            if new_status and new_status not in ("open", "in_progress", "resolved", "closed"):
+                self.send_json({"error": "Unknown status."}, 400)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id FROM support_tickets WHERE id = %s;", (ticket_id,))
+                    if not cur.fetchone():
+                        db_pool.putconn(conn)
+                        self.send_json({"error": "Not found"}, 404)
+                        return
+                    if message:
+                        cur.execute("""
+                            INSERT INTO support_ticket_replies
+                                (ticket_id, author, author_label, message)
+                            VALUES (%s, 'admin', %s, %s);
+                        """, (ticket_id, ADMIN_EMAIL, message))
+                        # Replying without an explicit status marks it in progress —
+                        # the honest default. Leaving it "open" after a reply reads as
+                        # nobody has looked at it yet, which is no longer true.
+                        if not new_status:
+                            new_status = "in_progress"
+                    cur.execute("""
+                        UPDATE support_tickets SET status = %s, updated_at = NOW()
+                        WHERE id = %s;
+                    """, (new_status, ticket_id))
+                conn.commit()
+                db_pool.putconn(conn)
+                analytics.capture("support_ticket_replied", "staff",
+                                  ticket_id=int(ticket_id), status=new_status)
+                self.send_json({"success": True, "status": new_status})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
             return
 
         elif path == "/api/user/telegram":
@@ -5513,6 +5868,20 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       "the public feature-idea board — edit or remove a submission", null,
       '<div id="feedbackBox" class="empty">Loading…</div>');
 
+    html += panel("tickets", "Support tickets",
+      "raised by signed-in users — respond, or just change the status", null,
+      '<div class="orgform">' +
+        '<select id="ticketStatusFilter">' +
+          '<option value="">Open + in progress (default)</option>' +
+          '<option value="open">Open only</option>' +
+          '<option value="in_progress">In progress only</option>' +
+          '<option value="resolved">Resolved</option>' +
+          '<option value="closed">Closed</option>' +
+        '</select>' +
+      '</div>' +
+      '<div id="ticketsBox" class="empty">Loading…</div>' +
+      '<div id="ticketDetail"></div>');
+
     // Product metrics. Deliberately first-party — PostHog and Sentry both need their own
     // API credentials to query and neither is available to this process, so nothing here
     // claims to be them.
@@ -5669,6 +6038,20 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           org_key: body3.dataset.org, tier: body3.querySelector(".tierSel").value
         }, function(){ loadOrgs(); });
       }
+      if (t.classList && t.classList.contains("openTicket")) openTicket(t.dataset.ticketid);
+      if (t.id === "ticketReplySend") {
+        var tmsg = document.getElementById("ticketReplyMsg").value.trim();
+        var tstatus = document.getElementById("ticketReplyStatus").value;
+        if (!tmsg && !tstatus) { alert("Write a reply or pick a status."); return; }
+        fetch("/api/admin/tickets/" + t.dataset.ticketid + "/reply", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({message: tmsg, status: tstatus})
+        }).then(function(r){ return r.json(); }).then(function(d){
+          if (d.error) { alert(d.error); return; }
+          openTicket(t.dataset.ticketid);
+          loadTickets(document.getElementById("ticketStatusFilter").value);
+        }).catch(function(){ alert("Request failed."); });
+      }
       if (t.id === "runRepairOutcomes") {
         var st = document.getElementById("repairOutcomeStatus");
         st.textContent = "Scoring…";
@@ -5775,8 +6158,69 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
       else if (d.querySelector("#feedbackBox")) { d.dataset.loaded="1"; loadFeedback(); }
+      else if (d.querySelector("#ticketsBox")) {
+        d.dataset.loaded="1"; loadTickets();
+        document.getElementById("ticketStatusFilter").addEventListener("change", function(e){
+          loadTickets(e.target.value);
+        });
+      }
     }
   }
+
+  var STATUS_TONE = {open: "warn", in_progress: "warn", resolved: "ok", closed: ""};
+
+  async function loadTickets(status){
+    var box = document.getElementById("ticketsBox");
+    box.innerHTML = "Loading…";
+    document.getElementById("ticketDetail").innerHTML = "";
+    try{
+      var url = "/api/admin/tickets" + (status ? "?status=" + encodeURIComponent(status) : "");
+      var d = await (await fetch(url)).json();
+      var t = d.tickets || [];
+      if (!t.length){ box.innerHTML = '<div class="empty">Nothing here.</div>'; return; }
+      box.innerHTML = table(["#","Subject","From","Status","Replies","Updated",""], t, function(r){
+        return ['<td class="num tnum">'+num(r.id)+'</td>',
+                '<td>'+esc(r.subject)+'</td>',
+                '<td>'+esc(r.email)+(r.phone ? ' <span class="hint">'+esc(r.phone)+'</span>' : '')+'</td>',
+                '<td><span class="pill '+(STATUS_TONE[r.status]||"")+'">'+esc(r.status)+'</span></td>',
+                '<td class="num tnum">'+num(r.reply_count)+'</td>',
+                '<td class="hint">'+esc(String(r.updated_at||"").slice(0,16).replace("T"," "))+'</td>',
+                '<td><button class="abtn openTicket" data-ticketid="'+r.id+'">Open</button></td>'];
+      });
+    }catch(e){ box.innerHTML = '<div class="empty">Error loading tickets.</div>'; }
+  }
+
+  async function openTicket(id){
+    var box = document.getElementById("ticketDetail");
+    box.innerHTML = "Loading…";
+    try{
+      var t = await (await fetch("/api/admin/tickets/" + id)).json();
+      if (t.error) { box.innerHTML = '<div class="empty">'+esc(t.error)+'</div>'; return; }
+      var thread = (t.replies||[]).map(function(r){
+        return '<div class="orgrow"><b>'+(r.author === "admin" ? esc(r.author_label||"Support") : "User")+
+          '</b> <span class="hint">'+esc(String(r.created_at||"").slice(0,16).replace("T"," "))+'</span>' +
+          '<p class="note" style="margin:4px 0 0">'+esc(r.message)+'</p></div>';
+      }).join("");
+      box.innerHTML =
+        '<div class="orgrow" data-ticketid="'+t.id+'">' +
+        '<div><b>#'+t.id+' — '+esc(t.subject)+'</b> <span class="hint">'+
+          esc(t.email)+(t.phone ? " · "+esc(t.phone) : "")+'</span></div>' +
+        '<p class="note" style="margin:6px 0">'+esc(t.message)+'</p>' +
+        (thread ? '<div class="sect">Thread</div>' + thread : '') +
+        '<div class="sect">Reply</div>' +
+        '<textarea id="ticketReplyMsg" class="note" style="width:100%;min-height:70px" ' +
+          'placeholder="Write back to '+esc(t.email)+'…"></textarea>' +
+        '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">' +
+          '<select id="ticketReplyStatus">' +
+            '<option value="">Leave status as-is (or set in-progress on reply)</option>' +
+            '<option value="open">Open</option><option value="in_progress">In progress</option>' +
+            '<option value="resolved">Resolved</option><option value="closed">Closed</option>' +
+          '</select>' +
+          '<button class="abtn" id="ticketReplySend" data-ticketid="'+t.id+'">Send</button>' +
+        '</div>';
+    }catch(e){ box.innerHTML = '<div class="empty">Error loading ticket.</div>'; }
+  }
+
 
   async function loadUsers(q){
     var box = document.getElementById("usersBox");

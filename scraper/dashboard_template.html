@@ -1349,6 +1349,12 @@ body.detail-open{overflow:hidden}
            side with no UI at all while the upgrade sheet sold them). -->
       <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
 
+      <!-- Support tickets, self-service and status-tracked. Before this the only route
+           to support was the enterprise mailto in the footer — fine for a sales enquiry,
+           opaque for "my alerts stopped working": the person had no way to see whether
+           anyone had read it, let alone what was said back. -->
+      <div class="pf" style="display:block;margin-top:16px" id="supportPanel"></div>
+
       <!-- Account & devices.
            There was no way to sign out. Anywhere. The header avatar was repurposed to
            open this profile screen, and Clerk's UserButton — which carries "Manage
@@ -3889,6 +3895,135 @@ function loadApiKeysThen(cb){
     .catch(function(){});
 }
 
+/* ── Support tickets ──────────────────────────────────────────────
+   Self-service and status-tracked, replacing "email hello@ and hope". Two views in one
+   panel: the list (subject, status, last update) and, opened on click, the full thread
+   with a reply box — the same shape as the admin side, so a user who follows up sees
+   exactly what support sees. */
+var SUPPORT_STATUS_LABEL = {
+  open: "Open", in_progress: "In progress", resolved: "Resolved", closed: "Closed"
+};
+
+function loadSupportTickets(){
+  var box = $("supportPanel");
+  if (!box) return;
+  authFetch("/api/support/tickets?clerk_id=" + encodeURIComponent(state.clerkId || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ renderSupportPanel(d.tickets || []); })
+    .catch(function(){
+      box.innerHTML = '<span class="k">Support</span>' +
+        '<p class="sub"><span class="s">Could not load your tickets.</span></p>';
+    });
+}
+
+function renderSupportPanel(tickets, openId){
+  var box = $("supportPanel");
+  if (!box) return;
+  var html = '<span class="k">Support</span>' +
+    '<p class="sub" style="margin:6px 0 10px"><span class="s">Something wrong, or a ' +
+    'question about your account?</span> <span class="s">Raise it here and track the ' +
+    'reply — or email <a href="mailto:support@guaqai.me">support@guaqai.me</a> ' +
+    'directly.</span></p>';
+
+  html += tickets.length
+    ? tickets.map(function(t){
+        return '<div class="kvrow" data-openticket="' + t.id + '" style="cursor:pointer">' +
+          '<span class="kvk">#' + t.id + ' ' + esc(t.subject) +
+          (t.reply_count ? ' <span class="s">(' + t.reply_count + ' repl' +
+            (t.reply_count === 1 ? "y" : "ies") + ')</span>' : '') + '</span>' +
+          '<span class="kvv"><span class="s">' +
+            esc(SUPPORT_STATUS_LABEL[t.status] || t.status) + '</span></span></div>';
+      }).join("")
+    : '<p class="sub"><span class="s">No tickets yet.</span></p>';
+
+  html += '<div id="ticketOpenBox" style="margin-top:10px"></div>';
+
+  html += '<div class="sect" style="margin-top:12px;font-weight:700;font-size:13px">' +
+    'New ticket</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+    '<input id="tkSubject" placeholder="What\'s this about?" ' +
+      'style="border:var(--bd);background:var(--surface);padding:9px 12px;font-weight:600">' +
+    '<textarea id="tkMessage" placeholder="Details…" rows="3" ' +
+      'style="border:var(--bd);background:var(--surface);padding:9px 12px;font:inherit"></textarea>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<input id="tkEmail" type="email" placeholder="Contact email" value="' +
+        esc(state.email || "") + '" ' +
+        'style="flex:1;min-width:170px;border:var(--bd);background:var(--surface);padding:9px 12px">' +
+      '<input id="tkPhone" type="tel" placeholder="Phone (optional)" ' +
+        'style="flex:1;min-width:140px;border:var(--bd);background:var(--surface);padding:9px 12px">' +
+    '</div>' +
+    '<button class="btn primary" id="tkCreate" style="align-self:flex-start">Submit ticket</button>' +
+    '<div class="sub" id="tkStatus"></div>' +
+    '</div>';
+
+  box.innerHTML = html;
+
+  box.querySelectorAll("[data-openticket]").forEach(function(row){
+    row.addEventListener("click", function(){ openMyTicket(row.dataset.openticket); });
+  });
+  if (openId) openMyTicket(openId);
+
+  $("tkCreate").onclick = function(){
+    var subject = $("tkSubject").value.trim(), message = $("tkMessage").value.trim(),
+        email = $("tkEmail").value.trim(), phone = $("tkPhone").value.trim();
+    var status = $("tkStatus");
+    if (!email || email.indexOf("@") < 0) { status.textContent = "A valid email is required."; return; }
+    if (!subject) { status.textContent = "Give it a subject."; return; }
+    if (!message) { status.textContent = "Say what's going on."; return; }
+    $("tkCreate").disabled = true; status.textContent = "Sending…";
+    authFetch("/api/support/tickets", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({clerk_id: state.clerkId, subject: subject, message: message,
+                            email: email, phone: phone})
+    }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); })
+      .then(function(res){
+        $("tkCreate").disabled = false;
+        if (!res.ok || !res.d.success) { status.textContent = res.d.error || "Could not submit."; return; }
+        toast("Ticket #" + res.d.id + " submitted.");
+        loadSupportTickets();
+      }).catch(function(){ $("tkCreate").disabled = false; status.textContent = "Request failed."; });
+  };
+}
+
+function openMyTicket(id){
+  var box = $("ticketOpenBox");
+  if (!box) return;
+  box.innerHTML = '<span class="s">Loading…</span>';
+  authFetch("/api/support/tickets/" + id + "?clerk_id=" + encodeURIComponent(state.clerkId || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(t){
+      if (t.error) { box.innerHTML = '<span class="s">' + esc(t.error) + '</span>'; return; }
+      var thread = (t.replies || []).map(function(r){
+        return '<div style="margin-top:8px"><b class="s">' +
+          (r.author === "admin" ? "Support" : "You") + '</b> ' +
+          '<span class="s" style="opacity:.65">' +
+          esc(String(r.created_at||"").slice(0,16).replace("T"," ")) + '</span>' +
+          '<div class="sub" style="margin-top:2px"><span class="s">' + esc(r.message) + '</span></div></div>';
+      }).join("");
+      box.innerHTML =
+        '<div style="border:var(--bd);border-radius:9px;padding:10px;background:var(--surface-2)">' +
+        '<div class="sub"><span class="s">' + esc(t.message) + '</span></div>' +
+        thread +
+        '<textarea id="tkReplyMsg" rows="2" placeholder="Reply…" style="width:100%;margin-top:10px;' +
+          'border:var(--bd);background:var(--surface);padding:8px 10px;font:inherit"></textarea>' +
+        '<button class="btn sm" id="tkReplySend" data-ticketid="' + t.id +
+          '" style="margin-top:6px">Send</button>' +
+        '</div>';
+      $("tkReplySend").onclick = function(){
+        var msg = $("tkReplyMsg").value.trim();
+        if (!msg) return;
+        authFetch("/api/support/tickets/" + id + "/reply", {
+          method: "POST", headers: {"Content-Type":"application/json"},
+          body: JSON.stringify({clerk_id: state.clerkId, message: msg})
+        }).then(function(r){ return r.json(); }).then(function(d){
+          if (d.error) { alert(d.error); return; }
+          openMyTicket(id);
+        });
+      };
+    })
+    .catch(function(){ box.innerHTML = '<span class="s">Could not load this ticket.</span>'; });
+}
+
 function renderProfile(){
   renderAccountPanel();
   var p = state.profile;
@@ -3948,6 +4083,7 @@ function renderProfile(){
   state.tgEditing = false;
   renderTelegramPanel();
   loadApiKeys();
+  loadSupportTickets();
   $("planLabel").textContent = state.paid ? "Active" : "Free preview";
   [$("pfUpgrade"), $("pfUpgradeBanner")].forEach(function(btn){
     if (!btn) return;
