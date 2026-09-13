@@ -891,7 +891,7 @@ body.detail-open{overflow:hidden}
              `.primary-outline` matches `.btn.primary`'s bold border/shadow/hover so the
              two buttons read as one visual pair, differing only in fill color (cream vs
              green) per explicit request. -->
-        <a href="#enterprise" class="btn primary-outline nav-enterprise" data-i18n="for_enterprise">For enterprise</a>
+        <a href="#enterprise" class="btn primary-outline nav-enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
         <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
              modal and only differed in which tab it opened — and on a phone the pair
              widened the sticky header enough to push the wordmark off. Clerk's combined
@@ -904,7 +904,7 @@ body.detail-open{overflow:hidden}
 
   <section class="hero">
     <div class="wrap hero-inner">
-      <span class="eyebrow"><span class="live-dailycount">40,000+</span> <span data-i18n="hero_eyebrow_suffix">new listings scraped every day</span></span>
+      <span class="eyebrow"><span class="live-dailycount">40,000+</span> <span data-i18n="hero_eyebrow_suffix">new listings indexed every day</span></span>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">The</span> <span class="hl">Google</span> <span data-i18n="hero_h1_suffix">for finding jobs</span></h1>
       <p class="sub">
         <span class="s" data-i18n="hero_sub1">Every single listed job, anywhere on the internet.</span> <span class="s" data-i18n="hero_sub2">Every company career page.</span> <span class="s" data-i18n="hero_sub3">Plus everything on the job boards too.</span>
@@ -941,7 +941,7 @@ body.detail-open{overflow:hidden}
       <div class="intro">
         <div class="q-tag" data-i18n="what_tag">The obvious question</div>
         <div class="ask" data-i18n="what_ask">What do we actually do?</div>
-        <h2 class="dsp lh"><span class="s"><span data-i18n="what_h2_prefix">We scrape over</span> <span class="hl live-dailycount">40,000 jobs</span> <span data-i18n="what_h2_suffix">a day.</span></span></h2>
+        <h2 class="dsp lh"><span class="s"><span data-i18n="what_h2_prefix">We index over</span> <span class="hl live-dailycount">40,000 jobs</span> <span data-i18n="what_h2_suffix">a day.</span></span></h2>
         <div class="copy">
           <p class="lead"><span class="s" data-i18n="what_copy1">You get them the second they are posted.</span> <span class="s"><strong data-i18n="what_copy2">So the only page you need to track is this one.</strong></span></p>
         </div>
@@ -968,7 +968,7 @@ body.detail-open{overflow:hidden}
       <div class="counts">
         <div>
           <div class="n" id="stat-scraped">40,217</div>
-          <div class="k" data-i18n="count1_label">Listings scraped in the last 24 hours</div>
+          <div class="k" data-i18n="count1_label">Listings indexed in the last 24 hours</div>
         </div>
         <div>
           <div class="n" id="stat-targets">4,962+</div>
@@ -993,7 +993,7 @@ body.detail-open{overflow:hidden}
         <div class="ask" data-i18n="boards_ask">Why isn't Indeed, Naukri or Internshala the same as us?</div>
         <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">aren't posting here bro.</span></span></h2>
         <div class="copy">
-          <p class="lead"><span class="s" data-i18n="boards_copy1">They only post on their own career pages. We scrape those pages and show you everything.</span></p>
+          <p class="lead"><span class="s" data-i18n="boards_copy1">They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.</span></p>
           <p class="lead"><span class="s" data-i18n="boards_copy2">A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.</span></p>
         </div>
       </div>
@@ -1153,7 +1153,7 @@ body.detail-open{overflow:hidden}
           <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
-        <a href="#enterprise" class="btn" style="margin-right:8px" data-i18n="for_enterprise">For enterprise</a><button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
+        <a href="#enterprise" class="btn" style="margin-right:8px" data-i18n="for_enterprise">Hiring Intelligence</a><button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
       </div>
       <div class="f-base">
         <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Universal 24/7 ATS Ingestion Engine</span></span>
@@ -1316,17 +1316,10 @@ body.detail-open{overflow:hidden}
              open/close toggle on #tabs collapses them together with nav on narrow
              viewports instead of leaving them stranded in the header row. -->
         <button class="tab" id="refreshBtn" title="Check for new roles" data-i18n="refresh">Refresh</button>
-        <!-- Inside #tabs for the reason the comment above gives, and it is not a
-             preference: this select first went into .searchwrap beside the theme
-             toggle, and at 360px it pushed the header to scrollWidth 409 — the page
-             scrolled sideways. Caught by tests/test_mobile_layout_e2e.py, which is why
-             that suite exists. Here the hamburger collapses it for free. -->
-        <label class="sr-only" for="langPickApp">Language</label>
-        <span class="lang-pick-wrap" style="margin-left:8px">
-          <span class="lang-flag-chip" id="langPickAppFlag" aria-hidden="true"></span>
-          <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
-        </span>
-        <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
+        <!-- Profile sits to the left of the language control (both in this collapsed
+             #tabs order on mobile/tablet and, via positionLangPickApp() below, in the
+             wide-viewport header) per explicit request for closer UI cohesiveness
+             between the two identity/preference controls. -->
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="margin-left:8px;display:flex;align-items:center;gap:7px">
@@ -1334,6 +1327,19 @@ body.detail-open{overflow:hidden}
           <span class="profile-word">Profile</span>
         </button>
         <div id="clerk-user-button" style="display:none"></div>
+        <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
+        <!-- On mobile/tablet this stays inside #tabs, same reasoning as before: it
+             first lived in .searchwrap beside the theme toggle and at 360px pushed the
+             header to scrollWidth 409 (test_mobile_layout_e2e.py exists because of
+             that). positionLangPickApp() moves this exact node into .searchwrap, after
+             the theme toggle, ONLY above the ≤900px hamburger breakpoint — where there
+             is room for it and it can sit "right of the dark mode toggle" as asked,
+             without reintroducing the narrow-viewport overflow. -->
+        <label class="sr-only" for="langPickApp">Language</label>
+        <span class="lang-pick-wrap" id="langPickAppWrap" style="margin-left:8px">
+          <span class="lang-flag-chip" id="langPickAppFlag" aria-hidden="true"></span>
+          <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
+        </span>
       </nav>
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
@@ -2204,12 +2210,12 @@ var I18N = {
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
     sign_in: "Sign in", sign_out: "Sign out",
-    for_enterprise: "For enterprise",
+    for_enterprise: "Hiring Intelligence",
     nav_what: "What we do",
     nav_boards: "Vs job boards",
     nav_get_paid: "Get paid",
     docs_link: "Docs",
-    hero_eyebrow_suffix: "new listings scraped every day",
+    hero_eyebrow_suffix: "new listings indexed every day",
     hero_h1_prefix: "The",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "for finding jobs",
@@ -2223,7 +2229,7 @@ var I18N = {
     hero_caption_suffix: "global company career pages in real time",
     what_tag: "The obvious question",
     what_ask: "What do we actually do?",
-    what_h2_prefix: "We scrape over",
+    what_h2_prefix: "We index over",
     what_h2_suffix: "a day.",
     what_copy1: "You get them the second they are posted.",
     what_copy2: "So the only page you need to track is this one.",
@@ -2233,14 +2239,14 @@ var I18N = {
     card2_desc: "Naukri. Indeed. Internshala. All of it. Deduplicated into one clean place.",
     card3_title: "Straight to you",
     card3_desc: "Matched to your requirements. In front of you within minutes.",
-    count1_label: "Listings scraped in the last 24 hours",
+    count1_label: "Listings indexed in the last 24 hours",
     count2_label: "Company career pages on the crawl list",
     count3_label: "Reposts, ghost jobs and AI slop",
     boards_tag: "Fair question",
     boards_ask: "Why isn't Indeed, Naukri or Internshala the same as us?",
     boards_h2_hl: "Apple and Google",
     boards_h2_suffix: "aren't posting here bro.",
-    boards_copy1: "They only post on their own career pages. We scrape those pages and show you everything.",
+    boards_copy1: "They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.",
     boards_copy2: "A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.",
     filters_tag: "Your move",
     filters_ask: "What do you have to do?",
@@ -2299,7 +2305,7 @@ var I18N = {
     posted_within: "Publié depuis", any_time: "N’importe quand",
     direct_only: "Directement auprès de l’employeur",
     sign_in: "Se connecter", sign_out: "Se déconnecter",
-    for_enterprise: "Pour les entreprises",
+    for_enterprise: "Intelligence de recrutement",
     nav_what: "Ce que nous faisons",
     nav_boards: "Vs sites d'emploi",
     nav_get_paid: "Être payé",
@@ -2394,7 +2400,7 @@ var I18N = {
     posted_within: "Veröffentlicht innerhalb", any_time: "Jederzeit",
     direct_only: "Direkt vom Arbeitgeber",
     sign_in: "Anmelden", sign_out: "Abmelden",
-    for_enterprise: "Für Unternehmen",
+    for_enterprise: "Recruiting-Intelligence",
     nav_what: "Was wir tun",
     nav_boards: "Vs Jobbörsen",
     nav_get_paid: "Geld verdienen",
@@ -2489,7 +2495,7 @@ var I18N = {
     posted_within: "Publicado en los últimos", any_time: "Cualquier fecha",
     direct_only: "Directo del empleador",
     sign_in: "Iniciar sesión", sign_out: "Cerrar sesión",
-    for_enterprise: "Para empresas",
+    for_enterprise: "Inteligencia de contratación",
     nav_what: "Qué hacemos",
     nav_boards: "Vs portales de empleo",
     nav_get_paid: "Cobra",
@@ -2584,7 +2590,7 @@ var I18N = {
     posted_within: "Publicado nos últimos", any_time: "Qualquer data",
     direct_only: "Direto do empregador",
     sign_in: "Entrar", sign_out: "Sair",
-    for_enterprise: "Para empresas",
+    for_enterprise: "Inteligência de contratação",
     nav_what: "O que fazemos",
     nav_boards: "Vs sites de vagas",
     nav_get_paid: "Ganhe dinheiro",
@@ -2679,7 +2685,7 @@ var I18N = {
     posted_within: "Pubblicato negli ultimi", any_time: "Qualsiasi data",
     direct_only: "Direttamente dal datore di lavoro",
     sign_in: "Accedi", sign_out: "Esci",
-    for_enterprise: "Per le aziende",
+    for_enterprise: "Intelligence sulle assunzioni",
     nav_what: "Cosa facciamo",
     nav_boards: "Vs bacheche annunci",
     nav_get_paid: "Guadagna",
@@ -2774,7 +2780,7 @@ var I18N = {
     posted_within: "Geplaatst binnen", any_time: "Elk moment",
     direct_only: "Rechtstreeks van de werkgever",
     sign_in: "Inloggen", sign_out: "Uitloggen",
-    for_enterprise: "Voor bedrijven",
+    for_enterprise: "Recruitment intelligence",
     nav_what: "Wat we doen",
     nav_boards: "Vs vacaturesites",
     nav_get_paid: "Verdien geld",
@@ -2869,7 +2875,7 @@ var I18N = {
     posted_within: "掲載期間", any_time: "指定なし",
     direct_only: "企業の公式採用ページのみ",
     sign_in: "ログイン", sign_out: "ログアウト",
-    for_enterprise: "法人のお客様",
+    for_enterprise: "採用インテリジェンス",
     nav_what: "私たちの役割",
     nav_boards: "求人サイトとの違い",
     nav_get_paid: "報酬を得る",
@@ -2964,7 +2970,7 @@ var I18N = {
     posted_within: "发布时间", any_time: "不限",
     direct_only: "仅雇主官方渠道",
     sign_in: "登录", sign_out: "退出登录",
-    for_enterprise: "企业服务",
+    for_enterprise: "招聘情报",
     nav_what: "我们的服务",
     nav_boards: "对比招聘网站",
     nav_get_paid: "获得报酬",
@@ -3059,7 +3065,7 @@ var I18N = {
     posted_within: "게시 기간", any_time: "전체 기간",
     direct_only: "기업 공식 채용만",
     sign_in: "로그인", sign_out: "로그아웃",
-    for_enterprise: "기업 고객",
+    for_enterprise: "채용 인텔리전스",
     nav_what: "우리가 하는 일",
     nav_boards: "구인 사이트와 비교",
     nav_get_paid: "보상 받기",
@@ -3154,7 +3160,7 @@ var I18N = {
     posted_within: "Опубликовано за", any_time: "За всё время",
     direct_only: "Только напрямую от работодателя",
     sign_in: "Войти", sign_out: "Выйти",
-    for_enterprise: "Для компаний",
+    for_enterprise: "Аналитика найма",
     nav_what: "Что мы делаем",
     nav_boards: "В сравнении с job-сайтами",
     nav_get_paid: "Получайте деньги",
@@ -3249,7 +3255,7 @@ var I18N = {
     posted_within: "نُشرت خلال", any_time: "أي وقت",
     direct_only: "من صاحب العمل مباشرة",
     sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج",
-    for_enterprise: "للشركات",
+    for_enterprise: "معلومات التوظيف",
     nav_what: "ماذا نفعل",
     nav_boards: "مقابل مواقع الوظائف",
     nav_get_paid: "احصل على أموال",
@@ -3344,7 +3350,7 @@ var I18N = {
     posted_within: "Diposting dalam", any_time: "Kapan saja",
     direct_only: "Langsung dari perusahaan",
     sign_in: "Masuk", sign_out: "Keluar",
-    for_enterprise: "Untuk perusahaan",
+    for_enterprise: "Intelijen Perekrutan",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Vs situs lowongan",
     nav_get_paid: "Dapat bayaran",
@@ -3439,7 +3445,7 @@ var I18N = {
     posted_within: "Đăng trong vòng", any_time: "Bất kỳ lúc nào",
     direct_only: "Trực tiếp từ nhà tuyển dụng",
     sign_in: "Đăng nhập", sign_out: "Đăng xuất",
-    for_enterprise: "Dành cho doanh nghiệp",
+    for_enterprise: "Thông tin tuyển dụng",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "So với trang tuyển dụng",
     nav_get_paid: "Được trả tiền",
@@ -3534,7 +3540,7 @@ var I18N = {
     posted_within: "Şu süre içinde yayınlandı", any_time: "Herhangi bir zaman",
     direct_only: "Doğrudan işverenden",
     sign_in: "Giriş yap", sign_out: "Çıkış yap",
-    for_enterprise: "Kurumsal",
+    for_enterprise: "İşe Alım İstihbaratı",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı sitelerine karşı",
     nav_get_paid: "Para kazan",
@@ -3629,7 +3635,7 @@ var I18N = {
     posted_within: "Opublikowano w ciągu", any_time: "Dowolny czas",
     direct_only: "Bezpośrednio od pracodawcy",
     sign_in: "Zaloguj się", sign_out: "Wyloguj się",
-    for_enterprise: "Dla firm",
+    for_enterprise: "Analityka rekrutacyjna",
     nav_what: "Co robimy",
     nav_boards: "Vs portale z ofertami pracy",
     nav_get_paid: "Zarabiaj",
@@ -3931,6 +3937,32 @@ function mountLangPickers(){
     };
   });
 }
+
+// Moves the signed-in app shell's language control between #tabs (its
+// hamburger-collapsible mobile/tablet home — see the comment on langPickAppWrap in the
+// markup for why it must stay there below the breakpoint) and .searchwrap, right after
+// the theme toggle, on wide viewports — "right of the dark mode toggle" per explicit
+// request. The 900px cutoff matches the hamburger/filters breakpoint everywhere else
+// in this file, so the two never disagree about what counts as "mobile".
+var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:901px)");
+function positionLangPickApp(){
+  var wrap = $("langPickAppWrap"), theme = $("themeBtn");
+  if (!wrap || !theme) return;
+  if (LANG_PICK_APP_WIDE.matches) {
+    if (wrap.parentElement !== theme.parentElement || wrap.previousElementSibling !== theme) {
+      wrap.style.marginLeft = "10px";
+      theme.insertAdjacentElement("afterend", wrap);
+    }
+  } else if (wrap.parentElement !== $("tabs")) {
+    // Back to its original position: last child of #tabs, after profile/org-switcher.
+    wrap.style.marginLeft = "8px";
+    $("tabs").appendChild(wrap);
+  }
+}
+// addEventListener, not the deprecated addListener — MediaQueryList has supported it
+// for years and every browser this app already targets (see the RTL/dir handling
+// elsewhere) has it.
+LANG_PICK_APP_WIDE.addEventListener("change", positionLangPickApp);
 
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
 // The age badge, said in the words the number actually supports. `mins` is time since
@@ -7671,6 +7703,7 @@ window.addEventListener('load', async function(){
 });
 
 mountLangPickers();
+positionLangPickApp();
 applyLang();
 // Deferred a beat: the bar is a suggestion about the page, and showing it
 // before the page exists is an interruption rather than an offer.
