@@ -105,6 +105,23 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .btn.primary{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .btn.primary:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .btn.cream{background:var(--cream);color:var(--ink)}
+/* Same bold ink border and shadow as .btn.primary — normally reserved for the one
+   primary action per view (the calm-pass token block above explains why every other
+   .btn variant keeps a softer, translucent border instead). This is the deliberate
+   exception: "For enterprise" and "Sign in" sit side by side as two comparably-weighted
+   choices for two different audiences, not a primary action next to a lesser one, and
+   they read as mismatched when one is bold and the other is soft. Same shape, same
+   weight — only the fill (cream vs lime) tells them apart. */
+.btn.primary-outline{background:var(--cream);color:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn.primary-outline:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+/* --cream is a warm off-white token that stays constant across themes by design (it is
+   the brand's paper colour, not a light/dark surface) — on the dark background it would
+   read as a near-white card floating in the header, more jarring than the softer
+   --surface tone every other secondary button already uses in dark mode. */
+:root[data-theme="dark"] .btn.primary-outline{background:var(--surface)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .btn.primary-outline{background:var(--surface)}
+}
 .btn.big{font-size:19px;padding:18px 32px;box-shadow:var(--sh-lg)}
 .btn.premium{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
 .btn.wide{width:100%;display:block}
@@ -727,15 +744,36 @@ body.detail-open{overflow:hidden}
    to beat — `.btn` is (0,1,0) and so is a bare `.nav-enterprise`, so source order alone
    would decide it, and media queries add no specificity. The identical trap has already
    shipped twice on `.btn.wide`. */
-.btn.sm.nav-enterprise{display:inline-flex;align-items:center;text-decoration:none;
+.btn.primary-outline.nav-enterprise{display:inline-flex;align-items:center;text-decoration:none;
   white-space:nowrap}
-@media (max-width:760px){ .btn.sm.nav-enterprise{display:none} }
+@media (max-width:760px){ .btn.primary-outline.nav-enterprise{display:none} }
 
 /* Language controls. The suggestion bar is fixed to the bottom rather than the top so
    it never covers the wordmark or the sign-in button — the two things a first-time
-   visitor is looking for at the moment it appears. */
-.lang-pick{height:var(--ctl-h);border:var(--bd);border-radius:9px;background:var(--surface);
-  color:var(--text);font:inherit;font-size:12.5px;padding:0 8px;max-width:150px}
+   visitor is looking for at the moment it appears.
+
+   Still a native <select> (see mountLangPickers for why — keyboard/screen-reader
+   support for free, no hand-rolled popup to get wrong), but stripped of the browser's
+   own chrome via appearance:none and redrawn as a proper chip matching the brand's
+   .btn language: a bold border and the same offset shadow, with a custom-drawn caret
+   in place of the OS-native arrow appearance:none also removes. This is the "boring
+   vanilla dropdown" fix — the CONTROL now looks like the rest of the product; the
+   flag+code text inside it (see mountLangPickers) is the other half of that fix. */
+.lang-pick{height:var(--ctl-h);border:1.5px solid var(--ink);border-radius:9px;
+  background-color:var(--surface);color:var(--text);font:inherit;font-weight:700;
+  font-size:12.5px;padding:0 26px 0 10px;max-width:150px;box-shadow:2px 2px 0 var(--line);
+  cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110F' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center;background-size:14px}
+:root[data-theme="dark"] .lang-pick{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF9EC' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .lang-pick{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF9EC' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+.lang-pick:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
 .lang-pick:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
 .lang-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:80;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
@@ -801,19 +839,26 @@ body.detail-open{overflow:hidden}
         <a href="#what" class="n">What we do</a>
         <a href="#boards" class="n">Vs job boards</a>
         <a href="#refer" class="n">Get paid</a>
+        <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <!-- A real <select>, not a custom dropdown: it is keyboard- and
+             screen-reader-operable for free, and it is the control people
+             already know how to find. Placed before "For enterprise" per explicit
+             request — not wedged between the two buttons, which is where an earlier
+             draft of this put it and made both buttons read as a pair with a
+             control interrupting them. -->
+        <label class="sr-only" for="langPick">Language</label>
+        <select id="langPick" class="lang-pick" aria-label="Language"></select>
         <!-- Enterprise buyers are a different audience arriving with a different
              question, and the only route to their section was a link in the footer —
              past the entire consumer pitch. Same destination as that footer link, at
              the top where a firm evaluating the product actually looks.
              Hidden below 760px: on a phone the pair widens the sticky header enough to
              push the wordmark off, which is the exact regression the note below records,
-             and the footer link is still there. -->
-        <a href="#enterprise" class="btn sm nav-enterprise" data-i18n="for_enterprise">For enterprise</a>
-        <!-- A real <select>, not a custom dropdown: it is keyboard- and
-             screen-reader-operable for free, and it is the control people
-             already know how to find. -->
-        <label class="sr-only" for="langPick">Language</label>
-        <select id="langPick" class="lang-pick" aria-label="Language"></select>
+             and the footer link is still there.
+             `.primary-outline` matches `.btn.primary`'s bold border/shadow/hover so the
+             two buttons read as one visual pair, differing only in fill color (cream vs
+             green) per explicit request. -->
+        <a href="#enterprise" class="btn primary-outline nav-enterprise" data-i18n="for_enterprise">For enterprise</a>
         <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
              modal and only differed in which tab it opened — and on a phone the pair
              widened the sticky header enough to push the wordmark off. Clerk's combined
@@ -1216,6 +1261,10 @@ body.detail-open{overflow:hidden}
         <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
         <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
+        <!-- A real page, not a screen swap — /docs is public and worth a real URL, and a
+             signed-in user reads the same reference. A plain <a>, not another data-go
+             tab, so it doesn't need an #s-docs screen no one else uses. -->
+        <a href="/docs" class="tab" data-i18n="docs_link">Docs</a>
         <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
              idea sitting side by side in the same header, and on a phone they were two of
              the six things competing for the row. The avatar IS the profile button now —
@@ -2111,7 +2160,7 @@ var I18N = {
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
     sign_in: "Sign in", sign_out: "Sign out",
-    for_enterprise: "For enterprise",
+    for_enterprise: "For enterprise", docs_link: "Docs",
     lang_prompt: "Show this site in English?",
     lang_yes: "Yes, switch", lang_no: "No, keep current language"
   },
@@ -2613,14 +2662,43 @@ function maybeSuggestLang(){
   };
 }
 
+// One representative flag per language — not a claim that a language belongs to a
+// single country, just the fastest visual anchor a reader recognises at a glance,
+// which is the entire reason a flag-forward picker (Duolingo, most modern SaaS
+// switchers) reads faster than a text list of endonyms.
+var LANG_FLAG = {
+  en: "🇺🇸", fr: "🇫🇷", de: "🇩🇪", es: "🇪🇸", pt: "🇧🇷", it: "🇮🇹", nl: "🇳🇱",
+  ja: "🇯🇵", zh: "🇨🇳", ko: "🇰🇷", ru: "🇷🇺", ar: "🇸🇦", id: "🇮🇩", vi: "🇻🇳",
+  tr: "🇹🇷", pl: "🇵🇱"
+};
+// The two-letter shorthand shown next to the flag — this is the language's own ISO
+// code, not the country's, since `zh`/`ar` etc name the language and the flag alone
+// would otherwise be the only clue for someone who does not recognise it.
+function langCode(l){ return l.toUpperCase(); }
+
 // The toggle. Present on the landing page and in the app shell, because someone who
 // declined the suggestion (or was never offered one) still needs a way in.
+//
+// A real <select>, not a custom popup — deliberately. It stays keyboard- and
+// screen-reader-operable for free, which a hand-built listbox only gets by
+// reimplementing Escape/click-outside/focus-return/typeahead, and this file already
+// has enough hand-rolled keyboard code (the roving-tabindex chip groups) to know that
+// is not a rewrite to take on lightly next to everything else in this pass. The
+// flag + code in each option is what actually answers "style it like Duolingo,
+// flags and shorthand, not a wall of endonyms" — the closed control shows exactly
+// what's selected, flag first, the same as the open list.
 function mountLangPickers(){
   var langs = Object.keys(I18N).sort(function(a, b){
     return a === "en" ? -1 : b === "en" ? 1 : I18N[a]._name.localeCompare(I18N[b]._name);
   });
   var opts = langs.map(function(l){
-    return '<option value="' + l + '">' + esc(I18N[l]._name) + '</option>';
+    // Flag + code + name: the flag and code are what "shorthand, like Duolingo" is
+    // asking for and are what shows at a glance, but a plain <select> cannot show a
+    // shorter face in its closed state than in its open list, and "EN" alone in the
+    // list is not enough for a first-time visitor who does not already know every
+    // ISO code — the full name is the safety net, kept short by sitting last.
+    return '<option value="' + l + '">' + (LANG_FLAG[l] || "") + " " +
+           langCode(l) + " — " + esc(I18N[l]._name) + '</option>';
   }).join("");
   ["langPick", "langPickApp"].forEach(function(id){
     var sel = $(id);
