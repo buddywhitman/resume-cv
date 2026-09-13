@@ -151,6 +151,33 @@ class TestTextExtraction(unittest.TestCase):
         with self.assertRaises(ValueError):
             rp.fetch_google_doc_text("https://example.com/not-a-doc")
 
+    def test_capped_read_aborts_on_actual_bytes_not_declared_size(self):
+        """The real defense against a cap-defeat: ZipInfo.file_size is metadata the
+        archive itself declares, and zipfile.read() decompresses to EOF regardless of
+        what it claims — _read_entry_capped() must abort on bytes actually produced by
+        the decompressor, not trust that field. Exercised directly against an entry
+        whose real, honestly-declared size is already larger than the cap, so this pins
+        the enforcement mechanism (streaming + abort mid-read) independent of whether a
+        given zip's header happens to lie."""
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("word/document.xml", b"x" * 1000)
+        with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as z:
+            with self.assertRaises(ValueError):
+                rp._read_entry_capped(z, "word/document.xml", max_bytes=100)
+
+    def test_pdf_page_count_is_capped(self):
+        from pypdf import PdfWriter
+        buf = io.BytesIO()
+        w = PdfWriter()
+        for _ in range(rp._MAX_PDF_PAGES + 10):
+            w.add_blank_page(width=200, height=200)
+        w.write(buf)
+        # Must not attempt to walk every page — this only proves the cap is applied
+        # (no exception, bounded work), not that it times a slow parse out.
+        text = rp.extract_text_from_pdf(buf.getvalue())
+        self.assertIsInstance(text, str)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

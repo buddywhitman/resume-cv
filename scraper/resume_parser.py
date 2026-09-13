@@ -26,8 +26,12 @@ from suitability_scorer import extract_resume_skills
 CURRENT_YEAR = datetime.now().year
 
 # A resume .docx/.zip is a handful of KB of real text; a zip bomb claims to hold much
-# more. Checked against the archive's own uncompressed-size header before reading a
-# single byte of any entry — the same trust boundary a file upload always needs.
+# more. `ZipInfo.file_size` is a fast first check, but it is metadata the archive itself
+# declares — an attacker can set it low while the entry's actual compressed stream
+# inflates to far more, and zipfile.read() decompresses to EOF regardless of what the
+# header claims. _read_entry_capped() below is the real enforcement: it counts ACTUAL
+# decompressed bytes as they stream out and aborts mid-read the moment the cap is
+# crossed, so nothing here trusts the declared size to be honest.
 _MAX_UNCOMPRESSED_BYTES = 25 * 1024 * 1024
 
 
@@ -39,20 +43,48 @@ def _safe_zip(data: bytes) -> zipfile.ZipFile:
     return z
 
 
+def _read_entry_capped(z: zipfile.ZipFile, name: str,
+                        max_bytes: int = _MAX_UNCOMPRESSED_BYTES) -> bytes:
+    """Reads one zip entry in chunks, enforcing max_bytes against bytes actually
+    produced by the decompressor — not the entry's own (attacker-controlled) declared
+    size. This is the real zip-bomb defense; _safe_zip's upfront check is only a cheap
+    fast path on top of it."""
+    chunks, total = [], 0
+    with z.open(name) as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError("That file is too large to be a resume.")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
 # ---------------------------------------------------------------------------
 # STAGE 1 — TEXT EXTRACTION
 # ---------------------------------------------------------------------------
 
+# A resume is practically never more than a handful of pages. Nothing bounded this
+# before — the 15MB upload cap bounds bytes on the wire, not pages or the CPU time
+# pypdf spends walking each page's content stream, so a crafted PDF well under that
+# byte limit could still carry an unreasonable page count and burn CPU on every one of
+# them. Capped at parse time, not the byte level, because that's the actual resource.
+_MAX_PDF_PAGES = 20
+
+
 def extract_text_from_pdf(data: bytes) -> str:
     from pypdf import PdfReader
     reader = PdfReader(io.BytesIO(data))
-    return "\n".join(page.extract_text() or "" for page in reader.pages)
+    pages = reader.pages[:_MAX_PDF_PAGES]
+    return "\n".join(page.extract_text() or "" for page in pages)
 
 
 def extract_text_from_docx(data: bytes) -> str:
     """A .docx is a zip of XML — stdlib zipfile + ElementTree, no new dependency."""
     with _safe_zip(data) as z:
-        xml_bytes = z.read("word/document.xml")
+        xml_bytes = _read_entry_capped(z, "word/document.xml")
     ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
     root = ET.fromstring(xml_bytes)
     # Each <w:p> (paragraph) becomes one line; text runs inside it join with no
@@ -99,9 +131,13 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
             base = name.rsplit("/", 1)[-1].lower()
             if base not in ("positions.csv", "education.csv", "skills.csv", "profile.csv"):
                 continue
-            with z.open(name) as f:
-                reader = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig"))
-                rows = list(reader)
+            # Capped read BEFORE csv parsing touches a single byte — csv.reader over a
+            # live TextIOWrapper on the decompressor (the previous shape here) reads to
+            # EOF with no size check at all, which is the exact cap this function name
+            # promises and the zip's own declared file_size cannot be trusted to honor.
+            raw = _read_entry_capped(z, name)
+            reader = csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
+            rows = list(reader)
             if not rows:
                 continue
             header = [h.strip() for h in rows[0]]
