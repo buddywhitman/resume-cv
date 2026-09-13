@@ -16,7 +16,6 @@ import io
 import re
 import zipfile
 import csv
-from defusedxml import ElementTree as ET  # untrusted, user-uploaded XML — not stdlib's ET
 from datetime import datetime
 from urllib.request import Request, urlopen
 
@@ -82,7 +81,17 @@ def extract_text_from_pdf(data: bytes) -> str:
 
 
 def extract_text_from_docx(data: bytes) -> str:
-    """A .docx is a zip of XML — stdlib zipfile + ElementTree, no new dependency."""
+    """A .docx is a zip of XML — stdlib zipfile + ElementTree, plus defusedxml for the
+    XXE guard (see the import below). Imported here, not at module level, so a
+    deployment that hot-swapped this file's code without also installing the new pip
+    dependency loses only the DOCX path, not the whole process — dashboard.py's
+    top-level `import resume_parser` must never be able to crash-loop the entire app
+    over one optional feature's dependency. This is exactly what happened once already:
+    a top-level `from defusedxml import ...` took the production container down
+    entirely with ModuleNotFoundError until this was made lazy, same as pypdf already
+    was for the PDF path below.
+    """
+    from defusedxml import ElementTree as ET  # untrusted, user-uploaded XML — not stdlib's ET
     with _safe_zip(data) as z:
         xml_bytes = _read_entry_capped(z, "word/document.xml")
     ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}

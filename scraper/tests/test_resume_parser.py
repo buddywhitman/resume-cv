@@ -6,6 +6,7 @@ filter elsewhere in this platform.
 """
 import io
 import os
+import subprocess
 import sys
 import unittest
 import zipfile
@@ -150,6 +151,43 @@ class TestTextExtraction(unittest.TestCase):
     def test_google_doc_url_without_a_document_id_is_rejected(self):
         with self.assertRaises(ValueError):
             rp.fetch_google_doc_text("https://example.com/not-a-doc")
+
+    def test_defusedxml_is_never_imported_at_module_level(self):
+        """The actual production incident this pins: dashboard.py does `import
+        resume_parser` at its own top level, so if resume_parser imports defusedxml at
+        ITS top level, a deployment that hot-swapped code without also installing the
+        new pip dependency gets ModuleNotFoundError on startup — which crash-loops the
+        entire app over one optional feature (DOCX upload), not just that feature. Every
+        `defusedxml` line here must be indented (inside a function), never a bare
+        top-of-file `import`/`from` statement."""
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "resume_parser.py"), encoding="utf-8").read()
+        for line in src.splitlines():
+            if "defusedxml" in line and ("import " in line):
+                self.assertTrue(line.startswith((" ", "\t")),
+                                 f"top-level defusedxml import found: {line!r}")
+
+    def test_resume_parser_module_still_imports_without_defusedxml_installed(self):
+        """Dynamic proof of the same invariant: a fresh interpreter where defusedxml is
+        entirely unavailable (sys.modules[name] = None forces ImportError on any
+        `import defusedxml`) must still be able to `import resume_parser` cleanly —
+        only actually calling extract_text_from_docx() may fail, and it must fail with
+        an ordinary catchable exception, not crash the process."""
+        code = (
+            "import sys; sys.modules['defusedxml'] = None\n"
+            "import resume_parser\n"
+            "print('IMPORT_OK')\n"
+            "try:\n"
+            "    resume_parser.extract_text_from_docx(b'not a real docx')\n"
+            "except Exception as e:\n"
+            "    print('CALL_RAISED:' + type(e).__name__)\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            capture_output=True, text=True, timeout=15)
+        self.assertIn("IMPORT_OK", result.stdout, result.stderr)
+        self.assertIn("CALL_RAISED:", result.stdout, result.stderr)
 
     def test_capped_read_aborts_on_actual_bytes_not_declared_size(self):
         """The real defense against a cap-defeat: ZipInfo.file_size is metadata the
