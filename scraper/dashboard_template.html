@@ -776,7 +776,7 @@ body.detail-open{overflow:hidden}
    flag+code text inside it (see mountLangPickers) is the other half of that fix. */
 .lang-pick{height:var(--ctl-h);border:1.5px solid var(--ink);border-radius:9px;
   background-color:var(--surface);color:var(--text);font:inherit;font-weight:700;
-  font-size:12.5px;padding:0 26px 0 10px;max-width:150px;box-shadow:2px 2px 0 var(--line);
+  font-size:12.5px;padding:0 26px 0 32px;max-width:150px;box-shadow:2px 2px 0 var(--line);
   cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110F' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 6px center;background-size:14px}
@@ -790,6 +790,21 @@ body.detail-open{overflow:hidden}
 }
 .lang-pick:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
 .lang-pick:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+/* Real per-language flag SVGs, not emoji. A flag emoji is two regional-indicator
+   characters, and rendering them as an actual flag glyph (rather than the literal
+   letters "US"/"FR") depends on the OS/browser having a color-emoji font selected for
+   that fallback — unverifiable in a headless test environment and, per direct report,
+   not happening for at least one real user either. An inline SVG has no such
+   dependency: it draws the same everywhere. `<option>` itself still cannot host an
+   <img>/<svg> in any browser, which is why this sits as a separate chip laid over the
+   native <select> (kept for its free keyboard/screen-reader behaviour) rather than
+   inside its open list — a real, but much smaller, limitation than the flag never
+   rendering at all. */
+.lang-pick-wrap{position:relative;display:inline-flex;align-items:center}
+.lang-flag-chip{position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  width:17px;height:12px;border-radius:2px;overflow:hidden;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(20,17,15,.35);display:flex}
+.lang-flag-chip svg{width:100%;height:100%;display:block}
 .lang-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:80;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   background:var(--surface);border:var(--bd);border-radius:12px;box-shadow:var(--sh-lg);
@@ -862,7 +877,10 @@ body.detail-open{overflow:hidden}
              draft of this put it and made both buttons read as a pair with a
              control interrupting them. -->
         <label class="sr-only" for="langPick">Language</label>
-        <select id="langPick" class="lang-pick" aria-label="Language"></select>
+        <span class="lang-pick-wrap">
+          <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
+          <select id="langPick" class="lang-pick" aria-label="Language"></select>
+        </span>
         <!-- Enterprise buyers are a different audience arriving with a different
              question, and the only route to their section was a link in the footer —
              past the entire consumer pitch. Same destination as that footer link, at
@@ -1304,8 +1322,10 @@ body.detail-open{overflow:hidden}
              scrolled sideways. Caught by tests/test_mobile_layout_e2e.py, which is why
              that suite exists. Here the hamburger collapses it for free. -->
         <label class="sr-only" for="langPickApp">Language</label>
-        <select id="langPickApp" class="lang-pick" aria-label="Language"
-                style="margin-left:8px"></select>
+        <span class="lang-pick-wrap" style="margin-left:8px">
+          <span class="lang-flag-chip" id="langPickAppFlag" aria-hidden="true"></span>
+          <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
+        </span>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
@@ -3737,8 +3757,15 @@ function applyLang(){
     if (!el.dataset.i18nAriaSrc) el.dataset.i18nAriaSrc = el.getAttribute("aria-label") || "";
     el.setAttribute("aria-label", t(k, el.dataset.i18nAriaSrc));
   });
-  var pick = $("langPick");
-  if (pick) pick.value = lang;
+  // Both selects and both flag chips, not just the landing one — a language change
+  // that didn't come from directly operating one of these two <select>s (accepting the
+  // auto-detect suggestion banner, say) used to leave the other select showing the old
+  // value and both chips showing the old flag until the page was reloaded.
+  [["langPick", "langPickFlag"], ["langPickApp", "langPickAppFlag"]].forEach(function(pair){
+    var sel = $(pair[0]), chip = $(pair[1]);
+    if (sel) sel.value = lang;
+    if (chip) chip.innerHTML = LANG_FLAG_SVG[lang] || "";
+  });
   // The daily-count "N,NNN+ jobs" text is set by a fetch callback, not a data-i18n
   // element, so switching language here would otherwise leave it stuck in whatever
   // language was current the one time that fetch resolved — re-labels it from the
@@ -3836,10 +3863,37 @@ function maybeSuggestLang(){
 // single country, just the fastest visual anchor a reader recognises at a glance,
 // which is the entire reason a flag-forward picker (Duolingo, most modern SaaS
 // switchers) reads faster than a text list of endonyms.
-var LANG_FLAG = {
-  en: "🇺🇸", fr: "🇫🇷", de: "🇩🇪", es: "🇪🇸", pt: "🇧🇷", it: "🇮🇹", nl: "🇳🇱",
-  ja: "🇯🇵", zh: "🇨🇳", ko: "🇰🇷", ru: "🇷🇺", ar: "🇸🇦", id: "🇮🇩", vi: "🇻🇳",
-  tr: "🇹🇷", pl: "🇵🇱"
+// Real SVG flags, not emoji. A flag emoji is a pair of regional-indicator characters —
+// whether it renders as an actual flag or as the literal two letters ("US", "FR")
+// depends entirely on whether the OS/browser happens to have a color-emoji font
+// selected for that fallback. Reported live (and unreproducible in a headless test
+// environment, which has no such font at all either): every flag showed as bare text.
+// An inline SVG has no font dependency — it draws identically everywhere. Kept small
+// and flat (a handful of rects/shapes per flag, 24x16 viewbox), which is both honest
+// about the fidelity a 17x12px chip can show and the actual "Duolingo" reference —
+// their flag icons are simplified the same way, not photographic.
+var _STAR5 = "12,3.2 13.5,7.6 18.2,7.6 14.4,10.3 15.9,14.7 12,12 8.1,14.7 9.6,10.3 5.8,7.6 10.5,7.6";
+function _svg(inner){ return '<svg viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg">' + inner + '</svg>'; }
+function _triV(a,b,c){ return _svg('<rect width="8" height="16" fill="'+a+'"/><rect x="8" width="8" height="16" fill="'+b+'"/><rect x="16" width="8" height="16" fill="'+c+'"/>'); }
+function _triH(a,b,c){ return _svg('<rect width="24" height="5.34" fill="'+a+'"/><rect y="5.33" width="24" height="5.34" fill="'+b+'"/><rect y="10.66" width="24" height="5.34" fill="'+c+'"/>'); }
+function _biH(a,b){ return _svg('<rect width="24" height="8" fill="'+a+'"/><rect y="8" width="24" height="8" fill="'+b+'"/>'); }
+var LANG_FLAG_SVG = {
+  en: _svg('<rect width="24" height="16" fill="#B22234"/><rect y="1.6" width="24" height="1.6" fill="#fff"/><rect y="4.8" width="24" height="1.6" fill="#fff"/><rect y="8" width="24" height="1.6" fill="#fff"/><rect y="11.2" width="24" height="1.6" fill="#fff"/><rect y="14.4" width="24" height="1.6" fill="#fff"/><rect width="11" height="8.6" fill="#3C3B6E"/>'),
+  fr: _triV("#0055A4","#fff","#EF4135"),
+  de: _triH("#000","#DD0000","#FFCE00"),
+  es: _svg('<rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/>'),
+  pt: _svg('<rect width="24" height="16" fill="#009739"/><polygon points="12,2 22,8 12,14 2,8" fill="#FEDD00"/><circle cx="12" cy="8" r="2.6" fill="#012169"/>'),
+  it: _triV("#009246","#fff","#CE2B37"),
+  nl: _triH("#AE1C28","#fff","#21468B"),
+  ja: _svg('<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.4" fill="#BC002D"/>'),
+  zh: _svg('<rect width="24" height="16" fill="#DE2910"/><polygon points="'+_STAR5.split(" ").map(function(p){var xy=p.split(",");return (xy[0]*0.42+2)+","+(xy[1]*0.42+1);}).join(" ")+'" fill="#FFDE00"/>'),
+  ko: _svg('<rect width="24" height="16" fill="#fff"/><path d="M12,4 A4,4 0 0,1 12,12 A2,2 0 0,1 12,8 A2,2 0 0,0 12,4 Z" fill="#C60C30"/><path d="M12,12 A4,4 0 0,1 12,4 A2,2 0 0,1 12,8 A2,2 0 0,0 12,12 Z" fill="#003478"/>'),
+  ru: _triH("#fff","#0039A6","#D52B1E"),
+  ar: _svg('<rect width="24" height="16" fill="#006C35"/><rect x="4" y="10.5" width="16" height="1.6" fill="#fff"/>'),
+  id: _biH("#FF0000","#fff"),
+  vi: _svg('<rect width="24" height="16" fill="#DA251D"/><polygon points="'+_STAR5+'" fill="#FFCD00"/>'),
+  tr: _svg('<rect width="24" height="16" fill="#E30A17"/><circle cx="9.5" cy="8" r="4" fill="#fff"/><circle cx="11" cy="8" r="3.2" fill="#E30A17"/><polygon points="14.2,8 15.5,8.5 14.8,9.7 14.8,6.3 15.5,7.5" fill="#fff"/>'),
+  pl: _biH("#fff","#DC143C")
 };
 // The two-letter shorthand shown next to the flag — this is the language's own ISO
 // code, not the country's, since `zh`/`ar` etc name the language and the flag alone
@@ -3853,29 +3907,28 @@ function langCode(l){ return l.toUpperCase(); }
 // screen-reader-operable for free, which a hand-built listbox only gets by
 // reimplementing Escape/click-outside/focus-return/typeahead, and this file already
 // has enough hand-rolled keyboard code (the roving-tabindex chip groups) to know that
-// is not a rewrite to take on lightly next to everything else in this pass. The
-// flag + code in each option is what actually answers "style it like Duolingo,
-// flags and shorthand, not a wall of endonyms" — the closed control shows exactly
-// what's selected, flag first, the same as the open list.
+// is not a rewrite to take on lightly next to everything else in this pass. The flag
+// chip laid over the closed control (see .lang-flag-chip) plus the code+name in each
+// option is what answers "style it like Duolingo, flags and shorthand, not a wall of
+// endonyms" — <option> itself cannot host the SVG, so the open list stays text-only;
+// the closed state, which is what's visible almost all of the time, gets the flag.
 function mountLangPickers(){
   var langs = Object.keys(I18N).sort(function(a, b){
     return a === "en" ? -1 : b === "en" ? 1 : I18N[a]._name.localeCompare(I18N[b]._name);
   });
   var opts = langs.map(function(l){
-    // Flag + code + name: the flag and code are what "shorthand, like Duolingo" is
-    // asking for and are what shows at a glance, but a plain <select> cannot show a
-    // shorter face in its closed state than in its open list, and "EN" alone in the
-    // list is not enough for a first-time visitor who does not already know every
-    // ISO code — the full name is the safety net, kept short by sitting last.
-    return '<option value="' + l + '">' + (LANG_FLAG[l] || "") + " " +
-           langCode(l) + " — " + esc(I18N[l]._name) + '</option>';
+    return '<option value="' + l + '">' + langCode(l) + " — " + esc(I18N[l]._name) + '</option>';
   }).join("");
-  ["langPick", "langPickApp"].forEach(function(id){
-    var sel = $(id);
+  [["langPick", "langPickFlag"], ["langPickApp", "langPickAppFlag"]].forEach(function(pair){
+    var sel = $(pair[0]), chip = $(pair[1]);
     if (!sel) return;
     sel.innerHTML = opts;
     sel.value = currentLang();
-    sel.onchange = function(){ setLang(sel.value); };
+    if (chip) chip.innerHTML = LANG_FLAG_SVG[sel.value] || "";
+    sel.onchange = function(){
+      if (chip) chip.innerHTML = LANG_FLAG_SVG[sel.value] || "";
+      setLang(sel.value);
+    };
   });
 }
 

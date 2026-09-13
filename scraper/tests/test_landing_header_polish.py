@@ -44,10 +44,12 @@ class TestLangDropdownIsNotVanillaChrome(unittest.TestCase):
         self.assertIn("border:1.5px solid var(--ink)", block)
         self.assertIn("background-image:url(", block)
 
-    def test_option_text_carries_a_flag_and_language_code(self):
+    def test_option_text_carries_the_language_code(self):
+        """The flag itself moved to a separate SVG chip laid over the closed control
+        (see test_lang_flag_icons.py) since <option> cannot host an <img>/<svg> in any
+        browser — the open list stays code + name only."""
         i = TPL.index("function mountLangPickers")
         block = TPL[i:i + 1500]
-        self.assertIn("LANG_FLAG[l]", block)
         self.assertIn("langCode(l)", block)
 
 
