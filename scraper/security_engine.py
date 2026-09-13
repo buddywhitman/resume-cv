@@ -290,6 +290,32 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
             elif action == "process_referral_payout":
                 ref_id = extra_data.get("referral_id")
                 cur.execute("UPDATE referrals SET converted_pro = TRUE WHERE id = %s;", (ref_id,))
+            elif action == "issue_api_key":
+                # Support/ops needs a way to mint a key on someone's behalf — a trial for
+                # an enterprise prospect, a replacement when a user has locked themselves
+                # out of email, or (as built) standing up an internal integration under a
+                # real account rather than SSHing a raw INSERT into production. Before
+                # this the only issuer was the user's own authenticated profile page, so
+                # every one of those cases needed direct database access.
+                #
+                # Deliberately a thin pass-through to the same issuer the profile page
+                # calls — api_keys.issue() — so there is exactly one code path that ever
+                # mints a key, not a second one that could drift (wrong prefix, no hash,
+                # etc). Requires a real clerk_id, not just the numeric row id: a key
+                # belongs to an identity api_keys.verify() can look up later, and
+                # target_user_id alone is meaningless to that table.
+                import api_keys as _api_keys
+                cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (target_user_id,))
+                row = cur.fetchone()
+                if not row or not row[0]:
+                    return {"error": "That user has no clerk_id on file — cannot issue "
+                                     "a key for an identity api_keys.verify() would "
+                                     "never resolve."}
+                key = _api_keys.issue(conn, clerk_id=row[0],
+                                      name=extra_data.get("name") or "issued-by-admin")
+                return {"success": True, "action": action, "user_id": target_user_id,
+                        "key": key["key"], "key_prefix": key["key_prefix"],
+                        "key_id": key["id"]}
 
             conn.commit()
         return {"success": True, "action": action, "user_id": target_user_id}
