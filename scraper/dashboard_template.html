@@ -7252,6 +7252,16 @@ document.addEventListener("click", function(e){
     // behalf and hoping they notice.
     state.profile.employment_types = [];
     renderOnboard();
+    // Typeform-style auto-advance, per explicit request ("eg. currently working or
+    // currently studying - the first onboarding screen should automatically move to
+    // the next... without having to click the next button"). A binary choice on a
+    // screen with nothing else to fill in IS the complete answer — there is nothing
+    // left to double-check before moving on. The brief delay lets the click's own
+    // visual feedback (the option turning selected) register before the screen
+    // changes, rather than the choice appearing to vanish. Skipped for a
+    // single-question edit (editProfileStep), where "Save" is what a click is
+    // expected to require, not an immediate jump away.
+    if (!state.ob.editOnly) setTimeout(obNext, 350);
     return;
   }
   // Field tree. Selecting narrows *along one line*: picking a child drops the ancestor
@@ -7299,6 +7309,14 @@ document.addEventListener("click", function(e){
     trackOnboardingClick(b.dataset.pick, b.dataset.val);
     state.profile[b.dataset.pick] = b.dataset.val;
     renderOnboard();
+    // Typeform-style auto-advance (see the stage handler above for the full
+    // reasoning) — but only for a pick that IS the screen's whole answer.
+    // "education" shares this same generic handler and is NOT on this list: picking
+    // a level there still leaves the field-of-study text input to fill in on the
+    // same screen, so auto-advancing would skip past it before it's answered.
+    if (!state.ob.editOnly && ["leadership_track"].indexOf(b.dataset.pick) > -1) {
+      setTimeout(obNext, 350);
+    }
     return;
   }
   if (b.dataset.multi) {
