@@ -567,6 +567,21 @@ body.detail-open{overflow:hidden}
 .co{font-size:13.5px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
 .savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+/* Application-tracking cards (Saved tab) — status pipeline + remarks per update. */
+.app-card{cursor:default}
+.app-status-badge{flex:none;border:2px solid var(--line);background:var(--surface-2);
+  padding:5px 9px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.app-status-update{display:flex;flex-direction:column;gap:8px}
+.app-status-select{height:var(--ctl-h);border:var(--bd);border-radius:9px;background:var(--surface);
+  color:var(--text);font:inherit;font-weight:700;font-size:13px;padding:0 10px}
+.app-remarks{width:100%;border:var(--bd);background:var(--surface);padding:10px;font:inherit;
+  font-size:13.5px;resize:vertical}
+.apphist-row{padding:9px 0;border-top:1px solid var(--line-soft)}
+.apphist-row:first-child{border-top:0}
+.apphist-status{font-weight:700;font-size:13px}
+.apphist-when{margin-left:8px;font-size:11.5px;color:var(--muted)}
+.apphist-remarks{margin-top:4px;font-size:13px;color:var(--muted);white-space:pre-wrap}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
 .b{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
@@ -1947,6 +1962,14 @@ var state = {
   q: "",
   saved: {},
   savedOrder: [],
+  // Server-tracked applications, keyed by job id — {status, status_label, history,
+  // company, title, url, location, ...}, as returned by GET /api/user/applications.
+  // A separate system from the plain bookmark (`saved`/`savedOrder`) above: this one
+  // persists server-side and carries a real status pipeline + remarks, because
+  // "applied" and everything after it is worth remembering across devices and
+  // sessions, not just for the current tab.
+  applications: {},
+  applicationStatuses: [],
   refreshedAt: new Date(),
   // Which filter groups start expanded. The three that answer "can I even take this job"
   // are open; the rest are one click away rather than a wall of chips on first paint.
@@ -4727,11 +4750,75 @@ function renderLive(){
   // the render path; making those callers conditional would be more moving parts than
   // an empty function, and a future status readout would land here.
 }
+// One card per tracked application: status badge, a way to move it to any other
+// status with an optional note ("technical interview, behavioural interview, offer
+// etc. ... provide remarks/feedback eg. interview questions, focus, strategies,
+// priorities, comp offered"), the history of every prior stage, and a single Remove
+// that works the same way whether the row is a bare bookmark or deep into an
+// interview loop — "remove from 'applied' under saved tab (and remove other saved
+// roles as well)" asked for one action, not two.
+// Labels are always resolved live from state.applicationStatuses, never trusted from a
+// possibly-stale a.status_label — trackApplication()'s local merge updates a.status
+// from the server's response but has no reason to also carry a pre-formatted label for
+// every possible value, and a stale label showing "Applied" right after moving
+// something to "Technical Interview" is worse than the small lookup cost here.
+function appStatusLabel(statusValue){
+  var found = (state.applicationStatuses || []).concat([{value:"saved",label:"Saved"}])
+    .filter(function(s){ return s.value === statusValue; })[0];
+  return found ? found.label : statusValue;
+}
+function appCard(a){
+  var statusOpts = (state.applicationStatuses || []).map(function(s){
+    return '<option value="' + s.value + '"' + (s.value === a.status ? " selected" : "") + '>' + esc(s.label) + '</option>';
+  }).join("");
+  var history = (a.history || []).slice().reverse().map(function(h){
+    return '<div class="apphist-row"><span class="apphist-status">' + esc(appStatusLabel(h.status)) + '</span>' +
+      '<span class="apphist-when">' + esc(ago(Math.round((Date.now() - new Date(h.at)) / 60000))) + '</span>' +
+      (h.remarks ? '<p class="apphist-remarks">' + esc(h.remarks) + '</p>' : '') + '</div>';
+  }).join("");
+  return '<article class="card app-card" data-app="' + a.job_id + '">' +
+    '<div class="head"><div class="t">' +
+      '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
+      '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+      '</div>' +
+      '<span class="b plain app-status-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
+    '</div>' +
+    '<div class="block app-status-update">' +
+      '<label class="sr-only" for="appStatus' + a.job_id + '">Update status</label>' +
+      '<select id="appStatus' + a.job_id + '" class="app-status-select" data-app-status="' + a.job_id + '">' + statusOpts + '</select>' +
+      '<label class="sr-only" for="appRemarks' + a.job_id + '">Remarks — interview questions, focus, strategies, comp offered</label>' +
+      '<textarea id="appRemarks' + a.job_id + '" class="app-remarks" rows="2" placeholder="Interview questions, focus areas, comp offered, anything worth remembering…"></textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button class="btn primary sm" data-app-update="' + a.job_id + '">Update status</button>' +
+        (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Career page ↗</a>' : '') +
+        '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
+      '</div>' +
+    '</div>' +
+    (history ? '<details class="more-opts"><summary>History (' + (a.history || []).length + ')</summary>' + history + '</details>' : '') +
+    '</article>';
+}
 function renderSaved(){
-  $("savedN").textContent = state.savedOrder.length;
-  var list = state.savedOrder.map(function(id){ return RAW_JOBS.filter(function(d){ return d.id === id; })[0]; }).filter(Boolean);
-  $("savedList").innerHTML = list.length ? list.map(card).join("")
-    : '<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job and it lands here.</span></p></div>';
+  var appIds = Object.keys(state.applications).map(Number);
+  // Plain bookmarks that are NOT also a tracked application — a job tracked past
+  // "saved" (applied, interviewing, ...) renders once, as the richer application
+  // card, not twice.
+  var bookmarkOnly = state.savedOrder.filter(function(id){ return appIds.indexOf(id) === -1; })
+    .map(function(id){ return RAW_JOBS.filter(function(d){ return d.id === id; })[0]; })
+    .filter(Boolean);
+  $("savedN").textContent = appIds.length + bookmarkOnly.length;
+
+  var appsHtml = appIds
+    .sort(function(a, b){ return new Date(state.applications[b].updated_at || 0) - new Date(state.applications[a].updated_at || 0); })
+    .map(function(id){ return appCard(state.applications[id]); }).join("");
+  var bookmarksHtml = bookmarkOnly.map(card).join("");
+
+  if (!appsHtml && !bookmarksHtml) {
+    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job, or apply to one, and it lands here.</span></p></div>';
+    return;
+  }
+  $("savedList").innerHTML =
+    (appsHtml ? '<div class="sec-h" style="font-size:16px;margin:4px 0 10px">Applications</div>' + appsHtml : '') +
+    (bookmarksHtml ? '<div class="sec-h" style="font-size:16px;margin:22px 0 10px">Saved</div>' + bookmarksHtml : '');
 }
 
 /* What the tagger actually pulled out of the posting text, which is what the old
@@ -5563,10 +5650,64 @@ function doApply(id){
     company: j.co, category: j.category, level: j.level, match: j.match,
     source: j.src, campus: !!j.campus, org_type: j.org_type
   });
+  // Reported live: "track each apply button click to automatically save in saved tab
+  // as 'applied'". Fire-and-forget — a failed tracking call must never stand between
+  // someone and the career page tab that already opened.
+  trackApplication(id, "applied");
   state.seen++;
   if (!state.paid && state.seen >= 3) {
     setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
   }
+}
+
+// The one write path for the whole application-tracking pipeline: an automatic
+// "applied" from doApply() above, and a manual status change (with optional remarks)
+// from the Saved tab's own UI. `state.applications[id]` is kept in sync locally so the
+// Saved tab and the feed's own Save button reflect a change immediately, without
+// waiting on a re-fetch.
+function trackApplication(jobId, status, remarks){
+  return authFetch("/api/user/applications", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      clerk_id: state.user ? state.user.id : "dev_admin",
+      job_id: jobId, status: status, remarks: remarks || ""
+    })
+  }).then(function(r){ return r.json(); }).then(function(res){
+    if (res && res.success) {
+      state.applications[jobId] = Object.assign({}, state.applications[jobId], {
+        job_id: jobId, status: res.status, history: res.history, updated_at: res.updated_at
+      });
+    }
+    return res;
+  }).catch(function(err){ console.warn("application tracking failed:", err); });
+}
+
+// Loads the Saved tab's real data: every job this person has bookmarked-and-tracked
+// server-side, at whatever status. Called lazily when the tab is opened (same pattern
+// as Feedback's fetchFeedbackIdeas), not on every page load — a returning user's
+// application history has no reason to be fetched before they ever look at it.
+function fetchApplications(){
+  return authFetch("/api/user/applications?clerk_id=" +
+                   encodeURIComponent(state.user ? state.user.id : "dev_admin"))
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      state.applications = {};
+      (res.applications || []).forEach(function(a){ state.applications[a.job_id] = a; });
+      state.applicationStatuses = res.statuses || [];
+      if (state.screen === "saved") renderSaved();
+    })
+    .catch(function(err){ console.warn("loading applications failed:", err); });
+}
+
+function untrackApplication(jobId){
+  return authFetch("/api/user/applications/remove", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", job_id: jobId })
+  }).then(function(r){ return r.json(); }).then(function(){
+    delete state.applications[jobId];
+  }).catch(function(err){ console.warn("removing tracked application failed:", err); });
 }
 
 /* ── Guided Onboarding Wizard ────────────────────────── */
@@ -6714,7 +6855,7 @@ function go(s, opts){
   // Close the mobile hamburger dropdown on navigation.
   $("tabs").classList.remove("open");
   $("navHamburger").setAttribute("aria-expanded", "false");
-  if (s === "saved") renderSaved();
+  if (s === "saved") { renderSaved(); fetchApplications(); }
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "profile") renderProfile();
@@ -7237,6 +7378,25 @@ document.addEventListener("click", function(e){
     $("savedN").textContent = state.savedOrder.length;
     renderList(); renderDetail();
     if (state.screen === "saved") renderSaved();
+    return;
+  }
+  if (b.dataset.appUpdate) {
+    var aid = +b.dataset.appUpdate;
+    var sel = $("appStatus" + aid), remarksEl = $("appRemarks" + aid);
+    var newStatus = sel ? sel.value : "applied";
+    var remarksText = remarksEl ? remarksEl.value.trim() : "";
+    trackApplication(aid, newStatus, remarksText).then(function(){
+      toast("Status updated.");
+      renderSaved();
+    });
+    return;
+  }
+  if (b.dataset.appRemove) {
+    var rid = +b.dataset.appRemove;
+    untrackApplication(rid).then(function(){
+      toast("Removed.");
+      renderSaved();
+    });
     return;
   }
   // No scrollIntoView any more: below 1300px the detail is a fixed overlay sheet, so

@@ -595,6 +595,31 @@ def init_db_schema():
                 CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket
                     ON support_ticket_replies (ticket_id, created_at);
 
+                -- Saved AND applied roles, one table: "Save" alone is status='saved',
+                -- clicking Apply moves it to 'applied' automatically, and the user can
+                -- walk it forward through a real interview pipeline afterward. `history`
+                -- is a JSONB array of {status, remarks, at} — a full second table per
+                -- status change would be more "correct" relationally, but a handful of
+                -- stages per application over a job search's lifetime is exactly the
+                -- shape jsonb already handles elsewhere here (tech_stack, certifications)
+                -- for the same reason: it's read as one unit (the whole timeline for one
+                -- card) far more often than it's queried by an individual stage.
+                -- UNIQUE(user_id, job_id): one tracked state per person per role, so
+                -- re-clicking Apply on an already-tracked role updates it rather than
+                -- duplicating it.
+                CREATE TABLE IF NOT EXISTS user_job_applications (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    job_id INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'saved',
+                    history JSONB NOT NULL DEFAULT '[]'::jsonb,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                    UNIQUE(user_id, job_id)
+                );
+                CREATE INDEX IF NOT EXISTS idx_applications_user
+                    ON user_job_applications (user_id, updated_at DESC);
+
                 INSERT INTO admin_users (email, password_hash)
                 VALUES (%s, %s)
                 ON CONFLICT (email) DO NOTHING;
@@ -1247,6 +1272,24 @@ def authorised_scopes(prefs: dict) -> list[str]:
 # the old model those roles were unreachable — `international` demanded evidence of visa
 # sponsorship, which such an employer has no reason to ever mention.
 ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
+
+# The application-tracking pipeline. Order matters for the UI (rendered as a ladder,
+# earliest first) but nothing here enforces moving forward-only — "rejected" can follow
+# any stage, and a user can jump straight from "applied" to "offer" if that's what
+# actually happened. `saved` is the implicit start (a bookmark, not yet applied) and is
+# never itself a value a status-update UI offers — clicking Apply is what creates the
+# row at all, or moves an existing "saved" row to "applied".
+APPLICATION_STATUSES = (
+    "saved", "applied", "oa", "phone_screen", "technical_interview",
+    "behavioral_interview", "onsite", "offer", "rejected", "withdrawn", "ghosted",
+)
+APPLICATION_STATUS_LABEL = {
+    "saved": "Saved", "applied": "Applied", "oa": "Online Assessment",
+    "phone_screen": "Phone Screen", "technical_interview": "Technical Interview",
+    "behavioral_interview": "Behavioral Interview", "onsite": "Onsite",
+    "offer": "Offer", "rejected": "Rejected", "withdrawn": "Withdrawn",
+    "ghosted": "Ghosted (no response)",
+}
 # The legacy `?auth=` values, which still arrive from saved links and the E2E suites.
 LEGACY_AUTH_MODES = {
     "all": ("authorized", "sponsored", "borderless"),
@@ -3872,6 +3915,47 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # Saved + applied roles — the "Saved" tab's real data source. Joined against
+        # jobs for display fields so the client doesn't need a second round trip per
+        # row; a job that has since been purged/deactivated still returns its tracked
+        # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
+        # user's own application history silently losing entries.
+        elif path == "/api/user/applications":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to view your saved roles."}, 401)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if conn:
+                    with conn.cursor() as cur:
+                        cur.execute("""
+                            SELECT a.job_id, a.status, a.history, a.created_at, a.updated_at,
+                                   j.company, j.title, j.url, j.location
+                            FROM user_job_applications a
+                            JOIN users u ON u.id = a.user_id
+                            LEFT JOIN jobs j ON j.id = a.job_id
+                            WHERE u.clerk_id = %s
+                            ORDER BY a.updated_at DESC LIMIT 500;
+                        """, (clerk_id,))
+                        apps = [{
+                            "job_id": r[0], "status": r[1],
+                            "status_label": APPLICATION_STATUS_LABEL.get(r[1], r[1]),
+                            "history": r[2] or [],
+                            "created_at": r[3].isoformat() if r[3] else None,
+                            "updated_at": r[4].isoformat() if r[4] else None,
+                            "company": r[5], "title": r[6], "url": r[7], "location": r[8],
+                        } for r in cur.fetchall()]
+                    db_pool.putconn(conn)
+                    self.send_json({"applications": apps,
+                                    "statuses": [{"value": s, "label": APPLICATION_STATUS_LABEL[s]}
+                                                 for s in APPLICATION_STATUSES if s != "saved"]})
+                else:
+                    self.send_json({"applications": [], "statuses": []})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
         # Support tickets — user side. Scoped to the caller's OWN clerk_id, resolved
         # server-side exactly like every other identity-sensitive route: the client
         # cannot list someone else's tickets by naming their clerk_id in the query string.
@@ -4770,6 +4854,96 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 if conn:
                     db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/applications":
+            # Upserts the tracked status for one job — used both for the automatic
+            # "Apply -> mark as Applied" on every real apply-click, and for a manual
+            # status update (with optional remarks) from the Saved tab. `history` is
+            # appended to, never overwritten, so updating status a second time doesn't
+            # erase what was written about the first one.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to track applications."}, 401)
+                return
+            try:
+                job_id = int(body.get("job_id"))
+            except (TypeError, ValueError):
+                self.send_json({"error": "job_id is required."}, 400)
+                return
+            status = (body.get("status") or "saved").strip().lower()
+            if status not in APPLICATION_STATUSES:
+                self.send_json({"error": "Unknown status."}, 400)
+                return
+            remarks = (body.get("remarks") or "").strip()[:4000] or None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id FROM users WHERE clerk_id = %s;", (clerk_id,))
+                    row = cur.fetchone()
+                    if not row:
+                        db_pool.putconn(conn)
+                        self.send_json({"error": "Profile not found — reload and try again."}, 400)
+                        return
+                    user_id = row[0]
+                    entry = psycopg2.extras.Json([{
+                        "status": status, "remarks": remarks,
+                        "at": datetime.datetime.utcnow().isoformat() + "Z",
+                    }])
+                    cur.execute("""
+                        INSERT INTO user_job_applications (user_id, job_id, status, history)
+                        VALUES (%s, %s, %s, %s)
+                        ON CONFLICT (user_id, job_id) DO UPDATE SET
+                            status = EXCLUDED.status,
+                            history = user_job_applications.history || EXCLUDED.history,
+                            updated_at = NOW()
+                        RETURNING history, updated_at;
+                    """, (user_id, job_id, status, entry))
+                    history, updated = cur.fetchone()
+                conn.commit()
+                db_pool.putconn(conn)
+                analytics.capture("application_status_updated", clerk_id, job_id=job_id, status=status)
+                self.send_json({"success": True, "status": status, "history": history,
+                               "updated_at": updated.isoformat() if updated else None})
+            except Exception as e:
+                log.warning(f"application status update failed for {clerk_id}: {e}")
+                self.send_json({"error": str(e)}, 500)
+            return
+
+        elif path == "/api/user/applications/remove":
+            # Untracks a role entirely — "remove from applied under saved tab... and
+            # remove other saved roles as well" is one action regardless of which
+            # state the row is in, not a separate control per status.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"error": "Sign in to manage saved roles."}, 401)
+                return
+            try:
+                job_id = int(body.get("job_id"))
+            except (TypeError, ValueError):
+                self.send_json({"error": "job_id is required."}, 400)
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    # Ownership enforced by the JOIN, not a separate check-then-delete —
+                    # a job_id belonging to someone else's row simply matches nothing.
+                    cur.execute("""
+                        DELETE FROM user_job_applications a USING users u
+                        WHERE u.id = a.user_id AND u.clerk_id = %s AND a.job_id = %s;
+                    """, (clerk_id, job_id))
+                    removed = cur.rowcount > 0
+                conn.commit()
+                db_pool.putconn(conn)
+                self.send_json({"success": True, "removed": removed})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
             return
 
         elif path == "/api/support/tickets":
