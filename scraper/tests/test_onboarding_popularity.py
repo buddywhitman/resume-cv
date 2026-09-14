@@ -110,11 +110,13 @@ class TestFrontend(unittest.TestCase):
     def test_flat_onboarding_lists_are_sorted(self):
         """Stage, leadership, education, employment type and work mode are all plain
         button lists, not cascades — each needs its own sortByPopularity call rather than
-        inheriting the cascade's."""
+        inheriting the cascade's. Employment type is sorted twice (primary and secondary
+        halves separately) since the progressive-disclosure split divides `emp` in two."""
         for needle in ('sortByPopularity([\n      ["in_college"',
                        'sortByPopularity([\n      ["ic"',
                        'sortByPopularity(eduList, "education"',
-                       'sortByPopularity(emp, "employment_types"',
+                       'sortByPopularity(empPrimary, "employment_types"',
+                       'sortByPopularity(empSecondary, "employment_types"',
                        'sortByPopularity(TAX.work_arrangements'):
             self.assertIn(needle, self.tpl, needle)
 

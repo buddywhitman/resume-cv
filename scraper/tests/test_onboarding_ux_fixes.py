@@ -40,7 +40,7 @@ class TestExperienceSliderEditDoesNotStackOverflow(unittest.TestCase):
     """
 
     def test_exp_onchange_only_rerenders_on_an_actual_value_change(self):
-        i = TPL.index('$("obBody").innerHTML = body;')
+        i = TPL.index('$("obBody").innerHTML =')
         j = TPL.index("mountCascades(k);", i)
         block = TPL[i:j]
         self.assertIn("lastExp", block,
@@ -48,7 +48,7 @@ class TestExperienceSliderEditDoesNotStackOverflow(unittest.TestCase):
         self.assertIn("if (next === lastExp) return;", block)
 
     def test_the_guard_sits_before_the_recursive_call(self):
-        i = TPL.index('$("obBody").innerHTML = body;')
+        i = TPL.index('$("obBody").innerHTML =')
         j = TPL.index("mountCascades(k);", i)
         block = TPL[i:j]
         guard_pos = block.index("if (next === lastExp) return;")
@@ -76,7 +76,7 @@ class TestRangeSliderIsActuallyDraggable(unittest.TestCase):
         track could never be clicked at all — only a ~20px handle. Restored as a
         pointerdown handler on .rail that moves the nearer handle."""
         i = TPL.index("function wireRanges")
-        block = TPL[i:i + 4000]
+        block = TPL[i:i + 6000]
         self.assertIn('addEventListener("pointerdown"', block)
         self.assertIn("Math.abs(val - a) <= Math.abs(val - b)", block)
 
