@@ -569,6 +569,14 @@ body.detail-open{overflow:hidden}
    ('careers.mercedes-benz-tech-innovation.com') set the card's min-content width
    above the column, which pushed the whole page into horizontal scroll at 360px. */
 .verified{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:2px dashed var(--line);background:var(--surface-2);font-size:10.5px;color:var(--text);flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+/* Feed card only (see card()): "Apply" sitting beside the verified badge instead of on
+   its own full-width row below it, per explicit request — both used to take the full
+   card width as two stacked rows, which read as more UI than the card needed. The
+   badge still grows/wraps for a long source hostname; the button never shrinks or
+   wraps its own label. */
+.verified-row{display:flex;align-items:stretch;gap:8px;margin-top:12px}
+.verified-row .verified{flex:1;min-width:0;margin-top:0}
+.verified-row .btn{flex:0 0 auto;white-space:nowrap}
 .verified .tick{width:16px;height:16px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);font-size:10px;font-weight:700}
 /* flex-wrap + min-width:0, so the two action buttons stack instead of forcing the card
    wider than the column. Without it a card's min-content width was 360px inside a 320px
@@ -4491,12 +4499,12 @@ function card(j){
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span>' +
       (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
                           esc(fmtPay(j.salary)) + '</span>' : '') + '</div>' +
-    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
+    '<div class="verified-row"><div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
+      '<button class="btn primary" data-apply="' + j.id + '">Apply<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already
       // updates when the card is clicked, so this button did nothing the card did not.
       '<button class="btn grow card-details" data-detail="' + j.id + '">Details</button>' +
-      '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button>' +
     '</div></article>';
 }
 function renderList(){
