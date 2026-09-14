@@ -653,12 +653,27 @@ platform's own scope, to be closed the same way the tech-side gaps already have 
   verbatim — a re-serialized `json.dumps(json.loads(...))` body would fail verification. Register the endpoint
   in Clerk Dashboard → Webhooks (subscribed to `subscription.created/updated/active`,
   `subscriptionItem.canceled`) and set `CLERK_WEBHOOK_SIGNING_SECRET` in the deployment `.env` — neither step
-  can be done from this repo. Org (B2B) subscriptions aren't synced yet; no `organizations` table exists to
-  hold them.
-- `/admin` and the B2B org shell (`view-org`) expose PE-market-intelligence views (hiring velocity,
-  tech-investment signals, top in-demand skills, ATS market share) — see ADR 007 and ADR 008 (007's
-  `/api/admin/competitors`/`/api/admin/tech-investments` were never actually built under those paths; the real
-  implementation is the single `/api/org/hiring-intel` endpoint).
+  can be done from this repo. Org (B2B) seats/tiers now live in `organizations.py`'s `organizations`/
+  `organization_members` tables, but this webhook doesn't touch them — B2B has no self-serve checkout
+  (`dodo_payments.py` defines no org-tier product), so a subscription event naming one never arrives. Orgs are
+  provisioned by hand via `/api/admin/orgs` (`create`/`seats`/`tier`, admin-auth gated) until B2B billing ships.
+- **Two separate B2B surfaces exist, at different maturity.** `/api/org/hiring-intel` (`view-org`'s basic KPI
+  cards, shown on a real Clerk organisation switch) is the simpler one — see ADR 007/008 (007's
+  `/api/admin/competitors`/`/api/admin/tech-investments` were never actually built under those paths; this
+  single endpoint is the real implementation). `/api/intel/{overview,company,vendors,technologies}`
+  (`signals.py`/`market_panel.py`/`vendors.py`) is the fuller analyst workspace — market structure, per-company
+  drill-down, ATS/vendor share, a daily point-in-time panel for real time series — reached via
+  `window.enterIntel()`, gated server-side on `platform_role` (`member`/`analyst`/`admin`, resolved in
+  `resolve_clerk_id`-style fashion, never trusted from the client) rather than on an org context. `analyst`
+  seats are the ones `/api/admin/orgs` `seats` provisions. `?e2e_bypass=1&view=intel` reaches it without a real
+  Clerk organisation, which is what let `tests/test_intel_workspace_e2e.py` exist at all. The market panel's
+  time series only has history from the day `market_panel.write_daily_snapshot()` started running at the end
+  of every full production scrape — a fresh deployment reads "no snapshots yet" honestly until that accrues.
+- **The cross-user "who applied here and what happened" aggregation (interview questions/outcomes pooled
+  across applicants, Glassdoor/Levels.fyi-style) does not exist.** `user_job_applications` (dashboard.py) is
+  the private, per-user application tracker (status pipeline + remarks) that a future aggregation would read
+  from — nothing currently reads it across users, and building that (moderation, anonymisation, abuse
+  resistance) is a distinct, unscoped feature, not a B2B-intel gap.
 - Card-tile and header-wordmark markup both used to share a `.logo` CSS class with conflicting rules (a
   46×46px fixed-size tile rule clobbered the header wordmark). The job-card avatar tile is `.co-tile`; `.logo`
   is the header wordmark only (`.emp-box` = the stylized "E" mark, `.emp-text` = "mployed"). Keep that split —

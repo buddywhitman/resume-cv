@@ -5687,8 +5687,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     clerk_id = payer.get("user_id")
                     items = data.get("items") or []
                     plan_slug = items[0].get("plan", {}).get("slug") if items else None
-                    # Org (B2B) subscriptions aren't modeled in `users` yet — no orgs table
-                    # exists to hold them. Skip rather than guess; add when B2B billing ships.
+                    # `organizations`/`organization_members` (organizations.py) hold B2B
+                    # seats and tiers, but they're admin-managed via /api/admin/orgs, not
+                    # sold through Clerk Billing — no org-tier product exists in
+                    # dodo_payments.py to raise this event in the first place. Skip rather
+                    # than guess; wire an org branch here when self-serve B2B billing ships.
                     if clerk_id and plan_slug:
                         is_pro = plan_slug not in ("free_user", "free")
                         if db_pool:
