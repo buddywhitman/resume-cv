@@ -658,6 +658,11 @@ body.detail-open{overflow:hidden}
 .ob .block{margin-top:26px}
 .ob input[type=text]{width:100%;border:var(--bd);background:var(--surface);padding:13px;font-weight:700}
 .ob .foot{display:flex;gap:10px;margin-top:34px;align-items:center}
+/* Redundant copy of Back/Next/Skip right under the progress bar — see footRow() in
+   renderOnboard for why: the cascade-based steps (categories/location/skills) and
+   education put the real footer below the fold at a common laptop viewport, with no
+   visible sign a first-time visitor can skip or go back until they scroll. */
+.ob .foot-top{margin-top:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px dashed var(--line-soft)}
 .skip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
 .pathpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
 @media (max-width:640px){.pathpick{grid-template-columns:1fr}}
@@ -5934,15 +5939,33 @@ function renderOnboard(){
   // Editing one answer from the profile is not a wizard run: there is nothing to go back
   // to and nothing to skip, and the button must say what it does.
   var editing = !!state.ob.editOnly;
-  body += '<div class="foot">' +
-    (editing ? '<button class="btn" id="obCancel">Cancel</button>'
-             : (i > 0 ? '<button class="btn" id="obBack">Back</button>' : '')) +
-    '<button class="btn primary" id="obNext">' +
-      (editing ? "Save" : k === "resume" ? "Skip — I'll answer the questions"
-                : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next")) + '</button>' +
-    (!editing && i > 0 ? '<button class="skip" id="obSkip">Skip this</button>' : '') + '</div>';
+  var backLabel = editing ? "Cancel" : "Back";
+  var nextLabel = editing ? "Save" : k === "resume" ? "Skip — I'll answer the questions"
+                : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next");
+  var showBack = editing || i > 0;
+  var showSkip = !editing && i > 0;
+  function footRow(cls, idSuffix){
+    return '<div class="' + cls + '">' +
+      (showBack ? '<button class="btn' + idSuffix + '" id="ob' + backLabel + (idSuffix ? "Top" : "") + '" data-obact="back">' + backLabel + '</button>' : '') +
+      '<button class="btn primary' + idSuffix + '" id="obNext' + (idSuffix ? "Top" : "") + '" data-obact="next">' + nextLabel + '</button>' +
+      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">Skip this</button>' : '') + '</div>';
+  }
+  body += footRow("foot", "");
 
-  $("obBody").innerHTML = body;
+  // A second copy of Back/Next/Skip at the TOP of the step, right under the progress
+  // bar — reported live: for the cascade-based steps (categories/location/skills) and
+  // the education step, the real footer sits below the fold at a common 1280x800
+  // viewport, so a first-time visitor has no visible sign they can skip or go back
+  // until they scroll. Rather than shrink or reflow those cascades (a bigger, riskier
+  // change for a UI already carefully tuned across several tester reports), this adds
+  // the redundant top row the request itself named as the alternative fix. Always
+  // rendered, not just on the tall screens, so the control's POSITION is consistent
+  // across the whole wizard rather than shifting depending on content height. Distinct
+  // ids (the "Top" suffix) rather than the same id twice — two elements sharing one id
+  // is invalid HTML and getElementById would only ever find the first one.
+  var topBar = footRow("foot foot-top", " sm");
+
+  $("obBody").innerHTML = topBar + body;
   // wireRanges() fires its onChange once immediately on setup, with the value the slider
   // was already seeded to — not just on a real drag. Re-rendering unconditionally on
   // that call recreates the same range element, which fires the same setup-time
@@ -7384,19 +7407,32 @@ document.addEventListener("click", function(e){
     return;
   }
 
+  // One dispatch point for BOTH the wizard's bottom footer and its duplicate top bar
+  // (see footRow() in renderOnboard) — data-obact, not a per-copy id, so adding the
+  // redundant top row was a markup change only, not a second copy of this logic.
+  if (b.dataset.obact) {
+    switch (b.dataset.obact) {
+      case "next": obNext(); break;
+      case "back":
+        if (state.ob.editOnly) {
+          state.ob.editOnly = null;
+          $("obWrap").classList.remove("on");
+          go("profile");
+        } else {
+          state.ob.i = Math.max(0, state.ob.i - 1);
+          renderOnboard();
+        }
+        break;
+      case "skip":
+        var S = steps();
+        if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); }
+        else finishOnboard();
+        break;
+    }
+    return;
+  }
+
   switch(b.id){
-    case "obNext": obNext(); break;
-    case "obCancel":
-      state.ob.editOnly = null;
-      $("obWrap").classList.remove("on");
-      go("profile");
-      break;
-    case "obBack": state.ob.i = Math.max(0, state.ob.i - 1); renderOnboard(); break;
-    case "obSkip":
-      var S = steps();
-      if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); }
-      else finishOnboard();
-      break;
     case "clearF":
       // Rebuilt wholesale rather than cleared key by key, which is why this broke the
       // moment a key was added: `auth` was replaced by `routes`, this literal kept the
