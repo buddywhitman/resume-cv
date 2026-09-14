@@ -525,7 +525,7 @@ body.detail-open{overflow:hidden}
 
 .range{padding:4px 0 2px}
 .range .val{font-size:13.5px;font-weight:800;margin-bottom:10px}
-.range .rail{position:relative;height:34px}
+.range .rail{position:relative;height:34px;touch-action:none}
 .range .track{position:absolute;top:13px;left:0;right:0;height:8px;background:var(--surface-2);border:2px solid var(--line)}
 .range .fill{position:absolute;top:0;bottom:0;background:var(--lime)}
 .range input[type=range]{position:absolute;top:4px;left:0;width:100%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
@@ -4060,21 +4060,31 @@ function wireRanges(root, onChange){
         btn.setAttribute("aria-pressed", String(+btn.dataset.lo === a && +btn.dataset.hi === b));
       });
     }
-    function paint(){
+    // `committed` (default true) tells the caller whether this is the natural end of
+    // a gesture (native keyboard/click, a quick-pick tap, or pointerup after a rail
+    // drag) versus a live tick mid-drag. A caller whose onChange does something
+    // expensive on the value changing (the onboarding wizard re-rendering the whole
+    // step to show/hide a later question) must gate that on `committed`, or every
+    // single pixel of a drag tears down and rebuilds the very slider being dragged —
+    // which cannot help but look and feel like discrete jumps instead of a smooth
+    // drag, however smoothly the pointer tracking itself works. See the rail handler
+    // below for where `committed` is actually false.
+    function paint(committed){
+      if (committed === undefined) committed = true;
       if (single) {
         var v = +one.value;
         fill.style.left = "0"; fill.style.right = (100 - (v - min)/(max - min)*100) + "%";
-        out.textContent = F(v); onChange(name, v);
+        out.textContent = F(v); onChange(name, v, committed);
       } else {
         var a = +lo.value, b = +hi.value;
         if (a > b) { if(document.activeElement === lo){ b = a; hi.value = b; } else { a = b; lo.value = a; } }
         fill.style.left = ((a - min)/(max - min)*100) + "%";
         fill.style.right = (100 - (b - min)/(max - min)*100) + "%";
-        out.textContent = F(a) + " to " + F(b); onChange(name, [a, b]);
+        out.textContent = F(a) + " to " + F(b); onChange(name, [a, b], committed);
         syncQuickPicks(a, b);
       }
     }
-    [lo, hi, one].forEach(function(i){ if(i) i.addEventListener("input", paint); });
+    [lo, hi, one].forEach(function(i){ if(i) i.addEventListener("input", function(){ paint(true); }); });
     // Quick-pick chips: the fast path for the common ranges, so a first-year picking
     // "0-1 yrs" is one tap instead of dragging two handles to an exact spot.
     qpBtns.forEach(function(btn){
@@ -4082,23 +4092,62 @@ function wireRanges(root, onChange){
         lo.value = btn.dataset.lo; hi.value = btn.dataset.hi; paint();
       });
     });
-    // Tap-to-jump on the track itself. The two overlapping <input type=range> elements
-    // are deliberately pointer-events:none (so clicking near one handle can't drag the
-    // other one instead) — which had the side effect that the track could not be
-    // clicked at all, only the ~20px handle itself, on every browser. This restores a
-    // click/tap anywhere on the rail as "move the NEAREST handle here", the ordinary
-    // slider affordance, without reopening the handle-stealing problem the CSS avoids.
+    // Tap-AND-DRAG on the track itself. Every <input type=range> in a .range/.single
+    // is deliberately pointer-events:none (so a dual-handle slider's overlapping
+    // inputs don't let clicking near one handle drag the other instead) — for a
+    // SINGLE-handle slider (CGPA, "Posted within") that CSS rule still applies and
+    // left it with no way to interact at all, since the dual-handle "nearest handle"
+    // logic below never ran for it. Both cases now go through this one rail handler.
+    //
+    // A pointerdown-only version of this (the first cut, dual-handle only) moved the
+    // nearest handle once, to wherever the pointer first went down, and then did
+    // nothing as the pointer kept moving — reported as "only increases in steps
+    // instead of being freely draggable", which is exactly what one-shot-then-nothing
+    // looks like to someone dragging steadily along the rail. setPointerCapture + a
+    // pointermove listener makes it track continuously, the ordinary slider
+    // affordance, for whichever handle the initial pointerdown picked (never
+    // switching mid-drag, so a drag that crosses over the other handle doesn't start
+    // moving it instead).
     var rail = r.querySelector(".rail");
-    if (rail && !single) {
-      rail.addEventListener("pointerdown", function(e){
-        if (e.target === lo || e.target === hi) return;   // let a real handle-grab through
+    if (rail) {
+      var dragTarget = null;
+      function valueAt(clientX){
         var rect = rail.getBoundingClientRect();
-        var pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-        var step = +r.querySelector('[data-h="lo"]').step || 1;
-        var val = Math.round((min + pct * (max - min)) / step) * step;
-        var a = +lo.value, b = +hi.value;
-        if (Math.abs(val - a) <= Math.abs(val - b)) lo.value = val; else hi.value = val;
-        paint();
+        var pct = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        var step = +(single ? one : lo).step || 1;
+        var raw = min + pct * (max - min);
+        // Round to the step's own precision (CGPA steps by .1) — Math.round(raw/step)
+        // alone reintroduces float noise (7.0000000000001) that display formatting
+        // would then show as a long decimal instead of a clean "7.0".
+        var decimals = (String(step).split(".")[1] || "").length;
+        return +((Math.round(raw / step) * step).toFixed(decimals));
+      }
+      rail.addEventListener("pointerdown", function(e){
+        if (e.target === lo || e.target === hi || e.target === one) return;  // let a real handle-grab through
+        var val = valueAt(e.clientX);
+        if (single) {
+          dragTarget = one;
+        } else {
+          var a = +lo.value, b = +hi.value;
+          dragTarget = Math.abs(val - a) <= Math.abs(val - b) ? lo : hi;
+        }
+        dragTarget.value = val;
+        paint(false);   // live tick, not the end of the gesture yet — see paint()'s comment
+        // Pointer capture can throw in some automated/synthetic-input contexts
+        // (InvalidStateError) even though the drag itself is working — must never let
+        // that abort the gesture for a real user because of a wrapper failure.
+        try { rail.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      rail.addEventListener("pointermove", function(e){
+        if (!dragTarget) return;
+        dragTarget.value = valueAt(e.clientX);
+        paint(false);   // still dragging
+      });
+      ["pointerup", "pointercancel"].forEach(function(evt){
+        rail.addEventListener(evt, function(){
+          if (dragTarget) paint(true);   // gesture ended — safe to let the caller re-render now
+          dragTarget = null;
+        });
       });
     }
     paint();
@@ -5845,13 +5894,18 @@ function renderOnboard(){
   // Experience row from the Profile screen (editProfileStep("exp")), which is one tap
   // any professional-track user can reach. Only re-render when the value actually moved.
   var lastExp = (p.exp || []).join(",");
-  wireRanges($("obBody"), function(n, v){
+  wireRanges($("obBody"), function(n, v, committed){
     state.profile[n] = v;
     // The experience slider decides whether the IC/manager question is asked at all and
-    // what the "roughly this level" hint says, so it has to re-render as it moves — but
-    // only on an actual move, never on the initial paint that merely echoes back what
-    // the slider was already set to.
-    if (n === "exp") {
+    // what the "roughly this level" hint says, so it has to re-render at some point —
+    // but never on the initial paint that merely echoes back what the slider was
+    // already set to, and, just as importantly, never on a live tick mid-drag either:
+    // re-rendering rebuilds this exact slider's DOM out from under the gesture
+    // currently moving it, which is what made a real drag look and feel like discrete
+    // jumps instead of smooth motion (reported as "still only increases in steps").
+    // `committed` (see wireRanges/paint()) is true only at the natural end of a
+    // gesture — a keyboard nudge, a quick-pick tap, or releasing the pointer.
+    if (n === "exp" && committed) {
       var next = v.join(",");
       if (next === lastExp) return;
       lastExp = next;
