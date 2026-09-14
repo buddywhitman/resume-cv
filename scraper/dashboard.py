@@ -952,6 +952,17 @@ APP_SCREEN_PATHS = frozenset({
     "/feed", "/saved", "/referrals", "/feedback", "/profile", "/profile/edit",
 })
 
+# One per onboarding step key, so a reload (or a deep link) mid-wizard gets the app
+# shell instead of a 404 — the client's own ONBOARDING_STEP_KEYS in
+# dashboard_template.html decides which of these actually apply to a given profile;
+# this set just has to be a superset so nothing pushed client-side 404s on reload.
+ONBOARDING_STEP_PATHS = frozenset({
+    "/onboarding/" + k for k in (
+        "resume", "stage", "education", "grad", "college", "exp", "leadership",
+        "categories", "workauth", "location", "routes", "employment", "skills", "referral",
+    )
+})
+
 
 # ---------------------------------------------------------------------------
 # ACCOUNT MERGING
@@ -2899,7 +2910,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # server answers all of them with the same shell, which then opens the right
         # screen — the standard history-API arrangement, and the only server-side part of
         # it is not 404ing on a deep link.
-        if path == "/" or path in APP_SCREEN_PATHS:
+        if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             self.send_html(get_dashboard_html())
             return
 
@@ -4545,6 +4556,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             leadership_track = (body.get("leadership_track") or "").strip().lower()
             if leadership_track not in ("ic", "manager"):
                 leadership_track = None
+            # The wizard now autosaves this same payload after every step (not just at
+            # the end) so a browser-back or an abandoned tab doesn't lose progress —
+            # but every prior write to this endpoint unconditionally set
+            # onboarding_completed=TRUE, which would have marked someone "done" after
+            # answering just their first question. Defaults True so any OLD cached
+            # client (or another caller) that never sends this field keeps the
+            # original behavior; only the wizard's own mid-flight autosave explicitly
+            # sends False.
+            onboarding_completed = bool(body.get("completed", True))
             try:
                 grad_month = int(body.get("grad_month") or 0) or None
                 if grad_month is not None and not (1 <= grad_month <= 12):
@@ -4606,7 +4626,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 onboarding_completed
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -4632,7 +4652,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_types = EXCLUDED.employment_types,
                                 leadership_track = EXCLUDED.leadership_track,
                                 eligibility_routes = EXCLUDED.eligibility_routes,
-                                onboarding_completed = TRUE;
+                                onboarding_completed = EXCLUDED.onboarding_completed;
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -4643,7 +4663,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              # as tech_stack vs certifications on the jobs table.
                              psycopg2.extras.Json(work_auth),
                              location_countries, employment_types, leadership_track,
-                             eligibility_routes)
+                             eligibility_routes, onboarding_completed)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),

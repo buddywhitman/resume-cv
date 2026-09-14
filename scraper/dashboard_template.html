@@ -6220,7 +6220,13 @@ function obNext(){
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
   if (state.ob.editOnly) { finishOnboard(); return; }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
-  if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); return; }
+  if (state.ob.i < S.length - 1) {
+    state.ob.i++;
+    saveOnboardingDraft();
+    pushOnboardingStepUrl();
+    renderOnboard();
+    return;
+  }
   finishOnboard();
 }
 
@@ -6287,32 +6293,13 @@ function routesAreAbroadOnly(){
   var r = state.f.routes || [];
   return r.length > 0 && r.indexOf("authorized") < 0;
 }
-function finishOnboard(){
+// The exact shape /api/user/onboarding expects, shared between the final submit
+// (finishOnboard) and the mid-wizard autosave (saveOnboardingDraft) so the two can
+// never drift into sending different fields for the same profile.
+function buildOnboardingPayload(){
   var p = state.profile;
-  // The step key, not a boolean — which answer was edited decides whether the feed's
-  // eligibility routes have to be recomputed below.
-  var wasEditing = state.ob.editOnly || "";
-  state.ob.editOnly = null;
-  // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
-  // match score, not the feed filters — auto-applying them here as hard AND-ed
-  // filters used to silently hide roles a user was genuinely eligible for just
-  // because one axis (e.g. city) didn't exactly match. Leave state.f untouched;
-  // filtering stays opt-in via the filter panel.
-  //
-  // The single exception is work authorisation — a legal fact, not a taste — and only
-  // when they named a country. See defaultRoutes().
-  //
-  // Also recomputed when the edit WAS one of the three answers the routes derive from.
-  // Without that, editing "Working abroad" from the Profile screen saved the new answer
-  // and left the feed running on the old one until the next full page load — the change
-  // appearing to do nothing is exactly how a filter loses a user's trust.
-  if (!wasEditing || ["routes", "workauth", "location"].indexOf(wasEditing) > -1) {
-    state.f.routes = defaultRoutes();
-  }
-  $("obWrap").classList.remove("on");
-
   var clerkId = state.user ? state.user.id : "dev_admin";
-  var payload = {
+  return {
     clerk_id: clerkId,
     email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "user@local",
     name: state.user ? (state.user.fullName || "User") : "User",
@@ -6342,6 +6329,99 @@ function finishOnboard(){
     routes: p.routes || [],
     referred_by_code: p.referred_by_code
   };
+}
+
+// Autosaves progress after every "Next" click — not just at the final step — so a
+// browser back button, a closed tab, or an abandoned wizard doesn't lose whatever was
+// already answered. Reported live: "clicking the browser back button on any screen in
+// onboarding leads to losing onboarding progress, which should be saved after every
+// next button click". Deliberately `completed: false`: this reuses the SAME endpoint
+// finishOnboard() posts to (a partial payload here is safe because every field is
+// always sent, just some still at their defaults — the actual bug this app already
+// fixed once was a genuinely PARTIAL payload missing whole columns), but that endpoint
+// used to hardcode onboarding_completed=TRUE unconditionally, which would have marked
+// someone "done" after answering only their first question. Fire-and-forget: a failed
+// autosave must never block the wizard from advancing, since the wizard's own answers
+// already live in `state.profile` regardless of whether this request lands.
+function saveOnboardingDraft(){
+  if (state.ob.editOnly) return;   // editing one answer always goes through finishOnboard() instead
+  var payload = buildOnboardingPayload();
+  payload.completed = false;
+  authFetch("/api/user/onboarding", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).catch(function(err){ console.warn("onboarding autosave failed (will retry next step):", err); });
+}
+
+// Every key steps() can ever produce, across every branch — used only to validate a
+// step key found in a URL, not to decide which ones apply to the current person
+// (steps() already does that; a key valid here but absent from the current steps()
+// list, e.g. "leadership" for someone with <3 years, just falls back to step 0).
+// Keep in step with dashboard.py's ONBOARDING_STEP_PATHS, the same way SCREEN_PATHS
+// there already has to match APP_SCREEN_PATHS — a step key missing from the server's
+// set 404s on reload; one missing here just never gets a real URL of its own.
+var ONBOARDING_STEP_KEYS = ["resume", "stage", "education", "grad", "college", "exp",
+  "leadership", "categories", "workauth", "location", "routes", "employment", "skills", "referral"];
+
+function onboardingPathFor(key){ return "/onboarding/" + key; }
+
+// One history entry per onboarding step, so Back walks backward through the wizard
+// instead of leaving it — reported live: "clicking the browser back button on any
+// screen in onboarding leads to losing onboarding progress". `push`, not `replace`:
+// each step is genuinely a new place navigated forward to, same reasoning go() already
+// uses for screens. Never called for step 0's own initial render (only from obNext()'s
+// advance branch), so Back from the first-shown step correctly leaves the wizard
+// entirely rather than "back" to a step that was never its own history entry.
+function pushOnboardingStepUrl(){
+  var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
+  var path = onboardingPathFor(k);
+  if (window.history && window.history.pushState && location.pathname !== path) {
+    try { window.history.pushState({ onboardingStep: k }, "", path); } catch (e) {}
+  }
+}
+
+// Reads a step key back out of the URL on a fresh load (a deep link, or a reload
+// mid-wizard) so the wizard resumes where it left off instead of restarting at step 0
+// — the other half of "browser back button... loses onboarding progress": progress
+// was already safe in the database via saveOnboardingDraft(), but reopening always at
+// step 0 threw away the NAVIGATIONAL position even when every answer was intact.
+// Returns the matching index in the CURRENT steps() list, or 0 if the URL names no
+// step, an unrecognised one, or one this profile's own branches don't currently show.
+function onboardingStepIndexFromUrl(){
+  var m = /^\/onboarding\/([a-z_]+)$/.exec(location.pathname);
+  if (!m || ONBOARDING_STEP_KEYS.indexOf(m[1]) < 0) return 0;
+  var S = steps();
+  for (var n = 0; n < S.length; n++) if (S[n].k === m[1]) return n;
+  return 0;
+}
+
+function finishOnboard(){
+  var p = state.profile;
+  // The step key, not a boolean — which answer was edited decides whether the feed's
+  // eligibility routes have to be recomputed below.
+  var wasEditing = state.ob.editOnly || "";
+  state.ob.editOnly = null;
+  // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
+  // match score, not the feed filters — auto-applying them here as hard AND-ed
+  // filters used to silently hide roles a user was genuinely eligible for just
+  // because one axis (e.g. city) didn't exactly match. Leave state.f untouched;
+  // filtering stays opt-in via the filter panel.
+  //
+  // The single exception is work authorisation — a legal fact, not a taste — and only
+  // when they named a country. See defaultRoutes().
+  //
+  // Also recomputed when the edit WAS one of the three answers the routes derive from.
+  // Without that, editing "Working abroad" from the Profile screen saved the new answer
+  // and left the feed running on the old one until the next full page load — the change
+  // appearing to do nothing is exactly how a filter loses a user's trust.
+  if (!wasEditing || ["routes", "workauth", "location"].indexOf(wasEditing) > -1) {
+    state.f.routes = defaultRoutes();
+  }
+  $("obWrap").classList.remove("on");
+
+  var payload = buildOnboardingPayload();
+  payload.completed = true;
 
   authFetch("/api/user/onboarding", {
     method: "POST",
@@ -6874,6 +6954,16 @@ function enterApp(){
 // — Google, for the tester who reported it.
 window.addEventListener("popstate", function(e){
   if (document.body.dataset.appReady !== "1") return;
+  // The wizard is an overlay, not a screen — handled before the screen-switch logic
+  // below for the same reason the detail sheet is: Back while it's open must move
+  // between ITS steps, not fall through to whatever screen is nominally behind it.
+  // Only within an ALREADY-open wizard: if it isn't open (a stale entry from a
+  // finished/closed session, say), fall through to the normal screen restore.
+  if (e.state && e.state.onboardingStep && $("obWrap").classList.contains("on")) {
+    var S = steps(), idx = -1;
+    for (var n = 0; n < S.length; n++) if (S[n].k === e.state.onboardingStep) { idx = n; break; }
+    if (idx > -1) { state.ob.i = idx; renderOnboard(); return; }
+  }
   // A detail sheet is a layer on top of the feed, not a separate screen. If one is open
   // and the entry we are moving to is not itself a job, Back means "close this" — the
   // same thing it means for a modal. Handling it before the screen switch is what stops
@@ -7755,6 +7845,7 @@ window.addEventListener('load', async function(){
               // product.
               enterIntel();
             } else if (!prof.onboarding_completed) {
+              state.ob.i = onboardingStepIndexFromUrl();
               $("obWrap").classList.add("on");
               renderOnboard();
               // Fetch the feed behind the wizard too. finishOnboard() refetches with the
@@ -7781,6 +7872,7 @@ window.addEventListener('load', async function(){
             // has not leaves them with no profile, an unranked feed, and no idea the
             // setup existed. So when we do not know, ask.
             if (!state.onboarded) {
+              state.ob.i = onboardingStepIndexFromUrl();
               $("obWrap").classList.add("on");
               renderOnboard();
             }
