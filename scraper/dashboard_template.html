@@ -496,6 +496,16 @@ body.detail-open{overflow:hidden}
 .opt[aria-pressed="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none;font-weight:700}
 .opt:active{transform:translate(2px,2px);box-shadow:none}
 .opt.sm{font-size:11.5px;padding:5px 9px}
+/* Progressive disclosure for a long chip list (see EMPLOYMENT_SECONDARY) — a plain
+   <details>, so opening/closing it needs no JS state and it degrades to "just always
+   visible" if CSS fails to load, rather than "the button silently does nothing". */
+.more-opts{margin-top:10px}
+.more-opts summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);
+  list-style:none;display:inline-flex;align-items:center;gap:5px}
+.more-opts summary::-webkit-details-marker{display:none}
+.more-opts summary::before{content:"▸";font-size:10px;transition:transform .15s}
+.more-opts[open] summary::before{transform:rotate(90deg)}
+.more-opts .opts{margin-top:10px}
 /* Eligibility routes. One per line with its explanation, not a wrapped chip row: this
    is the only filter where picking wrongly costs an application on a role the person
    cannot legally take, so the consequence is written next to the label rather than
@@ -3950,9 +3960,12 @@ function mountLangPickers(){
 // hamburger-collapsible mobile/tablet home — see the comment on langPickAppWrap in the
 // markup for why it must stay there below the breakpoint) and .searchwrap, right after
 // the theme toggle, on wide viewports — "right of the dark mode toggle" per explicit
-// request. The 900px cutoff matches the hamburger/filters breakpoint everywhere else
-// in this file, so the two never disagree about what counts as "mobile".
-var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:901px)");
+// request. 1101px matches the ACTUAL hamburger breakpoint (`@media (max-width:1100px)`
+// is what hides #tabs behind the hamburger — the filters sidebar's own breakpoint is a
+// different 900px, easy to conflate with this one, and doing so left profileBtn
+// (inside #tabs) invisible for any width in the 901-1100px band while this thought it
+// was already in "wide" mode.
+var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionLangPickApp(){
   var wrap = $("langPickAppWrap"), theme = $("themeBtn");
   if (!wrap || !theme) return;
@@ -5617,6 +5630,16 @@ var COLLEGES = ["IIT Bombay","IIT Delhi","IIT Madras","IIT Kanpur","IIT Kharagpu
  "NID Ahmedabad","NIFT Delhi","CEPT Ahmedabad","IIM Ahmedabad","IIM Bangalore","IIM Calcutta",
  "ISB Hyderabad","XLRI Jamshedpur","FMS Delhi","JBIMS Mumbai"];
 
+// Genuinely rare picks, kept behind the "More options" <details> on the employment
+// step rather than dumped in the same row as Full time/Part time/Contract — the
+// professional track's full list is 8 similarly-worded options, and having to read
+// "Fellowship / Residency" and "Postdoc" before getting to "Contract" is exactly what
+// was reported as confusing. Apprenticeship/campus_hire are mainstream for a STUDENT
+// (their own list is only 3-4 options to begin with, so they never get grouped away),
+// but stay listed here since this set applies regardless of which track's list they
+// happen to appear in.
+var EMPLOYMENT_SECONDARY = ["apprenticeship", "campus_hire", "fellowship", "postdoc", "volunteer"];
+
 // Employment types offered, filtered to the ones that make sense for this person. A
 // student three years out is choosing among internships; someone graduating next spring
 // should see graduate programmes first; everyone else wants the full-time shapes.
@@ -5849,13 +5872,38 @@ function renderOnboard(){
   }
   if (k === "employment") {
     var emp = employmentOptions();
+    // A student track never has more than 3-4 options, all mainstream for that group,
+    // and showing all of them at once was never the complaint. "Pro" is the one that
+    // dumped 8 similarly-worded choices in a single row — Contract, Permanent,
+    // Fellowship, Postdoc and Freelance side by side forced a full read of all eight
+    // before picking one. EMPLOYMENT_SECONDARY names the ones that are genuinely rare
+    // for most people asked this question (fewer than 3% of onboarded profiles pick
+    // any of them, going by onboarding_option_clicks); the rest render immediately,
+    // these sit behind one click. A plain <details> — no JS state to wire, and it
+    // opens itself if editing a profile that already picked one of these, so a
+    // returning user never loses sight of their own answer.
+    // Only worth splitting once the list is actually long enough to overwhelm — the
+    // student track's own list (internship/apprenticeship/trainee, 3 options) must
+    // never lose a third of itself into a "More options" toggle just because
+    // apprenticeship happens to be on the rare-picks list for the much longer
+    // professional one.
+    var empPrimary = emp.length > 5 ? emp.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) === -1; }) : emp;
+    var empSecondary = emp.length > 5 ? emp.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) > -1; }) : [];
+    var secondaryHasPick = empSecondary.some(function(t){ return p.employment_types.indexOf(t[0]) > -1; });
+    function empChip(t){
+      var on = p.employment_types.indexOf(t[0]) > -1;
+      return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
+    }
     body = head("What kind of engagement?",
                 "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
       '<div class="block"><div class="opts" data-kbd-group="opts">' +
-      sortByPopularity(emp, "employment_types", function(t){ return t[0]; }).map(function(t){
-        var on = p.employment_types.indexOf(t[0]) > -1;
-        return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
-      }).join("") + '</div></div>' +
+      sortByPopularity(empPrimary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
+      '</div>' +
+      (empSecondary.length ? '<details class="more-opts"' + (secondaryHasPick ? ' open' : '') + '>' +
+        '<summary>More options</summary><div class="opts" data-kbd-group="opts">' +
+        sortByPopularity(empSecondary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
+        '</div></details>' : '') +
+      '</div>' +
       '<div class="block"><span class="k">How you work</span><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(TAX.work_arrangements || [], "modes", function(w){ return w[1]; }).map(function(w){
         var on = p.modes.indexOf(w[1]) > -1;

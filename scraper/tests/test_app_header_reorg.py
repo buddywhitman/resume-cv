@@ -31,14 +31,16 @@ class TestLanguageControlRepositionsResponsively(unittest.TestCase):
     def test_repositioning_function_exists(self):
         self.assertIn("function positionLangPickApp()", TPL)
 
-    def test_breakpoint_matches_the_existing_hamburger_cutoff(self):
-        """900px is the cutoff every other mobile/tablet vs desktop decision in this
-        file already uses (hamburger, filters toggle) — a different number here would
-        make the two disagree about what counts as mobile."""
-        i = TPL.index("function positionLangPickApp()")
-        j = TPL.index("LANG_PICK_APP_WIDE = ", 0)
+    def test_breakpoint_matches_the_actual_hamburger_cutoff(self):
+        """1100px (`@media (max-width:1100px)`) is what actually hides #tabs behind
+        the hamburger — the filters sidebar has its OWN, different 900px breakpoint,
+        and conflating the two (an earlier version of this fix used 901px) left
+        profileBtn invisible for any viewport in the 901-1100px band, where #tabs was
+        still hamburger-collapsed but this thought it was already in "wide" mode."""
+        j = TPL.index("LANG_PICK_APP_WIDE = ")
         line = TPL[j:TPL.index("\n", j)]
-        self.assertIn("901px", line)
+        self.assertIn("1101px", line)
+        self.assertNotIn("901px", line)
 
     def test_wide_path_places_it_right_after_the_theme_toggle(self):
         i = TPL.index("function positionLangPickApp()")
