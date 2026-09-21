@@ -1342,7 +1342,10 @@ body.detail-open{overflow:hidden}
 <div id="view-app" style="display:none;">
   <header class="site-header">
     <div class="nav">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+      <!-- A real href, not "#": /feed is a served route (APP_SCREEN_PATHS in
+           dashboard.py), so middle-click and ctrl-click open the feed in a new tab like
+           any link, and the plain click is intercepted below into an SPA screen swap. -->
+      <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -7509,6 +7512,14 @@ function applyRovingTabindex(){
 
 /* ── Global Event Delegation ─────────────────────────── */
 document.addEventListener("click", function(e){
+  // Links that name a screen (the app logo) swap screens instead of reloading the whole
+  // shell. Modified clicks fall through untouched so "open in a new tab" still does that
+  // — the href is a real served path, so the reload it triggers lands on the same screen.
+  var a = e.target.closest("a[data-go]");
+  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+    e.preventDefault();
+    return go(a.dataset.go);
+  }
   var b = e.target.closest("button");
   if (!b) {
     var c = e.target.closest(".card");
