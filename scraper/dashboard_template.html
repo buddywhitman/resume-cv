@@ -1646,6 +1646,20 @@ var PAYMAX = 1000;
 // covers the oldest real posted_at observed (~315 days) with margin for older, still-
 // genuinely-open roles, while still bounding the slider to something finite.
 var FRESHMAX = 8760;
+// The slider moves between these, rather than over every hour from 1 to 8760. Linear, the
+// rail is ~250px wide, so one pixel was 35 hours: "today" and "this week" were four pixels
+// apart and everything anyone actually asks for lived in the first 2% of the travel, while
+// two thirds of it was spent choosing between eight and twelve months. The stops are the
+// answers people give when asked how fresh a posting has to be; the handle indexes them,
+// and state.f.fresh stays in hours so visible() is unaffected.
+var FRESH_STOPS = [1, 3, 6, 12, 24, 48, 72, 168, 336, 720, 2160, FRESHMAX];
+// First stop that still includes everything the current setting includes, so a restored
+// value that is not itself a stop (an older localStorage write) widens rather than
+// silently dropping rows the user was seeing.
+function freshIdx(h){
+  for (var i = 0; i < FRESH_STOPS.length; i++) if (FRESH_STOPS[i] >= h) return i;
+  return FRESH_STOPS.length - 1;
+}
 
 var RAW_JOBS = [];
 var IDEAS = [];
@@ -4205,10 +4219,12 @@ var FMT = {
   cgpaPlain: function(n){ return Number(n).toFixed(1); },
   // FRESHMAX now reaches a full year (see its own comment for why), so this has to read
   // sensibly at that scale too — "365 days" tells a user nothing "any time" wouldn't.
+  // The "Posted within" handle carries an index into FRESH_STOPS, not an hour count.
+  freshStop: function(i){ return FMT.hrs(FRESH_STOPS[i]); },
   hrs: function(h){
     if (h < 24) return h + (h === 1 ? " hour" : " hours");
     var d = Math.round(h / 24);
-    if (d < 60) return d + " days";
+    if (d < 60) return d + (d === 1 ? " day" : " days");
     if (d < 330) return Math.round(d / 30) + " months";
     if (d >= 360) return "any time";
     return "~1 year";
@@ -4573,7 +4589,8 @@ function renderFilters(){
                       : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
 
   html += group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
-    singleHTML({ name: "fresh", min: 1, max: FRESHMAX, step: 1, value: f.fresh, fmt: "hrs", label: "Posted within" }));
+    singleHTML({ name: "fresh", min: 0, max: FRESH_STOPS.length - 1, step: 1,
+                 value: freshIdx(f.fresh), fmt: "freshStop", label: "Posted within" }));
   // Filters already refetch themselves, debounced and silently, so the top-right Refresh
   // was never actually required after changing one. But a tester reached for it every
   // time and found it inconvenient, which says the panel gave no sign the change had
@@ -4588,7 +4605,9 @@ function renderFilters(){
 
   el.innerHTML = html;
   wireRanges(el, function(n, v, committed){
-    state.f[n] = v; renderList();
+    // "fresh" hands back a stop index; everything downstream wants hours.
+    state.f[n] = n === "fresh" ? FRESH_STOPS[v] : v;
+    renderList();
     // Gated on `committed`: this callback also fires on every live tick of a rail
     // drag (see wireRanges above), and a slider is exactly the interaction a
     // localStorage write on every pixel would make feel sluggish.
