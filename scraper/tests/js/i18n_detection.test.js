@@ -76,12 +76,27 @@ env(["de-DE", "de"], "Asia/Tokyo", "JP");
 check("traveller keeps their own browser language", detectLang(), "de");
 
 // --- every dictionary is structurally complete ----------------------------------
-const keys = Object.keys(I18N.fr).filter(k => k !== "_name");
+// Keys come from en, the dictionary the markup's data-i18n attributes are written
+// against. Taking them from a translation meant a key added to en and to nothing else
+// was absent from the list doing the checking, so no dictionary was ever reported
+// missing it.
+const keys = Object.keys(I18N.en).filter(k => k !== "_name");
+// The headline is split around <span class="hl">Google</span>, so exactly one pair of
+// keys may legitimately be "": ja/ko put the whole phrase before the brand name and
+// zh/ru/ar/id/vi/tr put all of it after. A plain truthiness test called those eight
+// correctly-translated dictionaries broken. Anywhere else "" is a blank label in the UI,
+// so it still counts as missing — and both halves empty means a headline with no words,
+// which the truthiness test did catch and this must keep catching.
+const MAY_BE_EMPTY = ["hero_h1_prefix", "hero_h1_suffix"];
 let missing = [];
 for (const lang of Object.keys(I18N)) {
   if (lang === "en") continue;
   if (!I18N[lang]._name) missing.push(`${lang}: no _name`);
-  for (const k of keys) if (!I18N[lang][k]) missing.push(`${lang}.${k}`);
+  for (const k of keys) {
+    if (!(k in I18N[lang])) missing.push(`${lang}.${k}`);
+    else if (!I18N[lang][k] && !MAY_BE_EMPTY.includes(k)) missing.push(`${lang}.${k} (empty)`);
+  }
+  if (MAY_BE_EMPTY.every(k => !I18N[lang][k])) missing.push(`${lang}: headline is entirely empty`);
 }
 check("no dictionary is missing a key", missing.join(",") || "none", "none");
 
