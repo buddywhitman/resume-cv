@@ -75,6 +75,19 @@ def _scrub(event, _hint):
     return event
 
 
+# Loggers whose ERROR records must not become Sentry issues.
+#
+# asyncio: a scrape target that times out is cancelled by the `asyncio.wait_for` in
+# scraper.py, and Playwright's own internal navigation future then completes with its
+# own TimeoutError that nobody retrieves — asyncio logs "Future exception was never
+# retrieved" at ERROR, and Sentry's logging integration turns each one into an issue.
+# The scrape outcome itself is already recorded (target_health + classify_health_status);
+# a slow careers page is that table's business, not an alert. This accounted for 144
+# events across four issues, every one of them tagged handled=yes / actionability=low,
+# which is how real scraper errors got lost. Suppressing the *report*, not the handling.
+_IGNORED_LOGGERS = ("asyncio",)
+
+
 def init_sentry(component: str) -> bool:
     """Start Sentry for this process. Returns whether it actually started.
 
@@ -117,6 +130,12 @@ def init_sentry(component: str) -> bool:
             else:
                 raise
         sentry_sdk.set_tag("component", component)
+        for noisy in _IGNORED_LOGGERS:
+            try:
+                from sentry_sdk.integrations.logging import ignore_logger
+                ignore_logger(noisy)
+            except ImportError:
+                break
         _initialised = True
         log.info(f"Sentry initialised for {component} (env={ENVIRONMENT}, "
                  f"traces={TRACES_SAMPLE_RATE}, profiles={PROFILE_SESSION_SAMPLE_RATE})")

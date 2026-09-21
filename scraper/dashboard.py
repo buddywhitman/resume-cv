@@ -2884,7 +2884,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return {}
                 return json.loads(raw.decode("utf-8"))
         except Exception as e:
-            log.error(f"Error parsing JSON body: {e}")
+            # Warning, not error: a body we can't parse came from the caller, and every
+            # route that needs one 400s on the {} below. As an error it paged us for
+            # other people's bots. Named with the route and a snippet because the bare
+            # message carried neither, so the Sentry issue was untriageable — 11 events
+            # saying only "Expecting value: line 1 column 1 (char 0)".
+            log.warning("Unparseable JSON body on %s: %s (first 80 bytes: %r)",
+                        self.path, e, getattr(self, "_raw_body", b"")[:80])
         return {}
 
     def do_HEAD(self):

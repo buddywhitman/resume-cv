@@ -15,11 +15,12 @@ import dashboard
 
 
 class _FakeHandler:
-    """Only the two attributes parse_body_json touches — no real socket needed."""
+    """Only the attributes parse_body_json touches — no real socket needed."""
 
     def __init__(self, body: bytes):
         self.headers = {"Content-Length": str(len(body))}
         self.rfile = io.BytesIO(body)
+        self.path = "/api/test"
 
     parse_body_json = dashboard.DashboardHandler.parse_body_json
 
@@ -35,11 +36,16 @@ class TestParseBodyJson(unittest.TestCase):
             self.assertEqual(_FakeHandler(b"   \n").parse_body_json(), {})
             mock_error.assert_not_called()
 
-    def test_genuinely_malformed_json_still_logs_an_error(self):
-        """The fix must not swallow a real parse failure, only an empty one."""
-        with patch.object(dashboard.log, "error") as mock_error:
+    def test_genuinely_malformed_json_is_reported_but_not_as_an_error(self):
+        """The fix must not swallow a real parse failure — but a body the caller sent
+        badly is their fault, not an incident, and the log line has to name the route
+        or the resulting Sentry issue can't be triaged."""
+        with patch.object(dashboard.log, "error") as mock_error, \
+                patch.object(dashboard.log, "warning") as mock_warning:
             self.assertEqual(_FakeHandler(b"{not json").parse_body_json(), {})
-            mock_error.assert_called_once()
+            mock_error.assert_not_called()
+            mock_warning.assert_called_once()
+            self.assertIn("/api/test", mock_warning.call_args.args)
 
     def test_valid_json_parses_normally(self):
         self.assertEqual(_FakeHandler(b'{"a": 1}').parse_body_json(), {"a": 1})
