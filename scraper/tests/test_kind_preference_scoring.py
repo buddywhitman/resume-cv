@@ -15,7 +15,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from suitability_scorer import (score_job_match, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP,
-                                ROLE_LADDER, _ladder_gap)
+                                ROLE_LADDER, _ladder_gap, wanted_role_types)
 
 # The three real rows from the reported feed, with their real tagged values.
 ML_ENGINEER = ("Machine Learning Engineer, Perception",
@@ -69,6 +69,18 @@ class TestReportedRegression(unittest.TestCase):
         wants_ft = dict(WANTS_INTERNSHIP, status="Working professional",
                         kinds=["Full time"], exp=[2, 6])
         self.assertGreater(score(ML_ENGINEER, wants_ft), score(INTERNSHIP, wants_ft))
+
+    def test_full_time_ticked_alongside_new_grad_does_not_erase_new_grad(self):
+        """Reported live: a still-studying user who selected Full time + New grad still
+        saw Senior Staff Engineer / Partner / Manager titles. "Full time" mapped to every
+        non-internship rung, and KIND_ROLE_MAP.update()'s union with {"new_grad"} was
+        still every non-internship rung — the explicit New grad ask vanished."""
+        wants_both = {"status": "Student", "kinds": ["Full time", "New grad"],
+                     "skills": ["python"], "fields": ["Software"]}
+        new_grad = ("Graduate Software Engineer",
+                    {"role_type": "new_grad", "yoe_min": 0, "employment_type": "full-time"})
+        self.assertGreater(score(new_grad, wants_both), score(SENIOR, wants_both))
+        self.assertLess(score(SENIOR, wants_both), 40)
 
 
 class TestKindRoleMap(unittest.TestCase):
@@ -181,13 +193,54 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         """Matches taxonomy.EMPLOYMENT_TYPE_PATTERNS' own rule for the same word."""
         self.assertEqual(EMPLOYMENT_TYPE_ROLE_MAP["trainee"], ["new_grad"])
 
-    def test_full_time_covers_every_professional_rung_here_too(self):
-        prefs = {"status": "Student", "employment_types": ["full_time"], "kinds": []}
+    def test_full_time_covers_every_professional_rung_for_a_professional(self):
+        prefs = {"status": "Working professional", "exp": [3, 8],
+                 "employment_types": ["full_time"], "kinds": []}
         for role in ("new_grad", "junior", "mid", "senior", "lead_exec"):
             with self.subTest(role=role):
                 job = (f"{role} role", {"role_type": role, "yoe_min": 2})
-                no_pref = score(job, {"status": "Student", "employment_types": [], "kinds": []})
+                no_pref = score(job, dict(prefs, employment_types=[]))
                 self.assertGreaterEqual(score(job, prefs), no_pref)
+
+    def test_full_time_stops_at_junior_for_someone_still_studying(self):
+        """"Full time" is a schedule, not a seniority ask. For a student it means the
+        full-time roles they can actually get — 0-1 YoE — not Partner and Manager."""
+        prefs = {"status": "Student", "stage": "in_college",
+                 "employment_types": ["full_time"], "kinds": []}
+        self.assertEqual(wanted_role_types([], ["full_time"], prefs), {"new_grad", "junior"})
+        new_grad = ("Graduate Engineer", {"role_type": "new_grad", "yoe_min": 0})
+        self.assertGreater(score(new_grad, prefs), score(SENIOR, prefs))
+        self.assertLess(score(SENIOR, prefs), 40)
+
+    def test_full_time_plus_new_grad_is_freshers_plus_explicit_new_grad(self):
+        """What the chips are for: the catch-all rungs a fresher can hold, unioned with
+        the postings that explicitly say new grad. Not the whole ladder."""
+        for prefs in ({"status": "Student", "kinds": ["Full time", "New grad"]},
+                      {"stage": "in_college", "employment_types": ["full_time",
+                                                                   "new_grad_program"]}):
+            with self.subTest(prefs=prefs):
+                self.assertEqual(
+                    wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs),
+                    {"new_grad", "junior"})
+
+    def test_experience_alone_marks_a_fresher_when_stage_is_missing(self):
+        """Older profile rows predate `stage` and `education_status`; 0-1 YoE still has
+        to read as a fresher or the fix misses everyone who onboarded before them."""
+        self.assertEqual(wanted_role_types([], ["full_time"], {"exp": [0, 1]}),
+                         {"new_grad", "junior"})
+        self.assertIn("senior", wanted_role_types([], ["full_time"], {"exp": [3, 8]}))
+
+    def test_an_unstated_profile_gets_the_broad_full_time_reading(self):
+        """No signal at all must not silently cap someone at junior — absent is not
+        'fresher'. Same rule as 'absent must never exclude' elsewhere in the scorer."""
+        self.assertIn("senior", wanted_role_types([], ["full_time"], None))
+        self.assertIn("senior", wanted_role_types([], ["full_time"], {}))
+
+    def test_internship_and_full_time_together_ask_for_both(self):
+        """The chips are not mutually exclusive; a union, not a winner-takes-all."""
+        got = wanted_role_types(["Internship", "Full time"], [], {"exp": [3, 8]})
+        self.assertIn("internship", got)
+        self.assertIn("senior", got)
 
     def test_kinds_and_employment_types_union_rather_than_shadow(self):
         """Whichever UI wrote the profile, both are honoured — the two vocabularies name
@@ -209,7 +262,11 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         import dashboard
         src = inspect.getsource(dashboard.build_scored_jobs)
         self.assertIn('_prefs.get("employment_types")', src)
-        self.assertIn("EMPLOYMENT_TYPE_ROLE_MAP", src)
+        # Reads through wanted_role_types() (shared with the scorer) rather than
+        # EMPLOYMENT_TYPE_ROLE_MAP directly now — see
+        # test_full_time_ticked_alongside_new_grad_does_not_erase_new_grad for why a bare
+        # union of the two maps was itself a bug.
+        self.assertIn("wanted_role_types(", src)
 
 
 if __name__ == "__main__":

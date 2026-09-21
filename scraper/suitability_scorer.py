@@ -153,6 +153,61 @@ EMPLOYMENT_TYPE_ROLE_MAP = {
 }
 
 
+# "Full time"/"full_time" are the one entry in each map above that isn't a genuine
+# seniority ask. It's a schedule: it means "every rung I could plausibly be hired into",
+# and which rungs those are depends on the person, not on the chip. Mapping it to the
+# whole ladder for everyone is what showed a still-studying user Senior Staff Engineer,
+# Partner and Manager titles when they ticked Full time + New grad.
+#
+# Education outranks the chip. Still studying (or 0-1 YoE) means full-time work tops out
+# at junior; "New grad" alongside it is the narrower, explicit ask for campus/graduate
+# programmes, and the union of the two is exactly "fresher roles plus the ones that say
+# new grad on the tin" — which is what the chips are for.
+_SCHEDULE_ONLY_ROLE_KEYS = {"full time", "full_time"}
+_FULL_TIME_ROLES = ["new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"]
+_FULL_TIME_ROLES_FRESHER = ["new_grad", "junior"]
+
+
+def is_fresher(user_prefs) -> bool:
+    """Whether this profile is pre-first-job: still studying, or 0-1 years in.
+
+    Any one signal is enough — the onboarding axes disagree in older rows (`status` is
+    the original field, `stage` the rewrite's, `education_status` newer still) and an
+    absent one must never be read as "experienced".
+    """
+    if not user_prefs:
+        return False
+    if str(user_prefs.get("stage") or "").strip().lower() == "in_college":
+        return True
+    if str(user_prefs.get("status") or "").strip().lower() == "student":
+        return True
+    if str(user_prefs.get("education_status") or "").strip().lower() == "pursuing":
+        return True
+    exp = user_prefs.get("exp") or []
+    try:
+        return len(exp) > 1 and float(exp[1]) <= 1
+    except (TypeError, ValueError):
+        return False
+
+
+def wanted_role_types(pref_kinds, pref_employment_types, user_prefs=None) -> set:
+    """The role_types a user's kind/employment_type chips actually ask for.
+
+    Chips are not mutually exclusive, so the result is their plain union — ticking both
+    Internship and Full time asks for both. The only chip whose meaning isn't fixed is
+    "Full time", which expands against `user_prefs` (see _FULL_TIME_ROLES_FRESHER).
+    Shared by dashboard.py's SQL row-budget pushdown and score_job_match below so the two
+    can't disagree about what a chip combination means.
+    """
+    full_time = _FULL_TIME_ROLES_FRESHER if is_fresher(user_prefs) else _FULL_TIME_ROLES
+    wanted = set()
+    for k, table in ([(k, KIND_ROLE_MAP) for k in (pref_kinds or [])]
+                     + [(k, EMPLOYMENT_TYPE_ROLE_MAP) for k in (pref_employment_types or [])]):
+        key = str(k).strip().lower()
+        wanted.update(full_time if key in _SCHEDULE_ONLY_ROLE_KEYS else table.get(key, []))
+    return wanted
+
+
 def _ladder_gap(job_role: str, wanted: set) -> int:
     """How many rungs the job sits from the nearest role the user asked for.
 
@@ -254,11 +309,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # overlap.
     pref_kinds = user_prefs.get('kinds', [])
     pref_employment_types = user_prefs.get('employment_types', [])
-    wanted_roles = set()
-    for k in pref_kinds:
-        wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
-    for k in pref_employment_types:
-        wanted_roles.update(EMPLOYMENT_TYPE_ROLE_MAP.get(str(k).strip().lower(), []))
+    wanted_roles = wanted_role_types(pref_kinds, pref_employment_types, user_prefs)
     job_role = (job_meta.get('role_type') or '').lower()
 
     if wanted_roles and job_role:

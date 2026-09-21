@@ -29,7 +29,7 @@ from sector_adapters import (
     SECTOR_DOMAINS,
     get_all_supported_domains,
 )
-from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP
+from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP, wanted_role_types
 from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_clerk_session_token, verify_clerk_webhook,
                              verify_dodo_webhook)
@@ -1507,22 +1507,8 @@ def _live_city_options() -> dict[str, list[dict]]:
     if not db_pool:
         return out
     # Which cities to count, per country. The alias map is the vocabulary; a name with no
-    # aliases is counted under itself.
-    by_country = {
-        "india": ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune",
-                  "Gurugram", "Noida", "Kolkata", "Ahmedabad", "Kochi", "Jaipur",
-                  "Indore", "Coimbatore", "Chandigarh"],
-        "us": ["Bay Area", "New York", "Seattle", "Los Angeles", "Washington DC",
-               "Boston", "Austin", "Chicago", "Denver", "Atlanta", "San Diego",
-               "Dallas", "Phoenix", "Portland"],
-        "uk": ["London", "Manchester", "Edinburgh", "Cambridge", "Bristol", "Leeds"],
-        "de": ["Berlin", "Munich", "Hamburg", "Frankfurt", "Stuttgart"],
-        "ca": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Calgary"],
-        "sg": ["Singapore"], "ae": ["Dubai"], "ie": ["Dublin"],
-        "nl": ["Amsterdam"], "fr": ["Paris"], "ch": ["Zurich", "Geneva"],
-        "au": ["Sydney", "Melbourne"], "jp": ["Tokyo", "Osaka"],
-        "br": ["Sao Paulo"], "pl": ["Warsaw", "Krakow"], "es": ["Madrid", "Barcelona"],
-    }
+    # aliases is counted under itself. resume_parser.py pre-fills against the same table.
+    by_country = taxonomy.CITIES_BY_COUNTRY
     try:
         conn = db_pool.getconn()
         try:
@@ -1790,9 +1776,6 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             _prefs = json.loads(user_prefs_str)
         except Exception:
             _prefs = {}
-        wanted_roles = set()
-        for k in (_prefs.get("kinds") or []):
-            wanted_roles.update(KIND_ROLE_MAP.get(str(k).strip().lower(), []))
         # `kinds` is the filter panel's coarse chips; the onboarding wizard writes the
         # richer `employment_types` instead (Trainee/Campus placement/Apprenticeship/...)
         # and has done since it replaced an earlier step that also wrote `kinds` — a write
@@ -1800,8 +1783,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # `employment_types`, not `kinds`, so without this the whole safeguard above
         # silently narrowed nothing for any of them: the exact starvation this block's own
         # comment describes, regressed by the onboarding rewrite rather than fixed by it.
-        for k in (_prefs.get("employment_types") or []):
-            wanted_roles.update(EMPLOYMENT_TYPE_ROLE_MAP.get(str(k).strip().lower(), []))
+        # wanted_role_types() (shared with the scorer) is what stops a still-studying
+        # user's "Full time" chip from meaning "every rung including Partner" — it reads
+        # the rest of the profile to size that chip. Pass `_prefs`, not just the chips.
+        wanted_roles = wanted_role_types(_prefs.get("kinds"), _prefs.get("employment_types"),
+                                         _prefs)
         if wanted_roles:
             # Same widening as the explicit chips: an "Engineer I" wanting no experience
             # is a new-grad role whatever the classifier calls it.
@@ -2887,6 +2873,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if content_length > 0:
                 raw = self.rfile.read(content_length)
                 self._raw_body = raw  # stashed for callers that need exact bytes (e.g. webhook signature checks)
+                # A Content-Length header with nothing (or only whitespace) behind it is
+                # not a JSON parse failure — it's a scanner/bot/malformed proxy request
+                # that claimed a body and didn't send one. json.loads on b"" always fails
+                # with the same "Expecting value: line 1 column 1 (char 0)" message, which
+                # was flooding Sentry as a real error on every one of those probes. Any
+                # route that actually needs a body already 400s on the resulting {}, so
+                # nothing downstream depends on this being logged as an error.
+                if not raw.strip():
+                    return {}
                 return json.loads(raw.decode("utf-8"))
         except Exception as e:
             log.error(f"Error parsing JSON body: {e}")
@@ -3134,14 +3129,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "appeal_text": appeal_text or "",
                                 }
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
+                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
                             p_row = cur.fetchone()
                             if p_row:
                                 (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
                                  cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
-                                 edu_level, stage, field_of_study, grad_month, grad_year,
-                                 categories, work_auth, location_countries, employment_types,
-                                 leadership_track, eligibility_routes) = p_row
+                                 edu_level, edu_status, stage, field_of_study, grad_month,
+                                 grad_year, categories, work_auth, location_countries,
+                                 employment_types, leadership_track, eligibility_routes) = p_row
                                 user_info["onboarding_completed"] = bool(ob_done)
                                 user_info["preferences"] = {
                                     "status": status or "Student",
@@ -3155,6 +3150,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "modes": modes or [],
                                     "kinds": kinds or [],
                                     "education": edu_level or "",
+                                    "education_status": edu_status or "",
                                     "pay": [pay_min or 0, pay_max or 1000],
                                     "stage": stage or ("in_college" if (status or "Student") == "Student" else "professional"),
                                     "field_of_study": field_of_study or "",
@@ -4604,6 +4600,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             kinds = body.get("kinds", [])
             pay = body.get("pay", [0, 1000])
             education_level = (body.get("education") or "").strip().lower() or None
+            # Deliberately NOT fed into education_reqs_allowed(): a final-year student
+            # still applies to degree-required roles. It records where they are, not
+            # what they qualify for.
+            education_status = (body.get("education_status") or "").strip().lower()
+            if education_status not in ("pursuing", "completed"):
+                education_status = None
 
             # --- rebuilt onboarding axes ---------------------------------------------
             # Validated here, at the trust boundary. `categories` in particular becomes a
@@ -4704,13 +4706,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             INSERT INTO user_preferences (
                                 user_id, status, college, branch, cgpa, exp_min, exp_max,
                                 skills, fields, cities, modes, kinds, pay_min, pay_max,
-                                education_level, stage, field_of_study, grad_month,
-                                grad_year, categories, work_auth, location_countries,
-                                employment_types, leadership_track, eligibility_routes,
-                                onboarding_completed
+                                education_level, education_status, stage, field_of_study,
+                                grad_month, grad_year, categories, work_auth,
+                                location_countries, employment_types, leadership_track,
+                                eligibility_routes, onboarding_completed
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -4724,6 +4726,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 modes = EXCLUDED.modes,
                                 kinds = EXCLUDED.kinds,
                                 education_level = EXCLUDED.education_level,
+                                education_status = EXCLUDED.education_status,
                                 pay_min = EXCLUDED.pay_min,
                                 pay_max = EXCLUDED.pay_max,
                                 stage = EXCLUDED.stage,
@@ -4740,8 +4743,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
-                             education_level, stage, field_of_study, grad_month, grad_year,
-                             categories,
+                             education_level, education_status, stage, field_of_study,
+                             grad_month, grad_year, categories,
                              # work_auth is jsonb (a country -> statuses map); the arrays
                              # beside it are text[] and take bare lists. Same distinction
                              # as tech_stack vs certifications on the jobs table.

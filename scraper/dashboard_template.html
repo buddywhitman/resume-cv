@@ -23,7 +23,11 @@
   /* RETIRED: --pink (#FF4F81) and --yellow (#FFD300). Testers called them out by name
      ("mustard and pink are not good", "we are only cool colours"). The palette is
      violet, lime and turquoise on ink/cream; urgency is expressed by inverting ink and
-     cream rather than by reaching for a warm hue. Do not reintroduce them. */
+     cream rather than by reaching for a warm hue. Do not reintroduce them.
+     EXCEPTION (2026-09-21, explicit product-owner request): the final landing-page CTA
+     slide (.cta) gets one warm accent, --flame, so the closing slide reads as distinct
+     from the lime/turq sections above it instead of blending in. Scoped to that one use. */
+  --flame:#FF5A1F;
   --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;
   --text:#14110F;
   /* CALM PASS (third report of "the UI is too overstimulating", after the dark-mode
@@ -222,7 +226,7 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 .trio .card:nth-child(1){background:var(--turq)}
-.trio .card:nth-child(2){background:var(--turq)}
+.trio .card:nth-child(2){background:var(--violet);color:var(--cream)}
 .trio .card:nth-child(3){background:var(--lime)}
 .trio.plain .card{background:var(--surface)}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
@@ -262,7 +266,7 @@ thead th.mine{background:var(--lime)}
 tbody th{font-weight:700;width:28%}
 td.mine{background:rgba(204,255,51,.4);font-weight:800}
 td.them{color:#5B564D;font-weight:600}
-.cta{background:var(--lime);color:var(--ink);padding:104px 0;text-align:center;border-bottom:var(--bd)}
+.cta{background:var(--flame);color:var(--ink);padding:104px 0;text-align:center;border-bottom:var(--bd)}
 .cta h2{font-size:clamp(27px,4.4vw,54px);margin:0 auto}
 .cta p{margin:26px auto 0;font-size:20px;font-weight:600;max-width:52ch}
 .cta .btn{margin-top:36px;background:var(--cream);color:var(--ink)}
@@ -648,7 +652,7 @@ body.detail-open{overflow:hidden}
 @media (max-width:820px){.step3{grid-template-columns:1fr}}
 .stepcard{border:var(--bd);padding:18px;box-shadow:var(--sh);color:var(--ink)}
 .stepcard:nth-child(1){background:var(--turq)}
-.stepcard:nth-child(2){background:var(--turq)}
+.stepcard:nth-child(2){background:var(--violet);color:var(--cream)}
 .stepcard:nth-child(3){background:var(--lime)}
 .fbform{border:var(--bd);background:var(--surface);padding:18px;box-shadow:var(--sh);margin-bottom:22px}
 .fbform textarea{width:100%;border:2px solid var(--line);background:var(--surface-2);padding:12px;min-height:92px;resize:vertical;font-weight:600}
@@ -793,13 +797,12 @@ body.detail-open{overflow:hidden}
 .kvk { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kvv { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Landing header's enterprise link. Written at the same weight as the .btn rule it has
-   to beat — `.btn` is (0,1,0) and so is a bare `.nav-enterprise`, so source order alone
-   would decide it, and media queries add no specificity. The identical trap has already
-   shipped twice on `.btn.wide`. */
-.btn.primary-outline.nav-enterprise{display:inline-flex;align-items:center;text-decoration:none;
-  white-space:nowrap}
-@media (max-width:760px){ .btn.primary-outline.nav-enterprise{display:none} }
+/* Landing header's enterprise link. Deliberately a plain nav link (.n), not a .btn —
+   styled as a button it sat directly beside "Sign in" and read as a second auth action,
+   which confused people. As a text link among "What we do"/"Docs" it reads as a section,
+   not a CTA. */
+.nav-enterprise{white-space:nowrap}
+@media (max-width:760px){ .nav-enterprise{display:none} }
 
 /* Language controls. The suggestion bar is fixed to the bottom rather than the top so
    it never covers the wordmark or the sign-in button — the two things a first-time
@@ -905,9 +908,10 @@ body.detail-open{overflow:hidden}
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="links">
         <a href="#what" class="n" data-i18n="nav_what">What we do</a>
-        <a href="#boards" class="n" data-i18n="nav_boards">Vs job boards</a>
+        <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <a href="#enterprise" class="n nav-enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
         <!-- A real <select>, not a custom dropdown: it is keyboard- and
              screen-reader-operable for free, and it is the control people
              already know how to find. Placed before "For enterprise" per explicit
@@ -919,17 +923,6 @@ body.detail-open{overflow:hidden}
           <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
           <select id="langPick" class="lang-pick" aria-label="Language"></select>
         </span>
-        <!-- Enterprise buyers are a different audience arriving with a different
-             question, and the only route to their section was a link in the footer —
-             past the entire consumer pitch. Same destination as that footer link, at
-             the top where a firm evaluating the product actually looks.
-             Hidden below 760px: on a phone the pair widens the sticky header enough to
-             push the wordmark off, which is the exact regression the note below records,
-             and the footer link is still there.
-             `.primary-outline` matches `.btn.primary`'s bold border/shadow/hover so the
-             two buttons read as one visual pair, differing only in fill color (cream vs
-             green) per explicit request. -->
-        <a href="#enterprise" class="btn primary-outline nav-enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
         <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
              modal and only differed in which tab it opened — and on a phone the pair
              widened the sticky header enough to push the wordmark off. Clerk's combined
@@ -1029,7 +1022,7 @@ body.detail-open{overflow:hidden}
       <div class="intro">
         <div class="q-tag" data-i18n="boards_tag">Fair question</div>
         <div class="ask" data-i18n="boards_ask">Why isn't Indeed, Naukri or Internshala the same as us?</div>
-        <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">aren't posting here bro.</span></span></h2>
+        <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">aren't posting there bro.</span></span></h2>
         <div class="copy">
           <p class="lead"><span class="s" data-i18n="boards_copy1">They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.</span></p>
           <p class="lead"><span class="s" data-i18n="boards_copy2">A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.</span></p>
@@ -1054,7 +1047,7 @@ body.detail-open{overflow:hidden}
             <div class="clean">
               <div class="row">Every company career page<span class="tick">4,962+</span></div>
               <div class="row">Greenhouse, Lever, Workday, Ashby<span class="tick">live</span></div>
-              <div class="row">Naukri, Indeed, Internshala<span class="tick">live</span></div>
+              <div class="row">Naukri, Indeed, Internshala and more<span class="tick">live</span></div>
               <div class="row">LinkedIn listings and campus portals<span class="tick">live</span></div>
             </div>
           </div>
@@ -1076,10 +1069,10 @@ body.detail-open{overflow:hidden}
       </div>
 
       <div class="chips">
-        <div class="chip"><span data-i18n="chip_cgpa">CGPA</span> <span class="v">your cutoff</span></div>
-        <div class="chip"><span data-i18n="chip_location">Location</span> <span class="v">your cities</span></div>
-        <div class="chip"><span data-i18n="chip_field">Field</span> <span class="v">your domain</span></div>
-        <div class="chip"><span data-i18n="chip_stipend">Stipend</span> <span class="v">your number</span></div>
+        <div class="chip"><span data-i18n="chip_cgpa">Relocation</span> <span class="v">your radius</span></div>
+        <div class="chip"><span data-i18n="chip_location">Field</span> <span class="v">your domain</span></div>
+        <div class="chip"><span data-i18n="chip_field">Type of work</span> <span class="v">your pick</span></div>
+        <div class="chip"><span data-i18n="chip_stipend">Experience</span> <span class="v">your level</span></div>
       </div>
     </div>
   </section>
@@ -2258,7 +2251,7 @@ var I18N = {
     sign_in: "Sign in", sign_out: "Sign out",
     for_enterprise: "Hiring Intelligence",
     nav_what: "What we do",
-    nav_boards: "Vs job boards",
+    nav_boards: "Job boards",
     nav_get_paid: "Get paid",
     docs_link: "Docs",
     hero_eyebrow_suffix: "new listings indexed every day",
@@ -2291,7 +2284,7 @@ var I18N = {
     boards_tag: "Fair question",
     boards_ask: "Why isn't Indeed, Naukri or Internshala the same as us?",
     boards_h2_hl: "Apple and Google",
-    boards_h2_suffix: "aren't posting here bro.",
+    boards_h2_suffix: "aren't posting there bro.",
     boards_copy1: "They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.",
     boards_copy2: "A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.",
     filters_tag: "Your move",
@@ -2299,13 +2292,13 @@ var I18N = {
     filters_h2_prefix: "Find the",
     filters_h2_hl: "exact job",
     filters_h2_suffix: "you are looking for.",
-    filters_copy1: "Your CGPA. Your location. Your field. The stipend you actually want. Set it once.",
+    filters_copy1: "Your relocation range. Your field. The type of work you want. Your experience level. Set it once.",
     filters_copy2_strong: "Be one of the very first to apply.",
     filters_copy2_rest: "Recruiters read applications in the order they arrive.",
-    chip_cgpa: "CGPA",
-    chip_location: "Location",
-    chip_field: "Field",
-    chip_stipend: "Stipend",
+    chip_cgpa: "Relocation",
+    chip_location: "Field",
+    chip_field: "Type of work",
+    chip_stipend: "Experience",
     refer_tag: "Still deciding?",
     refer_ask: "If we haven't convinced you yet",
     refer_h2_prefix: "Get paid",
@@ -2353,7 +2346,7 @@ var I18N = {
     sign_in: "Se connecter", sign_out: "Se déconnecter",
     for_enterprise: "Intelligence de recrutement",
     nav_what: "Ce que nous faisons",
-    nav_boards: "Vs sites d'emploi",
+    nav_boards: "Sites d'emploi",
     nav_get_paid: "Être payé",
     docs_link: "Docs",
     hero_eyebrow_suffix: "nouvelles offres collectées chaque jour",
@@ -2386,7 +2379,7 @@ var I18N = {
     boards_tag: "Bonne question",
     boards_ask: "Pourquoi Indeed, Naukri ou Internshala ne valent-ils pas la même chose que nous ?",
     boards_h2_hl: "Apple et Google",
-    boards_h2_suffix: "ne publient pas ici, mec.",
+    boards_h2_suffix: "ne publient pas là-bas, mec.",
     boards_copy1: "Elles ne publient que sur leurs propres pages carrière. Nous explorons ces pages et vous montrons tout.",
     boards_copy2: "Un site d'emploi ne montre que ce que quelqu'un a payé pour publier. Les meilleures entreprises publient sur leur propre ATS, et le poste est pourvu dès le premier jour.",
     filters_tag: "À vous de jouer",
@@ -2394,13 +2387,13 @@ var I18N = {
     filters_h2_prefix: "Trouvez le",
     filters_h2_hl: "poste exact",
     filters_h2_suffix: "que vous recherchez.",
-    filters_copy1: "Votre moyenne. Votre lieu. Votre domaine. La rémunération que vous voulez vraiment. Configurez-le une fois.",
+    filters_copy1: "Votre rayon de relocalisation. Votre domaine. Le type de poste que vous voulez. Votre niveau d'expérience. Configurez-le une fois.",
     filters_copy2_strong: "Soyez parmi les tout premiers à postuler.",
     filters_copy2_rest: "Les recruteurs lisent les candidatures dans l'ordre d'arrivée.",
-    chip_cgpa: "Moyenne",
-    chip_location: "Lieu",
-    chip_field: "Domaine",
-    chip_stipend: "Rémunération",
+    chip_cgpa: "Relocalisation",
+    chip_location: "Domaine",
+    chip_field: "Type de poste",
+    chip_stipend: "Expérience",
     refer_tag: "Toujours indécis ?",
     refer_ask: "Si nous ne vous avons pas encore convaincu",
     refer_h2_prefix: "Soyez payé",
@@ -2448,7 +2441,7 @@ var I18N = {
     sign_in: "Anmelden", sign_out: "Abmelden",
     for_enterprise: "Recruiting-Intelligence",
     nav_what: "Was wir tun",
-    nav_boards: "Vs Jobbörsen",
+    nav_boards: "Jobbörsen",
     nav_get_paid: "Geld verdienen",
     docs_link: "Docs",
     hero_eyebrow_suffix: "neue Stellenanzeigen täglich erfasst",
@@ -2481,7 +2474,7 @@ var I18N = {
     boards_tag: "Berechtigte Frage",
     boards_ask: "Warum sind Indeed, Naukri oder Internshala nicht dasselbe wie wir?",
     boards_h2_hl: "Apple und Google",
-    boards_h2_suffix: "posten hier nicht, Alter.",
+    boards_h2_suffix: "posten dort nicht, Alter.",
     boards_copy1: "Sie veröffentlichen nur auf ihren eigenen Karriereseiten. Wir durchsuchen diese Seiten und zeigen Ihnen alles.",
     boards_copy2: "Eine Jobbörse zeigt nur, wofür jemand bezahlt hat. Top-Unternehmen veröffentlichen auf ihrem eigenen ATS, und die Stelle ist am ersten Tag besetzt.",
     filters_tag: "Ihr Zug",
@@ -2489,13 +2482,13 @@ var I18N = {
     filters_h2_prefix: "Finden Sie den",
     filters_h2_hl: "genauen Job",
     filters_h2_suffix: "den Sie suchen.",
-    filters_copy1: "Ihr Notendurchschnitt. Ihr Standort. Ihr Fachgebiet. Das Gehalt, das Sie wirklich wollen. Einmal einstellen.",
+    filters_copy1: "Ihr Umzugsradius. Ihr Fachgebiet. Die Art der Arbeit, die Sie wollen. Ihr Erfahrungslevel. Einmal einstellen.",
     filters_copy2_strong: "Seien Sie einer der Ersten, die sich bewerben.",
     filters_copy2_rest: "Recruiter lesen Bewerbungen in der Reihenfolge ihres Eingangs.",
-    chip_cgpa: "Notendurchschnitt",
-    chip_location: "Standort",
-    chip_field: "Fachgebiet",
-    chip_stipend: "Gehalt",
+    chip_cgpa: "Umzug",
+    chip_location: "Fachgebiet",
+    chip_field: "Art der Arbeit",
+    chip_stipend: "Erfahrung",
     refer_tag: "Noch unentschlossen?",
     refer_ask: "Falls wir Sie noch nicht überzeugt haben",
     refer_h2_prefix: "Verdienen Sie Geld",
@@ -2543,7 +2536,7 @@ var I18N = {
     sign_in: "Iniciar sesión", sign_out: "Cerrar sesión",
     for_enterprise: "Inteligencia de contratación",
     nav_what: "Qué hacemos",
-    nav_boards: "Vs portales de empleo",
+    nav_boards: "Portales de empleo",
     nav_get_paid: "Cobra",
     docs_link: "Documentación",
     hero_eyebrow_suffix: "nuevas ofertas rastreadas cada día",
@@ -2576,7 +2569,7 @@ var I18N = {
     boards_tag: "Buena pregunta",
     boards_ask: "¿Por qué Indeed, Naukri o Internshala no son lo mismo que nosotros?",
     boards_h2_hl: "Apple y Google",
-    boards_h2_suffix: "no publican aquí, bro.",
+    boards_h2_suffix: "no publican allá, bro.",
     boards_copy1: "Solo publican en sus propias páginas de carreras. Nosotros rastreamos esas páginas y te lo mostramos todo.",
     boards_copy2: "Un portal de empleo solo muestra lo que alguien pagó por publicar. Las mejores empresas publican en su propio ATS, y el puesto se cubre el primer día.",
     filters_tag: "Tu turno",
@@ -2584,13 +2577,13 @@ var I18N = {
     filters_h2_prefix: "Encuentra el",
     filters_h2_hl: "empleo exacto",
     filters_h2_suffix: "que estás buscando.",
-    filters_copy1: "Tu promedio. Tu ubicación. Tu campo. El estipendio que realmente quieres. Configúralo una vez.",
+    filters_copy1: "Tu radio de reubicación. Tu campo. El tipo de trabajo que quieres. Tu nivel de experiencia. Configúralo una vez.",
     filters_copy2_strong: "Sé de los primeros en postularte.",
     filters_copy2_rest: "Los reclutadores leen las postulaciones en el orden en que llegan.",
-    chip_cgpa: "Promedio",
-    chip_location: "Ubicación",
-    chip_field: "Campo",
-    chip_stipend: "Estipendio",
+    chip_cgpa: "Reubicación",
+    chip_location: "Campo",
+    chip_field: "Tipo de trabajo",
+    chip_stipend: "Experiencia",
     refer_tag: "¿Todavía decidiendo?",
     refer_ask: "Si aún no te hemos convencido",
     refer_h2_prefix: "Cobra",
@@ -2638,7 +2631,7 @@ var I18N = {
     sign_in: "Entrar", sign_out: "Sair",
     for_enterprise: "Inteligência de contratação",
     nav_what: "O que fazemos",
-    nav_boards: "Vs sites de vagas",
+    nav_boards: "Portais de emprego",
     nav_get_paid: "Ganhe dinheiro",
     docs_link: "Documentação",
     hero_eyebrow_suffix: "novas vagas raspadas todos os dias",
@@ -2671,7 +2664,7 @@ var I18N = {
     boards_tag: "Boa pergunta",
     boards_ask: "Por que Indeed, Naukri ou Internshala não são a mesma coisa que nós?",
     boards_h2_hl: "Apple e Google",
-    boards_h2_suffix: "não postam aqui, cara.",
+    boards_h2_suffix: "não publicam lá, mano.",
     boards_copy1: "Elas só publicam em suas próprias páginas de carreiras. Nós vasculhamos essas páginas e mostramos tudo para você.",
     boards_copy2: "Um site de vagas só mostra o que alguém pagou para publicar. As melhores empresas publicam em seu próprio ATS, e a vaga é preenchida no primeiro dia.",
     filters_tag: "Sua vez",
@@ -2679,13 +2672,13 @@ var I18N = {
     filters_h2_prefix: "Encontre o",
     filters_h2_hl: "emprego exato",
     filters_h2_suffix: "que você está procurando.",
-    filters_copy1: "Sua média. Sua localização. Sua área. A bolsa que você realmente quer. Configure uma vez.",
+    filters_copy1: "Seu raio de realocação. Sua área. O tipo de trabalho que você quer. Seu nível de experiência. Configure uma vez.",
     filters_copy2_strong: "Seja um dos primeiros a se candidatar.",
     filters_copy2_rest: "Os recrutadores leem as candidaturas na ordem em que chegam.",
-    chip_cgpa: "Média",
-    chip_location: "Localização",
-    chip_field: "Área",
-    chip_stipend: "Bolsa",
+    chip_cgpa: "Realocação",
+    chip_location: "Área",
+    chip_field: "Tipo de trabalho",
+    chip_stipend: "Experiência",
     refer_tag: "Ainda decidindo?",
     refer_ask: "Se ainda não te convencemos",
     refer_h2_prefix: "Ganhe dinheiro",
@@ -2733,7 +2726,7 @@ var I18N = {
     sign_in: "Accedi", sign_out: "Esci",
     for_enterprise: "Intelligence sulle assunzioni",
     nav_what: "Cosa facciamo",
-    nav_boards: "Vs bacheche annunci",
+    nav_boards: "Portali di lavoro",
     nav_get_paid: "Guadagna",
     docs_link: "Documentazione",
     hero_eyebrow_suffix: "nuovi annunci raccolti ogni giorno",
@@ -2766,7 +2759,7 @@ var I18N = {
     boards_tag: "Domanda giusta",
     boards_ask: "Perché Indeed, Naukri o Internshala non sono la stessa cosa di noi?",
     boards_h2_hl: "Apple e Google",
-    boards_h2_suffix: "non pubblicano qui, amico.",
+    boards_h2_suffix: "non pubblicano lì, bro.",
     boards_copy1: "Pubblicano solo sulle proprie pagine carriere. Noi scansioniamo quelle pagine e ti mostriamo tutto.",
     boards_copy2: "Una bacheca annunci mostra solo ciò per cui qualcuno ha pagato. Le migliori aziende pubblicano sul proprio ATS, e il ruolo viene coperto il primo giorno.",
     filters_tag: "Tocca a te",
@@ -2774,13 +2767,13 @@ var I18N = {
     filters_h2_prefix: "Trova il",
     filters_h2_hl: "lavoro esatto",
     filters_h2_suffix: "che stai cercando.",
-    filters_copy1: "Il tuo voto di laurea. La tua posizione. Il tuo settore. Lo stipendio che vuoi davvero. Impostalo una volta sola.",
+    filters_copy1: "Il tuo raggio di trasferimento. Il tuo settore. Il tipo di lavoro che vuoi. Il tuo livello di esperienza. Impostalo una volta.",
     filters_copy2_strong: "Sii tra i primissimi a candidarti.",
     filters_copy2_rest: "I recruiter leggono le candidature nell'ordine in cui arrivano.",
-    chip_cgpa: "Voto di laurea",
-    chip_location: "Posizione",
-    chip_field: "Settore",
-    chip_stipend: "Stipendio",
+    chip_cgpa: "Trasferimento",
+    chip_location: "Settore",
+    chip_field: "Tipo di lavoro",
+    chip_stipend: "Esperienza",
     refer_tag: "Ancora indeciso?",
     refer_ask: "Se non ti abbiamo ancora convinto",
     refer_h2_prefix: "Guadagna",
@@ -2828,7 +2821,7 @@ var I18N = {
     sign_in: "Inloggen", sign_out: "Uitloggen",
     for_enterprise: "Recruitment intelligence",
     nav_what: "Wat we doen",
-    nav_boards: "Vs vacaturesites",
+    nav_boards: "Vacaturesites",
     nav_get_paid: "Verdien geld",
     docs_link: "Documentatie",
     hero_eyebrow_suffix: "nieuwe vacatures elke dag verzameld",
@@ -2861,7 +2854,7 @@ var I18N = {
     boards_tag: "Terechte vraag",
     boards_ask: "Waarom zijn Indeed, Naukri of Internshala niet hetzelfde als wij?",
     boards_h2_hl: "Apple en Google",
-    boards_h2_suffix: "posten hier niet, gast.",
+    boards_h2_suffix: "plaatsen daar niet, bro.",
     boards_copy1: "Ze plaatsen alleen op hun eigen carrièrepagina's. Wij doorzoeken die pagina's en laten je alles zien.",
     boards_copy2: "Een vacaturesite toont alleen wat iemand betaald heeft om te plaatsen. Topbedrijven plaatsen op hun eigen ATS, en de functie is op dag één vervuld.",
     filters_tag: "Aan jou de beurt",
@@ -2869,13 +2862,13 @@ var I18N = {
     filters_h2_prefix: "Vind de",
     filters_h2_hl: "exacte vacature",
     filters_h2_suffix: "waar je naar op zoek bent.",
-    filters_copy1: "Jouw cijfergemiddelde. Jouw locatie. Jouw vakgebied. Het salaris dat je echt wilt. Eén keer instellen.",
+    filters_copy1: "Je verhuisstraal. Je vakgebied. Het soort werk dat je wilt. Je ervaringsniveau. Eenmalig instellen.",
     filters_copy2_strong: "Wees een van de allereerste sollicitanten.",
     filters_copy2_rest: "Recruiters lezen sollicitaties op volgorde van binnenkomst.",
-    chip_cgpa: "Cijfergemiddelde",
-    chip_location: "Locatie",
-    chip_field: "Vakgebied",
-    chip_stipend: "Salaris",
+    chip_cgpa: "Verhuizen",
+    chip_location: "Vakgebied",
+    chip_field: "Soort werk",
+    chip_stipend: "Ervaring",
     refer_tag: "Nog aan het twijfelen?",
     refer_ask: "Als we je nog niet overtuigd hebben",
     refer_h2_prefix: "Verdien geld",
@@ -2923,7 +2916,7 @@ var I18N = {
     sign_in: "ログイン", sign_out: "ログアウト",
     for_enterprise: "採用インテリジェンス",
     nav_what: "私たちの役割",
-    nav_boards: "求人サイトとの違い",
+    nav_boards: "求人サイト",
     nav_get_paid: "報酬を得る",
     docs_link: "ドキュメント",
     hero_eyebrow_suffix: "毎日収集される新着求人",
@@ -2956,7 +2949,7 @@ var I18N = {
     boards_tag: "もっともな疑問",
     boards_ask: "なぜIndeed、Naukri、Internshalaは私たちと同じではないのか？",
     boards_h2_hl: "AppleやGoogle",
-    boards_h2_suffix: "はここには投稿してないよ。",
+    boards_h2_suffix: "はそこには掲載していません。",
     boards_copy1: "彼らは自社の採用ページにのみ掲載します。私たちはそのページを巡回し、すべてをお見せします。",
     boards_copy2: "求人サイトは誰かがお金を払って掲載したものしか表示しません。トップ企業は自社のATSに掲載し、初日にポジションが埋まります。",
     filters_tag: "あなたの番",
@@ -2964,13 +2957,13 @@ var I18N = {
     filters_h2_prefix: "あなたが探している",
     filters_h2_hl: "まさにその仕事",
     filters_h2_suffix: "を見つけましょう。",
-    filters_copy1: "あなたのCGPA。あなたの場所。あなたの分野。本当に欲しい給与。一度設定するだけ。",
+    filters_copy1: "希望の移転範囲。分野。希望する働き方。経験レベル。一度設定するだけ。",
     filters_copy2_strong: "誰よりも早く応募しましょう。",
     filters_copy2_rest: "採用担当者は届いた順に応募書類を読みます。",
-    chip_cgpa: "CGPA",
-    chip_location: "場所",
-    chip_field: "分野",
-    chip_stipend: "給与",
+    chip_cgpa: "移転範囲",
+    chip_location: "分野",
+    chip_field: "働き方",
+    chip_stipend: "経験",
     refer_tag: "まだ迷っていますか？",
     refer_ask: "もしまだ納得していないなら",
     refer_h2_prefix: "報酬を得よう、",
@@ -3018,7 +3011,7 @@ var I18N = {
     sign_in: "登录", sign_out: "退出登录",
     for_enterprise: "招聘情报",
     nav_what: "我们的服务",
-    nav_boards: "对比招聘网站",
+    nav_boards: "招聘网站对比",
     nav_get_paid: "获得报酬",
     docs_link: "文档",
     hero_eyebrow_suffix: "每天抓取的新职位",
@@ -3051,7 +3044,7 @@ var I18N = {
     boards_tag: "公平的问题",
     boards_ask: "为什么Indeed、Naukri或Internshala和我们不一样？",
     boards_h2_hl: "苹果和谷歌",
-    boards_h2_suffix: "可不会在这上面发布招聘信息。",
+    boards_h2_suffix: "没有在那里发布职位。",
     boards_copy1: "它们只在自己的招聘页面上发布。我们抓取这些页面，向您展示一切。",
     boards_copy2: "招聘网站只显示别人付费上传的内容。顶尖公司在自己的ATS上发布，职位在第一天就会被填满。",
     filters_tag: "轮到你了",
@@ -3059,13 +3052,13 @@ var I18N = {
     filters_h2_prefix: "找到那个",
     filters_h2_hl: "确切的工作",
     filters_h2_suffix: "をあなたのために。",
-    filters_copy1: "你的绩点。你的所在地。你的领域。你真正想要的薪资。设置一次即可。",
+    filters_copy1: "你的搬迁范围。你的领域。你想要的工作类型。你的经验水平。设置一次即可。",
     filters_copy2_strong: "成为第一批申请者之一。",
     filters_copy2_rest: "招聘人员按到达顺序阅读申请。",
-    chip_cgpa: "绩点",
-    chip_location: "地点",
-    chip_field: "领域",
-    chip_stipend: "薪资",
+    chip_cgpa: "搬迁",
+    chip_location: "领域",
+    chip_field: "工作类型",
+    chip_stipend: "经验",
     refer_tag: "还在犹豫？",
     refer_ask: "如果我们还没能说服你",
     refer_h2_prefix: "获得报酬，",
@@ -3113,7 +3106,7 @@ var I18N = {
     sign_in: "로그인", sign_out: "로그아웃",
     for_enterprise: "채용 인텔리전스",
     nav_what: "우리가 하는 일",
-    nav_boards: "구인 사이트와 비교",
+    nav_boards: "채용 사이트",
     nav_get_paid: "보상 받기",
     docs_link: "문서",
     hero_eyebrow_suffix: "매일 수집되는 신규 채용공고",
@@ -3146,7 +3139,7 @@ var I18N = {
     boards_tag: "타당한 질문",
     boards_ask: "Indeed, Naukri, Internshala는 왜 우리와 다를까요?",
     boards_h2_hl: "애플과 구글",
-    boards_h2_suffix: "여기엔 안 올려요.",
+    boards_h2_suffix: "거기에 올리지 않아요.",
     boards_copy1: "그들은 자사 채용 페이지에만 올립니다. 우리는 그 페이지를 크롤링해서 모두 보여드립니다.",
     boards_copy2: "구인 사이트는 누군가 돈을 내고 올린 것만 보여줍니다. 최고의 기업들은 자체 ATS에 올리고, 첫날에 자리가 채워집니다.",
     filters_tag: "당신의 차례",
@@ -3154,13 +3147,13 @@ var I18N = {
     filters_h2_prefix: "당신이 찾고 있는",
     filters_h2_hl: "정확한 일자리",
     filters_h2_suffix: "을 찾아드립니다.",
-    filters_copy1: "당신의 학점, 위치, 분야, 그리고 진짜 원하는 급여까지. 한 번만 설정하세요.",
+    filters_copy1: "이주 가능 범위. 분야. 원하는 근무 형태. 경력 수준. 한 번만 설정하세요.",
     filters_copy2_strong: "가장 먼저 지원하는 사람이 되어보세요.",
     filters_copy2_rest: "채용 담당자는 도착한 순서대로 지원서를 읽습니다.",
-    chip_cgpa: "학점",
-    chip_location: "위치",
-    chip_field: "분야",
-    chip_stipend: "급여",
+    chip_cgpa: "이주 범위",
+    chip_location: "분야",
+    chip_field: "근무 형태",
+    chip_stipend: "경력",
     refer_tag: "아직 고민 중이신가요?",
     refer_ask: "아직 저희가 설득하지 못했다면",
     refer_h2_prefix: "보상을 받으세요",
@@ -3208,7 +3201,7 @@ var I18N = {
     sign_in: "Войти", sign_out: "Выйти",
     for_enterprise: "Аналитика найма",
     nav_what: "Что мы делаем",
-    nav_boards: "В сравнении с job-сайтами",
+    nav_boards: "Джоб-сайты",
     nav_get_paid: "Получайте деньги",
     docs_link: "Документация",
     hero_eyebrow_suffix: "новых вакансий собирается каждый день",
@@ -3241,7 +3234,7 @@ var I18N = {
     boards_tag: "Справедливый вопрос",
     boards_ask: "Почему Indeed, Naukri или Internshala — это не то же самое, что мы?",
     boards_h2_hl: "Apple и Google",
-    boards_h2_suffix: "здесь ничего не публикуют, бро.",
+    boards_h2_suffix: "не публикуют вакансии там, бро.",
     boards_copy1: "Они публикуют только на своих карьерных страницах. Мы обходим эти страницы и показываем вам всё.",
     boards_copy2: "Job-сайт показывает только то, за что кто-то заплатил. Топовые компании публикуют на своей ATS, и позиция закрывается в первый же день.",
     filters_tag: "Ваш ход",
@@ -3249,13 +3242,13 @@ var I18N = {
     filters_h2_prefix: "Найдите",
     filters_h2_hl: "именно ту работу",
     filters_h2_suffix: "которую вы ищете.",
-    filters_copy1: "Ваш средний балл. Ваше местоположение. Ваша сфера. Стипендия, которую вы действительно хотите. Настройте один раз.",
+    filters_copy1: "Радиус переезда. Ваша сфера. Тип работы, который вы хотите. Ваш уровень опыта. Настройте один раз.",
     filters_copy2_strong: "Будьте одним из первых, кто откликнется.",
     filters_copy2_rest: "Рекрутеры читают отклики в порядке их поступления.",
-    chip_cgpa: "Средний балл",
-    chip_location: "Местоположение",
-    chip_field: "Сфера",
-    chip_stipend: "Стипендия",
+    chip_cgpa: "Переезд",
+    chip_location: "Сфера",
+    chip_field: "Тип работы",
+    chip_stipend: "Опыт",
     refer_tag: "Всё ещё сомневаетесь?",
     refer_ask: "Если мы вас ещё не убедили",
     refer_h2_prefix: "Получайте деньги",
@@ -3303,7 +3296,7 @@ var I18N = {
     sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج",
     for_enterprise: "معلومات التوظيف",
     nav_what: "ماذا نفعل",
-    nav_boards: "مقابل مواقع الوظائف",
+    nav_boards: "مواقع الوظائف",
     nav_get_paid: "احصل على أموال",
     docs_link: "الوثائق",
     hero_eyebrow_suffix: "إعلان وظيفي جديد يتم جمعه يوميًا",
@@ -3336,7 +3329,7 @@ var I18N = {
     boards_tag: "سؤال عادل",
     boards_ask: "لماذا لا يعادل Indeed أو Naukri أو Internshala ما نقدمه؟",
     boards_h2_hl: "آبل وجوجل",
-    boards_h2_suffix: "لا ينشران وظائفهما هنا يا صديقي.",
+    boards_h2_suffix: "لا ينشران وظائفهما هناك يا صديقي.",
     boards_copy1: "إنهما ينشران فقط على صفحات وظائفهما الخاصة. نحن نزحف تلك الصفحات ونعرض لك كل شيء.",
     boards_copy2: "يعرض موقع الوظائف فقط ما دفع أحدهم لرفعه. تنشر الشركات الكبرى على نظام ATS الخاص بها، ويتم شغل الوظيفة في اليوم الأول.",
     filters_tag: "دورك الآن",
@@ -3344,13 +3337,13 @@ var I18N = {
     filters_h2_prefix: "اعثر على",
     filters_h2_hl: "الوظيفة الدقيقة",
     filters_h2_suffix: "التي تبحث عنها.",
-    filters_copy1: "معدلك التراكمي. موقعك. مجالك. الراتب الذي تريده فعلاً. اضبطه مرة واحدة.",
+    filters_copy1: "نطاق الانتقال الخاص بك. مجالك. نوع العمل الذي تريده. مستوى خبرتك. اضبطه مرة واحدة.",
     filters_copy2_strong: "كن من أوائل المتقدمين.",
     filters_copy2_rest: "يقرأ المسؤولون عن التوظيف الطلبات بترتيب وصولها.",
-    chip_cgpa: "المعدل التراكمي",
-    chip_location: "الموقع",
-    chip_field: "المجال",
-    chip_stipend: "الراتب",
+    chip_cgpa: "الانتقال",
+    chip_location: "المجال",
+    chip_field: "نوع العمل",
+    chip_stipend: "الخبرة",
     refer_tag: "لا تزال تفكر؟",
     refer_ask: "إذا لم نكن قد أقنعناك بعد",
     refer_h2_prefix: "احصل على أموال",
@@ -3398,7 +3391,7 @@ var I18N = {
     sign_in: "Masuk", sign_out: "Keluar",
     for_enterprise: "Intelijen Perekrutan",
     nav_what: "Apa yang kami lakukan",
-    nav_boards: "Vs situs lowongan",
+    nav_boards: "Situs lowongan",
     nav_get_paid: "Dapat bayaran",
     docs_link: "Dokumentasi",
     hero_eyebrow_suffix: "lowongan baru dikumpulkan setiap hari",
@@ -3431,7 +3424,7 @@ var I18N = {
     boards_tag: "Pertanyaan yang wajar",
     boards_ask: "Mengapa Indeed, Naukri, atau Internshala tidak sama dengan kami?",
     boards_h2_hl: "Apple dan Google",
-    boards_h2_suffix: "tidak memposting di sini, bro.",
+    boards_h2_suffix: "tidak memposting di sana, bro.",
     boards_copy1: "Mereka hanya memposting di halaman karier mereka sendiri. Kami merayapi halaman itu dan menunjukkan semuanya kepada Anda.",
     boards_copy2: "Situs lowongan hanya menampilkan apa yang dibayar seseorang untuk diunggah. Perusahaan top memposting di ATS mereka sendiri, dan posisi terisi pada hari pertama.",
     filters_tag: "Giliran Anda",
@@ -3439,13 +3432,13 @@ var I18N = {
     filters_h2_prefix: "Temukan",
     filters_h2_hl: "pekerjaan yang tepat",
     filters_h2_suffix: "yang Anda cari.",
-    filters_copy1: "IPK Anda. Lokasi Anda. Bidang Anda. Gaji yang benar-benar Anda inginkan. Atur sekali saja.",
+    filters_copy1: "Radius relokasi Anda. Bidang Anda. Jenis pekerjaan yang Anda inginkan. Tingkat pengalaman Anda. Atur sekali saja.",
     filters_copy2_strong: "Jadilah salah satu yang pertama melamar.",
     filters_copy2_rest: "Perekrut membaca lamaran sesuai urutan kedatangannya.",
-    chip_cgpa: "IPK",
-    chip_location: "Lokasi",
-    chip_field: "Bidang",
-    chip_stipend: "Gaji",
+    chip_cgpa: "Relokasi",
+    chip_location: "Bidang",
+    chip_field: "Jenis pekerjaan",
+    chip_stipend: "Pengalaman",
     refer_tag: "Masih ragu?",
     refer_ask: "Jika kami belum meyakinkan Anda",
     refer_h2_prefix: "Dapatkan bayaran",
@@ -3493,7 +3486,7 @@ var I18N = {
     sign_in: "Đăng nhập", sign_out: "Đăng xuất",
     for_enterprise: "Thông tin tuyển dụng",
     nav_what: "Chúng tôi làm gì",
-    nav_boards: "So với trang tuyển dụng",
+    nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Được trả tiền",
     docs_link: "Tài liệu",
     hero_eyebrow_suffix: "tin tuyển dụng mới được thu thập mỗi ngày",
@@ -3526,7 +3519,7 @@ var I18N = {
     boards_tag: "Câu hỏi hợp lý",
     boards_ask: "Tại sao Indeed, Naukri hay Internshala lại không giống chúng tôi?",
     boards_h2_hl: "Apple và Google",
-    boards_h2_suffix: "không đăng tin ở đây đâu bạn.",
+    boards_h2_suffix: "không đăng ở đó đâu bro.",
     boards_copy1: "Họ chỉ đăng trên trang tuyển dụng riêng của mình. Chúng tôi thu thập những trang đó và cho bạn thấy tất cả.",
     boards_copy2: "Trang tuyển dụng chỉ hiển thị những gì ai đó trả tiền để đăng. Các công ty hàng đầu đăng trên ATS riêng của họ, và vị trí được lấp đầy ngay trong ngày đầu tiên.",
     filters_tag: "Đến lượt bạn",
@@ -3534,13 +3527,13 @@ var I18N = {
     filters_h2_prefix: "Tìm",
     filters_h2_hl: "đúng công việc",
     filters_h2_suffix: "mà bạn đang tìm kiếm.",
-    filters_copy1: "Điểm GPA của bạn. Vị trí của bạn. Lĩnh vực của bạn. Mức lương bạn thực sự muốn. Thiết lập một lần.",
+    filters_copy1: "Phạm vi chuyển chỗ ở của bạn. Lĩnh vực của bạn. Loại công việc bạn muốn. Cấp độ kinh nghiệm của bạn. Chỉ cần thiết lập một lần.",
     filters_copy2_strong: "Hãy là một trong những người ứng tuyển đầu tiên.",
     filters_copy2_rest: "Nhà tuyển dụng đọc hồ sơ theo thứ tự đến trước.",
-    chip_cgpa: "GPA",
-    chip_location: "Vị trí",
-    chip_field: "Lĩnh vực",
-    chip_stipend: "Lương",
+    chip_cgpa: "Chuyển chỗ ở",
+    chip_location: "Lĩnh vực",
+    chip_field: "Loại công việc",
+    chip_stipend: "Kinh nghiệm",
     refer_tag: "Vẫn còn phân vân?",
     refer_ask: "Nếu chúng tôi chưa thuyết phục được bạn",
     refer_h2_prefix: "Được trả tiền",
@@ -3588,7 +3581,7 @@ var I18N = {
     sign_in: "Giriş yap", sign_out: "Çıkış yap",
     for_enterprise: "İşe Alım İstihbaratı",
     nav_what: "Ne yapıyoruz",
-    nav_boards: "İş ilanı sitelerine karşı",
+    nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Para kazan",
     docs_link: "Dokümanlar",
     hero_eyebrow_suffix: "her gün toplanan yeni ilan",
@@ -3621,7 +3614,7 @@ var I18N = {
     boards_tag: "Haklı bir soru",
     boards_ask: "Indeed, Naukri veya Internshala neden bizimle aynı değil?",
     boards_h2_hl: "Apple ve Google",
-    boards_h2_suffix: "burada ilan vermiyor dostum.",
+    boards_h2_suffix: "orada ilan vermiyor dostum.",
     boards_copy1: "Sadece kendi kariyer sayfalarında ilan veriyorlar. Biz o sayfaları tarayıp size her şeyi gösteriyoruz.",
     boards_copy2: "Bir iş ilanı sitesi yalnızca birinin ücret ödeyip yüklediğini gösterir. En iyi şirketler kendi ATS'lerinde ilan verir ve pozisyon ilk günde doldurulur.",
     filters_tag: "Sıra sizde",
@@ -3629,13 +3622,13 @@ var I18N = {
     filters_h2_prefix: "Tam olarak",
     filters_h2_hl: "aradığınız işi",
     filters_h2_suffix: "bulun.",
-    filters_copy1: "Notunuz. Konumunuz. Alanınız. Gerçekten istediğiniz ücret. Bir kez ayarlayın.",
+    filters_copy1: "Taşınma menzilin. Alanın. İstediğin çalışma türü. Deneyim seviyen. Bir kez ayarla.",
     filters_copy2_strong: "İlk başvuranlardan biri olun.",
     filters_copy2_rest: "İşe alım uzmanları başvuruları geliş sırasına göre okur.",
-    chip_cgpa: "Not ortalaması",
-    chip_location: "Konum",
-    chip_field: "Alan",
-    chip_stipend: "Ücret",
+    chip_cgpa: "Taşınma",
+    chip_location: "Alan",
+    chip_field: "Çalışma türü",
+    chip_stipend: "Deneyim",
     refer_tag: "Hâlâ karar veremediniz mi?",
     refer_ask: "Sizi henüz ikna edemediysek",
     refer_h2_prefix: "Para kazanın",
@@ -3683,7 +3676,7 @@ var I18N = {
     sign_in: "Zaloguj się", sign_out: "Wyloguj się",
     for_enterprise: "Analityka rekrutacyjna",
     nav_what: "Co robimy",
-    nav_boards: "Vs portale z ofertami pracy",
+    nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Zarabiaj",
     docs_link: "Dokumentacja",
     hero_eyebrow_suffix: "nowych ofert zbieranych każdego dnia",
@@ -3716,7 +3709,7 @@ var I18N = {
     boards_tag: "Uzasadnione pytanie",
     boards_ask: "Dlaczego Indeed, Naukri czy Internshala to nie to samo co my?",
     boards_h2_hl: "Apple i Google",
-    boards_h2_suffix: "tu nie publikują, stary.",
+    boards_h2_suffix: "nie publikują tam, ziomek.",
     boards_copy1: "Publikują tylko na własnych stronach kariery. My przeszukujemy te strony i pokazujemy ci wszystko.",
     boards_copy2: "Portal z ofertami pokazuje tylko to, za co ktoś zapłacił. Najlepsze firmy publikują na własnym ATS, a stanowisko jest obsadzane pierwszego dnia.",
     filters_tag: "Twój ruch",
@@ -3724,13 +3717,13 @@ var I18N = {
     filters_h2_prefix: "Znajdź",
     filters_h2_hl: "dokładnie tę pracę",
     filters_h2_suffix: "której szukasz.",
-    filters_copy1: "Twoja średnia. Twoja lokalizacja. Twoja dziedzina. Wynagrodzenie, którego naprawdę chcesz. Ustaw raz.",
+    filters_copy1: "Twój promień przeprowadzki. Twoja dziedzina. Rodzaj pracy, jakiego chcesz. Twój poziom doświadczenia. Ustaw raz.",
     filters_copy2_strong: "Bądź jednym z pierwszych, którzy złożą podanie.",
     filters_copy2_rest: "Rekruterzy czytają podania w kolejności ich napływania.",
-    chip_cgpa: "Średnia",
-    chip_location: "Lokalizacja",
-    chip_field: "Dziedzina",
-    chip_stipend: "Wynagrodzenie",
+    chip_cgpa: "Przeprowadzka",
+    chip_location: "Dziedzina",
+    chip_field: "Rodzaj pracy",
+    chip_stipend: "Doświadczenie",
     refer_tag: "Wciąż się zastanawiasz?",
     refer_ask: "Jeśli jeszcze cię nie przekonaliśmy",
     refer_h2_prefix: "Zarabiaj",
@@ -5808,6 +5801,56 @@ function employmentOptions(){
     return groups.indexOf(t[2]) > -1 || extra.indexOf(t[0]) > -1;
   });
 }
+// Mirrors suitability_scorer.is_fresher() — pre-first-job, so "Full time" means the
+// full-time roles they can actually get rather than the whole seniority ladder.
+function isFresherProfile(){
+  var p = state.profile;
+  if (p.stage === "in_college") return true;
+  if (p.education_status === "pursuing") return true;
+  return !!(p.exp && p.exp.length > 1 && Number(p.exp[1]) <= 1);
+}
+// What each engagement chip will actually do to THEIR feed, given what they already
+// answered. Reported: the options read as interchangeable synonyms, so people ticked
+// "Full time" expecting fresher roles and could not tell why New grad was different.
+// Kept in step with EMPLOYMENT_TYPE_ROLE_MAP in suitability_scorer.py.
+function empMeaning(key){
+  var fresh = isFresherProfile();
+  var exp = state.profile.exp || [];
+  switch (key) {
+    case "internship":
+      return "Fixed-term, paid or stipend. Interns only — no full-time openings.";
+    case "apprenticeship":
+      return "Earn-while-you-learn placements. Shown alongside internships.";
+    case "trainee":
+      return "Graduate Engineer Trainee, Management Trainee, articleship — full-time " +
+             "entry roles, not internships.";
+    case "new_grad_program":
+      return "Only postings that say new grad or graduate programme in so many words.";
+    case "campus_hire":
+      return "Roles hired through campus placement drives.";
+    case "full_time":
+      return fresh
+        ? "Permanent roles you could start on day one — because you are still studying, " +
+          "we cap these at 0-1 years' experience instead of showing the whole ladder."
+        : ("Permanent roles across seniority" +
+           (exp.length > 1 ? ", weighted to your " + exp[0] + "-" + exp[1] + " years" : "") + ".");
+    case "part_time":
+      return "Under full hours. A schedule, not a level — your seniority comes from your other answers.";
+    case "contract":
+      return "Fixed-term or temporary engagements, including staffing-firm roles.";
+    case "permanent":
+      return "Open-ended employment. Same levels as Full time; this is about the contract.";
+    case "freelance":
+      return "Project work you invoice for, not a payroll job.";
+    case "fellowship":
+      return "Funded fellowships and clinical residencies.";
+    case "postdoc":
+      return "Postdoctoral research positions. Doctorate required.";
+    case "volunteer":
+      return "Unpaid. Shown only if you tick this.";
+  }
+  return "";
+}
 function monthsToGraduation(){
   var p = state.profile;
   if (!p.grad_year) return null;
@@ -5852,11 +5895,24 @@ function renderOnboard(){
   }
   var body = "";
   if (k === "resume") {
+    // state.profile._resumeImport survives step navigation (it's part of the same
+    // wizard-wide state object every other answer lives in) — only the confirmation
+    // UI was being thrown away on re-render, which made a successful import look like
+    // it never happened when the user stepped away and came back. Show what was
+    // already imported instead of a blank picker; "Import a different file" clears it.
+    var ri = state.profile._resumeImport;
     body = head("Have a resume handy?",
         "We can pre-fill some of what follows — skills, field, education, experience — " +
         "by reading it. Pattern matching only, never AI, and you can still change " +
         "anything it gets wrong. Totally optional.") +
       '<div class="block" style="text-align:center">' +
+      (ri ?
+        '<div class="hint" style="margin-bottom:12px">' +
+          '✓ Imported from <strong>' + esc(ri.filename) + '</strong> — pre-filled ' + ri.count +
+          ' answer' + (ri.count === 1 ? "" : "s") + '. You can still change any of them.' +
+        '</div>' +
+        '<button class="btn" id="obResumeReplace" type="button">Import a different file</button>'
+      :
         '<input type="file" id="obResumeFile" accept=".pdf,.docx,.txt,.tex,.zip" style="display:none">' +
         '<button class="btn primary" id="obResumePick" type="button">Choose a file</button>' +
         '<div class="hint" style="margin-top:8px">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
@@ -5864,7 +5920,8 @@ function renderOnboard(){
         '<input type="text" id="obResumeGdoc" class="field" placeholder="https://docs.google.com/document/d/…" ' +
           'style="max-width:420px;margin:6px auto 0;display:block">' +
         '<button class="btn" id="obResumeGdocGo" type="button" style="margin-top:8px">Import from link</button>' +
-        '<div id="obResumeStatus" class="hint" style="margin-top:12px;min-height:1.2em"></div>' +
+        '<div id="obResumeStatus" class="hint" style="margin-top:12px;min-height:1.2em"></div>'
+      ) +
       '</div>';
   }
   if (k === "stage") {
@@ -6038,15 +6095,20 @@ function renderOnboard(){
     var secondaryHasPick = empSecondary.some(function(t){ return p.employment_types.indexOf(t[0]) > -1; });
     function empChip(t){
       var on = p.employment_types.indexOf(t[0]) > -1;
-      return '<button class="opt" data-multi="employment_types" data-val="' + esc(t[0]) + '" aria-pressed="' + on + '">' + esc(t[1]) + '</button>';
+      // Two-line chip, same shape as the routes step: the label alone doesn't say what
+      // the option does to the feed, and here that depends on their earlier answers.
+      return '<button class="opt route" data-multi="employment_types" data-val="' + esc(t[0]) +
+             '" aria-pressed="' + on + '">' +
+             '<span class="route-l">' + esc(t[1]) + '</span>' +
+             '<span class="route-d">' + esc(empMeaning(t[0])) + '</span></button>';
     }
     body = head("What kind of engagement?",
                 "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
-      '<div class="block"><div class="opts" data-kbd-group="opts">' +
+      '<div class="block"><div class="opts col" data-kbd-group="opts">' +
       sortByPopularity(empPrimary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
       '</div>' +
       (empSecondary.length ? '<details class="more-opts"' + (secondaryHasPick ? ' open' : '') + '>' +
-        '<summary>More options</summary><div class="opts" data-kbd-group="opts">' +
+        '<summary>More options</summary><div class="opts col" data-kbd-group="opts">' +
         sortByPopularity(empSecondary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
         '</div></details>' : '') +
       '</div>' +
@@ -6145,6 +6207,8 @@ function renderOnboard(){
 // rewrites #obBody's innerHTML from scratch each time (same reason wireRanges() is
 // re-called every render too).
 function wireResumeUpload(){
+  var replaceBtn = $("obResumeReplace");
+  if (replaceBtn) replaceBtn.onclick = function(){ state.profile._resumeImport = null; renderOnboard(); };
   var fileInput = $("obResumeFile"), pickBtn = $("obResumePick");
   if (!fileInput || !pickBtn) return;
   pickBtn.onclick = function(){ fileInput.click(); };
@@ -6155,7 +6219,7 @@ function wireResumeUpload(){
     reader.onload = function(){
       // readAsDataURL yields "data:<mime>;base64,<data>" — only the part after the
       // comma is what the server's base64 decoder wants.
-      submitResumeImport({ filename: f.name, data_base64: String(reader.result).split(",")[1] });
+      submitResumeImport({ filename: f.name, data_base64: String(reader.result).split(",")[1] }, f.name);
     };
     reader.readAsDataURL(f);
   };
@@ -6163,10 +6227,10 @@ function wireResumeUpload(){
   if (gdocBtn) gdocBtn.onclick = function(){
     var url = ($("obResumeGdoc").value || "").trim();
     if (!url) { toast("Paste a Google Doc link first."); return; }
-    submitResumeImport({ google_doc_url: url });
+    submitResumeImport({ google_doc_url: url }, "Google Doc");
   };
 }
-function submitResumeImport(payload){
+function submitResumeImport(payload, displayName){
   var statusEl = $("obResumeStatus");
   if (statusEl) statusEl.textContent = "Reading…";
   fetch("/api/onboarding/import-resume", {
@@ -6183,7 +6247,19 @@ function submitResumeImport(payload){
       // (see resume_parser.parse_profile_fields) — this is a PRE-FILL, not a locked
       // answer, so the wizard still walks through and shows each of these steps.
       Object.keys(fields).forEach(function(key){ state.profile[key] = fields[key]; });
+      // The location cascade keeps its own scratch selection; without rebuilding it the
+      // cities/countries the parser found are in state.profile but invisible in the tree,
+      // and the "seed from work auth" branch below then overwrites them. Same rebuild as
+      // the profile-load path.
+      if (fields.cities || fields.location_countries) {
+        state.profile._placePicks = (state.profile.location_countries || [])
+          .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
+      }
       var n = Object.keys(fields).length;
+      // Recorded on state.profile so it survives navigating away from this step and
+      // back — see renderOnboard's "resume" step, which reads this to show a
+      // confirmation instead of a blank picker.
+      state.profile._resumeImport = { filename: displayName || "your resume", count: n };
       track("resume_import", { fields: Object.keys(fields) });
       if (statusEl) {
         statusEl.textContent = n
@@ -6479,6 +6555,7 @@ function buildOnboardingPayload(){
     modes: p.modes,
     kinds: p.kinds,
     education: p.education,
+    education_status: p.education_status,
     pay: p.pay,
     // The rebuilt axes. Every one of these is read by both the SQL pushdown and the
     // scorer — see build_scored_jobs() and score_job_match().
