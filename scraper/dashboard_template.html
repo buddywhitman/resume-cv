@@ -1528,15 +1528,23 @@ body.detail-open{overflow:hidden}
         <div>
           <span class="k">Go further</span>
           <div class="sec-h" style="margin:6px 0 8px;font-size:20px">Get every listing, the minute it lands</div>
-          <p class="sub" style="margin:0"><span class="s">Free preview shows the first 8 matches.</span> <span class="s">Premium unlocks all <span class="live-jobcount">42,000+</span> open positions.</span></p>
+          <!-- The cap is written in by renderProfile from what the API reported, because
+               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
+               served 15 and the pricing card beside it said 15. -->
+          <p class="sub" style="margin:0"><span class="s" id="pfBandFree">Free preview shows the first 15 matches.</span> <span class="s">Pro and Ultimate unlock all <span class="live-jobcount">42,000+</span> open positions.</span></p>
         </div>
-        <button class="btn premium" id="pfUpgradeBanner">★ Get Premium</button>
+        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
+             ultimate everywhere it matters — PLAN_TIERS, the checkout, the webhook that
+             writes plan_tier — and this button opens the sheet listing those two paid
+             ones, so naming a fourth tier here sold something nobody could buy. The
+             purple treatment stays; only the phantom name goes. -->
+        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
       </div>
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <button class="btn premium" id="pfUpgrade">★ Get Premium</button></div>
+          <button class="btn premium" id="pfUpgrade">★ Upgrade</button></div>
         <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
           <button class="btn" id="pfReset">Redo onboarding</button></div>
       </div>
@@ -4906,6 +4914,12 @@ function paintAvatar(){
   if (btn) btn.setAttribute("title", name + " — your profile");
 }
 
+// The display name of a plan_tier. One place, because the two that cost money are the
+// ones a user is told about after paying, and a mapping spelled inline at each site is
+// how "Premium" — a tier that exists nowhere in PLAN_TIERS, the checkout or the webhook —
+// ended up on three buttons.
+function tierName(t){ return t === "pro" ? "Pro" : t === "ultimate" ? "Ultimate" : "Free"; }
+
 function renderPricing(){
   var box = $("pricingBox");
   if (!box || !PRICING) return;
@@ -4913,7 +4927,7 @@ function renderPricing(){
   box.innerHTML = PRICING.plans.map(function(pl){
     var isCurrent = pl.tier === current;
     return '<div class="plan">' +
-      '<span class="k">' + esc(pl.tier === "free" ? "Free" : pl.tier === "pro" ? "Pro" : "Ultimate") + '</span>' +
+      '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
@@ -4921,7 +4935,7 @@ function renderPricing(){
         ? '<button class="btn wide" disabled style="margin-top:14px;opacity:.55">' +
           (isCurrent ? "Your plan" : "Included") + '</button>'
         : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
-          'Get ' + esc(pl.tier === "pro" ? "Pro" : "Ultimate") + ' ↗</button>') +
+          'Get ' + esc(tierName(pl.tier)) + ' ↗</button>') +
       '</div>';
   }).join("");
   var note = $("pricingNote");
@@ -5553,7 +5567,7 @@ function renderApiKeys(d, justCreated){
       'and the MCP server are available on Pro and Ultimate, and on every organisation ' +
       'seat.</span> <span class="s">They let you query the index from a script, a ' +
       'notebook or an LLM instead of this page.</span></p>' +
-      '<button class="btn premium" id="apiUpgrade">★ Get Premium</button>';
+      '<button class="btn premium" id="apiUpgrade">★ Upgrade</button>';
     box.innerHTML = html;
     var up = $("apiUpgrade");
     if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
@@ -5837,13 +5851,28 @@ function renderProfile(){
   renderTelegramPanel();
   loadApiKeys();
   loadSupportTickets();
-  $("planLabel").textContent = state.paid ? "Active" : "Free preview";
+  // Which plan, not just "Active". Someone paying ₹799 for Ultimate and someone paying
+  // ₹399 for Pro both read "Active", and the difference between them is the whole
+  // question they open this card to answer.
+  $("planLabel").textContent = state.paid ? tierName(state.planTier) : "Free preview";
+  var freeLine = $("pfBandFree");
+  if (freeLine) {
+    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 15) + " matches.";
+  }
+  // Nothing left to sell someone on Ultimate, so the upsell band goes away for them. Pro
+  // is not the top of the ladder, though — it used to get the same disabled "Premium
+  // active" button as Ultimate, which told a paying Pro user they were done and left the
+  // referral contacts and cold-DM openers they could buy with no way in from this page.
+  var band = document.querySelector("#s-profile .premiumband");
+  if (band) band.style.display = state.planTier === "ultimate" ? "none" : "";
   [$("pfUpgrade"), $("pfUpgradeBanner")].forEach(function(btn){
     if (!btn) return;
-    if (state.paid) {
-      btn.textContent = "✓ Premium active"; btn.classList.remove("premium"); btn.disabled = true;
+    if (state.planTier === "ultimate") {
+      btn.textContent = "✓ Ultimate active";
+      btn.classList.remove("premium"); btn.disabled = true;
     } else {
-      btn.textContent = "★ Get Premium"; btn.classList.add("premium"); btn.disabled = false;
+      btn.textContent = state.paid ? "★ Get Ultimate" : "★ Upgrade";
+      btn.classList.add("premium"); btn.disabled = false;
     }
   });
 }
