@@ -146,3 +146,6 @@ Each doc below is scoped to one area and self-contained — open only the one yo
 contacts per company/domain. `telegram_bot.py` — self-serve Telegram alert delivery (chat ID configured in the
 UI, not `.env`). `levels_fyi_benchmark.py` — pulls comp benchmarks. `audit_targets_coverage.py` /
 `verify_multi_domain_coverage.py` / `classify_all_targets.py` — coverage/consistency checks over `targets.json`.
+`score_resume_corpus.py` — scores resume_parser's real-world hit rate across every .pdf/.tex in the personal
+vault (not synthetic fixtures) against a live `/api/onboarding/import-resume`; needs a checkout with the
+vault dirs, so it's a manual audit, not a CI test.
