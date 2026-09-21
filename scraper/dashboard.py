@@ -1322,11 +1322,18 @@ ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
 # never itself a value a status-update UI offers — clicking Apply is what creates the
 # row at all, or moves an existing "saved" row to "applied".
 APPLICATION_STATUSES = (
-    "saved", "applied", "oa", "phone_screen", "technical_interview",
+    "saved", "visited", "applied", "oa", "phone_screen", "technical_interview",
     "behavioral_interview", "onsite", "offer", "rejected", "withdrawn", "ghosted",
+    "not_applied",
 )
+# `visited` is what an Apply click actually proves: a career page opened in a new tab.
+# Calling that "Applied" (which is what this used to record) made the Saved tab claim
+# applications nobody had sent, and there is no way back from a lie the user never told.
+# The row still gets created on the click — it is only the claim that waits for them to
+# confirm it, and `not_applied` is the other answer, with the reason kept in `history`.
 APPLICATION_STATUS_LABEL = {
-    "saved": "Saved", "applied": "Applied", "oa": "Online Assessment",
+    "saved": "Saved", "visited": "Opened, not applied",
+    "not_applied": "Decided not to apply", "applied": "Applied", "oa": "Online Assessment",
     "phone_screen": "Phone Screen", "technical_interview": "Technical Interview",
     "behavioral_interview": "Behavioral Interview", "onsite": "Onsite",
     "offer": "Offer", "rejected": "Rejected", "withdrawn": "Withdrawn",
@@ -4039,9 +4046,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "company": r[5], "title": r[6], "url": r[7], "location": r[8],
                         } for r in cur.fetchall()]
                     db_pool.putconn(conn)
+                    # The ladder the Saved tab offers as a manual status change. `saved`
+                    # and `visited` are not rungs on it — they are what the app recorded
+                    # on a bookmark and an Apply click, and the card asks about `visited`
+                    # directly ("did you apply?") rather than burying the answer in a
+                    # dropdown of interview stages.
                     self.send_json({"applications": apps,
                                     "statuses": [{"value": s, "label": APPLICATION_STATUS_LABEL[s]}
-                                                 for s in APPLICATION_STATUSES if s != "saved"]})
+                                                 for s in APPLICATION_STATUSES
+                                                 if s not in ("saved", "visited")]})
                 else:
                     self.send_json({"applications": [], "statuses": []})
             except Exception as e:

@@ -1665,6 +1665,26 @@ body.detail-open{overflow:hidden}
   </div>
 </div>
 
+<!-- Asked when someone says they opened a role and did not apply to it. The answer is
+     the one piece of feedback the feed cannot observe for itself: a role can look like a
+     match on every axis the tagger reads and still be wrong for a reason only the person
+     who read the posting knows. Answering is optional: Save with nothing picked records
+     "Not given", so nobody has to invent a category to get out of the dialog. -->
+<div class="sheet" id="shWhy" role="dialog" aria-labelledby="whyH">
+  <div class="panel">
+    <div class="sec-h" id="whyH" style="font-size:20px">What put you off?</div>
+    <p class="sub" style="margin-bottom:14px"><span class="s">One tap. It tunes what we put in front of you.</span></p>
+    <div class="opts" id="whyOpts"></div>
+    <label class="sr-only" for="whyNote">Anything else</label>
+    <textarea id="whyNote" class="app-remarks" rows="2" style="margin-top:12px"
+              placeholder="Anything else worth remembering about this one…"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn primary grow" id="whySave">Save</button>
+      <button class="btn" data-close="shWhy">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Clerk Authentication SDK Scripts -->
@@ -5110,8 +5130,13 @@ function renderLive(){
 // from the server's response but has no reason to also carry a pre-formatted label for
 // every possible value, and a stale label showing "Applied" right after moving
 // something to "Technical Interview" is worse than the small lookup cost here.
+// `saved` and `visited` are appended here because the server deliberately leaves them out
+// of the list it offers as a manual change (they are recorded by a bookmark and an Apply
+// click, not chosen) — but a badge and a history row still have to name them, and naming
+// one "visited" is how a status value leaks into the UI as itself.
 function appStatusLabel(statusValue){
-  var found = (state.applicationStatuses || []).concat([{value:"saved",label:"Saved"}])
+  var found = (state.applicationStatuses || [])
+    .concat([{value:"saved",label:"Saved"},{value:"visited",label:"Opened, not applied"}])
     .filter(function(s){ return s.value === statusValue; })[0];
   return found ? found.label : statusValue;
 }
@@ -5124,14 +5149,22 @@ function appCard(a){
       '<span class="apphist-when">' + esc(ago(Math.round((Date.now() - new Date(h.at)) / 60000))) + '</span>' +
       (h.remarks ? '<p class="apphist-remarks">' + esc(h.remarks) + '</p>' : '') + '</div>';
   }).join("");
-  return '<article class="card app-card" data-app="' + a.job_id + '">' +
-    '<div class="head"><div class="t">' +
-      '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
-      '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
-      '</div>' +
-      '<span class="b plain app-status-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
-    '</div>' +
-    '<div class="block app-status-update">' +
+  // A row at "visited" is one Apply click and nothing more — the career page opened in
+  // another tab, which is all the app can see. It gets the question instead of the
+  // ladder: the interview stages below are meaningless until the answer is yes, and a
+  // dropdown pre-set to "Applied" is how this tab used to end up full of applications
+  // nobody had sent.
+  var body = a.status === "visited"
+    ? '<div class="block app-status-update">' +
+        '<p class="hint" style="margin:0 0 9px">You opened this one. Did you actually apply?</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="btn primary sm" data-app-applied="' + a.job_id + '">Yes, I applied</button>' +
+          '<button class="btn sm" data-app-notapplied="' + a.job_id + '">No, I didn\'t</button>' +
+          (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Career page ↗</a>' : '') +
+          '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
+        '</div>' +
+      '</div>'
+    : '<div class="block app-status-update">' +
       '<label class="sr-only" for="appStatus' + a.job_id + '">Update status</label>' +
       '<select id="appStatus' + a.job_id + '" class="app-status-select" data-app-status="' + a.job_id + '">' + statusOpts + '</select>' +
       '<label class="sr-only" for="appRemarks' + a.job_id + '">Remarks — interview questions, focus, strategies, comp offered</label>' +
@@ -5141,7 +5174,15 @@ function appCard(a){
         (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Career page ↗</a>' : '') +
         '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
       '</div>' +
+    '</div>';
+  return '<article class="card app-card" data-app="' + a.job_id + '">' +
+    '<div class="head"><div class="t">' +
+      '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
+      '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+      '</div>' +
+      '<span class="b plain app-status-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
     '</div>' +
+    body +
     (history ? '<details class="more-opts"><summary>History (' + (a.history || []).length + ')</summary>' + history + '</details>' : '') +
     '</article>';
 }
@@ -6017,10 +6058,12 @@ function doApply(id){
     company: j.co, category: j.category, level: j.level, match: j.match,
     source: j.src, campus: !!j.campus, org_type: j.org_type
   });
-  // Reported live: "track each apply button click to automatically save in saved tab
-  // as 'applied'". Fire-and-forget — a failed tracking call must never stand between
-  // someone and the career page tab that already opened.
-  trackApplication(id, "applied");
+  // Reported live: "track each apply button click to automatically save in saved tab".
+  // Recorded as "visited", not "applied": a click opens a tab, and plenty of those tabs
+  // get closed at the first "create an account to continue". The Saved tab asks which it
+  // was. Fire-and-forget — a failed tracking call must never stand between someone and
+  // the career page tab that already opened.
+  trackApplication(id, "visited");
   state.seen++;
   if (!state.paid && state.seen >= 3) {
     setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
@@ -6028,8 +6071,8 @@ function doApply(id){
 }
 
 // The one write path for the whole application-tracking pipeline: an automatic
-// "applied" from doApply() above, and a manual status change (with optional remarks)
-// from the Saved tab's own UI. `state.applications[id]` is kept in sync locally so the
+// "visited" from doApply() above, the Saved tab's answer to "did you actually apply?",
+// and a manual status change (with optional remarks) from the Saved tab's own UI. `state.applications[id]` is kept in sync locally so the
 // Saved tab and the feed's own Save button reflect a change immediately, without
 // waiting on a re-fetch.
 function trackApplication(jobId, status, remarks){
@@ -6075,6 +6118,52 @@ function untrackApplication(jobId){
   }).then(function(r){ return r.json(); }).then(function(){
     delete state.applications[jobId];
   }).catch(function(err){ console.warn("removing tracked application failed:", err); });
+}
+
+// Why someone opened a role and walked away. Deliberately short and concrete: a list
+// long enough to need reading is a list people dismiss. "Something else" carries the
+// free-text box for everything this cannot anticipate.
+var WHY_REASONS = [
+  "Not actually eligible (visa, degree, experience)",
+  "Pay or benefits",
+  "Location or work arrangement",
+  "Not the role the listing suggested",
+  "Company itself",
+  "Application was too long or broken",
+  "Changed my mind",
+  "Something else"
+];
+function openWhy(jobId){
+  state.whyJob = jobId;
+  state.whyPick = "";
+  $("whyOpts").innerHTML = WHY_REASONS.map(function(r){
+    return '<button class="opt sm" data-why="' + esc(r) + '" aria-pressed="false">' + esc(r) + '</button>';
+  }).join("");
+  $("whyNote").value = "";
+  $("shWhy").classList.add("on");
+}
+// One reason, not a checklist — asking someone to rank their own reasons is a survey,
+// and this is a dialog standing between them and the rest of the page.
+function pickWhy(reason){
+  state.whyPick = state.whyPick === reason ? "" : reason;
+  Array.prototype.forEach.call($("whyOpts").children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.why === state.whyPick ? "true" : "false");
+  });
+}
+function saveWhy(){
+  var id = state.whyJob, note = $("whyNote").value.trim();
+  var reason = state.whyPick || "Not given";
+  // The reason rides along as the history entry's remarks, which is where every other
+  // status change already puts what the person said about it.
+  trackApplication(id, "not_applied", note ? reason + " — " + note : reason).then(function(){
+    $("shWhy").classList.remove("on");
+    toast("Noted. We will keep that in mind.");
+    renderSaved();
+  });
+  // Aggregate-only: which kinds of match the engine calls good and people do not.
+  var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0] || {};
+  track("apply_abandoned", { reason: reason, company: j.co, category: j.category,
+                             level: j.level, match: j.match, source: j.src });
 }
 
 /* ── Guided Onboarding Wizard ────────────────────────── */
@@ -7603,7 +7692,12 @@ window.addEventListener("popstate", function(e){
 // Escape closes the sheet, the same as the X. Cheap, and the thing a keyboard user
 // reaches for first.
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape" && state.sel !== null) closeDetail();
+  if (e.key !== "Escape") return;
+  // The "why didn't you apply" dialog first, if it is up: it is the top layer, and
+  // Escape is how someone declines to answer a question about themselves.
+  var why = $("shWhy");
+  if (why && why.classList.contains("on")) { why.classList.remove("on"); return; }
+  if (state.sel !== null) closeDetail();
 });
 
 /* ── Opening and closing a job ───────────────────────
@@ -7859,6 +7953,17 @@ document.addEventListener("click", function(e){
     });
     return;
   }
+  if (b.dataset.appApplied) {
+    var yid = +b.dataset.appApplied;
+    trackApplication(yid, "applied").then(function(){
+      toast("Marked as applied.");
+      renderSaved();
+    });
+    return;
+  }
+  if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
+  if (b.dataset.why) { pickWhy(b.dataset.why); return; }
+  if (b.id === "whySave") { saveWhy(); return; }
   if (b.dataset.appRemove) {
     var rid = +b.dataset.appRemove;
     untrackApplication(rid).then(function(){
@@ -8184,6 +8289,7 @@ $("q").addEventListener("keydown", function(e){
   if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
 });
 $("shPay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+$("shWhy").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 
 function toggleTheme(){
   var attr = document.documentElement.getAttribute("data-theme");

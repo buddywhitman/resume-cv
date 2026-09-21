@@ -9,8 +9,11 @@ a tracked job twice.
 import os
 import unittest
 
-TPL = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                        "dashboard_template.html"), encoding="utf-8").read()
+_SCRAPER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TPL = open(os.path.join(_SCRAPER, "dashboard_template.html"), encoding="utf-8").read()
+# Read as source, not imported: importing dashboard.py connects to Postgres and
+# initializes the schema, and this file is one of the suites that must run without a DB.
+SRV = open(os.path.join(_SCRAPER, "dashboard.py"), encoding="utf-8").read()
 
 
 class TestAppCardStructure(unittest.TestCase):
@@ -54,10 +57,57 @@ class TestRenderSavedDualSections(unittest.TestCase):
 
 
 class TestDoApplyAutoTracks(unittest.TestCase):
-    def test_apply_click_calls_trackApplication_as_applied(self):
+    def test_apply_click_records_visited_not_applied(self):
+        """An Apply click opens a career page in a new tab; that is the whole of what
+        the app can observe. It used to record "applied", so the Saved tab filled up
+        with applications nobody had sent — and there is no way back from a claim the
+        user never made. The click records "visited" and the card asks about it."""
         i = TPL.index("function doApply(id){")
         block = TPL[i:TPL.index("\nfunction ", i + 10)]
-        self.assertIn('trackApplication(id, "applied")', block)
+        self.assertIn('trackApplication(id, "visited")', block)
+        self.assertNotIn('trackApplication(id, "applied")', block)
+
+
+class TestVisitedRowAsksInsteadOfClaiming(unittest.TestCase):
+    """A row at "visited" gets a yes/no question, not the interview-stage ladder: the
+    stages are meaningless until the answer is yes, and a dropdown pre-set to "Applied"
+    is exactly how the wrong claim used to get recorded."""
+
+    def _app_card(self):
+        i = TPL.index("function appCard(a){")
+        return TPL[i:TPL.index("\nfunction renderSaved", i)]
+
+    def test_visited_branches_to_the_question(self):
+        block = self._app_card()
+        self.assertIn('a.status === "visited"', block)
+        self.assertIn("Did you actually apply?", block)
+        self.assertIn('data-app-applied="', block)
+        self.assertIn('data-app-notapplied="', block)
+
+    def test_yes_records_applied_and_no_opens_the_why_sheet(self):
+        i = TPL.index("if (b.dataset.appApplied) {")
+        block = TPL[i:TPL.index("if (b.dataset.appRemove) {", i)]
+        self.assertIn('trackApplication(yid, "applied")', block)
+        self.assertIn("openWhy(+b.dataset.appNotapplied)", block)
+
+    def test_the_reason_is_written_as_the_status_remarks(self):
+        """The reason has to land somewhere the person can see again — history rows
+        already render remarks, so it rides along as the status change's remarks
+        rather than becoming a second, invisible store."""
+        i = TPL.index("function saveWhy(){")
+        block = TPL[i:TPL.index("\n}", i)]
+        self.assertIn('trackApplication(id, "not_applied"', block)
+        self.assertIn('reason + " — " + note', block)
+        self.assertIn('state.whyPick || "Not given"', block)  # answering is optional
+
+    def test_visited_and_saved_still_have_labels_the_badge_can_render(self):
+        """Both are left out of the server's offered-status list (neither is chosen —
+        one is a bookmark, the other an Apply click), so the lookup has to carry them
+        itself or a badge reads "visited"."""
+        i = TPL.index("function appStatusLabel(statusValue){")
+        block = TPL[i:TPL.index("\n}", i)]
+        self.assertIn('value:"saved"', block)
+        self.assertIn('value:"visited"', block)
 
 
 class TestClickDelegation(unittest.TestCase):
@@ -72,6 +122,24 @@ class TestClickDelegation(unittest.TestCase):
         i = TPL.index("if (b.dataset.appRemove) {")
         block = TPL[i:i + 300]
         self.assertIn("untrackApplication(rid)", block)
+
+
+class TestOfferedStatusLadder(unittest.TestCase):
+    def test_both_recorded_statuses_are_accepted_by_the_write_path(self):
+        """POST /api/user/applications rejects anything not in APPLICATION_STATUSES,
+        so an Apply click writing "visited" only works if it's listed."""
+        i = SRV.index("APPLICATION_STATUSES = (")
+        block = SRV[i:SRV.index(")\n", i)]
+        self.assertIn('"visited"', block)
+        self.assertIn('"not_applied"', block)
+
+    def test_neither_saved_nor_visited_is_offered_as_a_manual_change(self):
+        """Both are recorded by an action (a bookmark, an Apply click), not chosen.
+        Offering "Opened, not applied" in a dropdown of interview stages would let
+        someone set a status that only the app is in a position to observe."""
+        i = SRV.index('"statuses": [{"value": s')
+        block = SRV[i:SRV.index("})", i)]
+        self.assertIn('s not in ("saved", "visited")', block)
 
 
 class TestSavedTabFetchesOnOpen(unittest.TestCase):
