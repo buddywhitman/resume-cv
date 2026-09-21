@@ -316,6 +316,33 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
     return "ok", ""
 
 
+# Failures that are a fact about the employer's server, not about our code.
+#
+# Chromium's net:: codes, TLS handshake rejections and DNS misses all mean the same
+# thing: we could not reach them. There is no stack worth reading — the traceback ends
+# in Playwright every time — and `target_health` plus classify_health_status already
+# record which target failed and decide when a run of failures matters. Reporting them
+# filed one Sentry issue per broken careers page (ERR_CONNECTION_RESET at bhpgroup,
+# ERR_SSL_UNRECOGNIZED_NAME_ALERT at norsk-hydro, ERR_CERT_COMMON_NAME_INVALID at
+# sona-blw — one event each, none actionable), which buries the failures that are ours.
+_REMOTE_UNREACHABLE_RE = re.compile(
+    r"net::ERR_|ERR_SSL_|SSL: |CERTIFICATE_VERIFY_FAILED|certificate verify failed"
+    r"|Name or service not known|Temporary failure in name resolution"
+    r"|\[Errno -?[23]\]|Connection reset by peer|Connection refused|getaddrinfo",
+    re.I)
+
+
+def is_remote_unreachable(err: BaseException) -> bool:
+    """Whether this failure is the target's server being unreachable or misconfigured.
+
+    Deliberately matched on the message rather than the exception type: Playwright wraps
+    every one of these in its own generic Error, so the type says nothing. Anything not
+    matched here is still reported — a parser crash or an ATS changing its schema is
+    exactly the class this must not swallow.
+    """
+    return bool(_REMOTE_UNREACHABLE_RE.search(str(err)))
+
+
 _HTML_TAG_RE = re.compile(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", re.S | re.I)
 _WS_RE = re.compile(r"[ \t\r\f\v]*\n\s*|\s{2,}")
 
@@ -6395,9 +6422,13 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         # other ~4,900 — which is exactly why it needs reporting: a whole
                         # class of real failure has only ever existed as a WARNING line.
                         # `target_health` already records *that* it failed; this records
-                        # the stack, which is what tells you why.
-                        telemetry.capture(t_err, target=target.get("id"),
-                                          scrape_method=target.get("scrape_method"))
+                        # the stack, which is what tells you why. Unless there is no why
+                        # to record: a server we cannot reach has no stack of ours in it
+                        # (see is_remote_unreachable), and target_health is already the
+                        # right home for "this board is broken".
+                        if not is_remote_unreachable(t_err):
+                            telemetry.capture(t_err, target=target.get("id"),
+                                              scrape_method=target.get("scrape_method"))
                         jobs = []
                         target_status, target_error = "error", str(t_err)
 
