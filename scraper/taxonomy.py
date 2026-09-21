@@ -1341,81 +1341,144 @@ def extract_grad_batches(text: str) -> list[int]:
 # work-authorisation vocabulary that country's postings actually name; it is only offered
 # for countries where a posting realistically states a specific status, because a picker
 # full of statuses no employer ever writes down is noise the user has to click through.
+# The full list, not a shortlist of "interesting" markets. It used to hold 45 countries
+# while the location classifier could already file a posting under 105 — so 28 countries
+# had live roles in the index that literally no user could claim the right to work in
+# (337 rows, measured: Romania, Hungary, Ukraine, Greece, Türkiye, Egypt, Czechia, Qatar,
+# Costa Rica, Peru, Morocco, Armenia, the Baltics, ...). Those rows could only ever be
+# reached by someone who had switched every eligibility filter off, which is the opposite
+# of the mission: every person who could plausibly be job-hunting, any geography.
+#
+# So: all 193 UN member states, plus the four non-member markets that employ people and
+# that the classifier already emits (Taiwan, Hong Kong, Macau, Puerto Rico).
+# tests/test_un_country_coverage.py holds the line — a scope the classifier can produce
+# but the picker cannot claim is a test failure now, not something noticed in production
+# a year later.
+
+# Most countries' postings name work authorisation no more precisely than "a citizen, or
+# somebody who already holds a permit"; a picker full of statuses no employer in that
+# country ever writes down is just clicking. Only the markets people actually plan a visa
+# strategy around carry a longer vocabulary, and those are spelled out per country below.
+_ANY = ("citizen", "work_permit")
+_EU = ("citizen", "eu_national", "need_sponsorship")
+
+
+def _cs(spec):
+    """(code, name) or (code, name, visas) -> the country dicts the UI consumes."""
+    return [{"code": c[0], "name": c[1], "visas": list(c[2] if len(c) > 2 else _ANY)}
+            for c in spec]
+
+
 REGIONS = [
-    {"id": "south_asia", "name": "South Asia", "countries": [
-        {"code": "in", "name": "India",
-         "visas": ["citizen", "oci", "work_permit"]},
-        {"code": "pk", "name": "Pakistan", "visas": ["citizen", "work_permit"]},
-        {"code": "bd", "name": "Bangladesh", "visas": ["citizen", "work_permit"]},
-        {"code": "lk", "name": "Sri Lanka", "visas": ["citizen", "work_permit"]},
-        {"code": "np", "name": "Nepal", "visas": ["citizen", "work_permit"]},
-    ]},
-    {"id": "north_america", "name": "North America", "countries": [
-        {"code": "us", "name": "United States",
-         "visas": ["citizen", "green_card", "h1b", "l1", "o1", "tn",
-                   "f1_opt", "f1_cpt", "j1", "e3", "need_sponsorship"]},
-        {"code": "ca", "name": "Canada",
-         "visas": ["citizen", "pr", "work_permit", "pgwp", "need_sponsorship"]},
-        {"code": "mx", "name": "Mexico", "visas": ["citizen", "work_permit"]},
-    ]},
-    {"id": "europe_west", "name": "Western Europe", "countries": [
-        {"code": "uk", "name": "United Kingdom",
-         "visas": ["citizen", "settled_status", "skilled_worker", "graduate_visa",
-                   "need_sponsorship"]},
-        {"code": "ie", "name": "Ireland", "visas": ["citizen", "eu_national",
-                                                    "critical_skills", "need_sponsorship"]},
-        {"code": "de", "name": "Germany", "visas": ["citizen", "eu_national", "blue_card",
-                                                    "need_sponsorship"]},
-        {"code": "fr", "name": "France", "visas": ["citizen", "eu_national", "talent_passport",
-                                                   "need_sponsorship"]},
-        {"code": "nl", "name": "Netherlands", "visas": ["citizen", "eu_national",
-                                                        "highly_skilled_migrant",
-                                                        "need_sponsorship"]},
-        {"code": "ch", "name": "Switzerland", "visas": ["citizen", "b_permit", "c_permit",
-                                                        "need_sponsorship"]},
-        {"code": "be", "name": "Belgium", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "at", "name": "Austria", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "es", "name": "Spain", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "it", "name": "Italy", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "pt", "name": "Portugal", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-    ]},
-    {"id": "europe_nordic", "name": "Nordics & Eastern Europe", "countries": [
-        {"code": "se", "name": "Sweden", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "dk", "name": "Denmark", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "no", "name": "Norway", "visas": ["citizen", "work_permit", "need_sponsorship"]},
-        {"code": "fi", "name": "Finland", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-        {"code": "pl", "name": "Poland", "visas": ["citizen", "eu_national", "need_sponsorship"]},
-    ]},
-    {"id": "middle_east", "name": "Middle East & Africa", "countries": [
-        {"code": "ae", "name": "United Arab Emirates", "visas": ["citizen", "residence_visa",
-                                                                 "need_sponsorship"]},
-        {"code": "sa", "name": "Saudi Arabia", "visas": ["citizen", "iqama", "need_sponsorship"]},
-        {"code": "il", "name": "Israel", "visas": ["citizen", "work_permit"]},
-        {"code": "za", "name": "South Africa", "visas": ["citizen", "work_permit"]},
-    ]},
-    {"id": "asia_pacific", "name": "Asia Pacific", "countries": [
-        {"code": "sg", "name": "Singapore",
-         "visas": ["citizen", "pr", "employment_pass", "s_pass", "need_sponsorship"]},
-        {"code": "jp", "name": "Japan", "visas": ["citizen", "work_visa", "need_sponsorship"]},
-        {"code": "kr", "name": "South Korea", "visas": ["citizen", "work_visa", "need_sponsorship"]},
-        {"code": "cn", "name": "China", "visas": ["citizen", "work_permit"]},
-        {"code": "tw", "name": "Taiwan", "visas": ["citizen", "work_permit"]},
-        {"code": "hk", "name": "Hong Kong", "visas": ["citizen", "work_visa", "need_sponsorship"]},
-        {"code": "my", "name": "Malaysia", "visas": ["citizen", "employment_pass"]},
-        {"code": "id", "name": "Indonesia", "visas": ["citizen", "work_permit"]},
-        {"code": "ph", "name": "Philippines", "visas": ["citizen", "work_permit"]},
-        {"code": "vn", "name": "Vietnam", "visas": ["citizen", "work_permit"]},
-        {"code": "th", "name": "Thailand", "visas": ["citizen", "work_permit"]},
-        {"code": "au", "name": "Australia",
-         "visas": ["citizen", "pr", "482_visa", "485_visa", "need_sponsorship"]},
-        {"code": "nz", "name": "New Zealand", "visas": ["citizen", "pr", "work_visa"]},
-    ]},
-    {"id": "latam", "name": "Latin America", "countries": [
-        {"code": "br", "name": "Brazil", "visas": ["citizen", "work_permit"]},
-        {"code": "ar", "name": "Argentina", "visas": ["citizen", "work_permit"]},
-        {"code": "cl", "name": "Chile", "visas": ["citizen", "work_permit"]},
-        {"code": "co", "name": "Colombia", "visas": ["citizen", "work_permit"]},
-    ]},
+    {"id": "south_asia", "name": "South Asia", "countries": _cs([
+        ("in", "India", ("citizen", "oci", "work_permit")),
+        ("pk", "Pakistan"), ("bd", "Bangladesh"), ("lk", "Sri Lanka"), ("np", "Nepal"),
+        ("af", "Afghanistan"), ("bt", "Bhutan"), ("mv", "Maldives"),
+    ])},
+    {"id": "north_america", "name": "North America", "countries": _cs([
+        ("us", "United States", ("citizen", "green_card", "h1b", "l1", "o1", "tn",
+                                 "f1_opt", "f1_cpt", "j1", "e3", "need_sponsorship")),
+        ("ca", "Canada", ("citizen", "pr", "work_permit", "pgwp", "need_sponsorship")),
+        ("mx", "Mexico"),
+    ])},
+    {"id": "europe_west", "name": "Western & Southern Europe", "countries": _cs([
+        ("uk", "United Kingdom", ("citizen", "settled_status", "skilled_worker",
+                                  "graduate_visa", "need_sponsorship")),
+        ("ie", "Ireland", ("citizen", "eu_national", "critical_skills", "need_sponsorship")),
+        ("de", "Germany", ("citizen", "eu_national", "blue_card", "need_sponsorship")),
+        ("fr", "France", ("citizen", "eu_national", "talent_passport", "need_sponsorship")),
+        ("nl", "Netherlands", ("citizen", "eu_national", "highly_skilled_migrant",
+                               "need_sponsorship")),
+        ("ch", "Switzerland", ("citizen", "b_permit", "c_permit", "need_sponsorship")),
+        ("be", "Belgium", _EU), ("at", "Austria", _EU), ("es", "Spain", _EU),
+        ("it", "Italy", _EU), ("pt", "Portugal", _EU), ("lu", "Luxembourg", _EU),
+        ("gr", "Greece", _EU), ("cy", "Cyprus", _EU), ("mt", "Malta", _EU),
+        ("li", "Liechtenstein", _EU),
+        ("ad", "Andorra"), ("mc", "Monaco"), ("sm", "San Marino"),
+    ])},
+    {"id": "europe_nordic", "name": "Nordics", "countries": _cs([
+        ("se", "Sweden", _EU), ("dk", "Denmark", _EU),
+        ("no", "Norway", ("citizen", "work_permit", "need_sponsorship")),
+        ("fi", "Finland", _EU), ("is", "Iceland", _EU),
+    ])},
+    # Split out of what used to be "Nordics & Eastern Europe": one region cannot usefully
+    # hold Denmark and the Caucasus' neighbours at once, and once the Balkans and the
+    # Baltics were added it was the longest list in the picker by a wide margin. Region
+    # ids are navigation only — never stored on a profile, see the `region:` guards in
+    # dashboard_template.html — so re-grouping costs nobody their saved answers. `pl`
+    # moves here from the Nordics; its own key is unchanged, which is what a profile holds.
+    {"id": "europe_east", "name": "Central & Eastern Europe", "countries": _cs([
+        ("pl", "Poland", _EU), ("cz", "Czechia", _EU), ("sk", "Slovakia", _EU),
+        ("hu", "Hungary", _EU), ("ro", "Romania", _EU), ("bg", "Bulgaria", _EU),
+        ("hr", "Croatia", _EU), ("si", "Slovenia", _EU), ("ee", "Estonia", _EU),
+        ("lv", "Latvia", _EU), ("lt", "Lithuania", _EU),
+        ("rs", "Serbia"), ("ba", "Bosnia and Herzegovina"), ("me", "Montenegro"),
+        ("mk", "North Macedonia"), ("al", "Albania"),
+        ("ua", "Ukraine"), ("by", "Belarus"), ("md", "Moldova"), ("ru", "Russia"),
+    ])},
+    {"id": "middle_east", "name": "Middle East", "countries": _cs([
+        ("ae", "United Arab Emirates", ("citizen", "residence_visa", "need_sponsorship")),
+        ("sa", "Saudi Arabia", ("citizen", "iqama", "need_sponsorship")),
+        ("il", "Israel"), ("tr", "Türkiye"), ("qa", "Qatar"), ("kw", "Kuwait"),
+        ("bh", "Bahrain"), ("om", "Oman"), ("jo", "Jordan"), ("lb", "Lebanon"),
+        ("iq", "Iraq"), ("ir", "Iran"), ("sy", "Syria"), ("ye", "Yemen"),
+    ])},
+    {"id": "central_asia", "name": "Central Asia & the Caucasus", "countries": _cs([
+        ("kz", "Kazakhstan"), ("uz", "Uzbekistan"), ("kg", "Kyrgyzstan"),
+        ("tj", "Tajikistan"), ("tm", "Turkmenistan"),
+        ("ge", "Georgia"), ("am", "Armenia"), ("az", "Azerbaijan"),
+    ])},
+    # Africa was four countries inside "Middle East & Africa". It is 54 UN member states,
+    # and it is the continent the mission means when it says any geography, so it gets its
+    # own region rather than four tokens on the end of someone else's.
+    {"id": "africa", "name": "Africa", "countries": _cs([
+        ("za", "South Africa"), ("ng", "Nigeria"), ("ke", "Kenya"), ("eg", "Egypt"),
+        ("gh", "Ghana"), ("et", "Ethiopia"), ("tz", "Tanzania"), ("ug", "Uganda"),
+        ("rw", "Rwanda"), ("sn", "Senegal"), ("ci", "Côte d'Ivoire"),
+        ("ma", "Morocco"), ("dz", "Algeria"), ("tn", "Tunisia"), ("ly", "Libya"),
+        ("sd", "Sudan"), ("ss", "South Sudan"), ("ao", "Angola"), ("mz", "Mozambique"),
+        ("zm", "Zambia"), ("zw", "Zimbabwe"), ("bw", "Botswana"), ("na", "Namibia"),
+        ("mw", "Malawi"), ("mg", "Madagascar"), ("mu", "Mauritius"), ("sc", "Seychelles"),
+        ("cm", "Cameroon"), ("cd", "DR Congo"), ("cg", "Congo"), ("ga", "Gabon"),
+        ("gq", "Equatorial Guinea"), ("cf", "Central African Republic"), ("td", "Chad"),
+        ("ne", "Niger"), ("ml", "Mali"), ("bf", "Burkina Faso"), ("bj", "Benin"),
+        ("tg", "Togo"), ("gn", "Guinea"), ("gw", "Guinea-Bissau"), ("sl", "Sierra Leone"),
+        ("lr", "Liberia"), ("gm", "Gambia"), ("mr", "Mauritania"), ("cv", "Cabo Verde"),
+        ("st", "São Tomé and Príncipe"), ("km", "Comoros"), ("dj", "Djibouti"),
+        ("er", "Eritrea"), ("so", "Somalia"), ("bi", "Burundi"), ("ls", "Lesotho"),
+        ("sz", "Eswatini"),
+    ])},
+    {"id": "asia_pacific", "name": "Asia Pacific", "countries": _cs([
+        ("sg", "Singapore", ("citizen", "pr", "employment_pass", "s_pass",
+                             "need_sponsorship")),
+        ("jp", "Japan", ("citizen", "work_visa", "need_sponsorship")),
+        ("kr", "South Korea", ("citizen", "work_visa", "need_sponsorship")),
+        ("cn", "China"), ("tw", "Taiwan"),
+        ("hk", "Hong Kong", ("citizen", "work_visa", "need_sponsorship")),
+        ("mo", "Macau"),
+        ("my", "Malaysia", ("citizen", "employment_pass")),
+        ("id", "Indonesia"), ("ph", "Philippines"), ("vn", "Vietnam"), ("th", "Thailand"),
+        ("kh", "Cambodia"), ("la", "Laos"), ("mm", "Myanmar"), ("bn", "Brunei"),
+        ("tl", "Timor-Leste"), ("mn", "Mongolia"), ("kp", "North Korea"),
+        ("au", "Australia", ("citizen", "pr", "482_visa", "485_visa", "need_sponsorship")),
+        ("nz", "New Zealand", ("citizen", "pr", "work_visa")),
+        ("pg", "Papua New Guinea"), ("fj", "Fiji"), ("sb", "Solomon Islands"),
+        ("vu", "Vanuatu"), ("ws", "Samoa"), ("to", "Tonga"), ("ki", "Kiribati"),
+        ("tv", "Tuvalu"), ("nr", "Nauru"), ("fm", "Micronesia"),
+        ("mh", "Marshall Islands"), ("pw", "Palau"),
+    ])},
+    {"id": "latam", "name": "Latin America & the Caribbean", "countries": _cs([
+        ("br", "Brazil"), ("ar", "Argentina"), ("cl", "Chile"), ("co", "Colombia"),
+        ("pe", "Peru"), ("ve", "Venezuela"), ("ec", "Ecuador"), ("bo", "Bolivia"),
+        ("py", "Paraguay"), ("uy", "Uruguay"), ("gy", "Guyana"), ("sr", "Suriname"),
+        ("cr", "Costa Rica"), ("pa", "Panama"), ("gt", "Guatemala"), ("hn", "Honduras"),
+        ("sv", "El Salvador"), ("ni", "Nicaragua"), ("bz", "Belize"),
+        ("cu", "Cuba"), ("do", "Dominican Republic"), ("ht", "Haiti"), ("jm", "Jamaica"),
+        ("tt", "Trinidad and Tobago"), ("bb", "Barbados"), ("bs", "Bahamas"),
+        ("ag", "Antigua and Barbuda"), ("dm", "Dominica"), ("gd", "Grenada"),
+        ("kn", "Saint Kitts and Nevis"), ("lc", "Saint Lucia"),
+        ("vc", "Saint Vincent and the Grenadines"), ("pr", "Puerto Rico"),
+    ])},
 ]
 
 VISA_LABEL = {

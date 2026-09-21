@@ -545,7 +545,12 @@ COUNTRY_ALIASES = {
     "senegal": "sn", "ivory coast": "ci", "algeria": "dz", "ecuador": "ec",
     "uruguay": "uy", "paraguay": "py", "bolivia": "bo", "costa rica": "cr",
     "panama": "pa", "guatemala": "gt", "dominican republic": "do", "puerto rico": "pr",
-    "nepal": "np", "myanmar": "mm", "cambodia": "kh", "laos": "la country",
+    # "la country", not "la", was the stored market code here — the disambiguating
+    # suffix that belongs on a *key* ("georgia country", above, keeps the US state out)
+    # copied onto the value by mistake, so every Laotian posting would have been filed
+    # under a scope no filter, country card or SQL pushdown knows. It never bit because
+    # the index has no Laos rows yet; the picker now offers Laos, so it would have.
+    "nepal": "np", "myanmar": "mm", "cambodia": "kh", "laos": "la",
     "mongolia": "mn", "brunei": "bn", "macau": "mo", "macao": "mo",
     # Two-letter forms for the codes already used above.
     "ca": "ca", "de": "de", "fr": "fr", "jp": "jp", "au": "au", "sg": "sg", "ch": "ch",

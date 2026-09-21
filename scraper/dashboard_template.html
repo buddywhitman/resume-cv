@@ -1572,6 +1572,8 @@ var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
 // Populated from /api/domains, which only offers scopes that actually have live jobs —
 // a chip that can never match is worse than no chip.
 var LOCATIONS = [];
+// value -> the scopes it stands for, for the options that are groups ("eu") not countries.
+var LOCATION_MEMBERS = {};
 // Mirrors dashboard.py's UI_EDUCATION_LEVELS; refreshed from /api/domains on load.
 var EDU_LEVELS = [["high_school","High school / Secondary"],["diploma","Diploma / Associate"],
                   ["bachelors","Bachelor’s degree"],["masters","Master’s degree"],
@@ -4318,7 +4320,12 @@ function visible(){
     // 4,510 on the live index — and none of the 3,050 spelled "Bengaluru". The server
     // applies the same match (with the same synonyms) before the row LIMIT.
     if (f.cities.length && !f.cities.some(function(c){ return cityMatches(c, j.city); })) return false;
-    if (f.places.length && f.places.indexOf(j.loc_scope) === -1) return false;
+    // A chip may be a group ("eu") rather than a country. SQL expands it; this second
+    // pass runs over rows that carry their own scope, so it has to expand it too or a
+    // group selection would match nothing and blank the feed.
+    if (f.places.length && !f.places.some(function(p){
+          var m = LOCATION_MEMBERS[p];
+          return m ? m.indexOf(j.loc_scope) > -1 : p === j.loc_scope; })) return false;
     // Category is a path prefix, exactly as in SQL, so picking a parent keeps its
     // children *and* the parent's own general roles.
     if (f.cats.length && !f.cats.some(function(c){
@@ -4424,12 +4431,18 @@ function renderFilters(){
   // you are looking abroad. Asking for a city in a country you have not picked yet is a
   // dead end, so the two are never shown together.
   if (routesAreAbroadOnly()) {
-    var places = [];
-    (TAX.regions || []).forEach(function(r){
-      (r.countries || []).forEach(function(c){
-        places.push([c.code === "in" ? "india" : c.code, c.name]);
-      });
-    });
+    // LOCATIONS, not the country table: the picker offers every country on earth so that
+    // anyone can state where they may work, but the feed should only offer countries the
+    // index actually holds jobs in — 197 chips, most of them matching nothing, is the
+    // same dead end the City chips used to be. Falls back to the full table only if
+    // /api/domains has not answered yet.
+    var places = LOCATIONS.length
+      ? LOCATIONS.map(function(o){ return [o.value, o.label]; })
+      : (TAX.regions || []).reduce(function(acc, r){
+          (r.countries || []).forEach(function(c){
+            acc.push([c.code === "in" ? "india" : c.code, c.name]); });
+          return acc;
+        }, []);
     html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
   } else {
     var cityOpts = myCityOptions();
@@ -7934,7 +7947,10 @@ window.addEventListener('load', async function(){
       FIELDS = d.fields;
       if (d.kinds && d.kinds.length) KINDS = d.kinds;
       if (d.levels && d.levels.length) LEVELS = d.levels;
-      if (d.locations && d.locations.length) LOCATIONS = d.locations;
+      if (d.locations && d.locations.length) {
+        LOCATIONS = d.locations;
+        LOCATIONS.forEach(function(o){ if (o.members) LOCATION_MEMBERS[o.value] = o.members; });
+      }
       if (d.education && d.education.length) EDU_LEVELS = d.education;
       if ($("view-app").style.display === "block") { renderFilters(); }
     }

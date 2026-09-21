@@ -830,20 +830,21 @@ UI_KIND_LABELS = ["Internship", "New grad", "Full time"]
 # scraped location string by *equality* and therefore matched almost nothing. Labels are
 # served from here via /api/domains for the same reason the field chips are: so the UI
 # can't offer a bucket the classifier never emits.
-LOCATION_SCOPE_LABEL = {
-    "india": "India", "us": "United States", "uk": "United Kingdom", "ca": "Canada",
-    "de": "Germany", "fr": "France", "nl": "Netherlands", "ie": "Ireland",
-    "ch": "Switzerland", "se": "Sweden", "es": "Spain", "it": "Italy",
-    "pl": "Poland", "pt": "Portugal", "dk": "Denmark", "no": "Norway",
-    "fi": "Finland", "at": "Austria", "be": "Belgium",
-    "sg": "Singapore", "jp": "Japan", "kr": "South Korea", "cn": "China",
-    "tw": "Taiwan", "au": "Australia", "nz": "New Zealand",
-    "ae": "UAE", "sa": "Saudi Arabia", "il": "Israel", "za": "South Africa",
-    "br": "Brazil", "mx": "Mexico",
-    "id": "Indonesia", "my": "Malaysia", "vn": "Vietnam", "th": "Thailand",
-    "ph": "Philippines",
+#
+# Derived from taxonomy.COUNTRY_NAME rather than typed out again. It WAS typed out
+# again — 37 countries, hand-maintained, next to a 45-country table in taxonomy.py that
+# nothing compared it to. Every scope outside those 37 fell through to `scope.upper()`,
+# so the filter chip for Romania read "RO" and the one for Côte d'Ivoire read "CI". With
+# the country table now at 197 that fallback would have been the common case.
+LOCATION_SCOPE_LABEL = {taxonomy.COUNTRY_TO_SCOPE[c]: n
+                        for c, n in taxonomy.COUNTRY_NAME.items()}
+LOCATION_SCOPE_LABEL.update({
+    # Shorter than the country table's formal name, because a chip is not a form field.
+    "ae": "UAE", "us": "United States", "uk": "United Kingdom",
+    # Not places. `multiple` is the third-largest scope on the live index: "EMEA",
+    # "3 Locations", a posting that genuinely spans markets.
     "remote": "Remote", "multiple": "Multiple locations", "unspecified": "Not specified",
-}
+})
 # The EU chip is a genuine grouping users ask for, and no single location_scope value
 # expresses it — it expands to its member scopes at query time.
 LOCATION_GROUPS = {
@@ -958,7 +959,12 @@ def _live_location_options() -> list[dict]:
     live = {o["value"] for o in opts}
     for group, members in LOCATION_GROUPS.items():
         if sum(1 for m in members if m in live) >= 2:
+            # `members` ships to the client because the feed filters twice: once in SQL
+            # (which expands the group, see sel_scopes) and once over the already-loaded
+            # rows. The second pass compares against a row's own scope, so without the
+            # expansion a group chip would match nothing and blank the feed.
             opts.insert(0, {"value": group, "label": "European Union",
+                            "members": list(members),
                             "count": sum(o["count"] for o in opts if o["value"] in members)})
     set_cached_response("location_options", opts, ttl_seconds=300)
     return opts
