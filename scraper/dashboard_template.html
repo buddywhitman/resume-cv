@@ -2034,6 +2034,33 @@ var state = {
   }
 })();
 
+// Filter selections (city/kind/mode/org/category/routes/sort/fresh) used to reset to
+// blank on every visit — pick "Remote" and "Full time" today, they're gone tomorrow.
+// Restored here, merged key-by-key over the blank defaults rather than replacing
+// state.f outright, so a filter added in a later release that an old saved blob
+// predates falls back to its default instead of coming back `undefined`. Saved by
+// renderFilters() itself (called after every filter change already), not each
+// individual mutation site — one place that can't miss a new filter type.
+//
+// `routes` is the one exception in practice, not in code here: it gets recomputed from
+// the profile's eligibility on every load (see the profile-fetch handler below) once
+// that finishes, so whatever restores here is a placeholder until then, by design —
+// eligibility is a fact, not a taste, and must never lag a stale save.
+(function(){
+  try {
+    var saved = JSON.parse(localStorage.getItem("guaq.filters") || "null");
+    // hasOwnProperty, not `k in saved`: a malformed save (or a future refactor that
+    // stores something other than a plain object) could otherwise resolve a key like
+    // "sort" through the prototype chain to Array.prototype.sort — a function, which
+    // then silently vanishes the moment this gets JSON.stringify'd back out.
+    if (saved && typeof saved === "object") {
+      Object.keys(state.f).forEach(function(k){
+        if (Object.prototype.hasOwnProperty.call(saved, k)) state.f[k] = saved[k];
+      });
+    }
+  } catch (e) {}
+})();
+
 var $ = function(id){ return document.getElementById(id); };
 
 /* ── Product analytics (PostHog) ─────────────────────────
@@ -4445,7 +4472,13 @@ function renderFilters(){
     '</div></div>';
 
   el.innerHTML = html;
-  wireRanges(el, function(n, v){ state.f[n] = v; renderList(); });
+  wireRanges(el, function(n, v, committed){
+    state.f[n] = v; renderList();
+    // Gated on `committed`: this callback also fires on every live tick of a rail
+    // drag (see wireRanges above), and a slider is exactly the interaction a
+    // localStorage write on every pixel would make feel sluggish.
+    if (committed) saveFilters();
+  });
   // Put the reader back exactly where they were. Assigning scrollTop past the new
   // content height is clamped by the browser, so a group collapsing to something
   // shorter lands at the bottom rather than jumping.
@@ -4454,6 +4487,16 @@ function renderFilters(){
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
+  // Every other filter change (chip toggles, sort, category cascade, flags) already
+  // routes through a renderFilters() call, so this one line covers all of them without
+  // a save hook at each individual mutation site.
+  saveFilters();
+}
+
+// See the restore IIFE near state.f's definition for why this exists and what it's
+// paired with.
+function saveFilters(){
+  try { localStorage.setItem("guaq.filters", JSON.stringify(state.f)); } catch (e) {}
 }
 
 // A branch of the field filter: the chip itself, plus its children once it is selected.
