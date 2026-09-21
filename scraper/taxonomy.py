@@ -1486,6 +1486,35 @@ CITY_ALIASES = {
 }
 
 
+# Which cities are offered, per country scope. THE city vocabulary: dashboard's
+# _live_city_options() counts live rows for exactly these names (dropping any that are
+# too thin to offer) and the onboarding location cascade's `city:` keys are their
+# lowercased form — so resume_parser has to emit the same spellings or a pre-filled city
+# is silently discarded the moment the user reaches the location step. Lived here rather
+# than in dashboard.py because two modules now need it, which is how sector_adapters and
+# hierarchical_tagger's domain lists drifted apart the last time a list had two homes.
+CITIES_BY_COUNTRY = {
+    "india": ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune",
+              "Gurugram", "Noida", "Kolkata", "Ahmedabad", "Kochi", "Jaipur",
+              "Indore", "Coimbatore", "Chandigarh"],
+    "us": ["Bay Area", "New York", "Seattle", "Los Angeles", "Washington DC",
+           "Boston", "Austin", "Chicago", "Denver", "Atlanta", "San Diego",
+           "Dallas", "Phoenix", "Portland"],
+    "uk": ["London", "Manchester", "Edinburgh", "Cambridge", "Bristol", "Leeds"],
+    "de": ["Berlin", "Munich", "Hamburg", "Frankfurt", "Stuttgart"],
+    "ca": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Calgary"],
+    "sg": ["Singapore"], "ae": ["Dubai"], "ie": ["Dublin"],
+    "nl": ["Amsterdam"], "fr": ["Paris"], "ch": ["Zurich", "Geneva"],
+    "au": ["Sydney", "Melbourne"], "jp": ["Tokyo", "Osaka"],
+    "br": ["Sao Paulo"], "pl": ["Warsaw", "Krakow"], "es": ["Madrid", "Barcelona"],
+}
+
+# "bengaluru" -> "india". Same table read the other way, for turning a detected city back
+# into the country it implies.
+CITY_TO_SCOPE = {c.lower(): scope
+                 for scope, cities in CITIES_BY_COUNTRY.items() for c in cities}
+
+
 def city_patterns(city: str) -> list[str]:
     """ILIKE patterns covering every spelling of one city card."""
     key = (city or "").strip().lower()
