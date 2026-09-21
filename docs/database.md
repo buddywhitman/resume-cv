@@ -1,0 +1,25 @@
+> Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
+
+# Database (Postgres)
+- **Every `user_preferences` column must be mirrored as an `ALTER TABLE … ADD COLUMN IF NOT EXISTS`, not just
+  declared in the `CREATE TABLE`** (ADR 013). `CREATE TABLE IF NOT EXISTS` is a no-op on an existing table, so
+  a column added only to the CREATE block never lands on any database that already exists — the
+  `telegram_*` columns were declared for months and existed nowhere, and the Telegram feature failed with
+  *column telegram_chat_id does not exist* the first time anything wrote to it. The `jobs` table has this right
+  via `db_schema.py`'s migrations block; `user_preferences` now mirrors all of its columns too.
+- `jobs` table shape lives in **`db_schema.py`** (`JOBS_TABLE_SQL`/`JOBS_TABLE_MIGRATIONS_SQL`/
+  `JOBS_INDEXES_SQL`/`JOBS_FULL_SCHEMA_SQL`), imported by both `scraper.py`'s `DB.__init__` and `dashboard.py`'s
+  `init_db_schema()` — these used to be two independently hand-copied `CREATE TABLE`/`ALTER TABLE` blocks that
+  had already drifted (different types/defaults for the same columns; whichever process started first against
+  a fresh DB silently won the actual shape). Edit `db_schema.py`, not either caller, when the `jobs` table
+  needs a new column. Columns: `id`, `fingerprint`, `target_id`, `company`, `title`, `url`, `location`,
+  `job_id`, `posted_at`, `scraped_at`, `reviewed`, `applied`, `notes`, `role_type`, `is_active`, `last_seen_at`,
+  `industry_domain`, `yoe_min`, `grad_year`, `tech_stack`, `education_req`, `clearance_req`, `employment_type`,
+  `certifications`. No `suitability_score` column (see above).
+- Also `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users`,
+  `feedback_ideas`.
+- Local dev: `postgresql://admin:admin@localhost/job_alerts`. Edge-node: Tailscale `100.109.10.43`
+  (= LAN `192.168.1.200`) running the `job-scraper-dashboard` container on `:8050`, publicly routed at
+  `https://jobs.guaqai.me`. Adjust `DATABASE_URL` per environment — don't hardcode one over the other. See
+  `docs/deployment/edge_node.md` for the full host layout.
+
