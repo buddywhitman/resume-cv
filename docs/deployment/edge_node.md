@@ -64,9 +64,19 @@ is an empty string. It'll look like it started fine (container healthy, site up)
 webhook verification quietly rejecting everything. Always confirm after a rebuild:
 
 ```bash
-docker exec job-scraper-dashboard python -c "import jwt, rapidfuzz"   # deps present
+docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py  # every pin present
 docker inspect job-scraper-dashboard --format '{{range .Config.Env}}{{println .}}{{end}}'  # real values, not blank
 ```
+
+`check_image_deps.py` compares the container's installed distributions against the
+`requirements.txt` the mount already exposes at `/app`, and both deploy paths now run it
+after the restart. It exists because **forgetting this rebuild fails silently.** Optional
+dependencies are imported lazily on purpose (so one feature's missing package can't
+crash-loop the app), so a stale image doesn't error on boot — it just leaves that one
+feature permanently answering with its failure message. `pypdf`/`defusedxml` shipped
+exactly this way and resume PDF and DOCX upload were dead in production from launch until
+`tests/test_resume_import_formats_e2e.py` was pointed at the live host. A green deploy and
+a responding `/` proved nothing.
 
 Once the container exists with the right env baked in, `deploy.ps1`'s hot-swap +
 `docker restart` keeps working fine for pure code changes — no need to repeat this

@@ -123,4 +123,16 @@ Write-Host "Restarting container on Edge Node..." -ForegroundColor Cyan
 # production back to the last built image.
 ssh "buddywhitman@$EdgeHost" "docker restart job-scraper-dashboard"
 
+# A restart re-imports the new code; it installs nothing. A new pin in requirements.txt
+# is therefore on disk and missing from the interpreter, and because those imports are
+# lazy on purpose the symptom is one dead feature, not a crash — resume PDF/DOCX upload
+# was broken in production from launch this way. Say so instead of printing "complete".
+Start-Sleep -Seconds 5
+Get-Content "scraper/deployment/check_image_deps.py" |
+    ssh "buddywhitman@$EdgeHost" "docker exec -i job-scraper-dashboard python -"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Code deployed, but the image is stale. Rebuild before calling this done." -ForegroundColor Red
+    exit 1
+}
+
 Write-Host "Deployment to Edge Node complete! Service is restarting." -ForegroundColor Green

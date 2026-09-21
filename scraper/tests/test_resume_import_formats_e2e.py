@@ -59,7 +59,13 @@ def post_import(payload):
     req = urllib.request.Request(
         BASE_URL + "/api/onboarding/import-resume",
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
+        # Cloudflare answers the default Python-urllib UA with a 403 "error code: 1010"
+        # before the request ever reaches us, so against TEST_BASE_URL every case failed
+        # identically and looked like a broken endpoint. Same block that bites Dodo
+        # (docs/observability.md). A browser UA is what the real caller sends anyway.
+        headers={"Content-Type": "application/json",
+                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                               "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"},
     )
     try:
         with urllib.request.urlopen(req, timeout=60) as r:

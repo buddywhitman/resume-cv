@@ -151,3 +151,8 @@ jobs:
           sleep 3
           curl -sf http://localhost:8050/ > /dev/null
           echo "Deployment verified: dashboard responding on :8050"
+          # A copy + restart installs nothing, so a new pin in requirements.txt is on disk
+          # and absent from the interpreter. Lazy imports mean that shows up as one dead
+          # feature rather than a crash, which is how resume PDF/DOCX upload stayed broken
+          # in production from launch. Go red here instead.
+          docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
