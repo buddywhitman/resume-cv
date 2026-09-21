@@ -178,9 +178,32 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    verbatim four times, which is why it could not be made responsive and wrapped onto a
    second line inside the header. */
 .logo-by{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;opacity:.6;font-weight:500;letter-spacing:0;margin-left:8px;white-space:nowrap}
-.nav .links{margin-left:auto;display:flex;align-items:center;gap:18px}
-.nav .nav-actions{display:flex;align-items:center;gap:14px;margin-left:18px}
-.nav .links a.n{font-weight:700;font-size:14.5px}
+/* flex:none and nowrap for the same reason .tabs has them: a shrinkable row does not
+   report that it ran out of room, it silently wraps each label onto two lines and grows
+   taller. Spanish and Polish did exactly that at full desktop width. Refusing to shrink
+   turns "does not fit" back into something measurable. */
+.nav .links{margin-left:auto;display:flex;align-items:center;gap:18px;flex:none}
+.nav .nav-actions{display:flex;align-items:center;gap:14px;margin-left:18px;flex:none}
+/* Collapsed is a measured state, not a breakpoint — fitLandingNav() adds the class when
+   the row does not fit. A width would have to be picked for one language and every other
+   language lives with it: measured at 1000px, the header was three rows tall in 15 of the
+   16 offered languages and one row in Chinese, and "4,962+ career pages" is a number that
+   grows. The markup ships collapsed so a phone never sees the expanded row flash first.
+   Same dropdown shape as .tabs in the app shell, so there is one mobile-menu behaviour
+   to learn and one to maintain. */
+.nav.collapsed{position:relative;flex-wrap:wrap}
+#view-landing .nav.collapsed .hamburger-btn{display:grid;margin-left:auto}
+.nav.collapsed .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
+            align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;
+            padding:12px 16px;z-index:60;box-shadow:var(--sh-lg);margin-left:0}
+.nav.collapsed .links.open{display:flex}
+/* Language and sign-in stay out of the menu — see the markup comment. Left to wrap on
+   their own terms: on a phone there is no room beside the logo so they take the second
+   row, but a tablet-width header that collapsed only because a long language ran the
+   links out of room still has room for them, and forcing width:100% there bought a
+   second row nothing was going to fill. */
+.nav.collapsed .nav-actions{margin-left:0}
+.nav .links a.n{font-weight:700;font-size:14.5px;white-space:nowrap}
 .nav .links a.n:hover{background:var(--lime);color:var(--ink);box-shadow:0 2px 0 var(--line)}
 /* nowrap, not wrap. Wrapping was the old escape hatch and it is what the
    report shows: the row silently became two rows inside a fixed-height
@@ -296,17 +319,9 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 
 /* ── Landing/Header Responsive (tablet & mobile) ──────── */
 @media (max-width:700px){
-  .nav{position:relative;flex-wrap:wrap;height:auto;padding:12px 16px;gap:10px 14px}
-  /* The section links become a dropdown rather than a second full-width row — same
-     shape as .tabs in the app shell, so there is one mobile-menu behaviour to learn
-     and one to maintain. `margin-left:auto` on the hamburger puts it at the right of
-     the logo row; .nav-actions then wraps below it and keeps sign-in on screen. */
-  #view-landing .hamburger-btn{display:grid;margin-left:auto;order:1}
-  .nav .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
-              align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;
-              padding:12px 16px;z-index:60;box-shadow:var(--sh-lg);margin-left:0}
-  .nav .links.open{display:flex}
-  .nav .nav-actions{order:2;width:100%;margin-left:0;justify-content:space-between}
+  /* The collapsing itself is measured, not tied to this breakpoint — see .nav.collapsed.
+     What is left here is the header's own sizing on a phone. */
+  .nav{height:auto;padding:12px 16px;gap:10px 14px}
   .hero{padding:56px 0 64px}
   section.q{padding:56px 0}
   .trio{grid-template-columns:1fr}
@@ -934,11 +949,14 @@ body.detail-open{overflow:hidden}
 <!-- VIEW 1: LANDING PAGE -->
 <div id="view-landing" style="display:block;">
   <header class="site-header">
-    <div class="wrap nav">
+    <!-- Ships collapsed and expands only if fitLandingNav() measures room for the row.
+         The other way round costs every phone a frame of the three-row header this
+         replaced; this way only a wide desktop briefly shows a hamburger. -->
+    <div class="wrap nav collapsed">
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
-      <!-- Below 700px the five section links used to take a full second row of their own,
-           making the sticky header three rows tall on a phone. Same treatment the app
-           shell already gives its tabs: collapse into a menu, keep the row to one line. -->
+      <!-- The five section links used to take a full second row of their own, making the
+           sticky header three rows tall. Same treatment the app shell already gives its
+           tabs: collapse into a menu, keep the row to one line. -->
       <button class="icon-btn hamburger-btn" id="landingHamburger" aria-label="Menu" aria-expanded="false" aria-controls="landingLinks">
         <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -3924,6 +3942,9 @@ function applyLang(){
   // language was current the one time that fetch resolved — re-labels it from the
   // cached number instead of re-fetching just to change one word.
   applyDailyCountText();
+  // The header's nav labels just changed width by up to a third. Whether the row still
+  // fits on one line is a different answer in every language, so re-ask it here.
+  try { fitLandingNav(); } catch (e) {}
   // Rebuild the parts that are generated rather than written in the markup.
   if ($("view-app") && $("view-app").style.display === "block") {
     try { renderFilters(); renderList(); } catch (e) {}
@@ -4113,6 +4134,42 @@ function positionLangPickApp(){
 // for years and every browser this app already targets (see the RTL/dir handling
 // elsewhere) has it.
 LANG_PICK_APP_WIDE.addEventListener("change", positionLangPickApp);
+
+// The landing header collapses when it stops fitting, which is not a width. Translated
+// nav labels are up to 30% wider than the English ones they replace, so a breakpoint
+// chosen against English is wrong in most languages: at 1000px the header measured three
+// rows tall in 15 of the 16 offered languages and one row in Chinese. Measuring asks the
+// question the breakpoint was standing in for, and keeps answering it when the copy
+// changes — "4,962+ career pages" gains a digit eventually.
+//
+// Uncollapse, measure, re-collapse: the nav is nowrap above 1100px and wraps below it, so
+// not fitting shows up as overflow in one case and as the links dropping onto a row below
+// the logo in the other. Both are checked. Row membership is a rect comparison, not
+// offsetTop — controls of different heights on the SAME row have different tops, and
+// reading it that way collapsed a header at 1600px that had room to spare. No layout
+// thrash worth worrying about: this runs on resize and language change, not per frame.
+function fitLandingNav(){
+  var nav = document.querySelector("#view-landing .nav"), links = $("landingLinks");
+  if (!nav || !links) return;
+  nav.classList.remove("collapsed");
+  // Every child, not just the links: at 1100px it is the language + sign-in pair that
+  // drops onto a second row while the links still sit beside the logo.
+  // The hamburger is display:none while expanded and reports an all-zero rect, which is
+  // above the logo's bottom, not below it — no special case needed for it here.
+  var row = nav.firstElementChild.getBoundingClientRect(), wrapped = false;
+  for (var i = 1; i < nav.children.length && !wrapped; i++) {
+    wrapped = nav.children[i].getBoundingClientRect().top >= row.bottom;
+  }
+  if (wrapped || nav.scrollWidth > nav.clientWidth + 1) {
+    nav.classList.add("collapsed");
+  } else {
+    // Expanded, the menu's open state is meaningless and its button is hidden — leaving
+    // aria-expanded="true" on a control nobody can reach is a lie to a screen reader.
+    links.classList.remove("open");
+    $("landingHamburger").setAttribute("aria-expanded", "false");
+  }
+}
+window.addEventListener("resize", fitLandingNav);
 
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
 // The age badge, said in the words the number actually supports. `mins` is time since
