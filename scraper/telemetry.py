@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 
 log = logging.getLogger("job_scraper.telemetry")
 
@@ -44,13 +45,47 @@ _SECRET_KEYS = {
 _initialised = False
 
 
+_ASYNCIO_ORPHAN_FUTURE_RE = re.compile(r"Future exception was never retrieved")
+
+
+def _is_asyncio_orphan_future(event) -> bool:
+    """The one asyncio ERROR this codebase produces that isn't ours.
+
+    A scrape target that times out is cancelled by `asyncio.wait_for` in scraper.py, and
+    Playwright's internal navigation future then completes with its own TimeoutError that
+    nobody retrieves — asyncio logs "Future exception was never retrieved" at ERROR. The
+    scrape outcome is already recorded (target_health + classify_health_status); a slow
+    careers page is that table's business, not an alert.
+
+    Matched on the event's own message/exception text, not a blanket `ignore_logger`
+    on the whole `asyncio` logger — that would have also swallowed a real bug logged
+    through asyncio (e.g. an unretrieved exception from a dashboard background task),
+    which is exactly the class of failure this telemetry exists to catch.
+    """
+    try:
+        if event.get("logger") != "asyncio":
+            return False
+        msg = (event.get("logentry") or {}).get("message", "") or event.get("message", "")
+        if _ASYNCIO_ORPHAN_FUTURE_RE.search(str(msg)):
+            return True
+        for exc in (event.get("exception", {}).get("values") or []):
+            if _ASYNCIO_ORPHAN_FUTURE_RE.search(str(exc.get("value", ""))):
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def _scrub(event, _hint):
-    """Strip credentials before an event leaves the process.
+    """Strip credentials before an event leaves the process, and drop the one asyncio
+    condition that isn't ours to begin with (see _is_asyncio_orphan_future).
 
     `resume_text` is in the list because it is the single most sensitive thing this
     product stores — a whole CV — and it is a request parameter on the profile endpoint,
     so it would otherwise ride along on any exception raised there.
     """
+    if _is_asyncio_orphan_future(event):
+        return None
     try:
         req = event.get("request") or {}
         headers = req.get("headers")
@@ -73,19 +108,6 @@ def _scrub(event, _hint):
         # through — returning None drops it, which is the safe direction.
         return None
     return event
-
-
-# Loggers whose ERROR records must not become Sentry issues.
-#
-# asyncio: a scrape target that times out is cancelled by the `asyncio.wait_for` in
-# scraper.py, and Playwright's own internal navigation future then completes with its
-# own TimeoutError that nobody retrieves — asyncio logs "Future exception was never
-# retrieved" at ERROR, and Sentry's logging integration turns each one into an issue.
-# The scrape outcome itself is already recorded (target_health + classify_health_status);
-# a slow careers page is that table's business, not an alert. This accounted for 144
-# events across four issues, every one of them tagged handled=yes / actionability=low,
-# which is how real scraper errors got lost. Suppressing the *report*, not the handling.
-_IGNORED_LOGGERS = ("asyncio",)
 
 
 def init_sentry(component: str) -> bool:
@@ -130,12 +152,6 @@ def init_sentry(component: str) -> bool:
             else:
                 raise
         sentry_sdk.set_tag("component", component)
-        for noisy in _IGNORED_LOGGERS:
-            try:
-                from sentry_sdk.integrations.logging import ignore_logger
-                ignore_logger(noisy)
-            except ImportError:
-                break
         _initialised = True
         log.info(f"Sentry initialised for {component} (env={ENVIRONMENT}, "
                  f"traces={TRACES_SAMPLE_RATE}, profiles={PROFILE_SESSION_SAMPLE_RATE})")
