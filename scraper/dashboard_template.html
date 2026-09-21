@@ -1,6 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
+<!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
+     @media (prefers-color-scheme: dark) fallback decides — before any paint, so there is
+     no flash of the wrong theme. Two bugs this replaces: the markup used to hardcode
+     data-theme="light" on <html>, which permanently defeated that fallback (every OS
+     dark-mode visitor got light mode, forever, until they found the toggle), and
+     toggleTheme() below never persisted its own change, so even a manual pick reverted
+     on the next reload. Inline and synchronous, first thing in <head>, is the standard
+     way to avoid the flash — anything async runs after first paint. -->
+<script>(function(){try{
+  var t = localStorage.getItem("guaq.theme");
+  if (!t) return;
+  document.documentElement.setAttribute("data-theme", t);
+  document.addEventListener("DOMContentLoaded", function(){
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute("content", t === "dark" ? "#14110F" : "#FFF9EC");
+  });
+}catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employed by Guaq AI</title>
@@ -7806,9 +7823,15 @@ $("q").addEventListener("keydown", function(e){
 $("shPay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 
 function toggleTheme(){
-  var cur = document.documentElement.getAttribute("data-theme");
-  var next = cur === "dark" ? "light" : "dark";
+  var attr = document.documentElement.getAttribute("data-theme");
+  // The attribute can be *absent* — no saved choice, following prefers-color-scheme —
+  // while the page is actually rendering dark. Reading only the attribute in that case
+  // would think it's starting from "light" and flip to a dark theme the reader is
+  // already looking at, so an unset attribute falls back to the media query.
+  var curDark = attr ? attr === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  var next = curDark ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("guaq.theme", next); } catch (e) {}
   var meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute("content", next === "dark" ? "#14110F" : "#FFF9EC");
 }

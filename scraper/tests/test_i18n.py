@@ -36,7 +36,14 @@ JS_TEST = os.path.join(HERE, "js", "i18n_detection.test.js")
 
 
 def _script_body() -> str:
-    return re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", TEMPLATE, re.S)[0]
+    """The main app script, not just the first inline one. A tiny early script (the
+    theme-flash-prevention snippet, run before <style> so a saved dark-mode choice
+    applies before first paint) now sits ahead of it in document order — picking "first"
+    silently started returning 8 lines instead of the whole app. Picking the longest is
+    robust to any future small script landing before or after it, without hardcoding a
+    position or a name."""
+    return max(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", TEMPLATE, re.S),
+               key=len)
 
 
 class TestTheDictionaryIsStatic(unittest.TestCase):
