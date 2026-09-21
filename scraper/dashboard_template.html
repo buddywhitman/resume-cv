@@ -1675,6 +1675,8 @@ function Cascade(mountId, opts){
   // is already a full path ("engineering/software"), unique across the whole tree, so
   // one step name per Cascade instance is enough — no per-level namespacing needed.
   this.popStep = opts.popStep || mountId;
+  // Whether the next render may scroll a newly-opened column into view. See render().
+  this._advance = true;
 }
 Cascade.prototype.nodesAt = function(level){
   if (level === 0) return this.roots;
@@ -1813,7 +1815,16 @@ Cascade.prototype.render = function(){
   // vertical one, and worse: it could shove the column you were looking at off-screen
   // entirely, which is what read as "cropped" on a normal desktop viewport once three
   // or four columns were open.
-  if (this.open.length && pathChanged) el.scrollLeft = el.scrollWidth;
+  //
+  // `_advance` narrows it further, for the case the first fix left behind: a *region* is
+  // navigation and nothing else, so opening one should carry you into it. Ticking a
+  // country is already a complete answer on its own — the status column only refines it
+  // — and someone picking two countries in the same region got thrown forward on the
+  // first tick and had to swipe back for the second. Measured at 390px: the tick moved
+  // the strip from 344 to 676, which is the ticked country entirely off-screen. The
+  // scroll-shadow on .cascade is the affordance that a further column exists.
+  if (this.open.length && pathChanged && this._advance) el.scrollLeft = el.scrollWidth;
+  this._advance = true;   // only click() ever withholds it, and only for one render
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
@@ -1830,6 +1841,8 @@ Cascade.prototype.click = function(level, key){
     if (at > -1) this.selected.splice(at, 1);
     else { this.selected.push(key); trackOnboardingClick(this.popStep, key); }
   }
+  // Carry them into the new column only if that is all this node does. See render().
+  this._advance = !!node.nav;
   // ...and open its children, whichever way the toggle went. Selecting a parent means
   // "all of this", and the natural next thing is to look inside and narrow it.
   if ((node.children || []).length) {
