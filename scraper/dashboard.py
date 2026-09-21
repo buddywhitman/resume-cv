@@ -277,11 +277,30 @@ class _LeakProofPool:
         return getattr(self._pool, name)
 
 
-try:
-    db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(2, 30, DB_DSN))
-except Exception as e:
-    log.error(f"Failed to initialize DB connection pool: {e}")
-    db_pool = None
+# Retried, because failing here is permanent: db_pool stays None for the life of the
+# process and every route guards on `if not db_pool`, so the site comes up serving
+# nothing from the database and never recovers without a restart nobody knows to do —
+# `GET /` still answers 200, which is exactly what the deploy smoke test checks.
+#
+# The way it actually happens is a race, not an outage: the host reboots, Postgres and
+# this container start together, and Postgres answers "the database system is starting
+# up" for a few seconds. Waiting that out costs a minute at worst; not waiting costs
+# the whole service until someone notices.
+db_pool = None
+for _attempt in range(12):
+    try:
+        db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(2, 30, DB_DSN))
+        break
+    except Exception as e:
+        if _attempt == 11:
+            # Still down after a minute — a real outage, not a start-up race. Carry on
+            # without it, as before: a dashboard that boots is easier to diagnose than
+            # a container in a crash loop.
+            log.error(f"Failed to initialize DB connection pool after 12 attempts: {e}")
+        else:
+            log.warning(f"DB pool not ready ({e}); retrying in 5s "
+                        f"[{_attempt + 1}/12]")
+            time.sleep(5)
 
 # Initialize DB Schema & High-Scale Indexes
 def init_db_schema():
