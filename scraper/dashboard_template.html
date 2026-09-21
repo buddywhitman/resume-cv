@@ -689,6 +689,28 @@ body.detail-open{overflow:hidden}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
 .pf{display:flex;justify-content:space-between;gap:12px;align-items:center;border:var(--bd);background:var(--surface);padding:13px;box-shadow:2px 2px 0 var(--line)}
+/* On the profile screen the cards sit flat. The offset shadow is how this design says
+   "you can press this", and on a dozen read-only cards it said it a dozen times and meant
+   it nowhere — worse, it made each card compete with the one button inside it. Here the
+   offset belongs to the buttons alone. */
+#s-profile .pf,#s-profile .premiumband{box-shadow:none}
+/* Every card action is the same control at the same size, so the right-hand edge reads as
+   one line down the grid instead of a ragged one. The Plan card's upgrade button was a
+   size larger than the Edit buttons beside it and nearly filled its own card; it keeps the
+   violet fill and the heavier border that mark it as the paid action, at the card's size.
+   Scoped to cards in the grid — the panels below (alerts, API, support) are .pf too, and
+   their primary actions are page-level buttons, not card actions. */
+#s-profile .grid2>.pf .btn{min-width:104px;padding:9px 14px;font-size:13.5px}
+/* The generated cards and the two hand-written ones (Plan, Setup) were setting the value
+   type two different ways — 15px inline from renderProfile, the 16.5px default here — so
+   the same card design came out in two sizes and the last row sat 7px taller than every
+   row above it. One rule, both kinds. Not applied to every .pf: the intel screen's cards
+   put a bare statistic in .v, and a statistic wants to be big. */
+#s-profile .grid2>.pf .v{font-size:15px;line-height:1.35}
+#s-profile .grid2>.pf .btn.premium{border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+/* Three buttons of three different widths on three lines is what "flex-wrap" gives you at
+   this width. One column, one width. */
+@media (max-width:560px){#accountPanel .btn{flex:1 1 100%}}
 .coinbox{border:var(--bd);background:var(--violet);color:var(--cream);box-shadow:var(--sh-lg);padding:32px;text-align:center}
 .coins{display:flex;justify-content:center;align-items:center;margin-bottom:16px}
 .coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--turq);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
@@ -5873,7 +5895,7 @@ function renderProfile(){
     // silently wiped categories, work auth, locations and graduation on every save.
     var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
     return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
-           '<div class="v" style="font-size:15px;line-height:1.35">' + esc(r[2]) + '</div></div>' +
+           '<div class="v">' + esc(r[2]) + '</div></div>' +
            edit + '</div>';
   }).join("");
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
