@@ -535,6 +535,22 @@ def init_db_schema():
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
 
+                -- Who voted for what. Without this, /api/feedback/vote was a bare
+                -- "upvotes = upvotes + 1" and /api/feedback returned a hardcoded v:0,
+                -- so the board counted clicks rather than people: your vote was
+                -- forgotten on reload, un-voting in the UI never reached the server,
+                -- and one person could run a feature to the top of the roadmap by
+                -- holding down a key. The primary key is what makes a vote idempotent.
+                -- The counts stay on feedback_ideas rather than being derived from
+                -- this table, because the seeded ideas carry numbers that predate it.
+                CREATE TABLE IF NOT EXISTS feedback_votes (
+                    idea_id INT NOT NULL REFERENCES feedback_ideas(id) ON DELETE CASCADE,
+                    clerk_id TEXT NOT NULL,
+                    direction SMALLINT NOT NULL,
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    PRIMARY KEY (idea_id, clerk_id)
+                );
+
                 -- One row per (step, option), incremented every time a real user picks that
                 -- option during onboarding. Backs "sort onboarding cards by popularity" —
                 -- the whole point is showing the options most people actually pick first, so
@@ -3066,16 +3082,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 4. Feedback Ideas API
         elif path == "/api/feedback":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             try:
                 ideas = []
                 if db_pool:
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
-                        cur.execute("SELECT id, title, description, tag, upvotes, downvotes FROM feedback_ideas ORDER BY (upvotes - downvotes) DESC;")
+                        # `v` used to be a hardcoded 0, so the arrow you had already
+                        # pressed came back unlit after a reload and pressing it again
+                        # added a second vote. It is the caller's own row or nothing.
+                        cur.execute(
+                            "SELECT i.id, i.title, i.description, i.tag, i.upvotes, "
+                            "i.downvotes, COALESCE(v.direction, 0) "
+                            "FROM feedback_ideas i "
+                            "LEFT JOIN feedback_votes v "
+                            "  ON v.idea_id = i.id AND v.clerk_id = %s "
+                            "ORDER BY (i.upvotes - i.downvotes) DESC;", (clerk_id,))
                         rows = cur.fetchall()
                         ideas = [{
                             "id": r[0], "t": r[1], "d": r[2] or "", "tag": r[3],
-                            "up": r[4], "down": r[5], "v": 0
+                            "up": r[4], "down": r[5], "v": r[6]
                         } for r in rows]
                     db_pool.putconn(conn)
                 self.send_json({"ideas": ideas})
@@ -5271,19 +5297,62 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 4. Feedback Vote API
         elif path == "/api/feedback/vote":
+            # One vote per person per idea. Pressing the arrow you already pressed
+            # takes it back; pressing the other one moves it. The request says which
+            # arrow was pressed, never what the count should become — the transition
+            # is worked out here from the row that is already stored, so a replayed
+            # or duplicated request lands on the same state instead of stacking.
             idea_id = body.get("id")
-            direction = body.get("direction", "up") # 'up' or 'down'
-
+            want = 1 if body.get("direction", "up") == "up" else -1
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             try:
+                up = down = 0
                 if db_pool:
                     conn = db_pool.getconn()
                     with conn.cursor() as cur:
-                        if direction == "up":
-                            cur.execute("UPDATE feedback_ideas SET upvotes = upvotes + 1 WHERE id = %s;", (idea_id,))
+                        # Lock the idea, not the vote: read-then-write only holds
+                        # together if the lock exists before the first vote does,
+                        # and a double-click would otherwise have both requests
+                        # read "no vote yet" and both add one to the count.
+                        # ponytail: serialises every voter on one idea; a feature
+                        # board sees a vote a minute, so split it per (idea, user)
+                        # with an advisory lock only if that ever stops being true.
+                        cur.execute("SELECT id FROM feedback_ideas WHERE id = %s "
+                                    "FOR UPDATE;", (idea_id,))
+                        if not cur.fetchone():
+                            conn.rollback()
+                            db_pool.putconn(conn)
+                            self.send_json({"error": "No such idea"}, 404)
+                            return
+                        cur.execute("SELECT direction FROM feedback_votes "
+                                    "WHERE idea_id = %s AND clerk_id = %s;",
+                                    (idea_id, clerk_id))
+                        row = cur.fetchone()
+                        had = row[0] if row else 0
+                        new = 0 if had == want else want
+                        if new == 0:
+                            cur.execute("DELETE FROM feedback_votes WHERE idea_id = %s "
+                                        "AND clerk_id = %s;", (idea_id, clerk_id))
                         else:
-                            cur.execute("UPDATE feedback_ideas SET downvotes = downvotes + 1 WHERE id = %s;", (idea_id,))
+                            cur.execute(
+                                "INSERT INTO feedback_votes (idea_id, clerk_id, direction) "
+                                "VALUES (%s, %s, %s) ON CONFLICT (idea_id, clerk_id) "
+                                "DO UPDATE SET direction = EXCLUDED.direction;",
+                                (idea_id, clerk_id, new))
+                        # Only this caller's own contribution moves, so the seeded
+                        # counts the board launched with are left alone.
+                        cur.execute(
+                            "UPDATE feedback_ideas SET upvotes = upvotes + %s, "
+                            "downvotes = downvotes + %s WHERE id = %s "
+                            "RETURNING upvotes, downvotes;",
+                            ((new == 1) - (had == 1), (new == -1) - (had == -1), idea_id))
+                        got = cur.fetchone()
+                        if got:
+                            up, down = got
                         conn.commit()
                     db_pool.putconn(conn)
+                    self.send_json({"success": True, "up": up, "down": down, "v": new})
+                    return
                 self.send_json({"success": True})
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)

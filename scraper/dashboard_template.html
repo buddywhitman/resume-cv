@@ -705,7 +705,13 @@ body.detail-open{overflow:hidden}
 .votes{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:52px}
 .vbtn{width:44px;height:30px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;font-size:12px;font-weight:800}
 .vbtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
-.vbtn.down[aria-pressed="true"]{background:var(--lime)}
+/* This rule used to restate the lime above it, so an upvote and a downvote looked
+   identical once cast: the only way to tell which way you had voted was to count the
+   score. --flame is the palette's one warm accent (see the CTA slide) and this is the
+   second place it earns: a vote against something is the one signal here that is not
+   agreement, and hue is how that reads at a glance. The glyph still differs for anyone
+   who cannot use the colour, and aria-pressed carries it to a screen reader. */
+.vbtn.down[aria-pressed="true"]{background:var(--flame)}
 .score{font-weight:700;font-size:15px}
 .tagline{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block}
 .premiumband{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;border:var(--bd);background:var(--surface);padding:22px;box-shadow:var(--sh-lg);margin-bottom:20px}
@@ -7073,7 +7079,10 @@ function fetchBackendJobs(opts){
 }
 
 function fetchFeedbackIdeas(){
-  fetch("/api/feedback")
+  // authFetch, and the id in the query: the board now returns which way *you* voted,
+  // and it cannot do that for a request that never says who is asking.
+  authFetch("/api/feedback?clerk_id=" +
+            encodeURIComponent(state.user ? state.user.id : "dev_admin"))
     .then(function(r){ return r.json(); })
     .then(function(data){
       if (data.ideas && data.ideas.length) {
@@ -7892,11 +7901,22 @@ document.addEventListener("click", function(e){
         it.v = dir;
       }
       renderFeedback();
-      fetch("/api/feedback/vote", {
+      // The block above is the optimistic half — the arrow lights up before the
+      // round trip. The server owns the real count now (one vote per person, worked
+      // out from the row it already has), so whatever it answers replaces the guess.
+      // Which arrow was pressed is all that is sent; a client that sent counts could
+      // set them to anything.
+      authFetch("/api/feedback/vote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: vid, direction: dir === 1 ? "up" : "down" })
-      }).catch(function(){});
+        body: JSON.stringify({ id: vid, direction: dir === 1 ? "up" : "down",
+                               clerk_id: state.user ? state.user.id : "dev_admin" })
+      }).then(function(r){ return r.json(); })
+        .then(function(d){
+          if (!d || typeof d.up !== "number") return;
+          it.up = d.up; it.down = d.down; it.v = d.v;
+          if (state.screen === "feedback") renderFeedback();
+        }).catch(function(){});
     }
     return;
   }
