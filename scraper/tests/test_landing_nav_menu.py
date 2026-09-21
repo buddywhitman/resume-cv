@@ -1,0 +1,79 @@
+"""The landing header is a menu now, and menus hide things.
+
+Below 700px the five section links used to take a full-width second row, so the sticky
+header was three rows tall on a phone — logo, links, then language + sign-in. They now
+collapse behind a hamburger, the same control the app shell already uses for its tabs.
+
+Collapsing a nav is a two-sided change and only one side is visible in review: the markup
+says what is inside the menu, and a media query somewhere else decides when the menu
+exists at all. Both sides broke once already while this was being written —
+
+  * `.hamburger-btn{display:grid}` in the 1100px block was unscoped, and the landing
+    header uses the same classes. Between 701 and 1100px it drew a hamburger next to
+    links that were still laid out beside the logo.
+  * the obvious tidy-up is to move the sign-in button into the collapsible <nav> along
+    with everything else, which buries the only sign-in entry point behind a menu on the
+    one device where it matters most.
+
+So: assertions over the template source, not over a rendered page. Layout still belongs to
+tests/test_mobile_layout_e2e.py, which needs a browser; these three don't.
+"""
+import os
+import re
+import unittest
+
+TPL = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
+                        "dashboard_template.html"), encoding="utf-8").read()
+
+
+def menus():
+    """(button id, id of the element it collapses) for every hamburger in the page."""
+    return re.findall(r'class="[^"]*hamburger-btn[^"]*"\s+id="(\w+)"[^>]*'
+                      r'aria-controls="(\w+)"', TPL)
+
+
+class TestEveryHamburgerActuallyOpensSomething(unittest.TestCase):
+    def test_there_are_two_of_them(self):
+        """One for the landing header, one for the app shell's tabs. A third means this
+        file is out of date, not that the test is wrong."""
+        self.assertEqual(["landingHamburger", "navHamburger"],
+                         sorted(b for b, _ in menus()))
+
+    def test_the_click_handler_toggles_the_element_named_in_aria_controls(self):
+        """aria-expanded on one element and the class toggle on another is how a menu
+        ends up announcing the opposite of what it is doing."""
+        for btn, target in menus():
+            m = re.search(r'case "%s":\s*var \w+ = \$\("(\w+)"\)\.classList\.toggle'
+                          r'\("open"\);\s*\w+\.setAttribute\("aria-expanded"' % btn, TPL)
+            self.assertIsNotNone(m, "%s has no toggle case in the click handler" % btn)
+            self.assertEqual(target, m.group(1),
+                             "%s says it controls #%s but toggles #%s"
+                             % (btn, target, m.group(1)))
+            self.assertIn('id="%s"' % target, TPL, "#%s does not exist" % target)
+
+
+class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
+    def test_the_collapsible_nav_holds_links_and_nothing_else(self):
+        menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
+        menu = menu[:menu.index("</nav>")]
+        self.assertNotIn("openClerkAuth", menu,
+                         "sign-in is inside the collapsible menu — on a phone that is "
+                         "the only way in, one tap further away than it was")
+        self.assertNotIn("<select", menu,
+                         "the language picker is inside the collapsible menu; someone "
+                         "who cannot read the page cannot find the control that fixes it")
+
+
+class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
+    def test_the_1100px_hamburger_rule_is_scoped(self):
+        """Unscoped, this fires on the landing header too — 400px before its own menu
+        styles do, so the button appears beside links that have not collapsed."""
+        for rule in re.findall(r"^\s*([^\s{]*)\s*\.hamburger-btn\{display:grid",
+                               TPL, re.M):
+            self.assertIn(rule, ("#view-app", "#view-landing"),
+                          "an unscoped .hamburger-btn display rule applies to both "
+                          "headers, which collapse at different widths")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
