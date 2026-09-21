@@ -1996,6 +1996,27 @@ var state = {
   user: null
 };
 
+// A referral link is "/?r=<code>" (see genLink/refLink below). Someone who arrived via
+// one has already supplied the code by the act of clicking it — asking them to find and
+// re-type it on the referral step is asking them to redo what the link just did. Read
+// synchronously, at parse time, so it's in state before onboarding ever renders (the
+// `load` handler below is async and runs later) and before Clerk/profile loading can
+// touch state.profile — server preferences never include referred_by_code (it's
+// COALESCE-protected server-side, set once and never re-selected), so this survives the
+// Object.assign that merges the loaded profile in.
+(function(){
+  var params = new URLSearchParams(location.search);
+  var code = params.get("r");
+  if (code) {
+    state.profile.referred_by_code = code;
+    // Only "r" is consumed here — e2e_bypass/signed_out/view are read later by the
+    // `load` handler and must still see them in location.search at that point.
+    params.delete("r");
+    var rest = params.toString();
+    history.replaceState({}, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  }
+})();
+
 var $ = function(id){ return document.getElementById(id); };
 
 /* ── Product analytics (PostHog) ─────────────────────────
@@ -5744,7 +5765,12 @@ function steps(){
   // work has no ambiguity to resolve, and a step that always appears is a step most
   // people answer without reading.
   if (abroadIsAmbiguous()) st.push({ k: "routes" });
-  st.push({ k: "employment" }, { k: "skills" }, { k: "referral" });
+  st.push({ k: "employment" }, { k: "skills" });
+  // Skipped once a code is already on the profile — from a referral link (?r=, captured
+  // at parse time above) or a previous save. There is nothing left to ask; showing an
+  // empty box for a code they already supplied just to have them re-type it is the
+  // referral flow's own friction, not the product's.
+  if (!p.referred_by_code) st.push({ k: "referral" });
   return st;
 }
 
