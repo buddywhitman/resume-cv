@@ -1183,7 +1183,11 @@ body.detail-open{overflow:hidden}
   <section class="wrap" id="enterprise" style="padding:64px 0;">
     <div class="card" style="padding:36px; border:2px solid var(--ink);">
       <div style="display:flex; gap:36px; flex-wrap:wrap; align-items:flex-start;">
-        <div style="flex:1.4; min-width:320px;">
+        <!-- min(320px,100%), not 320px: a flex item's min-width is a floor the item is not
+             allowed to shrink past, including past the width of the box holding it. This
+             card is a .wrap (24px) inside a .card (36px), so a 360px phone leaves 225px of
+             inner width and the floor pushed the whole page 13px wider than the screen. -->
+        <div style="flex:1.4; min-width:min(320px,100%);">
           <span class="k" style="letter-spacing:.08em;">FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY</span>
           <h2 class="dsp" style="font-size:34px; letter-spacing:-1px; margin:10px 0 14px;">
             Hiring intelligence, priced per seat
@@ -1214,7 +1218,7 @@ body.detail-open{overflow:hidden}
           </div>
         </div>
 
-        <div style="flex:1; min-width:280px;">
+        <div style="flex:1; min-width:min(280px,100%);">
           <div class="pf" style="display:block; padding:24px;">
             <span class="k">TALK TO US</span>
             <div class="sec-h" style="font-size:20px; margin:8px 0 14px;">Enterprise &amp; per-seat pricing</div>

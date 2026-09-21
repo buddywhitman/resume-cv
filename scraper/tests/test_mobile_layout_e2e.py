@@ -118,10 +118,47 @@ async def run():
                       f"nav is {m['navH']}px tall but the filters pane is still "
                       f"sticky at top:--top-h(64px) — it will overlap the header")
 
+                await ctx.close()
+
+                # The landing page is the other half of this document and this file
+                # never looked at it, because ?e2e_bypass=1 hides it — so "no
+                # horizontal overflow" was only ever asserted about the app shell.
+                # An enterprise column carrying min-width:320px inside a .wrap(24px)
+                # + .card(36px) padding stack had 225px to live in at 360px and took
+                # the whole page 13px into horizontal scroll, with this passing.
+                lctx = await browser.new_context(viewport={"width": width, "height": 800})
+                lpage = await lctx.new_page()
+                await lpage.goto(base + "/", wait_until="domcontentloaded")
+                await lpage.wait_for_timeout(2000)
+                lm = await lpage.evaluate("""() => {
+                  const de = document.documentElement, vw = de.clientWidth, over = [];
+                  document.querySelectorAll('#view-landing *').forEach(e => {
+                    // .band is the scrolling marquee: its rows sit off-screen on
+                    // purpose, inside a strip that clips them.
+                    if (e.closest('.band')) return;
+                    const b = e.getBoundingClientRect();
+                    if (b.width > 0 && b.right > vw + 1) {
+                      over.push((e.tagName + '.' + (e.className || e.id)).slice(0, 40));
+                    }
+                  });
+                  const hero = document.querySelector('#view-landing .hero');
+                  return {vw, scrollW: de.scrollWidth, over: [...new Set(over)].slice(0, 6),
+                          heroH: hero ? Math.round(hero.getBoundingClientRect().height) : 0};
+                }""")
+                check(lm["heroH"] > 0,
+                      "landing page did not render — every rect would be 0 and the "
+                      "overflow assertions below would pass on an empty page")
+                check(lm["scrollW"] <= lm["vw"] + 1,
+                      f"landing scrolls horizontally: scrollWidth={lm['scrollW']} "
+                      f"vs {lm['vw']}")
+                check(not lm["over"],
+                      f"landing elements overflow the viewport: {lm['over']}")
+                await lctx.close()
+
                 print(f"  [{'OK ' if not failures else '...'}] {width}px  "
                       f"scrollW={m['scrollW']} navH={m['navH']} "
-                      f"tabs={m['tabsDisplay']} filters={m['filtersPos']}")
-                await ctx.close()
+                      f"tabs={m['tabsDisplay']} filters={m['filtersPos']} "
+                      f"landingScrollW={lm['scrollW']}")
             await browser.close()
     finally:
         proc.terminate()
