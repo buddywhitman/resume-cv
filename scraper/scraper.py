@@ -1335,6 +1335,10 @@ class JobPosting:
     salary_max: Optional[float] = None
     salary_currency: str = ""
     salary_period: str = ""
+    # 'unpaid' | 'equity_only' | 'commission_only' when the posting SAYS the role pays
+    # no salary. Separate from the four above because a blank salary and a stated
+    # "this is unpaid" look identical on a feed and are opposite facts.
+    pay_kind: str = ""
     # Not persisted — only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
@@ -1509,6 +1513,10 @@ class JobPosting:
                 self.salary_max = comp["max"]
                 self.salary_currency = comp["currency"]
                 self.salary_period = comp["period"]
+            # Also a quote, not a deduction: only set when the posting states the role
+            # pays nothing. Never derived from salary_min being absent — two thirds of
+            # postings are simply silent, and silence is not "unpaid".
+            self.pay_kind = compensation.detect_pay_kind(self.description or "") or ""
         except Exception as e:
             log.debug(f"compensation parse failed for {self.title!r}: {e}")
 
@@ -1623,7 +1631,7 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
@@ -1666,7 +1674,8 @@ class DB:
                         salary_min = EXCLUDED.salary_min,
                         salary_max = EXCLUDED.salary_max,
                         salary_currency = EXCLUDED.salary_currency,
-                        salary_period = EXCLUDED.salary_period
+                        salary_period = EXCLUDED.salary_period,
+                        pay_kind = EXCLUDED.pay_kind
                 """
                 values = [
                     (
@@ -1722,6 +1731,7 @@ class DB:
                         # rather than being filled with a benchmark.
                         j.salary_min, j.salary_max,
                         j.salary_currency or None, j.salary_period or None,
+                        j.pay_kind or None,
                     ) for j in jobs
                 ]
                 

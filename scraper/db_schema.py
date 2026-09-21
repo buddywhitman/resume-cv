@@ -149,6 +149,12 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_min NUMERIC;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_max NUMERIC;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_currency TEXT;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_period TEXT;   -- year|month|week|day|hour
+-- The opposite fact to the four above, and the one the feed could not show: a posting
+-- that STATES the role pays no salary. NULL means the posting did not say so — which is
+-- also what a silent posting gets, because silence is not "unpaid" and the two must
+-- never collapse into one badge. Set only from employer wording (compensation.detect_pay_kind),
+-- never deduced from salary_min being absent. 'unpaid'|'equity_only'|'commission_only'.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS pay_kind TEXT;
 """
 
 JOBS_INDEXES_SQL = """

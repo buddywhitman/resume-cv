@@ -292,6 +292,99 @@ def parse_compensation(text: str) -> Optional[dict]:
     return best
 
 
+# ── "This role does not pay a salary" ────────────────────────────────────────
+#
+# The opposite question to the one above, and a more urgent one. A posting that
+# states no figure is the ordinary case (~74% of them) and the card simply stays
+# blank. A posting that states it pays *nothing* — an unpaid internship, a founding
+# role offered in equity, a "commission only" sales job — is a different thing
+# entirely, and it looks exactly the same on a feed: no salary shown. Someone
+# spends an hour on an application to find that out on the offer call.
+#
+# The bar is the same as everywhere else here: a wrong flag is worse than no flag,
+# because it accuses an employer of not paying. So every pattern below has to match
+# a statement *about this role's pay*, and the exclusions do most of the work —
+# "unpaid" appears far more often in a benefits section ("unpaid leave", "paid and
+# unpaid time off") than it ever does in a pay one, and "equity" appears in almost
+# every startup posting that also pays a salary.
+PAY_KINDS = ("unpaid", "equity_only", "commission_only")
+
+# Things containing the trigger word that say nothing about whether the role pays.
+# Checked against the window around the match, not the whole posting.
+_PAY_KIND_EXCLUDE = re.compile(
+    r"\b(?:un)?paid\s+(?:leave|time off|pto|holiday|vacation|sick|parental|"
+    r"maternity|paternity|bereavement|sabbatical|invoice|balance|premium)"
+    r"|\b(?:leave|time off|pto|holiday|vacation|sick|parental|maternity|"
+    r"paternity|bereavement|sabbatical)\b[^.]{0,20}\bunpaid"
+    r"|\baccounts payable\b|\bunpaid\s+(?:taxes|debt|claims|bills)\b"
+    # The single most common false positive: a posting that exists to say it is NOT one.
+    r"|\bnot\s+an?\s+unpaid\b|\bthis is not unpaid\b|\bno unpaid\b",
+    re.I)
+
+# Each pattern must assert something about what this role pays. "equity" alone is not
+# here on purpose — a salaried job that also grants stock is the normal startup offer,
+# and flagging it would make the badge meaningless within a week.
+_PAY_KIND_RES = (
+    ("unpaid", re.compile(
+        r"\bunpaid\s+(?:intern(?:ship)?s?|position|role|opportunity|placement|work)\b"
+        r"|\b(?:intern(?:ship)?|position|role)\s+is\s+unpaid\b"
+        r"|\bthis\s+(?:is|role is|position is)\s+an?\s+unpaid\b"
+        r"|\bno\s+(?:salary|stipend|compensation|monetary compensation|pay)\s+"
+        r"(?:is\s+)?(?:offered|provided|available|for this)\b"
+        r"|\bwithout\s+(?:any\s+)?(?:pay|salary|compensation|remuneration)\b"
+        r"|\bvolunteer\s+(?:position|role|basis|opportunity)\b"
+        r"|\bpro\s+bono\s+(?:position|role|basis)\b", re.I)),
+    ("equity_only", re.compile(
+        r"\bequity[\s-]?only\b"
+        r"|\bsweat\s+equity\b"
+        r"|\b(?:compensation|pay|paid|remunerated)\s+(?:is\s+)?(?:solely\s+|purely\s+)?"
+        r"in\s+(?:equity|shares|stock|esops?)\b"
+        r"|\b(?:equity|esops?|shares|stock)\s+in\s+lieu\s+of\s+(?:a\s+)?(?:salary|cash|pay)\b"
+        r"|\bno\s+(?:cash\s+)?salary\s+(?:until|till|before)\s+"
+        r"(?:we\s+)?(?:raise|funding|funded|revenue|profitab)"
+        r"|\bdeferred\s+(?:salary|compensation)\s+until\b", re.I)),
+    ("commission_only", re.compile(
+        r"\bcommission[\s-]?only\b"
+        r"|\b100%\s+commission\b"
+        r"|\bcommission\s+based\s+only\b"
+        r"|\bno\s+base\s+salary\b"
+        r"|\bpurely\s+commission\b", re.I)),
+)
+_PAY_KIND_WINDOW = 90
+
+
+def detect_pay_kind(text: str) -> Optional[str]:
+    """'unpaid' | 'equity_only' | 'commission_only' when the posting SAYS so, else None.
+
+    None is the answer for the overwhelming majority of postings and must stay cheap —
+    this runs on every ingested row, next to parse_compensation.
+
+    Only ever returns what the employer wrote. It is not deduced from an absent salary:
+    a posting that is silent about pay is silent, not unpaid, and the two must never be
+    shown as the same thing.
+    """
+    if not text:
+        return None
+    # No keyword prefilter, unlike parse_compensation above. One was written and taken
+    # out: keeping a word list in step with three alternations is how "No cash salary
+    # until we raise" got skipped for not containing the literal "no salary". Three
+    # regex passes cost ~260µs on a 2.5KB description — 1.3s across a 5,000-row run,
+    # against a scrape measured in minutes. A gate that silently drops a real match
+    # is not worth buying that back.
+    for kind, rx in _PAY_KIND_RES:
+        for m in rx.finditer(text):
+            a = max(0, m.start() - _PAY_KIND_WINDOW)
+            b = min(len(text), m.end() + _PAY_KIND_WINDOW)
+            if _PAY_KIND_EXCLUDE.search(text[a:b]):
+                continue
+            return kind
+    return None
+
+
+PAY_KIND_LABEL = {"unpaid": "Unpaid", "equity_only": "Equity only",
+                  "commission_only": "Commission only"}
+
+
 def format_compensation(comp: Optional[dict]) -> str:
     """Human-readable, for a card. Never invents a period or a currency."""
     if not comp:

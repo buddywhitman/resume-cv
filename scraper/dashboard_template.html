@@ -495,6 +495,11 @@ body.detail-open{overflow:hidden}
 .kvv{text-align:right;font-size:14px;font-weight:600}
 
 .fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
+/* The opposite chip to the one above, and it has to read as the opposite. A stated
+   salary is the card's good news and wears the lime; "this role pays nothing" is the
+   one adverse fact a posting can state about pay, so it wears --flame (ink on flame is
+   5.95:1). Never shown for a posting that is merely silent about pay. */
+.fact.paykind{background:var(--flame);color:var(--ink);border-color:var(--ink);font-weight:700}
 
 /* ── Focus, keyboard & motion ─────────────────────────
    There was no :focus rule anywhere in this file. Everything below is the baseline a
@@ -2043,6 +2048,7 @@ function blankFilters(routes, sort){
     kinds: [],              // internship / full time / part time / new grad
     mode: [],               // in office / remote / hybrid
     org: [],                // startup / mnc
+    pay: [],                // ["paid"] to drop roles the posting says are unpaid
     cats: [],               // limited to what the user picked at onboarding
     fresh: FRESHMAX,
     sort: sort || "match"
@@ -4444,6 +4450,8 @@ function visible(){
     if (wantEmp.length && wantEmp.indexOf(normEmp(j.employment)) === -1) return false;
     if (f.mode.length && f.mode.indexOf(modeKeyOf(j)) === -1) return false;
     if (f.org.length && f.org.indexOf(j.org_type) === -1) return false;
+    // Mirrors the SQL: only rows the posting *says* are unpaid go, never the silent ones.
+    if (f.pay.length && j.pay_kind) return false;
     // Substring, not equality: j.city is the raw scraped string ("Bengaluru, Karnataka,
     // India"), so `indexOf(j.city)` against a bare chip name matched 613 rows out of
     // 4,510 on the live index — and none of the 3,050 spelled "Bengaluru". The server
@@ -4469,6 +4477,10 @@ function visible(){
 // The card carries the coarse label; these recover the underlying values the filters and
 // the server both key on.
 var KIND_TO_ROLE = { "Internship": "internship", "New grad": "new_grad" };
+// Mirrors compensation.PAY_KIND_LABEL. Anything not in here renders nothing at all,
+// which is the right answer for the ~99% of rows where pay_kind is empty.
+var PAY_KIND_LABEL = { unpaid: "Unpaid", equity_only: "Equity only",
+                       commission_only: "Commission only" };
 var LEVEL_TO_ROLE = { "Junior": "junior", "Mid": "mid", "Senior": "senior",
                       "Lead / Exec": "lead_exec", "Founding": "founding_engineer",
                       "Internship": "internship", "New grad": "new_grad" };
@@ -4589,6 +4601,10 @@ function renderFilters(){
   html += group("mode", "How you work", f.mode.length,
     chips2("mode", (TAX.work_arrangements || [["on_site","In office"],["remote","Remote"],["hybrid","Hybrid"]]),
            f.mode));
+
+  html += group("pay", "Pay", f.pay.length,
+    chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
+    '<div class="hint">Removes roles the posting states are unpaid, equity-only or commission-only. Postings that simply do not mention pay stay — most of them never do.</div>');
 
   html += group("org", "Company", f.org.length,
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
@@ -4761,7 +4777,12 @@ function card(j){
     // guessed salary is the most damaging number this card could carry.
     '<div class="facts"><span class="fact">' + esc(j.field) + '</span>' +
       (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
-                          esc(fmtPay(j.salary)) + '</span>' : '') + '</div>' +
+                          esc(fmtPay(j.salary)) + '</span>' : '') +
+      // The fact an empty pay chip above cannot carry. A silent posting and one that says
+      // it pays nothing both show no figure, and only the second is a reason to skip the
+      // evening the application costs. Set only from the employer's own wording.
+      (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
+                          esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') + '</div>' +
     '<div class="verified-row"><div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
       '<button class="btn primary" data-apply="' + j.id + '">Apply<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
@@ -5097,8 +5118,12 @@ function detailFacts(j){
 
   // Stated pay leads: it is the fact people look for first, and unlike everything else
   // in this block it is quoted from the posting rather than classified out of it.
-  var pay = fmtPay(j.salary);
-  if (pay) rows.push(factRow("Pay (stated in posting)", pay, false));
+  // Both halves can be present at once — "commission only, OTE $120k" is a real posting —
+  // so they share one row rather than appearing as two rows under the same key.
+  var pay = fmtPay(j.salary), payKind = PAY_KIND_LABEL[j.pay_kind];
+  if (pay || payKind)
+    rows.push(factRow("Pay (stated in posting)",
+                      [payKind, pay].filter(Boolean).join(" · "), false));
 
   if (j.category_name) rows.push(factRow("Category", j.category_name, false));
   if (j.seniority)     rows.push(factRow("Level stated", j.seniority, false));
@@ -6964,6 +6989,7 @@ function filterQuery(){
   if (f.places.length)   p.push("location_scopes=" + encodeURIComponent(f.places.join(",")));
   if (f.mode.length)     p.push("work_modes=" + encodeURIComponent(f.mode.join(",")));
   if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
+  if (f.pay.length)      p.push("paid_only=1");
   // Two different columns wear the "Type of role" label: internship/new grad are rungs
   // on the seniority ladder (role_type), full/part time is the engagement shape
   // (employment_type). Sending part_time as a role_type matched junior+mid+senior — i.e.
@@ -6996,7 +7022,7 @@ var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" }
 // Every one of these is applied in SQL ahead of the row LIMIT, so a change to any of
 // them needs a refetch — narrowing the already-fetched page client-side is ADR 010's
 // starvation bug. `routes` is here because eligibility is decided entirely server-side.
-var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes"];
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay"];
 var _filterTimer = null;
 // Says what the filter panel is doing, in the panel. Without this the refetch is silent
 // and a chip click looks like it did nothing until the numbers happen to change, which is

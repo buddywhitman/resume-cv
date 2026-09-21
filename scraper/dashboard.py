@@ -1710,6 +1710,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       categories: list = None, org_types: list = None,
                       work_modes: list = None, employment_kinds: list = None,
                       exclude_aggregators: bool = False,
+                      exclude_unpaid: bool = False,
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
@@ -1915,6 +1916,14 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("is_aggregator IS NOT TRUE")
     _mark("direct-from-employer only")
 
+    if exclude_unpaid:
+        # IS NULL, not <> 'unpaid': the column is NULL on every row ingested before
+        # it existed and on every posting that simply never mentioned pay, and both
+        # of those have to stay. This removes only rows where the employer SAID the
+        # role pays nothing.
+        conditions.append("pay_kind IS NULL")
+    _mark("paid roles only")
+
     if employment_kinds:
         # Expanded through the alias map: tens of thousands of rows predate the current
         # ids and spell it "full-time". A filter that reaches only the new spelling
@@ -2004,7 +2013,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, requires_local_residence, hires_globally
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally
         FROM jobs
         {where_clause}
         ORDER BY scraped_at DESC
@@ -2031,7 +2040,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          work_arrangement, visa_supported, relocation_supported,
          category_path, seniority_label, leadership, org_type, is_campus, grad_years,
          visa_likelihood, visa_basis, inferred_signals,
-         salary_min, salary_max, salary_currency, salary_period,
+         salary_min, salary_max, salary_currency, salary_period, pay_kind,
          # Appended to the SELECT rather than inserted mid-list, and unpacked in the
          # same place: this is positional, so a column added in the middle of one and
          # the end of the other silently shifts every field after it.
@@ -2216,6 +2225,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                         "currency": salary_currency or "",
                         "period": salary_period or ""}
                        if salary_min is not None and salary_currency else None),
+            # The fact a blank "salary" above cannot carry: this posting SAYS the role
+            # pays nothing. Silence and "unpaid" both show no figure, and only one of
+            # them is a reason not to spend an evening on the application.
+            "pay_kind": pay_kind or "",
             "field": field,
             # The finer axis. `category` is the stored path; `category_name` is what the
             # card shows, resolved server-side so the browser never needs its own copy of
@@ -3369,6 +3382,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             exclude_aggregators = (
                 (query.get("direct_only", ["0"])[0] or "0").lower()
                 in ("1", "true", "yes"))
+            # "Paid roles only". Opt-in for the same reason: an unpaid role is a real
+            # role someone may well want — volunteer and non-profit work is a career
+            # for a lot of people — so it is badged by default and removed on request,
+            # never hidden on their behalf.
+            exclude_unpaid = (
+                (query.get("paid_only", ["0"])[0] or "0").lower()
+                in ("1", "true", "yes"))
             # Eligibility routes — "how could I take this job", OR-ed. See
             # eligibility_route_sql for the model and why this is a separate axis from
             # work_arrangement. `?auth=` is the retired three-state form, still honoured
@@ -3437,7 +3457,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -3452,6 +3472,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 work_modes=sel_work_modes,
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
                                 exclude_aggregators=exclude_aggregators,
+                                exclude_unpaid=exclude_unpaid,
                                 routes=sel_routes,
                             )
                             if cache_key:
