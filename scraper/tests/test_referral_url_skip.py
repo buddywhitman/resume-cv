@@ -18,11 +18,18 @@ TPL = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
                         "dashboard_template.html"), encoding="utf-8").read()
 
 
+def _capture_block():
+    """The whole ?r= IIFE. A fixed character window used to do this, and adding one
+    statement to the block pushed the last assertion out of it — the test failed on a
+    change it was never meant to be sensitive to."""
+    i = TPL.index('var params = new URLSearchParams(location.search)')
+    return TPL[i:TPL.index("})();", i)]
+
+
 class TestReferralCodeCapturedFromUrl(unittest.TestCase):
     def test_r_param_is_read_into_referred_by_code(self):
         self.assertIn('var params = new URLSearchParams(location.search)', TPL)
-        i = TPL.index('var params = new URLSearchParams(location.search)')
-        block = TPL[i:i + 400]
+        block = _capture_block()
         self.assertIn('params.get("r")', block)
         self.assertIn("state.profile.referred_by_code = code", block)
 
@@ -39,11 +46,29 @@ class TestReferralCodeCapturedFromUrl(unittest.TestCase):
     def test_only_the_r_param_is_removed_from_the_url(self):
         """Other query-string consumers (e2e_bypass, signed_out, view) run later, inside
         the load handler, and must still see their own params."""
-        i = TPL.index('var params = new URLSearchParams(location.search)')
-        block = TPL[i:i + 600]
+        block = _capture_block()
         self.assertIn('params.delete("r")', block)
         self.assertNotIn("location.pathname + location.hash)", block,
                          "must not replace the URL with the whole search string dropped")
+
+
+class TestReferredVisitorIsToldTheyWereInvited(unittest.TestCase):
+    """The link used to land on the ordinary hero: its only visible effect was the code
+    disappearing from the address bar. Nothing said a friend had invited them, and the
+    nearest thing to a signup was a header button labelled "Sign in"."""
+
+    def test_the_capture_unhides_the_invite_bar(self):
+        self.assertIn("inviteBar", _capture_block())
+
+    def test_the_bar_exists_and_is_hidden_by_default(self):
+        i = TPL.index('id="inviteBar"')
+        self.assertIn("hidden", TPL[i:i + 60])
+        self.assertIn(".invite[hidden]{display:none}", TPL)
+
+    def test_it_offers_sign_up_not_sign_in(self):
+        i = TPL.index('<div class="invite"')
+        bar = TPL[i:TPL.index("</div>", i)]
+        self.assertIn("openClerkAuth('sign-up')", bar)
 
 
 class TestReferralStepSkippedWhenCodeIsKnown(unittest.TestCase):

@@ -239,6 +239,15 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .hero-inner{text-align:center}
 .hero .sub{font-size:20px;line-height:1.62;margin:24px auto 0;max-width:58ch;text-wrap:pretty}
 .hero .acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px;justify-content:center}
+/* Only for someone who arrived on a referral link — unhidden by the ?r= capture in the
+   script below. A referral link used to land on the ordinary hero, so the friend was
+   never told they had been invited and the nearest thing to a signup was a header button
+   labelled "Sign in". Hidden for everyone else: an invite that isn't yours is noise. */
+.invite{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+  border:var(--bd);background:var(--lime);color:var(--ink);padding:13px 18px;
+  box-shadow:var(--sh);margin:0 auto 26px;max-width:max-content;text-align:left}
+.invite[hidden]{display:none}
+.invite .t{font-size:15px;line-height:1.4}
 .slot{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);margin-top:52px;text-align:left}
 .slot .bar{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:var(--bd);background:var(--lime);color:var(--ink)}
 .slot .bar b{width:11px;height:11px;border:2px solid var(--ink);display:block;border-radius:50%;background:var(--cream)}
@@ -716,7 +725,10 @@ body.detail-open{overflow:hidden}
 .coin{width:64px;height:64px;border:3px solid var(--ink);background:var(--turq);color:var(--ink);display:grid;place-items:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:25px;border-radius:50%;box-shadow:3px 3px 0 var(--ink);margin-left:-16px}
 .coin:first-child{margin-left:0}
 .coin.c2{background:var(--lime)}
-.coin.c3{background:var(--turq)}
+/* Three coins, three colours — the third repeated the first, so a stack of three read as
+   two. Matches the three step cards below it, except that those get violet where this one
+   takes flame: the stack sits on the violet panel and a violet coin on it is a hole. */
+.coin.c3{background:var(--flame)}
 .coinnum{font-size:54px;margin-top:2px}
 .coinlbl{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
 .rlink{border:var(--bd);background:var(--surface);color:var(--text);padding:13px;font-size:13.5px;word-break:break-all;margin-top:14px;box-shadow:var(--sh)}
@@ -1028,6 +1040,18 @@ body.detail-open{overflow:hidden}
 
   <section class="hero">
     <div class="wrap hero-inner">
+      <!-- The referred visitor's entry point. Sign-up, not sign-in: they do not have an
+           account yet, which is the entire premise of the link they clicked. The code
+           itself is deliberately not printed — it is the referrer's, it means nothing to
+           the person reading it, and it is server-validated at onboarding either way. -->
+      <div class="invite" id="inviteBar" hidden>
+        <!-- Two spans, not one bolded sentence: applyLang replaces textContent, so a <b>
+             nested inside a translated element is wiped on the first language switch. -->
+        <span class="t"><b data-i18n="invite_head">A friend invited you to Employed.</b> <span data-i18n="invite_sub">Make an account and your feed starts filling in.</span></span>
+        <!-- primary-outline, not primary: the band is already lime, and the lime button
+             the rest of the page uses for its main action disappears into it. -->
+        <button onclick="openClerkAuth('sign-up')" class="btn primary-outline" data-i18n="invite_cta">Create my account ↗</button>
+      </div>
       <span class="eyebrow"><span class="live-dailycount">40,000+</span> <span data-i18n="hero_eyebrow_suffix">new listings indexed every day</span></span>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">The</span> <span class="hl">Google</span> <span data-i18n="hero_h1_suffix">for finding jobs</span></h1>
       <p class="sub">
@@ -2147,6 +2171,11 @@ var state = {
   var code = params.get("r");
   if (code) {
     state.profile.referred_by_code = code;
+    // Say so on the page. Until this existed the link's only visible effect was that the
+    // code vanished from the address bar — nothing told the friend they had been invited,
+    // and nothing offered them the signup the invite exists to produce.
+    var bar = document.getElementById("inviteBar");
+    if (bar) bar.hidden = false;
     // Only "r" is consumed here — e2e_bypass/signed_out/view are read later by the
     // `load` handler and must still see them in location.search at that point.
     params.delete("r");
@@ -2441,6 +2470,9 @@ var I18N = {
     nav_get_paid: "Get paid",
     docs_link: "Docs",
     hero_eyebrow_suffix: "new listings indexed every day",
+    invite_head: "A friend invited you to Employed.",
+    invite_sub: "Make an account and your feed starts filling in.",
+    invite_cta: "Create my account",
     hero_h1_prefix: "The",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "for finding jobs",
@@ -2536,6 +2568,9 @@ var I18N = {
     nav_get_paid: "Être payé",
     docs_link: "Docs",
     hero_eyebrow_suffix: "nouvelles offres collectées chaque jour",
+    invite_head: "Vous avez reçu une invitation pour Employed.",
+    invite_sub: "Créez un compte et votre fil commence à se remplir.",
+    invite_cta: "Créer mon compte",
     hero_h1_prefix: "Le",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "de la recherche d'emploi",
@@ -2631,6 +2666,9 @@ var I18N = {
     nav_get_paid: "Geld verdienen",
     docs_link: "Docs",
     hero_eyebrow_suffix: "neue Stellenanzeigen täglich erfasst",
+    invite_head: "Du wurdest zu Employed eingeladen.",
+    invite_sub: "Erstelle ein Konto und dein Feed füllt sich.",
+    invite_cta: "Konto erstellen",
     hero_h1_prefix: "Das",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "für die Jobsuche",
@@ -2726,6 +2764,9 @@ var I18N = {
     nav_get_paid: "Cobra",
     docs_link: "Documentación",
     hero_eyebrow_suffix: "nuevas ofertas rastreadas cada día",
+    invite_head: "Te invitaron a Employed.",
+    invite_sub: "Crea una cuenta y tu feed empieza a llenarse.",
+    invite_cta: "Crear mi cuenta",
     hero_h1_prefix: "El",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "para encontrar empleo",
@@ -2821,6 +2862,9 @@ var I18N = {
     nav_get_paid: "Ganhe dinheiro",
     docs_link: "Documentação",
     hero_eyebrow_suffix: "novas vagas raspadas todos os dias",
+    invite_head: "Você recebeu um convite para o Employed.",
+    invite_sub: "Crie uma conta e seu feed começa a encher.",
+    invite_cta: "Criar minha conta",
     hero_h1_prefix: "O",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "para encontrar empregos",
@@ -2916,6 +2960,9 @@ var I18N = {
     nav_get_paid: "Guadagna",
     docs_link: "Documentazione",
     hero_eyebrow_suffix: "nuovi annunci raccolti ogni giorno",
+    invite_head: "Hai ricevuto un invito per Employed.",
+    invite_sub: "Crea un account e il tuo feed inizia a riempirsi.",
+    invite_cta: "Crea il mio account",
     hero_h1_prefix: "Il",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "per trovare lavoro",
@@ -3011,6 +3058,9 @@ var I18N = {
     nav_get_paid: "Verdien geld",
     docs_link: "Documentatie",
     hero_eyebrow_suffix: "nieuwe vacatures elke dag verzameld",
+    invite_head: "Je bent uitgenodigd voor Employed.",
+    invite_sub: "Maak een account en je feed loopt vol.",
+    invite_cta: "Account aanmaken",
     hero_h1_prefix: "De",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "om vacatures te vinden",
@@ -3106,6 +3156,9 @@ var I18N = {
     nav_get_paid: "報酬を得る",
     docs_link: "ドキュメント",
     hero_eyebrow_suffix: "毎日収集される新着求人",
+    invite_head: "Employed に招待されました。",
+    invite_sub: "アカウントを作ると、フィードが埋まり始めます。",
+    invite_cta: "アカウントを作成",
     hero_h1_prefix: "求人検索のための",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "",
@@ -3201,6 +3254,9 @@ var I18N = {
     nav_get_paid: "获得报酬",
     docs_link: "文档",
     hero_eyebrow_suffix: "每天抓取的新职位",
+    invite_head: "你收到了 Employed 的邀请。",
+    invite_sub: "创建账号，你的职位流就会开始填充。",
+    invite_cta: "创建我的账号",
     hero_h1_prefix: "",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "求职引擎",
@@ -3296,6 +3352,9 @@ var I18N = {
     nav_get_paid: "보상 받기",
     docs_link: "문서",
     hero_eyebrow_suffix: "매일 수집되는 신규 채용공고",
+    invite_head: "Employed에 초대받았습니다.",
+    invite_sub: "계정을 만들면 피드가 채워지기 시작합니다.",
+    invite_cta: "계정 만들기",
     hero_h1_prefix: "구직을 위한",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "",
@@ -3391,6 +3450,9 @@ var I18N = {
     nav_get_paid: "Получайте деньги",
     docs_link: "Документация",
     hero_eyebrow_suffix: "новых вакансий собирается каждый день",
+    invite_head: "Вас пригласили в Employed.",
+    invite_sub: "Создайте аккаунт — и лента начнёт наполняться.",
+    invite_cta: "Создать аккаунт",
     hero_h1_prefix: "",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "для поиска работы",
@@ -3486,6 +3548,9 @@ var I18N = {
     nav_get_paid: "احصل على أموال",
     docs_link: "الوثائق",
     hero_eyebrow_suffix: "إعلان وظيفي جديد يتم جمعه يوميًا",
+    invite_head: "لقد تلقيت دعوة إلى Employed.",
+    invite_sub: "أنشئ حسابًا وستبدأ قائمتك بالامتلاء.",
+    invite_cta: "إنشاء حسابي",
     hero_h1_prefix: "",
     hero_h1_highlight: "جوجل",
     hero_h1_suffix: "للعثور على وظائف",
@@ -3581,6 +3646,9 @@ var I18N = {
     nav_get_paid: "Dapat bayaran",
     docs_link: "Dokumentasi",
     hero_eyebrow_suffix: "lowongan baru dikumpulkan setiap hari",
+    invite_head: "Kamu mendapat undangan ke Employed.",
+    invite_sub: "Buat akun dan feed kamu mulai terisi.",
+    invite_cta: "Buat akun saya",
     hero_h1_prefix: "",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "untuk mencari kerja",
@@ -3676,6 +3744,9 @@ var I18N = {
     nav_get_paid: "Được trả tiền",
     docs_link: "Tài liệu",
     hero_eyebrow_suffix: "tin tuyển dụng mới được thu thập mỗi ngày",
+    invite_head: "Bạn nhận được lời mời đến Employed.",
+    invite_sub: "Tạo tài khoản và nguồn việc của bạn sẽ bắt đầu đầy lên.",
+    invite_cta: "Tạo tài khoản",
     hero_h1_prefix: "",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "để tìm việc làm",
@@ -3771,6 +3842,9 @@ var I18N = {
     nav_get_paid: "Para kazan",
     docs_link: "Dokümanlar",
     hero_eyebrow_suffix: "her gün toplanan yeni ilan",
+    invite_head: "Employed için bir davet aldın.",
+    invite_sub: "Bir hesap oluştur, akışın dolmaya başlasın.",
+    invite_cta: "Hesabımı oluştur",
     hero_h1_prefix: "",
     hero_h1_highlight: "Google",
     hero_h1_suffix: ", iş bulmak için",
@@ -3866,6 +3940,9 @@ var I18N = {
     nav_get_paid: "Zarabiaj",
     docs_link: "Dokumentacja",
     hero_eyebrow_suffix: "nowych ofert zbieranych każdego dnia",
+    invite_head: "Masz zaproszenie do Employed.",
+    invite_sub: "Załóż konto, a Twój kanał zacznie się zapełniać.",
+    invite_cta: "Załóż konto",
     hero_h1_prefix: "Ten",
     hero_h1_highlight: "Google",
     hero_h1_suffix: "w wyszukiwaniu pracy",
