@@ -88,7 +88,10 @@ class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
     def test_the_1100px_hamburger_rule_is_scoped(self):
         """Unscoped, this fires on the landing header too — 400px before its own menu
         styles do, so the button appears beside links that have not collapsed."""
-        rules = re.findall(r"^\s*([^\n{]*?)\.hamburger-btn\{display:grid", TPL, re.M)
+        # `\s*` after the brace, not just `{display:grid`: the landing rule is a
+        # multi-line block now, and a matcher that only sees one-liners silently stops
+        # checking the very rule it exists to check.
+        rules = re.findall(r"^\s*([^\n{]*?)\.hamburger-btn\{\s*display:grid", TPL, re.M)
         self.assertEqual(2, len(rules), "expected one show rule per header, got %r" % rules)
         for rule in rules:
             self.assertTrue("#view-app" in rule or "#view-landing" in rule,

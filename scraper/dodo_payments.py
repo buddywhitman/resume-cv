@@ -29,6 +29,23 @@ Configuration (all via environment, nothing committed):
     DODO_WEBHOOK_KEY        webhook signing secret
     DODO_PRODUCT_PRO        product id for the Pro plan
     DODO_PRODUCT_ULTIMATE   product id for the Ultimate plan
+    DODO_PRODUCT_PRO_ANNUAL, DODO_PRODUCT_ULTIMATE_ANNUAL,
+    DODO_PRODUCT_PRO_5Y,     DODO_PRODUCT_ULTIMATE_5Y
+                            optional longer commitments. A recurring interval is a
+                            property of the Dodo product, so each is its own product and
+                            there is no way to derive one from the monthly id. Unset, the
+                            interval simply never appears on the pricing page.
+
+UPI and UPI Autopay (India)
+---------------------------
+Dodo offers UPI, and UPI Autopay for recurring mandates, to customers whose billing
+country is India — but only once **INR is enabled as a billing currency on the Dodo
+account**. It is not something this module can turn on: no request we send selects a
+payment method, and deliberately so (see the `billing_currency` comment in
+create_checkout — naming a currency would let our IP guess override Dodo's billing-country
+resolution, which is the one part a VPN cannot touch). Until INR is enabled, an Indian
+customer is charged the correct localized ₹ amount presented in its USD equivalent, which
+is what the `note` in pricing_table() says out loud.
 
 Unconfigured, every function here degrades to "payments are not set up" rather than
 raising — a missing key must not take the feed down.
@@ -55,7 +72,39 @@ API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
 PRODUCT_IDS = {
     "pro": os.getenv("DODO_PRODUCT_PRO", ""),
     "ultimate": os.getenv("DODO_PRODUCT_ULTIMATE", ""),
+    # Longer commitments are separate Dodo products with their own recurring interval —
+    # there is no "multiply the monthly one by 12" in the API, and inventing an ID here
+    # would produce a checkout that 404s at the till. Empty until someone creates them in
+    # the Dodo dashboard and sets these vars; `available_intervals()` below is what keeps
+    # an unconfigured interval off the pricing page entirely rather than showing a price
+    # nobody can actually buy.
+    "pro_annual": os.getenv("DODO_PRODUCT_PRO_ANNUAL", ""),
+    "ultimate_annual": os.getenv("DODO_PRODUCT_ULTIMATE_ANNUAL", ""),
+    "pro_5y": os.getenv("DODO_PRODUCT_PRO_5Y", ""),
+    "ultimate_5y": os.getenv("DODO_PRODUCT_ULTIMATE_5Y", ""),
 }
+
+# Months billed up front, and what that buys. Discounts are applied to the band price
+# rather than stored as separate amounts, so a change to PRICE_BANDS cannot leave the
+# annual price quietly describing the old monthly one.
+INTERVALS = {
+    "monthly": {"months": 1, "discount": 0.00, "label": "Monthly"},
+    "annual": {"months": 12, "discount": 0.20, "label": "Annual"},
+    "5y": {"months": 60, "discount": 0.45, "label": "5 years"},
+}
+
+
+def product_id(tier: str, interval: str = "monthly") -> str:
+    return PRODUCT_IDS.get(tier if interval == "monthly" else f"{tier}_{interval}", "")
+
+
+def available_intervals() -> list:
+    """Intervals with a real product behind BOTH paid tiers, cheapest commitment first.
+
+    An interval offered for pro but not ultimate would render a pricing table with a hole
+    in it, so the gate is all-or-nothing per interval."""
+    return [k for k in ("monthly", "annual", "5y")
+            if all(product_id(t, k) for t in ("pro", "ultimate"))]
 
 # What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
 # list that no gate enforces — dashboard.tier_allows() is the enforcement side.
@@ -163,6 +212,24 @@ def pricing_table(band: str) -> dict:
              "display": f"{b['symbol']}{b['ultimate'] // minor}",
              "features": PLAN_FEATURES["ultimate"]},
         ],
+        # Only intervals that can actually be bought — see available_intervals(). The
+        # per-month figure is what the page compares on, because "$182/yr" against
+        # "$19/mo" is not a comparison anyone can do in their head.
+        "intervals": [
+            {
+                "key": k,
+                "label": INTERVALS[k]["label"],
+                "months": INTERVALS[k]["months"],
+                "discount_pct": int(INTERVALS[k]["discount"] * 100),
+                "prices": {
+                    t: {
+                        "total": round(b[t] * INTERVALS[k]["months"]
+                                       * (1 - INTERVALS[k]["discount"])) // minor,
+                        "per_month": round(b[t] * (1 - INTERVALS[k]["discount"])) // minor,
+                    } for t in ("pro", "ultimate")
+                },
+            } for k in available_intervals()
+        ],
         # Said out loud in the UI rather than hidden, because it is the honest answer to
         # "why does this say ₹199 when I'm on a VPN in Berlin".
         #
@@ -182,23 +249,33 @@ def pricing_table(band: str) -> dict:
 # CHECKOUT
 # ---------------------------------------------------------------------------
 def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
-                    return_url: str = "", cancel_url: str = "") -> dict:
+                    return_url: str = "", cancel_url: str = "",
+                    interval: str = "monthly") -> dict:
     """Create a hosted checkout session for one plan. Returns {"checkout_url": ...}.
 
-    The caller passes a *tier name*, never a product id or an amount. That is the whole
-    point: if the browser could name either, it could name a cheaper one.
+    The caller passes a *tier name* and an *interval name*, never a product id or an
+    amount. That is the whole point: if the browser could name either, it could name a
+    cheaper one. An interval with no product configured is refused here rather than
+    silently billed monthly — being charged for a different commitment than the one you
+    picked is the worst failure this file has.
     """
     tier = (tier or "").strip().lower()
+    interval = (interval or "monthly").strip().lower()
     if tier not in ("pro", "ultimate"):
         return {"error": "Unknown plan."}
+    if interval not in INTERVALS:
+        return {"error": "Unknown billing period."}
     if not is_configured():
         return {"error": "Payments are not configured on this deployment."}
+    pid = product_id(tier, interval)
+    if not pid:
+        return {"error": "That billing period is not available yet."}
 
     payload = {
-        "product_cart": [{"product_id": PRODUCT_IDS[tier], "quantity": 1}],
+        "product_cart": [{"product_id": pid, "quantity": 1}],
         # metadata is how the webhook knows which account paid. The email alone is not
         # enough — a Clerk account can change its primary address.
-        "metadata": {"clerk_id": clerk_id, "tier": tier},
+        "metadata": {"clerk_id": clerk_id, "tier": tier, "interval": interval},
         "return_url": return_url or "",
         "feature_flags": {"allow_discount_code": True},
     }

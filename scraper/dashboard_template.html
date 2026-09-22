@@ -197,7 +197,19 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    relocating sign-in itself; margin-left:auto still does the pushing, just from its new
    last position, so it lands flush against the row's right edge either way. */
 .nav.collapsed .nav-actions{order:1}
-#view-landing .nav.collapsed .hamburger-btn{display:grid;order:2;margin-left:10px}
+/* Sized off .btn rather than .icon-btn's 40px square, so it reads as the sign-in
+   button's twin instead of a smaller afterthought beside it: same vertical padding,
+   same border, same offset shadow, same font weight behind the glyph. The square comes
+   from padding + the icon, so it tracks .btn's height automatically if that changes.
+   margin-left is the only gap; the row's own `padding:0 24px` is what puts its right
+   edge exactly as far from the viewport edge as the logo's E is from the left. */
+#view-landing .nav.collapsed .hamburger-btn{
+  display:grid;place-items:center;order:2;margin-left:auto;
+  width:auto;height:auto;padding:14px;
+  border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+#view-landing .nav.collapsed .hamburger-btn:hover{
+  transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+#view-landing .hamburger-btn svg{width:21px;height:21px;stroke-width:2.4}
 /* Burger becomes an explicit X while open — a full-viewport panel with no visible
    "outside" to tap away from needs its own close affordance, and it is the same button
    either way. */
@@ -222,9 +234,19 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 /* Hidden until the panel opens — see markup: it lives inside #landingLinks so the two
    buttons scroll with the link list on a short viewport, but pin to the bottom of the
    panel via margin-top:auto whenever there is spare height. */
-.menu-cta{display:none}
-.nav.collapsed .links.open .menu-cta{display:flex;gap:12px;margin-top:auto;padding-top:26px;flex-wrap:wrap}
-.nav.collapsed .links.open .menu-cta .btn{flex:1 1 160px;justify-content:center}
+.menu-cta,.menu-lang{display:none}
+/* Bigger and heavier than a header button: these are the two things the panel exists to
+   offer, and at panel scale the default 15px read as a footnote under 30px nav links. */
+.nav.collapsed .links.open .menu-cta{display:flex;gap:12px;margin-top:auto;padding-top:22px;flex-wrap:wrap}
+.nav.collapsed .links.open .menu-cta .btn{flex:1 1 150px;justify-content:center;
+  font-size:19px;font-weight:800;padding:16px 18px}
+/* Full width, above the CTAs — see positionLandingLang(). Sits in the menu on mobile
+   because the header row has no space for it beside the logo and sign-in, which is
+   where it used to wrap onto a second row. */
+.nav.collapsed .links.open .menu-lang{display:block;margin-top:auto;padding-top:20px}
+.nav.collapsed .links.open .menu-lang + .menu-cta{margin-top:0}
+.menu-lang .lang-pick-wrap{display:flex;width:100%}
+.menu-lang .lang-pick{width:100%;max-width:none;height:52px;font-size:16px}
 /* Language and sign-in stay out of the menu — see the markup comment. Left to wrap on
    their own terms: on a phone there is no room beside the logo so they take the second
    row, but a tablet-width header that collapsed only because a long language ran the
@@ -239,6 +261,10 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    space instead (see the breakpoint below), so there is nothing to wrap. */
 .tabs{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;min-width:0}
 .tab{border:var(--bd);background:var(--surface);color:var(--text);padding:0 13px;height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;font-size:13.5px;box-shadow:2px 2px 0 var(--line);white-space:nowrap;flex:none}
+/* The wide-header gap between the profile control and the language picker beside it.
+   Lives here rather than inline so the collapsed menu can drop it — an inline style
+   wins on specificity and no media query can take it back. */
+.nav .tab#profileBtn{margin-left:8px}
 .tab[aria-current="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none}
 .tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;margin-left:6px}
 /* flex:1 with no cap: this is the last flexible item in the header row (everything else
@@ -359,8 +385,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
 /* Three columns, industry-standard footer shape: a heading and a stack of links per
    column, wrapping to a single column on narrow viewports rather than the old flat
-   row of uppercase links (which had nowhere to put a heading at all). */
-.f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;margin-top:40px;max-width:560px;margin-left:auto}
+   row of uppercase links (which had nowhere to put a heading at all).
+   Sits INSIDE .f-top as its second flex child, so the brand block and the columns share
+   one row. As a sibling below it, `.f-top` stretched to full width with only the logo in
+   it and the grid then started a fresh row 40px lower — the empty band on the left of
+   docs/footer.png, with the columns floating well under the tagline. */
+.f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;max-width:560px}
 .f-col{display:flex;flex-direction:column;gap:11px}
 .f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
 .f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
@@ -482,6 +512,31 @@ body.detail-open{overflow:hidden}
    for the same action in the same place is how a panel ends up with two states. */
 @media (max-width:900px){ .fpanel-head #filtersHide{display:none} }
 
+/* ── Landing pricing ─────────────────────────────────── */
+.price-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
+.price-tab{border:var(--bd);background:var(--surface);color:var(--text);padding:10px 16px;
+  box-shadow:2px 2px 0 var(--line);font-weight:700;font-size:14px}
+.price-tab.on{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.price-off{font-size:12px;font-weight:800;opacity:.75;margin-left:4px}
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.price-card{border:var(--bd);background:var(--surface);padding:24px;box-shadow:var(--sh)}
+/* The recommended plan, marked the way every other emphasis on this page is: the lime
+   fill and the ink border, not a bigger box that breaks the grid rhythm. */
+.price-card.feat{background:var(--lime-soft);border-color:var(--line)}
+.price-tier{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px}
+.price-amt{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;
+  line-height:1.1;margin:10px 0 2px}
+.price-per{font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:15px;font-weight:600;
+  opacity:.65;margin-left:3px}
+.price-billed{font-size:13px;color:var(--muted);margin-bottom:6px}
+.price-feats{list-style:none;margin:14px 0 20px;display:flex;flex-direction:column;gap:8px;
+  font-size:14.5px}
+.price-feats li{padding-left:18px;position:relative}
+.price-feats li::before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;
+  background:var(--lime);border:1.5px solid var(--ink)}
+.price-cta{width:100%}
+.price-note{font-size:13px;color:var(--muted);margin-top:18px;max-width:64ch}
+
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
 /* Both selectors must carry .btn.wide, for the same reason the width rule further down
@@ -547,8 +602,12 @@ body.detail-open{overflow:hidden}
   /* profileBtn's 8px desktop margin-left (spacing it from the language picker on a wide
      header row) doesn't belong in this stacked column — width:100% doesn't subtract a
      margin, so it pushed the row 8px past its siblings' left edge, reading as "the
-     profile card is misaligned to the right" against every other stacked item. */
+     profile card is misaligned to the right" against every other stacked item. The gap
+     is applied in the base rule below and simply not inherited here. */
   #tabs .tab#profileBtn{margin-left:0}
+  /* Refresh has its own control beside Filters on these viewports (.filters-bar), and
+     two buttons for one action in one menu is how a panel grows a second state. */
+  #tabs #refreshBtn{display:none}
   /* Language and dark mode move into the panel and anchor to its bottom, rather than
      sitting in .searchwrap outside the menu where a closed panel can't reach them — see
      positionMenuBottom() in the script below. */
@@ -1040,9 +1099,17 @@ body.detail-open{overflow:hidden}
    inside its open list — a real, but much smaller, limitation than the flag never
    rendering at all. */
 .lang-pick-wrap{position:relative;display:inline-flex;align-items:center}
+/* z-index is load-bearing, not decoration. The chip is painted BEFORE the <select> in
+   document order, so with both at auto the select wins any overlap. That was invisible
+   until `.lang-pick:hover` added a transform — a transform creates a stacking context,
+   which promoted the select above the chip and made the flag vanish on hover (and stay
+   vanished, because :focus keeps it after a click). Reported as "the chosen country flag
+   [goes] invisible when hovering over the dropdown until page reload". The chip also has
+   to take the same 1px nudge, or it detaches from the control it is drawn inside. */
 .lang-flag-chip{position:absolute;left:9px;top:50%;transform:translateY(-50%);
   width:17px;height:12px;border-radius:2px;overflow:hidden;pointer-events:none;
-  box-shadow:0 0 0 1px rgba(20,17,15,.35);display:flex}
+  box-shadow:0 0 0 1px rgba(20,17,15,.35);display:flex;z-index:2}
+.lang-pick-wrap:hover .lang-flag-chip{transform:translate(1px,-50%) translateY(1px)}
 .lang-flag-chip svg{width:100%;height:100%;display:block}
 .lang-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:80;
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
@@ -1115,12 +1182,16 @@ body.detail-open{overflow:hidden}
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <a href="#pricing" class="n" data-i18n="nav_pricing">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
              CSS) — two adjacent buttons anchored to the bottom of the panel, not a
-             sixth link in the scrolling list. -->
+             sixth link in the scrolling list. positionLandingLang() parks the language
+             control directly above them on mobile, so the menu holds everything the
+             header row cannot. -->
+        <div class="menu-lang" id="menuLang"></div>
         <div class="menu-cta">
-          <a href="#enterprise" class="btn" data-i18n="for_enterprise">Hiring Intelligence</a>
-          <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
+          <a href="#enterprise" class="btn" data-i18n="for_enterprise">Hiring intel</a>
+          <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
         </div>
       </nav>
       <!-- Outside the collapsible menu on purpose: language and sign-in are the two
@@ -1176,7 +1247,7 @@ body.detail-open{overflow:hidden}
         <span class="s" data-i18n="hero_sub1">Every single listed job, anywhere on the internet.</span> <span class="s" data-i18n="hero_sub2">Every company career page.</span> <span class="s" data-i18n="hero_sub3">Plus everything on the job boards too.</span>
       </p>
       <div class="acts">
-        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Go to the platform ↗</button>
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
         <a href="#what" class="btn cream big" data-i18n="cta_secondary">What we actually do</a>
       </div>
 
@@ -1247,7 +1318,7 @@ body.detail-open{overflow:hidden}
       </div>
 
       <div style="text-align:center;margin-top:44px">
-        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Go to the platform ↗</button>
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
       </div>
     </div>
   </section>
@@ -1341,11 +1412,31 @@ body.detail-open{overflow:hidden}
     </div>
   </section>
 
+  <!-- PRICING. Filled by renderLandingPricing() from /api/pricing, never from constants
+       here: the band is resolved server-side from the request IP (and a datacentre IP is
+       treated as the high band), so a price written into this markup would be the one
+       thing on the page that a VPN could change. The section stays hidden until that
+       call lands rather than flashing a placeholder number at someone about to pay. -->
+  <section class="q" id="pricing" hidden>
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="pricing_tag">The part everyone scrolls to</div>
+        <div class="ask" data-i18n="pricing_ask">What does it cost?</div>
+        <h2 class="dsp lh"><span class="s"><span data-i18n="pricing_h2_prefix">Less than</span> <span class="hl" data-i18n="pricing_h2_hl">one application fee</span><span data-i18n="pricing_h2_suffix">.</span></span></h2>
+      </div>
+      <!-- Only rendered when more than one interval is actually purchasable — see
+           dodo_payments.available_intervals(). A toggle with one option is furniture. -->
+      <div class="price-toggle" id="priceToggle" hidden></div>
+      <div class="price-grid" id="priceGrid"></div>
+      <p class="price-note" id="priceNote"></p>
+    </div>
+  </section>
+
   <section class="cta" id="signup">
     <div class="wrap">
       <h2 class="dsp lh"><span class="s"><span data-i18n="cta2_h2_prefix">We will find the</span> <span class="hl" data-i18n="filters_h2_hl">exact job</span> <span data-i18n="cta2_h2_suffix">made for you.</span></span></h2>
       <p><span class="s" data-i18n="cta2_copy">Every listing on the internet. Filtered to the few that actually fit you.</span></p>
-      <button onclick="openClerkAuth('sign-up')" class="btn big" style="margin-top:34px" data-i18n="cta_primary">Go to the platform ↗</button>
+      <button onclick="openClerkAuth('sign-up')" class="btn big" style="margin-top:34px" data-i18n="cta_primary">Get started ↗</button>
     </div>
   </section>
 
@@ -1423,7 +1514,6 @@ body.detail-open{overflow:hidden}
           <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
-      </div>
       <!-- Three columns, not two dead-end buttons: "Hiring Intelligence" and "Go to the
            platform" were the header's own CTAs repeated at the bottom of the page, so
            the footer had nothing in it a visitor couldn't already see above the fold.
@@ -1438,8 +1528,9 @@ body.detail-open{overflow:hidden}
           <a href="#what" data-i18n="nav_what">What we do</a>
           <a href="#boards" data-i18n="nav_boards">Job boards</a>
           <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
+          <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
           <a href="/docs" data-i18n="docs_link">Docs</a>
-          <a href="#enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
+          <a href="#enterprise" data-i18n="for_enterprise">Hiring intel</a>
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_company">Company</h4>
@@ -1458,6 +1549,7 @@ body.detail-open{overflow:hidden}
                icon — so this stays email + the parent site until real handles are
                supplied (see docs/sprint.txt follow-up). -->
         </div>
+      </div>
       </div>
       <div class="f-base">
         <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Universal 24/7 ATS Ingestion Engine</span></span>
@@ -1484,7 +1576,7 @@ body.detail-open{overflow:hidden}
     <div class="nav">
       <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
       <nav class="tabs">
-        <button class="tab" aria-current="true">Hiring Intelligence</button>
+        <button class="tab" aria-current="true">Hiring intel</button>
       </nav>
       <div style="flex:1"></div>
       <div id="clerk-org-switcher-b2b" style="margin-left:8px;"></div>
@@ -1494,7 +1586,7 @@ body.detail-open{overflow:hidden}
   <div class="screen on" id="intelScreen" style="padding:32px; max-width:1280px; margin:0 auto; height:100vh; overflow-y:auto;">
     <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
       <div style="flex:1; min-width:260px;">
-        <h1 style="font-size:30px; letter-spacing:-1px; margin-bottom:6px;">Hiring Intelligence</h1>
+        <h1 style="font-size:30px; letter-spacing:-1px; margin-bottom:6px;">Hiring intel</h1>
         <p class="sub" style="font-size:15px; margin:0;" id="intelSubtitle">Loading market structure…</p>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
@@ -1635,9 +1727,14 @@ body.detail-open{overflow:hidden}
              #tabs order on mobile/tablet and, via positionMenuBottom() below, in the
              wide-viewport header) per explicit request for closer UI cohesiveness
              between the two identity/preference controls. -->
+        <!-- The 8px gap from the language control is a WIDE-header concern and now lives
+             in CSS (.nav .tab#profileBtn) so the collapsed menu can drop it. As an inline
+             style it beat the media query outright — specificity, not cascade order —
+             and width:100% does not subtract a margin, so the row sat 8px right of every
+             other item in the stacked panel (docs/profile.png). -->
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
-                style="margin-left:8px;display:flex;align-items:center;gap:7px">
+                style="display:flex;align-items:center;gap:7px">
           <span id="avatarTile" class="co-tile" style="width:26px;height:26px;font-size:12px"></span>
           <span class="profile-word">Profile</span>
         </button>
@@ -2662,10 +2759,19 @@ var I18N = {
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
     sign_in: "Sign in", sign_out: "Sign out",
-    for_enterprise: "Hiring Intelligence",
+    for_enterprise: "Hiring intel",
     nav_what: "What we do",
     nav_boards: "Job boards",
     nav_get_paid: "Get paid",
+    nav_pricing: "Pricing",
+    pricing_tag: "The part everyone scrolls to",
+    pricing_ask: "What does it cost?",
+    pricing_h2_prefix: "Less than",
+    pricing_h2_hl: "one application fee",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mo",
+    pricing_billed: "billed {a}",
+    pricing_save: "save {a}%",
     docs_link: "Docs",
     hero_eyebrow_suffix: "new listings indexed every day",
     invite_head: "A friend invited you to Employed.",
@@ -2677,7 +2783,7 @@ var I18N = {
     hero_sub1: "Every single listed job, anywhere on the internet.",
     hero_sub2: "Every company career page.",
     hero_sub3: "Plus everything on the job boards too.",
-    cta_primary: "Go to the platform ↗",
+    cta_primary: "Get started ↗",
     cta_secondary: "What we actually do",
     hero_caption_prefix: "Indexing",
     hero_caption_mid: "open positions across",
@@ -2769,10 +2875,19 @@ var I18N = {
     posted_within: "Publié depuis", any_time: "N’importe quand",
     direct_only: "Directement auprès de l’employeur",
     sign_in: "Se connecter", sign_out: "Se déconnecter",
-    for_enterprise: "Intelligence de recrutement",
+    for_enterprise: "Intel recrutement",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
     nav_get_paid: "Être payé",
+    nav_pricing: "Tarifs",
+    pricing_tag: "La partie que tout le monde cherche",
+    pricing_ask: "Combien ça coûte ?",
+    pricing_h2_prefix: "Moins qu'",
+    pricing_h2_hl: "un frais de candidature",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mois",
+    pricing_billed: "facturé {a}",
+    pricing_save: "économisez {a}%",
     docs_link: "Docs",
     hero_eyebrow_suffix: "nouvelles offres collectées chaque jour",
     invite_head: "Vous avez reçu une invitation pour Employed.",
@@ -2784,7 +2899,7 @@ var I18N = {
     hero_sub1: "Chaque offre d'emploi publiée, partout sur internet.",
     hero_sub2: "Chaque page carrière d'entreprise.",
     hero_sub3: "Plus tout ce qui se trouve sur les sites d'emploi.",
-    cta_primary: "Accéder à la plateforme ↗",
+    cta_primary: "Commencer ↗",
     cta_secondary: "Ce que nous faisons vraiment",
     hero_caption_prefix: "Indexation de",
     hero_caption_mid: "postes ouverts sur",
@@ -2876,10 +2991,19 @@ var I18N = {
     posted_within: "Veröffentlicht innerhalb", any_time: "Jederzeit",
     direct_only: "Direkt vom Arbeitgeber",
     sign_in: "Anmelden", sign_out: "Abmelden",
-    for_enterprise: "Recruiting-Intelligence",
+    for_enterprise: "Hiring-Intel",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
     nav_get_paid: "Geld verdienen",
+    nav_pricing: "Preise",
+    pricing_tag: "Der Teil, zu dem alle scrollen",
+    pricing_ask: "Was kostet es?",
+    pricing_h2_prefix: "Weniger als",
+    pricing_h2_hl: "eine Bewerbungsgebühr",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/Mon.",
+    pricing_billed: "abgerechnet {a}",
+    pricing_save: "spare {a}%",
     docs_link: "Docs",
     hero_eyebrow_suffix: "neue Stellenanzeigen täglich erfasst",
     invite_head: "Du wurdest zu Employed eingeladen.",
@@ -2891,7 +3015,7 @@ var I18N = {
     hero_sub1: "Jede einzelne ausgeschriebene Stelle im gesamten Internet.",
     hero_sub2: "Jede Karriereseite eines Unternehmens.",
     hero_sub3: "Plus alles auf den Jobbörsen.",
-    cta_primary: "Zur Plattform ↗",
+    cta_primary: "Loslegen ↗",
     cta_secondary: "Was wir wirklich tun",
     hero_caption_prefix: "Wir indizieren",
     hero_caption_mid: "offene Stellen bei",
@@ -2983,10 +3107,19 @@ var I18N = {
     posted_within: "Publicado en los últimos", any_time: "Cualquier fecha",
     direct_only: "Directo del empleador",
     sign_in: "Iniciar sesión", sign_out: "Cerrar sesión",
-    for_enterprise: "Inteligencia de contratación",
+    for_enterprise: "Intel de talento",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
     nav_get_paid: "Cobra",
+    nav_pricing: "Precios",
+    pricing_tag: "La parte que todos buscan",
+    pricing_ask: "¿Cuánto cuesta?",
+    pricing_h2_prefix: "Menos que",
+    pricing_h2_hl: "una tarifa de solicitud",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mes",
+    pricing_billed: "facturado {a}",
+    pricing_save: "ahorra {a}%",
     docs_link: "Documentación",
     hero_eyebrow_suffix: "nuevas ofertas rastreadas cada día",
     invite_head: "Te invitaron a Employed.",
@@ -2998,7 +3131,7 @@ var I18N = {
     hero_sub1: "Cada oferta de empleo publicada, en cualquier parte de internet.",
     hero_sub2: "Cada página de carreras de cada empresa.",
     hero_sub3: "Además de todo lo que hay en los portales de empleo.",
-    cta_primary: "Ir a la plataforma ↗",
+    cta_primary: "Empezar ↗",
     cta_secondary: "Lo que realmente hacemos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "puestos abiertos en",
@@ -3090,10 +3223,19 @@ var I18N = {
     posted_within: "Publicado nos últimos", any_time: "Qualquer data",
     direct_only: "Direto do empregador",
     sign_in: "Entrar", sign_out: "Sair",
-    for_enterprise: "Inteligência de contratação",
+    for_enterprise: "Intel de talento",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
     nav_get_paid: "Ganhe dinheiro",
+    nav_pricing: "Preços",
+    pricing_tag: "A parte que todos procuram",
+    pricing_ask: "Quanto custa?",
+    pricing_h2_prefix: "Menos que",
+    pricing_h2_hl: "uma taxa de inscrição",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mês",
+    pricing_billed: "cobrado {a}",
+    pricing_save: "economize {a}%",
     docs_link: "Documentação",
     hero_eyebrow_suffix: "novas vagas raspadas todos os dias",
     invite_head: "Você recebeu um convite para o Employed.",
@@ -3105,7 +3247,7 @@ var I18N = {
     hero_sub1: "Cada vaga publicada, em qualquer lugar da internet.",
     hero_sub2: "Cada página de carreiras de empresa.",
     hero_sub3: "Além de tudo nos sites de vagas também.",
-    cta_primary: "Ir para a plataforma ↗",
+    cta_primary: "Começar ↗",
     cta_secondary: "O que realmente fazemos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "vagas abertas em",
@@ -3197,10 +3339,19 @@ var I18N = {
     posted_within: "Pubblicato negli ultimi", any_time: "Qualsiasi data",
     direct_only: "Direttamente dal datore di lavoro",
     sign_in: "Accedi", sign_out: "Esci",
-    for_enterprise: "Intelligence sulle assunzioni",
+    for_enterprise: "Intel assunzioni",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
     nav_get_paid: "Guadagna",
+    nav_pricing: "Prezzi",
+    pricing_tag: "La parte che tutti cercano",
+    pricing_ask: "Quanto costa?",
+    pricing_h2_prefix: "Meno di",
+    pricing_h2_hl: "una tassa di candidatura",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mese",
+    pricing_billed: "fatturato {a}",
+    pricing_save: "risparmia {a}%",
     docs_link: "Documentazione",
     hero_eyebrow_suffix: "nuovi annunci raccolti ogni giorno",
     invite_head: "Hai ricevuto un invito per Employed.",
@@ -3212,7 +3363,7 @@ var I18N = {
     hero_sub1: "Ogni singolo annuncio di lavoro pubblicato, ovunque su internet.",
     hero_sub2: "Ogni pagina carriere aziendale.",
     hero_sub3: "Più tutto quello che c'è sulle bacheche annunci.",
-    cta_primary: "Vai alla piattaforma ↗",
+    cta_primary: "Inizia ↗",
     cta_secondary: "Cosa facciamo davvero",
     hero_caption_prefix: "Indicizzazione di",
     hero_caption_mid: "posizioni aperte su",
@@ -3304,10 +3455,19 @@ var I18N = {
     posted_within: "Geplaatst binnen", any_time: "Elk moment",
     direct_only: "Rechtstreeks van de werkgever",
     sign_in: "Inloggen", sign_out: "Uitloggen",
-    for_enterprise: "Recruitment intelligence",
+    for_enterprise: "Hiring-intel",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
     nav_get_paid: "Verdien geld",
+    nav_pricing: "Prijzen",
+    pricing_tag: "Het deel waar iedereen naartoe scrolt",
+    pricing_ask: "Wat kost het?",
+    pricing_h2_prefix: "Minder dan",
+    pricing_h2_hl: "één sollicitatiekosten",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mnd",
+    pricing_billed: "gefactureerd {a}",
+    pricing_save: "bespaar {a}%",
     docs_link: "Documentatie",
     hero_eyebrow_suffix: "nieuwe vacatures elke dag verzameld",
     invite_head: "Je bent uitgenodigd voor Employed.",
@@ -3319,7 +3479,7 @@ var I18N = {
     hero_sub1: "Elke vacature die ergens op internet staat.",
     hero_sub2: "Elke bedrijfscarrièrepagina.",
     hero_sub3: "Plus alles op de vacaturesites.",
-    cta_primary: "Naar het platform ↗",
+    cta_primary: "Aan de slag ↗",
     cta_secondary: "Wat we echt doen",
     hero_caption_prefix: "We indexeren",
     hero_caption_mid: "openstaande vacatures bij",
@@ -3411,10 +3571,19 @@ var I18N = {
     posted_within: "掲載期間", any_time: "指定なし",
     direct_only: "企業の公式採用ページのみ",
     sign_in: "ログイン", sign_out: "ログアウト",
-    for_enterprise: "採用インテリジェンス",
+    for_enterprise: "採用インテル",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
     nav_get_paid: "報酬を得る",
+    nav_pricing: "料金",
+    pricing_tag: "みんなが気になるところ",
+    pricing_ask: "料金は？",
+    pricing_h2_prefix: "応募料1件分より",
+    pricing_h2_hl: "の値段",
+    pricing_h2_suffix: "。",
+    pricing_per_month: "/月",
+    pricing_billed: "請求 {a}",
+    pricing_save: "{a}%お得",
     docs_link: "ドキュメント",
     hero_eyebrow_suffix: "毎日収集される新着求人",
     invite_head: "Employed に招待されました。",
@@ -3426,7 +3595,7 @@ var I18N = {
     hero_sub1: "インターネット上のあらゆる求人。",
     hero_sub2: "すべての企業の採用ページ。",
     hero_sub3: "さらに求人サイトの掲載もすべて。",
-    cta_primary: "プラットフォームへ ↗",
+    cta_primary: "はじめる ↗",
     cta_secondary: "私たちが実際に行うこと",
     hero_caption_prefix: "インデックス済み：",
     hero_caption_mid: "件の求人（対象：",
@@ -3522,6 +3691,15 @@ var I18N = {
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
     nav_get_paid: "获得报酬",
+    nav_pricing: "定价",
+    pricing_tag: "大家最关心的部分",
+    pricing_ask: "多少钱？",
+    pricing_h2_prefix: "不到",
+    pricing_h2_hl: "一次申请费",
+    pricing_h2_suffix: "。",
+    pricing_per_month: "/月",
+    pricing_billed: "账单 {a}",
+    pricing_save: "省{a}%",
     docs_link: "文档",
     hero_eyebrow_suffix: "每天抓取的新职位",
     invite_head: "你收到了 Employed 的邀请。",
@@ -3533,7 +3711,7 @@ var I18N = {
     hero_sub1: "互联网上发布的每一个职位。",
     hero_sub2: "每一个公司的招聘页面。",
     hero_sub3: "还有所有招聘网站上的信息。",
-    cta_primary: "前往平台 ↗",
+    cta_primary: "开始使用 ↗",
     cta_secondary: "我们真正做的事情",
     hero_caption_prefix: "已索引",
     hero_caption_mid: "个空缺职位，覆盖",
@@ -3625,10 +3803,19 @@ var I18N = {
     posted_within: "게시 기간", any_time: "전체 기간",
     direct_only: "기업 공식 채용만",
     sign_in: "로그인", sign_out: "로그아웃",
-    for_enterprise: "채용 인텔리전스",
+    for_enterprise: "채용 인텔",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
     nav_get_paid: "보상 받기",
+    nav_pricing: "요금제",
+    pricing_tag: "모두가 궁금해하는 부분",
+    pricing_ask: "얼마인가요?",
+    pricing_h2_prefix: "지원서 한 건 수수료보다",
+    pricing_h2_hl: "저렴합니다",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/월",
+    pricing_billed: "청구 {a}",
+    pricing_save: "{a}% 절약",
     docs_link: "문서",
     hero_eyebrow_suffix: "매일 수집되는 신규 채용공고",
     invite_head: "Employed에 초대받았습니다.",
@@ -3640,7 +3827,7 @@ var I18N = {
     hero_sub1: "인터넷 어디에나 있는 모든 채용공고.",
     hero_sub2: "모든 기업의 채용 페이지.",
     hero_sub3: "구인 사이트의 모든 공고까지.",
-    cta_primary: "플랫폼으로 이동 ↗",
+    cta_primary: "시작하기 ↗",
     cta_secondary: "우리가 실제로 하는 일",
     hero_caption_prefix: "색인 중",
     hero_caption_mid: "개의 채용 공고 —",
@@ -3732,10 +3919,19 @@ var I18N = {
     posted_within: "Опубликовано за", any_time: "За всё время",
     direct_only: "Только напрямую от работодателя",
     sign_in: "Войти", sign_out: "Выйти",
-    for_enterprise: "Аналитика найма",
+    for_enterprise: "Хайринг-аналитика",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
     nav_get_paid: "Получайте деньги",
+    nav_pricing: "Цены",
+    pricing_tag: "То, что все ищут",
+    pricing_ask: "Сколько это стоит?",
+    pricing_h2_prefix: "Меньше, чем",
+    pricing_h2_hl: "один сбор за заявку",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/мес",
+    pricing_billed: "оплата {a}",
+    pricing_save: "экономия {a}%",
     docs_link: "Документация",
     hero_eyebrow_suffix: "новых вакансий собирается каждый день",
     invite_head: "Вас пригласили в Employed.",
@@ -3747,7 +3943,7 @@ var I18N = {
     hero_sub1: "Абсолютно каждая вакансия в интернете.",
     hero_sub2: "Каждая карьерная страница компании.",
     hero_sub3: "А также всё с job-сайтов.",
-    cta_primary: "Перейти на платформу ↗",
+    cta_primary: "Начать ↗",
     cta_secondary: "Что мы на самом деле делаем",
     hero_caption_prefix: "Индексируем",
     hero_caption_mid: "открытых вакансий на",
@@ -3839,10 +4035,19 @@ var I18N = {
     posted_within: "نُشرت خلال", any_time: "أي وقت",
     direct_only: "من صاحب العمل مباشرة",
     sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج",
-    for_enterprise: "معلومات التوظيف",
+    for_enterprise: "ذكاء التوظيف",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
     nav_get_paid: "احصل على أموال",
+    nav_pricing: "الأسعار",
+    pricing_tag: "الجزء الذي يبحث عنه الجميع",
+    pricing_ask: "كم التكلفة؟",
+    pricing_h2_prefix: "أقل من",
+    pricing_h2_hl: "رسوم طلب واحد",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/شهر",
+    pricing_billed: "تُحصّل {a}",
+    pricing_save: "وفّر {a}%",
     docs_link: "الوثائق",
     hero_eyebrow_suffix: "إعلان وظيفي جديد يتم جمعه يوميًا",
     invite_head: "لقد تلقيت دعوة إلى Employed.",
@@ -3854,7 +4059,7 @@ var I18N = {
     hero_sub1: "كل وظيفة معلنة، في أي مكان على الإنترنت.",
     hero_sub2: "كل صفحة وظائف لأي شركة.",
     hero_sub3: "بالإضافة إلى كل شيء على مواقع الوظائف أيضًا.",
-    cta_primary: "الانتقال إلى المنصة ↗",
+    cta_primary: "ابدأ ↗",
     cta_secondary: "ما الذي نقوم به فعليًا",
     hero_caption_prefix: "نقوم بفهرسة",
     hero_caption_mid: "وظيفة شاغرة عبر",
@@ -3946,10 +4151,19 @@ var I18N = {
     posted_within: "Diposting dalam", any_time: "Kapan saja",
     direct_only: "Langsung dari perusahaan",
     sign_in: "Masuk", sign_out: "Keluar",
-    for_enterprise: "Intelijen Perekrutan",
+    for_enterprise: "Intel rekrutmen",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
     nav_get_paid: "Dapat bayaran",
+    nav_pricing: "Harga",
+    pricing_tag: "Bagian yang dicari semua orang",
+    pricing_ask: "Berapa biayanya?",
+    pricing_h2_prefix: "Kurang dari",
+    pricing_h2_hl: "satu biaya lamaran",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/bln",
+    pricing_billed: "ditagih {a}",
+    pricing_save: "hemat {a}%",
     docs_link: "Dokumentasi",
     hero_eyebrow_suffix: "lowongan baru dikumpulkan setiap hari",
     invite_head: "Kamu mendapat undangan ke Employed.",
@@ -3961,7 +4175,7 @@ var I18N = {
     hero_sub1: "Setiap lowongan yang terdaftar, di mana pun di internet.",
     hero_sub2: "Setiap halaman karier perusahaan.",
     hero_sub3: "Plus semua yang ada di situs lowongan juga.",
-    cta_primary: "Buka platform ↗",
+    cta_primary: "Mulai ↗",
     cta_secondary: "Apa yang sebenarnya kami lakukan",
     hero_caption_prefix: "Mengindeks",
     hero_caption_mid: "posisi terbuka di",
@@ -4053,10 +4267,19 @@ var I18N = {
     posted_within: "Đăng trong vòng", any_time: "Bất kỳ lúc nào",
     direct_only: "Trực tiếp từ nhà tuyển dụng",
     sign_in: "Đăng nhập", sign_out: "Đăng xuất",
-    for_enterprise: "Thông tin tuyển dụng",
+    for_enterprise: "Intel tuyển dụng",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Được trả tiền",
+    nav_pricing: "Bảng giá",
+    pricing_tag: "Phần ai cũng tìm",
+    pricing_ask: "Giá bao nhiêu?",
+    pricing_h2_prefix: "Ít hơn",
+    pricing_h2_hl: "một phí ứng tuyển",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/tháng",
+    pricing_billed: "thanh toán {a}",
+    pricing_save: "tiết kiệm {a}%",
     docs_link: "Tài liệu",
     hero_eyebrow_suffix: "tin tuyển dụng mới được thu thập mỗi ngày",
     invite_head: "Bạn nhận được lời mời đến Employed.",
@@ -4068,7 +4291,7 @@ var I18N = {
     hero_sub1: "Mọi tin tuyển dụng, ở bất cứ đâu trên internet.",
     hero_sub2: "Mọi trang tuyển dụng của doanh nghiệp.",
     hero_sub3: "Cùng với tất cả trên các trang tuyển dụng.",
-    cta_primary: "Đến nền tảng ↗",
+    cta_primary: "Bắt đầu ↗",
     cta_secondary: "Chúng tôi thực sự làm gì",
     hero_caption_prefix: "Đang lập chỉ mục",
     hero_caption_mid: "vị trí đang tuyển tại",
@@ -4160,10 +4383,19 @@ var I18N = {
     posted_within: "Şu süre içinde yayınlandı", any_time: "Herhangi bir zaman",
     direct_only: "Doğrudan işverenden",
     sign_in: "Giriş yap", sign_out: "Çıkış yap",
-    for_enterprise: "İşe Alım İstihbaratı",
+    for_enterprise: "İşe alım İstihbaratı",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Para kazan",
+    nav_pricing: "Fiyatlar",
+    pricing_tag: "Herkesin aradığı kısım",
+    pricing_ask: "Ne kadar?",
+    pricing_h2_prefix: "Bir başvuru ücretinden",
+    pricing_h2_hl: "daha az",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/ay",
+    pricing_billed: "faturalandırma {a}",
+    pricing_save: "%{a} tasarruf",
     docs_link: "Dokümanlar",
     hero_eyebrow_suffix: "her gün toplanan yeni ilan",
     invite_head: "Employed için bir davet aldın.",
@@ -4175,7 +4407,7 @@ var I18N = {
     hero_sub1: "İnternette yayınlanan her tek iş ilanı.",
     hero_sub2: "Her şirketin kariyer sayfası.",
     hero_sub3: "Ayrıca iş ilanı sitelerindeki her şey de.",
-    cta_primary: "Platforma git ↗",
+    cta_primary: "Başla ↗",
     cta_secondary: "Gerçekte ne yapıyoruz",
     hero_caption_prefix: "Dizinleniyor:",
     hero_caption_mid: "açık pozisyon,",
@@ -4267,10 +4499,19 @@ var I18N = {
     posted_within: "Opublikowano w ciągu", any_time: "Dowolny czas",
     direct_only: "Bezpośrednio od pracodawcy",
     sign_in: "Zaloguj się", sign_out: "Wyloguj się",
-    for_enterprise: "Analityka rekrutacyjna",
+    for_enterprise: "Hiring intel",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Zarabiaj",
+    nav_pricing: "Cennik",
+    pricing_tag: "Część, której wszyscy szukają",
+    pricing_ask: "Ile to kosztuje?",
+    pricing_h2_prefix: "Mniej niż",
+    pricing_h2_hl: "jedna opłata rekrutacyjna",
+    pricing_h2_suffix: ".",
+    pricing_per_month: "/mies",
+    pricing_billed: "rozliczane {a}",
+    pricing_save: "oszczędź {a}%",
     docs_link: "Dokumentacja",
     hero_eyebrow_suffix: "nowych ofert zbieranych każdego dnia",
     invite_head: "Masz zaproszenie do Employed.",
@@ -4282,7 +4523,7 @@ var I18N = {
     hero_sub1: "Każde ogłoszenie o pracę, gdziekolwiek w internecie.",
     hero_sub2: "Każda strona kariery firmy.",
     hero_sub3: "Plus wszystko z portali z ofertami pracy.",
-    cta_primary: "Przejdź do platformy ↗",
+    cta_primary: "Zacznij ↗",
     cta_secondary: "Co naprawdę robimy",
     hero_caption_prefix: "Indeksujemy",
     hero_caption_mid: "otwartych stanowisk na",
@@ -4653,8 +4894,83 @@ function fitLandingNav(){
     links.classList.remove("open");
     $("landingHamburger").setAttribute("aria-expanded", "false");
   }
+  positionLandingLang(nav.classList.contains("collapsed"));
+}
+
+// The language control follows the nav into and out of the menu. Measured, not a
+// breakpoint, for the same reason the collapse itself is: fitLandingNav decides when the
+// row ran out of room, and this has to agree with whatever it decided. Moving the node
+// rather than rendering two of them keeps one <select>, so the flag chip, the change
+// handler and the current value cannot drift apart between a visible and a hidden copy.
+function positionLandingLang(collapsed){
+  var wrap = document.querySelector("#view-landing .lang-pick-wrap");
+  var menu = $("menuLang"), actions = document.querySelector("#view-landing .nav-actions");
+  if (!wrap || !menu || !actions) return;
+  if (collapsed) {
+    if (wrap.parentElement !== menu) menu.appendChild(wrap);
+  } else if (wrap.parentElement !== actions) {
+    // Back before the sign-in button, where it was.
+    actions.insertBefore(wrap, actions.firstElementChild);
+  }
 }
 window.addEventListener("resize", fitLandingNav);
+
+
+// The landing page's own pricing table. Reads the same /api/pricing payload the in-app
+// paywall does, so there is one band resolution and one set of numbers — a second copy
+// is how a marketing page ends up quoting a price checkout does not honour.
+//
+// Hidden until the data lands (see the `hidden` attribute in the markup). A placeholder
+// price shown to someone about to pay, then swapped, is worse than a beat of nothing.
+function renderLandingPricing(d){
+  var sec = $("pricing"), grid = $("priceGrid"), tog = $("priceToggle"), note = $("priceNote");
+  if (!sec || !grid || !d || !d.plans) return;
+  var intervals = d.intervals || [];
+  // available_intervals() returns only what is actually purchasable, so an empty list
+  // means payments are not configured at all — in which case there is nothing to sell
+  // and the section stays hidden rather than showing three buttons that 400.
+  if (!intervals.length) return;
+  var chosen = LANDING_INTERVAL;
+  if (!intervals.some(function(i){ return i.key === chosen; })) chosen = intervals[0].key;
+  LANDING_INTERVAL = chosen;
+
+  tog.hidden = intervals.length < 2;
+  tog.innerHTML = intervals.map(function(i){
+    return '<button class="price-tab' + (i.key === chosen ? ' on' : '') +
+      '" data-interval="' + esc(i.key) + '">' + esc(i.label) +
+      (i.discount_pct ? ' <span class="price-off">' +
+        esc(fmt(t("pricing_save"), { a: i.discount_pct })) + '</span>' : '') + '</button>';
+  }).join("");
+
+  var iv = intervals.filter(function(i){ return i.key === chosen; })[0];
+  grid.innerHTML = d.plans.map(function(p){
+    var paid = p.tier !== "free";
+    var per = paid && iv ? iv.prices[p.tier].per_month : 0;
+    var total = paid && iv ? iv.prices[p.tier].total : 0;
+    var price = paid ? esc(d.symbol) + per + '<span class="price-per">' +
+                       esc(t("pricing_per_month")) + '</span>'
+                     : esc(p.display);
+    // The billed-total line only earns its place when it differs from the monthly
+    // figure; on a monthly plan it would just restate the number above it.
+    var billed = (paid && iv && iv.months > 1)
+      ? '<div class="price-billed">' +
+        esc(fmt(t("pricing_billed"), { a: esc(d.symbol) + total })) + '</div>' : '';
+    return '<div class="price-card' + (p.tier === "pro" ? ' feat' : '') + '">' +
+      '<div class="price-tier">' + esc(tierName(p.tier)) + '</div>' +
+      '<div class="price-amt">' + price + '</div>' + billed +
+      '<ul class="price-feats">' + (p.features || []).map(function(f){
+        return '<li>' + esc(f) + '</li>'; }).join("") + '</ul>' +
+      (paid ? '<button class="btn primary price-cta" data-buy="' + esc(p.tier) +
+              '" data-interval="' + esc(chosen) + '" data-i18n="cta_primary">' +
+              esc(t("cta_primary")) + '</button>'
+            : '<button class="btn price-cta" onclick="openClerkAuth(&#39;sign-up&#39;)" ' +
+              'data-i18n="cta_primary">' + esc(t("cta_primary")) + '</button>') +
+      '</div>';
+  }).join("");
+  if (note) note.textContent = d.note || "";
+  sec.hidden = false;
+}
+var LANDING_INTERVAL = "monthly";
 
 function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
 // The age badge, said in the words the number actually supports. `mins` is time since
@@ -5428,15 +5744,17 @@ function renderPricing(){
     : "Checkout is not configured on this deployment yet.";
 }
 
-function startCheckout(tier){
+function startCheckout(tier, interval){
   if (!PRICING || !PRICING.configured) { toast("Checkout isn’t available yet."); return; }
-  track("checkout_started", { tier: tier, band: PRICING.band });
+  interval = interval || "monthly";
+  track("checkout_started", { tier: tier, band: PRICING.band, interval: interval });
   authFetch("/api/billing/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       clerk_id: state.user ? state.user.id : "dev_admin",
       tier: tier,
+      interval: interval,
       email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "",
       name: state.user ? (state.user.fullName || "") : ""
     })
@@ -5499,7 +5817,7 @@ function appCard(a){
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn primary sm" data-app-applied="' + a.job_id + '">Yes, I applied</button>' +
           '<button class="btn sm" data-app-notapplied="' + a.job_id + '">No, I didn\'t</button>' +
-          (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Career page ↗</a>' : '') +
+          (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' : '') +
           '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
         '</div>' +
       '</div>'
@@ -5509,8 +5827,8 @@ function appCard(a){
       '<label class="sr-only" for="appRemarks' + a.job_id + '">Remarks — interview questions, focus, strategies, comp offered</label>' +
       '<textarea id="appRemarks' + a.job_id + '" class="app-remarks" rows="2" placeholder="Interview questions, focus areas, comp offered, anything worth remembering…"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:8px">' +
-        '<button class="btn primary sm" data-app-update="' + a.job_id + '">Update status</button>' +
-        (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Career page ↗</a>' : '') +
+        '<button class="btn primary sm" data-app-update="' + a.job_id + '">Update</button>' +
+        (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' : '') +
         '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
       '</div>' +
     '</div>';
@@ -8359,7 +8677,14 @@ document.addEventListener("click", function(e){
   if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
   if (b.dataset.pay) { renderPricing(); $("shPay").classList.add("on");
                        track("paywall_shown", { total: RAW_JOBS.length }); return; }
-  if (b.dataset.buy) return startCheckout(b.dataset.buy);
+  if (b.dataset.buy) return startCheckout(b.dataset.buy, b.dataset.interval);
+  // Landing pricing interval switch. Re-renders from the payload already in hand; the
+  // prices are not refetched, so switching cannot change the band mid-session.
+  if (b.dataset.interval && !b.dataset.buy) {
+    LANDING_INTERVAL = b.dataset.interval;
+    renderLandingPricing(PRICING);
+    return;
+  }
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }
   if (b.dataset.status) { state.profile.status = b.dataset.status; renderOnboard(); return; }
   if (b.dataset.stage) {
@@ -8749,7 +9074,7 @@ window.addEventListener('load', async function(){
 
   // Server-derived price band. Never sent as a query param — see /api/pricing.
   fetch("/api/pricing").then(function(r){ return r.json(); }).then(function(d){
-    if (d && d.plans) { PRICING = d; renderPricing(); }
+    if (d && d.plans) { PRICING = d; renderPricing(); renderLandingPricing(d); }
     // The third language signal, from our own edge. Arrives after the first
     // maybeSuggestLang() may already have run, which is fine and intended: the other
     // two signals are available immediately and are the stronger ones, so this only
