@@ -159,21 +159,23 @@ class TestRecruitingIsNotTheCohortItRecruits(unittest.TestCase):
                 self.assertNotIn(level(title), ENTRY)
 
 
-class TestZeroYearsMeansEntryLevelButNotAGraduatingCohort(unittest.TestCase):
-    def test_a_bare_zero_is_junior_not_new_grad(self):
-        """`junior` still says "no experience needed"; it just stops claiming the posting
-        was written for a graduating class, which is what `new_grad` means to the feed."""
-        self.assertEqual(level("Software Engineer",
-                               "Requires 0 years of formal experience in Rust."), "junior")
+class TestZeroYearsStillMeansNewGradForRolesThatAreNotManagement(unittest.TestCase):
+    """An earlier draft of this fix ALSO made a bare "0 years" mean `junior` rather than
+    `new_grad`, on the reasoning that new_grad is a claim about who a posting is for.
+    That was an overreach and CI caught it: tests/test_ingest_enrichment's
+    TestNewGradDetection pins the opposite on purpose, because the platform's core
+    audience is graduating students and the worst failure mode is a role they are
+    eligible for never reaching them. "0-1 years experience" is aimed at them.
 
-    def test_text_that_names_the_cohort_still_earns_new_grad(self):
-        """The half of this fix that is easy to delete by accident: a posting whose TITLE
-        says nothing but whose description genuinely addresses graduates."""
-        for desc in ("We are hiring new graduates. 0 years of experience required.",
-                     "Entry-level position, 0 years experience.",
-                     "Campus hiring programme for the 2027 batch. 0 years required."):
-            with self.subTest(desc=desc[:30]):
-                self.assertEqual(level("Software Engineer", desc), "new_grad")
+    The manager problem did not need it. The title guard above is narrower and leaves
+    what this tier means alone — which is the whole reason these cases are pinned here
+    too, next to the guard that could quietly re-break them."""
+
+    def test_an_ordinary_role_asking_zero_years_is_still_new_grad(self):
+        self.assertEqual(level("Software Engineer",
+                               "Requires 0 years of formal experience in Rust."),
+                         "new_grad")
+        self.assertEqual(level("Software Engineer (0-1 years experience)", ""), "new_grad")
 
     def test_higher_year_counts_are_unchanged(self):
         for years, want in ((2, "junior"), (4, "mid"), (8, "senior")):

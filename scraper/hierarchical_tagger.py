@@ -561,19 +561,16 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
 
     yoe_says = None
     if yoe_min is not None:
-        # "new_grad" is a claim about WHO a posting is for — a graduating cohort, a campus
-        # programme — not merely about how many years it asks for. A bare "0 years" in a
-        # description does not support that claim, and on the live index it was making
-        # one: 105 active people-management roles and a pile of ordinary openings were
-        # typed new_grad purely because extract_yoe() returned 0. Zero years still means
-        # entry-level, so it lands on `junior`; only text that actually names the cohort
-        # (the same EXP_LEVELS pattern, read here against the description rather than the
-        # title alone) earns new_grad.
-        if yoe_min == 0 and EXP_LEVELS["new_grad"].search(text_all):
-            yoe_says = "new_grad"
-        else:
-            yoe_says = ("junior" if yoe_min <= 2 else
-                        "mid" if yoe_min <= 5 else "senior")
+        # Zero stated years means new_grad, deliberately — see
+        # tests/test_ingest_enrichment.TestNewGradDetection. The platform's core audience
+        # is graduating students and the worst failure mode is a role they are eligible
+        # for not reaching them, so "0-1 years experience" is read as aimed at them. The
+        # roles this used to swallow (a manager whose description happens to contain a
+        # zero) are excluded by the title guard below instead, which is narrower and does
+        # not touch what this tier means.
+        yoe_says = ("new_grad" if yoe_min == 0 else
+                    "junior" if yoe_min <= 2 else
+                    "mid" if yoe_min <= 5 else "senior")
 
     # An explicit level in the *title* is stronger evidence than a years-of-experience
     # phrase, which is usually lifted from a description and often describes a nice-to-have
