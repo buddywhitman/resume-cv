@@ -1340,9 +1340,9 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://amazon.com/careers",
-    "scrape_url": "https://amazon.com/careers",
-    "scrape_method": "playwright_html"
+    "careers_url": "https://www.amazon.jobs/en/search",
+    "scrape_url": "https://www.amazon.jobs/en/search.json",
+    "scrape_method": "amazon_api"
   },
   {
     "id": "ambuja-cements",
@@ -16625,9 +16625,9 @@
       "software"
     ],
     "ats": "eightfold",
-    "careers_url": "https://apply.careers.microsoft.com/careers",
-    "scrape_url": "https://apply.careers.microsoft.com/careers",
-    "scrape_method": "eightfold_api",
+    "careers_url": "https://jobs.careers.microsoft.com/global/en/search",
+    "scrape_url": "https://apply.careers.microsoft.com/api/pcsx/search",
+    "scrape_method": "microsoft_api",
     "eightfold_domain": "microsoft.com",
     "repaired_from": "playwright_html"
   },

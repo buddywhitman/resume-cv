@@ -2135,6 +2135,115 @@ class AshbyScraper:
         return jobs
 
 
+class AmazonScraper:
+    """
+    Amazon's own careers search, which is a plain JSON endpoint and always was.
+    GET https://www.amazon.jobs/en/search.json?result_limit=100&offset=N&sort=recent
+    Returns: { hits: N, jobs: [ { title, job_path, location, posted_date, id_icims,
+                                  description, basic_qualifications, ... } ] }
+
+    The target used to be scrape_method `playwright_html` against
+    `https://amazon.com/careers` — a marketing redirect with no postings on it, driven by
+    a headless browser that then timed out. It reported "degraded", not "wrong", because
+    from the pipeline's point of view a page that loads and yields nothing is a quiet
+    board. ADR 015's fabricated-entry problem in its exact shape: the URL was plausible
+    and never fetched. Measured 2026-09-22: this endpoint reports 10,000 hits against the
+    39 active rows the old config had produced.
+
+    `hits` saturates at 10,000 on Amazon's side, so it bounds the walk but must not be
+    read as the true total.
+
+    MAX_PAGES exists because the whole board does not fit in TARGET_TIMEOUT_SECONDS (300s)
+    and a target that times out contributes NOTHING — that is exactly how `meta` and
+    `nvidia` came to sit at 0 rows with six consecutive failures each. Measured
+    2026-09-22: the fetch is only ~4.7s per 100-row page, but a full pass was still going
+    at offset 1,700 after 280s, because the real cost is per-job enrichment (~0.16s each,
+    so ~16s per page of 100). 12 pages is ~200s, which leaves headroom.
+
+    `sort=recent` is what makes that bound honest: it reads the newest 1,200 rather than
+    an arbitrary 1,200, runs are every 8 hours, and the upsert accumulates across runs.
+    The trade-off is deliberate and worth writing down — roles already sitting deep in the
+    board are not backfilled by this, so the number here buys freshness, not completeness.
+    A smaller pass that lands beats a complete one that is thrown away.
+    """
+    BASE = "https://www.amazon.jobs/en/search.json"
+    PAGE = 100
+    MAX_PAGES = 12
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        offset, hits = 0, None
+        while True:
+            params = {"result_limit": self.PAGE, "offset": offset, "sort": "recent"}
+            try:
+                r = await self.client.get(self.BASE, params=params, timeout=REQUEST_TIMEOUT)
+                r.raise_for_status()
+                data = r.json()
+            except Exception as e:
+                if not jobs:
+                    log.warning(f"[amazon] fetch error at offset {offset}: {e}")
+                    return None
+                # Pages already read are real roles; a later page failing stops the walk
+                # short rather than throwing the board away. Same rule as Workable.
+                log.warning(f"[amazon] offset {offset} failed ({e}), keeping "
+                            f"{len(jobs)} roles already read")
+                break
+
+            page = data.get("jobs") or []
+            if hits is None:
+                hits = data.get("hits")
+            if not page:
+                break
+
+            for j in page:
+                title = (j.get("title") or "").strip()
+                # normalized_location ("Chennai, Tamil Nadu, IND") over location
+                # ("IN, TN, Chennai"), which is a code salad the location classifier
+                # cannot read.
+                location = (j.get("normalized_location") or j.get("location") or "").strip()
+                # description_short is a teaser; the qualifications carry the YOE and
+                # skill text the tagger actually needs.
+                description = " ".join(filter(None, (
+                    j.get("description") or "",
+                    j.get("basic_qualifications") or "",
+                    j.get("preferred_qualifications") or "")))
+                if not is_eligible(title, location, description):
+                    continue
+                path = j.get("job_path") or ""
+                if not path:
+                    continue
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url="https://www.amazon.jobs" + path,
+                    location=location,
+                    posted_at=j.get("posted_date", ""),
+                    job_id=str(j.get("id_icims") or j.get("id") or ""),
+                    description=description,
+                )
+                posting.compute_fingerprint()
+                jobs.append(posting)
+
+            offset += self.PAGE
+            if len(page) < self.PAGE:
+                break
+            if isinstance(hits, int) and offset >= hits:
+                break
+            # A cursor that never ends reads as a working crawl. 10,000 is Amazon's own
+            # ceiling on `hits`, so this is the walk's real bound, not a guess.
+            if offset >= 10000:
+                break
+            if offset >= self.MAX_PAGES * self.PAGE:
+                log.info(f"[amazon] stopping at {offset} of {hits} (newest first) — "
+                         f"see MAX_PAGES")
+                break
+        return jobs
+
+
 class WorkdayScraper:
     """
     Workday's hidden internal API. POSTs to /wday/cxs/.../jobs
@@ -6217,6 +6326,7 @@ async def scrape_target(
     infosys_scraper: Optional["InfosysScraper"] = None,
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
     hiringthing_scraper: Optional["HiringThingScraper"] = None,
+    amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -6271,6 +6381,7 @@ async def scrape_target(
         "infosys_api": infosys_scraper,
         "jazzhr_api": jazzhr_scraper,
         "hiringthing_html": hiringthing_scraper,
+        "amazon_api": amazon_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -6477,6 +6588,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             infosys = InfosysScraper(client)
             jazzhr = JazzHRScraper(client)
             hiringthing = HiringThingScraper(client)
+            amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             # Both were named in CLAUDE.md as measured gaps with no reader at all —
@@ -6623,7 +6735,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
-                                jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing
+                                jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing,
+                                amazon_scraper=amazon
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS
                         )
