@@ -7,9 +7,9 @@ recorded mis-resolutions (us-bancorp -> greenhouse `us`, galaxy_eye -> greenhous
 `galaxy`), all of which were live, populated, wrong boards — so the rejection cases below
 matter more than the acceptance one:
 
-  * a board that exists but advertises none of the employer's postings is NOT that
-    employer, however healthy it looks;
-  * a title two employers both use proves nothing and must not be probed on.
+  * a board that exists but states a different employer's name is NOT that employer,
+    however healthy it looks;
+  * a board that states no name at all (og:title "Current Openings") proves nothing.
 
 Plus the two measured facts about the endpoint that a rewrite would silently lose: the
 cursor parameter is `pageToken` (passing back the response's own `nextPageToken` key name
@@ -82,40 +82,60 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
     """The directory says who; the board has to agree it is them."""
 
     def _harvest(self, jobs, boards, throttle_after=None):
-        """boards: {slug: (total, {titles})} — everything else 404s, as Workable does."""
+        """boards: {slug: (total, "Stated Name")} — everything else 404s, as Workable
+        does. "" is a board that states no name, which is what the generic "Current
+        Openings" page reduces to."""
         self.probed = []
 
         def board(tenant, **kw):
             if throttle_after is not None and len(self.probed) >= throttle_after:
                 raise mod.Throttled(tenant)
             self.probed.append(tenant)
-            return boards.get(tenant, (None, set()))
+            return boards.get(tenant, (None, ""))[0], set()
 
         with mock.patch.object(mod, "directory_pages", lambda *a, **k: iter([jobs])), \
-                mock.patch.object(mod, "workable_board", board):
+                mock.patch.object(mod, "workable_board", board), \
+                mock.patch.object(mod, "workable_org_name",
+                                  lambda t, **k: boards.get(t, (None, ""))[1]):
             return mod.harvest_workable("workable", SPEC)
 
-    def test_a_board_advertising_the_employers_own_posting_is_accepted(self):
+    def test_a_board_stating_the_employers_own_name_is_accepted(self):
         got = self._harvest([_job("Acme Robotics", "Cryostat Technician")],
-                            {"acme-robotics": (4, {"cryostat technician"})})
+                            {"acme-robotics": (4, "Acme Robotics")})
         self.assertEqual(got, {"acme-robotics"})
         self.assertEqual(mod._WORKABLE_EVIDENCE["acme-robotics"][0], "Acme Robotics")
 
-    def test_a_live_board_with_none_of_those_postings_is_rejected(self):
+    def test_the_match_survives_the_employers_own_capitalisation(self):
+        """JOEY Restaurants in the directory, "Joey Restaurants" on the board. The same
+        employer writing its name two ways is not two employers."""
+        got = self._harvest([_job("JOEY Restaurants", "Line Cook")],
+                            {"joey-restaurants": (12, "Joey Restaurants")})
+        self.assertEqual(got, {"joey-restaurants"})
+
+    def test_a_live_board_stating_someone_else_is_rejected(self):
         # The us-bancorp failure in miniature: 200, populated, and not this employer.
         got = self._harvest([_job("Acme Robotics", "Cryostat Technician")],
-                            {"acme-robotics": (300, {"loan officer", "teller"})})
+                            {"acme-robotics": (300, "Acme Financial Group")})
         self.assertEqual(got, set())
 
-    def test_a_title_two_employers_share_is_not_evidence(self):
-        got = self._harvest(
-            [_job("Acme Robotics", "Software Engineer"),
-             _job("Beta Foods", "Software Engineer")],
-            {"acme-robotics": (9, {"software engineer"}),
-             "beta-foods": (9, {"software engineer"})})
+    def test_a_board_that_states_no_name_is_not_evidence(self):
+        """ens-solutions-llc is real: a live board whose og:title is the generic
+        "Current Openings". It is somebody's board; nothing says whose."""
+        got = self._harvest([_job("ENS Solutions, LLC", "Analyst")],
+                            {"ens-solutions-llc": (5, "")})
         self.assertEqual(got, set())
-        # And no board was even asked: a shared title cannot become proof later.
-        self.assertEqual(self.probed, [])
+
+    def test_an_empty_board_is_not_written_and_costs_no_second_request(self):
+        """Intetics owns its slug and has nothing posted. Identifying it correctly is
+        not a reason to write a target with no roles behind it."""
+        asked = []
+        with mock.patch.object(mod, "directory_pages",
+                               lambda *a, **k: iter([[_job("Intetics", "Dev")]])), \
+                mock.patch.object(mod, "workable_board", lambda t, **k: (0, set())), \
+                mock.patch.object(mod, "workable_org_name",
+                                  lambda t, **k: asked.append(t) or "Intetics"):
+            self.assertEqual(mod.harvest_workable("workable", SPEC), set())
+        self.assertEqual(asked, [], "a board with no roles was asked for its name")
 
     def test_a_block_mid_harvest_keeps_what_was_already_proven(self):
         """A partial harvest is a smaller run, not a wrong one — and it must not be
@@ -123,8 +143,8 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
         got = self._harvest(
             [_job("Acme Robotics", "Cryostat Technician"),
              _job("Beta Foods", "Brine Line Operator")],
-            {"acme-robotics": (4, {"cryostat technician"}),
-             "beta-foods": (7, {"brine line operator"})},
+            {"acme-robotics": (4, "Acme Robotics"),
+             "beta-foods": (7, "Beta Foods")},
             throttle_after=1)
         self.assertEqual(got, {"acme-robotics"})
 
@@ -136,52 +156,105 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
         self.assertNotIn("galaxy", self.probed)
 
 
-class TestASliceProbesFewerEmployersRatherThanReadingLessOfTheDirectory(unittest.TestCase):
-    """`--pages` used to bound the directory read, which inverted the uniqueness guard:
-    a title is "unique" only among the employers the read saw, so a SMALLER slice found
-    MORE titles unique and accepted MORE boards on weaker evidence. The load-bearing
-    clause in harvest_workable is "exactly one employer in the whole harvest", and the
-    whole harvest has to actually be whole for it to mean anything."""
+class TestTheNameComesOffTheBoardAndIsNeverInvented(unittest.TestCase):
+    """Measured against the real pages: og:title on apply.workable.com/<slug>/ is the
+    employer's own name, and a board with no name of its own says "Current Openings"."""
+
+    def _name(self, html):
+        class _R:
+            def read(self, n=None): return html.encode()
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        with mock.patch.object(mod.urllib.request, "urlopen", lambda *a, **k: _R()), \
+                mock.patch.object(mod, "_pace", lambda: None):
+            return mod.workable_org_name("serenity-mental-health-centers")
+
+    def test_the_og_title_is_the_employers_name(self):
+        self.assertEqual(
+            self._name('<meta property="og:title" content="Serenity Mental Health '
+                       'Centers"><title>Serenity - Current Openings</title>'),
+            "Serenity Mental Health Centers")
+
+    def test_the_generic_placeholder_is_no_name_at_all(self):
+        self.assertEqual(
+            self._name('<meta property="og:title" content="Current Openings">'), "")
+
+    def test_a_page_that_will_not_load_states_nothing_rather_than_guessing(self):
+        with mock.patch.object(mod.urllib.request, "urlopen",
+                               mock.Mock(side_effect=OSError("reset"))), \
+                mock.patch.object(mod, "_pace", lambda: None):
+            self.assertEqual(mod.workable_org_name("acme-robotics"), "")
+
+    def test_a_429_on_the_name_is_a_block_not_an_anonymous_board(self):
+        """Read as "" it would reject a real employer for being asked at the wrong
+        moment, and the run would say the board named nobody."""
+        def blocked(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {}, None)
+        with mock.patch.object(mod.urllib.request, "urlopen", blocked), \
+                mock.patch.object(mod, "_pace", lambda: None):
+            with self.assertRaises(mod.Throttled):
+                mod.workable_org_name("acme-robotics")
+
+    def test_a_404_on_the_name_is_simply_no_name(self):
+        def missing(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+        with mock.patch.object(mod.urllib.request, "urlopen", missing), \
+                mock.patch.object(mod, "_pace", lambda: None):
+            self.assertEqual(mod.workable_org_name("acme-robotics"), "")
+
+    def test_the_name_request_is_paced_like_every_other(self):
+        """Same host as the board probe, same Cloudflare block behind it."""
+        with mock.patch.object(mod.urllib.request, "urlopen",
+                               mock.Mock(side_effect=OSError("x"))), \
+                mock.patch.object(mod, "_pace", mock.Mock()) as paced:
+            mod.workable_org_name("acme-robotics")
+        paced.assert_called_once()
+
+
+class TestASliceIsASmallerPassAndNotAWeakerOne(unittest.TestCase):
+    """The directory endpoint 429s around page 150 of ~8,400 and stays blocked, so every
+    run reads a slice whether it asked for one or not. That is only survivable because
+    the proof is a name the board states about itself: the same fact whether the run read
+    twenty employers or twenty thousand. The proof this replaced -- a job title no OTHER
+    employer used -- could only ever mean "no other among the ones we read", so a shorter
+    read accepted MORE boards on weaker evidence.
+    """
 
     def _harvest(self, batches, boards, pages):
-        self.probed, self.asked_pages = [], None
-
-        def directory_pages(url, pages_arg, **kw):
-            self.asked_pages = pages_arg
-            return iter(batches)
+        self.probed = []
 
         def board(tenant, **kw):
             self.probed.append(tenant)
-            return boards.get(tenant, (None, set()))
+            return boards.get(tenant, (None, ""))[0], set()
 
-        with mock.patch.object(mod, "directory_pages", directory_pages), \
-                mock.patch.object(mod, "workable_board", board):
+        with mock.patch.object(mod, "directory_pages",
+                               lambda url, n, **k: iter(batches[:n] if n else batches)),                 mock.patch.object(mod, "workable_board", board),                 mock.patch.object(mod, "workable_org_name",
+                                  lambda t, **k: boards.get(t, (None, ""))[1]):
             return mod.harvest_workable("workable", SPEC, pages)
 
-    def test_the_directory_is_read_whole_even_for_a_one_employer_slice(self):
-        self._harvest([[_job("Acme Robotics", "Cryostat Technician")]], {}, pages=1)
-        self.assertEqual(self.asked_pages, 0, "the slice bounded the directory read")
+    def test_the_same_board_is_accepted_whether_the_read_was_long_or_short(self):
+        batches = [[_job("Acme Robotics", "Software Engineer")],
+                   [_job("Beta Foods", "Software Engineer")]]
+        boards = {"acme-robotics": (9, "Acme Robotics"),
+                  "beta-foods": (9, "Beta Foods")}
+        self.assertEqual(self._harvest(batches, boards, pages=1), {"acme-robotics"})
+        self.assertEqual(self._harvest(batches, boards, pages=0),
+                         {"acme-robotics", "beta-foods"})
 
-    def test_a_collision_on_a_later_page_still_disqualifies_the_title(self):
-        """The exact failure the old bound hid: page one alone makes "Software Engineer"
-        look like Acme's signature, and page two shows every third board has one."""
-        got = self._harvest(
-            [[_job("Acme Robotics", "Software Engineer")],
-             [_job("Beta Foods", "Software Engineer")]],
-            {"acme-robotics": (9, {"software engineer"})}, pages=1)
-        self.assertEqual(got, set())
-        self.assertEqual(self.probed, [], "a shared title was probed as if it were proof")
+    def test_a_shared_job_title_neither_proves_nor_disproves_anything_now(self):
+        """Both employers post "Software Engineer" and both are still resolved, because
+        the titles were never the evidence. Pinned so a revival of title matching has to
+        argue with a test rather than slip back in."""
+        got = self._harvest([[_job("Acme Robotics", "Software Engineer"),
+                              _job("Beta Foods", "Software Engineer")]],
+                            {"acme-robotics": (9, "Acme Robotics"),
+                             "beta-foods": (9, "Beta Foods")}, pages=0)
+        self.assertEqual(got, {"acme-robotics", "beta-foods"})
 
-    def test_the_slice_caps_employers_probed_and_takes_them_in_a_stable_order(self):
-        jobs = [_job("Acme Robotics", "Cryostat Technician"),
-                _job("Beta Foods", "Brine Line Operator"),
-                _job("Zeta Mining", "Shotfirer")]
-        first = self._harvest([jobs], {}, pages=2)
-        self.assertEqual({p.split("-")[0].split("_")[0] for p in self.probed},
-                         {"acme", "acmerobotics", "beta", "betafoods"})
-        self.assertEqual(first, set())
-        # Same slice next run, not whatever order the dict happened to yield.
-        self._harvest([jobs], {}, pages=2)
+    def test_a_shorter_read_means_fewer_employers_probed_not_laxer_ones(self):
+        batches = [[_job("Acme Robotics", "Cryostat Technician")],
+                   [_job("Zeta Mining", "Shotfirer")]]
+        self._harvest(batches, {}, pages=1)
         self.assertNotIn("zeta-mining", self.probed)
 
 

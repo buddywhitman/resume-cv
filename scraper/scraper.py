@@ -4136,7 +4136,8 @@ class WorkableScraper:
     """
     Workable's public JSON API. POSTs to https://apply.workable.com/api/v3/accounts/{slug}/jobs
     Payload: {"query":"","department":[],"location":[],"workplace":[],"worktype":[]}
-    Returns: {"total": N, "results": [ { shortcode, title, location, published, ... } ]}
+    Returns: {"total": N, "results": [...10 of them...], "nextPage": "<cursor>"}
+    Add {"token": "<cursor>"} to the payload for the next page; see scrape().
     """
 
     def __init__(self, client: httpx.AsyncClient):
@@ -4165,26 +4166,49 @@ class WorkableScraper:
             "worktype": []
         }
 
-        r = await self.client.post(api_url, json=payload, headers=headers, timeout=10)
-        if r.status_code != 200:
-            log.warning(f"[workable] rate limited/forbidden ({r.status_code}) on {api_url}")
-            return None
+        # The board is paged at 10, and the vendor-directory discovery that feeds this
+        # method now brings boards far past that — measured on the day it started to
+        # matter, serenity-mental-health-centers holds 227 roles over 23 pages. The
+        # cursor comes back as `nextPage` and goes out as `token`; sending it back under
+        # its own name is a 400, the same trick Workable's directory plays with
+        # `nextPageToken`/`pageToken` (see discover_ats_tenants.directory_pages).
+        results, token, seen_pages = [], None, 0
+        total = None
+        while True:
+            body = dict(payload, token=token) if token else payload
+            r = await self.client.post(api_url, json=body, headers=headers, timeout=10)
+            if r.status_code != 200:
+                if not results:
+                    log.warning(
+                        f"[workable] rate limited/forbidden ({r.status_code}) on {api_url}")
+                    return None
+                # Pages already in hand are real roles; a later page failing must not
+                # throw the board away, only stop it short and say so.
+                log.warning(f"[workable:{target['id']}] page {seen_pages + 1} returned "
+                            f"{r.status_code}, keeping {len(results)} roles already read")
+                break
 
-        data = r.json()
-        results = data.get("results", [])
+            data = r.json()
+            page = data.get("results") or []
+            if total is None:
+                total = data.get("total")
+            results.extend(page)
+            seen_pages += 1
 
-        # No pagination here on purpose. Every configured Workable board fits in one
-        # response — the three of them hold 9, 7 and 1 roles — so there is nothing to
-        # page through, and Workable's cursor contract can't be verified against a board
-        # that never returns one. Rather than guess at it, notice the day it matters:
-        # `total` is the board's real size, so this fires the moment a large employer is
-        # added, instead of silently truncating the way SmartRecruiters and Oracle did.
-        total = data.get("total")
+            token = data.get("nextPage")
+            # A board that keeps handing back a cursor is the failure mode that reads as
+            # a working crawl; `total` is the board's own count, so it bounds the walk.
+            if not token or not page or (isinstance(total, int) and len(results) >= total):
+                break
+            if seen_pages > 200:
+                log.warning(f"[workable:{target['id']}] cursor still advancing after "
+                            f"{seen_pages} pages ({len(results)} roles) — stopping")
+                break
+
         if isinstance(total, int) and total > len(results):
             log.warning(
-                f"[workable:{target['id']}] board reports {total} roles but one page "
-                f"returned {len(results)} — pagination now needed here, see "
-                f"SmartRecruitersScraper/OracleCloudHCMScraper for the pattern")
+                f"[workable:{target['id']}] board reports {total} roles but "
+                f"{seen_pages} pages returned {len(results)}")
 
         jobs: list[JobPosting] = []
 

@@ -301,7 +301,14 @@ def directory_pages(url, pages, page_size=20):
     """Walk Workable's directory. `pageToken`, not `nextPageToken` — the name the
     response uses is not the name the endpoint accepts, and passing the response's own
     key back returns the same twenty rows for ever with an unchanged token, which reads
-    as a working crawl. 20 is the hard cap; 50 and 100 are both 400."""
+    as a working crawl. 20 is the hard cap; 50 and 100 are both 400.
+
+    This endpoint throttles too, and not gently: measured 2026-09-22, page 150 came back
+    429 and it was still 429 four minutes later. So `pages=0` means "until they stop
+    answering", not "the whole 8,400-page index" — which is survivable only because the
+    proof `harvest_workable` needs no longer depends on how much of the directory was
+    read. Said out loud rather than swallowed: a short walk that looks like the end of
+    the data is the same lie as a paging loop that re-reads page one."""
     token, seen = None, 0
     while pages <= 0 or seen < pages:
         u = "%s?limit=%d" % (url, page_size)
@@ -309,6 +316,11 @@ def directory_pages(url, pages, page_size=20):
             u += "&pageToken=" + urllib.parse.quote(token)
         try:
             data = json.loads(fetch(u, timeout=40, cap=4_000_000))
+        except urllib.error.HTTPError as e:
+            what = "THROTTLED" if e.code == 429 else f"FAILED: {e}"
+            print(f"  [workable] directory stopped at page {seen} — {what}. What follows "
+                  f"is the employers read so far, not the whole directory.")
+            return
         except Exception as e:
             print(f"  [workable] directory page {seen} FAILED: {e}")
             return
@@ -319,73 +331,87 @@ def directory_pages(url, pages, page_size=20):
             return
 
 
+def workable_org_name(tenant, timeout=25):
+    """The name the board states about itself, or "" if it states none.
+
+    `https://apply.workable.com/<slug>/` carries no ld+json, and its og:title is the
+    employer's own name — "Serenity Mental Health Centers", not the slug and not a page
+    title. A board whose og:title is the generic "Current Openings" states nothing, and
+    "" is the honest answer for it; ens-solutions-llc is a real one.
+    """
+    _pace()
+    req = urllib.request.Request("https://apply.workable.com/%s/" % tenant,
+                                 headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            html = r.read(600_000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        # A block is not an answer. Swallowing it here would reject a real employer for
+        # being asked at the wrong moment, and the run would report it as "states no
+        # name" -- the same lie as counting a throttled probe as a dead host.
+        if e.code == 429:
+            raise Throttled(tenant)
+        return ""
+    except Exception:
+        return ""
+    name = org_name(html)
+    return "" if name.lower() in ("current openings", "") else name
+
+
 def harvest_workable(vendor, spec, pages=0):
     """Resolve employers named in the directory to the board slug that proves it is them.
 
     The slug is guessed — every candidate comes from `probe_employer_boards`, whose rules
     (trim corporate/geographic suffixes, never the bare first word) are the ones this
-    codebase learned from six mis-resolutions. What is *not* guessed is the identity. A
-    candidate board is accepted only when it advertises a job title the vendor's own
-    directory attributes to that employer, and only when that title belongs to exactly
-    one employer in the whole harvest. That second clause is the load-bearing one: a
-    board answering 200 to "acme" proves someone owns the slug, and an overlap on
-    "Software Engineer" proves nothing at all, because every third board has one. A
-    title no other employer in 168,364 postings uses is the employer signing the board.
+    codebase learned from six mis-resolutions. What is *not* guessed is the identity: a
+    candidate is kept only when the board STATES the same employer the directory named.
+    Workable's careers page carries that name in og:title, so this is the HiringThing
+    rule rather than an inference — the employer signing its own board.
 
-    A candidate that exists but cannot show that overlap is dropped, not kept — the
-    us-bancorp -> greenhouse `us` failure was exactly a live, populated, wrong board.
+    That replaced an earlier proof by job-title overlap, and it is worth saying why,
+    because the old one reads as more thorough. It asked whether the board advertised a
+    title the directory attributed to this employer and to no other. "No other" could
+    only mean "no other among the employers this run happened to read", so a smaller
+    slice found MORE titles unique and accepted MORE boards on weaker evidence — and
+    reading the whole directory to fix that is not available either, because the endpoint
+    429s around page 150 of ~8,400 and stays blocked. A stated name needs no corpus: it
+    is the same fact whether the run read twenty employers or twenty thousand.
 
-    Which is why the directory is always read WHOLE, and `pages` bounds how many
-    employers are then probed. Bounding the read instead inverts the guard: a title is
-    "unique" only among the employers the read happened to see, so a smaller slice finds
-    MORE titles unique and accepts MORE boards on weaker evidence. "Senior Software
-    Engineer" collides in 168,364 postings and may well not in 6,000 — and a slice that
-    accepts it is exactly the live, populated, wrong board above.
+    A candidate that exists but states a different name, or no name, is dropped —
+    us-bancorp -> greenhouse `us` was exactly a live, populated, wrong board.
     """
     from probe_employer_boards import slug_candidates
 
-    employers: dict[str, set] = {}
-    title_owners: dict[str, set] = {}
-    for batch in directory_pages(spec["directory"], 0):
+    employers: list[str] = []
+    seen_names: set[str] = set()
+    for batch in directory_pages(spec["directory"], pages):
         for j in batch:
             name = ((j.get("company") or {}).get("title") or "").strip()
-            title = (j.get("title") or "").strip().lower()
-            if not name or not title:
-                continue
-            employers.setdefault(name, set()).add(title)
-            title_owners.setdefault(title, set()).add(name)
-        print(f"  [workable] {len(employers)} employers from "
-              f"{sum(len(v) for v in employers.values())} distinct postings", end="\r")
+            if name and name not in seen_names:
+                seen_names.add(name)
+                employers.append(name)
+        print(f"  [workable] {len(employers)} employers named", end="\r")
     print()
 
-    def resolve(name, titles):
-        # Only titles this harvest saw from one employer can carry identity.
-        proof = {t for t in titles if len(title_owners.get(t, ())) == 1}
-        if not proof:
-            return None
+    def resolve(name):
         for cand in slug_candidates(slugify(name))[:4]:
-            total, board_titles = workable_board(cand)
-            if total is None:
+            total, _ = workable_board(cand)
+            # None is "no such board"; 0 is a board with nothing to ingest. Neither is
+            # written, and only a board that answered is worth a second request.
+            if not total:
                 continue
-            if board_titles & proof:
-                return cand, name, total
-            # Slug taken by someone else, or the board has moved on from the postings
-            # the directory still lists. Either way it is not evidence; stop asking.
+            if slugify(workable_org_name(cand)) == slugify(name):
+                return cand, total
+            # Somebody else owns this slug. That is not evidence; stop asking.
         return None
 
     resolved: dict[str, tuple[str, int]] = {}
     _WORKABLE_EVIDENCE.clear()
-    # Probing is the paced, hours-long half; slicing it is what `pages` is for. Sorted so
-    # a slice is the same employers every run, not whatever order the dict came out in.
-    todo = sorted(employers.items())
-    if pages > 0:
-        todo = todo[:pages]
-        print(f"  [{vendor}] probing {len(todo)} of {len(employers)} employers (--pages)")
     try:
-        for name, titles in todo:
-            got = resolve(name, titles)
+        for name in employers:
+            got = resolve(name)
             if got:
-                cand, name, total = got
+                cand, total = got
                 resolved.setdefault(cand, (name, total))
     except Throttled as e:
         # Keep what was already proven and say so. A partial harvest is a smaller run,
@@ -393,8 +419,7 @@ def harvest_workable(vendor, spec, pages=0):
         print(f"  [{vendor}] throttled probing '{e}' — stopping here. Rerun later or "
               f"with a larger --rate; what is below was proven before the block.")
     _WORKABLE_EVIDENCE.update(resolved)
-    print(f"  [{vendor}] {len(todo)} employers probed "
-          f"(of {len(employers)} named) -> {len(resolved)} boards proven")
+    print(f"  [{vendor}] {len(employers)} employers -> {len(resolved)} boards proven")
     return set(resolved)
 
 
@@ -535,10 +560,10 @@ def main():
     ap.add_argument("--rate", type=float, default=_PACE["gap"],
                     help="seconds between board probes (workable 429s on bursts)")
     ap.add_argument("--pages", type=int, default=0,
-                    help="cap EMPLOYERS probed for paged vendors (workable: ~2s a probe, "
-                         "so a full pass runs in slices). The directory itself is always "
-                         "read whole — see harvest_workable for why bounding that is "
-                         "unsafe rather than merely smaller.")
+                    help="cap directory pages for paged vendors (workable: 20 employers "
+                         "a page, and the endpoint 429s around page 150 — a run is a "
+                         "slice either way). A shorter read is a smaller pass, not a "
+                         "weaker one; see harvest_workable.")
     ap.add_argument("--vendor-gaps", action="store_true",
                     help="report ATS vendors with no integration (needs production DB)")
     args = ap.parse_args()
