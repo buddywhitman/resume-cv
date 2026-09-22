@@ -38,6 +38,12 @@ real role, before a single entry is written.
     python discover_ats_tenants.py --limit 300         # bounded first pass
     python discover_ats_tenants.py --apply             # write targets.json (backs up first)
     python discover_ats_tenants.py --vendor-gaps       # which ATSs we cannot read (needs prod DB)
+    python discover_ats_tenants.py --vendor workable --pages 200 --apply   # one slice
+
+Workable is a long job, not a command you wait on: its directory is paged twenty rows at
+a time and its boards 429 on bursts, so a full pass is days of paced requests. Run it in
+slices — `--pages` bounds the slice, and a rerun starts from the newest postings again,
+which is where new employers appear.
 """
 import argparse
 import concurrent.futures as cf
@@ -47,7 +53,9 @@ import json
 import os
 import re
 import shutil
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -84,7 +92,40 @@ VENDOR_DIRECTORIES = {
             r"https?://[a-z0-9-]+\.applytojob\.com/apply/[A-Za-z0-9]{6,}/", re.I),
         "host": "applytojob.com",
     },
+    "workable": {
+        # Workable's directory is the shape this module did not have a reader for: it
+        # publishes every customer's live postings (measured 2026-09-22: 168,364 across
+        # `https://jobs.workable.com/api/v1/jobs`) but never names the board slug. The
+        # posting URL is on jobs.workable.com, the company record carries a UUID and an
+        # opaque directory id, and neither the company page nor the job detail endpoint
+        # mentions apply.workable.com at all. Checked, so it is not re-checked: a
+        # sitemap (search facets only), `?companyId=` / `?company=` filters (both
+        # silently ignored — totalSize does not move), and `/api/v1/companies` (404).
+        #
+        # So this vendor resolves the other way round, and `harvest_workable` carries the
+        # rule that makes that safe. See its docstring: the slug is guessed, the identity
+        # is not.
+        "directory": "https://jobs.workable.com/api/v1/jobs",
+        # Configured Workable targets hold the slug in their API URL; this is what tells
+        # the main loop a tenant is already covered. The optional path group is tried
+        # first, so the capture is the slug and never the literal "api".
+        "tenant_re": re.compile(
+            r"apply\.workable\.com/(?:api/v3/accounts/)?([a-z0-9._-]+)", re.I),
+        "board": "https://apply.workable.com/api/v3/accounts/{tenant}/jobs",
+        "careers": "https://apply.workable.com/{tenant}/",
+        "method": "workable_api",
+        "harvest_fn": lambda vendor, spec, pages=0: harvest_workable(vendor, spec, pages),
+        "verify_fn": lambda spec, tenant: verify_workable(spec, tenant),
+        "host": "workable.com",
+    },
 }
+
+# Employer name and proof titles for each slug `harvest_workable` resolved, read back by
+# `verify_workable`. Module state for the same reason skill_syncer keeps its counter
+# there: harvest and verify are two ends of one run that the generic loop between them
+# has no business knowing about, and threading an evidence argument through it would
+# change the signature every other vendor uses.
+_WORKABLE_EVIDENCE: dict[str, tuple[str, int]] = {}
 
 
 def fetch(url, timeout=90, cap=12_000_000):
@@ -99,8 +140,9 @@ def fetch(url, timeout=90, cap=12_000_000):
         return raw.decode("utf-8", "replace")
 
 
-def harvest(vendor, spec):
-    """Every tenant slug the vendor's own directory names."""
+def harvest(vendor, spec, pages=0):
+    """Every tenant slug the vendor's own directory names. `pages` is for the vendors
+    whose directory is paged (see harvest_workable); a sitemap is one fetch or none."""
     tenants = set()
     for url in spec["index"]:
         try:
@@ -112,6 +154,168 @@ def harvest(vendor, spec):
         tenants |= found
         print(f"  [{vendor}] {url} -> {len(found)} tenants (running {len(tenants)})")
     return tenants
+
+
+_WORKABLE_PAYLOAD = json.dumps(
+    {"query": "", "department": [], "location": [], "workplace": [], "worktype": []}
+).encode()
+
+
+class Throttled(Exception):
+    """Workable is refusing to answer, so we do not know what is behind a slug.
+
+    Its own words, measured 2026-09-22 after 27 probes in a few seconds: "You've sent
+    too many requests too fast" (429, Cloudflare-fronted, still 429 a minute later).
+    This is a distinct outcome from "no such board" and has to stay distinct: swallowing
+    it turns a blocked run into a report of zero boards found, which is the same class of
+    lie as a paging loop that re-reads page one for ever.
+    """
+
+
+# One probe every `gap` seconds, process-wide. Sequential rather than pooled for the
+# same reason: the limit is on us, not on any one worker, so concurrency buys nothing
+# here except a faster 429. Lower --rate only against a measurement.
+# ponytail: 2s x up to 4 candidate slugs per employer puts a full pass in the days, so
+# this runs in slices (--pages) rather than as one command. If that ceiling starts to
+# matter, the lever is fewer probes per employer, not more requests per second —
+# Workable's block outlasted a minute of waiting when we asked 27 times in a few seconds.
+_PACE = {"gap": 2.0, "last": 0.0}
+
+
+def _pace():
+    wait = _PACE["gap"] - (time.monotonic() - _PACE["last"])
+    if wait > 0:
+        time.sleep(wait)
+    _PACE["last"] = time.monotonic()
+
+
+def workable_board(tenant, timeout=25, retries=2):
+    """(total, {titles}) for a Workable board, or (None, set()) if there isn't one.
+
+    Unknown slugs 404 here — unlike SmartRecruiters, which answers every slug with an
+    empty 200 — so a reply at all is the first piece of evidence, and the titles are the
+    second. A 429 is neither: it is retried, and then raised.
+    """
+    req = urllib.request.Request(
+        "https://apply.workable.com/api/v3/accounts/%s/jobs" % tenant,
+        data=_WORKABLE_PAYLOAD,
+        headers={"User-Agent": UA, "Content-Type": "application/json",
+                 "Accept": "application/json"})
+    for attempt in range(retries + 1):
+        _pace()
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = json.loads(r.read(4_000_000).decode("utf-8", "replace"))
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                return None, set()
+            if attempt == retries:
+                raise Throttled(tenant)
+            time.sleep(60 * (attempt + 1))
+        except Exception:
+            return None, set()
+        else:
+            return (data.get("total") or 0,
+                    {(j.get("title") or "").strip().lower()
+                     for j in data.get("results") or []})
+
+
+def directory_pages(url, pages, page_size=20):
+    """Walk Workable's directory. `pageToken`, not `nextPageToken` — the name the
+    response uses is not the name the endpoint accepts, and passing the response's own
+    key back returns the same twenty rows for ever with an unchanged token, which reads
+    as a working crawl. 20 is the hard cap; 50 and 100 are both 400."""
+    token, seen = None, 0
+    while pages <= 0 or seen < pages:
+        u = "%s?limit=%d" % (url, page_size)
+        if token:
+            u += "&pageToken=" + urllib.parse.quote(token)
+        try:
+            data = json.loads(fetch(u, timeout=40, cap=4_000_000))
+        except Exception as e:
+            print(f"  [workable] directory page {seen} FAILED: {e}")
+            return
+        yield data.get("jobs") or []
+        seen += 1
+        token = data.get("nextPageToken")
+        if not token:
+            return
+
+
+def harvest_workable(vendor, spec, pages=0):
+    """Resolve employers named in the directory to the board slug that proves it is them.
+
+    The slug is guessed — every candidate comes from `probe_employer_boards`, whose rules
+    (trim corporate/geographic suffixes, never the bare first word) are the ones this
+    codebase learned from six mis-resolutions. What is *not* guessed is the identity. A
+    candidate board is accepted only when it advertises a job title the vendor's own
+    directory attributes to that employer, and only when that title belongs to exactly
+    one employer in the whole harvest. That second clause is the load-bearing one: a
+    board answering 200 to "acme" proves someone owns the slug, and an overlap on
+    "Software Engineer" proves nothing at all, because every third board has one. A
+    title no other employer in 168,364 postings uses is the employer signing the board.
+
+    A candidate that exists but cannot show that overlap is dropped, not kept — the
+    us-bancorp -> greenhouse `us` failure was exactly a live, populated, wrong board.
+    """
+    from probe_employer_boards import slug_candidates
+
+    employers: dict[str, set] = {}
+    title_owners: dict[str, set] = {}
+    for batch in directory_pages(spec["directory"], pages):
+        for j in batch:
+            name = ((j.get("company") or {}).get("title") or "").strip()
+            title = (j.get("title") or "").strip().lower()
+            if not name or not title:
+                continue
+            employers.setdefault(name, set()).add(title)
+            title_owners.setdefault(title, set()).add(name)
+        print(f"  [workable] {len(employers)} employers from "
+              f"{sum(len(v) for v in employers.values())} distinct postings", end="\r")
+    print()
+
+    def resolve(name, titles):
+        # Only titles this harvest saw from one employer can carry identity.
+        proof = {t for t in titles if len(title_owners.get(t, ())) == 1}
+        if not proof:
+            return None
+        for cand in slug_candidates(slugify(name))[:4]:
+            total, board_titles = workable_board(cand)
+            if total is None:
+                continue
+            if board_titles & proof:
+                return cand, name, total
+            # Slug taken by someone else, or the board has moved on from the postings
+            # the directory still lists. Either way it is not evidence; stop asking.
+        return None
+
+    resolved: dict[str, tuple[str, int]] = {}
+    _WORKABLE_EVIDENCE.clear()
+    try:
+        for name, titles in employers.items():
+            got = resolve(name, titles)
+            if got:
+                cand, name, total = got
+                resolved.setdefault(cand, (name, total))
+    except Throttled as e:
+        # Keep what was already proven and say so. A partial harvest is a smaller run,
+        # not a wrong one — every slug in it was matched before the block.
+        print(f"  [{vendor}] throttled probing '{e}' — stopping here. Rerun later or "
+              f"with a larger --rate; what is below was proven before the block.")
+    _WORKABLE_EVIDENCE.update(resolved)
+    print(f"  [{vendor}] {len(employers)} employers -> {len(resolved)} boards proven")
+    return set(resolved)
+
+
+def verify_workable(spec, tenant):
+    """The board harvest fetched, and the titles it matched, ARE the verification — this
+    reads that evidence rather than asking again. Re-probing would double the request
+    count against an endpoint that 429s on bursts, to re-learn what this run measured
+    minutes ago. A slug with no evidence is one nothing proved, and is not written."""
+    name, roles = _WORKABLE_EVIDENCE.get(tenant, ("", 0))
+    if not name or not roles:
+        return ("error", None)
+    return ("ok", (tenant, name, roles))
 
 
 _ORG_RE = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
@@ -215,12 +419,18 @@ def main():
     ap.add_argument("--vendor", default="", help="only this vendor")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="cap candidates verified this run")
+    ap.add_argument("--rate", type=float, default=_PACE["gap"],
+                    help="seconds between board probes (workable 429s on bursts)")
+    ap.add_argument("--pages", type=int, default=0,
+                    help="cap directory pages for paged vendors (workable: 20 postings a "
+                         "page, ~8,400 pages for the whole index — bound a first pass)")
     ap.add_argument("--vendor-gaps", action="store_true",
                     help="report ATS vendors with no integration (needs production DB)")
     args = ap.parse_args()
 
     if args.vendor_gaps:
         return vendor_gaps()
+    _PACE["gap"] = args.rate
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     existing_ids = {t["id"] for t in targets}
@@ -232,7 +442,10 @@ def main():
         if args.vendor and vendor != args.vendor:
             continue
         print(f"\n=== {vendor} ===")
-        tenants = harvest(vendor, spec)
+        # A vendor that publishes slugs is read by the generic pair; one that publishes
+        # employers instead brings its own, because resolving a name to a slug needs
+        # evidence the sitemap vendors never have to produce.
+        tenants = spec.get("harvest_fn", harvest)(vendor, spec, args.pages)
 
         # A tenant already reachable through some configured target is not a candidate.
         already = {m.group(1).lower() for m in spec["tenant_re"].finditer(blob)}
@@ -244,8 +457,9 @@ def main():
 
         counts = {"ok": 0, "inactive": 0, "empty": 0, "error": 0, "http": 0}
         good = []
+        verify_fn = spec.get("verify_fn", verify)
         with cf.ThreadPoolExecutor(args.workers) as ex:
-            for kind, payload in ex.map(lambda t: verify(spec, t), candidates):
+            for kind, payload in ex.map(lambda t: verify_fn(spec, t), candidates):
                 counts[kind] += 1
                 if kind == "ok":
                     good.append(payload)
@@ -268,7 +482,9 @@ def main():
                 "name": (name or tenant)[:80],
                 "scrape_method": spec["method"],
                 "scrape_url": spec["board"].format(tenant=tenant),
-                "careers_url": spec["board"].format(tenant=tenant),
+                # Where a person applies, which is the board itself for the vendors whose
+                # board is a page and a separate URL for the ones whose board is an API.
+                "careers_url": spec.get("careers", spec["board"]).format(tenant=tenant),
                 "tier": 3,
                 "track": "general",
                 "ats": vendor,
