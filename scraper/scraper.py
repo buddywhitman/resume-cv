@@ -48,6 +48,11 @@ from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope
+try:
+    from skill_syncer import note_description, watch_custom_skills
+except Exception:  # rapidfuzz missing, scorer import broken — never fail a scrape over it
+    def note_description(_text): pass
+    def watch_custom_skills(_conn): return []
 import taxonomy
 import inference
 import compensation
@@ -1382,6 +1387,11 @@ class JobPosting:
             # and every full-text regex sits behind a substring pre-filter. Measured on a
             # 38KB posting: 353ms before, 43ms now, with strictly more signal extracted.
             desc = self.description or ""
+            # Count this posting against the terms users typed that the skill dictionary
+            # does not know yet. No-op unless a run armed the watchlist, and this is the
+            # only place in the pipeline that holds description text — `jobs` never
+            # stores it, so a term's employer-side evidence exists here or nowhere.
+            note_description(f"{self.title or ''} {desc}")
             tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
         except Exception as e:  # never let a tagging bug drop an otherwise-good posting
             log.debug(f"tagging failed for {self.title!r}: {e}")
@@ -6200,6 +6210,15 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
         log.info(f"Stratified sample: {len(targets)} targets across {len(by_method)} methods")
 
     db = DB(DB_DSN) if not dry_run else None
+
+    # Arm the skill watchlist before the first posting is tagged. The onboarding "type it"
+    # box promises "we look for it on the next run" — this is that run, and a term only
+    # gets counted against postings this side of the first scrape. Never fatal.
+    if db:
+        try:
+            watch_custom_skills(db.conn)
+        except Exception as e:
+            log.warning(f"could not arm the skill watchlist: {e}")
 
     # Health rows outlive the targets they describe. `prune_dead_targets.py` removes an
     # entry from targets.json but nothing ever removed its target_health row, so the table
