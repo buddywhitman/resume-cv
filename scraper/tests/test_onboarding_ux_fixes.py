@@ -113,7 +113,9 @@ class TestCascadeScrollDoesNotResetOnATick(unittest.TestCase):
         j = TPL.index("Cascade.prototype.click = function")
         block = TPL[i:j]
         self.assertIn("pathChanged", block)
-        self.assertIn("if (this.open.length && pathChanged) el.scrollLeft", block)
+        # `&& this._advance` was added afterwards — a tick that only refines an answer
+        # (a second country in a region already open) must not jump either.
+        self.assertIn("if (this.open.length && pathChanged && this._advance) el.scrollLeft", block)
 
     def test_toggle_and_drop_never_touch_open_so_they_cannot_trigger_the_jump(self):
         """toggle() (narrow-down chips) and drop() (removing a chosen chip) both call

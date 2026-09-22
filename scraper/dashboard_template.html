@@ -5436,12 +5436,15 @@ function renderFeedback(){
 // every column, editing "Home city" silently erased everything the rebuilt onboarding had
 // collected. Reusing the wizard means one editor per question instead of two that drift.
 window.editProfileStep = function(stepKey) {
+  // editOnly first, then steps(): steps() itself drops the resume step while editOnly is
+  // set, so an index measured before this line is one too high for the list renderOnboard
+  // will build, and every Edit button opened the question *after* the one it named.
+  state.ob.editOnly = stepKey;      // one question, then straight back to the profile
   var S = steps();
   var i = -1;
   for (var n = 0; n < S.length; n++) if (S[n].k === stepKey) { i = n; break; }
-  if (i < 0) { toast("That answer is set during onboarding."); return; }
+  if (i < 0) { state.ob.editOnly = null; toast("That answer is set during onboarding."); return; }
   state.ob.i = i;
-  state.ob.editOnly = stepKey;      // one question, then straight back to the profile
   $("obWrap").classList.add("on");
   renderOnboard();
 };
@@ -6349,9 +6352,23 @@ function skillAreaForCategories(cats){
   }
   return null;
 }
+// Whether a profile key holds one answer or a list — read off the value the profile
+// already carries rather than a second list to keep in sync. It decides which handler the
+// typed chip is wired to: data-multi splices and pushes an array, which on a string
+// answer like field_of_study is a silent corruption rather than a toggle. Asked as "not
+// an array" rather than "is a string" because a saved profile merges the server's NULLs
+// straight over the defaults, and a null has to take the assignment path, not .push.
+function otherIsSingle(key){ return !Array.isArray(state.profile[key]); }
+// The escape hatch under every picker whose list cannot be complete — categories,
+// skills, field of study, cities. Not under work authorisation or countries: those are
+// the 197 UN member states, a list that IS complete, and an "other" there would only
+// invite an answer nothing can match.
 function otherChips(key){
+  var single = otherIsSingle(key);
   return (state.profile.other[key] || []).map(function(v){
-    return '<button class="opt" data-multi="' + key + '" data-val="' + esc(v) + '" aria-pressed="' + (state.profile[key].indexOf(v) > -1) + '">' + esc(v) + '</button>';
+    var on = single ? state.profile[key] === v : state.profile[key].indexOf(v) > -1;
+    return '<button class="opt" data-' + (single ? "pick" : "multi") + '="' + key +
+           '" data-val="' + esc(v) + '" aria-pressed="' + on + '">' + esc(v) + '</button>';
   }).join("") + '<button class="opt" data-other="' + key + '">+ Other, type it</button><span data-otherbox="' + key + '"></span>';
 }
 function renderOnboard(){
@@ -6433,7 +6450,9 @@ function renderOnboard(){
       '</div>' +
       (p.education ?
         '<div class="block"><span class="k">Field of study</span>' +
-        '<div class="cascade" id="fosCascade"></div><div class="casc-narrow-wrap" id="fosCascadeNarrow"></div><div class="casc-picked" id="fosCascadePicked"></div></div>'
+        '<div class="cascade" id="fosCascade"></div><div class="casc-narrow-wrap" id="fosCascadeNarrow"></div><div class="casc-picked" id="fosCascadePicked"></div>' +
+        '<div class="opts" data-kbd-group="opts" style="margin-top:10px">' + otherChips("field_of_study") + '</div>' +
+        '<div class="hint">Not here? Type it. No list of fields of study is complete, and being asked to pick the nearest wrong one is worse than telling us yours.</div></div>'
         : '');
   }
   if (k === "grad") {
@@ -6505,7 +6524,9 @@ function renderOnboard(){
     body = head("Where do you want to work?",
                 "Your work-authorised countries are already in. Add cities to rank them first — roles elsewhere in the same country stay visible, just lower.") +
       (TAX_READY
-        ? '<div class="cascade" id="placeCascade"></div><div class="casc-narrow-wrap" id="placeCascadeNarrow"></div><div class="casc-picked" id="placeCascadePicked"></div>'
+        ? '<div class="cascade" id="placeCascade"></div><div class="casc-narrow-wrap" id="placeCascadeNarrow"></div><div class="casc-picked" id="placeCascadePicked"></div>' +
+          '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("cities") + '</div>' +
+          '<div class="hint">The list holds the cities employers post in most. Yours not among them? Type it — we match it against the location on every posting.</div></div>'
         : '<div class="casc-empty">Loading…</div>');
   }
   if (k === "routes") {
@@ -8102,7 +8123,7 @@ document.addEventListener("click", function(e){
       var v = (inp.value || "").trim();
       if (!v) return;
       state.profile.other[ok] = (state.profile.other[ok] || []).concat([v]);
-      if (ok === "branch") state.profile.branch = v; else state.profile[ok].push(v);
+      if (otherIsSingle(ok)) state.profile[ok] = v; else state.profile[ok].push(v);
       renderOnboard();
     });
     return;
