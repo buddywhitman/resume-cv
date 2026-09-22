@@ -16,9 +16,11 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --seniority-floor --apply # repair (see seniority_floor)
 """
 import argparse
+import json
 import os
 import sys
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 import psycopg2
@@ -161,7 +163,7 @@ def seniority_floor(conn, apply_changes):
         cur.execute("SELECT id, role_type, title FROM jobs WHERE is_active "
                     "AND role_type IN ('internship','new_grad','junior');")
         rows = cur.fetchall()
-    moves, ids = Counter(), []
+    moves, ids, undo = Counter(), [], []
     for jid, old, title in rows:
         # The title rule only. An explicit "Store Manager Trainee" keeps its rung because
         # the tagger reads the title first and never reaches the floor for it.
@@ -169,6 +171,7 @@ def seniority_floor(conn, apply_changes):
                 names_people_management(title or ""):
             moves[f"{old} -> mid"] += 1
             ids.append(jid)
+            undo.append({"id": jid, "role_type": old, "title": title})
     print(f"scanned {len(rows)} active entry-level rows")
     for k, n in moves.most_common():
         print(f"    {k:22} {n}")
@@ -176,6 +179,14 @@ def seniority_floor(conn, apply_changes):
     if not apply_changes:
         print("\n(dry run — pass --apply to write)")
         return
+    # Written BEFORE the update, same reasoning as purge_junk_listings.py's undo file: a
+    # bulk classification write with no record of the previous values is not reversible,
+    # and "we can just recompute it" is false here — the old value came from a description
+    # that was never stored.
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"seniority_floor_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(undo, indent=1), encoding="utf-8")
+    print(f"  undo: {undo_path}")
     with conn.cursor() as cur:
         for i in range(0, len(ids), 5000):
             cur.execute(FLOOR_SQL, (ids[i:i + 5000],))
