@@ -12,6 +12,8 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py                 # report what would change
     python retag_jobs.py --apply         # write
     python retag_jobs.py --apply --only-untagged   # cheaper: skip rows already classified
+    python retag_jobs.py --seniority-floor         # only the title-derived entry-level
+    python retag_jobs.py --seniority-floor --apply # repair (see seniority_floor)
 """
 import argparse
 import os
@@ -35,6 +37,9 @@ _scraper = importlib.util.module_from_spec(_spec)
 sys.modules.setdefault("_scraper_module", _scraper)
 _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
+
+from hierarchical_tagger import tag_job_hierarchical  # noqa: E402
+from taxonomy import names_people_management  # noqa: E402
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
@@ -135,6 +140,50 @@ def classify(title, location, url, existing=None, force=False):
             list(j.inferred_signals or []))
 
 
+FLOOR_SQL = "UPDATE jobs SET role_type = 'mid' WHERE id = ANY(%s)"
+
+
+def seniority_floor(conn, apply_changes):
+    """Lift stored rows whose TITLE names direct reports off the entry-level rungs.
+
+    Separate from the full reclassification above because the full pass cannot do it.
+    `role_type` is derived from the description, descriptions are not stored, and it is
+    deliberately absent from the ingest upsert's SET list — so a row typed `junior` from
+    a stray "0 years" is never revisited by either a re-scrape or a plain retag, which
+    refuses (correctly) to overwrite a description-derived level with a title-only guess.
+
+    The floor is the one part of that classification that is a pure function of the title,
+    so it is the one part that CAN be re-applied to stored rows with no loss of evidence.
+    Nothing here invents a level: it only refuses to leave a supervisor filed as somebody's
+    first job. See hierarchical_tagger's guard and tests/test_seniority_floor.py.
+    """
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, role_type, title FROM jobs WHERE is_active "
+                    "AND role_type IN ('internship','new_grad','junior');")
+        rows = cur.fetchall()
+    moves, ids = Counter(), []
+    for jid, old, title in rows:
+        # The title rule only. An explicit "Store Manager Trainee" keeps its rung because
+        # the tagger reads the title first and never reaches the floor for it.
+        if tag_job_hierarchical(title or "", "", "")["exp_level_inferred"] and \
+                names_people_management(title or ""):
+            moves[f"{old} -> mid"] += 1
+            ids.append(jid)
+    print(f"scanned {len(rows)} active entry-level rows")
+    for k, n in moves.most_common():
+        print(f"    {k:22} {n}")
+    print(f"  would lift {len(ids)} rows off the entry-level rungs")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    with conn.cursor() as cur:
+        for i in range(0, len(ids), 5000):
+            cur.execute(FLOOR_SQL, (ids[i:i + 5000],))
+            conn.commit()
+            print(f"  wrote {min(i + 5000, len(ids))}/{len(ids)}")
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -143,8 +192,15 @@ def main():
     ap.add_argument("--force", action="store_true",
                     help="reclassify even where the stored value is more specific; use "
                          "only after deliberately changing the matchers")
+    ap.add_argument("--seniority-floor", action="store_true",
+                    help="only repair stored rows whose title names direct reports but "
+                         "whose role_type says entry level (see seniority_floor)")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
+
+    if args.seniority_floor:
+        seniority_floor(psycopg2.connect(args.dsn), args.apply)
+        return
 
     where = "is_active"
     if args.only_untagged:

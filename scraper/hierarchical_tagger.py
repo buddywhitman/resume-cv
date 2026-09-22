@@ -9,7 +9,8 @@ from sector_adapters import (
 # One copy of the "this word isn't being used as a rank" rule, shared with taxonomy.py's
 # own ladder. Two hand-maintained copies of one rule is exactly how the domain lists in
 # this file and sector_adapters.py silently drifted apart.
-from taxonomy import strip_non_rank_senses, classify_employment_type
+from taxonomy import (strip_non_rank_senses, classify_employment_type,
+                      names_people_management)
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -544,7 +545,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             break
 
     # A campus/graduate *recruiting* role is not a campus/graduate opening.
-    if e_level == "new_grad" and _HIRING_FUNCTION_RE.search(text_title):
+    # Remembered, not just cleared: the YOE fallback below re-derives a level from
+    # scratch, and a "Campus Recruiter" post whose text mentions "entry level" walked
+    # straight back into new_grad through it. The rejection has to outlive the reset.
+    hiring_function = bool(_HIRING_FUNCTION_RE.search(text_title))
+    if e_level == "new_grad" and hiring_function:
         e_level = "unspecified"
 
     # Extract Exact YOE
@@ -556,9 +561,19 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
 
     yoe_says = None
     if yoe_min is not None:
-        yoe_says = ("new_grad" if yoe_min == 0 else
-                    "junior" if yoe_min <= 2 else
-                    "mid" if yoe_min <= 5 else "senior")
+        # "new_grad" is a claim about WHO a posting is for — a graduating cohort, a campus
+        # programme — not merely about how many years it asks for. A bare "0 years" in a
+        # description does not support that claim, and on the live index it was making
+        # one: 105 active people-management roles and a pile of ordinary openings were
+        # typed new_grad purely because extract_yoe() returned 0. Zero years still means
+        # entry-level, so it lands on `junior`; only text that actually names the cohort
+        # (the same EXP_LEVELS pattern, read here against the description rather than the
+        # title alone) earns new_grad.
+        if yoe_min == 0 and EXP_LEVELS["new_grad"].search(text_all):
+            yoe_says = "new_grad"
+        else:
+            yoe_says = ("junior" if yoe_min <= 2 else
+                        "mid" if yoe_min <= 5 else "senior")
 
     # An explicit level in the *title* is stronger evidence than a years-of-experience
     # phrase, which is usually lifted from a description and often describes a nice-to-have
@@ -571,6 +586,24 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     exp_level_inferred = e_level == "unspecified"
     if e_level == "unspecified":
         e_level = yoe_says or "mid"
+        # Two things a description-derived level must never be allowed to claim, because
+        # the title already ruled them out and the title is the stronger evidence:
+        #   * a recruiting role is not the cohort it recruits (see `hiring_function`);
+        #   * a role with direct reports is nobody's first job. 3,271 live supervisor and
+        #     branch-manager openings were typed `junior` off a stray YOE number, which is
+        #     the "why am I being shown a manager role" report in its exact form.
+        # Only applies to an INFERRED level: an explicit "Store Manager Trainee" keeps its
+        # new_grad from the title match above, where it belongs.
+        if e_level in ("internship", "new_grad", "junior") and (
+                hiring_function or names_people_management(text_title)):
+            e_level = "mid"
+            # Read off the TITLE, so it is evidence rather than the "mid" default, and
+            # both consumers of this flag need to know the difference: retag_jobs.py
+            # refuses to overwrite a stored level with an inferred one (so the 3,376
+            # rows already wrong in Postgres would never be repaired), and
+            # `inferred_signals` would report this as a deduction on the card when the
+            # posting's own words are what said it.
+            exp_level_inferred = False
         if yoe_min is None:
             yoe_min = 2
 

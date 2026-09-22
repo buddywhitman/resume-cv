@@ -1166,8 +1166,27 @@ _TITLE_MANAGER = re.compile(
     r"\bpeople manager\b|\bsenior manager\b|\bgroup manager\b|\bsupervisor\b|"
     r"\bteam lead(er)?\b|\bforeman\b|\bward in-?charge\b|\bshift in-?charge\b|"
     r"\bhead of\b|\bglobal head\b|\bdirector\b|\bvice president\b|\b[se]vp\b|\bvp\b|"
-    r"\bchief [a-z]+ officer\b|\bmanaging director\b|\bgeneral manager\b",
+    r"\bchief [a-z]+ officer\b|\bmanaging director\b|\bgeneral manager\b|"
+    # "Manager, Electronic Trading Consultant" / "Supervisor - Night Shift": the comma
+    # form reads "manager OF x", which is the opposite of the "<noun> Manager" form the
+    # exclusions above are about. "Product Manager" is an IC; "Manager, Product" runs a
+    # team. Anchored to the start so it only fires on the head noun — a trailing
+    # ", Manager" in a department string is not a rank. 3,920 live rows carry this shape.
+    r"^(manager|supervisor)\s*[,:]",
     re.I)
+
+
+def names_people_management(title: str) -> bool:
+    """Does this TITLE (not its description) name a role with direct reports?
+
+    Shared with hierarchical_tagger for the same reason strip_non_rank_senses() is: two
+    hand-maintained copies of one rule is exactly how this codebase's domain lists drifted
+    apart before. Title-only on purpose — classify_leadership() also reads the description,
+    where "manage a team of stakeholders" is boilerplate in plenty of IC postings, and this
+    is used to *reject* an entry-level classification, so a false positive costs a real
+    junior role its audience.
+    """
+    return bool(_TITLE_MANAGER.search(strip_non_rank_senses(title or "")))
 _TITLE_IC = re.compile(
     # Bare \bstaff\b, like the principal rank rule — strip_non_rank_senses() ran first.
     r"\bstaff\b|"
