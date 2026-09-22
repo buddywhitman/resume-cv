@@ -1307,9 +1307,30 @@ body.detail-open{overflow:hidden}
         </div>
         <a href="#enterprise" class="btn" style="margin-right:8px" data-i18n="for_enterprise">Hiring Intelligence</a><button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
       </div>
+      <!-- `.f-links` was styled from the start and never rendered, so the bottom of the
+           landing page was a dead end: two buttons and nothing to read next. Every label
+           here reuses a key the header nav already has translated into all 16 languages
+           — a footer nav is not worth 16 new strings, and an untranslated one reads as a
+           page half-finished. The address is its own label because it is the same word
+           in every language. -->
+      <nav class="f-links">
+        <a href="#what" data-i18n="nav_what">What we do</a>
+        <a href="#boards" data-i18n="nav_boards">Job boards</a>
+        <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
+        <a href="/docs" data-i18n="docs_link">Docs</a>
+        <a href="#enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
+        <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
+      </nav>
       <div class="f-base">
         <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Universal 24/7 ATS Ingestion Engine</span></span>
-        <span data-i18n="footer_index_updated">Index updated continuously</span>
+        <!-- The same live counters the hero uses (filled by class, so these fill for
+             free), with the hero's own two labels around them. "Index updated
+             continuously" was a claim with nothing behind it; the counts are the
+             evidence, and they are the one thing on this page that changes while you
+             read it. Reusing hero_caption_mid/suffix rather than writing "open roles ·
+             career pages" keeps the footer translated in all 16 languages for nothing —
+             new English here would be the only untranslated line on the page. -->
+        <span><span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span></span>
       </div>
     </div>
   </footer>
