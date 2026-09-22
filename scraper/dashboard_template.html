@@ -192,11 +192,39 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    Same dropdown shape as .tabs in the app shell, so there is one mobile-menu behaviour
    to learn and one to maintain. */
 .nav.collapsed{position:relative;flex-wrap:wrap}
-#view-landing .nav.collapsed .hamburger-btn{display:grid;margin-left:auto}
-.nav.collapsed .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;
-            align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;
-            padding:12px 16px;z-index:60;box-shadow:var(--sh-lg);margin-left:0}
-.nav.collapsed .links.open{display:flex}
+/* Extreme right of the row — right of the language/sign-in pair, not between them and
+   the logo. `order` moves the button after .nav-actions on the same flex line without
+   relocating sign-in itself; margin-left:auto still does the pushing, just from its new
+   last position, so it lands flush against the row's right edge either way. */
+.nav.collapsed .nav-actions{order:1}
+#view-landing .nav.collapsed .hamburger-btn{display:grid;order:2;margin-left:10px}
+/* Burger becomes an explicit X while open — a full-viewport panel with no visible
+   "outside" to tap away from needs its own close affordance, and it is the same button
+   either way. */
+.hamburger-btn .ico-close{display:none}
+.hamburger-btn[aria-expanded="true"] .ico-burger{display:none}
+.hamburger-btn[aria-expanded="true"] .ico-close{display:block}
+/* A full-viewport panel below the sticky header, not a card dropdown — "spacious retro
+   mag" per explicit request: big display type, one link per row, generous padding, the
+   two CTAs (see .menu-cta) anchored to the bottom of the same panel. z-index 65 sits
+   under the header's own 70 so the hamburger/close button stays reachable above it. */
+.nav.collapsed .links{display:none}
+.nav.collapsed .links.open{
+  display:flex;position:fixed;top:var(--top-h);left:0;right:0;bottom:0;
+  background:var(--bg);z-index:65;flex-direction:column;
+  padding:8px 28px 28px;margin-left:0;gap:0;overflow-y:auto;
+}
+.nav.collapsed .links.open a.n{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-size:clamp(26px,7vw,38px);padding:22px 6px;white-space:normal;
+  border-bottom:2px solid var(--line-soft)}
+.nav.collapsed .links.open a.n:hover{background:var(--lime);color:var(--ink)}
+/* Hidden until the panel opens — see markup: it lives inside #landingLinks so the two
+   buttons scroll with the link list on a short viewport, but pin to the bottom of the
+   panel via margin-top:auto whenever there is spare height. */
+.menu-cta{display:none}
+.nav.collapsed .links.open .menu-cta{display:flex;gap:12px;margin-top:auto;padding-top:26px;flex-wrap:wrap}
+.nav.collapsed .links.open .menu-cta .btn{flex:1 1 160px;justify-content:center}
 /* Language and sign-in stay out of the menu — see the markup comment. Left to wrap on
    their own terms: on a phone there is no room beside the logo so they take the second
    row, but a tablet-width header that collapsed only because a long language ran the
@@ -213,7 +241,11 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .tab{border:var(--bd);background:var(--surface);color:var(--text);padding:0 13px;height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;font-size:13.5px;box-shadow:2px 2px 0 var(--line);white-space:nowrap;flex:none}
 .tab[aria-current="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none}
 .tab .n{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;margin-left:6px}
-.searchwrap{flex:1;max-width:320px;margin-left:auto;display:flex;gap:8px}
+/* flex:1 with no cap: this is the last flexible item in the header row (everything else
+   — logo, tabs, hamburger — is flex:none), so it fills whatever the row leaves over
+   rather than a fixed 320px pocket with dead space around it, per explicit request to
+   widen it rather than the language picker (see .lang-pick, which goes the other way). */
+.searchwrap{flex:1;margin-left:auto;display:flex;gap:8px;min-width:0}
 .searchwrap input{flex:1;height:var(--ctl-h);border:var(--bd);background:var(--surface);padding:0 12px;font-weight:600;min-width:0}
 /* --ctl-h is the single source of truth for header control height. The theme
    toggle was a hardcoded 38px square next to a padding-sized input that
@@ -276,7 +308,10 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 .trio .card:nth-child(1){background:var(--turq)}
-.trio .card:nth-child(2){background:var(--violet);color:var(--cream)}
+/* Same fix as .stepcard:nth-child(2) — see that rule's comment. Cream text on full-
+   strength violet passed contrast but read as "not black like its siblings"; lightening
+   the card instead keeps ink text consistent across all three. */
+.trio .card:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%)}
 .trio .card:nth-child(3){background:var(--lime)}
 .trio.plain .card{background:var(--surface)}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
@@ -322,8 +357,17 @@ td.them{color:#5B564D;font-weight:600}
 .cta .btn{margin-top:36px;background:var(--cream);color:var(--ink)}
 footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
-.f-links{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
-.f-links a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+/* Three columns, industry-standard footer shape: a heading and a stack of links per
+   column, wrapping to a single column on narrow viewports rather than the old flat
+   row of uppercase links (which had nowhere to put a heading at all). */
+.f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;margin-top:40px;max-width:560px;margin-left:auto}
+.f-col{display:flex;flex-direction:column;gap:11px}
+.f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
+.f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
+.f-col a:hover{text-decoration:underline}
+@media (max-width:640px){
+  .f-cols{grid-template-columns:1fr 1fr;max-width:none;margin-left:0}
+}
 .f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;color:#CFC9BC}
 
 /* ── Landing/Header Responsive (tablet & mobile) ──────── */
@@ -450,6 +494,9 @@ body.detail-open{overflow:hidden}
      but collapses at 700px, not 1100px — unscoped, this showed a landing hamburger
      between 701 and 1100px with the links still laid out beside it. */
   #view-app .hamburger-btn{display:grid;margin-left:auto}
+  .hamburger-btn .ico-close{display:none}
+  .hamburger-btn[aria-expanded="true"] .ico-burger{display:none}
+  .hamburger-btn[aria-expanded="true"] .ico-close{display:block}
   /* The nav wraps the search box onto a second row on narrow screens, so it renders
      ~98px tall — but --top-h is a fixed 64px and .live-strip pins itself at
      top:var(--top-h). The strip therefore stuck 34px *inside* the header and sat on top
@@ -460,11 +507,28 @@ body.detail-open{overflow:hidden}
   .live-strip{position:static}
   /* Let the nav own its wrapped height instead of overflowing a fixed 64px box. */
   .nav{height:auto;min-height:var(--top-h);flex-wrap:wrap;row-gap:10px;padding-top:8px;padding-bottom:8px}
-  .tabs{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:8px;background:var(--bg);border:var(--bd);border-top:0;padding:12px 16px;z-index:60;box-shadow:var(--sh-lg)}
-  .tabs.open{display:flex}
-  /* Stretched to full width in the dropdown, so `flex:none` from the base rule must be
+  /* Full-viewport panel below the sticky header, same "spacious retro mag" treatment as
+     the landing menu — see that block's comment for the z-index/top-h reasoning. */
+  .tabs{display:none}
+  .tabs.open{
+    display:flex;position:fixed;top:var(--top-h);left:0;right:0;bottom:0;
+    background:var(--bg);z-index:65;flex-direction:column;
+    padding:8px 22px 22px;gap:0;overflow-y:auto;
+  }
+  /* Stretched to full width in the panel, so `flex:none` from the base rule must be
      released or every item collapses to its content width in a column layout. */
-  .tab{width:100%;text-align:left;flex:0 0 auto;justify-content:flex-start}
+  .tab{width:100%;text-align:left;flex:0 0 auto;justify-content:flex-start;
+       font-size:19px;padding:16px 6px;border-bottom:2px solid var(--line-soft)}
+  /* profileBtn's 8px desktop margin-left (spacing it from the language picker on a wide
+     header row) doesn't belong in this stacked column — width:100% doesn't subtract a
+     margin, so it pushed the row 8px past its siblings' left edge, reading as "the
+     profile card is misaligned to the right" against every other stacked item. */
+  #tabs .tab#profileBtn{margin-left:0}
+  /* Language and dark mode move into the panel and anchor to its bottom, rather than
+     sitting in .searchwrap outside the menu where a closed panel can't reach them — see
+     positionMenuBottom() in the script below. */
+  #tabs .menu-bottom{display:flex;align-items:center;gap:10px;margin-top:auto;
+                     padding-top:20px;border-bottom:none}
 }
 /* The byline is the first thing to go: it is decorative, and below this width the row
    is wordmark + hamburger + search with nothing to spare. */
@@ -736,7 +800,13 @@ body.detail-open{overflow:hidden}
 @media (max-width:820px){.step3{grid-template-columns:1fr}}
 .stepcard{border:var(--bd);padding:18px;box-shadow:var(--sh);color:var(--ink)}
 .stepcard:nth-child(1){background:var(--turq)}
-.stepcard:nth-child(2){background:var(--violet);color:var(--cream)}
+/* Violet (#6C3BF4) is dark enough that ink text on it fails contrast — cream was the fix
+   for that, but it read as "this card's text isn't black like its neighbours" against
+   the other two, which sit on bright pastel turq/lime. color-mix lightens this one card's
+   background toward cream instead, so ink text works here too and all three still read
+   as three different, on-brand colours (see the same "make them three colours" request
+   applied to the landing page's "what we do" cards). */
+.stepcard:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%)}
 .stepcard:nth-child(3){background:var(--lime)}
 .fbform{border:var(--bd);background:var(--surface);padding:18px;box-shadow:var(--sh);margin-bottom:22px}
 .fbform textarea{width:100%;border:2px solid var(--line);background:var(--surface-2);padding:12px;min-height:92px;resize:vertical;font-weight:600}
@@ -905,9 +975,14 @@ body.detail-open{overflow:hidden}
    in place of the OS-native arrow appearance:none also removes. This is the "boring
    vanilla dropdown" fix — the CONTROL now looks like the rest of the product; the
    flag+code text inside it (see mountLangPickers) is the other half of that fix. */
+/* Closed width trimmed to just the flag + 2-letter code ("EN"), not the full "EN —
+   English" the open list shows — per explicit request. A native <select> always renders
+   its OWN selected option text and clips whatever doesn't fit with no ellipsis, so the
+   fix is entirely the box getting narrower; the option text itself stays unabridged for
+   the open dropdown list, where every browser shows it in full regardless of this width. */
 .lang-pick{height:var(--ctl-h);border:1.5px solid var(--ink);border-radius:9px;
   background-color:var(--surface);color:var(--text);font:inherit;font-weight:700;
-  font-size:12.5px;padding:0 26px 0 32px;max-width:150px;box-shadow:2px 2px 0 var(--line);
+  font-size:12.5px;padding:0 22px 0 32px;max-width:76px;box-shadow:2px 2px 0 var(--line);
   cursor:pointer;appearance:none;-webkit-appearance:none;-moz-appearance:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314110F' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 6px center;background-size:14px}
@@ -941,7 +1016,7 @@ body.detail-open{overflow:hidden}
   background:var(--surface);border:var(--bd);border-radius:12px;box-shadow:var(--sh-lg);
   padding:12px 16px;width:min(calc(100% - 24px),560px)}
 .lang-bar-msg{font-size:13.5px;font-weight:600;flex:1 1 200px}
-@media (max-width:560px){ .lang-pick{max-width:110px} }
+@media (max-width:560px){ .lang-pick{max-width:64px} }
 
 /* Progressive feed loading. The controls are real buttons rather than a bare scroll
    sentinel: an infinite list that only responds to a scroll gesture is unreachable by
@@ -1002,15 +1077,18 @@ body.detail-open{overflow:hidden}
       <!-- The five section links used to take a full second row of their own, making the
            sticky header three rows tall. Same treatment the app shell already gives its
            tabs: collapse into a menu, keep the row to one line. -->
-      <button class="icon-btn hamburger-btn" id="landingHamburger" aria-label="Menu" aria-expanded="false" aria-controls="landingLinks">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
       <nav class="links" id="landingLinks">
         <a href="#what" class="n" data-i18n="nav_what">What we do</a>
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
-        <a href="#enterprise" class="n nav-enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
+        <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
+             CSS) — two adjacent buttons anchored to the bottom of the panel, not a
+             sixth link in the scrolling list. -->
+        <div class="menu-cta">
+          <a href="#enterprise" class="btn" data-i18n="for_enterprise">Hiring Intelligence</a>
+          <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
+        </div>
       </nav>
       <!-- Outside the collapsible menu on purpose: language and sign-in are the two
            controls someone arrives wanting, and burying the only sign-in entry point
@@ -1035,6 +1113,13 @@ body.detail-open{overflow:hidden}
              loses nothing and one fewer decision is one fewer place to bounce. -->
         <button onclick="openClerkAuth('sign-in')" class="btn primary" data-i18n="sign_in">Sign in ↗</button>
       </div>
+      <!-- Extreme right, right of the language/sign-in pair — not between the logo and
+           them. `order` (see CSS) puts it after `.nav-actions` in the collapsed row
+           without moving language/sign-in out of their own fixed first-row position. -->
+      <button class="icon-btn hamburger-btn" id="landingHamburger" aria-label="Menu" aria-expanded="false" aria-controls="landingLinks">
+        <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </header>
 
@@ -1104,7 +1189,7 @@ body.detail-open{overflow:hidden}
         <div class="card">
           <div class="k" style="font-size:13px">02</div>
           <h3 style="margin:10px 0 12px" data-i18n="card2_title">Every job board</h3>
-          <p><span class="s" data-i18n="card2_desc">Naukri. Indeed. Internshala. All of it. Deduplicated into one clean place.</span></p>
+          <p><span class="s" data-i18n="card2_desc">Naukri. Indeed. Internshala. And more. Deduplicated into one clean place.</span></p>
         </div>
         <div class="card">
           <div class="k" style="font-size:13px">03</div>
@@ -1180,7 +1265,7 @@ body.detail-open{overflow:hidden}
         <div class="ask" data-i18n="filters_ask">What do you have to do?</div>
         <h2 class="dsp lh"><span class="s"><span data-i18n="filters_h2_prefix">Find the</span> <span class="hl" data-i18n="filters_h2_hl">exact job</span> <span data-i18n="filters_h2_suffix">you are looking for.</span></span></h2>
         <div class="copy">
-          <p class="lead"><span class="s" data-i18n="filters_copy1">Your CGPA. Your location. Your field. The stipend you actually want. Set it once.</span></p>
+          <p class="lead"><span class="s" data-i18n="filters_copy1">Your relocation range. Your field. The type of work you want. Your experience level. Set it once.</span></p>
           <p class="lead"><span class="s"><strong data-i18n="filters_copy2_strong">Be one of the very first to apply.</strong></span> <span class="s" data-i18n="filters_copy2_rest">Recruiters read applications in the order they arrive.</span></p>
         </div>
       </div>
@@ -1305,22 +1390,42 @@ body.detail-open{overflow:hidden}
           <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
           <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
         </div>
-        <a href="#enterprise" class="btn" style="margin-right:8px" data-i18n="for_enterprise">Hiring Intelligence</a><button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Go to the platform ↗</button>
       </div>
-      <!-- `.f-links` was styled from the start and never rendered, so the bottom of the
-           landing page was a dead end: two buttons and nothing to read next. Every label
-           here reuses a key the header nav already has translated into all 16 languages
-           — a footer nav is not worth 16 new strings, and an untranslated one reads as a
-           page half-finished. The address is its own label because it is the same word
-           in every language. -->
-      <nav class="f-links">
-        <a href="#what" data-i18n="nav_what">What we do</a>
-        <a href="#boards" data-i18n="nav_boards">Job boards</a>
-        <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
-        <a href="/docs" data-i18n="docs_link">Docs</a>
-        <a href="#enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
-        <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
-      </nav>
+      <!-- Three columns, not two dead-end buttons: "Hiring Intelligence" and "Go to the
+           platform" were the header's own CTAs repeated at the bottom of the page, so
+           the footer had nothing in it a visitor couldn't already see above the fold.
+           Platform reuses the header's own translated nav keys (still no new strings
+           there); Company and Connect are the only genuinely new labels, so those are
+           the only ones worth 16 new i18n entries — the legal pages themselves ship
+           English-only, the way Stripe's and Vercel's do, because a machine-translated
+           refund policy is a liability nobody should ship silently. -->
+      <div class="f-cols">
+        <div class="f-col">
+          <h4 data-i18n="footer_col_platform">Platform</h4>
+          <a href="#what" data-i18n="nav_what">What we do</a>
+          <a href="#boards" data-i18n="nav_boards">Job boards</a>
+          <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
+          <a href="/docs" data-i18n="docs_link">Docs</a>
+          <a href="#enterprise" data-i18n="for_enterprise">Hiring Intelligence</a>
+        </div>
+        <div class="f-col">
+          <h4 data-i18n="footer_col_company">Company</h4>
+          <a href="#what" data-i18n="footer_about">About</a>
+          <a href="/tos" data-i18n="footer_tos">Terms of Service</a>
+          <a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a>
+          <a href="/refund" data-i18n="footer_refund">Refund Policy</a>
+          <a href="https://guaqai.me">guaqai.me ↗</a>
+        </div>
+        <div class="f-col">
+          <h4 data-i18n="footer_col_connect">Connect</h4>
+          <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
+          <!-- Icon links only to destinations that exist. Twitter/LinkedIn/GitHub
+               handles for Guaq AI are not something this repo has ever recorded, and a
+               footer icon that 404s or lands on someone else's account is worse than no
+               icon — so this stays email + the parent site until real handles are
+               supplied (see docs/sprint.txt follow-up). -->
+        </div>
+      </div>
       <div class="f-base">
         <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Universal 24/7 ATS Ingestion Engine</span></span>
         <!-- The same live counters the hero uses (filled by class, so these fill for
@@ -1472,7 +1577,8 @@ body.detail-open{overflow:hidden}
            any link, and the plain click is intercepted below into an SPA screen swap. -->
       <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
-        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
@@ -1493,7 +1599,7 @@ body.detail-open{overflow:hidden}
              viewports instead of leaving them stranded in the header row. -->
         <button class="tab" id="refreshBtn" title="Check for new roles" data-i18n="refresh">Refresh</button>
         <!-- Profile sits to the left of the language control (both in this collapsed
-             #tabs order on mobile/tablet and, via positionLangPickApp() below, in the
+             #tabs order on mobile/tablet and, via positionMenuBottom() below, in the
              wide-viewport header) per explicit request for closer UI cohesiveness
              between the two identity/preference controls. -->
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
@@ -1507,7 +1613,7 @@ body.detail-open{overflow:hidden}
         <!-- On mobile/tablet this stays inside #tabs, same reasoning as before: it
              first lived in .searchwrap beside the theme toggle and at 360px pushed the
              header to scrollWidth 409 (test_mobile_layout_e2e.py exists because of
-             that). positionLangPickApp() moves this exact node into .searchwrap, after
+             that). positionMenuBottom() moves this and the theme toggle into .searchwrap, after
              the theme toggle, ONLY above the ≤900px hamburger breakpoint — where there
              is room for it and it can sit "right of the dark mode toggle" as asked,
              without reintroducing the narrow-viewport overflow. -->
@@ -1516,6 +1622,11 @@ body.detail-open{overflow:hidden}
           <span class="lang-flag-chip" id="langPickAppFlag" aria-hidden="true"></span>
           <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
         </span>
+        <!-- Empty on purpose: positionMenuBottom() relocates the theme toggle and the
+             language picker in here on mobile/tablet, so both sit at the bottom of the
+             open full-viewport panel instead of outside it in .searchwrap — see that
+             function below and the CSS comment on #tabs .menu-bottom. -->
+        <div class="menu-bottom" id="menuBottom"></div>
       </nav>
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
@@ -2534,7 +2645,7 @@ var I18N = {
     card1_title: "Every career page",
     card1_desc: "Thousands of them, crawled on a loop. The ones job boards never see.",
     card2_title: "Every job board",
-    card2_desc: "Naukri. Indeed. Internshala. All of it. Deduplicated into one clean place.",
+    card2_desc: "Naukri. Indeed. Internshala. And more. Deduplicated into one clean place.",
     card3_title: "Straight to you",
     card3_desc: "Matched to your requirements. In front of you within minutes.",
     count1_label: "Listings indexed in the last 24 hours",
@@ -2580,6 +2691,13 @@ var I18N = {
     footer_tagline: "Every job posted anywhere on the internet, on one page, minutes after it goes live.",
     footer_copyright_suffix: "Universal 24/7 ATS Ingestion Engine",
     footer_index_updated: "Index updated continuously",
+    footer_col_platform: "Platform",
+    footer_col_company: "Company",
+    footer_col_connect: "Connect",
+    footer_tos: "Terms of Service",
+    footer_privacy: "Privacy Policy",
+    footer_refund: "Refund Policy",
+    footer_about: "About",
     lang_prompt: "Show this site in English?",
     lang_yes: "Yes, switch", lang_no: "No, keep current language"
   },
@@ -2632,7 +2750,7 @@ var I18N = {
     card1_title: "Chaque page carrière",
     card1_desc: "Des milliers, explorées en boucle. Celles que les sites d'emploi ne voient jamais.",
     card2_title: "Chaque site d'emploi",
-    card2_desc: "Naukri, Indeed, Internshala, tout. Dédupliqué en un seul endroit propre.",
+    card2_desc: "Naukri, Indeed, Internshala, et plus encore. Dédupliqué en un seul endroit propre.",
     card3_title: "Directement à vous",
     card3_desc: "Adapté à vos critères. Sous vos yeux en quelques minutes.",
     count1_label: "Offres collectées au cours des dernières 24 heures",
@@ -2678,6 +2796,13 @@ var I18N = {
     footer_tagline: "Chaque offre publiée n'importe où sur internet, sur une seule page, quelques minutes après sa publication.",
     footer_copyright_suffix: "Moteur d'ingestion ATS universel 24/7",
     footer_index_updated: "Index mis à jour en continu",
+    footer_col_platform: "Plateforme",
+    footer_col_company: "Entreprise",
+    footer_col_connect: "Contact",
+    footer_tos: "Conditions d’utilisation",
+    footer_privacy: "Politique de confidentialité",
+    footer_refund: "Politique de remboursement",
+    footer_about: "À propos",
     lang_prompt: "Afficher ce site en français ?",
     lang_yes: "Oui, changer", lang_no: "Non, garder l’anglais"
   },
@@ -2730,7 +2855,7 @@ var I18N = {
     card1_title: "Jede Karriereseite",
     card1_desc: "Tausende davon, im Dauerlauf durchsucht. Die, die Jobbörsen nie sehen.",
     card2_title: "Jede Jobbörse",
-    card2_desc: "Naukri, Indeed, Internshala, alles. Dedupliziert an einem sauberen Ort.",
+    card2_desc: "Naukri, Indeed, Internshala, und mehr. Dedupliziert an einem sauberen Ort.",
     card3_title: "Direkt zu Ihnen",
     card3_desc: "Passend zu Ihren Anforderungen. Innerhalb von Minuten vor Ihnen.",
     count1_label: "Anzeigen der letzten 24 Stunden erfasst",
@@ -2776,6 +2901,13 @@ var I18N = {
     footer_tagline: "Jede Stelle, die irgendwo im Internet veröffentlicht wird, auf einer Seite, Minuten nachdem sie live geht.",
     footer_copyright_suffix: "Universelle 24/7-ATS-Erfassungs-Engine",
     footer_index_updated: "Index kontinuierlich aktualisiert",
+    footer_col_platform: "Plattform",
+    footer_col_company: "Unternehmen",
+    footer_col_connect: "Kontakt",
+    footer_tos: "Nutzungsbedingungen",
+    footer_privacy: "Datenschutzerklärung",
+    footer_refund: "Rückerstattungsrichtlinie",
+    footer_about: "Über uns",
     lang_prompt: "Diese Seite auf Deutsch anzeigen?",
     lang_yes: "Ja, wechseln", lang_no: "Nein, bei Englisch bleiben"
   },
@@ -2828,7 +2960,7 @@ var I18N = {
     card1_title: "Cada página de carreras",
     card1_desc: "Miles de ellas, rastreadas en bucle. Las que los portales de empleo nunca ven.",
     card2_title: "Cada portal de empleo",
-    card2_desc: "Naukri, Indeed, Internshala, todo. Deduplicado en un solo lugar limpio.",
+    card2_desc: "Naukri, Indeed, Internshala, y más. Deduplicado en un solo lugar limpio.",
     card3_title: "Directo a ti",
     card3_desc: "Según tus requisitos. Ante ti en minutos.",
     count1_label: "Ofertas rastreadas en las últimas 24 horas",
@@ -2874,6 +3006,13 @@ var I18N = {
     footer_tagline: "Cada empleo publicado en cualquier parte de internet, en una sola página, minutos después de publicarse.",
     footer_copyright_suffix: "Motor universal de ingesta de ATS 24/7",
     footer_index_updated: "Índice actualizado continuamente",
+    footer_col_platform: "Plataforma",
+    footer_col_company: "Empresa",
+    footer_col_connect: "Contacto",
+    footer_tos: "Términos de servicio",
+    footer_privacy: "Política de privacidad",
+    footer_refund: "Política de reembolso",
+    footer_about: "Acerca de",
     lang_prompt: "¿Mostrar este sitio en español?",
     lang_yes: "Sí, cambiar", lang_no: "No, seguir en inglés"
   },
@@ -2926,7 +3065,7 @@ var I18N = {
     card1_title: "Cada página de carreiras",
     card1_desc: "Milhares delas, vasculhadas em loop. As que os sites de vagas nunca veem.",
     card2_title: "Cada site de vagas",
-    card2_desc: "Naukri, Indeed, Internshala, tudo. Deduplicado em um único lugar organizado.",
+    card2_desc: "Naukri, Indeed, Internshala, e mais. Deduplicado em um único lugar organizado.",
     card3_title: "Direto para você",
     card3_desc: "De acordo com seus requisitos. Diante de você em minutos.",
     count1_label: "Vagas raspadas nas últimas 24 horas",
@@ -2972,6 +3111,13 @@ var I18N = {
     footer_tagline: "Cada vaga publicada em qualquer lugar da internet, em uma única página, minutos depois de ficar no ar.",
     footer_copyright_suffix: "Motor universal de ingestão de ATS 24/7",
     footer_index_updated: "Índice atualizado continuamente",
+    footer_col_platform: "Plataforma",
+    footer_col_company: "Empresa",
+    footer_col_connect: "Contato",
+    footer_tos: "Termos de serviço",
+    footer_privacy: "Política de privacidade",
+    footer_refund: "Política de reembolso",
+    footer_about: "Sobre",
     lang_prompt: "Exibir este site em português?",
     lang_yes: "Sim, mudar", lang_no: "Não, manter em inglês"
   },
@@ -3024,7 +3170,7 @@ var I18N = {
     card1_title: "Ogni pagina carriere",
     card1_desc: "Migliaia, scansionate in loop continuo. Quelle che le bacheche annunci non vedono mai.",
     card2_title: "Ogni bacheca annunci",
-    card2_desc: "Naukri, Indeed, Internshala, tutto. Deduplicato in un unico posto pulito.",
+    card2_desc: "Naukri, Indeed, Internshala, e altro ancora. Deduplicato in un unico posto pulito.",
     card3_title: "Direttamente a te",
     card3_desc: "Corrispondente ai tuoi requisiti. Davanti a te in pochi minuti.",
     count1_label: "Annunci raccolti nelle ultime 24 ore",
@@ -3070,6 +3216,13 @@ var I18N = {
     footer_tagline: "Ogni lavoro pubblicato ovunque su internet, in un'unica pagina, pochi minuti dopo la pubblicazione.",
     footer_copyright_suffix: "Motore di ingestione ATS universale 24/7",
     footer_index_updated: "Indice aggiornato continuamente",
+    footer_col_platform: "Piattaforma",
+    footer_col_company: "Azienda",
+    footer_col_connect: "Contatti",
+    footer_tos: "Termini di servizio",
+    footer_privacy: "Informativa sulla privacy",
+    footer_refund: "Politica di rimborso",
+    footer_about: "Chi siamo",
     lang_prompt: "Mostrare questo sito in italiano?",
     lang_yes: "Sì, cambia", lang_no: "No, resta in inglese"
   },
@@ -3122,7 +3275,7 @@ var I18N = {
     card1_title: "Elke carrièrepagina",
     card1_desc: "Duizenden ervan, continu doorzocht. Degene die vacaturesites nooit zien.",
     card2_title: "Elke vacaturesite",
-    card2_desc: "Naukri, Indeed, Internshala, alles. Gededupliceerd op één overzichtelijke plek.",
+    card2_desc: "Naukri, Indeed, Internshala, en meer. Gededupliceerd op één overzichtelijke plek.",
     card3_title: "Rechtstreeks naar jou",
     card3_desc: "Afgestemd op jouw eisen. Binnen enkele minuten voor je neus.",
     count1_label: "Vacatures verzameld in de afgelopen 24 uur",
@@ -3168,6 +3321,13 @@ var I18N = {
     footer_tagline: "Elke vacature die ergens op internet wordt geplaatst, op één pagina, minuten nadat hij live gaat.",
     footer_copyright_suffix: "Universele 24/7 ATS-verzamelmotor",
     footer_index_updated: "Index continu bijgewerkt",
+    footer_col_platform: "Platform",
+    footer_col_company: "Bedrijf",
+    footer_col_connect: "Contact",
+    footer_tos: "Servicevoorwaarden",
+    footer_privacy: "Privacybeleid",
+    footer_refund: "Terugbetalingsbeleid",
+    footer_about: "Over ons",
     lang_prompt: "Deze site in het Nederlands tonen?",
     lang_yes: "Ja, wisselen", lang_no: "Nee, Engels houden"
   },
@@ -3220,7 +3380,7 @@ var I18N = {
     card1_title: "すべての採用ページ",
     card1_desc: "何千ものページをループで巡回。求人サイトが決して見ないページも。",
     card2_title: "すべての求人サイト",
-    card2_desc: "Naukri、Indeed、Internshala、そのすべて。重複を排除して一つの場所に。",
+    card2_desc: "Naukri、Indeed、Internshala、そしてその他も。重複を排除して一つの場所に。",
     card3_title: "あなたのもとへ直接",
     card3_desc: "あなたの条件に一致。数分以内にお届けします。",
     count1_label: "過去24時間で収集された求人",
@@ -3266,6 +3426,13 @@ var I18N = {
     footer_tagline: "インターネット上のどこかに掲載されたすべての求人を、公開から数分でこの一枚のページに。",
     footer_copyright_suffix: "24時間365日稼働のユニバーサルATS取得エンジン",
     footer_index_updated: "インデックスは常時更新中",
+    footer_col_platform: "プラットフォーム",
+    footer_col_company: "会社情報",
+    footer_col_connect: "お問い合わせ",
+    footer_tos: "利用規約",
+    footer_privacy: "プライバシーポリシー",
+    footer_refund: "返金ポリシー",
+    footer_about: "概要",
     lang_prompt: "このサイトを日本語で表示しますか？",
     lang_yes: "はい", lang_no: "いいえ、英語のまま"
   },
@@ -3318,7 +3485,7 @@ var I18N = {
     card1_title: "每一个招聘页面",
     card1_desc: "数以千计，循环抓取。那些招聘网站永远看不到的页面。",
     card2_title: "所有招聘网站",
-    card2_desc: "Naukri、Indeed、Internshala，全都在。去重后整理到一个干净的地方。",
+    card2_desc: "Naukri、Indeed、Internshala，还有更多。去重后整理到一个干净的地方。",
     card3_title: "直接送达",
     card3_desc: "匹配您的要求。几分钟内呈现在您面前。",
     count1_label: "过去24小时内抓取的职位",
@@ -3364,6 +3531,13 @@ var I18N = {
     footer_tagline: "互联网上任何地方发布的每一个职位，都会在上线几分钟后出现在这一个页面上。",
     footer_copyright_suffix: "全天候通用ATS采集引擎",
     footer_index_updated: "索引持续更新中",
+    footer_col_platform: "平台",
+    footer_col_company: "公司",
+    footer_col_connect: "联系方式",
+    footer_tos: "服务条款",
+    footer_privacy: "隐私政策",
+    footer_refund: "退款政策",
+    footer_about: "关于我们",
     lang_prompt: "是否以中文显示本网站？",
     lang_yes: "是，切换", lang_no: "否，保持英文"
   },
@@ -3416,7 +3590,7 @@ var I18N = {
     card1_title: "모든 채용 페이지",
     card1_desc: "수천 개를 계속해서 순회합니다. 구인 사이트가 절대 보지 못하는 페이지들까지.",
     card2_title: "모든 구인 사이트",
-    card2_desc: "Naukri, Indeed, Internshala, 전부 다. 중복 제거하여 하나의 깔끔한 곳에.",
+    card2_desc: "Naukri, Indeed, Internshala, 그리고 더 많은 곳까지. 중복 제거하여 하나의 깔끔한 곳에.",
     card3_title: "바로 당신에게",
     card3_desc: "당신의 조건에 맞춰서. 몇 분 안에 눈앞에.",
     count1_label: "지난 24시간 동안 수집된 채용공고",
@@ -3462,6 +3636,13 @@ var I18N = {
     footer_tagline: "인터넷 어디에서든 게시된 모든 채용공고를, 게시 몇 분 만에 이 한 페이지에서.",
     footer_copyright_suffix: "24시간 연중무휴 통합 ATS 수집 엔진",
     footer_index_updated: "색인이 지속적으로 업데이트됩니다",
+    footer_col_platform: "플랫폼",
+    footer_col_company: "회사",
+    footer_col_connect: "연락처",
+    footer_tos: "이용약관",
+    footer_privacy: "개인정보 처리방침",
+    footer_refund: "환불 정책",
+    footer_about: "소개",
     lang_prompt: "이 사이트를 한국어로 표시할까요?",
     lang_yes: "예, 변경", lang_no: "아니요, 영어 유지"
   },
@@ -3514,7 +3695,7 @@ var I18N = {
     card1_title: "Каждая карьерная страница",
     card1_desc: "Тысячи их, обход по кругу. Те, что job-сайты никогда не видят.",
     card2_title: "Все job-сайты",
-    card2_desc: "Naukri, Indeed, Internshala, всё. Дедуплицировано в одном чистом месте.",
+    card2_desc: "Naukri, Indeed, Internshala и многое другое. Дедуплицировано в одном чистом месте.",
     card3_title: "Прямо к вам",
     card3_desc: "По вашим требованиям. Перед вами в течение нескольких минут.",
     count1_label: "Объявлений собрано за последние 24 часа",
@@ -3560,6 +3741,13 @@ var I18N = {
     footer_tagline: "Каждая вакансия, опубликованная где-либо в интернете, на одной странице — через минуты после публикации.",
     footer_copyright_suffix: "Универсальный движок сбора данных ATS 24/7",
     footer_index_updated: "Индекс обновляется непрерывно",
+    footer_col_platform: "Платформа",
+    footer_col_company: "Компания",
+    footer_col_connect: "Связаться",
+    footer_tos: "Условия использования",
+    footer_privacy: "Политика конфиденциальности",
+    footer_refund: "Политика возврата",
+    footer_about: "О нас",
     lang_prompt: "Показать сайт на русском?",
     lang_yes: "Да, переключить", lang_no: "Нет, оставить английский"
   },
@@ -3612,7 +3800,7 @@ var I18N = {
     card1_title: "كل صفحة وظائف",
     card1_desc: "آلاف منها، يتم زحفها باستمرار. تلك التي لا تراها مواقع الوظائف أبدًا.",
     card2_title: "كل مواقع الوظائف",
-    card2_desc: "Naukri وIndeed وInternshala، كلها. تمت إزالة التكرار في مكان واحد نظيف.",
+    card2_desc: "Naukri و Indeed و Internshala والمزيد. تمت إزالة التكرار في مكان واحد نظيف.",
     card3_title: "مباشرة إليك",
     card3_desc: "مطابقة لمتطلباتك. أمامك خلال دقائق.",
     count1_label: "إعلان تم جمعه خلال الـ24 ساعة الماضية",
@@ -3658,6 +3846,13 @@ var I18N = {
     footer_tagline: "كل وظيفة تُنشر في أي مكان على الإنترنت، في صفحة واحدة، خلال دقائق من نشرها.",
     footer_copyright_suffix: "محرك استيعاب ATS عالمي على مدار الساعة",
     footer_index_updated: "يتم تحديث الفهرس باستمرار",
+    footer_col_platform: "المنصة",
+    footer_col_company: "الشركة",
+    footer_col_connect: "تواصل",
+    footer_tos: "شروط الخدمة",
+    footer_privacy: "سياسة الخصوصية",
+    footer_refund: "سياسة الاسترداد",
+    footer_about: "حول",
     lang_prompt: "هل تريد عرض هذا الموقع بالعربية؟",
     lang_yes: "نعم، غيّر اللغة", lang_no: "لا، أبقِ الإنجليزية"
   },
@@ -3710,7 +3905,7 @@ var I18N = {
     card1_title: "Setiap halaman karier",
     card1_desc: "Ribuan di antaranya, dirayapi terus-menerus. Yang tidak pernah dilihat situs lowongan.",
     card2_title: "Semua situs lowongan",
-    card2_desc: "Naukri, Indeed, Internshala, semuanya. Dideduplikasi ke satu tempat yang rapi.",
+    card2_desc: "Naukri, Indeed, Internshala, dan masih banyak lagi. Dideduplikasi ke satu tempat yang rapi.",
     card3_title: "Langsung ke Anda",
     card3_desc: "Sesuai dengan kebutuhan Anda. Di depan Anda dalam hitungan menit.",
     count1_label: "Lowongan dikumpulkan dalam 24 jam terakhir",
@@ -3756,6 +3951,13 @@ var I18N = {
     footer_tagline: "Setiap lowongan yang diposting di mana pun di internet, dalam satu halaman, beberapa menit setelah tayang.",
     footer_copyright_suffix: "Mesin Pengambilan ATS Universal 24/7",
     footer_index_updated: "Indeks diperbarui secara berkelanjutan",
+    footer_col_platform: "Platform",
+    footer_col_company: "Perusahaan",
+    footer_col_connect: "Kontak",
+    footer_tos: "Ketentuan Layanan",
+    footer_privacy: "Kebijakan Privasi",
+    footer_refund: "Kebijakan Pengembalian Dana",
+    footer_about: "Tentang",
     lang_prompt: "Tampilkan situs ini dalam Bahasa Indonesia?",
     lang_yes: "Ya, ganti", lang_no: "Tidak, tetap Inggris"
   },
@@ -3808,7 +4010,7 @@ var I18N = {
     card1_title: "Mọi trang tuyển dụng",
     card1_desc: "Hàng nghìn trang, được thu thập liên tục. Những trang mà các trang tuyển dụng khác không bao giờ thấy.",
     card2_title: "Mọi trang tuyển dụng",
-    card2_desc: "Naukri, Indeed, Internshala, tất cả. Được loại trùng lặp vào một nơi gọn gàng.",
+    card2_desc: "Naukri, Indeed, Internshala, và nhiều hơn nữa. Được loại trùng lặp vào một nơi gọn gàng.",
     card3_title: "Trực tiếp đến bạn",
     card3_desc: "Khớp với yêu cầu của bạn. Xuất hiện trước mắt bạn trong vài phút.",
     count1_label: "Tin tuyển dụng thu thập trong 24 giờ qua",
@@ -3854,6 +4056,13 @@ var I18N = {
     footer_tagline: "Mọi tin tuyển dụng được đăng ở bất cứ đâu trên internet, trên một trang, chỉ vài phút sau khi đăng.",
     footer_copyright_suffix: "Công cụ thu thập ATS toàn diện 24/7",
     footer_index_updated: "Chỉ mục được cập nhật liên tục",
+    footer_col_platform: "Nền tảng",
+    footer_col_company: "Công ty",
+    footer_col_connect: "Liên hệ",
+    footer_tos: "Điều khoản dịch vụ",
+    footer_privacy: "Chính sách bảo mật",
+    footer_refund: "Chính sách hoàn tiền",
+    footer_about: "Giới thiệu",
     lang_prompt: "Hiển thị trang này bằng tiếng Việt?",
     lang_yes: "Có, chuyển", lang_no: "Không, giữ tiếng Anh"
   },
@@ -3906,7 +4115,7 @@ var I18N = {
     card1_title: "Her kariyer sayfası",
     card1_desc: "Binlercesi, sürekli döngüyle taranıyor. İş ilanı sitelerinin asla göremediği sayfalar.",
     card2_title: "Her iş ilanı sitesi",
-    card2_desc: "Naukri, Indeed, Internshala, hepsi. Tekilleştirilip tek, temiz bir yerde.",
+    card2_desc: "Naukri, Indeed, Internshala ve daha fazlası. Tekileştirilip tek, temiz bir yerde.",
     card3_title: "Doğrudan size",
     card3_desc: "Gereksinimlerinize göre eşleşmiş. Dakikalar içinde karşınızda.",
     count1_label: "Son 24 saatte toplanan ilan",
@@ -3952,6 +4161,13 @@ var I18N = {
     footer_tagline: "İnternette herhangi bir yerde yayınlanan her iş ilanı, yayınlandıktan dakikalar sonra tek bir sayfada.",
     footer_copyright_suffix: "7/24 Evrensel ATS Toplama Motoru",
     footer_index_updated: "Dizin sürekli güncelleniyor",
+    footer_col_platform: "Platform",
+    footer_col_company: "Şirket",
+    footer_col_connect: "İletişim",
+    footer_tos: "Hizmet Şartları",
+    footer_privacy: "Gizlilik Politikası",
+    footer_refund: "İade Politikası",
+    footer_about: "Hakkımızda",
     lang_prompt: "Bu siteyi Türkçe göstermek ister misiniz?",
     lang_yes: "Evet, değiştir", lang_no: "Hayır, İngilizce kalsın"
   },
@@ -4004,7 +4220,7 @@ var I18N = {
     card1_title: "Każda strona kariery",
     card1_desc: "Tysiące z nich, przeszukiwane w pętli. Te, których portale z ofertami nigdy nie widzą.",
     card2_title: "Każdy portal z ofertami",
-    card2_desc: "Naukri, Indeed, Internshala, wszystko. Zdeduplikowane w jednym czystym miejscu.",
+    card2_desc: "Naukri, Indeed, Internshala i więcej. Zdeduplikowane w jednym czystym miejscu.",
     card3_title: "Prosto do ciebie",
     card3_desc: "Dopasowane do twoich wymagań. Przed tobą w ciągu kilku minut.",
     count1_label: "Ofert zebranych w ciągu ostatnich 24 godzin",
@@ -4050,6 +4266,13 @@ var I18N = {
     footer_tagline: "Każda oferta pracy opublikowana gdziekolwiek w internecie, na jednej stronie, kilka minut po publikacji.",
     footer_copyright_suffix: "Uniwersalny silnik pobierania ATS 24/7",
     footer_index_updated: "Indeks aktualizowany na bieżąco",
+    footer_col_platform: "Platforma",
+    footer_col_company: "Firma",
+    footer_col_connect: "Kontakt",
+    footer_tos: "Warunki korzystania z usługi",
+    footer_privacy: "Polityka prywatności",
+    footer_refund: "Polityka zwrotów",
+    footer_about: "O nas",
     lang_prompt: "Wyświetlić tę stronę po polsku?",
     lang_yes: "Tak, zmień", lang_no: "Nie, zostaw angielski"
   }
@@ -4284,34 +4507,42 @@ function mountLangPickers(){
   });
 }
 
-// Moves the signed-in app shell's language control between #tabs (its
-// hamburger-collapsible mobile/tablet home — see the comment on langPickAppWrap in the
-// markup for why it must stay there below the breakpoint) and .searchwrap, right after
-// the theme toggle, on wide viewports — "right of the dark mode toggle" per explicit
-// request. 1101px matches the ACTUAL hamburger breakpoint (`@media (max-width:1100px)`
-// is what hides #tabs behind the hamburger — the filters sidebar's own breakpoint is a
-// different 900px, easy to conflate with this one, and doing so left profileBtn
-// (inside #tabs) invisible for any width in the 901-1100px band while this thought it
-// was already in "wide" mode.
+// Moves the signed-in app shell's language control AND theme toggle between #tabs's
+// #menuBottom (their hamburger-collapsible mobile/tablet home, pinned to the bottom of
+// the full-viewport panel by CSS margin-top:auto — see the comment on langPickAppWrap in
+// the markup for why they must stay there below the breakpoint) and .searchwrap, on wide
+// viewports — "right of the dark mode toggle" per explicit request for the language
+// picker's wide-viewport position. 1101px matches the ACTUAL hamburger breakpoint
+// (`@media (max-width:1100px)` is what hides #tabs behind the hamburger — the filters
+// sidebar's own breakpoint is a different 900px, easy to conflate with this one, and
+// doing so left profileBtn (inside #tabs) invisible for any width in the 901-1100px band
+// while this thought it was already in "wide" mode.
 var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
-function positionLangPickApp(){
-  var wrap = $("langPickAppWrap"), theme = $("themeBtn");
-  if (!wrap || !theme) return;
+function positionMenuBottom(){
+  var wrap = $("langPickAppWrap"), theme = $("themeBtn"), bottom = $("menuBottom"),
+      search = document.querySelector("#view-app .searchwrap"), input = $("q");
+  if (!wrap || !theme || !bottom || !search || !input) return;
   if (LANG_PICK_APP_WIDE.matches) {
-    if (wrap.parentElement !== theme.parentElement || wrap.previousElementSibling !== theme) {
+    // Theme toggle's original position: right after the search input.
+    if (theme.parentElement !== search || theme.previousElementSibling !== input) {
+      input.insertAdjacentElement("afterend", theme);
+    }
+    if (wrap.parentElement !== search || wrap.previousElementSibling !== theme) {
       wrap.style.marginLeft = "10px";
       theme.insertAdjacentElement("afterend", wrap);
     }
-  } else if (wrap.parentElement !== $("tabs")) {
-    // Back to its original position: last child of #tabs, after profile/org-switcher.
-    wrap.style.marginLeft = "8px";
-    $("tabs").appendChild(wrap);
+  } else {
+    if (theme.parentElement !== bottom) bottom.appendChild(theme);
+    if (wrap.parentElement !== bottom) {
+      wrap.style.marginLeft = "0";
+      bottom.appendChild(wrap);
+    }
   }
 }
 // addEventListener, not the deprecated addListener — MediaQueryList has supported it
 // for years and every browser this app already targets (see the RTL/dir handling
 // elsewhere) has it.
-LANG_PICK_APP_WIDE.addEventListener("change", positionLangPickApp);
+LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
 
 // The landing header collapses when it stops fitting, which is not a width. Translated
 // nav labels are up to 30% wider than the English ones they replace, so a breakpoint
@@ -8759,7 +8990,7 @@ window.addEventListener('load', async function(){
 });
 
 mountLangPickers();
-positionLangPickApp();
+positionMenuBottom();
 applyLang();
 // Deferred a beat: the bar is a suggestion about the page, and showing it
 // before the page exists is an interruption rather than an offer.

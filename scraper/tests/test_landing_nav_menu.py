@@ -53,15 +53,35 @@ class TestEveryHamburgerActuallyOpensSomething(unittest.TestCase):
 
 
 class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
-    def test_the_collapsible_nav_holds_links_and_nothing_else(self):
+    """A signed-out visitor must always have a sign-in control outside the menu — a
+    "Go to the platform" CTA pinned to the *bottom* of the open menu (see .menu-cta) is
+    an extra, convenience entry point once the panel already fills the viewport, not a
+    replacement for it. Only "sign-in is the ONLY way in" is the bug this guards."""
+
+    def test_sign_in_itself_stays_outside_the_collapsible_menu(self):
         menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
         menu = menu[:menu.index("</nav>")]
-        self.assertNotIn("openClerkAuth", menu,
-                         "sign-in is inside the collapsible menu — on a phone that is "
-                         "the only way in, one tap further away than it was")
+        self.assertNotIn("openClerkAuth('sign-in')", menu,
+                         "the actual sign-in button is inside the collapsible menu — "
+                         "on a phone that is now the only way in")
         self.assertNotIn("<select", menu,
                          "the language picker is inside the collapsible menu; someone "
                          "who cannot read the page cannot find the control that fixes it")
+
+    def test_a_real_sign_in_button_exists_outside_the_menu(self):
+        outside = TPL[:TPL.index('<nav class="links" id="landingLinks">')] + \
+            TPL[TPL.index("</nav>", TPL.index('<nav class="links" id="landingLinks">')):]
+        self.assertIn("openClerkAuth('sign-in')", outside)
+
+    def test_the_bottom_cta_row_is_inside_the_menu_and_offers_both_actions(self):
+        """Explicit request: two adjacent buttons at the bottom of the open panel —
+        Hiring Intelligence and a "get started" sign-up, alongside the scrolling links,
+        not instead of the outside sign-in button checked above."""
+        menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
+        menu = menu[:menu.index("</nav>")]
+        cta = menu[menu.index('class="menu-cta"'):]
+        self.assertIn("openClerkAuth('sign-up')", cta)
+        self.assertIn('data-i18n="for_enterprise"', cta)
 
 
 class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):

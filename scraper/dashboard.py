@@ -3049,6 +3049,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(DOCS_HTML)
             return
 
+        # 2c. Footer legal pages. Public and unauthenticated for the same reason /docs
+        # is: a visitor deciding whether to sign up is exactly who needs to read these.
+        elif path == "/tos":
+            self.send_html(TOS_HTML)
+            return
+
+        elif path == "/privacy":
+            self.send_html(PRIVACY_HTML)
+            return
+
+        elif path == "/refund":
+            self.send_html(REFUND_HTML)
+            return
+
         # The same page for a reader that is not a browser — an assistant being asked to
         # write the request, or an agent that would rather fetch one file than pick the
         # content out of 43KB of markup. Same URL shape as the page so it is guessable.
@@ -6125,6 +6139,110 @@ def docs_markdown() -> str:
     return _DOCS_MD_CACHE
 
 
+
+
+def legal_page_html(title, updated, body_html):
+    """One template for the three footer legal pages rather than three near-duplicate
+    5KB documents. Content below is placeholder boilerplate for a jobs-aggregation SaaS
+    on Dodo Payments (see docs/billing.md) — real terms a lawyer has reviewed, not text
+    a court would rely on. Ships now so the footer's links go somewhere instead of 404ing;
+    swap the body text when real counsel-reviewed copy exists."""
+    return ("""<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — Employed by Guaq AI</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{{--ink:#14110F;--cream:#FFF9EC;--lime:#CCFF33;--muted:#544F47}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:var(--cream);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;
+  font-weight:500;line-height:1.7;font-size:16px}}
+header{{background:var(--ink);color:var(--cream);padding:20px 24px}}
+header a{{color:var(--cream);text-decoration:none;font-family:'Bricolage Grotesque',sans-serif;
+  font-weight:800;font-size:18px}}
+main{{max-width:680px;margin:0 auto;padding:48px 24px 80px}}
+h1{{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;margin:0 0 6px}}
+.upd{{color:var(--muted);font-size:13.5px;margin-bottom:32px}}
+h2{{font-size:18px;margin:32px 0 8px}}
+p,li{{color:#2A2620}}
+a{{color:#4A2FB8}}
+</style>
+</head>
+<body>
+<header><a href="/">← Employed by Guaq AI</a></header>
+<main>
+<h1>{title}</h1>
+<p class="upd">Last updated {updated}</p>
+{body}
+</main>
+</body>
+</html>""").format(title=title, updated=updated, body=body_html)
+
+
+TOS_HTML = legal_page_html("Terms of Service", "September 2026", """
+<p>These terms govern use of jobs.guaqai.me ("Employed by Guaq AI", "the Service"), operated
+by Guaq AI. By creating an account you agree to them.</p>
+<h2>The Service</h2>
+<p>Employed aggregates job postings scraped from employer applicant-tracking systems and
+presents them to you for search and filtering. We are not a party to any employer's hiring
+process, do not guarantee a posting's accuracy or that it remains live, and do not charge
+jobseekers to apply — applying always happens on the employer's own site.</p>
+<h2>Accounts</h2>
+<p>You are responsible for the accuracy of the profile information you provide and for
+keeping your sign-in credentials secure. We use Clerk for authentication and do not store
+your password.</p>
+<h2>Paid tiers</h2>
+<p>Pro and Ultimate tiers unlock additional feed rows and features for a subscription fee,
+billed through Dodo Payments. Your tier is only ever changed by Dodo's payment webhook, never
+directly by the client you're using.</p>
+<h2>Acceptable use</h2>
+<p>Automated scraping of this Service, attempts to circumvent rate limits or the abuse-risk
+gate, and reselling data pulled from the Service are not permitted outside the documented
+API at <a href="/docs">/docs</a>.</p>
+<h2>Termination</h2>
+<p>We may suspend an account that abuses the Service; you may delete your account at any
+time from your profile.</p>
+<h2>Contact</h2>
+<p>Questions about these terms: <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
+""")
+
+PRIVACY_HTML = legal_page_html("Privacy Policy", "September 2026", """
+<p>This policy describes what Employed by Guaq AI collects and why.</p>
+<h2>What we collect</h2>
+<p>Account identity (via Clerk), the onboarding profile you fill in (skills, locations,
+education, work authorization and similar preferences), and usage signals used for the
+risk/abuse gate (see docs/dashboard.md). We do not collect your resume file content beyond
+what you explicitly submit for parsing during onboarding.</p>
+<h2>What we don't do</h2>
+<p>We do not sell your data to third parties. Your email is used only to identify your
+account, for authorship attribution on referrals, and for product communications you can
+opt out of.</p>
+<h2>Third parties</h2>
+<p>Clerk (authentication), Dodo Payments (billing), Sentry and PostHog (error/usage
+telemetry, no-op until configured — see docs/observability.md), and Cloudflare (edge/CDN)
+each process the minimum data their function requires.</p>
+<h2>Your choices</h2>
+<p>You can edit or delete your profile at any time from the Profile tab, and can request full
+account deletion by emailing us.</p>
+<h2>Contact</h2>
+<p><a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
+""")
+
+REFUND_HTML = legal_page_html("Refund Policy", "September 2026", """
+<p>Pro and Ultimate are subscriptions billed through Dodo Payments.</p>
+<h2>Cancelling</h2>
+<p>Cancel any time from your account's billing portal; you keep paid-tier access through the
+end of the period you already paid for and are not billed again.</p>
+<h2>Refunds</h2>
+<p>If you were charged in error, or the Service was materially unavailable to you for a
+significant part of a billing period, email us within 14 days of the charge and we will
+refund it. Outside of that, subscription periods already used are non-refundable.</p>
+<h2>Contact</h2>
+<p><a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
+""")
 
 
 ADMIN_LOGIN_HTML = """<!DOCTYPE html>
