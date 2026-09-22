@@ -513,6 +513,11 @@ body.detail-open{overflow:hidden}
 @media (max-width:900px){ .fpanel-head #filtersHide{display:none} }
 
 /* ── Landing pricing ─────────────────────────────────── */
+/* [hidden] is only `display:none` in the UA stylesheet, so ANY author display rule beats
+   it — the interval toggle stayed on screen with a single option because .price-toggle
+   sets display:flex, and the section itself would have flashed before /api/pricing
+   answered for the same reason. Both need this or the hidden attribute is decorative. */
+#pricing[hidden],.price-toggle[hidden]{display:none}
 .price-toggle{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
 .price-tab{border:var(--bd);background:var(--surface);color:var(--text);padding:10px 16px;
   box-shadow:2px 2px 0 var(--line);font-weight:700;font-size:14px}
