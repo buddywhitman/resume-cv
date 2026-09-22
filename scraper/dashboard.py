@@ -5794,6 +5794,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return_url=f"{origin}/?upgraded=1",
                 cancel_url=f"{origin}/",
                 interval=interval,
+                # Server-derived, same header the price band reads. Never from the body:
+                # a client that could name its country could name a payment surface we
+                # do not intend to offer it.
+                country=self.client_country(),
             )
             self.send_json(result, 200 if "checkout_url" in result else 400)
             return

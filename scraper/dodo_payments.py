@@ -36,22 +36,29 @@ Configuration (all via environment, nothing committed):
                             there is no way to derive one from the monthly id. Unset, the
                             interval simply never appears on the pricing page.
 
-UPI and UPI Autopay (India)
----------------------------
-Dodo offers UPI, and UPI Autopay for recurring mandates, to customers whose billing
-country is India — but only once **INR is enabled as a billing currency on the Dodo
-account**. It is not something this module can turn on: no request we send selects a
-payment method, and deliberately so (see the `billing_currency` comment in
-create_checkout — naming a currency would let our IP guess override Dodo's billing-country
-resolution, which is the one part a VPN cannot touch). Until INR is enabled, an Indian
-customer is charged the correct localized ₹ amount presented in its USD equivalent, which
-is what the `note` in pricing_table() says out loud.
+UPI, GST and the RBI mandate floor (India) — measured 2026-09-23 in test mode
+----------------------------------------------------------------------------
+INR **is** enabled as a billing currency: checkout renders "Pay in INR" and shows
+₹199.00 natively, and the account has settled payments with `payment_method: upi`,
+`payment_method_type: upi_intent`. The older note in pricing_table() claiming otherwise
+was written before that and is gone.
 
-Unconfigured, every function here degrades to "payments are not set up" rather than
-raising — a missing key must not take the feed down.
+Three things that are true and easy to get wrong:
 
-Run `python dodo_payments.py --setup` once after creating the two products to push the
-localized prices and set the pricing mode.
+  * **UPI must be asked for.** It only appears when the session names it in
+    `allowed_payment_method_types` AND billing country is IN AND currency is INR. Omit
+    the list and the customer gets cards only, which for an Indian customer is the
+    worse instrument.
+  * **GST is added on top, not included.** The products are `tax_inclusive: false`, so
+    ₹199 bills as ₹234.82 and ₹26,367 bills as ₹31,113.06. The pricing page has to say
+    so; a number that grows 18% at the till is the single most reliable way to lose
+    someone who had already decided.
+  * **The RBI e-mandate floor is ₹15,000.** Below it Dodo registers an on-demand mandate
+    capped at the floor; at or above it the mandate must be for the exact amount. A
+    5-year Ultimate plan is ₹31,113 inc. GST, so it needs
+    `mandate_min_amount_inr_paise` raised or the mandate registers under the charge and
+    the very first debit fails. See mandate_ceiling_paise().
+
 """
 from __future__ import annotations
 
@@ -92,6 +99,43 @@ INTERVALS = {
     "annual": {"months": 12, "discount": 0.20, "label": "Annual"},
     "5y": {"months": 60, "discount": 0.45, "label": "5 years"},
 }
+
+
+# RBI's e-mandate floor. Below it Dodo registers an on-demand mandate capped at the
+# floor; at or above it the mandate is for the exact amount, and a mandate registered
+# BELOW the amount fails on the first debit rather than at checkout — which is the worst
+# place for it to fail, because by then the customer believes they have subscribed.
+MANDATE_FLOOR_PAISE = 15_00_000          # ₹15,000
+# GST the products are NOT inclusive of (tax_inclusive: false). Measured: ₹199 -> ₹234.82.
+GST_RATE = 0.18
+# Headroom over the gross amount. A mandate exactly equal to the charge leaves nothing
+# for a later price change or an FX re-quote, and re-authorising is a second checkout.
+MANDATE_HEADROOM = 1.15
+
+# Without this UPI never renders and an Indian customer is offered cards only. Order is
+# the order shown. Requires billing country IN and currency INR to take effect.
+INDIA_PAYMENT_METHODS = ["upi_collect", "credit", "debit"]
+
+
+def gross_paise(tier: str, interval: str = "monthly") -> int:
+    """The INR the customer is actually asked for, GST included."""
+    months = INTERVALS.get(interval, INTERVALS["monthly"])["months"]
+    discount = INTERVALS.get(interval, INTERVALS["monthly"])["discount"]
+    net = PRICE_BANDS["low"][tier] * months * (1 - discount)
+    return int(round(net * (1 + GST_RATE)))
+
+
+def mandate_ceiling_paise(tier: str, interval: str = "monthly"):
+    """Ceiling to register the e-mandate at, or None to let Dodo use its default.
+
+    None below the floor: the default on-demand mandate already authorises up to ₹15,000,
+    which is more headroom than a ₹235 monthly charge will ever need, and naming a lower
+    number would only shrink it.
+    """
+    gross = gross_paise(tier, interval)
+    if gross <= MANDATE_FLOOR_PAISE:
+        return None
+    return int(round(gross * MANDATE_HEADROOM))
 
 
 def product_id(tier: str, interval: str = "monthly") -> str:
@@ -233,15 +277,13 @@ def pricing_table(band: str) -> dict:
         # Said out loud in the UI rather than hidden, because it is the honest answer to
         # "why does this say ₹199 when I'm on a VPN in Berlin".
         #
-        # The second half is there because it is currently true and would otherwise read
-        # as a bait-and-switch. Verified against the live test account: a subscription
-        # with an Indian billing address resolves to the localized ₹199 and is presented
-        # as its USD equivalent ($2.09), because INR is not enabled as a billing currency
-        # on the account. The amount is right; only the symbol differs. Enabling INR in
-        # the Dodo dashboard makes checkout show ₹199 natively, at which point this
-        # sentence can go.
+        # The tax half is not a disclaimer, it is the number: the products are
+        # tax_inclusive:false, so a ₹199 plan bills ₹234.82 and a 5-year Ultimate bills
+        # ₹31,113.06 (both measured on the live test checkout, 2026-09-23). A price that
+        # grows 18% at the till is the most reliable way to lose someone who had already
+        # decided, and "+ GST" costs six characters here.
         "note": ("Your final price is set by the billing country of your payment method."
-                 + (" Checkout may show the equivalent in USD." if band == "low" else "")),
+                 + (" Shown before tax — GST is added at checkout." if band == "low" else "")),
     }
 
 
@@ -250,7 +292,7 @@ def pricing_table(band: str) -> dict:
 # ---------------------------------------------------------------------------
 def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
                     return_url: str = "", cancel_url: str = "",
-                    interval: str = "monthly") -> dict:
+                    interval: str = "monthly", country: str = "") -> dict:
     """Create a hosted checkout session for one plan. Returns {"checkout_url": ...}.
 
     The caller passes a *tier name* and an *interval name*, never a product id or an
@@ -279,6 +321,15 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
         "return_url": return_url or "",
         "feature_flags": {"allow_discount_code": True},
     }
+    # India-only extras. Advisory, and deliberately unable to affect the amount: the
+    # price still comes from Dodo's billing-country resolution, which a VPN cannot touch.
+    # All this can do is offer UPI (which never renders unless the session asks for it)
+    # and raise the e-mandate ceiling so a large first debit is actually authorised.
+    if (country or "").upper() == "IN":
+        payload["allowed_payment_method_types"] = list(INDIA_PAYMENT_METHODS)
+        ceiling = mandate_ceiling_paise(tier, interval)
+        if ceiling:
+            payload["mandate_min_amount_inr_paise"] = ceiling
     if cancel_url:
         payload["cancel_url"] = cancel_url
     if email:
