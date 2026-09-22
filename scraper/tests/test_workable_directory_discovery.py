@@ -352,5 +352,43 @@ class TestApplyWritesATargetTheScraperCanActuallyRun(unittest.TestCase):
         self.assertEqual(t["careers_url"], "https://apply.workable.com/acme-robotics/")
 
 
+class TestABlockedPassDoesNotLookLikeAnUpToDatePass(unittest.TestCase):
+    """Measured 2026-09-22: a --apply run 429'd on the *first* directory page, read no
+    employers, and still printed "written: 14737 targets (+0)", took a backup and exited
+    0 — identical, from the outside, to a run that found nothing new."""
+
+    def _run(self, harvest_fn):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "targets.json"
+            path.write_text(json.dumps([{
+                "id": "already-here",
+                "scrape_url": SPEC["board"].format(tenant="already-here"),
+            }]), encoding="utf-8")
+            argv = ["discover_ats_tenants.py", "--vendor", "workable", "--apply"]
+            with mock.patch.object(mod, "TARGETS_FILE", path), \
+                    mock.patch.object(mod, "harvest_workable", harvest_fn), \
+                    mock.patch.object(mod, "verify_workable",
+                                      lambda spec, t: ("ok", (t, "Acme Robotics", 4))), \
+                    mock.patch.object(sys, "argv", argv):
+                rc = mod.main()
+            return rc, sorted(p.name for p in Path(d).iterdir())
+
+    def test_a_directory_that_read_nothing_is_a_failure_not_a_clean_run(self):
+        rc, files = self._run(lambda *a, **k: set())
+        self.assertEqual(rc, 1)
+        self.assertEqual(files, ["targets.json"], "a blocked run left a backup behind")
+
+    def test_a_pass_that_finds_nothing_new_succeeds_and_writes_nothing(self):
+        """Every candidate already configured is a real, healthy outcome — and still not
+        worth a backup of a file about to be rewritten byte for byte."""
+        rc, files = self._run(lambda *a, **k: {"already-here"})
+        self.assertEqual(rc, 0)
+        self.assertEqual(files, ["targets.json"])
+
+    def test_a_pass_that_adds_something_succeeds(self):
+        rc, _ = self._run(lambda *a, **k: {"acme-robotics"})
+        self.assertEqual(rc, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -53,6 +53,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -318,11 +319,11 @@ def directory_pages(url, pages, page_size=20):
             data = json.loads(fetch(u, timeout=40, cap=4_000_000))
         except urllib.error.HTTPError as e:
             what = "THROTTLED" if e.code == 429 else f"FAILED: {e}"
-            print(f"  [workable] directory stopped at page {seen} — {what}. What follows "
-                  f"is the employers read so far, not the whole directory.")
+            print(f"  [workable] directory stopped at page {seen + 1} — {what}. What "
+                  f"follows is the employers read so far, not the whole directory.")
             return
         except Exception as e:
-            print(f"  [workable] directory page {seen} FAILED: {e}")
+            print(f"  [workable] directory page {seen + 1} FAILED: {e}")
             return
         yield data.get("jobs") or []
         seen += 1
@@ -577,7 +578,7 @@ def main():
     blob = " ".join((t.get("scrape_url") or "") + " " + (t.get("careers_url") or "")
                     for t in targets).lower()
 
-    new_targets = []
+    new_targets, blocked = [], []
     for vendor, spec in VENDOR_DIRECTORIES.items():
         if args.vendor and vendor != args.vendor:
             continue
@@ -586,6 +587,15 @@ def main():
         # employers instead brings its own, because resolving a name to a slug needs
         # evidence the sitemap vendors never have to produce.
         tenants = spec.get("harvest_fn", harvest)(vendor, spec, args.pages)
+        if not tenants:
+            # Never a real answer: every vendor here lists thousands. Empty means the
+            # directory would not talk to us — measured 2026-09-22, Workable's 429 was
+            # still 429 on the first page of a run started hours later. Exiting 0 on
+            # that makes a blocked pass indistinguishable from an up-to-date one.
+            print(f"  [{vendor}] read no employers at all. That is a directory that "
+                  f"would not answer, not a vendor with nothing to add.")
+            blocked.append(vendor)
+            continue
 
         # A tenant already reachable through some configured target is not a candidate.
         already = {m.group(1).lower() for m in spec["tenant_re"].finditer(blob)}
@@ -638,15 +648,23 @@ def main():
 
     if not args.apply:
         print("\n(dry run — pass --apply to write targets.json)")
-        return
+    elif new_targets:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        backup = TARGETS_FILE.with_suffix(f".json.bak-tenants-{stamp}")
+        shutil.copy2(TARGETS_FILE, backup)
+        TARGETS_FILE.write_text(json.dumps(targets + new_targets, indent=2),
+                                encoding="utf-8")
+        print(f"\nbackup:  {backup}")
+        print(f"written: {len(targets) + len(new_targets)} targets (+{len(new_targets)})")
+    else:
+        # A byte-identical rewrite is not worth a backup file, and a run that leaves one
+        # behind looks from the outside like a run that changed something.
+        print(f"\nnothing new — {len(targets)} targets left untouched")
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup = TARGETS_FILE.with_suffix(f".json.bak-tenants-{stamp}")
-    shutil.copy2(TARGETS_FILE, backup)
-    TARGETS_FILE.write_text(json.dumps(targets + new_targets, indent=2), encoding="utf-8")
-    print(f"\nbackup:  {backup}")
-    print(f"written: {len(targets) + len(new_targets)} targets (+{len(new_targets)})")
+    if blocked:
+        print(f"\nFAILED: no directory read for {', '.join(blocked)}")
+    return 1 if blocked else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
