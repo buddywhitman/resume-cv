@@ -411,8 +411,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
   .shell .detail{display:none}
   .shell.has-sel .detail{display:block}
   .shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}
-  .shell.no-filters{grid-template-columns:minmax(0,1fr)}
   .shell.no-filters.has-sel{grid-template-columns:minmax(0,520px) minmax(480px,1fr)}
+}
+/* Collapsing works wherever the sidebar exists, not only on the widest layout. These
+   two lived inside the 1301px block above, so between 901 and 1300 toggling
+   `.no-filters` set a class that no rule read and the pane never moved. */
+@media (min-width:901px){
+  .shell.no-filters{grid-template-columns:minmax(0,1fr)}
   .shell.no-filters .filters{display:none}
 }
 /* Tablet and phone: the detail is an OVERLAY, not a grid row.
@@ -457,8 +462,25 @@ body.detail-open{overflow:hidden}
    this job as a full-width bar. Same specificity discipline as that button: any rule
    targeting a .btn-classed element must carry the same classes .btn does, because media
    queries add no specificity. */
+/* The way back IN, and nothing else: shown only while the pane is collapsed. The Hide
+   half is #filtersHide, rendered on the pane itself. From 901px up, because that is
+   where .filters stops being a full-width block and becomes the sidebar — below it
+   #filtersToggleBtn already owns this job. Previously 1301px, which left 901-1300px
+   with a permanently-open sidebar and no control anywhere to close it. */
 .btn.sm.filters-collapse{display:none}
-@media (min-width:1301px){.btn.sm.filters-collapse{display:inline-flex;align-items:center;gap:6px}}
+@media (min-width:901px){
+  .shell.no-filters .btn.sm.filters-collapse{display:inline-flex;align-items:center;gap:6px}
+}
+/* Top right of the pane, above the first filter group, and sticky so it stays reachable
+   after scrolling a long filter list. */
+.fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:-20px -20px 14px;padding:14px 20px;position:sticky;top:0;z-index:3;
+  background:var(--bg);border-bottom:var(--bd)}
+.fpanel-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px}
+/* Below the sidebar breakpoint the pane is a full-width block opened by
+   #filtersToggleBtn, which is also what closes it — a second, differently-worded control
+   for the same action in the same place is how a panel ends up with two states. */
+@media (max-width:900px){ .fpanel-head #filtersHide{display:none} }
 
 /* ── Mobile nav (hamburger) & collapsible filters ─────── */
 .hamburger-btn{display:none}
@@ -469,6 +491,9 @@ body.detail-open{overflow:hidden}
    Media queries add no specificity, so getting this wrong is invisible until you look
    at a wide screen. */
 .btn.wide.filters-toggle-btn{display:none}
+/* The row is as mobile-only as the button inside it — above 900px the sidebar is always
+   there to be filtered in, and Refresh lives in the filter panel's own footer. */
+.filters-bar{display:none}
 /* 700px used to be the hamburger cutoff, but .tabs's own flex-wrap let the 5 tab
    buttons wrap onto a second line at tablet widths (700-900px) while .nav kept a
    fixed height — the wrapped row spilled out below the header's bottom border.
@@ -556,7 +581,15 @@ body.detail-open{overflow:hidden}
      winning no matter that this rule comes later — the fix above was in the file but
      never actually applied (measured: 360px wide button in a 360px viewport, still
      overflowing by its 44px of margin). Media queries add no specificity. */
-  .btn.wide.filters-toggle-btn{display:block;margin:16px 22px 0;width:calc(100% - 44px)}
+  /* The row owns the margins now; the button owns only its share of the row, so it no
+     longer needs the calc() that kept width:100% from overflowing past its own margins.
+     flex:1 lets Refresh take its fixed square and Filters have the rest. */
+  .filters-bar{display:flex;gap:10px;align-items:stretch;margin:16px 22px 0}
+  .btn.wide.filters-toggle-btn{display:block;flex:1;width:auto;margin:0}
+  .filters-bar .btn.icon-only{display:inline-grid;place-items:center;flex:none;
+    width:var(--ctl-h);padding:0}
+  .filters-bar .btn.icon-only svg{width:18px;height:18px;fill:none;stroke:currentColor;
+    stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .filters{display:none}
   .filters.open{display:block}
 }
@@ -1641,11 +1674,22 @@ body.detail-open{overflow:hidden}
 
   <!-- Screen: Feed -->
   <div class="screen on" id="s-feed">
-    <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters">Filters</button>
+    <!-- One row, two controls. Refresh used to be a full-width "Refresh" tab buried in
+         the hamburger menu; on a phone the one place you want it is beside the filters
+         you just changed. Icon only — the word cost the Filters button the width it
+         needed and said nothing the icon doesn't. -->
+    <div class="filters-bar">
+      <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters" data-i18n="filters">Filters</button>
+      <button class="btn icon-only" id="refreshFeedBtn" aria-label="Check for new roles" title="Check for new roles">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>
+      </button>
+    </div>
     <div class="shell">
       <aside class="pane filters" id="appFilters"></aside>
       <section class="pane">
-        <div class="list-head"><span class="count" id="count">0 jobs</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="true" aria-controls="appFilters">Hide filters</button><span class="sort" id="sort"></span></div>
+        <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
+             renderFilters), and a button inside a display:none pane cannot bring it back. -->
+        <div class="list-head"><span class="count" id="count">0 jobs</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span></div>
         <div id="list"></div>
         <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
              user gets no signal that anything happened — new content below the reading
@@ -2602,6 +2646,8 @@ var I18N = {
     feedback: "Feedback", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
+    hide_filters: "Hide filters",
+    show_filters: "Show filters",
     show_more: "Show more", showing_x_of_y: "Showing {a} of {b}",
     nothing_matches: "Nothing matches that yet.",
     loosen_filter: "We check the sources every few minutes. Loosen a filter and try again.",
@@ -2707,6 +2753,8 @@ var I18N = {
     feedback: "Retours", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
+    hide_filters: "Masquer les filtres",
+    show_filters: "Afficher les filtres",
     show_more: "Afficher plus", showing_x_of_y: "Affichage de {a} sur {b}",
     nothing_matches: "Aucun résultat pour l’instant.",
     loosen_filter: "Nous vérifions les sources en continu. Assouplissez un filtre et réessayez.",
@@ -2812,6 +2860,8 @@ var I18N = {
     feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
+    hide_filters: "Filter ausblenden",
+    show_filters: "Filter einblenden",
     show_more: "Mehr anzeigen", showing_x_of_y: "{a} von {b} werden angezeigt",
     nothing_matches: "Dazu passt noch nichts.",
     loosen_filter: "Wir prüfen die Quellen laufend. Lockern Sie einen Filter und versuchen Sie es erneut.",
@@ -2917,6 +2967,8 @@ var I18N = {
     feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
+    hide_filters: "Ocultar filtros",
+    show_filters: "Mostrar filtros",
     show_more: "Mostrar más", showing_x_of_y: "Mostrando {a} de {b}",
     nothing_matches: "Todavía no hay coincidencias.",
     loosen_filter: "Revisamos las fuentes continuamente. Relaja un filtro e inténtalo de nuevo.",
@@ -3022,6 +3074,8 @@ var I18N = {
     feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
+    hide_filters: "Ocultar filtros",
+    show_filters: "Mostrar filtros",
     show_more: "Mostrar mais", showing_x_of_y: "Mostrando {a} de {b}",
     nothing_matches: "Nada corresponde ainda.",
     loosen_filter: "Verificamos as fontes continuamente. Afrouxe um filtro e tente novamente.",
@@ -3127,6 +3181,8 @@ var I18N = {
     feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
+    hide_filters: "Nascondi filtri",
+    show_filters: "Mostra filtri",
     show_more: "Mostra altri", showing_x_of_y: "Visualizzati {a} di {b}",
     nothing_matches: "Nessun risultato al momento.",
     loosen_filter: "Controlliamo le fonti di continuo. Allarga un filtro e riprova.",
@@ -3232,6 +3288,8 @@ var I18N = {
     feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
+    hide_filters: "Filters verbergen",
+    show_filters: "Filters tonen",
     show_more: "Meer tonen", showing_x_of_y: "{a} van {b} getoond",
     nothing_matches: "Nog geen resultaten.",
     loosen_filter: "We controleren de bronnen doorlopend. Versoepel een filter en probeer opnieuw.",
@@ -3337,6 +3395,8 @@ var I18N = {
     feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
+    hide_filters: "フィルターを非表示",
+    show_filters: "フィルターを表示",
     show_more: "もっと見る", showing_x_of_y: "{b} 件中 {a} 件を表示",
     nothing_matches: "該当する求人はまだありません。",
     loosen_filter: "求人情報は随時確認しています。条件を緩めてお試しください。",
@@ -3442,6 +3502,8 @@ var I18N = {
     feedback: "反馈", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
+    hide_filters: "隐藏筛选",
+    show_filters: "显示筛选",
     show_more: "显示更多", showing_x_of_y: "显示 {b} 个中的 {a} 个",
     nothing_matches: "暂无匹配的职位。",
     loosen_filter: "我们持续检查各来源。请放宽筛选条件后重试。",
@@ -3547,6 +3609,8 @@ var I18N = {
     feedback: "피드백", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
+    hide_filters: "필터 숨기기",
+    show_filters: "필터 보기",
     show_more: "더 보기", showing_x_of_y: "{b}개 중 {a}개 표시",
     nothing_matches: "아직 일치하는 채용이 없습니다.",
     loosen_filter: "채용 정보를 계속 확인하고 있습니다. 필터를 완화한 뒤 다시 시도해 보세요.",
@@ -3652,6 +3716,8 @@ var I18N = {
     feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
+    hide_filters: "Скрыть фильтры",
+    show_filters: "Показать фильтры",
     show_more: "Показать ещё", showing_x_of_y: "Показано {a} из {b}",
     nothing_matches: "Пока ничего не найдено.",
     loosen_filter: "Мы постоянно проверяем источники. Ослабьте фильтр и попробуйте снова.",
@@ -3757,6 +3823,8 @@ var I18N = {
     feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
+    hide_filters: "إخفاء المرشحات",
+    show_filters: "إظهار المرشحات",
     show_more: "عرض المزيد", showing_x_of_y: "عرض {a} من {b}",
     nothing_matches: "لا توجد نتائج مطابقة بعد.",
     loosen_filter: "نتحقق من المصادر باستمرار. خفّف أحد عوامل التصفية وحاول مرة أخرى.",
@@ -3862,6 +3930,8 @@ var I18N = {
     feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
+    hide_filters: "Sembunyikan filter",
+    show_filters: "Tampilkan filter",
     show_more: "Tampilkan lagi", showing_x_of_y: "Menampilkan {a} dari {b}",
     nothing_matches: "Belum ada yang cocok.",
     loosen_filter: "Kami memeriksa sumber secara berkala. Longgarkan filter lalu coba lagi.",
@@ -3967,6 +4037,8 @@ var I18N = {
     feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
+    hide_filters: "Ẩn bộ lọc",
+    show_filters: "Hiển thị bộ lọc",
     show_more: "Xem thêm", showing_x_of_y: "Hiển thị {a} trong {b}",
     nothing_matches: "Chưa có kết quả phù hợp.",
     loosen_filter: "Chúng tôi liên tục kiểm tra các nguồn. Hãy nới lỏng bộ lọc và thử lại.",
@@ -4072,6 +4144,8 @@ var I18N = {
     feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
+    hide_filters: "Filtreleri gizle",
+    show_filters: "Filtreleri göster",
     show_more: "Daha fazla göster", showing_x_of_y: "{b} ilandan {a} tanesi gösteriliyor",
     nothing_matches: "Henüz eşleşen bir ilan yok.",
     loosen_filter: "Kaynakları sürekli kontrol ediyoruz. Bir filtreyi gevşetip tekrar deneyin.",
@@ -4177,6 +4251,8 @@ var I18N = {
     feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
+    hide_filters: "Ukryj filtry",
+    show_filters: "Pokaż filtry",
     show_more: "Pokaż więcej", showing_x_of_y: "Wyświetlono {a} z {b}",
     nothing_matches: "Na razie brak dopasowań.",
     loosen_filter: "Stale sprawdzamy źródła. Poluzuj filtr i spróbuj ponownie.",
@@ -4927,7 +5003,18 @@ function renderFilters(){
     ["borderless", "Remote for a company abroad — no visa",
      "They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so."]
   ];
-  var html = group("routes", t("routes_head"),
+  // The collapse control belongs TO the pane, at its top right, and renders whenever the
+  // pane itself renders as a sidebar. It used to live in the results header and only
+  // appear above 1301px, so between 901 and 1300 the sidebar was permanently on screen
+  // with nothing anywhere to close it — reported as "can't see the hide filters toggle on
+  // viewports where the filter pane is still visible". Its counterpart in .list-head is
+  // now only the way back IN (see .filters-collapse): a control inside the pane cannot
+  // reopen a pane that is display:none.
+  var html = '<div class="fpanel-head">' +
+    '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
+    '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
+    esc(t("hide_filters")) + '</button></div>';
+  html += group("routes", t("routes_head"),
     (f.routes.length && f.routes.length < 3) ? f.routes.length : 0,
     '<div class="opts col" data-kbd-group="opts">' + routeOpts.map(function(o){
       var on = f.routes.indexOf(o[0]) >= 0;
@@ -7641,7 +7728,9 @@ function restoreFiltersPref(){
   var sh = document.querySelector('.shell');
   var btn = $('filtersCollapse');
   if (sh) sh.classList.add('no-filters');
-  if (btn) { btn.textContent = 'Show filters'; btn.setAttribute('aria-expanded','false'); }
+  // No relabelling: the button's text is fixed ("Show filters") and CSS decides whether
+  // it is on screen. Setting .textContent here also stomped the data-i18n translation.
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 // Screen <-> URL. Must stay in step with APP_SCREEN_PATHS in dashboard.py: a path the
@@ -8251,12 +8340,17 @@ document.addEventListener("click", function(e){
   // feed with no way back but scrolling up through every card.
   if (b.dataset.detail) { openJob(+b.dataset.detail); return; }
   if (b.dataset.closeDetail) { closeDetail(); return; }
-  if (b.id === "filtersCollapse") {
+  // Two controls, one state: #filtersHide sits on the pane, #filtersCollapse in the
+  // results header is the only one that can still be clicked once the pane is gone.
+  // Neither relabels itself any more — each says one thing, and which one you can see
+  // is the state.
+  if (b.id === "filtersCollapse" || b.id === "filtersHide") {
     var sh = document.querySelector(".shell");
     if (sh) {
-      var hidden = sh.classList.toggle("no-filters");
-      b.setAttribute("aria-expanded", hidden ? "false" : "true");
-      b.textContent = hidden ? "Show filters" : "Hide filters";
+      var hidden = b.id === "filtersHide";
+      sh.classList.toggle("no-filters", hidden);
+      var back = $("filtersCollapse");
+      if (back) back.setAttribute("aria-expanded", hidden ? "false" : "true");
       try { localStorage.setItem("guaq.filtersHidden", hidden ? "1" : "0"); } catch (e) {}
     }
     return;
@@ -8481,6 +8575,7 @@ document.addEventListener("click", function(e){
       break;
     case "refreshBtn":
     case "refreshFilters":
+    case "refreshFeedBtn":
       fetchBackendJobs();
       toast("Refreshed live from all ATS sources.");
       break;
