@@ -218,11 +218,27 @@ def extract_text(data: bytes, filename: str) -> str:
         raise ValueError("That file is too large — resumes should be under 15MB.")
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "").lower()
     if ext == "zip":
-        return extract_text_from_linkedin_zip(data)
-    fn = _EXT_EXTRACTORS.get(ext)
-    if not fn:
-        raise ValueError(f"Unsupported file type: .{ext}")
-    return fn(data)
+        fn = extract_text_from_linkedin_zip
+    else:
+        fn = _EXT_EXTRACTORS.get(ext)
+        if not fn:
+            raise ValueError(f"Unsupported file type: .{ext}")
+    try:
+        return fn(data)
+    except ValueError:
+        # Already a sentence written for the person who uploaded the file.
+        raise
+    except Exception as e:
+        # pypdf's PdfStreamError, zipfile.BadZipFile, a zlib error on a truncated deflate
+        # stream — every one of them means "this upload is damaged", which is the
+        # uploader's problem to fix and not a server fault. Without this they reached
+        # /api/onboarding/import-resume's bare `except Exception`, which logs at ERROR:
+        # a real user in India hit pypdf "Stream has ended unexpectedly" on 2026-09-21
+        # and got both a Sentry alert nobody can action and "Could not read that resume",
+        # which does not say the file was the problem or what to do about it.
+        raise ValueError(
+            "That file looks damaged — only part of it seems to have arrived. Upload it "
+            "again, or export a fresh copy as PDF or DOCX.") from e
 
 
 # ---------------------------------------------------------------------------

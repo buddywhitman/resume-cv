@@ -88,17 +88,89 @@ class TestFieldExtraction(unittest.TestCase):
         self.assertEqual(len(fields["categories"]), 1, "just the leaf, see resume_parser.py")
         self.assertIn("engineering", fields["categories"][0])
 
-    def test_never_fabricates_work_auth_location_or_pay(self):
-        """No resume text answers these — the platform's onboarding must keep asking,
-        and guessing work_auth wrong is the worst place to guess (it gates a filter)."""
+    def test_never_fabricates_work_auth_or_pay(self):
+        """No resume text answers these, so onboarding must keep asking.
+
+        `work_auth` and `pay` stay forbidden for different reasons and both are
+        load-bearing. Work authorisation is a legal fact that gates an eligibility
+        filter: inferring "Indian resume, therefore no US work authorisation" is both
+        wrong often and wrong expensively, because it silently removes roles the person
+        can actually take. Pay is a preference nobody states in a resume at all.
+
+        `location_countries`/`cities` were once in this list and deliberately are not
+        any more — see the sibling test below."""
         for sample in (STUDENT_RESUME, PRO_RESUME, MANAGER_RESUME):
             fields = rp.parse_profile_fields(sample)
             self.assertNotIn("work_auth", fields)
-            self.assertNotIn("location_countries", fields)
             self.assertNotIn("pay", fields)
+
+    def test_location_is_a_prefill_to_confirm_not_a_stated_preference(self):
+        """Requested directly: "could not detect what I'm studying, cities, etc ...
+        Bengaluru, Hyderabad etc in previous work experience details".
+
+        The tension this resolves: a resume says where someone HAS been, which is not
+        the same claim as where they WANT to work. That is why it is allowed here and
+        work_auth is not — every field the importer returns pre-fills a wizard step the
+        person then walks through and confirms, so a wrong city costs one correction,
+        while a wrong work_auth silently filters roles away with nothing on screen to
+        correct. If the importer ever starts writing straight to a profile without that
+        confirmation step, this test is the one that should start failing."""
+        fields = rp.parse_profile_fields(STUDENT_RESUME)
+        self.assertIn("cities", fields)
+        self.assertTrue(fields["cities"], "a resume naming a city should pre-fill it")
 
     def test_empty_text_returns_an_empty_prefill_not_a_crash(self):
         self.assertEqual(rp.parse_profile_fields(""), {})
+
+
+class TestADamagedUploadIsTheUploadersProblemNotAServerFault(unittest.TestCase):
+    """A truncated file is bad input, and bad input must not reach the endpoint's bare
+    `except Exception`. That handler logs at ERROR, so a real person in India uploading a
+    half-transferred PDF on 2026-09-21 produced a Sentry alert (pypdf "Stream has ended
+    unexpectedly") that nobody can action — and got back "Could not read that resume",
+    which names neither the cause nor anything to do about it.
+
+    Every extractor reaches this through extract_text(), so the guard belongs there
+    rather than in each one; these cases are the three library exceptions that actually
+    escape (pypdf's PdfStreamError, zipfile.BadZipFile, and zlib's on a cut deflate)."""
+
+    TRUNCATED_PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Roo"
+    BROKEN_ZIP = b"PK\x03\x04 this is not really a zip"
+
+    def test_a_truncated_upload_raises_valueerror_not_a_library_exception(self):
+        for name, data in (("cv.pdf", self.TRUNCATED_PDF),
+                           ("cv.docx", self.BROKEN_ZIP),
+                           ("linkedin.zip", self.BROKEN_ZIP)):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError) as cm:
+                    rp.extract_text(data, name)
+                # ValueError is what dashboard.py answers as a plain 400 without logging;
+                # anything else is what pages Sentry.
+                self.assertIn("damaged", str(cm.exception).lower())
+
+    def test_the_message_says_what_to_do_next(self):
+        with self.assertRaises(ValueError) as cm:
+            rp.extract_text(self.TRUNCATED_PDF, "cv.pdf")
+        self.assertIn("again", str(cm.exception).lower())
+
+    def test_the_messages_written_for_people_are_not_swallowed(self):
+        """The wrapper must re-raise a ValueError untouched, or every specific message
+        the extractors already write is replaced by the generic damaged-file one.
+
+        Uses a real scanned-PDF stand-in (valid file, no extractable text) rather than an
+        unsupported extension: that one is rejected BEFORE the try block and so proves
+        nothing about the re-raise."""
+        from pypdf import PdfWriter
+        buf = io.BytesIO()
+        w = PdfWriter()
+        w.add_blank_page(width=200, height=200)
+        w.write(buf)
+        with self.assertRaises(ValueError) as cm:
+            rp.extract_text(buf.getvalue(), "scan.pdf")
+        msg = str(cm.exception)
+        self.assertIn("no text", msg)
+        self.assertNotIn("damaged", msg.lower(),
+                         "the specific message was replaced by the generic one")
 
 
 class TestTextExtraction(unittest.TestCase):
@@ -205,16 +277,22 @@ class TestTextExtraction(unittest.TestCase):
                 rp._read_entry_capped(z, "word/document.xml", max_bytes=100)
 
     def test_pdf_page_count_is_capped(self):
+        """Bounded work on an over-long PDF. The pages are blank because pypdf can add a
+        blank page and cannot typeset text without a second dependency — so the parse
+        legitimately ends at the "no text in it" guard rather than returning a string.
+        Asserting a str came back was asserting the guard does NOT fire, which is the
+        opposite of what this file's other tests want from a scanned/image PDF."""
         from pypdf import PdfWriter
         buf = io.BytesIO()
         w = PdfWriter()
         for _ in range(rp._MAX_PDF_PAGES + 10):
             w.add_blank_page(width=200, height=200)
         w.write(buf)
-        # Must not attempt to walk every page — this only proves the cap is applied
-        # (no exception, bounded work), not that it times a slow parse out.
-        text = rp.extract_text_from_pdf(buf.getvalue())
-        self.assertIsInstance(text, str)
+        # Terminating at all is the point: it walked at most _MAX_PDF_PAGES, found no
+        # text on any of them, and said so instead of running through all 60.
+        with self.assertRaises(ValueError) as cm:
+            rp.extract_text_from_pdf(buf.getvalue())
+        self.assertIn("no text", str(cm.exception))
 
 
 if __name__ == "__main__":
