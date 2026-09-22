@@ -18,6 +18,7 @@ and `limit` is capped at 20 (50 and 100 both 400).
 
 No network: the two fetching functions are replaced, which is also what pins the URLs.
 """
+import builtins
 import json
 import os
 import sys
@@ -45,6 +46,11 @@ def _job(company, title):
 class TestTheDirectoryIsPagedTheWayTheEndpointActuallyPages(unittest.TestCase):
     def setUp(self):
         self.urls = []
+        self.slept = []
+        napping = mock.patch.object(mod.time, "sleep", self.slept.append)
+        napping.start()
+        self.addCleanup(napping.stop)
+        mod._PACE["last"] = 0.0
 
     def _fetch(self, url, **kw):
         """Answers page two only to the parameter the real endpoint honours; anything
@@ -72,10 +78,27 @@ class TestTheDirectoryIsPagedTheWayTheEndpointActuallyPages(unittest.TestCase):
         self.assertEqual(len(batches), 1)
 
     def test_a_failed_page_ends_the_walk_instead_of_looping(self):
-        def boom(url, **kw):
-            raise OSError("502")
-        with mock.patch.object(mod, "fetch", boom):
-            self.assertEqual(list(mod.directory_pages(SPEC["directory"], 0)), [])
+        blocked = urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+        for boom in (OSError("502"), blocked):
+            def fails(url, _e=boom, **kw):
+                raise _e
+            with mock.patch.object(mod, "fetch", fails), \
+                    mock.patch.object(builtins, "print") as said:
+                self.assertEqual(list(mod.directory_pages(SPEC["directory"], 0)), [])
+            # Counted from zero, a block on the very first request reported "page 0" —
+            # the one line an operator reads to tell a block from an empty directory.
+            said = " ".join(str(a) for c in said.call_args_list for a in c.args)
+            self.assertIn("page 1", said, boom)
+        self.assertIn("THROTTLED", said, "a 429 must not read as a generic failure")
+
+    def test_the_directory_read_is_paced_like_every_other_request(self):
+        """Page 150 coming back 429 and staying 429 for four minutes was us: board
+        probes were paced and this walk was not, so it went out at socket speed."""
+        with mock.patch.object(mod, "fetch", self._fetch), \
+                mock.patch.object(mod.time, "monotonic", lambda: 0.0):
+            list(mod.directory_pages(SPEC["directory"], 0))
+        self.assertEqual(len(self.slept), 2, "a directory page went out unpaced")
+        self.assertTrue(all(s > 0 for s in self.slept))
 
 
 class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):

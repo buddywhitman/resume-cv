@@ -304,17 +304,20 @@ def directory_pages(url, pages, page_size=20):
     key back returns the same twenty rows for ever with an unchanged token, which reads
     as a working crawl. 20 is the hard cap; 50 and 100 are both 400.
 
-    This endpoint throttles too, and not gently: measured 2026-09-22, page 150 came back
-    429 and it was still 429 four minutes later. So `pages=0` means "until they stop
-    answering", not "the whole 8,400-page index" — which is survivable only because the
-    proof `harvest_workable` needs no longer depends on how much of the directory was
-    read. Said out loud rather than swallowed: a short walk that looks like the end of
-    the data is the same lie as a paging loop that re-reads page one."""
+    This endpoint throttles too, and the first measurement — page 150 came back 429 and
+    was still 429 four minutes later, 2026-09-22 — was us, not them: every board probe
+    was paced and this walk was not, so it went out as fast as the socket allowed. It is
+    paced now like everything else. `pages=0` still means "until they stop answering"
+    rather than "the whole 8,400-page index", which is survivable only because the proof
+    `harvest_workable` needs no longer depends on how much of the directory was read.
+    Said out loud rather than swallowed: a short walk that looks like the end of the data
+    is the same lie as a paging loop that re-reads page one."""
     token, seen = None, 0
     while pages <= 0 or seen < pages:
         u = "%s?limit=%d" % (url, page_size)
         if token:
             u += "&pageToken=" + urllib.parse.quote(token)
+        _pace()
         try:
             data = json.loads(fetch(u, timeout=40, cap=4_000_000))
         except urllib.error.HTTPError as e:
@@ -559,7 +562,8 @@ def main():
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0, help="cap candidates verified this run")
     ap.add_argument("--rate", type=float, default=_PACE["gap"],
-                    help="seconds between board probes (workable 429s on bursts)")
+                    help="seconds between requests, directory pages included "
+                         "(workable 429s on bursts, and the block outlives the run)")
     ap.add_argument("--pages", type=int, default=0,
                     help="cap directory pages for paged vendors (workable: 20 employers "
                          "a page, and the endpoint 429s around page 150 — a run is a "
