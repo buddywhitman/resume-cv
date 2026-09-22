@@ -1793,8 +1793,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://apple.com/careers",
-    "scrape_url": "https://apple.com/careers",
+    "careers_url": "https://jobs.apple.com/en-in/search",
+    "scrape_url": "https://jobs.apple.com/en-in/search",
     "scrape_method": "playwright_html"
   },
   {
@@ -10993,9 +10993,9 @@
       "hardware"
     ],
     "ats": "google_custom",
-    "careers_url": "https://www.google.com/about/careers/applications/jobs/results?q=intern&location=India",
-    "scrape_url": "https://careers.google.com/api/jobs/jobs-v1/search/?q=intern&location=India&num=20",
-    "scrape_method": "google_api",
+    "careers_url": "https://www.google.com/about/careers/applications/jobs/results",
+    "scrape_url": "https://www.google.com/about/careers/applications/jobs/results",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru",
       "Hyderabad"
@@ -16479,8 +16479,8 @@
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://meta.com",
-    "scrape_url": "https://meta.com",
+    "careers_url": "https://www.metacareers.com/jobs",
+    "scrape_url": "https://www.metacareers.com/jobsearch/",
     "scrape_method": "playwright_html"
   },
   {

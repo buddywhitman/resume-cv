@@ -182,8 +182,14 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    report that it ran out of room, it silently wraps each label onto two lines and grows
    taller. Spanish and Polish did exactly that at full desktop width. Refusing to shrink
    turns "does not fit" back into something measurable. */
+/* The links take the slack; .nav-actions then sits hard against the right edge, so
+   sign-in is the last thing in the row rather than a button parked next to the
+   wordmark with empty header stretching away to its right (docs/header.png). */
 .nav .links{margin-left:auto;display:flex;align-items:center;gap:18px;flex:none}
 .nav .nav-actions{display:flex;align-items:center;gap:14px;margin-left:18px;flex:none}
+/* Expanded, nothing else claims the slack, so the actions group has to. With the
+   links present margin-left:auto is a no-op here (they already consumed it). */
+.nav:not(.collapsed) .nav-actions{margin-left:auto}
 /* Collapsed is a measured state, not a breakpoint — fitLandingNav() adds the class when
    the row does not fit. A width would have to be picked for one language and every other
    language lives with it: measured at 1000px, the header was three rows tall in 15 of the
@@ -196,7 +202,11 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    the logo. `order` moves the button after .nav-actions on the same flex line without
    relocating sign-in itself; margin-left:auto still does the pushing, just from its new
    last position, so it lands flush against the row's right edge either way. */
-.nav.collapsed .nav-actions{order:1}
+.nav.collapsed .nav-actions{order:1;margin-left:auto}
+/* Adjacent to the hamburger, not to the logo: the two controls that act on the
+   header belong together at the right edge. margin-left:auto moved from the
+   hamburger to this group so the whole pair travels, rather than sign-in staying
+   beside the wordmark while only the burger flew right. */
 /* Sized off .btn rather than .icon-btn's 40px square, so it reads as the sign-in
    button's twin instead of a smaller afterthought beside it: same vertical padding,
    same border, same offset shadow, same font weight behind the glyph. The square comes
@@ -204,7 +214,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    margin-left is the only gap; the row's own `padding:0 24px` is what puts its right
    edge exactly as far from the viewport edge as the logo's E is from the left. */
 #view-landing .nav.collapsed .hamburger-btn{
-  display:grid;place-items:center;order:2;margin-left:auto;
+  display:grid;place-items:center;order:2;margin-left:12px;
   width:auto;height:auto;padding:14px;
   border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
 #view-landing .nav.collapsed .hamburger-btn:hover{
@@ -247,12 +257,15 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .nav.collapsed .links.open .menu-lang + .menu-cta{margin-top:0}
 .menu-lang .lang-pick-wrap{display:flex;width:100%}
 .menu-lang .lang-pick{width:100%;max-width:none;height:52px;font-size:16px}
-/* Language and sign-in stay out of the menu — see the markup comment. Left to wrap on
-   their own terms: on a phone there is no room beside the logo so they take the second
-   row, but a tablet-width header that collapsed only because a long language ran the
-   links out of room still has room for them, and forcing width:100% there bought a
-   second row nothing was going to fill. */
-.nav.collapsed .nav-actions{margin-left:0}
+/* Sign-in stays out of the menu — see the markup comment. Left to wrap on its own
+   terms: on a phone there is no room beside the logo so it takes the second row, but a
+   tablet-width header that collapsed only because a long language ran the links out of
+   room still has room for it, and forcing width:100% there bought a second row nothing
+   was going to fill.
+   NOTE: this rule used to set `margin-left:0`, which silently cancelled the
+   `margin-left:auto` set above it — same specificity, later in the file — and left
+   sign-in and the hamburger floating ~44px short of the right edge (docs/header.png).
+   The auto margin is what right-aligns the pair, so it is declared once, above. */
 .nav .links a.n{font-weight:700;font-size:14.5px;white-space:nowrap}
 .nav .links a.n:hover{background:var(--lime);color:var(--ink);box-shadow:0 2px 0 var(--line)}
 /* nowrap, not wrap. Wrapping was the old escape hatch and it is what the
@@ -523,7 +536,12 @@ body.detail-open{overflow:hidden}
   box-shadow:2px 2px 0 var(--line);font-weight:700;font-size:14px}
 .price-tab.on{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 .price-off{font-size:12px;font-weight:800;opacity:.75;margin-left:4px}
-.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+/* margin-top on the grid, not only on the toggle above it: the toggle is hidden
+   whenever there is a single purchasable interval, and with it went the only gap
+   between the cards and the headline — they sat flush against the lime highlight. */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;margin-top:34px}
+.price-toggle + .price-grid{margin-top:0}
 .price-card{border:var(--bd);background:var(--surface);padding:24px;box-shadow:var(--sh)}
 /* The recommended plan, marked the way every other emphasis on this page is: the lime
    fill and the ink border, not a bigger box that breaks the grid rhythm. */
@@ -618,6 +636,13 @@ body.detail-open{overflow:hidden}
      positionMenuBottom() in the script below. */
   #tabs .menu-bottom{display:flex;align-items:center;gap:10px;margin-top:auto;
                      padding-top:20px;border-bottom:none}
+  /* The picker takes the rest of the row rather than sitting as a chip beside the
+     theme toggle — full width was the explicit request, and .lang-pick's 76px cap
+     (which exists to hide the em dash and language name in a header row) has to be
+     released here or width:100% resolves to 76px. */
+  #tabs .menu-bottom .lang-pick-wrap{flex:1;min-width:0}
+  #tabs .menu-bottom .lang-pick{width:100%;max-width:none;height:46px;font-size:15px}
+  #tabs .menu-bottom .icon-btn{flex:none;width:46px;height:46px}
 }
 /* The byline is the first thing to go: it is decorative, and below this width the row
    is wordmark + hamburger + search with nothing to spare. */
@@ -4882,6 +4907,11 @@ LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
 function fitLandingNav(){
   var nav = document.querySelector("#view-landing .nav"), links = $("landingLinks");
   if (!nav || !links) return;
+  // Put the language control back in the header BEFORE measuring. Once it has moved into
+  // the menu it is display:none, so measuring then asks "does the row fit without the
+  // control we are deciding about" — which answers yes, un-collapses, moves the control
+  // back in, and leaves a row that no longer fits. On the next resize it collapses again.
+  positionLandingLang(false);
   nav.classList.remove("collapsed");
   // Every child, not just the links: at 1100px it is the language + sign-in pair that
   // drops onto a second row while the links still sit beside the logo.
