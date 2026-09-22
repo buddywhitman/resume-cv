@@ -884,6 +884,12 @@ body.detail-open{overflow:hidden}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
 .pf{display:flex;justify-content:space-between;gap:12px;align-items:center;border:var(--bd);background:var(--surface);padding:13px;box-shadow:2px 2px 0 var(--line)}
+/* Inline, and styled as text rather than as a .btn: it reveals the rest of a sentence,
+   it does not act on the profile, and a second bordered control inside a card that
+   already has an Edit button reads as a choice between two edits. */
+.pf-more{font:inherit;font-size:13px;font-weight:700;color:var(--muted);
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0}
+.pf-more:hover{color:var(--text)}
 /* On the profile screen the cards sit flat. The offset shadow is how this design says
    "you can press this", and on a dozen read-only cards it said it a dozen times and meant
    it nowhere — worse, it made each card compete with the one button inside it. Here the
@@ -6657,6 +6663,33 @@ function openMyTicket(id){
     .catch(function(){ box.innerHTML = '<span class="s">Could not load this ticket.</span>'; });
 }
 
+
+// How many items a profile card shows before it stops. Skills, locations and fields are
+// the three that grow without limit — a real profile carried 30+ skills, which rendered
+// as one unbroken comma run taller than the card beside it and made the page a wall of
+// text you had to read to find the Edit button. Everything else is a short fixed answer
+// and is left alone rather than given a control that never does anything.
+var PF_VISIBLE = 6;
+
+function pfValue(label, value){
+  // The values arrive pre-joined, because that is what every other row wants. Splitting
+  // back on ", " is safe for these three: they are built by .join(", ") from lists whose
+  // members are single labels, never sentences.
+  var parts = String(value || "").split(", ").filter(Boolean);
+  if (parts.length <= PF_VISIBLE || value === "Not set") {
+    return '<div class="v">' + esc(value) + '</div>';
+  }
+  var id = "pfv" + (label || "").replace(/\W+/g, "");
+  var head = parts.slice(0, PF_VISIBLE).join(", ");
+  var rest = parts.slice(PF_VISIBLE).join(", ");
+  return '<div class="v">' +
+    '<span>' + esc(head) + '</span>' +
+    '<span class="pf-rest" id="' + id + '" hidden>, ' + esc(rest) + '</span>' +
+    ' <button class="pf-more" type="button" data-pfmore="' + id + '" aria-expanded="false">+' +
+    (parts.length - PF_VISIBLE) + ' more</button>' +
+    '</div>';
+}
+
 function renderProfile(){
   renderAccountPanel();
   var p = state.profile;
@@ -6708,7 +6741,7 @@ function renderProfile(){
     // silently wiped categories, work auth, locations and graduation on every save.
     var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
     return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
-           '<div class="v">' + esc(r[2]) + '</div></div>' +
+           pfValue(r[1], r[2]) + '</div></div>' +
            edit + '</div>';
   }).join("");
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
@@ -8712,6 +8745,19 @@ document.addEventListener("click", function(e){
   if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
   if (b.dataset.pay) { renderPricing(); $("shPay").classList.add("on");
                        track("paywall_shown", { total: RAW_JOBS.length }); return; }
+  if (b.dataset.pfmore) {
+    // Expand-in-place. The hidden span already holds the text, so nothing re-renders and
+    // the Edit button beside it does not move under a cursor already travelling to it.
+    var rest = $(b.dataset.pfmore);
+    if (rest) {
+      var open = rest.hasAttribute("hidden");
+      if (open) rest.removeAttribute("hidden"); else rest.setAttribute("hidden", "");
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = open ? "show less" : b.textContent;
+      if (!open) renderProfile();
+    }
+    return;
+  }
   if (b.dataset.buy) return startCheckout(b.dataset.buy, b.dataset.interval);
   // Landing pricing interval switch. Re-renders from the payload already in hand; the
   // prices are not refetched, so switching cannot change the band mid-session.
