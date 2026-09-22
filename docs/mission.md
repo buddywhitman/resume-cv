@@ -25,6 +25,15 @@ not having the row at all, because they cost the user's trust rather than their 
    first measured batch; 34 lapsed tenants were correctly refused). Note this is still not
    web crawling: it reads one file the vendor publishes for exactly this purpose, then
    verifies each board independently.
+   HiringThing is the same mechanism against the hardest-to-guess vendor shape: it is
+   white-labelled, so an employer's board lives on the *reseller's* domain
+   (`weldwerks.opendoor-ats.com`): the 4,575 employers configured from it are spread over
+   **55 registrable domains**, and only 246 of them sit on hiringthing.com itself
+   (prismhr-hire.com alone carries 1,463). There is no domain to append a name to,
+   which is the useful part — the host can only be read off the vendor's own sitemap, so
+   the slug-guessing failure mode is structurally unavailable rather than merely resisted.
+   The employers it reaches are also exactly the ones nothing else here sees: single-site
+   restaurants, car dealerships, home-care agencies, plant nurseries.
 1. **More employers, from what we already have**: `discover_targets.py` reads ATS URLs out
    of postings already
    ingested (every scrape that finds a new board is a lead for the next one),

@@ -58,6 +58,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from html import unescape
 from pathlib import Path
 
 TARGETS_FILE = Path(__file__).parent / "targets.json"
@@ -118,6 +119,26 @@ VENDOR_DIRECTORIES = {
         "verify_fn": lambda spec, tenant: verify_workable(spec, tenant),
         "host": "workable.com",
     },
+    "hiringthing": {
+        # HiringThing is white-labelled, so the "tenant" here is a whole HOST
+        # (`weldwerks.opendoor-ats.com`), not a slug under one vendor domain — see
+        # harvest_hiringthing. Its sitemap index is on S3 and names 2,823 customers;
+        # the hosts are one level down, inside each child.
+        "index": ["https://s3.amazonaws.com/applicant-tracking-production-sitemap-"
+                  "us-east-1/sitemaps/applicant-tracking_sitemap.xml"],
+        # Only the root-URL shape this vendor writes, which is what makes it a usable
+        # "already configured?" test across a targets.json full of other vendors: a host
+        # followed by `/` and then nothing matches, `boards.greenhouse.io/acme` does not.
+        "tenant_re": re.compile(r"https?://([a-z0-9-]+\.[a-z0-9.-]+)/(?=\s|$)", re.I),
+        "board": "https://{tenant}/",
+        "method": "hiringthing_html",
+        # No `inactive`: this vendor has no lapsed-tenant page to key on. A tenant that
+        # never existed and one that stopped paying both serve a reseller placeholder
+        # with zero rows, so both land in `empty` and neither is written.
+        "row_marker": re.compile(r'<div class="job-container" data-job-id="\d+"', re.I),
+        "host": "hiringthing.com",
+        "harvest_fn": lambda vendor, spec, pages=0: harvest_hiringthing(vendor, spec, pages),
+    },
 }
 
 # Employer name and proof titles for each slug `harvest_workable` resolved, read back by
@@ -153,6 +174,62 @@ def harvest(vendor, spec, pages=0):
         found = {m.group(1).lower() for m in spec["tenant_re"].finditer(body)}
         tenants |= found
         print(f"  [{vendor}] {url} -> {len(found)} tenants (running {len(tenants)})")
+    return tenants
+
+
+_LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>", re.I)
+# The employer host out of a posting URL in a child sitemap. Deliberately not the spec's
+# `tenant_re`, which answers a different question (is this host already configured?) and
+# therefore only matches the root URL shape this vendor writes into targets.json.
+_SITEMAP_HOST_RE = re.compile(r"https?://([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/job/\d+", re.I)
+
+
+def harvest_hiringthing(vendor, spec, pages=0):
+    """Every employer host named in HiringThing's sitemap index.
+
+    Two levels, because the index names customers and not hosts: it lists 2,823
+    `cid_XXXXXXXX_sitemap.xml.gz` children (measured 2026-09-22), and the host only
+    appears inside a child, on the posting URLs themselves. One customer id can carry
+    more than one host (`cactusfeeders` and `cactus-varied-industries`, both on
+    primepay-recruit.com), so hosts are collected per URL rather than per child.
+
+    The host is read, never assembled. A white-labelled vendor is the one place where
+    guessing would look most reasonable and be most wrong: there is no fixed domain to
+    append a slug to — a 40-child sample hit 18 registrable domains (prismhr-hire.com,
+    empeon-recruit.com, oasisrecruit.com, rippling-ats.com, apply-now.us, ...) and only
+    one board on hiringthing.com itself.
+
+    `--pages` bounds how many children a run reads, so a first pass is minutes rather
+    than an hour. The children are static S3 objects, hence the pool; unlike Workable
+    there is no rate limit to pace against.
+    """
+    children = []
+    for url in spec["index"]:
+        try:
+            children += _LOC_RE.findall(fetch(url))
+        except Exception as e:
+            print(f"  [{vendor}] index {url} FAILED: {e}")
+    print(f"  [{vendor}] {len(children)} customer sitemaps")
+    if pages > 0:
+        children = children[:pages]
+        print(f"  [{vendor}] reading first {len(children)} (--pages)")
+
+    def hosts(child):
+        try:
+            body = fetch(child, timeout=40, cap=4_000_000)
+        except Exception:
+            # One unreadable child costs its own employers, not the run. They come back
+            # on the next pass; the alternative is one 503 ending a 2,823-file walk.
+            return set()
+        return {m.group(1).lower() for m in _SITEMAP_HOST_RE.finditer(body)}
+
+    tenants = set()
+    with cf.ThreadPoolExecutor(8) as ex:
+        for i, found in enumerate(ex.map(hosts, children), 1):
+            tenants |= found
+            if i % 500 == 0:
+                print(f"  [{vendor}] {i}/{len(children)} sitemaps -> {len(tenants)} hosts")
+    print(f"  [{vendor}] {len(tenants)} employer hosts")
     return tenants
 
 
@@ -321,8 +398,18 @@ def verify_workable(spec, tenant):
 _ORG_RE = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
 
 
+_OG_TITLE_RE = re.compile(
+    r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', re.I)
+
+
 def org_name(html):
-    """The employer's own stated name — never a slug, never our guess."""
+    """The employer's own stated name — never a slug, never our guess.
+
+    `og:title` is the fallback, not a second guess: HiringThing's boards carry no ld+json
+    at all, and their og:title is character-for-character the
+    `JobPosting.hiringOrganization.name` on that same board's job pages. It is still the
+    employer naming itself, one request earlier.
+    """
     for block in _ORG_RE.findall(html):
         try:
             data = json.loads(block.strip())
@@ -334,7 +421,8 @@ def org_name(html):
             name = (data.get("name") or "").strip()
             if name:
                 return name
-    return ""
+    og = _OG_TITLE_RE.search(html)
+    return unescape(og.group(1)).strip() if og else ""
 
 
 def verify(spec, tenant):
@@ -345,13 +433,24 @@ def verify(spec, tenant):
     has lapsed" and "our probe was throttled" want opposite responses.
     """
     url = spec["board"].format(tenant=tenant)
-    try:
-        html = fetch(url, timeout=30, cap=1_200_000)
-    except urllib.error.HTTPError as e:
-        return ("http", e.code)
-    except Exception:
-        return ("error", None)
-    if spec["inactive"].search(html):
+    for attempt in range(2):
+        try:
+            html = fetch(url, timeout=30, cap=1_200_000)
+            break
+        except urllib.error.HTTPError as e:
+            return ("http", e.code)
+        except Exception:
+            # A connection error at this width is us, not them, and one of them costs an
+            # employer for the whole run. Measured on hiringthing: a pass that called
+            # 2,955 of 3,470 hosts unreachable was probed again one at a time and 30 of
+            # 30 sampled answered with live roles. Retried once, not looped — a host
+            # that is really gone should still cost one extra request, not five.
+            if attempt:
+                return ("error", None)
+            time.sleep(1.5)
+    # Not every vendor HAS a lapsed-tenant page: HiringThing's resellers serve a
+    # generic placeholder with no roles, which is caught by the row count below.
+    if spec.get("inactive") and spec["inactive"].search(html):
         return ("inactive", None)
     rows = len(spec["row_marker"].findall(html))
     if not rows:

@@ -212,7 +212,7 @@
   directory**, which is the only discovery mechanism here that needs no seed. `VENDOR_DIRECTORIES`
   is the registry; a vendor goes in it only after its directory has been fetched and its
   tenant regex checked against the real bytes, or we'd be reintroducing ADR 015 one level up.
-  Three things it has already had to learn:
+  Four things it has already had to learn:
   - **Certificate Transparency does not work for this. Do not retry it.** The idea is sound
     on paper — every ATS-hosted board has a TLS cert, so crt.sh should enumerate the tenant
     universe — and it fails on both ATS shapes. Subdomain-per-tenant vendors (Workday,
@@ -234,6 +234,15 @@
     JazzHR's row CSS class, which JazzHR inlines into *every* board's stylesheet whether or
     not it has roles — that would have promoted empty boards. Counting links that match the
     posting URL shape answers the actual question and survives a redesign.
+  - **A connection error at this width is us, so `verify()` asks once more.** A pass over
+    HiringThing's 3,470 harvested hosts reported **2,955 unreachable** — and a sample of 30
+    of those, probed one at a time, came back **30/30 live with roles**. Nothing was dead;
+    the run had simply outrun its own sockets, and each of those employers was gone for
+    that whole pass. `verify()` now retries a non-HTTP failure once after 1.5s. An HTTP
+    status is *not* retried: the host answered, and re-asking doubles the load to re-learn
+    a 404. The difference is worth stating because the counters are how you decide whether
+    a vendor is worth integrating at all — a throttled probe reported as "unreachable"
+    reads exactly like a vendor whose tenants have all lapsed.
 - **`jazzhr_api` reads a board in one request per employer, and is the first vendor where
   one ATS backs thousands of separate targets.** Two things follow from that and both are
   load-bearing:
@@ -257,6 +266,31 @@
     as a healthy-but-empty board to anything counting rows, so it is detected explicitly and
     warned about — `ScrapeWarningCapture` then records `error`, not `empty`, which is exactly
     the distinction `target_health` exists to draw.
+- **`hiringthing_html` is the white-label case, where the tenant is a whole host.** HiringThing's
+  customers are served from the *reseller's* domain — `weldwerks.opendoor-ats.com`,
+  `ovation-bistro-bar-llc.prismhr-hire.com`, `ca25.hiring-dutchbros.com` — and a 40-tenant sample of
+  the vendor's sitemap index hit **18 registrable domains with exactly one board on
+  hiringthing.com**; across the full pass it is 4,575 employers over **55 domains**, of which
+  hiringthing.com is 246 and prismhr-hire.com is 1,463.
+  That removes the slug-guessing temptation entirely: there is no fixed domain to
+  append a name to, so `harvest_hiringthing` reads the host off the `/job/<id>/` URLs inside the
+  vendor's own child sitemaps (index on S3 -> 2,823 `cid_*_sitemap.xml.gz` children -> hosts). One
+  customer id can carry two hosts, so hosts are collected per URL, not per child. Three measured
+  details the reader depends on:
+  - The employer's name comes from `og:title`, because the listing page carries **no ld+json at
+    all**. It is character-for-character the `JobPosting.hiringOrganization.name` on that same
+    board's detail pages, so it is still the employer naming itself — one request earlier.
+    `org_name()` falls back to it for the same reason.
+  - `div.job-description` on the listing is a **stopword-stripped search blob**, not prose
+    ("passively collecting applications packaging technician but may not currently opening"). It
+    must never reach a card; descriptions come from `backfill_descriptions.py` via
+    `BULK_VENDOR_METHODS`, as with JazzHR.
+  - Pay is machine-readable per row (`data-react-props` on `HiringThing.Components.JobSalary`), and
+    all four salary fields travel together or none are written — 87 of 206 measured rows had a null
+    amount or currency, and a figure without its period is a number, not a salary.
+  - Unlike JazzHR there is **no lapsed-tenant page** to key on: a never-existent tenant and a
+    cancelled one both serve a 200 reseller placeholder with zero rows, so both land in `empty`.
+    `verify()` therefore treats `inactive` as optional rather than required.
 - **`discover_ats_tenants.py --vendor-gaps` censuses apply-link hosts across the live index**
   and names the ATS vendors we have no integration for, counted in *distinct employers*
   rather than postings (a 5,000-role tenant is not market share; 200 employers with 5 roles

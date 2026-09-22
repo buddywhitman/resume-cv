@@ -145,7 +145,7 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # scrape_methods whose targets were acquired in bulk from one vendor, where the per-target
 # description cap is meaningless because the *number of targets* is the large number. Their
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
-BULK_VENDOR_METHODS = {"jazzhr_api"}
+BULK_VENDOR_METHODS = {"jazzhr_api", "hiringthing_html"}
 # Retiring a listing because a successful scrape stopped returning it. ON by default,
 # validated on production — but the flag stays as a kill switch, because this is the one
 # mechanism here that removes rows from the feed.
@@ -168,6 +168,10 @@ WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 # as the ceiling that bites if someone raises SCRAPE_CONCURRENCY sharply.
 JAZZHR_CONCURRENCY = int(os.getenv("JAZZHR_CONCURRENCY", str(SCRAPE_CONCURRENCY)))
 JAZZHR_DELAY = float(os.getenv("JAZZHR_DELAY", "0.3"))
+# HiringThing is the same shape and needs the same treatment: thousands of small tenants,
+# one origin behind hundreds of reseller hostnames. See HiringThingScraper.
+HIRINGTHING_CONCURRENCY = int(os.getenv("HIRINGTHING_CONCURRENCY", str(SCRAPE_CONCURRENCY)))
+HIRINGTHING_DELAY = float(os.getenv("HIRINGTHING_DELAY", "0.3"))
 # One shared browser User-Agent instead of the same literal repeated at a dozen call
 # sites. Several vendors here fingerprint the client rather than the headers (Darwinbox's
 # WAF, Dodo's Cloudflare rule), so this is a real dependency, not cosmetics.
@@ -4357,6 +4361,162 @@ class JazzHRScraper:
         return jobs
 
 
+class HiringThingScraper:
+    """
+    HiringThing boards, which are almost never served from hiringthing.com.
+
+    HiringThing is white-labelled: its customers' boards live on the *reseller's* domain,
+    one subdomain per employer — `ovation-bistro-bar-llc.prismhr-hire.com`,
+    `weldwerks.opendoor-ats.com`, `ca25.hiring-dutchbros.com`. A 40-tenant sample of the
+    vendor's own sitemap index hit 18 distinct registrable domains and only ONE on
+    hiringthing.com. So unlike JazzHR (`<slug>.applytojob.com`) the tenant here is the
+    whole host, and there is no domain to pattern-match on — which is exactly why the host
+    has to come from the vendor's sitemap and never from a guess. See
+    discover_ats_tenants.harvest_hiringthing.
+
+    One request per employer carries everything ingest needs: each row is a
+    `job-container` div with the posting's href, title, location and machine-readable pay.
+    Two things on that page are deliberately NOT used:
+
+      * the employer name is taken from `og:title`, not from JSON-LD — the listing page
+        has no ld+json at all. Measured on every board checked, `og:title` is character-
+        for-character the `JobPosting.hiringOrganization.name` on that board's job detail
+        pages ("O'Hara Corporation", "WeldWerks Brewing", "Dutch Bros Davis Area"), so it
+        is the employer stating its own name, and getting it the other way costs a second
+        request per employer to learn the same string.
+      * `job-description` is a stopword-stripped search blob, not prose. Verbatim from a
+        live board: "Please Note: passively collecting applications packaging technician
+        but may not currently opening. will regularly review incoming resumes reach out
+        openings arise." Storing that would put broken English on the card, so
+        descriptions come from `backfill_descriptions.py` like the other bulk vendors.
+
+    ponytail: a tenant that never existed and one whose subscription lapsed are the same
+    page to us — the reseller serves a 200 placeholder with zero rows (measured:
+    `…xyz123.prismhr-hire.com`, 2.3KB, titled "PrismHR Hiring"), and `*.hiringthing.com`
+    403s. There is no "Inactive Career Page" string to key on as JazzHR has, so both read
+    as `empty`. Telling them apart would need the reseller product names; do that if
+    lapsed tenants start dominating the empty count.
+    """
+
+    # Split on the row marker rather than matching a start..end pair, for the reason
+    # JazzHRScraper documents: a row's fields sit in nested divs, so an end-anchored
+    # pattern stops at the wrong </div> and merges two postings into one.
+    _ROW_SPLIT_RE = re.compile(r'<div\s+class="job-container"', re.I)
+    _ID_RE = re.compile(r'data-job-id="(\d+)"', re.I)
+    _HREF_RE = re.compile(
+        r'<a\s+class="mobile-apply-link"\s+href="(/job/\d+/[^"#?]*)"[^>]*>\s*'
+        r"<h2[^>]*>(.*?)</h2>", re.S | re.I)
+    _LOC_RE = re.compile(r'<div\s+class="job-location"[^>]*>(.*?)</div>', re.S | re.I)
+    _OG_RE = re.compile(
+        r'<meta[^>]+property="og:title"[^>]+content="([^"]*)"', re.I)
+    _SALARY_RE = re.compile(
+        r'data-react-class="HiringThing\.Components\.JobSalary"[^>]*'
+        r'data-react-props="([^"]*)"', re.I)
+    # The vendor's own words for the pay period, mapped to the five the jobs table stores
+    # (db_schema.py: year|month|week|day|hour). Measured across 10 boards: hourly 137,
+    # annually 31, weekly 11. A period this does not recognise drops the whole salary
+    # rather than guessing one — see below, the four fields travel together.
+    _PERIOD = {"hourly": "hour", "daily": "day", "weekly": "week",
+               "monthly": "month", "annually": "year", "yearly": "year"}
+
+    # Per-vendor, for the reason JazzHR needs one: thousands of targets, one origin. The
+    # many reseller hostnames are cosmetic — they serve the same application and the job
+    # ids are global across them, so a per-host limit would not be a limit at all.
+    _gate: Optional[asyncio.Semaphore] = None
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @classmethod
+    def _vendor_gate(cls) -> asyncio.Semaphore:
+        if cls._gate is None:
+            cls._gate = asyncio.Semaphore(HIRINGTHING_CONCURRENCY)
+        return cls._gate
+
+    def _salary(self, block: str) -> dict:
+        """The pay the employer entered into the ATS, as four fields or none.
+
+        `minSalary` is null on a large share of the rows that carry the widget at all (87
+        of 206 measured), and a figure without its currency and period is not a salary,
+        it is a number — so anything incomplete yields nothing rather than a partial row.
+        """
+        m = self._SALARY_RE.search(block)
+        if not m:
+            return {}
+        try:
+            props = json.loads(html.unescape(m.group(1)))
+        except Exception:
+            return {}
+        period = self._PERIOD.get(str(props.get("payFrequency") or "").lower())
+        lo, hi = props.get("minSalary") or {}, props.get("maxSalary") or {}
+        currency = (lo.get("currency") or hi.get("currency") or "").strip()
+        try:
+            lo_v = float(lo["amount"]) if lo.get("amount") else None
+            hi_v = float(hi["amount"]) if hi.get("amount") else None
+        except (TypeError, ValueError):
+            return {}
+        if not period or not currency or (lo_v is None and hi_v is None):
+            return {}
+        return {"salary_min": lo_v if lo_v is not None else hi_v,
+                "salary_max": hi_v if hi_v is not None else lo_v,
+                "salary_currency": currency, "salary_period": period}
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        url = target.get("scrape_url") or target.get("careers_url") or ""
+        m = re.match(r"https?://([^/]+)", url)
+        if not m:
+            return []
+        host = m.group(1)
+
+        async with self._vendor_gate():
+            r = await self.client.get(f"https://{host}/", timeout=25,
+                                      follow_redirects=True)
+            await asyncio.sleep(HIRINGTHING_DELAY)
+        if r.status_code != 200:
+            log.warning(f"[hiringthing:{target['id']}] board returned {r.status_code} "
+                        f"for https://{host}/")
+            return None
+
+        page = r.text
+        og = self._OG_RE.search(page)
+        company = (_clean_text(og.group(1)) if og else "") or target.get("name") \
+            or target["id"]
+
+        jobs: list[JobPosting] = []
+        seen: set[str] = set()
+        for block in self._ROW_SPLIT_RE.split(page)[1:]:
+            href = self._HREF_RE.search(block)
+            if not href:
+                continue
+            job_url = f"https://{host}{href.group(1)}"
+            title = _clean_text(href.group(2))
+            if not title or job_url in seen:
+                continue
+            seen.add(job_url)
+
+            loc_m = self._LOC_RE.search(block)
+            location = _clean_text(loc_m.group(1)) if loc_m else ""
+            if not is_eligible(title, location, ""):
+                continue
+
+            id_m = self._ID_RE.search(block)
+            # posted_at stays unset: the board states no date. The card then says SEEN
+            # rather than POSTED, which is the true statement.
+            posting = JobPosting(
+                target_id=target["id"],
+                company=company,
+                title=title,
+                url=job_url,
+                location=location,
+                job_id=id_m.group(1) if id_m else "",
+                **self._salary(block),
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+
+        return jobs
+
+
 class UsajobsScraper:
     """
     USAJOBS Search API (data.usajobs.gov) -- the real, official public API for the
@@ -6032,6 +6192,7 @@ async def scrape_target(
     tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
     infosys_scraper: Optional["InfosysScraper"] = None,
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
+    hiringthing_scraper: Optional["HiringThingScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
     name = target["name"]
@@ -6085,6 +6246,7 @@ async def scrape_target(
         "tcs_ibegin_api": tcs_ibegin_scraper,
         "infosys_api": infosys_scraper,
         "jazzhr_api": jazzhr_scraper,
+        "hiringthing_html": hiringthing_scraper,
     }
 
     if target.get("id") == "naukri":
@@ -6290,6 +6452,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             tcs_ibegin = TcsIbeginScraper(client)
             infosys = InfosysScraper(client)
             jazzhr = JazzHRScraper(client)
+            hiringthing = HiringThingScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
             # Both were named in CLAUDE.md as measured gaps with no reader at all —
@@ -6436,7 +6599,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
-                                jazzhr_scraper=jazzhr
+                                jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing
                             ),
                             timeout=TARGET_TIMEOUT_SECONDS
                         )

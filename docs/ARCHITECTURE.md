@@ -150,7 +150,7 @@ back heals itself with no intervention. Keeping that reset is load-bearing.
 
 `targets.json` is in discovery order, so a bulk acquisition appends thousands of
 same-vendor targets contiguously — `discover_ats_tenants.py` added 7,073 JazzHR boards at
-once, ~70% of the catalogue. Every concurrency slot would then hold the same vendor for
+once, and later 4,575 HiringThing boards; the two are ~79% of a 14,737-target catalogue. Every concurrency slot would then hold the same vendor for
 that whole stretch, which is measured to cause timeouts (ABB, Accenture, BNY and Blizzard
 all completed interleaved and all timed out clustered). `interleave_by_method()` is a
 deterministic round-robin — no RNG, so two runs schedule identically and a failure stays
@@ -160,7 +160,9 @@ reproducible.
 
 `SCRAPE_CONCURRENCY` is **not** a rate limit — it bounds sockets and Chromium pages across
 *different* hosts. JazzHR is the first vendor where one ATS backs thousands of targets, so
-it has its own gate (`JAZZHR_CONCURRENCY`, `JAZZHR_DELAY=0.3s`).
+it has its own gate (`JAZZHR_CONCURRENCY`, `JAZZHR_DELAY=0.3s`). HiringThing has the same
+shape and the same gate (`HIRINGTHING_CONCURRENCY`, `HIRINGTHING_DELAY`) — its hundreds of
+reseller hostnames are cosmetic, one origin serves them all.
 
 That gate deliberately defaults to *equal* `SCRAPE_CONCURRENCY`, not lower: the per-target
 task takes the global semaphore **first** and the vendor gate **second**, so a narrower
