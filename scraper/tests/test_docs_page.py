@@ -129,5 +129,34 @@ class TestMobileOverflowFix(unittest.TestCase):
         self.assertIn("flex-wrap:wrap", DOCS[i:i + 200])
 
 
+class TestTheWholePageCanLeaveAsMarkdown(unittest.TestCase):
+    """"Copy this as md button and download options for md etc ... for their AI agent
+    use". Both routes exist so neither depends on the other working: copy needs the
+    Clipboard API (a secure context and a permission), download needs neither."""
+
+    def test_copy_falls_back_to_the_plain_url_without_the_clipboard_api(self):
+        """The <a href> is the fallback, not decoration — the handler only upgrades it,
+        and rewriting it as a <button> would break the page over plain http."""
+        a = re.search(r'<a[^>]*id="copymd"[^>]*>', DOCS).group(0)
+        self.assertIn('href="/docs.md"', a)
+        self.assertIn("if (!navigator.clipboard) return;", DOCS)
+
+    def test_download_is_offered_and_names_the_file(self):
+        """Without the download attribute the browser renders text/markdown inline and
+        the button is just a second, worse "view source"."""
+        a = re.search(r'<a[^>]*id="dlmd"[^>]*>', DOCS).group(0)
+        self.assertIn('href="/docs.md"', a)
+        self.assertIn("download=", a)
+        self.assertIn(".md", a)
+
+    def test_the_markdown_route_serves_a_markdown_content_type(self):
+        """text/plain would make the download attribute's filename a lie, and the inline
+        fallback unreadable."""
+        src = io.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                   "dashboard.py"), encoding="utf-8").read()
+        i = src.index('path == "/docs.md"')
+        self.assertIn("text/markdown", src[i:i + 400])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
