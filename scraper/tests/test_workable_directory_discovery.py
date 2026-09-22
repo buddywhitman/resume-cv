@@ -136,6 +136,55 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
         self.assertNotIn("galaxy", self.probed)
 
 
+class TestASliceProbesFewerEmployersRatherThanReadingLessOfTheDirectory(unittest.TestCase):
+    """`--pages` used to bound the directory read, which inverted the uniqueness guard:
+    a title is "unique" only among the employers the read saw, so a SMALLER slice found
+    MORE titles unique and accepted MORE boards on weaker evidence. The load-bearing
+    clause in harvest_workable is "exactly one employer in the whole harvest", and the
+    whole harvest has to actually be whole for it to mean anything."""
+
+    def _harvest(self, batches, boards, pages):
+        self.probed, self.asked_pages = [], None
+
+        def directory_pages(url, pages_arg, **kw):
+            self.asked_pages = pages_arg
+            return iter(batches)
+
+        def board(tenant, **kw):
+            self.probed.append(tenant)
+            return boards.get(tenant, (None, set()))
+
+        with mock.patch.object(mod, "directory_pages", directory_pages), \
+                mock.patch.object(mod, "workable_board", board):
+            return mod.harvest_workable("workable", SPEC, pages)
+
+    def test_the_directory_is_read_whole_even_for_a_one_employer_slice(self):
+        self._harvest([[_job("Acme Robotics", "Cryostat Technician")]], {}, pages=1)
+        self.assertEqual(self.asked_pages, 0, "the slice bounded the directory read")
+
+    def test_a_collision_on_a_later_page_still_disqualifies_the_title(self):
+        """The exact failure the old bound hid: page one alone makes "Software Engineer"
+        look like Acme's signature, and page two shows every third board has one."""
+        got = self._harvest(
+            [[_job("Acme Robotics", "Software Engineer")],
+             [_job("Beta Foods", "Software Engineer")]],
+            {"acme-robotics": (9, {"software engineer"})}, pages=1)
+        self.assertEqual(got, set())
+        self.assertEqual(self.probed, [], "a shared title was probed as if it were proof")
+
+    def test_the_slice_caps_employers_probed_and_takes_them_in_a_stable_order(self):
+        jobs = [_job("Acme Robotics", "Cryostat Technician"),
+                _job("Beta Foods", "Brine Line Operator"),
+                _job("Zeta Mining", "Shotfirer")]
+        first = self._harvest([jobs], {}, pages=2)
+        self.assertEqual({p.split("-")[0].split("_")[0] for p in self.probed},
+                         {"acme", "acmerobotics", "beta", "betafoods"})
+        self.assertEqual(first, set())
+        # Same slice next run, not whatever order the dict happened to yield.
+        self._harvest([jobs], {}, pages=2)
+        self.assertNotIn("zeta-mining", self.probed)
+
+
 class TestBeingRefusedIsNotTheSameAsFindingNothing(unittest.TestCase):
     """Workable's own 429, measured 2026-09-22 after 27 probes in a few seconds: "You've
     sent too many requests too fast", still 429 a minute later. A run that reads that as

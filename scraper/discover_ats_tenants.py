@@ -334,12 +334,19 @@ def harvest_workable(vendor, spec, pages=0):
 
     A candidate that exists but cannot show that overlap is dropped, not kept — the
     us-bancorp -> greenhouse `us` failure was exactly a live, populated, wrong board.
+
+    Which is why the directory is always read WHOLE, and `pages` bounds how many
+    employers are then probed. Bounding the read instead inverts the guard: a title is
+    "unique" only among the employers the read happened to see, so a smaller slice finds
+    MORE titles unique and accepts MORE boards on weaker evidence. "Senior Software
+    Engineer" collides in 168,364 postings and may well not in 6,000 — and a slice that
+    accepts it is exactly the live, populated, wrong board above.
     """
     from probe_employer_boards import slug_candidates
 
     employers: dict[str, set] = {}
     title_owners: dict[str, set] = {}
-    for batch in directory_pages(spec["directory"], pages):
+    for batch in directory_pages(spec["directory"], 0):
         for j in batch:
             name = ((j.get("company") or {}).get("title") or "").strip()
             title = (j.get("title") or "").strip().lower()
@@ -368,8 +375,14 @@ def harvest_workable(vendor, spec, pages=0):
 
     resolved: dict[str, tuple[str, int]] = {}
     _WORKABLE_EVIDENCE.clear()
+    # Probing is the paced, hours-long half; slicing it is what `pages` is for. Sorted so
+    # a slice is the same employers every run, not whatever order the dict came out in.
+    todo = sorted(employers.items())
+    if pages > 0:
+        todo = todo[:pages]
+        print(f"  [{vendor}] probing {len(todo)} of {len(employers)} employers (--pages)")
     try:
-        for name, titles in employers.items():
+        for name, titles in todo:
             got = resolve(name, titles)
             if got:
                 cand, name, total = got
@@ -380,7 +393,8 @@ def harvest_workable(vendor, spec, pages=0):
         print(f"  [{vendor}] throttled probing '{e}' — stopping here. Rerun later or "
               f"with a larger --rate; what is below was proven before the block.")
     _WORKABLE_EVIDENCE.update(resolved)
-    print(f"  [{vendor}] {len(employers)} employers -> {len(resolved)} boards proven")
+    print(f"  [{vendor}] {len(todo)} employers probed "
+          f"(of {len(employers)} named) -> {len(resolved)} boards proven")
     return set(resolved)
 
 
@@ -521,8 +535,10 @@ def main():
     ap.add_argument("--rate", type=float, default=_PACE["gap"],
                     help="seconds between board probes (workable 429s on bursts)")
     ap.add_argument("--pages", type=int, default=0,
-                    help="cap directory pages for paged vendors (workable: 20 postings a "
-                         "page, ~8,400 pages for the whole index — bound a first pass)")
+                    help="cap EMPLOYERS probed for paged vendors (workable: ~2s a probe, "
+                         "so a full pass runs in slices). The directory itself is always "
+                         "read whole — see harvest_workable for why bounding that is "
+                         "unsafe rather than merely smaller.")
     ap.add_argument("--vendor-gaps", action="store_true",
                     help="report ATS vendors with no integration (needs production DB)")
     args = ap.parse_args()
