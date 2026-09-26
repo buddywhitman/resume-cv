@@ -6719,7 +6719,8 @@
     "careers_url": "https://jobs.lever.co/coupa",
     "scrape_url": "https://api.lever.co/v0/postings/coupa?mode=json",
     "scrape_method": "lever_api",
-    "lever_slug": "coupa"
+    "lever_slug": "coupa",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "coupang",
@@ -9991,12 +9992,13 @@
   {
     "id": "flextronics-careers",
     "name": "Flex",
-    "scrape_method": "workday_api",
-    "scrape_url": "https://flextronics.wd1.myworkdayjobs.com/wday/cxs/flextronics/Careers/jobs",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/flex/jobs?content=true",
     "careers_url": "https://flextronics.wd1.myworkdayjobs.com/en-US/Careers",
     "tier": 3,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "flipkart",
@@ -10281,12 +10283,13 @@
   {
     "id": "frontify",
     "name": "Frontify",
-    "scrape_method": "lever_api",
-    "scrape_url": "https://api.lever.co/v0/postings/frontify?mode=json",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/frontify",
     "careers_url": "https://api.lever.co/v0/postings/frontify?mode=json",
     "tier": 3,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "ft",
@@ -11190,7 +11193,8 @@
     "careers_url": "https://jobs.lever.co/greenlight",
     "scrape_url": "https://api.lever.co/v0/postings/greenlight?mode=json",
     "scrape_method": "lever_api",
-    "lever_slug": "greenlight"
+    "lever_slug": "greenlight",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "grey_orange",
@@ -19720,7 +19724,8 @@
     "careers_url": "https://boards.greenhouse.io/picsart",
     "scrape_url": "https://boards-api.greenhouse.io/v1/boards/picsart/jobs?content=true",
     "scrape_method": "greenhouse_api",
-    "greenhouse_id": "picsart"
+    "greenhouse_id": "picsart",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "pidilite-industries",
@@ -20241,7 +20246,8 @@
     "careers_url": "https://boards-api.greenhouse.io/v1/boards/prophecysimpledatalabs/jobs?content=true",
     "tier": 3,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "prosus",
@@ -20801,7 +20807,8 @@
     "careers_url": "https://jobs.lever.co/raine",
     "scrape_url": "https://api.lever.co/v0/postings/raine?mode=json",
     "scrape_method": "lever_api",
-    "lever_slug": "raine"
+    "lever_slug": "raine",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "rakuten-kobo",
@@ -31536,12 +31543,13 @@
   {
     "id": "deliveroo-ashby",
     "name": "Deliveroo",
-    "scrape_method": "ashby_api",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deliveroo",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/deliveroo/jobs?content=true",
     "careers_url": "https://api.ashbyhq.com/posting-api/job-board/deliveroo",
     "tier": 3,
     "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "discovered_from": "ingested_job_urls",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "odfl-odfl-careers",
@@ -43456,14 +43464,15 @@
   {
     "id": "atozmedia",
     "name": "A to Z Media",
-    "scrape_method": "jazzhr_api",
-    "scrape_url": "https://atozmedia.applytojob.com/apply/",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/atozmedia/postings",
     "careers_url": "https://atozmedia.applytojob.com/apply/",
     "tier": 3,
     "track": "general",
     "ats": "jazzhr",
     "discovered_from": "jazzhr_vendor_directory",
-    "discovered_roles": 8
+    "discovered_roles": 8,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "atreo",
@@ -122226,14 +122235,15 @@
   {
     "id": "a-l-media-prismhr-hire-com",
     "name": "A|L MEDIA",
-    "scrape_method": "hiringthing_html",
-    "scrape_url": "https://a-l-media.prismhr-hire.com/",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/almedia",
     "careers_url": "https://a-l-media.prismhr-hire.com/",
     "tier": 3,
     "track": "general",
     "ats": "hiringthing",
     "discovered_from": "hiringthing_vendor_directory",
-    "discovered_roles": 1
+    "discovered_roles": 1,
+    "repaired_from": "playwright_html"
   },
   {
     "id": "a-m-crawford-hiringthing-com",
@@ -176738,5 +176748,255 @@
     "ats": "hiringthing",
     "discovered_from": "hiringthing_vendor_directory",
     "discovered_roles": 3
+  },
+  {
+    "id": "upm-careers-workday",
+    "name": "UPM-Kymmene",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://upm.wd103.myworkdayjobs.com/wday/cxs/upm/Careers/jobs",
+    "careers_url": "https://upm.wd103.myworkdayjobs.com/en-US/Careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "citjpl-jobs",
+    "name": "Jpl",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://citjpl.wd5.myworkdayjobs.com/wday/cxs/citjpl/Jobs/jobs",
+    "careers_url": "https://citjpl.wd5.myworkdayjobs.com/en-US/Jobs",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "evolution-smartrecruiters",
+    "name": "Evolution AB",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/evolution/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/evolution/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "vardaspace-greenhouse",
+    "name": "Varda Space",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vardaspace/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/vardaspace/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "deloitteie-experienced-professionals-workday",
+    "name": "Deloitte",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://deloitteie.wd3.myworkdayjobs.com/wday/cxs/deloitteie/experienced_professionals/jobs",
+    "careers_url": "https://deloitteie.wd3.myworkdayjobs.com/en-US/experienced_professionals",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "veeva-lever",
+    "name": "Veeva Systems",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/veeva?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/veeva?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "broadridge-careers",
+    "name": "Broadridge",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://broadridge.wd5.myworkdayjobs.com/wday/cxs/broadridge/Careers/jobs",
+    "careers_url": "https://broadridge.wd5.myworkdayjobs.com/en-US/Careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "cmu-cmu",
+    "name": "Cmu",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://cmu.wd115.myworkdayjobs.com/wday/cxs/cmu/CMU/jobs",
+    "careers_url": "https://cmu.wd115.myworkdayjobs.com/en-US/CMU",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "ginkgobioworks-greenhouse",
+    "name": "Ginkgo Bioworks",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ginkgobioworks/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/ginkgobioworks/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "mmc-mmc-workday",
+    "name": "Marsh & McLennan",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://mmc.wd1.myworkdayjobs.com/wday/cxs/mmc/MMC/jobs",
+    "careers_url": "https://mmc.wd1.myworkdayjobs.com/en-US/MMC",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "regeneron-careers",
+    "name": "Regeneron",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://regeneron.wd1.myworkdayjobs.com/wday/cxs/regeneron/careers/jobs",
+    "careers_url": "https://regeneron.wd1.myworkdayjobs.com/en-US/careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "williams-external",
+    "name": "Williams Companies",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://williams.wd5.myworkdayjobs.com/wday/cxs/williams/External/jobs",
+    "careers_url": "https://williams.wd5.myworkdayjobs.com/en-US/External",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "rockstargames-greenhouse",
+    "name": "Rockstar Games",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/rockstargames/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/rockstargames/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "salesforce-slack-workday",
+    "name": "Slack",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://salesforce.wd12.myworkdayjobs.com/wday/cxs/salesforce/Slack/jobs",
+    "careers_url": "https://salesforce.wd12.myworkdayjobs.com/en-US/Slack",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "builtin",
+    "name": "Built In",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/builtin/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/builtin/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "mendix-lever",
+    "name": "Mendix",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/mendix?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/mendix?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "icapitalnetwork-greenhouse",
+    "name": "ICONIQ Capital",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/icapitalnetwork/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/icapitalnetwork/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "paypal-jobs-workday",
+    "name": "Paypal",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://paypal.wd1.myworkdayjobs.com/wday/cxs/paypal/jobs/jobs",
+    "careers_url": "https://paypal.wd1.myworkdayjobs.com/en-US/jobs",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "blackduck-greenhouse",
+    "name": "Black Duck Software",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/blackduck/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/blackduck/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "raytheontechnologies",
+    "name": "Raytheon Technologies",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/raytheontechnologies/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/raytheontechnologies/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "zoom-zoom-workday",
+    "name": "Zoom",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://zoom.wd5.myworkdayjobs.com/wday/cxs/zoom/Zoom/jobs",
+    "careers_url": "https://zoom.wd5.myworkdayjobs.com/en-US/Zoom",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "sixt-smartrecruiters",
+    "name": "SIXT",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/sixt/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/sixt/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "bridgestone-external-workday",
+    "name": "Bridgestone",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://bridgestone.wd5.myworkdayjobs.com/wday/cxs/bridgestone/External/jobs",
+    "careers_url": "https://bridgestone.wd5.myworkdayjobs.com/en-US/External",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "twistbioscience-greenhouse",
+    "name": "Twist Bioscience",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/twistbioscience/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/twistbioscience/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "nucleus",
+    "name": "Nucleus Software",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nucleus/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/nucleus/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
   }
 ]
