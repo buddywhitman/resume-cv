@@ -69,6 +69,29 @@ class TestIsValidJobUrl(unittest.TestCase):
         self.assertTrue(is_valid_job_url("https://job-boards.greenhouse.io/worldquant/jobs/4314066006"))
         self.assertTrue(is_valid_job_url("https://example.com/careers/software-engineer-intern"))
 
+    def test_bare_about_landing_pages_are_still_rejected(self):
+        """The general case the "about" check exists for: a true "about us" marketing
+        page, with nothing job-specific after it."""
+        self.assertFalse(is_valid_job_url("https://example.com/about"))
+        self.assertFalse(is_valid_job_url("https://example.com/about/"))
+        self.assertFalse(is_valid_job_url("https://example.com/about-us"))
+        self.assertFalse(is_valid_job_url("https://example.com/about-us/"))
+
+    def test_a_real_job_nested_under_about_is_not_rejected_for_that_alone(self):
+        """Google's entire careers site is served from /about/careers/... — a real,
+        specific job URL there legitimately starts with the exact segment
+        _NON_JOB_SECTION_RE used to reject on sight, discarding all ~300 of its real
+        postings once DOM extraction started returning canonical URLs instead of
+        scraped anchor text. Anchored to end-of-path now, so a further path segment
+        after /about/ is judged on its own terms instead of being written off."""
+        self.assertTrue(is_valid_job_url(
+            "https://www.google.com/about/careers/applications/jobs/results/"
+            "128322892419998406-trust-and-safety-analyst"))
+        # Still correctly rejected — matches "press-release" on its own, unrelated to
+        # the about-landing-page fix.
+        self.assertFalse(is_valid_job_url(
+            "https://example.com/about/press-release/geopolitics-tops-the-agenda"))
+
 
 class TestIsProbablyAJobTitle(unittest.TestCase):
     def test_rejects_nav_menu_labels(self):

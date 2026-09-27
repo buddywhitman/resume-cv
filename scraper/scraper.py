@@ -827,6 +827,8 @@ def is_valid_job_url(url: Optional[str]) -> bool:
     # query string too.
     if _NON_JOB_SECTION_RE.search(parts.path or ""):
         return False
+    if _ABOUT_LANDING_PAGE_RE.search(parts.path or ""):
+        return False
     if _has_job_identifier(parts.query):
         return True
     return not _GENERIC_LANDING_PATH_RE.match(parts.path or "")
@@ -891,9 +893,25 @@ def is_aggregator_url(url: str) -> bool:
 # while "/contact-center-agent" — a real role — is not.
 _NON_JOB_SECTION_RE = re.compile(
     r"/(?:newsroom|press|press-release|press-releases|privacy|cookies?|legal|terms|"
-    r"about|about-us|contact|events|webinars?|blog|news-and-trends|investors?|"
+    r"contact|events|webinars?|blog|news-and-trends|investors?|"
     r"analyst-reports?|media-cent(?:er|re))(?:/|$)",
     re.I)
+
+# "about"/"about-us" used to live in the alternation above, with the same "/|$" boundary
+# every other entry there uses. That is right for a segment no real job path is ever
+# nested under (nobody's careers page lives inside /press/ or /investors/) — but wrong
+# for "about": Google's ENTIRE careers site is served from /about/careers/..., so a real,
+# specific job URL there — /about/careers/applications/jobs/results/<id>-<slug> — starts
+# with exactly the segment this was rejecting, and matched on the FIRST boundary long
+# before the job-specific part of the path is even reached. `.search()` doesn't care how
+# much real content follows a match, only that "/about/" occurs somewhere.
+#
+# Anchored to END of path instead, so a genuine "about us" landing page (nothing after
+# it) is still rejected, and anything with a further path segment is judged on its own
+# terms rather than being written off for merely living inside /about/. Found via
+# Google's own DOM extraction switching from anchor-text scraping to real job cards:
+# every one of ~300 real postings was silently discarded by this exact line.
+_ABOUT_LANDING_PAGE_RE = re.compile(r"/about(?:-us)?/?$", re.I)
 
 
 # Deliberately narrow: every phrase here has to be one that cannot also occur in a real
@@ -5662,6 +5680,51 @@ class NaukriScraper:
         return jobs
 
 
+def parse_metacareers_anchor_text(text: str) -> tuple[str, str, str]:
+    """Splits one `a[href^="/profile/job_details/"]` anchor's inner text into
+    (title, location, description). Pulled out of `_scrape_meta` as a pure function
+    so the parsing rule is unit-testable without a browser.
+
+    metacareers.com's job cards put title, locations and team/org tags all inside the
+    same anchor with no class-based signal separating them — only line position and one
+    literal separator character tell them apart:
+
+        Critical Facility Engineer          <- title, always line 0
+        Henrico, VA                         <- first location, always line 1
+        ⋅                                   <- separator: another location follows
+        Mesa, AZ
+        ⋅
+        Kansas City, MO
+        ...
+        +23 more                            <- optional overflow marker, itself
+                                                treated as part of the location run
+        Data Center                         <- once a line ISN'T preceded by "⋅",
+        Data Center Operations                 locations have ended; everything from
+                                                here on is a team/org tag, joined into
+                                                `description` for the tagger.
+
+    A posting with only one location has no "⋅" at all (line 2 is a tag directly, e.g.
+    "Menlo Park, CA" \\n "Facebook" \\n "Instagram" \\n ...) — the loop below falls
+    straight out on the first iteration in that case, which is the correct answer, not
+    a special case.
+    """
+    lines = [l.strip() for l in text.split("\n") if l.strip()]
+    if not lines:
+        return "", "", ""
+    title = lines[0]
+    rest = lines[1:]
+    locations: list[str] = []
+    i = 0
+    if rest:
+        locations.append(rest[0])
+        i = 1
+        while i + 1 < len(rest) and rest[i] == "⋅":
+            locations.append(rest[i + 1])
+            i += 2
+    tags = rest[i:]
+    return title, ", ".join(locations), " ".join(tags)
+
+
 class PlaywrightScraper:
     """
     Fallback for custom/JS-rendered pages.
@@ -5692,6 +5755,20 @@ class PlaywrightScraper:
     async def _scrape_inner(self, target: dict) -> list[JobPosting]:
         if target.get("id") == "citadel":
             return await self._scrape_citadel(target)
+        # Apple/Google/Meta all render real job data client-side but expose no JSON XHR
+        # to read it from (checked directly: Apple's only JSON call is the site-header
+        # flyout, Google and Meta issue none at all — do not go looking for one again).
+        # The generic anchor-text strategy above was still finding roles (Apple 117,
+        # Google 54, Meta 5) but with location="" always and a title occasionally
+        # mangled by whichever non-title link text an anchor happened to carry. Each of
+        # these three has a distinct, stable-enough DOM shape once you look at the
+        # rendered page rather than the raw HTML, so each gets its own extraction.
+        if target.get("id") == "apple":
+            return await self._scrape_apple(target)
+        if target.get("id") == "google":
+            return await self._scrape_google(target)
+        if target.get("id") == "meta":
+            return await self._scrape_meta(target)
 
         url = target.get("scrape_url", target["careers_url"])
         context = await self.browser.new_context(
@@ -5837,6 +5914,251 @@ class PlaywrightScraper:
         finally:
             await context.close()
 
+        return jobs
+
+    async def _scrape_apple(self, target: dict) -> list[JobPosting]:
+        """jobs.apple.com/en-in/search — a React SPA, no JSON API (confirmed: the only
+        JSON XHR it issues is the site-header flyout, not the job list).
+
+        Each job renders as `.job-title.job-list-item`, one per row, holding an <h3><a>
+        for the title/link, `.team-name`, `.job-posted-date`, and a sibling
+        `.job-title-location .table--advanced-search__location-sub` for location — all
+        four confirmed live against the rendered DOM (2026-09-27), not guessed from raw
+        HTML. This replaces the generic `a[href*="/en-in/details/"]` anchor scan, which
+        saw 3 anchors per job (title / "See full role description" / locationPicker) and
+        had no location at all — every row landed with `location=""`.
+
+        `?page=N` walks pages cleanly; `location=india-INDC` is what `/en-in/search`
+        itself redirects to, so it is pinned in the URL rather than relied on to persist
+        across requests. Measured 2026-09-27: ~2-4s/page including the settle wait, 20
+        cards/page, still yielding fresh IDs 8 pages in. MAX_PAGES=15 (~45-60s) leaves
+        comfortable headroom under TARGET_TIMEOUT_SECONDS (300s) with room for the
+        per-job enrichment the caller does afterward.
+        """
+        base = "https://jobs.apple.com/en-in/search?location=india-INDC"
+        context = await self.browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        jobs: list[JobPosting] = []
+        seen_ids: set[str] = set()
+        MAX_PAGES = 15
+        try:
+            for page_num in range(1, MAX_PAGES + 1):
+                url = base + (f"&page={page_num}" if page_num > 1 else "")
+                page = await context.new_page()
+                try:
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
+                    await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    await asyncio.sleep(2)
+                    cards = await page.query_selector_all(".job-title.job-list-item")
+                    if not cards:
+                        break
+                    page_ids = set()
+                    for c in cards:
+                        cid = await c.get_attribute("id") or ""
+                        page_ids.add(cid)
+                        link = await c.query_selector(".job-title-link h3 a")
+                        if not link:
+                            continue
+                        title = (await link.inner_text() or "").strip()
+                        href = await link.get_attribute("href") or ""
+                        if not title or not href:
+                            continue
+                        loc_el = await c.query_selector(
+                            ".job-title-location .table--advanced-search__location-sub")
+                        location = (await loc_el.inner_text()).strip() if loc_el else ""
+                        team_el = await c.query_selector(".team-name")
+                        team = (await team_el.inner_text()).strip() if team_el else ""
+                        date_el = await c.query_selector(".job-posted-date")
+                        posted = (await date_el.inner_text()).strip() if date_el else ""
+                        if not is_eligible(title, location, team):
+                            continue
+                        m = re.search(r"/details/(\d+)/", href)
+                        job_id = m.group(1) if m else ""
+                        full_url = ("https://jobs.apple.com" + href) if href.startswith("/") else href
+                        posting = JobPosting(
+                            target_id=target["id"],
+                            company=target["name"],
+                            title=title,
+                            url=full_url,
+                            location=location,
+                            posted_at=posted,
+                            job_id=job_id,
+                            description=team,
+                        )
+                        jobs.append(posting)
+                    # Same page served twice (a redirect past the last real page loops
+                    # back rather than emptying out) reads as zero new ids — stop rather
+                    # than spin on it for the remaining budget.
+                    if page_ids and page_ids <= seen_ids:
+                        break
+                    seen_ids |= page_ids
+                finally:
+                    await page.close()
+        except Exception as e:
+            log.warning(f"[apple] general error: {e}")
+        finally:
+            await context.close()
+        return jobs
+
+    async def _scrape_google(self, target: dict) -> list[JobPosting]:
+        """google.com/about/careers/applications/jobs/results — no JSON API (confirmed:
+        issues none at all for the results list).
+
+        Each job renders as `li.lLd3Je`, one per row, holding an `h3` for the title and
+        a `p` (class `l103df` today, but matched generically below since Google's own
+        classes are build-hash-derived and will rotate) shaped "Google | <locations>".
+        Replaces the generic `a[href^="jobs/results/"]` anchor scan, which had to fall
+        back to the URL slug for a title because the anchor's own text is empty by
+        design (it's an invisible "Learn more" overlay link, not the visible title).
+
+        `?page=N` walks pages cleanly. Measured 2026-09-27: 20 cards/page, page 2 genuinely
+        different roles from page 1 (not a cache echo). MAX_PAGES=15, same reasoning as
+        Apple's.
+        """
+        base = "https://www.google.com/about/careers/applications/jobs/results/"
+        context = await self.browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        jobs: list[JobPosting] = []
+        seen_ids: set[str] = set()
+        MAX_PAGES = 15
+        try:
+            for page_num in range(1, MAX_PAGES + 1):
+                url = base + (f"?page={page_num}" if page_num > 1 else "")
+                page = await context.new_page()
+                try:
+                    try:
+                        await Stealth().apply_stealth_async(page)
+                    except Exception:
+                        pass
+                    await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    await asyncio.sleep(2)
+                    cards = await page.query_selector_all("li")
+                    # Only the ones that actually contain a results anchor are job
+                    # cards; `li` alone matches every list item on the page.
+                    page_ids = set()
+                    for c in cards:
+                        link = await c.query_selector('a[href^="jobs/results/"]')
+                        if not link:
+                            continue
+                        href = await link.get_attribute("href") or ""
+                        m = re.search(r"jobs/results/(\d+)", href)
+                        job_id = m.group(1) if m else href
+                        if not job_id or job_id in page_ids:
+                            continue
+                        page_ids.add(job_id)
+                        h3 = await c.query_selector("h3")
+                        title = (await h3.inner_text()).strip() if h3 else ""
+                        if not title:
+                            # Fall back to the aria-label the overlay anchor carries
+                            # ("Learn more about <Title>") rather than the URL slug —
+                            # readable text over a dash-joined fragment.
+                            label = await link.get_attribute("aria-label") or ""
+                            title = re.sub(r"^Learn more about\s*", "", label).strip()
+                        if not title:
+                            continue
+                        # The "Google | <locations>" summary line. Matched by content
+                        # (starts with the company name followed by "|"), not by
+                        # Google's own class name, for the same rotation reason as above.
+                        location = ""
+                        for p_el in await c.query_selector_all("p"):
+                            txt = (await p_el.inner_text()).strip()
+                            if "|" in txt:
+                                location = txt.split("|", 1)[1].strip()
+                                break
+                        full_url = "https://www.google.com/about/careers/applications/" + href
+                        if not is_eligible(title, location):
+                            continue
+                        posting = JobPosting(
+                            target_id=target["id"],
+                            company=target["name"],
+                            title=title,
+                            url=full_url,
+                            location=location,
+                            job_id=job_id,
+                        )
+                        jobs.append(posting)
+                    if not page_ids:
+                        break
+                    if page_ids <= seen_ids:
+                        break
+                    seen_ids |= page_ids
+                finally:
+                    await page.close()
+        except Exception as e:
+            log.warning(f"[google] general error: {e}")
+        finally:
+            await context.close()
+        return jobs
+
+    async def _scrape_meta(self, target: dict) -> list[JobPosting]:
+        """metacareers.com/jobs (redirects to /jobsearch/) — no JSON API (confirmed:
+        issues none at all for the results list).
+
+        Every job anchor is `a[href^="/profile/job_details/"]`, and unlike Apple/Google
+        its own inner text already carries everything: title on the first line, then
+        the locations (each preceded by a lone "⋅" separator line, the last one
+        sometimes ending in a "+N more" overflow marker), then team/org tags with no
+        separator between them. That shape is what tells locations and tags apart —
+        there is no class-based signal to use instead. Confirmed live 2026-09-27.
+
+        The page shows 10-15 roles unfiltered with no further pagination reachable
+        (a "Show more" control exists but does not grow the list past what is already
+        rendered) — a real ceiling of this URL, not a scraping gap. That is still more
+        than the 5 the generic path was finding, and every row now carries a real
+        location instead of "".
+        """
+        url = target.get("scrape_url") or target["careers_url"]
+        context = await self.browser.new_context(
+            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+            viewport={"width": 1280, "height": 800}
+        )
+        jobs: list[JobPosting] = []
+        page = await context.new_page()
+        try:
+            try:
+                await Stealth().apply_stealth_async(page)
+            except Exception:
+                pass
+            await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+            await asyncio.sleep(3)
+            anchors = await page.query_selector_all('a[href^="/profile/job_details/"]')
+            seen_ids: set[str] = set()
+            for a in anchors:
+                href = await a.get_attribute("href") or ""
+                m = re.search(r"/job_details/(\d+)", href)
+                job_id = m.group(1) if m else href
+                if not job_id or job_id in seen_ids:
+                    continue
+                seen_ids.add(job_id)
+                text = await a.inner_text()
+                title, location, description = parse_metacareers_anchor_text(text)
+                if not title:
+                    continue
+                if not is_eligible(title, location, description):
+                    continue
+                full_url = "https://www.metacareers.com" + href
+                posting = JobPosting(
+                    target_id=target["id"],
+                    company=target["name"],
+                    title=title,
+                    url=full_url,
+                    location=location,
+                    job_id=job_id,
+                    description=description,
+                )
+                jobs.append(posting)
+        except Exception as e:
+            log.warning(f"[meta] general error: {e}")
+        finally:
+            await page.close()
+            await context.close()
         return jobs
 
 

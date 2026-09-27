@@ -7,6 +7,7 @@ Experience question from the Profile screen — reproduces a genuine stack overf
 crashes the tab. That is the highest-severity fix in this file, so it gets the most
 scrutiny.
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -129,6 +130,31 @@ class TestCascadeScrollDoesNotResetOnATick(unittest.TestCase):
         self.assertNotIn("this.open =", block2)
 
 
+class TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn(unittest.TestCase):
+    """Reported directly: "stop auto scrolling on selecting a country name since often
+    one wants to select multiple countries before selecting a city." The generic
+    _advance/pathChanged mechanism above is necessary but not sufficient — it only
+    withholds the scroll for nodes NOT flagged `nav: true`, so the actual guarantee
+    lives in the data: placeNodes() must mark region nodes (pure navigation, no
+    complete answer of their own) as `nav: true` and leave country nodes unmarked (a
+    country is a complete answer by itself, same as the workauth cascade's own
+    comment already argues for that cascade)."""
+
+    def test_region_nodes_are_nav_but_country_nodes_are_not(self):
+        i = TPL.index("function placeNodes(){")
+        j = TPL.index("\n}", i)
+        block = TPL[i:j]
+        self.assertIn('key: "region:" + r.id, label: r.name, nav: true', block,
+                      "region nodes must be nav:true (they are pure navigation)")
+        # The country node literal, right after the cities are built — must NOT carry
+        # nav:true, or clicking a country would auto-scroll into the city column.
+        country_node = re.search(r'return \{ key: c\.code,[^}]*\};', block)
+        self.assertIsNotNone(country_node, "could not find the country node literal")
+        self.assertNotIn("nav:", country_node.group(0),
+                         "country nodes must not be nav:true, or selecting one auto-"
+                         "scrolls into cities before a second country can be picked")
+
+
 class TestCascadeHasAScrollAffordanceAndBreadcrumbs(unittest.TestCase):
     def test_scroll_shadow_css_exists(self):
         i = TPL.index(".cascade{display:flex")
@@ -190,6 +216,47 @@ class TestCollegeAndCgpaAreGoneFromOnboarding(unittest.TestCase):
         j = TPL.index("$(\"pfRows\").innerHTML", i)
         block = TPL[i:j]
         self.assertNotIn('rows.push(["college"', block)
+
+
+class TestResumeImportSurvivesStepNavigation(unittest.TestCase):
+    """Reported: "if I go back to the resume parsing screen from any other onboarding
+    screen the resume upload is lost and I have to upload again." state.profile is one
+    object that lives for the whole wizard run, so `_resumeImport` naturally survives
+    Back/Next/popstate navigation on its own — the only way it was ACTUALLY getting lost
+    was the resume step's own render re-drawing a blank upload picker every time instead
+    of checking whether an import already happened. Guarded here as: exactly two writers
+    (a real upload, and the explicit "Import a different file" button), and the resume
+    step's render reads the field before deciding what to show.
+    """
+
+    def test_only_two_places_ever_write_resumeImport(self):
+        writes = re.findall(r'_resumeImport\s*=\s*[^;]+;', TPL)
+        self.assertEqual(2, len(writes), f"expected exactly 2 writers, found {writes!r}")
+        self.assertTrue(any("= null" in w for w in writes),
+                        "the explicit replace button should be the only place that clears it")
+        self.assertTrue(any("filename:" in w for w in writes),
+                        "a successful import should be the only place that sets it")
+
+    def test_ordinary_navigation_never_clears_it(self):
+        """obNext/obPrev advance state.ob.i and re-render; neither should touch the
+        profile object's _resumeImport at all — clearing belongs to one button, not to
+        movement through the wizard."""
+        for fn in ("function obNext(){", "function obPrev(){"):
+            if fn not in TPL:
+                continue
+            i = TPL.index(fn)
+            j = TPL.index("\n}", i)
+            self.assertNotIn("_resumeImport", TPL[i:j],
+                             f"{fn} touches _resumeImport — navigation should not")
+
+    def test_the_resume_step_render_checks_for_an_existing_import_before_showing_the_picker(self):
+        i = TPL.index('if (k === "resume") {')
+        j = TPL.index('if (k === "stage") {', i)
+        block = TPL[i:j]
+        self.assertIn("state.profile._resumeImport", block)
+        # The ternary must branch on it — a blank file-picker markup rendered
+        # unconditionally is exactly the reported bug.
+        self.assertIn('ri ?', block)
 
 
 if __name__ == "__main__":

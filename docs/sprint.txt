@@ -116,28 +116,74 @@ UI / UX
     except Exception that logs at ERROR, paging Sentry for a truncated file).
 
 ================================================================================
+2026-09-27 (2) — Apple/Google/Meta DOM extraction, and two follow-ups closed as already-fixed
+================================================================================
+[x] Apple / Google / Meta now use per-site DOM extraction, PlaywrightScraper._scrape_apple
+    / _scrape_google / _scrape_meta, dispatched from _scrape_inner by target id the same
+    way the existing citadel special-case already worked (reused that pattern rather than
+    inventing a new scrape_method). Verified live 2026-09-27 with `--dry-run --target`:
+      apple   176 eligible roles (was 117), 44s.  .job-title.job-list-item cards; title
+              from .job-title-link h3 a, location from
+              .job-title-location .table--advanced-search__location-sub (previously
+              always ""), team from .team-name, date from .job-posted-date. `?page=N`
+              paginates cleanly against location=india-INDC; MAX_PAGES=15.
+      google  300 eligible roles (was 54, MAX_PAGES=15 cap reached — the board is
+              bigger than 300, same "smaller pass that lands" trade-off as Amazon), 66s.
+              li.lLd3Je cards; title from h3 (falls back to the results anchor's own
+              aria-label, "Learn more about <Title>", when Google's build-hash class
+              names make the h3 miss it), location from the first <p> containing "|"
+              (split on it), matched by CONTENT not by Google's own rotating class name.
+      meta    11 eligible roles (was 5), 8s. a[href^="/profile/job_details/"]'s own
+              inner text already carries title/locations/tags — parsed by
+              parse_metacareers_anchor_text() (scraper.py, unit-tested in isolation).
+              The page's real ceiling: a "Show more" control exists but does not grow
+              the list past what is already rendered — not a scraping gap.
+    FOUND WHILE VERIFYING: Google's fix initially landed 0 rows end-to-end despite
+    "300 eligible roles" logging correctly — is_valid_job_url()'s shared
+    _NON_JOB_SECTION_RE rejected every one of them, because Google's ENTIRE careers site
+    is served from /about/careers/... and the regex's "about" alternative matched on
+    sight via .search(), before the job-specific part of the path was even reached. Not
+    Google-specific in cause: any employer whose real job URLs happen to live under
+    /about/ would have hit the same wall. Fixed by pulling "about"/"about-us" out of the
+    shared mid-path alternation into their own _ABOUT_LANDING_PAGE_RE, anchored to
+    end-of-path only — a true "about us" landing page (nothing after it) is still
+    rejected, a job URL that merely lives under /about/ is not.
+    New test file tests/test_apple_google_meta_dom_extraction.py (13 tests: the meta
+    text-parser's 5 line-shapes, apple/google's id regexes, the about-regex scoping, the
+    dispatch wiring) plus 2 new cases in test_job_posting_title_sanitization.py for the
+    is_valid_job_url behaviour itself. All 1023 tests in CI's list + the new files pass.
+[x] Resume upload lost when navigating back to the resume step — ALREADY FIXED (commit
+    6ece4f8, predates this sprint doc): state.profile._resumeImport is part of the
+    wizard-wide state object and survives Back/Next/popstate on its own; the resume
+    step's render() was just redrawing a blank picker unconditionally instead of
+    checking for an existing import first. Confirmed by reading the code, not memory —
+    exactly two writers (a real upload, and the explicit "Import a different file"
+    button), neither obNext nor the Back case-block touches it. No test existed for this
+    guarantee; added one (TestResumeImportSurvivesStepNavigation,
+    tests/test_onboarding_ux_fixes.py).
+[x] Auto-scroll on country select — ALREADY FIXED, same generation of work as the
+    resume-import fix: Cascade.prototype.render()'s scroll-into-view only fires when
+    `this._advance` is true, and placeNodes() only marks REGION nodes `nav: true` — a
+    country node is a complete answer on its own and was already left unmarked, so
+    picking a country opens the city column without forcing the horizontal scroll into
+    it. No test guarded the DATA side of this (only the generic mechanism was tested);
+    added one (TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn).
+
+================================================================================
 NOT DONE
 ================================================================================
 [ ] ONBOARDING FRICTION — the live priority; real users dropped off mid-wizard.
     Full analysis + staged proposal: docs/onboarding-friction.md
-[~] Apple / Google / Meta. Repointed from marketing pages to real boards; Apple 0 -> 117
-    eligible, Google 54, Meta 5 (both with 12s page-load warnings).
-    GAP: they need per-site DOM extraction, not the generic text-regex path. Selectors
-    already found by sniffing the rendered DOM — do not re-derive:
-      apple   a[href*="/en-in/details/"]       3 anchors per job (title / "See full role
-                                               description" / locationPicker) — dedupe on
-                                               the /details/<id>/ segment
-      google  a[href^="jobs/results/"]         RELATIVE href, anchor text is EMPTY, so the
-                                               title must come from the slug or a sibling
-      meta    a[href^="/profile/job_details/"] title + locations are in the anchor text
-    NONE of the three exposes a JSON API: Apple embeds no job JSON and its only JSON XHR
-    is the site-header flyout; Google and Meta issue no JSON XHR at all. Stop looking.
 [ ] Hero video re-record. Needs a real capture session. Brief: full view not cropped,
     slower with pauses between sequences, show onboarding + filters finding a role for a
     niche eligibility situation.
-[ ] Resume upload lost when navigating BACK to the resume step from a later step.
 [ ] Microsoft scraper searches a keyword list instead of walking the board (8 roles).
-[ ] nvidia + meta 300s scrape timeouts.
+[ ] nvidia + meta 300s scrape timeouts. NOTE: meta's PLAYWRIGHT scrape (jobs list, this
+    session's _scrape_meta) is fast (8s) — this timeout is a DIFFERENT thing, whatever
+    the pipeline's per-job enrichment/description-backfill step does after scrape()
+    returns. Re-check against the new 11-row meta result before assuming it still
+    reproduces; it may already be gone now that meta returns far fewer, real rows
+    instead of whatever the generic anchor scan was over-collecting before.
 
 ================================================================================
 TRAPS THAT HAVE ALREADY COST TIME
@@ -209,8 +255,8 @@ AUDIT OF THE NUMBERED BACKLOG BELOW (checked against code 2026-09-23, not memory
 24 [x] Saved count on tab ................. savedN updated from applications+bookmarks.
 25 [~] More ATS discovery ................. jazzhr 7,073 + hiringthing 4,575 ingested;
                                             workable blocked by a persistent 429;
-                                            amazon/microsoft repointed; apple/google/
-                                            meta need per-site DOM extraction.
+                                            amazon/microsoft repointed; apple/google/meta
+                                            now per-site DOM extraction (176/300/11).
 
 FROM THE PROSE DUMP (items not covered by the numbered list)
  [x] 3 distinct colours in "what we do" and on referrals cards
@@ -222,8 +268,11 @@ FROM THE PROSE DUMP (items not covered by the numbered list)
  [x] senior/manager roles leaking into a still-studying feed (2,553 rows repaired)
  [x] resume parser "could not read that resume" (stale image + damaged-file handling)
  [x] Sentry: only 2 issues ever; both resolved. Clean as of 2026-09-23.
- [ ] resume upload LOST when navigating back to the resume step  <-- NOT DONE
- [ ] auto-scroll on country select still fires                   <-- NOT DONE
+ [x] resume upload LOST when navigating back to the resume step  <-- was already fixed
+                                                                     (6ece4f8); now tested
+ [x] auto-scroll on country select still fires                   <-- was already fixed
+                                                                     (placeNodes' nav flag);
+                                                                     now tested
  [ ] hero video                                                  <-- NOT DONE
 
 ================================================================================
