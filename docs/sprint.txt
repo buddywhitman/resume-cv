@@ -9,12 +9,12 @@ The raw requirements this sprint came from are preserved verbatim at the bottom.
 2026-09-27 — session-persistence investigation + onboarding follow-ups
 ================================================================================
 [x] "Do this later" replaces "Skip this" on optional onboarding steps (Stage 5 of
-    docs/onboarding-friction.md), and the confirm-screen URL/step-key wiring that Stage 1
-    landed was finished: dashboard.py's ONBOARDING_STEP_PATHS had "confirm" added but the
-    CLIENT-side ONBOARDING_STEP_KEYS array (dashboard_template.html) never got the
-    matching entry — test_onboarding_progress_and_urls caught the client/server drift the
-    moment it was checked. Left as-is it meant a reload while on the resume-shortcut
-    confirm screen silently fell back to step 0 instead of resuming there.
+    docs/onboarding-friction.md). Also matched the client's ONBOARDING_STEP_KEYS array to
+    the server's ONBOARDING_STEP_PATHS, which already listed "confirm" as a valid path —
+    CORRECTION to an earlier version of this entry: that "confirm" listing was NOT
+    evidence Stage 1 had landed, it was dead scaffolding (a step key two lists agreed was
+    valid, that steps() never actually produced and renderOnboard() had no branch to
+    draw). Actually implemented for real in the 2026-09-27 (4) section below.
 [x] finishOnboard() now resets the URL to the current screen's path when the wizard
     closes. Previously the last onboarding step's path (pushOnboardingStepUrl()) stayed
     in the address bar until the NEXT full page load, when enterApp()'s screenForPath()
@@ -199,10 +199,61 @@ UI / UX
     — both are now individually fast.
 
 ================================================================================
+2026-09-27 (4) — Onboarding friction, Stages 0 and 1 actually implemented
+================================================================================
+Found while starting this: an EARLIER entry in this file (now corrected above) claimed
+Stage 1 had "landed" because ONBOARDING_STEP_PATHS/ONBOARDING_STEP_KEYS both listed
+"confirm" as a valid step key. They did, but nothing produced or rendered it — that was
+dead scaffolding, not a shipped feature. Re-read the actual file rather than trusting the
+earlier summary before building on it, which is how this was caught.
+
+[x] Stage 0 — instrumentation (docs/onboarding-friction.md: "every number below is a
+    hypothesis until instrumented" — the prerequisite for measuring any of the other
+    stages). Before this the only onboarding events anywhere in the template were
+    resume_import and onboarding_completed. Added:
+      onboarding_step_viewed    fires once per step KEY (not per render — a re-render
+                                 from a pick or a resize is not a new view), carries
+                                 step/index/total/prefilled.
+      onboarding_step_advanced  fires on next/back/skip/expand, carries how + ms spent
+                                 on the step.
+      onboarding_abandoned      beforeunload, guarded on the wizard overlay actually
+                                 being open (registered once for the page's whole life;
+                                 most visits never touch onboarding).
+    17 tests, tests/test_resume_shortcut_and_instrumentation.py.
+[x] Stage 1 — the resume becomes the onboarding, for real this time. resumeShortcutActive()
+    gates on a REAL field count (>=4, not just "a file was uploaded" — a CV that parsed
+    but yielded nothing must still ask, or the shortcut strands someone with an empty
+    profile). steps() branches to a 3-4 screen list — confirm, workauth, routes?,
+    referral? — instead of the full 9-11. resumeSummaryRows() builds the confirm
+    screen's summary from state.profile using the same titleCase/placeLabel helpers the
+    profile page itself uses. "Let me fix something" (data-obact="expand") sets
+    state.ob.expand and lands on the first real question, not back on the resume upload
+    screen. Reused the existing .kvrow/.kvk/.kvv key-value-row CSS rather than inventing
+    new classes.
+    CAUGHT WHILE TESTING: resumeShortcutActive() had to also check `!state.ob.editOnly`.
+    editProfileStep() sets editOnly then calls steps() to find its target key's index —
+    without the guard, editing ANY field outside {confirm, workauth, routes, referral}
+    (skills, categories, exp, ...) on an account that had ever used the shortcut once
+    would find its key missing from the shortened list and silently bounce with "That
+    answer is set during onboarding." Regression test added for the exact scenario.
+[x] Stage 5, remaining two pieces (the "Do this later" label landed in an earlier entry
+    above). head() no longer renders "Step N of TOTAL" — the denominator that "sets the
+    price of the whole path before a first-time visitor has seen a single job," per the
+    friction doc's own framing. Shows "Last one" / "N to go" (N<=2) / "Step N" instead —
+    same progress-bar width, no total exposed. "Show my matched jobs" already existed on
+    the FINAL step; a single-press escape on every OPTIONAL step is still open — Stage 2/3
+    below get you there faster than adding it standalone.
+    Verified: JS syntax check (Node, both inline script blocks) + the full CI fast-test
+    list (1027 tests) + tests/test_resume_shortcut_and_instrumentation.py (17 tests), all
+    green.
+[ ] Stage 2 (three-question minimum for people without a CV, merged into one sentence),
+    Stage 3 (live match count under the question), Stage 4 (progressive nudges in the
+    feed) — NOT started. Larger UI changes than 0/1/5; see docs/onboarding-friction.md for
+    the full spec of each. Suggested order in that doc is still the right one to follow.
+
+================================================================================
 NOT DONE
 ================================================================================
-[ ] ONBOARDING FRICTION — the live priority; real users dropped off mid-wizard.
-    Full analysis + staged proposal: docs/onboarding-friction.md
 [ ] Hero video re-record. Needs a real capture session. Brief: full view not cropped,
     slower with pauses between sequences, show onboarding + filters finding a role for a
     niche eligibility situation.

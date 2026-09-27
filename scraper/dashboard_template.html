@@ -2496,7 +2496,7 @@ var state = {
     // Scratch state for the cascading pickers, flattened into the fields above on save.
     _authPicks: [], _placePicks: []
   },
-  ob: { i: 0, editOnly: null },
+  ob: { i: 0, editOnly: null, expand: false },
   user: null
 };
 
@@ -6911,6 +6911,51 @@ function saveWhy(){
 // Which questions this person is asked, in order. Branches on stage rather than asking
 // everyone everything: a first-year has no years of experience to slide, and someone
 // eight years into a career does not need a graduation-month picker.
+//
+// True when the import actually answered enough that re-walking the full list would be
+// asking someone to hand-confirm data we already read, one screen at a time.
+// parse_profile_fields returns up to twelve fields — stage, education,
+// education_status, field_of_study, grad_month, grad_year, exp, leadership_track,
+// categories, skills, cities, location_countries — every question below except work
+// authorisation, which a CV can never state (it's a legal fact, not a career detail).
+// Gated on a real field COUNT rather than "a file was uploaded": a CV we could read but
+// learned nothing from must still ask, or the shortcut would strand someone with an
+// empty profile in the feed. `state.ob.expand` is the escape hatch — pressing "Let me
+// fix something" on the confirm screen drops back into the full list below, so nothing
+// here is unreachable, only reordered.
+function resumeShortcutActive(){
+  var r = state.profile._resumeImport;
+  // Never while editing a single answer from the Profile screen (editProfileStep sets
+  // editOnly before calling steps()): the shortcut's list is only {confirm, workauth,
+  // routes, referral}, so editing any OTHER field — skills, categories, exp — would find
+  // its key missing from that shortened list and silently bounce with "That answer is
+  // set during onboarding." Reproduced by editing Skills on an account that had ever
+  // used the resume shortcut once.
+  return !!(r && !state.ob.editOnly && !state.ob.expand && (r.count || 0) >= 4);
+}
+// What the CV told us, in the person's own terms, for the confirm screen. Reuses the
+// same label helpers (titleCase, placeLabel) the profile page uses, so the two screens
+// can never describe the same answer two different ways.
+function resumeSummaryRows(){
+  var p = state.profile, out = [];
+  var stageLabel = p.stage === "in_college" ? "Still studying"
+                  : p.stage === "professional" ? "Working" : "";
+  if (stageLabel) out.push(["You", stageLabel]);
+  var edu = [];
+  if (p.education) edu.push(titleCase(String(p.education).replace(/_/g, " ")));
+  if (p.field_of_study) edu.push(titleCase(p.field_of_study));
+  if (p.grad_year) edu.push((p.grad_month ? MONTHS[p.grad_month - 1] + " " : "") + p.grad_year);
+  if (edu.length) out.push(["Education", edu.join(" · ")]);
+  if (p.exp && (p.exp[1] || 0) > 0) out.push(["Experience", p.exp[0] + "–" + p.exp[1] + " years"]);
+  var places = (p.location_countries || []).map(placeLabel)
+                 .concat((p.cities || []).map(titleCase));
+  if (places.length) out.push(["Places", places.slice(0, 5).join(", ")]);
+  if ((p.categories || []).length) out.push(["Field", (p.categories || []).map(function(c){
+    return titleCase(String(c).split("/").pop().replace(/_/g, " ")); }).slice(0, 3).join(", ")]);
+  if ((p.skills || []).length) out.push(["Skills", p.skills.slice(0, 8).join(", ") +
+    (p.skills.length > 8 ? " +" + (p.skills.length - 8) + " more" : "")]);
+  return out;
+}
 function steps(){
   var p = state.profile;
   var inCollege = p.stage === "in_college";
@@ -6921,6 +6966,16 @@ function steps(){
   // first). Independent of any field resume import itself sets (stage, education, ...)
   // so answering it can never shift what index "stage" itself lands on next render.
   if (!state.ob.editOnly) st.push({ k: "resume" });
+  // The single biggest cut this wizard can make: someone who handed us a CV has
+  // already answered everything below except work authorisation. Show ONE screen they
+  // can correct, ask the one thing a CV cannot contain, and let them into the feed —
+  // 3 screens instead of 9-11 for the highest-intent users the product has.
+  if (resumeShortcutActive()) {
+    st.push({ k: "confirm" }, { k: "workauth" });
+    if (abroadIsAmbiguous()) st.push({ k: "routes" });
+    if (!p.referred_by_code) st.push({ k: "referral" });
+    return st;
+  }
   st.push({ k: "stage" }, { k: "education" });
   if (inCollege) {
     // "college" (name + CGPA) used to be asked here. Dropped: with almost nothing in
@@ -7109,14 +7164,79 @@ function otherChips(key){
            '" data-val="' + esc(v) + '" aria-pressed="' + on + '">' + esc(v) + '</button>';
   }).join("") + '<button class="opt" data-other="' + key + '">+ Other, type it</button><span data-otherbox="' + key + '"></span>';
 }
+// Per-step analytics. Before this, the only onboarding events in the whole template
+// were resume_import and onboarding_completed — real drop-off was known to exist
+// (support reports, the "9-11 screens" complaint) but not WHERE in the wizard it
+// happened, so every friction fix downstream of this is a hypothesis until it can be
+// checked against real per-step numbers. `_obSeen` is keyed by step KEY, not index —
+// the shortcut path and the full path share step keys (confirm/resume are the only
+// ones exclusive to one path) but never share an index, so keying on index would
+// double-count the same screen as two different ones across a re-render that changed
+// which list is active.
+var _obSeen = {}, _obStepAt = 0;
+function obTrackStep(k, i, total){
+  _obStepAt = Date.now();
+  if (_obSeen[k]) return;   // a re-render (a pick, a resize) is not a new view
+  _obSeen[k] = true;
+  track("onboarding_step_viewed", {
+    step: k, index: i, total: total,
+    prefilled: !!(state.profile._resumeImport)
+  });
+}
+function obTrackLeave(k, how){
+  track("onboarding_step_advanced", {
+    step: k, how: how, ms: _obStepAt ? Date.now() - _obStepAt : null
+  });
+}
+// The fourth signal: which step someone was ON when they left without finishing.
+// step_viewed/step_advanced together answer "how far did people get" but not "did they
+// ever come back" — a closed tab never fires either of the wizard's own click handlers,
+// so without this the funnel just stops existing past whatever screen was last opened,
+// indistinguishable from someone still reading it. Guarded on the wizard actually being
+// open: this listener is registered once for the page's whole life, and most visits
+// never touch onboarding at all.
+window.addEventListener("beforeunload", function(){
+  var wrap = $("obWrap");
+  if (!wrap || !wrap.classList.contains("on")) return;
+  var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
+  track("onboarding_abandoned", { step: k, index: state.ob.i, total: S.length });
+});
 function renderOnboard(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k, p = state.profile;
+  obTrackStep(k, i, S.length);
   function head(q, why){
-    return '<div class="step">Step ' + (i+1) + ' of ' + S.length + '</div>' +
+    // No denominator. "Step 1 of 11" sets the price of the whole path before a first-
+    // time visitor has seen a single job, and it is the first thing on screen — named
+    // directly in docs/onboarding-friction.md as a reason to leave before starting. The
+    // meter bar still carries the same progress information without inviting the count.
+    // Once only the required questions remain, that IS worth saying — the number left
+    // is small and honest, not a total that keeps growing as branches get added.
+    var left = S.length - 1 - i;
+    var label = left === 0 ? "Last one"
+              : left <= 2 ? left + " to go"
+              : "Step " + (i + 1);
+    return '<div class="step">' + label + '</div>' +
       '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div><h2>' + q + '</h2>' +
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '');
   }
   var body = "";
+  if (k === "confirm") {
+    // One screen instead of nine-to-eleven. Everything here is editable, but nothing
+    // has to be touched — the default path is a single press into the feed, which is
+    // the whole point: the reward for handing over a CV should be arriving sooner, not
+    // confirming twelve fields one screen at a time.
+    var rows = resumeSummaryRows();
+    body = head("Here's what we read from your CV.",
+        "Change anything that's wrong — or go straight to your jobs and fix it later " +
+        "from your profile. Nothing here is locked in.") +
+      '<div class="block">' +
+      rows.map(function(r){
+        return '<div class="kvrow"><span class="kvk">' + esc(r[0]) + '</span>' +
+               '<span class="kvv">' + esc(r[1]) + '</span></div>';
+      }).join("") +
+      '<button class="skip" data-obact="expand" style="margin-top:14px">' +
+      'Let me fix something</button></div>';
+  }
   if (k === "resume") {
     // state.profile._resumeImport survives step navigation (it's part of the same
     // wizard-wide state object every other answer lives in) — only the confirmation
@@ -7689,12 +7809,14 @@ function obNext(){
   if (state.ob.editOnly) { finishOnboard(); return; }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
   if (state.ob.i < S.length - 1) {
+    obTrackLeave(k, "next");
     state.ob.i++;
     saveOnboardingDraft();
     pushOnboardingStepUrl();
     renderOnboard();
     return;
   }
+  obTrackLeave(k, "next");
   finishOnboard();
 }
 
@@ -8955,6 +9077,7 @@ document.addEventListener("click", function(e){
     switch (b.dataset.obact) {
       case "next": obNext(); break;
       case "back":
+        obTrackLeave(steps()[Math.min(state.ob.i, steps().length - 1)].k, "back");
         if (state.ob.editOnly) {
           state.ob.editOnly = null;
           $("obWrap").classList.remove("on");
@@ -8966,8 +9089,19 @@ document.addEventListener("click", function(e){
         break;
       case "skip":
         var S = steps();
+        obTrackLeave(S[Math.min(state.ob.i, S.length - 1)].k, "skip");
         if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); }
         else finishOnboard();
+        break;
+      case "expand":
+        // "Let me fix something" on the confirm screen. Not a skip and not a back:
+        // they want the long form after all. Rebuild the step list with the shortcut
+        // disabled and land on the first REAL question — restarting at "resume" would
+        // make fixing one field cost re-confirming the import too.
+        obTrackLeave("confirm", "expand");
+        state.ob.expand = true;
+        state.ob.i = 1;
+        renderOnboard();
         break;
     }
     return;
