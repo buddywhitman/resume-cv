@@ -98,6 +98,22 @@ class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
                             "%r is unscoped, so it applies to both headers — and they "
                             "do not collapse at the same point" % rule)
 
+    def test_the_1100px_nav_flexwrap_rule_is_scoped(self):
+        """The sibling bug the rule above was already fixed for: an unscoped
+        `.nav{...flex-wrap:wrap...}` in the same @media (max-width:1100px) block forces
+        the LANDING nav to visually wrap at any width <=1100px. fitLandingNav() then
+        measures that forced wrap as "doesn't fit" and adds .collapsed permanently — the
+        landing header gets stuck showing a hamburger across the whole laptop/tablet
+        range even though nothing about its own content overflowed. Reported live as
+        "landing page header is still a hamburger menu even in laptop and tab viewports."
+        """
+        rules = re.findall(r"^\s*([^\n{]*?)\.nav\{[^}]*flex-wrap:wrap", TPL, re.M)
+        self.assertGreaterEqual(len(rules), 1, "expected the app shell's wrapped-nav rule")
+        for rule in rules:
+            self.assertTrue("#view-app" in rule,
+                            "%r is unscoped, so it forces flex-wrap on the landing nav "
+                            "too, defeating fitLandingNav()'s own measured collapse" % rule)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

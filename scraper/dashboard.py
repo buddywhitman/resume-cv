@@ -77,6 +77,26 @@ DASHBOARD_HTML_FILE = SCRAPER_DIR / "dashboard_template.html"
 POSTHOG_KEY = os.getenv("POSTHOG_KEY", "")
 POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
 
+# Clerk. Defaults to the DEVELOPMENT instance the project was built against
+# (exciting-blowfish-77) — that key was previously hardcoded straight into
+# dashboard_template.html, which meant swapping to production Clerk needed a template
+# edit instead of a deploy-time env var. A dev instance has no custom domain of its own,
+# so its session cookie lives on *.clerk.accounts.dev — cross-site relative to this app's
+# own domain, and therefore a THIRD-PARTY cookie that Safari ITP and Chrome's own
+# phase-out both clear aggressively, sometimes on nothing more than a hard refresh or a
+# reboot. That is the most likely cause of "every time they open the site they have to
+# relogin" and the occasional stray bounce back into onboarding mid-session (a Clerk
+# session that silently expired reads to the client exactly like a signed-out visitor).
+# Fixing it needs a Clerk-dashboard change this repo cannot make on its own: promote to a
+# Production instance, mint a pk_live_ key, and attach a custom domain (e.g.
+# clerk.guaqai.me via CNAME) so the session cookie becomes first-party. Once that exists,
+# set CLERK_PUBLISHABLE_KEY / CLERK_FRONTEND_API here and redeploy — no template edit.
+CLERK_PUBLISHABLE_KEY = os.getenv(
+    "CLERK_PUBLISHABLE_KEY",
+    "pk_test_ZXhjaXRpbmctYmxvd2Zpc2gtNzcuY2xlcmsuYWNjb3VudHMuZGV2JA",
+)
+CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "exciting-blowfish-77.clerk.accounts.dev")
+
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # Secure by default: dev/paywall-bypass must be explicitly opted into, never assumed.
 # This used to default to "true", which meant every user got is_pro=True in any
@@ -208,6 +228,8 @@ def get_dashboard_html() -> str:
         # template's PH_ON check tests for: no key, no third-party script at all.
         html = (html.replace("__POSTHOG_KEY__", POSTHOG_KEY)
                     .replace("__POSTHOG_HOST__", POSTHOG_HOST)) if POSTHOG_KEY else html
+        html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
+                    .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -1025,7 +1047,7 @@ APP_SCREEN_PATHS = frozenset({
 # this set just has to be a superset so nothing pushed client-side 404s on reload.
 ONBOARDING_STEP_PATHS = frozenset({
     "/onboarding/" + k for k in (
-        "resume", "stage", "education", "grad", "college", "exp", "leadership",
+        "resume", "confirm", "stage", "education", "grad", "college", "exp", "leadership",
         "categories", "workauth", "location", "routes", "employment", "skills", "referral",
     )
 })

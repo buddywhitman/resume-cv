@@ -608,8 +608,15 @@ body.detail-open{overflow:hidden}
      this breakpoint: it's a one-line status readout, and vertical space is the scarce
      resource on a phone. .filters/.detail are already static here for the same reason. */
   .live-strip{position:static}
-  /* Let the nav own its wrapped height instead of overflowing a fixed 64px box. */
-  .nav{height:auto;min-height:var(--top-h);flex-wrap:wrap;row-gap:10px;padding-top:8px;padding-bottom:8px}
+  /* Let the nav own its wrapped height instead of overflowing a fixed 64px box.
+     Scoped to #view-app for the same reason the hamburger-btn rule above is: unscoped,
+     this forced flex-wrap on the LANDING nav too at every width <=1100px, so its own
+     row-wrap detection in fitLandingNav() always measured "doesn't fit" and the landing
+     header stuck in hamburger mode across the whole laptop/tablet range — reported as
+     "landing page header is still a hamburger menu even in laptop and tab viewports."
+     The landing nav manages its own wrap via .nav.collapsed (line ~200); it never needed
+     this rule at all. */
+  #view-app .nav{height:auto;min-height:var(--top-h);flex-wrap:wrap;row-gap:10px;padding-top:8px;padding-bottom:8px}
   /* Full-viewport panel below the sticky header, same "spacious retro mag" treatment as
      the landing menu — see that block's comment for the z-index/top-h reasoning. */
   .tabs{display:none}
@@ -1997,8 +2004,14 @@ body.detail-open{overflow:hidden}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Clerk Authentication SDK Scripts -->
-<script defer crossorigin="anonymous" src="https://exciting-blowfish-77.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
-<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_test_ZXhjaXRpbmctYmxvd2Zpc2gtNzcuY2xlcmsuYWNjb3VudHMuZGV2JA" src="https://exciting-blowfish-77.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js" type="text/javascript"></script>
+<!-- __CLERK_FRONTEND_API__ / __CLERK_PUBLISHABLE_KEY__ are substituted server-side in
+     dashboard.py's get_dashboard_html() from CLERK_FRONTEND_API / CLERK_PUBLISHABLE_KEY,
+     defaulting to the dev instance this was built against. Swapping to a production Clerk
+     instance (a pk_live_ key + a custom domain, so the session cookie is first-party
+     instead of the third-party *.clerk.accounts.dev cookie browsers clear aggressively)
+     is a deploy-time env change now, not a template edit. -->
+<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@5/dist/clerk.browser.js" type="text/javascript"></script>
 
 <script>
 (function(){
@@ -7357,6 +7370,7 @@ function renderOnboard(){
   // to and nothing to skip, and the button must say what it does.
   var editing = !!state.ob.editOnly;
   var backLabel = editing ? "Cancel" : "Back";
+  var skipLabel = editing ? "" : "Do this later";
   var nextLabel = editing ? "Save" : k === "resume" ? "Skip — I'll answer the questions"
                 : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next");
   var showBack = editing || i > 0;
@@ -7365,7 +7379,7 @@ function renderOnboard(){
     return '<div class="' + cls + '">' +
       (showBack ? '<button class="btn' + idSuffix + '" id="ob' + backLabel + (idSuffix ? "Top" : "") + '" data-obact="back">' + backLabel + '</button>' : '') +
       '<button class="btn primary' + idSuffix + '" id="obNext' + (idSuffix ? "Top" : "") + '" data-obact="next">' + nextLabel + '</button>' +
-      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">Skip this</button>' : '') + '</div>';
+      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') + '</div>';
   }
   body += footRow("foot", "");
 
@@ -7816,7 +7830,7 @@ function saveOnboardingDraft(){
 // Keep in step with dashboard.py's ONBOARDING_STEP_PATHS, the same way SCREEN_PATHS
 // there already has to match APP_SCREEN_PATHS — a step key missing from the server's
 // set 404s on reload; one missing here just never gets a real URL of its own.
-var ONBOARDING_STEP_KEYS = ["resume", "stage", "education", "grad", "college", "exp",
+var ONBOARDING_STEP_KEYS = ["resume", "confirm", "stage", "education", "grad", "college", "exp",
   "leadership", "categories", "workauth", "location", "routes", "employment", "skills", "referral"];
 
 function onboardingPathFor(key){ return "/onboarding/" + key; }
@@ -7890,6 +7904,16 @@ function finishOnboard(){
       return;
     }
     state.onboarded = true;
+    // pushOnboardingStepUrl() left the last step's path (/onboarding/skills, say) in the
+    // address bar — the wizard is an overlay, not a screen, so nothing else ever swaps it
+    // back. Reported as an onboarding/referral slug sitting in the URL bar after finishing:
+    // it stayed there until the NEXT full load, when enterApp()'s screenForPath() silently
+    // fell through to "feed" and replaced it — so the stale path was only ever visible,
+    // never actually broken, but a visible bug is still a bug. Reset it the moment the
+    // wizard closes rather than waiting for a reload to paper over it.
+    if (window.history && window.history.replaceState) {
+      try { window.history.replaceState({ screen: state.screen }, "", SCREEN_PATHS[state.screen] || "/feed"); } catch (e) {}
+    }
     track("onboarding_completed", {
       stage: p.stage, education: p.education, categories: (p.categories || []).length,
       countries: (p.location_countries || []).length, cities: (p.cities || []).length,

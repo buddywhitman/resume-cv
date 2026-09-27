@@ -1,9 +1,63 @@
-# SPRINT STATUS — updated 2026-09-23
+# SPRINT STATUS — updated 2026-09-27
 
 Handoff doc. A new session (or a different model) should be able to read only this and
 know what is done, what is not, and which traps have already cost time.
 [x] done AND verified against prod/a real browser · [~] partial, gap named · [ ] not started.
 The raw requirements this sprint came from are preserved verbatim at the bottom.
+
+================================================================================
+2026-09-27 — session-persistence investigation + onboarding follow-ups
+================================================================================
+[x] "Do this later" replaces "Skip this" on optional onboarding steps (Stage 5 of
+    docs/onboarding-friction.md), and the confirm-screen URL/step-key wiring that Stage 1
+    landed was finished: dashboard.py's ONBOARDING_STEP_PATHS had "confirm" added but the
+    CLIENT-side ONBOARDING_STEP_KEYS array (dashboard_template.html) never got the
+    matching entry — test_onboarding_progress_and_urls caught the client/server drift the
+    moment it was checked. Left as-is it meant a reload while on the resume-shortcut
+    confirm screen silently fell back to step 0 instead of resuming there.
+[x] finishOnboard() now resets the URL to the current screen's path when the wizard
+    closes. Previously the last onboarding step's path (pushOnboardingStepUrl()) stayed
+    in the address bar until the NEXT full page load, when enterApp()'s screenForPath()
+    silently swallowed it — reported live as "onboarding/referral slug in the url bar".
+[x] ROOT CAUSE FOUND for the landing-page-hamburger-at-laptop/tablet-widths report:
+    `.nav{flex-wrap:wrap}` inside `@media (max-width:1100px)` (dashboard_template.html)
+    was unscoped. The sibling rule two lines above it (`.hamburger-btn{display:grid}`)
+    was ALREADY scoped to #view-app for exactly this reason (see the comment right next
+    to it, and tests/test_landing_nav_menu.py's existing test for it) — the flex-wrap
+    rule just never got the same treatment. Unscoped, it forced the LANDING nav to
+    visually wrap at any width <=1100px, so fitLandingNav()'s own row-wrap detection
+    (genuinely correct code — verified by tests/test_landing_nav_fit.py, which still
+    passes unchanged) measured "doesn't fit" and permanently added .collapsed, covering
+    the entire laptop/tablet range. Fixed by scoping to #view-app; a regression test
+    (test_the_1100px_nav_flexwrap_rule_is_scoped) now guards it the same way the
+    hamburger-btn rule already was.
+[~] ROOT CAUSE FOUND, NOT FIXABLE FROM THIS REPO for "have to relogin every time the site
+    is opened, sometimes bounced into onboarding": dashboard_template.html hardcoded a
+    Clerk DEVELOPMENT instance key (pk_test_...exciting-blowfish-77.clerk.accounts.dev)
+    directly in the page — not env-driven at all. A dev instance has no custom domain, so
+    its session cookie lives on *.clerk.accounts.dev: cross-site relative to
+    jobs.guaqai.me, and therefore a THIRD-PARTY cookie, which Safari ITP and Chrome's own
+    phase-out both clear aggressively — often on nothing more than a hard refresh or a
+    reboot. This matches every symptom reported (relogin on reopen, occasional bounce
+    back into onboarding mid-session, since an expired Clerk session reads to the client
+    exactly like a signed-out visitor). NOT a code bug in the logout/session-persistence
+    logic — that flow was checked line by line (renderAccountPanel's sign-out handler,
+    the admin-logout signOut race fix, the boot-time Clerk.load() timeout race) and is
+    correct.
+    FIXED (groundwork only): the key is no longer baked into the template. dashboard.py's
+    get_dashboard_html() now substitutes __CLERK_PUBLISHABLE_KEY__ / __CLERK_FRONTEND_API__
+    from CLERK_PUBLISHABLE_KEY / CLERK_FRONTEND_API env vars (same pattern POSTHOG_KEY
+    already used), defaulting to today's dev instance so nothing changes yet.
+    STILL NEEDED, cannot be done from this repo: in the Clerk dashboard, promote to a
+    Production instance, mint a pk_live_ key, attach a custom domain (CNAME, e.g.
+    clerk.guaqai.me) so the session cookie becomes first-party — then set both env vars
+    (see env.example) and redeploy (remember the compose allowlist + force-recreate trap
+    below). Until that happens the relogin/bounce reports will keep recurring.
+[x] Reviewed every uncommitted diff for damage from earlier model-switching sessions
+    (the concern that dashboard_template.html got "heavily messed with") — the working
+    tree only carried the small, intentional "Do this later" diff plus the dashboard.py
+    ONBOARDING_STEP_PATHS fix; no large accidental deletions were sitting unpushed. The
+    9.5k-line corruption mentioned in memory had already been restored in a prior session.
 
 ================================================================================
 DONE
@@ -111,6 +165,66 @@ Deploy   scp scraper/<f> buddywhitman@192.168.1.200:~/job-alerts/scraper/<f>
 Dodo     test mode. UPI ids success@upi / failure@upi. Card 4576238912771450 06/32 123
          (success), 4706131211212123 (declined).
 Sentry   org guaq-ai-private-limited — clean as of 2026-09-23.
+
+================================================================================
+AUDIT OF THE NUMBERED BACKLOG BELOW (checked against code 2026-09-23, not memory)
+================================================================================
+ 1 [~] pricing research / 5y deal ......... 5y+annual plans DONE & live. Competitor
+                                            price research itself NOT done.
+ 2 [~] Google Doc import edu/cities ....... parser DOES extract education,
+                                            field_of_study, grad_year, cities,
+                                            countries (parse_profile_fields). Needs a
+                                            real failing sample to confirm the report.
+ 3 [x] "Others" on cascading options ...... otherChips() covers categories, skills,
+                                            field_of_study, cities. Deliberately NOT on
+                                            countries/workauth (197 UN states is a
+                                            complete list). JD promotion: skill_syncer.
+ 4 [~] UN country list + no auto-scroll ... 197 countries in COUNTRY_NAME across 10
+                                            regions. Auto-scroll on country select NOT
+                                            yet suppressed.
+ 5 [x] Remove CGPA/branch ................. college step deleted from steps(); nothing
+                                            filters on cgpa/branch (verified in SQL).
+                                            `cgpa: 7.5` remains only as a vestigial
+                                            default in state; harmless.
+ 6 [x] Hamburger + profile-card misalign .. both fixed (inline style was beating the
+                                            media query — see traps).
+ 7 [x] Refresh next to Filters ............ done, icon-only with aria-label.
+ 8 [x] Account card on mobile ............. renders 360/390/768, full-width buttons.
+ 9 [x] Profile cards no full-list ......... caps at 6 with expand-in-place.
+10 [x] Copy as MD + download .............. both, verified 21,585-byte download.
+11 [x] Profile edit buttons routing ....... editProfileStep matches on step KEY.
+12 [x] Referral URL embedding ............. ?r= captured at parse time; referral step
+                                            skipped when a code is already present.
+13 [x] Feed filters persisted ............. saveFilters()/localStorage.
+14 [x] Unpaid/ESOP flagged ................ pay_kind on the row + a feed filter.
+15 [x] Posted-within slider ............... 1h/Any at opposite ends.
+16 [x] Roles visited + Not applied ........ both, plus the why-not popup with skip.
+17 [x] Downvote red ....................... .vbtn.down[aria-pressed] uses --flame.
+18 [x] Dark mode persists ................. localStorage theme.
+19 [x] Ultimate "premium active" .......... phantom tier gone; keyed to tierName().
+20 [x] Only clickables get offset+shadow .. #s-profile .pf box-shadow:none.
+21 [x] Persistent upgrade CTA ............. pfUpgrade / pfUpgradeBanner.
+22 [ ] HERO VIDEO RE-RECORD ............... NOT DONE. Needs a capture session.
+23 [x] Footer redesign .................... 3-column + real legal routes.
+24 [x] Saved count on tab ................. savedN updated from applications+bookmarks.
+25 [~] More ATS discovery ................. jazzhr 7,073 + hiringthing 4,575 ingested;
+                                            workable blocked by a persistent 429;
+                                            amazon/microsoft repointed; apple/google/
+                                            meta need per-site DOM extraction.
+
+FROM THE PROSE DUMP (items not covered by the numbered list)
+ [x] 3 distinct colours in "what we do" and on referrals cards
+ [x] "there not here" / "naukri indeed internshala and more" / VS removed
+ [x] final CTA slide in --flame (orange), copy as requested
+ [x] translation dropdown shows flag+code only; moved into the mobile hamburger
+ [x] hide-filters toggle lives on the pane, works 901-1300px
+ [x] employed logo -> /feed without a reload (data-go, intercepted)
+ [x] senior/manager roles leaking into a still-studying feed (2,553 rows repaired)
+ [x] resume parser "could not read that resume" (stale image + damaged-file handling)
+ [x] Sentry: only 2 issues ever; both resolved. Clean as of 2026-09-23.
+ [ ] resume upload LOST when navigating back to the resume step  <-- NOT DONE
+ [ ] auto-scroll on country select still fires                   <-- NOT DONE
+ [ ] hero video                                                  <-- NOT DONE
 
 ================================================================================
 ORIGINAL RAW REQUIREMENTS (verbatim, unedited — the source of truth for intent)

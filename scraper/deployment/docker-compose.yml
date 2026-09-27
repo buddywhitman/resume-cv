@@ -37,6 +37,9 @@ services:
       # generate and log a random one on startup rather than reuse a known committed
       # value. Set it in the host's real .env for a stable password across restarts.
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      # Both must name the same Clerk instance — see env.example for the production
+      # swap (pk_live_ key + custom domain, so the session cookie is first-party).
+      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_test_ZXhjaXRpbmctYmxvd2Zpc2gtNzcuY2xlcmsuYWNjb3VudHMuZGV2JA}
       - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-exciting-blowfish-77.clerk.accounts.dev}
       # Required for POST /api/webhooks/clerk to accept anything — set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
