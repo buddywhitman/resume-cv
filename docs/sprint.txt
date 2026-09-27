@@ -170,6 +170,35 @@ UI / UX
     added one (TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn).
 
 ================================================================================
+2026-09-27 (3) — Microsoft pagination fix, nvidia/meta timeout re-check
+================================================================================
+[x] Microsoft scraper. NOT actually a keyword-list problem — role_search_terms()'s "all"
+    mode already sends a single empty query (see its own docstring). The real bug: the
+    API hard-caps at 10 rows per page NO MATTER what `num` asks for (confirmed live:
+    num=100 still returns exactly 10), and the old code made exactly ONE unpaginated
+    request per query term, so it only ever saw the same first 10 roles regardless of
+    how many were open. `start` genuinely paginates (start=10 returns 10 DIFFERENT
+    postings) and `count` is real (237 with location=India, 2,341 without it). Rewrote
+    MicrosoftScraper.scrape() as the same offset walk EightfoldScraper already uses
+    elsewhere (its own `ats: "eightfold"` / `eightfold_domain: "microsoft.com"` fields in
+    targets.json already said so) — sized to THIS board specifically rather than
+    switching the target onto EightfoldScraper wholesale, which fires two endpoints per
+    query term and would have roughly doubled the request count for no benefit on a
+    237-role board. MAX_PAGES=60. Verified live: 8 -> 237 eligible roles, 21s.
+    New tests: TestMicrosoftPagination, tests/test_source_integrations.py.
+[x] nvidia + meta 300s scrape timeouts — re-checked, NOT reproducing in isolation.
+    `--dry-run --target nvidia`: 2,000 eligible roles (Workday's own per-target cap), 20s.
+    `--dry-run --target meta`: 11 eligible roles, 8s (this session's new _scrape_meta).
+    Neither comes close to TARGET_TIMEOUT_SECONDS=300 on its own. NOT marking this fixed
+    — a single-target dry run has none of the resource contention a full catalogue run
+    does (PLAYWRIGHT_CONCURRENCY browsers + every other target competing for the same
+    connection pool), and that contention is the more likely explanation for a timeout
+    that doesn't show up target-by-target. Confirming that needs a real full-catalogue
+    run, which this session did not do (expensive, ~5,000 targets). If it recurs, look at
+    concurrency/resource pressure during a full run, not either target's own scrape logic
+    — both are now individually fast.
+
+================================================================================
 NOT DONE
 ================================================================================
 [ ] ONBOARDING FRICTION — the live priority; real users dropped off mid-wizard.
@@ -177,13 +206,6 @@ NOT DONE
 [ ] Hero video re-record. Needs a real capture session. Brief: full view not cropped,
     slower with pauses between sequences, show onboarding + filters finding a role for a
     niche eligibility situation.
-[ ] Microsoft scraper searches a keyword list instead of walking the board (8 roles).
-[ ] nvidia + meta 300s scrape timeouts. NOTE: meta's PLAYWRIGHT scrape (jobs list, this
-    session's _scrape_meta) is fast (8s) — this timeout is a DIFFERENT thing, whatever
-    the pipeline's per-job enrichment/description-backfill step does after scrape()
-    returns. Re-check against the new 11-row meta result before assuming it still
-    reproduces; it may already be gone now that meta returns far fewer, real rows
-    instead of whatever the generic anchor scan was over-collecting before.
 
 ================================================================================
 TRAPS THAT HAVE ALREADY COST TIME

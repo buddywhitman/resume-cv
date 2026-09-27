@@ -852,6 +852,44 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
                 self.assertNotIn("jobs.careers.microsoft.com", job_url)
 
 
+class TestMicrosoftPagination(unittest.TestCase):
+    """Reported: "Microsoft scraper searches a keyword list instead of walking the
+    board (8 roles)." Not quite the actual bug — role_search_terms()'s "all" mode
+    already sends one empty query, not a list — but the endpoint hard-caps at 10 rows
+    per page NO MATTER what `num` asks for (confirmed live 2026-09-27: num=100 still
+    returned exactly 10), and the old code made exactly one unpaginated request. `start`
+    genuinely paginates (start=10 returned 10 different postings) and `count` is honest
+    (237 with location=India). Verified live with --dry-run --target microsoft:
+    237 eligible roles in 21s, up from the old 8.
+    """
+
+    def test_the_loop_advances_start_by_the_real_page_size(self):
+        import inspect
+        src = inspect.getsource(S.MicrosoftScraper.scrape)
+        self.assertIn('"start": start', src)
+        self.assertIn("start += len(postings)", src)
+
+    def test_pagination_is_bounded_by_a_measured_max_pages(self):
+        self.assertTrue(hasattr(S.MicrosoftScraper, "MAX_PAGES"))
+        self.assertGreater(S.MicrosoftScraper.MAX_PAGES, 1)
+
+    def test_stops_when_the_reported_total_is_reached(self):
+        import inspect
+        src = inspect.getsource(S.MicrosoftScraper.scrape)
+        self.assertIn("start >= total", src)
+
+    def test_a_page_failure_after_the_first_keeps_what_was_already_read(self):
+        """Same rule as Amazon/Workable: a later page failing must not discard rows a
+        real, earlier page already returned."""
+        import inspect
+        src = inspect.getsource(S.MicrosoftScraper.scrape)
+        i = src.index("except Exception as e:")
+        block = src[i:i + 400]
+        self.assertIn("if not jobs:", block)
+        self.assertIn("return None", block)
+        self.assertIn("break", block)
+
+
 class TestPerTargetCapServesTheGoal(unittest.TestCase):
     """The bound exists to stop one tenant monopolising a run, not to shape the index.
     At 1200 it was shaping it: ~20 of the largest employers sat exactly at the cap and

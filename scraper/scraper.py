@@ -6189,43 +6189,78 @@ def _set_page_hash(key: str, value: str) -> None:
 
 class MicrosoftScraper:
     """
-    Microsoft's current careers search API.
+    Microsoft's current careers search API (an Eightfold deployment — see
+    EightfoldScraper for the generic version of this same shape).
     GET https://apply.careers.microsoft.com/api/pcsx/search
+
+    Used to send `role_search_terms()` and stop after ONE unpaginated request per term —
+    correct in spirit (that helper's "all" mode already sends a single empty query, not a
+    keyword list, so the fix here is NOT "stop iterating keywords") but wrong in practice,
+    because this endpoint hard-caps at 10 rows per page NO MATTER what `num` asks for
+    (confirmed live: `num=100` still returns exactly 10). One request was one page, always
+    the same first 10 roles, regardless of how many were actually open.
+
+    Measured 2026-09-27: `count` in the response is real and honest (237 with
+    `location=India`, 2,341 with it dropped) and `start` genuinely paginates — `start=10`
+    returns 10 DIFFERENT postings, not a repeat. So the fix is the plain offset walk
+    EightfoldScraper already uses elsewhere, sized to this specific board rather than
+    switching the target onto EightfoldScraper wholesale: that class fires the query
+    against TWO endpoints (v2/jobs and pcsx/search) per search term, tuned for far smaller
+    eightfold-hosted boards, and there is no reason to double the request count against a
+    237-role board that resolves in ~15s on one endpoint alone.
+
+    MAX_PAGES=60 (600 roles) is generous headroom over the real ~237/10=24 pages this
+    board needs today; a target that stops mid-walk keeps what it already read rather
+    than losing the whole scrape (same rule Amazon's docstring documents, and for the
+    same reason — a target that TIMES OUT contributes nothing at all).
     """
+    BASE = "https://apply.careers.microsoft.com/api/pcsx/search"
+    PAGE = 10   # what the endpoint actually returns, whatever `num` asks for
+    MAX_PAGES = 60
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        base = "https://apply.careers.microsoft.com/api/pcsx/search"
-        queries = role_search_terms()
-
         jobs: list[JobPosting] = []
         seen_fingerprints = set()
+        start, total = 0, None
 
-        for q in queries:
+        for page in range(self.MAX_PAGES):
             params = {
                 "domain": "microsoft.com",
-                "query": q,
+                "query": "",
                 "location": "India",
+                "num": self.PAGE,
+                "start": start,
             }
             try:
-                r = await self.client.get(base, params=params, timeout=REQUEST_TIMEOUT)
+                r = await self.client.get(self.BASE, params=params, timeout=REQUEST_TIMEOUT)
                 r.raise_for_status()
                 data = r.json()
             except Exception as e:
-                log.warning(f"[microsoft] fetch error for query '{q}': {e}")
-                continue
+                if not jobs:
+                    log.warning(f"[microsoft] fetch error at start={start}: {e}")
+                    return None
+                log.warning(f"[microsoft] start={start} failed ({e}), keeping "
+                            f"{len(jobs)} roles already read")
+                break
 
-            postings = data.get("data", {}).get("positions", [])
+            body = data.get("data", {})
+            postings = body.get("positions", [])
+            if total is None:
+                total = body.get("count")
+            if not postings:
+                break
+
             for j in postings:
                 title = j.get("name", "")
                 locations_list = j.get("locations", [])
                 location = ", ".join(locations_list) if isinstance(locations_list, list) else str(locations_list)
-                
+
                 if not is_eligible(title, location):
                     continue
-                    
+
                 job_id = str(j.get("id", ""))
                 path = j.get("positionUrl", "")
                 # Microsoft moved its careers platform onto Eightfold and the postings
@@ -6237,7 +6272,6 @@ class MicrosoftScraper:
                     path = path.replace("https://jobs.careers.microsoft.com", "")
                     if path.startswith("/"):
                         job_url = f"https://apply.careers.microsoft.com{path}"
-
 
                 posting = JobPosting(
                     target_id=target["id"],
@@ -6252,6 +6286,11 @@ class MicrosoftScraper:
                 if posting.fingerprint not in seen_fingerprints:
                     seen_fingerprints.add(posting.fingerprint)
                     jobs.append(posting)
+
+            start += len(postings)
+            if isinstance(total, int) and start >= total:
+                break
+            await asyncio.sleep(0.4)
 
         return jobs
 
