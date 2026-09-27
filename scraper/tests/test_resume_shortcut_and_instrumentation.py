@@ -179,6 +179,59 @@ class TestStage0Instrumentation(unittest.TestCase):
         self.assertIn("onboarding_abandoned", block)
 
 
+class TestShowMeJobsNowEscapeHatch(unittest.TestCase):
+    """docs/onboarding-friction.md, Stage 5: Add 'Show me jobs now' on every optional
+    step — the single-press escape that currently requires eight presses."""
+
+    def test_gated_on_the_two_mandatory_answers_being_satisfied(self):
+        i = TPL.index("var mandatoryAnswered =")
+        block = TPL[i:i + 400]
+        self.assertIn("p.stage", block)
+        self.assertIn("p.grad_year", block)
+
+    def test_never_shown_on_the_screens_that_gate_it(self):
+        """Showing this on "stage" or "grad" (while in college) would let someone
+        bypass the one or two answers the feed's ranking depends on."""
+        i = TPL.index("var showJobsNow =")
+        block = TPL[i:i + 300]
+        for k in ('"resume"', '"confirm"', '"stage"', '"grad"'):
+            self.assertIn(k, block)
+
+    def test_the_click_handler_calls_finishonboard(self):
+        i = TPL.index('case "jobsnow":')
+        block = TPL[i:i + 500]
+        self.assertIn("finishOnboard();", block)
+
+
+class TestGradYearAutoAdvances(unittest.TestCase):
+    """docs/onboarding-friction.md, Stage 2: the mandatory pair (stage + grad) should
+    cost as close to zero extra clicks as the already-auto-advancing "stage" screen.
+    A full merge-into-one-sentence screen (the doc's own example) was considered and
+    rejected: it would break editProfileStep's per-field addressability (it looks up a
+    step by KEY, and "stage"/"grad" would no longer exist as separate keys) and the
+    existing test suite's use of `if (k === "stage")` as a text-slice boundary marker.
+    Auto-advancing the grad select on change gets most of the same value — near-zero
+    clicks through the mandatory pair — without restructuring steps()."""
+
+    def test_year_select_auto_advances_on_change(self):
+        i = TPL.index('id="obGradYear"')
+        block = TPL[i:i + 250]
+        self.assertIn("onchange=", block)
+        self.assertIn("obNext", block)
+
+    def test_month_does_not_gate_the_advance(self):
+        """Only grad_year is validated in obNext() — the month select must not also
+        require a value before the year select's own change can advance."""
+        i = TPL.index('id="obGradMonth"')
+        block = TPL[i:i + 150]
+        self.assertNotIn("onchange=", block)
+
+    def test_auto_advance_is_skipped_while_editing_a_single_answer(self):
+        i = TPL.index('id="obGradYear"')
+        block = TPL[i:i + 250]
+        self.assertIn("!state.ob.editOnly", block)
+
+
 class TestNoDenominatorProgressLabel(unittest.TestCase):
     """"Step 1 of 11" sets the price of the whole path before a first-time visitor has
     seen a single job — named directly in docs/onboarding-friction.md as a reason to

@@ -2341,14 +2341,33 @@ class WorkdayScraper:
 
         limit = 20
 
-        async def fetch_page(offset: int):
+        async def fetch_page(offset: int, _retried: bool = False):
             payload = {"searchText": query_text, "limit": limit,
                        "offset": offset, "appliedFacets": {}}
             try:
                 r = await self.client.post(
                     api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
                 if r.status_code in (403, 429):
-                    log.warning(f"[workday:{target['id']}] rate limited ({r.status_code})")
+                    # One retry, honouring Retry-After when the server names a wait —
+                    # nvidia.wd5.myworkdayjobs.com in particular is a 2,000+ role board
+                    # walked at WORKDAY_PAGE_CONCURRENCY=8 concurrent requests, which is
+                    # exactly the shape of traffic a 429 exists to catch. Giving up on
+                    # the FIRST 429 threw away real, already-fetched pages for nothing —
+                    # a brief backoff is cheap against the 300s per-target budget, and a
+                    # page that still fails after it is a real, not transient, block.
+                    if not _retried:
+                        wait = 2.0
+                        try:
+                            wait = max(wait, float(r.headers.get("Retry-After", wait)))
+                        except (TypeError, ValueError):
+                            pass
+                        wait = min(wait, 10.0)   # never eat the whole per-target budget
+                        log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
+                                    f"at offset {offset}, retrying once after {wait}s")
+                        await asyncio.sleep(wait)
+                        return await fetch_page(offset, _retried=True)
+                    log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
+                                f"at offset {offset} again after backoff — giving up on this page")
                     return None
                 r.raise_for_status()
                 return r.json()
@@ -5680,6 +5699,44 @@ class NaukriScraper:
         return jobs
 
 
+async def _goto_with_backoff(page, url: str, timeout: int, label: str):
+    """`page.goto()` that treats a 429/403 as worth one retry rather than an immediate
+    give-up. Shared by the Apple/Google/Meta DOM-extraction scrapers (see
+    _scrape_apple/_scrape_google/_scrape_meta) — none of the three has ever actually
+    been OBSERVED rate-limiting a real run here (checked directly: several dry runs at
+    up to 35 concurrent targets, zero 429s/403s from any of the three), but the
+    Playwright-based scrapers had no retry path at all before this, unlike
+    WorkdayScraper's fetch_page, which does. Matching that rather than waiting to find
+    out the hard way in production.
+
+    Returns the Playwright Response (may be None if the navigation itself raised,
+    which page.goto already logs by returning None on some drivers — callers should
+    treat a None return the same as an empty page).
+    """
+    try:
+        resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout)
+    except Exception as e:
+        log.warning(f"[{label}] navigation error on {url}: {e}")
+        return None
+    if resp and resp.status in (403, 429):
+        wait = 2.0
+        try:
+            ra = resp.headers.get("retry-after")
+            if ra:
+                wait = max(wait, float(ra))
+        except (TypeError, ValueError):
+            pass
+        wait = min(wait, 10.0)
+        log.warning(f"[{label}] rate limited ({resp.status}) on {url}, retrying once after {wait}s")
+        await asyncio.sleep(wait)
+        try:
+            resp = await page.goto(url, wait_until="domcontentloaded", timeout=timeout)
+        except Exception as e:
+            log.warning(f"[{label}] navigation error on retry of {url}: {e}")
+            return None
+    return resp
+
+
 def parse_metacareers_anchor_text(text: str) -> tuple[str, str, str]:
     """Splits one `a[href^="/profile/job_details/"]` anchor's inner text into
     (title, location, description). Pulled out of `_scrape_meta` as a pure function
@@ -5952,7 +6009,7 @@ class PlaywrightScraper:
                         await Stealth().apply_stealth_async(page)
                     except Exception:
                         pass
-                    await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "apple")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all(".job-title.job-list-item")
                     if not cards:
@@ -6037,7 +6094,7 @@ class PlaywrightScraper:
                         await Stealth().apply_stealth_async(page)
                     except Exception:
                         pass
-                    await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+                    await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "google")
                     await asyncio.sleep(2)
                     cards = await page.query_selector_all("li")
                     # Only the ones that actually contain a results anchor are job
@@ -6126,7 +6183,7 @@ class PlaywrightScraper:
                 await Stealth().apply_stealth_async(page)
             except Exception:
                 pass
-            await page.goto(url, wait_until="domcontentloaded", timeout=PLAYWRIGHT_TIMEOUT)
+            await _goto_with_backoff(page, url, PLAYWRIGHT_TIMEOUT, "meta")
             await asyncio.sleep(3)
             anchors = await page.query_selector_all('a[href^="/profile/job_details/"]')
             seen_ids: set[str] = set()

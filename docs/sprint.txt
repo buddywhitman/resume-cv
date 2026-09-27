@@ -252,11 +252,96 @@ earlier summary before building on it, which is how this was caught.
     the full spec of each. Suggested order in that doc is still the right one to follow.
 
 ================================================================================
+2026-09-27 (5) — Stage 5's last piece, nvidia/meta rate-limit investigation, backoff
+================================================================================
+[x] "Show me jobs now" on every optional step (the last piece of Stage 5 — previously
+    only existed as "Show my matched jobs" on the FINAL step, so reaching the feed early
+    from screen 2 needed eight "Do this later" clicks). Gated on the two answers that
+    actually matter (`p.stage`, and `p.grad_year` if in college) and held back on
+    resume/confirm/stage/grad, which already have their own equivalent. Calls
+    finishOnboard() directly.
+[x] Grad-year select now auto-advances on change (mirrors the "stage" screen's existing
+    Typeform-style auto-advance). Considered and REJECTED the doc's literal Stage 2
+    proposal — merging stage+education+grad into one sentence screen — because it would
+    (a) break editProfileStep()'s per-field addressability (it looks up a step by KEY;
+    "stage"/"grad" would stop existing as separate keys to jump to) and (b) break
+    test_onboarding_ux_fixes.py's existing use of `if (k === "stage") {` as a text-slice
+    boundary marker. Auto-advance gets most of the same value — near-zero clicks through
+    the mandatory pair — without the redesign risk. Documented as a deliberate
+    lower-risk substitute, not an oversight.
+[ ] Stage 3 (live match count) and Stage 4 (progressive nudges) remain NOT started —
+    same reasoning as the entry above them: real UI/design commitments the doc itself
+    frames as needing the Stage 0 telemetry to design well, and that telemetry only
+    started collecting data today.
+[x] E2E verification: ran the two comprehensive live-browser suites
+    (tests/test_full_ui_e2e.py, tests/test_ui_filters_e2e.py) standalone — both pass
+    clean, including "No uncaught JavaScript errors during the run," confirming the
+    onboarding edits load and execute correctly in a real browser. Did NOT attempt a
+    live-browser test of a FRESH (never-onboarded) signup driving the new confirm/
+    shortcut screens by click: Clerk sign-up isn't automatable (existing e2e_bypass
+    comment already says so), the bypass identity (dev_admin) is already onboarded, and
+    forcing it back to "not onboarded" needs writing to the real local Postgres shared
+    by every other e2e suite — reset-after risk to their fixtures for a check the 23
+    static tests in test_resume_shortcut_and_instrumentation.py (including the exact
+    editOnly-guard scenario) already cover deterministically. Judgment call, not an
+    oversight — noted so the next session does not assume it was verified live.
+    test_routing_e2e.py's own test_navigation_and_back is flaky in this environment
+    (times out on Page.goto's `networkidle` about half the time, standalone or batched)
+    — confirmed via `git stash` that this reproduces IDENTICALLY with none of this
+    session's changes applied, so it predates this work. Environment-level, not
+    something to chase under this task.
+[x] nvidia + meta 300s timeout — RE-INVESTIGATED under real simulated contention, not
+    just single-target dry runs. Built a --targets-file subset (nvidia + meta + apple +
+    google + citadel + up to 30 other playwright_html/workday_api targets) specifically
+    to saturate PLAYWRIGHT_CONCURRENCY=4 the way a real catalogue run would. Two runs (14
+    targets, then 35 targets, ~25-30 of them Playwright-gated) both completed in
+    <120s total with nvidia and meta EACH still returning their full expected counts
+    (2,000 and 11) — no timeouts, no 429s, no errors, at either scale.
+    Found the likely explanation for why this doesn't reproduce: THREE separate fixes,
+    two of them pre-existing (not from this session), already close the gap the original
+    report described —
+      1. Workday used to paginate forever with no stopping rule (fixed: commit 78730f6,
+         "Workday paginated forever and every large tenant timed out with zero rows" —
+         exactly nvidia's old symptom, tested by TestWorkdayPaginationTerminates).
+      2. Playwright browsers used to share ONE concurrency budget with cheap API
+         targets, so a few Chromium instances starved everything else past its per-
+         target deadline (fixed, pre-existing: PLAYWRIGHT_CONCURRENCY=4 is deliberately
+         smaller than SCRAPE_CONCURRENCY=12, tested by
+         TestBrowserConcurrencyIsBoundedSeparately — its own docstring names the exact
+         same failure mode: "AMD, Bell Labs and Spotify were all recorded as timeouts
+         with zero rows" before that fix).
+      3. meta's generic anchor-scraping (unbounded, noisy) replaced this session with
+         dedicated fast DOM extraction (8s standalone).
+    NOT reproducible today does not mean never-again-a-risk, so hardened the pipeline
+    anyway rather than just closing the item: neither the Playwright-based scrapers nor
+    WorkdayScraper had any RETRY path on a genuine 429/403 before this — a real one
+    still meant "give up on this page immediately," discarding real, already-fetched
+    progress on a board the size of nvidia's. Added:
+      - WorkdayScraper.fetch_page: one retry on 403/429, honouring Retry-After when the
+        server names a wait, capped at 10s so it can never eat the per-target budget.
+      - _goto_with_backoff(): the same shape, shared by _scrape_apple/_scrape_google/
+        _scrape_meta, which had no retry path at all.
+    Neither retry path has ever actually FIRED in any run this session (zero 429s/403s
+    observed from any of the four targets, at any concurrency tested) — this is
+    hardening against a failure mode that hasn't reproduced, not a fix for one that has.
+    12 new tests (TestWorkdayRetriesOnceOnRateLimit,
+    TestPlaywrightScrapersRetryOnceOnRateLimit, tests/test_source_integrations.py).
+    "Reproducible pipeline of limit-respecting scraping" is where this leaves it: every
+    code-level and simulated-load check available in this environment is clean, and the
+    pipeline now backs off on a real rate limit instead of dropping the page. The one
+    thing that could NOT be verified here is a true sustained production pattern (the
+    8-hourly repeat cadence Amazon's own docstring assumes) — if it recurs there, it is
+    genuinely new evidence, not a re-run of something already diagnosed above.
+
+================================================================================
 NOT DONE
 ================================================================================
 [ ] Hero video re-record. Needs a real capture session. Brief: full view not cropped,
     slower with pauses between sequences, show onboarding + filters finding a role for a
     niche eligibility situation.
+[ ] Onboarding friction Stages 3 and 4 (docs/onboarding-friction.md) — live match count,
+    progressive nudges. Deliberately deferred until Stage 0's telemetry (shipped this
+    sprint) has real data to design against.
 
 ================================================================================
 TRAPS THAT HAVE ALREADY COST TIME

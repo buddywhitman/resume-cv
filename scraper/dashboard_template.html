@@ -7322,7 +7322,17 @@ function renderOnboard(){
       '<select id="obGradMonth" aria-label="Graduation month"><option value="">Month</option>' +
       MONTHS.map(function(m, i){ return '<option value="' + (i+1) + '"' + (p.grad_month === i+1 ? " selected" : "") + '>' + m + '</option>'; }).join("") +
       '</select>' +
-      '<select id="obGradYear" aria-label="Graduation year"><option value="">Year</option>' +
+      // onchange, not a generic listener wired after the fact — the select is rebuilt
+      // from scratch on every render (same as every other onboarding control), so
+      // anything attached via addEventListener would need re-wiring on each render too.
+      // Auto-advances the moment a year is picked (docs/onboarding-friction.md, Stage 2
+      // — the mandatory pair should cost as close to zero extra clicks as the single-
+      // question "stage" screen already does). Month stays optional and does not gate
+      // it: only grad_year is validated in obNext(), and someone who picks year first
+      // then comes back for month would find the screen already gone if month also
+      // gated the advance.
+      '<select id="obGradYear" aria-label="Graduation year" onchange="if(this.value && !state.ob.editOnly) setTimeout(obNext, 250)">' +
+      '<option value="">Year</option>' +
       years.map(function(y){ return '<option value="' + y + '"' + (p.grad_year === y ? " selected" : "") + '>' + y + '</option>'; }).join("") +
       '</select></div>';
   }
@@ -7495,11 +7505,23 @@ function renderOnboard(){
                 : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next");
   var showBack = editing || i > 0;
   var showSkip = !editing && i > 0;
+  // The single-press escape "currently requires eight presses" (docs/onboarding-
+  // friction.md, Stage 5) — Skip only moves one step at a time, so reaching the feed
+  // from screen 2 of 11 meant clicking Skip eight times. This is exactly
+  // finishOnboard(), just reachable from wherever the person already is.
+  // Held back on the two screens that GATE it: showing this on "stage" or "grad"
+  // (while still in college) would let someone bypass the one or two answers the whole
+  // feed ranking depends on. Also held back on resume/confirm, which already have their
+  // own equivalent single-press ("Skip — I'll answer the questions" / "Looks right").
+  var mandatoryAnswered = !!p.stage && (p.stage !== "in_college" || !!p.grad_year);
+  var showJobsNow = !editing && mandatoryAnswered && i < S.length - 1 &&
+                     ["resume", "confirm", "stage", "grad"].indexOf(k) === -1;
   function footRow(cls, idSuffix){
     return '<div class="' + cls + '">' +
       (showBack ? '<button class="btn' + idSuffix + '" id="ob' + backLabel + (idSuffix ? "Top" : "") + '" data-obact="back">' + backLabel + '</button>' : '') +
       '<button class="btn primary' + idSuffix + '" id="obNext' + (idSuffix ? "Top" : "") + '" data-obact="next">' + nextLabel + '</button>' +
-      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') + '</div>';
+      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') +
+      (showJobsNow ? '<button class="skip" id="obJobsNow' + (idSuffix ? "Top" : "") + '" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
   }
   body += footRow("foot", "");
 
@@ -9102,6 +9124,13 @@ document.addEventListener("click", function(e){
         state.ob.expand = true;
         state.ob.i = 1;
         renderOnboard();
+        break;
+      case "jobsnow":
+        // "Show me jobs now" — the single-press escape from wherever the person already
+        // is, once the mandatory answers are in. Same call every route to the feed
+        // already goes through.
+        obTrackLeave(steps()[Math.min(state.ob.i, steps().length - 1)].k, "jobsnow");
+        finishOnboard();
         break;
     }
     return;

@@ -890,6 +890,50 @@ class TestMicrosoftPagination(unittest.TestCase):
         self.assertIn("break", block)
 
 
+class TestWorkdayRetriesOnceOnRateLimit(unittest.TestCase):
+    """A 429/403 used to give up on that page immediately — reasonable when a page has
+    never even been fetched, but wasteful for a large already-in-progress board:
+    nvidia.wd5.myworkdayjobs.com (2,000+ roles) is walked at WORKDAY_PAGE_CONCURRENCY=8
+    concurrent requests, which is exactly the shape of traffic a 429 exists to catch.
+    One retry, honouring Retry-After when given, capped at 10s so it can never eat the
+    whole per-target budget."""
+
+    def test_first_429_triggers_exactly_one_retry(self):
+        src = inspect.getsource(S.WorkdayScraper.scrape)
+        self.assertIn("if not _retried:", src)
+        self.assertIn("return await fetch_page(offset, _retried=True)", src)
+
+    def test_retry_after_header_is_honoured_but_capped(self):
+        src = inspect.getsource(S.WorkdayScraper.scrape)
+        self.assertIn('r.headers.get("Retry-After"', src)
+        self.assertIn("wait = min(wait, 10.0)", src)
+
+    def test_a_second_429_after_the_retry_gives_up_cleanly(self):
+        """Two consecutive 429s is a real block, not a blip — must not retry forever."""
+        src = inspect.getsource(S.WorkdayScraper.scrape)
+        i = src.index("if not _retried:")
+        after = src[src.index("return await fetch_page(offset, _retried=True)", i):]
+        self.assertIn("giving up on this page", after[:400])
+
+
+class TestPlaywrightScrapersRetryOnceOnRateLimit(unittest.TestCase):
+    """The same backoff Workday already had, extended to the Apple/Google/Meta DOM
+    scrapers, which previously had no retry path at all on a 429/403 navigation."""
+
+    def test_goto_with_backoff_retries_once_on_429_or_403(self):
+        src = inspect.getsource(S.__dict__["_goto_with_backoff"])
+        self.assertIn("resp.status in (403, 429)", src)
+        self.assertIn("await asyncio.sleep(wait)", src)
+        # A second call to page.goto after the sleep, not a loop — bounded to one retry.
+        self.assertEqual(src.count("await page.goto("), 2)
+
+    def test_all_three_scrapers_use_the_shared_backoff_helper(self):
+        for name in ("_scrape_apple", "_scrape_google", "_scrape_meta"):
+            src = inspect.getsource(getattr(S.PlaywrightScraper, name))
+            self.assertIn("_goto_with_backoff(page,", src,
+                          "%s navigates without the shared retry/backoff helper" % name)
+
+
 class TestPerTargetCapServesTheGoal(unittest.TestCase):
     """The bound exists to stop one tenant monopolising a run, not to shape the index.
     At 1200 it was shaping it: ~20 of the largest employers sat exactly at the cap and
