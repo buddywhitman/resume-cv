@@ -1,9 +1,60 @@
-# SPRINT STATUS — updated 2026-09-27
+# SPRINT STATUS — updated 2026-09-28
 
 Handoff doc. A new session (or a different model) should be able to read only this and
 know what is done, what is not, and which traps have already cost time.
 [x] done AND verified against prod/a real browser · [~] partial, gap named · [ ] not started.
 The raw requirements this sprint came from are preserved verbatim at the bottom.
+
+================================================================================
+2026-09-28 — ingestion decline: root cause found + fixed (not just pruned)
+================================================================================
+[x] ROOT CAUSE FOUND for "very few jobs scraped in the last 24h": `python scraper.py`
+    ran via `docker exec` INSIDE `job-scraper-dashboard`, and every deploy
+    (deploy.ps1 / CI) does `docker restart job-scraper-dashboard` to pick up code —
+    which kills whatever multi-hour scrape was mid-flight. Measured 8 pushes to main
+    in the preceding 24h via `git log --since`, each correlating with a truncated run
+    in scraper_cron.log (thousands of lines shorter than normal, immediately following
+    a container restart timestamp from `docker inspect ... StartedAt`). Daily row count
+    fell from ~24k (09-23) to ~2.6k (09-27) over exactly that window. Nothing was wrong
+    with the scraper's own rate-limit handling or logic.
+    FIX: new `scraper` service (`job-scraper-worker`) in docker-compose.yml, idle via
+    `sleep infinity`, that the host crontab now `docker exec`s into instead. It shares
+    the same bind-mounted /app, so it never needs restarting for a code change to take
+    effect, and deploys never touch it. See docs/deployment/edge_node.md "Two
+    containers, not one". Deployed to prod (new container up, crontab repointed)
+    without disturbing the scrape that was already mid-flight in the old container.
+[x] Also likely explains the outsized playwright_html chronic-failure count (279
+    targets with 5+ consecutive failures, avg 11, vs <35 for any single API-based
+    method) — Playwright launching real Chrome under a starved, shared 1.0-CPU
+    container is exactly the kind of thing that fails broadly under load. Not
+    separately verified post-fix (next full run is the test); noted here so a future
+    session checks target_health's playwright_html failure rate after a few cycles
+    on the new dedicated 1.5-CPU/1.5G container before assuming a second bug.
+[x] Repaired 25 targets whose ATS tenant slug or platform had genuinely moved
+    (verified live via repair_targets.py's identity-checked probing, not guessed) —
+    e.g. clerk (dead careers-page scrape -> its real Ashby board), continental (dead
+    scrape -> SmartRecruiters), neon/shield-ai (Ashby -> Lever). One of the script's
+    own 57 candidate "repairs" was wrong (`langfuse` misattributed to ClickHouse's
+    board because of a pre-existing, unrelated bug in that one entry's `name` field —
+    see the commit for the full story) and was corrected by hand rather than applied
+    blindly; the other ~32 candidates it printed turned out to be no-ops (already
+    correct from an earlier automated run) once diffed against a real before/after.
+    Lesson for whoever runs this next: diff before/after by id and read every
+    surprising-looking match before trusting a repair script's own summary line —
+    see the memory note "targets.json edit traps" for the two footguns hit doing this
+    (full-file `json.dump` reformats Unicode escaping; prod's targets.json can be
+    stale relative to git since deploys are manual).
+[x] Confirmed NOT the cause, so don't re-investigate without new evidence: per-vendor
+    429/403 backoff already exists and was hardened last sprint (Workday, JazzHR,
+    HiringThing, Phenom, Eightfold, Jibe, Workable all retry-with-backoff rather than
+    give up on the first rate limit) — this is mature, not a fresh gap.
+[ ] NOT done: ~248 playwright_html targets have `jobs_found_max = 0` — never once
+    returned a job, not "degraded from working." These are either fabricated/bad
+    targets (ADR 015) or need a site-specific selector the generic playwright_html
+    scraper can't provide. repair_targets.py's ATS-slug-guessing can't help here since
+    they're not ATS-based. Needs per-target investigation, not a blanket action —
+    explicitly NOT pruned per this session's instruction to fix causes, not clean
+    the list. Candidate for a future session with a narrower, single-purpose brief.
 
 ================================================================================
 2026-09-27 — session-persistence investigation + onboarding follow-ups
