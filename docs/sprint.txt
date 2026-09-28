@@ -434,9 +434,12 @@ AUDIT OF THE NUMBERED BACKLOG BELOW (checked against code 2026-09-23, not memory
                                             field_of_study, cities. Deliberately NOT on
                                             countries/workauth (197 UN states is a
                                             complete list). JD promotion: skill_syncer.
- 4 [~] UN country list + no auto-scroll ... 197 countries in COUNTRY_NAME across 10
-                                            regions. Auto-scroll on country select NOT
-                                            yet suppressed.
+ 4 [x] UN country list + no auto-scroll ... 197 countries in COUNTRY_NAME across 10
+                                            regions. Auto-scroll on country select was
+                                            ALREADY suppressed (placeNodes' nav flag —
+                                            see 2026-09-27(2) below, confirmed by code
+                                            + a new test); this line was stale from the
+                                            2026-09-23 audit that predates that finding.
  5 [x] Remove CGPA/branch ................. college step deleted from steps(); nothing
                                             filters on cgpa/branch (verified in SQL).
                                             `cgpa: 7.5` remains only as a vestigial

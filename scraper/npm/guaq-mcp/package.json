@@ -1,0 +1,42 @@
+{
+  "name": "guaq-mcp",
+  "version": "1.0.0",
+  "description": "MCP server + CLI for the Guaq AI jobs index (jobs.guaqai.me) — thin Node launcher around the stdlib-only Python client, so `npx guaq-mcp` / `npx guaq` work with no manual download.",
+  "license": "MIT",
+  "homepage": "https://jobs.guaqai.me/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buddywhitman/resume-cv.git",
+    "directory": "scraper/npm/guaq-mcp"
+  },
+  "bin": {
+    "guaq-mcp": "bin/mcp.js",
+    "guaq": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "py",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "os": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "jobs",
+    "job-search",
+    "ats",
+    "cli"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-python.js",
+    "prepack": "node scripts/sync-python.js",
+    "test": "node scripts/sync-python.js && node scripts/smoke-test.js"
+  }
+}

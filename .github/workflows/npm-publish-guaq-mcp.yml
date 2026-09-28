@@ -1,0 +1,35 @@
+name: Publish guaq-mcp to npm
+
+# Fires on a GitHub Release, not on push to main — this repo's own CI already deploys the
+# web app on every push (see docs/deployment/edge_node.md); publishing a package on every
+# push too would mean an unrelated commit silently ships a new npm version. A release is
+# the deliberate, versioned act that should trigger this instead. Scoped to release tags
+# starting with `guaq-mcp-v` so a future release of something else in this monorepo
+# doesn't also publish this package — see scraper/npm/guaq-mcp/PUBLISHING.md for the full
+# release process (one-time NPM_TOKEN setup, then tag + release each time).
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    if: startsWith(github.event.release.tag_name, 'guaq-mcp-v')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scraper/npm/guaq-mcp
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Smoke test (syncs py/, then runs both bins end to end)
+        run: npm test
+
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

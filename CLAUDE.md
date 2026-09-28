@@ -149,3 +149,9 @@ UI, not `.env`). `levels_fyi_benchmark.py` — pulls comp benchmarks. `audit_tar
 `score_resume_corpus.py` — scores resume_parser's real-world hit rate across every .pdf/.tex in the personal
 vault (not synthetic fixtures) against a live `/api/onboarding/import-resume`; needs a checkout with the
 vault dirs, so it's a manual audit, not a CI test.
+
+`guaq_client.py` / `guaq_cli.py` / `guaq_mcp.py` — the public `/v1` API's stdlib-only Python client, CLI and
+MCP server (downloadable straight from `/docs`). `scraper/npm/guaq-mcp/` wraps them as an npm package (`npx
+guaq-mcp` / `npx guaq`) — a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
+three files on every `npm pack`/`publish`. See that directory's `README.md` and `PUBLISHING.md` for the
+release process (a GitHub Release, not a push to `main`, triggers the npm publish).
