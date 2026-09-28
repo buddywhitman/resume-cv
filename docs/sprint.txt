@@ -6,6 +6,29 @@ know what is done, what is not, and which traps have already cost time.
 The raw requirements this sprint came from are preserved verbatim at the bottom.
 
 ================================================================================
+2026-09-28 (2) — hero video re-recorded, npm/npx MCP+CLI packaging
+================================================================================
+[x] Hero video re-recorded. Real Playwright capture (1280x720, exactly the hero
+    container's 16:9 aspect-ratio, so object-fit:cover never has to crop anything —
+    that was the whole "too zoomed in / cropped borders" complaint) of the actual
+    product against a local dashboard.py: onboarding (stage -> work-auth -> location ->
+    grad-year screens, real pauses between steps) then the feed's filters pane
+    (visa-sponsorship route, city chips) landing on a 98%-match role's detail pane.
+    ~50s, encoded with ffmpeg (h264, ~980KB) — deliberately longer/slower than the old
+    7.7s clip per the brief ("too fast for human understanding"). New poster frame
+    pulled from the capture itself (shows the filters pane + visa-sponsorship option),
+    replacing the old static hero-product.jpg-derived one. tests/test_landing_hero_media
+    still passes unchanged (it doesn't assert content, only that the video/poster
+    elements and preload wiring exist).
+[x] npm/npx packaging for the MCP server + CLI (`guaq_mcp.py`/`guaq_cli.py`) — see
+    scraper/npm/guaq-mcp/. `npx guaq-mcp` / `npx guaq` now work with no manual
+    curl-the-files step; the Python client itself is untouched (still stdlib-only,
+    still fetchable directly from /docs for anyone who'd rather not use Node). Publish
+    pipeline is a GitHub Release (tag `guaq-mcp-v*`), not push-to-main — see that
+    directory's PUBLISHING.md for the one-time npm token setup and the per-release
+    steps.
+
+================================================================================
 2026-09-28 — ingestion decline: root cause found + fixed (not just pruned)
 ================================================================================
 [x] ROOT CAUSE FOUND for "very few jobs scraped in the last 24h": `python scraper.py`
@@ -387,9 +410,6 @@ earlier summary before building on it, which is how this was caught.
 ================================================================================
 NOT DONE
 ================================================================================
-[ ] Hero video re-record. Needs a real capture session. Brief: full view not cropped,
-    slower with pauses between sequences, show onboarding + filters finding a role for a
-    niche eligibility situation.
 [ ] Onboarding friction Stages 3 and 4 (docs/onboarding-friction.md) — live match count,
     progressive nudges. Deliberately deferred until Stage 0's telemetry (shipped this
     sprint) has real data to design against.
@@ -462,7 +482,8 @@ AUDIT OF THE NUMBERED BACKLOG BELOW (checked against code 2026-09-23, not memory
 19 [x] Ultimate "premium active" .......... phantom tier gone; keyed to tierName().
 20 [x] Only clickables get offset+shadow .. #s-profile .pf box-shadow:none.
 21 [x] Persistent upgrade CTA ............. pfUpgrade / pfUpgradeBanner.
-22 [ ] HERO VIDEO RE-RECORD ............... NOT DONE. Needs a capture session.
+22 [x] HERO VIDEO RE-RECORD ............... DONE 2026-09-28(2) — real ~50s Playwright
+                                            capture, exact 16:9, no cropping.
 23 [x] Footer redesign .................... 3-column + real legal routes.
 24 [x] Saved count on tab ................. savedN updated from applications+bookmarks.
 25 [~] More ATS discovery ................. jazzhr 7,073 + hiringthing 4,575 ingested;
@@ -485,7 +506,7 @@ FROM THE PROSE DUMP (items not covered by the numbered list)
  [x] auto-scroll on country select still fires                   <-- was already fixed
                                                                      (placeNodes' nav flag);
                                                                      now tested
- [ ] hero video                                                  <-- NOT DONE
+ [x] hero video                                                  <-- done 2026-09-28(2)
 
 ================================================================================
 ORIGINAL RAW REQUIREMENTS (verbatim, unedited — the source of truth for intent)
