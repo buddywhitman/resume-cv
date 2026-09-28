@@ -2713,8 +2713,8 @@
     "id": "axiom",
     "name": "Axiom",
     "careers_url": "https://axiom.co/careers",
-    "scrape_method": "ashby_api",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/axiom-co",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/axiom/jobs?content=true",
     "category": "software",
     "track": [
       "software"
@@ -5681,8 +5681,8 @@
     "id": "clerk",
     "name": "Clerk",
     "careers_url": "https://clerk.com/careers",
-    "scrape_method": "playwright_html",
-    "scrape_url": "https://clerk.com/careers",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/clerk",
     "category": "software",
     "track": [
       "software"
@@ -6264,8 +6264,8 @@
     ],
     "ats": "custom",
     "careers_url": "https://continental.com",
-    "scrape_url": "https://continental.com",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/continental/postings",
+    "scrape_method": "smartrecruiters_api"
   },
   {
     "id": "continental-ag",
@@ -7253,8 +7253,8 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.deliveroo.com/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/deliveroo",
-    "scrape_method": "ashby_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/deliveroo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
     "region": "uk_ireland",
     "repaired_from": "playwright_html"
   },
@@ -12628,7 +12628,7 @@
     ],
     "ats": "smartrecruiters",
     "careers_url": "https://intuitive.com/careers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Intuitive/postings",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/intuitive/postings",
     "scrape_method": "smartrecruiters_api",
     "smartrecruiters_slug": "Intuitive"
   },
@@ -16953,8 +16953,8 @@
     ],
     "ats": "ashby",
     "careers_url": "https://neon.tech/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/neon",
-    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.lever.co/v0/postings/neon?mode=json",
+    "scrape_method": "lever_api",
     "india_offices": [],
     "notes": "Serverless Postgres, distributed storage. Very high bar. Contribute first."
   },
@@ -19418,8 +19418,8 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.prosus.com/careers",
-    "scrape_url": "https://www.prosus.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/prosus",
+    "scrape_method": "ashby_api",
     "market": "eu"
   },
   {
@@ -20755,8 +20755,8 @@
   {
     "id": "resmed-brightree-external-careers",
     "name": "ResMed",
-    "scrape_method": "workday_api",
-    "scrape_url": "https://resmed.wd3.myworkdayjobs.com/wday/cxs/resmed/Brightree_External_Careers/jobs",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/resmed/postings",
     "careers_url": "https://resmed.wd3.myworkdayjobs.com/en-US/Brightree_External_Careers",
     "tier": 3,
     "track": "general",
@@ -20775,8 +20775,8 @@
   {
     "id": "resmed-resmed-external-careers",
     "name": "ResMed",
-    "scrape_method": "workday_api",
-    "scrape_url": "https://resmed.wd3.myworkdayjobs.com/wday/cxs/resmed/Resmed_External_Careers/jobs",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/resmed/postings",
     "careers_url": "https://resmed.wd3.myworkdayjobs.com/en-US/Resmed_External_Careers",
     "tier": 3,
     "track": "general",
@@ -22067,8 +22067,8 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.shield-ai.com/careers",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/shield-ai",
-    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.lever.co/v0/postings/shieldai?mode=json",
+    "scrape_method": "lever_api",
     "category": "series_b_plus_and_global_mnc",
     "repaired_from": "playwright_html"
   },
@@ -28000,8 +28000,8 @@
   {
     "id": "frontify-lever",
     "name": "Frontify",
-    "scrape_method": "lever_api",
-    "scrape_url": "https://api.lever.co/v0/postings/frontify?mode=json",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/frontify",
     "careers_url": "https://api.lever.co/v0/postings/frontify?mode=json",
     "tier": 3,
     "track": "general",
@@ -28812,7 +28812,7 @@
   },
   {
     "id": "langfuse",
-    "name": "ClickHouse",
+    "name": "Langfuse",
     "scrape_method": "ashby_api",
     "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/langfuse",
     "careers_url": "https://api.ashbyhq.com/posting-api/job-board/langfuse",
@@ -30464,8 +30464,8 @@
   {
     "id": "acumen",
     "name": "Acumen",
-    "scrape_method": "jazzhr_api",
-    "scrape_url": "https://acumen.applytojob.com/apply/",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/acumen/jobs?content=true",
     "careers_url": "https://acumen.applytojob.com/apply/",
     "tier": 3,
     "track": "general",
@@ -35084,8 +35084,8 @@
   {
     "id": "ascendhrcorp",
     "name": "Ascend HR Corp",
-    "scrape_method": "jazzhr_api",
-    "scrape_url": "https://ascendhrcorp.applytojob.com/apply/",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ascendhrcorp/postings",
     "careers_url": "https://ascendhrcorp.applytojob.com/apply/",
     "tier": 3,
     "track": "general",
@@ -94832,8 +94832,8 @@
   {
     "id": "sdxhomecareoperationsllc",
     "name": "Comfort Keepers",
-    "scrape_method": "jazzhr_api",
-    "scrape_url": "https://sdxhomecareoperationsllc.applytojob.com/apply/",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/comfortkeepers/postings",
     "careers_url": "https://sdxhomecareoperationsllc.applytojob.com/apply/",
     "tier": 3,
     "track": "general",
