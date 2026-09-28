@@ -1187,6 +1187,51 @@ def names_people_management(title: str) -> bool:
     junior role its audience.
     """
     return bool(_TITLE_MANAGER.search(strip_non_rank_senses(title or "")))
+# The cohort a programme is FOR (interns, graduates, campus, early careers) versus the
+# person who RUNS or RECRUITS for it. "Director, Internship Programs", "Research Intern
+# Supervisor", "Intern Program Coordinator", "Graduate Recruitment Manager" and
+# "Manager, Early in Career Sales Talent" all contain a cohort word and were all filed as
+# internship/new_grad/junior openings - the feed students rely on, showing them jobs
+# that manage students. Rank adjectives (junior, associate, entry-level) are deliberately
+# not cohort words: "Junior Project Manager" and "Associate Product Manager" are junior.
+_COHORT_RE = re.compile(
+    r"\b(interns?|internships?|co-?ops?|apprentices?|apprenticeships?|trainees?|"
+    r"graduates?|grads?|campus|early[\s-]?(?:in[\s-]?)?careers?|students?|freshers?)\b", re.I)
+# Nouns that only ever name the programme's staff. Generic ones (manager, specialist,
+# lead) are not here: "Graduate Project Manager" is a graduate-scheme job.
+_PROGRAMME_STAFF_RE = re.compile(
+    r"\b(director|head\s+of|supervisor|coordinator|administrator|chief|vice\s+president|"
+    r"recruit\w*|sourcer|talent\s+(?:acquisition|development|partner)|"
+    r"program(?:me)?s?\s+(?:manager|lead|director|specialist|officer))\b", re.I)
+_STAFF_HEAD_RE = re.compile(
+    r"^\s*(manager|supervisor|director|head|coordinator|lead)\s*[,:(]", re.I)
+_TITLE_HEAD_SPLIT_RE = re.compile(r"\s*[,(|:\u2013\u2014]\s*|\s+-\s+")
+
+
+def staffs_entry_programme(title: str) -> bool:
+    """Does this TITLE name someone who runs, supervises or recruits for an intern/
+    graduate/early-careers programme, rather than a place on one?
+
+    Decided by the head of the title (the part before the first comma/dash): the role is
+    whichever comes last there, the cohort word or a staff noun. So "Program Manager
+    Intern" and "Recruiting Intern" stay internships, "Research Intern Supervisor" does
+    not. A staff noun heading the title ("Director, Internship Programs", "Manager, Early
+    in Career ...") or governing it ("Supervisor of Interns") wins outright."""
+    t = strip_non_rank_senses(title or "")
+    if not _COHORT_RE.search(t):
+        return False
+    if _STAFF_HEAD_RE.search(t):
+        return True
+    head = _TITLE_HEAD_SPLIT_RE.split(t, 1)[0]
+    staff = list(_PROGRAMME_STAFF_RE.finditer(head))
+    if not staff:
+        return False
+    if re.search(r"\s+(of|for)\b", head[staff[0].end():staff[0].end() + 5]):
+        return True
+    cohort = list(_COHORT_RE.finditer(head))
+    return not cohort or staff[-1].start() > cohort[-1].start()
+
+
 _TITLE_IC = re.compile(
     # Bare \bstaff\b, like the principal rank rule — strip_non_rank_senses() ran first.
     r"\bstaff\b|"
@@ -2017,6 +2062,8 @@ _EMP_COMPILED = [(v, re.compile(p, re.I)) for v, p in EMPLOYMENT_TYPE_PATTERNS]
 # Boeing postings classify as volunteer roles off a benefits blurb. Only the title is
 # specific enough to mean the job itself is voluntary.
 _TITLE_ONLY_EMP_TYPES = {"volunteer"}
+_STUDENT_EMP_TYPES = {"internship", "apprenticeship", "trainee", "new_grad_program",
+                      "campus_hire"}
 
 # Rows written before this vocabulary existed spell it with a hyphen, and there are tens
 # of thousands of them. A filter has to reach both spellings or it silently loses the
@@ -2054,12 +2101,18 @@ def classify_employment_type(text: str, title: str = "") -> str:
     employment_type=volunteer on that one word. The description still decides when the
     title names nothing, which is the case this fallback exists for.
     """
+    # "Director, Internship Programs" is a full-time job running an internship
+    # programme; neither its title nor its description (which will talk about interns
+    # at length) makes it an internship.
+    staff = staffs_entry_programme(title)
     for value, pat in _EMP_COMPILED:
+        if staff and value in _STUDENT_EMP_TYPES:
+            continue
         if pat.search(title or ""):
             return value
     t = text or ""
     for value, pat in _EMP_COMPILED:
-        if value in _TITLE_ONLY_EMP_TYPES:
+        if value in _TITLE_ONLY_EMP_TYPES or (staff and value in _STUDENT_EMP_TYPES):
             continue
         if pat.search(t):
             return value

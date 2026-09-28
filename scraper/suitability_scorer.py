@@ -2,7 +2,9 @@ import re
 import json
 import math
 import datetime
+from functools import lru_cache
 from pathlib import Path
+from types import MappingProxyType
 from typing import List, Dict, Set, Tuple
 
 import taxonomy
@@ -29,11 +31,18 @@ if _DYNAMIC_SKILLS_FILE.exists():
 
 STOP_WORDS = {"and", "the", "for", "with", "from", "that", "this", "are", "can", "was", "has", "have", "you", "too", "once", "will", "our", "all"}
 
+# Every skill in one set, for the per-word "is this a skill" weight check below. That
+# check used to scan all ~200 dictionary entries for every vocabulary word of every job
+# row. Built after the dynamic_skills.json merge above; nothing mutates SKILL_DICTIONARY
+# at runtime (skill_syncer.py only reads it and rewrites the JSON for the next import).
+_SKILL_WORDS = frozenset(s for skills in SKILL_DICTIONARY.values() for s in skills)
+_TOKEN_RE = re.compile(r"\b[a-zA-Z0-9+#.-]{2,}\b")
+
 def extract_tokens(text: str) -> List[str]:
     """Tokenize text into lowercase alphanumeric words."""
     if not text:
         return []
-    words = re.findall(r"\b[a-zA-Z0-9+#.-]{2,}\b", str(text).lower())
+    words = _TOKEN_RE.findall(str(text).lower())
     return [w for w in words if w not in STOP_WORDS and len(w) > 1]
 
 def extract_resume_skills(resume_text: str) -> Set[str]:
@@ -42,14 +51,23 @@ def extract_resume_skills(resume_text: str) -> Set[str]:
         resume_text = " ".join(str(x) for x in resume_text)
     tokens = set(extract_tokens(resume_text))
     found_skills = set()
-    
+    padded = f" {resume_text.lower()} "
+
     # Direct token match & category lookup
     for category, skills in SKILL_DICTIONARY.items():
         for skill in skills:
-            if skill.lower() in tokens or f" {skill.lower()} " in f" {resume_text.lower()} ":
+            if skill.lower() in tokens or f" {skill.lower()} " in padded:
                 found_skills.add(skill.lower())
 
     return found_skills
+
+def _term_freqs(tokens: List[str]) -> Dict[str, float]:
+    tf: Dict[str, float] = {}
+    for t in tokens:
+        tf[t] = tf.get(t, 0) + 1.0
+    for t in tf:
+        tf[t] = tf.get(t, 0) / len(tokens)
+    return tf
 
 def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     """
@@ -62,22 +80,13 @@ def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     if not resume_tokens or not job_tokens:
         return 0.0 # No signal on either side — don't pretend otherwise
 
-    # Compute Term Frequency (TF)
-    tf_resume: Dict[str, float] = {}
-    for t in resume_tokens:
-        tf_resume[t] = tf_resume.get(t, 0) + 1.0
-    for t in tf_resume:
-        tf_resume[t] = tf_resume.get(t, 0) / len(resume_tokens)
+    return _cosine(_term_freqs(resume_tokens), _term_freqs(job_tokens))
 
-    tf_job: Dict[str, float] = {}
-    for t in job_tokens:
-        tf_job[t] = tf_job.get(t, 0) + 1.0
-    for t in tf_job:
-        tf_job[t] = tf_job.get(t, 0) / len(job_tokens)
-
-    # Vocabulary
+def _cosine(tf_resume, tf_job) -> float:
+    # Vocabulary. Built exactly as before (same insertion sequence -> same set iteration
+    # order -> same float summation order), so scores stay bit-identical.
     vocab = set(tf_resume.keys()).union(set(tf_job.keys()))
-    
+
     # Cosine Similarity
     dot_product = 0.0
     norm_resume = 0.0
@@ -86,10 +95,9 @@ def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     for word in vocab:
         val_r = tf_resume.get(word, 0.0)
         val_j = tf_job.get(word, 0.0)
-        
+
         # Boost weight if word is a recognized skill
-        is_skill = any(word in SKILL_DICTIONARY[cat] for cat in SKILL_DICTIONARY)
-        weight = 3.0 if is_skill else 1.0
+        weight = 3.0 if word in _SKILL_WORDS else 1.0
         
         dot_product += (val_r * weight) * (val_j * weight)
         norm_resume += (val_r * weight) ** 2
@@ -105,6 +113,17 @@ def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     # disguised 40%, or every job looks like a plausible match and the score stops meaning
     # anything.
     return min(similarity * 2.8, 0.99)
+
+
+# score_job_match is called once per candidate row (up to 1,500 per /api/jobs request)
+# with the same résumé + prefs every time, so everything derived only from the candidate
+# text is computed once and reused. Values are read-only (MappingProxyType / frozenset)
+# so no caller can mutate a cached entry. Keyed on the full candidate text, so an edited
+# résumé or profile is simply a different key.
+@lru_cache(maxsize=64)
+def _candidate_features(candidate_text: str):
+    return (MappingProxyType(_term_freqs(extract_tokens(candidate_text))),
+            frozenset(extract_resume_skills(candidate_text)))
 
 
 # The seniority ladder, in order. Distance along it is what makes "wanted an internship,
@@ -221,6 +240,18 @@ def _ladder_gap(job_role: str, wanted: set) -> int:
     return min(gaps) if gaps else 1
 
 
+# Map user fields to domain keys
+_FIELD_DOMAIN_MAP = {
+    "software": ["tech", "software", "engineering"],
+    "data": ["data", "ai", "ml", "tech"],
+    "design": ["design", "media"],
+    "finance": ["finance", "quant"],
+    "business": ["business", "consulting", "sales"],
+    "marketing": ["marketing", "media"],
+    "product": ["product", "tech", "business"]
+}
+
+
 def score_job_match(resume_text: str, job_title: str, job_description: str = "", company_tracks: List[str] = None, job_meta: Dict = None, user_prefs: Dict = None) -> int:
     """
     Computes overall Candidate Suitability Match Score (0 to 100%).
@@ -249,19 +280,22 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     candidate_text = " ".join(candidate_profile_chunks)
     job_full_text = f"{job_title} {job_description} {' '.join(company_tracks or [])} {' '.join(job_meta.get('tech_stack', []) or [])}"
 
+    candidate_tf, candidate_skills = _candidate_features(candidate_text)
+    job_tokens = extract_tokens(job_full_text)
+
     if not candidate_text.strip():
         # No résumé, no skills, no fields — we have zero signal on this user, so every
         # job is equally (un)matched. 50 reads as "unknown", not a false "you're a great
         # fit" — inflating this just made every listing look equally appealing pre-onboarding.
         base_score = 50.0
     else:
-        sim = calculate_tf_idf_similarity(candidate_text, job_full_text)
+        # Same as calculate_tf_idf_similarity(candidate_text, job_full_text), with the
+        # candidate side cached.
+        sim = _cosine(candidate_tf, _term_freqs(job_tokens)) if candidate_tf and job_tokens else 0.0
         base_score = sim * 100.0
 
     # Skills boost
-    candidate_skills = extract_resume_skills(candidate_text)
     if candidate_skills:
-        job_tokens = set(extract_tokens(job_full_text))
         overlap = len(candidate_skills.intersection(job_tokens))
         if overlap > 0:
             base_score += min(18.0, overlap * 4.5)
@@ -271,19 +305,9 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Domain / Field Matching
     job_domain = (job_meta.get('industry_domain') or 'tech').lower()
     if pref_fields:
-        # Map user fields to domain keys
-        field_map = {
-            "software": ["tech", "software", "engineering"],
-            "data": ["data", "ai", "ml", "tech"],
-            "design": ["design", "media"],
-            "finance": ["finance", "quant"],
-            "business": ["business", "consulting", "sales"],
-            "marketing": ["marketing", "media"],
-            "product": ["product", "tech", "business"]
-        }
         matched_field = False
         for f in pref_fields:
-            allowed_domains = field_map.get(f.lower(), [f.lower()])
+            allowed_domains = _FIELD_DOMAIN_MAP.get(f.lower(), [f.lower()])
             if any(d in job_domain for d in allowed_domains):
                 matched_field = True
                 break

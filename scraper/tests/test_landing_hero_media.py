@@ -25,7 +25,11 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
         block = TPL[i:i + 1200]
         self.assertIn('src="/assets/hero-demo.mp4"', block)
         self.assertIn('poster="/assets/hero-poster.jpg"', block)
-        self.assertIn('src="/assets/hero-product.jpg"', block)  # <img> fallback
+        # No <img> fallback inside <video> any more: the preload scanner fetched it
+        # (148KB) even while the video played, competing with the 46KB LCP poster. The
+        # poster covers the no-video case and is preloaded at high priority instead.
+        self.assertNotIn('<img src="/assets/hero-product.jpg"', block)
+        self.assertIn('<link rel="preload" as="image" href="/assets/hero-poster.jpg" fetchpriority="high">', TPL)
 
     def test_video_autoplays_silently_and_loops_without_controls(self):
         """muted is what makes autoplay actually work on mobile Safari/Chrome; no

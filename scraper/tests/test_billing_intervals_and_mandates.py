@@ -114,8 +114,14 @@ class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
 class TestUpiHasToBeAskedForByName(unittest.TestCase):
     def test_upi_is_in_the_india_method_list(self):
         """Measured twice: a session without this list offered cards only to an Indian
-        billing address, even though the account settles upi_intent payments."""
-        self.assertIn("upi_collect", D.INDIA_PAYMENT_METHODS)
+        billing address, even though the account settles upi_intent payments.
+
+        It must be `upi_intent`: Dodo's India payment-methods doc says checkout offers
+        UPI only as upi_intent, and a list naming upi_collect without it shows no UPI at
+        all — every session created with the old upi_collect list stalled at
+        requires_payment_method, while every settled UPI payment was upi_intent."""
+        self.assertIn("upi_intent", D.INDIA_PAYMENT_METHODS)
+        self.assertNotIn("upi_collect", D.INDIA_PAYMENT_METHODS)
 
     def test_cards_stay_offered_alongside_it(self):
         """Removing cards would strand anyone whose bank blocks e-mandates on UPI."""

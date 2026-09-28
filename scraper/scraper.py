@@ -625,15 +625,6 @@ LOCATION_INCLUDE = re.compile(
     re.IGNORECASE,
 )
 
-# Regional qualifiers in title to exclude (case-insensitive)
-REGIONAL_EXCLUDE = re.compile(
-    r"\b("
-    r"europe|emea|latam|americas|us|usa|united\s+states|canada|uk|london|germany|france|sydney|australia"
-    r")\b",
-    re.IGNORECASE,
-)
-
-
 # Excluded locations requiring foreign work authorization
 LOCATION_EXCLUDE = re.compile(
     r"\b("
@@ -667,6 +658,26 @@ WORK_AUTH_EXCLUDE = re.compile(
 
 relax_location_ctx = contextvars.ContextVar("relax_location", default=False)
 classified_role_type_ctx = contextvars.ContextVar("classified_role_type", default="internship")
+
+# Why this target's read of its board is NOT the whole board, when it isn't. The stale
+# purge retires every row a scan did not see, so it is only safe after a *complete* read —
+# and "the scraper returned rows without throwing" is not that. Two measured ways it wasn't:
+#   * Postman's Greenhouse board 404'd, the generic Playwright fallback read
+#     postman.com/careers and returned nav links ("API designer", "Partner Program") as
+#     jobs, the status stayed `ok`, and the purge retired every real Postman row.
+#   * WorkdayScraper skipped any page that failed (rate limit, timeout) and returned the
+#     rest as if it were the full catalogue, so roles on the missed pages were retired.
+# A scraper that knows its read is partial calls `mark_read_incomplete(reason)`; the run
+# loop records the target as `degraded` and skips the purge. A mutable list in a
+# ContextVar because asyncio.wait_for runs the scrape in a child task with a *copy* of the
+# context: the child can append to the list the parent created, it cannot rebind the var.
+read_incomplete_ctx = contextvars.ContextVar("read_incomplete", default=None)
+
+
+def mark_read_incomplete(reason: str) -> None:
+    sink = read_incomplete_ctx.get()
+    if sink is not None and reason not in sink:
+        sink.append(reason)
 
 
 # Footer/nav boilerplate that is never a job title.
@@ -787,6 +798,27 @@ def interleave_by_method(targets: list[dict]) -> list[dict]:
     for row in itertools.zip_longest(*by_method.values()):
         out.extend(t for t in row if t is not None)
     return out
+
+
+# A link off a generic company page is only a posting if its address says so. The
+# role-noun title test cannot decide this alone, because product and programme pages are
+# named with role nouns: Postman's careers page yielded "API designer", "Postman MCP
+# Server" and "Partner Program", a dealer site "Become Partner Dealer" (/cardealers) —
+# "designer", "server" and "partner" are all real job titles elsewhere. Read over the
+# whole URL (host included: jobs.apple.com, careers.x.com) and matched as a substring so
+# /karriere, /vacancies, /job-details, ?jobId= all count.
+_JOB_URL_TOKEN_RE = re.compile(
+    r"job|career|position|opening|vacanc|requisition|apply|recruit|hiring|posting|"
+    r"opportunit|internship|karriere|stellen|empleo|emploi|vaga|lavora|werken|"
+    r"talent|/role|reqid|req_id|gh_jid|lever|ashby|workday", re.I)
+
+
+def looks_like_a_job_url(url: Optional[str]) -> bool:
+    """Generic-page tier only (PlaywrightScraper): does this URL look like a posting?
+    An ATS host always does."""
+    if not url:
+        return False
+    return bool(_ATS_HOST_RE.match(url) or _JOB_URL_TOKEN_RE.search(url))
 
 
 def is_valid_job_url(url: Optional[str]) -> bool:
@@ -1895,6 +1927,10 @@ class DB:
         computed in Python, so it survives partial runs and `--target` single-target runs.
         Never raises: health bookkeeping must not be able to fail a scrape."""
         jobs_kept = jobs_found if jobs_kept is None else jobs_kept
+        # A caller-declared `degraded` (a partial read — see mark_read_incomplete) reached
+        # the board and got real rows, so mechanically it is a success: it must not count
+        # toward backoff, which is for sources we cannot reach at all.
+        mechanical = "ok" if status == "degraded" else status
         try:
             with self.conn.cursor() as cur:
                 cur.execute(
@@ -1905,6 +1941,8 @@ class DB:
 
                 final_status, reason = classify_health_status(
                     status, jobs_found, jobs_kept, prev_max, apply_host, prev_host)
+                if status == "degraded" and not reason:
+                    reason = error_message or "partial read"
 
                 cur.execute(
                     """
@@ -1936,9 +1974,9 @@ class DB:
                         degraded_reason = EXCLUDED.degraded_reason;
                     """,
                     (target.get("id"), target.get("name"), target.get("scrape_method"),
-                     status, final_status, jobs_found, jobs_inserted, (error_message or reason)[:500],
-                     status, jobs_kept, max(prev_max, jobs_found), apply_host, prev_host, reason,
-                     status, status)
+                     mechanical, final_status, jobs_found, jobs_inserted, (error_message or reason)[:500],
+                     mechanical, jobs_kept, max(prev_max, jobs_found), apply_host, prev_host, reason[:500],
+                     mechanical, mechanical)
                 )
                 self.conn.commit()
         except Exception as e:
@@ -2368,11 +2406,15 @@ class WorkdayScraper:
                         return await fetch_page(offset, _retried=True)
                     log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
                                 f"at offset {offset} again after backoff — giving up on this page")
+                    mark_read_incomplete(f"workday page at offset {offset} rate limited")
                     return None
                 r.raise_for_status()
                 return r.json()
             except Exception as e:
                 log.warning(f"[workday:{target['id']}] fetch error at offset {offset}: {e}")
+                # The rows on this page are still on the board; we just didn't read them.
+                # Keep what the other pages returned, but the read is not the whole board.
+                mark_read_incomplete(f"workday page at offset {offset} failed: {e}"[:200])
                 return None
 
         def collect(postings):
@@ -2425,6 +2467,8 @@ class WorkdayScraper:
             if total > MAX_JOBS_PER_TARGET:
                 log.info(f"[workday:{target['id']}] capping at {MAX_JOBS_PER_TARGET} "
                          f"of {total} roles (per-target cap)")
+                # A capped read is a partial read: the roles past the cap are live.
+                mark_read_incomplete(f"capped at {MAX_JOBS_PER_TARGET} of {total} roles")
             offsets = list(range(limit, wanted, limit))
             if not offsets:
                 continue
@@ -5807,7 +5851,11 @@ class PlaywrightScraper:
         # the generic fallback for a scraper that returned nothing — so this is the one
         # place that can bound how many browsers run at once.
         async with self._gate():
-            return await self._scrape_inner(target)
+            jobs = await self._scrape_inner(target)
+        # ...and the one place every generic-page row passes, so the job-URL check lives
+        # here rather than in is_probably_a_job_title, which also judges structured-API
+        # rows whose URLs are fine by construction.
+        return [j for j in jobs if looks_like_a_job_url(j.url)] if jobs else jobs
 
     async def _scrape_inner(self, target: dict) -> list[JobPosting]:
         if target.get("id") == "citadel":
@@ -6656,51 +6704,6 @@ class LinkedInJobsIndiaScraper:
         return jobs
 
 
-def normalize_job_title(title: str) -> str:
-    # Lowercase
-    t = title.lower()
-    # Remove text in parentheses (e.g. "(Europe)", "(US)", "(Asia)")
-    t = re.sub(r"\([^)]*\)", "", t)
-    # Remove regional/location keywords matched by REGIONAL_EXCLUDE
-    t = REGIONAL_EXCLUDE.sub("", t)
-    # Remove common location words
-    t = re.sub(r"\b(asia|india|singapore|hong\s*kong)\b", "", t)
-    # Remove hyphens, slashes, double spaces, trailing spaces
-    t = re.sub(r"[-/\s]+", " ", t).strip()
-    return t
-
-
-def is_local_posting(job: JobPosting) -> bool:
-    title_lower = job.title.lower()
-    loc_lower = (job.location or "").lower()
-    local_keywords = ["asia", "india", "singapore", "hong kong", "bengaluru", "bangalore", "hyderabad", "mumbai", "pune"]
-    return any(k in title_lower for k in local_keywords) or any(k in loc_lower for k in local_keywords)
-
-
-def deduplicate_regional_jobs(jobs: list[JobPosting]) -> list[JobPosting]:
-    # Group jobs by normalized title
-    groups = {}
-    for job in jobs:
-        norm = normalize_job_title(job.title)
-        groups.setdefault(norm, []).append(job)
-        
-    filtered_jobs = []
-    for norm, group_jobs in groups.items():
-        if len(group_jobs) > 1:
-            # Check if any job in this group is local
-            local_jobs = [j for j in group_jobs if is_local_posting(j)]
-            if local_jobs:
-                # Keep only the local jobs!
-                filtered_jobs.extend(local_jobs)
-            else:
-                # Keep all of them
-                filtered_jobs.extend(group_jobs)
-        else:
-            filtered_jobs.extend(group_jobs)
-            
-    return filtered_jobs
-
-
 # ---------------------------------------------------------------------------
 # MAIN ORCHESTRATOR
 # ---------------------------------------------------------------------------
@@ -6819,8 +6822,7 @@ async def scrape_target(
             pw_target["scrape_url"] = fallback_url
             token = relax_location_ctx.set(target.get("relax_location", False))
             try:
-                res = await pw_scraper.scrape(pw_target)
-                jobs = deduplicate_regional_jobs(res or [])
+                jobs = await pw_scraper.scrape(pw_target) or []
                 log.info(f"  -> {len(jobs)} eligible roles (generic fallback)")
                 return jobs
             except Exception as pe:
@@ -6859,6 +6861,9 @@ async def scrape_target(
     # Fallback to Playwright if API failed and we have a careers_url
     if api_failed and method != "playwright_html" and (target.get("careers_url") or target.get("scrape_url")):
         log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
+        # Whatever the fallback returns is a generic page read, not this target's board —
+        # never a basis for retiring the rows the board itself produced.
+        mark_read_incomplete(f"{method} failed; read via generic Playwright fallback")
         token = relax_location_ctx.set(target.get("relax_location", False))
         try:
             pw_target = target.copy()
@@ -6872,8 +6877,56 @@ async def scrape_target(
     # Name the target: targets are scraped 12 at a time, so an unattributed count cannot
     # be matched to the "Scraping [method] Name" line that produced it.
     log.info(f"  -> [{target['id']}] {len(jobs)} eligible roles")
-    jobs = deduplicate_regional_jobs(jobs)
     return jobs
+
+
+STATE_FILE = Path(__file__).parent / "scraper_state.json"
+RUN_LOCK_FILE = Path(os.getenv("SCRAPER_LOCK_FILE", "/tmp/job_scraper_run.lock"))
+# How long an interrupted full run may be resumed. Shorter than the 8h cron interval, so
+# the next scheduled run always starts a fresh pass; this only saves a manual restart
+# after a crash from re-scraping what the crashed run already covered.
+RESUME_WINDOW_HOURS = 6
+
+
+def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
+    """The `completed` list to resume from, or a fresh state for a new pass.
+
+    Exists so a run that crashes a few hours in can be restarted without redoing the
+    targets it already covered. It used to be keyed by *date*, which meant the 08:00 and
+    16:00 crons each found every target the 00:00 run had finished "already completed
+    today" and did nothing (ADR 014 logged one finishing in 2 seconds) - the catalogue was
+    refreshed once a day, not every 8 hours. Now a state is resumed only when its pass
+    did not finish and started within RESUME_WINDOW_HOURS; anything else starts over.
+    """
+    now = now or datetime.now()
+    try:
+        prev = json.loads(path.read_text(encoding="utf-8"))
+        started = datetime.fromisoformat(prev["started_at"])
+        if (not prev.get("finished")
+                and 0 <= (now - started).total_seconds() < RESUME_WINDOW_HOURS * 3600):
+            return prev
+    except Exception:
+        pass
+    return {"started_at": now.isoformat(timespec="seconds"), "finished": False, "completed": []}
+
+
+def acquire_run_lock(path: Path):
+    """An exclusive, non-blocking lock held for the life of the process, or None if
+    another full run holds it. Cron fires every 8h and a pass can outlast that; two
+    overlapping passes double every request to every board. The OS drops the lock when
+    the process exits, however it exits, so a crash never leaves it stuck.
+    ponytail: fcntl only (the edge node is Linux); a no-op elsewhere."""
+    try:
+        import fcntl
+    except ImportError:
+        return True
+    fh = open(path, "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fh.close()
+        return None
+    return fh
 
 
 async def main(dry_run: bool = False, only_target: Optional[str] = None,
@@ -6923,6 +6976,17 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             picked.extend(group[:per])
         targets = picked[:sample_n]
         log.info(f"Stratified sample: {len(targets)} targets across {len(by_method)} methods")
+
+    full_run = not (only_target or only_methods or sample_n or targets_file)
+    # Only an unfiltered, writing run resumes or records resume state: a --target or
+    # --methods pass marking its targets "completed" would make the next cron skip them.
+    persist_state = full_run and not dry_run
+    run_lock = None
+    if persist_state:
+        run_lock = acquire_run_lock(RUN_LOCK_FILE)
+        if run_lock is None:
+            log.warning(f"another full scrape holds {RUN_LOCK_FILE}; not starting a second one")
+            return
 
     db = DB(DB_DSN) if not dry_run else None
 
@@ -7018,28 +7082,18 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             greyorange = GreyOrangeScraper(client)
             usajobs = UsajobsScraper(client)
 
-            # Load scraper state
-            STATE_FILE = Path(__file__).parent / "scraper_state.json"
-            state = {}
-            if STATE_FILE.exists():
-                try:
-                    state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-                except Exception:
-                    pass
-            
-            today = datetime.now().strftime("%Y-%m-%d")
-            if state.get("date") != today:
-                state = {"date": today, "completed": []}
+            # Resume state: only a full run resumes, and only its own unfinished pass.
+            # See load_resume_state for why it is no longer keyed by date.
+            state = load_resume_state(STATE_FILE) if persist_state else {"completed": []}
 
             all_new: list[JobPosting] = []
 
             target_count = 0
 
-            pending = [t for t in targets
-                       if only_target or t["id"] not in state.get("completed", [])]
+            pending = [t for t in targets if t["id"] not in state.get("completed", [])]
             skipped = len(targets) - len(pending)
             if skipped:
-                log.info(f"Skipping {skipped} targets already scraped today")
+                log.info(f"Resuming an interrupted run: skipping {skipped} targets it already scraped")
 
             # Self-healing: back off from targets that keep failing instead of retrying
             # every one of them every run. Never a permanent disable — see backoff_hours.
@@ -7115,9 +7169,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     if not dry_run and not await host_resolves(target):
                         db.record_target_health(target, "error", 0, 0,
                                                 "hostname does not resolve (DNS NXDOMAIN)")
-                        async with state_lock:
-                            if target["id"] not in state.setdefault("completed", []):
-                                state["completed"].append(target["id"])
+                        if persist_state:
+                            async with state_lock:
+                                if target["id"] not in state.setdefault("completed", []):
+                                    state["completed"].append(target["id"])
                         return
 
                     # Browser health check & recycling. Serialised behind the state lock so
@@ -7141,6 +7196,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 # (the upsert sets last_seen_at = NOW()) sorts after it, and anything the
                 # board has stopped listing sorts before. Used by the stale purge below.
                 scan_start_time = datetime.now()
+                incomplete: list[str] = []
+                incomplete_token = read_incomplete_ctx.set(incomplete)
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
                         jobs = await asyncio.wait_for(
@@ -7178,6 +7235,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                               scrape_method=target.get("scrape_method"))
                         jobs = []
                         target_status, target_error = "error", str(t_err)
+                read_incomplete_ctx.reset(incomplete_token)
 
                 if target_status == "ok" and not jobs:
                     # Zero rows can mean two very different things. A scraper that caught
@@ -7190,6 +7248,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         target_error = warnings_seen.first[:500]
                     else:
                         target_status = "empty"
+                # Rows came back, but not from a complete read of the board (see
+                # mark_read_incomplete). `degraded` keeps them — they are real — while
+                # the purge guard below, which admits only "ok", leaves every row this
+                # read did not see alone.
+                if target_status == "ok" and incomplete:
+                    target_status, target_error = "degraded", "; ".join(incomplete)[:500]
 
                 try:
                     existing_fps = db.get_existing_fingerprints(target['id']) if not dry_run else set()
@@ -7298,8 +7362,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # only when the scrape mechanically succeeded AND rows survived the
                     # quality gate, i.e. we demonstrably have a good read of this board.
                     # A target that legitimately has zero openings keeps its old rows for
-                    # now; that is the safe direction of the trade, and those are what
-                    # `--purge-stale-only` and the link checker are for.
+                    # now; that is the safe direction of the trade, and those are left
+                    # to the link checker. Likewise a `degraded` read (fallback page,
+                    # failed Workday page, capped board) — see mark_read_incomplete.
                     #
                     # VALIDATED ON PRODUCTION, and the way it was validated matters more
                     # than the result, because the first measurement said the opposite.
@@ -7346,7 +7411,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                 # Save state immediately. Serialised: concurrent tasks would otherwise
                 # interleave read-modify-write on the same file and lose entries.
-                if not dry_run:
+                if persist_state:
                     async with state_lock:
                         if target["id"] not in state.setdefault("completed", []):
                             state["completed"].append(target["id"])
@@ -7365,6 +7430,15 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
             if browser and browser.is_connected():
                 await browser.close()
+
+            # The pass finished, so the next invocation starts a new one rather than
+            # resuming this one (which would skip everything - see load_resume_state).
+            if persist_state:
+                state["finished"] = True
+                try:
+                    STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+                except Exception as e:
+                    log.warning(f"Failed to save scraper state: {e}")
 
     # Self-improving step: promote skills real users typed during onboarding into the
     # matching dictionary. skill_syncer has existed since it was written and NOTHING ever

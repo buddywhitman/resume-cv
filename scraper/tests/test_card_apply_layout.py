@@ -21,13 +21,17 @@ class TestApplySitsBesideVerifiedOnTheFeedCard(unittest.TestCase):
         # separate "Apply on career page" (which keeps its fuller label — the detail
         # pane already isn't cramped for space the way the compact feed card is).
         block = TPL[TPL.index('"verified-row"'):TPL.index('"verified-row"') + 400]
-        self.assertIn('>Apply<span class="out">', block)
+        # Translated since the i18n pass: the label is t("apply") ("Apply" in English).
+        self.assertIn("esc(t(\"apply\")) + '<span class=\"out\">", block)
+        self.assertIn('apply: "Apply"', TPL)
         self.assertNotIn("Apply on career page", block)
 
     def test_apply_and_verified_share_one_row(self):
         i = TPL.index('class="verified-row"')
         block = TPL[i:i + 400]
-        self.assertIn('class="verified"', block)
+        # The badge is built by verifiedLine(j) ("verified live" only within 48h).
+        self.assertIn('verifiedLine(j)', block)
+        self.assertIn('class="verified', TPL[TPL.index("function verifiedLine(j)"):])
         self.assertIn('data-apply=', block)
 
     def test_details_is_the_only_thing_left_in_actions(self):

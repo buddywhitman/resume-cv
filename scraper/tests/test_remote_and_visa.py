@@ -306,20 +306,20 @@ class TestAbroadIsNotNarrowedByHomeCities(_RouteSQL):
     PATS = ["%bangalore%", "%hyderabad%"]
 
     def test_the_sponsored_route_is_not_narrowed_by_home_cities(self):
-        self.assertNotIn("location ILIKE", self.sql("sponsored", cities=self.PATS))
+        self.assertNotIn("COALESCE(location, '')) LIKE", self.sql("sponsored", cities=self.PATS))
 
     def test_the_borderless_route_is_not_either(self):
-        self.assertNotIn("location ILIKE", self.sql("borderless", cities=self.PATS))
+        self.assertNotIn("COALESCE(location, '')) LIKE", self.sql("borderless", cities=self.PATS))
 
     def test_it_still_applies_to_roles_you_would_take_locally(self):
-        self.assertIn("location ILIKE", self.sql("authorized", cities=self.PATS))
+        self.assertIn("COALESCE(location, '')) LIKE", self.sql("authorized", cities=self.PATS))
 
     def test_mixing_routes_narrows_only_the_local_arm(self):
         """The bug in one line: with both selected, the city preference must reduce the
         local roles and leave the sponsored ones alone. ANDing it across the whole query
         is what emptied the feed."""
         clause = self.sql("authorized", "sponsored", cities=self.PATS)
-        self.assertEqual(clause.count("location ILIKE"), 1)
+        self.assertEqual(clause.count("COALESCE(location, '')) LIKE"), 1)
 
 
 class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):

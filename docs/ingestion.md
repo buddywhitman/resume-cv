@@ -201,7 +201,9 @@
   and two boards covering the same employer each kept their own copy of every shared role — which made
   acquiring a second board for an already-covered company unsafe. The query string is deliberately kept:
   `?gh_jid=` identifies the role on several ATSs. `dedupe_by_url.py` collapses pre-existing duplicates.
-  NB `deduplicate_regional_jobs()` is a different thing — it runs *within* one target's results only.
+  (`deduplicate_regional_jobs()` was removed before v1: it kept only the Asia copy of any title posted in
+  several regions — 116/888 Databricks, 30/701 Stripe, 19/916 Veeva real roles dropped per run, then
+  retired by the stale purge. The URL fingerprint above is the only dedup.)
 - **`discover_targets.py` acquires new company boards from job URLs already ingested** (ADR 019). Aggregator
   postings link straight at the employer's ATS, and each slug is a whole board we weren't scraping — 321
   verified live on first run (Cisco, GE Aerospace, Logitech, Marvell, Postman, Renesas). Every board is

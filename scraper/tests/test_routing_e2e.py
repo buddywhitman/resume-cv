@@ -33,11 +33,12 @@ def free_port():
 class ServerCase(unittest.TestCase):
     """One dashboard process per class.
 
-    The plain-HTTP checks and the browser checks get separate servers on purpose: sharing
-    one made the HTTP checks hang whenever they ran after a Chromium instance had been
-    driving the same process. That is a harness interaction, not a product fault — the
-    same requests answer in milliseconds against a fresh server — and isolating them is
-    cheaper than diagnosing it.
+    The server's output goes to DEVNULL, never an unread PIPE. The hangs this suite used
+    to show ("networkidle never arrives", HTTP checks stalling after a browser run) were
+    that pipe: every request writes an access-log line, nothing read them, and once the
+    ~64KB pipe buffer filled each request thread blocked in write(). Whichever test ran
+    after enough traffic hung — it looked like a Chromium interaction, it was the harness.
+    Separate servers per class are kept only for isolation, not as the fix.
     """
 
     @classmethod
@@ -46,7 +47,7 @@ class ServerCase(unittest.TestCase):
         env = dict(os.environ, ENABLE_DEV_BYPASS="true")
         cls.proc = subprocess.Popen(
             [sys.executable, "dashboard.py", "--port", str(cls.port)],
-            cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            cwd=HERE, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(60):
             try:
                 socket.create_connection(("127.0.0.1", cls.port), timeout=1).close()

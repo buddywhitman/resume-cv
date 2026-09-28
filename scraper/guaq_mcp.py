@@ -45,37 +45,66 @@ from guaq_client import Guaq, GuaqError
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_INFO = {"name": "guaq-jobs", "version": "1.0.0"}
 
+# The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
+# this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
+# tests/test_guaq_mcp.py fails if these drift from the server's own vocabularies. They
+# matter more here than anywhere: an LLM copies the description literally, and one wrong
+# spelling ("full-time" for full_time) is a silent zero-row answer, not an error.
+DOMAINS = ["ai_ml", "business", "consulting", "data", "design_media", "devops_cloud",
+           "embedded", "finance", "hardware_engineering", "hr_people", "law_policy",
+           "life_sciences", "marketing", "operations", "product", "research", "security",
+           "tech", "unspecified"]
+EMPLOYMENT_TYPES = ["internship", "apprenticeship", "trainee", "new_grad_program",
+                    "campus_hire", "full_time", "part_time", "contract", "permanent",
+                    "fellowship", "postdoc", "freelance", "volunteer"]
+ROLE_TYPES = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec",
+              "founding_engineer"]
+WORK_MODES = ["remote", "hybrid", "on_site", "unspecified"]
+VISA = ["stated", "likely", "refused"]
+
 _FILTERS = {
     "q": "Text to match in the job title or company name.",
-    "company": "Employer name. Comma-separated for several.",
-    "domain": "Industry domain: tech, finance, life_sciences, law_policy, design_media, consulting, operations, business.",
+    "company": "Employer name, case-insensitive. Comma-separated for several.",
+    "domain": "Industry domain (exact id).",
     "category": "Taxonomy path prefix, e.g. 'engineering/software' — matches that node and everything under it.",
-    "role_type": "Seniority tier: internship, new_grad, junior, mid, senior, lead_exec.",
-    "employment_type": "full-time, internship, contract, apprenticeship, trainee, fellowship, ...",
-    "location_scope": "Country/region bucket: india, us, uk, sg, eu, remote, ...",
+    "role_type": "Seniority tier.",
+    "employment_type": "Employment type — the exact id, with underscores (full_time, part_time).",
+    "location_scope": "Country bucket, lowercase: india, us, uk, sg, or a lowercase ISO "
+                      "country code for anywhere else (de, ca, jp, ...); also remote, "
+                      "multiple, unspecified. India is 'india' (not 'in') and the UK is "
+                      "'uk' (not 'gb'). There is no 'eu' bucket.",
     "city": "City name. Matched as a substring with synonyms, so 'bangalore' also finds 'Bengaluru'.",
-    "work_mode": "remote, hybrid or on_site.",
+    "work_mode": "Work arrangement.",
     "tech": "A technology named in the stack, e.g. kubernetes. Comma-separated for several.",
-    "visa": "stated (the posting says it sponsors), likely (inferred), or refused.",
+    "visa": "stated (the posting says it sponsors), likely (stated or inferred), or refused.",
     "yoe_min": "Minimum years of experience.",
     "yoe_max": "Maximum years of experience.",
     "grad_year": "Graduating cohort the role targets.",
     "seen_after": "ISO date. Only roles confirmed live on or after this date.",
 }
+_ENUMS = {"domain": DOMAINS, "employment_type": EMPLOYMENT_TYPES, "role_type": ROLE_TYPES,
+          "work_mode": WORK_MODES, "visa": VISA}
 
-_FILTER_SCHEMA = {k: {"type": "string", "description": v} for k, v in _FILTERS.items()}
+_FILTER_SCHEMA = {k: dict({"type": "string", "description": v},
+                          **({"enum": _ENUMS[k]} if k in _ENUMS else {}))
+                  for k, v in _FILTERS.items()}
 
 TOOLS = [
     {
         "name": "search_jobs",
         "description": "Search live job postings across ~5,000 employers. Returns at most "
-                       "50 rows — narrow with filters rather than asking for more, and "
-                       "use count_jobs first if you want to know how big the match is.",
+                       "50 rows plus has_more/next_cursor — narrow with filters rather "
+                       "than paging far, and call count_jobs if you need the size of "
+                       "the match.",
         "inputSchema": {
             "type": "object",
             "properties": dict(_FILTER_SCHEMA,
                                limit={"type": "integer",
-                                      "description": "Rows to return, 1-50. Default 25."}),
+                                      "description": "Rows to return, 1-50. Default 25."},
+                               cursor={"type": "integer",
+                                       "description": "next_cursor from a previous "
+                                                      "search_jobs call, for the next "
+                                                      "page."}),
         },
     },
     {
@@ -170,20 +199,29 @@ def _filters(args: dict) -> dict:
 
 def call_tool(g: Guaq, name: str, args: dict):
     if name == "search_jobs":
-        limit = min(int(args.get("limit") or 25), 50)
-        page = g.jobs(limit=limit, **_filters(args))
-        total = g.count(**_filters(args))
-        return {"matched": total, "showing": len(page["data"]),
-                "jobs": [_trim(r) for r in page["data"]],
-                "note": (f"{total} rows match; {len(page['data'])} shown. Narrow the "
-                         "filters or use export_jobs for the full set."
-                         if total > len(page["data"]) else None)}
+        # No count here: it would double the caller's quota and run the expensive COUNT
+        # on every search. count_jobs exists for when the size is the question.
+        limit = max(1, min(int(args.get("limit") or 25), 50))
+        page = g.jobs(limit=limit, cursor=args.get("cursor"), **_filters(args))
+        rows = page["data"]
+        return {"showing": len(rows), "has_more": bool(page.get("has_more")),
+                "next_cursor": page.get("next_cursor"),
+                "jobs": [_trim(r) for r in rows],
+                "note": ("More rows match. Narrow the filters, pass next_cursor for the "
+                         "next page, or use export_jobs for the full set."
+                         if page.get("has_more") else None)}
     if name == "count_jobs":
         return {"count": g.count(**_filters(args))}
     if name == "get_job":
-        return g.job(int(args["id"]))
+        raw = args.get("id")
+        try:
+            job_id = int(raw)
+        except (TypeError, ValueError):
+            raise GuaqError(f"id must be an integer job id, got {raw!r}", 400)
+        return g.job(job_id)
     if name == "list_companies":
-        rows = g.companies(limit=min(int(args.get("limit") or 50), 200), **_filters(args))
+        rows = g.companies(limit=max(1, min(int(args.get("limit") or 50), 200)),
+                           **_filters(args))
         return {"companies": rows}
     if name == "company_profile":
         return g.company(args["name"])
@@ -211,8 +249,18 @@ def _error(text: str) -> dict:
     return {"content": [{"type": "text", "text": text}], "isError": True}
 
 
+class RpcError(Exception):
+    """A JSON-RPC protocol error, as opposed to a tool failure (which is a normal result
+    with isError set, so the model can read it and act)."""
+    def __init__(self, code: int, message: str):
+        super().__init__(message)
+        self.code = code
+
+
 def handle(g: Guaq, msg: dict):
     method = msg.get("method")
+    if not isinstance(method, str):
+        raise RpcError(-32600, "Invalid Request: no method")
     if method == "initialize":
         return {"protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {}},
@@ -239,13 +287,25 @@ def handle(g: Guaq, msg: dict):
             return _error(f"{type(e).__name__}: {e}")
     if method == "ping":
         return {}
-    return None          # notifications (notifications/initialized) get no reply
+    if method.startswith("notifications/"):
+        return None      # notifications (notifications/initialized) get no reply
+    raise RpcError(-32601, f"Method not found: {method}")
 
 
-def serve(stdin=None, stdout=None) -> None:
+def _reply(stdout, msg_id, result=None, error=None) -> None:
+    out = {"jsonrpc": "2.0", "id": msg_id}
+    if error is not None:
+        out["error"] = error
+    else:
+        out["result"] = result
+    stdout.write(json.dumps(out) + "\n")
+    stdout.flush()
+
+
+def serve(stdin=None, stdout=None, client=None) -> None:
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
-    g = Guaq(os.getenv("GUAQ_API_KEY", ""), os.getenv("GUAQ_API_BASE", ""))
+    g = client or Guaq(os.getenv("GUAQ_API_KEY", ""), os.getenv("GUAQ_API_BASE", ""))
     for line in stdin:
         line = line.strip()
         if not line:
@@ -253,19 +313,24 @@ def serve(stdin=None, stdout=None) -> None:
         try:
             msg = json.loads(line)
         except json.JSONDecodeError:
+            _reply(stdout, None, error={"code": -32700, "message": "Parse error"})
+            continue
+        if not isinstance(msg, dict):
+            _reply(stdout, None, error={"code": -32600, "message": "Invalid Request"})
             continue
         msg_id = msg.get("id")
         try:
-            result = handle(g, msg)
+            result, error = handle(g, msg), None
+        except RpcError as e:
+            result, error = None, {"code": e.code, "message": str(e)}
         except Exception:
             traceback.print_exc(file=sys.stderr)
-            result = _error("internal error")
+            result, error = None, {"code": -32603, "message": "Internal error"}
         # A notification has no id and must get no response at all — replying to one is
         # a protocol violation that some hosts treat as a fatal error.
         if msg_id is None:
             continue
-        stdout.write(json.dumps({"jsonrpc": "2.0", "id": msg_id, "result": result}) + "\n")
-        stdout.flush()
+        _reply(stdout, msg_id, result, error)
 
 
 if __name__ == "__main__":

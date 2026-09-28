@@ -339,6 +339,26 @@
   skipped entirely for text-search requests (search narrows the underlying SQL row set, so it isn't safe to
   serve from a cache keyed only on user/résumé/prefs). Domain/role-type/location filtering and sorting still
   run fresh on every request against the cached-or-fresh scored list — those are cheap, no need to cache them.
+  `RESPONSE_CACHE` is a bounded LRU (`RESPONSE_CACHE_MAX`); it was an unbounded dict keyed per user, which
+  is a slow OOM on a public launch. Both sorts interleave companies within a tie band (score for "match",
+  hour-of-discovery for "fresh") so one tenant's batch scrape cannot fill page one.
+
+## Identity and write rules (pre-v1 security pass)
+- **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
+  read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
+  Previously setting your profile email to the admin's address made you admin, and merge-by-email let
+  anyone absorb another account.
+- Synthetic identities (`dev_admin`, `_anonymous`) never read or write a user row. Every user-data write
+  route calls `refuse_anonymous_write` first → 401 `{"code": "auth_required"}`; the template's `authFetch`
+  turns that into a "sign in again" toast instead of a silent no-op.
+- Org seats bind by email only while `clerk_id IS NULL` — a bound seat cannot be re-claimed.
+- `user.deleted` runs `erase_user_data` (savepoint per table, `_ERASE_BY_CLERK_ID`/`_ERASE_BY_USER_ID`);
+  add new per-user tables there.
+- 5xx bodies are generic plus a `ref` that is also in the log line. `get_client_ip` trusts
+  `CF-Connecting-IP`/`X-Forwarded-For` only from a Cloudflare, loopback or private-network peer (the compose network). Admin login and Basic
+  auth lock an IP after 5 failures / 15 min.
+- `/healthz` is 200 only when `SELECT 1` succeeds (503 otherwise) — CI's post-deploy smoke test and
+  rollback key off it.
 
 ## Profile-driven eligibility (`dashboard.py`)
 Every axis the onboarding collects gets **both** a SQL pushdown and a scorer term. `fields`

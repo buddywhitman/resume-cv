@@ -278,7 +278,11 @@ def companies(conn, params: dict) -> dict:
     """Employers in the index, with their live role count — the list a consumer needs to
     know what `company=` accepts."""
     where, args = build_where(params)
-    limit = min(_int(params, "limit", 200) or 200, 5000)
+    limit = _int(params, "limit", 200)
+    if limit < 1:
+        # A negative LIMIT is a Postgres error, i.e. a 500 for a caller's typo.
+        raise ApiError("limit must be at least 1")
+    limit = min(limit, 5000)
     with conn.cursor() as cur:
         cur.execute(f"""
             SELECT j.company, COUNT(*) AS open_roles,
@@ -288,6 +292,29 @@ def companies(conn, params: dict) -> dict:
             GROUP BY j.company ORDER BY COUNT(*) DESC LIMIT %s;
         """, args + [limit])
         return {"data": _rows(cur)}
+
+
+def company_profile(conn, name: str) -> dict:
+    """GET /v1/companies/{name}: one employer's profile, resolved case-insensitively.
+
+    `/v1/jobs?company=` already matches case-insensitively, so a name that works there
+    must work here too. An employer with no live postings is a 404, as the error table
+    documents — a 200 with open_roles 0 reads as "this company exists and is not hiring",
+    which is a claim about a company we may never have heard of.
+    """
+    import signals
+    with conn.cursor() as cur:
+        # Most-populated spelling wins if the index holds two casings of one employer.
+        cur.execute("SELECT company FROM jobs WHERE is_active AND lower(company) = lower(%s) "
+                    "GROUP BY company ORDER BY COUNT(*) DESC LIMIT 1;", ((name or "").strip(),))
+        row = cur.fetchone()
+    if not row:
+        raise ApiError(f"No live postings for a company named {name!r}. "
+                       "GET /v1/companies lists the names the index holds.", 404)
+    canonical = row[0]
+    payload = signals.company_profile(conn, canonical)
+    payload["posting_flow"] = signals.posting_flow(conn, company=canonical, weeks=8)
+    return payload
 
 
 # --------------------------------------------------------------------------------------
@@ -395,47 +422,69 @@ def _require_pyarrow():
             "Use format=jsonl or format=csv — pandas and polars read both directly.", 503)
 
 
+# Parquet column types, one per JOB_FIELDS entry. Explicit because pyarrow's inference
+# reads only the batch in front of it: a column that is all-NULL in the first 20k rows
+# (clearance_req, visa_basis often are) infers as `null`, and the next batch that has a
+# value fails with "Table schema does not match schema used to create file" — a 400 with
+# pyarrow's text in it, for a perfectly valid request.
+_PARQUET_TYPES = {
+    "id": "int64", "yoe_min": "int32", "grad_year": "int32",
+    "is_active": "bool", "visa_supported": "bool", "relocation_supported": "bool",
+    "is_campus": "bool", "visa_likelihood": "float32",
+    "scraped_at": "timestamp", "last_seen_at": "timestamp",
+    "tech_stack": "list", "inferred_signals": "list",
+}
+
+
+def _parquet_schema(pa):
+    t = {"int64": pa.int64(), "int32": pa.int32(), "bool": pa.bool_(),
+         "float32": pa.float32(), "timestamp": pa.timestamp("us", tz="UTC"),
+         "list": pa.list_(pa.string())}
+    return pa.schema([(c, t.get(_PARQUET_TYPES.get(c), pa.string())) for c in JOB_FIELDS])
+
+
 def _parquet(conn, where, args, cap) -> Iterator[bytes]:
     """Parquet is what the buyers actually load, so it is a first-class format here.
 
-    Written in row-group batches into an in-memory sink that is drained after each batch,
-    so peak memory is one row group rather than the whole export. pyarrow has to buffer
-    the footer, which is why the file is emitted as one final flush rather than truly
-    incrementally — that footer is kilobytes, not gigabytes.
+    Written in 20k-row row groups against one fixed schema into a temporary FILE, then
+    streamed out in 1MB chunks. Parquet's footer (the row-group index) is only known once
+    every group is written, so nothing can be sent before the last row — but the bytes
+    wait on disk, not in this process: an in-memory sink would hold the whole file (up to
+    the 250k-row cap) in RAM on a 1.5GB container.
     """
+    import tempfile
     pa, pq = _require_pyarrow()
+    schema = _parquet_schema(pa)
     cur = _server_cursor(conn, where, args, cap)
-    sink = pa.BufferOutputStream()
-    writer = None
-    try:
-        cols = JOB_FIELDS
-        batch: list[tuple] = []
-        for row in cur:
-            batch.append(row)
-            if len(batch) >= 20_000:
-                writer = _write_batch(pa, pq, sink, writer, cols, batch)
-                batch = []
-        if batch or writer is None:
-            writer = _write_batch(pa, pq, sink, writer, cols, batch)
-    finally:
-        cur.close()
-        if writer is not None:
+    with tempfile.TemporaryFile() as fh:
+        writer = pq.ParquetWriter(fh, schema, compression="snappy")
+        try:
+            batch: list[tuple] = []
+            for row in cur:
+                batch.append(row)
+                if len(batch) >= 20_000:
+                    writer.write_table(_parquet_table(pa, schema, batch))
+                    batch = []
+            if batch:
+                writer.write_table(_parquet_table(pa, schema, batch))
+        finally:
+            cur.close()
             writer.close()
-    yield sink.getvalue().to_pybytes()
+        fh.seek(0)
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            yield chunk
 
 
-def _write_batch(pa, pq, sink, writer, cols, batch):
+def _parquet_table(pa, schema, batch):
     arrays = []
-    for i, name in enumerate(cols):
+    for i, field in enumerate(schema):
         vals = [r[i] for r in batch]
-        if name in ("tech_stack", "inferred_signals"):
-            arrays.append(pa.array([list(v) if v else None for v in vals],
-                                   type=pa.list_(pa.string())))
-        else:
-            arrays.append(pa.array([_scalar(v) if not isinstance(v, (int, float, bool, type(None)))
-                                    else v for v in vals]))
-    table = pa.Table.from_arrays(arrays, names=cols)
-    if writer is None:
-        writer = pq.ParquetWriter(sink, table.schema, compression="snappy")
-    writer.write_table(table)
-    return writer
+        if pa.types.is_list(field.type):
+            vals = [list(v) if v else None for v in vals]
+        elif pa.types.is_string(field.type):
+            vals = [None if v is None else str(_scalar(v)) for v in vals]
+        arrays.append(pa.array(vals, type=field.type))
+    return pa.Table.from_arrays(arrays, schema=schema)

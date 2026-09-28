@@ -66,13 +66,21 @@ import json
 import logging
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 
 log = logging.getLogger("job_scraper.dodo")
 
 API_KEY = os.getenv("DODO_API_KEY", "")
-ENVIRONMENT = os.getenv("DODO_ENVIRONMENT", "test_mode")
+ENVIRONMENT = (os.getenv("DODO_ENVIRONMENT", "test_mode") or "test_mode").strip().lower()
 WEBHOOK_KEY = os.getenv("DODO_WEBHOOK_KEY", "")
+# Only the exact string selects live. Anything else ("live", "production", a typo) used to
+# fall through to the TEST host silently, so a live key 401'd on every checkout and the
+# only symptom was a generic "Could not start checkout". Named loudly instead.
+if ENVIRONMENT not in ("test_mode", "live_mode"):
+    log.error("DODO_ENVIRONMENT=%r is not test_mode or live_mode — using test_mode. "
+              "Checkouts with a live key will fail.", ENVIRONMENT)
+    ENVIRONMENT = "test_mode"
 API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
             else "https://test.dodopayments.com")
 
@@ -114,7 +122,16 @@ MANDATE_HEADROOM = 1.15
 
 # Without this UPI never renders and an Indian customer is offered cards only. Order is
 # the order shown. Requires billing country IN and currency INR to take effect.
-INDIA_PAYMENT_METHODS = ["upi_collect", "credit", "debit"]
+#
+# `upi_intent`, NOT `upi_collect`: Dodo's docs (features/payment-methods/india) say
+# checkout offers UPI only as upi_intent, and a list naming upi_collect without it shows
+# no UPI at all. Every successful UPI test payment on this account was upi_intent, and
+# every session created with the old upi_collect list stalled at requires_payment_method.
+INDIA_PAYMENT_METHODS = ["upi_intent", "credit", "debit"]
+
+# Subscription statuses that still carry paid access. past_due is Dodo's grace period
+# after a failed renewal ("the customer keeps access until the deadline").
+ENTITLED_STATUSES = {"active", "past_due"}
 
 
 def gross_paise(tier: str, interval: str = "monthly") -> int:
@@ -152,12 +169,18 @@ def available_intervals() -> list:
 
 # What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
 # list that no gate enforces — dashboard.tier_allows() is the enforcement side.
+#
+# Every line here must be something a gate actually delivers today. "Instant Telegram
+# alerts" was sold under Pro while nothing ever sent one (telegram_bot's dispatcher had no
+# caller), and Free said "Every filter" while Pro sold "Full eligibility filtering", so a
+# student could not tell what paying changed.
 PLAN_FEATURES = {
-    "free": ["The first 15 matches, ranked", "Every filter", "Save jobs"],
-    "pro": ["Every matching role, no cap", "Instant Telegram alerts",
-            "Full eligibility filtering"],
-    "ultimate": ["Everything in Pro", "Referral contacts for any role",
-                 "Cold-DM openers written for you"],
+    "free": ["Your top 15 matches, ranked for you", "Eligibility filters",
+             "Save and track applications"],
+    "pro": ["Every role you're eligible for — no 15-match cap",
+            "API access (1,000 calls a day)", "Everything in Free"],
+    "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
+                 "Outreach messages drafted for you", "API access (25,000 calls a day)"],
 }
 
 # Amounts are in the smallest currency unit, which is what the Dodo API takes: paise for
@@ -236,6 +259,16 @@ def resolve_price_band(country_code: str | None, is_datacenter: bool = False) ->
     return BAND_FOR_COUNTRY.get(cc, "high")
 
 
+def _major(minor_units: float):
+    """Minor units -> a display number that never understates the charge.
+
+    Integer division used to floor ₹1,910.40 to "₹1,910" and $182.40 to "$182" — a page
+    that shows less than the till asks for. Whole amounts stay whole; anything else keeps
+    its two decimals."""
+    v = round(minor_units) / 100
+    return int(v) if v == int(v) else round(v, 2)
+
+
 def pricing_table(band: str) -> dict:
     """What the pricing UI should show. Display only — Dodo charges by billing country."""
     band = band if band in PRICE_BANDS else "high"
@@ -267,9 +300,9 @@ def pricing_table(band: str) -> dict:
                 "discount_pct": int(INTERVALS[k]["discount"] * 100),
                 "prices": {
                     t: {
-                        "total": round(b[t] * INTERVALS[k]["months"]
-                                       * (1 - INTERVALS[k]["discount"])) // minor,
-                        "per_month": round(b[t] * (1 - INTERVALS[k]["discount"])) // minor,
+                        "total": _major(b[t] * INTERVALS[k]["months"]
+                                        * (1 - INTERVALS[k]["discount"])),
+                        "per_month": _major(b[t] * (1 - INTERVALS[k]["discount"])),
                     } for t in ("pro", "ultimate")
                 },
             } for k in available_intervals()
@@ -282,8 +315,13 @@ def pricing_table(band: str) -> dict:
         # ₹31,113.06 (both measured on the live test checkout, 2026-09-23). A price that
         # grows 18% at the till is the most reliable way to lose someone who had already
         # decided, and "+ GST" costs six characters here.
-        "note": ("Your final price is set by the billing country of your payment method."
-                 + (" Shown before tax — GST is added at checkout." if band == "low" else "")),
+        # Tax is added on top in EVERY band (products are tax_exclusive), so the high band
+        # needs the note too, and "GST" is only right for India — the other 53 low-band
+        # countries pay their own local tax.
+        "note": ("Your final price is set by the billing country of your payment method. "
+                 + ("Prices exclude tax — GST (India) or your local tax is added at checkout."
+                    if band == "low" else
+                    "Prices exclude tax — any VAT or sales tax is added at checkout.")),
     }
 
 
@@ -357,10 +395,148 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
 # ---------------------------------------------------------------------------
 # Which events mean "this account now has / no longer has" a paid plan. Dodo emits the
 # subscription lifecycle under these types.
-ACTIVATING_EVENTS = {"subscription.active", "subscription.renewed", "subscription.plan_changed"}
+ACTIVATING_EVENTS = {"subscription.active", "subscription.renewed", "subscription.plan_changed",
+                     "subscription.unpaused", "subscription.updated"}
 DEACTIVATING_EVENTS = {"subscription.cancelled", "subscription.canceled",
                        "subscription.expired", "subscription.failed",
-                       "subscription.on_hold"}
+                       "subscription.on_hold", "subscription.paused"}
+# Money went back to the customer: access must go with it. A refunded ₹31,113 5-year
+# Ultimate used to keep Ultimate, because these events matched neither set above.
+REVOKING_EVENTS = {"refund.succeeded", "dispute.lost", "dispute.accepted"}
+# Everything the webhook reconciles on. Anything else is acknowledged and ignored.
+RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
+
+
+def tier_for_product(product_id_: str) -> str:
+    """The tier a Dodo product id sells, from OUR config — or "" if it isn't ours."""
+    for key, pid in PRODUCT_IDS.items():
+        if pid and pid == product_id_:
+            return key.split("_")[0]
+    return ""
+
+
+def list_subscriptions(customer_id: str) -> list:
+    """Every subscription Dodo holds for one customer (all statuses). Raises on failure:
+    the caller must not mistake "Dodo was unreachable" for "no subscriptions"."""
+    out, page = [], 0
+    while page < 10:
+        resp = _api("GET", f"/subscriptions?customer_id={urllib.parse.quote(customer_id)}"
+                           f"&page_size=100&page_number={page}")
+        items = resp.get("items") or []
+        out.extend(items)
+        if len(items) < 100:
+            break
+        page += 1
+    return out
+
+
+def entitlement_from_subscriptions(subs: list) -> tuple[str, str]:
+    """(tier, subscription_id) the account is entitled to right now.
+
+    Reconciled from Dodo's CURRENT state rather than from whichever event arrived last.
+    Trusting events one at a time had three failure modes, all seen in test data:
+      * two live subscriptions (Pro, then Ultimate bought on top): each renewal or cancel
+        of the older one overwrote the plan of the one being paid for;
+      * events arriving out of order (an `active` retried after a `cancelled`) left a
+        cancelled customer paid for ever;
+      * a refund/chargeback left the plan in place.
+    The highest tier among subscriptions that still carry access wins.
+    """
+    rank = {"pro": 1, "ultimate": 2}
+    best, best_sub = "free", ""
+    for s in subs or []:
+        if str(s.get("status", "")).lower() not in ENTITLED_STATUSES:
+            continue
+        tier = tier_for_product(s.get("product_id", "")) or \
+            str((s.get("metadata") or {}).get("tier", "")).lower()
+        if rank.get(tier, 0) > rank.get(best, 0):
+            best, best_sub = tier, s.get("subscription_id", "")
+    return best, best_sub
+
+
+def get_payment(payment_id: str) -> dict:
+    return _api("GET", f"/payments/{urllib.parse.quote(payment_id)}")
+
+
+def cancel_subscription(subscription_id: str, reason: str = "") -> dict:
+    body = {"status": "cancelled"}
+    if reason:
+        body["cancellation_comment"] = reason[:200]
+    return _api("PATCH", f"/subscriptions/{urllib.parse.quote(subscription_id)}", body)
+
+
+def customer_portal_link(customer_id: str, return_url: str = "") -> str:
+    """A 24h link to Dodo's hosted portal: cancel, change card, invoices."""
+    qs = f"?return_url={urllib.parse.quote(return_url, safe='')}" if return_url else ""
+    resp = _api("POST", f"/customers/{urllib.parse.quote(customer_id)}/customer-portal/session{qs}")
+    return resp.get("link", "")
+
+
+def change_plan(subscription_id: str, tier: str, interval: str = "monthly") -> dict:
+    """Move an existing subscription to another plan instead of selling a second one.
+    Prorated immediately, and refused (not applied) if the extra charge fails."""
+    pid = product_id(tier, interval)
+    if not pid:
+        return {"error": "That plan is not available."}
+    try:
+        resp = _api("POST", f"/subscriptions/{urllib.parse.quote(subscription_id)}/change-plan",
+                    {"product_id": pid, "quantity": 1,
+                     "proration_billing_mode": "prorated_immediately",
+                     "on_payment_failure": "prevent_change",
+                     "metadata": {"tier": tier, "interval": interval}})
+    except urllib.error.HTTPError as e:
+        log.warning("Dodo change-plan failed (%s): %s", e.code,
+                    e.read().decode("utf-8", "replace")[:300])
+        return {"error": "Could not change your plan. Please try again."}
+    except Exception as e:
+        log.warning("Dodo change-plan failed: %s", e)
+        return {"error": "Could not change your plan. Please try again."}
+    return {"changed": True, "payment_link": resp.get("payment_link", "")}
+
+
+def event_identity(event: dict) -> dict:
+    """What an event says about who it concerns: clerk_id, customer_id, subscription_id,
+    payment_id. Subscription and payment payloads both carry `customer` and `metadata`;
+    refunds and disputes carry only `payment_id`, resolved by the caller."""
+    data = (event or {}).get("data") or {}
+    if not isinstance(data, dict):
+        data = {}
+    meta = data.get("metadata") or {}
+    cust = data.get("customer") or {}
+    return {
+        "type": str(event.get("type") or event.get("event_type") or "").lower(),
+        "clerk_id": str(meta.get("clerk_id") or "").strip(),
+        "customer_id": str((cust.get("customer_id") if isinstance(cust, dict) else "")
+                           or data.get("customer_id") or "").strip(),
+        "subscription_id": str(data.get("subscription_id") or "").strip(),
+        "payment_id": str(data.get("payment_id") or "").strip(),
+        "is_partial": bool(data.get("is_partial", False)),
+        "tier": str(meta.get("tier") or "").strip().lower(),
+    }
+
+
+def tier_from_event_only(ident: dict, current: str) -> str:
+    """Last-resort tier when Dodo's API can't be asked: what this one event implies."""
+    if ident["type"] in REVOKING_EVENTS or ident["type"] in DEACTIVATING_EVENTS:
+        return "free"
+    if ident["type"] in ACTIVATING_EVENTS:
+        return ident["tier"] if ident["tier"] in ("pro", "ultimate") else (current or "pro")
+    return current
+
+
+def startup_check() -> None:
+    """One read-only call at boot so a mis-set key/environment is a loud log line at
+    deploy time, not a stream of generic checkout failures after launch."""
+    if not API_KEY or not PRODUCT_IDS.get("pro"):
+        return
+    try:
+        _api("GET", f"/products/{urllib.parse.quote(PRODUCT_IDS['pro'])}", timeout=8)
+        log.info("Dodo: %s key OK, product %s reachable", ENVIRONMENT, PRODUCT_IDS["pro"])
+    except urllib.error.HTTPError as e:
+        log.error("Dodo startup check FAILED (%s) — DODO_API_KEY / DODO_ENVIRONMENT=%s / "
+                  "DODO_PRODUCT_PRO do not match. Every checkout will fail.", e.code, ENVIRONMENT)
+    except Exception as e:
+        log.warning("Dodo startup check could not reach %s: %s", API_BASE, e)
 
 
 def plan_change_from_event(event: dict) -> tuple[str, str] | None:
@@ -391,19 +567,42 @@ def plan_change_from_event(event: dict) -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 # ONE-TIME SETUP
 # ---------------------------------------------------------------------------
+# How often each interval's product charges. The subscription PERIOD is always 20 years:
+# Dodo treats period == frequency as a single cycle that then goes `expired` (which cannot
+# be reactivated) instead of renewing — its own integration guide recommends 20 years.
+PAYMENT_FREQUENCY = {"monthly": (1, "Month"), "annual": (1, "Year"), "5y": (5, "Year")}
+SUBSCRIPTION_PERIOD = (20, "Year")
+
+
+def interval_amount(band: str, tier: str, interval: str) -> int:
+    """Pre-tax amount in minor units for one charge — the same arithmetic pricing_table()
+    renders, so the product and the page cannot disagree."""
+    iv = INTERVALS[interval]
+    return int(round(PRICE_BANDS[band][tier] * iv["months"] * (1 - iv["discount"])))
+
+
+def _env_name(tier: str, interval: str) -> str:
+    return "DODO_PRODUCT_" + (tier if interval == "monthly" else f"{tier}_{interval}").upper()
+
+
 def create_products(dry_run: bool = True) -> int:
-    """Create the two subscription products, once, and print their ids.
+    """Create the six subscription products (2 tiers x 3 intervals), once, and print ids.
 
     Separate from setup_localized_pricing() on purpose: creating a product is not
     idempotent, so running it twice leaves duplicates that both look valid in the
-    dashboard. This prints the ids to put in DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE and
-    then never needs to run again.
+    dashboard. Products whose env var is already set are skipped, so a re-run only fills
+    gaps. Prints the DODO_PRODUCT_* lines for the deployment .env.
     """
     if not API_KEY:
         print("DODO_API_KEY not set.")
         return 1
     made = {}
-    for tier, name in (("pro", "CareerAlerts Pro"), ("ultimate", "CareerAlerts Ultimate")):
+    for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
+        if product_id(tier, interval):
+            print(f"{_env_name(tier, interval)} already set — skipping")
+            continue
+        freq_count, freq_unit = PAYMENT_FREQUENCY[interval]
+        name = f"Guaq AI {tier.title()} ({INTERVALS[interval]['label']})"
         body = {
             "name": name,
             "description": " · ".join(PLAN_FEATURES[tier]),
@@ -413,17 +612,17 @@ def create_products(dry_run: bool = True) -> int:
             # the billing country of the payment method.
             "price": {
                 "type": "recurring_price",
-                "price": PRICE_BANDS["high"][tier],
+                "price": interval_amount("high", tier, interval),
                 "currency": "USD",
                 "discount": 0,
                 # Dodo's own PPP applies a percentage discount it decides. We want exact
                 # advertised prices (₹199 / ₹799), so the split is done with localized
                 # prices instead and this stays off.
                 "purchasing_power_parity": False,
-                "payment_frequency_count": 1,
-                "payment_frequency_interval": "Month",
-                "subscription_period_count": 1,
-                "subscription_period_interval": "Year",
+                "payment_frequency_count": freq_count,
+                "payment_frequency_interval": freq_unit,
+                "subscription_period_count": SUBSCRIPTION_PERIOD[0],
+                "subscription_period_interval": SUBSCRIPTION_PERIOD[1],
                 "trial_period_days": 0,
                 "tax_inclusive": False,
             },
@@ -436,13 +635,13 @@ def create_products(dry_run: bool = True) -> int:
             resp = _api("POST", "/products", body)
         except urllib.error.HTTPError as e:
             print(f"{name}: {e.code} {e.read().decode('utf-8', 'replace')[:500]}")
-            return 1
-        made[tier] = resp.get("product_id", "")
-        print(f"created {name} -> {made[tier]}")
+            break      # still print what WAS made, or it is orphaned in the dashboard
+        made[_env_name(tier, interval)] = resp.get("product_id", "")
+        print(f"created {name} -> {made[_env_name(tier, interval)]}")
     if made:
         print("\nAdd to the deployment .env:")
-        for tier, pid in made.items():
-            print(f"  DODO_PRODUCT_{tier.upper()}={pid}")
+        for env, pid in made.items():
+            print(f"  {env}={pid}")
     elif dry_run:
         print("\ndry run — pass --apply to create")
     return 0
@@ -451,22 +650,25 @@ def create_products(dry_run: bool = True) -> int:
 def setup_localized_pricing(dry_run: bool = True) -> int:
     """Push a localized price per low-band country and set pricing_mode = by_country.
 
-    Run once after creating the two products. Without it, `by_country` has nothing to
+    Run once after create_products(); re-running is safe (existing prices are reported, not duplicated). Without it, `by_country` has nothing to
     resolve to and every customer silently pays the product's base price — the exact
     failure the Dodo docs call out, and the one that would make our page a lie.
     """
     if not is_configured():
         print("DODO_API_KEY / DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE not set.")
         return 1
-    for tier in ("pro", "ultimate"):
-        pid = PRODUCT_IDS[tier]
-        print(f"\n{tier}  ({pid})")
+    for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
+        pid = product_id(tier, interval)
+        if not pid:
+            print(f"\n{_env_name(tier, interval)} not set — skipping")
+            continue
+        print(f"\n{tier} {interval}  ({pid})")
         if dry_run:
             print("  would set pricing_mode=by_country")
         else:
             _api("PATCH", f"/products/{pid}", {"pricing_mode": "by_country"})
             print("  pricing_mode=by_country")
-        amount = PRICE_BANDS["low"][tier]
+        amount = interval_amount("low", tier, interval)
         for cc in sorted(LOW_BAND_COUNTRIES):
             if dry_run:
                 continue
@@ -488,7 +690,7 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--create-products", action="store_true",
-                    help="create the two subscription products (run once)")
+                    help="create the six subscription products (run once; skips ones already set)")
     ap.add_argument("--setup", action="store_true", help="configure localized pricing")
     ap.add_argument("--apply", action="store_true", help="actually write (default: dry run)")
     args = ap.parse_args()

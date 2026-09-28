@@ -40,13 +40,21 @@ class TestClerkLoadCannotHangTheApp(unittest.TestCase):
         self.assertIn("Clerk.load(loadOpts)", block)
 
     def test_the_timeout_path_shows_the_app_and_fetches_the_feed(self):
-        """A timeout must land on the same degraded path this file already had for a
-        blocked/absent Clerk script — app shell visible, feed populated — not on a blank
-        page."""
+        """A timeout lands on clerkUnavailable(), shared with the blocked-script and
+        error paths. For someone who has signed in here before (guaq.hadSession) that is
+        the app shell with the feed fetched and an "Offline mode" banner; a new visitor
+        stays on the landing page with a retry note instead of being dropped into the
+        app as the shared anonymous identity. Never a blank page either way."""
         i = TPL.index("_clerkTimedOut && !Clerk.isSignedIn")
-        block = TPL[i:i + 800]
-        self.assertIn('$("view-app").style.display = "block"', block)
-        self.assertIn("fetchBackendJobs()", block)
+        self.assertIn('clerkUnavailable("timeout")', TPL[i:i + 500])
+        j = TPL.index("function clerkUnavailable(why){")
+        fn = TPL[j:TPL.index("\n}\n", j)]
+        self.assertIn("hadSession()", fn)
+        self.assertIn('$("view-landing").style.display = "block"', fn)
+        self.assertIn('$("authSlow")', fn)
+        self.assertIn('$("view-app").style.display = "block"', fn)
+        self.assertIn("fetchBackendJobs()", fn)
+        self.assertIn("Offline mode", fn)
 
     def test_a_late_session_is_not_lost(self):
         """If Clerk finishes after the timeout, the user must not stay anonymous for the
@@ -75,7 +83,7 @@ class TestEveryBootstrapBranchReachesAFeed(unittest.TestCase):
     def test_no_bootstrap_branch_is_left_without_a_fetch(self):
         """Walks every terminal branch of the load handler and asserts each one either
         fetches the feed or deliberately shows the landing page to a signed-out visitor."""
-        start = TPL.index("window.addEventListener('load', async function(){")
+        start = TPL.index("async function bootApp(){")
         handler = TPL[start:]
         # The signed-out branch is the one legitimate exception.
         signed_out = handler.index("// Unauthenticated -> Show Landing Page Only")

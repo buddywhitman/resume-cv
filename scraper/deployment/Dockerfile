@@ -34,7 +34,6 @@ COPY . .
 
 # Set default env vars
 ENV SCRAPE_ROLE_TYPE=all
-ENV REQUEST_TIMEOUT=30
 ENV PYTHONUNBUFFERED=1
 
 # Expose port 8050 for the dashboard

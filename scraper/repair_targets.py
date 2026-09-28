@@ -36,8 +36,13 @@ nothing downstream would ever flag it. So:
   suffix (`abb-india` -> `abb`) — never a bare first token;
 * where the ATS exposes a company name (Greenhouse, SmartRecruiters) it must fuzzy-match
   the target's name;
-* where it does not (Ashby, Lever, Workable) only exact or de-hyphenated slugs are
-  accepted, because a suffix-stripped guess cannot be checked.
+* where it does not (Ashby, Lever, Workable) only the id or de-hyphenated id is
+  accepted, because a suffix-stripped or name-derived guess cannot be checked;
+* a target whose CURRENT board still answers with jobs is never touched. Measured on the
+  first automated `--apply` (a38de92): `flextronics-careers` (Flex, a live 1,610-role
+  Workday tenant) was rewritten to Greenhouse `flex`, a New York fintech that is also
+  called "Flex" - a fuzzy name match cannot separate homonyms, but re-reading the board
+  we already had would have shown there was nothing to repair.
 
     python repair_targets.py --status empty,error        # report
     python repair_targets.py --status empty --apply      # rewrite targets.json
@@ -80,13 +85,17 @@ def normalise(s):
 
 
 def candidate_slugs(target):
-    """(slug, is_exact) — is_exact marks slugs we can trust without a name check."""
+    """(slug, is_exact) — is_exact marks slugs we can trust without a name check.
+
+    The normalised NAME is a guess, never exact: "A|L MEDIA" -> `almedia` is a Berlin
+    startup's Ashby board, which a38de92 wrote over a US media firm's HiringThing board
+    because this used to mark it exact and Ashby exposes no name to check."""
     tid = target["id"]
     parts = tid.split("-")
     out = [(tid, True), (tid.replace("-", ""), True)]
     name = normalise(target.get("name"))
     if name and len(name) > 3:
-        out.append((name, True))
+        out.append((name, False))
     if len(parts) > 1 and REGION_SUFFIX.match(parts[-1]):
         stem = "-".join(parts[:-1])
         out += [(stem, False), (stem.replace("-", ""), False)]
@@ -262,6 +271,67 @@ _SLUG_BOARD_RES = [
     ("workable_api", re.compile(r"apply\.workable\.com/(?:api/v3/accounts/)?([A-Za-z0-9_-]+)", re.I)),
 ]
 _PROBER_BY_METHOD = {m: (p, has_name) for m, p, has_name in PROBERS}
+# A board URL in its API form: `/wday/cxs/<tenant>/<site>/jobs`. `_WORKDAY_RE` reads the
+# human form only, and on an API URL it captures site = "wday".
+_WORKDAY_CXS_RE = re.compile(r"https?://[^/]+/wday/cxs/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)", re.I)
+_NOT_A_SLUG = {"v1", "v0", "api", "embed", "boards", "job_board", "posting-api",
+               "companies", "accounts", "postings", "jobs", "static", "assets"}
+
+
+def board_key(url):
+    """(scrape_method, slug) naming the ATS board a URL points at, in either its human
+    or its API form, or None. The one identity discovery and dedup both compare on -
+    `discover_targets` used to match human-URL patterns against scrape_urls stored in API
+    form, never saw them as configured, and re-added 24 of the 25 boards it "found"."""
+    if not url:
+        return None
+    m = _WORKDAY_CXS_RE.search(url)
+    if m:
+        return ("workday_api", f"{m.group(1).lower()}/{m.group(2).lower()}")
+    m = _WORKDAY_RE.search(url)
+    if m and m.group(3).lower() != "wday":
+        return ("workday_api", f"{m.group(1).lower()}/{m.group(3).lower()}")
+    for method, rx in _SLUG_BOARD_RES:
+        m = rx.search(url)
+        if m and m.group(1).lower() not in _NOT_A_SLUG:
+            return (method, m.group(1).lower())
+    return None
+
+
+def current_board_is_live(target):
+    """Does the target's configured scrape_url still answer?
+
+    Checked before any repair, because a target lands in `load_broken` for reasons that
+    are not "the board is gone" (one timeout, a degraded job count) and what follows can
+    only ever be a guess. A live board is never replaced by a guess. Throttled counts as
+    live: not knowing is not a reason to overwrite. `playwright_html` returns False -
+    nothing short of rendering the page can say, and rescuing those targets is what this
+    script exists for."""
+    method, url = target.get("scrape_method"), target.get("scrape_url")
+    if not url or method == "playwright_html":
+        return False
+    key = board_key(url)
+    try:
+        cxs, dc = _WORKDAY_CXS_RE.search(url), re.search(r"\.(wd\d+)\.", url)
+        if method == "workday_api" and cxs:
+            if not dc:
+                return True     # shared wdN.myworkdaysite.com host: not probed, not touched
+            # Site names are case-sensitive, so the URL's own spelling, not board_key's.
+            code, data, _ = _workday_call(cxs.group(1), dc.group(1), cxs.group(2), timeout=25)
+            return code in (429, 503) or bool((data or {}).get("jobPostings"))
+        if key and key[0] == method and method in _PROBER_BY_METHOD:
+            return bool(_PROBER_BY_METHOD[method][0](key[1]))
+        # A vendor this file has no prober for (JazzHR, HiringThing, Phenom...): its own
+        # scraper in scraper.py reads it. Still being served is enough to leave it alone.
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.status < 400
+    except RateLimited:
+        return True
+    except urllib.error.HTTPError as e:
+        return e.code in (429, 503)
+    except Exception:
+        return False
 
 
 def _workday_board(tenant, dc, site):
@@ -293,8 +363,7 @@ def _board_from_url(url, target, strong):
             continue
         slug = m.group(1)
         # Slugs that are really API path segments, not a board.
-        if slug.lower() in {"v1", "v0", "api", "embed", "boards", "job_board", "posting-api",
-                            "companies", "accounts", "postings", "jobs", "static", "assets"}:
+        if slug.lower() in _NOT_A_SLUG:
             continue
         probe, has_name = _PROBER_BY_METHOD.get(method, (None, False))
         if not probe:
@@ -681,6 +750,11 @@ def main():
               f"multi-employer feed with that aggregator's own hiring)")
     if args.limit:
         broken = broken[:args.limit]
+    with cf.ThreadPoolExecutor(args.workers) as ex:
+        live = {t["id"] for t, ok in zip(broken, ex.map(current_board_is_live, broken)) if ok}
+    if live:
+        print(f"leaving {len(live)} target(s) alone: their current board still answers")
+        broken = [t for t in broken if t["id"] not in live]
     print(f"broken targets to attempt repair on: {len(broken)}")
 
     if args.workday_scan:
@@ -702,7 +776,11 @@ def main():
             results = list(ex.map(lambda t: (t, find_board(t)), broken))
 
     throttled = [t for t, r in results if r and r.get("throttled")]
-    repairs = [(t, r) for t, r in results if r and not r.get("throttled")]
+    # Finding the board the target already points at is not a repair (a38de92 recorded
+    # five of these - coupa, greenlight, picsart, prophecysimpledatalabs, raine - as
+    # "repaired from playwright_html", which none of them were).
+    repairs = [(t, r) for t, r in results if r and not r.get("throttled")
+               and r["scrape_url"] != t.get("scrape_url")]
     if throttled:
         print(f"inconclusive (ATS throttled the probe, NOT proof of no board): "
               f"{len(throttled)} — re-run these later")
@@ -758,9 +836,10 @@ def main():
     for t in targets:
         r = fixed.get(t["id"])
         if r:
+            # Provenance is what it actually was, not an assumption.
+            t["repaired_from"] = t.get("scrape_method") or "unknown"
             t["scrape_method"] = r["scrape_method"]
             t["scrape_url"] = r["scrape_url"]
-            t["repaired_from"] = "playwright_html"
     TARGETS_FILE.write_text(json.dumps(targets, indent=2), encoding="utf-8")
     print(f"\nbackup:  {backup}")
     print(f"repaired {len(repairs)} targets in place")

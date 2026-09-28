@@ -83,8 +83,12 @@ class TestConsumerLandingSectionsAreFullyTagged(unittest.TestCase):
         self.assertIn('data-i18n="cta2_h2_prefix"', LANDING)
 
     def test_footer(self):
+        # f98b8b5 rebuilt the footer as a 3-column nav and deliberately dropped the
+        # "Index updated continuously" line (footer_index_updated) — these are its keys now.
         self.assertIn('data-i18n="footer_tagline"', LANDING)
-        self.assertIn('data-i18n="footer_index_updated"', LANDING)
+        for key in ("footer_col_platform", "footer_col_company", "footer_col_connect",
+                    "footer_tos", "footer_privacy", "footer_refund"):
+            self.assertIn(f'data-i18n="{key}"', LANDING)
 
 
 class TestEveryUsedKeyResolvesInEveryLanguage(unittest.TestCase):
@@ -118,11 +122,13 @@ class TestEmptyStringIsAValidTranslation(unittest.TestCase):
         jobs" instead of stopping at "...Google"."""
         ja_block = _lang_block("ja")
         ko_block = _lang_block("ko")
-        self.assertIn('hero_h1_suffix: "",', ja_block)
-        self.assertIn('hero_h1_suffix: "",', ko_block)
-        # And the corresponding prefix carries the real, non-empty phrase instead.
-        self.assertIn('hero_h1_prefix: "求人検索のための"', ja_block)
-        self.assertIn('hero_h1_prefix: "구직을 위한"', ko_block)
+        # The headline is no longer "The Google for finding jobs" (trademark, overclaim):
+        # it is "Jobs you're actually eligible for", and ja/ko put the whole phrase in
+        # the highlight + suffix, leaving the PREFIX legitimately "".
+        self.assertIn('hero_h1_prefix: "",', ja_block)
+        self.assertIn('hero_h1_prefix: "",', ko_block)
+        self.assertIn('hero_h1_highlight: "あなたが本当に応募できる"', ja_block)
+        self.assertIn('hero_h1_highlight: "실제로 지원 자격이 되는"', ko_block)
 
 
 class TestSkipLinkSurvivesRTL(unittest.TestCase):

@@ -10,7 +10,7 @@ from sector_adapters import (
 # own ladder. Two hand-maintained copies of one rule is exactly how the domain lists in
 # this file and sector_adapters.py silently drifted apart.
 from taxonomy import (strip_non_rank_senses, classify_employment_type,
-                      names_people_management)
+                      names_people_management, staffs_entry_programme)
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -51,8 +51,10 @@ EXP_LEVELS = {
     "internship": re.compile(
         r"\b(intern|interns|internships?|co-?op|apprentice|apprenticeships?|summer\s+(analyst|associate|intern))\b"
         r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b", re.I),
-    "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b", re.I),
-    "senior": re.compile(r"\b(senior|sr\.?|staff|lead|principal|architect)\b", re.I),
+    "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b|^general\s+counsel\b", re.I),
+    # "General Counsel" in any form (Associate/Assistant/Deputy GC) is a senior legal
+    # post; without this "Associate General Counsel" read as junior off "associate".
+    "senior": re.compile(r"\b(senior|sr\.?|staff|lead|principal|architect|general\s+counsel)\b", re.I),
     "new_grad": re.compile(
         r"\bnew\s+(college\s+|university\s+)?grad(uate)?s?\b"
         r"|\brecent\s+grad(uate)?s?\b"
@@ -551,6 +553,17 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     hiring_function = bool(_HIRING_FUNCTION_RE.search(text_title))
     if e_level == "new_grad" and hiring_function:
         e_level = "unspecified"
+    # The same rule for a TITLE-matched level, not only an inferred one: the person who
+    # runs, supervises or recruits for an intern/graduate programme is not its cohort
+    # (see taxonomy.staffs_entry_programme). Re-read the ladder without the entry rungs so
+    # "Director, Internship Programs" lands on lead_exec; with nothing left, the level is
+    # decided below, where this flag keeps it out of the entry rungs.
+    runs_programme = (e_level in ("internship", "new_grad", "junior")
+                      and staffs_entry_programme(title))
+    if runs_programme:
+        e_level = next((e for e, pat in EXP_LEVELS.items()
+                        if e not in ("internship", "new_grad", "junior")
+                        and pat.search(rank_title)), "unspecified")
 
     # Extract Exact YOE
     # Gated: most postings never state years at all, and scanning for the candidate
@@ -592,7 +605,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         # Only applies to an INFERRED level: an explicit "Store Manager Trainee" keeps its
         # new_grad from the title match above, where it belongs.
         if e_level in ("internship", "new_grad", "junior") and (
-                hiring_function or names_people_management(text_title)):
+                hiring_function or runs_programme or names_people_management(text_title)):
             e_level = "mid"
             # Read off the TITLE, so it is evidence rather than the "mid" default, and
             # both consumers of this flag need to know the difference: retag_jobs.py
@@ -600,6 +613,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
             # rows already wrong in Postgres would never be repaired), and
             # `inferred_signals` would report this as a deduction on the card when the
             # posting's own words are what said it.
+            exp_level_inferred = False
+        # Title evidence ruled the entry rungs out, so this is not a bare default either:
+        # retag_jobs.py must be allowed to repair rows stored as internship/new_grad.
+        if runs_programme:
             exp_level_inferred = False
         if yoe_min is None:
             yoe_min = 2

@@ -43,9 +43,9 @@ jobs:
       ENABLE_DEV_BYPASS: "true"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: "pip"
@@ -60,7 +60,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         working-directory: scraper
         run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching tests.test_source_integrity tests.test_inference tests.test_deploy_manifest tests.test_source_integrations tests.test_pool_leak tests.test_stats_live_no_fabrication tests.test_feed_counts_and_age tests.test_location_classification tests.test_onboarding_popularity tests.test_paid_feature_signalling tests.test_probe_slug_candidates tests.test_school_teaching_boards tests.test_skill_areas tests.test_target_resolver_no_fabrication tests.test_telegram_panel tests.test_verify_targets tests.test_market_panel tests.test_vendors tests.test_platform_roles tests.test_account_controls tests.test_device_limit tests.test_entities tests.test_organizations tests.test_public_api tests.test_indian_it_targets tests.test_degraded_target_repairs tests.test_ops_console_accuracy tests.test_onboarding_ux_fixes tests.test_niche_domain_coverage tests.test_feed_never_silently_empty tests.test_jazzhr_discovery tests.test_workable_directory_discovery tests.test_hiringthing_boards tests.test_workable_pagination tests.test_seniority_floor tests.test_filters_pane_controls tests.test_resume_parser tests.test_billing_intervals_and_mandates tests.test_profile_card_expand -v
+          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching tests.test_source_integrity tests.test_inference tests.test_deploy_manifest tests.test_source_integrations tests.test_pool_leak tests.test_stats_live_no_fabrication tests.test_feed_counts_and_age tests.test_location_classification tests.test_onboarding_popularity tests.test_paid_feature_signalling tests.test_probe_slug_candidates tests.test_school_teaching_boards tests.test_skill_areas tests.test_target_resolver_no_fabrication tests.test_telegram_panel tests.test_verify_targets tests.test_market_panel tests.test_vendors tests.test_platform_roles tests.test_account_controls tests.test_device_limit tests.test_entities tests.test_organizations tests.test_public_api tests.test_indian_it_targets tests.test_degraded_target_repairs tests.test_ops_console_accuracy tests.test_onboarding_ux_fixes tests.test_niche_domain_coverage tests.test_feed_never_silently_empty tests.test_jazzhr_discovery tests.test_workable_directory_discovery tests.test_hiringthing_boards tests.test_workable_pagination tests.test_seniority_floor tests.test_filters_pane_controls tests.test_resume_parser tests.test_billing_intervals_and_mandates tests.test_profile_card_expand tests.test_app_header_reorg tests.test_apple_google_meta_dom_extraction tests.test_application_tracking_ui tests.test_card_apply_layout tests.test_cascade_advance tests.test_compensation tests.test_docs_markdown tests.test_docs_page tests.test_eligibility_routes tests.test_employment_progressive_disclosure tests.test_filter_persistence tests.test_fresh_stops tests.test_guaq_mcp tests.test_header_layout_fixes tests.test_i18n tests.test_landing_footer tests.test_landing_header_polish tests.test_landing_hero_media tests.test_landing_i18n_coverage tests.test_landing_nav_fit tests.test_landing_nav_menu tests.test_lang_flag_icons tests.test_logo_nav tests.test_no_fabricated_unspecified tests.test_onboarding_autoadvance tests.test_onboarding_other_escape_hatch tests.test_onboarding_progress_and_urls tests.test_onboarding_top_nav tests.test_parse_body_json tests.test_pay_kind tests.test_posting_dates tests.test_range_slider_drag tests.test_referral_url_skip tests.test_resume_shortcut_and_instrumentation tests.test_sign_out_race tests.test_skill_jd_promotion tests.test_ingestion_launch_fixes tests.test_scorer_performance tests.test_stale_listing_purge tests.test_taleo_brassring tests.test_telemetry_scrub tests.test_theme_persistence tests.test_tier_labels tests.test_un_country_coverage -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -80,6 +80,9 @@ jobs:
           python -m unittest tests.test_e2e_all_personas -v
           python -m unittest tests.test_auth_security -v
           python -m unittest tests.test_risk_gate_e2e -v
+          # DB-backed / server-spawning suites that previously never ran anywhere. Here,
+          # not on the fast line, because they need the schema the step above creates.
+          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
           sleep 3
@@ -107,7 +110,7 @@ jobs:
     # executes ON the edge node itself (self-hosted runner registered there — see
     # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
     # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
-    needs: test
+    needs: [test, secret-scan]
     # Gated on a repo variable, not just the branch. The self-hosted runner has never been
     # registered (0 runners), so every push queued a deploy job that waits ~24h for a
     # runner that will never appear and then fails — 4 were stacked up at the time of
@@ -123,36 +126,95 @@ jobs:
     # A runner that goes offline mid-run must not hold the job open indefinitely.
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Deploy files to the host directory the container mounts
+      - name: Deploy (stage, swap, smoke-test, roll back on failure)
         run: |
-          set -e
+          set -euo pipefail
           DEST=~/job-alerts/scraper
-          mkdir -p "$DEST"
+          NEW="$DEST.new"      # staged copy of this commit's files
+          PREV="$DEST.prev"    # the live versions they replace — the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
           FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py signals.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg requirements.txt"
-          # No `docker cp` any more. The compose file mounts the whole scraper directory
-          # at /app, so the container already sees these the moment they land on disk —
-          # and copying onto a mount fails outright with "device or resource busy".
-          #
-          # This also removes the failure mode the old flow had: docker cp wrote into the
-          # container's writable layer, which `docker rm` discards, so any recreate
-          # silently reverted the app to the last built image. Now the host directory is
-          # the deployed artifact and a recreate is harmless.
+          # No `docker cp`: the compose file bind-mounts the whole scraper directory at
+          # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
+          # fails with "device or resource busy", and wrote into a layer `docker rm`
+          # discarded). The directory itself is never swapped — it also holds runtime
+          # state (.env, scraper_state.json, logs) — only the named files are, each by an
+          # atomic same-filesystem rename.
+          rm -rf "$NEW" "$PREV"
+          mkdir -p "$NEW" "$PREV"
+          : > "$PREV/.added"
+          # 1. Stage everything first: a missing file fails here, before anything live moves.
+          for f in $FILES; do
+            mkdir -p "$NEW/$(dirname "$f")"
+            cp "scraper/$f" "$NEW/$f"
+          done
+          # 2. Keep what is live now; remember which files did not exist before.
+          for f in $FILES; do
+            if [ -e "$DEST/$f" ]; then
+              mkdir -p "$PREV/$(dirname "$f")"
+              cp -p "$DEST/$f" "$PREV/$f"
+            else
+              echo "$f" >> "$PREV/.added"
+            fi
+          done
+          # 3. Swap and restart.
           for f in $FILES; do
             mkdir -p "$DEST/$(dirname "$f")"
-            cp "scraper/$f" "$DEST/$f"
+            mv -f "$NEW/$f" "$DEST/$f"
           done
           docker restart job-scraper-dashboard
 
-      - name: Smoke-test the restarted container
+          # /healthz answers 200 only when the app can reach Postgres (SELECT 1); /v1 and
+          # /api/pricing prove the API and billing modules imported. `curl -sf /` alone
+          # stayed green while whole features were dead behind a lazy import.
+          smoke() {
+            for i in $(seq 1 30); do
+              curl -sf -o /dev/null --max-time 5 http://localhost:8050/healthz && break
+              [ "$i" = 30 ] && { echo "/healthz never answered 200"; return 1; }
+              sleep 2
+            done
+            for path in /v1 /api/pricing; do
+              curl -sf -o /dev/null --max-time 10 "http://localhost:8050$path" \
+                || { echo "$path failed"; return 1; }
+            done
+          }
+          if smoke; then
+            echo "Deployment verified: /healthz, /v1 and /api/pricing all answer 200"
+          else
+            echo "::error::Smoke test failed after deploy — rolling back to the previous files"
+            (cd "$PREV" && find . -type f ! -name .added) | while read -r f; do
+              cp -p "$PREV/$f" "$DEST/$f"
+            done
+            while read -r f; do [ -n "$f" ] && rm -f "$DEST/$f"; done < "$PREV/.added"
+            docker restart job-scraper-dashboard
+            smoke || echo "::error::The ROLLBACK also fails the smoke test — production needs a human now"
+            exit 1
+          fi
+
+      - name: Check the image has every pinned dependency
         run: |
-          sleep 3
-          curl -sf http://localhost:8050/ > /dev/null
-          echo "Deployment verified: dashboard responding on :8050"
           # A copy + restart installs nothing, so a new pin in requirements.txt is on disk
           # and absent from the interpreter. Lazy imports mean that shows up as one dead
           # feature rather than a crash, which is how resume PDF/DOCX upload stayed broken
-          # in production from launch. Go red here instead.
+          # in production from launch. Go red here instead. (Not rolled back: the image is
+          # the same either way — the fix is a rebuild, which the output spells out.)
           docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
+
+  secret-scan:
+    # Two live LLM API keys were once committed in scraper/hybrid_parameterizer.py. This
+    # fails any push whose TRACKED tree contains a credential-shaped string. It does not
+    # clean history — a key that was ever pushed must be rotated, not just deleted.
+    # (Publishable keys like pk_live_ are public by design and deliberately not matched.)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refuse committed secrets
+        run: |
+          PATTERN='gsk_[A-Za-z0-9]{20,}|sk-or-v1-[A-Za-z0-9]{20,}|sk_live_[A-Za-z0-9]{10,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|whsec_[A-Za-z0-9+/=]{24,}|guaq_sk_[A-Za-z0-9_-]{30,}'
+          if git grep -nIE "$PATTERN" -- . ':!*.pdf'; then
+            echo "::error::Credential-shaped string(s) committed (above). Remove them AND rotate the key."
+            exit 1
+          fi
+          echo "No committed secrets found."

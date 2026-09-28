@@ -4,6 +4,7 @@ Most of these are about refusing correctly. An API key is a credential that will
 someone's environment for a year, so the failure modes worth pinning are the ones where
 it keeps working after it should have stopped.
 """
+import io
 import json
 import sys
 import unittest
@@ -82,6 +83,97 @@ class TestFilters(unittest.TestCase):
     def test_export_formats_are_closed(self):
         with self.assertRaises(public_api.ApiError):
             public_api.export(None, {}, "xlsx")
+
+
+class _RowsConn:
+    """A connection whose (named) cursor iterates canned rows and answers fetchone()."""
+    def __init__(self, rows=(), one=None):
+        self.rows, self.one, self.sql = list(rows), one, []
+
+    def cursor(self, name=None):
+        conn = self
+
+        class C:
+            itersize = 0
+            description = []
+
+            def fetchall(self):
+                return []
+
+            def execute(self, sql, args=()):
+                conn.sql.append((" ".join(sql.split()), list(args)))
+
+            def fetchone(self):
+                return conn.one
+
+            def __iter__(self):
+                return iter(conn.rows)
+
+            def close(self):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        return C()
+
+
+class TestParquetExport(unittest.TestCase):
+    def _row(self, i, clearance=None):
+        import datetime as dt
+        r = {c: None for c in public_api.JOB_FIELDS}
+        r.update(id=i, company="Acme", title="Dev", is_active=True, yoe_min=1,
+                 visa_likelihood=0.5, tech_stack=["python"],
+                 scraped_at=dt.datetime(2026, 9, 1, tzinfo=dt.timezone.utc),
+                 clearance_req=clearance)
+        return tuple(r[c] for c in public_api.JOB_FIELDS)
+
+    def test_a_column_null_in_the_first_batch_does_not_break_the_second(self):
+        """pyarrow infers `null` for a column that is all-None in the first 20k rows; the
+        next batch with a value used to fail 'Table schema does not match schema used to
+        create file' — a 400 for a valid request."""
+        try:
+            import pyarrow.parquet as pq
+        except ImportError:
+            self.skipTest("pyarrow not installed")
+        rows = [self._row(i) for i in range(20_000)] + [self._row(20_000 + i, "secret")
+                                                         for i in range(5)]
+        blob = b"".join(public_api._parquet(_RowsConn(rows), "TRUE", [], None))
+        t = pq.read_table(io.BytesIO(blob))
+        self.assertEqual(t.num_rows, 20_005)
+        self.assertEqual(t.column("clearance_req").to_pylist()[-1], "secret")
+        self.assertEqual(str(t.schema.field("id").type), "int64")
+        self.assertEqual(t.column("tech_stack").to_pylist()[0], ["python"])
+
+    def test_an_empty_export_is_still_a_valid_file(self):
+        try:
+            import pyarrow.parquet as pq
+        except ImportError:
+            self.skipTest("pyarrow not installed")
+        blob = b"".join(public_api._parquet(_RowsConn([]), "TRUE", [], None))
+        self.assertEqual(pq.read_table(io.BytesIO(blob)).num_rows, 0)
+
+
+class TestCompanies(unittest.TestCase):
+    def test_a_negative_limit_is_a_400_not_a_postgres_500(self):
+        for bad in ("-5", "0"):
+            with self.assertRaises(public_api.ApiError) as e:
+                public_api.companies(_RowsConn(), {"limit": [bad]})
+            self.assertEqual(e.exception.status, 400)
+
+    def test_limit_is_capped(self):
+        conn = _RowsConn()
+        public_api.companies(conn, {"limit": ["99999"]})
+        self.assertEqual(conn.sql[0][1][-1], 5000)
+
+    def test_unknown_company_is_a_404_and_the_lookup_ignores_case(self):
+        conn = _RowsConn(one=None)
+        with self.assertRaises(public_api.ApiError) as e:
+            public_api.company_profile(conn, "NoSuchCo")
+        self.assertEqual(e.exception.status, 404)
+        self.assertIn("lower(company) = lower(%s)", conn.sql[0][0])
 
 
 # --------------------------------------------------------------------------------------
@@ -357,9 +449,10 @@ class _FakeGuaq:
         self.calls.append(("jobs", kw))
         return {"data": [{"id": i, "company": "X", "title": "Dev", "url": "u",
                           "location": "Pune", "role_type": "mid"} for i in range(60)],
-                "next_cursor": 5}
+                "next_cursor": 5, "has_more": True}
 
     def count(self, **kw):
+        self.calls.append(("count", kw))
         return 4000
 
     def meta(self):
@@ -399,8 +492,16 @@ class TestMcp(unittest.TestCase):
         g = _FakeGuaq()
         out = guaq_mcp.call_tool(g, "search_jobs", {"limit": 500})
         self.assertLessEqual(g.calls[0][1]["limit"], 50)
-        self.assertEqual(out["matched"], 4000)
+        self.assertTrue(out["has_more"])
+        self.assertEqual(out["next_cursor"], 5)
         self.assertIn("export_jobs", out["note"])
+
+    def test_search_does_not_also_run_a_count(self):
+        """A count per search doubled the caller's quota and ran the expensive COUNT on
+        every call. count_jobs is its own tool."""
+        g = _FakeGuaq()
+        guaq_mcp.call_tool(g, "search_jobs", {"q": "dev"})
+        self.assertEqual([c[0] for c in g.calls], ["jobs"])
 
     def test_an_upgrade_refusal_comes_back_as_words_the_model_can_act_on(self):
         class Boom:

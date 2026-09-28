@@ -21,6 +21,39 @@ DYNAMIC_SKILLS_FILE = SCRAPER_DIR / "dynamic_skills.json"
 # if it keeps coming up".
 MIN_USERS = 5
 MIN_JD_POSTINGS = 3
+# The posting route still needs more than one person. A single user's typing is not a
+# signal about the market, and "IT", "HR" or "team player" appear in plenty of postings -
+# promoted on one person's say-so they became dictionary skills worth 3x in TF-IDF.
+MIN_JD_USERS = 2
+MIN_TERM_LEN = 3
+
+# Words that appear in job ads constantly and name no skill. Promotion is permanent
+# (dynamic_skills.json is never pruned), so the bar is "never a skill", not "rarely".
+_STOPWORDS = frozenset("""
+a an and or the of for to in on at with by from as is are be it its this that
+i me my we our you your he she they them
+it hr pr qa na n/a none nil yes no ok etc other others misc various general all any
+team teamwork player leader leadership communication communications hardworking
+hard working motivated passionate fast learner quick self driven detail oriented
+experience experienced skills skill work working job jobs role roles good great
+excellent strong basic advanced beginner intermediate expert knowledge
+english hindi office computer computers internet email mail phone
+""".split()) | {"team player", "hard working", "fast learner", "quick learner",
+                "self motivated", "detail oriented", "problem solving",
+                "communication skills", "ms office", "microsoft office"}
+
+# Anything that is someone's contact detail or a link, not a skill: typed into the wrong
+# box, it must never be written into a file that ships with every deploy.
+_PII_RE = re.compile(
+    r"@|https?://|www\.|\.(com|in|org|net|io|co)\b|"   # email, URL, domain
+    r"\+?\d[\d\s().-]{6,}\d")                           # phone number
+
+
+def promotable(term: str) -> bool:
+    """Could this user-typed term ever be a skill? Length, stopwords, and no PII."""
+    t = (term or "").strip().lower()
+    return (MIN_TERM_LEN <= len(t) <= 40 and t not in _STOPWORDS
+            and not _PII_RE.search(t) and not t.isdigit())
 
 # The watchlist and this run's per-term posting counts. Module state because the thing
 # that has the description text (JobPosting.enrich) and the thing that decides promotion
@@ -35,6 +68,21 @@ JD_HITS: Counter = Counter()
 # flat no matter how much junk gets typed. Measured at 200 terms on a 42KB posting: 3.2ms,
 # against ~43ms already spent tagging it. Raise the cap if that ratio stops mattering.
 WATCH_LIMIT = 200
+
+
+def _users_per_term(conn) -> Counter:
+    """How many DISTINCT users typed each term. One row of user_preferences is one user,
+    so a term is counted once per row however many times that user entered it -
+    counting entries let one person clear the bar alone."""
+    if not conn:
+        return Counter()
+    with conn.cursor() as cur:
+        cur.execute("SELECT skills FROM user_preferences WHERE skills IS NOT NULL;")
+        rows = cur.fetchall()
+    users: Counter = Counter()
+    for (skills,) in rows:
+        users.update({s.lower().strip() for s in (skills or []) if s and s.strip()})
+    return users
 
 
 def _fetch_custom_skills(conn) -> list[str]:
@@ -95,17 +143,16 @@ def sync_custom_skills(conn, min_occurrences: int = MIN_USERS, similarity_thresh
        skill promoted here actually improves matching for every user from then on,
        not just a print statement.
 
-    A term qualifies on either route: `min_occurrences` users typed it, OR the run just
-    saw it in `min_jd_postings` real job descriptions (see watch_custom_skills). The
-    second route is what makes a term one person typed provable — the employers using it
-    are the evidence, and a term nobody advertises stays out however many people ask.
+    A term qualifies on either route: `min_occurrences` distinct users typed it, OR at
+    least MIN_JD_USERS did and the run just saw it in `min_jd_postings` real job
+    descriptions (see watch_custom_skills). Either way it must be `promotable` - no
+    stopwords, no two-letter fragments, no emails/phones/URLs.
 
     Returns {input_skill: canonical_skill} for every custom skill seen.
     """
     logging.info("Starting self-improvement skill sync...")
 
-    flat_skills = [s.lower().strip() for s in _fetch_custom_skills(conn) if s and s.strip()]
-    skill_counts = Counter(flat_skills)
+    skill_counts = _users_per_term(conn)
     known_skills = [s.lower() for skills in SKILL_DICTIONARY.values() for s in skills]
 
     promoted: list[str] = []
@@ -115,8 +162,10 @@ def sync_custom_skills(conn, min_occurrences: int = MIN_USERS, similarity_thresh
         if skill in known_skills:
             clustered_map[skill] = skill
             continue
+        if not promotable(skill):
+            continue
         jd = JD_HITS.get(skill, 0)
-        if count < min_occurrences and jd < min_jd_postings:
+        if count < min_occurrences and (jd < min_jd_postings or count < MIN_JD_USERS):
             continue
 
         best_match = process.extractOne(skill, known_skills, scorer=fuzz.token_sort_ratio) if known_skills else None

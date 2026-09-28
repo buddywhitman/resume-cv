@@ -54,8 +54,14 @@ class TestLangDropdownIsNotVanillaChrome(unittest.TestCase):
 
 
 class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
-    def test_enterprise_button_uses_the_outline_variant_not_the_old_small_style(self):
-        self.assertIn('class="btn primary-outline nav-enterprise"', TPL)
+    def test_enterprise_button_is_a_full_size_button_beside_the_primary_cta(self):
+        """f266807 moved the enterprise entry out of the header row into the open menu's
+        bottom CTA pair (.menu-cta), as a full-size .btn next to the primary sign-up —
+        never the old small variant."""
+        i = TPL.index('<div class="menu-cta">')
+        cta = TPL[i:TPL.index("</div>", i)]
+        self.assertIn('<a href="#enterprise" class="btn" data-i18n="for_enterprise">', cta)
+        self.assertIn('class="btn primary"', cta)
         self.assertNotIn('class="btn sm nav-enterprise"', TPL)
 
     def test_outline_variant_mirrors_primarys_border_and_shadow_geometry(self):
@@ -88,12 +94,16 @@ class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
 
 
 class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):
-    def test_order_is_links_then_docs_then_lang_then_enterprise_then_signin(self):
+    def test_order_is_links_then_docs_then_lang_then_signin(self):
+        """The enterprise button now lives in the menu's CTA pair (see above), so the
+        header row is links, Docs, then the language picker, then sign-in — and nothing
+        button-like is wedged between the picker and sign-in."""
         i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
         j = TPL.index('data-i18n="sign_in"', i)
         header = TPL[i:j]
         self.assertLess(header.index("/docs"), header.index('id="langPick"'))
-        self.assertLess(header.index('id="langPick"'), header.index("nav-enterprise"))
+        after_lang = header[header.index('id="langPick"'):]
+        self.assertNotIn('href="#enterprise"', after_lang)
 
 
 class TestDocsTranslationKeyExists(unittest.TestCase):

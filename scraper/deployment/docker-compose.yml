@@ -29,7 +29,6 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
-      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-30}
       # Secure-by-default — do not set this to true here. Only for local dev/CI.
       - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@marketintel.local}
@@ -47,6 +46,16 @@ services:
       # Clerk Backend API key — only needed by merge_accounts.py --require-clerk, which
       # confirms an address is verified before folding two identities together.
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
+      # Signs the /admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD, so
+      # a generated password (see above) logs every admin out on each restart.
+      - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}
+      # Shown on support/legal pages and in outbound mail.
+      - SUPPORT_EMAIL=${SUPPORT_EMAIL:-support@guaqai.me}
+      # Absolute links (checkout return URLs, emails, API docs). No trailing slash.
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://jobs.guaqai.me}
+      # GitHub API token for the scraper's GitHub-sourced targets; unauthenticated calls
+      # hit the 60/hour limit within one run.
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       # This block is an explicit allowlist, not a pass-through of the host .env: a
       # variable that isn't named here simply never reaches the process, however it is
       # set. That cost an afternoon once — POSTHOG_KEY and SENTRY_DSN were in .env, the
@@ -59,14 +68,23 @@ services:
       - DODO_WEBHOOK_KEY=${DODO_WEBHOOK_KEY:-}
       - DODO_PRODUCT_PRO=${DODO_PRODUCT_PRO:-}
       - DODO_PRODUCT_ULTIMATE=${DODO_PRODUCT_ULTIMATE:-}
+      # Annual / 5-year commitments. Each is its own Dodo product; unset, that interval
+      # simply never appears on the pricing page.
+      - DODO_PRODUCT_PRO_ANNUAL=${DODO_PRODUCT_PRO_ANNUAL:-}
+      - DODO_PRODUCT_ULTIMATE_ANNUAL=${DODO_PRODUCT_ULTIMATE_ANNUAL:-}
+      - DODO_PRODUCT_PRO_5Y=${DODO_PRODUCT_PRO_5Y:-}
+      - DODO_PRODUCT_ULTIMATE_5Y=${DODO_PRODUCT_ULTIMATE_5Y:-}
       # Analytics. Unset means the page ships no third-party script at all.
       - POSTHOG_KEY=${POSTHOG_KEY:-}
       - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
       # Error tracking. Unset means telemetry.py is a no-op.
       - SENTRY_DSN=${SENTRY_DSN:-}
       - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
-      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-1.0}
-      - SENTRY_PROFILE_SAMPLE_RATE=${SENTRY_PROFILE_SAMPLE_RATE:-1.0}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+      - SENTRY_PROFILE_SAMPLE_RATE=${SENTRY_PROFILE_SAMPLE_RATE:-0.1}
+      # Off by default: request headers/query strings/frame locals. telemetry._scrub
+      # redacts credentials either way.
+      - SENTRY_SEND_PII=${SENTRY_SEND_PII:-false}
       # Telegram alert delivery. This was missing from the allowlist, which is why the
       # feature had never worked in any deployment: the token was always empty inside the
       # container however the host .env was written, and send_user_test_notification's

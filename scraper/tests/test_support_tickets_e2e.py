@@ -21,6 +21,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 import urllib.error
@@ -64,10 +65,14 @@ class TestSupportTicketsE2E(unittest.TestCase):
         env = dict(os.environ, ENABLE_DEV_BYPASS="true",
                   ADMIN_EMAIL="e2e-admin@test.local",
                   ADMIN_PASSWORD="e2e-test-password")
+        # A file, not a PIPE: nobody reads a pipe while the server runs, and once its
+        # ~64KB buffer fills with access-log lines every request thread blocks on write.
+        cls.log = tempfile.TemporaryFile()
+        cls.addClassCleanup(cls.log.close)
         cls.proc = subprocess.Popen(
             [sys.executable, "dashboard.py", "--port", str(cls.port)],
             cwd=SCRAPER_DIR, env=env,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            stdout=cls.log, stderr=subprocess.STDOUT)
         for _ in range(60):
             try:
                 urllib.request.urlopen(cls.base + "/api/domains", timeout=2).read()
@@ -75,7 +80,7 @@ class TestSupportTicketsE2E(unittest.TestCase):
             except Exception:
                 if cls.proc.poll() is not None:
                     raise RuntimeError("dashboard exited:\n" +
-                                       cls.proc.stdout.read().decode()[-3000:])
+                                       (cls.log.seek(0) or cls.log.read()).decode(errors="replace")[-3000:])
                 time.sleep(0.5)
         else:
             raise RuntimeError("dashboard did not come up")

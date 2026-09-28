@@ -39,7 +39,7 @@ class TestBackend(unittest.TestCase):
         """This is instrumentation, not a feature — a DB hiccup here must not be visible
         to the onboarding flow it is watching."""
         i = self.src.index('elif path == "/api/onboarding/click"')
-        block = self.src[i:i + 1600]
+        block = self.src[i:self.src.index("\n        elif path", i + 10)]
         self.assertIn("except Exception as e:", block)
         self.assertIn('self.send_json({"ok": True})', block)
 

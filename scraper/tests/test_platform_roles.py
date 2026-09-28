@@ -21,30 +21,34 @@ TPL = (Path(__file__).parent.parent / "dashboard_template.html").read_text(encod
 
 
 class _Cur:
-    """Minimal cursor stand-in: one users row, and it records UPDATEs."""
+    """Minimal cursor stand-in: one users row, and it records UPDATEs.
 
-    def __init__(self, email, role="member"):
-        self.email, self.role, self.updates = email, role, []
+    `verified` is the Clerk-verified address (users.verified_email); `claimed` is the
+    browser-supplied users.email, which must never grant anything."""
+
+    def __init__(self, verified, role="member", claimed=""):
+        self.verified, self.claimed, self.role, self.updates = verified, claimed, role, []
 
     def execute(self, sql, params=()):
         self._sql = sql
         if sql.strip().upper().startswith("UPDATE"):
             self.updates.append(params)
-            self.role = "admin"
+            if "platform_role" in sql:
+                self.role = "admin"
 
     def fetchone(self):
-        if "SELECT COALESCE(platform_role" in self._sql and ", email" in self._sql:
-            return (self.role, self.email)
+        if "SELECT verified_email" in self._sql:
+            return (self.verified or None,)
         return (self.role,)
 
 
-def role_for(email, admin_email="owner@example.com", stored="member"):
+def role_for(verified, admin_email="owner@example.com", stored="member", claimed=""):
     import dashboard as D
     orig = D.ADMIN_EMAIL
     D.ADMIN_EMAIL = admin_email
     try:
         h = type("H", (), {"platform_role": D.DashboardHandler.platform_role})()
-        return h.platform_role(_Cur(email, stored), "user_x"), _Cur
+        return h.platform_role(_Cur(verified, stored, claimed), "user_x"), _Cur
     finally:
         D.ADMIN_EMAIL = orig
 
@@ -67,6 +71,26 @@ class TestRoleResolution(unittest.TestCase):
         for impostor in ("owner@example.com.attacker.io", "notowner@example.com",
                          "owner@example.co"):
             self.assertEqual(role_for(impostor)[0], "member", impostor)
+
+    def test_a_browser_supplied_email_never_grants_admin(self):
+        """The exploit this closes: POST /api/user/profile {"email": ADMIN_EMAIL} wrote
+        users.email, which platform_role then matched. Only the Clerk-verified address
+        counts now — an unverified claim of the owner's address is just a string."""
+        self.assertEqual(role_for("", claimed="owner@example.com")[0], "member")
+        self.assertEqual(role_for("attacker@x.io", claimed="owner@example.com")[0], "member")
+
+    def test_platform_role_takes_no_email_from_the_request(self):
+        """The old signature accepted an `email` argument that call sites filled from
+        `?email=`. It must not be possible to pass one in again."""
+        import inspect
+        import dashboard as D
+        params = inspect.signature(D.DashboardHandler.platform_role).parameters
+        self.assertNotIn("email", params)
+        # Org seats bind by email too, so the same rule applies to every membership
+        # lookup: only org_membership() (which uses the verified address) may call it.
+        for call in re.findall(r"membership_for\([^)]*\)", DASH):
+            self.assertNotIn("query", call, call)
+            self.assertNotIn("body", call, call)
 
 
 class TestRoleIsEnforcedServerSide(unittest.TestCase):

@@ -46,8 +46,11 @@ class TestNoHardcodedHeaderPadding(unittest.TestCase):
         self.assertNotIn('class="nav" style="padding', TPL)
 
     def test_the_responsive_padding_rule_still_exists_to_take_over(self):
+        # The whole media block, not a fixed 1400-char window: explanatory comments
+        # added inside the block pushed the rule past the old window while the rule
+        # itself never changed.
         i = TPL.index("@media (max-width:1100px)")
-        block = TPL[i:i + 1400]
+        block = TPL[i:TPL.index("\n}\n", i)]
         self.assertIn("padding-top:8px", block)
         self.assertIn("padding-bottom:8px", block)
 

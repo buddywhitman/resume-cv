@@ -39,7 +39,7 @@ class TestAdminRouting(unittest.TestCase):
         """An owner who just signed in with Clerk should not then be asked for a separate
         Basic-Auth password for their own console — two credentials for one identity."""
         i = DASH.index("def require_admin_auth")
-        block = DASH[i:i + 2600]
+        block = DASH[i:DASH.index("\n    def ", i + 10)]
         self.assertIn("Bearer ", block)
         self.assertIn("self.platform_role(cur, clerk_id)", block)
 

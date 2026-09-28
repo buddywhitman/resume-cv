@@ -39,7 +39,8 @@ class TestReferralCodeCapturedFromUrl(unittest.TestCase):
         must not stomp this (referred_by_code is never in the server's preferences
         payload — see dashboard.py, COALESCE-protected and set-once)."""
         capture_at = TPL.index('var params = new URLSearchParams(location.search)')
-        load_handler_at = TPL.index("window.addEventListener('load'")
+        # The bootstrap is bootApp() (run on DOMContentLoaded) since the `load` wait went.
+        load_handler_at = TPL.index("async function bootApp(){")
         self.assertLess(capture_at, load_handler_at,
                         "the ?r= capture must run before the load handler, at parse time")
 

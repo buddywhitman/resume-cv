@@ -19,18 +19,18 @@ log = logging.getLogger("job_scraper.telemetry")
 SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 ENVIRONMENT = os.getenv("SENTRY_ENVIRONMENT", "production")
 
-# Sampling. Sentry's onboarding snippet says 1.0 for both, which is right while traffic is
-# small and is what these default to. They are env-overridable because this process serves
-# every feed request and scrapes ~5,000 targets: at real volume, 100% tracing and 100%
-# profiling is a measurable CPU cost and a large quota, and the number to turn down is
-# this one rather than a code change.
-TRACES_SAMPLE_RATE = float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "1.0"))
-PROFILE_SESSION_SAMPLE_RATE = float(os.getenv("SENTRY_PROFILE_SAMPLE_RATE", "1.0"))
-# send_default_pii attaches request headers and client IP. On by default per the setup
-# snippet; `_scrub` below still removes the things that are credentials rather than
-# context, because "personally identifying" and "lets someone log in as them" are
-# different categories and only the first is worth having in a crash report.
-SEND_DEFAULT_PII = os.getenv("SENTRY_SEND_PII", "true").lower() in ("1", "true", "yes")
+# Sampling. 10% by default: this process serves every feed request and scrapes ~5,000
+# targets, and at launch volume 100% tracing and profiling is a measurable CPU cost and a
+# large quota. Errors are not sampled — these only govern performance data. Raise them
+# per-environment rather than in code.
+TRACES_SAMPLE_RATE = float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1"))
+PROFILE_SESSION_SAMPLE_RATE = float(os.getenv("SENTRY_PROFILE_SAMPLE_RATE", "0.1"))
+# send_default_pii attaches request headers, query strings, client IP and frame locals.
+# OFF by default: it is how an `?api_key=` query parameter reached Sentry. `_scrub` below
+# still removes credentials whatever this says — "personally identifying" and "lets
+# someone log in as them" are different categories and only the first is ever worth
+# having in a crash report.
+SEND_DEFAULT_PII = os.getenv("SENTRY_SEND_PII", "false").lower() in ("1", "true", "yes")
 
 # Headers and body keys that must never leave this process, whatever send_default_pii says.
 _SECRET_HEADERS = {
@@ -42,7 +42,53 @@ _SECRET_KEYS = {
     "clerk_session", "webhook_key", "bearer_token", "dsn", "resume_text",
 }
 
+# Credentials that turn up inside free TEXT rather than under a named key: a URL or
+# query string carrying `?api_key=`, a raw API key, and a log line like "generated a
+# one-time admin password for this run: <pw>".
+_SECRET_TEXT_RES = (
+    (re.compile(r"(?i)((?:^|[?&;])(?:api_?key|key|token|access_token|secret|password)=)[^&#\s]*"),
+     r"\1[redacted]"),
+    (re.compile(r"guaq_sk_[A-Za-z0-9_\-]+"), "guaq_sk_[redacted]"),
+    (re.compile(r"(?i)((?:password|secret|token|api[_ ]?key)[^:=\n]{0,40}[:=]\s*)[^\s,;)&#]+"),
+     r"\1[redacted]"),
+)
+
 _initialised = False
+
+
+def _redact_text(text: str) -> str:
+    for rx, sub in _SECRET_TEXT_RES:
+        text = rx.sub(sub, text)
+    return text
+
+
+def _is_secret_key(k) -> bool:
+    k = str(k).lower()
+    return k in _SECRET_HEADERS or any(s in k for s in _SECRET_KEYS)
+
+
+def _clean(obj, depth: int = 0):
+    """Walk the whole event: redact values under credential-named keys (headers, form
+    fields, frame locals like ADMIN_PASSWORD) and credential-shaped text in every string
+    (request.query_string, request.url, span descriptions, breadcrumbs, log messages).
+    One walk rather than a list of known locations, because the location list is what
+    missed query_string."""
+    if depth > 20:
+        return obj
+    if isinstance(obj, dict):
+        for k in list(obj):
+            if _is_secret_key(k) and obj[k] not in (None, "", [], {}):
+                obj[k] = "[redacted]"
+            else:
+                obj[k] = _clean(obj[k], depth + 1)
+        return obj
+    if isinstance(obj, list):
+        return [_clean(v, depth + 1) for v in obj]
+    if isinstance(obj, tuple):
+        return tuple(_clean(v, depth + 1) for v in obj)
+    if isinstance(obj, str):
+        return _redact_text(obj)
+    return obj
 
 
 _ASYNCIO_ORPHAN_FUTURE_RE = re.compile(r"Future exception was never retrieved")
@@ -87,27 +133,41 @@ def _scrub(event, _hint):
     if _is_asyncio_orphan_future(event):
         return None
     try:
-        req = event.get("request") or {}
-        headers = req.get("headers")
-        if isinstance(headers, dict):
-            for k in list(headers):
-                if k.lower() in _SECRET_HEADERS:
-                    headers[k] = "[redacted]"
-        data = req.get("data")
-        if isinstance(data, dict):
-            for k in list(data):
-                if any(s in k.lower() for s in _SECRET_KEYS):
-                    data[k] = "[redacted]"
-        for values in (event.get("extra"), event.get("contexts")):
-            if isinstance(values, dict):
-                for k in list(values):
-                    if any(s in k.lower() for s in _SECRET_KEYS):
-                        values[k] = "[redacted]"
+        # A logged message's %s arguments travel separately from the template; the
+        # template can say "password" while the parameter is the bare secret. Checked
+        # before _clean, which would already have rewritten the template.
+        entry = event.get("logentry")
+        if isinstance(entry, dict) and entry.get("params"):
+            template = str(entry.get("message", ""))
+            if _redact_text(template) != template:
+                entry["params"] = ["[redacted]"] * len(entry["params"])
+        _clean(event)
     except Exception:
         # A bug in scrubbing must not drop the event *and* must not let an unscrubbed one
         # through — returning None drops it, which is the safe direction.
         return None
     return event
+
+
+def _scrub_log(record, _hint):
+    """before_send_log: the same rules for Sentry Logs (enable_logs=True ships every
+    WARNING+ line), which never pass through before_send. The generated admin password is
+    logged at WARNING on every start without ADMIN_PASSWORD set."""
+    try:
+        body = record.get("body")
+        if isinstance(body, str):
+            record["body"] = _redact_text(body)
+        attrs = record.get("attributes")
+        if isinstance(attrs, dict):
+            template = str(attrs.get("sentry.message.template", ""))
+            leaked = record.get("body") != body or _redact_text(template) != template
+            for k in list(attrs):
+                if leaked and k.startswith("sentry.message.parameter"):
+                    attrs[k] = "[redacted]"
+            _clean(attrs)
+    except Exception:
+        return None
+    return record
 
 
 def init_sentry(component: str) -> bool:
@@ -133,6 +193,7 @@ def init_sentry(component: str) -> bool:
         before_send=_scrub,
         before_send_transaction=_scrub,
         enable_logs=True,
+        before_send_log=_scrub_log,
     )
     try:
         try:
@@ -143,11 +204,15 @@ def init_sentry(component: str) -> bool:
             # unsupported option is better than losing error reporting entirely, and
             # better than pinning a floor that the container image may not have.
             # (Seen for real: sentry-sdk 2.20 -> "Unknown option 'enable_logs'".)
+            # Logs must never ship unscrubbed: an SDK that rejects before_send_log loses
+            # enable_logs with it.
             unknown = str(e).split("'")[1] if "'" in str(e) else ""
             if unknown and unknown in opts:
                 log.info(f"Sentry: dropping unsupported option {unknown!r} "
                          f"(sentry-sdk {getattr(sentry_sdk, 'VERSION', '?')})")
                 opts.pop(unknown)
+                if unknown == "before_send_log":
+                    opts.pop("enable_logs", None)
                 sentry_sdk.init(**opts)
             else:
                 raise

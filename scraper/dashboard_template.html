@@ -20,9 +20,32 @@
 }catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Employed by Guaq AI</title>
-<meta name="description" content="Employed by Guaq AI is the only place where you can find every single listed job anywhere on the internet, on every company career page. Hundreds of thousands of live listings, indexed continuously.">
+<title>Employed by Guaq AI — jobs you're actually eligible for</title>
+<!-- Stated as what the product verifiably does. The previous copy ("the only place ...
+     every single listed job anywhere on the internet") is an absolute claim no index can
+     substantiate, and it sits in every search result and link preview. -->
+<meta name="description" content="Jobs from 10,000+ company career pages, filtered to the ones you're actually eligible for — by degree, graduation year, work authorisation and location. Apply directly on the employer's own site.">
+<!-- Link previews. Referral links (/?r=...) are shared in WhatsApp and LinkedIn, which
+     render these tags as a card; without them a friend's invite arrived as a bare URL.
+     __PUBLIC_BASE_URL__ is substituted server-side (dashboard.py get_dashboard_html). -->
+<link rel="canonical" href="__PUBLIC_BASE_URL__/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Employed by Guaq AI">
+<meta property="og:url" content="__PUBLIC_BASE_URL__/">
+<meta property="og:title" content="Employed — jobs you're actually eligible for">
+<meta property="og:description" content="Straight from 10,000+ company career pages, filtered by your degree, graduation year, work authorisation and location.">
+<meta property="og:image" content="__PUBLIC_BASE_URL__/assets/hero-product.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="672">
+<meta property="og:image:alt" content="The Employed job feed, filtered to one person's eligibility">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Employed — jobs you're actually eligible for">
+<meta name="twitter:description" content="Straight from 10,000+ company career pages, filtered by your degree, graduation year, work authorisation and location.">
+<meta name="twitter:image" content="__PUBLIC_BASE_URL__/assets/hero-product.jpg">
 <meta name="theme-color" content="#FFF9EC">
+<!-- The hero poster is the landing page's LCP image. Preloaded at high priority so it is
+     not queued behind fonts and scripts on a 4G phone. -->
+<link rel="preload" as="image" href="/assets/hero-poster.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
@@ -32,6 +55,10 @@
      asset route, and an <img>-shaped dependency would be one more thing to deploy. Colours
      are the brand's own — lime ground, ink rule, ink letter — and the -4deg tilt matches
      `.logo .emp-box` so the tab and the header read as the same mark. -->
+<!-- The crawlable copy first: search engines cannot show a favicon that only exists as a
+     data: URI. Browsers use the last matching link, so the inline one below still paints
+     the tab with no extra request. -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-4 16 16)'%3E%3Crect x='4' y='5' width='24' height='23' fill='%2314110F'/%3E%3Crect x='2.5' y='3' width='24' height='23' fill='%23CCFF33' stroke='%2314110F' stroke-width='2.5'/%3E%3Ctext x='14.5' y='21.5' font-family='Georgia,serif' font-size='19' font-weight='bold' fill='%2314110F' text-anchor='middle'%3EE%3C/text%3E%3C/g%3E%3C/svg%3E">
 <style>
 :root{
@@ -1204,6 +1231,64 @@ body.detail-open{overflow:hidden}
 .susp-msg.bad{color:#C0392B}
 .susp-foot{font-size:12.5px;color:var(--muted);margin-top:24px;
   border-top:1px solid var(--line-soft);padding-top:14px}
+
+/* ── Launch fixes (kept together, and last, so they win the cascade over the base rules
+   above at equal specificity — see docs/dashboard.md on source order) ── */
+/* The wordmark is Latin text. In an RTL document the E box and "mployed" swapped sides
+   and read "mployedE". */
+.logo{direction:ltr;unicode-bidi:isolate}
+/* The two stat tiles that are left render in as many columns as are actually showing —
+   a tile is hidden until its live number arrives. */
+.counts{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+/* "Verified live" used to wear a bordered box around its tick, which read as an unticked
+   checkbox. A plain glyph; and a stale row gets no tick at all (see verifiedLine()). */
+.verified .tick{width:auto;height:auto;border:0;background:none;color:var(--text);font-size:12px}
+.verified.stale{border-style:solid;color:var(--muted)}
+/* Refresh in the header duplicated the feed's own refresh control (the filter pane's
+   footer on desktop, the icon beside Filters on mobile) and sat among the tabs looking
+   like a sixth screen. Kept in the DOM for its tests; never shown. */
+#tabs #refreshBtn{display:none}
+/* Banners the bootstrap raises: offline/degraded sign-in, payment activation, feed load
+   failure. One shape so they read as the same kind of message. */
+.notice-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:var(--bd);
+  background:var(--lime-soft);color:var(--text);padding:12px 16px;font-size:14px;font-weight:600}
+.notice-bar.warn{background:var(--surface-2)}
+.notice-bar .btn{margin-left:auto}
+#appNotice{margin:12px 24px 0}
+#appNotice:empty{display:none}
+.auth-slow{margin-top:14px;font-size:13.5px;color:var(--cream);opacity:.9}
+.auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
+  background:none;border:0;padding:0 2px;cursor:pointer}
+/* A toast that carries an action has to be clickable and stay long enough to use. */
+.toast.act{pointer-events:auto}
+.toast.act button{margin-left:10px;font:inherit;font-weight:800;text-decoration:underline;
+  background:none;border:0;color:inherit;cursor:pointer}
+.feed-error{border-style:solid}
+/* Onboarding's escape to the feed is a real (secondary) button, not a second tiny
+   underlined link beside "Skip this question" that read as "quit setup". */
+/* The open landing menu is a fixed panel (z-index 65) starting at --top-h, and it painted
+   over the bottom edge and offset shadow of the close button that sits on the header row
+   — the "clipped" X at 360px. Lift the header-row controls above the panel. */
+#view-landing .nav.collapsed .hamburger-btn,#view-landing .nav.collapsed .nav-actions{position:relative;z-index:66}
+.ob .foot{flex-wrap:wrap}
+.ob .foot .btn.jobsnow{margin-left:auto}
+.ob .foot .skip + .btn.jobsnow{margin-left:4px}
+/* Three "where are you" cards now (college / graduated / working), one row on wide
+   screens; the ≤640px single-column rule above is left alone. */
+@media (min-width:641px){.pathpick.three{grid-template-columns:repeat(3,1fr)}}
+/* Headings that receive focus programmatically (dialog titles, the job detail title)
+   are not controls; no focus ring for a mouse user, still one for the keyboard. */
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+/* Tap targets. The audit measured 33px filter chips and sort buttons, a 33px Save, 30px
+   vote buttons, an 18px "+2 more" and 22px footer links on a phone. 40px floor. */
+@media (max-width:900px){
+  .opt,.savebtn{min-height:40px}
+  .vbtn{height:40px}
+  .pf-more{min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
+  .f-col{gap:0}
+  footer .f-col a{padding:10px 0;display:inline-block}
+  #s-profile .grid2>.pf .btn{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1225,7 +1310,7 @@ body.detail-open{overflow:hidden}
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
-        <a href="#pricing" class="n" data-i18n="nav_pricing">Pricing</a>
+        <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
              CSS) — two adjacent buttons anchored to the bottom of the panel, not a
              sixth link in the scrolling list. positionLandingLang() parks the language
@@ -1284,15 +1369,21 @@ body.detail-open{overflow:hidden}
              the rest of the page uses for its main action disappears into it. -->
         <button onclick="openClerkAuth('sign-up')" class="btn primary-outline" data-i18n="invite_cta">Create my account ↗</button>
       </div>
-      <span class="eyebrow"><span class="live-dailycount">40,000+</span> <span data-i18n="hero_eyebrow_suffix">new listings indexed every day</span></span>
-      <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">The</span> <span class="hl">Google</span> <span data-i18n="hero_h1_suffix">for finding jobs</span></h1>
+      <!-- Hidden until /api/stats/live reports a real, non-zero figure. It used to ship
+           "40,000+" in the markup and keep it whenever the live number was 0 or missing. -->
+      <span class="eyebrow" id="heroEyebrow" style="display:none"><span class="live-dailycount"></span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
+      <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
-        <span class="s" data-i18n="hero_sub1">Every single listed job, anywhere on the internet.</span> <span class="s" data-i18n="hero_sub2">Every company career page.</span> <span class="s" data-i18n="hero_sub3">Plus everything on the job boards too.</span>
+        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, checked around the clock.</span> <span class="s" data-i18n="hero_sub3">Plus listings from the major job boards.</span>
       </p>
       <div class="acts">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
         <a href="#what" class="btn cream big" data-i18n="cta_secondary">What we actually do</a>
       </div>
+      <!-- Shown only when Clerk has not loaded in time (see clerkUnavailable()). The
+           visitor stays on this page rather than being dropped into the app as a shared
+           anonymous identity. -->
+      <p class="auth-slow" id="authSlow" role="status" style="display:none">Sign-in is taking longer than usual. <button type="button" onclick="location.reload()">Retry</button></p>
 
       <div class="slot">
         <div class="bar"><b></b><b></b><b></b><span class="u">jobs.guaqai.me</span></div>
@@ -1306,7 +1397,6 @@ body.detail-open{overflow:hidden}
           <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg"
                  aria-label="A recording of the real product: searching, then opening a role to see why it matched">
             <source src="/assets/hero-demo.mp4" type="video/mp4">
-            <img src="/assets/hero-product.jpg" alt="The job feed with filters open and a role's match details shown">
           </video>
         </div>
         <p class="caption"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span> — Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
@@ -1321,7 +1411,7 @@ body.detail-open{overflow:hidden}
       <div class="intro">
         <div class="q-tag" data-i18n="what_tag">The obvious question</div>
         <div class="ask" data-i18n="what_ask">What do we actually do?</div>
-        <h2 class="dsp lh"><span class="s"><span data-i18n="what_h2_prefix">We index over</span> <span class="hl live-dailycount">40,000 jobs</span> <span data-i18n="what_h2_suffix">a day.</span></span></h2>
+        <h2 class="dsp lh" id="whatCount" style="display:none"><span class="s"><span data-i18n="what_h2_prefix">We checked</span> <span class="hl live-dailycount"></span> <span data-i18n="what_h2_suffix">in the last 24 hours.</span></span></h2>
         <div class="copy">
           <p class="lead"><span class="s" data-i18n="what_copy1">You get them the second they are posted.</span> <span class="s"><strong data-i18n="what_copy2">So the only page you need to track is this one.</strong></span></p>
         </div>
@@ -1346,17 +1436,16 @@ body.detail-open{overflow:hidden}
       </div>
 
       <div class="counts">
-        <div>
-          <div class="n" id="stat-scraped">40,217</div>
-          <div class="k" data-i18n="count1_label">Listings indexed in the last 24 hours</div>
+        <!-- Each tile stays hidden until its live figure arrives and is non-zero. The third
+             tile ("0 reposts, ghost jobs and AI slop") was a promise no index can keep, so
+             it is gone rather than softened. -->
+        <div style="display:none">
+          <div class="n" id="stat-scraped"></div>
+          <div class="k" data-i18n="count1_label">Listings checked in the last 24 hours</div>
         </div>
-        <div>
-          <div class="n" id="stat-targets">4,962+</div>
+        <div style="display:none">
+          <div class="n" id="stat-targets"></div>
           <div class="k" data-i18n="count2_label">Company career pages on the crawl list</div>
-        </div>
-        <div>
-          <div class="n">0</div>
-          <div class="k" data-i18n="count3_label">Reposts, ghost jobs and AI slop</div>
         </div>
       </div>
 
@@ -1394,7 +1483,7 @@ body.detail-open{overflow:hidden}
           <div class="head">What Employed sees</div>
           <div class="in">
             <div class="clean">
-              <div class="row">Every company career page<span class="tick">4,962+</span></div>
+              <div class="row">Company career pages<span class="tick">live</span></div>
               <div class="row">Greenhouse, Lever, Workday, Ashby<span class="tick">live</span></div>
               <div class="row">Naukri, Indeed, Internshala and more<span class="tick">live</span></div>
               <div class="row">LinkedIn listings and campus portals<span class="tick">live</span></div>
@@ -1445,7 +1534,7 @@ body.detail-open{overflow:hidden}
 
       <div class="trio plain" style="margin-top:34px">
         <div class="card"><div class="k">01</div><h3 data-i18n="refer_card1_title">Grab your link</h3><p data-i18n="refer_card1_desc">One click. No forms, no approval, no waiting.</p></div>
-        <div class="card"><div class="k">02</div><h3 data-i18n="refer_card2_title">Drop it in your GCs</h3><p data-i18n="refer_card2_desc">Paste it where your batch talks. Anyone who joins is tagged to you.</p></div>
+        <div class="card"><div class="k">02</div><h3 data-i18n="refer_card2_title">Share it in your group chats</h3><p data-i18n="refer_card2_desc">Paste it where your batch talks. Anyone who joins is tagged to you.</p></div>
         <div class="card"><div class="k">03</div><h3 data-i18n="refer_card3_title">Get paid</h3><p data-i18n="refer_card3_desc">Half of what they pay lands with you. No cap.</p></div>
       </div>
 
@@ -1555,7 +1644,7 @@ body.detail-open{overflow:hidden}
       <div class="f-top">
         <div>
           <a href="#" class="logo" style="color:var(--cream)"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
-          <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
+          <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Jobs straight from company career pages, filtered to the ones you can actually apply for.</p>
         </div>
       <!-- Three columns, not two dead-end buttons: "Hiring Intelligence" and "Go to the
            platform" were the header's own CTAs repeated at the bottom of the page, so
@@ -1571,13 +1660,12 @@ body.detail-open{overflow:hidden}
           <a href="#what" data-i18n="nav_what">What we do</a>
           <a href="#boards" data-i18n="nav_boards">Job boards</a>
           <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
-          <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
+          <a href="#pricing" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
           <a href="/docs" data-i18n="docs_link">Docs</a>
           <a href="#enterprise" data-i18n="for_enterprise">Hiring intel</a>
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_company">Company</h4>
-          <a href="#what" data-i18n="footer_about">About</a>
           <a href="/tos" data-i18n="footer_tos">Terms of Service</a>
           <a href="/privacy" data-i18n="footer_privacy">Privacy Policy</a>
           <a href="/refund" data-i18n="footer_refund">Refund Policy</a>
@@ -1595,7 +1683,7 @@ body.detail-open{overflow:hidden}
       </div>
       </div>
       <div class="f-base">
-        <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Universal 24/7 ATS Ingestion Engine</span></span>
+        <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Jobs straight from the source</span></span>
         <!-- The same live counters the hero uses (filled by class, so these fill for
              free), with the hero's own two labels around them. "Index updated
              continuously" was a claim with nothing behind it; the counts are the
@@ -1610,7 +1698,7 @@ body.detail-open{overflow:hidden}
 </div>
 
 <!-- VIEW 2: GUIDED ONBOARDING WIZARD -->
-<div class="ob-wrap" id="obWrap"><div class="ob" id="obBody"></div></div>
+<div class="ob-wrap" id="obWrap" role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="ob" id="obBody"></div></div>
 
 
 <!-- VIEW 4: ORG HIRING INTEL SHELL -->
@@ -1812,6 +1900,10 @@ body.detail-open{overflow:hidden}
   </header>
 
 
+  <!-- Account/payment notices: offline mode when sign-in is unavailable, plan
+       activation after checkout. Empty (and hidden by CSS) otherwise. -->
+  <div id="appNotice" role="status" aria-live="polite"></div>
+
   <!-- Screen: Feed -->
   <div class="screen on" id="s-feed">
     <!-- One row, two controls. Refresh used to be a full-width "Refresh" tab buried in
@@ -1829,7 +1921,7 @@ body.detail-open{overflow:hidden}
       <section class="pane">
         <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
              renderFilters), and a button inside a display:none pane cannot bring it back. -->
-        <div class="list-head"><span class="count" id="count">0 jobs</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span></div>
+        <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span></div>
         <div id="list"></div>
         <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
              user gets no signal that anything happened — new content below the reading
@@ -1854,10 +1946,13 @@ body.detail-open{overflow:hidden}
     <div class="pane wrapmid">
       <div class="coinbox">
         <div class="coins" aria-hidden="true">
-          <span class="coin">₹</span><span class="coin c2">₹</span><span class="coin c3">₹</span>
+          <span class="coin">★</span><span class="coin c2">★</span><span class="coin c3">★</span>
         </div>
         <div class="coinnum" id="coinNum">0</div>
         <div class="coinlbl">coins earned</div>
+        <!-- A rupee glyph on the coins implied they were money. They are a tally; the cash
+             side of referrals is the 50% share below, paid out separately. -->
+        <p style="font-size:13px;margin-top:8px;opacity:.9">Coins keep count of the friends you bring in. They are not cash — ways to use them are coming soon.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
@@ -1869,7 +1964,7 @@ body.detail-open{overflow:hidden}
       <div class="sec-h" style="margin-top:26px;font-size:20px">How it works</div>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
-        <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Drop it in your GCs</h4><p>Anyone who joins through it is tagged to you.</p></div>
+        <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
         <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p>Half of everything they pay lands with you.</p></div>
       </div>
     </div>
@@ -1900,11 +1995,11 @@ body.detail-open{overflow:hidden}
       <div class="premiumband">
         <div>
           <span class="k">Go further</span>
-          <div class="sec-h" style="margin:6px 0 8px;font-size:20px">Get every listing, the minute it lands</div>
+          <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
           <!-- The cap is written in by renderProfile from what the API reported, because
                FREE_TIER_ROWS is an env var and this sentence said 8 while the server
                served 15 and the pricing card beside it said 15. -->
-          <p class="sub" style="margin:0"><span class="s" id="pfBandFree">Free preview shows the first 15 matches.</span> <span class="s">Pro and Ultimate unlock all <span class="live-jobcount">42,000+</span> open positions.</span></p>
+          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 15 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
         </div>
         <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
              ultimate everywhere it matters — PLAN_TIERS, the checkout, the webhook that
@@ -1917,7 +2012,12 @@ body.detail-open{overflow:hidden}
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <button class="btn premium" id="pfUpgrade">★ Upgrade</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
+            <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
+                 card, switch or cancel the plan. -->
+            <button class="btn" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing / cancel</button>
+          </div></div>
         <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
           <button class="btn" id="pfReset">Redo onboarding</button></div>
       </div>
@@ -1965,10 +2065,12 @@ body.detail-open{overflow:hidden}
 </div>
 
 <!-- PAYWALL SHEET & TOAST -->
-<div class="sheet" id="shPay" role="dialog" aria-label="Upgrade">
+<div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
   <div class="panel">
-    <div class="sec-h" style="font-size:26px">Get the fresh ones first.</div>
-    <p class="sub"><span class="s">You have seen what the engine indexes.</span> <span class="s">This unlocks all <span class="live-jobcount">42,000+</span> roles, instant Telegram alerts, and Cold DM hiring contacts.</span></p>
+    <div class="sec-h" id="shPayH" tabindex="-1" style="font-size:26px">Get the fresh ones first.</div>
+    <!-- Plain language, and only what is delivered today: Telegram alerts have no
+         scheduled sender yet, so they are not sold here (see the Telegram panel). -->
+    <p class="sub"><span class="s">The free preview shows your top matches.</span> <span class="s">A paid plan shows every role that matches you, and Ultimate adds people at each company you can ask for a referral, with a message to send them.</span></p>
     <!-- Prices come from /api/pricing, which derives the band server-side from the
          request's edge country and whether that address is a hosting/VPN network. The
          browser never sends a country: the old endpoint took one off the query string,
@@ -1986,7 +2088,7 @@ body.detail-open{overflow:hidden}
      match on every axis the tagger reads and still be wrong for a reason only the person
      who read the posting knows. Answering is optional: Save with nothing picked records
      "Not given", so nobody has to invent a category to get out of the dialog. -->
-<div class="sheet" id="shWhy" role="dialog" aria-labelledby="whyH">
+<div class="sheet" id="shWhy" role="dialog" aria-modal="true" aria-labelledby="whyH">
   <div class="panel">
     <div class="sec-h" id="whyH" style="font-size:20px">What put you off?</div>
     <p class="sub" style="margin-bottom:14px"><span class="s">One tap. It tunes what we put in front of you.</span></p>
@@ -2010,8 +2112,11 @@ body.detail-open{overflow:hidden}
      instance (a pk_live_ key + a custom domain, so the session cookie is first-party
      instead of the third-party *.clerk.accounts.dev cookie browsers clear aggressively)
      is a deploy-time env change now, not a template edit. -->
-<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
-<script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@5/dist/clerk.browser.js" type="text/javascript"></script>
+<!-- Exact versions, not @1 / @5: the floating tags answer with a 307 to the current
+     release, one extra round trip per script before sign-in can start. Bump deliberately
+     (curl -sI the floating URL and read Location). -->
+<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1.36.0/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@5.128.0/dist/clerk.browser.js" type="text/javascript"></script>
 
 <script>
 (function(){
@@ -2114,7 +2219,9 @@ function trackOnboardingClick(step, option){
   var wrap = $("obWrap");
   if (!wrap || !wrap.classList.contains("on")) return;
   try {
-    fetch("/api/onboarding/click", {
+    // authFetch: the server now only counts clicks from a signed-in person, so an
+    // anonymous script can't reorder everyone's onboarding options.
+    authFetch("/api/onboarding/click", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ step: step, option: option })
     }).catch(function(){});
@@ -2526,6 +2633,19 @@ var state = {
   }
 })();
 
+// Dodo sends a buyer back to /?upgraded=1 (plus its own payment_id/status). Read at parse
+// time, like ?r= above, because enterApp() rewrites the URL to /feed before the profile
+// arrives; stripped here so a reload does not replay the "payment received" banner.
+var UPGRADE_RETURN = (function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("upgraded") !== "1") return null;
+  var st = String(params.get("status") || "").toLowerCase();
+  ["upgraded", "status", "payment_id", "subscription_id"].forEach(function(k){ params.delete(k); });
+  var rest = params.toString();
+  history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  return { failed: ["failed", "expired", "cancelled", "canceled"].indexOf(st) > -1 };  // Dodo appends active|failed|expired|processing|requires_*
+})();
+
 // Filter selections (city/kind/mode/org/category/routes/sort/fresh) used to reset to
 // blank on every visit — pick "Remote" and "Full time" today, they're gone tomorrow.
 // Restored here, merged key-by-key over the blank defaults rather than replacing
@@ -2562,15 +2682,37 @@ var $ = function(id){ return document.getElementById(id); };
    question, and none of them should have to guard. */
 var PH_KEY = "__POSTHOG_KEY__", PH_HOST = "__POSTHOG_HOST__";
 var PH_ON = PH_KEY.indexOf("__") !== 0;
+// Events raised before PostHog has loaded are held here and replayed by its `loaded`
+// callback. PostHog is no longer initialised at parse time (see schedulePostHog), so
+// without this every event from the first seconds of a visit — onboarding's first steps
+// among them — would be dropped.
+var PH_READY = false, PH_PENDING = [];
 function track(name, props){
-  try { if (PH_ON && window.posthog) window.posthog.capture(name, props || {}); }
+  if (!PH_ON) return;
+  if (!PH_READY) { if (PH_PENDING.length < 200) PH_PENDING.push(["capture", name, props || {}]); return; }
+  try { window.posthog.capture(name, props || {}); }
   catch (e) {}
 }
 function identify(id, props){
-  try { if (PH_ON && window.posthog && id) window.posthog.identify(id, props || {}); }
+  if (!PH_ON || !id) return;
+  if (!PH_READY) { PH_PENDING.push(["identify", id, props || {}]); return; }
+  try { window.posthog.identify(id, props || {}); }
   catch (e) {}
 }
-if (PH_ON) {
+// Deferred until the page has something on screen. PostHog's injected recorder and
+// survey scripts held the window `load` event back by ~4s (measured: DCL 1.4s, load
+// 5.37s on desktop) at a time when the app waited for `load` before asking for a single
+// job. Called after the first feed render (or once the landing page is shown), and then
+// only when the main thread is idle.
+var _phScheduled = false;
+function schedulePostHog(){
+  if (!PH_ON || _phScheduled) return;
+  _phScheduled = true;
+  var run = function(){ try { initPostHog(); } catch (e) {} };
+  if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1500);
+}
+function initPostHog(){
   (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){
     var s=o.createElement("script");s.type="text/javascript";s.async=true;
     s.src=(c&&c.api_host||"https://us.i.posthog.com")+"/static/array.js";
@@ -2589,7 +2731,12 @@ if (PH_ON) {
     // input is. Mask inputs by default and opt specific elements in instead.
     mask_all_text: false,
     autocapture: { dom_event_allowlist: ["click"] },
-    session_recording: { maskAllInputs: true }
+    session_recording: { maskAllInputs: true },
+    loaded: function(ph){
+      PH_READY = true;
+      var q = PH_PENDING; PH_PENDING = [];
+      q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
+    }
   });
 }
 // Attaches the real Clerk session token (when signed in) so the server can verify who's
@@ -2684,7 +2831,9 @@ async function authFetch(url, opts){
   } catch (e) { /* no session — proceed unauthenticated */ }
   return fetch(url, opts);
 }
-function esc(t){ return String(t||'').replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+// Escapes the single quote too: a few attributes in this file are single-quoted, and an
+// escaper that is only safe in double-quoted ones is one careless edit from an XSS.
+function esc(t){ return String(t||'').replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
 /* ── Localisation ──────────────────────────────────────────────────────────────
    No machine translation, no model, no third-party service: a static dictionary
@@ -2788,6 +2937,27 @@ var I18N = {
   // bug rather than patching each call site with its own fallback string to remember.
   en: {
     _name: "English",
+    count_of_jobs: "{a} of {b} jobs",
+    count_job: "{n} job",
+    count_jobs: "{n} jobs",
+    retry: "Retry",
+    load_failed_sub: "Check your connection and try again.",
+    load_failed: "Couldn't load jobs",
+    loading: "Loading…",
+    last_checked: "Last checked {ago} on {src}",
+    verified_live: "Verified live on {src} · checked {ago}",
+    saved_btn: "Saved",
+    save_btn: "Save",
+    kind_full_time: "Full time",
+    kind_new_grad: "New grad",
+    kind_internship: "Internship",
+    b_match: "{n}% match",
+    ago_d: "{n}d ago",
+    ago_h: "{n}h ago",
+    ago_m: "{n}m ago",
+    b_new: "New",
+    b_seen: "Seen {ago}",
+    b_posted: "Posted {ago}",
     feed: "Feed", saved: "Saved", referrals: "Referrals",
     feedback: "Feedback", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
@@ -2822,16 +2992,16 @@ var I18N = {
     pricing_billed: "billed {a}",
     pricing_save: "save {a}%",
     docs_link: "Docs",
-    hero_eyebrow_suffix: "new listings indexed every day",
+    hero_eyebrow_suffix: "listings checked in the last 24 hours",
     invite_head: "A friend invited you to Employed.",
     invite_sub: "Make an account and your feed starts filling in.",
     invite_cta: "Create my account",
-    hero_h1_prefix: "The",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "for finding jobs",
-    hero_sub1: "Every single listed job, anywhere on the internet.",
-    hero_sub2: "Every company career page.",
-    hero_sub3: "Plus everything on the job boards too.",
+    hero_h1_prefix: "Jobs you're",
+    hero_h1_highlight: "actually eligible",
+    hero_h1_suffix: "for.",
+    hero_sub1: "Straight from the employer's own careers page.",
+    hero_sub2: "Thousands of company career pages, checked around the clock.",
+    hero_sub3: "Plus listings from the major job boards.",
     cta_primary: "Get started ↗",
     cta_secondary: "What we actually do",
     hero_caption_prefix: "Indexing",
@@ -2839,8 +3009,8 @@ var I18N = {
     hero_caption_suffix: "global company career pages in real time",
     what_tag: "The obvious question",
     what_ask: "What do we actually do?",
-    what_h2_prefix: "We index over",
-    what_h2_suffix: "a day.",
+    what_h2_prefix: "We checked",
+    what_h2_suffix: "in the last 24 hours.",
     what_copy1: "You get them the second they are posted.",
     what_copy2: "So the only page you need to track is this one.",
     card1_title: "Every career page",
@@ -2849,7 +3019,7 @@ var I18N = {
     card2_desc: "Naukri. Indeed. Internshala. And more. Deduplicated into one clean place.",
     card3_title: "Straight to you",
     card3_desc: "Matched to your requirements. In front of you within minutes.",
-    count1_label: "Listings indexed in the last 24 hours",
+    count1_label: "Listings checked in the last 24 hours",
     count2_label: "Company career pages on the crawl list",
     count3_label: "Reposts, ghost jobs and AI slop",
     boards_tag: "Fair question",
@@ -2881,7 +3051,7 @@ var I18N = {
     bigstat_cap: "of everything a new user pays. Straight to you, every time.",
     refer_card1_title: "Grab your link",
     refer_card1_desc: "One click. No forms, no approval, no waiting.",
-    refer_card2_title: "Drop it in your GCs",
+    refer_card2_title: "Share it in your group chats",
     refer_card2_desc: "Paste it where your batch talks. Anyone who joins is tagged to you.",
     refer_card3_title: "Get paid",
     refer_card3_desc: "Half of what they pay lands with you. No cap.",
@@ -2889,8 +3059,8 @@ var I18N = {
     cta2_h2_prefix: "We will find the",
     cta2_h2_suffix: "made for you.",
     cta2_copy: "Every listing on the internet. Filtered to the few that actually fit you.",
-    footer_tagline: "Every job posted anywhere on the internet, on one page, minutes after it goes live.",
-    footer_copyright_suffix: "Universal 24/7 ATS Ingestion Engine",
+    footer_tagline: "Jobs straight from company career pages, filtered to the ones you can actually apply for.",
+    footer_copyright_suffix: "Jobs straight from the source",
     footer_index_updated: "Index updated continuously",
     footer_col_platform: "Platform",
     footer_col_company: "Company",
@@ -2904,6 +3074,27 @@ var I18N = {
   },
   fr: {
     _name: "Français",
+    count_of_jobs: "{a} sur {b} offres",
+    count_job: "{n} offre",
+    count_jobs: "{n} offres",
+    retry: "Réessayer",
+    load_failed_sub: "Vérifiez votre connexion et réessayez.",
+    load_failed: "Impossible de charger les offres",
+    loading: "Chargement…",
+    last_checked: "Dernier contrôle {ago} sur {src}",
+    verified_live: "Vérifiée en ligne sur {src} · contrôlée {ago}",
+    saved_btn: "Enregistré",
+    save_btn: "Enregistrer",
+    kind_full_time: "Temps plein",
+    kind_new_grad: "Jeune diplômé",
+    kind_internship: "Stage",
+    b_match: "{n} % compatible",
+    ago_d: "il y a {n} j",
+    ago_h: "il y a {n} h",
+    ago_m: "il y a {n} min",
+    b_new: "Nouveau",
+    b_seen: "Vu {ago}",
+    b_posted: "Publié {ago}",
     feed: "Flux", saved: "Enregistrés", referrals: "Parrainage",
     feedback: "Retours", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
@@ -2938,16 +3129,16 @@ var I18N = {
     pricing_billed: "facturé {a}",
     pricing_save: "économisez {a}%",
     docs_link: "Docs",
-    hero_eyebrow_suffix: "nouvelles offres collectées chaque jour",
+    hero_eyebrow_suffix: "offres vérifiées au cours des dernières 24 heures",
     invite_head: "Vous avez reçu une invitation pour Employed.",
     invite_sub: "Créez un compte et votre fil commence à se remplir.",
     invite_cta: "Créer mon compte",
-    hero_h1_prefix: "Le",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "de la recherche d'emploi",
-    hero_sub1: "Chaque offre d'emploi publiée, partout sur internet.",
-    hero_sub2: "Chaque page carrière d'entreprise.",
-    hero_sub3: "Plus tout ce qui se trouve sur les sites d'emploi.",
+    hero_h1_prefix: "Les offres pour lesquelles vous êtes",
+    hero_h1_highlight: "vraiment éligible",
+    hero_h1_suffix: "",
+    hero_sub1: "Directement depuis la page carrière de l'employeur.",
+    hero_sub2: "Des milliers de pages carrière d'entreprises, vérifiées en continu.",
+    hero_sub3: "Plus les offres des principaux sites d'emploi.",
     cta_primary: "Commencer ↗",
     cta_secondary: "Ce que nous faisons vraiment",
     hero_caption_prefix: "Indexation de",
@@ -2955,8 +3146,8 @@ var I18N = {
     hero_caption_suffix: "pages carrière d'entreprises dans le monde, en temps réel",
     what_tag: "La question évidente",
     what_ask: "Que faisons-nous exactement ?",
-    what_h2_prefix: "Nous collectons plus de",
-    what_h2_suffix: "par jour.",
+    what_h2_prefix: "Nous avons vérifié",
+    what_h2_suffix: "au cours des dernières 24 heures.",
     what_copy1: "Vous les recevez à la seconde où elles sont publiées.",
     what_copy2: "Ainsi, la seule page que vous devez suivre est celle-ci.",
     card1_title: "Chaque page carrière",
@@ -2965,7 +3156,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, et plus encore. Dédupliqué en un seul endroit propre.",
     card3_title: "Directement à vous",
     card3_desc: "Adapté à vos critères. Sous vos yeux en quelques minutes.",
-    count1_label: "Offres collectées au cours des dernières 24 heures",
+    count1_label: "Offres vérifiées au cours des dernières 24 heures",
     count2_label: "Pages carrière d'entreprises sur la liste d'exploration",
     count3_label: "Republications, fausses offres et contenu généré par IA",
     boards_tag: "Bonne question",
@@ -3005,8 +3196,8 @@ var I18N = {
     cta2_h2_prefix: "Nous trouverons le",
     cta2_h2_suffix: "fait pour vous.",
     cta2_copy: "Chaque offre sur internet. Filtrée pour ne garder que celles qui vous correspondent vraiment.",
-    footer_tagline: "Chaque offre publiée n'importe où sur internet, sur une seule page, quelques minutes après sa publication.",
-    footer_copyright_suffix: "Moteur d'ingestion ATS universel 24/7",
+    footer_tagline: "Des offres issues directement des pages carrière des entreprises, filtrées selon celles auxquelles vous pouvez vraiment postuler.",
+    footer_copyright_suffix: "Les offres, directement à la source",
     footer_index_updated: "Index mis à jour en continu",
     footer_col_platform: "Plateforme",
     footer_col_company: "Entreprise",
@@ -3020,6 +3211,27 @@ var I18N = {
   },
   de: {
     _name: "Deutsch",
+    count_of_jobs: "{a} von {b} Stellen",
+    count_job: "{n} Stelle",
+    count_jobs: "{n} Stellen",
+    retry: "Erneut versuchen",
+    load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    load_failed: "Stellen konnten nicht geladen werden",
+    loading: "Wird geladen…",
+    last_checked: "Zuletzt geprüft {ago} auf {src}",
+    verified_live: "Live bestätigt auf {src} · geprüft {ago}",
+    saved_btn: "Gemerkt",
+    save_btn: "Merken",
+    kind_full_time: "Vollzeit",
+    kind_new_grad: "Berufseinstieg",
+    kind_internship: "Praktikum",
+    b_match: "{n} % Übereinstimmung",
+    ago_d: "vor {n} T.",
+    ago_h: "vor {n} Std.",
+    ago_m: "vor {n} Min.",
+    b_new: "Neu",
+    b_seen: "Gesehen {ago}",
+    b_posted: "Veröffentlicht {ago}",
     feed: "Feed", saved: "Gespeichert", referrals: "Empfehlungen",
     feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
@@ -3054,16 +3266,16 @@ var I18N = {
     pricing_billed: "abgerechnet {a}",
     pricing_save: "spare {a}%",
     docs_link: "Docs",
-    hero_eyebrow_suffix: "neue Stellenanzeigen täglich erfasst",
+    hero_eyebrow_suffix: "Stellenanzeigen in den letzten 24 Stunden geprüft",
     invite_head: "Du wurdest zu Employed eingeladen.",
     invite_sub: "Erstelle ein Konto und dein Feed füllt sich.",
     invite_cta: "Konto erstellen",
-    hero_h1_prefix: "Das",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "für die Jobsuche",
-    hero_sub1: "Jede einzelne ausgeschriebene Stelle im gesamten Internet.",
-    hero_sub2: "Jede Karriereseite eines Unternehmens.",
-    hero_sub3: "Plus alles auf den Jobbörsen.",
+    hero_h1_prefix: "Jobs, für die Sie",
+    hero_h1_highlight: "wirklich infrage kommen",
+    hero_h1_suffix: "",
+    hero_sub1: "Direkt von der Karriereseite des Arbeitgebers.",
+    hero_sub2: "Tausende Karriereseiten von Unternehmen, rund um die Uhr geprüft.",
+    hero_sub3: "Dazu Anzeigen der großen Jobbörsen.",
     cta_primary: "Loslegen ↗",
     cta_secondary: "Was wir wirklich tun",
     hero_caption_prefix: "Wir indizieren",
@@ -3071,8 +3283,8 @@ var I18N = {
     hero_caption_suffix: "globalen Unternehmens-Karriereseiten in Echtzeit",
     what_tag: "Die naheliegende Frage",
     what_ask: "Was tun wir eigentlich?",
-    what_h2_prefix: "Wir erfassen über",
-    what_h2_suffix: "pro Tag.",
+    what_h2_prefix: "Wir haben",
+    what_h2_suffix: "in den letzten 24 Stunden geprüft.",
     what_copy1: "Sie erhalten sie in der Sekunde, in der sie veröffentlicht werden.",
     what_copy2: "Die einzige Seite, die Sie im Blick behalten müssen, ist diese.",
     card1_title: "Jede Karriereseite",
@@ -3081,7 +3293,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, und mehr. Dedupliziert an einem sauberen Ort.",
     card3_title: "Direkt zu Ihnen",
     card3_desc: "Passend zu Ihren Anforderungen. Innerhalb von Minuten vor Ihnen.",
-    count1_label: "Anzeigen der letzten 24 Stunden erfasst",
+    count1_label: "In den letzten 24 Stunden geprüfte Anzeigen",
     count2_label: "Unternehmens-Karriereseiten auf der Crawling-Liste",
     count3_label: "Wiederveröffentlichungen, Geisterjobs und KI-Müll",
     boards_tag: "Berechtigte Frage",
@@ -3121,8 +3333,8 @@ var I18N = {
     cta2_h2_prefix: "Wir finden den",
     cta2_h2_suffix: "der für Sie gemacht ist.",
     cta2_copy: "Jede Anzeige im Internet. Gefiltert auf die wenigen, die wirklich zu Ihnen passen.",
-    footer_tagline: "Jede Stelle, die irgendwo im Internet veröffentlicht wird, auf einer Seite, Minuten nachdem sie live geht.",
-    footer_copyright_suffix: "Universelle 24/7-ATS-Erfassungs-Engine",
+    footer_tagline: "Stellen direkt von den Karriereseiten der Unternehmen, gefiltert auf die, auf die Sie sich wirklich bewerben können.",
+    footer_copyright_suffix: "Stellen direkt von der Quelle",
     footer_index_updated: "Index kontinuierlich aktualisiert",
     footer_col_platform: "Plattform",
     footer_col_company: "Unternehmen",
@@ -3136,6 +3348,27 @@ var I18N = {
   },
   es: {
     _name: "Español",
+    count_of_jobs: "{a} de {b} empleos",
+    count_job: "{n} empleo",
+    count_jobs: "{n} empleos",
+    retry: "Reintentar",
+    load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
+    load_failed: "No se pudieron cargar los empleos",
+    loading: "Cargando…",
+    last_checked: "Última comprobación {ago} en {src}",
+    verified_live: "Verificado en {src} · comprobado {ago}",
+    saved_btn: "Guardado",
+    save_btn: "Guardar",
+    kind_full_time: "Tiempo completo",
+    kind_new_grad: "Recién graduado",
+    kind_internship: "Prácticas",
+    b_match: "{n} % de coincidencia",
+    ago_d: "hace {n} d",
+    ago_h: "hace {n} h",
+    ago_m: "hace {n} min",
+    b_new: "Nuevo",
+    b_seen: "Visto {ago}",
+    b_posted: "Publicado {ago}",
     feed: "Ofertas", saved: "Guardados", referrals: "Referidos",
     feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
@@ -3170,16 +3403,16 @@ var I18N = {
     pricing_billed: "facturado {a}",
     pricing_save: "ahorra {a}%",
     docs_link: "Documentación",
-    hero_eyebrow_suffix: "nuevas ofertas rastreadas cada día",
+    hero_eyebrow_suffix: "ofertas revisadas en las últimas 24 horas",
     invite_head: "Te invitaron a Employed.",
     invite_sub: "Crea una cuenta y tu feed empieza a llenarse.",
     invite_cta: "Crear mi cuenta",
-    hero_h1_prefix: "El",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "para encontrar empleo",
-    hero_sub1: "Cada oferta de empleo publicada, en cualquier parte de internet.",
-    hero_sub2: "Cada página de carreras de cada empresa.",
-    hero_sub3: "Además de todo lo que hay en los portales de empleo.",
+    hero_h1_prefix: "Empleos para los que",
+    hero_h1_highlight: "realmente cumples los requisitos",
+    hero_h1_suffix: "",
+    hero_sub1: "Directamente de la página de empleo de la propia empresa.",
+    hero_sub2: "Miles de páginas de empleo de empresas, revisadas a todas horas.",
+    hero_sub3: "Además de ofertas de los principales portales de empleo.",
     cta_primary: "Empezar ↗",
     cta_secondary: "Lo que realmente hacemos",
     hero_caption_prefix: "Indexando",
@@ -3187,8 +3420,8 @@ var I18N = {
     hero_caption_suffix: "páginas de carreras de empresas globales, en tiempo real",
     what_tag: "La pregunta obvia",
     what_ask: "¿Qué hacemos exactamente?",
-    what_h2_prefix: "Recopilamos más de",
-    what_h2_suffix: "al día.",
+    what_h2_prefix: "Revisamos",
+    what_h2_suffix: "en las últimas 24 horas.",
     what_copy1: "Las recibes en el segundo en que se publican.",
     what_copy2: "Así que la única página que necesitas seguir es esta.",
     card1_title: "Cada página de carreras",
@@ -3197,7 +3430,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, y más. Deduplicado en un solo lugar limpio.",
     card3_title: "Directo a ti",
     card3_desc: "Según tus requisitos. Ante ti en minutos.",
-    count1_label: "Ofertas rastreadas en las últimas 24 horas",
+    count1_label: "Ofertas revisadas en las últimas 24 horas",
     count2_label: "Páginas de carreras de empresas en la lista de rastreo",
     count3_label: "Reposts, ofertas fantasma y basura generada por IA",
     boards_tag: "Buena pregunta",
@@ -3237,8 +3470,8 @@ var I18N = {
     cta2_h2_prefix: "Encontraremos el",
     cta2_h2_suffix: "hecho para ti.",
     cta2_copy: "Cada oferta en internet. Filtrada a las pocas que realmente encajan contigo.",
-    footer_tagline: "Cada empleo publicado en cualquier parte de internet, en una sola página, minutos después de publicarse.",
-    footer_copyright_suffix: "Motor universal de ingesta de ATS 24/7",
+    footer_tagline: "Empleos directamente de las páginas de empleo de las empresas, filtrados a los que realmente puedes postular.",
+    footer_copyright_suffix: "Empleos directamente de la fuente",
     footer_index_updated: "Índice actualizado continuamente",
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
@@ -3252,6 +3485,27 @@ var I18N = {
   },
   pt: {
     _name: "Português",
+    count_of_jobs: "{a} de {b} vagas",
+    count_job: "{n} vaga",
+    count_jobs: "{n} vagas",
+    retry: "Tentar novamente",
+    load_failed_sub: "Verifique sua conexão e tente novamente.",
+    load_failed: "Não foi possível carregar as vagas",
+    loading: "Carregando…",
+    last_checked: "Última verificação {ago} em {src}",
+    verified_live: "Verificada em {src} · checada {ago}",
+    saved_btn: "Salva",
+    save_btn: "Salvar",
+    kind_full_time: "Tempo integral",
+    kind_new_grad: "Recém-formado",
+    kind_internship: "Estágio",
+    b_match: "{n}% compatível",
+    ago_d: "há {n} d",
+    ago_h: "há {n} h",
+    ago_m: "há {n} min",
+    b_new: "Nova",
+    b_seen: "Vista {ago}",
+    b_posted: "Publicada {ago}",
     feed: "Vagas", saved: "Salvos", referrals: "Indicações",
     feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
@@ -3286,16 +3540,16 @@ var I18N = {
     pricing_billed: "cobrado {a}",
     pricing_save: "economize {a}%",
     docs_link: "Documentação",
-    hero_eyebrow_suffix: "novas vagas raspadas todos os dias",
+    hero_eyebrow_suffix: "vagas verificadas nas últimas 24 horas",
     invite_head: "Você recebeu um convite para o Employed.",
     invite_sub: "Crie uma conta e seu feed começa a encher.",
     invite_cta: "Criar minha conta",
-    hero_h1_prefix: "O",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "para encontrar empregos",
-    hero_sub1: "Cada vaga publicada, em qualquer lugar da internet.",
-    hero_sub2: "Cada página de carreiras de empresa.",
-    hero_sub3: "Além de tudo nos sites de vagas também.",
+    hero_h1_prefix: "Vagas para as quais você",
+    hero_h1_highlight: "realmente se qualifica",
+    hero_h1_suffix: "",
+    hero_sub1: "Direto da página de carreiras do próprio empregador.",
+    hero_sub2: "Milhares de páginas de carreiras de empresas, verificadas o tempo todo.",
+    hero_sub3: "Além de vagas dos principais sites de emprego.",
     cta_primary: "Começar ↗",
     cta_secondary: "O que realmente fazemos",
     hero_caption_prefix: "Indexando",
@@ -3303,8 +3557,8 @@ var I18N = {
     hero_caption_suffix: "páginas de carreiras de empresas globais, em tempo real",
     what_tag: "A pergunta óbvia",
     what_ask: "O que fazemos exatamente?",
-    what_h2_prefix: "Nós coletamos mais de",
-    what_h2_suffix: "por dia.",
+    what_h2_prefix: "Verificamos",
+    what_h2_suffix: "nas últimas 24 horas.",
     what_copy1: "Você as recebe no segundo em que são publicadas.",
     what_copy2: "Então a única página que você precisa acompanhar é esta.",
     card1_title: "Cada página de carreiras",
@@ -3313,7 +3567,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, e mais. Deduplicado em um único lugar organizado.",
     card3_title: "Direto para você",
     card3_desc: "De acordo com seus requisitos. Diante de você em minutos.",
-    count1_label: "Vagas raspadas nas últimas 24 horas",
+    count1_label: "Vagas verificadas nas últimas 24 horas",
     count2_label: "Páginas de carreiras de empresas na lista de rastreamento",
     count3_label: "Republicações, vagas fantasma e lixo gerado por IA",
     boards_tag: "Boa pergunta",
@@ -3353,8 +3607,8 @@ var I18N = {
     cta2_h2_prefix: "Vamos encontrar o",
     cta2_h2_suffix: "feito para você.",
     cta2_copy: "Cada vaga na internet. Filtrada para as poucas que realmente combinam com você.",
-    footer_tagline: "Cada vaga publicada em qualquer lugar da internet, em uma única página, minutos depois de ficar no ar.",
-    footer_copyright_suffix: "Motor universal de ingestão de ATS 24/7",
+    footer_tagline: "Vagas direto das páginas de carreiras das empresas, filtradas para aquelas às quais você realmente pode se candidatar.",
+    footer_copyright_suffix: "Vagas direto da fonte",
     footer_index_updated: "Índice atualizado continuamente",
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
@@ -3368,6 +3622,27 @@ var I18N = {
   },
   it: {
     _name: "Italiano",
+    count_of_jobs: "{a} di {b} offerte",
+    count_job: "{n} offerta",
+    count_jobs: "{n} offerte",
+    retry: "Riprova",
+    load_failed_sub: "Controlla la connessione e riprova.",
+    load_failed: "Impossibile caricare le offerte",
+    loading: "Caricamento…",
+    last_checked: "Ultimo controllo {ago} su {src}",
+    verified_live: "Verificata su {src} · controllata {ago}",
+    saved_btn: "Salvata",
+    save_btn: "Salva",
+    kind_full_time: "Tempo pieno",
+    kind_new_grad: "Neolaureati",
+    kind_internship: "Tirocinio",
+    b_match: "{n}% di corrispondenza",
+    ago_d: "{n} g fa",
+    ago_h: "{n} h fa",
+    ago_m: "{n} min fa",
+    b_new: "Nuova",
+    b_seen: "Vista {ago}",
+    b_posted: "Pubblicata {ago}",
     feed: "Offerte", saved: "Salvati", referrals: "Referral",
     feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
@@ -3402,16 +3677,16 @@ var I18N = {
     pricing_billed: "fatturato {a}",
     pricing_save: "risparmia {a}%",
     docs_link: "Documentazione",
-    hero_eyebrow_suffix: "nuovi annunci raccolti ogni giorno",
+    hero_eyebrow_suffix: "annunci verificati nelle ultime 24 ore",
     invite_head: "Hai ricevuto un invito per Employed.",
     invite_sub: "Crea un account e il tuo feed inizia a riempirsi.",
     invite_cta: "Crea il mio account",
-    hero_h1_prefix: "Il",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "per trovare lavoro",
-    hero_sub1: "Ogni singolo annuncio di lavoro pubblicato, ovunque su internet.",
-    hero_sub2: "Ogni pagina carriere aziendale.",
-    hero_sub3: "Più tutto quello che c'è sulle bacheche annunci.",
+    hero_h1_prefix: "Offerte per cui",
+    hero_h1_highlight: "hai davvero i requisiti",
+    hero_h1_suffix: "",
+    hero_sub1: "Direttamente dalla pagina carriere del datore di lavoro.",
+    hero_sub2: "Migliaia di pagine carriere aziendali, controllate a ogni ora.",
+    hero_sub3: "Più gli annunci delle principali bacheche di lavoro.",
     cta_primary: "Inizia ↗",
     cta_secondary: "Cosa facciamo davvero",
     hero_caption_prefix: "Indicizzazione di",
@@ -3419,8 +3694,8 @@ var I18N = {
     hero_caption_suffix: "pagine carriere aziendali globali, in tempo reale",
     what_tag: "La domanda ovvia",
     what_ask: "Cosa facciamo esattamente?",
-    what_h2_prefix: "Raccogliamo oltre",
-    what_h2_suffix: "al giorno.",
+    what_h2_prefix: "Abbiamo verificato",
+    what_h2_suffix: "nelle ultime 24 ore.",
     what_copy1: "Le ricevi nel secondo in cui vengono pubblicate.",
     what_copy2: "Quindi l'unica pagina che devi seguire è questa.",
     card1_title: "Ogni pagina carriere",
@@ -3429,7 +3704,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, e altro ancora. Deduplicato in un unico posto pulito.",
     card3_title: "Direttamente a te",
     card3_desc: "Corrispondente ai tuoi requisiti. Davanti a te in pochi minuti.",
-    count1_label: "Annunci raccolti nelle ultime 24 ore",
+    count1_label: "Annunci verificati nelle ultime 24 ore",
     count2_label: "Pagine carriere aziendali nella lista di scansione",
     count3_label: "Riproposizioni, annunci fantasma e spazzatura generata dall'IA",
     boards_tag: "Domanda giusta",
@@ -3469,8 +3744,8 @@ var I18N = {
     cta2_h2_prefix: "Troveremo il",
     cta2_h2_suffix: "fatto per te.",
     cta2_copy: "Ogni annuncio su internet. Filtrato per i pochi che ti si addicono davvero.",
-    footer_tagline: "Ogni lavoro pubblicato ovunque su internet, in un'unica pagina, pochi minuti dopo la pubblicazione.",
-    footer_copyright_suffix: "Motore di ingestione ATS universale 24/7",
+    footer_tagline: "Offerte direttamente dalle pagine carriere delle aziende, filtrate su quelle a cui puoi davvero candidarti.",
+    footer_copyright_suffix: "Offerte direttamente dalla fonte",
     footer_index_updated: "Indice aggiornato continuamente",
     footer_col_platform: "Piattaforma",
     footer_col_company: "Azienda",
@@ -3484,6 +3759,27 @@ var I18N = {
   },
   nl: {
     _name: "Nederlands",
+    count_of_jobs: "{a} van {b} vacatures",
+    count_job: "{n} vacature",
+    count_jobs: "{n} vacatures",
+    retry: "Opnieuw proberen",
+    load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
+    load_failed: "Vacatures konden niet worden geladen",
+    loading: "Laden…",
+    last_checked: "Laatst gecontroleerd {ago} op {src}",
+    verified_live: "Live bevestigd op {src} · gecontroleerd {ago}",
+    saved_btn: "Bewaard",
+    save_btn: "Bewaren",
+    kind_full_time: "Voltijd",
+    kind_new_grad: "Starter",
+    kind_internship: "Stage",
+    b_match: "{n}% match",
+    ago_d: "{n} d geleden",
+    ago_h: "{n} u geleden",
+    ago_m: "{n} min geleden",
+    b_new: "Nieuw",
+    b_seen: "Gezien {ago}",
+    b_posted: "Geplaatst {ago}",
     feed: "Vacatures", saved: "Opgeslagen", referrals: "Referrals",
     feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
@@ -3518,16 +3814,16 @@ var I18N = {
     pricing_billed: "gefactureerd {a}",
     pricing_save: "bespaar {a}%",
     docs_link: "Documentatie",
-    hero_eyebrow_suffix: "nieuwe vacatures elke dag verzameld",
+    hero_eyebrow_suffix: "vacatures gecontroleerd in de afgelopen 24 uur",
     invite_head: "Je bent uitgenodigd voor Employed.",
     invite_sub: "Maak een account en je feed loopt vol.",
     invite_cta: "Account aanmaken",
-    hero_h1_prefix: "De",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "om vacatures te vinden",
-    hero_sub1: "Elke vacature die ergens op internet staat.",
-    hero_sub2: "Elke bedrijfscarrièrepagina.",
-    hero_sub3: "Plus alles op de vacaturesites.",
+    hero_h1_prefix: "Vacatures waarvoor je",
+    hero_h1_highlight: "echt in aanmerking komt",
+    hero_h1_suffix: "",
+    hero_sub1: "Rechtstreeks van de carrièrepagina van de werkgever zelf.",
+    hero_sub2: "Duizenden carrièrepagina's van bedrijven, dag en nacht gecontroleerd.",
+    hero_sub3: "Plus vacatures van de grote vacaturesites.",
     cta_primary: "Aan de slag ↗",
     cta_secondary: "Wat we echt doen",
     hero_caption_prefix: "We indexeren",
@@ -3535,8 +3831,8 @@ var I18N = {
     hero_caption_suffix: "wereldwijde bedrijfscarrièrepagina's, in real time",
     what_tag: "De voor de hand liggende vraag",
     what_ask: "Wat doen we eigenlijk?",
-    what_h2_prefix: "We verzamelen meer dan",
-    what_h2_suffix: "per dag.",
+    what_h2_prefix: "We hebben",
+    what_h2_suffix: "gecontroleerd in de afgelopen 24 uur.",
     what_copy1: "Je krijgt ze op het moment dat ze geplaatst worden.",
     what_copy2: "Dus dit is de enige pagina die je in de gaten hoeft te houden.",
     card1_title: "Elke carrièrepagina",
@@ -3545,7 +3841,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, en meer. Gededupliceerd op één overzichtelijke plek.",
     card3_title: "Rechtstreeks naar jou",
     card3_desc: "Afgestemd op jouw eisen. Binnen enkele minuten voor je neus.",
-    count1_label: "Vacatures verzameld in de afgelopen 24 uur",
+    count1_label: "Vacatures gecontroleerd in de afgelopen 24 uur",
     count2_label: "Bedrijfscarrièrepagina's op de crawllijst",
     count3_label: "Herplaatsingen, spookvacatures en AI-rommel",
     boards_tag: "Terechte vraag",
@@ -3585,8 +3881,8 @@ var I18N = {
     cta2_h2_prefix: "Wij vinden de",
     cta2_h2_suffix: "gemaakt voor jou.",
     cta2_copy: "Elke vacature op internet. Gefilterd tot de paar die echt bij je passen.",
-    footer_tagline: "Elke vacature die ergens op internet wordt geplaatst, op één pagina, minuten nadat hij live gaat.",
-    footer_copyright_suffix: "Universele 24/7 ATS-verzamelmotor",
+    footer_tagline: "Vacatures rechtstreeks van carrièrepagina's van bedrijven, gefilterd op de vacatures waarop je echt kunt solliciteren.",
+    footer_copyright_suffix: "Vacatures rechtstreeks van de bron",
     footer_index_updated: "Index continu bijgewerkt",
     footer_col_platform: "Platform",
     footer_col_company: "Bedrijf",
@@ -3600,6 +3896,27 @@ var I18N = {
   },
   ja: {
     _name: "日本語",
+    count_of_jobs: "{b}件中{a}件の求人",
+    count_job: "{n}件の求人",
+    count_jobs: "{n}件の求人",
+    retry: "再試行",
+    load_failed_sub: "接続を確認して、もう一度お試しください。",
+    load_failed: "求人を読み込めませんでした",
+    loading: "読み込み中…",
+    last_checked: "最終確認 {ago}（{src}）",
+    verified_live: "{src} で掲載中を確認 · {ago}にチェック",
+    saved_btn: "保存済み",
+    save_btn: "保存",
+    kind_full_time: "正社員",
+    kind_new_grad: "新卒",
+    kind_internship: "インターン",
+    b_match: "マッチ度 {n}%",
+    ago_d: "{n}日前",
+    ago_h: "{n}時間前",
+    ago_m: "{n}分前",
+    b_new: "新着",
+    b_seen: "{ago}に確認",
+    b_posted: "{ago}に掲載",
     feed: "求人", saved: "保存済み", referrals: "リファラル",
     feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
@@ -3634,16 +3951,16 @@ var I18N = {
     pricing_billed: "請求 {a}",
     pricing_save: "{a}%お得",
     docs_link: "ドキュメント",
-    hero_eyebrow_suffix: "毎日収集される新着求人",
+    hero_eyebrow_suffix: "件の求人を過去24時間で確認",
     invite_head: "Employed に招待されました。",
     invite_sub: "アカウントを作ると、フィードが埋まり始めます。",
     invite_cta: "アカウントを作成",
-    hero_h1_prefix: "求人検索のための",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "",
-    hero_sub1: "インターネット上のあらゆる求人。",
-    hero_sub2: "すべての企業の採用ページ。",
-    hero_sub3: "さらに求人サイトの掲載もすべて。",
+    hero_h1_prefix: "",
+    hero_h1_highlight: "あなたが本当に応募できる",
+    hero_h1_suffix: "求人だけ。",
+    hero_sub1: "採用企業の公式採用ページから直接。",
+    hero_sub2: "数千社の企業採用ページを24時間体制で確認。",
+    hero_sub3: "主要な求人サイトの求人も。",
     cta_primary: "はじめる ↗",
     cta_secondary: "私たちが実際に行うこと",
     hero_caption_prefix: "インデックス済み：",
@@ -3651,8 +3968,8 @@ var I18N = {
     hero_caption_suffix: "）の企業採用ページをリアルタイムで巡回中",
     what_tag: "当然の疑問",
     what_ask: "私たちは実際に何をしているのか？",
-    what_h2_prefix: "私たちは1日に",
-    what_h2_suffix: "収集しています。",
+    what_h2_prefix: "過去24時間で",
+    what_h2_suffix: "を確認しました。",
     what_copy1: "投稿された瞬間にあなたに届きます。",
     what_copy2: "つまり、追跡する必要があるのはこのページだけです。",
     card1_title: "すべての採用ページ",
@@ -3661,7 +3978,7 @@ var I18N = {
     card2_desc: "Naukri、Indeed、Internshala、そしてその他も。重複を排除して一つの場所に。",
     card3_title: "あなたのもとへ直接",
     card3_desc: "あなたの条件に一致。数分以内にお届けします。",
-    count1_label: "過去24時間で収集された求人",
+    count1_label: "過去24時間で確認した求人",
     count2_label: "巡回リストに登録された企業採用ページ",
     count3_label: "再投稿、幽霊求人、AI生成の粗悪なコンテンツ",
     boards_tag: "もっともな疑問",
@@ -3701,8 +4018,8 @@ var I18N = {
     cta2_h2_prefix: "私たちが見つけます、あなたにぴったりの",
     cta2_h2_suffix: "仕事を。",
     cta2_copy: "インターネット上のあらゆる求人。あなたに本当に合うものだけに絞り込みます。",
-    footer_tagline: "インターネット上のどこかに掲載されたすべての求人を、公開から数分でこの一枚のページに。",
-    footer_copyright_suffix: "24時間365日稼働のユニバーサルATS取得エンジン",
+    footer_tagline: "企業の採用ページから直接集めた求人を、あなたが本当に応募できるものだけに絞り込み。",
+    footer_copyright_suffix: "求人を、情報源から直接",
     footer_index_updated: "インデックスは常時更新中",
     footer_col_platform: "プラットフォーム",
     footer_col_company: "会社情報",
@@ -3716,6 +4033,27 @@ var I18N = {
   },
   zh: {
     _name: "中文",
+    count_of_jobs: "{b}个职位中的{a}个",
+    count_job: "{n}个职位",
+    count_jobs: "{n}个职位",
+    retry: "重试",
+    load_failed_sub: "请检查网络连接后重试。",
+    load_failed: "无法加载职位",
+    loading: "加载中…",
+    last_checked: "最后核查于{ago}（{src}）",
+    verified_live: "已在 {src} 确认在招 · {ago}核查",
+    saved_btn: "已收藏",
+    save_btn: "收藏",
+    kind_full_time: "全职",
+    kind_new_grad: "应届生",
+    kind_internship: "实习",
+    b_match: "匹配度 {n}%",
+    ago_d: "{n}天前",
+    ago_h: "{n}小时前",
+    ago_m: "{n}分钟前",
+    b_new: "新",
+    b_seen: "{ago}发现",
+    b_posted: "{ago}发布",
     feed: "职位", saved: "已保存", referrals: "内推",
     feedback: "反馈", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
@@ -3750,16 +4088,16 @@ var I18N = {
     pricing_billed: "账单 {a}",
     pricing_save: "省{a}%",
     docs_link: "文档",
-    hero_eyebrow_suffix: "每天抓取的新职位",
+    hero_eyebrow_suffix: "个职位于过去24小时内完成核查",
     invite_head: "你收到了 Employed 的邀请。",
     invite_sub: "创建账号，你的职位流就会开始填充。",
     invite_cta: "创建我的账号",
     hero_h1_prefix: "",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "求职引擎",
-    hero_sub1: "互联网上发布的每一个职位。",
-    hero_sub2: "每一个公司的招聘页面。",
-    hero_sub3: "还有所有招聘网站上的信息。",
+    hero_h1_highlight: "你真正符合条件的",
+    hero_h1_suffix: "职位。",
+    hero_sub1: "直接来自雇主自己的招聘页面。",
+    hero_sub2: "数千个公司招聘页面，全天候核查。",
+    hero_sub3: "另外还有主要招聘网站上的职位。",
     cta_primary: "开始使用 ↗",
     cta_secondary: "我们真正做的事情",
     hero_caption_prefix: "已索引",
@@ -3767,7 +4105,7 @@ var I18N = {
     hero_caption_suffix: "家全球企业招聘页面，实时更新",
     what_tag: "显而易见的问题",
     what_ask: "我们到底做什么？",
-    what_h2_prefix: "我们每天抓取超过",
+    what_h2_prefix: "过去24小时内，我们核查了",
     what_h2_suffix: "。",
     what_copy1: "职位一发布，您就能立刻收到。",
     what_copy2: "所以您只需要关注这一个页面。",
@@ -3777,7 +4115,7 @@ var I18N = {
     card2_desc: "Naukri、Indeed、Internshala，还有更多。去重后整理到一个干净的地方。",
     card3_title: "直接送达",
     card3_desc: "匹配您的要求。几分钟内呈现在您面前。",
-    count1_label: "过去24小时内抓取的职位",
+    count1_label: "过去24小时内核查的职位",
     count2_label: "抓取列表中的公司招聘页面",
     count3_label: "重复发布、幽灵职位和AI生成的垃圾信息",
     boards_tag: "公平的问题",
@@ -3817,8 +4155,8 @@ var I18N = {
     cta2_h2_prefix: "我们会为你找到",
     cta2_h2_suffix: "那份工作。",
     cta2_copy: "互联网上的每一个职位。筛选出真正适合你的那几个。",
-    footer_tagline: "互联网上任何地方发布的每一个职位，都会在上线几分钟后出现在这一个页面上。",
-    footer_copyright_suffix: "全天候通用ATS采集引擎",
+    footer_tagline: "职位直接来自公司招聘页面，并筛选出你真正可以申请的那些。",
+    footer_copyright_suffix: "职位，直接来自源头",
     footer_index_updated: "索引持续更新中",
     footer_col_platform: "平台",
     footer_col_company: "公司",
@@ -3832,6 +4170,27 @@ var I18N = {
   },
   ko: {
     _name: "한국어",
+    count_of_jobs: "{b}개 중 {a}개 채용",
+    count_job: "{n}개 채용",
+    count_jobs: "{n}개 채용",
+    retry: "다시 시도",
+    load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
+    load_failed: "채용공고를 불러오지 못했습니다",
+    loading: "불러오는 중…",
+    last_checked: "마지막 확인 {ago} ({src})",
+    verified_live: "{src}에서 게시 중 확인 · {ago} 확인",
+    saved_btn: "저장됨",
+    save_btn: "저장",
+    kind_full_time: "정규직",
+    kind_new_grad: "신입",
+    kind_internship: "인턴십",
+    b_match: "{n}% 일치",
+    ago_d: "{n}일 전",
+    ago_h: "{n}시간 전",
+    ago_m: "{n}분 전",
+    b_new: "신규",
+    b_seen: "{ago} 확인",
+    b_posted: "{ago} 게시",
     feed: "채용", saved: "저장됨", referrals: "리퍼럴",
     feedback: "피드백", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
@@ -3866,16 +4225,16 @@ var I18N = {
     pricing_billed: "청구 {a}",
     pricing_save: "{a}% 절약",
     docs_link: "문서",
-    hero_eyebrow_suffix: "매일 수집되는 신규 채용공고",
+    hero_eyebrow_suffix: "개 채용공고를 지난 24시간 동안 확인",
     invite_head: "Employed에 초대받았습니다.",
     invite_sub: "계정을 만들면 피드가 채워지기 시작합니다.",
     invite_cta: "계정 만들기",
-    hero_h1_prefix: "구직을 위한",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "",
-    hero_sub1: "인터넷 어디에나 있는 모든 채용공고.",
-    hero_sub2: "모든 기업의 채용 페이지.",
-    hero_sub3: "구인 사이트의 모든 공고까지.",
+    hero_h1_prefix: "",
+    hero_h1_highlight: "실제로 지원 자격이 되는",
+    hero_h1_suffix: "채용공고만.",
+    hero_sub1: "고용주의 채용 페이지에서 직접.",
+    hero_sub2: "수천 개 기업 채용 페이지를 24시간 확인합니다.",
+    hero_sub3: "주요 구인 사이트의 공고도 함께.",
     cta_primary: "시작하기 ↗",
     cta_secondary: "우리가 실제로 하는 일",
     hero_caption_prefix: "색인 중",
@@ -3883,8 +4242,8 @@ var I18N = {
     hero_caption_suffix: "개의 글로벌 기업 채용 페이지에서 — 실시간으로",
     what_tag: "당연한 질문",
     what_ask: "우리가 실제로 하는 일은?",
-    what_h2_prefix: "우리는 하루에",
-    what_h2_suffix: "을 수집합니다.",
+    what_h2_prefix: "지난 24시간 동안",
+    what_h2_suffix: "을 확인했습니다.",
     what_copy1: "게시되는 즉시 받아보실 수 있습니다.",
     what_copy2: "그래서 확인해야 할 유일한 페이지는 바로 이곳입니다.",
     card1_title: "모든 채용 페이지",
@@ -3893,7 +4252,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, 그리고 더 많은 곳까지. 중복 제거하여 하나의 깔끔한 곳에.",
     card3_title: "바로 당신에게",
     card3_desc: "당신의 조건에 맞춰서. 몇 분 안에 눈앞에.",
-    count1_label: "지난 24시간 동안 수집된 채용공고",
+    count1_label: "지난 24시간 동안 확인한 채용공고",
     count2_label: "크롤링 목록에 있는 기업 채용 페이지",
     count3_label: "재게시물, 유령 채용공고, AI 생성 쓰레기",
     boards_tag: "타당한 질문",
@@ -3933,8 +4292,8 @@ var I18N = {
     cta2_h2_prefix: "우리가 찾아드릴게요,",
     cta2_h2_suffix: "꼭 맞는 일자리를.",
     cta2_copy: "인터넷의 모든 채용공고 중, 정말 당신에게 맞는 몇 개만 골라드립니다.",
-    footer_tagline: "인터넷 어디에서든 게시된 모든 채용공고를, 게시 몇 분 만에 이 한 페이지에서.",
-    footer_copyright_suffix: "24시간 연중무휴 통합 ATS 수집 엔진",
+    footer_tagline: "기업 채용 페이지에서 바로 가져온 공고를, 실제로 지원할 수 있는 것만 골라서.",
+    footer_copyright_suffix: "채용공고를 출처에서 바로",
     footer_index_updated: "색인이 지속적으로 업데이트됩니다",
     footer_col_platform: "플랫폼",
     footer_col_company: "회사",
@@ -3948,6 +4307,27 @@ var I18N = {
   },
   ru: {
     _name: "Русский",
+    count_of_jobs: "Вакансии: {a} из {b}",
+    count_job: "Вакансий: {n}",
+    count_jobs: "Вакансий: {n}",
+    retry: "Повторить",
+    load_failed_sub: "Проверьте подключение и попробуйте снова.",
+    load_failed: "Не удалось загрузить вакансии",
+    loading: "Загрузка…",
+    last_checked: "Последняя проверка {ago} на {src}",
+    verified_live: "Подтверждено на {src} · проверено {ago}",
+    saved_btn: "Сохранено",
+    save_btn: "Сохранить",
+    kind_full_time: "Полная занятость",
+    kind_new_grad: "Выпускники",
+    kind_internship: "Стажировка",
+    b_match: "Совпадение {n}%",
+    ago_d: "{n} дн. назад",
+    ago_h: "{n} ч назад",
+    ago_m: "{n} мин назад",
+    b_new: "Новое",
+    b_seen: "Замечено {ago}",
+    b_posted: "Опубликовано {ago}",
     feed: "Вакансии", saved: "Сохранённые", referrals: "Рефералы",
     feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
@@ -3982,16 +4362,16 @@ var I18N = {
     pricing_billed: "оплата {a}",
     pricing_save: "экономия {a}%",
     docs_link: "Документация",
-    hero_eyebrow_suffix: "новых вакансий собирается каждый день",
+    hero_eyebrow_suffix: "вакансий проверено за последние 24 часа",
     invite_head: "Вас пригласили в Employed.",
     invite_sub: "Создайте аккаунт — и лента начнёт наполняться.",
     invite_cta: "Создать аккаунт",
-    hero_h1_prefix: "",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "для поиска работы",
-    hero_sub1: "Абсолютно каждая вакансия в интернете.",
-    hero_sub2: "Каждая карьерная страница компании.",
-    hero_sub3: "А также всё с job-сайтов.",
+    hero_h1_prefix: "Вакансии, на которые вы",
+    hero_h1_highlight: "действительно подходите",
+    hero_h1_suffix: "",
+    hero_sub1: "Напрямую со страницы вакансий самого работодателя.",
+    hero_sub2: "Тысячи карьерных страниц компаний, которые мы проверяем круглосуточно.",
+    hero_sub3: "А также вакансии с крупнейших job-сайтов.",
     cta_primary: "Начать ↗",
     cta_secondary: "Что мы на самом деле делаем",
     hero_caption_prefix: "Индексируем",
@@ -3999,8 +4379,8 @@ var I18N = {
     hero_caption_suffix: "страницах вакансий компаний по всему миру, в реальном времени",
     what_tag: "Очевидный вопрос",
     what_ask: "Что мы на самом деле делаем?",
-    what_h2_prefix: "Мы собираем более",
-    what_h2_suffix: "в день.",
+    what_h2_prefix: "Мы проверили",
+    what_h2_suffix: "за последние 24 часа.",
     what_copy1: "Вы получаете их в ту же секунду, как они опубликованы.",
     what_copy2: "Так что единственная страница, за которой стоит следить — эта.",
     card1_title: "Каждая карьерная страница",
@@ -4009,7 +4389,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala и многое другое. Дедуплицировано в одном чистом месте.",
     card3_title: "Прямо к вам",
     card3_desc: "По вашим требованиям. Перед вами в течение нескольких минут.",
-    count1_label: "Объявлений собрано за последние 24 часа",
+    count1_label: "Вакансий проверено за последние 24 часа",
     count2_label: "Карьерных страниц компаний в списке обхода",
     count3_label: "Повторные публикации, фейковые вакансии и ИИ-мусор",
     boards_tag: "Справедливый вопрос",
@@ -4049,8 +4429,8 @@ var I18N = {
     cta2_h2_prefix: "Мы найдём именно",
     cta2_h2_suffix: "созданную для вас.",
     cta2_copy: "Каждое объявление в интернете. Отфильтровано до тех немногих, что действительно вам подходят.",
-    footer_tagline: "Каждая вакансия, опубликованная где-либо в интернете, на одной странице — через минуты после публикации.",
-    footer_copyright_suffix: "Универсальный движок сбора данных ATS 24/7",
+    footer_tagline: "Вакансии напрямую с карьерных страниц компаний — только те, на которые вы действительно можете откликнуться.",
+    footer_copyright_suffix: "Вакансии напрямую из источника",
     footer_index_updated: "Индекс обновляется непрерывно",
     footer_col_platform: "Платформа",
     footer_col_company: "Компания",
@@ -4064,6 +4444,27 @@ var I18N = {
   },
   ar: {
     _name: "العربية",
+    count_of_jobs: "{a} من {b} وظيفة",
+    count_job: "{n} وظيفة",
+    count_jobs: "{n} وظيفة",
+    retry: "إعادة المحاولة",
+    load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
+    load_failed: "تعذّر تحميل الوظائف",
+    loading: "جارٍ التحميل…",
+    last_checked: "آخر فحص {ago} على {src}",
+    verified_live: "تم التحقق من نشرها على {src} · فُحصت {ago}",
+    saved_btn: "محفوظة",
+    save_btn: "حفظ",
+    kind_full_time: "دوام كامل",
+    kind_new_grad: "حديثو التخرج",
+    kind_internship: "تدريب",
+    b_match: "تطابق {n}%",
+    ago_d: "منذ {n} يوم",
+    ago_h: "منذ {n} س",
+    ago_m: "منذ {n} د",
+    b_new: "جديد",
+    b_seen: "رُصدت {ago}",
+    b_posted: "نُشرت {ago}",
     feed: "الوظائف", saved: "المحفوظة", referrals: "الإحالات",
     feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
@@ -4098,16 +4499,16 @@ var I18N = {
     pricing_billed: "تُحصّل {a}",
     pricing_save: "وفّر {a}%",
     docs_link: "الوثائق",
-    hero_eyebrow_suffix: "إعلان وظيفي جديد يتم جمعه يوميًا",
+    hero_eyebrow_suffix: "إعلان وظيفي تم التحقق منه خلال الـ24 ساعة الماضية",
     invite_head: "لقد تلقيت دعوة إلى Employed.",
     invite_sub: "أنشئ حسابًا وستبدأ قائمتك بالامتلاء.",
     invite_cta: "إنشاء حسابي",
-    hero_h1_prefix: "",
-    hero_h1_highlight: "جوجل",
-    hero_h1_suffix: "للعثور على وظائف",
-    hero_sub1: "كل وظيفة معلنة، في أي مكان على الإنترنت.",
-    hero_sub2: "كل صفحة وظائف لأي شركة.",
-    hero_sub3: "بالإضافة إلى كل شيء على مواقع الوظائف أيضًا.",
+    hero_h1_prefix: "وظائف",
+    hero_h1_highlight: "أنت مؤهل لها فعلًا",
+    hero_h1_suffix: "",
+    hero_sub1: "مباشرة من صفحة الوظائف الخاصة بصاحب العمل.",
+    hero_sub2: "آلاف صفحات الوظائف للشركات، نتحقق منها على مدار الساعة.",
+    hero_sub3: "بالإضافة إلى إعلانات من أبرز مواقع التوظيف.",
     cta_primary: "ابدأ ↗",
     cta_secondary: "ما الذي نقوم به فعليًا",
     hero_caption_prefix: "نقوم بفهرسة",
@@ -4115,8 +4516,8 @@ var I18N = {
     hero_caption_suffix: "صفحة وظائف لشركات عالمية، في الوقت الفعلي",
     what_tag: "السؤال البديهي",
     what_ask: "ماذا نفعل بالضبط؟",
-    what_h2_prefix: "نجمع أكثر من",
-    what_h2_suffix: "يوميًا.",
+    what_h2_prefix: "تحققنا من",
+    what_h2_suffix: "خلال الـ24 ساعة الماضية.",
     what_copy1: "تصلك في اللحظة التي يتم نشرها فيها.",
     what_copy2: "لذا فإن الصفحة الوحيدة التي تحتاج لمتابعتها هي هذه.",
     card1_title: "كل صفحة وظائف",
@@ -4125,7 +4526,7 @@ var I18N = {
     card2_desc: "Naukri و Indeed و Internshala والمزيد. تمت إزالة التكرار في مكان واحد نظيف.",
     card3_title: "مباشرة إليك",
     card3_desc: "مطابقة لمتطلباتك. أمامك خلال دقائق.",
-    count1_label: "إعلان تم جمعه خلال الـ24 ساعة الماضية",
+    count1_label: "إعلان تم التحقق منه خلال الـ24 ساعة الماضية",
     count2_label: "صفحة وظائف شركات في قائمة الزحف",
     count3_label: "إعادة نشر، وظائف وهمية، ومحتوى مولّد بالذكاء الاصطناعي رديء",
     boards_tag: "سؤال عادل",
@@ -4165,8 +4566,8 @@ var I18N = {
     cta2_h2_prefix: "سنجد",
     cta2_h2_suffix: "الوظيفة الدقيقة المصممة لك.",
     cta2_copy: "كل إعلان على الإنترنت. تمت تصفيته إلى القلة التي تناسبك فعلاً.",
-    footer_tagline: "كل وظيفة تُنشر في أي مكان على الإنترنت، في صفحة واحدة، خلال دقائق من نشرها.",
-    footer_copyright_suffix: "محرك استيعاب ATS عالمي على مدار الساعة",
+    footer_tagline: "وظائف مباشرة من صفحات الوظائف لدى الشركات، مُصفّاة لتلك التي يمكنك التقديم عليها فعلًا.",
+    footer_copyright_suffix: "الوظائف مباشرة من المصدر",
     footer_index_updated: "يتم تحديث الفهرس باستمرار",
     footer_col_platform: "المنصة",
     footer_col_company: "الشركة",
@@ -4180,6 +4581,27 @@ var I18N = {
   },
   id: {
     _name: "Bahasa Indonesia",
+    count_of_jobs: "{a} dari {b} lowongan",
+    count_job: "{n} lowongan",
+    count_jobs: "{n} lowongan",
+    retry: "Coba lagi",
+    load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
+    load_failed: "Lowongan tidak dapat dimuat",
+    loading: "Memuat…",
+    last_checked: "Terakhir dicek {ago} di {src}",
+    verified_live: "Terverifikasi aktif di {src} · dicek {ago}",
+    saved_btn: "Tersimpan",
+    save_btn: "Simpan",
+    kind_full_time: "Penuh waktu",
+    kind_new_grad: "Lulusan baru",
+    kind_internship: "Magang",
+    b_match: "{n}% cocok",
+    ago_d: "{n} hari lalu",
+    ago_h: "{n} jam lalu",
+    ago_m: "{n} mnt lalu",
+    b_new: "Baru",
+    b_seen: "Terlihat {ago}",
+    b_posted: "Diposting {ago}",
     feed: "Lowongan", saved: "Tersimpan", referrals: "Referal",
     feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
@@ -4214,16 +4636,16 @@ var I18N = {
     pricing_billed: "ditagih {a}",
     pricing_save: "hemat {a}%",
     docs_link: "Dokumentasi",
-    hero_eyebrow_suffix: "lowongan baru dikumpulkan setiap hari",
+    hero_eyebrow_suffix: "lowongan dicek dalam 24 jam terakhir",
     invite_head: "Kamu mendapat undangan ke Employed.",
     invite_sub: "Buat akun dan feed kamu mulai terisi.",
     invite_cta: "Buat akun saya",
-    hero_h1_prefix: "",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "untuk mencari kerja",
-    hero_sub1: "Setiap lowongan yang terdaftar, di mana pun di internet.",
-    hero_sub2: "Setiap halaman karier perusahaan.",
-    hero_sub3: "Plus semua yang ada di situs lowongan juga.",
+    hero_h1_prefix: "Lowongan yang",
+    hero_h1_highlight: "benar-benar sesuai syarat Anda",
+    hero_h1_suffix: "",
+    hero_sub1: "Langsung dari halaman karier milik pemberi kerja.",
+    hero_sub2: "Ribuan halaman karier perusahaan, dicek sepanjang waktu.",
+    hero_sub3: "Plus lowongan dari situs lowongan kerja utama.",
     cta_primary: "Mulai ↗",
     cta_secondary: "Apa yang sebenarnya kami lakukan",
     hero_caption_prefix: "Mengindeks",
@@ -4231,8 +4653,8 @@ var I18N = {
     hero_caption_suffix: "halaman karier perusahaan global secara real-time",
     what_tag: "Pertanyaan yang jelas",
     what_ask: "Apa sebenarnya yang kami lakukan?",
-    what_h2_prefix: "Kami mengumpulkan lebih dari",
-    what_h2_suffix: "setiap hari.",
+    what_h2_prefix: "Kami mengecek",
+    what_h2_suffix: "dalam 24 jam terakhir.",
     what_copy1: "Anda menerimanya pada detik saat lowongan itu diposting.",
     what_copy2: "Jadi satu-satunya halaman yang perlu Anda pantau adalah ini.",
     card1_title: "Setiap halaman karier",
@@ -4241,7 +4663,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, dan masih banyak lagi. Dideduplikasi ke satu tempat yang rapi.",
     card3_title: "Langsung ke Anda",
     card3_desc: "Sesuai dengan kebutuhan Anda. Di depan Anda dalam hitungan menit.",
-    count1_label: "Lowongan dikumpulkan dalam 24 jam terakhir",
+    count1_label: "Lowongan dicek dalam 24 jam terakhir",
     count2_label: "Halaman karier perusahaan dalam daftar perayapan",
     count3_label: "Repost, lowongan palsu, dan sampah buatan AI",
     boards_tag: "Pertanyaan yang wajar",
@@ -4281,8 +4703,8 @@ var I18N = {
     cta2_h2_prefix: "Kami akan menemukan",
     cta2_h2_suffix: "yang dibuat untuk Anda.",
     cta2_copy: "Setiap lowongan di internet. Disaring hingga hanya yang benar-benar cocok untuk Anda.",
-    footer_tagline: "Setiap lowongan yang diposting di mana pun di internet, dalam satu halaman, beberapa menit setelah tayang.",
-    footer_copyright_suffix: "Mesin Pengambilan ATS Universal 24/7",
+    footer_tagline: "Lowongan langsung dari halaman karier perusahaan, disaring hanya yang benar-benar bisa Anda lamar.",
+    footer_copyright_suffix: "Lowongan langsung dari sumbernya",
     footer_index_updated: "Indeks diperbarui secara berkelanjutan",
     footer_col_platform: "Platform",
     footer_col_company: "Perusahaan",
@@ -4296,6 +4718,27 @@ var I18N = {
   },
   vi: {
     _name: "Tiếng Việt",
+    count_of_jobs: "{a} trên {b} việc làm",
+    count_job: "{n} việc làm",
+    count_jobs: "{n} việc làm",
+    retry: "Thử lại",
+    load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
+    load_failed: "Không tải được việc làm",
+    loading: "Đang tải…",
+    last_checked: "Kiểm tra lần cuối {ago} trên {src}",
+    verified_live: "Đã xác minh còn tuyển trên {src} · kiểm tra {ago}",
+    saved_btn: "Đã lưu",
+    save_btn: "Lưu",
+    kind_full_time: "Toàn thời gian",
+    kind_new_grad: "Mới tốt nghiệp",
+    kind_internship: "Thực tập",
+    b_match: "Phù hợp {n}%",
+    ago_d: "{n} ngày trước",
+    ago_h: "{n} giờ trước",
+    ago_m: "{n} phút trước",
+    b_new: "Mới",
+    b_seen: "Thấy {ago}",
+    b_posted: "Đăng {ago}",
     feed: "Việc làm", saved: "Đã lưu", referrals: "Giới thiệu",
     feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
@@ -4330,16 +4773,16 @@ var I18N = {
     pricing_billed: "thanh toán {a}",
     pricing_save: "tiết kiệm {a}%",
     docs_link: "Tài liệu",
-    hero_eyebrow_suffix: "tin tuyển dụng mới được thu thập mỗi ngày",
+    hero_eyebrow_suffix: "tin tuyển dụng được kiểm tra trong 24 giờ qua",
     invite_head: "Bạn nhận được lời mời đến Employed.",
     invite_sub: "Tạo tài khoản và nguồn việc của bạn sẽ bắt đầu đầy lên.",
     invite_cta: "Tạo tài khoản",
-    hero_h1_prefix: "",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "để tìm việc làm",
-    hero_sub1: "Mọi tin tuyển dụng, ở bất cứ đâu trên internet.",
-    hero_sub2: "Mọi trang tuyển dụng của doanh nghiệp.",
-    hero_sub3: "Cùng với tất cả trên các trang tuyển dụng.",
+    hero_h1_prefix: "Việc làm mà bạn",
+    hero_h1_highlight: "thực sự đủ điều kiện",
+    hero_h1_suffix: "",
+    hero_sub1: "Trực tiếp từ trang tuyển dụng của chính nhà tuyển dụng.",
+    hero_sub2: "Hàng nghìn trang tuyển dụng của doanh nghiệp, được kiểm tra liên tục.",
+    hero_sub3: "Cùng với tin từ các trang tuyển dụng lớn.",
     cta_primary: "Bắt đầu ↗",
     cta_secondary: "Chúng tôi thực sự làm gì",
     hero_caption_prefix: "Đang lập chỉ mục",
@@ -4347,8 +4790,8 @@ var I18N = {
     hero_caption_suffix: "trang tuyển dụng của các công ty toàn cầu, theo thời gian thực",
     what_tag: "Câu hỏi hiển nhiên",
     what_ask: "Chúng tôi thực sự làm gì?",
-    what_h2_prefix: "Chúng tôi thu thập hơn",
-    what_h2_suffix: "mỗi ngày.",
+    what_h2_prefix: "Chúng tôi đã kiểm tra",
+    what_h2_suffix: "trong 24 giờ qua.",
     what_copy1: "Bạn nhận được ngay khi tin được đăng.",
     what_copy2: "Vì vậy trang duy nhất bạn cần theo dõi chính là trang này.",
     card1_title: "Mọi trang tuyển dụng",
@@ -4357,7 +4800,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala, và nhiều hơn nữa. Được loại trùng lặp vào một nơi gọn gàng.",
     card3_title: "Trực tiếp đến bạn",
     card3_desc: "Khớp với yêu cầu của bạn. Xuất hiện trước mắt bạn trong vài phút.",
-    count1_label: "Tin tuyển dụng thu thập trong 24 giờ qua",
+    count1_label: "Tin tuyển dụng được kiểm tra trong 24 giờ qua",
     count2_label: "Trang tuyển dụng công ty trong danh sách thu thập",
     count3_label: "Bài đăng lại, tin tuyển dụng ảo và nội dung AI kém chất lượng",
     boards_tag: "Câu hỏi hợp lý",
@@ -4397,8 +4840,8 @@ var I18N = {
     cta2_h2_prefix: "Chúng tôi sẽ tìm",
     cta2_h2_suffix: "đúng công việc dành riêng cho bạn.",
     cta2_copy: "Mọi tin đăng trên internet. Được lọc còn lại số ít thực sự phù hợp với bạn.",
-    footer_tagline: "Mọi tin tuyển dụng được đăng ở bất cứ đâu trên internet, trên một trang, chỉ vài phút sau khi đăng.",
-    footer_copyright_suffix: "Công cụ thu thập ATS toàn diện 24/7",
+    footer_tagline: "Việc làm lấy trực tiếp từ trang tuyển dụng của doanh nghiệp, được lọc chỉ còn những việc bạn thực sự có thể ứng tuyển.",
+    footer_copyright_suffix: "Việc làm lấy trực tiếp từ nguồn",
     footer_index_updated: "Chỉ mục được cập nhật liên tục",
     footer_col_platform: "Nền tảng",
     footer_col_company: "Công ty",
@@ -4412,6 +4855,27 @@ var I18N = {
   },
   tr: {
     _name: "Türkçe",
+    count_of_jobs: "{b} ilandan {a}",
+    count_job: "{n} ilan",
+    count_jobs: "{n} ilan",
+    retry: "Tekrar dene",
+    load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
+    load_failed: "İlanlar yüklenemedi",
+    loading: "Yükleniyor…",
+    last_checked: "Son kontrol {ago}, {src}",
+    verified_live: "{src} üzerinde yayında olduğu doğrulandı · {ago} kontrol edildi",
+    saved_btn: "Kaydedildi",
+    save_btn: "Kaydet",
+    kind_full_time: "Tam zamanlı",
+    kind_new_grad: "Yeni mezun",
+    kind_internship: "Staj",
+    b_match: "%{n} eşleşme",
+    ago_d: "{n} gün önce",
+    ago_h: "{n} sa önce",
+    ago_m: "{n} dk önce",
+    b_new: "Yeni",
+    b_seen: "{ago} görüldü",
+    b_posted: "{ago} yayınlandı",
     feed: "İlanlar", saved: "Kaydedilenler", referrals: "Referanslar",
     feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
@@ -4446,16 +4910,16 @@ var I18N = {
     pricing_billed: "faturalandırma {a}",
     pricing_save: "%{a} tasarruf",
     docs_link: "Dokümanlar",
-    hero_eyebrow_suffix: "her gün toplanan yeni ilan",
+    hero_eyebrow_suffix: "ilan son 24 saatte kontrol edildi",
     invite_head: "Employed için bir davet aldın.",
     invite_sub: "Bir hesap oluştur, akışın dolmaya başlasın.",
     invite_cta: "Hesabımı oluştur",
     hero_h1_prefix: "",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: ", iş bulmak için",
-    hero_sub1: "İnternette yayınlanan her tek iş ilanı.",
-    hero_sub2: "Her şirketin kariyer sayfası.",
-    hero_sub3: "Ayrıca iş ilanı sitelerindeki her şey de.",
+    hero_h1_highlight: "Gerçekten başvurabileceğiniz",
+    hero_h1_suffix: "işler.",
+    hero_sub1: "Doğrudan işverenin kendi kariyer sayfasından.",
+    hero_sub2: "Binlerce şirket kariyer sayfası, 7/24 kontrol ediliyor.",
+    hero_sub3: "Ayrıca büyük iş ilanı sitelerindeki ilanlar.",
     cta_primary: "Başla ↗",
     cta_secondary: "Gerçekte ne yapıyoruz",
     hero_caption_prefix: "Dizinleniyor:",
@@ -4463,8 +4927,8 @@ var I18N = {
     hero_caption_suffix: "küresel şirket kariyer sayfasında, gerçek zamanlı",
     what_tag: "Bariz soru",
     what_ask: "Aslında ne yapıyoruz?",
-    what_h2_prefix: "Her gün",
-    what_h2_suffix: " topluyoruz.",
+    what_h2_prefix: "Son 24 saatte",
+    what_h2_suffix: "kontrol ettik.",
     what_copy1: "Yayınlandığı saniye elinize ulaşır.",
     what_copy2: "Yani takip etmeniz gereken tek sayfa bu.",
     card1_title: "Her kariyer sayfası",
@@ -4473,7 +4937,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala ve daha fazlası. Tekileştirilip tek, temiz bir yerde.",
     card3_title: "Doğrudan size",
     card3_desc: "Gereksinimlerinize göre eşleşmiş. Dakikalar içinde karşınızda.",
-    count1_label: "Son 24 saatte toplanan ilan",
+    count1_label: "Son 24 saatte kontrol edilen ilan",
     count2_label: "Tarama listesindeki şirket kariyer sayfası",
     count3_label: "Yeniden paylaşım, hayalet ilan ve yapay zeka çöpü",
     boards_tag: "Haklı bir soru",
@@ -4513,8 +4977,8 @@ var I18N = {
     cta2_h2_prefix: "Sizin için yaratılmış",
     cta2_h2_suffix: "tam olarak işi bulacağız.",
     cta2_copy: "İnternetteki her ilan. Gerçekten size uyan birkaç taneye kadar filtrelendi.",
-    footer_tagline: "İnternette herhangi bir yerde yayınlanan her iş ilanı, yayınlandıktan dakikalar sonra tek bir sayfada.",
-    footer_copyright_suffix: "7/24 Evrensel ATS Toplama Motoru",
+    footer_tagline: "Doğrudan şirket kariyer sayfalarından gelen ilanlar, yalnızca gerçekten başvurabileceklerinize göre filtrelenmiş.",
+    footer_copyright_suffix: "İlanlar doğrudan kaynağından",
     footer_index_updated: "Dizin sürekli güncelleniyor",
     footer_col_platform: "Platform",
     footer_col_company: "Şirket",
@@ -4528,6 +4992,27 @@ var I18N = {
   },
   pl: {
     _name: "Polski",
+    count_of_jobs: "{a} z {b} ofert",
+    count_job: "{n} oferta",
+    count_jobs: "Ofert: {n}",
+    retry: "Spróbuj ponownie",
+    load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
+    load_failed: "Nie udało się wczytać ofert",
+    loading: "Ładowanie…",
+    last_checked: "Ostatnio sprawdzono {ago} na {src}",
+    verified_live: "Potwierdzono na {src} · sprawdzono {ago}",
+    saved_btn: "Zapisano",
+    save_btn: "Zapisz",
+    kind_full_time: "Pełny etat",
+    kind_new_grad: "Absolwenci",
+    kind_internship: "Staż",
+    b_match: "Dopasowanie {n}%",
+    ago_d: "{n} dni temu",
+    ago_h: "{n} godz. temu",
+    ago_m: "{n} min temu",
+    b_new: "Nowe",
+    b_seen: "Zauważono {ago}",
+    b_posted: "Opublikowano {ago}",
     feed: "Oferty", saved: "Zapisane", referrals: "Polecenia",
     feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
@@ -4562,16 +5047,16 @@ var I18N = {
     pricing_billed: "rozliczane {a}",
     pricing_save: "oszczędź {a}%",
     docs_link: "Dokumentacja",
-    hero_eyebrow_suffix: "nowych ofert zbieranych każdego dnia",
+    hero_eyebrow_suffix: "ofert sprawdzonych w ciągu ostatnich 24 godzin",
     invite_head: "Masz zaproszenie do Employed.",
     invite_sub: "Załóż konto, a Twój kanał zacznie się zapełniać.",
     invite_cta: "Załóż konto",
-    hero_h1_prefix: "Ten",
-    hero_h1_highlight: "Google",
-    hero_h1_suffix: "w wyszukiwaniu pracy",
-    hero_sub1: "Każde ogłoszenie o pracę, gdziekolwiek w internecie.",
-    hero_sub2: "Każda strona kariery firmy.",
-    hero_sub3: "Plus wszystko z portali z ofertami pracy.",
+    hero_h1_prefix: "Oferty, do których",
+    hero_h1_highlight: "naprawdę się kwalifikujesz",
+    hero_h1_suffix: "",
+    hero_sub1: "Prosto ze strony kariery samego pracodawcy.",
+    hero_sub2: "Tysiące stron kariery firm, sprawdzanych przez całą dobę.",
+    hero_sub3: "Plus oferty z największych portali pracy.",
     cta_primary: "Zacznij ↗",
     cta_secondary: "Co naprawdę robimy",
     hero_caption_prefix: "Indeksujemy",
@@ -4579,8 +5064,8 @@ var I18N = {
     hero_caption_suffix: "globalnych stron karier firmowych w czasie rzeczywistym",
     what_tag: "Oczywiste pytanie",
     what_ask: "Co tak naprawdę robimy?",
-    what_h2_prefix: "Zbieramy ponad",
-    what_h2_suffix: " pracy dziennie.",
+    what_h2_prefix: "Sprawdziliśmy",
+    what_h2_suffix: "w ciągu ostatnich 24 godzin.",
     what_copy1: "Otrzymujesz je w sekundę po publikacji.",
     what_copy2: "Więc jedyna strona, którą musisz śledzić, to właśnie ta.",
     card1_title: "Każda strona kariery",
@@ -4589,7 +5074,7 @@ var I18N = {
     card2_desc: "Naukri, Indeed, Internshala i więcej. Zdeduplikowane w jednym czystym miejscu.",
     card3_title: "Prosto do ciebie",
     card3_desc: "Dopasowane do twoich wymagań. Przed tobą w ciągu kilku minut.",
-    count1_label: "Ofert zebranych w ciągu ostatnich 24 godzin",
+    count1_label: "Ofert sprawdzonych w ciągu ostatnich 24 godzin",
     count2_label: "Stron karier firmowych na liście przeszukiwania",
     count3_label: "Powtórki, fałszywe oferty i śmieci generowane przez AI",
     boards_tag: "Uzasadnione pytanie",
@@ -4629,8 +5114,8 @@ var I18N = {
     cta2_h2_prefix: "Znajdziemy",
     cta2_h2_suffix: "dokładnie tę pracę stworzoną dla ciebie.",
     cta2_copy: "Każde ogłoszenie w internecie. Przefiltrowane do tych nielicznych, które naprawdę do ciebie pasują.",
-    footer_tagline: "Każda oferta pracy opublikowana gdziekolwiek w internecie, na jednej stronie, kilka minut po publikacji.",
-    footer_copyright_suffix: "Uniwersalny silnik pobierania ATS 24/7",
+    footer_tagline: "Oferty prosto ze stron kariery firm, przefiltrowane do tych, na które naprawdę możesz aplikować.",
+    footer_copyright_suffix: "Oferty prosto ze źródła",
     footer_index_updated: "Indeks aktualizowany na bieżąco",
     footer_col_platform: "Platforma",
     footer_col_company: "Firma",
@@ -5023,17 +5508,39 @@ function renderLandingPricing(d){
   }).join("");
   if (note) note.textContent = d.note || "";
   sec.hidden = false;
+  // The two "Pricing" links point at this section; until it exists they led nowhere.
+  document.querySelectorAll("[data-needs-pricing]").forEach(function(a){ a.style.display = ""; });
+  try { fitLandingNav(); } catch (e) {}
 }
 var LANDING_INTERVAL = "monthly";
 
-function ago(m){ if(m < 60) return m + "m ago"; var h = Math.round(m/60); return h < 24 ? h + "h ago" : Math.round(h/24) + "d ago"; }
+// Translated: these read on every card, and stayed English after a language switch.
+function ago(m){
+  if (m < 60) return fmt(t("ago_m"), { n: m });
+  var h = Math.round(m / 60);
+  return h < 24 ? fmt(t("ago_h"), { n: h }) : fmt(t("ago_d"), { n: Math.round(h / 24) });
+}
 // The age badge, said in the words the number actually supports. `mins` is time since
 // the employer posted when we have that date, and time since we first saw the row when
 // we don't — those are different claims and the badge must not blur them. It used to be
 // the scrape time in every case, which is why two rows of one role showed different
 // ages and why "fresh" could read zero on a full feed.
+// (.b already upper-cases in CSS, so the dictionary holds sentence case.)
 function agoLabel(j){
-  return (j.posted_known ? "POSTED " : "SEEN ") + ago(j.mins).toUpperCase();
+  return fmt(t(j.posted_known ? "b_posted" : "b_seen"), { ago: ago(j.mins) });
+}
+// "Verified live" is a claim about a recent check, so it is only made when the row was
+// actually re-confirmed within LIVE_CHECK_MINS. Every card used to say it, including rows
+// last seen weeks ago. Older than that, the line says when we last looked, neutrally.
+var LIVE_CHECK_MINS = 48 * 60;
+function verifiedLine(j){
+  var checked = j.checked_mins != null ? j.checked_mins : j.mins;
+  if (checked <= LIVE_CHECK_MINS) {
+    return '<div class="verified"><span class="tick" aria-hidden="true">✓</span>' +
+      esc(fmt(t("verified_live"), { src: j.src, ago: ago(checked) })) + '</div>';
+  }
+  return '<div class="verified stale">' +
+    esc(fmt(t("last_checked"), { src: j.src, ago: ago(checked) })) + '</div>';
 }
 // Absolute date, for the tooltip — "12 Aug" answers "is this stale?" faster than "22d".
 function postedOn(j){
@@ -5047,7 +5554,28 @@ function postedOn(j){
 var FRESH_MINS = 1440;
 function isFresh(j){ return j.mins <= FRESH_MINS; }
 function money(k){ return k >= 100 ? "₹" + (k*12/100).toFixed(1).replace(/\.0$/, "") + " LPA" : "₹" + k + "k / mo"; }
-function toast(m){ var t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
+function toast(m){ var t = $("toast"); t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
+// A write the server refused because nobody verified is signed in (HTTP 401,
+// code "auth_required"). Said plainly, with the one action that fixes it, and held long
+// enough to press — never followed by a success message for the write that failed.
+function sessionExpired(){
+  var el = $("toast");
+  el.innerHTML = esc("Your session expired — sign in again.") +
+    '<button type="button" id="toastSignIn">Sign in</button>';
+  el.classList.add("on", "act");
+  $("toastSignIn").onclick = function(){
+    el.classList.remove("on", "act");
+    window.openClerkAuth("sign-in");
+  };
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove("on", "act"); }, 9000);
+}
+// True (and tells the user) when a write came back 401. Every write site checks this
+// before it reports success.
+function authRefused(r){
+  if (r && r.status === 401) { sessionExpired(); return true; }
+  return false;
+}
 
 var FMT = {
   pay: function(k){ return k >= PAYMAX ? "No limit" : (k === 0 ? "₹0" : money(k)); },
@@ -5558,14 +6086,35 @@ function visaWhy(j){
   var why = VISA_BASIS[j.visa_basis] || "Estimated from where this role is and what it is.";
   return "Likely, not stated: " + why + " (" + Math.round((j.visa_odds || 0) * 100) + "% likely)";
 }
+// Ink or white, whichever contrasts more with a tile colour. White on #FF9900 was 2.1:1
+// and white on the turquoise avatar 1.57:1 — initials nobody could read. WCAG relative
+// luminance; anything that is not a #rgb/#rrggbb string keeps white.
+function textOn(bg){
+  var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(bg || "").trim());
+  if (!m) return "#fff";
+  var h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+  var lum = [0, 2, 4].map(function(i){
+    var c = parseInt(h.substr(i, 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  var L = 0.2126 * lum[0] + 0.7152 * lum[1] + 0.0722 * lum[2];
+  var inkL = 0.0056;   // #14110F
+  return (L + 0.05) / (inkL + 0.05) > 1.05 / (L + 0.05) ? "#14110F" : "#fff";
+}
 function logoTile(j, size){
-  var st = 'background:' + j.brand + (size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + (size/2.4) + 'px' : '');
+  var st = 'background:' + j.brand + ';color:' + textOn(j.brand) +
+    (size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + (size/2.4) + 'px' : '');
   return '<span class="co-tile" style="' + st + '" aria-hidden="true">' + esc(j.co.charAt(0)) + '</span>';
 }
 function saveBtn(j){
   var on = !!state.saved[j.id];
   return '<button class="savebtn" data-save="' + j.id + '" aria-pressed="' + on + '" aria-label="Save this job">' +
-    '<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:' + (on ? 'currentColor' : 'none') + ';stroke-width:2.4"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>' + (on ? "Saved" : "Save") + '</button>';
+    '<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:' + (on ? 'currentColor' : 'none') + ';stroke-width:2.4"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>' + esc(t(on ? "saved_btn" : "save_btn")) + '</button>';
+}
+// The coarse kind ("Full time"), in the reader's language.
+function kindLabel(k){
+  var key = { "Internship": "kind_internship", "New grad": "kind_new_grad", "Full time": "kind_full_time" }[k];
+  return key ? t(key) : (k || "");
 }
 // Company · city · mode, joined so a missing field disappears cleanly instead of
 // leaving a stray " · " where it used to be. Both `city` and `mode` are None from the
@@ -5573,8 +6122,14 @@ function saveBtn(j){
 // that unconditionally is exactly how "Location not specified" and "Unspecified" ended
 // up rendered as though they were facts about the role. Whitespace is the honest
 // answer; a company name with nothing after it is a complete, true sentence on its own.
+// De-duplicated case-insensitively: a remote role whose location field also says
+// "Remote" rendered "Remote · Remote".
 function coLine(j){
-  return [j.co, j.city, j.mode].filter(Boolean).map(esc).join(" · ");
+  var seen = {};
+  return [j.co, j.city, j.mode].filter(Boolean).filter(function(p){
+    var k = String(p).trim().toLowerCase();
+    return seen[k] ? false : (seen[k] = true);
+  }).map(esc).join(" · ");
 }
 function card(j){
   var fresh = isFresh(j);
@@ -5583,10 +6138,10 @@ function card(j){
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
     '<div class="badges">' +
-      (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
-             : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
-      '<span class="b match">' + j.match + '% MATCH</span>' +
-      '<span class="b plain">' + esc(j.kind).toUpperCase() + '</span>' +
+      (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
+             : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
+      '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
+      '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
       // Only shown when the employer actually said yes. `visa` is tri-state and the vast
       // majority of postings never mention sponsorship, so absence is not a "no" and must
       // not be rendered as one.
@@ -5611,18 +6166,31 @@ function card(j){
       // evening the application costs. Set only from the employer's own wording.
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
                           esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') + '</div>' +
-    '<div class="verified-row"><div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + '</div>' +
-      '<button class="btn primary" data-apply="' + j.id + '">Apply<span class="out">↗</span></button></div>' +
+    '<div class="verified-row">' + verifiedLine(j) +
+      '<button class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already
       // updates when the card is clicked, so this button did nothing the card did not.
-      '<button class="btn grow card-details" data-detail="' + j.id + '">Details</button>' +
+      '<button class="btn grow card-details" data-detail="' + j.id + '">' + esc(t("details")) + '</button>' +
     '</div></article>';
 }
 function renderList(){
   var box = $("list");
   if (state.loading) {
+    // "Loading…", not "0 jobs": a count of zero while the request is in flight reads as
+    // "nothing matches you", which is the one thing it does not mean.
+    $("count").textContent = t("loading");
     box.innerHTML = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
+    return;
+  }
+  // A failed load with nothing to fall back on. Never rendered as an empty result — a
+  // 500 used to read "0 jobs · Nothing matches that yet".
+  if (state.loadError && !RAW_JOBS.length) {
+    $("count").textContent = "";
+    box.innerHTML = '<div class="empty feed-error" role="alert"><div class="big">' + esc(t("load_failed")) +
+      '</div><p style="margin-bottom:14px"><span class="s">' + esc(state.loadError) + '</span></p>' +
+      '<button class="btn primary" id="feedRetry">' + esc(t("retry")) + '</button></div>';
+    $("feedRetry").onclick = function(){ fetchBackendJobs(); };
     return;
   }
   var list = visible();
@@ -5634,8 +6202,8 @@ function renderList(){
   var total = state.totalCount || list.length;
   var shownDiffers = list.length < total;
   $("count").textContent = shownDiffers
-    ? list.length.toLocaleString() + " of " + total.toLocaleString() + (total === 1 ? " job" : " jobs")
-    : total.toLocaleString() + (total === 1 ? " job" : " jobs");
+    ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
+    : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
   $("count").title = state.windowSaturated
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
@@ -5690,7 +6258,14 @@ function renderList(){
           {a: state.shown.toLocaleString(), b: list.length.toLocaleString()})) + '</span>' +
     '</div>';
   }
+  // The last refresh failed but earlier results are still good: keep them, and say so.
+  if (state.loadError) {
+    html = '<div class="notice-bar warn" role="alert" style="margin-bottom:16px">' +
+      '<span>' + esc(t("load_failed")) + ' — ' + esc(state.loadError) + '</span>' +
+      '<button class="btn sm" id="feedRetry">' + esc(t("retry")) + '</button></div>' + html;
+  }
   box.innerHTML = html;
+  if ($("feedRetry")) $("feedRetry").onclick = function(){ fetchBackendJobs(); };
   wireFeedPaging(list.length);
   renderLive();
 }
@@ -5763,6 +6338,7 @@ function paintAvatar(){
     tile.textContent = "";
   } else {
     tile.style.background = "var(--turq)";
+    tile.style.color = textOn("#1DE9B6");   // --turq; white on it was 1.57:1
     tile.textContent = name.charAt(0).toUpperCase();
   }
   var btn = $("profileBtn");
@@ -5812,10 +6388,50 @@ function startCheckout(tier, interval){
       email: state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "",
       name: state.user ? (state.user.fullName || "") : ""
     })
-  }).then(function(r){ return r.json(); }).then(function(d){
-    if (d && d.checkout_url) window.location.href = d.checkout_url;
-    else toast((d && d.error) || "Could not start checkout.");
+  }).then(function(r){
+    if (authRefused(r)) return null;
+    return r.json().catch(function(){ return {}; }).then(function(d){ d.__status = r.status; return d; });
+  }).then(function(d){
+    if (!d) return;
+    if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+    // The server refuses a second subscription (409 already_subscribed). A Pro user
+    // moving to Ultimate changes plan in the billing portal rather than paying twice.
+    if (d.code === "already_subscribed") {
+      var note = $("pricingNote");
+      if (note) {
+        note.innerHTML = esc(d.error || "You already have an active subscription.") +
+          ' <button class="btn sm" data-billing-portal="1" style="margin-top:8px">Manage billing</button>';
+      }
+      toast(d.error || "You already have an active subscription — change it from Manage billing.");
+      return;
+    }
+    toast(serverError(d, "Could not start checkout."));
   }).catch(function(){ toast("Could not start checkout."); });
+}
+
+// A server error, said the way the server said it, plus the reference support can look
+// up. 5xx bodies carry a generic `error` and a `ref` code rather than exception text.
+function serverError(d, fallback){
+  var msg = (d && d.error) || fallback;
+  return d && d.ref ? msg + " (ref " + d.ref + ")" : msg;
+}
+
+// Dodo's customer portal: change plan, update the card, cancel. The /refund page promises
+// this exists; paid users reach it from the Plan card on Profile.
+function openBillingPortal(btn){
+  if (btn) btn.disabled = true;
+  authFetch("/api/billing/portal", { method: "POST" })
+    .then(function(r){
+      if (authRefused(r)) return null;
+      return r.json().catch(function(){ return {}; });
+    })
+    .then(function(d){
+      if (!d) return;
+      if (d.url) { window.location.href = d.url; return; }
+      toast(serverError(d, "Could not open the billing portal."));
+    })
+    .catch(function(){ toast("Could not reach the billing portal. Try again in a moment."); })
+    .then(function(){ if (btn) btn.disabled = false; });
 }
 
 function renderLive(){
@@ -5977,14 +6593,17 @@ function detailFacts(j){
                       [payKind, pay].filter(Boolean).join(" · "), false));
 
   if (j.category_name) rows.push(factRow("Category", j.category_name, false));
-  if (j.seniority)     rows.push(factRow("Level stated", j.seniority, false));
+  if (j.seniority)     rows.push(factRow("Level stated", vocabLabel(TAX.seniority, j.seniority), false));
   if (j.leadership === "ic")           rows.push(factRow("Track", "Individual contributor", false));
   else if (j.leadership === "manager") rows.push(factRow("Track", "People management", false));
   if (j.yoe_min > 0)   rows.push(factRow("Experience wanted", j.yoe_min + "+ years", was("yoe_min")));
   if (j.education && j.education !== "unspecified")
     rows.push(factRow("Education", EDU_LABEL[j.education] || j.education, was("education_req")));
-  if (j.employment && j.employment !== "full-time")
-    rows.push(factRow("Employment type", j.employment, false));
+  // The server sends "full-time" as its default but the stored values use underscores
+  // ("full_time"), so comparing against the hyphenated form printed "Employment type:
+  // full_time" on every full-time role. Normalised once, labelled from the taxonomy.
+  if (j.employment && normEmp(j.employment) !== "full_time")
+    rows.push(factRow("Employment type", vocabLabel(TAX.employment_types, normEmp(j.employment)), false));
   if (j.clearance && j.clearance !== "none")
     rows.push(factRow("Clearance", j.clearance, false));
   if (j.grad_year)     rows.push(factRow("Graduation year", j.grad_year, false));
@@ -6042,13 +6661,17 @@ function renderDetail(){
     // Sticky, so it stays reachable part-way down a long posting.
     '<div class="detail-close"><button class="btn sm" data-close-detail="1" ' + 'aria-label="Close details">Close \u2715</button></div>' +
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
-      '<div><div class="role" style="font-size:21px">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div></div>' +
+      // tabindex=-1 so openJob() can move focus here: the pane is the thing that just
+      // appeared, and leaving focus on <body> made a keyboard user start over.
+      '<div><h2 class="role" id="detailTitle" tabindex="-1" style="font-size:21px">' + esc(j.role) + '</h2><div class="co">' + coLine(j) + '</div></div></div>' +
     '<div class="badges">' +
-      (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">NEW · ' + agoLabel(j) + '</span>'
-                     : '<span class="b" title="' + esc(postedOn(j)) + '">' + agoLabel(j) + '</span>') +
-      '<span class="b match">' + j.match + '% MATCH</span></div>' +
-    '<div class="facts"><span class="fact">' + esc(j.field) + '</span><span class="fact">' + esc(j.kind) + '</span></div>' +
-    '<div class="verified"><span class="tick" aria-hidden="true">✓</span>verified live on ' + esc(j.src) + ' · checked ' + ago(j.checked_mins != null ? j.checked_mins : j.mins) + '</div>' +
+      (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
+                     : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
+      '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span></div>' +
+    '<div class="facts"><span class="fact">' + esc(j.field) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+    // Same rule as the card: "verified live" only for a check in the last 48h, read off
+    // checked_mins (our clock), never mins (the employer's).
+    verifiedLine(j) +
     // WAS: a "What the role is" paragraph reading "<Co> is actively recruiting for
     // <Role> in <City>. This listing was scraped straight from <src>. <postedOn>. We
     // checked it <ago>..." — all five facts are already printed in the four lines
@@ -6064,7 +6687,7 @@ function renderDetail(){
     // unkeepable. Loaded on demand: it is a per-job lookup, not something to fetch for
     // every card in the list.
     '<div class="sec-h" style="font-size:18px;margin-top:22px">Get referred</div>' +
-    '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a cold-DM opener.</span></p>' +
+    '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a first message you can send them.</span></p>' +
     '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts</button></div>' +
     '</div>';
 }
@@ -6122,7 +6745,9 @@ function renderRefer(){
   $("refJoined").textContent = state.joined;
   $("linkArea").innerHTML = state.refLink
     ? '<div class="rlink">' + esc(state.refLink) + '</div><button class="btn primary" id="copyLink" style="margin-top:12px">Copy link</button>'
-    : '<button class="btn primary" id="genLink">Generate my referral link</button>';
+    : state.user
+      ? '<button class="btn primary" id="genLink">Generate my referral link</button>'
+      : '<button class="btn primary" onclick="openClerkAuth(&#39;sign-in&#39;)">Sign in to get your link</button>';
 }
 function renderFeedback(){
   $("fbKind").innerHTML = ["Feature request", "Feedback", "Bug"].map(function(k){
@@ -6172,12 +6797,15 @@ function renderTelegramPanel(){
   var connected = !!tg.chat_id;
   var editing = !!state.tgEditing || !connected;
 
-  var html = '<span class="k">Manage alerts</span>';
+  // "Coming soon" because nothing sends match alerts on a schedule yet — only the test
+  // message is delivered today. The panel still saves the chat ID so alerts can start
+  // without asking again; it must not read as a working feature until they do.
+  var html = '<span class="k">Telegram alerts · coming soon</span>';
   if (connected && !editing) {
     html += '<p class="sub" style="margin:6px 0 10px">' +
       '<span class="s">Connected to Telegram chat <b>' + esc(tg.chat_id) + '</b>.</span> ' +
       '<span class="s">' + (tg.enabled
-        ? "New matches reach you the moment they're indexed."
+        ? "Alerts are switched on. Automatic alerts for new matches are coming soon — until then, only test messages are sent."
         : "Alerts are currently switched off.") + '</span></p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
         '<button class="btn' + (tg.enabled ? '' : ' primary') + '" id="tgToggle" aria-pressed="' + tg.enabled + '">' +
@@ -6214,8 +6842,11 @@ function telegramAction(payload, opts){
   return authFetch("/api/user/telegram", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(Object.assign({ clerk_id: (state.user ? state.user.id : "dev_admin") }, payload))
-  }).then(function(r){ return r.json(); }).then(function(d){
-    if (d.error) { if (st) st.textContent = d.error; return d; }
+  }).then(function(r){
+    if (authRefused(r)) return { error: "Not saved — sign in again first." };
+    return r.json().catch(function(){ return { error: "Could not save that." }; });
+  }).then(function(d){
+    if (d.error) { if (st) st.textContent = serverError(d); return d; }
     state.profile.telegram = { chat_id: d.chat_id || "", enabled: !!d.enabled };
     state.tgEditing = false;
     renderTelegramPanel();
@@ -6229,7 +6860,7 @@ function saveTelegram(sendTest){
   if (!chat) { var st = $("tgStatus"); if (st) st.textContent = "Enter your Telegram chat ID first."; return; }
   telegramAction({ chat_id: chat, enabled: true, send_test: !!sendTest }, {
     pending: sendTest ? "Connecting and sending a test…" : "Connecting…",
-    done: function(d){ return deliveryMessage(d, "Connected. Alerts will go to this chat."); }
+    done: function(d){ return deliveryMessage(d, "Connected. Alerts will go to this chat once they launch."); }
   });
 }
 function testTelegram(){
@@ -6267,6 +6898,15 @@ function deliveryMessage(d, defaultMsg){
 function monthName(m){ return (m >= 1 && m <= 12) ? MONTHS[m - 1] : ""; }
 function catNames(paths){
   return (paths || []).map(function(c){ return CAT_LABEL[c] || c; });
+}
+// A stored vocabulary key ("full_time", "junior", "part-time") as the label the taxonomy
+// gives it, falling back to the key made readable rather than printed raw.
+function vocabLabel(pairs, key){
+  var k = String(key || "").replace(/-/g, "_").toLowerCase();
+  var hit = (pairs || []).filter(function(p){ return String(p[0]).toLowerCase() === k; })[0];
+  if (hit) return hit[1];
+  var words = k.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 function titleCase(s){
   return String(s || "").replace(/\b\w/g, function(m){ return m.toUpperCase(); });
@@ -6324,7 +6964,7 @@ function renderAccountPanel(){
 
   var mgr = $("btnManageAccount"), out = $("btnSignOut"), others = $("btnSignOutOthers");
   if (mgr) mgr.onclick = function(){ Clerk.openUserProfile(); };
-  if (out) out.onclick = function(){ Clerk.signOut(function(){ window.location.href = "/"; }); };
+  if (out) out.onclick = function(){ (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; })); };
 
   if (others) {
     others.onclick = function(){
@@ -6753,8 +7393,11 @@ function renderProfile(){
     // slider — and the prompt() dialogs this replaces posted a *partial* payload that
     // silently wiped categories, work auth, locations and graduation on every save.
     var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
+    // The Edit button belongs INSIDE the card, beside its value. An extra "</div>" here
+    // closed the card before the button, so every Edit rendered as a card of its own under
+    // the value — which is what made this page ~3,300px tall on a 390px phone.
     return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
-           pfValue(r[1], r[2]) + '</div></div>' +
+           pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
   }).join("");
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
@@ -6767,6 +7410,21 @@ function renderProfile(){
   // ₹399 for Pro both read "Active", and the difference between them is the whole
   // question they open this card to answer.
   $("planLabel").textContent = state.paid ? tierName(state.planTier) : "Free preview";
+  // The portal is the only place a paid plan can be changed or cancelled.
+  var billingBtn = $("pfBilling");
+  if (billingBtn) billingBtn.style.display = (state.planTier === "pro" || state.planTier === "ultimate") ? "" : "none";
+  // A Pro user was being pitched Pro's own benefits ("unlock every listing"). What is
+  // left to sell them is what Ultimate adds; an Ultimate user sees no band at all.
+  var bandTitle = $("pfBandTitle"), bandCopy = $("pfBandCopy");
+  if (bandTitle && bandCopy) {
+    if (state.paid && state.planTier === "pro") {
+      bandTitle.textContent = "Ultimate adds referral contacts";
+      bandCopy.textContent = "For each role, people at the company who can refer you, with a first message you can send them.";
+    } else {
+      bandTitle.textContent = "See every role that matches you";
+      bandCopy.innerHTML = '<span class="s" id="pfBandFree"></span> <span class="s">Pro and Ultimate show every role that matches you.</span>';
+    }
+  }
   var freeLine = $("pfBandFree");
   if (freeLine) {
     freeLine.textContent = "Free preview shows the first " + (state.freeRows || 15) + " matches.";
@@ -7216,7 +7874,7 @@ function renderOnboard(){
               : left <= 2 ? left + " to go"
               : "Step " + (i + 1);
     return '<div class="step">' + label + '</div>' +
-      '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div><h2>' + q + '</h2>' +
+      '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div><h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '');
   }
   var body = "";
@@ -7246,8 +7904,8 @@ function renderOnboard(){
     var ri = state.profile._resumeImport;
     body = head("Have a resume handy?",
         "We can pre-fill some of what follows — skills, field, education, experience — " +
-        "by reading it. Pattern matching only, never AI, and you can still change " +
-        "anything it gets wrong. Totally optional.") +
+        "by reading it. We read it with simple rules on our own servers — no AI model sees " +
+        "your résumé — and you can still change anything it gets wrong. Totally optional.") +
       '<div class="block" style="text-align:center">' +
       (ri ?
         '<div class="hint" style="margin-bottom:12px">' +
@@ -7268,12 +7926,18 @@ function renderOnboard(){
       '</div>';
   }
   if (k === "stage") {
+    // Fresh graduates are the largest group this product serves, and they fit neither
+    // "in college" nor "working". The third card is stage=professional with 0-1 years
+    // already filled in — steps() only asks the build-or-lead question from 3 years, so
+    // it is skipped naturally, and the experience step opens on the right answer.
+    var fresh = p.stage === "professional" && p.exp && Number(p.exp[1]) <= 1;
     var stageOpts = sortByPopularity([
       ["in_college", '<button class="path" data-stage="in_college" aria-pressed="' + (p.stage === "in_college") + '"><div class="t">I am in college</div><div class="d">Internships, new-grad programmes and university hiring. We will ask when you graduate, not how many years you have worked.</div></button>'],
-      ["professional", '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional") + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>']
+      ["graduated", '<button class="path" data-stage="professional" data-fresh="1" aria-pressed="' + fresh + '"><div class="t">Graduated — looking for my first job</div><div class="d">New-grad, trainee and entry-level roles. No work experience needed to answer anything that follows.</div></button>'],
+      ["professional", '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional" && !fresh) + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>']
     ], "stage", function(o){ return o[0]; });
-    body = head("Where are you right now?", "We index every company career page. This decides which questions are worth asking you — and which roles can even be yours.") +
-      '<div class="pathpick">' + stageOpts.map(function(o){ return o[1]; }).join("") + '</div>';
+    body = head("Where are you right now?", "This decides which questions are worth asking you — and which roles can even be yours.") +
+      '<div class="pathpick three">' + stageOpts.map(function(o){ return o[1]; }).join("") + '</div>';
   }
   if (k === "education") {
     var eduList = (TAX.education && TAX.education.length) ? TAX.education
@@ -7492,7 +8156,9 @@ function renderOnboard(){
         : '<div class="casc-empty">Loading the skills list…</div>');
   }
   if (k === "referral") {
-    body = head("Were you referred by a friend?", "Enter their referral code below to get a 500 Coin bonus when you complete your profile.") +
+    // The server credits the REFERRER, not the person typing the code — the old copy
+    // promised this person a bonus nothing would ever pay.
+    body = head("Were you referred by a friend?", "Enter their referral code below. Your friend gets 500 coins when you finish setting up.") +
       '<div class="block"><input type="text" id="obReferral" class="field" placeholder="e.g. ref_1a2b3c4d" style="text-align:center; font-family: monospace; font-size:1.2rem; max-width: 300px; margin: 0 auto; display: block;"></div>';
   }
 
@@ -7500,7 +8166,9 @@ function renderOnboard(){
   // to and nothing to skip, and the button must say what it does.
   var editing = !!state.ob.editOnly;
   var backLabel = editing ? "Cancel" : "Back";
-  var skipLabel = editing ? "" : "Do this later";
+  // "Skip this question", not "Do this later": beside "Show me jobs now" the old label
+  // read as "quit setup", when all it does is move on one screen.
+  var skipLabel = editing ? "" : "Skip this question";
   var nextLabel = editing ? "Save" : k === "resume" ? "Skip — I'll answer the questions"
                 : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next");
   var showBack = editing || i > 0;
@@ -7521,7 +8189,7 @@ function renderOnboard(){
       (showBack ? '<button class="btn' + idSuffix + '" id="ob' + backLabel + (idSuffix ? "Top" : "") + '" data-obact="back">' + backLabel + '</button>' : '') +
       '<button class="btn primary' + idSuffix + '" id="obNext' + (idSuffix ? "Top" : "") + '" data-obact="next">' + nextLabel + '</button>' +
       (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') +
-      (showJobsNow ? '<button class="skip" id="obJobsNow' + (idSuffix ? "Top" : "") + '" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
+      (showJobsNow ? '<button class="btn jobsnow' + idSuffix + '" id="obJobsNow' + (idSuffix ? "Top" : "") + '" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
   }
   body += footRow("foot", "");
 
@@ -7569,6 +8237,15 @@ function renderOnboard(){
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
+  // A NEW step moves focus to its question, so a screen reader announces it and Tab
+  // starts from the top of the step. A re-render within the same step (picking an
+  // option) keeps the focus restoreKbdFocus() just put back.
+  var stepSig = k + ":" + i;
+  if ($("obWrap").classList.contains("on") && state.ob._focusedStep !== stepSig) {
+    state.ob._focusedStep = stepSig;
+    var obH = $("obTitle");
+    if (obH) obH.focus({ preventScroll: true });
+  }
 }
 
 // Resume import — a plain onclick/onchange pair rather than the delegated data-act
@@ -7603,13 +8280,24 @@ function wireResumeUpload(){
 function submitResumeImport(payload, displayName){
   var statusEl = $("obResumeStatus");
   if (statusEl) statusEl.textContent = "Reading…";
-  fetch("/api/onboarding/import-resume", {
+  // authFetch, not fetch: parsing is signed-in only on the server (it is the most
+  // expensive thing a request can ask for). A plain fetch carried no identity and
+  // would now be refused.
+  authFetch("/api/onboarding/import-resume", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
-  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, body: j }; }); })
+  }).then(function(r){
+      return r.json().catch(function(){ return {}; })
+        .then(function(j){ return { ok: r.ok, status: r.status, body: j }; });
+    })
     .then(function(res){
+      if (res.status === 401) {
+        sessionExpired();
+        if (statusEl) statusEl.textContent = "Sign in again to import a file — or skip this and answer the questions.";
+        return;
+      }
       if (!res.ok) {
-        if (statusEl) statusEl.textContent = res.body.error || "Could not read that file.";
+        if (statusEl) statusEl.textContent = serverError(res.body, "Could not read that file.");
         return;
       }
       var fields = res.body.fields || {};
@@ -8040,7 +8728,17 @@ function finishOnboard(){
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
-  }).then(function(r){ return r.json(); }).then(function(){
+  }).then(function(r){
+    // Not saved. Never followed by "Profile saved" — the wizard comes back so nothing
+    // typed is lost, and the prompt offers the sign-in that fixes it.
+    if (authRefused(r)) { var e401 = new Error("auth_required"); e401.auth = true; throw e401; }
+    if (!r.ok) {
+      return r.json().catch(function(){ return {}; }).then(function(d){
+        var e = new Error("save_failed"); e.shown = serverError(d, "Could not save your answers."); throw e;
+      });
+    }
+    return r.json().catch(function(){ return {}; });
+  }).then(function(){
     if (wasEditing) {
       toast("Saved.");
       renderProfile(); renderFilters(); fetchBackendJobs({ silent: true });
@@ -8068,6 +8766,14 @@ function finishOnboard(){
     fetchBackendJobs();
   }).catch(function(err){
     console.error("Error saving onboarding:", err);
+    if (err && (err.auth || err.shown)) {
+      if (err.shown) toast(err.shown + " Try again.");
+      // Reopen on the step they were on (or the one they were editing).
+      state.ob.editOnly = wasEditing || null;
+      $("obWrap").classList.add("on");
+      renderOnboard();
+      return;
+    }
     renderFilters();
     fetchBackendJobs();
   });
@@ -8165,20 +8871,36 @@ function fetchBackendJobs(opts){
   var q = (state.q || "").trim();
   var search = q ? "&search=" + encodeURIComponent(q) : "";
 
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery())
-    .then(function(r){ return r.json(); })
-    .then(function(data){
+  // A request that never answers must not leave the skeleton up forever: 15s, then it is
+  // a failure like any other.
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 15000) : null;
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery(),
+            ctl ? { signal: ctl.signal } : {})
+    .then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
+    })
+    .then(function(res){
+      clearTimeout(timer);
       if (seq !== _fetchSeq) return;
+      var data = res.d || {};
       // The feed is the surface a suspension is most likely to be discovered on, and an
       // empty list is indistinguishable from "no matches". If the server refused, say so
-      // — this also covers an account suspended mid-session, where the profile call that
-      // normally routes here happened before the suspension existed.
+      // — this also covers an account suspended mid-session. Checked before the failure
+      // test below, because that refusal arrives as a 403.
       if (data.suspended) {
         showSuspended(data.suspended, state.user && state.user.primaryEmailAddress
           ? state.user.primaryEmailAddress.emailAddress : "");
         return;
       }
-      RAW_JOBS = data.jobs || [];
+      // Anything that is not a real feed is a FAILURE, not an empty result. A 500 used to
+      // read as "0 jobs · Nothing matches that yet" — and set state.paid from an error
+      // body, flipping a paying user to the free view.
+      if (!res.r.ok || !Array.isArray(data.jobs)) {
+        throw { shown: serverError(data, t("load_failed_sub")) };
+      }
+      state.loadError = null;
+      RAW_JOBS = data.jobs;
       state.paid = !!data.is_pro;
       state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
       // The server sends only what this plan may see, so the count of what exists has to
@@ -8195,14 +8917,21 @@ function fetchBackendJobs(opts){
       renderList();
       renderDetail();
       setFilterState("Showing " + (state.totalCount || 0).toLocaleString() + " matching roles");
+      schedulePostHog();
     })
     .then(function(){ if (seq === _fetchSeq) delete document.body.dataset.fetching; })
     .catch(function(err){
+      clearTimeout(timer);
       if (seq !== _fetchSeq) return;
       console.error("Error fetching jobs:", err);
+      // Previous results (if any) stay on screen; renderList() adds the error + Retry.
+      state.loadError = (err && err.shown) ||
+        (err && err.name === "AbortError" ? "The server took too long to answer." : t("load_failed_sub"));
       state.loading = false;
       delete document.body.dataset.fetching;
+      setFilterState("");
       renderList();
+      schedulePostHog();
     });
 }
 
@@ -8239,10 +8968,20 @@ function fetchLiveLandingStats(){
   fetch("/api/stats/live")
     .then(function(r){ return r.json(); })
     .then(function(s){
+      // Every figure below is shown only once the endpoint reports it as a positive
+      // number. `if (s.scraped_24h)` used to skip a 0 and leave the hardcoded "40,217" /
+      // "40,000+" from the markup on screen as though it were live.
+      var scraped = Number(s.scraped_24h) || 0, targets = Number(s.total_targets) || 0;
       var sc = $("stat-scraped");
-      if (sc && s.scraped_24h) sc.textContent = Number(s.scraped_24h).toLocaleString('en-IN');
+      if (sc && scraped > 0) {
+        sc.textContent = scraped.toLocaleString('en-IN');
+        sc.parentNode.style.display = "";
+      }
       var st = $("stat-targets");
-      if (st && s.total_targets) st.textContent = Number(s.total_targets).toLocaleString('en-IN') + "+";
+      if (st && targets > 0) {
+        st.textContent = targets.toLocaleString('en-IN') + "+";
+        st.parentNode.style.display = "";
+      }
       // The catalogue size was hardcoded as "92,000+" in three places while the index
       // actually held ~42k. Overstating it is the same class of problem as the fabricated
       // per-job metadata this codebase already removed — and it is checkable by the user
@@ -8257,11 +8996,13 @@ function fetchLiveLandingStats(){
       // wrong in the direction that matters: a visitor can check them. The rate claim in
       // particular is the one a reader can least verify and we can least defend, so it
       // comes from scraped_24h or it does not get made.
-      if (s.scraped_24h) {
+      if (scraped > 0) {
         // Cached so applyLang() can redraw the translated " jobs" word on a later
         // language switch without another network round trip just to relabel one word.
-        LAST_DAILY_COUNT_TXT = Number(s.scraped_24h).toLocaleString('en-IN') + "+";
+        // No "+": it is an exact count, and "over 2,889+" said the same thing twice.
+        LAST_DAILY_COUNT_TXT = scraped.toLocaleString('en-IN');
         applyDailyCountText();
+        ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
       }
       if (s.total_targets) {
         var ttxt = Number(s.total_targets).toLocaleString('en-IN') + "+";
@@ -8462,7 +9203,7 @@ window.signalSessionExpired = function(){
     // destination ourselves removes the ambiguity instead of trusting a default.
     try {
       if (window.Clerk && Clerk.signOut) {
-        Clerk.signOut(function(){ window.location.href = "/"; });
+        (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; }));
         return;
       }
     } catch (er) {}
@@ -8522,7 +9263,7 @@ window.showSuspended = function(susp, email){
     // destination ourselves removes the ambiguity instead of trusting a default.
     try {
       if (window.Clerk && Clerk.signOut) {
-        Clerk.signOut(function(){ window.location.href = "/"; });
+        (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; }));
         return;
       }
     } catch (er) {}
@@ -8609,12 +9350,58 @@ window.addEventListener("popstate", function(e){
 // reaches for first.
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
-  // The "why didn't you apply" dialog first, if it is up: it is the top layer, and
-  // Escape is how someone declines to answer a question about themselves.
-  var why = $("shWhy");
-  if (why && why.classList.contains("on")) { why.classList.remove("on"); return; }
+  // Any open sheet, topmost first (later in the DOM = higher layer: "why didn't you
+  // apply" sits over the upgrade sheet). It used to close only shWhy, so Escape did
+  // nothing on the upgrade sheet.
+  var sheets = document.querySelectorAll(".sheet.on");
+  if (sheets.length) { sheets[sheets.length - 1].classList.remove("on"); return; }
+  // Deliberately nothing for the onboarding wizard: its answers are required, and an
+  // Escape that threw them away would be worse than one that does nothing.
+  if ($("obWrap").classList.contains("on")) return;
   if (state.sel !== null) closeDetail();
 });
+
+// Modal bookkeeping in one place, driven by the `.on` class every open/close site
+// already toggles (there are a dozen of them). While a modal is open the app behind it
+// is inert — no tabbing out into a page you cannot see — and focus goes into the dialog;
+// when it closes, focus goes back to whatever opened it.
+(function(){
+  var ids = ["obWrap", "shPay", "shWhy"], opener = {};
+  function anyOpen(){
+    return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
+  }
+  var mo = new MutationObserver(function(recs){
+    var opened = [], closed = [];
+    recs.forEach(function(r){
+      var el = r.target, on = el.classList.contains("on");
+      if (on === !!el._wasOn) return;
+      el._wasOn = on;
+      if (on) { opener[el.id] = document.activeElement; opened.push(el); }
+      else closed.push(el);
+    });
+    // Openers are captured above, before inert blurs them; inert is updated before
+    // focus is restored, because focus cannot land in a subtree that is still inert.
+    var app = $("view-app");
+    if (app) app.inert = anyOpen();
+    opened.forEach(function(el){
+      // The wizard focuses its own heading on every step (renderOnboard).
+      if (el.id === "obWrap") return;
+      setTimeout(function(){
+        var target = el.querySelector('[tabindex="-1"]') ||
+                     el.querySelector("button, [href], input, select, textarea");
+        if (target) target.focus({ preventScroll: true });
+      }, 0);
+    });
+    closed.forEach(function(el){
+      var o = opener[el.id]; opener[el.id] = null;
+      if (o && o.focus && document.body.contains(o)) o.focus({ preventScroll: true });
+    });
+  });
+  ids.forEach(function(id){
+    var el = $(id);
+    if (el) mo.observe(el, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
 
 /* ── Opening and closing a job ───────────────────────
    Both entry points (tapping the card, tapping "Details") route through openJob so the
@@ -8635,6 +9422,10 @@ function openJob(id){
   state.listScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   renderList();
   renderDetail();
+  // Focus follows the content: the pane's heading, not <body> (where it used to fall,
+  // so a keyboard or screen-reader user had to start the page over).
+  var dt = $("detailTitle");
+  if (dt) dt.focus({ preventScroll: true });
   // Only push once per open — re-tapping another card while the sheet is up replaces
   // rather than stacking, or Back would have to be pressed once per card viewed.
   if (window.history && window.history.pushState) {
@@ -8648,9 +9439,14 @@ function openJob(id){
 
 function closeDetail(opts){
   if (state.sel === null) return;
+  var closedId = state.sel;
   state.sel = null;
   renderList();
   renderDetail();
+  // Back to the card the detail was opened from. renderList() rebuilt it, so it is found
+  // by id rather than remembered as a node.
+  var from = document.querySelector('.card[data-job="' + closedId + '"]');
+  if (from) { from.setAttribute("tabindex", "-1"); from.focus({ preventScroll: true }); }
   // Popping the entry we pushed would fire popstate again; when the close came FROM
   // popstate we must not.
   if (!(opts && opts.fromPopstate) && window.history && window.history.state
@@ -8926,6 +9722,7 @@ document.addEventListener("click", function(e){
     }
     return;
   }
+  if (b.dataset.billingPortal) return openBillingPortal(b);
   if (b.dataset.buy) return startCheckout(b.dataset.buy, b.dataset.interval);
   // Landing pricing interval switch. Re-renders from the payload already in hand; the
   // prices are not refetched, so switching cannot change the band mid-session.
@@ -8937,8 +9734,12 @@ document.addEventListener("click", function(e){
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }
   if (b.dataset.status) { state.profile.status = b.dataset.status; renderOnboard(); return; }
   if (b.dataset.stage) {
-    trackOnboardingClick("stage", b.dataset.stage);
+    trackOnboardingClick("stage", b.dataset.fresh ? "graduated" : b.dataset.stage);
     state.profile.stage = b.dataset.stage;
+    // "Graduated — looking for my first job": a professional with 0-1 years. "I am
+    // working" after that must not keep the 0-1 answer it never gave.
+    if (b.dataset.fresh) state.profile.exp = [0, 1];
+    else if (b.dataset.stage === "professional" && Number((state.profile.exp || [])[1]) <= 1) state.profile.exp = [0, 3];
     state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
     // Nothing pre-selected. These used to arrive with every option already ticked, on
     // the reasoning that an empty set would read as "I'll take nothing" — but a tester
@@ -9082,7 +9883,11 @@ document.addEventListener("click", function(e){
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: vid, direction: dir === 1 ? "up" : "down",
                                clerk_id: state.user ? state.user.id : "dev_admin" })
-      }).then(function(r){ return r.json(); })
+      }).then(function(r){
+          // Refused: the optimistic arrow above must not stay lit for a vote nobody kept.
+          if (authRefused(r)) { fetchFeedbackIdeas(); return null; }
+          return r.json();
+        })
         .then(function(d){
           if (!d || typeof d.up !== "number") return;
           it.up = d.up; it.down = d.down; it.v = d.v;
@@ -9203,10 +10008,13 @@ document.addEventListener("click", function(e){
       renderOnboard();
       break;
     case "genLink":
-      var code = state.user ? ("ref_" + state.user.id.slice(0, 8)) : "REF" + Math.random().toString(36).slice(2, 7).toUpperCase();
-      state.refLink = window.location.origin + "/?r=" + code;
+      // Only a signed-in account has a code the server will credit. This used to invent
+      // a random "REF…" code when nobody was signed in — a link that looked real and
+      // paid no one.
+      if (!state.user) { toast("Sign in to get your referral link."); window.openClerkAuth("sign-in"); break; }
+      state.refLink = window.location.origin + "/?r=" + ("ref_" + state.user.id.slice(0, 8));
       renderRefer();
-      toast("Your 50% commission link is ready.");
+      toast("Your referral link is ready.");
       break;
     case "copyLink":
       if (navigator.clipboard) navigator.clipboard.writeText(state.refLink);
@@ -9222,15 +10030,26 @@ document.addEventListener("click", function(e){
         tag: state.fbKind,
         up: 1, down: 0, v: 1
       };
-      IDEAS.unshift(newIdea);
-      $("fbText").value = "";
-      renderFeedback();
-      toast("Posted! Community can upvote it now.");
-      fetch("/api/feedback", {
+      // Shown as posted only once the server has kept it. It used to go into the list
+      // with "Posted!" before the request, so a refused post still looked published.
+      b.disabled = true;
+      authFetch("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: newIdea.t, description: newIdea.d, tag: newIdea.tag })
-      }).catch(function(){});
+      }).then(function(r){
+        if (authRefused(r)) return;
+        if (!r.ok) {
+          return r.json().catch(function(){ return {}; })
+            .then(function(d){ toast(serverError(d, "Could not post that. Try again.")); });
+        }
+        IDEAS.unshift(newIdea);
+        $("fbText").value = "";
+        renderFeedback();
+        toast("Posted! Community can upvote it now.");
+        fetchFeedbackIdeas();
+      }).catch(function(){ toast("Could not reach the server. Try again."); })
+        .then(function(){ b.disabled = false; });
       break;
   }
 });
@@ -9300,7 +10119,88 @@ if (band) {
   }, { passive: true });
 })();
 
-window.addEventListener('load', async function(){
+// ── Sign-in availability ─────────────────────────────────────────────────────────
+// Set after a real Clerk sign-in, cleared on an explicit sign-out (and whenever Clerk
+// loads and says nobody is signed in). It decides what a visitor sees when Clerk itself
+// cannot load: someone who has signed in here before gets the app in a clearly-labelled
+// offline mode; everyone else stays on the landing page. It used to drop EVERY visitor
+// into the app as the shared anonymous identity, which looked like being signed in as
+// somebody else.
+var HAD_SESSION_KEY = "guaq.hadSession";
+function hadSession(){ try { return localStorage.getItem(HAD_SESSION_KEY) === "1"; } catch (e) { return false; } }
+function setHadSession(on){
+  try { if (on) localStorage.setItem(HAD_SESSION_KEY, "1"); else localStorage.removeItem(HAD_SESSION_KEY); } catch (e) {}
+}
+function showAppNotice(html, cls){
+  var n = $("appNotice");
+  if (n) n.innerHTML = html ? '<div class="notice-bar ' + (cls || "") + '">' + html + '</div>' : "";
+}
+function clerkUnavailable(why){
+  console.warn("Sign-in unavailable (" + why + ")");
+  if (!hadSession()) {
+    // A new visitor: keep the landing page, say what is happening, offer a retry.
+    $("view-landing").style.display = "block";
+    $("view-app").style.display = "none";
+    var note = $("authSlow");
+    if (note) note.style.display = "";
+    schedulePostHog();
+    return;
+  }
+  // A returning user: the feed is still worth showing, read-only and labelled as such.
+  $("view-landing").style.display = "none";
+  $("view-app").style.display = "block"; enterApp();
+  showAppNotice('<span>Offline mode — sign-in is unavailable right now, so changes won\u2019t be saved.</span>' +
+    '<button class="btn sm" onclick="location.reload()">Retry sign-in</button>', "warn");
+  renderFilters();
+  renderDetail();
+  fetchBackendJobs();
+}
+
+// ── Returning from checkout (/?upgraded=1) ───────────────────────────────────────
+// The plan only changes when Dodo's webhook lands, which can be seconds after the
+// redirect. Until this existed the page said "Free preview" to someone who had just
+// paid, and some paid again. Poll the profile until the tier moves; never claim more
+// than we know.
+function handleUpgradeReturn(){
+  if (!UPGRADE_RETURN) return;
+  var ret = UPGRADE_RETURN; UPGRADE_RETURN = null;
+  if (ret.failed) {
+    showAppNotice("<span>That payment didn\u2019t go through, and you haven\u2019t been charged. You can try again from Profile.</span>", "warn");
+    return;
+  }
+  var who = encodeURIComponent(state.user ? state.user.id : "dev_admin");
+  function done(tier){
+    state.paid = true; state.planTier = tier;
+    showAppNotice("<span>Payment received — you\u2019re on " + esc(tierName(tier)) + ". Your full feed is loading.</span>" +
+      '<button class="btn sm" onclick="this.parentNode.parentNode.innerHTML=\'\'">Dismiss</button>', "");
+    if (state.screen === "profile") renderProfile();
+    fetchBackendJobs({ silent: true });
+  }
+  if (state.planTier && state.planTier !== "free") { done(state.planTier); return; }
+  showAppNotice("<span>Payment received — activating your plan\u2026</span>", "");
+  var tries = 0, finished = false;
+  var iv = setInterval(function(){
+    if (finished) return;
+    tries++;
+    authFetch("/api/user/profile?clerk_id=" + who)
+      .then(function(r){ return r.json(); })
+      .then(function(prof){
+        var tier = prof && (prof.plan_tier || (prof.is_pro ? "pro" : "free"));
+        if (!finished && tier && tier !== "free") { finished = true; clearInterval(iv); done(tier); }
+      }).catch(function(){});
+    if (tries >= 20 && !finished) {   // 20 x 3s = 60s
+      finished = true; clearInterval(iv);
+      showAppNotice("<span>Your payment went through. Activating the plan can take a minute — refresh shortly. You won\u2019t be charged twice.</span>" +
+        '<button class="btn sm" onclick="location.reload()">Refresh</button>', "warn");
+    }
+  }, 3000);
+}
+
+// Bootstrap. Runs on DOMContentLoaded (see the bottom of this script), not on window
+// `load`: PostHog's injected scripts held `load` back by ~4s, and on a phone the first API
+// call went out at 10s. Clerk's two <script defer> tags have executed by DOMContentLoaded,
+// so window.Clerk is exactly as available here as it was under `load`.
+async function bootApp(){
   fetchLiveLandingStats();
 
   // Keep the Field chips in sync with whatever domains the server actually classifies
@@ -9380,6 +10280,7 @@ window.addEventListener('load', async function(){
         // Clerk may not have finished its own script-load yet; `load()` first
         // guarantees `signOut` exists and is backed by a real session object to kill,
         // rather than a no-op on a Clerk instance that hasn't initialised.
+        setHadSession(false);
         await Clerk.load();
         await Clerk.signOut();
       } catch (e) {
@@ -9427,6 +10328,7 @@ window.addEventListener('load', async function(){
         }
         state.paid = !!prof.is_pro;
         state.planTier = prof.plan_tier || "free";
+        handleUpgradeReturn();
       })
       .catch(function(){})
       .then(function(){ paintAvatar(); renderFilters(); renderProfile(); fetchBackendJobs(); });
@@ -9460,13 +10362,10 @@ window.addEventListener('load', async function(){
         })
       ]);
       if (_clerkTimedOut && !Clerk.isSignedIn) {
-        console.warn("Clerk.load() did not settle in " + CLERK_LOAD_TIMEOUT_MS +
-                     "ms — showing the app shell rather than an empty page.");
-        $("view-landing").style.display = "none";
-        $("view-app").style.display = "block"; enterApp();
-        renderFilters();
-        renderDetail();
-        fetchBackendJobs();
+        console.warn("Clerk.load() did not settle in " + CLERK_LOAD_TIMEOUT_MS + "ms");
+        // Landing + a retry note for a new visitor; the feed in labelled offline mode for
+        // someone who has signed in here before. See clerkUnavailable().
+        clerkUnavailable("timeout");
         // If Clerk finishes afterwards, pick the session up rather than leaving the user
         // anonymous for the rest of the visit.
         Clerk.addListener(function(ev){
@@ -9477,6 +10376,7 @@ window.addEventListener('load', async function(){
 
       if (Clerk.isSignedIn) {
         state.user = Clerk.user;
+        setHadSession(true);
         await registerDevice();
         $("view-landing").style.display = "none";
         $("view-app").style.display = "block"; enterApp();
@@ -9518,32 +10418,34 @@ window.addEventListener('load', async function(){
             var orgSwitcherDivB2B = $("clerk-org-switcher-b2b");
             if (orgSwitcherDivB2B) Clerk.mountOrganizationSwitcher(orgSwitcherDivB2B);
 
-            // Fetch Market Intel
-            fetch("/api/org/hiring-intel?org_id=" + ev.organization.id)
-              .then(function(r) { return r.json(); })
-              .then(function(data){
-                $("orgKpiPool").textContent = Number(data.candidate_pool_size || 0).toLocaleString();
-                $("orgKpiTtf").textContent = data.avg_time_to_fill_days == null ? "Not enough data yet" : data.avg_time_to_fill_days;
-                $("orgKpiSubtitle").textContent = "Live data aggregated from " + Number(data.candidate_pool_size || 0).toLocaleString() +
-                  " active roles across " + Number(data.distinct_companies || 0).toLocaleString() + " companies.";
-
-                function kvList(obj, fmt){
-                  var keys = Object.keys(obj || {});
-                  if (!keys.length) return "<span style='opacity:0.6'>Not enough data yet.</span>";
-                  return keys.map(function(k){
-                    return "<div><span style='color:var(--ink); opacity:0.7;'>" + esc(k) + ":</span> <span style='float:right; font-weight:bold;'>" + esc(fmt(obj[k])) + "</span></div>";
-                  }).join("");
+            // Fetch Market Intel. authFetch: the endpoint now needs a verified identity
+            // with an org seat (or analyst/admin role) and answers 403 otherwise — which
+            // must read as "you need a seat", not as a page of empty KPIs. The orgKpi*
+            // elements this used to write into do not exist in the markup, so the figures
+            // land in the intel screen's own cards.
+            authFetch("/api/org/hiring-intel?org_id=" + encodeURIComponent(ev.organization.id))
+              .then(function(r){
+                return r.json().catch(function(){ return {}; }).then(function(d){ return { r: r, d: d }; });
+              })
+              .then(function(res){
+                var sub = $("intelSubtitle");
+                if (res.r.status === 401 || res.r.status === 403) {
+                  if (sub) sub.textContent = "Hiring intelligence needs an organisation seat. Ask your organisation's admin for one, or email hello@guaqai.me.";
+                  return;
                 }
-
-                $("orgKpiExp").innerHTML = kvList(data.experience_spread, function(v){ return Number(v).toLocaleString() + " roles"; });
-                $("orgKpiSector").innerHTML = kvList(data.sector_velocity, function(v){ return String(v); });
-
-                var skills = data.top_in_demand_skills || [];
-                $("orgKpiSkills").innerHTML = skills.length
-                  ? skills.map(function(s){ return "<div><span style='color:var(--ink); opacity:0.7;'>" + esc(s.skill) + ":</span> <span style='float:right; font-weight:bold;'>" + Number(s.count).toLocaleString() + " roles</span></div>"; }).join("")
-                  : "<span style='opacity:0.6'>Not enough data yet.</span>";
-
-                $("orgKpiAts").innerHTML = kvList(data.ats_market_share, function(v){ return Number(v).toLocaleString() + " roles"; });
+                if (!res.r.ok) {
+                  if (sub) sub.textContent = serverError(res.d, "Could not load hiring intelligence.");
+                  return;
+                }
+                var data = res.d || {};
+                if ($("intelPool")) $("intelPool").textContent = Number(data.candidate_pool_size || 0).toLocaleString();
+                if ($("intelCos")) $("intelCos").textContent = Number(data.distinct_companies || 0).toLocaleString();
+                if (sub) sub.textContent = "Live data aggregated from " + Number(data.candidate_pool_size || 0).toLocaleString() +
+                  " active roles across " + Number(data.distinct_companies || 0).toLocaleString() + " companies.";
+              })
+              .catch(function(){
+                var sub = $("intelSubtitle");
+                if (sub) sub.textContent = "Could not reach the server. Try again in a moment.";
               });
           } else {
             $("view-app").style.display = "block"; enterApp();
@@ -9604,6 +10506,7 @@ window.addEventListener('load', async function(){
             // tabs — routing them to the console, the wizard or the feed first and then
             // hoping the empty feed reads as an explanation is what produced the bug.
             if (prof.suspended) { showSuspended(prof.suspended, email); return; }
+            handleUpgradeReturn();
 
             if (state.role === "admin") {
               // The OPS CONSOLE — accounts, scraper status, target health, risk queue.
@@ -9657,25 +10560,19 @@ window.addEventListener('load', async function(){
         $("view-landing").style.display = "block";
         $("view-app").style.display = "none";
         $("obWrap").classList.remove("on");
+        // Clerk answered and nobody is signed in: not a returning session any more.
+        setHadSession(false);
+        schedulePostHog();
       }
     } else {
-      // Fallback if Clerk script failed to load (blocked CDN, ad blocker, offline).
-      // Show the app shell under the dev_admin identity rather than leaving the user
-      // stuck on the landing page with jobs fetched into a view they can't see.
-      $("view-landing").style.display = "none";
-      $("view-app").style.display = "block"; enterApp();
-      renderFilters();
-      renderDetail();
-      fetchBackendJobs();
+      // Clerk's script never arrived (blocked CDN, ad blocker, offline).
+      clerkUnavailable("no-clerk-script");
     }
   } catch (err) {
     console.error("Clerk load error:", err);
-    $("view-landing").style.display = "none";
-    $("view-app").style.display = "block"; enterApp();
-    renderFilters();
-    fetchBackendJobs();
+    clerkUnavailable("error");
   }
-});
+}
 
 mountLangPickers();
 positionMenuBottom();
@@ -9686,8 +10583,13 @@ setTimeout(maybeSuggestLang, 1200);
 renderFilters();
 renderDetail();
 renderOnboard();
-fetchFeedbackIdeas();
+// No fetchFeedbackIdeas() here any more: every signed-out landing visit paid ~1.1s for a
+// board nobody was looking at. go("feedback") fetches it when the screen opens.
 setInterval(renderLive, 30000);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootApp);
+else bootApp();
+// Analytics still starts on a visit that never renders a feed or the landing branch.
+setTimeout(schedulePostHog, 10000);
 })();
 </script>
 </body>

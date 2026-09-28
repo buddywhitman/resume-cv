@@ -168,8 +168,8 @@ async def run():
                   or "Skills named in the posting" in txt
                   or "not read this posting" in txt))
             c.ok("source and age are not repeated twice in the body",
-                 txt.count("verified live on") <= 1,
-                 f"{txt.count('verified live on')} occurrence(s)")
+                 txt.lower().count("verified live on") + txt.lower().count("last checked") <= 1,
+                 f"{txt.lower().count('verified live on')} occurrence(s)")
 
             # Close control.
             c.ok("a close control exists", await page.evaluate(

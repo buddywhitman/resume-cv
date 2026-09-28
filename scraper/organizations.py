@@ -238,31 +238,40 @@ def list_seats(conn, org_key: str) -> list[dict]:
         return _rows(cur)
 
 
-def membership_for(conn, clerk_id: str, email: str = "") -> Optional[dict]:
+def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[dict]:
     """The org entitlement this person has, if any.
 
     Matched on clerk_id first, then email — a seat is usually granted before the person
     has ever signed in, so email is the only handle that exists at invite time. The
     clerk_id is bound on first match so later lookups are exact.
+
+    `verified_email` MUST be the Clerk-verified address (dashboard.verified_email_for),
+    never a value from the request. And an email match only claims a seat nobody has
+    claimed yet: this used to accept a client-supplied `email` and rebind a seat already
+    bound to someone else, so naming an analyst's address took over their seat and
+    minted an org API key on it.
     """
-    if not clerk_id and not email:
+    if not clerk_id:
         return None
+    email = (verified_email or "").strip()
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT o.org_key, o.name, o.tier, o.seats_limit, m.role, m.email, m.id AS member_id
+            SELECT o.org_key, o.name, o.tier, o.seats_limit, m.role, m.email, m.id AS member_id,
+                   m.clerk_id AS bound_to
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE m.is_active AND o.is_active
-              AND (m.clerk_id = %s OR (%s <> '' AND lower(m.email) = lower(%s)))
-            ORDER BY (m.clerk_id = %s) DESC
+              AND (m.clerk_id = %s
+                   OR (%s <> '' AND m.clerk_id IS NULL AND lower(m.email) = lower(%s)))
+            ORDER BY (m.clerk_id = %s) DESC NULLS LAST
             LIMIT 1;
         """, (clerk_id, email, email, clerk_id))
         m = _row(cur)
-        if m and clerk_id:
+        if m and m.pop("bound_to", None) is None:
             cur.execute("""
                 UPDATE organization_members SET clerk_id = %s, accepted_at = COALESCE(accepted_at, NOW())
-                WHERE id = %s AND (clerk_id IS NULL OR clerk_id <> %s);
-            """, (clerk_id, m["member_id"], clerk_id))
+                WHERE id = %s AND clerk_id IS NULL;
+            """, (clerk_id, m["member_id"]))
             conn.commit()
     if m:
         m["entitlements"] = TIERS.get(m["tier"], TIERS["trial"])

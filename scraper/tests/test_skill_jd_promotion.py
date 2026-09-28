@@ -121,12 +121,33 @@ class TestPromotionRoutes(SyncerCase):
         import tempfile
         self.tmp = pathlib.Path(tempfile.mkdtemp()) / "dynamic_skills.json"
 
-    def test_one_user_plus_three_postings_promotes(self):
-        conn = _StubConn(["reflow soldering"])
+    def test_two_users_plus_three_postings_promotes(self):
+        conn = _StubConn(["reflow soldering"], ["Reflow Soldering"])
         skill_syncer.watch_custom_skills(conn)
         for _ in range(3):
             skill_syncer.note_description("reflow soldering experience required")
         self.assertIn("reflow soldering", self._sync(conn, self.tmp))
+
+    def test_one_user_plus_three_postings_does_not(self):
+        """One person's typing is not a market signal, however common the word is in ads."""
+        conn = _StubConn(["reflow soldering"])
+        skill_syncer.watch_custom_skills(conn)
+        for _ in range(3):
+            skill_syncer.note_description("reflow soldering experience required")
+        self.assertNotIn("reflow soldering", self._sync(conn, self.tmp))
+
+    def test_one_user_typing_a_term_five_times_is_still_one_user(self):
+        conn = _StubConn(["reflow soldering"] * 5)
+        self.assertNotIn("reflow soldering", self._sync(conn, self.tmp))
+
+    def test_stopwords_short_terms_and_pii_are_never_promoted(self):
+        junk = ["it", "hr", "team player", "jane@example.com", "+91 98765 43210",
+                "https://github.com/jane"]
+        conn = _StubConn(*[junk] * 6)
+        skill_syncer.watch_custom_skills(conn)
+        for _ in range(5):
+            skill_syncer.note_description("IT and HR team player, see https://github.com/jane")
+        self.assertEqual(self._sync(conn, self.tmp), set())
 
     def test_one_user_plus_two_postings_does_not(self):
         """Two employers is a coincidence. The bar is the bar."""
