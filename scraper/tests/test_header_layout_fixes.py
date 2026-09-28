@@ -56,10 +56,14 @@ class TestNoHardcodedHeaderPadding(unittest.TestCase):
 
 
 class TestHamburgerAlignsWithThemeToggle(unittest.TestCase):
-    def test_hamburger_pushes_to_the_row_edge(self):
-        i = TPL.index("@media (max-width:1100px)")
-        j = TPL.index(".hamburger-btn{display:grid", i)
-        self.assertIn("margin-left:auto", TPL[j:j + 60])
+    def test_hamburger_sits_after_the_search_bar_in_dom_order(self):
+        # Moved off margin-left:auto (which pinned it to .nav's row) into .searchwrap,
+        # after the search input and theme toggle — DOM order now does the alignment,
+        # so this is a structural check, not a CSS-property one.
+        i = TPL.index('class="searchwrap"')
+        block = TPL[i:i + 800]
+        self.assertLess(block.index('id="q"'), block.index('id="navHamburger"'),
+                         "hamburger must come after the search input in .searchwrap")
 
 
 class TestSortControlIsRightAligned(unittest.TestCase):

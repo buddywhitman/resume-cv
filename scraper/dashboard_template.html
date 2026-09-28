@@ -614,16 +614,13 @@ body.detail-open{overflow:hidden}
    out at the same width. */
 @media (max-width:1100px){
   .nav{position:relative}
-  /* margin-left:auto pushes it to the true right edge of the row rather than sitting
-     immediately after the logo — `.tabs` contributes nothing to this row's flex layout
-     while closed (display:none, and position:absolute even when open), so without this
-     the hamburger was the second item in a two-item row with room to spare on the
-     right. Right-aligned here to land in the same column as the theme toggle on the
-     search row directly below it.
+  /* Lives inside .searchwrap now (after the search input and theme toggle), not as
+     .nav's own 2nd child pinned right via margin-left:auto — DOM order + .searchwrap's
+     flex gap does the alignment instead, so there's no positioning rule to write here.
      Scoped to #view-app: the landing header uses the same .nav/.hamburger-btn classes
      but collapses at 700px, not 1100px — unscoped, this showed a landing hamburger
      between 701 and 1100px with the links still laid out beside it. */
-  #view-app .hamburger-btn{display:grid;margin-left:auto}
+  #view-app .hamburger-btn{display:grid}
   .hamburger-btn .ico-close{display:none}
   .hamburger-btn[aria-expanded="true"] .ico-burger{display:none}
   .hamburger-btn[aria-expanded="true"] .ico-close{display:block}
@@ -679,7 +676,7 @@ body.detail-open{overflow:hidden}
   #tabs .menu-bottom .icon-btn{flex:none;width:46px;height:46px}
 }
 /* The byline is the first thing to go: it is decorative, and below this width the row
-   is wordmark + hamburger + search with nothing to spare. */
+   is wordmark + search(+hamburger) with nothing to spare. */
 @media (max-width:560px){ .logo-by{display:none} }
 /* Give the search its own full-width row only once it genuinely stops fitting beside the
    logo: logo(227) + hamburger(38) + search(320) + two 20px gaps ≈ 625px. Above that it
@@ -943,6 +940,22 @@ body.detail-open{overflow:hidden}
    put a bare statistic in .v, and a statistic wants to be big. */
 #s-profile .grid2>.pf .v{font-size:15px;line-height:1.35}
 #s-profile .grid2>.pf .btn.premium{border-width:2px;box-shadow:3px 3px 0 var(--ink)}
+/* Edit still inherited plain .btn's own border+box-shadow even after the card itself
+   went flat (box-shadow:none, above) — the only "boxed" thing left in a flat row was
+   the button, so it read as its own small card sitting next to the one it edits rather
+   than a control belonging to it. Strip its box styling and pin it top-right inside the
+   card's own box instead (a data-editstep attribute selector, not .btn generally, so
+   the Plan card's Upgrade and the Setup card's Redo — real card-level actions, not row
+   edits — keep their normal button weight). */
+#s-profile .grid2>.pf{position:relative}
+#s-profile .grid2>.pf>div:first-child{padding-right:52px}
+#s-profile .grid2>.pf .btn[data-editstep]{
+  position:absolute;top:10px;right:10px;min-width:0;
+  border:none;background:transparent;box-shadow:none;padding:4px 2px;
+  font-size:13px;font-weight:700;color:var(--muted);
+  text-decoration:underline;text-underline-offset:2px;
+}
+#s-profile .grid2>.pf .btn[data-editstep]:hover{color:var(--text);transform:none;box-shadow:none}
 /* Three buttons of three different widths on three lines is what "flex-wrap" gives you at
    this width. One column, one width. */
 @media (max-width:560px){#accountPanel .btn{flex:1 1 100%}}
@@ -1832,10 +1845,6 @@ body.detail-open{overflow:hidden}
            dashboard.py), so middle-click and ctrl-click open the feed in a new tab like
            any link, and the plain click is intercepted below into an SPA screen swap. -->
       <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
-      <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
-        <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
@@ -1894,6 +1903,14 @@ body.detail-open{overflow:hidden}
                data-i18n-ph="search_ph" data-i18n-aria="search_label">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        </button>
+        <!-- Right of the search bar (moved from before it, next to the logo, per
+             explicit request) — living inside .searchwrap means it collapses onto the
+             search row at every width, instead of pinning to the logo row via its own
+             margin-left:auto like it used to. -->
+        <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
+          <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
     </div>
@@ -7440,9 +7457,12 @@ function renderProfile(){
     // slider — and the prompt() dialogs this replaces posted a *partial* payload that
     // silently wiped categories, work auth, locations and graduation on every save.
     var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
-    // The Edit button belongs INSIDE the card, beside its value. An extra "</div>" here
-    // closed the card before the button, so every Edit rendered as a card of its own under
-    // the value — which is what made this page ~3,300px tall on a 390px phone.
+    // Edit has to be a CHILD of .pf, not a sibling, for the top-right-corner CSS above
+    // (#s-profile .grid2>.pf .btn[data-editstep]) to ever match at all — an extra
+    // closing </div> here used to close .pf right after the label/value block, so Edit
+    // rendered as its own bare .btn next to the card instead of inside it, and kept
+    // .btn's normal card-like border+shadow untouched (the exact "edit buttons look
+    // like their own cards" bug, still there under CSS that could never reach it).
     return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
@@ -7906,6 +7926,27 @@ window.addEventListener("beforeunload", function(){
   var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
   track("onboarding_abandoned", { step: k, index: state.ob.i, total: S.length });
 });
+// The duplicate top nav row (.foot-top, see footRow() below) exists so Back/Next/Skip
+// are reachable without scrolling on tall steps — but rendering it unconditionally
+// meant two identical button rows stacked on every step, including short ones ("looks
+// ridiculous... even on PC"). Whether it's needed is a runtime fact (does this step's
+// content fit the viewport), not something a media query can know, so this measures it
+// after every render and on resize.
+// ponytail: content-scrollHeight vs. window.innerHeight is an approximation of "the
+// bottom row needs scrolling to reach", not a real occlusion test — upgrade to an
+// IntersectionObserver on the bottom .foot row if a real layout ever fools this.
+function refreshFootTopVisibility(){
+  var wrap = $("obBody");
+  var top = wrap && wrap.querySelector(".foot-top");
+  if (!wrap || !top) return;
+  top.style.display = "";
+  var needsDup = wrap.scrollHeight > window.innerHeight;
+  top.style.display = needsDup ? "" : "none";
+}
+window.addEventListener("resize", function(){
+  var wrap = $("obWrap");
+  if (wrap && wrap.classList.contains("on")) refreshFootTopVisibility();
+});
 function renderOnboard(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k, p = state.profile;
   obTrackStep(k, i, S.length);
@@ -8293,6 +8334,13 @@ function renderOnboard(){
     var obH = $("obTitle");
     if (obH) obH.focus({ preventScroll: true });
   }
+  // Measured here, AFTER mountCascades() — not right after the innerHTML write above —
+  // because the cascade steps (categories/location/skills) render their tree/chip list
+  // asynchronously into an initially-empty container; measuring obBody.scrollHeight
+  // before that runs undercounts a genuinely tall step's real height, so the duplicate
+  // top row stayed hidden on exactly the steps it exists for (found by instrumenting
+  // the actual scrollHeight the old call site saw vs. this one on the "skills" step).
+  refreshFootTopVisibility();
 }
 
 // Resume import — a plain onclick/onchange pair rather than the delegated data-act
@@ -8302,7 +8350,19 @@ function renderOnboard(){
 // re-called every render too).
 function wireResumeUpload(){
   var replaceBtn = $("obResumeReplace");
-  if (replaceBtn) replaceBtn.onclick = function(){ state.profile._resumeImport = null; renderOnboard(); };
+  // state.ob.expand latches true the moment someone hits "Let me fix something" on the
+  // confirm screen (see the "expand" obact above) and steps() then excludes "confirm"
+  // for the rest of the session — correct for the CV they already confirmed, wrong for
+  // a WHOLE DIFFERENT file picked here afterwards: without this reset, submitResumeImport
+  // below silently overwrites every field the new parse touches with no chance to review
+  // or correct them, because resumeShortcutActive()'s `!state.ob.expand` check never
+  // flips back. Clearing it here means the next successful import re-earns its own
+  // confirm screen, same as the very first import did.
+  if (replaceBtn) replaceBtn.onclick = function(){
+    state.profile._resumeImport = null;
+    state.ob.expand = false;
+    renderOnboard();
+  };
   var fileInput = $("obResumeFile"), pickBtn = $("obResumePick");
   if (!fileInput || !pickBtn) return;
   pickBtn.onclick = function(){ fileInput.click(); };
