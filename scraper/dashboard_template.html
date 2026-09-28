@@ -6434,6 +6434,53 @@ function openBillingPortal(btn){
     .then(function(){ if (btn) btn.disabled = false; });
 }
 
+// Returning from checkout. Dodo appends status (+ subscription_id/payment_id) to our
+// return_url on redirect — but status is a UI hint, not proof of payment (Dodo's own
+// docs say so explicitly): the only thing that ever writes plan_tier is the webhook,
+// which can land seconds after this redirect, or — if the tab was closed before the
+// redirect fired at all — arrive with nobody here to see it. So this never trusts the
+// query string for access; it shows a "confirming" state and polls /api/user/profile
+// (the row the webhook writes) until plan_tier reflects the upgrade or the poll times
+// out. Dodo's guidance is to treat "cancelled" the same as "pending" here too: the
+// customer may have closed the checkout tab right as the charge succeeded, so a
+// cancelled/unrecognized status polls exactly like a pending one rather than assuming
+// failure. Only a hard `failed`/`expired` status skips the poll.
+function handleCheckoutReturn(clerkId){
+  var qs = new URLSearchParams(location.search);
+  if (!qs.has("status") && qs.get("upgraded") !== "1") return;
+  var status = qs.get("status") || "";
+  // Strip immediately: a refresh, or hitting back into this URL later, must not replay
+  // the same toast/poll for a visit that already resolved one way or the other.
+  history.replaceState({}, "", location.pathname);
+  if (status === "failed" || status === "expired") {
+    toast("Payment didn't go through — no charge was made. You can try again from Pricing.");
+    return;
+  }
+  toast("Confirming your payment…");
+  var attempts = 0, MAX_ATTEMPTS = 20, INTERVAL_MS = 3000;   // ~60s total, matches the
+  (function poll(){                                          // task's own timeout budget
+    authFetch("/api/user/profile?clerk_id=" + encodeURIComponent(clerkId))
+      .then(function(r){ return r.json(); })
+      .then(function(prof){
+        var tier = prof && (prof.plan_tier || (prof.is_pro ? "pro" : "free"));
+        if (tier && tier !== "free") {
+          state.paid = true; state.planTier = tier;
+          renderPricing();
+          toast("You're on " + tierName(tier) + " now.");
+          return;
+        }
+        if (++attempts < MAX_ATTEMPTS) setTimeout(poll, INTERVAL_MS);
+        else toast("Still confirming your payment — refresh in a minute if it doesn't show up.");
+      })
+      // A dropped connection mid-poll (disconnect, flaky network) is not a failure —
+      // it just means this attempt didn't get an answer. Keep polling on the same
+      // schedule rather than giving up on the first offline blip.
+      .catch(function(){
+        if (++attempts < MAX_ATTEMPTS) setTimeout(poll, INTERVAL_MS);
+      });
+  })();
+}
+
 function renderLive(){
   // The "N posted today · updated M min ago" strip is gone — it was a permanently
   // pinned full-width row spending the scarcest resource on a phone (vertical space)
@@ -10393,6 +10440,7 @@ async function bootApp(){
         // plans configured in the Clerk dashboard and cannot express the two-band
         // purchasing-power split, which is resolved from the billing country at Dodo.
         renderPricing();
+        handleCheckoutReturn(state.user.id);
 
         // Only show the org switcher for users who actually belong to an organization —
         // mounting it unconditionally gave every individual user a second, redundant

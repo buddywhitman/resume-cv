@@ -117,7 +117,10 @@ class TestPriceBand(unittest.TestCase):
         self.assertEqual(dodo_payments.resolve_price_band("IN"), "low")
         self.assertEqual(dodo_payments.resolve_price_band("BR"), "low")
         self.assertEqual(dodo_payments.resolve_price_band("US"), "high")
-        self.assertEqual(dodo_payments.resolve_price_band("DE"), "high")
+        # DE is EUR-banded (see TestMultiCurrencyBandResolution in
+        # test_billing_intervals_and_mandates.py for the full currency-band matrix); JP
+        # has no band rule of its own and is the one that actually falls to "high".
+        self.assertEqual(dodo_payments.resolve_price_band("JP"), "high")
 
     def test_unknown_country_falls_back_to_the_higher_band(self):
         """Charging too little because we guessed is the expensive mistake."""

@@ -1,14 +1,36 @@
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
 # Billing (`dodo_payments.py`)
-Two bands: INR 199/799 and USD 19/79. **Client-side or IP-based band detection cannot be
-made foolproof** — a $3 VPN defeats it — so the split is enforced by Dodo's localized
-pricing with `pricing_mode = by_country`, which resolves from the billing country of the
-payment method. Our own band is *display only*, derived from Cloudflare's `CF-IPCountry`
-(added by our edge, so a client cannot set it), with hosting/VPN networks resolving to the
-high band and an unknown country falling back to the high band. The old `/api/pricing/ppp`
-took `country` straight off the query string — anyone could ask for Indian pricing by
-typing `?country=IN`.
+
+## Price bands and currency
+
+Six bands, not two: `low` (INR 199/799, developing-economy countries), `eur` (€19/79,
+eurozone + a handful of EU-pegged microstates), `gbp` (£19/79, UK), `cad` (C$19/79,
+Canada), `aud` (A$19/79, Australia), and `high` (USD 19/79, the fallback for every other
+country — Japan, Singapore, the rest of the world). eur/gbp/cad/aud keep the same
+headline number as `high` on purpose (no FX-derived pricing without an actual pricing
+decision behind it); they exist so a EU/UK/Canadian/Australian visitor sees their own
+currency's symbol instead of a silent `$`, which used to be the default for "everyone not
+in the hardcoded INR list" — most of the world.
+
+**Client-side or IP-based band detection cannot be made foolproof** — a $3 VPN defeats
+it — so the split is enforced by Dodo's localized pricing with `pricing_mode =
+by_country`, which resolves from the *billing country of the payment method* at checkout,
+not from anything the browser said. Our own band (`resolve_price_band`) is *display
+only*, derived from Cloudflare's `CF-IPCountry` (added by our edge, so a client cannot set
+it), with hosting/VPN networks resolving to `high` and an unknown country falling back to
+`high`. The old `/api/pricing/ppp` took `country` straight off the query string — anyone
+could ask for Indian pricing by typing `?country=IN`.
+
+Each currency band pushes one `POST /products/{id}/localized-prices` rule per country
+(`setup_localized_pricing()`), rather than turning on Dodo's own Purchasing Power Parity.
+PPP is a business-wide percentage-off-base-price table (every country Dodo has a
+percentage for, not just the ones we've verified) that also requires the account-level
+"Adaptive Currency" toggle — we want an exact number we chose (€19, not "82% of $19"), so
+`purchasing_power_parity` stays `False` on the products and localized prices carry the
+whole split. This is independent of PPP, so nothing here blocks turning PPP on later for
+a different product.
+
 - `create_checkout()` takes a **tier name**, never a product id or an amount: if the browser
   could name either, it could name a cheaper one.
 - The **Dodo** webhook is the only thing that may change `plan_tier` (the Clerk
@@ -38,4 +60,55 @@ typing `?country=IN`.
   vars and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both
   degrade to "not configured" rather than failing — PostHog in particular ships no script at
   all. An interval missing either tier's product is hidden from the pricing page.
+
+## Checkout and payment-flow edge cases
+
+- **Double-click Upgrade / two tabs, same instant.** `create_checkout()` keys an
+  in-memory cache on `(clerk_id, tier, interval)`; an identical request within 20s gets
+  back the *same* `checkout_url` instead of a second Dodo API call, so a burst of
+  identical clicks can produce at most one live session. ponytail: single-process dict,
+  not a distributed lock — needs a shared store (Redis/DB row) if this ever runs behind
+  more than one dashboard.py worker. `/api/billing/checkout` also refuses outright if the
+  account's server-resolved `plan_tier` already equals the requested tier (409).
+- **Back button on Dodo's hosted checkout, then browser back again.** Lands the user back
+  on our page with no query string at all (no `?upgraded=1`/`status=...`) — checkout
+  links are single-use and expire in 24h, so an abandoned session never becomes a
+  subscription. No special handling needed; verified by reading Dodo's checkout-session
+  docs (links are non-reusable) rather than assumed.
+- **Tab closed before the return redirect fires.** The webhook is the only thing that
+  writes `plan_tier`, and it fires from Dodo's side independent of whether anyone's
+  browser is still open to receive the redirect — so access is granted correctly the next
+  time the app loads and reads `/api/user/profile`, with nothing owed to the browser
+  round-trip.
+- **Declined card / insufficient balance / invalid details.** Dodo's hosted checkout
+  handles retry on its own page; if the customer gives up, the return redirect carries
+  `status=failed` or `status=expired`. The client (`handleCheckoutReturn()` in
+  `dashboard_template.html`) shows "Payment didn't go through — no charge was made" for
+  those two statuses and does not poll — there's nothing to wait for. No local record is
+  written before the webhook confirms payment, so there is no half-created state to clean
+  up on the failure path.
+- **Internet disconnects mid-checkout / mid-redirect / mid-poll.** Dodo's hosted page is
+  Dodo's problem once the browser is on it. On our side, `handleCheckoutReturn()` treats a
+  failed poll request as "try again on the same schedule", not as a failure — a dropped
+  request during the up-to-60s poll for `/api/user/profile` just costs one interval, not
+  the whole confirmation.
+- **`status` on the return URL is a UI hint, not proof of payment** (Dodo's own docs say
+  this explicitly, and the mobile SDKs treat `cancelled`/unrecognized the same as
+  `pending`). `handleCheckoutReturn()` follows the same rule: only a hard
+  `failed`/`expired` status skips the poll; everything else (`active`, `succeeded`,
+  `processing`, `cancelled`, missing) polls `/api/user/profile` — the row the webhook
+  writes — for up to ~60s before giving up with a "still confirming, refresh shortly"
+  message. It never grants anything itself; it only reflects what the webhook already
+  wrote.
+- **Webhook arrives before vs. after the browser returns from checkout.** Both orders land
+  correctly: the webhook write to `plan_tier` doesn't depend on the browser being present,
+  and the browser's poll doesn't depend on having "caused" the write — it just keeps
+  asking `/api/user/profile` until the row says what it says. The one theoretical gap this
+  doesn't close: two webhook deliveries for the *same account* processed out of order by
+  concurrent requests could leave `plan_tier` reflecting the earlier event rather than the
+  later one (each webhook write is idempotent for a single event, but the module does not
+  today re-derive the tier from a live `GET /subscriptions` list, so it trusts each
+  verified event's own `type`+`metadata`). Accepted risk, not fixed here — flagged for
+  whoever next has budget for it, since re-deriving from live subscriptions needs a
+  `customer_id`/`subscription_id` round-trip per webhook this module doesn't currently do.
 

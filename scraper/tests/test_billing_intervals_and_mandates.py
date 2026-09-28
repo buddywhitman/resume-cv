@@ -139,5 +139,110 @@ class TestThePageSaysTaxIsExtraWhereItIs(unittest.TestCase):
         self.assertNotIn("USD", D.pricing_table("low")["note"])
 
 
+class TestMultiCurrencyBandResolution(unittest.TestCase):
+    """Before this, everything outside LOW_BAND_COUNTRIES fell through to "high" (USD) —
+    so a German, French or British visitor saw a USD price. These pin the new eur/gbp/
+    cad/aud bands so that regression can't come back silently."""
+
+    def test_eurozone_country_resolves_to_eur(self):
+        for cc in ("DE", "FR", "ES", "IT", "NL", "IE"):
+            with self.subTest(cc=cc):
+                self.assertEqual(D.resolve_price_band(cc), "eur")
+
+    def test_uk_resolves_to_gbp(self):
+        self.assertEqual(D.resolve_price_band("GB"), "gbp")
+
+    def test_canada_resolves_to_cad(self):
+        self.assertEqual(D.resolve_price_band("CA"), "cad")
+
+    def test_australia_resolves_to_aud(self):
+        self.assertEqual(D.resolve_price_band("AU"), "aud")
+
+    def test_low_band_is_unchanged(self):
+        self.assertEqual(D.resolve_price_band("IN"), "low")
+
+    def test_a_country_with_no_rule_still_falls_back_to_high(self):
+        """Japan, Singapore etc. have no localized-price rule of their own and should
+        keep riding the product's own USD base price."""
+        self.assertEqual(D.resolve_price_band("JP"), "high")
+
+    def test_datacenter_ip_still_overrides_every_band(self):
+        self.assertEqual(D.resolve_price_band("DE", is_datacenter=True), "high")
+
+    def test_pricing_table_shows_the_right_currency_and_symbol_per_band(self):
+        for band, currency, symbol in (
+                ("eur", "EUR", "€"), ("gbp", "GBP", "£"),
+                ("cad", "CAD", "C$"), ("aud", "AUD", "A$")):
+            with self.subTest(band=band):
+                table = D.pricing_table(band)
+                self.assertEqual(table["currency"], currency)
+                self.assertEqual(table["symbol"], symbol)
+                pro_plan = next(p for p in table["plans"] if p["tier"] == "pro")
+                self.assertTrue(pro_plan["display"].startswith(symbol))
+
+    def test_every_localized_band_has_a_country_list_pushed_by_setup(self):
+        """Guards setup_localized_pricing()'s band loop against silently dropping a band
+        (e.g. someone adds a band to PRICE_BANDS but forgets LOCALIZED_BANDS)."""
+        for band in D.LOCALIZED_BANDS:
+            self.assertIn(band, D.PRICE_BANDS)
+            self.assertNotEqual(band, "high", "the base price needs no localized rule")
+
+
+class TestCheckoutDeduplication(unittest.TestCase):
+    """Double-click Upgrade, or two tabs open on Pricing: both fire create_checkout()
+    within the same second. Without a guard, that's two live Dodo checkout sessions,
+    and if a customer completes both, two live subscriptions and two charges. Mocks
+    Dodo's HTTP call — this must never hit the live test API."""
+
+    def setUp(self):
+        D._RECENT_CHECKOUTS.clear()
+        self._real_api = D._api
+        self._real_key = D.API_KEY
+        self._real_pro, self._real_ult = D.PRODUCT_IDS["pro"], D.PRODUCT_IDS["ultimate"]
+        D.API_KEY = "sk_test_stub"
+        D.PRODUCT_IDS["pro"] = D.PRODUCT_IDS["pro"] or "pdt_pro_stub"
+        D.PRODUCT_IDS["ultimate"] = D.PRODUCT_IDS["ultimate"] or "pdt_ult_stub"
+        self._calls = []
+
+        def fake_api(method, path, body=None, timeout=20):
+            self._calls.append((method, path, body))
+            return {"checkout_url": f"https://test.dodopayments.com/session/{len(self._calls)}",
+                    "session_id": f"cs_{len(self._calls)}"}
+        D._api = fake_api
+
+    def tearDown(self):
+        D._api = self._real_api
+        D.API_KEY = self._real_key
+        D.PRODUCT_IDS["pro"], D.PRODUCT_IDS["ultimate"] = self._real_pro, self._real_ult
+        D._RECENT_CHECKOUTS.clear()
+
+    def test_two_rapid_requests_return_the_same_checkout_and_hit_dodo_once(self):
+        first = D.create_checkout("pro", "clerk_1", interval="monthly")
+        second = D.create_checkout("pro", "clerk_1", interval="monthly")
+        self.assertEqual(first["checkout_url"], second["checkout_url"])
+        self.assertTrue(second.get("deduped"))
+        self.assertEqual(len(self._calls), 1, "a second identical request must not "
+                          "create a second Dodo checkout session")
+
+    def test_a_different_tier_is_not_deduped_against_it(self):
+        D.create_checkout("pro", "clerk_1", interval="monthly")
+        D.create_checkout("ultimate", "clerk_1", interval="monthly")
+        self.assertEqual(len(self._calls), 2)
+
+    def test_a_different_customer_is_not_deduped_against_it(self):
+        D.create_checkout("pro", "clerk_1", interval="monthly")
+        D.create_checkout("pro", "clerk_2", interval="monthly")
+        self.assertEqual(len(self._calls), 2)
+
+    def test_after_the_window_expires_a_fresh_session_is_created(self):
+        D.create_checkout("pro", "clerk_1", interval="monthly")
+        # Backdate the cached entry past the dedup window instead of sleeping.
+        key = D._dedup_key("clerk_1", "pro", "monthly")
+        ts, url, sid = D._RECENT_CHECKOUTS[key]
+        D._RECENT_CHECKOUTS[key] = (ts - D._CHECKOUT_DEDUP_WINDOW_S - 1, url, sid)
+        D.create_checkout("pro", "clerk_1", interval="monthly")
+        self.assertEqual(len(self._calls), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -65,6 +65,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -184,7 +185,15 @@ PLAN_FEATURES = {
 }
 
 # Amounts are in the smallest currency unit, which is what the Dodo API takes: paise for
-# INR, cents for USD.
+# INR, cents for USD/EUR/GBP/CAD/AUD.
+#
+# eur/gbp/cad/aud keep the SAME headline number as the high (USD) band rather than an
+# FX-derived one — $19 = €19 = £19 = C$19 = A$19 is the common SaaS convention (see
+# Superhuman, Linear, etc.) and, more to the point here, it is a number this codebase can
+# defend without a finance sign-off on live exchange rates. Reprice these independently of
+# "high" once there's an actual pricing decision behind different numbers; until then they
+# ride PRICE_BANDS["high"]'s amounts (see PRICE_BANDS build below) so a change to the
+# headline USD price can't quietly leave EUR/GBP/CAD/AUD advertising the old one.
 PRICE_BANDS = {
     "low": {
         "currency": "INR", "symbol": "₹",
@@ -197,10 +206,23 @@ PRICE_BANDS = {
         "ultimate": 7900,      # $79
     },
 }
+for _cur, _sym in (("EUR", "€"), ("GBP", "£"), ("CAD", "C$"), ("AUD", "A$")):
+    PRICE_BANDS[_cur.lower()] = {
+        "currency": _cur, "symbol": _sym,
+        "pro": PRICE_BANDS["high"]["pro"], "ultimate": PRICE_BANDS["high"]["ultimate"],
+    }
+del _cur, _sym
 
-# Which countries get the low band. Everything not listed gets the high band, which is the
-# safe default: charging someone too little because we guessed wrong is the expensive
-# mistake, and the country list is short enough to be explicit.
+# Which countries get which band. Everything not listed here falls through to "high"
+# (USD), which is the safe default: charging someone too little because we guessed wrong
+# is the expensive mistake, so a country only leaves USD once it has an explicit rule.
+#
+# "low" is unchanged from the original INR split (developing-economy markets). The
+# currency bands below are new: without them, every EU/UK/Canadian/Australian visitor —
+# which was most of "everyone not in LOW_BAND_COUNTRIES" — silently saw USD, which is the
+# "most of the world sees the wrong currency" bug this fixes. Source for the country lists:
+# Dodo's own Adaptive Currency supported-currency table (EUR = eurozone + the handful of
+# EU-pegged microstates Dodo lists under it; GBP/CAD/AUD are single-country currencies).
 LOW_BAND_COUNTRIES = {
     "IN", "PK", "BD", "LK", "NP", "ID", "PH", "VN", "TH", "MY", "MM", "KH",
     "BR", "AR", "CO", "PE", "CL", "MX", "EC", "BO", "PY", "UY", "VE",
@@ -208,11 +230,28 @@ LOW_BAND_COUNTRIES = {
     "TR", "UA", "RS", "RO", "BG", "GE", "AM", "AZ", "KZ", "UZ", "MD",
     "LK", "MN", "IQ", "JO", "LB", "IR", "BY", "AL", "MK", "BA",
 }
+EUR_BAND_COUNTRIES = {
+    "AT", "BE", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT",
+    "LU", "MT", "NL", "PT", "SK", "SI", "ES", "AD", "MC", "HR", "SM", "ME",
+}
+GBP_BAND_COUNTRIES = {"GB"}
+CAD_BAND_COUNTRIES = {"CA"}
+AUD_BAND_COUNTRIES = {"AU"}
 
 # One localized price per country per plan, so `pricing_mode: by_country` has something to
 # resolve to. Without this Dodo silently falls back to the product's base price, which
-# would charge an Indian customer $19 while our page said ₹199.
+# would charge an Indian customer $19 while our page said ₹199 (or a German customer $19
+# while our page said €19).
 BAND_FOR_COUNTRY = {c: "low" for c in LOW_BAND_COUNTRIES}
+BAND_FOR_COUNTRY.update({c: "eur" for c in EUR_BAND_COUNTRIES})
+BAND_FOR_COUNTRY.update({c: "gbp" for c in GBP_BAND_COUNTRIES})
+BAND_FOR_COUNTRY.update({c: "cad" for c in CAD_BAND_COUNTRIES})
+BAND_FOR_COUNTRY.update({c: "aud" for c in AUD_BAND_COUNTRIES})
+
+# Bands with a real localized-price rule to push (everything except "high", which IS the
+# product's base price and needs no rule — by_country falls back to it for any country
+# with no rule at all).
+LOCALIZED_BANDS = ("low", "eur", "gbp", "cad", "aud")
 
 
 def is_configured() -> bool:
@@ -328,6 +367,27 @@ def pricing_table(band: str) -> dict:
 # ---------------------------------------------------------------------------
 # CHECKOUT
 # ---------------------------------------------------------------------------
+# Guards a double-click on Upgrade, or two tabs, from creating two live Dodo checkout
+# sessions for the same person and plan. A completed checkout creates a real
+# subscription — Dodo checkout links are single-use and non-reusable — so two sessions
+# that BOTH get completed (two tabs, someone paying twice by accident) would otherwise
+# mean two live subscriptions and two charges. Keyed on (clerk_id, tier, interval): a
+# rapid repeat of the *same* request within the window gets back the *same* checkout_url
+# instead of a fresh Dodo API call, so at most one session — and therefore at most one
+# subscription — can result from a burst of identical requests.
+#
+# ponytail: single-process in-memory dict, not a distributed lock. Correct for the
+# current single dashboard.py process; a multi-worker deployment needs a shared store
+# (Redis, or a DB row) instead — add that if/when this ever runs behind more than one
+# worker.
+_RECENT_CHECKOUTS: dict = {}
+_CHECKOUT_DEDUP_WINDOW_S = 20.0
+
+
+def _dedup_key(clerk_id: str, tier: str, interval: str) -> tuple:
+    return (clerk_id, tier, interval)
+
+
 def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
                     return_url: str = "", cancel_url: str = "",
                     interval: str = "monthly", country: str = "") -> dict:
@@ -350,6 +410,11 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     pid = product_id(tier, interval)
     if not pid:
         return {"error": "That billing period is not available yet."}
+
+    key = _dedup_key(clerk_id, tier, interval)
+    hit = _RECENT_CHECKOUTS.get(key)
+    if hit and time.time() - hit[0] < _CHECKOUT_DEDUP_WINDOW_S:
+        return {"checkout_url": hit[1], "session_id": hit[2], "deduped": True}
 
     payload = {
         "product_cart": [{"product_id": pid, "quantity": 1}],
@@ -387,7 +452,9 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     url = resp.get("checkout_url")
     if not url:
         return {"error": "Checkout session did not return a URL."}
-    return {"checkout_url": url, "session_id": resp.get("session_id", "")}
+    session_id = resp.get("session_id", "")
+    _RECENT_CHECKOUTS[key] = (time.time(), url, session_id)
+    return {"checkout_url": url, "session_id": session_id}
 
 
 # ---------------------------------------------------------------------------
@@ -615,9 +682,17 @@ def create_products(dry_run: bool = True) -> int:
                 "price": interval_amount("high", tier, interval),
                 "currency": "USD",
                 "discount": 0,
-                # Dodo's own PPP applies a percentage discount it decides. We want exact
-                # advertised prices (₹199 / ₹799), so the split is done with localized
-                # prices instead and this stays off.
+                # Dodo's own PPP is a business-wide percentage-off-base-price table
+                # (Settings -> Business -> Purchasing Power Parity) that also requires
+                # "Adaptive Currency" turned on for the whole account — turning PPP on
+                # for these products would opt them into whatever percentages are set
+                # there, for every country Dodo has a percentage for, not just the ones
+                # we've verified. We want exact advertised prices (₹199, €19, ...), so
+                # the split is done entirely with localized prices instead (one fixed
+                # rule per country, added by setup_localized_pricing()) and this stays
+                # off. Confirmed against Dodo's docs 2026-09-28: Localized Pricing and
+                # PPP/Adaptive Currency are independent, so this choice doesn't block
+                # ever turning PPP on for some other product later.
                 "purchasing_power_parity": False,
                 "payment_frequency_count": freq_count,
                 "payment_frequency_interval": freq_unit,
@@ -648,15 +723,24 @@ def create_products(dry_run: bool = True) -> int:
 
 
 def setup_localized_pricing(dry_run: bool = True) -> int:
-    """Push a localized price per low-band country and set pricing_mode = by_country.
+    """Push a localized price per banded country (low/eur/gbp/cad/aud) and set
+    pricing_mode = by_country.
 
     Run once after create_products(); re-running is safe (existing prices are reported, not duplicated). Without it, `by_country` has nothing to
     resolve to and every customer silently pays the product's base price — the exact
     failure the Dodo docs call out, and the one that would make our page a lie.
+
+    A country not covered by any of these rules (Japan, Singapore, most of the rest of
+    the world) falls back to the product's own base price, i.e. the "high" USD band —
+    that fallback needs no rule of its own.
     """
     if not is_configured():
         print("DODO_API_KEY / DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE not set.")
         return 1
+    band_countries = {
+        "low": LOW_BAND_COUNTRIES, "eur": EUR_BAND_COUNTRIES,
+        "gbp": GBP_BAND_COUNTRIES, "cad": CAD_BAND_COUNTRIES, "aud": AUD_BAND_COUNTRIES,
+    }
     for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
         pid = product_id(tier, interval)
         if not pid:
@@ -668,19 +752,23 @@ def setup_localized_pricing(dry_run: bool = True) -> int:
         else:
             _api("PATCH", f"/products/{pid}", {"pricing_mode": "by_country"})
             print("  pricing_mode=by_country")
-        amount = interval_amount("low", tier, interval)
-        for cc in sorted(LOW_BAND_COUNTRIES):
-            if dry_run:
-                continue
-            try:
-                _api("POST", f"/products/{pid}/localized-prices",
-                     {"currency": "INR", "country_code": cc, "amount": amount})
-            except urllib.error.HTTPError as e:
-                # An existing price for this country is not an error worth stopping for.
-                print(f"  {cc}: {e.code} {e.read().decode('utf-8','replace')[:120]}")
-                continue
-        print(f"  {len(LOW_BAND_COUNTRIES)} localized prices at "
-              f"INR {amount // 100}" + ("  (dry run)" if dry_run else ""))
+        for band in LOCALIZED_BANDS:
+            countries = band_countries[band]
+            currency = PRICE_BANDS[band]["currency"]
+            amount = interval_amount(band, tier, interval)
+            for cc in sorted(countries):
+                if dry_run:
+                    continue
+                try:
+                    _api("POST", f"/products/{pid}/localized-prices",
+                         {"currency": currency, "country_code": cc, "amount": amount})
+                except urllib.error.HTTPError as e:
+                    # An existing price for this country is not an error worth stopping
+                    # for — 409 means the rule is already there, which is the goal.
+                    print(f"  {cc}: {e.code} {e.read().decode('utf-8','replace')[:120]}")
+                    continue
+            print(f"  {band}: {len(countries)} localized prices at "
+                  f"{currency} {amount // 100}" + ("  (dry run)" if dry_run else ""))
     if dry_run:
         print("\ndry run — pass --apply to write")
     return 0
