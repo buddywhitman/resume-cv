@@ -20753,31 +20753,11 @@
     "repaired_from": "playwright_html"
   },
   {
-    "id": "resmed-brightree-external-careers",
-    "name": "ResMed",
-    "scrape_method": "smartrecruiters_api",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/resmed/postings",
-    "careers_url": "https://resmed.wd3.myworkdayjobs.com/en-US/Brightree_External_Careers",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls"
-  },
-  {
     "id": "resmed-matrixcare-external-careers",
     "name": "ResMed",
     "scrape_method": "workday_api",
     "scrape_url": "https://resmed.wd3.myworkdayjobs.com/wday/cxs/resmed/MatrixCare_External_Careers/jobs",
     "careers_url": "https://resmed.wd3.myworkdayjobs.com/en-US/MatrixCare_External_Careers",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls"
-  },
-  {
-    "id": "resmed-resmed-external-careers",
-    "name": "ResMed",
-    "scrape_method": "smartrecruiters_api",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/resmed/postings",
-    "careers_url": "https://resmed.wd3.myworkdayjobs.com/en-US/Resmed_External_Careers",
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
@@ -27887,17 +27867,6 @@
     "discovered_from": "ingested_job_urls"
   },
   {
-    "id": "deliveroo-ashby",
-    "name": "Deliveroo",
-    "scrape_method": "greenhouse_api",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/deliveroo/jobs?content=true",
-    "careers_url": "https://job-boards.greenhouse.io/deliveroo",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls",
-    "repaired_from": "ashby_api"
-  },
-  {
     "id": "sandvik-sandvik-jobs",
     "name": "Sandvik",
     "scrape_method": "workday_api",
@@ -27993,16 +27962,6 @@
     "scrape_method": "workday_api",
     "scrape_url": "https://motorolasolutions.wd5.myworkdayjobs.com/wday/cxs/motorolasolutions/careers/jobs",
     "careers_url": "https://motorolasolutions.wd5.myworkdayjobs.com/en-US/careers",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls"
-  },
-  {
-    "id": "frontify-lever",
-    "name": "Frontify",
-    "scrape_method": "ashby_api",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/frontify",
-    "careers_url": "https://api.lever.co/v0/postings/frontify?mode=json",
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
