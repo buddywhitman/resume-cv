@@ -311,6 +311,17 @@ class TestCityAliasesResolveBothWays(unittest.TestCase):
     def test_case_and_padding_are_ignored(self):
         self.assertEqual(self.pats(["  BANGALORE "]), self.pats(["bangalore"]))
 
+    def test_a_nul_byte_does_not_reach_the_sql_param(self):
+        """`cities` is arbitrary user_prefs JSON, never validated against a taxonomy
+        (unlike `categories`). A NUL byte in it used to reach psycopg2 as a query
+        parameter unchanged, and Postgres rejects that outright — "A string literal
+        cannot contain NUL (0x00) characters" — turning into an unhandled 500 on
+        /api/jobs for any profile whose saved city happened to contain one. Reproduced
+        live against production with `cities: ["b\\x00engaluru"]`."""
+        self.assertNotIn("\x00", "".join(self.pats(["beng\x00aluru"])))
+        self.assertIn("%bengaluru%", self.pats(["beng\x00aluru"]))
+        self.assertEqual(self.pats(["\x00"]), [])
+
 
 class TestFreshnessDefaultDoesNotExcludeByAccident(unittest.TestCase):
     """The client-side "Posted within" filter's default value must not silently exclude

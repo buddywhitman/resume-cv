@@ -1626,12 +1626,34 @@ def city_like_patterns(cities) -> list[str]:
     """ILIKE patterns covering every spelling of the requested cities."""
     pats = []
     for c in cities:
-        key = str(c).strip().lower()
+        # Postgres rejects a NUL byte in a string literal outright ("A string literal
+        # cannot contain NUL (0x00) characters"), and psycopg2 doesn't escape it away —
+        # it raises, unhandled, straight out of this function. `cities` comes from
+        # arbitrary user_prefs JSON (never validated against a taxonomy, unlike
+        # categories below), so a stray \x00 in it must not be able to 500 this endpoint.
+        key = str(c).replace("\x00", "").strip().lower()
         if not key:
             continue
         for variant in _CITY_VARIANTS.get(key, [key]):
             pats.append(f"%{variant}%")
     return sorted(set(pats))
+
+
+def _strip_nuls(value):
+    """Postgres rejects a NUL byte inside any text/JSON literal outright ("A string
+    literal cannot contain NUL (0x00) characters"), and nothing upstream of the DB layer
+    ever stripped one — a stray \\x00 anywhere in a request (a query param, or a string
+    buried in a POST JSON body) reached psycopg2 unchanged and came back as an unhandled
+    500 leaking that raw Postgres error. Applied once at the two request-parsing choke
+    points (`_do_GET`'s parsed query dict, `parse_body_json`'s decoded body) rather than
+    at each of the many places a request value eventually becomes a SQL parameter."""
+    if isinstance(value, str):
+        return value.replace("\x00", "") if "\x00" in value else value
+    if isinstance(value, list):
+        return [_strip_nuls(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _strip_nuls(v) for k, v in value.items()}
+    return value
 
 
 def _csv(values) -> list[str]:
@@ -2966,7 +2988,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # nothing downstream depends on this being logged as an error.
                 if not raw.strip():
                     return {}
-                return json.loads(raw.decode("utf-8"))
+                return _strip_nuls(json.loads(raw.decode("utf-8")))
         except Exception as e:
             # Warning, not error: a body we can't parse came from the caller, and every
             # route that needs one 400s on the {} below. As an error it paged us for
@@ -3014,7 +3036,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
-        query = urllib.parse.parse_qs(parsed_path.query)
+        query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
 
         # The flat limit above still backstops static/template requests; the risk gate
         # only governs the API, which is where the data worth scraping actually is.
