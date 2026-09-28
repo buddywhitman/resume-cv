@@ -18,8 +18,19 @@ The host structure at `100.109.10.43` revolves around the `~/job-alerts` directo
 └── page_hashes.json           # Crawl state tracking
 ```
 
+## Two containers, not one (since 2026-09-28)
+The 8-hourly `python scraper.py` cron job runs inside its own container, `job-scraper-worker`
+(also defined in `deployment/docker-compose.yml`, idle via `sleep infinity`, cron `docker exec`s
+into it) — **not** inside `job-scraper-dashboard` anymore. It was, and every deploy's
+`docker restart job-scraper-dashboard` killed whatever scrape was mid-flight: measured 8 deploys
+in 24h on 2026-09-27/28, each truncating the run, which is what was actually behind a days-long
+decline in fresh rows (nothing was wrong with the scraper's logic). `deploy.ps1` / CI's deploy step
+only ever restart `job-scraper-dashboard`; `job-scraper-worker` is never touched by a deploy, so a
+scrape now only stops at its own natural end. Both containers share the same bind-mounted `/app`
+(see below), so a code change reaches the next cron tick without restarting the worker at all.
+
 ## Docker Configuration (`docker-compose.yml`)
-The engine operates inside the `job-scraper-dashboard` Docker container, which is configured to:
+The web server operates inside the `job-scraper-dashboard` Docker container, which is configured to:
 - Bind directly to the host network (`network_mode: "host"`). This allows it to connect easily to `postgresql://admin:admin@localhost/job_alerts`.
 - Expose the UI dashboard on port `8050`.
 - Mount `targets.json` and `page_hashes.json` so crawler states persist across container restarts.

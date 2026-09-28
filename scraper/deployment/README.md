@@ -22,7 +22,10 @@ Docker isolates Python, Playwright, Chromium, and PostgreSQL client dependencies
         ```
     4.  To trigger a scraper run every 8 hours, add this cron job on your host server (`crontab -e`):
         ```text
-        0 */8 * * * docker exec -e SCRAPE_ROLE_TYPE=all -t job-scraper-dashboard python scraper.py >> /var/log/scraper_cron.log 2>&1
+        0 */8 * * * flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_CONCURRENCY=12 job-scraper-worker python scraper.py >> /var/log/scraper_cron.log 2>&1
+        # job-scraper-worker, NOT job-scraper-dashboard: the dashboard container gets
+        # `docker restart` on every deploy, which would kill a multi-hour scrape mid-run.
+        # See docs/deployment/edge_node.md "Two containers, not one".
         ```
 
 ### Option B: Native Systemd (Low Overhead)
