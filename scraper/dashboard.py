@@ -449,6 +449,14 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
+                -- This person's OWN price band (dodo_payments.PRICE_BANDS key), captured
+                -- at onboarding completion — the one authenticated request nearly every
+                -- account makes early — so that if they later refer someone who pays, the
+                -- coin reward can be converted into the currency THEY see pricing in,
+                -- not the referred person's. NULL until then; grant_referral_reward()
+                -- treats NULL as 'high' (USD), the same "guess too little, not too much"
+                -- default resolve_price_band() already uses.
+                ALTER TABLE users ADD COLUMN IF NOT EXISTS price_band TEXT;
                 -- One person, more than one Clerk identity. Clerk creates a second user
                 -- when a social sign-in isn't linked to an existing verified email, and
                 -- each one otherwise carries its own preferences, onboarding and plan —
@@ -588,6 +596,36 @@ def init_db_schema():
                     converted_pro BOOLEAN DEFAULT FALSE,
                     created_at TIMESTAMPTZ DEFAULT NOW()
                 );
+
+                -- The real referral-coin ledger. `referrals` above predates this feature
+                -- and nothing ever inserted into it (grep confirms) — left as-is rather
+                -- than repurposed, because renaming/altering a table a production deploy
+                -- might already have rows in is a riskier diff than adding a new one.
+                --
+                -- referred_user_id is UNIQUE: that constraint IS the idempotency guard
+                -- for "only ever grant once per referred user", not a check on
+                -- users.coins beforehand — a webhook retry or Dodo redelivery just hits
+                -- ON CONFLICT DO NOTHING instead of racing a read-then-write.
+                CREATE TABLE IF NOT EXISTS referral_rewards (
+                    id SERIAL PRIMARY KEY,
+                    referrer_user_id INT NOT NULL REFERENCES users(id),
+                    referred_user_id INT NOT NULL UNIQUE REFERENCES users(id),
+                    referral_code TEXT NOT NULL,
+                    -- Fixed reference value every grant is denominated from (₹200), kept
+                    -- alongside the converted amount so the row stays auditable back to
+                    -- a real value even if PRICE_BANDS' ratio changes later.
+                    inr_reference_paise INT NOT NULL DEFAULT 20000,
+                    price_band TEXT NOT NULL,
+                    reward_currency TEXT NOT NULL,
+                    reward_amount_minor INT NOT NULL,
+                    coins_granted INT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'granted',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    reversed_at TIMESTAMPTZ,
+                    reversed_by TEXT
+                );
+                CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
+                    ON referral_rewards (referrer_user_id);
 
                 CREATE TABLE IF NOT EXISTS subscriptions (
                     id SERIAL PRIMARY KEY,
@@ -1190,6 +1228,79 @@ def canonical_user(cur, clerk_id: str):
     return row[:4]
 
 
+def referral_reward_amount(price_band: str) -> dict:
+    """₹200 converted into `price_band`'s currency, using PRICE_BANDS' own low/high
+    ratio for the 'pro' tier rather than a second, hand-maintained FX table — so a
+    future edit to PRICE_BANDS keeps this conversion consistent for free, exactly as
+    the task asked. The INR reference is always ₹200; only the output currency and
+    amount move with the band.
+    """
+    band = price_band if price_band in dodo_payments.PRICE_BANDS else "high"
+    inr_paise = 20000  # the fixed ₹200 reference every grant is denominated from
+    if band == "low":
+        return {"band": band, "currency": "INR", "amount_minor": inr_paise}
+    low_pro = dodo_payments.PRICE_BANDS["low"]["pro"]
+    high_pro = dodo_payments.PRICE_BANDS["high"]["pro"]
+    amount_minor = int(round(inr_paise * high_pro / low_pro))
+    return {"band": band, "currency": dodo_payments.PRICE_BANDS[band]["currency"],
+            "amount_minor": amount_minor}
+
+
+def _referred_by_code_for(cur, canonical_id: int, own_code) -> str | None:
+    """The referral code this canonical user was referred by, chasing a merge.
+
+    merge_accounts_by_email sums coins/friends_joined onto the winning row but never
+    moved referred_by_code — so if the identity that captured the referral link loses
+    a merge (e.g. the other identity paid first and became canonical), the code would
+    otherwise vanish. This is the one path that matters for reward accrual: check any
+    row merged INTO the canonical one for a referred_by_code the winner itself lacks.
+    """
+    if own_code:
+        return own_code
+    cur.execute("SELECT referred_by_code FROM users WHERE merged_into = %s "
+                "AND referred_by_code IS NOT NULL LIMIT 1;", (canonical_id,))
+    row = cur.fetchone()
+    return row[0] if row else None
+
+
+def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
+    """Grant the referrer's coins for `referred_user_id`'s first-ever paying conversion.
+
+    Call this ONLY right after detecting a genuine free/no-plan -> paid transition for
+    that user (see the Dodo webhook handler). Returns the grant made, or None if there
+    is no referrer, it would be a self-referral, or the reward was already granted —
+    the UNIQUE constraint on referral_rewards.referred_user_id is what actually makes
+    this safe to call twice (a redelivered or retried webhook), not the caller's own
+    old-tier check, which is only a cheap skip.
+    """
+    cur.execute("SELECT referred_by_code FROM users WHERE id = %s;", (referred_user_id,))
+    row = cur.fetchone()
+    if not row:
+        return None
+    code = _referred_by_code_for(cur, referred_user_id, row[0])
+    if not code:
+        return None
+    cur.execute("SELECT id, price_band FROM users WHERE referral_code = %s;", (code,))
+    referrer = cur.fetchone()
+    if not referrer or referrer[0] == referred_user_id:
+        return None  # unknown code, or a self-referral slipping through
+    referrer_id, price_band = referrer[0], referrer[1] or "high"
+    reward = referral_reward_amount(price_band)
+    coins = reward["amount_minor"] // 100
+    cur.execute(
+        "INSERT INTO referral_rewards (referrer_user_id, referred_user_id, referral_code,"
+        " inr_reference_paise, price_band, reward_currency, reward_amount_minor,"
+        " coins_granted) VALUES (%s, %s, %s, 20000, %s, %s, %s, %s)"
+        " ON CONFLICT (referred_user_id) DO NOTHING RETURNING id;",
+        (referrer_id, referred_user_id, code, reward["band"], reward["currency"],
+         reward["amount_minor"], coins))
+    if cur.fetchone() is None:
+        return None  # already granted for this referred user — the retry/redelivery case
+    cur.execute("UPDATE users SET coins = coins + %s WHERE id = %s;", (coins, referrer_id))
+    return {"referrer_user_id": referrer_id, "coins": coins,
+            "currency": reward["currency"], "amount_minor": reward["amount_minor"]}
+
+
 def merge_accounts_by_email(conn, email: str) -> dict | None:
     """Fold every account sharing a verified email into one. Returns what changed.
 
@@ -1380,7 +1491,21 @@ def apply_dodo_event(ident: dict):
                         (tier, tier in ("pro", "ultimate"), customer_id, primary, user_id))
             if cur.rowcount != 1:
                 raise RuntimeError(f"plan write matched {cur.rowcount} rows for {clerk_id}")
+            # Referral coins trigger HERE: a genuine free/no-plan -> paid transition, not
+            # a renewal or a later plan change (Pro -> Ultimate) on someone already
+            # paying. grant_referral_reward's own UNIQUE constraint is the real
+            # once-only guard; this tier check is just a cheap skip before touching the
+            # DB again, and it must run in THIS transaction so a rollback above (the
+            # `raise` two lines up) can't leave a reward granted for a plan write that
+            # never happened.
+            reward = None
+            if old_tier not in ("pro", "ultimate") and tier in ("pro", "ultimate"):
+                reward = grant_referral_reward(cur, user_id)
         conn.commit()
+        if reward:
+            log.info(f"Referral reward: referrer {reward['referrer_user_id']} "
+                     f"+{reward['coins']} coins ({reward['currency']} "
+                     f"{reward['amount_minor']/100:.2f}) for referred user {user_id}")
     except Exception:
         conn.rollback()
         raise
@@ -4833,6 +4958,64 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # Admin: referral ledger — every referrer/referred pair, when they joined,
+        # whether/when they converted to paying, and the coins granted for it. One
+        # query per row's worth of context rather than N+1: the join carries both
+        # users' identity alongside the grant, or NULL for a referral that hasn't
+        # converted (LEFT JOIN referral_rewards) or has no grant row at all yet.
+        elif path == "/api/admin/referrals":
+            if not self.require_admin_auth():
+                return
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"referrals": []})
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        SELECT rr.id, ru.email, ru.clerk_id, du.email, du.clerk_id,
+                               du.created_at, du.plan_tier, rr.coins_granted,
+                               rr.reward_currency, rr.reward_amount_minor,
+                               rr.price_band, rr.status, rr.created_at
+                        FROM referral_rewards rr
+                        JOIN users ru ON ru.id = rr.referrer_user_id
+                        JOIN users du ON du.id = rr.referred_user_id
+                        ORDER BY rr.created_at DESC LIMIT 500;
+                    """)
+                    granted = [{
+                        "id": r[0], "referrer_email": r[1], "referrer_clerk_id": r[2],
+                        "referred_email": r[3], "referred_clerk_id": r[4],
+                        "referred_joined_at": r[5].isoformat() if r[5] else None,
+                        "referred_plan_tier": r[6], "coins_granted": r[7],
+                        "reward_currency": r[8], "reward_amount_minor": r[9],
+                        "price_band": r[10], "status": r[11],
+                        "converted_at": r[12].isoformat() if r[12] else None,
+                    } for r in cur.fetchall()]
+
+                    # Signed-up-but-not-converted referrals too, since "coins granted"
+                    # and "friends joined" are no longer the same event — an admin
+                    # reviewing referral data needs the pending half, not just payouts.
+                    cur.execute("""
+                        SELECT du.id, du.email, du.clerk_id, du.created_at,
+                               du.plan_tier, du.referred_by_code, ru.email, ru.clerk_id
+                        FROM users du
+                        JOIN users ru ON ru.referral_code = du.referred_by_code
+                        WHERE du.referred_by_code IS NOT NULL
+                          AND du.id NOT IN (SELECT referred_user_id FROM referral_rewards)
+                        ORDER BY du.created_at DESC LIMIT 500;
+                    """)
+                    pending = [{
+                        "referred_email": r[1], "referred_clerk_id": r[2],
+                        "referred_joined_at": r[3].isoformat() if r[3] else None,
+                        "referred_plan_tier": r[4], "referral_code": r[5],
+                        "referrer_email": r[6], "referrer_clerk_id": r[7],
+                    } for r in cur.fetchall()]
+                db_pool.putconn(conn)
+                self.send_json({"granted": granted, "pending": pending})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            return
+
         # Admin: diagnose why a specific person's feed looks the way it does. Turns "why
         # is my feed empty" from reading build_scored_jobs by eye against a raw
         # preferences row into one request that runs the exact same filter pipeline and
@@ -5421,28 +5604,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         referred_by = body.get("referred_by_code", "").strip()
                         if referred_by and not existing:
-                            # Verify if referral code is valid
+                            # Verify if referral code is valid. Signup only counts
+                            # "friends joined" and tags the relationship — coins are
+                            # earned later, and only if this person becomes a PAYING
+                            # customer (see grant_referral_reward, hooked into the Dodo
+                            # webhook). A self-referral can't reach here: this new row's
+                            # own referral_code doesn't exist in the DB yet, so looking
+                            # it up under referred_by would just fail to match.
                             cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
                             referrer = cur.fetchone()
                             if referrer:
-                                # Reward the referrer
-                                cur.execute("UPDATE users SET coins = coins + 500, friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
+                                cur.execute("UPDATE users SET friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
                             else:
                                 referred_by = None
                         else:
                             referred_by = None
 
+                        # Captured here, not at checkout: onboarding is the one
+                        # authenticated request almost every account makes, and it's
+                        # what lets a referral reward months later be converted into
+                        # the currency THIS person actually saw pricing in.
+                        my_band = dodo_payments.resolve_price_band(self.client_country())
                         cur.execute(
                             """
-                            INSERT INTO users (clerk_id, email, name, is_pro, referral_code, referred_by_code)
-                            VALUES (%s, %s, %s, %s, %s, %s)
-                            ON CONFLICT (clerk_id) DO UPDATE SET 
+                            INSERT INTO users (clerk_id, email, name, is_pro, referral_code, referred_by_code, price_band)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s)
+                            ON CONFLICT (clerk_id) DO UPDATE SET
                                 email = COALESCE(EXCLUDED.email, users.email),
                                 name = COALESCE(EXCLUDED.name, users.name),
-                                referred_by_code = COALESCE(users.referred_by_code, EXCLUDED.referred_by_code)
+                                referred_by_code = COALESCE(users.referred_by_code, EXCLUDED.referred_by_code),
+                                price_band = COALESCE(users.price_band, EXCLUDED.price_band)
                             RETURNING id, is_pro, referral_code;
                             """,
-                            (clerk_id, body.get("email", "dev@local"), body.get("name", "User"), ENABLE_DEV_BYPASS, ref_code, referred_by)
+                            (clerk_id, body.get("email", "dev@local"), body.get("name", "User"), ENABLE_DEV_BYPASS, ref_code, referred_by, my_band)
                         )
                         user_id, is_pro, u_ref_code = cur.fetchone()
 
@@ -6124,6 +6318,57 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "UPDATE feedback_ideas SET title = %s, description = %s, "
                             "tag = COALESCE(NULLIF(%s, ''), tag) WHERE id = %s;",
                             (title, description, tag, idea_id))
+                    changed = cur.rowcount
+                    conn.commit()
+                self.send_json({"success": True, "changed": changed})
+            except Exception as e:
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        # Admin: edit or delete a referral-reward grant. Delete must undo the coins it
+        # granted — not just remove the ledger row, or the referrer keeps coins with no
+        # record of why. Update only touches coins_granted (the field an admin would
+        # actually be correcting); id, referrer and referred stay fixed to keep the
+        # ledger's identity intact.
+        elif path == "/api/admin/manage-referral":
+            if not self.require_admin_auth():
+                return
+            action = body.get("action", "")
+            reward_id = body.get("id")
+            if not reward_id or action not in ("update", "delete"):
+                self.send_json({"error": "id and action (update|delete) are required"}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "database unavailable"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    cur.execute("SELECT referrer_user_id, coins_granted FROM referral_rewards "
+                                "WHERE id = %s;", (reward_id,))
+                    row = cur.fetchone()
+                    if not row:
+                        self.send_json({"error": "no such referral grant"}, 404)
+                        return
+                    referrer_id, old_coins = row
+                    if action == "delete":
+                        cur.execute("UPDATE users SET coins = coins - %s WHERE id = %s;",
+                                    (old_coins, referrer_id))
+                        cur.execute("DELETE FROM referral_rewards WHERE id = %s;", (reward_id,))
+                    else:
+                        new_coins = body.get("coins_granted")
+                        if new_coins is None or int(new_coins) < 0:
+                            self.send_json({"error": "coins_granted must be >= 0"}, 400)
+                            return
+                        new_coins = int(new_coins)
+                        cur.execute("UPDATE users SET coins = coins + %s WHERE id = %s;",
+                                    (new_coins - old_coins, referrer_id))
+                        cur.execute("UPDATE referral_rewards SET coins_granted = %s WHERE id = %s;",
+                                    (new_coins, reward_id))
                     changed = cur.rowcount
                     conn.commit()
                 self.send_json({"success": True, "changed": changed})
@@ -7359,6 +7604,13 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div id="ticketsBox" class="empty">Loading…</div>' +
       '<div id="ticketDetail"></div>');
 
+    html += panel("referrals", "Referral coins",
+      "referrer -> referred pairs, first-paying-conversion grants, pending signups", null,
+      '<div class="sect">Coins granted</div>' +
+      '<div id="referralsGrantedBox" class="empty">Loading…</div>' +
+      '<div class="sect">Signed up, not yet paying (no coins granted)</div>' +
+      '<div id="referralsPendingBox" class="empty">Loading…</div>');
+
     // Product metrics. Deliberately first-party — PostHog and Sentry both need their own
     // API credentials to query and neither is available to this process, so nothing here
     // claims to be them.
@@ -7605,6 +7857,23 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                                 title: newTitle, description: newDesc})
         }).then(function(){ loadFeedback(); });
       }
+      if (t.classList && t.classList.contains("refDelete")) {
+        if (!confirm("Delete this referral grant? The referrer's coin balance will be " +
+                     "decreased by the amount it granted.")) return;
+        fetch("/api/admin/manage-referral", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({action:"delete", id: Number(t.dataset.id)})
+        }).then(function(){ loadReferrals(); });
+      }
+      if (t.classList && t.classList.contains("refEdit")) {
+        var newCoins = prompt("Coins granted to the referrer:", t.dataset.coins);
+        if (newCoins === null || newCoins.trim() === "" || isNaN(Number(newCoins))) return;
+        fetch("/api/admin/manage-referral", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({action:"update", id: Number(t.dataset.id),
+                                coins_granted: Number(newCoins)})
+        }).then(function(){ loadReferrals(); });
+      }
     });
 
     function manageUser(userId, action, extra, done){
@@ -7635,6 +7904,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
       else if (d.querySelector("#feedbackBox")) { d.dataset.loaded="1"; loadFeedback(); }
+      else if (d.querySelector("#referralsGrantedBox")) { d.dataset.loaded="1"; loadReferrals(); }
       else if (d.querySelector("#ticketsBox")) {
         d.dataset.loaded="1"; loadTickets();
         document.getElementById("ticketStatusFilter").addEventListener("change", function(e){
@@ -7766,6 +8036,37 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           '</div></div>';
       }).join("");
     }catch(e){ box.innerHTML = '<div class="empty">Error loading feedback.</div>'; }
+  }
+
+  async function loadReferrals(){
+    var gBox = document.getElementById("referralsGrantedBox");
+    var pBox = document.getElementById("referralsPendingBox");
+    if (!gBox) return;
+    gBox.innerHTML = "Loading…"; pBox.innerHTML = "Loading…";
+    try{
+      var d = await (await fetch("/api/admin/referrals")).json();
+      var g = d.granted || [], p = d.pending || [];
+      gBox.innerHTML = !g.length ? '<div class="empty">No conversions yet.</div>' :
+        table(["Referrer","Referred","Joined","Converted","Coins",""], g, function(r){
+          return ['<td>'+esc(r.referrer_email)+'</td>',
+                  '<td>'+esc(r.referred_email)+' <span class="pill">'+esc(r.referred_plan_tier)+'</span></td>',
+                  '<td class="hint">'+esc(String(r.referred_joined_at||"").slice(0,10))+'</td>',
+                  '<td class="hint">'+esc(String(r.converted_at||"").slice(0,10))+'</td>',
+                  '<td class="num tnum">'+num(r.coins_granted)+' <span class="hint">('+
+                    esc(r.reward_currency)+' '+(r.reward_amount_minor/100).toFixed(2)+')</span></td>',
+                  '<td><button class="abtn refEdit" data-id="'+r.id+'" data-coins="'+r.coins_granted+'">Edit</button> ' +
+                  '<button class="abtn refDelete" data-id="'+r.id+'">Delete</button></td>'];
+        });
+      pBox.innerHTML = !p.length ? '<div class="empty">None pending.</div>' :
+        table(["Referrer","Referred","Joined","Plan"], p, function(r){
+          return ['<td>'+esc(r.referrer_email)+'</td>',
+                  '<td>'+esc(r.referred_email)+'</td>',
+                  '<td class="hint">'+esc(String(r.referred_joined_at||"").slice(0,10))+'</td>',
+                  '<td><span class="pill">'+esc(r.referred_plan_tier)+'</span></td>'];
+        });
+    }catch(e){
+      gBox.innerHTML = '<div class="empty">Error loading referrals.</div>'; pBox.innerHTML = "";
+    }
   }
 
   async function loadRisk(){
