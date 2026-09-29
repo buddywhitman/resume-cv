@@ -183,6 +183,19 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .tier-cta .tier-star{font-size:15px}
 .tier-cta .tier-confetti{position:absolute;top:-11px;right:-9px;font-size:15px;line-height:1;
   transform:rotate(12deg)}
+/* The full-viewport confetti burst confettiRain() fires — see that function for why no
+   library. Fixed, not absolute: it must cover the page regardless of scroll position,
+   and the highest reasonable z-index so it sits above the sheet/header/anything else. */
+.confetti-host{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}
+.confetti-piece{position:absolute;top:-20px;border-radius:1px;
+  animation-name:confetti-fall;animation-timing-function:ease-in;animation-fill-mode:forwards}
+@keyframes confetti-fall{
+  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(115vh) translateX(var(--drift)) rotate(600deg);opacity:.85}
+}
+@media (prefers-reduced-motion: reduce){
+  .confetti-piece{animation:none;display:none}
+}
 /* Below 640px: same row as the logo (#tabs contributes no width while collapsed behind
    the hamburger), pushed to the far right of it — "above the hamburger" because the
    hamburger button lives in .searchwrap, which wraps onto its own row at this width. */
@@ -1936,7 +1949,7 @@ body.detail-open{overflow:hidden}
       <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
-        <button class="tab" data-go="saved" aria-current="false">Tracker<span class="n" id="savedN">0</span></button>
+        <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
         <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
         <!-- A real page, not a screen swap — /docs is public and worth a real URL, and a
@@ -1990,10 +2003,12 @@ body.detail-open{overflow:hidden}
       <!-- The header's persistent subscription CTA. A .nav flex child, not inside #tabs,
            so it is never swept into the hamburger panel — it has its own responsive
            show/hide + reordering in CSS (see .tier-cta media queries), independent of
-           the 1100px tabs-collapse breakpoint. Click routes to Profile, where the real
-           plan details and upgrade sheet already live (#pfUpgrade/#pfUpgradeBanner) —
-           this is a nudge to get there, not a second checkout flow. -->
-      <button type="button" class="btn premium tier-cta" id="tierCta" data-go="profile"
+           the 1100px tabs-collapse breakpoint. No data-go here on purpose: a paid click
+           fires the confetti burst in place, a free click opens the SAME #shPay sheet
+           #pfUpgrade/#pfUpgradeBanner open (see the "tierCta" case in the click switch)
+           — this is the identical upgrade flow, not a second one, just reachable from
+           the header instead of only from Profile. -->
+      <button type="button" class="btn premium tier-cta" id="tierCta"
               aria-label="Upgrade — see plans in Profile">
         <span class="tier-star" aria-hidden="true">★</span>
         <span id="tierCtaLabel">Upgrade</span>
@@ -3088,7 +3103,7 @@ var I18N = {
     b_new: "New",
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
-    feed: "Feed", saved: "Saved", referrals: "Referrals",
+    feed: "Feed", saved: "Tracker", referrals: "Referrals",
     feedback: "Feedback", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
@@ -3104,10 +3119,10 @@ var I18N = {
     route_sponsored: "Abroad, if they sponsor a visa",
     route_borderless: "Remote for a company abroad — no visa",
     type_of_role: "Type of role", how_you_work: "How you work",
-    company: "Company", city: "City", country: "Country", field: "Field",
+    company: "Company", city: "Location", country: "Country", field: "Field",
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
-    sign_in: "Sign in", sign_out: "Sign out",
+    sign_in: "Sign in", sign_out: "Sign out", upgrade_cta: "Upgrade",
     for_enterprise: "Hiring intel",
     nav_what: "What we do",
     nav_boards: "Job boards",
@@ -3225,7 +3240,7 @@ var I18N = {
     b_new: "Nouveau",
     b_seen: "Vu {ago}",
     b_posted: "Publié {ago}",
-    feed: "Flux", saved: "Enregistrés", referrals: "Parrainage",
+    feed: "Flux", saved: "Suivi", referrals: "Parrainage",
     feedback: "Retours", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
@@ -3241,10 +3256,10 @@ var I18N = {
     route_sponsored: "À l’étranger, s’ils parrainent un visa",
     route_borderless: "À distance pour une entreprise étrangère — sans visa",
     type_of_role: "Type de poste", how_you_work: "Mode de travail",
-    company: "Entreprise", city: "Ville", country: "Pays", field: "Domaine",
+    company: "Entreprise", city: "Lieu", country: "Pays", field: "Domaine",
     posted_within: "Publié depuis", any_time: "N’importe quand",
     direct_only: "Directement auprès de l’employeur",
-    sign_in: "Se connecter", sign_out: "Se déconnecter",
+    sign_in: "Se connecter", sign_out: "Se déconnecter", upgrade_cta: "Passer au niveau supérieur",
     for_enterprise: "Intel recrutement",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
@@ -3362,7 +3377,7 @@ var I18N = {
     b_new: "Neu",
     b_seen: "Gesehen {ago}",
     b_posted: "Veröffentlicht {ago}",
-    feed: "Feed", saved: "Gespeichert", referrals: "Empfehlungen",
+    feed: "Feed", saved: "Tracker", referrals: "Empfehlungen",
     feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
@@ -3378,10 +3393,10 @@ var I18N = {
     route_sponsored: "Im Ausland, mit Visum-Sponsoring",
     route_borderless: "Remote für ein ausländisches Unternehmen — ohne Visum",
     type_of_role: "Art der Stelle", how_you_work: "Arbeitsform",
-    company: "Unternehmen", city: "Stadt", country: "Land", field: "Bereich",
+    company: "Unternehmen", city: "Standort", country: "Land", field: "Bereich",
     posted_within: "Veröffentlicht innerhalb", any_time: "Jederzeit",
     direct_only: "Direkt vom Arbeitgeber",
-    sign_in: "Anmelden", sign_out: "Abmelden",
+    sign_in: "Anmelden", sign_out: "Abmelden", upgrade_cta: "Upgrade",
     for_enterprise: "Hiring-Intel",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
@@ -3499,7 +3514,7 @@ var I18N = {
     b_new: "Nuevo",
     b_seen: "Visto {ago}",
     b_posted: "Publicado {ago}",
-    feed: "Ofertas", saved: "Guardados", referrals: "Referidos",
+    feed: "Ofertas", saved: "Seguimiento", referrals: "Referidos",
     feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
@@ -3515,10 +3530,10 @@ var I18N = {
     route_sponsored: "En el extranjero, si patrocinan la visa",
     route_borderless: "En remoto para una empresa extranjera — sin visa",
     type_of_role: "Tipo de puesto", how_you_work: "Modalidad de trabajo",
-    company: "Empresa", city: "Ciudad", country: "País", field: "Área",
+    company: "Empresa", city: "Ubicación", country: "País", field: "Área",
     posted_within: "Publicado en los últimos", any_time: "Cualquier fecha",
     direct_only: "Directo del empleador",
-    sign_in: "Iniciar sesión", sign_out: "Cerrar sesión",
+    sign_in: "Iniciar sesión", sign_out: "Cerrar sesión", upgrade_cta: "Mejorar plan",
     for_enterprise: "Intel de talento",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
@@ -3636,7 +3651,7 @@ var I18N = {
     b_new: "Nova",
     b_seen: "Vista {ago}",
     b_posted: "Publicada {ago}",
-    feed: "Vagas", saved: "Salvos", referrals: "Indicações",
+    feed: "Vagas", saved: "Acompanhamento", referrals: "Indicações",
     feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
@@ -3652,10 +3667,10 @@ var I18N = {
     route_sponsored: "No exterior, se patrocinarem o visto",
     route_borderless: "Remoto para uma empresa estrangeira — sem visto",
     type_of_role: "Tipo de vaga", how_you_work: "Forma de trabalho",
-    company: "Empresa", city: "Cidade", country: "País", field: "Área",
+    company: "Empresa", city: "Localização", country: "País", field: "Área",
     posted_within: "Publicado nos últimos", any_time: "Qualquer data",
     direct_only: "Direto do empregador",
-    sign_in: "Entrar", sign_out: "Sair",
+    sign_in: "Entrar", sign_out: "Sair", upgrade_cta: "Fazer upgrade",
     for_enterprise: "Intel de talento",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
@@ -3773,7 +3788,7 @@ var I18N = {
     b_new: "Nuova",
     b_seen: "Vista {ago}",
     b_posted: "Pubblicata {ago}",
-    feed: "Offerte", saved: "Salvati", referrals: "Referral",
+    feed: "Offerte", saved: "Tracciamento", referrals: "Referral",
     feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
@@ -3789,10 +3804,10 @@ var I18N = {
     route_sponsored: "All’estero, se sponsorizzano il visto",
     route_borderless: "Da remoto per un’azienda estera — senza visto",
     type_of_role: "Tipo di ruolo", how_you_work: "Modalità di lavoro",
-    company: "Azienda", city: "Città", country: "Paese", field: "Settore",
+    company: "Azienda", city: "Località", country: "Paese", field: "Settore",
     posted_within: "Pubblicato negli ultimi", any_time: "Qualsiasi data",
     direct_only: "Direttamente dal datore di lavoro",
-    sign_in: "Accedi", sign_out: "Esci",
+    sign_in: "Accedi", sign_out: "Esci", upgrade_cta: "Esegui l'upgrade",
     for_enterprise: "Intel assunzioni",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
@@ -3910,7 +3925,7 @@ var I18N = {
     b_new: "Nieuw",
     b_seen: "Gezien {ago}",
     b_posted: "Geplaatst {ago}",
-    feed: "Vacatures", saved: "Opgeslagen", referrals: "Referrals",
+    feed: "Vacatures", saved: "Tracker", referrals: "Referrals",
     feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
@@ -3926,10 +3941,10 @@ var I18N = {
     route_sponsored: "In het buitenland, als zij een visum sponsoren",
     route_borderless: "Op afstand voor een buitenlands bedrijf — zonder visum",
     type_of_role: "Soort functie", how_you_work: "Manier van werken",
-    company: "Bedrijf", city: "Stad", country: "Land", field: "Vakgebied",
+    company: "Bedrijf", city: "Locatie", country: "Land", field: "Vakgebied",
     posted_within: "Geplaatst binnen", any_time: "Elk moment",
     direct_only: "Rechtstreeks van de werkgever",
-    sign_in: "Inloggen", sign_out: "Uitloggen",
+    sign_in: "Inloggen", sign_out: "Uitloggen", upgrade_cta: "Upgraden",
     for_enterprise: "Hiring-intel",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
@@ -4047,7 +4062,7 @@ var I18N = {
     b_new: "新着",
     b_seen: "{ago}に確認",
     b_posted: "{ago}に掲載",
-    feed: "求人", saved: "保存済み", referrals: "リファラル",
+    feed: "求人", saved: "トラッカー", referrals: "リファラル",
     feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
@@ -4063,10 +4078,10 @@ var I18N = {
     route_sponsored: "海外（ビザサポートあり）",
     route_borderless: "海外企業へのリモート勤務 — ビザ不要",
     type_of_role: "雇用形態", how_you_work: "勤務形態",
-    company: "企業", city: "都市", country: "国", field: "分野",
+    company: "企業", city: "勤務地", country: "国", field: "分野",
     posted_within: "掲載期間", any_time: "指定なし",
     direct_only: "企業の公式採用ページのみ",
-    sign_in: "ログイン", sign_out: "ログアウト",
+    sign_in: "ログイン", sign_out: "ログアウト", upgrade_cta: "アップグレード",
     for_enterprise: "採用インテル",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
@@ -4184,7 +4199,7 @@ var I18N = {
     b_new: "新",
     b_seen: "{ago}发现",
     b_posted: "{ago}发布",
-    feed: "职位", saved: "已保存", referrals: "内推",
+    feed: "职位", saved: "追踪", referrals: "内推",
     feedback: "反馈", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
@@ -4200,10 +4215,10 @@ var I18N = {
     route_sponsored: "海外，且提供签证担保",
     route_borderless: "为海外公司远程工作 — 无需签证",
     type_of_role: "职位类型", how_you_work: "工作方式",
-    company: "公司", city: "城市", country: "国家", field: "领域",
+    company: "公司", city: "地点", country: "国家", field: "领域",
     posted_within: "发布时间", any_time: "不限",
     direct_only: "仅雇主官方渠道",
-    sign_in: "登录", sign_out: "退出登录",
+    sign_in: "登录", sign_out: "退出登录", upgrade_cta: "升级",
     for_enterprise: "招聘情报",
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
@@ -4321,7 +4336,7 @@ var I18N = {
     b_new: "신규",
     b_seen: "{ago} 확인",
     b_posted: "{ago} 게시",
-    feed: "채용", saved: "저장됨", referrals: "리퍼럴",
+    feed: "채용", saved: "트래커", referrals: "리퍼럴",
     feedback: "피드백", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
@@ -4337,10 +4352,10 @@ var I18N = {
     route_sponsored: "해외 — 비자 스폰서 제공 시",
     route_borderless: "해외 기업 원격 근무 — 비자 불필요",
     type_of_role: "채용 형태", how_you_work: "근무 형태",
-    company: "회사", city: "도시", country: "국가", field: "분야",
+    company: "회사", city: "위치", country: "국가", field: "분야",
     posted_within: "게시 기간", any_time: "전체 기간",
     direct_only: "기업 공식 채용만",
-    sign_in: "로그인", sign_out: "로그아웃",
+    sign_in: "로그인", sign_out: "로그아웃", upgrade_cta: "업그레이드",
     for_enterprise: "채용 인텔",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
@@ -4458,7 +4473,7 @@ var I18N = {
     b_new: "Новое",
     b_seen: "Замечено {ago}",
     b_posted: "Опубликовано {ago}",
-    feed: "Вакансии", saved: "Сохранённые", referrals: "Рефералы",
+    feed: "Вакансии", saved: "Трекер", referrals: "Рефералы",
     feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
@@ -4474,10 +4489,10 @@ var I18N = {
     route_sponsored: "За рубежом, если оформляют визу",
     route_borderless: "Удалённо на зарубежную компанию — без визы",
     type_of_role: "Тип вакансии", how_you_work: "Формат работы",
-    company: "Компания", city: "Город", country: "Страна", field: "Сфера",
+    company: "Компания", city: "Местоположение", country: "Страна", field: "Сфера",
     posted_within: "Опубликовано за", any_time: "За всё время",
     direct_only: "Только напрямую от работодателя",
-    sign_in: "Войти", sign_out: "Выйти",
+    sign_in: "Войти", sign_out: "Выйти", upgrade_cta: "Улучшить план",
     for_enterprise: "Хайринг-аналитика",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
@@ -4595,7 +4610,7 @@ var I18N = {
     b_new: "جديد",
     b_seen: "رُصدت {ago}",
     b_posted: "نُشرت {ago}",
-    feed: "الوظائف", saved: "المحفوظة", referrals: "الإحالات",
+    feed: "الوظائف", saved: "المتابعة", referrals: "الإحالات",
     feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
@@ -4611,10 +4626,10 @@ var I18N = {
     route_sponsored: "في الخارج، إذا كفلوا التأشيرة",
     route_borderless: "عن بُعد لشركة أجنبية — بدون تأشيرة",
     type_of_role: "نوع الوظيفة", how_you_work: "طريقة العمل",
-    company: "الشركة", city: "المدينة", country: "الدولة", field: "المجال",
+    company: "الشركة", city: "الموقع", country: "الدولة", field: "المجال",
     posted_within: "نُشرت خلال", any_time: "أي وقت",
     direct_only: "من صاحب العمل مباشرة",
-    sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج",
+    sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج", upgrade_cta: "الترقية",
     for_enterprise: "ذكاء التوظيف",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
@@ -4732,7 +4747,7 @@ var I18N = {
     b_new: "Baru",
     b_seen: "Terlihat {ago}",
     b_posted: "Diposting {ago}",
-    feed: "Lowongan", saved: "Tersimpan", referrals: "Referal",
+    feed: "Lowongan", saved: "Pelacak", referrals: "Referal",
     feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
@@ -4748,10 +4763,10 @@ var I18N = {
     route_sponsored: "Luar negeri, jika mereka mensponsori visa",
     route_borderless: "Remote untuk perusahaan luar negeri — tanpa visa",
     type_of_role: "Jenis pekerjaan", how_you_work: "Cara bekerja",
-    company: "Perusahaan", city: "Kota", country: "Negara", field: "Bidang",
+    company: "Perusahaan", city: "Lokasi", country: "Negara", field: "Bidang",
     posted_within: "Diposting dalam", any_time: "Kapan saja",
     direct_only: "Langsung dari perusahaan",
-    sign_in: "Masuk", sign_out: "Keluar",
+    sign_in: "Masuk", sign_out: "Keluar", upgrade_cta: "Upgrade",
     for_enterprise: "Intel rekrutmen",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
@@ -4869,7 +4884,7 @@ var I18N = {
     b_new: "Mới",
     b_seen: "Thấy {ago}",
     b_posted: "Đăng {ago}",
-    feed: "Việc làm", saved: "Đã lưu", referrals: "Giới thiệu",
+    feed: "Việc làm", saved: "Theo dõi", referrals: "Giới thiệu",
     feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
@@ -4885,10 +4900,10 @@ var I18N = {
     route_sponsored: "Ở nước ngoài, nếu họ bảo lãnh visa",
     route_borderless: "Làm từ xa cho công ty nước ngoài — không cần visa",
     type_of_role: "Loại công việc", how_you_work: "Hình thức làm việc",
-    company: "Công ty", city: "Thành phố", country: "Quốc gia", field: "Lĩnh vực",
+    company: "Công ty", city: "Địa điểm", country: "Quốc gia", field: "Lĩnh vực",
     posted_within: "Đăng trong vòng", any_time: "Bất kỳ lúc nào",
     direct_only: "Trực tiếp từ nhà tuyển dụng",
-    sign_in: "Đăng nhập", sign_out: "Đăng xuất",
+    sign_in: "Đăng nhập", sign_out: "Đăng xuất", upgrade_cta: "Nâng cấp",
     for_enterprise: "Intel tuyển dụng",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
@@ -5006,7 +5021,7 @@ var I18N = {
     b_new: "Yeni",
     b_seen: "{ago} görüldü",
     b_posted: "{ago} yayınlandı",
-    feed: "İlanlar", saved: "Kaydedilenler", referrals: "Referanslar",
+    feed: "İlanlar", saved: "Takip", referrals: "Referanslar",
     feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
@@ -5022,10 +5037,10 @@ var I18N = {
     route_sponsored: "Yurt dışı — vize sponsorluğu varsa",
     route_borderless: "Yurt dışındaki bir şirkete uzaktan — vizesiz",
     type_of_role: "İlan türü", how_you_work: "Çalışma şekli",
-    company: "Şirket", city: "Şehir", country: "Ülke", field: "Alan",
+    company: "Şirket", city: "Konum", country: "Ülke", field: "Alan",
     posted_within: "Şu süre içinde yayınlandı", any_time: "Herhangi bir zaman",
     direct_only: "Doğrudan işverenden",
-    sign_in: "Giriş yap", sign_out: "Çıkış yap",
+    sign_in: "Giriş yap", sign_out: "Çıkış yap", upgrade_cta: "Yükselt",
     for_enterprise: "İşe alım İstihbaratı",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
@@ -5143,7 +5158,7 @@ var I18N = {
     b_new: "Nowe",
     b_seen: "Zauważono {ago}",
     b_posted: "Opublikowano {ago}",
-    feed: "Oferty", saved: "Zapisane", referrals: "Polecenia",
+    feed: "Oferty", saved: "Śledzenie", referrals: "Polecenia",
     feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
@@ -5159,10 +5174,10 @@ var I18N = {
     route_sponsored: "Za granicą, jeśli sponsorują wizę",
     route_borderless: "Zdalnie dla zagranicznej firmy — bez wizy",
     type_of_role: "Rodzaj stanowiska", how_you_work: "Forma pracy",
-    company: "Firma", city: "Miasto", country: "Kraj", field: "Dziedzina",
+    company: "Firma", city: "Lokalizacja", country: "Kraj", field: "Dziedzina",
     posted_within: "Opublikowano w ciągu", any_time: "Dowolny czas",
     direct_only: "Bezpośrednio od pracodawcy",
-    sign_in: "Zaloguj się", sign_out: "Wyloguj się",
+    sign_in: "Zaloguj się", sign_out: "Wyloguj się", upgrade_cta: "Ulepsz plan",
     for_enterprise: "Hiring intel",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
@@ -5329,7 +5344,7 @@ function applyLang(){
   try { fitLandingNav(); } catch (e) {}
   // Rebuild the parts that are generated rather than written in the markup.
   if ($("view-app") && $("view-app").style.display === "block") {
-    try { renderFilters(); renderList(); } catch (e) {}
+    try { renderFilters(); renderList(); renderTierCta(); } catch (e) {}
   }
 }
 
@@ -6072,7 +6087,7 @@ function renderFilters(){
         }, []);
     html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
   } else {
-    html += group("cities", "Location", f.cities.length, cityFilterHTML());
+    html += group("cities", t("city"), f.cities.length, cityFilterHTML());
   }
 
   var kindOpts = [["internship", "Internship"], ["full_time", "Full time"],
@@ -6542,11 +6557,39 @@ function renderTierCta(){
   var btn = $("tierCta"), label = $("tierCtaLabel"), confetti = $("tierCtaConfetti");
   if (!btn || !label) return;
   var paid = state.planTier === "pro" || state.planTier === "ultimate";
-  label.textContent = paid ? tierName(state.planTier) : "Upgrade";
+  label.textContent = paid ? tierName(state.planTier) : t("upgrade_cta");
   btn.classList.toggle("tier-cta-paid", paid);
   btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan — manage in Profile"
                                        : "Upgrade — see plans in Profile");
   if (confetti) confetti.hidden = !paid;
+}
+
+// A 2-second confetti burst across the whole viewport, fired when a paying subscriber
+// clicks the header's tier CTA — a little celebration for the thing they already paid
+// for, since there's nothing left to upsell them on. No animation library: ~90 fixed-
+// position particles with a randomized fall via one shared CSS keyframe, all removed
+// together when the animation window ends so a rapid double-click can't leak nodes.
+var CONFETTI_COLORS = ["var(--lime)", "var(--violet)", "var(--flame)", "var(--turq)", "#FFD23F"];
+function confettiRain(){
+  var host = document.createElement("div");
+  host.className = "confetti-host";
+  host.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < 90; i++){
+    var p = document.createElement("span");
+    p.className = "confetti-piece";
+    var left = Math.random() * 100;
+    var delay = Math.random() * 0.4;
+    var duration = 1.4 + Math.random() * 0.6;
+    var drift = (Math.random() * 2 - 1) * 60;
+    var size = 6 + Math.random() * 6;
+    var color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    p.style.cssText = "left:" + left + "%;width:" + size + "px;height:" + (size * 0.4) + "px;" +
+      "background:" + color + ";animation-delay:" + delay + "s;animation-duration:" + duration + "s;" +
+      "--drift:" + drift + "px";
+    host.appendChild(p);
+  }
+  document.body.appendChild(host);
+  setTimeout(function(){ host.remove(); }, 2200);
 }
 
 function renderPricing(){
@@ -10650,6 +10693,10 @@ document.addEventListener("click", function(e){
     case "pfUpgrade":
     case "pfUpgradeBanner":
       $("shPay").classList.add("on"); break;
+    case "tierCta":
+      if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
+      else $("shPay").classList.add("on");
+      break;
     case "tgSave":
       saveTelegram(false);
       break;
