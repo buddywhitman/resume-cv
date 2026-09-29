@@ -595,6 +595,12 @@ body.detail-open{overflow:hidden}
    mobile-only control was showing as a full-width bar across the desktop layout too.
    Media queries add no specificity, so getting this wrong is invisible until you look
    at a wide screen. */
+/* Progressive-profiling nudges (Stage 4). A banner, never a modal — it sits above the
+   feed and never covers or blocks a card, per docs/onboarding-friction.md. */
+.feed-nudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 22px 0;
+  padding:10px 14px;border-radius:10px;background:var(--card,#151a23);
+  border:1px solid var(--border,#2a3140)}
+.feed-nudge .txt{flex:1;min-width:180px;font-size:14px}
 .btn.wide.filters-toggle-btn{display:none}
 /* The row is as mobile-only as the button inside it — above 900px the sidebar is always
    there to be filtered in, and Refresh lives in the filter panel's own footer. */
@@ -1933,6 +1939,10 @@ body.detail-open{overflow:hidden}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>
       </button>
     </div>
+    <!-- Progressive-profiling nudges (docs/onboarding-friction.md, Stage 4). One at a
+         time, earned by behaviour, never blocking the feed underneath — see
+         renderNudgeBanner()/checkNudges(). Empty and hidden until one actually fires. -->
+    <div id="feedNudge" class="feed-nudge" style="display:none" role="status" aria-live="polite"></div>
     <div class="shell">
       <aside class="pane filters" id="appFilters"></aside>
       <section class="pane">
@@ -2621,7 +2631,15 @@ var state = {
     _authPicks: [], _placePicks: []
   },
   ob: { i: 0, editOnly: null, expand: false },
-  user: null
+  user: null,
+  // Stage 4 progressive-profiling nudges (docs/onboarding-friction.md). `nudge` is the
+  // single active one, if any — only one shows at a time. `_cityImpressions` counts
+  // cards that have actually scrolled into view (extendFeed appends them as the
+  // IntersectionObserver sentinel is reached — a real "scrolled past" signal, not a
+  // fabricated one) per city, so the "narrow to cities you actually look at" nudge is
+  // never triggered by rows that were merely fetched, only ones actually seen.
+  nudge: null,
+  _cityImpressions: {}
 };
 
 // A referral link is "/?r=<code>" (see genLink/refLink below). Someone who arrived via
@@ -6192,6 +6210,7 @@ function card(j){
     '</div></article>';
 }
 function renderList(){
+  renderNudgeBanner();   // keeps the banner in sync if a nudge fired while on another screen
   var box = $("list");
   if (state.loading) {
     // "Loading…", not "0 jobs": a count of zero while the request is in flight reads as
@@ -6321,6 +6340,13 @@ function extendFeed(all){
   if (live) live.textContent = "Showing " + state.shown + " of " + list.length + " roles.";
   applyRovingTabindex();
   renderLive();
+  // Stage 4's "narrowed to cities you never picked" nudge (docs/onboarding-friction.md):
+  // only the cards that just scrolled into view via THIS append count as "scrolled
+  // past" — recording the whole visible list on every render would recount the same
+  // cards on every unrelated re-render (a save, a filter no-op) and inflate the number
+  // for nothing the user actually did.
+  recordCityImpressions(list.slice(from, state.shown));
+  checkNudges();
 }
 
 var _feedObserver = null;
@@ -7513,6 +7539,137 @@ function renderProfile(){
     }
   });
 }
+// ── Stage 4 — progressive-profiling nudges (docs/onboarding-friction.md) ──────────
+// One contextual nudge at a time, each earned by real behaviour already recorded above
+// (a save, a scrolled-past impression, a detail-pane open), each a single tap that sets
+// a REAL preference via the same /api/user/onboarding endpoint the wizard itself posts
+// to (never just a client-side toggle), and each dismissible with its decision
+// persisted so a declined nudge never reappears in a later session.
+var NUDGES_KEY = "guaq.nudgesDismissed";
+function nudgesDismissed(){
+  try { return JSON.parse(localStorage.getItem(NUDGES_KEY) || "{}"); } catch (e) { return {}; }
+}
+function markNudgeDone(id){
+  var d = nudgesDismissed();
+  d[id] = true;
+  try { localStorage.setItem(NUDGES_KEY, JSON.stringify(d)); } catch (e) {}
+}
+// Mutates state.profile and saves the WHOLE profile back through the exact same
+// payload builder and endpoint the wizard's finishOnboard() uses — a nudge accept is
+// not a UI-only flip, it is the same write path as answering the question in onboarding.
+function applyNudgePreference(mutate, successMsg){
+  mutate(state.profile);
+  var payload = buildOnboardingPayload();
+  payload.completed = true;
+  authFetch("/api/user/onboarding", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+  }).then(function(r){
+    if (!r.ok) throw new Error("save_failed");
+    toast(successMsg);
+    renderFilters();
+    fetchBackendJobs({ silent: true });
+  }).catch(function(){ toast("Could not save that — try again from your profile."); });
+}
+function renderNudgeBanner(){
+  var el = $("feedNudge");
+  if (!el) return;
+  var n = state.nudge;
+  if (!n) { el.style.display = "none"; el.innerHTML = ""; return; }
+  el.style.display = "flex";
+  el.innerHTML = '<span class="txt">' + esc(n.text) + '</span>' +
+    '<button class="btn sm primary" data-nudge-accept="' + esc(n.id) + '">Yes, do that</button>' +
+    '<button class="btn sm" data-nudge-dismiss="' + esc(n.id) + '">No thanks</button>';
+}
+// Only ever sets one at a time (state.nudge), and never over one already dismissed —
+// a declined nudge staying gone across sessions is the whole point of persisting it.
+function showNudge(id, text, onAccept){
+  if (state.nudge || nudgesDismissed()[id]) return;
+  state.nudge = { id: id, text: text, onAccept: onAccept };
+  renderNudgeBanner();
+}
+function dismissActiveNudge(id){
+  markNudgeDone(id);
+  if (state.nudge && state.nudge.id === id) state.nudge = null;
+  renderNudgeBanner();
+}
+function acceptActiveNudge(id){
+  if (!state.nudge || state.nudge.id !== id) return;
+  var onAccept = state.nudge.onAccept;
+  markNudgeDone(id);   // accepted counts as resolved too — either way, never asked again
+  state.nudge = null;
+  renderNudgeBanner();
+  onAccept();
+}
+var NUDGE_SAVE_THRESHOLD = 3;   // "saved N roles in one category"
+var NUDGE_CITY_THRESHOLD = 40;  // "scrolled past many roles in cities never picked"
+function topCategory(cat){ return String(cat || "").split("/")[0]; }
+// City impressions only ever count a card whose city is NOT already one of the user's
+// picked cities (recordCityImpressions, called from extendFeed) — a city they already
+// asked for scrolling past is not evidence of anything.
+function recordCityImpressions(jobs){
+  var already = (state.profile.cities || []).map(function(c){ return String(c).toLowerCase(); });
+  (jobs || []).forEach(function(j){
+    var city = String(j && j.city || "").split(",")[0].trim();
+    if (!city || already.indexOf(city.toLowerCase()) > -1) return;
+    state._cityImpressions[city] = (state._cityImpressions[city] || 0) + 1;
+  });
+}
+// Nudges 1 and 2 (save-driven, scroll-driven). Nudge 3 (visa) is event-specific enough
+// to live in its own function, checkVisaNudge, called directly from openJob().
+function checkNudges(){
+  if (state.nudge) return;   // one at a time
+  var d = nudgesDismissed();
+
+  if (!d.save_category && !(state.profile.categories || []).length) {
+    var counts = {};
+    state.savedOrder.forEach(function(id){
+      var j = RAW_JOBS.filter(function(x){ return x.id === id; })[0];
+      var top = j && j.category ? topCategory(j.category) : null;
+      if (top) counts[top] = (counts[top] || 0) + 1;
+    });
+    var bestCat = null, bestN = 0;
+    Object.keys(counts).forEach(function(c){ if (counts[c] > bestN) { bestN = counts[c]; bestCat = c; } });
+    if (bestCat && bestN >= NUDGE_SAVE_THRESHOLD) {
+      var catLabel = titleCase(bestCat.replace(/_/g, " "));
+      showNudge("save_category",
+        "Mostly " + catLabel + " roles in what you've saved. Want to see only those?",
+        function(){
+          applyNudgePreference(function(p){ p.categories = [bestCat]; },
+            "Now showing " + catLabel + " roles first.");
+        });
+      return;
+    }
+  }
+
+  if (!d.narrow_cities) {
+    var cities = state._cityImpressions, worstCity = null, worstN = 0;
+    Object.keys(cities).forEach(function(c){ if (cities[c] > worstN) { worstN = cities[c]; worstCity = c; } });
+    if (worstCity && worstN >= NUDGE_CITY_THRESHOLD) {
+      showNudge("narrow_cities",
+        "You've scrolled past a lot of roles in " + worstCity + ". Only show that city?",
+        function(){
+          applyNudgePreference(function(p){ p.cities = (p.cities || []).concat([worstCity]); },
+            "Now narrowed to " + worstCity + ".");
+        });
+      return;
+    }
+  }
+}
+function checkVisaNudge(j){
+  if (state.nudge || !j || j.visa !== true) return;
+  if (nudgesDismissed().visa_routes) return;
+  if ((state.profile.routes || []).indexOf("sponsored") > -1) return;   // already asked for this
+  showNudge("visa_routes",
+    "This role sponsors a visa. Want us to filter for sponsorship-only roles like it?",
+    function(){
+      applyNudgePreference(function(p){
+        var r = (p.routes || []).slice();
+        if (r.indexOf("sponsored") === -1) r.push("sponsored");
+        p.routes = r;
+      }, "Now filtering for roles that sponsor a visa.");
+    });
+}
+
 function doApply(id){
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
@@ -7680,6 +7837,21 @@ function resumeSummaryRows(){
   if ((p.skills || []).length) out.push(["Skills", p.skills.slice(0, 8).join(", ") +
     (p.skills.length > 8 ? " +" + (p.skills.length - 8) + " more" : "")]);
   return out;
+}
+// True only for the FIRST time a fresh wizard run lands on "stage" — never while
+// editing one answer (editProfileStep), never on the resume-shortcut path (which never
+// puts "stage" in its own steps() list at all), and never when "stage" is reached by
+// stepping BACK from "education" or "grad"/"exp" (state.ob.i already sits past 0 by
+// then, at whatever index the merged jump landed on minus one — see obNext()'s
+// forward-jump below). That last case is deliberate, not an oversight: Back is the
+// one path that still shows the three questions as three separate screens, which is
+// exactly the per-field addressability editProfileStep and ONBOARDING_STEP_KEYS
+// depend on (docs/onboarding-friction.md, Stage 2). The merge only shortens the
+// forward path.
+function mergedStageActive(){
+  if (state.ob.editOnly || state.ob._stageSeparated) return false;
+  var S = steps(), i = Math.min(state.ob.i, S.length - 1);
+  return !!(S[i] && S[i].k === "stage");
 }
 function steps(){
   var p = state.profile;
@@ -7963,7 +8135,15 @@ function renderOnboard(){
               : "Step " + (i + 1);
     return '<div class="step">' + label + '</div>' +
       '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div><h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
-      (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '');
+      (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '') +
+      // Live match count (docs/onboarding-friction.md, Stage 3) — fed by the same
+      // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
+      // flight fetch (scheduleObMatchCount(), below), so a fast typer never sees a
+      // stale number land after a newer answer. Left out of "resume"/"referral"/
+      // "confirm" — a résumé upload and a referral code do not change the SQL-side
+      // filters this counts, and "confirm" already IS the summary of what changed.
+      (["resume", "referral", "confirm"].indexOf(k) === -1
+        ? '<div class="ob-match hint" id="obMatchCount" aria-live="polite">Loading matches…</div>' : '');
   }
   var body = "";
   if (k === "confirm") {
@@ -8013,7 +8193,16 @@ function renderOnboard(){
       ) +
       '</div>';
   }
-  if (k === "stage") {
+  // Stage/education/grad are three separate STEP KEYS (steps() still lists them one
+  // by one — editProfileStep's per-field jump-to-editor and ONBOARDING_STEP_KEYS both
+  // depend on that, see docs/onboarding-friction.md's Stage 2 tension), but the three
+  // are rendered as ONE screen (a single "sentence") the first time a fresh wizard run
+  // reaches "stage" — mergedStageActive() below. Reached any other way (Back from
+  // "categories", or editProfileStep("education")/("grad") editing one answer alone)
+  // they still render individually, exactly as before, from these same three body
+  // functions — the merge is a RENDER-time convenience, not a change to what step
+  // "education" or "grad" independently mean.
+  function stagePickerBody(){
     // Fresh graduates are the largest group this product serves, and they fit neither
     // "in college" nor "working". The third card is stage=professional with 0-1 years
     // already filled in — steps() only asks the build-or-lead question from 3 years, so
@@ -8024,10 +8213,9 @@ function renderOnboard(){
       ["graduated", '<button class="path" data-stage="professional" data-fresh="1" aria-pressed="' + fresh + '"><div class="t">Graduated — looking for my first job</div><div class="d">New-grad, trainee and entry-level roles. No work experience needed to answer anything that follows.</div></button>'],
       ["professional", '<button class="path" data-stage="professional" aria-pressed="' + (p.stage === "professional" && !fresh) + '"><div class="t">I am working</div><div class="d">We will ask about your experience and whether you want to build or to lead.</div></button>']
     ], "stage", function(o){ return o[0]; });
-    body = head("Where are you right now?", "This decides which questions are worth asking you — and which roles can even be yours.") +
-      '<div class="pathpick three">' + stageOpts.map(function(o){ return o[1]; }).join("") + '</div>';
+    return '<div class="pathpick three">' + stageOpts.map(function(o){ return o[1]; }).join("") + '</div>';
   }
-  if (k === "education") {
+  function eduPickerBody(){
     var eduList = (TAX.education && TAX.education.length) ? TAX.education
                   : EDU_LEVELS.map(function(o){ return [o[0], o[1], ""]; });
     // Level, then field of study — the second column only appears once a level is
@@ -8040,10 +8228,7 @@ function renderOnboard(){
     // it is finished — because an employer's bar is about the level and the eligibility
     // question is about the date.
     var studying = p.stage === "in_college";
-    body = head(studying ? "What are you studying, and in what?"
-                         : "What is your highest education, and in what?",
-                "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
-      '<div class="block"><div class="opts" data-kbd-group="opts">' +
+    return '<div class="block"><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(eduList, "education", function(o){ return o[0]; }).map(function(o){
         return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join("") + '</div>' +
@@ -8065,12 +8250,10 @@ function renderOnboard(){
         '<div class="hint">Not here? Type it. No list of fields of study is complete, and being asked to pick the nearest wrong one is worse than telling us yours.</div></div>'
         : '');
   }
-  if (k === "grad") {
+  function gradPickerBody(){
     var yNow = new Date().getFullYear(), years = [];
     for (var yy = yNow - 6; yy <= yNow + 7; yy++) years.push(yy);
-    body = head("When do you graduate?",
-                "Postings name a batch — “Class of 2026”, “2027 batch”. Roles that name yours are shown first, and new-grad roles are hidden until you are close enough to actually take one.") +
-      '<div class="gradrow">' +
+    return '<div class="gradrow">' +
       '<select id="obGradMonth" aria-label="Graduation month"><option value="">Month</option>' +
       MONTHS.map(function(m, i){ return '<option value="' + (i+1) + '"' + (p.grad_month === i+1 ? " selected" : "") + '>' + m + '</option>'; }).join("") +
       '</select>' +
@@ -8088,6 +8271,51 @@ function renderOnboard(){
       years.map(function(y){ return '<option value="' + y + '"' + (p.grad_year === y ? " selected" : "") + '>' + y + '</option>'; }).join("") +
       '</select></div>';
   }
+  function expPickerBody(){
+    // Employers name the same rung a dozen different ways — Analyst, Associate, VP, MD in
+    // a bank; Early/Mid/Senior at Google; Consultant/Manager/Partner in consulting. We map
+    // all of them onto one ladder server-side, so a slider in years is the only question
+    // that means the same thing to everyone.
+    return '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 25, step: 1, value: p.exp, fmt: "yrs", label: "Experience",
+        quickPicks: [[0,1,"0-1 yrs"],[1,3,"1-3 yrs"],[3,5,"3-5 yrs"],[5,8,"5-8 yrs"],[8,15,"8-15 yrs"],[15,25,"15+ yrs"]] }) + '</div>' +
+      '<div class="hint">At ' + (p.exp[1] || 0) + ' years that is roughly: ' +
+      esc(levelLabelForYears(p.exp[1] || 0)) + '</div>';
+  }
+  if (k === "stage") {
+    if (mergedStageActive()) {
+      // The merged sentence screen — "I'm [still studying] for a [Bachelor's],
+      // graduating [Jul] [2027]" as three stacked pickers rather than one literal
+      // <select> sentence (the cascades/pickers below already carry their own
+      // richer copy, and duplicating that as inline <select> label text would lose
+      // it) — same three questions, same three answers, one screen. Education and
+      // grad/exp reveal progressively as each prior answer lands, so it never dumps
+      // all three unanswered at once.
+      body = head("Tell us where you're starting.",
+          "One screen answers the two things everything else depends on — the rest is optional and can wait.") +
+        stagePickerBody() +
+        (p.stage ? '<div class="block" style="margin-top:16px"><span class="k">' +
+          (p.stage === "in_college" ? "What are you studying, and in what?" : "What is your highest education, and in what?") +
+          '</span>' + eduPickerBody() + '</div>' : '') +
+        (p.stage ? (p.stage === "in_college"
+          ? '<div class="block"><span class="k">When do you graduate?</span>' + gradPickerBody() + '</div>'
+          : '<div class="block"><span class="k">How much experience do you have?</span>' + expPickerBody() + '</div>') : '');
+    } else {
+      body = head("Where are you right now?", "This decides which questions are worth asking you — and which roles can even be yours.") +
+        stagePickerBody();
+    }
+  }
+  if (k === "education") {
+    var studying = p.stage === "in_college";
+    body = head(studying ? "What are you studying, and in what?"
+                         : "What is your highest education, and in what?",
+                "Roles asking for more than this are hidden. Roles that state no education requirement are always shown — most postings don’t ask for one, and a job that never set a bar is open to you.") +
+      eduPickerBody();
+  }
+  if (k === "grad") {
+    body = head("When do you graduate?",
+                "Postings name a batch — “Class of 2026”, “2027 batch”. Roles that name yours are shown first, and new-grad roles are hidden until you are close enough to actually take one.") +
+      gradPickerBody();
+  }
   if (k === "college") {
     // A datalist, not a dropdown: typing narrows the suggestions and anything not on the
     // list is still accepted exactly as typed. The field was previously a bare text input
@@ -8103,16 +8331,9 @@ function renderOnboard(){
       '<div class="block">' + singleHTML({ name: "cgpa", min: 0, max: 10, step: .1, value: p.cgpa, fmt: "cgpaPlain", label: "Your CGPA" }) + '</div>';
   }
   if (k === "exp") {
-    // Employers name the same rung a dozen different ways — Analyst, Associate, VP, MD in
-    // a bank; Early/Mid/Senior at Google; Consultant/Manager/Partner in consulting. We map
-    // all of them onto one ladder server-side, so a slider in years is the only question
-    // that means the same thing to everyone.
     body = head("How much experience do you have?",
                 "Drag both ends. Employers name levels differently — Analyst, Associate, VP, Consultant, Staff — so we match on years and translate their labels for you.") +
-      '<div class="block">' + rangeHTML({ name: "exp", min: 0, max: 25, step: 1, value: p.exp, fmt: "yrs", label: "Experience",
-        quickPicks: [[0,1,"0-1 yrs"],[1,3,"1-3 yrs"],[3,5,"3-5 yrs"],[5,8,"5-8 yrs"],[8,15,"8-15 yrs"],[15,25,"15+ yrs"]] }) + '</div>' +
-      '<div class="hint">At ' + (p.exp[1] || 0) + ' years that is roughly: ' +
-      esc(levelLabelForYears(p.exp[1] || 0)) + '</div>';
+      expPickerBody();
   }
   if (k === "leadership") {
     var defTrack = p.leadership_track || ((p.exp[1] || 0) >= 5 ? "manager" : "ic");
@@ -8341,6 +8562,80 @@ function renderOnboard(){
   // top row stayed hidden on exactly the steps it exists for (found by instrumenting
   // the actual scrollHeight the old call site saw vs. this one on the "skills" step).
   refreshFootTopVisibility();
+  if ($("obMatchCount")) scheduleObMatchCount(); else { clearTimeout(_obCountTimer); if (_obCountCtl) try { _obCountCtl.abort(); } catch (e) {} }
+}
+
+// Stage 3 (docs/onboarding-friction.md): the live "N roles match you so far" line under
+// the question. Reuses the exact filter params the feed's own filterQuery() sends
+// (categories/cities/work_modes/role_types/employment_types/routes) — the ones that
+// actually reach SQL in build_scored_jobs, not user_prefs, which only affects ranking —
+// so the count moves for exactly the answers that will actually change the feed once
+// onboarding finishes, and stays flat for the ones that only re-rank it (never a lie in
+// either direction).
+function obMatchQuery(){
+  var p = state.profile, parts = [];
+  var emp = p.employment_types || [];
+  // Onboarding's employment-type codes overlap the feed's role_type ladder for exactly
+  // two values (see ROLE_KINDS/KIND_ROLE_TYPES above); the rest map straight onto the
+  // employment_type column as-is.
+  var rt = [];
+  if (emp.indexOf("internship") > -1) rt.push("internship");
+  if (emp.indexOf("new_grad_program") > -1) rt.push("new_grad");
+  var et = emp.filter(function(e){ return rt.indexOf(e) === -1 && e !== "new_grad_program"; });
+  if (rt.length) parts.push("role_types=" + encodeURIComponent(rt.join(",")));
+  if (et.length) parts.push("employment_types=" + encodeURIComponent(et.join(",")));
+  if ((p.categories || []).length) parts.push("categories=" + encodeURIComponent(p.categories.join(",")));
+  if ((p.cities || []).length) parts.push("cities=" + encodeURIComponent(p.cities.join(",")));
+  if ((p.modes || []).length) parts.push("work_modes=" + encodeURIComponent(p.modes.join(",")));
+  // defaultRoutes() is a pure read of state.profile (authCountries/abroadCountries/
+  // modes/cities) — calling it here for a preview is exactly as safe as the identical
+  // call finishOnboard() makes for real, and it is the one axis that genuinely filters
+  // (see the big comment above defaultRoutes()), so it's the one most likely to move
+  // this number once work authorisation is answered.
+  var routes = defaultRoutes();
+  if (routes.length && routes.length < 3) parts.push("routes=" + encodeURIComponent(routes.join(",")));
+  return parts.length ? "&" + parts.join("&") : "";
+}
+var _obCountTimer = null, _obCountCtl = null, _obCountSeq = 0;
+// Debounced: an answer that keeps changing (dragging the exp slider, ticking chips
+// quickly) should cost one query, not one per tick — same instinct as
+// scheduleFilterRefetch() on the feed's own filter panel.
+function scheduleObMatchCount(){
+  clearTimeout(_obCountTimer);
+  // Cancel whatever is already in flight the moment a NEW answer arrives — a debounce
+  // alone still lets an earlier, slower request land after a newer one and paint a
+  // stale count; only aborting the old request in-flight closes that gap for real.
+  if (_obCountCtl) { try { _obCountCtl.abort(); } catch (e) {} }
+  var el = $("obMatchCount");
+  if (el) el.textContent = "Updating…";
+  _obCountTimer = setTimeout(fetchObMatchCount, 400);
+}
+function fetchObMatchCount(){
+  var el = $("obMatchCount");
+  if (!el) return;
+  var clerkId = state.user ? state.user.id : "dev_admin";
+  var seq = ++_obCountSeq;
+  var ctl = window.AbortController ? new AbortController() : null;
+  _obCountCtl = ctl;
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=%7B%7D" + obMatchQuery(),
+            ctl ? { signal: ctl.signal } : {})
+    .then(function(r){ return r.json().catch(function(){ return null; }); })
+    .then(function(d){
+      // A response that lands after a newer request was already fired (this function
+      // ran again, bumping _obCountSeq) is exactly the staleness this whole mechanism
+      // exists to prevent — dropped silently rather than painted.
+      if (seq !== _obCountSeq) return;
+      var elNow = $("obMatchCount");
+      if (!elNow || !d || typeof d.total_count !== "number") return;
+      var n = d.total_count;
+      var grew = state.ob._lastMatchCount != null && n > state.ob._lastMatchCount;
+      var shrank = state.ob._lastMatchCount != null && n < state.ob._lastMatchCount;
+      state.ob._lastMatchCount = n;
+      elNow.textContent = n.toLocaleString() + " role" + (n === 1 ? "" : "s") +
+        (grew ? ", better ranked" : shrank ? ", narrowed down" : " match you so far");
+    })
+    .catch(function(){ /* an aborted or failed request leaves "Updating…" up rather
+      than a wrong number — never worse than no count, per docs/onboarding-friction.md */ });
 }
 
 // Resume import — a plain onclick/onchange pair rather than the delegated data-act
@@ -8612,11 +8907,36 @@ function workAuthMap(){
 }
 
 function obNext(){
-  var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
+  var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k;
   var p = state.profile;
   // The two answers everything downstream branches on. Everything else can be skipped —
   // an absent preference widens the feed, it never narrows it.
   if (k === "stage" && !p.stage) { toast("Pick one to continue."); return; }
+  if (k === "stage" && mergedStageActive()) {
+    // The merged sentence screen answers stage + education + grad/exp in one go. On
+    // "Next" (or the grad-year auto-advance below, which also calls obNext()), parse
+    // whichever of those this screen showed, validate the one that gates the feed
+    // (grad_year, same rule "grad" enforces on its own), then jump straight past every
+    // step this screen just answered — stopping at the first step key NOT in that
+    // covered set (e.g. "leadership" stays its own screen; the merge never covers it).
+    if (p.stage === "in_college") {
+      p.grad_month = parseInt(($("obGradMonth") || {}).value, 10) || p.grad_month || null;
+      p.grad_year = parseInt(($("obGradYear") || {}).value, 10) || p.grad_year || null;
+      if (!p.grad_year) { toast("Pick your graduation year — it decides which roles are open to you."); return; }
+    }
+    var S2 = steps();
+    var covered = ["stage", "education", p.stage === "in_college" ? "grad" : "exp"];
+    var jumpTo = i;
+    for (var qi = i; qi < S2.length; qi++){
+      if (covered.indexOf(S2[qi].k) > -1) jumpTo = qi; else break;
+    }
+    obTrackLeave(k, "next");
+    state.ob.i = Math.min(jumpTo + 1, S2.length - 1);
+    saveOnboardingDraft();
+    pushOnboardingStepUrl();
+    renderOnboard();
+    return;
+  }
   if (k === "grad") {
     p.grad_month = parseInt(($("obGradMonth") || {}).value, 10) || null;
     p.grad_year = parseInt(($("obGradYear") || {}).value, 10) || null;
@@ -9524,6 +9844,10 @@ function openJob(id){
   if (state.screen !== "feed") go("feed");
   var wasOpen = state.sel !== null;
   state.sel = id;
+  // Stage 4's "this one sponsors — want sponsorship-only?" nudge (docs/onboarding-
+  // friction.md): the real signal is opening the detail pane on a role that actually
+  // states it sponsors, not a click anywhere near one.
+  checkVisaNudge(RAW_JOBS.filter(function(d){ return d.id === id; })[0]);
   // Remember where the list was so closing can put it back exactly. On mobile the sheet
   // covers the list, and without this the browser restores an arbitrary offset.
   state.listScrollY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -9755,6 +10079,11 @@ document.addEventListener("click", function(e){
       state.saved[sid] = true;
       state.savedOrder.unshift(sid);
       toast("Saved to your list");
+      // Stage 4's "mostly one category" nudge only has anything to look at once a save
+      // just landed — checked here, not on every render, for the same reason the city
+      // nudge only checks inside extendFeed: it must fire on the ACTION, not on
+      // whatever unrelated re-render happens to run next.
+      checkNudges();
     }
     $("savedN").textContent = state.savedOrder.length;
     renderList(); renderDetail();
@@ -9866,7 +10195,10 @@ document.addEventListener("click", function(e){
     // changes, rather than the choice appearing to vanish. Skipped for a
     // single-question edit (editProfileStep), where "Save" is what a click is
     // expected to require, not an immediate jump away.
-    if (!state.ob.editOnly) setTimeout(obNext, 350);
+    // Skipped when the merged sentence screen is showing this pick (mergedStageActive())
+    // — there, picking a stage reveals education/grad-or-exp on the SAME screen rather
+    // than advancing off it; obNext() only fires once those are answered too.
+    if (!state.ob.editOnly && !mergedStageActive()) setTimeout(obNext, 350);
     return;
   }
   // Field tree. Selecting narrows *along one line*: picking a child drops the ancestor
@@ -9874,6 +10206,8 @@ document.addEventListener("click", function(e){
   // Keeping both would be a union — the click would visibly do nothing, which is the one
   // thing a filter must never do.
   if (b.dataset.editstep) return editProfileStep(b.dataset.editstep);
+  if (b.dataset.nudgeAccept) { acceptActiveNudge(b.dataset.nudgeAccept); return; }
+  if (b.dataset.nudgeDismiss) { dismissActiveNudge(b.dataset.nudgeDismiss); return; }
   if (b.dataset.cat) {
     var path = b.dataset.cat, cats = state.f.cats, at = cats.indexOf(path);
     if (at > -1) {
@@ -10018,6 +10352,9 @@ document.addEventListener("click", function(e){
           go("profile");
         } else {
           state.ob.i = Math.max(0, state.ob.i - 1);
+          // Back into "stage" shows it separated (merge only shortens the forward path).
+          var backS = steps();
+          if (backS[Math.min(state.ob.i, backS.length - 1)].k === "stage") state.ob._stageSeparated = true;
           renderOnboard();
         }
         break;

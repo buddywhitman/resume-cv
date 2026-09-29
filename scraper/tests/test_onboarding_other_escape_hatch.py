@@ -33,7 +33,12 @@ class TestHatchWhereTheListCannotBeComplete(unittest.TestCase):
 
     def test_education_and_location_steps_render_their_hatch(self):
         # The two added last: the cascade alone used to be the only way to answer.
-        self.assertIn('otherChips("field_of_study")', _step_body("education"))
+        # Education's markup lives in eduPickerBody() — reused by both the solo
+        # "education" step and the Stage 2 merged sentence screen (docs/onboarding-
+        # friction.md) — rather than inline in the "education" branch itself.
+        edu_body = TPL[TPL.index("function eduPickerBody(){"):]
+        edu_body = edu_body[:edu_body.index("\n  }")]
+        self.assertIn('otherChips("field_of_study")', edu_body)
         self.assertIn('otherChips("cities")', _step_body("location"))
 
     def test_complete_lists_have_no_hatch(self):
