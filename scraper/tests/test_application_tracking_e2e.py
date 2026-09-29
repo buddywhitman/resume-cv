@@ -38,6 +38,13 @@ class TestApplicationTrackingE2E(unittest.TestCase):
             [sys.executable, str(DASHBOARD_PY), "--port", str(PORT)],
             env={**os.environ, "ENABLE_DEV_BYPASS": "true"})
         time.sleep(2.5)
+        # /api/user/applications requires an existing `users` row for the clerk_id —
+        # true by accident on any long-lived local Postgres (stray rows from months of
+        # prior manual testing), false on CI's always-fresh database, where this whole
+        # class 400'd on every test with "Profile not found". Same seed call every
+        # other dev_admin-identity test here already makes.
+        status, resp = call("/api/dev/bypass-pro", {"clerk_id": "dev_admin", "enable": True}, method="POST")
+        assert status == 200, resp
         # A real job row to attach tracked applications to.
         status, resp = call("/api/jobs?clerk_id=dev_admin")
         assert status == 200, resp
