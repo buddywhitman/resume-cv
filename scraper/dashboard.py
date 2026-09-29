@@ -914,6 +914,36 @@ def extract_domain_host(url: str) -> str:
     except:
         return "career-page.com"
 
+# Job-board/ATS hosts the posting URL's own domain (`src`) can land on. A logo lookup
+# for "boards.greenhouse.io" or "jobs.lever.co" would return THAT platform's icon, not
+# the employer's — so a `src` on one of these is never usable as the logo domain, and
+# the company name is the only signal left.
+_ATS_LOGO_HOST_SUFFIXES = (
+    "greenhouse.io", "lever.co", "myworkdayjobs.com", "icims.com",
+    "smartrecruiters.com", "bamboohr.com", "jazzhr.com", "workable.com",
+    "successfactors.com", "successfactors.eu", "darwinbox.in", "darwinbox.com",
+    "phenompeople.com", "taleo.net", "brassring.com", "hiringthing.com",
+    "ashbyhq.com", "recruitee.com", "breezy.hr", "personio.com", "personio.de",
+    "freshteam.com", "jobvite.com", "applytojob.com", "workday.com",
+)
+
+def guess_logo_domain(company_name: str, src_host: str) -> str:
+    """Best-guess domain to fetch a real company logo for, or "" if there is truly
+    nothing to try. Not authoritative — the client-side logo <img> falls back to the
+    initial-letter tile on any 404, so a wrong guess costs nothing but one failed
+    request; it never risks showing the wrong company's logo (a 404 request never
+    renders a mismatched image, it renders nothing and falls back)."""
+    host = (src_host or "").lower()
+    if host and not any(host == s or host.endswith("." + s) for s in _ATS_LOGO_HOST_SUFFIXES):
+        # careers.stripe.com / jobs.airbnb.com -> the registrable domain most logo
+        # APIs actually index against, not the careers subdomain itself.
+        parts = host.split(".")
+        if len(parts) > 2 and parts[0] in ("careers", "jobs", "apply", "boards"):
+            return ".".join(parts[1:])
+        return host
+    slug = re.sub(r"[^a-z0-9]+", "", (company_name or "").lower())
+    return f"{slug}.com" if slug else ""
+
 # Every industry_domain the classifiers can emit must appear here. Six of them
 # (operations, design_media, law_policy, hardware_engineering, hr_people,
 # life_sciences) used to be missing and silently fell through to the "Software"
@@ -2681,6 +2711,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "role": title,
             "co": company,
             "brand": get_company_brand_color(company),
+            "logo_domain": guess_logo_domain(company, extract_domain_host(url)),
             # None when the source gave no location, not the fabricated string "Location
             # not specified" — that string was itself fabricated metadata of the exact
             # kind this codebase's own cards already refuse to show (see the "no

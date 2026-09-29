@@ -172,6 +172,39 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 }
 .btn.big{font-size:19px;padding:18px 32px;box-shadow:var(--sh-lg)}
 .btn.premium{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:3px solid #14110F;box-shadow:6px 6px 0 #14110F;font-size:16px;padding:14px 22px}
+/* The header's subscription CTA (renderTierCta() sets its label/confetti). Hidden by
+   default; each visibility/position band below is exactly the layout this header
+   already breaks at — 640px, the 1100px tabs-hamburger cutoff, and a new 840/1440 pair
+   either side of it, per the explicit placement spec. A .nav flex child throughout, so
+   these rules only ever toggle display/order — never move the element in the DOM,
+   avoiding the JS relocation positionMenuBottom() needs for the mobile-panel controls. */
+.tier-cta{display:none;height:var(--ctl-h);padding:0 16px;font-size:13.5px;position:relative;
+  align-items:center;gap:6px;white-space:nowrap;flex:none}
+.tier-cta .tier-star{font-size:15px}
+.tier-cta .tier-confetti{position:absolute;top:-11px;right:-9px;font-size:15px;line-height:1;
+  transform:rotate(12deg)}
+/* Below 640px: same row as the logo (#tabs contributes no width while collapsed behind
+   the hamburger), pushed to the far right of it — "above the hamburger" because the
+   hamburger button lives in .searchwrap, which wraps onto its own row at this width. */
+@media (max-width:639px){
+  .tier-cta{display:inline-flex;margin-left:auto}
+}
+/* 640–839px: hidden — this is the narrowest band, where the header has the least room
+   to spare and the search box already claims its own full row. */
+/* 840–1100px: #tabs is already hidden behind the hamburger at this width (existing
+   1100px cutoff below), so the CTA — right after #tabs in the DOM — lands directly
+   after the logo with nothing else to position around. */
+@media (min-width:840px) and (max-width:1100px){
+  .tier-cta{display:inline-flex}
+}
+/* 1101–1440px: hidden again — #tabs is now back to its inline row (profile button and
+   all), and this band is where the search box needs the width the CTA would take. */
+/* Above 1440px: #tabs is inline (profile button included), so the CTA's default DOM
+   position — right after #tabs, right before .searchwrap — reads as "between the
+   profile button and the search bar" exactly as specified. */
+@media (min-width:1441px){
+  .tier-cta{display:inline-flex}
+}
 .btn.wide{width:100%;display:block}
 .btn.grow{flex:1}
 .btn .out{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;margin-left:5px}
@@ -546,9 +579,10 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    second half of the same complaint. */
 body.detail-open{overflow:hidden}
 @media (min-width:1301px){body.detail-open{overflow:auto}}
-/* The sheet's own dismiss control. Sticky so it is reachable without scrolling back to
-   the top of a long description — "there is no option to just exit the details tab". */
-.detail-close{position:sticky;top:0;z-index:2;display:flex;justify-content:flex-end;
+/* The sheet's own dismiss control. NOT sticky — a sticky close row sat on top of and
+   overlapped the scrolled description text, which is worse than the "have to scroll up
+   to exit" problem it was meant to fix. Scrolls away with the rest of the sheet. */
+.detail-close{position:static;display:flex;justify-content:flex-end;
   padding:10px 0 6px;background:var(--bg)}
 @media (min-width:1301px){.detail-close{padding-top:0}}
 /* Above that width the detail pane is a permanently visible side column, so the card's
@@ -575,10 +609,11 @@ body.detail-open{overflow:hidden}
 @media (min-width:901px){
   .shell.no-filters .btn.sm.filters-collapse{display:inline-flex;align-items:center;gap:6px}
 }
-/* Top right of the pane, above the first filter group, and sticky so it stays reachable
-   after scrolling a long filter list. */
+/* Top right of the pane, above the first filter group. NOT sticky — it used to stay
+   pinned and overlap the filter list while scrolling; it now scrolls away with the rest
+   of the pane like everything else in it. */
 .fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
-  margin:-20px -20px 14px;padding:14px 20px;position:sticky;top:0;z-index:3;
+  margin:-20px -20px 14px;padding:14px 20px;position:static;
   background:var(--bg);border-bottom:var(--bd)}
 .fpanel-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px}
 /* Below the sidebar breakpoint the pane is a full-width block opened by
@@ -811,6 +846,12 @@ body.detail-open{overflow:hidden}
 .fhead .cnt{background:var(--lime-soft);color:var(--text);border:1px solid var(--line-soft);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10px;padding:0 6px;font-weight:700}
 .fbody{display:none;padding:0 0 16px}
 .fbody.on{display:block}
+/* Per-country city sub-groups inside the Location filter: same fgroup/fhead/fbody
+   language as the top-level groups, just indented and with smaller text/padding so they
+   read as nested rather than as siblings of "Location" itself. */
+.fbody .fgroup{border-bottom:1px solid var(--surface-2);margin-left:8px}
+.fbody .fgroup .fhead{font-size:12.5px;padding:9px 0}
+.fbody .fgroup .fbody{padding-bottom:10px}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
 .opt{border:2px solid var(--line);background:var(--surface);color:var(--text);padding:7px 11px;font-size:12.5px;box-shadow:2px 2px 0 var(--line)}
 .opt[aria-pressed="true"]{background:var(--lime-soft);color:var(--text);border-color:var(--line-soft);box-shadow:none;font-weight:700}
@@ -857,6 +898,7 @@ body.detail-open{overflow:hidden}
 .range .val{font-size:13.5px;font-weight:800;margin-bottom:10px}
 .range .rail{position:relative;height:34px;touch-action:none}
 .range .track{position:absolute;top:13px;left:0;right:0;height:8px;background:var(--surface-2);border:2px solid var(--line)}
+.range .ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
 .range .fill{position:absolute;top:0;bottom:0;background:var(--lime)}
 .range input[type=range]{position:absolute;top:4px;left:0;width:100%;height:26px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
 .range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;background:var(--surface);border:2.5px solid var(--line);border-radius:50%;cursor:grab;pointer-events:auto;box-shadow:2px 2px 0 var(--line)}
@@ -1894,7 +1936,7 @@ body.detail-open{overflow:hidden}
       <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
-        <button class="tab" data-go="saved" aria-current="false">Saved<span class="n" id="savedN">0</span></button>
+        <button class="tab" data-go="saved" aria-current="false">Tracker<span class="n" id="savedN">0</span></button>
         <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
         <!-- A real page, not a screen swap — /docs is public and worth a real URL, and a
@@ -1945,6 +1987,18 @@ body.detail-open{overflow:hidden}
              function below and the CSS comment on #tabs .menu-bottom. -->
         <div class="menu-bottom" id="menuBottom"></div>
       </nav>
+      <!-- The header's persistent subscription CTA. A .nav flex child, not inside #tabs,
+           so it is never swept into the hamburger panel — it has its own responsive
+           show/hide + reordering in CSS (see .tier-cta media queries), independent of
+           the 1100px tabs-collapse breakpoint. Click routes to Profile, where the real
+           plan details and upgrade sheet already live (#pfUpgrade/#pfUpgradeBanner) —
+           this is a nudge to get there, not a second checkout flow. -->
+      <button type="button" class="btn premium tier-cta" id="tierCta" data-go="profile"
+              aria-label="Upgrade — see plans in Profile">
+        <span class="tier-star" aria-hidden="true">★</span>
+        <span id="tierCtaLabel">Upgrade</span>
+        <span class="tier-confetti" id="tierCtaConfetti" aria-hidden="true" hidden>🎉</span>
+      </button>
       <div class="searchwrap">
         <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label">
@@ -6018,10 +6072,7 @@ function renderFilters(){
         }, []);
     html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
   } else {
-    var cityOpts = myCityOptions();
-    html += group("cities", "City", f.cities.length,
-      cityOpts.length ? chips2("cities", cityOpts, f.cities, true)
-                      : '<div class="hint">Pick countries in your profile to see their cities here.</div>');
+    html += group("cities", "Location", f.cities.length, cityFilterHTML());
   }
 
   var kindOpts = [["internship", "Internship"], ["full_time", "Full time"],
@@ -6132,18 +6183,34 @@ function catFilterHTML(){
 
 // Cities worth offering: those in the countries this user actually cares about. Offering
 // every city we know would put chips in front of people that can only ever return zero.
-function myCityOptions(){
-  var p = state.profile, out = [], seen = {};
-  var scopes = (p.location_countries || []).map(function(c){ return c === "in" ? "india" : c; });
-  if (!scopes.length) scopes = Object.keys(TAX.cities || {});
-  scopes.forEach(function(s){
-    (TAX.cities[s] || []).forEach(function(c){
-      if (seen[c.value]) return;
-      seen[c.value] = 1;
-      out.push([c.value, c.label + " (" + c.count + ")"]);
-    });
-  });
-  return out;
+//
+// Always includes authCountries() (the countries they are legally authorised to work in),
+// unioned with whatever they separately picked in the relocation/abroad cascade. Those are
+// two different questions — location_countries is "where would I move", authCountries is
+// "where can I already work" — and a domestic-only user who never touched the relocation
+// cascade would otherwise see location_countries stay empty-of-home-country forever, even
+// though their own citizenship already answers "where I can work" for them.
+function myCityScopes(){
+  var p = state.profile;
+  var scopes = (p.location_countries || []).concat(authCountries())
+    .map(function(c){ return c === "in" ? "india" : c; });
+  var uniq = [];
+  scopes.forEach(function(s){ if (uniq.indexOf(s) === -1) uniq.push(s); });
+  return uniq.length ? uniq : Object.keys(TAX.cities || {});
+}
+// Grouped by country, like the Field tree: each country is its own collapsible
+// sub-group (reusing group()/state.open exactly as the top-level filter groups do, just
+// with a "loc:" - prefixed id) whose cities appear once it is expanded.
+function cityFilterHTML(){
+  var groups = myCityScopes().map(function(s){ return { scope: s, cities: TAX.cities[s] || [] }; })
+    .filter(function(g){ return g.cities.length; });
+  if (!groups.length) return '<div class="hint">Pick countries in your profile to see their cities here.</div>';
+  return groups.map(function(g){
+    var name = countryName(g.scope === "india" ? "in" : g.scope);
+    var selN = g.cities.filter(function(c){ return state.f.cities.indexOf(c.value) > -1; }).length;
+    var pairs = g.cities.map(function(c){ return [c.value, c.label + " (" + c.count + ")"]; });
+    return group("loc:" + g.scope, name, selN, chips2("cities", pairs, state.f.cities, true));
+  }).join("");
 }
 
 /* ── Job Cards & List ────────────────────────────────── */
@@ -6177,11 +6244,42 @@ function textOn(bg){
   var inkL = 0.0056;   // #14110F
   return (L + 0.05) / (inkL + 0.05) > 1.05 / (L + 0.05) ? "#14110F" : "#fff";
 }
+// The real employer logo when we have a domain worth trying, the initial-letter tile
+// otherwise or on any fetch failure. Uses Hunter's keyless logo API (logos.hunter.io) —
+// a genuine 404 for an unknown domain, not a generic placeholder image, which is what
+// makes the client-side fallback below reliable instead of silently showing a blank icon.
 function logoTile(j, size){
-  var st = 'background:' + j.brand + ';color:' + textOn(j.brand) +
-    (size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + (size/2.4) + 'px' : '');
-  return '<span class="co-tile" style="' + st + '" aria-hidden="true">' + esc(j.co.charAt(0)) + '</span>';
+  var bg = j.brand, color = textOn(bg);
+  var sizeSt = size ? ';width:' + size + 'px;height:' + size + 'px;font-size:' + (size/2.4) + 'px' : '';
+  if (!j.logo_domain) {
+    return '<span class="co-tile" style="background:' + bg + ';color:' + color + sizeSt + '" aria-hidden="true">' +
+      esc(j.co.charAt(0)) + '</span>';
+  }
+  return '<img class="co-tile co-logo-img" style="object-fit:cover' + sizeSt + '" alt="" aria-hidden="true" ' +
+    'src="https://logos.hunter.io/' + esc(j.logo_domain) + '" ' +
+    'data-co-initial="' + esc(j.co.charAt(0)) + '" data-co-bg="' + esc(bg) + '" data-co-color="' + esc(color) +
+    '"' + (size ? ' data-co-size="' + size + '"' : '') + '>';
 }
+// <img>'s error event does not bubble, so this has to listen on the capture phase —
+// one listener for every logo on the page, same reasoning as the single delegated click
+// handler below. Swaps a broken/missing logo for the same initial-letter tile the card
+// would have rendered if we never had a domain to try at all.
+document.addEventListener("error", function(e){
+  var img = e.target;
+  if (!img.classList || !img.classList.contains("co-logo-img")) return;
+  var span = document.createElement("span");
+  span.className = "co-tile";
+  span.setAttribute("aria-hidden", "true");
+  span.textContent = img.dataset.coInitial || "";
+  span.style.background = img.dataset.coBg || "";
+  span.style.color = img.dataset.coColor || "";
+  if (img.dataset.coSize) {
+    span.style.width = img.dataset.coSize + "px";
+    span.style.height = img.dataset.coSize + "px";
+    span.style.fontSize = (img.dataset.coSize / 2.4) + "px";
+  }
+  img.replaceWith(span);
+}, true);
 function saveBtn(j){
   var on = !!state.saved[j.id];
   return '<button class="savebtn" data-save="' + j.id + '" aria-pressed="' + on + '" aria-label="Save this job">' +
@@ -6435,6 +6533,22 @@ function paintAvatar(){
 // ended up on three buttons.
 function tierName(t){ return t === "pro" ? "Pro" : t === "ultimate" ? "Ultimate" : "Free"; }
 
+// The header's always-visible upgrade nudge — a purple CTA next to the profile button
+// on free plans, the tier name (with a small confetti flourish) on paid ones. Runs
+// wherever state.planTier is (re)assigned, same idea as paintAvatar() being re-run
+// alongside it: header chrome that depends on account state has to repaint itself right
+// where that state changes, not wait for whichever screen render happens to run next.
+function renderTierCta(){
+  var btn = $("tierCta"), label = $("tierCtaLabel"), confetti = $("tierCtaConfetti");
+  if (!btn || !label) return;
+  var paid = state.planTier === "pro" || state.planTier === "ultimate";
+  label.textContent = paid ? tierName(state.planTier) : "Upgrade";
+  btn.classList.toggle("tier-cta-paid", paid);
+  btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan — manage in Profile"
+                                       : "Upgrade — see plans in Profile");
+  if (confetti) confetti.hidden = !paid;
+}
+
 function renderPricing(){
   var box = $("pricingBox");
   if (!box || !PRICING) return;
@@ -6549,6 +6663,7 @@ function handleCheckoutReturn(clerkId){
         var tier = prof && (prof.plan_tier || (prof.is_pro ? "pro" : "free"));
         if (tier && tier !== "free") {
           state.paid = true; state.planTier = tier;
+          renderTierCta();
           renderPricing();
           toast("You're on " + tierName(tier) + " now.");
           return;
@@ -9438,6 +9553,7 @@ function fetchBackendJobs(opts){
       RAW_JOBS = data.jobs;
       state.paid = !!data.is_pro;
       state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
+      renderTierCta();
       // The server sends only what this plan may see, so the count of what exists has to
       // come from the response rather than from RAW_JOBS.length.
       state.totalCount = data.total_count || RAW_JOBS.length;
@@ -10723,6 +10839,7 @@ function handleUpgradeReturn(){
   var who = encodeURIComponent(state.user ? state.user.id : "dev_admin");
   function done(tier){
     state.paid = true; state.planTier = tier;
+    renderTierCta();
     showAppNotice("<span>Payment received — you\u2019re on " + esc(tierName(tier)) + ". Your full feed is loading.</span>" +
       '<button class="btn sm" onclick="this.parentNode.parentNode.innerHTML=\'\'">Dismiss</button>', "");
     if (state.screen === "profile") renderProfile();
@@ -10883,7 +11000,7 @@ async function bootApp(){
         handleUpgradeReturn();
       })
       .catch(function(){})
-      .then(function(){ paintAvatar(); renderFilters(); renderProfile(); fetchBackendJobs(); });
+      .then(function(){ paintAvatar(); renderTierCta(); renderFilters(); renderProfile(); fetchBackendJobs(); });
     return;
   }
 
@@ -11032,6 +11149,7 @@ async function bootApp(){
             }
             state.paid = !!prof.is_pro;
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            renderTierCta();
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
             state.onboarded = !!prof.onboarding_completed;
