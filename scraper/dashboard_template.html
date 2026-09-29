@@ -459,12 +459,17 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .intro .copy{max-width:66ch;margin:32px auto 0}
 .q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
-.trio .card:nth-child(1){background:var(--turq)}
+/* turq/violet-mix/lime are fixed brand accents, not theme-aware — they look the same in
+   light and dark mode. The text on top of them has to match that: color:var(--ink) here,
+   not an inherited var(--text), which flips to cream in dark mode and reads as
+   near-invisible white-on-lime (docs/landing.jpg). .trio.plain overrides both properties
+   right below for its own theme-aware surface, so this never leaks into that case. */
+.trio .card:nth-child(1){background:var(--turq);color:var(--ink)}
 /* Same fix as .stepcard:nth-child(2) — see that rule's comment. Cream text on full-
    strength violet passed contrast but read as "not black like its siblings"; lightening
    the card instead keeps ink text consistent across all three. */
-.trio .card:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%)}
-.trio .card:nth-child(3){background:var(--lime)}
+.trio .card:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%);color:var(--ink)}
+.trio .card:nth-child(3){background:var(--lime);color:var(--ink)}
 /* Its enclosing section is .sec-lime (background:var(--lime);color:var(--ink)) — ink
    text is correct against a lime background, but wrong the moment this card swaps to
    var(--surface), which (unlike lime) DOES flip dark in dark mode. Without this, the
@@ -911,7 +916,11 @@ body.detail-open{overflow:hidden}
 .b.visa{background:var(--lime);color:var(--ink);border:2px solid var(--ink)}
 /* Visibly weaker than .b.visa: outlined rather than filled, because it is an
    estimate and must not read like the employer's own promise. */
-.b.likely{background:transparent;color:var(--ink);border:2px dashed var(--ink)}
+/* Transparent background means this shows against whatever the card's own background
+   is — which DOES flip dark in dark mode, unlike --ink. Was hardcoded to --ink for both
+   text and border, so it rendered dark-on-dark and unreadable there. var(--text) is the
+   theme-aware equivalent. */
+.b.likely{background:transparent;color:var(--text);border:2px dashed var(--text)}
 .hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .switch{width:46px;height:26px;border:2px solid var(--line);background:var(--surface-2);flex:none;display:flex;align-items:center;padding:2px}
@@ -944,6 +953,11 @@ body.detail-open{overflow:hidden}
 .card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
 .card .head{display:flex;gap:13px;align-items:flex-start}
 .co-tile{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
+/* A real fetched logo (co-logo-img) is already a self-contained image — the border
+   existed for the initial-letter fallback's definition against the page background,
+   and on a real logo it just reads as an unwanted outline around someone else's brand
+   mark (docs/outline.png). Only the fallback keeps it. */
+.co-tile.co-logo-img{border:none}
 .card .t{flex:1;min-width:0}
 /* overflow-wrap:anywhere because these are scraped strings, not copy we control: a job
    title or company/location line can be one long unbroken token (a hyphenless German
