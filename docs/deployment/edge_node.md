@@ -4,10 +4,12 @@
 The CareerAlerts PRO platform runs its primary ingestion engine and real-time dashboard on a dedicated local edge node at `100.109.10.43` (Tailscale) / `192.168.1.200`. This architecture supports massive multithreading and local PostgreSQL ingestion without bloating the cloud deployment resources, making it perfect for rapid iterations.
 
 ## Directory Structure
-The host structure at `100.109.10.43` revolves around the `~/job-alerts` directory:
+The host structure at `100.109.10.43` revolves around `~/guaq-ai/employed` (see "Root
+path" below for why it isn't still called `job-alerts`) — `~/job-alerts` is a symlink to
+it, so either name reaches the same files:
 
 ```bash
-~/job-alerts/
+~/guaq-ai/employed/          # (~/job-alerts is a symlink to this)
 ├── docker-compose.yml         # Main orchestrator for the dashboard container
 ├── scraper/                   # Python scripts (dashboard.py, tagger, scraper)
 │   ├── dashboard.py           # Multi-threaded HTTP Server for the UI

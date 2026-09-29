@@ -185,7 +185,10 @@ class TestFilterStateHasOneDefinition(unittest.TestCase):
         """The actual failure mode: filterQuery() touches a key blankFilters does not
         create, and the whole pane throws."""
         i = TEMPLATE.index("function blankFilters(")
-        defined = set(re.findall(r"^\s*(\w+):", TEMPLATE[i:i + 900], re.M))
+        # Widened from 900: the sourcesExcl field's own explanatory comment (real
+        # documentation, not bloat — it flags that field as the one inverted-selection
+        # exception in this whole object) pushed the key itself past the old window.
+        defined = set(re.findall(r"^\s*(\w+):", TEMPLATE[i:i + 1300], re.M))
         j = TEMPLATE.index("function filterQuery()")
         used = set(re.findall(r"\bf\.(\w+)", TEMPLATE[j:j + 1600]))
         self.assertTrue(used <= defined,

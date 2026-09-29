@@ -2682,6 +2682,11 @@ function blankFilters(routes, sort){
     org: [],                // startup / mnc
     pay: [],                // ["paid"] to drop roles the posting says are unpaid
     cats: [],               // limited to what the user picked at onboarding
+    // Source chips are inverted from every group above: everything shows until a chip
+    // is turned OFF, so this holds what's EXCLUDED, not what's selected. Named
+    // "sourcesExcl" rather than "sources" so that asymmetry can't be missed by anyone
+    // skimming past it expecting the same "empty = show all" convention.
+    sourcesExcl: [],
     fresh: FRESHMAX,
     sort: sort || "match"
   };
@@ -6108,6 +6113,8 @@ function renderFilters(){
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
     '<div class="hint">Read from the posting and the size of the employer’s board. Roles where we cannot tell are hidden while this is on.</div>');
 
+  html += group("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
+
   // Field. Rooted in what the user chose at onboarding, but it drills: picking a broad
   // area reveals its subsets right there in the sidebar, so narrowing from "Engineering"
   // to "Embedded" mid-browse costs one click and never sends anyone back to the profile
@@ -6226,6 +6233,22 @@ function cityFilterHTML(){
     var pairs = g.cities.map(function(c){ return [c.value, c.label + " (" + c.count + ")"]; });
     return group("loc:" + g.scope, name, selN, chips2("cities", pairs, state.f.cities, true));
   }).join("");
+}
+
+// Direct vs. each live aggregator platform (TAX.sources, from _live_source_options() —
+// only platforms that actually have current inventory, same "don't offer what returns
+// zero" rule as cities). Inverted from every other chip group in this panel: everything
+// is INCLUDED by default, so `sel` here is the complement of state.f.sourcesExcl (what's
+// still showing), not sourcesExcl itself (what data-multi actually toggles) — see the
+// field's own comment in blankFilters() for why.
+function sourceFilterHTML(){
+  var opts = TAX.sources || [];
+  if (!opts.length) return "";
+  var included = opts.map(function(o){ return o.value; })
+    .filter(function(v){ return state.f.sourcesExcl.indexOf(v) === -1; });
+  var pairs = opts.map(function(o){ return [o.value, o.label + " (" + o.count + ")"]; });
+  return chips2("sourcesExcl", pairs, included, true) +
+    '<div class="hint">On by default. Turn one off to hide roles from it.</div>';
 }
 
 /* ── Job Cards & List ────────────────────────────────── */
@@ -9491,6 +9514,7 @@ function filterQuery(){
   if (f.mode.length)     p.push("work_modes=" + encodeURIComponent(f.mode.join(",")));
   if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
   if (f.pay.length)      p.push("paid_only=1");
+  if (f.sourcesExcl.length) p.push("sources_excluded=" + encodeURIComponent(f.sourcesExcl.join(",")));
   // Two different columns wear the "Type of role" label: internship/new grad are rungs
   // on the seniority ladder (role_type), full/part time is the engagement shape
   // (employment_type). Sending part_time as a role_type matched junior+mid+senior — i.e.
@@ -9523,7 +9547,7 @@ var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" }
 // Every one of these is applied in SQL ahead of the row LIMIT, so a change to any of
 // them needs a refetch — narrowing the already-fetched page client-side is ADR 010's
 // starvation bug. `routes` is here because eligibility is decided entirely server-side.
-var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay"];
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay", "sourcesExcl"];
 var _filterTimer = null;
 // Says what the filter panel is doing, in the panel. Without this the refetch is silent
 // and a chip click looks like it did nothing until the numbers happen to change, which is

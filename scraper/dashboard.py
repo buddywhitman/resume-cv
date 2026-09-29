@@ -2039,6 +2039,121 @@ def _live_city_options() -> dict[str, list[dict]]:
     return _CITY_OPTIONS["data"]
 
 
+# {slug: (display label, an ILIKE pattern over the url column)} — the aggregator
+# platforms worth naming individually, decided from live volume rather than the full
+# ~40-host regex scraper.py's is_aggregator_url() matches against: on production,
+# in.linkedin.com and unstop.com alone account for practically every aggregator row
+# (1,510 and 1,257 of ~2,800 sampled at once), everything else (Hacker News, RemoteOK,
+# Indeed, Naukri, ...) in the single digits each. Naming a platform with near-zero rows
+# would just be an empty chip — exactly the trap _live_city_options() above already
+# exists to avoid — so the long tail is one "Other job boards" bucket instead.
+SOURCE_PLATFORMS = [
+    ("linkedin", "LinkedIn", "%linkedin.com%"),
+    ("unstop", "Unstop", "%unstop.com%"),
+]
+
+
+def _build_source_options() -> list[dict]:
+    """[{"value","label","count"}, ...] — "direct" plus each named aggregator platform
+    plus "other" for every aggregator host not named above, in that fixed order (not
+    sorted by count: "Direct" belongs first regardless of its share, same reasoning as
+    routes always listing "authorized" first). Same principle as _build_city_options():
+    only offer a source a user could actually narrow to."""
+    out = []
+    if not db_pool:
+        return out
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active AND is_aggregator IS NOT TRUE;")
+                out.append({"value": "direct", "label": "Direct from the employer",
+                            "count": cur.fetchone()[0]})
+                other_patterns = []
+                for slug, label, pat in SOURCE_PLATFORMS:
+                    cur.execute(
+                        "SELECT COUNT(*) FROM jobs WHERE is_active AND is_aggregator IS TRUE "
+                        "AND LOWER(url) LIKE %s;", (pat,))
+                    n = cur.fetchone()[0]
+                    if n > 0:
+                        out.append({"value": slug, "label": label, "count": n})
+                    other_patterns.append(pat)
+                other_where = " AND ".join(["LOWER(url) NOT LIKE %s"] * len(other_patterns))
+                cur.execute(
+                    "SELECT COUNT(*) FROM jobs WHERE is_active AND is_aggregator IS TRUE "
+                    f"AND {other_where};", other_patterns)
+                n = cur.fetchone()[0]
+                if n > 0:
+                    out.append({"value": "other", "label": "Other job boards", "count": n})
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"could not build source options: {e}")
+        return []
+    return out
+
+
+_SOURCE_OPTIONS: dict = {"data": None, "at": 0.0}
+_source_build_lock = threading.Lock()
+_source_refresh_lock = threading.Lock()
+
+
+def _refresh_source_options():
+    try:
+        fresh = _build_source_options()
+        if fresh:
+            _SOURCE_OPTIONS["data"], _SOURCE_OPTIONS["at"] = fresh, time.time()
+    finally:
+        _source_refresh_lock.release()
+
+
+def _live_source_options() -> list[dict]:
+    """Same stale-while-revalidate, single-flight pattern as _live_city_options() above
+    — cheap here regardless (a handful of COUNT queries, not city's ~61 per rebuild),
+    but a second, differently-shaped cache for a near-identical need is its own kind of
+    trap, so this stays consistent with it rather than being "simpler because it can
+    afford to be"."""
+    snap = _SOURCE_OPTIONS
+    if snap["data"] is not None:
+        if time.time() - snap["at"] > 3600 and _source_refresh_lock.acquire(blocking=False):
+            threading.Thread(target=_refresh_source_options, daemon=True).start()
+        return snap["data"]
+    with _source_build_lock:
+        if _SOURCE_OPTIONS["data"] is None:
+            _SOURCE_OPTIONS["data"], _SOURCE_OPTIONS["at"] = _build_source_options(), time.time()
+    return _SOURCE_OPTIONS["data"]
+
+
+def source_exclusion_conditions(excluded: list) -> tuple[list, list]:
+    """SQL conditions + params that exclude every row belonging to any slug in
+    `excluded` ("direct", a SOURCE_PLATFORMS slug, or "other"). Returns ([], []) for an
+    empty/falsy list — the caller only appends what comes back, so "nothing excluded"
+    costs nothing.
+
+    "other" needs the SAME NOT-LIKE-anything-named exclusion _build_source_options()
+    uses to COUNT that bucket, just inverted into a WHERE that removes it instead of
+    isolating it — the two must stay in lockstep or a platform added to
+    SOURCE_PLATFORMS silently leaks back into "other" on one side but not the other.
+    """
+    conditions, params = [], []
+    excl = set(excluded or [])
+    if not excl:
+        return conditions, params
+    if "direct" in excl:
+        conditions.append("is_aggregator IS TRUE")
+    named_patterns = [pat for _, _, pat in SOURCE_PLATFORMS]
+    for slug, _, pat in SOURCE_PLATFORMS:
+        if slug in excl:
+            conditions.append("NOT (is_aggregator IS TRUE AND LOWER(url) LIKE %s)")
+            params.append(pat)
+    if "other" in excl:
+        other_where = " AND ".join(["LOWER(url) NOT LIKE %s"] * len(named_patterns))
+        conditions.append(f"NOT (is_aggregator IS TRUE AND {other_where})" if named_patterns
+                          else "is_aggregator IS NOT TRUE")
+        params.extend(named_patterns)
+    return conditions, params
+
+
 _CITY_OPTIONS: dict = {"data": None, "at": 0.0}
 _city_build_lock = threading.Lock()
 _city_refresh_lock = threading.Lock()
@@ -2242,6 +2357,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       work_modes: list = None, employment_kinds: list = None,
                       exclude_aggregators: bool = False,
                       exclude_unpaid: bool = False,
+                      excluded_sources: list = None,
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
@@ -2446,6 +2562,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # that governs visa_supported and every other tri-state here.
         conditions.append("is_aggregator IS NOT TRUE")
     _mark("direct-from-employer only")
+
+    # The Source filter chips: everything is shown by default, and each chip a user
+    # deselects excludes exactly that bucket — the inverse of every other filter group
+    # here, where nothing-selected means "show all" and picking narrows. Deliberately so:
+    # "narrow to just LinkedIn" is not a request anyone actually has, "hide LinkedIn
+    # results" is. See source_exclusion_conditions() for the "other" bucket's lockstep
+    # requirement with _build_source_options().
+    if excluded_sources:
+        src_conditions, src_params = source_exclusion_conditions(excluded_sources)
+        conditions.extend(src_conditions)
+        params.extend(src_params)
+    _mark("source platforms")
 
     if exclude_unpaid:
         # IS NULL, not <> 'unpaid': the column is NULL on every row ingested before
@@ -4059,6 +4187,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   ["mnc", "Large company / MNC"]],
                     # Real cities from the live index, so no city card can return zero.
                     "cities": _live_city_options(),
+                    # Same "only offer what exists" reasoning, for the Source filter.
+                    "sources": _live_source_options(),
                 }
                 set_cached_response("taxonomy_payload", cached, ttl_seconds=300)
             self.send_json(cached)
@@ -4130,6 +4260,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             exclude_unpaid = (
                 (query.get("paid_only", ["0"])[0] or "0").lower()
                 in ("1", "true", "yes"))
+            # Source filter chips: which of "direct" / a SOURCE_PLATFORMS slug / "other"
+            # the user has turned OFF. Absent (or empty) means everything is shown — see
+            # the comment on source_exclusion_conditions()'s caller for why this axis is
+            # inverted from every other multi-select filter here.
+            sources_excluded = _csv(query.get("sources_excluded", []))
             # Eligibility routes — "how could I take this job", OR-ed. See
             # eligibility_route_sql for the model and why this is a separate axis from
             # work_arrangement. `?auth=` is the retired three-state form, still honoured
@@ -4203,7 +4338,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
@@ -4219,6 +4354,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
                                 exclude_aggregators=exclude_aggregators,
                                 exclude_unpaid=exclude_unpaid,
+                                excluded_sources=sources_excluded,
                                 routes=sel_routes,
                             )
                             if cache_key:
