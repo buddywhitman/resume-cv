@@ -51,9 +51,9 @@ python dashboard.py --port 8050
 # reach the feed/filters/tabs.
 
 # Review queue
-python review.py --stats
-python review.py --applied 42
-python review.py --mark 37
+python scripts/maintenance/review.py --stats
+python scripts/maintenance/review.py --applied 42
+python scripts/maintenance/review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work. Pure-function suites need no DB/server:
@@ -142,13 +142,19 @@ Each doc below is scoped to one area and self-contained — open only the one yo
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
 ### Auxiliary scripts
-`referral_finder.py` / `referral_dorking.py` / `referral_autofill.py` — find and prefill employee-referral
-contacts per company/domain. `telegram_bot.py` — self-serve Telegram alert delivery (chat ID configured in the
-UI, not `.env`). `levels_fyi_benchmark.py` — pulls comp benchmarks. `audit_targets_coverage.py` /
-`verify_multi_domain_coverage.py` / `classify_all_targets.py` — coverage/consistency checks over `targets.json`.
-`score_resume_corpus.py` — scores resume_parser's real-world hit rate across every .pdf/.tex in the personal
-vault (not synthetic fixtures) against a live `/api/onboarding/import-resume`; needs a checkout with the
-vault dirs, so it's a manual audit, not a CI test.
+`referral_finder.py` (imported elsewhere, stays at `scraper/` root) / `scripts/referrals/referral_dorking.py` /
+`scripts/referrals/referral_autofill.py` — find and prefill employee-referral contacts per company/domain.
+`telegram_bot.py` — self-serve Telegram alert delivery (chat ID configured in the UI, not `.env`).
+`levels_fyi_benchmark.py` — pulls comp benchmarks. `scripts/audits/audit_targets_coverage.py` /
+`scripts/audits/verify_multi_domain_coverage.py` / `scripts/audits/classify_all_targets.py` — coverage/consistency
+checks over `targets.json`. `scripts/audits/score_resume_corpus.py` — scores resume_parser's real-world hit rate
+across every .pdf/.tex in the personal vault (not synthetic fixtures) against a live
+`/api/onboarding/import-resume`; needs a checkout with the vault dirs, so it's a manual audit, not a CI test.
+`scripts/maintenance/adopt_deduped_targets.py` / `scripts/maintenance/clean_reddit_for_hire.py` — one-off manual
+maintenance utilities, not wired into cron or CI. These 9 scripts under `scripts/` are the only ones moved out of
+`scraper/`'s root so far — every other top-level file is either imported by `dashboard.py`/`scraper.py`, wired
+into `scripts/maintenance.sh`'s production cron, or hardcoded in `deploy.ps1`'s manifest, so moving those would
+mean rewriting all of that at once; not attempted in this pass.
 
 `guaq_client.py` / `guaq_cli.py` / `guaq_mcp.py` — the public `/v1` API's stdlib-only Python client, CLI and
 MCP server (downloadable straight from `/docs`). `scraper/npm/employed-mcp/` wraps them as an npm package (`npx

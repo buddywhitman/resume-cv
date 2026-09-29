@@ -1,10 +1,13 @@
 import os
 import json
+import sys
 import psycopg2
 from pathlib import Path
+
+SCRAPER_DIR = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(SCRAPER_DIR))
 from sector_adapters import classify_primary_domain, classify_role_level, classify_exp_level, classify_market_location_scope, SECTOR_DOMAINS
 
-SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 

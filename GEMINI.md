@@ -9,7 +9,7 @@ This repository is the central hub for the **CareerAlerts PRO** platform, an aut
 1.  **Ingestion Layer (`scraper.py`, `job_board_aggregator.py`)**:
     *   Targets 17 major ATS platforms (Workday, Greenhouse, Lever, Ashby, etc.) via direct API polling to bypass HTML anti-bot defenses.
     *   Aggregates RSS feeds (WeWorkRemotely, RemoteOK) and Reddit JSON APIs.
-    *   Uses aggressive regex classification to reject "candidate pitches" and "custom tool showcases" (e.g. `clean_reddit_for_hire.py`).
+    *   Uses aggressive regex classification to reject "candidate pitches" and "custom tool showcases" (e.g. `scripts/maintenance/clean_reddit_for_hire.py`).
 2.  **Tagging & Classification (`hierarchical_tagger.py`)**:
     *   Non-AI progressive parameterizer. Extracts YOE, graduation batch year (2024–2028), Visa Sponsorship (`H1B`), Relocation Support, Work Arrangement (`remote`/`hybrid`/`on_site`), Tech Stack, and implicit Location scopes.
 3.  **Frontend Dashboard (`dashboard.py`)**:
@@ -41,7 +41,7 @@ This repository is the central hub for the **CareerAlerts PRO** platform, an aut
 
 ### Running Coverage & Ingestion Engine
 ```bash
-python scraper/verify_multi_domain_coverage.py
+python scraper/scripts/audits/verify_multi_domain_coverage.py
 python scraper/job_board_aggregator.py
 python scraper/dashboard.py --port 8050
 ```

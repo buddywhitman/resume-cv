@@ -4,7 +4,7 @@ import sys
 import psycopg2
 from pathlib import Path
 
-SCRAPER_DIR = Path(__file__).parent
+SCRAPER_DIR = Path(__file__).parent.parent.parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 

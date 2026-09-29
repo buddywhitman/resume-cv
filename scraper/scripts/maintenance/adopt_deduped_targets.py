@@ -23,7 +23,7 @@ from pathlib import Path
 import psycopg2
 from dotenv import load_dotenv
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parent.parent.parent
 UNDO = HERE / "targets_dedupe_20260928.json"
 
 

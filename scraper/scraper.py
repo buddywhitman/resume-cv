@@ -7486,7 +7486,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     log.info(f"\n{'='*60}")
     log.info(f"Scrape complete. {len(all_new)} NEW roles found.")
     if all_new and not dry_run:
-        log.info("Run: python review.py   to see today's new roles")
+        log.info("Run: python scripts/maintenance/review.py   to see today's new roles")
         # Quick terminal digest
         print(f"\n[ALERT] {len(all_new)} NEW ROLES - {datetime.now().strftime('%Y-%m-%d %H:%M')}")
         for j in all_new[:20]:
