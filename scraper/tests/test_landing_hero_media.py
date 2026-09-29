@@ -48,7 +48,9 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
         """The real jobcount/targetcount ticker copy that used to sit inside the
         mockup box must survive the swap to a real screenshot, not get dropped."""
         i = TPL.index('<div class="slot">')
-        block = TPL[i:i + 1600]
+        # Widened from 1600: the hero-video-wrap's full-screen/close buttons (real
+        # markup, not comment bloat) sit between the <video> and this caption.
+        block = TPL[i:i + 2200]
         self.assertIn("live-jobcount", block)
         self.assertIn("live-targetcount", block)
 

@@ -566,6 +566,16 @@ FROM THE PROSE DUMP (items not covered by the numbered list)
                                                                      (placeNodes' nav flag);
                                                                      now tested
  [x] hero video                                                  <-- done 2026-09-28(2)
+ [x] hero video v2                                               <-- done 2026-09-29
+     - user dropped a professionally-produced marketing source (herodemo.mp4, 18.77MB) that
+       superseded the Playwright-recorded take; compressed via 2-pass ffmpeg (1280x720/24fps,
+       h264 high profile + AAC, +faststart) to 2.85MB, replaced hero-demo.mp4/hero-poster.jpg.
+     - added a real fullscreen-with-sound playback component: hover (desktop) / tap (mobile)
+       reveals a full-screen button over the ambient silent loop; clicking/tapping it
+       fullscreens the WRAPPER (not the bare <video> — fullscreening the video alone hides
+       sibling controls) and unmutes; a fixed top-right close button exits and re-mutes.
+       wireHeroVideo() in dashboard_template.html; new test_hero_video_fullscreen.py (real
+       Playwright, desktop+mobile viewports) added to CI's browser E2E step.
 
 ================================================================================
 ORIGINAL RAW REQUIREMENTS (verbatim, unedited — the source of truth for intent)

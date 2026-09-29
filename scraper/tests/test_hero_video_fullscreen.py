@@ -1,0 +1,94 @@
+"""The hero video's full-screen-with-sound control (wireHeroVideo() in
+dashboard_template.html). Real browser only — this is DOM event wiring and the
+Fullscreen API, neither of which a static source assertion can verify.
+
+Covers the two failure modes that actually matter for this feature:
+  * a tap/click on the VIDEO itself must never launch full screen with sound outright
+    (that would ambush a visitor scrolling past it) — it only reveals the button.
+  * the close button must still be visible WHILE full screen (the classic bug here is
+    fullscreening the bare <video> element, which makes any sibling control vanish —
+    see wireHeroVideo()'s own comment on why it fullscreens the wrapper instead).
+"""
+import asyncio
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from playwright.async_api import async_playwright
+
+PORT = 8097
+BASE_URL = f"http://localhost:{PORT}"
+DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
+
+
+async def test_hero_video_fullscreen():
+    proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
+    time.sleep(3.0)
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+
+            # --- Desktop: hover reveals, click enters full screen with sound ---
+            page = await browser.new_page(viewport={"width": 1440, "height": 900})
+            await page.goto(BASE_URL, wait_until="networkidle")
+            btn = page.locator("#heroFsBtn")
+            before = await btn.evaluate("el => getComputedStyle(el).opacity")
+            assert before == "0", f"button should start hidden, got opacity {before}"
+
+            await page.hover("#heroVideoWrap")
+            await page.wait_for_timeout(250)   # the .18s CSS opacity transition
+            after = await btn.evaluate("el => getComputedStyle(el).opacity")
+            assert after == "1", "hover must reveal the full-screen button"
+            print("  [OK] Desktop hover reveals the full-screen button.")
+
+            await btn.click()
+            await page.wait_for_timeout(400)
+            assert await page.evaluate("() => !!document.fullscreenElement")
+            assert not await page.evaluate("() => document.getElementById('heroVideo').muted"), \
+                "entering full screen must unmute — that's the whole point of asking for it"
+            assert not await page.locator("#heroFsClose").evaluate("el => el.hidden"), \
+                "close button must be visible WHILE full screen, not just after — this is " \
+                "the fullscreen-the-wrapper-not-the-bare-video regression test"
+            print("  [OK] Click enters full screen, unmutes, and the close button is visible.")
+
+            await page.locator("#heroFsClose").click()
+            await page.wait_for_timeout(300)
+            assert not await page.evaluate("() => !!document.fullscreenElement")
+            assert await page.evaluate("() => document.getElementById('heroVideo').muted"), \
+                "exiting full screen must re-mute the ambient loop"
+            print("  [OK] Close button exits full screen and re-mutes.")
+            await page.close()
+
+            # --- Mobile: first tap only reveals, never launches full screen outright ---
+            mobile = await browser.new_page(viewport={"width": 390, "height": 844},
+                                            has_touch=True, is_mobile=True)
+            await mobile.goto(BASE_URL, wait_until="networkidle")
+            wrap = mobile.locator("#heroVideoWrap")
+            await wrap.tap()
+            await mobile.wait_for_timeout(200)
+            assert not await mobile.evaluate("() => !!document.fullscreenElement"), \
+                "a tap on the VIDEO must never itself launch full screen with sound"
+            revealed = await mobile.locator("#heroFsBtn").evaluate("el => getComputedStyle(el).opacity")
+            assert revealed == "1", "a tap on the video must reveal the button (no :hover on touch)"
+            print("  [OK] Mobile: first tap reveals the button without launching full screen.")
+
+            await mobile.locator("#heroFsBtn").tap()
+            await mobile.wait_for_timeout(400)
+            assert await mobile.evaluate("() => !!document.fullscreenElement")
+            print("  [OK] Mobile: tapping the revealed button enters full screen.")
+            await mobile.close()
+
+            await browser.close()
+        print("\n[OK] HERO VIDEO FULL-SCREEN CONTROL VERIFIED")
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
+
+
+if __name__ == "__main__":
+    asyncio.run(test_hero_video_fullscreen())

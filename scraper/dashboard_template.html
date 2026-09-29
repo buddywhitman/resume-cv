@@ -357,6 +357,40 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    frame edge to edge, same as any other embedded screenshot. */
 .slot .drop.media{padding:0;background-image:none;gap:0;overflow:hidden}
 .slot .drop.media video,.slot .drop.media img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-video-wrap{position:relative}
+/* Hidden until asked for: opacity, not [hidden]/display, so the fade is genuinely
+   smooth rather than a hard pop -- and so a screen reader/keyboard user tabbing to it
+   still finds it (a hidden-until-hover control that's also unreachable by Tab would be
+   a real accessibility miss, not just a visual one). :focus-visible covers that. */
+.hero-fs-btn{position:absolute;right:14px;bottom:14px;z-index:2;opacity:0;pointer-events:none;
+  transition:opacity .18s;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(20,17,15,.74);border:1.5px solid rgba(255,249,236,.55);color:#FFF9EC;cursor:pointer}
+.hero-fs-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hero-video-wrap:hover .hero-fs-btn,.hero-video-wrap.show-controls .hero-fs-btn,.hero-fs-btn:focus-visible{
+  opacity:1;pointer-events:auto}
+/* Full-screen close button is position:fixed (not inside .hero-video-wrap) because the
+   Fullscreen API promotes the <video> ELEMENT itself to fill the screen -- anything that
+   isn't a descendant of that element stops rendering at all while it's active. A sibling
+   <button> would simply vanish the moment full screen starts. Living outside the video
+   element and toggling [hidden] off only during fullscreenchange is what keeps it
+   actually visible on top of it. */
+.hero-fs-close{position:fixed;top:18px;right:18px;z-index:2147483647;width:46px;height:46px;
+  border-radius:50%;display:grid;place-items:center;background:rgba(20,17,15,.82);
+  border:1.5px solid rgba(255,249,236,.6);color:#FFF9EC;cursor:pointer}
+.hero-fs-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.hero-fs-close[hidden]{display:none}
+/* While fullscreened, the wrap fills the viewport (the Fullscreen API's own UA
+   stylesheet does that part) — but object-fit:cover, right for the small landing-page
+   "slot" mockup, would crop the video against an arbitrary screen aspect ratio here.
+   :fullscreen swaps it to contain (letterboxed, nothing cropped) and hides the
+   hover-only button, since the close button is the only control that makes sense once
+   already full screen. */
+.hero-video-wrap:fullscreen{background:#000}
+.hero-video-wrap:fullscreen video{object-fit:contain}
+.hero-video-wrap:fullscreen .hero-fs-btn{display:none}
+.hero-video-wrap:-webkit-full-screen{background:#000}
+.hero-video-wrap:-webkit-full-screen video{object-fit:contain}
+.hero-video-wrap:-webkit-full-screen .hero-fs-btn{display:none}
 .slot .caption{padding:14px 20px 18px;font-size:13px;color:var(--muted);text-align:center;
   border-top:var(--bd);font-family:'Hanken Grotesk',system-ui,sans-serif}
 .slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
@@ -1412,11 +1446,18 @@ body.detail-open{overflow:hidden}
              play the <video> at all. Muted+autoplay+playsinline is what lets it
              autoplay at all on mobile Safari; loop keeps it going without a control
              bar cluttering the hero. -->
-        <div class="drop wide media">
-          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg"
+        <!-- Full screen + sound on request — see wireHeroVideo() for the reasoning. -->
+        <div class="drop wide media hero-video-wrap" id="heroVideoWrap">
+          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" id="heroVideo"
                  aria-label="A recording of the real product: searching, then opening a role to see why it matched">
             <source src="/assets/hero-demo.mp4" type="video/mp4">
           </video>
+          <button type="button" class="hero-fs-btn" id="heroFsBtn" aria-label="Watch with sound, full screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+          <button type="button" class="hero-fs-close" id="heroFsClose" aria-label="Exit full screen" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
         </div>
         <p class="caption"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount">42,000+</span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount">4,000+</span> <span data-i18n="hero_caption_suffix">global company career pages in real time</span> — Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
       </div>
@@ -8638,6 +8679,73 @@ function fetchObMatchCount(){
       than a wrong number — never worse than no count, per docs/onboarding-friction.md */ });
 }
 
+// Hero video: full screen + sound on request. Called once at boot (the elements are
+// static markup, never re-rendered, so — unlike wireResumeUpload() below — this never
+// needs rewiring).
+function wireHeroVideo(){
+  var wrap = $("heroVideoWrap"), video = $("heroVideo"), fsBtn = $("heroFsBtn"), closeBtn = $("heroFsClose");
+  if (!wrap || !video || !fsBtn || !closeBtn) return;
+
+  // Touch devices have no :hover, so the button is invisible there until this reveals
+  // it — but a tap on the VIDEO must only ever reveal the button, never itself launch
+  // full screen with sound. Only a second, deliberate tap on the button does that; the
+  // alternative (one-tap-launches-audio) would ambush anyone who tapped while scrolling
+  // past it. `e.target === fsBtn` also has to check closeBtn/contains, since the button
+  // itself dispatches its own click separately (this listener must not swallow that).
+  wrap.addEventListener("click", function(e){
+    if (fsBtn.contains(e.target)) return;
+    wrap.classList.toggle("show-controls");
+  });
+
+  var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) && !window.MSStream;
+
+  function enterFullscreen(){
+    video.muted = false;
+    if (isIOS && video.webkitEnterFullscreen) {
+      // iOS Safari's own native full-screen video player — not the standard Fullscreen
+      // API (element.requestFullscreen() is unreliable on iOS video elements, and this
+      // is the documented iOS-specific path). It takes over the whole screen with
+      // Apple's own chrome (including its own close/"Done" control and its own
+      // landscape rotation) — our custom heroFsClose button cannot render on top of a
+      // native player, so it stays hidden on this path. That is a real platform
+      // limit, not an oversight: there is no DOM layer above native iOS video chrome.
+      video.webkitEnterFullscreen();
+      return;
+    }
+    // Every other browser: fullscreen the WRAPPER, not the bare <video>. The Fullscreen
+    // API only renders descendants of the fullscreened element — fullscreening the
+    // video itself would make our own close button (a sibling, not a child, of <video>)
+    // vanish the instant full screen started, which is exactly the bug this avoids.
+    var req = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+    if (req) req.call(wrap).catch(function(){});
+    // Best-effort only: unsupported on Safari/Firefox entirely, and most browsers that
+    // do support it still refuse the lock unless it's called after fullscreen actually
+    // engaged — hence doing it here, not before requestFullscreen().
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock("landscape").catch(function(){});
+    }
+  }
+  function exitFullscreen(){
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+    if (screen.orientation && screen.orientation.unlock) { try { screen.orientation.unlock(); } catch (e) {} }
+  }
+  fsBtn.addEventListener("click", enterFullscreen);
+  closeBtn.addEventListener("click", exitFullscreen);
+
+  function onFsChange(){
+    var isFs = document.fullscreenElement === wrap || document.webkitFullscreenElement === wrap;
+    closeBtn.hidden = !isFs;
+    if (!isFs) { video.muted = true; wrap.classList.remove("show-controls"); }
+  }
+  document.addEventListener("fullscreenchange", onFsChange);
+  document.addEventListener("webkitfullscreenchange", onFsChange);
+  // iOS's native player fires this on its OWN close button / swipe-down, not the
+  // standard fullscreenchange event at all — that's the one place sound must still be
+  // turned back off on exit, since there is no heroFsClose to have done it.
+  video.addEventListener("webkitendfullscreen", function(){ video.muted = true; });
+}
+
 // Resume import — a plain onclick/onchange pair rather than the delegated data-act
 // click switch, because a file input's "change" event isn't a click at all and the
 // upload button only exists on this one step. Rebound every render since renderOnboard
@@ -11028,6 +11136,7 @@ setTimeout(maybeSuggestLang, 1200);
 renderFilters();
 renderDetail();
 renderOnboard();
+wireHeroVideo();
 // No fetchFeedbackIdeas() here any more: every signed-out landing visit paid ~1.1s for a
 // board nobody was looking at. go("feedback") fetches it when the screen opens.
 setInterval(renderLive, 30000);
