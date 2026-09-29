@@ -371,20 +371,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://adobe.com",
-    "scrape_url": "https://adobe.com",
-    "scrape_method": "playwright_html"
-  },
-  {
-    "id": "adobe-external-experienced",
-    "name": "Behance",
-    "scrape_method": "workday_api",
-    "scrape_url": "https://adobe.wd5.myworkdayjobs.com/wday/cxs/adobe/external_experienced/jobs",
+    "ats": "workday",
     "careers_url": "https://adobe.wd5.myworkdayjobs.com/en-US/external_experienced",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls"
+    "scrape_url": "https://adobe.wd5.myworkdayjobs.com/wday/cxs/adobe/external_experienced/jobs",
+    "scrape_method": "workday_api"
   },
   {
     "id": "adr",
@@ -1599,14 +1589,14 @@
   },
   {
     "id": "apache",
-    "name": "Apache",
+    "name": "Apache Corporation",
     "tier": 2,
     "track": [
       "software"
     ],
     "ats": "custom",
-    "careers_url": "https://apache.ai/careers",
-    "scrape_url": "https://apache.ai/careers",
+    "careers_url": "https://www.apachecorp.com/careers",
+    "scrape_url": "https://www.apachecorp.com/careers",
     "scrape_method": "playwright_html"
   },
   {
@@ -4686,10 +4676,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.captions.com/careers",
-    "scrape_url": "https://www.captions.com/careers",
-    "scrape_method": "playwright_html",
+    "ats": "ashby",
+    "careers_url": "https://captions.ai/careers",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mirage",
+    "scrape_method": "ashby_api",
     "category": "series_b_plus_and_global_mnc"
   },
   {

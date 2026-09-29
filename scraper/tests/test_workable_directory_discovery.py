@@ -104,6 +104,16 @@ class TestTheDirectoryIsPagedTheWayTheEndpointActuallyPages(unittest.TestCase):
 class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
     """The directory says who; the board has to agree it is them."""
 
+    def setUp(self):
+        self.slept = []
+        napping = mock.patch.object(mod.time, "sleep", self.slept.append)
+        napping.start()
+        self.addCleanup(napping.stop)
+        # harvest_workable adaptively slows _PACE["gap"] on a real block, and that is
+        # process-wide state — reset it after every test so a throttled test here does
+        # not leave the next test (or the pacing tests above) running at a slower rate.
+        self.addCleanup(lambda: mod._PACE.update(gap=mod._PACE_BASE_GAP, last=0.0))
+
     def _harvest(self, jobs, boards, throttle_after=None):
         """boards: {slug: (total, "Stated Name")} — everything else 404s, as Workable
         does. "" is a board that states no name, which is what the generic "Current
@@ -170,6 +180,59 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
              "beta-foods": (7, "Beta Foods")},
             throttle_after=1)
         self.assertEqual(got, {"acme-robotics"})
+
+    def test_a_block_that_lifts_is_resumed_not_abandoned(self):
+        """Reproduced live 2026-09-29: --pages 8 threw a real 429 partway through a
+        79-employer batch and the run recorded ZERO boards proven for the whole slice,
+        including employers that came before the block. A block that later clears has
+        to pick back up where it left off, not discard the rest of the run."""
+        calls = {"beta-foods": 0}
+
+        def board(tenant, **kw):
+            if tenant == "beta-foods":
+                calls["beta-foods"] += 1
+                if calls["beta-foods"] == 1:
+                    raise mod.Throttled(tenant)
+            return {"acme-robotics": (4, ""), "beta-foods": (7, "")}.get(
+                tenant, (None, ""))[0], set()
+
+        with mock.patch.object(
+                mod, "directory_pages",
+                lambda *a, **k: iter([[_job("Acme Robotics", "Cryostat Technician"),
+                                        _job("Beta Foods", "Brine Line Operator")]])), \
+                mock.patch.object(mod, "workable_board", board), \
+                mock.patch.object(
+                    mod, "workable_org_name",
+                    lambda t, **k: {"acme-robotics": "Acme Robotics",
+                                     "beta-foods": "Beta Foods"}.get(t, "")):
+            got = mod.harvest_workable("workable", SPEC)
+        self.assertEqual(got, {"acme-robotics", "beta-foods"},
+                          "beta-foods was dropped instead of retried after the block lifted")
+        self.assertEqual(len(self.slept), 1, "one block should cost one cooldown sleep")
+
+    def test_a_block_slows_the_sustained_pace_for_the_rest_of_the_run(self):
+        """Multiplicative, not a guessed constant: the pace that got blocked is not
+        trusted again for the rest of this run."""
+        before = mod._PACE["gap"]
+        self._harvest([_job("Acme Robotics", "Cryostat Technician"),
+                       _job("Beta Foods", "Brine Line Operator")],
+                      {"acme-robotics": (4, "Acme Robotics"),
+                       "beta-foods": (7, "Beta Foods")},
+                      throttle_after=1)
+        self.assertGreater(mod._PACE["gap"], before)
+
+    def test_giving_up_after_the_cooldown_ceiling_still_names_the_block(self):
+        """A block that never lifts inside this process must still exit cleanly with
+        whatever was proven, same as before — just after real cooldowns, not one."""
+        got = self._harvest(
+            [_job("Acme Robotics", "Cryostat Technician"),
+             _job("Beta Foods", "Brine Line Operator")],
+            {"acme-robotics": (4, "Acme Robotics"), "beta-foods": (7, "Beta Foods")},
+            throttle_after=1)
+        self.assertEqual(got, {"acme-robotics"})
+        self.assertEqual(len(self.slept), mod._MAX_WORKABLE_COOLDOWNS,
+                          "should cool down exactly the bounded number of times, not "
+                          "loop forever and not give up on the first block")
 
     def test_the_bare_first_word_is_never_tried(self):
         """`galaxy_eye` -> greenhouse `galaxy` -> Galaxy Digital. The candidate list this
