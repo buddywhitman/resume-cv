@@ -6,6 +6,12 @@ than from generic CRO advice. Every claim below cites the code that makes it tru
 the useful findings here are all things the codebase already believes but the UI does not
 yet act on.
 
+**Status (2026-09-29): all five stages shipped.** Stages 0/1/5 landed first; 2/3/4 were
+built directly from this doc's own proposal below without waiting for Stage 0's telemetry
+to accumulate real data (a deliberate call — see docs/sprint.txt's 2026-09-29 entry for
+why, and for how Stage 2's step-key tension against `editProfileStep`/existing tests was
+resolved). Read this doc for the reasoning; read the code for what actually shipped.
+
 ---
 
 ## The one-paragraph version
