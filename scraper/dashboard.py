@@ -39,6 +39,7 @@ import risk_engine
 import device_manager
 import organizations as orgs
 import api_keys
+import company_alerts
 import public_api
 import resume_parser
 import taxonomy
@@ -394,6 +395,7 @@ def init_db_schema():
                 cur.execute(_entities.SCHEMA_SQL)
                 cur.execute(orgs.SCHEMA_SQL)
                 cur.execute(api_keys.SCHEMA_SQL)
+                cur.execute(company_alerts.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("device/risk schema not applied (%s)", e)
@@ -1199,7 +1201,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # dashboard_template.html — a path here that the client does not know opens the feed, and
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
-    "/feed", "/saved", "/referrals", "/feedback", "/profile", "/profile/edit",
+    "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
 })
 
 # One per onboarding step key, so a reload (or a deep link) mid-wizard gets the app
@@ -1711,6 +1713,8 @@ def tier_allows(plan_tier: str, feature: str) -> bool:
         return tier in ("pro", "ultimate")
     if feature == "referrals":
         return tier == "ultimate"
+    if feature == "company_alerts":
+        return tier in ("pro", "ultimate")
     return False
 
 
@@ -4422,6 +4426,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             ranked.sort(key=lambda t: t[:3])
                             jobs = [t[3] for t in ranked]
 
+                        # Tracked-company roles (see company_alerts.py) float to the top,
+                        # stable otherwise — a Python list.sort() is guaranteed stable, so
+                        # everything that was already ranked above stays in that same
+                        # relative order both above and below the split. Free users always
+                        # have an empty tracked list (tracking itself is Pro/Ultimate-gated
+                        # at the /api/user/company-alerts write), so this is a genuine no-op
+                        # for them rather than a tier check duplicated here.
+                        if user_clerk_id and user_clerk_id != "dev_admin" and db_pool:
+                            try:
+                                tracked_set = set(company_alerts.list_tracked(conn, user_clerk_id))
+                            except Exception:
+                                tracked_set = set()
+                            if tracked_set:
+                                jobs.sort(key=lambda j: j["co"] not in tracked_set)
+
                         # What the filter matches in the database, not what fitted in the
                         # scoring window. `len(jobs)` is capped at the 1500-row LIMIT, so
                         # it reported a flat "1500 jobs" for every broad filter while the
@@ -4663,6 +4682,67 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 })
             except Exception as e:
                 log.warning("api key list failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/companies/search":
+            # No auth: this is the autocomplete source for the "Interested in" card, and
+            # the company list itself isn't sensitive — it's already visible on the feed.
+            q = (query.get("q", [""])[0] or "").strip()
+            if not q or not db_pool:
+                self.send_json({"companies": []})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json({"companies": company_alerts.search_companies(conn, q)})
+            except Exception as e:
+                log.warning("company search failed: %s", e)
+                self.send_json({"companies": []})
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/company-alerts":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"tracked": [], "entitled": False, "max_tracked": company_alerts.MAX_TRACKED})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json({
+                    "tracked": company_alerts.list_tracked(conn, clerk_id),
+                    "entitled": tier_allows(self.plan_tier_for(clerk_id), "company_alerts"),
+                    "max_tracked": company_alerts.MAX_TRACKED,
+                })
+            except Exception as e:
+                log.warning("company-alerts list failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/notifications":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"notifications": [], "unread": 0})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                company_alerts.sync_notifications(conn, clerk_id)
+                self.send_json({
+                    "notifications": company_alerts.list_notifications(conn, clerk_id),
+                    "unread": company_alerts.unread_count(conn, clerk_id),
+                })
+            except Exception as e:
+                log.warning("notifications list failed for %s: %s", clerk_id, e)
                 self.send_json({"error": str(e)}, 500)
             finally:
                 if conn:
@@ -6692,6 +6772,61 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                            "Store it now — it is not recoverable."})
             except Exception as e:
                 log.warning("api key issue failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/company-alerts":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in to track companies."}, 401)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                if not tier_allows(self.plan_tier_for(clerk_id), "company_alerts"):
+                    self.send_json(
+                        {"error": "Company alerts are available on Pro and Ultimate.",
+                         "upgrade_required": True}, 403)
+                    return
+                if body.get("untrack"):
+                    tracked = company_alerts.untrack(conn, clerk_id, body["untrack"])
+                    self.send_json({"tracked": tracked})
+                    return
+                if body.get("track"):
+                    tracked = company_alerts.track(conn, clerk_id, body["track"])
+                    self.send_json({"tracked": tracked})
+                    return
+                self.send_json({"error": "track or untrack required"}, 400)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, 400)
+            except Exception as e:
+                log.warning("company-alerts update failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/user/notifications":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in required."}, 401)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                notif_id = body.get("mark_read")
+                company_alerts.mark_read(conn, clerk_id,
+                                         int(notif_id) if notif_id else None)
+                self.send_json({
+                    "notifications": company_alerts.list_notifications(conn, clerk_id),
+                    "unread": company_alerts.unread_count(conn, clerk_id),
+                })
+            except Exception as e:
+                log.warning("notifications update failed for %s: %s", clerk_id, e)
                 self.send_json({"error": str(e)}, 500)
             finally:
                 if conn:

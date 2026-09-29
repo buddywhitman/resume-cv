@@ -1,0 +1,217 @@
+"""Company-wise job alerts: a Pro/Ultimate user tracks specific employers and sees a
+notification (in-app now — email delivery is an explicitly deferred follow-up, see the
+TODO on sync_notifications) when a new role at one of them is indexed.
+
+WHY A LAZY READ-TIME SYNC, NOT A HOOK IN scraper.py's insert_many()
+---------------------------------------------------------------------
+insert_many() is the hottest path in the platform — every scrape run, every target,
+thousands of times a day in production — and it deliberately does NOT use RETURNING
+today (see its own comment: "execute_values doesn't easily return inserted vs updated
+count directly with ON CONFLICT, so we just return the total"). Adding a RETURNING
+clause to detect genuinely-new rows there would touch a hot path I cannot load-test from
+here, for a feature only a small minority of Pro/Ultimate users with tracked companies
+would ever trigger. Instead, sync_notifications() runs lazily — at read time, scoped to
+one user's own tracked list, comparing against a per-user watermark — so scraper.py is
+never touched and the cost is proportional to how many people are actually watching.
+
+WHAT "ELIGIBLE" MEANS HERE (a real simplification, not silently overclaimed)
+-------------------------------------------------------------------------
+A notification is created for every new active row at a tracked company — not filtered
+through the full resume/profile suitability score build_scored_jobs() computes for the
+feed. Replicating that scoring here would mean re-running TF-IDF matching outside the
+one place it already lives, for every tracked company on every sync. The practical
+middle ground: is_active is checked (a pulled posting never notifies), and the feed
+re-rank in dashboard.py's /api/jobs handler is what actually applies full eligibility —
+a tracked company's roles surface at the top of the feed only if the user's own
+eligibility filters already let them through. Notifications are broader (any new role,
+not just eligible ones); the ranking is where "eligible" is enforced for real.
+"""
+from __future__ import annotations
+
+import logging
+
+log = logging.getLogger("job_scraper.company_alerts")
+
+MAX_TRACKED = 25  # generous but bounded — unbounded tracking turns "roles from
+                   # companies I picked" into "roles from everywhere", defeating the point
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS tracked_companies (
+    id          SERIAL PRIMARY KEY,
+    clerk_id    TEXT NOT NULL,
+    company     TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(clerk_id, company)
+);
+CREATE INDEX IF NOT EXISTS idx_tracked_companies_clerk ON tracked_companies (clerk_id);
+CREATE INDEX IF NOT EXISTS idx_tracked_companies_company ON tracked_companies (company);
+
+CREATE TABLE IF NOT EXISTS company_alert_notifications (
+    id          SERIAL PRIMARY KEY,
+    clerk_id    TEXT NOT NULL,
+    job_id      INTEGER NOT NULL,
+    company     TEXT NOT NULL,
+    role        TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    read_at     TIMESTAMPTZ,
+    UNIQUE(clerk_id, job_id)
+);
+CREATE INDEX IF NOT EXISTS idx_company_alerts_clerk ON company_alert_notifications (clerk_id, read_at);
+
+-- One row per user: the highest jobs.id already scanned for their tracked companies,
+-- so sync_notifications() only ever looks forward from where it left off instead of
+-- re-scanning the whole tracked-company history on every page load.
+CREATE TABLE IF NOT EXISTS company_alert_sync_state (
+    clerk_id            TEXT PRIMARY KEY,
+    last_synced_job_id  INTEGER NOT NULL DEFAULT 0
+);
+"""
+
+
+def search_companies(conn, q: str, limit: int = 15) -> list[str]:
+    """Company names from the live index matching `q` — the autocomplete source, so a
+    tracked company can only ever be a real, exact string already in jobs.company.
+    Free text here would let "Stripe" and "stripe inc" both get tracked as different
+    companies that never match anything."""
+    q = (q or "").strip()
+    if not q:
+        return []
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT DISTINCT company FROM jobs WHERE is_active AND company ILIKE %s "
+            "ORDER BY company LIMIT %s;", (f"%{q}%", limit))
+        return [r[0] for r in cur.fetchall()]
+
+
+def list_tracked(conn, clerk_id: str) -> list[str]:
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT company FROM tracked_companies WHERE clerk_id = %s ORDER BY created_at;",
+            (clerk_id,))
+        return [r[0] for r in cur.fetchall()]
+
+
+def track(conn, clerk_id: str, company: str) -> list[str]:
+    company = (company or "").strip()
+    if not company:
+        raise ValueError("company name required")
+    with conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM tracked_companies WHERE clerk_id = %s;", (clerk_id,))
+        if cur.fetchone()[0] >= MAX_TRACKED:
+            raise ValueError(f"You can track up to {MAX_TRACKED} companies. Untrack one first.")
+        cur.execute(
+            "INSERT INTO tracked_companies (clerk_id, company) VALUES (%s, %s) "
+            "ON CONFLICT (clerk_id, company) DO NOTHING;", (clerk_id, company))
+        # Seed/advance the watermark to the current max job id so THIS company's
+        # pre-existing postings never flood in as "new" notifications the next time
+        # sync_notifications() runs — only postings from after this moment should. Never
+        # moves the watermark backward (GREATEST): tracking a second company later must
+        # not re-open notifications for a company already tracked, since sync scans
+        # forward from one shared per-user watermark across every tracked company.
+        # (Pre-existing roles at the newly-tracked company still surface immediately —
+        # via the feed re-rank in dashboard.py, which reads the live tracked list fresh
+        # on every request, not through this notification log at all.)
+        cur.execute("SELECT COALESCE(MAX(id), 0) FROM jobs;")
+        current_max = cur.fetchone()[0]
+        cur.execute(
+            "INSERT INTO company_alert_sync_state (clerk_id, last_synced_job_id) "
+            "VALUES (%s, %s) ON CONFLICT (clerk_id) DO UPDATE SET "
+            "last_synced_job_id = GREATEST(company_alert_sync_state.last_synced_job_id, %s);",
+            (clerk_id, current_max, current_max))
+    conn.commit()
+    return list_tracked(conn, clerk_id)
+
+
+def untrack(conn, clerk_id: str, company: str) -> list[str]:
+    with conn.cursor() as cur:
+        cur.execute(
+            "DELETE FROM tracked_companies WHERE clerk_id = %s AND company = %s;",
+            (clerk_id, company))
+    conn.commit()
+    return list_tracked(conn, clerk_id)
+
+
+def sync_notifications(conn, clerk_id: str) -> None:
+    """Catches this user's notification log up to the live index, scoped to their own
+    tracked companies only. Cheap and safe to call on every /api/user/notifications
+    request: with no tracked companies it's one no-op SELECT; with some, it's a bounded
+    scan forward from the watermark, never the whole jobs table.
+
+    TODO(email): this is where an email send would hook in once a delivery provider is
+    chosen — one call per newly-inserted notification row, right after the INSERT.
+    Deferred per explicit instruction; in-app notifications ship without it.
+    """
+    tracked = list_tracked(conn, clerk_id)
+    if not tracked:
+        return
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT last_synced_job_id FROM company_alert_sync_state WHERE clerk_id = %s;",
+            (clerk_id,))
+        row = cur.fetchone()
+        last_id = row[0] if row else 0
+
+        cur.execute(
+            "SELECT id, company, title FROM jobs "
+            "WHERE is_active AND company = ANY(%s) AND id > %s ORDER BY id;",
+            (tracked, last_id))
+        new_rows = cur.fetchall()
+
+        if new_rows:
+            cur.executemany(
+                "INSERT INTO company_alert_notifications (clerk_id, job_id, company, role) "
+                "VALUES (%s, %s, %s, %s) ON CONFLICT (clerk_id, job_id) DO NOTHING;",
+                [(clerk_id, jid, company, title) for jid, company, title in new_rows])
+            new_watermark = max(jid for jid, _, _ in new_rows)
+        else:
+            # Still advance the watermark to the current max id even with nothing new,
+            # so a user who tracks a company AFTER older roles already exist doesn't get
+            # flooded with every pre-existing posting as a "new" notification the first
+            # time sync runs for them.
+            cur.execute("SELECT COALESCE(MAX(id), 0) FROM jobs;")
+            new_watermark = cur.fetchone()[0]
+
+        if new_watermark > last_id:
+            cur.execute(
+                "INSERT INTO company_alert_sync_state (clerk_id, last_synced_job_id) "
+                "VALUES (%s, %s) ON CONFLICT (clerk_id) DO UPDATE SET last_synced_job_id = %s;",
+                (clerk_id, new_watermark, new_watermark))
+    conn.commit()
+
+
+def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: int = 50) -> list[dict]:
+    with conn.cursor() as cur:
+        q = ("SELECT id, job_id, company, role, created_at, read_at "
+             "FROM company_alert_notifications WHERE clerk_id = %s")
+        params = [clerk_id]
+        if unread_only:
+            q += " AND read_at IS NULL"
+        q += " ORDER BY created_at DESC LIMIT %s;"
+        params.append(limit)
+        cur.execute(q, params)
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+
+def unread_count(conn, clerk_id: str) -> int:
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT COUNT(*) FROM company_alert_notifications WHERE clerk_id = %s AND read_at IS NULL;",
+            (clerk_id,))
+        return cur.fetchone()[0]
+
+
+def mark_read(conn, clerk_id: str, notif_id: int = None) -> None:
+    """notif_id=None marks every unread notification for this user read (the "mark all
+    read" action) — scoped to clerk_id either way, so an id alone is never enough to
+    mark someone else's notification."""
+    with conn.cursor() as cur:
+        if notif_id is None:
+            cur.execute(
+                "UPDATE company_alert_notifications SET read_at = NOW() "
+                "WHERE clerk_id = %s AND read_at IS NULL;", (clerk_id,))
+        else:
+            cur.execute(
+                "UPDATE company_alert_notifications SET read_at = NOW() "
+                "WHERE clerk_id = %s AND id = %s;", (clerk_id, notif_id))
+    conn.commit()

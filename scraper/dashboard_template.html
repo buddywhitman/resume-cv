@@ -805,6 +805,7 @@ body.detail-open{overflow:hidden}
 .b.soft{background:transparent;border:1px solid var(--line-soft);color:var(--muted);font-weight:600;letter-spacing:.02em}
 .kvlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
+.kvrow.unread{background:var(--lime-soft)}
 .kvk{color:var(--muted);font-size:13px}
 .kvv{text-align:right;font-size:14px;font-weight:600}
 
@@ -1952,6 +1953,14 @@ body.detail-open{overflow:hidden}
         <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
         <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Referrals</button>
         <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
+        <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
+             immediately above: a plain .tab with a live count badge, so it collapses
+             into the hamburger panel exactly like every other tab here — no separate
+             positioning rule needed, which is the whole "alignment issues under Profile"
+             failure mode from the last two header regressions (docs/profile.png,
+             docs/dashboard-hamburger.png). -->
+        <button class="tab" data-go="notifications" aria-current="false">
+          Notifications<span class="n" id="notifN">0</span></button>
         <!-- A real page, not a screen swap — /docs is public and worth a real URL, and a
              signed-in user reads the same reference. A plain <a>, not another data-go
              tab, so it doesn't need an #s-docs screen no one else uses. -->
@@ -2123,6 +2132,18 @@ body.detail-open{overflow:hidden}
     </div>
   </div>
 
+  <!-- Screen: Notifications (company_alerts.py) -->
+  <div class="screen" id="s-notifications">
+    <div class="pane wrapmid">
+      <div class="sec-h" style="font-size:22px">Notifications</div>
+      <p class="sub"><span class="s">New roles at the companies you're tracking — manage the list from Profile → Interested in.</span></p>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button class="btn sm" id="notifMarkAllRead">Mark all read</button>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
   <!-- Screen: Profile -->
   <div class="screen" id="s-profile">
     <div class="pane wrapmid">
@@ -2173,6 +2194,10 @@ body.detail-open{overflow:hidden}
            twice (the referral finder and Telegram alerts were both fully built server-
            side with no UI at all while the upgrade sheet sold them). -->
       <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
+
+      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
+           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
 
       <!-- Support tickets, self-service and status-tracked. Before this the only route
            to support was the enterprise mailto in the footer — fine for a sales enquiry,
@@ -7491,6 +7516,180 @@ function apiKeyAction(payload){
     .catch(function(){ if (st) st.textContent = "Request failed."; });
 }
 
+// Company-wise alerts (company_alerts.py). Same shape as the API panel above it: locked
+// with an upgrade CTA on free, a working search-and-track list on Pro/Ultimate. Existing
+// eligible roles from a tracked company surface at the top of the feed immediately (the
+// server re-ranks on every /api/jobs call); the notification log here is for what's NEW
+// since tracking started — see that module's own comment for why those are two
+// different mechanisms with two different definitions of "matches".
+function loadCompanyAlerts(){
+  var box = $("companyAlertsPanel");
+  if (!box) return;
+  box.innerHTML = '<span class="k">Interested in</span><p class="sub" style="margin:6px 0">' +
+                  '<span class="s">Loading…</span></p>';
+  authFetch("/api/user/company-alerts?clerk_id=" + encodeURIComponent(state.clerkId || "") +
+            "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); })
+    .then(renderCompanyAlerts)
+    .catch(function(){ box.innerHTML = '<span class="k">Interested in</span>' +
+      '<p class="sub"><span class="s">Could not load this. Reload to try again.</span></p>'; });
+}
+
+function renderCompanyAlerts(d){
+  var box = $("companyAlertsPanel");
+  if (!box) return;
+  var html = '<span class="k">Interested in</span>';
+
+  if (!d.entitled) {
+    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">Track specific ' +
+      'companies and get a notification the moment they post a role — on Pro and ' +
+      'Ultimate.</span> <span class="s">Roles already open at a company you track jump ' +
+      'to the top of your feed the moment you add them.</span></p>' +
+      '<button class="btn premium" id="companyAlertsUpgrade">★ Upgrade</button>';
+    box.innerHTML = html;
+    var up = $("companyAlertsUpgrade");
+    if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    return;
+  }
+
+  html += '<p class="sub" style="margin:6px 0 10px"><span class="s">Track up to ' +
+    d.max_tracked + ' companies. New roles there notify you here' +
+    ' (email delivery is coming); roles already open jump to the top of your feed ' +
+    'right away.</span></p>';
+
+  var tracked = d.tracked || [];
+  html += '<div class="opts" id="companyAlertsTracked" data-kbd-group="opts">' +
+    (tracked.length ? tracked.map(function(c){
+      return '<button class="opt sm" data-untrack-company="' + esc(c) + '">' +
+        esc(c) + ' ✕</button>';
+    }).join("") : '<span class="sub"><span class="s">Not tracking anyone yet.</span></span>') +
+    '</div>';
+
+  html += '<div style="position:relative;margin-top:10px">' +
+    '<input id="companyAlertsSearch" placeholder="Search companies in the index…" ' +
+    'autocomplete="off" style="width:100%;border:var(--bd);background:var(--surface);' +
+    'padding:9px 12px;font-weight:600">' +
+    '<div id="companyAlertsResults" class="opts" data-kbd-group="opts" ' +
+    'style="margin-top:8px"></div></div>' +
+    '<div class="sub" id="companyAlertsStatus" style="margin-top:8px"></div>';
+  box.innerHTML = html;
+
+  box.querySelectorAll("[data-untrack-company]").forEach(function(b){
+    b.onclick = function(){ companyAlertsAction({ untrack: b.dataset.untrackCompany }); };
+  });
+
+  var search = $("companyAlertsSearch"), results = $("companyAlertsResults");
+  var debounceTimer = null;
+  search.addEventListener("input", function(){
+    clearTimeout(debounceTimer);
+    var q = search.value.trim();
+    if (!q) { results.innerHTML = ""; return; }
+    // Debounced, not fired on every keystroke — the same reasoning as every other
+    // search-as-you-type box in this app (obMatchQuery, the feed's own search bar).
+    debounceTimer = setTimeout(function(){
+      fetch("/api/companies/search?q=" + encodeURIComponent(q))
+        .then(function(r){ return r.json(); })
+        .then(function(dd){
+          var companies = (dd.companies || []).filter(function(c){
+            return tracked.indexOf(c) === -1;
+          });
+          results.innerHTML = companies.length
+            ? companies.map(function(c){
+                return '<button class="opt sm" data-track-company="' + esc(c) + '">+ ' +
+                  esc(c) + '</button>';
+              }).join("")
+            : '<span class="sub"><span class="s">No match.</span></span>';
+          results.querySelectorAll("[data-track-company]").forEach(function(b){
+            b.onclick = function(){
+              companyAlertsAction({ track: b.dataset.trackCompany });
+              search.value = ""; results.innerHTML = "";
+            };
+          });
+        })
+        .catch(function(){});
+    }, 250);
+  });
+}
+
+// Fetched once at boot (so the tab shows an unread count before anyone opens it) and
+// again every time the Notifications tab itself is opened, where sync_notifications()
+// on the server also runs first — see company_alerts.py for why that sync is cheap
+// enough to do on every request rather than needing its own cron entry.
+function refreshNotifBadge(){
+  if (!state.clerkId) return;
+  authFetch("/api/user/notifications?clerk_id=" + encodeURIComponent(state.clerkId) +
+            "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var badge = $("notifN");
+      if (badge) badge.textContent = d.unread || 0;
+    })
+    .catch(function(){});
+}
+
+function loadNotifications(){
+  var box = $("notifList");
+  if (!box) return;
+  box.innerHTML = '<p class="sub"><span class="s">Loading…</span></p>';
+  authFetch("/api/user/notifications?clerk_id=" + encodeURIComponent(state.clerkId || "") +
+            "&email=" + encodeURIComponent(state.email || ""))
+    .then(function(r){ return r.json(); })
+    .then(renderNotifications)
+    .catch(function(){ box.innerHTML =
+      '<p class="sub"><span class="s">Could not load notifications. Reload to try again.</span></p>'; });
+}
+
+function renderNotifications(d){
+  var box = $("notifList");
+  if (!box) return;
+  var badge = $("notifN");
+  if (badge) badge.textContent = d.unread || 0;
+  var notifs = d.notifications || [];
+  if (!notifs.length) {
+    box.innerHTML = '<p class="sub"><span class="s">Nothing yet — track a company from ' +
+      'Profile → Interested in, and new roles there will show up here.</span></p>';
+    return;
+  }
+  box.innerHTML = notifs.map(function(n){
+    return '<div class="kvrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '">' +
+      '<span class="kvk">' + esc(n.company) + '<span class="s"> — ' + esc(n.role) + '</span></span>' +
+      '<span class="kvv">' + esc(String(n.created_at).slice(0, 10)) +
+      (n.read_at ? '' : ' <button class="btn sm" data-markread="' + n.id + '">Mark read</button>') +
+      '</span></div>';
+  }).join("");
+  box.querySelectorAll("[data-markread]").forEach(function(b){
+    b.onclick = function(){ notifAction({ mark_read: Number(b.dataset.markread) }); };
+  });
+}
+
+function notifAction(payload){
+  payload.clerk_id = state.clerkId || "";
+  payload.email = state.email || "";
+  authFetch("/api/user/notifications", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); })
+    .then(renderNotifications)
+    .catch(function(){});
+}
+
+function companyAlertsAction(payload){
+  var st = $("companyAlertsStatus");
+  if (st) st.textContent = payload.track ? "Adding…" : "Removing…";
+  payload.clerk_id = state.clerkId || "";
+  payload.email = state.email || "";
+  authFetch("/api/user/company-alerts", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.error) { if (st) st.textContent = d.error; return; }
+      loadCompanyAlerts();
+      toast(payload.track ? "Now tracking " + payload.track + "." : "Stopped tracking.");
+    })
+    .catch(function(){ if (st) st.textContent = "Request failed."; });
+}
+
 function loadApiKeysThen(cb){
   authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
             "&email=" + encodeURIComponent(state.email || ""))
@@ -7720,6 +7919,7 @@ function renderProfile(){
   state.tgEditing = false;
   renderTelegramPanel();
   loadApiKeys();
+  loadCompanyAlerts();
   loadSupportTickets();
   // Which plan, not just "Active". Someone paying ₹799 for Ultimate and someone paying
   // ₹399 for Pro both read "Active", and the difference between them is the whole
@@ -9761,7 +9961,8 @@ function restoreFiltersPref(){
 // client pushes that the server does not serve gives a 404 on reload, which is a worse
 // bug than the one this fixes.
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
-                     feedback: "/feedback", profile: "/profile" };
+                     feedback: "/feedback", notifications: "/notifications",
+                     profile: "/profile" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -9780,7 +9981,7 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
-  ["feed", "saved", "refer", "feedback", "profile"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -9793,6 +9994,7 @@ function go(s, opts){
   if (s === "saved") { renderSaved(); fetchApplications(); }
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
+  if (s === "notifications") loadNotifications();
   if (s === "profile") renderProfile();
   window.scrollTo(0, 0);
 }
@@ -10732,6 +10934,10 @@ document.addEventListener("click", function(e){
       if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
       else $("shPay").classList.add("on");
       break;
+    case "notifMarkAllRead":
+      // No mark_read key at all -> the server's "falsy = mark everything" branch.
+      notifAction({});
+      break;
     case "tgSave":
       saveTelegram(false);
       break;
@@ -11082,7 +11288,7 @@ async function bootApp(){
         handleUpgradeReturn();
       })
       .catch(function(){})
-      .then(function(){ paintAvatar(); renderTierCta(); renderFilters(); renderProfile(); fetchBackendJobs(); });
+      .then(function(){ paintAvatar(); renderTierCta(); refreshNotifBadge(); renderFilters(); renderProfile(); fetchBackendJobs(); });
     return;
   }
 

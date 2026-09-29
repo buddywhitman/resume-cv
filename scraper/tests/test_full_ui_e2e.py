@@ -71,7 +71,9 @@ async def test_full_ui_e2e():
             # 3. Tab navigation — Feed / Saved / Referrals / Feedback / Profile all render
             # their own screen without leaving cached/blank content from the previous tab.
             tabs = [("Tracker", "saved", "s-saved"), ("Referrals", "refer", "s-refer"),
-                    ("Feedback", "feedback", "s-feedback"), ("Profile", "profile", "s-profile"),
+                    ("Feedback", "feedback", "s-feedback"),
+                    ("Notifications", "notifications", "s-notifications"),
+                    ("Profile", "profile", "s-profile"),
                     ("Feed", "feed", "s-feed")]
             for tab, go, screen_id in tabs:
                 await page.locator(f'.tab[data-go="{go}"]').click()
