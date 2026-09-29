@@ -240,21 +240,23 @@ async def run():
             c.ok("closing returns the list to full width",
                  len(cols_closed.split()) == 2, f"grid-template-columns: {cols_closed}")
 
-            # Filters hide/show toggle.
-            c.ok("desktop filters toggle is visible", await page.evaluate(
-                "getComputedStyle(document.getElementById('filtersCollapse')).display "
+            # Filters hide/show — two one-way controls, not a single symmetric toggle:
+            # #filtersHide (on the pane) hides; #filtersCollapse (in the list header) is
+            # the only one that can still be clicked once the pane is gone, and brings it
+            # back. Which one is visible IS the state — neither relabels itself.
+            c.ok("desktop filters-hide control is visible", await page.evaluate(
+                "getComputedStyle(document.getElementById('filtersHide')).display "
                 "!== 'none'"))
-            await page.evaluate("document.getElementById('filtersCollapse').click()")
+            await page.evaluate("document.getElementById('filtersHide').click()")
             await page.wait_for_timeout(300)
             hidden = await page.evaluate("""({
                 cols: getComputedStyle(document.querySelector('.shell')).gridTemplateColumns,
                 filters: getComputedStyle(document.getElementById('appFilters')).display,
-                label: document.getElementById('filtersCollapse').textContent.trim()
+                collapseVisible: getComputedStyle(document.getElementById('filtersCollapse')).display !== 'none'
             })""")
             c.ok("hiding filters removes the column", hidden["filters"] == "none"
                  and len(hidden["cols"].split()) == 1, f"{hidden['cols']} / {hidden['filters']}")
-            c.ok("the toggle relabels itself", hidden["label"] == "Show filters",
-                 hidden["label"])
+            c.ok("the bring-back control appears once hidden", hidden["collapseVisible"])
             await page.evaluate("document.getElementById('filtersCollapse').click()")
             await page.wait_for_timeout(300)
             c.ok("showing filters brings the column back", await page.evaluate(
