@@ -155,3 +155,7 @@ MCP server (downloadable straight from `/docs`). `scraper/npm/employed-mcp/` wra
 employed-mcp` / `npx employed`) — a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
 three files on every `npm pack`/`publish`. See that directory's `README.md` and `PUBLISHING.md` for the
 release process (a GitHub Release, not a push to `main`, triggers the npm publish).
+
+`scraper/skills/employed-jobs/` — a Claude/Codex Agent Skill teaching an LLM the `employed` CLI's own filter
+vocabulary (installable today via `npx skills add buddywhitman/resume-cv --skill employed-jobs`, no separate
+publish step — see that directory's `PUBLISHING.md`).

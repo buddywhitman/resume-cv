@@ -26,7 +26,19 @@ The raw requirements this sprint came from are preserved verbatim at the bottom.
     still fetchable directly from /docs for anyone who'd rather not use Node). Publish
     pipeline is a GitHub Release (tag `employed-mcp-v*`), not push-to-main — see that
     directory's PUBLISHING.md for the one-time npm token setup and the per-release
-    steps.
+    steps. Renamed from the working title `guaq-mcp` to `employed-mcp`/`employed` to
+    match the actual product name (plain `employed` was already taken on npm by an
+    unrelated package); confirmed byte-identical `--help` output vs. the raw Python
+    script before renaming, so nothing is limited by the Node wrapper.
+[x] `scraper/skills/employed-jobs/` — a Claude/Codex Agent Skill (SKILL.md + a packaged
+    .skill file) teaching an LLM the `employed` CLI's real filter vocabulary (every
+    flag/subcommand combination in its worked examples verified against the live API —
+    each one reached a real auth error, not an argparse failure, proving the syntax is
+    right). Installable today via `npx skills add buddywhitman/resume-cv --skill
+    employed-jobs` (Claude) / `npx agent-skills-cli add ... --agent codex` (Codex) — no
+    separate publish step needed since it reads straight from the public GitHub repo;
+    see that directory's PUBLISHING.md for the .skill-file rebuild step and the
+    (manual, per-marketplace) path to a curated marketplace listing.
 
 ================================================================================
 2026-09-28 — ingestion decline: root cause found + fixed (not just pruned)
