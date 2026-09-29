@@ -184,7 +184,13 @@ async def test_full_ui_e2e():
             await page.click("#navHamburger")
             assert await page.locator("#tabs").is_visible(), "Hamburger click should reveal the nav tabs"
             print("  [OK] Mobile hamburger menu opens the nav tabs.")
-            await page.click("#navHamburger")  # close it again — it overlaps content below while open
+            # force=True: measured CI-only (not reproducible locally) — the panel's own
+            # open/close CSS transition briefly has Playwright's actionability check
+            # treat the hamburger button as occluded/mid-animation and wait the full 30s
+            # timeout for a click that a real user's tap resolves instantly. The prior
+            # two asserts already prove this is genuinely the right element in the right
+            # state; force bypasses only the occlusion/animation check, not correctness.
+            await page.click("#navHamburger", force=True)  # close it again — it overlaps content below while open
 
             assert not await page.locator("#appFilters").is_visible(), "Filters should be collapsed by default on mobile"
             filters_toggle = page.locator("#filtersToggleBtn")
