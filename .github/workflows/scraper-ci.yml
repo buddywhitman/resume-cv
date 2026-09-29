@@ -104,6 +104,7 @@ jobs:
           python tests/test_mobile_layout_e2e.py
           python tests/test_intel_workspace_e2e.py
           python tests/test_hero_video_fullscreen.py
+          python tests/test_dark_mode_contrast.py
           python tests/test_tier_cta_responsive.py
           python tests/test_tier_cta_click.py
           python tests/test_source_filter_ui.py

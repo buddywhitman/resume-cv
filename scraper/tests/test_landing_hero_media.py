@@ -23,13 +23,17 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
     def test_hero_video_element_points_at_the_real_assets_route(self):
         i = TPL.index('<div class="slot">')
         block = TPL[i:i + 1200]
-        self.assertIn('src="/assets/hero-demo.mp4"', block)
-        self.assertIn('poster="/assets/hero-poster.jpg"', block)
+        # ?v= cache-bust, not a bare URL — see the comment on the preload <link> for why:
+        # a Cloudflare Custom Purge was measured not reaching every edge POP even hours
+        # later, and a query-string version is what actually forces a fresh fetch
+        # everywhere instead of depending on a purge to propagate.
+        self.assertIn('src="/assets/hero-demo.mp4?v=', block)
+        self.assertIn('poster="/assets/hero-poster.jpg?v=', block)
         # No <img> fallback inside <video> any more: the preload scanner fetched it
         # (148KB) even while the video played, competing with the 46KB LCP poster. The
         # poster covers the no-video case and is preloaded at high priority instead.
         self.assertNotIn('<img src="/assets/hero-product.jpg"', block)
-        self.assertIn('<link rel="preload" as="image" href="/assets/hero-poster.jpg" fetchpriority="high">', TPL)
+        self.assertIn('<link rel="preload" as="image" href="/assets/hero-poster.jpg?v=', TPL)
 
     def test_video_autoplays_silently_and_loops_without_controls(self):
         """muted is what makes autoplay actually work on mobile Safari/Chrome; no

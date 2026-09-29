@@ -44,8 +44,14 @@
 <meta name="twitter:image" content="__PUBLIC_BASE_URL__/assets/hero-product.jpg">
 <meta name="theme-color" content="#FFF9EC">
 <!-- The hero poster is the landing page's LCP image. Preloaded at high priority so it is
-     not queued behind fonts and scripts on a 4G phone. -->
-<link rel="preload" as="image" href="/assets/hero-poster.jpg" fetchpriority="high">
+     not queued behind fonts and scripts on a 4G phone.
+     hero-demo.mp4/hero-poster.jpg both carry a ?v= cache-bust: Cloudflare's per-URL purge
+     (Custom Purge) was measured NOT reaching every edge POP even hours later — some POPs
+     kept serving a stale cached copy under the bare URL indefinitely while a query-string
+     variant correctly bypassed straight to origin. Bumping this number is now the actual
+     fix for "the hero video didn't update" — it changes the cache key everywhere at once,
+     rather than depending on a purge to propagate. BUMP THIS whenever either file changes. -->
+<link rel="preload" as="image" href="/assets/hero-poster.jpg?v=3" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
@@ -459,7 +465,12 @@ section.q{border-bottom:var(--bd);padding:86px 0}
    the card instead keeps ink text consistent across all three. */
 .trio .card:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%)}
 .trio .card:nth-child(3){background:var(--lime)}
-.trio.plain .card{background:var(--surface)}
+/* Its enclosing section is .sec-lime (background:var(--lime);color:var(--ink)) — ink
+   text is correct against a lime background, but wrong the moment this card swaps to
+   var(--surface), which (unlike lime) DOES flip dark in dark mode. Without this, the
+   card inherited --ink from the section and rendered near-black text on the near-black
+   dark-mode surface — unreadable (docs/landing.png). */
+.trio.plain .card{background:var(--surface);color:var(--text)}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .counts>div{padding:24px 22px;border-right:2px solid var(--ink)}
 .counts>div:last-child{border-right:0}
@@ -1504,9 +1515,9 @@ body.detail-open{overflow:hidden}
              bar cluttering the hero. -->
         <!-- Full screen + sound on request — see wireHeroVideo() for the reasoning. -->
         <div class="drop wide media hero-video-wrap" id="heroVideoWrap">
-          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" id="heroVideo"
+          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg?v=3" id="heroVideo"
                  aria-label="A recording of the real product: searching, then opening a role to see why it matched">
-            <source src="/assets/hero-demo.mp4" type="video/mp4">
+            <source src="/assets/hero-demo.mp4?v=3" type="video/mp4">
           </video>
           <button type="button" class="hero-fs-btn" id="heroFsBtn" aria-label="Watch with sound, full screen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
