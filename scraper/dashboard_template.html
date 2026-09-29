@@ -2632,7 +2632,7 @@ function authNodes(){
 function placeNodes(){
   return (TAX.regions || []).map(function(r){
     return { key: "region:" + r.id, label: r.name, nav: true, children: (r.countries || []).map(function(c){
-      var scope = c.code === "in" ? "india" : c.code;
+      var scope = countryCodeToScope(c.code);
       var cities = (TAX.cities[scope] || []).map(function(ct){
         return { key: "city:" + ct.value, label: ct.label + " (" + ct.count + ")", children: [] };
       });
@@ -6087,7 +6087,7 @@ function renderFilters(){
       ? LOCATIONS.map(function(o){ return [o.value, o.label]; })
       : (TAX.regions || []).reduce(function(acc, r){
           (r.countries || []).forEach(function(c){
-            acc.push([c.code === "in" ? "india" : c.code, c.name]); });
+            acc.push([countryCodeToScope(c.code), c.name]); });
           return acc;
         }, []);
     html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
@@ -6215,7 +6215,7 @@ function catFilterHTML(){
 function myCityScopes(){
   var p = state.profile;
   var scopes = (p.location_countries || []).concat(authCountries())
-    .map(function(c){ return c === "in" ? "india" : c; });
+    .map(countryCodeToScope);
   var uniq = [];
   scopes.forEach(function(s){ if (uniq.indexOf(s) === -1) uniq.push(s); });
   return uniq.length ? uniq : Object.keys(TAX.cities || {});
@@ -6228,7 +6228,7 @@ function cityFilterHTML(){
     .filter(function(g){ return g.cities.length; });
   if (!groups.length) return '<div class="hint">Pick countries in your profile to see their cities here.</div>';
   return groups.map(function(g){
-    var name = countryName(g.scope === "india" ? "in" : g.scope);
+    var name = countryName(scopeToCountryCode(g.scope));
     var selN = g.cities.filter(function(c){ return state.f.cities.indexOf(c.value) > -1; }).length;
     var pairs = g.cities.map(function(c){ return [c.value, c.label + " (" + c.count + ")"]; });
     return group("loc:" + g.scope, name, selN, chips2("cities", pairs, state.f.cities, true));
@@ -9135,6 +9135,17 @@ var ROUTE_LABELS_SHORT = [
   ["sponsored", "Abroad with sponsorship"],
   ["borderless", "Remote for a foreign employer"]
 ];
+
+// India is the one country whose location_scope value in the database is the full word
+// "india" rather than its ISO code — every other country's scope IS its code ("us",
+// "uk", "de", ...). That's set server-side (taxonomy.py's COUNTRY_TO_SCOPE, mirrored in
+// sector_adapters.py's classification dicts) against 60k+ already-tagged live rows, so
+// it isn't something to migrate away from a client-side fix — but the client still has
+// to bridge the two vocabularies (TAX.cities is keyed by scope, everything else here is
+// keyed by ISO code) every time it moves between them. One pair of functions, not the
+// same inline ternary copy-pasted at every call site.
+function countryCodeToScope(code){ return code === "in" ? "india" : code; }
+function scopeToCountryCode(scope){ return scope === "india" ? "in" : scope; }
 
 // Country code -> the name a person would recognise. Falls back to the code so an
 // unmapped country reads as "ch" rather than vanishing from a sentence about it.

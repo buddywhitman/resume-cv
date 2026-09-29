@@ -24,6 +24,7 @@ function cut(startsWith, endsBefore) {
 }
 
 const src = cut("function authCountries(){", "// Short forms for the profile summary row.") +
+            cut("function countryCodeToScope(code){", "\nfunction countryName(code){") +
             cut("function myCityScopes(){", "\n/* ── Job Cards & List");
 
 let failures = 0;
