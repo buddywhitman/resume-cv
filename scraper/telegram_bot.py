@@ -63,7 +63,7 @@ async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[s
         return None
 
     msg = (
-        "⚡ <b>CareerAlerts PRO - Telegram Alert Connected!</b>\n\n"
+        "⚡ <b>Employed by GuaqAI - Telegram Alert Connected!</b>\n\n"
         "Your OpenClaw-style self-serve notifications are now active!\n"
         "You will receive instant alerts for roles matching your personalized profile preferences.\n\n"
         "• <b>Status</b>: Active & Synced\n"

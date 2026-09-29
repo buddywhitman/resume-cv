@@ -1,7 +1,7 @@
 # Edge Node Architecture & Deployment (100.109.10.43 / Tailscale)
 
 ## Overview
-The CareerAlerts PRO platform runs its primary ingestion engine and real-time dashboard on a dedicated local edge node at `100.109.10.43` (Tailscale) / `192.168.1.200`. This architecture supports massive multithreading and local PostgreSQL ingestion without bloating the cloud deployment resources, making it perfect for rapid iterations.
+The Employed by GuaqAI platform runs its primary ingestion engine and real-time dashboard on a dedicated local edge node at `100.109.10.43` (Tailscale) / `192.168.1.200`. This architecture supports massive multithreading and local PostgreSQL ingestion without bloating the cloud deployment resources, making it perfect for rapid iterations.
 
 ## Directory Structure
 The host structure at `100.109.10.43` revolves around `~/guaq-ai/employed` (see "Root

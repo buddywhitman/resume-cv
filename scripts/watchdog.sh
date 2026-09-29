@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Maintenance watchdog for the CareerAlerts edge node.
+# Maintenance watchdog for the Employed by GuaqAI edge node.
 #
 # autoheal already restarts a container whose healthcheck fails. This covers the
 # failure modes that never trip a healthcheck — the silent ones, where the process
@@ -68,11 +68,11 @@ echo "$NOW" > "$STATE"
 
 if [ "$NOW" = "bad" ] && [ "$PREV" = "ok" ]; then
   curl -s -o /dev/null --max-time 10 \
-    -H "Title: CareerAlerts: problem detected" -H "Priority: high" -H "Tags: warning" \
+    -H "Title: Employed: problem detected" -H "Priority: high" -H "Tags: warning" \
     -d "$MSG" "$NTFY"
 elif [ "$NOW" = "ok" ] && [ "$PREV" = "bad" ]; then
   curl -s -o /dev/null --max-time 10 \
-    -H "Title: CareerAlerts: recovered" -H "Tags: white_check_mark" \
+    -H "Title: Employed: recovered" -H "Tags: white_check_mark" \
     -d "all checks passing again" "$NTFY"
 fi
 

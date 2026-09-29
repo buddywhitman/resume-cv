@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-improvement + cleanup orchestrator for the CareerAlerts edge node.
+# Self-improvement + cleanup orchestrator for the Employed by GuaqAI edge node.
 #
 # Every tool invoked here already existed and none of them ran: discover_targets.py
 # ("the highest-yield coverage lever, by a distance" — 585 verified boards on its first
@@ -160,7 +160,7 @@ fi
 
 # Rule 5.
 if [ ${#FAILED[@]} -gt 0 ]; then
-  curl -s -o /dev/null --max-time 10 -H "Title: CareerAlerts $PROFILE maintenance failed" \
+  curl -s -o /dev/null --max-time 10 -H "Title: Employed $PROFILE maintenance failed" \
        -H "Priority: default" -H "Tags: warning" \
        -d "$(printf '%s\n' "${FAILED[@]}")" "$NTFY"
   exit 1

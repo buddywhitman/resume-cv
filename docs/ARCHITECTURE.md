@@ -1,4 +1,4 @@
-# CareerAlerts PRO — architecture and algorithm
+# Employed by GuaqAI — architecture and algorithm
 
 How a job gets from an employer's careers page into somebody's feed, and every decision
 made on the way. Written to be read top to bottom.

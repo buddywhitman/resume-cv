@@ -1,7 +1,7 @@
-# Project Context: CareerAlerts PRO / Universal 24/7 Off-Campus Job Ingestion Engine
+# Project Context: Employed by GuaqAI / Universal 24/7 Off-Campus Job Ingestion Engine
 
 ## Overview
-This repository is the central hub for the **CareerAlerts PRO** platform, an automated 24/7 universal off-campus job monitoring engine. It actively indexes **30,000+ live open positions** across **4,962+ global target companies** (via ATS APIs) and multi-source job feeds (Reddit, RSS boards).
+This repository is the central hub for the **Employed by GuaqAI** platform (jobs.guaqai.me), an automated 24/7 universal off-campus job monitoring engine. It actively indexes live open positions across thousands of global target companies (via ATS APIs) and multi-source job feeds (Reddit, RSS boards). See `docs/mission.md` for current coverage numbers — the ones here were stale.
 
 ## Progressive Disclosure & Agent Handoff
 
