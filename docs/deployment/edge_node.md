@@ -18,6 +18,30 @@ The host structure at `100.109.10.43` revolves around the `~/job-alerts` directo
 └── page_hashes.json           # Crawl state tracking
 ```
 
+## Root path: `~/guaq-ai/employed` (moved 2026-09-29, symlinked from `~/job-alerts`)
+The directory above physically lives at `~/guaq-ai/employed` now — the box hosts several
+unrelated projects in the same home directory (`lex-machina`, `agent-os`, `actions-runner`,
+...), and this platform's stuff sat loose at the home root under the old `job-alerts` name
+instead of its own namespace.
+
+The move was a same-filesystem `mv` (confirmed via matching device IDs, so it's an atomic
+rename — it does not disturb a Linux bind mount already established against the directory;
+both containers kept serving through it with zero downtime), followed by:
+
+```bash
+mv ~/job-alerts ~/guaq-ai/employed
+ln -s ~/guaq-ai/employed ~/job-alerts
+```
+
+**`~/job-alerts` is now a symlink, not a directory** — kept deliberately so every
+already-hardcoded reference (the two containers' bind-mount source, `docker-compose.yml`,
+and the `job-alerts` path baked into `watchdog.sh`, `maintenance.sh`, `housekeeping.sh`,
+`pg_backup.sh`, `backfill_tick.sh`, and three crontab lines) keeps working unchanged. None
+of those have been edited to say `guaq-ai/employed` yet — that's a follow-up cleanup, safe
+to do at leisure since nothing depends on the symlink going away, not an urgent fix. Until
+then, treat `~/job-alerts` and `~/guaq-ai/employed` as the same directory when reading any
+of those scripts.
+
 ## Two containers, not one (since 2026-09-28)
 The 8-hourly `python scraper.py` cron job runs inside its own container, `job-scraper-worker`
 (also defined in `deployment/docker-compose.yml`, idle via `sleep infinity`, cron `docker exec`s
