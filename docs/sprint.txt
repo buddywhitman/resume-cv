@@ -21,10 +21,10 @@ The raw requirements this sprint came from are preserved verbatim at the bottom.
     still passes unchanged (it doesn't assert content, only that the video/poster
     elements and preload wiring exist).
 [x] npm/npx packaging for the MCP server + CLI (`guaq_mcp.py`/`guaq_cli.py`) — see
-    scraper/npm/guaq-mcp/. `npx guaq-mcp` / `npx guaq` now work with no manual
+    scraper/npm/employed-mcp/. `npx employed-mcp` / `npx employed` now work with no manual
     curl-the-files step; the Python client itself is untouched (still stdlib-only,
     still fetchable directly from /docs for anyone who'd rather not use Node). Publish
-    pipeline is a GitHub Release (tag `guaq-mcp-v*`), not push-to-main — see that
+    pipeline is a GitHub Release (tag `employed-mcp-v*`), not push-to-main — see that
     directory's PUBLISHING.md for the one-time npm token setup and the per-release
     steps.
 

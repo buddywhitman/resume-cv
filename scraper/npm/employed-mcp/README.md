@@ -1,16 +1,19 @@
-# guaq-mcp
+# employed-mcp
 
-An MCP server and CLI for the [Guaq AI](https://jobs.guaqai.me) jobs index — every role
+An MCP server and CLI for [Employed by Guaq AI](https://jobs.guaqai.me) — every role
 we've verified live on a real employer ATS, queryable by an LLM (MCP) or from a shell
 (CLI). Full API reference: <https://jobs.guaqai.me/docs>.
 
-This package is a **thin Node launcher**, nothing more. The actual client
-(`guaq_client.py`/`guaq_cli.py`/`guaq_mcp.py`) is deliberately stdlib-only Python — see
-[docs/ingestion.md](https://jobs.guaqai.me/docs) for why — so it runs on a locked-down
-research box with zero `pip install`s. `npx guaq-mcp` / `npx guaq` exist purely so you
-don't have to find and download those files yourself; under the hood they still just run
-Python. **A Python 3.8+ interpreter on `PATH` (`python3`, or `python`/`py` on Windows) is
-required** — this package cannot supply one.
+This package is a **thin Node launcher**, nothing more — full functionality, nothing
+held back for not being written in JavaScript. The actual client
+(`guaq_client.py`/`guaq_cli.py`/`guaq_mcp.py`) is the same code the API docs let you
+`curl` directly; every filter, subcommand and MCP tool it exposes works identically
+either way. `npx employed-mcp` / `npx employed` exist purely so you don't have to find
+and download those files yourself — under the hood they still just run Python.
+**A Python 3.8+ interpreter on `PATH` (`python3`, or `python`/`py` on Windows) is
+required** — this package cannot supply one, and that's the only thing "one-click"
+doesn't cover: if Python isn't already on the machine, that's a second install, not
+zero.
 
 ## Get an API key
 
@@ -19,11 +22,11 @@ Sign in at <https://jobs.guaqai.me/profile> and generate a key (`guaq_sk_...`).
 ## MCP server
 
 ```bash
-# Try it directly
-GUAQ_API_KEY=guaq_sk_... npx -y guaq-mcp
+# Try it directly — this is the whole install step
+GUAQ_API_KEY=guaq_sk_... npx -y employed-mcp
 
 # Claude Code
-claude mcp add guaq --env GUAQ_API_KEY=guaq_sk_... -- npx -y guaq-mcp
+claude mcp add employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp
 ```
 
 Claude Desktop (`claude_desktop_config.json` — macOS:
@@ -33,9 +36,9 @@ Claude Desktop (`claude_desktop_config.json` — macOS:
 ```json
 {
   "mcpServers": {
-    "guaq": {
+    "employed": {
       "command": "npx",
-      "args": ["-y", "guaq-mcp"],
+      "args": ["-y", "employed-mcp"],
       "env": { "GUAQ_API_KEY": "guaq_sk_..." }
     }
   }
@@ -48,15 +51,15 @@ Restart the host after editing its config.
 
 ```bash
 export GUAQ_API_KEY=guaq_sk_...
-npx -y guaq jobs --domain tech --location-scope india --limit 10
-npx -y guaq count --company "Jane Street" --role-type new_grad
-npx -y guaq export jobs.parquet --format parquet --domain finance
-npx -y guaq signals india
-npx -y guaq company "Optiver"
+npx -y employed jobs --domain tech --location-scope india --limit 10
+npx -y employed count --company "Jane Street" --role-type new_grad
+npx -y employed export jobs.parquet --format parquet --domain finance
+npx -y employed signals india
+npx -y employed company "Optiver"
 ```
 
-Install it once instead of re-fetching every time with `npm install -g guaq-mcp`, then
-just run `guaq-mcp` / `guaq` directly.
+Install it once instead of re-fetching every time with `npm install -g employed-mcp`,
+then just run `employed-mcp` / `employed` directly.
 
 ## What this package actually ships
 

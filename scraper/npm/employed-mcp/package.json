@@ -1,17 +1,17 @@
 {
-  "name": "guaq-mcp",
+  "name": "employed-mcp",
   "version": "1.0.0",
-  "description": "MCP server + CLI for the Guaq AI jobs index (jobs.guaqai.me) — thin Node launcher around the stdlib-only Python client, so `npx guaq-mcp` / `npx guaq` work with no manual download.",
+  "description": "MCP server + CLI for Employed by Guaq AI (jobs.guaqai.me) — thin Node launcher around the stdlib-only Python client, so `npx employed-mcp` / `npx employed` work with no manual download.",
   "license": "MIT",
   "homepage": "https://jobs.guaqai.me/docs",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/buddywhitman/resume-cv.git",
-    "directory": "scraper/npm/guaq-mcp"
+    "directory": "scraper/npm/employed-mcp"
   },
   "bin": {
-    "guaq-mcp": "bin/mcp.js",
-    "guaq": "bin/cli.js"
+    "employed-mcp": "bin/mcp.js",
+    "employed": "bin/cli.js"
   },
   "files": [
     "bin",
@@ -32,7 +32,9 @@
     "jobs",
     "job-search",
     "ats",
-    "cli"
+    "cli",
+    "employed",
+    "guaq"
   ],
   "scripts": {
     "sync": "node scripts/sync-python.js",
