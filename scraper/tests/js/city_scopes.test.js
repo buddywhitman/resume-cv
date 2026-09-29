@@ -20,7 +20,14 @@ function cut(startsWith, endsBefore) {
     console.error(`could not find ${startsWith} .. ${endsBefore} in the template`);
     process.exit(1);
   }
-  return TPL.slice(a, b);
+  // Trailing "\n": without it, a cut that ends mid-way through a trailing `//` comment
+  // (as one of these does) has no line terminator of its own, so concatenating it
+  // directly with the next cut() swallows that next segment's opening line into the
+  // same comment — reproducible on a real V8 parse (caught this exact way in CI, not
+  // locally: it happened to still parse "successfully" once by accident on one
+  // machine/Node version and not another, which is precisely why this is a `cut()` fix
+  // and not a one-off tweak to whichever boundary looked wrong first).
+  return TPL.slice(a, b) + "\n";
 }
 
 const src = cut("function authCountries(){", "// Short forms for the profile summary row.") +

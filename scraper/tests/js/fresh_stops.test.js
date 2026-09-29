@@ -23,7 +23,10 @@ function cut(startsWith, endsBefore) {
     console.error(`could not find ${startsWith} .. ${endsBefore} in the template`);
     process.exit(1);
   }
-  return TPL.slice(a, b);
+  // Trailing "\n" so two cut() results can never merge a trailing `//` comment from one
+  // into the opening line of the next when concatenated — see city_scopes.test.js's
+  // identical fix for the exact reproduction (a real SyntaxError, CI-only).
+  return TPL.slice(a, b) + "\n";
 }
 
 /* FMT comes along for FMT.freshStop; its other entries call money()/PAYMAX, which is
