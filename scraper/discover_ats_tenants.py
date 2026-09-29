@@ -258,6 +258,23 @@ class Throttled(Exception):
 # matter, the lever is fewer probes per employer, not more requests per second —
 # Workable's block outlasted a minute of waiting when we asked 27 times in a few seconds.
 _PACE = {"gap": 2.0, "last": 0.0}
+_PACE_BASE_GAP = _PACE["gap"]
+_PACE_MAX_GAP = 20.0
+# A live 429 during a real slice (79 employers in, zero boards proven — reproduced
+# 2026-09-29 with --pages 8) is not the same failure as one request landing mid-burst:
+# a single request already retries twice with its own backoff (workable_board) before
+# raising Throttled at all, so by the time harvest_workable sees one, the endpoint has
+# already ignored ~3 minutes of waiting. Giving up on the rest of the batch there is
+# what turned "throttled once" into "read no employers at all" — every employer after
+# the block was simply never tried, in every run, for ever. The fix is the same class
+# used elsewhere in this codebase for a real (not simulated) rate limit: back off
+# further than the single-request retry did, slow the sustained pace down for the rest
+# of the run (multiplicative, not a guessed constant), and resume the SAME employer
+# rather than discard it. Bounded, not infinite — after this many real blocks in one
+# run, the endpoint is not coming back inside this process's lifetime and the honest
+# thing is to stop and say so, exactly as before.
+_MAX_WORKABLE_COOLDOWNS = 3
+_THROTTLE_COOLDOWN_BASE = 90.0
 
 
 def _pace():
@@ -411,17 +428,34 @@ def harvest_workable(vendor, spec, pages=0):
 
     resolved: dict[str, tuple[str, int]] = {}
     _WORKABLE_EVIDENCE.clear()
-    try:
-        for name in employers:
+    cooldowns = 0
+    i = 0
+    while i < len(employers):
+        name = employers[i]
+        try:
             got = resolve(name)
-            if got:
-                cand, total = got
-                resolved.setdefault(cand, (name, total))
-    except Throttled as e:
-        # Keep what was already proven and say so. A partial harvest is a smaller run,
-        # not a wrong one — every slug in it was matched before the block.
-        print(f"  [{vendor}] throttled probing '{e}' — stopping here. Rerun later or "
-              f"with a larger --rate; what is below was proven before the block.")
+        except Throttled as e:
+            cooldowns += 1
+            if cooldowns > _MAX_WORKABLE_COOLDOWNS:
+                # Keep what was already proven and say so. A partial harvest is a
+                # smaller run, not a wrong one — every slug in it was matched before
+                # the block.
+                print(f"  [{vendor}] throttled {cooldowns} times probing '{e}' — "
+                      f"giving up for this run. Rerun later or with a larger --rate; "
+                      f"what is below was proven before the block.")
+                break
+            wait = _THROTTLE_COOLDOWN_BASE * cooldowns
+            _PACE["gap"] = min(_PACE["gap"] * 2, _PACE_MAX_GAP)
+            print(f"  [{vendor}] throttled probing '{e}' — cooling down {wait:.0f}s "
+                  f"and slowing to {_PACE['gap']:.1f}s/request before resuming "
+                  f"(block {cooldowns}/{_MAX_WORKABLE_COOLDOWNS}).")
+            time.sleep(wait)
+            continue  # retry this SAME employer once the endpoint has had longer to
+            # cool off, rather than skipping it and moving to the next one.
+        if got:
+            cand, total = got
+            resolved.setdefault(cand, (name, total))
+        i += 1
     _WORKABLE_EVIDENCE.update(resolved)
     print(f"  [{vendor}] {len(employers)} employers -> {len(resolved)} boards proven")
     return set(resolved)
