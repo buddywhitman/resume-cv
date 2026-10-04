@@ -1531,7 +1531,7 @@ body.detail-open{overflow:hidden}
         <div class="drop wide media hero-video-wrap" id="heroVideoWrap">
           <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg?v=3" id="heroVideo"
                  aria-label="A recording of the real product: searching, then opening a role to see why it matched">
-            <source src="/assets/hero-demo.mp4?v=3" type="video/mp4">
+            <source data-src="/assets/hero-demo.mp4?v=3" type="video/mp4">
           </video>
           <button type="button" class="hero-fs-btn" id="heroFsBtn" aria-label="Watch with sound, full screen">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -5653,6 +5653,16 @@ function positionLandingLang(collapsed){
   }
 }
 window.addEventListener("resize", fitLandingNav);
+
+// The 2.7MB hero video is fetched only after load, so the poster (already preloaded) is
+// what paints first and the video doesn't compete with it for bandwidth.
+window.addEventListener("load", function(){
+  var v = document.getElementById("heroVideo");
+  var s = v && v.querySelector("source[data-src]");
+  if (!s) return;
+  s.src = s.dataset.src;
+  v.load();
+});
 
 // The mobile menu sheet's offset must follow the header's real height: below 1100px the
 // header wraps onto a second row (search, theme toggle, Pro CTA), and the 64px --top-h

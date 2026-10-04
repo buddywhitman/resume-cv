@@ -107,6 +107,11 @@ employer boards, each independently proven live before being kept. Niche/non-tec
 Full mechanism-by-mechanism detail, measurements and the "don't sell this as a web crawler" framing
 live in **[docs/mission.md](docs/mission.md)**.
 
+## Handoff and procedures (read before shipping or handing off)
+
+- **[docs/handoff.md](docs/handoff.md)** — launch blockers (Clerk is on its dev instance in prod; security headers don't reach the browser), verified production facts, and the performance and CSP rollout plan.
+- **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** — before pushing to `main` (it auto-deploys): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
+
 ## Architecture
 
 Each doc below is scoped to one area and self-contained — open only the one you need.
