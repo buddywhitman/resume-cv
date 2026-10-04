@@ -20,8 +20,9 @@ services:
       dockerfile: deployment/Dockerfile
     container_name: job-scraper-staging
     restart: unless-stopped
-    ports:
-      - "8051:8050"
+    # Host networking: the app binds its own port, so the listen port is set here, not by
+    # a ports: mapping (which host mode ignores). 8051 keeps it clear of production's 8050.
+    command: ["python", "dashboard.py", "--port", "8051"]
     logging:
       driver: json-file
       options:
@@ -38,3 +39,8 @@ services:
     volumes:
       - ..:/app
     network_mode: "host"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8051/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
