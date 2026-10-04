@@ -749,7 +749,7 @@ body.detail-open{overflow:hidden}
      the landing menu — see that block's comment for the z-index/top-h reasoning. */
   .tabs{display:none}
   .tabs.open{
-    display:flex;position:fixed;top:var(--top-h);left:0;right:0;bottom:0;
+    display:flex;position:fixed;top:var(--hdr-h,var(--top-h));left:0;right:0;bottom:0;
     background:var(--bg);z-index:65;flex-direction:column;
     padding:8px 22px 22px;gap:0;overflow-y:auto;
   }
@@ -5653,6 +5653,19 @@ function positionLandingLang(collapsed){
   }
 }
 window.addEventListener("resize", fitLandingNav);
+
+// The mobile menu sheet's offset must follow the header's real height: below 1100px the
+// header wraps onto a second row (search, theme toggle, Pro CTA), and the 64px --top-h
+// default left the sheet under the wrapped header's lower rows. Published as its own
+// variable, not --top-h, because --top-h is the header's min-height — feeding the header's
+// measured height back into it grows the header every frame.
+(function(){
+  var hdr = document.querySelector("#view-app header.site-header");
+  if (!hdr || !window.ResizeObserver) return;
+  new ResizeObserver(function(){
+    if (hdr.offsetHeight) document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px");
+  }).observe(hdr);
+})();
 
 
 // The landing page's own pricing table. Reads the same /api/pricing payload the in-app
