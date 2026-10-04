@@ -1,0 +1,40 @@
+# Staging: the `dev` branch, served on port 8051 beside production's 8050.
+#
+# Separate compose project (`-p employed-staging`) so restarting or rebuilding staging
+# never touches job-scraper-dashboard or job-scraper-worker. It bind-mounts its OWN code
+# directory (~/guaq-ai/staging/scraper), so a dev checkout can't leak into production.
+#
+# Data: staging points at a cloned database (job_alerts_staging), never the production
+# one, so test accounts, purges and experiments can't write to real rows. Refresh the
+# clone with scripts/staging/refresh_clone.sh. No scraper runs here: staging reads the
+# production index as it was at the last clone.
+#
+# Env: ~/guaq-ai/staging/.env, copied from production's .env with DATABASE_URL changed
+# and the Clerk instance left as-is (staging signs in against the same Clerk dev
+# instance). ENABLE_DEV_BYPASS stays false; set it only for local work.
+services:
+  staging:
+    init: true
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: job-scraper-staging
+    restart: unless-stopped
+    ports:
+      - "8051:8050"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    env_file:
+      # Secrets live outside the code directory the deploy swaps: ~/guaq-ai/staging/env/staging.env
+      - ${STAGING_ENV_FILE:?set STAGING_ENV_FILE to the staging secrets file}
+    # DATABASE_URL lives in the staging host's .env (job_alerts_staging), not here, so no
+    # credential is committed. env_file is read first, so these entries override it.
+    environment:
+      - PUBLIC_BASE_URL=https://staging.jobs.guaqai.me
+      - ENABLE_DEV_BYPASS=false
+    volumes:
+      - ..:/app
+    network_mode: "host"

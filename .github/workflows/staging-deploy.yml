@@ -1,0 +1,50 @@
+# Staging deploy: every push to `dev` goes to the beta at port 8051 on the edge node.
+#
+# Production (port 8050) is deployed ONLY by scraper-ci.yml on pushes to main. Changes
+# reach production by merging a PR from dev into main, nothing else.
+name: staging-deploy
+
+on:
+  push:
+    branches: [dev]
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Stage dev code and (re)build the staging container
+        run: |
+          set -euo pipefail
+          STAGE=~/guaq-ai/staging
+          mkdir -p "$STAGE"
+          # Code only. Secrets live in $STAGE/env/staging.env, outside the directory that
+          # gets swapped, so a deploy can never delete them. Create that file once by hand
+          # (copy production's .env, change DATABASE_URL to job_alerts_staging).
+          test -f "$STAGE/env/staging.env" || { echo "missing $STAGE/env/staging.env"; exit 1; }
+          rm -rf "$STAGE/scraper.new"
+          cp -a scraper "$STAGE/scraper.new"
+          rm -rf "$STAGE/scraper.prev"
+          [ -d "$STAGE/scraper" ] && mv "$STAGE/scraper" "$STAGE/scraper.prev"
+          mv "$STAGE/scraper.new" "$STAGE/scraper"
+          cd "$STAGE/scraper/deployment"
+          STAGING_ENV_FILE="$STAGE/env/staging.env" \
+            docker compose -p employed-staging -f docker-compose.staging.yml up -d --build staging
+
+      - name: Smoke test staging
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 40); do
+            curl -sf -o /dev/null --max-time 5 http://localhost:8051/healthz && break
+            [ "$i" = 40 ] && { echo "staging /healthz never answered 200"; exit 1; }
+            sleep 3
+          done
+          curl -sf -o /dev/null --max-time 10 http://localhost:8051/v1
+          curl -sf -o /dev/null --max-time 10 http://localhost:8051/api/pricing
+          echo "staging healthy on :8051"
