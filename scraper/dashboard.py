@@ -3585,12 +3585,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             compressed = gzip.compress(body_bytes, compresslevel=6)
             self.send_header("Content-Encoding", "gzip")
             self.send_header("Content-Length", str(len(compressed)))
-            self.end_headers()
-            self.wfile.write(compressed)
+            payload = compressed
         else:
             self.send_header("Content-Length", str(len(body_bytes)))
-            self.end_headers()
-            self.wfile.write(body_bytes)
+            payload = body_bytes
+        self.end_headers()
+        try:
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError):
+            # The client went away before the response finished. Nothing is broken on our
+            # side, so it is not an error to report.
+            log.info("client disconnected before %s %s response finished", self.command,
+                     self.path.split("?")[0])
 
     # The app shell is ~570 KB and identical for every visitor between deploys; gzip at
     # level 9 on every request cost ~35 ms of GIL time on a 1-CPU box. Compressed once
@@ -4310,7 +4316,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             u_row = None
                         if u_row:
                             if u_row[0]: is_pro_access = True
-                            resume_text = u_row[1] or ""
+                            resume_text = _strip_nuls(u_row[1] or "")
                             if not ENABLE_DEV_BYPASS:
                                 plan_tier = u_row[2] or "free"
                             _susp, _reason, _until = u_row[3], u_row[4], u_row[5]
