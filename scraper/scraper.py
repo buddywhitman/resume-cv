@@ -513,8 +513,10 @@ async def host_resolves(target: dict) -> bool:
             socket.setdefaulttimeout(5)
             socket.gethostbyname(host)
             return True
-        except socket.gaierror:
-            return False
+        except socket.gaierror as e:
+            # Only a definitive "no such host" counts. A temporary resolver failure
+            # (EAI_AGAIN) is not evidence the employer's domain is gone.
+            return e.args[0] != socket.EAI_NONAME
         except Exception:
             return True
 
