@@ -96,3 +96,25 @@ class Rendering(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CrawlerFiles(unittest.TestCase):
+    """robots.txt, sitemap and llms.txt must name the same legal pages the site serves."""
+
+    @classmethod
+    def setUpClass(cls):
+        import dashboard
+        cls.dashboard = dashboard
+
+    def test_llms_txt_links_every_legal_slug(self):
+        for slug in legal_pages.LEGAL_PAGES:
+            self.assertIn(f"/{slug}", self.dashboard.LLMS_TXT, f"llms.txt misses /{slug}")
+
+    def test_sitemap_lists_every_legal_slug(self):
+        for slug in legal_pages.LEGAL_PAGES:
+            self.assertIn(f"/{slug}</loc>", self.dashboard.SITEMAP_XML)
+
+    def test_robots_keeps_webhooks_and_apis_out_of_crawls(self):
+        for path in ("/api/", "/v1/", "/webhook/", "/api/webhooks/"):
+            self.assertIn(f"Disallow: {path}", self.dashboard.ROBOTS_TXT)
+        self.assertIn("Sitemap:", self.dashboard.ROBOTS_TXT)
