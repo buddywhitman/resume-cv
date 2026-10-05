@@ -179,7 +179,7 @@ PLAN_FEATURES = {
     "free": ["Your top 15 matches, ranked for you", "Eligibility filters",
              "Save and track applications"],
     "pro": ["Every role you're eligible for — no 15-match cap",
-            "Track any company — get notified the moment they post",
+            "Alerts for any company, not just your list — notified the moment they post",
             "API access (1,000 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
                  "Outreach messages drafted for you", "API access (25,000 calls a day)"],

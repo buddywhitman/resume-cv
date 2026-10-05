@@ -38,6 +38,8 @@ from security_engine import (verify_ppp_eligibility, admin_manage_user,
 import risk_engine
 import device_manager
 import organizations as orgs
+from legal_pages import LEGAL_PAGES
+from html import escape as _esc
 import api_keys
 import company_alerts
 import public_api
@@ -3839,16 +3841,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 2c. Footer legal pages. Public and unauthenticated for the same reason /docs
         # is: a visitor deciding whether to sign up is exactly who needs to read these.
-        elif path == "/tos":
-            self.send_html(TOS_HTML)
+        elif path in LEGAL_REDIRECTS:
+            self.send_response(301)
+            self.send_header("Location", LEGAL_REDIRECTS[path])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
 
-        elif path == "/privacy":
-            self.send_html(PRIVACY_HTML)
-            return
-
-        elif path == "/refund":
-            self.send_html(REFUND_HTML)
+        elif path.lstrip("/") in LEGAL_PAGES:
+            self.send_html(render_legal_page(path.lstrip("/")))
             return
 
         # The same page for a reader that is not a browser — an assistant being asked to
@@ -7430,67 +7431,148 @@ a{{color:#4A2FB8}}
 </html>""").format(title=title, updated=updated, body=body_html)
 
 
-TOS_HTML = legal_page_html("Terms of Service", "September 2026", """
-<p>These terms govern use of jobs.guaqai.me ("Employed by Guaq AI", "the Service"), operated
-by Guaq AI. By creating an account you agree to them.</p>
-<h2>The Service</h2>
-<p>Employed aggregates job postings scraped from employer applicant-tracking systems and
-presents them to you for search and filtering. We are not a party to any employer's hiring
-process, do not guarantee a posting's accuracy or that it remains live, and do not charge
-jobseekers to apply — applying always happens on the employer's own site.</p>
-<h2>Accounts</h2>
-<p>You are responsible for the accuracy of the profile information you provide and for
-keeping your sign-in credentials secure. We use Clerk for authentication and do not store
-your password.</p>
-<h2>Paid tiers</h2>
-<p>Pro and Ultimate tiers unlock additional feed rows and features for a subscription fee,
-billed through Dodo Payments. Your tier is only ever changed by Dodo's payment webhook, never
-directly by the client you're using.</p>
-<h2>Acceptable use</h2>
-<p>Automated scraping of this Service, attempts to circumvent rate limits or the abuse-risk
-gate, and reselling data pulled from the Service are not permitted outside the documented
-API at <a href="/docs">/docs</a>.</p>
-<h2>Termination</h2>
-<p>We may suspend an account that abuses the Service; you may delete your account at any
-time from your profile.</p>
-<h2>Contact</h2>
-<p>Questions about these terms: <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
-""")
+# Legal pages. The text is generated from scraper/legal/*.html into legal_pages.py by
+# scripts/maintenance/build_legal_pages.py; this template supplies the site's header,
+# footer, theme and keyboard handling around it. The app never reads the source files at
+# runtime, so the deploy only needs legal_pages.py. These pages are indexable on purpose:
+# they are the terms a visitor has to be able to find before signing up.
+LEGAL_SLUGS = tuple(LEGAL_PAGES)
+# The old footer routes. Permanent redirects, so inbound links still land on the page.
+LEGAL_REDIRECTS = {"/tos": "/terms-of-service", "/privacy": "/privacy-policy",
+                   "/refund": "/refund-policy"}
 
-PRIVACY_HTML = legal_page_html("Privacy Policy", "September 2026", """
-<p>This policy describes what Employed by Guaq AI collects and why.</p>
-<h2>What we collect</h2>
-<p>Account identity (via Clerk), the onboarding profile you fill in (skills, locations,
-education, work authorization and similar preferences), and usage signals used for the
-risk/abuse gate (see docs/dashboard.md). We do not collect your resume file content beyond
-what you explicitly submit for parsing during onboarding.</p>
-<h2>What we don't do</h2>
-<p>We do not sell your data to third parties. Your email is used only to identify your
-account, for authorship attribution on referrals, and for product communications you can
-opt out of.</p>
-<h2>Third parties</h2>
-<p>Clerk (authentication), Dodo Payments (billing), Sentry and PostHog (error/usage
-telemetry, no-op until configured — see docs/observability.md), and Cloudflare (edge/CDN)
-each process the minimum data their function requires.</p>
-<h2>Your choices</h2>
-<p>You can edit or delete your profile at any time from the Profile tab, and can request full
-account deletion by emailing us.</p>
-<h2>Contact</h2>
-<p><a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
-""")
+_LEGAL_CSS = """
+:root{--bg:#FFF9EC;--surface:#FFFFFF;--text:#14110F;--muted:#544F47;--line:#14110F;
+  --link:#4A2FB8;--violet:#6C3BF4;--lime:#CCFF33;--line-soft:rgba(20,17,15,.62)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14110F;--surface:#211D19;--text:#FFF9EC;--muted:#BDB4A6;--line:#FFF9EC;
+  --link:#B9A8FF;--line-soft:rgba(255,249,236,.42)}}
+:root[data-theme="dark"]{--bg:#14110F;--surface:#211D19;--text:#FFF9EC;--muted:#BDB4A6;
+  --line:#FFF9EC;--link:#B9A8FF;--line-soft:rgba(255,249,236,.42)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Hanken Grotesk',sans-serif;
+  font-weight:500;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+.skip{position:absolute;left:16px;top:-48px;background:var(--text);color:var(--bg);
+  padding:8px 14px;z-index:10;text-decoration:none}
+.skip:focus{top:12px}
+header.site{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px;border-bottom:1.5px solid var(--line-soft);flex-wrap:wrap}
+header.site a.brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;
+  color:var(--text);text-decoration:none}
+header.site nav{display:flex;align-items:center;gap:14px;font-size:14px}
+header.site nav a{color:var(--text)}
+#themeBtn{font:inherit;font-size:14px;background:var(--surface);color:var(--text);
+  border:1.5px solid var(--line-soft);padding:6px 12px;cursor:pointer;min-height:36px}
+a{color:var(--link)}
+a:focus-visible,#themeBtn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+main{max-width:680px;margin:0 auto;padding:40px 16px 72px}
+h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
+  line-height:1.2;margin:0 0 24px}
+h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;
+  line-height:1.3}
+h3{font-size:17px;margin:24px 0 6px}
+p,li{color:var(--text)}
+ul{padding-left:22px;margin:8px 0}
+footer.site{border-top:1.5px solid var(--line-soft);padding:24px 16px 40px;font-size:14px;
+  color:var(--muted)}
+footer.site ul{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 18px}
+footer.site a{color:var(--text)}
+"""
 
-REFUND_HTML = legal_page_html("Refund Policy", "September 2026", """
-<p>Pro and Ultimate are subscriptions billed through Dodo Payments.</p>
-<h2>Cancelling</h2>
-<p>Cancel any time from your account's billing portal; you keep paid-tier access through the
-end of the period you already paid for and are not billed again.</p>
-<h2>Refunds</h2>
-<p>If you were charged in error, or the Service was materially unavailable to you for a
-significant part of a billing period, email us within 14 days of the charge and we will
-refund it. Outside of that, subscription periods already used are non-refundable.</p>
-<h2>Contact</h2>
-<p><a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>
-""")
+_LEGAL_THEME_JS = """
+(function(){
+  var root=document.documentElement;
+  function read(){try{return localStorage.getItem("guaq.theme")}catch(e){return null}}
+  function write(v){try{localStorage.setItem("guaq.theme",v)}catch(e){}}
+  var btn=document.getElementById("themeBtn");
+  function label(){
+    var dark=root.getAttribute("data-theme")==="dark"||
+      (!root.hasAttribute("data-theme")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+    if(btn){btn.textContent=dark?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",dark?"true":"false");}
+  }
+  if(btn){btn.addEventListener("click",function(){
+    var dark=root.getAttribute("data-theme")==="dark";
+    var next=dark?"light":"dark";root.setAttribute("data-theme",next);write(next);label();});}
+  label();
+})();
+"""
+
+# The theme is applied before first paint, so a dark-mode visitor does not see a flash of
+# the light page. Same storage key as the /docs page, so the choice carries across both.
+_LEGAL_THEME_HEAD = (
+    '<script>(function(){try{var t=localStorage.getItem("guaq.theme");'
+    'if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>'
+)
+
+
+def render_legal_page(slug):
+    """One legal page in the site's shell. Text only: the source's inline styling and
+    scripts were dropped at generation time, so nothing here comes from the source's markup."""
+    page = LEGAL_PAGES[slug]
+    title = page["title"]
+    parts = []
+    in_list = False
+    skipped_title = False
+    for kind, text in page["blocks"]:
+        # The source opens with the same title the template already prints as h1.
+        if kind == "h1" and not skipped_title and text.strip().lower() == title.strip().lower():
+            skipped_title = True
+            continue
+        if kind == "li":
+            if not in_list:
+                parts.append("<ul>")
+                in_list = True
+            parts.append(f"<li>{_esc(text)}</li>")
+            continue
+        if in_list:
+            parts.append("</ul>")
+            in_list = False
+        tag = {"h1": "h2", "h2": "h2", "h3": "h3"}.get(kind, "p")
+        parts.append(f"<{tag}>{_esc(text)}</{tag}>")
+    if in_list:
+        parts.append("</ul>")
+    body = "\n".join(parts)
+    title_text = title.title() if title.isupper() else title
+    nav_links = "".join(
+        f'<li><a href="/{s}">{_esc(LEGAL_PAGES[s]["title"].title() if LEGAL_PAGES[s]["title"].isupper() else LEGAL_PAGES[s]["title"])}</a></li>'
+        for s in LEGAL_SLUGS
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(title_text)} — Employed by Guaq AI</title>
+<meta name="description" content="{_esc(title_text)} for jobs.guaqai.me, operated by Guaq AI.">
+<link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
+<meta name="theme-color" content="#FFF9EC">
+{_LEGAL_THEME_HEAD}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>{_LEGAL_CSS}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="/">Employed by Guaq AI</a>
+  <nav aria-label="Site">
+    <a href="/docs">Docs</a>
+    <button type="button" id="themeBtn" aria-pressed="false">Dark mode</button>
+  </nav>
+</header>
+<main id="main">
+<h1>{_esc(title_text)}</h1>
+{body}
+</main>
+<footer class="site">
+  <nav aria-label="Legal"><ul>{nav_links}</ul></nav>
+  <p>© Guaq AI. <a href="mailto:hello@guaqai.me">hello@guaqai.me</a></p>
+</footer>
+<script>{_LEGAL_THEME_JS}</script>
+</body>
+</html>"""
 
 
 # Absolute origin for anything that must name the site in full (sitemap URLs, the Open
@@ -7519,7 +7601,7 @@ Sitemap: {PUBLIC_BASE_URL}/sitemap.xml
 SITEMAP_XML = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                "".join(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc></url>\n"
-                       for p in ("/", "/docs", "/tos", "/privacy", "/refund")) +
+                       for p in ("/", "/docs", *("/" + _s for _s in LEGAL_SLUGS))) +
                "</urlset>\n")
 
 # The wordmark's tilted E — the same mark the template inlines as a data: URI.
