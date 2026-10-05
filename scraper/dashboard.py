@@ -6751,11 +6751,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         tier=body.get("tier", "trial"),
                         billing_email=body.get("billing_email", ""),
                         created_by=ADMIN_EMAIL,
-                        seats=body.get("seats"))
+                        seats=body.get("seats"),
+                        deal_ref=body.get("deal_ref", ""))
                     self.send_json({"organization": org})
                 elif action == "seats":
                     org_key = body.get("org_key", "")
-                    if body.get("remove"):
+                    if body.get("suspend") is not None:
+                        orgs.set_seat_suspended(conn, org_key, body.get("email", ""),
+                                                bool(body.get("suspend")))
+                        self.send_json({"seats": orgs.list_seats(conn, org_key)})
+                    elif body.get("remove"):
                         ok = orgs.remove_seat(conn, org_key, body.get("email", ""))
                         self.send_json({"removed": ok,
                                         "seats": orgs.list_seats(conn, org_key)})
@@ -6767,6 +6772,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     orgs.set_tier(conn, body.get("org_key", ""), body.get("tier", "trial"),
                                   body.get("seats"))
                     self.send_json({"organizations": orgs.list_orgs(conn)})
+                elif action in ("suspend", "reinstate"):
+                    orgs.set_org_suspended(conn, body.get("org_key", ""),
+                                           action == "suspend", body.get("reason", ""))
+                    self.send_json({"organizations": orgs.list_orgs(conn)})
+                elif action == "remove":
+                    result = orgs.remove_org(conn, body.get("org_key", ""))
+                    self.send_json({**result, "organizations": orgs.list_orgs(conn)})
                 else:
                     self.send_json({"error": "unknown org action"}, 404)
             except ValueError as e:
@@ -7321,6 +7333,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             db_pool.putconn(conn)
                         log.info("Clerk webhook: erased %s (%s)", clerk_id,
                                  ", ".join(f"{k}={v}" for k, v in affected.items() if v))
+                if evt_type.startswith("organization") and db_pool:
+                    _oc = db_pool.getconn()
+                    try:
+                        organizations.sync_clerk_event(_oc, evt_type, data)
+                    finally:
+                        db_pool.putconn(_oc)
                 # Other events aren't acted on — add a branch when one needs behaviour.
                 self.send_json({"success": True})
             except Exception as e:
@@ -8115,6 +8133,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div class="orgform">' +
         '<input id="orgName" placeholder="Firm name">' +
         '<input id="orgEmail" placeholder="Billing email">' +
+        '<input id="orgDeal" placeholder="Deal ref (receipt / agreement no.)">' +
         '<select id="orgTier"></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
@@ -8214,7 +8233,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       box.innerHTML = orgs.map(function(o){
         return '<details class="orgrow"><summary><b>' + esc(o.name) + '</b> ' +
           '<span class="hint">' + esc(o.tier) + ' · seats ' + fmtSeats(o) + ' · ' +
-          esc(o.billing_email || "no billing email") + '</span></summary>' +
+          esc(o.billing_email || "no billing email") +
+          (o.deal_ref ? ' · deal ' + esc(o.deal_ref) : '') +
+          (o.is_active === false ? ' · REMOVED' : (o.suspended ? ' · SUSPENDED' : '')) +
+          '</span></summary>' +
           '<div class="orgbody" data-org="' + esc(o.org_key) + '">' +
             '<div class="orgform">' +
               '<input class="seatEmail" placeholder="analyst@firm.com">' +
@@ -8228,6 +8250,9 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 }).join("") +
               '</select>' +
               '<button class="abtn tierSet">Change tier</button>' +
+              '<button class="abtn orgSuspend" data-suspend="' + (o.suspended ? '0' : '1') + '">' +
+                (o.suspended ? 'Reinstate org' : 'Suspend org') + '</button>' +
+              '<button class="abtn orgRemove">Remove org</button>' +
             '</div>' +
             '<div class="seats">Loading seats…</div>' +
           '</div></details>';
@@ -8249,10 +8274,12 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
             ? table(["Email","Role","Status","Accepted",""], seats, function(r){
                 return ['<td>'+esc(r.email)+'</td>',
                         '<td>'+esc(r.role)+'</td>',
-                        '<td>'+(r.is_active ? "active" : "removed")+'</td>',
+                        '<td>'+(!r.is_active ? "removed" : (r.suspended ? "suspended" : "active"))+'</td>',
                         '<td>'+esc(r.accepted_at ? String(r.accepted_at).slice(0,10) : "invited")+'</td>',
                         '<td>' + (r.is_active
-                          ? '<button class="abtn seatDel" data-email="'+esc(r.email)+'">Remove</button>'
+                          ? '<button class="abtn seatSuspend" data-email="'+esc(r.email)+'" data-suspend="'+(r.suspended ? '0' : '1')+'">' +
+                              (r.suspended ? 'Reinstate' : 'Suspend') + '</button> ' +
+                            '<button class="abtn seatDel" data-email="'+esc(r.email)+'">Remove</button>'
                           : '') + '</td>'];
               })
             : '<div class="empty">No seats yet.</div>';
@@ -8284,7 +8311,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         postOrg("/api/admin/orgs", {
           name: document.getElementById("orgName").value.trim(),
           billing_email: document.getElementById("orgEmail").value.trim(),
-          tier: document.getElementById("orgTier").value
+          tier: document.getElementById("orgTier").value,
+          deal_ref: (document.getElementById("orgDeal") || {value: ""}).value.trim()
         }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("seatAdd")) {
@@ -8300,6 +8328,25 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         postOrg("/api/admin/orgs/seats", {
           org_key: body2.dataset.org, email: t.dataset.email, remove: true
         }, function(){ loadSeats(body2); loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("seatSuspend")) {
+        var body4 = t.closest(".orgbody");
+        postOrg("/api/admin/orgs/seats", {
+          org_key: body4.dataset.org, email: t.dataset.email, suspend: t.dataset.suspend === "1"
+        }, function(){ loadSeats(body4); loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("orgSuspend")) {
+        var body5 = t.closest(".orgbody");
+        var suspending = t.dataset.suspend === "1";
+        if (suspending && !confirm("Suspend this organisation? Every seat stops working until it is reinstated.")) return;
+        postOrg("/api/admin/orgs/" + (suspending ? "suspend" : "reinstate"), {
+          org_key: body5.dataset.org, reason: suspending ? "suspended by operator" : ""
+        }, function(){ loadOrgs(); });
+      }
+      if (t.classList && t.classList.contains("orgRemove")) {
+        var body6 = t.closest(".orgbody");
+        if (!confirm("Remove this organisation? Every seat is deactivated and its members are taken out of Clerk. The Clerk organisation is kept.")) return;
+        postOrg("/api/admin/orgs/remove", {org_key: body6.dataset.org}, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("tierSet")) {
         var body3 = t.closest(".orgbody");

@@ -33,7 +33,7 @@ class _Cur:
         st = self.store
         if q.startswith("SELECT o.id, o.seats_limit"):
             used = len([m for m in st["members"] if m["is_active"]])
-            self._res = [(1, st["org"]["seats_limit"], used)]
+            self._res = [(1, st["org"]["seats_limit"], used, None)]  # + clerk_org_id (unsynced here)
         elif q.startswith("SELECT o.id, COUNT(m.id) FILTER"):
             used = len([m for m in st["members"] if m["is_active"]])
             self._res = [(1, used)]
@@ -52,6 +52,11 @@ class _Cur:
             self._res = [(1, email, role, True, "tok", None)]
         elif q.startswith("SELECT id FROM organizations"):
             self._res = [(1,)]
+        elif q.startswith("SELECT id, clerk_org_id FROM organizations"):
+            self._res = [(1, None)]
+        elif q.startswith("SELECT role, clerk_id, clerk_membership_id"):
+            hit = [m for m in st["members"] if m["email"] == params[1] and m["is_active"]]
+            self._res = [(hit[0]["role"], None, None, None)] if hit else []
         elif q.startswith("SELECT role FROM organization_members"):
             hit = [m for m in st["members"] if m["email"] == params[1] and m["is_active"]]
             self._res = [(hit[0]["role"],)] if hit else []
@@ -184,7 +189,7 @@ class TestApiSurface(unittest.TestCase):
     def test_operator_errors_come_back_as_400_not_500(self):
         """A seat limit is something the operator can act on; a 500 makes them read logs."""
         i = DASH.index('path.startswith("/api/admin/orgs")')
-        self.assertIn("except ValueError", DASH[i:i + 2600])
+        self.assertIn("except ValueError", DASH[i:i + 3600])
 
     def test_send_json_serialises_db_types_globally(self):
         """Decimal and datetime broke three separate endpoints, each fixed locally. The

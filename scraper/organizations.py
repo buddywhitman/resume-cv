@@ -26,6 +26,8 @@ import logging
 import secrets
 from typing import Optional
 
+import clerk_orgs
+
 log = logging.getLogger("job_scraper.orgs")
 
 # What a seat can do. Deliberately small: every extra role is a new question at every
@@ -73,6 +75,17 @@ CREATE TABLE IF NOT EXISTS organization_members (
 CREATE INDEX IF NOT EXISTS idx_org_members_clerk ON organization_members (clerk_id)
     WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_org_members_email ON organization_members (lower(email));
+
+-- Clerk Organizations mirror (see clerk_orgs.py). clerk_org_id is the organisation in Clerk;
+-- deal_ref is the receipt or agreement the org was sold on, recorded by hand.
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS clerk_org_id TEXT UNIQUE;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended_reason TEXT;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deal_ref TEXT;
+-- Seat-level: clerk_membership_id once accepted, clerk_invitation_id while pending.
+ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_membership_id TEXT;
+ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS clerk_invitation_id TEXT;
+ALTER TABLE organization_members ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
 """
 
 
@@ -89,16 +102,24 @@ def _rows(cur) -> list[dict]:
 
 
 def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
-               created_by: str = "", seats: Optional[int] = None) -> dict:
+               created_by: str = "", seats: Optional[int] = None, deal_ref: str = "") -> dict:
     tier = tier if tier in TIERS else "trial"
     seats = seats if seats is not None else TIERS[tier]["seats"]
     org_key = "org_" + secrets.token_urlsafe(9)
+    name = name.strip()[:120]
+    clerk_org_id = None
+    if clerk_orgs.configured():
+        slug = (org_key.replace("_", "-") + "-" + "".join(c for c in name.lower() if c.isalnum())[:30])
+        clerk_org_id = clerk_orgs.create_organization(name, slug)
     with conn.cursor() as cur:
         cur.execute("""
-            INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by)
-            VALUES (%s,%s,%s,%s,%s,%s)
-            RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at;
-        """, (org_key, name.strip()[:120], tier, seats, billing_email.strip()[:200], created_by))
+            INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
+                                       clerk_org_id, deal_ref)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+            RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
+                      clerk_org_id, suspended, deal_ref;
+        """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
+              clerk_org_id, (deal_ref or "").strip()[:200] or None))
         org = _row(cur)
     conn.commit()
     log.info("org created: %s (%s, tier=%s, seats=%s)", name, org_key, tier, seats)
@@ -109,7 +130,8 @@ def list_orgs(conn) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.id, o.org_key, o.name, o.tier, o.seats_limit, o.billing_email,
-                   o.is_active, o.created_at,
+                   o.is_active, o.created_at, o.clerk_org_id, o.suspended, o.suspended_reason,
+                   o.deal_ref,
                    COUNT(m.id) FILTER (WHERE m.is_active) AS seats_used
             FROM organizations o
             LEFT JOIN organization_members m ON m.org_id = o.id
@@ -159,14 +181,14 @@ def add_seat(conn, org_key: str, email: str, role: str = "analyst",
     with conn.cursor() as cur:
         cur.execute("""
             SELECT o.id, o.seats_limit,
-                   COUNT(m.id) FILTER (WHERE m.is_active) AS used
+                   COUNT(m.id) FILTER (WHERE m.is_active) AS used, o.clerk_org_id
             FROM organizations o LEFT JOIN organization_members m ON m.org_id = o.id
-            WHERE o.org_key = %s AND o.is_active GROUP BY o.id;
+            WHERE o.org_key = %s AND o.is_active AND NOT o.suspended GROUP BY o.id;
         """, (org_key,))
         row = cur.fetchone()
         if not row:
-            raise ValueError("organisation not found")
-        org_id, limit, used = row
+            raise ValueError("organisation not found, suspended or inactive")
+        org_id, limit, used, clerk_org_id = row
 
         # Re-activating someone who was removed does not consume a new seat check if
         # there is room; it is the same person coming back.
@@ -190,26 +212,59 @@ def add_seat(conn, org_key: str, email: str, role: str = "analyst",
         member = _row(cur)
     conn.commit()
     log.info("seat granted: %s -> %s as %s", email, org_key, role)
+    if clerk_org_id:
+        member.update(_mirror_seat_to_clerk(conn, member["id"], clerk_org_id, email, role))
     return member
+
+
+def _mirror_seat_to_clerk(conn, member_id: int, clerk_org_id: str, email: str, role: str) -> dict:
+    """Add the person to the Clerk organisation: a direct membership if they have signed in
+    before, otherwise an invitation that Clerk emails. A Clerk failure is reported to the
+    operator, and the seat stays saved, so re-adding the seat retries the sync."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT clerk_id FROM organization_members WHERE id = %s;", (member_id,))
+        bound = (cur.fetchone() or [None])[0]
+    try:
+        if bound:
+            mid = clerk_orgs.add_member(clerk_org_id, bound, role)
+            col, val, status = "clerk_membership_id", mid, "member_added"
+        else:
+            inv = clerk_orgs.invite(clerk_org_id, email, role)
+            col, val, status = "clerk_invitation_id", inv, "invitation_sent"
+    except clerk_orgs.ClerkError as e:
+        log.error("clerk seat sync failed for %s: %s", email, e)
+        return {"clerk_sync": "failed", "clerk_error": str(e)[:200]}
+    if not configured_clerk():
+        return {"clerk_sync": "skipped"}
+    with conn.cursor() as cur:
+        cur.execute(f"UPDATE organization_members SET {col} = %s WHERE id = %s;", (val, member_id))
+    conn.commit()
+    return {"clerk_sync": status}
+
+
+def configured_clerk() -> bool:
+    return clerk_orgs.configured()
 
 
 def remove_seat(conn, org_key: str, email: str) -> bool:
     """Deactivate a seat. Refuses to remove the last active admin."""
     email = (email or "").strip().lower()
+    clerk_ref = None
     with conn.cursor() as cur:
-        cur.execute("SELECT id FROM organizations WHERE org_key=%s;", (org_key,))
+        cur.execute("SELECT id, clerk_org_id FROM organizations WHERE org_key=%s;", (org_key,))
         row = cur.fetchone()
         if not row:
             return False
-        org_id = row[0]
+        org_id, clerk_org_id = row
 
         cur.execute("""
-            SELECT role FROM organization_members
-            WHERE org_id=%s AND email=%s AND is_active;
+            SELECT role, clerk_id, clerk_membership_id, clerk_invitation_id
+            FROM organization_members WHERE org_id=%s AND email=%s AND is_active;
         """, (org_id, email))
         target = cur.fetchone()
         if not target:
             return False
+        clerk_ref = (clerk_org_id, target[1], target[2], target[3])
 
         if target[0] == "org_admin":
             cur.execute("""
@@ -220,17 +275,35 @@ def remove_seat(conn, org_key: str, email: str) -> bool:
                 raise ValueError("cannot remove the last admin — promote someone else first")
 
         cur.execute("""
-            UPDATE organization_members SET is_active = FALSE
+            UPDATE organization_members SET is_active = FALSE, clerk_membership_id = NULL,
+                   clerk_invitation_id = NULL
             WHERE org_id=%s AND email=%s;
         """, (org_id, email))
     conn.commit()
+    _unmirror_seat(clerk_ref)
     return True
+
+
+def _unmirror_seat(clerk_ref) -> None:
+    """Take a removed seat out of Clerk: remove the membership, or revoke a pending invitation."""
+    if not clerk_ref or not clerk_ref[0]:
+        return
+    clerk_org_id, clerk_user_id, membership_id, invitation_id = clerk_ref
+    try:
+        if clerk_user_id:
+            clerk_orgs.remove_member(clerk_org_id, clerk_user_id)
+        elif invitation_id:
+            clerk_orgs.revoke_invitation(clerk_org_id, invitation_id)
+    except clerk_orgs.ClerkError as e:
+        # The seat is already off in our database, so access is gone; Clerk is the one to fix.
+        log.error("clerk unmirror failed (org %s): %s", clerk_org_id, e)
 
 
 def list_seats(conn, org_key: str) -> list[dict]:
     with conn.cursor() as cur:
         cur.execute("""
-            SELECT m.email, m.role, m.is_active, m.clerk_id, m.accepted_at, m.created_at
+            SELECT m.email, m.role, m.is_active, m.clerk_id, m.accepted_at, m.created_at,
+                   m.suspended, m.clerk_membership_id, m.clerk_invitation_id
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
             WHERE o.org_key = %s ORDER BY m.is_active DESC, m.created_at;
@@ -260,7 +333,7 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
                    m.clerk_id AS bound_to
             FROM organization_members m
             JOIN organizations o ON o.id = m.org_id
-            WHERE m.is_active AND o.is_active
+            WHERE m.is_active AND NOT m.suspended AND o.is_active AND NOT o.suspended
               AND (m.clerk_id = %s
                    OR (%s <> '' AND m.clerk_id IS NULL AND lower(m.email) = lower(%s)))
             ORDER BY (m.clerk_id = %s) DESC NULLS LAST
@@ -276,3 +349,185 @@ def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[di
     if m:
         m["entitlements"] = TIERS.get(m["tier"], TIERS["trial"])
     return m
+
+
+
+# --- Lifecycle: suspend and reinstate, without losing data -------------------------------
+
+def _seat_id(cur, org_key: str, email: str):
+    cur.execute("""SELECT m.id, m.role, m.suspended, o.id FROM organization_members m
+                   JOIN organizations o ON o.id = m.org_id
+                   WHERE o.org_key = %s AND m.email = %s AND m.is_active;""",
+                (org_key, (email or "").strip().lower()))
+    return cur.fetchone()
+
+
+def set_seat_suspended(conn, org_key: str, email: str, suspended: bool) -> dict:
+    """Suspend or reinstate one seat. Access stops at once (membership_for checks it); the
+    Clerk membership is left alone so reinstating is one click, not a new invitation."""
+    with conn.cursor() as cur:
+        row = _seat_id(cur, org_key, email)
+        if not row:
+            raise ValueError("no active seat for that email")
+        member_id, role, _was, org_id = row
+        if suspended and role == "org_admin":
+            cur.execute("""SELECT COUNT(*) FROM organization_members
+                           WHERE org_id=%s AND is_active AND NOT suspended AND role='org_admin';""",
+                        (org_id,))
+            if (cur.fetchone()[0] or 0) <= 1:
+                raise ValueError("cannot suspend the last active admin")
+        cur.execute("UPDATE organization_members SET suspended = %s WHERE id = %s;",
+                    (suspended, member_id))
+    conn.commit()
+    log.info("seat %s %s on %s", email, "suspended" if suspended else "reinstated", org_key)
+    return {"email": email, "suspended": suspended}
+
+
+def set_org_suspended(conn, org_key: str, suspended: bool, reason: str = "") -> bool:
+    """Suspend or reinstate a whole organisation. Its seats stop working; nothing is deleted."""
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE organizations SET suspended = %s, suspended_reason = %s
+                       WHERE org_key = %s;""",
+                    (suspended, (reason or "").strip()[:200] or None if suspended else None, org_key))
+        ok = cur.rowcount == 1
+    conn.commit()
+    return ok
+
+
+def remove_org(conn, org_key: str) -> dict:
+    """Deactivate an organisation and every seat in it, and take its members out of Clerk.
+    The Clerk organisation itself is kept, so the record survives and can be restored."""
+    with conn.cursor() as cur:
+        cur.execute("""SELECT o.id, o.clerk_org_id FROM organizations o WHERE o.org_key = %s;""",
+                    (org_key,))
+        row = cur.fetchone()
+        if not row:
+            return {"removed": False}
+        org_id, clerk_org_id = row
+        cur.execute("""SELECT email, clerk_id, clerk_membership_id, clerk_invitation_id
+                       FROM organization_members WHERE org_id = %s AND is_active;""", (org_id,))
+        seats = cur.fetchall()
+        cur.execute("UPDATE organization_members SET is_active = FALSE WHERE org_id = %s;", (org_id,))
+        cur.execute("UPDATE organizations SET is_active = FALSE WHERE id = %s;", (org_id,))
+    conn.commit()
+    for _email, clerk_user, membership, invitation in seats:
+        _unmirror_seat((clerk_org_id, clerk_user, membership, invitation))
+    return {"removed": True, "seats_removed": len(seats)}
+
+
+# --- Clerk events: keep our rows in step with Clerk's own organisation model ------------
+
+def sync_clerk_event(conn, evt_type: str, data: dict) -> dict:
+    """Apply one Clerk organisation event to our tables. Unknown types are ignored. The
+    webhook handler records every event first, so a redelivery is not applied twice."""
+    if evt_type in ("organization.updated", "organization.created"):
+        return _org_upsert(conn, data)
+    if evt_type == "organization.deleted":
+        with conn.cursor() as cur:
+            cur.execute("UPDATE organizations SET is_active = FALSE WHERE clerk_org_id = %s;",
+                        (data.get("id"),))
+        conn.commit()
+        return {"organization": "deactivated"}
+    if evt_type in ("organizationMembership.created", "organizationMembership.updated"):
+        return _membership_upserted(conn, data)
+    if evt_type == "organizationMembership.deleted":
+        return _membership_gone(conn, data)
+    if evt_type == "organizationInvitation.accepted":
+        return _invitation_accepted(conn, data)
+    if evt_type == "organizationInvitation.revoked":
+        return _invitation_revoked(conn, data)
+    return {"ignored": evt_type}
+
+
+def _org_for(cur, clerk_org_id: str):
+    cur.execute("SELECT id, seats_limit FROM organizations WHERE clerk_org_id = %s;", (clerk_org_id,))
+    return cur.fetchone()
+
+
+def _org_upsert(conn, data: dict) -> dict:
+    clerk_id = data.get("id")
+    if not clerk_id:
+        return {"organization": "no id"}
+    with conn.cursor() as cur:
+        cur.execute("UPDATE organizations SET name = COALESCE(NULLIF(%s,''), name) "
+                    "WHERE clerk_org_id = %s;", ((data.get("name") or "")[:120], clerk_id))
+        hit = cur.rowcount
+    conn.commit()
+    return {"organization": "updated" if hit else "unknown to us"}
+
+
+def _membership_upserted(conn, data: dict) -> dict:
+    org_ref = (data.get("organization") or {}).get("id")
+    user = data.get("public_user_data") or {}
+    email = (user.get("identifier") or "").strip().lower()
+    clerk_user = user.get("user_id") or ""
+    membership_id = data.get("id") or ""
+    role = "org_admin" if data.get("role") == "org:admin" else "analyst"
+    with conn.cursor() as cur:
+        org = _org_for(cur, org_ref)
+        if not org:
+            conn.rollback()
+            return {"membership": "organisation not ours"}
+        org_id, limit = org
+        cur.execute("""SELECT id FROM organization_members
+                       WHERE org_id = %s AND (clerk_id = %s OR lower(email) = %s)
+                       ORDER BY (clerk_id = %s) DESC NULLS LAST LIMIT 1;""",
+                    (org_id, clerk_user, email, clerk_user))
+        seat = cur.fetchone()
+        if seat:
+            cur.execute("""UPDATE organization_members SET clerk_id = %s, clerk_membership_id = %s,
+                           clerk_invitation_id = NULL, accepted_at = COALESCE(accepted_at, NOW()),
+                           role = %s WHERE id = %s;""", (clerk_user, membership_id, role, seat[0]))
+            outcome = "linked"
+        else:
+            # Joined in Clerk without a seat from us. Honour the limit: a membership we did not
+            # grant is taken back out of Clerk rather than silently given a seat.
+            cur.execute("SELECT COUNT(*) FROM organization_members WHERE org_id=%s AND is_active;",
+                        (org_id,))
+            used = cur.fetchone()[0]
+            if limit is not None and used >= limit:
+                conn.commit()
+                try:
+                    clerk_orgs.remove_member(org_ref, clerk_user)
+                except clerk_orgs.ClerkError as e:
+                    log.error("could not remove over-limit member: %s", e)
+                return {"membership": "removed: no seat available"}
+            cur.execute("""INSERT INTO organization_members (org_id, email, clerk_id, clerk_membership_id,
+                           role, accepted_at, invited_by)
+                           VALUES (%s,%s,%s,%s,%s,NOW(),'clerk');""",
+                        (org_id, email or clerk_user, clerk_user, membership_id, role))
+            outcome = "created"
+    conn.commit()
+    return {"membership": outcome}
+
+
+def _membership_gone(conn, data: dict) -> dict:
+    membership_id = data.get("id") or ""
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE organization_members SET is_active = FALSE, clerk_membership_id = NULL
+                       WHERE clerk_membership_id = %s;""", (membership_id,))
+        hit = cur.rowcount
+    conn.commit()
+    return {"membership": "deactivated" if hit else "unknown to us"}
+
+
+def _invitation_accepted(conn, data: dict) -> dict:
+    email = (data.get("email_address") or "").strip().lower()
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE organization_members SET accepted_at = COALESCE(accepted_at, NOW()),
+                       clerk_invitation_id = NULL WHERE clerk_invitation_id = %s
+                       OR (lower(email) = %s AND accepted_at IS NULL AND is_active);""",
+                    (data.get("id") or "", email))
+        hit = cur.rowcount
+    conn.commit()
+    return {"invitation": "accepted" if hit else "unknown to us"}
+
+
+def _invitation_revoked(conn, data: dict) -> dict:
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE organization_members SET is_active = FALSE, clerk_invitation_id = NULL
+                       WHERE clerk_invitation_id = %s AND accepted_at IS NULL;""",
+                    (data.get("id") or "",))
+        hit = cur.rowcount
+    conn.commit()
+    return {"invitation": "revoked" if hit else "unknown to us"}
