@@ -7142,6 +7142,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Verification failed"}, 400)
                 return
             ident = dodo_payments.event_identity(evt)
+            # Every verified Dodo event is recorded, including the ones we don't act on yet
+            # (payment.succeeded / payment.failed / subscription.past_due). That gives a
+            # per-event audit trail, and a retry is recognised by its webhook-id.
+            _wid = self.headers.get("webhook-id", "") or ""
+            if _wid and db_pool:
+                _rc = db_pool.getconn()
+                try:
+                    webhook_handlers.record_event(_rc, "dodo", _wid, ident["type"])
+                finally:
+                    db_pool.putconn(_rc)
             if ident["type"] not in dodo_payments.RELEVANT_EVENTS:
                 # Acknowledge anything we don't act on, or Dodo retries it for ever.
                 self.send_json({"received": True, "applied": False})
