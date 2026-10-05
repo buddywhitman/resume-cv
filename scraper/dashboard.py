@@ -5671,7 +5671,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         #
         # Clerk's was already exempt from the risk gate; Dodo's was not, and was subject
         # to the rate limiter too.
-        is_signed_webhook = path in ("/api/webhooks/clerk", "/api/webhooks/dodo",
+        is_signed_webhook = path in ("/api/webhooks/clerk", "/webhook/clerk", "/api/webhooks/dodo",
                                      "/webhook/dodo")
 
         if not is_signed_webhook and is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
@@ -7118,7 +7118,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"received": True, "applied": True})
             return
 
-        elif path == "/api/webhooks/clerk":
+        elif path in ("/api/webhooks/clerk", "/webhook/clerk"):
             evt = verify_clerk_webhook(getattr(self, "_raw_body", b""), self.headers)
             if evt is None:
                 self.send_json({"error": "Verification failed"}, 400)
