@@ -16,9 +16,13 @@ Cron (daily, 03:30 IST, server time):
 import argparse
 import json
 import logging
+import os
 import sys
 
 log = logging.getLogger("job_scraper.reconcile")
+
+# Accounts the sweep must never change, e.g. test accounts kept on a paid tier for QA.
+EXCLUDED_CLERK_IDS = {c.strip() for c in os.getenv("RECONCILE_EXCLUDE_CLERK_IDS", "").split(",") if c.strip()}
 
 
 def paid_users(conn) -> list[tuple[str, str, str]]:
@@ -52,6 +56,8 @@ def main(argv=None) -> int:
 
     report = {"checked": 0, "unchanged": 0, "would_change": [], "changed": [], "errors": []}
     for clerk_id, customer_id, current in users:
+        if clerk_id in EXCLUDED_CLERK_IDS:
+            continue
         report["checked"] += 1
         try:
             subs = dodo_payments.list_subscriptions(customer_id)
