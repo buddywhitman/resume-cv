@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-N7Z3FWL4');</script>
+<!-- End Google Tag Manager -->
 <!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
      @media (prefers-color-scheme: dark) fallback decides — before any paint, so there is
      no flash of the wrong theme. Two bugs this replaces: the markup used to hardcode
@@ -1240,6 +1247,7 @@ body.detail-open{overflow:hidden}
 /* ── Paywall Modal & Toast ───────────────────────────── */
 .sheet{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
 .sheet.on{display:flex}
+.panel.wide{max-width:min(1060px,100%)}
 .panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--sh-lg);padding:26px;max-height:90vh;overflow-y:auto}
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
 .dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:13px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;resize:vertical;margin-top:6px}
@@ -1430,6 +1438,10 @@ body.detail-open{overflow:hidden}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N7Z3FWL4"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <a class="skip-link" href="#list">Skip to job list</a>
 
 <!-- VIEW 1: LANDING PAGE -->
@@ -2262,7 +2274,7 @@ body.detail-open{overflow:hidden}
 
 <!-- PAYWALL SHEET & TOAST -->
 <div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
-  <div class="panel">
+  <div class="panel wide">
     <div class="sec-h" id="shPayH" tabindex="-1" style="font-size:26px">Get the fresh ones first.</div>
     <!-- Plain language, and only what is delivered today: Telegram alerts have no
          scheduled sender yet, so they are not sold here (see the Telegram panel). -->

@@ -7641,6 +7641,10 @@ _LEGAL_THEME_JS = """
 """
 
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
+# Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
+_GTM_HEAD = "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-N7Z3FWL4');</script>\n<!-- End Google Tag Manager -->"
+_GTM_BODY = '<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N7Z3FWL4"\nheight="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->'
+
 _LEGAL_THEME_HEAD = (
     '<script>(function(){try{var t=localStorage.getItem("guaq.theme");'
     'if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>'
@@ -7685,6 +7689,7 @@ def render_legal_page(slug):
 <meta name="description" content="{_esc(title_text)} for jobs.guaqai.me, operated by Guaq AI.">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
 <meta name="theme-color" content="#FFF9EC">
+{_GTM_HEAD}
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7693,6 +7698,7 @@ def render_legal_page(slug):
 <style>{_LEGAL_CSS}</style>
 </head>
 <body>
+{_GTM_BODY}
 <a class="legal-skip" href="#legal-main">Skip to content</a>
 {_SITE_HEADER}
 <article class="legal-doc" id="legal-main">
