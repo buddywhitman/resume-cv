@@ -4544,9 +4544,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # Gated on the tier that sells it. The referral finder is the Ultimate
                 # benefit and this endpoint checked nothing at all — anyone who found the
                 # URL got the paid feature, whatever their plan said.
-                if not (ENABLE_DEV_BYPASS or tier_allows(
-                        self.plan_tier_for(query.get("clerk_id", ["dev_admin"])[0]),
-                        "referrals")):
+                # The caller is the verified session subject, never a query parameter: a
+                # claimed clerk_id here let anyone read the contacts by naming an Ultimate user.
+                caller = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+                if not (ENABLE_DEV_BYPASS or tier_allows(self.plan_tier_for(caller), "referrals")):
                     self.send_json({"error": "Referral contacts are an Ultimate feature.",
                                     "upgrade_required": "ultimate"}, 402)
                     return
