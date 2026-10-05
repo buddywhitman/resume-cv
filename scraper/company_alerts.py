@@ -65,6 +65,45 @@ CREATE TABLE IF NOT EXISTS company_alert_sync_state (
     clerk_id            TEXT PRIMARY KEY,
     last_synced_job_id  INTEGER NOT NULL DEFAULT 0
 );
+
+-- Email digest bookkeeping (email_alerts.py). emailed_at marks a notification as sent, so
+-- a digest never repeats an alert. ADD COLUMN IF NOT EXISTS keeps existing deployments
+-- working: CREATE TABLE is a no-op on a table that already exists.
+ALTER TABLE company_alert_notifications ADD COLUMN IF NOT EXISTS emailed_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS email_alert_state (
+    clerk_id      TEXT PRIMARY KEY,
+    enabled       BOOLEAN NOT NULL DEFAULT FALSE,
+    last_sent_at  TIMESTAMPTZ
+);
+
+-- Every verified inbound webhook, keyed by the provider's own event id. The primary key
+-- makes a redelivered event (providers retry) a no-op instead of a double write.
+CREATE TABLE IF NOT EXISTS webhook_events (
+    provider     TEXT NOT NULL,
+    event_id     TEXT NOT NULL,
+    event_type   TEXT NOT NULL,
+    received_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (provider, event_id)
+);
+
+-- Delivery status of each outbound email, keyed by Resend's email id, updated from the
+-- Resend webhook (email.sent, email.delivered, email.bounced, ...).
+CREATE TABLE IF NOT EXISTS email_deliveries (
+    email_id    TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL DEFAULT 'alert',
+    status      TEXT NOT NULL,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Addresses Resend will no longer send to. Stored as a SHA-256 of the lowercased address,
+-- never the address itself, so this table cannot be read back as a mailing list.
+CREATE TABLE IF NOT EXISTS email_suppressions (
+    address_hash  TEXT PRIMARY KEY,
+    reason        TEXT NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    removed_at    TIMESTAMPTZ
+);
 """
 
 
