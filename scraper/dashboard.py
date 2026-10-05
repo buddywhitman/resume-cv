@@ -3914,6 +3914,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(SITEMAP_XML, "application/xml; charset=utf-8", max_age=86400)
             return
 
+        elif path == "/llms.txt":
+            self.send_text(LLMS_TXT, "text/plain; charset=utf-8", max_age=3600)
+            return
+
+        elif path == "/llms-full.txt":
+            self.send_text(docs_markdown(), "text/markdown; charset=utf-8", max_age=3600)
+            return
+
         elif path in ("/favicon.svg", "/favicon.ico"):
             # Same mark as the inline tab icon. Served as SVG at both names: every
             # browser that requests /favicon.ico on its own accepts an SVG body there.
@@ -7697,8 +7705,47 @@ Disallow: /saved
 Disallow: /referrals
 Disallow: /feedback
 Disallow: /profile
+Disallow: /webhook/
+Disallow: /api/webhooks/
 
 Sitemap: {PUBLIC_BASE_URL}/sitemap.xml
+"""
+
+# llms.txt: a short, accurate index for LLM tools. Describes what the site is and where its
+# public docs and legal pages are; the full API reference is /llms-full.txt (= /docs.md).
+# Kept to facts the product actually ships: plan limits are from PLAN_FEATURES in
+# dodo_payments.py and the free-tier cap in the feed.
+LLMS_TXT = f"""# Employed by Guaq AI
+
+> Employed (jobs.guaqai.me) is a job search for people who can actually apply. It aggregates
+> open roles straight from employers' own career pages and applicant-tracking systems, filters
+> them to the roles a person is eligible for (work authorisation, location, seniority, field),
+> and links every role to the employer's own application page. It does not charge job seekers
+> to apply.
+
+## Public docs
+- [API and user guide]({PUBLIC_BASE_URL}/docs): endpoints, filters, fields, client libraries
+- [Full API reference as Markdown]({PUBLIC_BASE_URL}/llms-full.txt): same content, one file
+- [Public API (v1)]({PUBLIC_BASE_URL}/v1): requires an API key; read-only job search
+
+## Plans
+- Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications
+- Pro: every role the profile is eligible for, alerts for any company, weekly email digests
+- Ultimate: everything in Pro, daily email digests, referral contacts for individual roles
+
+## Legal
+- [Terms of Service]({PUBLIC_BASE_URL}/terms-of-service)
+- [Privacy Policy]({PUBLIC_BASE_URL}/privacy-policy)
+- [Refund Policy]({PUBLIC_BASE_URL}/refund-policy)
+- [End User Licence]({PUBLIC_BASE_URL}/eula)
+- [Acceptable Use]({PUBLIC_BASE_URL}/acceptable-use-policy)
+- [Cookie Policy]({PUBLIC_BASE_URL}/cookie-policy)
+- [Disclaimer]({PUBLIC_BASE_URL}/disclaimer)
+- [Accessibility Statement]({PUBLIC_BASE_URL}/accessibility-statement)
+
+## Optional
+- [Sitemap]({PUBLIC_BASE_URL}/sitemap.xml)
+- [Robots]({PUBLIC_BASE_URL}/robots.txt)
 """
 
 SITEMAP_XML = ('<?xml version="1.0" encoding="UTF-8"?>\n'
