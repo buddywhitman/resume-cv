@@ -7152,6 +7152,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     webhook_handlers.record_event(_rc, "dodo", _wid, ident["type"])
                 finally:
                     db_pool.putconn(_rc)
+            if ident["type"] == "subscription.past_due" and db_pool and ident["subscription_id"]:
+                # Grace window open: access stays on. Record the deadline; on_hold revokes.
+                _pd = (evt.get("data") or {}).get("past_due_ends_at", "")
+                _rc = db_pool.getconn()
+                try:
+                    webhook_handlers.record_past_due(_rc, ident["subscription_id"],
+                                                     ident["customer_id"], _pd)
+                finally:
+                    db_pool.putconn(_rc)
+                self.send_json({"received": True, "applied": False, "grace": True})
+                return
             if ident["type"] not in dodo_payments.RELEVANT_EVENTS:
                 # Acknowledge anything we don't act on, or Dodo retries it for ever.
                 self.send_json({"received": True, "applied": False})

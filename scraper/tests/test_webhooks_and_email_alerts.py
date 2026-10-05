@@ -285,3 +285,19 @@ class PostHogWebhookTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DodoGraceTests(unittest.TestCase):
+    def test_deadline_is_stored_as_a_timestamp(self):
+        conn = FakeConn()
+        webhook_handlers.record_past_due(conn, "sub_1", "cus_1", "2026-10-08T12:00:00Z")
+        sql, params = [s for s in conn.statements if "dodo_subscription_status" in s[0]][0]
+        self.assertEqual(params[0], "sub_1")
+        self.assertEqual(params[2].isoformat(), "2026-10-08T12:00:00+00:00")
+        self.assertEqual(conn.commits, 1)
+
+    def test_bad_deadline_is_stored_as_null_not_raised(self):
+        conn = FakeConn()
+        webhook_handlers.record_past_due(conn, "sub_2", "cus_2", "not-a-date")
+        sql, params = [s for s in conn.statements if "dodo_subscription_status" in s[0]][0]
+        self.assertIsNone(params[2])
