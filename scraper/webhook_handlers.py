@@ -120,3 +120,23 @@ def handle_posthog(conn, raw_body: bytes) -> dict:
     event_id = str(evt.get("uuid") or hashlib.sha256(raw_body).hexdigest())
     new = record_event(conn, "posthog", event_id, event_name)
     return {"event": event_name, "duplicate": not new}
+
+
+def record_past_due(conn, subscription_id: str, customer_id: str, past_due_ends_at: str) -> None:
+    """A renewal failed inside Dodo's grace window. The customer keeps access; store the deadline
+    so the app can say when the window closes. Dodo revokes access by moving to on_hold."""
+    from datetime import datetime
+    deadline = None
+    if past_due_ends_at:
+        try:
+            deadline = datetime.fromisoformat(str(past_due_ends_at).replace("Z", "+00:00"))
+        except ValueError:
+            log.warning("unparseable past_due_ends_at %r for %s", past_due_ends_at, subscription_id)
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO dodo_subscription_status (subscription_id, customer_id, status, past_due_ends_at) "
+            "VALUES (%s, %s, 'past_due', %s) ON CONFLICT (subscription_id) DO UPDATE SET "
+            "status = 'past_due', customer_id = EXCLUDED.customer_id, "
+            "past_due_ends_at = EXCLUDED.past_due_ends_at, updated_at = NOW();",
+            (subscription_id, customer_id, deadline))
+    conn.commit()

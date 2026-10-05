@@ -96,6 +96,16 @@ CREATE TABLE IF NOT EXISTS email_deliveries (
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Dodo subscription state the app needs between webhooks. past_due_ends_at is the deadline
+-- of a grace window: Dodo sends it on subscription.past_due and does not return it from the API.
+CREATE TABLE IF NOT EXISTS dodo_subscription_status (
+    subscription_id   TEXT PRIMARY KEY,
+    customer_id       TEXT,
+    status            TEXT NOT NULL,
+    past_due_ends_at  TIMESTAMPTZ,
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Addresses Resend will no longer send to. Stored as a SHA-256 of the lowercased address,
 -- never the address itself, so this table cannot be read back as a mailing list.
 CREATE TABLE IF NOT EXISTS email_suppressions (
