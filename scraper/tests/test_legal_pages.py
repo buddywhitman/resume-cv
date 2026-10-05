@@ -52,9 +52,11 @@ class Rendering(unittest.TestCase):
             with self.subTest(slug=slug):
                 html = self.dashboard.render_legal_page(slug)
                 self.assertIn('lang="en"', html)
-                self.assertIn('class="skip"', html)          # keyboard: skip link first
-                self.assertIn('id="themeBtn"', html)         # same theme control as the site
-                self.assertIn("<footer", html)
+                self.assertIn('class="legal-skip"', html)    # keyboard: skip link first
+                self.assertIn('class="site-header"', html)   # the landing page's own header
+                self.assertIn("<footer>", html)              # and footer
+                self.assertIn('href="/eula"', html)          # every legal slug is in the footer
+                self.assertIn('href="/#what"', html)         # landing anchors point home from here
                 self.assertIn("guaq.theme", html)            # dark mode shares the docs key
                 self.assertNotIn("noindex", html)            # legal pages are indexable
                 self.assertNotIn("<style>\n[data-custom", html)  # source CSS never copied
