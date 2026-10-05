@@ -29,6 +29,7 @@ $Files = @(
     "email_alerts.py",
     "webhook_handlers.py",
     "reconcile_subscriptions.py",
+    "clerk_orgs.py",
     "telemetry.py",
     "analytics.py",
     "scraper.py",
