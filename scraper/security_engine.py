@@ -77,6 +77,7 @@ def verify_clerk_session_token(token: Optional[str]) -> Optional[Dict[str, Any]]
         return None
 
 CLERK_WEBHOOK_SIGNING_SECRET = os.getenv("CLERK_WEBHOOK_SIGNING_SECRET", "")
+RESEND_WEBHOOK_SIGNING_SECRET = os.getenv("RESEND_WEBHOOK_SECRET", "")
 
 
 def verify_standard_webhook(raw_body: bytes, headers: Dict[str, str], secret: str,
@@ -147,6 +148,12 @@ def verify_clerk_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[D
     webhook, which is the same specification under a different header prefix."""
     return verify_standard_webhook(raw_body, headers, CLERK_WEBHOOK_SIGNING_SECRET,
                                    prefix="svix")
+
+
+def verify_resend_webhook(raw_body: bytes, headers) -> Optional[Dict[str, Any]]:
+    """Verifies a Resend webhook. Resend signs with Svix, the same scheme as Clerk, under its
+    own whsec_ secret. Returns the parsed event, or None if unset, unsigned, forged or stale."""
+    return verify_standard_webhook(raw_body, headers, RESEND_WEBHOOK_SIGNING_SECRET, prefix="svix")
 
 
 PRICING_MATRIX = {

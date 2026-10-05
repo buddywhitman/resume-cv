@@ -42,6 +42,9 @@ from legal_pages import LEGAL_PAGES
 from html import escape as _esc
 import api_keys
 import company_alerts
+import email_alerts
+import webhook_handlers
+from security_engine import verify_resend_webhook
 import public_api
 import resume_parser
 import taxonomy
@@ -4735,6 +4738,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/user/email-alerts":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"enabled": False, "entitled": False, "cadence_days": None,
+                                "last_sent_at": None, "pending": 0})
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                plan = self.plan_tier_for(clerk_id)
+                state = email_alerts.get_state(conn, clerk_id)
+                self.send_json({
+                    "enabled": state["enabled"],
+                    "entitled": tier_allows(plan, "company_alerts"),
+                    "cadence_days": email_alerts.CADENCE_DAYS.get(plan),
+                    "last_sent_at": state["last_sent_at"].isoformat() if state["last_sent_at"] else None,
+                    "pending": email_alerts.pending_count(conn, clerk_id),
+                })
+            except Exception as e:
+                log.warning("email-alerts state failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/user/notifications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" or not db_pool:
@@ -5672,7 +5701,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Clerk's was already exempt from the risk gate; Dodo's was not, and was subject
         # to the rate limiter too.
         is_signed_webhook = path in ("/api/webhooks/clerk", "/webhook/clerk", "/api/webhooks/dodo",
-                                     "/webhook/dodo")
+                                     "/webhook/dodo", "/api/webhooks/resend", "/webhook/resend",
+                                     "/api/webhooks/posthog", "/webhook/posthog")
 
         if not is_signed_webhook and is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
             self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
@@ -6817,6 +6847,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/user/email-alerts":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in to turn on email alerts."}, 401)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                plan = self.plan_tier_for(clerk_id)
+                if not tier_allows(plan, "company_alerts"):
+                    self.send_json({"error": "Email alerts are available on Pro and Ultimate.",
+                                    "upgrade_required": True}, 403)
+                    return
+                enabled = bool(body.get("enabled"))
+                email_alerts.set_enabled(conn, clerk_id, enabled)
+                self.send_json({"enabled": enabled,
+                                "cadence_days": email_alerts.CADENCE_DAYS.get(plan)})
+            except Exception as e:
+                log.warning("email-alerts update failed for %s: %s", clerk_id, e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/user/notifications":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if clerk_id == "dev_admin" or not db_pool:
@@ -7118,11 +7173,57 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"received": True, "applied": True})
             return
 
+        elif path in ("/api/webhooks/resend", "/webhook/resend"):
+            evt = verify_resend_webhook(getattr(self, "_raw_body", b""), self.headers)
+            if evt is None:
+                self.send_json({"error": "Verification failed"}, 400)
+                return
+            if not db_pool:
+                self.send_json({"error": "database unavailable"}, 503)
+                return
+            _rc = db_pool.getconn()
+            try:
+                result = webhook_handlers.handle_resend(_rc, self.headers.get("svix-id", "") or "", evt)
+                self.send_json({"success": True, **result})
+            except Exception as e:
+                _rc.rollback()
+                log.error(f"Error in /webhook/resend: {e}")
+                self.send_json({"error": "processing failed"}, 500)  # 500 makes Resend retry
+            finally:
+                db_pool.putconn(_rc)
+            return
+
+        elif path in ("/api/webhooks/posthog", "/webhook/posthog"):
+            if not webhook_handlers.verify_posthog(self.headers):
+                self.send_json({"error": "Verification failed"}, 401)
+                return
+            if not db_pool:
+                self.send_json({"error": "database unavailable"}, 503)
+                return
+            _rc = db_pool.getconn()
+            try:
+                result = webhook_handlers.handle_posthog(_rc, getattr(self, "_raw_body", b""))
+                self.send_json({"success": True, **result})
+            except Exception as e:
+                _rc.rollback()
+                log.error(f"Error in /webhook/posthog: {e}")
+                self.send_json({"error": "processing failed"}, 500)
+            finally:
+                db_pool.putconn(_rc)
+            return
+
         elif path in ("/api/webhooks/clerk", "/webhook/clerk"):
             evt = verify_clerk_webhook(getattr(self, "_raw_body", b""), self.headers)
             if evt is None:
                 self.send_json({"error": "Verification failed"}, 400)
                 return
+            svix_id = self.headers.get("svix-id", "") or ""
+            if svix_id and db_pool:
+                _rc = db_pool.getconn()
+                try:
+                    webhook_handlers.record_event(_rc, "clerk", svix_id, evt.get("type", ""))
+                finally:
+                    db_pool.putconn(_rc)
             try:
                 evt_type = evt.get("type", "")
                 data = evt.get("data", {})

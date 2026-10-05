@@ -43,6 +43,13 @@ services:
       # Required for POST /api/webhooks/clerk to accept anything — set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
       - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      # Resend (transactional + alert email, and its Svix-signed webhooks). Without these the
+      # alert emails silently don't send and the webhook answers 'Verification failed'.
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
+      - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
+      # PostHog sends no signature, so this shared secret is the only proof of origin.
+      - POSTHOG_WEBHOOK_SECRET=${POSTHOG_WEBHOOK_SECRET:-}
       # Clerk Backend API key — only needed by merge_accounts.py --require-clerk, which
       # confirms an address is verified before folding two identities together.
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}

@@ -58,7 +58,7 @@ class TestTheFooterIsThreeColumnsNotTwoRepeatedHeaderButtons(unittest.TestCase):
         self.assertGreaterEqual(len(re.findall(r"<a href=", _COLS)), 6)
 
     def test_the_company_column_carries_the_legal_links_and_the_parent_site(self):
-        for href in ("/tos", "/privacy", "/refund"):
+        for href in ("/terms-of-service", "/privacy-policy", "/refund-policy"):
             self.assertIn('href="%s"' % href, _COLS)
         self.assertIn("guaqai.me", _COLS)
 
@@ -97,6 +97,10 @@ class TestEveryFooterLabelIsAlreadyTranslated(unittest.TestCase):
             self.assertIn("data-i18n=", label, "%s has an untranslated label" % href)
 
 
+LEGAL_SLUGS = {"privacy-policy", "terms-of-service", "eula", "refund-policy", "disclaimer",
+               "cookie-policy", "acceptable-use-policy", "accessibility-statement"}
+
+
 class TestEveryFooterLinkGoesSomewhereThatExists(unittest.TestCase):
     def test_in_page_anchors_have_a_target_on_the_page(self):
         for href, _ in re.findall(r'<a href="(#[^"]+)"([^>]*)>', _COLS):
@@ -104,7 +108,13 @@ class TestEveryFooterLinkGoesSomewhereThatExists(unittest.TestCase):
                           "%s scrolls to nothing" % href)
 
     def test_path_links_are_routes_the_server_answers(self):
+        # Legal pages are served from the LEGAL_PAGES slug table (one route for all eight).
+        # Every other footer path needs its own explicit route.
         for href, _ in re.findall(r'<a href="(/[^"]+)"([^>]*)>', _COLS):
+            if href.lstrip("/") in LEGAL_SLUGS:
+                self.assertIn('path.lstrip("/") in LEGAL_PAGES', DASH,
+                              "%s is a legal page with no route" % href)
+                continue
             self.assertIn('path == "%s"' % href, DASH,
                           "%s is a link to a 404" % href)
 
@@ -112,8 +122,10 @@ class TestEveryFooterLinkGoesSomewhereThatExists(unittest.TestCase):
         self.assertNotIn('href="#"', _COLS)
 
     def test_the_legal_routes_serve_real_content(self):
-        for const in ("TOS_HTML", "PRIVACY_HTML", "REFUND_HTML"):
-            self.assertIn("%s = legal_page_html(" % const, DASH)
+        # The text is generated from scraper/legal/*.html into LEGAL_PAGES and rendered in the
+        # site shell; see tests/test_legal_pages.py for the per-page checks.
+        self.assertIn("render_legal_page(", DASH)
+        self.assertIn("from legal_pages import LEGAL_PAGES", DASH)
 
 
 if __name__ == "__main__":
