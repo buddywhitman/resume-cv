@@ -7564,65 +7564,57 @@ LEGAL_SLUGS = tuple(LEGAL_PAGES)
 LEGAL_REDIRECTS = {"/tos": "/terms-of-service", "/privacy": "/privacy-policy",
                    "/refund": "/refund-policy"}
 
+# The legal pages wear the landing page's own header, footer and styles, so they look and
+# behave like the rest of the site. They are read once from the same template the landing
+# page is served from; the text comes from legal_pages.py (generated from scraper/legal/).
+_SITE_TEMPLATE = (Path(__file__).parent / "dashboard_template.html").read_text(encoding="utf-8")
+
+
+def _site_links(markup: str) -> str:
+    """Anchors on the landing page point at sections (#what). On a legal page they must go
+    back to the landing page, so '#...' becomes '/#...' and the logo's '#' becomes '/'."""
+    return markup.replace('href="#"', 'href="/"').replace('href="#', 'href="/#')
+
+
+_SITE_CSS = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", _SITE_TEMPLATE, re.S))
+_SITE_FONTS = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', _SITE_TEMPLATE)
+_SITE_HEADER = _site_links(re.search(r'<header class="site-header">.*?</header>',
+                                     _SITE_TEMPLATE, re.S).group(0)
+                           .replace('class="wrap nav collapsed"', 'class="wrap nav"'))
+_SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
+
+# Only the legal body needs styling beyond the site's own CSS.
 _LEGAL_CSS = """
-:root{--bg:#FFF9EC;--surface:#FFFFFF;--text:#14110F;--muted:#544F47;--line:#14110F;
-  --link:#4A2FB8;--violet:#6C3BF4;--lime:#CCFF33;--line-soft:rgba(20,17,15,.62)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#14110F;--surface:#211D19;--text:#FFF9EC;--muted:#BDB4A6;--line:#FFF9EC;
-  --link:#B9A8FF;--line-soft:rgba(255,249,236,.42)}}
-:root[data-theme="dark"]{--bg:#14110F;--surface:#211D19;--text:#FFF9EC;--muted:#BDB4A6;
-  --line:#FFF9EC;--link:#B9A8FF;--line-soft:rgba(255,249,236,.42)}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Hanken Grotesk',sans-serif;
-  font-weight:500;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
-.skip{position:absolute;left:16px;top:-48px;background:var(--text);color:var(--bg);
-  padding:8px 14px;z-index:10;text-decoration:none}
-.skip:focus{top:12px}
-header.site{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:16px;border-bottom:1.5px solid var(--line-soft);flex-wrap:wrap}
-header.site a.brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;
-  color:var(--text);text-decoration:none}
-header.site nav{display:flex;align-items:center;gap:14px;font-size:14px}
-header.site nav a{color:var(--text)}
-#themeBtn{font:inherit;font-size:14px;background:var(--surface);color:var(--text);
-  border:1.5px solid var(--line-soft);padding:6px 12px;cursor:pointer;min-height:36px}
-a{color:var(--link)}
-a:focus-visible,#themeBtn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-main{max-width:680px;margin:0 auto;padding:40px 16px 72px}
-h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
+.legal-doc{max-width:720px;margin:0 auto;padding:40px 16px 72px;overflow-wrap:anywhere}
+.legal-doc h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
   line-height:1.2;margin:0 0 24px}
-h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;
-  line-height:1.3}
-h3{font-size:17px;margin:24px 0 6px}
-p,li{color:var(--text)}
-ul{padding-left:22px;margin:8px 0}
-footer.site{border-top:1.5px solid var(--line-soft);padding:24px 16px 40px;font-size:14px;
-  color:var(--muted)}
-footer.site ul{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 18px}
-footer.site a{color:var(--text)}
+.legal-doc h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;line-height:1.3}
+.legal-doc h3{font-size:17px;margin:24px 0 6px}
+.legal-doc p,.legal-doc li{color:var(--text)}
+.legal-doc ul{padding-left:22px;margin:8px 0}
+.legal-doc a{color:var(--link,#4A2FB8)}
+.legal-skip{position:absolute;left:16px;top:-48px;background:var(--text);color:var(--bg);
+  padding:8px 14px;z-index:10;text-decoration:none}
+.legal-skip:focus{top:12px}
 """
 
 _LEGAL_THEME_JS = """
 (function(){
   var root=document.documentElement;
-  function read(){try{return localStorage.getItem("guaq.theme")}catch(e){return null}}
-  function write(v){try{localStorage.setItem("guaq.theme",v)}catch(e){}}
-  var btn=document.getElementById("themeBtn");
-  function label(){
-    var dark=root.getAttribute("data-theme")==="dark"||
-      (!root.hasAttribute("data-theme")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-    if(btn){btn.textContent=dark?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",dark?"true":"false");}
-  }
-  if(btn){btn.addEventListener("click",function(){
-    var dark=root.getAttribute("data-theme")==="dark";
-    var next=dark?"light":"dark";root.setAttribute("data-theme",next);write(next);label();});}
+  var btn=document.getElementById("legalThemeBtn");
+  if(!btn) return;
+  function dark(){return root.getAttribute("data-theme")==="dark"||
+    (!root.hasAttribute("data-theme")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+  function label(){btn.textContent=dark()?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",dark()?"true":"false");}
+  btn.addEventListener("click",function(){
+    var next=dark()?"light":"dark";root.setAttribute("data-theme",next);
+    try{localStorage.setItem("guaq.theme",next);}catch(e){}
+    label();});
   label();
 })();
 """
 
-# The theme is applied before first paint, so a dark-mode visitor does not see a flash of
-# the light page. Same storage key as the /docs page, so the choice carries across both.
+# Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
 _LEGAL_THEME_HEAD = (
     '<script>(function(){try{var t=localStorage.getItem("guaq.theme");'
     'if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>'
@@ -7630,15 +7622,16 @@ _LEGAL_THEME_HEAD = (
 
 
 def render_legal_page(slug):
-    """One legal page in the site's shell. Text only: the source's inline styling and
+    """One legal page in the landing page's shell. Text only: the source's inline styling and
     scripts were dropped at generation time, so nothing here comes from the source's markup."""
     page = LEGAL_PAGES[slug]
     title = page["title"]
+    title_text = title.title() if title.isupper() else title
     parts = []
     in_list = False
     skipped_title = False
     for kind, text in page["blocks"]:
-        # The source opens with the same title the template already prints as h1.
+        # The source opens with the same title the page prints as its h1.
         if kind == "h1" and not skipped_title and text.strip().lower() == title.strip().lower():
             skipped_title = True
             continue
@@ -7656,11 +7649,7 @@ def render_legal_page(slug):
     if in_list:
         parts.append("</ul>")
     body = "\n".join(parts)
-    title_text = title.title() if title.isupper() else title
-    nav_links = "".join(
-        f'<li><a href="/{s}">{_esc(LEGAL_PAGES[s]["title"].title() if LEGAL_PAGES[s]["title"].isupper() else LEGAL_PAGES[s]["title"])}</a></li>'
-        for s in LEGAL_SLUGS
-    )
+    fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7673,30 +7662,21 @@ def render_legal_page(slug):
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+{fonts}
+<style>{_SITE_CSS}</style>
 <style>{_LEGAL_CSS}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="site">
-  <a class="brand" href="/">Employed by Guaq AI</a>
-  <nav aria-label="Site">
-    <a href="/docs">Docs</a>
-    <button type="button" id="themeBtn" aria-pressed="false">Dark mode</button>
-  </nav>
-</header>
-<main id="main">
+<a class="legal-skip" href="#legal-main">Skip to content</a>
+{_SITE_HEADER}
+<article class="legal-doc" id="legal-main">
 <h1>{_esc(title_text)}</h1>
 {body}
-</main>
-<footer class="site">
-  <nav aria-label="Legal"><ul>{nav_links}</ul></nav>
-  <p>© Guaq AI. <a href="mailto:hello@guaqai.me">hello@guaqai.me</a></p>
-</footer>
+</article>
+{_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>
 </body>
 </html>"""
-
 
 # Absolute origin for anything that must name the site in full (sitemap URLs, the Open
 # Graph tags in the template). A constant rather than the request's Host header, so a
