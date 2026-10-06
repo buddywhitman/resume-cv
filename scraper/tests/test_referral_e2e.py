@@ -299,5 +299,22 @@ class TestReferralCoinsE2E(unittest.TestCase):
             self.assertIsNone(cur.fetchone()[0])
         conn.close()
 
+    # -- Scenario: payout details save and come back masked ------------------------------
+    def test_payout_details_save_and_read_back_masked(self):
+        clerk = f"t_e2e_pay_{RUN}"
+        self.signup(clerk, f"pay_{RUN}@x.test")
+        s, d = call(self.base + f"/api/user/payout?clerk_id={clerk}")
+        self.assertEqual(s, 200, d)
+        self.assertIsNone(d["payout"])
+        s, d = call(self.base + "/api/user/payout", {"clerk_id": clerk, "country": "IN",
+                                                    "upi_id": "pay.user@okaxis", "account_holder": "Pay User"})
+        self.assertEqual(s, 200, d)
+        s, d = call(self.base + f"/api/user/payout?clerk_id={clerk}")
+        self.assertEqual(d["payout"]["method"], "upi")
+        self.assertTrue(d["payout"]["upi_id"].endswith("axis"))
+        self.assertNotIn("pay.user", d["payout"]["upi_id"])
+        s, d = call(self.base + "/api/user/payout", {"clerk_id": clerk, "country": "IN", "upi_id": "bad"})
+        self.assertEqual(s, 400)
+
 if __name__ == "__main__":
     unittest.main()
