@@ -23,7 +23,7 @@ class TestTheLogoIsARealLink(unittest.TestCase):
     def test_app_shell_logo_points_at_the_feed(self):
         i = TPL.index('<div id="view-app"')
         header = TPL[i:i + 1600]
-        self.assertIn('<a href="/feed" class="logo" data-go="feed">', header)
+        self.assertIn('<a href="/feed" class="logo" data-go="feed" aria-label="Employed by Guaq AI">', header)
         self.assertNotIn('<a href="#" class="logo">', header,
                          "the app logo must not go back to being a dead anchor")
 

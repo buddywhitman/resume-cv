@@ -453,6 +453,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .slot .caption{padding:14px 20px 18px;font-size:13px;color:var(--muted);text-align:center;
   border-top:var(--bd);font-family:'Hanken Grotesk',system-ui,sans-serif}
 .slot .tg{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--turq);color:var(--ink);border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px}
+.hero-name{font-size:15px;max-width:52ch;margin:0 0 10px;opacity:.85}
 .band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:14px 0;overflow:hidden}
 .band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
 .band span{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px}
@@ -1451,7 +1452,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
          The other way round costs every phone a frame of the three-row header this
          replaced; this way only a wide desktop briefly shows a hamburger. -->
     <div class="wrap nav collapsed">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+      <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <!-- The five section links used to take a full second row of their own, making the
            sticky header three rows tall. Same treatment the app shell already gives its
            tabs: collapse into a menu, keep the row to one line. -->
@@ -1522,6 +1523,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- Hidden until /api/stats/live reports a real, non-zero figure. It used to ship
            "40,000+" in the markup and keep it whenever the live number was 0 or missing. -->
       <span class="eyebrow" id="heroEyebrow" style="display:none"><span class="live-dailycount"></span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
+      <p class="hero-name">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
         <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, checked around the clock.</span> <span class="s" data-i18n="hero_sub3">Plus listings from the major job boards.</span>
@@ -1867,7 +1869,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="view-org" style="display:none;">
   <header class="site-header">
     <div class="nav">
-      <a href="#" class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
+      <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
       <nav class="tabs">
         <button class="tab" aria-current="true">Hiring intel</button>
       </nav>
@@ -1993,7 +1995,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- A real href, not "#": /feed is a served route (APP_SCREEN_PATHS in
            dashboard.py), so middle-click and ctrl-click open the feed in a new tab like
            any link, and the plain click is intercepted below into an SPA screen swap. -->
-      <a href="/feed" class="logo" data-go="feed"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+      <a href="/feed" class="logo" data-go="feed" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
@@ -2636,6 +2638,19 @@ Cascade.prototype.click = function(level, key){
   }
   this.render();
   this.onChange(this.selected);
+};
+// Open a row's children without changing the selection. The row body does this; only the
+// checkbox square (toggle) selects or deselects.
+Cascade.prototype.navigate = function(level, key){
+  var lvl = parseInt(level, 10);
+  var nodes = this.nodesAt(lvl) || [];
+  var node = null;
+  for (var i = 0; i < nodes.length; i++) if (nodes[i].key === key) { node = nodes[i]; break; }
+  if (!node) return;
+  this.open = this.open.slice(0, lvl);
+  if ((node.children || []).length) this.open[lvl] = key;
+  this._advance = true;
+  this.render();
 };
 // Scroll a given column fully into view without changing what's open — a breadcrumb tap,
 // not a navigation. `scrollIntoView` alone can drag the whole PAGE to follow it on some
@@ -10879,7 +10894,12 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.casc) {
     var cs = CASCADES[b.dataset.casc];
-    if (cs) cs.click(b.dataset.level, b.dataset.key);
+    // The checkbox square ticks or unticks the row and changes nothing else: the nested
+    // menu that is open stays open. Anywhere else on the row only opens its children.
+    // Before this, one click did both, so reaching into a row to explore it deselected
+    // it and moved focus into the row's own column.
+    if (cs && e.target.closest(".casc-tick")) cs.toggle(b.dataset.key);
+    else if (cs) cs.navigate(b.dataset.level, b.dataset.key);
     return;
   }
   if (b.dataset.casccrumb) {
