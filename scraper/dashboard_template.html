@@ -568,8 +568,8 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 /* Desktop filter pane width, set by dragging its right edge (see ensureFilterResizer). */
 /* The handle sits on the shell, not inside the pane: the pane scrolls and its scrollbar
    would cover an edge handle. Positioned at the pane's right edge via the same variable. */
-.fpane-resizer{position:absolute;top:0;bottom:0;left:calc(var(--fpane-w,290px) - 6px);width:12px;cursor:col-resize;z-index:6;touch-action:none}
-.fpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}
+.fpane-resizer{position:absolute;top:0;bottom:0;left:calc(var(--fpane-w,290px) - 10px);width:20px;cursor:col-resize;z-index:6;touch-action:none}
+.fpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:9px;width:2px;background:transparent}
 .fpane-resizer:hover::after,.fpane-resizer.drag::after{background:var(--ink,#111)}
 .shell.no-filters .fpane-resizer{display:none}
 @media (max-width:900px){.fpane-resizer{display:none}}
