@@ -1532,7 +1532,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <!-- Hidden until /api/stats/live reports a real, non-zero figure. It used to ship
            "40,000+" in the markup and keep it whenever the live number was 0 or missing. -->
       <span class="eyebrow" id="heroEyebrow" style="display:none"><span class="live-dailycount"></span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
-      <p class="hero-name">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
+      <p class="hero-name" data-i18n="hero_name">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
         <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, checked around the clock.</span> <span class="s" data-i18n="hero_sub3">Plus listings from the major job boards.</span>
@@ -3181,6 +3181,7 @@ var I18N = {
   // the feed's own sort toggle. Filling this in properly removes the whole class of
   // bug rather than patching each call site with its own fallback string to remember.
   en: {
+    hero_name: "Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.",
     _name: "English",
     count_of_jobs: "{a} of {b} jobs",
     count_job: "{n} job",
@@ -3323,6 +3324,7 @@ var I18N = {
     lang_yes: "Yes, switch", lang_no: "No, keep current language"
   },
   fr: {
+    hero_name: "Employed by Guaq AI est un service de recherche d’emploi. Il ne vous montre que les postes pour lesquels vous êtes éligible, directement depuis les pages carrières des entreprises.",
     _name: "Français",
     count_of_jobs: "{a} sur {b} offres",
     count_job: "{n} offre",
@@ -3465,6 +3467,7 @@ var I18N = {
     lang_yes: "Oui, changer", lang_no: "Non, garder l’anglais"
   },
   de: {
+    hero_name: "Employed by Guaq AI ist ein Dienst zur Jobsuche. Er zeigt Ihnen nur die Stellen, für die Sie infrage kommen, direkt von den Karriereseiten der Unternehmen.",
     _name: "Deutsch",
     count_of_jobs: "{a} von {b} Stellen",
     count_job: "{n} Stelle",
@@ -3607,6 +3610,7 @@ var I18N = {
     lang_yes: "Ja, wechseln", lang_no: "Nein, bei Englisch bleiben"
   },
   es: {
+    hero_name: "Employed by Guaq AI es un servicio de búsqueda de empleo. Te muestra solo los puestos para los que eres elegible, directamente desde las páginas de empleo de las empresas.",
     _name: "Español",
     count_of_jobs: "{a} de {b} empleos",
     count_job: "{n} empleo",
@@ -3749,6 +3753,7 @@ var I18N = {
     lang_yes: "Sí, cambiar", lang_no: "No, seguir en inglés"
   },
   pt: {
+    hero_name: "Employed by Guaq AI é um serviço de busca de emprego. Mostra apenas as vagas para as quais você é elegível, diretamente das páginas de carreiras das empresas.",
     _name: "Português",
     count_of_jobs: "{a} de {b} vagas",
     count_job: "{n} vaga",
@@ -3891,6 +3896,7 @@ var I18N = {
     lang_yes: "Sim, mudar", lang_no: "Não, manter em inglês"
   },
   it: {
+    hero_name: "Employed by Guaq AI è un servizio di ricerca lavoro. Ti mostra solo i ruoli per cui sei idoneo, direttamente dalle pagine carriere delle aziende.",
     _name: "Italiano",
     count_of_jobs: "{a} di {b} offerte",
     count_job: "{n} offerta",
@@ -4033,6 +4039,7 @@ var I18N = {
     lang_yes: "Sì, cambia", lang_no: "No, resta in inglese"
   },
   nl: {
+    hero_name: "Employed by Guaq AI is een jobzoekdienst. Je ziet alleen de functies waarvoor je in aanmerking komt, rechtstreeks van de carrièrepagina’s van bedrijven.",
     _name: "Nederlands",
     count_of_jobs: "{a} van {b} vacatures",
     count_job: "{n} vacature",
@@ -4175,6 +4182,7 @@ var I18N = {
     lang_yes: "Ja, wisselen", lang_no: "Nee, Engels houden"
   },
   ja: {
+    hero_name: "Employed by Guaq AIは求人検索サービスです。応募資格のある求人だけを、企業の採用ページから直接表示します。",
     _name: "日本語",
     count_of_jobs: "{b}件中{a}件の求人",
     count_job: "{n}件の求人",
@@ -4317,6 +4325,7 @@ var I18N = {
     lang_yes: "はい", lang_no: "いいえ、英語のまま"
   },
   zh: {
+    hero_name: "Employed by Guaq AI 是一项求职服务。它只显示您符合条件的职位，直接来自公司招聘页面。",
     _name: "中文",
     count_of_jobs: "{b}个职位中的{a}个",
     count_job: "{n}个职位",
@@ -4459,6 +4468,7 @@ var I18N = {
     lang_yes: "是，切换", lang_no: "否，保持英文"
   },
   ko: {
+    hero_name: "Employed by Guaq AI는 구직 서비스입니다. 지원 자격이 있는 채용 공고만 기업 채용 페이지에서 바로 보여 드립니다.",
     _name: "한국어",
     count_of_jobs: "{b}개 중 {a}개 채용",
     count_job: "{n}개 채용",
@@ -4601,6 +4611,7 @@ var I18N = {
     lang_yes: "예, 변경", lang_no: "아니요, 영어 유지"
   },
   ru: {
+    hero_name: "Employed by Guaq AI — сервис поиска работы. Он показывает только те вакансии, на которые вы имеете право откликаться, напрямую с сайтов карьеры компаний.",
     _name: "Русский",
     count_of_jobs: "Вакансии: {a} из {b}",
     count_job: "Вакансий: {n}",
@@ -4743,6 +4754,7 @@ var I18N = {
     lang_yes: "Да, переключить", lang_no: "Нет, оставить английский"
   },
   ar: {
+    hero_name: "Employed by Guaq AI خدمة للبحث عن عمل. تعرض لك فقط الوظائف التي تحق لك التقدم إليها، مباشرة من صفحات التوظيف الخاصة بالشركات.",
     _name: "العربية",
     count_of_jobs: "{a} من {b} وظيفة",
     count_job: "{n} وظيفة",
@@ -4885,6 +4897,7 @@ var I18N = {
     lang_yes: "نعم، غيّر اللغة", lang_no: "لا، أبقِ الإنجليزية"
   },
   id: {
+    hero_name: "Employed by Guaq AI adalah layanan pencarian kerja. Hanya menampilkan lowongan yang memenuhi syarat Anda, langsung dari halaman karier perusahaan.",
     _name: "Bahasa Indonesia",
     count_of_jobs: "{a} dari {b} lowongan",
     count_job: "{n} lowongan",
@@ -5027,6 +5040,7 @@ var I18N = {
     lang_yes: "Ya, ganti", lang_no: "Tidak, tetap Inggris"
   },
   vi: {
+    hero_name: "Employed by Guaq AI là dịch vụ tìm việc. Chỉ hiển thị những vị trí bạn đủ điều kiện ứng tuyển, lấy trực tiếp từ trang tuyển dụng của công ty.",
     _name: "Tiếng Việt",
     count_of_jobs: "{a} trên {b} việc làm",
     count_job: "{n} việc làm",
@@ -5169,6 +5183,7 @@ var I18N = {
     lang_yes: "Có, chuyển", lang_no: "Không, giữ tiếng Anh"
   },
   tr: {
+    hero_name: "Employed by Guaq AI bir iş arama hizmetidir. Yalnızca uygun olduğunuz rolleri, doğrudan şirketlerin kariyer sayfalarından gösterir.",
     _name: "Türkçe",
     count_of_jobs: "{b} ilandan {a}",
     count_job: "{n} ilan",
@@ -5311,6 +5326,7 @@ var I18N = {
     lang_yes: "Evet, değiştir", lang_no: "Hayır, İngilizce kalsın"
   },
   pl: {
+    hero_name: "Employed by Guaq AI to serwis wyszukiwania pracy. Pokazuje tylko te oferty, na które się kwalifikujesz, bezpośrednio ze stron kariery firm.",
     _name: "Polski",
     count_of_jobs: "{a} z {b} ofert",
     count_job: "{n} oferta",
