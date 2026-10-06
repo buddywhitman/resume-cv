@@ -5957,7 +5957,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     with conn.cursor() as cur:
                         import uuid
                         # Try to get existing user first to not overwrite their existing code
-                        cur.execute("SELECT id, referral_code, referred_by_code FROM users WHERE clerk_id = %s", (clerk_id,))
+                        cur.execute("SELECT id, referral_code, referred_by_code, created_at > NOW() - INTERVAL '24 hours', COALESCE(plan_tier, 'free') = 'free' AND NOT COALESCE(is_pro, FALSE) FROM users WHERE clerk_id = %s", (clerk_id,))
                         existing = cur.fetchone()
                         ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
 
@@ -5968,7 +5968,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         referred_by = body.get("referred_by_code", "").strip()
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
-                        if referred_by and not already_referred:
+                        # Attribution is for the signup that just happened, not for an old or paid account:
+                        # a referral added later would inflate someone's friend count retroactively.
+                        fresh_free_account = (not existing) or bool(existing[3] and existing[4])
+                        if referred_by and not already_referred and fresh_free_account:
                             # Verify if referral code is valid. Signup only counts
                             # "friends joined" and tags the relationship — coins are
                             # earned later, and only if this person becomes a PAYING

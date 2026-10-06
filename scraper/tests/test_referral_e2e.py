@@ -278,5 +278,26 @@ class TestReferralCoinsE2E(unittest.TestCase):
         _, d = self.admin_call("/api/admin/referrals")
         self.assertTrue(any(p["referred_email"] == friend_email for p in d["pending"]))
 
+    # -- Scenario: an old account cannot claim a referral after the fact ----------------
+    def test_old_account_cannot_attach_a_referral_retroactively(self):
+        import psycopg2
+        r_id, r_code = self.signup(f"t_e2e_ref8_{RUN}", f"ref8_{RUN}@x.test")
+        old_clerk = f"t_e2e_old_{RUN}"
+        old_email = f"old_{RUN}@x.test"
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL", "postgresql://postgres@localhost/job_alerts"))
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO users (clerk_id, email, name, created_at) VALUES (%s, %s, 'Old', NOW() - INTERVAL '3 days') ON CONFLICT (clerk_id) DO NOTHING;",
+                        (old_clerk, old_email))
+        conn.commit(); conn.close()
+        self.signup(old_clerk, old_email, referred_by_code=r_code)
+        s1, prof = call(self.base + f"/api/user/profile?clerk_id={f't_e2e_ref8_{RUN}'}")
+        self.assertEqual(s1, 200, prof)
+        self.assertEqual(prof.get("friends_joined", 0), 0)
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL", "postgresql://postgres@localhost/job_alerts"))
+        with conn.cursor() as cur:
+            cur.execute("SELECT referred_by_code FROM users WHERE clerk_id = %s;", (old_clerk,))
+            self.assertIsNone(cur.fetchone()[0])
+        conn.close()
+
 if __name__ == "__main__":
     unittest.main()
