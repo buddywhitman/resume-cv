@@ -946,6 +946,9 @@ _ATS_LOGO_HOST_SUFFIXES = (
     "phenompeople.com", "taleo.net", "brassring.com", "hiringthing.com",
     "ashbyhq.com", "recruitee.com", "breezy.hr", "personio.com", "personio.de",
     "freshteam.com", "jobvite.com", "applytojob.com", "workday.com",
+    # Oracle Cloud HCM hosts every tenant under its own subdomain (jpmc.fa.oraclecloud.com).
+    # Without this the tenant host was used as the logo domain and Oracle's own logo came back.
+    "oraclecloud.com",
 )
 
 def guess_logo_domain(company_name: str, src_host: str) -> str:
@@ -1029,11 +1032,11 @@ except Exception:  # pragma: no cover - fall back to the full vocabulary
 ROLE_TYPE_KIND = {
     "internship": "Internship",
     "new_grad": "New grad",
-    "junior": "Full time",
-    "mid": "Full time",
-    "senior": "Full time",
-    "lead_exec": "Full time",
-    "founding_engineer": "Full time",
+    "junior": "Full Time",
+    "mid": "Full Time",
+    "senior": "Full Time",
+    "lead_exec": "Full Time",
+    "founding_engineer": "Full Time",
 }
 ROLE_TYPE_LABEL = {
     "internship": "Internship",
@@ -1044,7 +1047,7 @@ ROLE_TYPE_LABEL = {
     "lead_exec": "Lead / Exec",
     "founding_engineer": "Founding",
 }
-UI_KIND_LABELS = ["Internship", "New grad", "Full time"]
+UI_KIND_LABELS = ["Internship", "New grad", "Full Time"]
 
 # location_scope is a stored, SQL-filterable column but had no filter in the UI at all —
 # so the only geography control users had was the City chip list, which matched the raw
@@ -2498,7 +2501,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # silently narrowed nothing for any of them: the exact starvation this block's own
         # comment describes, regressed by the onboarding rewrite rather than fixed by it.
         # wanted_role_types() (shared with the scorer) is what stops a still-studying
-        # user's "Full time" chip from meaning "every rung including Partner" — it reads
+        # user's "Full Time" chip from meaning "every rung including Partner" — it reads
         # the rest of the profile to size that chip. Pass `_prefs`, not just the chips.
         wanted_roles = wanted_role_types(_prefs.get("kinds"), _prefs.get("employment_types"),
                                          _prefs)
@@ -2839,7 +2842,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
         # "New grad" is its own kind, not a flavour of full-time. It is the single most
         # requested filter for this platform's core audience, and collapsing it into
-        # "Full time" meant a graduating student had no way to ask for the roles aimed at
+        # "Full Time" meant a graduating student had no way to ask for the roles aimed at
         # them — they were mixed in with senior openings.
         # Derived from role_type alone. There used to be an override here —
         # `if "intern" in title.lower(): kind = "Internship"` — a bare substring test that
@@ -2851,7 +2854,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         #
         # role_type is the single source of truth; EXP_LEVELS already matches intern forms
         # on word boundaries, which is exactly what this override failed to do.
-        kind = ROLE_TYPE_KIND.get(r_level, "Full time")
+        kind = ROLE_TYPE_KIND.get(r_level, "Full Time")
         level = ROLE_TYPE_LABEL.get(r_level, "Mid")
         field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
 

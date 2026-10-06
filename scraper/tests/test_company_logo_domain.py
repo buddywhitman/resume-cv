@@ -36,3 +36,16 @@ class TestGuessLogoDomain(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class OracleTenantHosts(unittest.TestCase):
+    """Oracle Cloud HCM tenants must not use Oracle's host for the logo (JPMorgan showed Oracle's logo)."""
+
+    def test_tenant_host_falls_back_to_the_employer_name(self):
+        import dashboard
+        self.assertEqual(dashboard.guess_logo_domain("JPMorgan Chase", "jpmc.fa.oraclecloud.com"),
+                         "jpmorganchase.com")
+
+    def test_oracle_host_itself_is_never_the_logo_domain(self):
+        import dashboard
+        self.assertNotIn("oraclecloud", dashboard.guess_logo_domain("Oracle", "oracle.fa.oraclecloud.com"))

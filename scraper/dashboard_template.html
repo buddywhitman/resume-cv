@@ -2480,7 +2480,7 @@ var CITIES = ["Bangalore", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune", "G
 var MODES = ["Remote", "Hybrid", "Onsite"];
 // "New grad" is its own kind — see dashboard.py ROLE_TYPE_KIND. Both of these are
 // refreshed from /api/domains on load so they cannot drift from the server's ladder.
-var KINDS = ["Internship", "New grad", "Full time"];
+var KINDS = ["Internship", "New grad", "Full Time"];
 var LEVELS = ["Internship", "New grad", "Junior", "Mid", "Senior", "Lead / Exec", "Founding"];
 var SOURCES = ["Career page", "Greenhouse", "Lever", "Ashby", "Workday", "Eightfold", "SmartRecruiters", "iCIMS", "Job board"];
 var PAYMAX = 1000;
@@ -3013,7 +3013,7 @@ var UPGRADE_RETURN = (function(){
 })();
 
 // Filter selections (city/kind/mode/org/category/routes/sort/fresh) used to reset to
-// blank on every visit — pick "Remote" and "Full time" today, they're gone tomorrow.
+// blank on every visit — pick "Remote" and "Full Time" today, they're gone tomorrow.
 // Restored here, merged key-by-key over the blank defaults rather than replacing
 // state.f outright, so a filter added in a later release that an old saved blob
 // predates falls back to its default instead of coming back `undefined`. Saved by
@@ -3315,7 +3315,7 @@ var I18N = {
     verified_live: "Verified live on {src} · checked {ago}",
     saved_btn: "Saved",
     save_btn: "Save",
-    kind_full_time: "Full time",
+    kind_full_time: "Full Time",
     kind_new_grad: "New grad",
     kind_internship: "Internship",
     b_match: "{n}% match",
@@ -6481,8 +6481,8 @@ function renderFilters(){
     html += group("cities", t("city"), f.cities.length, cityFilterHTML());
   }
 
-  var kindOpts = [["internship", "Internship"], ["full_time", "Full time"],
-                  ["part_time", "Part time"]];
+  var kindOpts = [["internship", "Internship"], ["full_time", "Full Time"],
+                  ["part_time", "Part Time"]];
   // "New grad" is only offered to someone close enough to graduation for it to be real.
   if (newGradRelevant()) kindOpts.splice(1, 0, ["new_grad", "New grad"]);
   html += group("kinds", "Type of role", f.kinds.length, chips2("kinds", kindOpts, f.kinds));
@@ -6714,9 +6714,9 @@ function saveBtn(j){
   return '<button class="savebtn" data-save="' + j.id + '" aria-pressed="' + on + '" aria-label="Save this job">' +
     '<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:currentColor;fill:' + (on ? 'currentColor' : 'none') + ';stroke-width:2.4"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>' + esc(t(on ? "saved_btn" : "save_btn")) + '</button>';
 }
-// The coarse kind ("Full time"), in the reader's language.
+// The coarse kind ("Full Time"), in the reader's language.
 function kindLabel(k){
-  var key = { "Internship": "kind_internship", "New grad": "kind_new_grad", "Full time": "kind_full_time" }[k];
+  var key = { "Internship": "kind_internship", "New grad": "kind_new_grad", "Full Time": "kind_full_time" }[k];
   return key ? t(key) : (k || "");
 }
 // Company · city · mode, joined so a missing field disappears cleanly instead of
@@ -7317,7 +7317,7 @@ function detailFacts(j){
   if (j.grad_year)     rows.push(factRow("Graduation year", j.grad_year, false));
   if (j.relocation)    rows.push(factRow("Relocation", "Supported", false));
   if (j.org_type && j.org_type !== "unspecified")
-    rows.push(factRow("Employer size", String(j.org_type).replace(/_/g, " "), false));
+    rows.push(factRow("Employer size", ORG_TYPE_LABEL[j.org_type] || String(j.org_type).replace(/_/g, " "), false));
 
   /* Visa keeps its tri-state meaning: stated yes / stated no / unknown-but-estimated.
      Never collapse these into one line — for a visa, presenting a guess as a promise is
@@ -8796,7 +8796,7 @@ function employmentOptions(){
     return groups.indexOf(t[2]) > -1 || extra.indexOf(t[0]) > -1;
   });
 }
-// Mirrors suitability_scorer.is_fresher() — pre-first-job, so "Full time" means the
+// Mirrors suitability_scorer.is_fresher() — pre-first-job, so "Full Time" means the
 // full-time roles they can actually get rather than the whole seniority ladder.
 function isFresherProfile(){
   var p = state.profile;
@@ -8806,7 +8806,7 @@ function isFresherProfile(){
 }
 // What each engagement chip will actually do to THEIR feed, given what they already
 // answered. Reported: the options read as interchangeable synonyms, so people ticked
-// "Full time" expecting fresher roles and could not tell why New grad was different.
+// "Full Time" expecting fresher roles and could not tell why New grad was different.
 // Kept in step with EMPLOYMENT_TYPE_ROLE_MAP in suitability_scorer.py.
 function empMeaning(key){
   var fresh = isFresherProfile();
@@ -10151,7 +10151,7 @@ function filterQuery(){
 var ROLE_KINDS = ["internship", "new_grad"];
 // The coarse chips -> the role_type values each covers. Mirrors
 // suitability_scorer.KIND_ROLE_MAP, which is what the server filters on; a new-grad
-// posting *is* full time, so ticking "Full time" must not hide it.
+// posting *is* full time, so ticking "Full Time" must not hide it.
 var KIND_ROLE_TYPES = {
   internship: ["internship"],
   new_grad: ["new_grad"]
@@ -10372,6 +10372,8 @@ function restoreFiltersPref(){
 // Screen <-> URL. Must stay in step with APP_SCREEN_PATHS in dashboard.py: a path the
 // client pushes that the server does not serve gives a 404 on reload, which is a worse
 // bug than the one this fixes.
+// Display names for employer size. Keys are stored values; never show the raw key.
+var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
                      profile: "/profile" };
