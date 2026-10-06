@@ -66,6 +66,9 @@ import analytics
 #      anywhere the DSN comes from a .env — a local run, a bare-metal deploy — Sentry
 #      simply never started, and reported nothing about the fact.
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+# Server logs also go to Axiom when AXIOM_TOKEN is set (off otherwise). See axiom_sink.py.
+import axiom_sink  # noqa: E402
+axiom_sink.install()
 log = logging.getLogger("job_scraper.dashboard")
 
 load_dotenv()
