@@ -2908,6 +2908,7 @@ function blankFilters(routes, sort){
 }
 
 var state = {
+  lucky: false,
   screen: "feed",
   loading: true,
   paid: false,
@@ -6521,7 +6522,11 @@ function renderFilters(){
     '<div class="filter-acts">' +
       '<button class="btn sm" id="clearF">Clear all</button>' +
       '<button class="btn sm" id="refreshFilters">Refresh</button>' +
-    '</div></div>';
+    '</div>' +
+    '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
+      'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (Reset to turn off)" : "I’m feeling lucky") + '</button>' +
+    '<p class="hint" style="margin:6px 0 0">Shows eligible roles far outside your fields. Reset returns to your normal feed.</p>' +
+  '</div>';
 
   el.innerHTML = html;
   ensureFilterResizer();
@@ -10210,7 +10215,7 @@ function fetchBackendJobs(opts){
   // a failure like any other.
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 15000) : null;
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery(),
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery() + (state.lucky ? "&lucky=1" : ""),
             ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
@@ -11302,6 +11307,9 @@ document.addEventListener("click", function(e){
   }
 
   switch(b.id){
+    case "luckyBtn":
+      state.lucky = !state.lucky;
+      renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "clearF":
       // Rebuilt wholesale rather than cleared key by key, which is why this broke the
       // moment a key was added: `auth` was replaced by `routes`, this literal kept the
@@ -11314,6 +11322,7 @@ document.addEventListener("click", function(e){
       // reason it seeds a filter at all is the reason clearing the filters must not
       // start showing roles they cannot take.
       state.f = blankFilters(defaultRoutes(), state.f.sort);
+      state.lucky = false;  // Reset also leaves "I'm feeling lucky" mode
       // Search is part of "all filters" as far as anyone reading the button is
       // concerned; leaving the box populated while everything around it resets is the
       // kind of half-action that reads as a bug.
