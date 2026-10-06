@@ -4179,6 +4179,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     user_info["is_pro"] = True
                     user_info["plan_tier"] = "ultimate"
                     user_info["onboarding_completed"] = True
+                # Every profile-card value also rides inside `preferences`, the one object the
+                # client rehydrates on each load. Top-level keys stay for older clients.
+                # Only for onboarded users: a preferences object that exists but is empty
+                # would make the client overwrite its defaults on a fresh account.
+                if isinstance(user_info.get("preferences"), dict):
+                    for _k in ("plan_tier", "is_pro", "referral_code", "coins", "friends_joined",
+                               "onboarding_completed", "platform_role", "organization", "telegram"):
+                        if _k in user_info:
+                            user_info["preferences"].setdefault(_k, user_info[_k])
                 self.send_json(user_info)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
