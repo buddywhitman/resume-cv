@@ -388,6 +388,7 @@ def init_db_schema():
                 cur.execute(orgs.SCHEMA_SQL)
                 cur.execute(api_keys.SCHEMA_SQL)
                 cur.execute(company_alerts.SCHEMA_SQL)
+                cur.execute(company_alerts.NOTICES_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("device/risk schema not applied (%s)", e)
@@ -1320,6 +1321,11 @@ def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
     if cur.fetchone() is None:
         return None  # already granted for this referred user — the retry/redelivery case
     cur.execute("UPDATE users SET coins = coins + %s WHERE id = %s;", (coins, referrer_id))
+    cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (referrer_id,))
+    _rc = cur.fetchone()
+    if _rc and _rc[0]:
+        company_alerts.add_notice(cur, _rc[0], "referral", "Referral received",
+                                  f"A friend you referred joined on a paid plan. {coins} coins were added to your account.")
     return {"referrer_user_id": referrer_id, "coins": coins,
             "currency": reward["currency"], "amount_minor": reward["amount_minor"]}
 
@@ -6356,6 +6362,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         UPDATE support_tickets SET status = %s, updated_at = NOW()
                         WHERE id = %s;
                     """, (new_status, ticket_id))
+                    cur.execute("SELECT clerk_id, subject FROM support_tickets WHERE id = %s;", (ticket_id,))
+                    _t = cur.fetchone()
+                    if _t and _t[0]:
+                        company_alerts.add_notice(cur, _t[0], "support", "Support ticket updated",
+                            f"Your ticket \"{_t[1]}\" is now {new_status.replace('_', ' ')}.")
                 conn.commit()
                 db_pool.putconn(conn)
                 analytics.capture("support_ticket_replied", "staff",
@@ -6934,8 +6945,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 conn = db_pool.getconn()
                 notif_id = body.get("mark_read")
+                # "a:<id>" / "n:<id>" keys from list_notifications; a bare number is a company alert.
                 company_alerts.mark_read(conn, clerk_id,
-                                         int(notif_id) if notif_id else None)
+                                         notif_id if notif_id not in (None, "") else None)
                 self.send_json({
                     "notifications": company_alerts.list_notifications(conn, clerk_id),
                     "unread": company_alerts.unread_count(conn, clerk_id),

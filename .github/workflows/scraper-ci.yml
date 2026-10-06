@@ -82,7 +82,7 @@ jobs:
           python -m unittest tests.test_risk_gate_e2e -v
           # DB-backed / server-spawning suites that previously never ran anywhere. Here,
           # not on the fast line, because they need the schema the step above creates.
-          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e -v
+          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
           sleep 3
