@@ -137,6 +137,21 @@ def send(to: str, subject: str, text: str, html_body: str) -> str:
         return json.loads(resp.read().decode("utf-8")).get("id", "")
 
 
+def send_campaign(to: str, subject: str, text: str, html_body: str,
+                  from_address: str | None = None, reply_to: str | None = None) -> str:
+    """One campaign email through Resend, with the campaign's sender and reply-to. Raises on failure."""
+    body = {"from": from_address or FROM_ADDRESS, "to": [to], "subject": subject,
+            "text": text, "html": html_body, "tags": [{"name": "kind", "value": "campaign"}]}
+    if reply_to:
+        body["reply_to"] = reply_to
+    req = urllib.request.Request(
+        "https://api.resend.com/emails", data=json.dumps(body).encode("utf-8"), method="POST",
+        headers={"Authorization": f"Bearer {RESEND_API_KEY}",
+                 "Content-Type": "application/json", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8")).get("id", "")
+
+
 def run_due(conn, now: datetime | None = None, sender=None) -> dict:
     """Sends every digest that is due. Returns counts. `sender` is injectable for tests."""
     now = now or datetime.now(timezone.utc)

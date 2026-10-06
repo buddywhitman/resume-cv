@@ -1,0 +1,76 @@
+"""Campaign emails: one JSON config per campaign (email_campaigns/<id>.json) rendered with the
+platform's own colours and fonts, and sent through Resend. The config is the reusable part; the
+template below only lays it out. Table-based markup, inline styles, so mail clients render it."""
+import html
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CAMPAIGN_DIR = os.path.join(HERE, "email_campaigns")
+
+
+def load(campaign_id: str) -> dict:
+    if not all(c.isalnum() or c in "-_" for c in campaign_id):
+        raise ValueError("bad campaign id")
+    with open(os.path.join(CAMPAIGN_DIR, campaign_id + ".json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _e(v) -> str:
+    return html.escape(str(v or ""), quote=True)
+
+
+def render(c: dict) -> tuple[str, str, str]:
+    """(subject, plain text, html) for one campaign config."""
+    st = c["style"]
+    points_html = "".join(
+        f'<tr><td style="padding:10px 0;border-bottom:1px dashed {st["ink"]}33;font-family:{st["font_body"]};'
+        f'font-size:15px;line-height:1.5;color:{st["ink"]}">'
+        f'<span style="display:inline-block;width:10px;height:10px;background:{st["lime"]};'
+        f'border:2px solid {st["ink"]};margin-right:10px"></span>{_e(p)}</td></tr>'
+        for p in c["points"])
+    html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(c["subject"])}</title></head>
+<body style="margin:0;padding:0;background:{st["cream"]}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">{_e(c["preheader"])}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
+  <tr><td style="background:{st["violet"]};padding:22px 28px;border-bottom:{st["border"]}">
+    <span style="font-family:{st["font_display"]};font-size:26px;font-weight:800;color:{st["cream"]};letter-spacing:-0.5px">
+      <span style="background:{st["lime"]};color:{st["ink"]};padding:0 6px;border:2px solid {st["ink"]}">E</span>mployed</span>
+    <span style="font-family:{st["font_body"]};font-size:12px;color:{st["cream"]};margin-left:8px">by Guaq AI</span>
+  </td></tr>
+  <tr><td style="padding:30px 28px 8px">
+    <div style="display:inline-block;font-family:{st["font_body"]};font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:{st["turq"]};color:{st["ink"]};padding:5px 10px;border:2px solid {st["ink"]}">{_e(c["eyebrow"])}</div>
+    <h1 style="margin:16px 0 12px;font-family:{st["font_display"]};font-size:34px;line-height:1.1;color:{st["ink"]};font-weight:800">{_e(c["headline"])}</h1>
+    <p style="margin:0 0 18px;font-family:{st["font_body"]};font-size:16px;line-height:1.6;color:{st["muted"]}">{_e(c["intro"])}</p>
+  </td></tr>
+  <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{points_html}</table></td></tr>
+  <tr><td style="padding:26px 28px 8px" align="left">
+    <a href="{_e(c["cta_url"])}" style="display:inline-block;font-family:{st["font_body"]};font-size:16px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:13px 22px;border:{st["border"]};box-shadow:{st["shadow"]}">{_e(c["cta_label"])}</a>
+    <a href="{_e(c["secondary_url"])}" style="display:inline-block;margin-left:10px;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};text-decoration:underline">{_e(c["secondary_label"])}</a>
+  </td></tr>
+  <tr><td style="padding:22px 28px 30px;font-family:{st["font_body"]};font-size:15px;line-height:1.6;color:{st["ink"]}">{_e(c["signoff"])}</td></tr>
+  <tr><td style="padding:16px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
+    {_e(c["footer"])}<br>{_e(c["address"])}
+  </td></tr>
+</table>
+</td></tr></table></body></html>"""
+    text = "\n".join([
+        c["eyebrow"], "", c["headline"], "", c["intro"], "",
+        *[f"- {p}" for p in c["points"]], "",
+        f'{c["cta_label"]}: {c["cta_url"]}',
+        f'{c["secondary_label"]}: {c["secondary_url"]}', "",
+        c["signoff"], "", c["footer"], c["address"],
+    ])
+    return c["subject"], text, html_body
+
+
+def send(c: dict, to: str, sender=None) -> str:
+    """Send one rendered campaign to one address through Resend. Returns the Resend id."""
+    if sender is None:
+        import email_alerts
+        sender = email_alerts.send_campaign
+    subject, text, body = render(c)
+    return sender(to, subject, text, body, c.get("from"), c.get("reply_to"))
