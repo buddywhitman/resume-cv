@@ -71,6 +71,7 @@ $Files = @(
     "referral_payouts.py",
     "user_notify.py",
     "account_deletion.py",
+    "digest.py",
     "public_api.py",
     "guaq_client.py",
     "guaq_cli.py",
