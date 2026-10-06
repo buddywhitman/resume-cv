@@ -65,6 +65,9 @@ LOW_TIER_COUNTRIES = {
     "TR", "UA", "RS", "RO", "BG", "GE", "AM", "AZ", "KZ", "UZ", "MD",
     "MN", "IQ", "JO", "LB", "IR", "BY", "AL", "MK", "BA",
 }
+# Currencies Dodo accepts in its SDK but refuses for localized prices (UNSUPPORTED_CURRENCY,
+# seen on every product, 2026-10-06). These countries are left out and billed at the USD base.
+DODO_REJECTED_LOCALIZED = set("AG AO AR BB BG CO CV DM DZ GD GH GI JM KE KG KH KN KY LA LB LC MD MN MR MZ NI PA PK SL SR ST TT UG UZ VC".split())
 # Not in the World Bank's country list, and a high-income economy in every other source.
 INCOME_OVERRIDES = {"TW": "HIC"}
 
@@ -116,6 +119,9 @@ def main(argv=None) -> int:
         if not re.fullmatch(r"[A-Z]{2}", cc):
             continue
         cur = currency_for(cc)
+        if cc in DODO_REJECTED_LOCALIZED:
+            skipped[cc] = "Dodo rejects this currency for localized prices; billed at the USD base"
+            continue
         if cur is None or cur not in rates:
             skipped[cc] = "no Dodo-supported local currency with a live rate"
             continue
