@@ -2393,6 +2393,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button class="btn" id="btnManageAccount">Manage account</button>
           <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
           <button class="btn" id="btnSignOut" style="font-weight:700;">Sign out</button>
+          <button class="btn" id="btnDeleteData" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318" aria-describedby="delDataHelp">Delete my data</button>
+          <p class="s" id="delDataHelp" style="margin:4px 0 0">Removes your résumé, preferences, applications, payout details and notices. Your account stays.</p>
+          <button class="btn" id="btnDeleteAccount" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318" aria-describedby="delAccHelp">Delete my account</button>
+          <p class="s" id="delAccHelp" style="margin:4px 0 0">Permanently deletes your account and signs you out everywhere. Any live subscription is cancelled first.</p>
         </div>
       </div>
     </div>
@@ -7645,6 +7649,19 @@ function fieldOfStudyLabel(id){
 // Sessions come from Clerk rather than our own active_sessions rows, because Clerk is
 // what actually authorises a request: revoking there ends the session, whereas deleting
 // one of our rows would only lose our record of it while the browser stayed signed in.
+// Irreversible, so each button asks for the word DELETE before anything is sent.
+function confirmDeletion(endpoint, done){
+  var word = window.prompt('This cannot be undone. Type DELETE to continue.');
+  if (word === null) return;
+  if (word.trim() !== "DELETE") { toast("Nothing deleted. You must type DELETE exactly."); return; }
+  authFetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerk_id: state.user ? state.user.id : "", confirm: "DELETE" }) })
+    .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+    .then(function(res){
+      if (!res.ok) { toast(res.d.error || "Could not delete. Try again."); return; }
+      done(res.d);
+    }).catch(function(){ toast("Could not delete. Check your connection and try again."); });
+}
 function renderAccountPanel(){
   var panel = $("accountPanel");
   if (!panel) return;
@@ -7664,6 +7681,22 @@ function renderAccountPanel(){
   var mgr = $("btnManageAccount"), out = $("btnSignOut"), others = $("btnSignOutOthers");
   if (mgr) mgr.onclick = function(){ Clerk.openUserProfile(); };
   if (out) out.onclick = function(){ (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; })); };
+  var dData = $("btnDeleteData"), dAcc = $("btnDeleteAccount");
+  if (dData) dData.onclick = function(){
+    confirmDeletion("/api/user/delete-data", function(){
+      toast("Your data is deleted. Your account stays.");
+      loadPayout(); renderProfile();
+    });
+  };
+  if (dAcc) dAcc.onclick = function(){
+    confirmDeletion("/api/user/delete-account", function(d){
+      setHadSession(false);
+      toast(d.clerk_deleted === false
+        ? "Your account is deleted here. Write to support to finish removing your sign-in."
+        : "Your account is deleted.");
+      Clerk.signOut(function(){ window.location.href = "/"; });
+    });
+  };
 
   if (others) {
     others.onclick = function(){

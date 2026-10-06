@@ -45,6 +45,7 @@ import company_alerts
 import clerk_oauth
 import referral_payouts
 import user_notify
+import account_deletion
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -5962,6 +5963,50 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 user_notify.deliver(contact[0], contact[1], "Referral payout sent",
                                     f"We have paid you {amount} for a friend who subscribed.")
             self.send_json({"success": True, "already_paid": False}, 200)
+            return
+        if path in ("/api/user/delete-data", "/api/user/delete-account"):
+            # Deletion is irreversible, so it needs an explicit DELETE confirmation in the body.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            if str(body.get("confirm", "")).strip() != "DELETE":
+                self.send_json({"error": "Type DELETE to confirm."}, 400)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"success": True, "already_gone": True}, 200)
+                        return
+                    user_id = row[0]
+                    if path == "/api/user/delete-data":
+                        counts = account_deletion.delete_data(cur, user_id, clerk_id)
+                        conn.commit()
+                        self.send_json({"success": True, "removed": sum(counts.values())}, 200)
+                        return
+                    # Account deletion: cancel any live subscription first. If Dodo refuses, stop:
+                    # deleting the account must never leave someone billed.
+                    cur.execute("SELECT dodo_subscription_id, COALESCE(plan_tier, 'free') "
+                                "FROM users WHERE id = %s;", (user_id,))
+                    sub_id, tier = cur.fetchone()
+                    if sub_id and tier in ("pro", "ultimate"):
+                        try:
+                            dodo_payments.cancel_subscription(sub_id, "Account deleted by the user")
+                        except Exception as e:
+                            log.warning("account delete: could not cancel %s: %s", sub_id, e)
+                            self.send_json({"error": "We could not cancel your subscription, so your "
+                                                     "account is still active. Try again, or write to "
+                                                     + SUPPORT_EMAIL + "."}, 502)
+                            return
+                    account_deletion.tombstone(cur, user_id, clerk_id)
+                    conn.commit()
+            finally:
+                db_pool.putconn(conn)
+            # The Clerk user goes last, after the local tombstone commits. If Clerk refuses, the
+            # local account is already gone and the user is told so support can finish it.
+            clerk_deleted = account_deletion.delete_clerk_user(clerk_id)
+            self.send_json({"success": True, "clerk_deleted": clerk_deleted}, 200)
             return
         if path == "/api/user/payout":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
