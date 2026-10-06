@@ -5957,12 +5957,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     with conn.cursor() as cur:
                         import uuid
                         # Try to get existing user first to not overwrite their existing code
-                        cur.execute("SELECT id, referral_code FROM users WHERE clerk_id = %s", (clerk_id,))
+                        cur.execute("SELECT id, referral_code, referred_by_code FROM users WHERE clerk_id = %s", (clerk_id,))
                         existing = cur.fetchone()
                         ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
 
+                        # The account row usually already exists by now (created at sign-in), so
+                        # the referral is attached whenever this account has no referrer yet, not
+                        # only on first insert. The old `not existing` test dropped every referral
+                        # from a real signup, which is why referrers never saw their friends.
                         referred_by = body.get("referred_by_code", "").strip()
-                        if referred_by and not existing:
+                        own_id = existing[0] if existing else None
+                        already_referred = bool(existing and existing[2])
+                        if referred_by and not already_referred:
                             # Verify if referral code is valid. Signup only counts
                             # "friends joined" and tags the relationship — coins are
                             # earned later, and only if this person becomes a PAYING
@@ -5972,7 +5978,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # it up under referred_by would just fail to match.
                             cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
                             referrer = cur.fetchone()
-                            if referrer:
+                            if referrer and referrer[0] != own_id:
                                 cur.execute("UPDATE users SET friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
                             else:
                                 referred_by = None
