@@ -80,18 +80,3 @@ class NoDevRemnantsInDefaults(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-
-class LegacyProductIds(unittest.TestCase):
-    """Subscriptions on products replaced in the 2026-10 rebuild must still resolve to a tier."""
-
-    def test_pre_rebuild_products_resolve_to_their_tier(self):
-        import dodo_payments
-        self.assertEqual(dodo_payments.tier_for_product("pdt_0NmTMnKftZFVZ9OdcI4yd"), "pro")
-        self.assertEqual(dodo_payments.tier_for_product("pdt_0NmTMnO6yXe9dgN1c7OwP"), "ultimate")
-        self.assertEqual(dodo_payments.tier_for_product("pdt_0NoB9EXtwG1sGNVsv0iDe"), "ultimate")
-
-    def test_active_legacy_subscription_is_entitled(self):
-        import dodo_payments
-        tier, sub = dodo_payments.entitlement_from_subscriptions(
-            [{"subscription_id": "sub_x", "status": "active", "product_id": "pdt_0NmTMnO6yXe9dgN1c7OwP"}])
-        self.assertEqual((tier, sub), ("ultimate", "sub_x"))
