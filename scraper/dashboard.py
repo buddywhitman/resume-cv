@@ -1274,11 +1274,10 @@ def referral_reward_amount(price_band: str) -> dict:
     """
     band = price_band if price_band in dodo_payments.PRICE_BANDS else "high"
     inr_paise = 20000  # the fixed ₹200 reference every grant is denominated from
-    if band == "low":
+    if dodo_payments.PRICE_BANDS[band]["currency"] == "INR":
         return {"band": band, "currency": "INR", "amount_minor": inr_paise}
-    low_pro = dodo_payments.PRICE_BANDS["low"]["pro"]
-    high_pro = dodo_payments.PRICE_BANDS["high"]["pro"]
-    amount_minor = int(round(inr_paise * high_pro / low_pro))
+    india_pro = dodo_payments.PRICE_BANDS["in"]["pro"]
+    amount_minor = int(round(inr_paise * dodo_payments.PRICE_BANDS[band]["pro"] / india_pro))
     return {"band": band, "currency": dodo_payments.PRICE_BANDS[band]["currency"],
             "amount_minor": amount_minor}
 

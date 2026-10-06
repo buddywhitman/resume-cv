@@ -22,6 +22,7 @@ that decides it is pinned here.
 
 No network: every function under test is pure.
 """
+import json
 import os
 import sys
 import unittest
@@ -42,7 +43,7 @@ class TestTheGrossAmountMatchesWhatCheckoutActuallyShows(unittest.TestCase):
 
     def test_the_discounts_are_the_ones_the_page_advertises(self):
         """Annual is 20% off twelve months and 5y is 45% off sixty."""
-        month = D.PRICE_BANDS["low"]["pro"]
+        month = D.PRICE_BANDS["in"]["pro"]
         self.assertEqual(D.gross_paise("pro", "annual"), round(month * 12 * 0.80))
         self.assertEqual(D.gross_paise("pro", "5y"), round(month * 60 * 0.55))
 
@@ -129,7 +130,7 @@ class TestUpiHasToBeAskedForByName(unittest.TestCase):
 class TestThePageSaysTaxIsIncluded(unittest.TestCase):
     def test_every_band_note_says_tax_is_included(self):
         """The products are tax inclusive, so the page must not imply tax is added later."""
-        for band in ("low", "high", "eur", "gbp", "cad", "aud"):
+        for band in ("in", "us", "de", "jp", "high"):
             with self.subTest(band=band):
                 note = D.pricing_table(band)["note"]
                 self.assertIn("include", note)
@@ -141,39 +142,49 @@ class TestThePageSaysTaxIsIncluded(unittest.TestCase):
 
 
 class TestMultiCurrencyBandResolution(unittest.TestCase):
-    """Before this, everything outside LOW_BAND_COUNTRIES fell through to "high" (USD) —
-    so a German, French or British visitor saw a USD price. These pin the new eur/gbp/
-    cad/aud bands so that regression can't come back silently."""
+    """Every country Dodo sells to has its own band: its currency and a PPP-adjusted price
+    from localized_prices.json. A country with no entry, and a datacentre IP, fall back to
+    the USD base price."""
 
-    def test_eurozone_country_resolves_to_eur(self):
+    def test_eurozone_country_resolves_to_its_own_eur_band(self):
         for cc in ("DE", "FR", "ES", "IT", "NL", "IE"):
             with self.subTest(cc=cc):
-                self.assertEqual(D.resolve_price_band(cc), "eur")
+                band = D.resolve_price_band(cc)
+                self.assertEqual(band, cc.lower())
+                self.assertEqual(D.PRICE_BANDS[band]["currency"], "EUR")
 
-    def test_uk_resolves_to_gbp(self):
-        self.assertEqual(D.resolve_price_band("GB"), "gbp")
+    def test_uk_canada_australia_use_their_own_currency(self):
+        for cc, currency in (("GB", "GBP"), ("CA", "CAD"), ("AU", "AUD")):
+            with self.subTest(cc=cc):
+                self.assertEqual(D.PRICE_BANDS[D.resolve_price_band(cc)]["currency"], currency)
 
-    def test_canada_resolves_to_cad(self):
-        self.assertEqual(D.resolve_price_band("CA"), "cad")
+    def test_india_is_the_inr_199_799_anchor(self):
+        """The product sells India at exactly INR 199 / 799 — the anchor the PPP figures
+        for every other low-income market are measured from."""
+        self.assertEqual(D.resolve_price_band("IN"), "in")
+        self.assertEqual(D.PRICE_BANDS["in"]["currency"], "INR")
+        self.assertEqual(D.PRICE_BANDS["in"]["pro"], 19900)
+        self.assertEqual(D.PRICE_BANDS["in"]["ultimate"], 79900)
 
-    def test_australia_resolves_to_aud(self):
-        self.assertEqual(D.resolve_price_band("AU"), "aud")
+    def test_every_country_in_the_price_table_has_a_band(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "localized_prices.json")
+        with open(path, encoding="utf-8") as f:
+            table = json.load(f)["countries"]
+        self.assertGreaterEqual(len(table), 180, "the table covers nearly every country Dodo sells to")
+        for cc in table:
+            with self.subTest(cc=cc):
+                self.assertEqual(D.resolve_price_band(cc), cc.lower())
 
-    def test_low_band_is_unchanged(self):
-        self.assertEqual(D.resolve_price_band("IN"), "low")
-
-    def test_a_country_with_no_rule_still_falls_back_to_high(self):
-        """Japan, Singapore etc. have no localized-price rule of their own and should
-        keep riding the product's own USD base price."""
-        self.assertEqual(D.resolve_price_band("JP"), "high")
+    def test_a_country_with_no_entry_falls_back_to_high(self):
+        self.assertEqual(D.resolve_price_band("ZZ"), "high")
 
     def test_datacenter_ip_still_overrides_every_band(self):
         self.assertEqual(D.resolve_price_band("DE", is_datacenter=True), "high")
 
     def test_pricing_table_shows_the_right_currency_and_symbol_per_band(self):
-        for band, currency, symbol in (
-                ("eur", "EUR", "€"), ("gbp", "GBP", "£"),
-                ("cad", "CAD", "C$"), ("aud", "AUD", "A$")):
+        for band, currency, symbol in (("de", "EUR", "€"), ("gb", "GBP", "£"),
+                                       ("ca", "CAD", "C$"), ("au", "AUD", "A$"),
+                                       ("jp", "JPY", "¥"), ("kw", "KWD", "KWD ")):
             with self.subTest(band=band):
                 table = D.pricing_table(band)
                 self.assertEqual(table["currency"], currency)
@@ -181,12 +192,17 @@ class TestMultiCurrencyBandResolution(unittest.TestCase):
                 pro_plan = next(p for p in table["plans"] if p["tier"] == "pro")
                 self.assertTrue(pro_plan["display"].startswith(symbol))
 
-    def test_every_localized_band_has_a_country_list_pushed_by_sync(self):
-        """Guards sync_products()'s band loop against silently dropping a band
-        (e.g. someone adds a band to PRICE_BANDS but forgets LOCALIZED_BANDS)."""
+    def test_zero_decimal_currency_shows_whole_units(self):
+        """JPY has no minor unit: the stored amount is whole yen and the display must not
+        divide it by 100."""
+        pro = next(p for p in D.pricing_table("jp")["plans"] if p["tier"] == "pro")
+        self.assertEqual(pro["amount"], D.PRICE_BANDS["jp"]["pro"])
+
+    def test_every_localized_band_is_a_real_country_band(self):
+        """Guards sync_products()'s loop: every band it writes rules for must be a country."""
         for band in D.LOCALIZED_BANDS:
-            self.assertIn(band, D.PRICE_BANDS)
             self.assertNotEqual(band, "high", "the base price needs no localized rule")
+            self.assertIn(band, D.PRICE_BANDS)
 
 
 class TestCheckoutDeduplication(unittest.TestCase):
