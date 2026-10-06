@@ -8697,6 +8697,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                                 title: newTitle, description: newDesc})
         }).then(function(){ loadFeedback(); });
       }
+      if (t.classList && t.classList.contains("refPaid")) {
+        // Marks one reward paid; the referrer is told in the app, by email and by Telegram.
+        if (!confirm("Mark this payout as sent? The referrer will be notified.")) return;
+        fetch("/api/admin/referral-paid", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body: JSON.stringify({id: Number(t.dataset.id)})
+        }).then(function(){ loadReferrals(); });
+        return;
+      }
       if (t.classList && t.classList.contains("refDelete")) {
         if (!confirm("Delete this referral grant? The referrer's coin balance will be " +
                      "decreased by the amount it granted.")) return;
@@ -8887,13 +8896,22 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       var d = await (await fetch("/api/admin/referrals")).json();
       var g = d.granted || [], p = d.pending || [];
       gBox.innerHTML = !g.length ? '<div class="empty">No conversions yet.</div>' :
-        table(["Referrer","Referred","Joined","Converted","Coins",""], g, function(r){
-          return ['<td>'+esc(r.referrer_email)+'</td>',
-                  '<td>'+esc(r.referred_email)+' <span class="pill">'+esc(r.referred_plan_tier)+'</span></td>',
-                  '<td class="hint">'+esc(String(r.referred_joined_at||"").slice(0,10))+'</td>',
+        table(["Referrer","Payee","Referred","Plan","Converted","Pay","Paid",""], g, function(r){
+          var pay = r.reward_currency === "INR" ? "INR 99" : "USD 1";
+          var payee = r.referrer_payout_method
+            ? esc(r.referrer_payout_method) + ' <span class="hint">…' + esc(r.referrer_payout_label) + '</span>'
+            : '<span class="hint">not added</span>';
+          var paid = r.paid_at
+            ? '<span class="pill">paid</span> <span class="hint">' + esc(String(r.paid_at).slice(0,10)) + ' by ' + esc(r.paid_by) + '</span>'
+            : '<button class="abtn refPaid" data-id="' + r.id + '">Mark paid</button>';
+          return ['<td>'+esc(r.referrer_email)+'<div class="hint">' + num(r.referrer_signups) + ' signed up, ' +
+                    num(r.referrer_paid_count) + ' referred total</div></td>',
+                  '<td>'+payee+'</td>',
+                  '<td>'+esc(r.referred_email)+'</td>',
+                  '<td><span class="pill">'+esc(r.referred_plan_tier)+'</span></td>',
                   '<td class="hint">'+esc(String(r.converted_at||"").slice(0,10))+'</td>',
-                  '<td class="num tnum">'+num(r.coins_granted)+' <span class="hint">('+
-                    esc(r.reward_currency)+' '+(r.reward_amount_minor/100).toFixed(2)+')</span></td>',
+                  '<td class="num tnum">'+pay+'</td>',
+                  '<td>'+paid+'</td>',
                   '<td><button class="abtn refEdit" data-id="'+r.id+'" data-coins="'+r.coins_granted+'">Edit</button> ' +
                   '<button class="abtn refDelete" data-id="'+r.id+'">Delete</button></td>'];
         });
