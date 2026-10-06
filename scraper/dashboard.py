@@ -84,12 +84,25 @@ DASHBOARD_HTML_FILE = SCRAPER_DIR / "dashboard_template.html"
 POSTHOG_KEY = os.getenv("POSTHOG_KEY", "")
 POSTHOG_HOST = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com")
 
-# Clerk production instance. Its custom domain (clerk.guaqai.me) makes the session cookie
-# first-party; the dev instance (*.clerk.accounts.dev) was third-party and got cleared by
-# browsers. The publishable key is pk_live_ + base64("<frontend host>$"), so it is derived
-# from the host. Local development overrides both env vars; never ship a test key here.
-CLERK_PUBLISHABLE_KEY = os.getenv("CLERK_PUBLISHABLE_KEY", "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA")
-CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "clerk.guaqai.me")
+# Clerk. Defaults to the DEVELOPMENT instance the project was built against
+# (exciting-blowfish-77) — that key was previously hardcoded straight into
+# dashboard_template.html, which meant swapping to production Clerk needed a template
+# edit instead of a deploy-time env var. A dev instance has no custom domain of its own,
+# so its session cookie lives on *.clerk.accounts.dev — cross-site relative to this app's
+# own domain, and therefore a THIRD-PARTY cookie that Safari ITP and Chrome's own
+# phase-out both clear aggressively, sometimes on nothing more than a hard refresh or a
+# reboot. That is the most likely cause of "every time they open the site they have to
+# relogin" and the occasional stray bounce back into onboarding mid-session (a Clerk
+# session that silently expired reads to the client exactly like a signed-out visitor).
+# Fixing it needs a Clerk-dashboard change this repo cannot make on its own: promote to a
+# Production instance, mint a pk_live_ key, and attach a custom domain (e.g.
+# clerk.guaqai.me via CNAME) so the session cookie becomes first-party. Once that exists,
+# set CLERK_PUBLISHABLE_KEY / CLERK_FRONTEND_API here and redeploy — no template edit.
+CLERK_PUBLISHABLE_KEY = os.getenv(
+    "CLERK_PUBLISHABLE_KEY",
+    "pk_test_ZXhjaXRpbmctYmxvd2Zpc2gtNzcuY2xlcmsuYWNjb3VudHMuZGV2JA",
+)
+CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "exciting-blowfish-77.clerk.accounts.dev")
 
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
 # Secure by default: dev/paywall-bypass must be explicitly opted into, never assumed.
@@ -3365,8 +3378,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "free"
         if not row:
             return "free"
-        _uid, _cid, tier, _is_pro = row
-        # plan_tier is the only entitlement. is_pro is a stale legacy flag (see the feed).
+        _uid, _cid, tier, is_pro = row
+        # is_pro predates plan_tier and some rows only carry it.
+        if tier == "free" and is_pro:
+            return "pro"
         return tier or "free"
 
     def platform_role(self, cur, clerk_id: str) -> str:
@@ -4079,7 +4094,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             (user_id, is_pro, plan_tier, ref_code, coins, friends,
                              is_suspended, susp_reason, susp_until, appeal_text,
                              appeal_at) = u_row
-                            user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
+                            user_info["is_pro"] = is_pro or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
                             user_info["referral_code"] = ref_code or f"ref_{clerk_id[:8]}"
                             user_info["coins"] = coins
@@ -4340,12 +4355,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         if u_row and user_clerk_id in SYNTHETIC_IDENTITIES and not ENABLE_DEV_BYPASS:
                             u_row = None
                         if u_row:
-                            # Paid access follows plan_tier alone. The legacy is_pro column is
-                            # not trusted here: the dev-bypass era set it for everyone, so
-                            # free accounts still carry is_pro=TRUE and saw the whole feed.
-                            # The payment webhook writes plan_tier and is_pro together, and
-                            # reconcile_subscriptions.py re-checks the legacy rows with Dodo.
-                            if (u_row[2] or "free") in ("pro", "ultimate"): is_pro_access = True
+                            if u_row[0]: is_pro_access = True
                             resume_text = _strip_nuls(u_row[1] or "")
                             if not ENABLE_DEV_BYPASS:
                                 plan_tier = u_row[2] or "free"

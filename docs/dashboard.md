@@ -51,11 +51,14 @@
     `POST /api/security/signup-check` (pre-signup, bypassable) with the `user.created` webhook branch as the
     non-bypassable backstop, and `GET /api/admin/risk` / `POST /api/admin/risk-action` backing the review
     queue in the `/admin` portal.
-- **Clerk runs on the production instance.** The page and the server both use
-  `clerk.guaqai.me` (`pk_live_…`, derived from that host; see `dashboard.py`). Google and Apple
-  sign-in stay off until their OAuth apps are approved. Local development must set
-  `CLERK_PUBLISHABLE_KEY` and `CLERK_FRONTEND_API` to its own dev instance. The defaults never
-  point at a dev instance (`tests/test_production_defaults.py` enforces that).
+- **The live site's Clerk app (`Employed by GuaqAI`) has only a development instance** —
+  `dashboard_template.html` loads `pk_test_...clerk.accounts.dev`, verified via `clerk apps
+  list`/`clerk config pull` (the Clerk CLI is authenticated on the dev machine; `clerk link`
+  targets this app by its `application_id`). Dev instances carry Clerk's own user-count cap
+  and a "Development mode" posture never meant for real signups — moving to a paid
+  production instance (custom domain verification, `clerk deploy`) is the highest-leverage
+  fix available here and needs the account owner's go-ahead (billing, DNS), not something
+  to switch silently.
   - **The dev instance's own config was the direct cause of a real, reported signup bug.**
     `auth_email.verification_strategies` had both `email_code` and `email_link` enabled
     together, `auth_username.required_for_sign_up` was `true`, and `user_model.last_name.

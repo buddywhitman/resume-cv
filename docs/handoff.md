@@ -2,13 +2,17 @@
 
 Written so the next person (or agent) can pick up without re-deriving anything. Every
 "verified" line below was checked against production or CI on the date shown.
-Last updated 2026-10-06.
+Last updated 2026-10-05.
 
 ## Blockers that need a human
 
-1. **Google and Apple sign-in stay off.** Clerk runs on the production instance
-   (`clerk.guaqai.me`). Turn each provider on only after its OAuth app is approved. The
-   production OAuth callback is `https://clerk.guaqai.me/v1/oauth_callback`.
+1. **Clerk is on its development instance in production.** The landing page ships
+   `pk_test_…` and loads `exciting-blowfish-77.clerk.accounts.dev`. Sign-in works, but it
+   is Clerk's dev instance: rate-limited, shows a development banner, and not for real
+   users. Fix: create the production instance in the Clerk dashboard, add the DNS records
+   it asks for on the custom domain, then set `CLERK_PUBLISHABLE_KEY` (`pk_live_…`),
+   `CLERK_FRONTEND_API`, `CLERK_SECRET_KEY` (`sk_live_…`) and the webhook signing secret
+   on the edge node. `scraper/env.example` ("TEST → LIVE SWITCH") is the runbook.
 2. **Security headers never reach the browser.** `dashboard.py`'s `send_security_headers()`
    sends HSTS, a partial CSP, and Permissions-Policy, but production returns only
    `X-Frame-Options: SAMEORIGIN` (the code says `DENY`) and `Referrer-Policy`. The edge

@@ -539,10 +539,10 @@ failed *invisibly*.
 
 ## 13. Known gaps
 
-* **Clerk is on the production instance (`clerk.guaqai.me`).** Google and Apple are off until
-  their OAuth apps are approved. The `__clerk_handshake` churn came from the dev instance's
-  third-party cookie and is gone with the first-party domain.
-* **`DODO_ENVIRONMENT` defaults to `live_mode`.** Local development must set `test_mode` on purpose.
+* **Clerk is still a development instance.** `clerk deploy` needs a human terminal, DNS on
+  `guaqai.me` and a billing decision. This is the root cause behind the `__clerk_handshake`
+  churn that once hung `Clerk.load()`.
+* **`DODO_WEBHOOK_KEY` empty, `DODO_ENVIRONMENT=test_mode`, `TELEGRAM_BOT_TOKEN` empty.**
 * **`brassring.com`** (IBM/Kenexa) — 2,164 jobs across 3 employers, no scraper.
 * **Taleo** has no scraper; Virtusa and others sit on it.
 * **Description coverage is the feed's real quality ceiling**, not the filters. Anything
