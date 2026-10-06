@@ -219,3 +219,16 @@ Restarting an idle runner costs ~15s and is harmless, so a false positive is che
 restart *during* a job would kill the deploy the watchdog exists to protect, hence the
 `Runner.Worker` guard. This connectivity fault appears to be chronic on this host: the same
 backoff signature reappeared immediately after the next job completed.
+
+## Observability (updated 2026-10-06)
+
+- **Axiom** receives every root-logger record, every analytics event and every HTTP request
+  from the dashboard and the scrape worker, as structured JSON in the `employed-server`
+  dataset (`axiom_sink.py`). Enabled by `AXIOM_TOKEN` in the edge `.env`. Both containers
+  need the token in their compose `environment:` block, or the variable is silently absent.
+- **Monitors** (Axiom, email notifier "Employed ops email"): 5xx spike, dashboard ERROR logs,
+  and no dashboard traffic in 30 minutes.
+- **Dashboard:** "Employed: platform health" (six panels on `employed-server`).
+- **Compose drift:** the edge `docker-compose.yml` is hand-maintained and the deploy does not
+  rewrite it. A new env var must be added on the edge as well as in the repo.
+
