@@ -97,6 +97,9 @@ services:
       # no-token branch used to return True — so the UI reported "test sent" and nothing
       # was ever sent. Unset now means the endpoint answers "not configured" and says so.
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      # Axiom log shipping (axiom_sink.py). Off when AXIOM_TOKEN is empty.
+      - AXIOM_TOKEN=${AXIOM_TOKEN:-}
+      - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
       # Rows a free account sees. Enforced server-side in /api/jobs.
       - FREE_TIER_ROWS=${FREE_TIER_ROWS:-15}
       # Salts the deny-registry identifier hashes. Changing it invalidates every entry.
