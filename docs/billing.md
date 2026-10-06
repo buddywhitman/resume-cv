@@ -22,8 +22,12 @@ it), with hosting/VPN networks resolving to `high` and an unknown country fallin
 `high`. The old `/api/pricing/ppp` took `country` straight off the query string — anyone
 could ask for Indian pricing by typing `?country=IN`.
 
-Each currency band pushes one `POST /products/{id}/localized-prices` rule per country
-(`setup_localized_pricing()`), rather than turning on Dodo's own Purchasing Power Parity.
+Each currency band is one `/products/{id}/localized-prices` rule per country, kept in step
+with this file by `sync_products()` (`python dodo_payments.py --setup`, dry run unless
+`--apply`), rather than turning on Dodo's own Purchasing Power Parity. The sync is
+idempotent: it patches amounts in place, and archives rules for countries that leave their
+band. Countries with no rule pay the USD base price (the "high" band). Products are
+`tax_inclusive: true`, so the list price is the charge; nothing is added at checkout.
 PPP is a business-wide percentage-off-base-price table (every country Dodo has a
 percentage for, not just the ones we've verified) that also requires the account-level
 "Adaptive Currency" toggle — we want an exact number we chose (€19, not "82% of $19"), so
@@ -53,9 +57,10 @@ a different product.
 - Products: `python dodo_payments.py --create-products --apply` creates any of the six
   (pro/ultimate × monthly/annual/5y) whose `DODO_PRODUCT_*` var is unset, with a **20-year
   subscription period** — period == frequency makes Dodo expire the subscription after one
-  cycle instead of renewing. Then `--setup --apply` adds the INR localized prices to every
-  configured product, or `by_country` has nothing to resolve to and everyone silently pays
-  the USD base price.
+  cycle instead of renewing. Then `--setup --apply` brings every configured product in line
+  with this file (price, PPP off, tax inclusive, 20-year period, `by_country`) and writes the
+  localized prices, or `by_country` has nothing to resolve to and everyone silently pays the
+  USD base price. Dodo rate-limits bulk writes (429); the sync backs off and retries.
 - Set `DODO_API_KEY`, `DODO_WEBHOOK_KEY`, `DODO_ENVIRONMENT`, the six `DODO_PRODUCT_*`
   vars and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both
   degrade to "not configured" rather than failing — PostHog in particular ships no script at

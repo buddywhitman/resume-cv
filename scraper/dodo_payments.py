@@ -49,10 +49,9 @@ Three things that are true and easy to get wrong:
     `allowed_payment_method_types` AND billing country is IN AND currency is INR. Omit
     the list and the customer gets cards only, which for an Indian customer is the
     worse instrument.
-  * **GST is added on top, not included.** The products are `tax_inclusive: false`, so
-    ₹199 bills as ₹234.82 and ₹26,367 bills as ₹31,113.06. The pricing page has to say
-    so; a number that grows 18% at the till is the single most reliable way to lose
-    someone who had already decided.
+  * **Tax is included in the price.** The products are `tax_inclusive: true`, so the
+    list price is the charge: ₹199 bills as ₹199 and ₹31,113 bills as ₹31,113 at
+    checkout. The page says "Prices include applicable tax". Do not add GST on top here.
   * **The RBI e-mandate floor is ₹15,000.** Below it Dodo registers an on-demand mandate
     capped at the floor; at or above it the mandate must be for the exact amount. A
     5-year Ultimate plan is ₹31,113 inc. GST, so it needs
@@ -115,8 +114,6 @@ INTERVALS = {
 # BELOW the amount fails on the first debit rather than at checkout — which is the worst
 # place for it to fail, because by then the customer believes they have subscribed.
 MANDATE_FLOOR_PAISE = 15_00_000          # ₹15,000
-# GST the products are NOT inclusive of (tax_inclusive: false). Measured: ₹199 -> ₹234.82.
-GST_RATE = 0.18
 # Headroom over the gross amount. A mandate exactly equal to the charge leaves nothing
 # for a later price change or an FX re-quote, and re-authorising is a second checkout.
 MANDATE_HEADROOM = 1.15
@@ -136,11 +133,8 @@ ENTITLED_STATUSES = {"active", "past_due"}
 
 
 def gross_paise(tier: str, interval: str = "monthly") -> int:
-    """The INR the customer is actually asked for, GST included."""
-    months = INTERVALS.get(interval, INTERVALS["monthly"])["months"]
-    discount = INTERVALS.get(interval, INTERVALS["monthly"])["discount"]
-    net = PRICE_BANDS["low"][tier] * months * (1 - discount)
-    return int(round(net * (1 + GST_RATE)))
+    """The INR the customer is charged. Products are tax_inclusive, so this is the list price."""
+    return interval_amount("low", tier, interval)
 
 
 def mandate_ceiling_paise(tier: str, interval: str = "monthly"):
@@ -267,6 +261,21 @@ _UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
        "Chrome/126.0.0.0 Safari/537.36")
 
 
+def _api_paced(method: str, path: str, body: dict | None = None, tries: int = 6) -> dict:
+    """_api with pacing for bulk writes. Dodo answers 429 after a run of localized-price
+    writes; back off and retry rather than leaving the sync half done."""
+    for n in range(tries):
+        try:
+            out = _api(method, path, body)
+            time.sleep(0.25)
+            return out
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or n == tries - 1:
+                raise
+            time.sleep(2 ** n)
+    return {}
+
+
 def _api(method: str, path: str, body: dict | None = None, timeout: int = 20) -> dict:
     """One thin call. urllib rather than a new dependency, same as the Svix verifier."""
     data = json.dumps(body).encode() if body is not None else None
@@ -350,18 +359,9 @@ def pricing_table(band: str) -> dict:
         # Said out loud in the UI rather than hidden, because it is the honest answer to
         # "why does this say ₹199 when I'm on a VPN in Berlin".
         #
-        # The tax half is not a disclaimer, it is the number: the products are
-        # tax_inclusive:false, so a ₹199 plan bills ₹234.82 and a 5-year Ultimate bills
-        # ₹31,113.06 (both measured on the live test checkout, 2026-09-23). A price that
-        # grows 18% at the till is the most reliable way to lose someone who had already
-        # decided, and "+ GST" costs six characters here.
-        # Tax is added on top in EVERY band (products are tax_exclusive), so the high band
-        # needs the note too, and "GST" is only right for India — the other 53 low-band
-        # countries pay their own local tax.
-        "note": ("Your final price is set by the billing country of your payment method. "
-                 + ("Prices exclude tax — GST (India) or your local tax is added at checkout."
-                    if band == "low" else
-                    "Prices exclude tax — any VAT or sales tax is added at checkout.")),
+        # Products are tax_inclusive: the displayed price is the charged price. GST, VAT or
+        # sales tax is already inside it, so nothing is added at checkout.
+        "note": "Your final price is set by the billing country of your payment method. Prices include applicable tax.",
     }
 
 
@@ -656,7 +656,7 @@ def _env_name(tier: str, interval: str) -> str:
 def create_products(dry_run: bool = True) -> int:
     """Create the six subscription products (2 tiers x 3 intervals), once, and print ids.
 
-    Separate from setup_localized_pricing() on purpose: creating a product is not
+    Separate from sync_products() on purpose: creating a product is not
     idempotent, so running it twice leaves duplicates that both look valid in the
     dashboard. Products whose env var is already set are skipped, so a re-run only fills
     gaps. Prints the DODO_PRODUCT_* lines for the deployment .env.
@@ -675,9 +675,9 @@ def create_products(dry_run: bool = True) -> int:
             "name": name,
             "description": " · ".join(PLAN_FEATURES[tier]),
             "tax_category": "saas",
-            # Base price is the high band. Localized prices for the low-band countries are
-            # added by setup_localized_pricing(); `by_country` resolves between them from
-            # the billing country of the payment method.
+            # Base price is the high band. Localized prices for the banded countries are
+            # added by sync_products(); `by_country` resolves between them from the billing
+            # country of the payment method.
             "price": {
                 "type": "recurring_price",
                 "price": interval_amount("high", tier, interval),
@@ -690,7 +690,7 @@ def create_products(dry_run: bool = True) -> int:
                 # there, for every country Dodo has a percentage for, not just the ones
                 # we've verified. We want exact advertised prices (₹199, €19, ...), so
                 # the split is done entirely with localized prices instead (one fixed
-                # rule per country, added by setup_localized_pricing()) and this stays
+                # rule per country, kept in step by sync_products()) and this stays
                 # off. Confirmed against Dodo's docs 2026-09-28: Localized Pricing and
                 # PPP/Adaptive Currency are independent, so this choice doesn't block
                 # ever turning PPP on for some other product later.
@@ -700,7 +700,7 @@ def create_products(dry_run: bool = True) -> int:
                 "subscription_period_count": SUBSCRIPTION_PERIOD[0],
                 "subscription_period_interval": SUBSCRIPTION_PERIOD[1],
                 "trial_period_days": 0,
-                "tax_inclusive": False,
+                "tax_inclusive": True,
             },
             "pricing_mode": "by_country",
         }
@@ -723,17 +723,19 @@ def create_products(dry_run: bool = True) -> int:
     return 0
 
 
-def setup_localized_pricing(dry_run: bool = True) -> int:
-    """Push a localized price per banded country (low/eur/gbp/cad/aud) and set
-    pricing_mode = by_country.
+def sync_products(dry_run: bool = True) -> int:
+    """Make each live product match this file, and fix the rules under it.
 
-    Run once after create_products(); re-running is safe (existing prices are reported, not duplicated). Without it, `by_country` has nothing to
-    resolve to and every customer silently pays the product's base price — the exact
-    failure the Dodo docs call out, and the one that would make our page a lie.
+    Per product: USD base price, purchasing_power_parity off (Dodo's own percentage table
+    would override our prices), tax_inclusive on, a 20-year subscription period (a period
+    equal to the billing frequency ends the subscription after one cycle), and
+    pricing_mode = by_country. Then one localized price per banded country: amounts are
+    updated in place, a rule whose currency changed is archived and recreated (Dodo does
+    not allow currency or country to change on a rule), and rules for countries that left
+    their band are archived.
 
-    A country not covered by any of these rules (Japan, Singapore, most of the rest of
-    the world) falls back to the product's own base price, i.e. the "high" USD band —
-    that fallback needs no rule of its own.
+    Countries with no rule fall back to the USD base price, which is the "high" band.
+    Idempotent: a re-run changes nothing that already matches. Dry run reads only.
     """
     if not is_configured():
         print("DODO_API_KEY / DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE not set.")
@@ -742,37 +744,77 @@ def setup_localized_pricing(dry_run: bool = True) -> int:
         "low": LOW_BAND_COUNTRIES, "eur": EUR_BAND_COUNTRIES,
         "gbp": GBP_BAND_COUNTRIES, "cad": CAD_BAND_COUNTRIES, "aud": AUD_BAND_COUNTRIES,
     }
+    errors = 0
     for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
         pid = product_id(tier, interval)
         if not pid:
             print(f"\n{_env_name(tier, interval)} not set — skipping")
             continue
         print(f"\n{tier} {interval}  ({pid})")
+        freq_count, freq_unit = PAYMENT_FREQUENCY[interval]
+        price = {
+            "type": "recurring_price", "price": interval_amount("high", tier, interval),
+            "currency": PRICE_BANDS["high"]["currency"], "discount": 0,
+            "purchasing_power_parity": False, "tax_inclusive": True,
+            "payment_frequency_count": freq_count, "payment_frequency_interval": freq_unit,
+            "subscription_period_count": SUBSCRIPTION_PERIOD[0],
+            "subscription_period_interval": SUBSCRIPTION_PERIOD[1],
+            "trial_period_days": 0,
+        }
         if dry_run:
-            print("  would set pricing_mode=by_country")
+            print(f"  would PATCH price {json.dumps(price)} and pricing_mode=by_country")
         else:
-            _api("PATCH", f"/products/{pid}", {"pricing_mode": "by_country"})
-            print("  pricing_mode=by_country")
+            try:
+                _api_paced("PATCH", f"/products/{pid}", {"price": price, "pricing_mode": "by_country"})
+                print("  price, PPP off, tax inclusive, 20y period, pricing_mode=by_country")
+            except urllib.error.HTTPError as e:
+                errors += 1
+                print(f"  PATCH product: {e.code} {e.read().decode('utf-8', 'replace')[:160]}")
+                continue
+
+        listed = _api_paced("GET", f"/products/{pid}/localized-prices?page_size=100").get("items", [])
+        rules = {r.get("country_code"): r for r in listed}
+        wanted = {}
         for band in LOCALIZED_BANDS:
-            countries = band_countries[band]
-            currency = PRICE_BANDS[band]["currency"]
-            amount = interval_amount(band, tier, interval)
-            for cc in sorted(countries):
-                if dry_run:
+            for cc in band_countries[band]:
+                wanted[cc] = (PRICE_BANDS[band]["currency"], interval_amount(band, tier, interval))
+        counts = {"ok": 0, "patched": 0, "recreated": 0, "created": 0, "archived": 0}
+        for cc, (currency, amount) in sorted(wanted.items()):
+            have = rules.get(cc)
+            same_currency = bool(have) and have.get("currency") == currency
+            if same_currency and int(have.get("amount", -1)) == amount:
+                counts["ok"] += 1
+                continue
+            if dry_run:
+                counts["patched" if same_currency else ("recreated" if have else "created")] += 1
+                continue
+            try:
+                if same_currency:
+                    _api_paced("PATCH", f"/products/{pid}/localized-prices/{have['id']}", {"amount": amount})
+                    counts["patched"] += 1
                     continue
+                if have:
+                    _api_paced("DELETE", f"/products/{pid}/localized-prices/{have['id']}")
+                _api_paced("POST", f"/products/{pid}/localized-prices",
+                     {"currency": currency, "country_code": cc, "amount": amount})
+                counts["recreated" if have else "created"] += 1
+            except urllib.error.HTTPError as e:
+                errors += 1
+                print(f"  {cc}: {e.code} {e.read().decode('utf-8', 'replace')[:160]}")
+        for cc, have in rules.items():
+            if cc in wanted:
+                continue
+            counts["archived"] += 1
+            if not dry_run:
                 try:
-                    _api("POST", f"/products/{pid}/localized-prices",
-                         {"currency": currency, "country_code": cc, "amount": amount})
+                    _api_paced("DELETE", f"/products/{pid}/localized-prices/{have['id']}")
                 except urllib.error.HTTPError as e:
-                    # An existing price for this country is not an error worth stopping
-                    # for — 409 means the rule is already there, which is the goal.
-                    print(f"  {cc}: {e.code} {e.read().decode('utf-8','replace')[:120]}")
-                    continue
-            print(f"  {band}: {len(countries)} localized prices at "
-                  f"{currency} {amount // 100}" + ("  (dry run)" if dry_run else ""))
+                    errors += 1
+                    print(f"  archive {cc}: {e.code}")
+        print(f"  {len(wanted)} banded countries: {counts}" + ("  (dry run)" if dry_run else ""))
     if dry_run:
         print("\ndry run — pass --apply to write")
-    return 0
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":
@@ -780,12 +822,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--create-products", action="store_true",
                     help="create the six subscription products (run once; skips ones already set)")
-    ap.add_argument("--setup", action="store_true", help="configure localized pricing")
+    ap.add_argument("--setup", action="store_true", help="sync products and localized prices to this file")
     ap.add_argument("--apply", action="store_true", help="actually write (default: dry run)")
     args = ap.parse_args()
     if args.create_products:
         raise SystemExit(create_products(dry_run=not args.apply))
     if args.setup:
-        raise SystemExit(setup_localized_pricing(dry_run=not args.apply))
+        raise SystemExit(sync_products(dry_run=not args.apply))
     print(json.dumps(pricing_table(resolve_price_band("IN")), indent=2, ensure_ascii=False))
     print(json.dumps(pricing_table(resolve_price_band("US")), indent=2, ensure_ascii=False))
