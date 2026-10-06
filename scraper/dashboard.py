@@ -4385,6 +4385,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 }, status=403)
                                 return
 
+                        # Niche filters are a paid feature, enforced here before scoring so a
+                        # hand-edited URL cannot widen a free feed. Field, source and company are
+                        # gated; freshness is checked in the browser only (its rows are capped anyway).
+                        if not is_pro_access:
+                            sel_categories, sel_org_types, sources_excluded = [], [], []
                         # The expensive part of this endpoint is scoring every active job
                         # against the user's résumé/prefs (TF-IDF over up to 1500 rows).
                         # That score only changes when the résumé or prefs change, so cache

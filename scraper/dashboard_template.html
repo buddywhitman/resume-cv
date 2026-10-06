@@ -564,7 +564,16 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    — so on a 1440px screen roughly a third of the viewport was reserved, for ever, to say
    nothing. The detail column now only exists once something is selected (`.has-sel`), and
    `.no-filters` lets the sidebar be collapsed on desktop too. */
-.shell{display:grid;grid-template-columns:290px minmax(0,1fr);transition:grid-template-columns .2s ease}
+.shell{display:grid;grid-template-columns:var(--fpane-w,290px) minmax(0,1fr);transition:grid-template-columns .2s ease}
+/* Desktop filter pane width, set by dragging its right edge (see ensureFilterResizer). */
+.fpane-resizer{position:absolute;top:0;right:0;width:10px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.fpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent}
+.fpane-resizer:hover::after,.fpane-resizer.drag::after{background:var(--ink,#111)}
+@media (max-width:900px){.fpane-resizer{display:none}}
+.fgate{position:relative}
+.fgate-body{opacity:.35;filter:grayscale(.6);pointer-events:none;user-select:none}
+.fgate-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(255,255,255,.55);backdrop-filter:blur(1.5px)}
+.fgate-cta p{margin:0;font-weight:700;font-size:14px}
 /* min-width:0 for the same reason the grid columns use minmax(0,...): without it a grid
    item refuses to shrink below its min-content width and pushes the whole page wider
    than the viewport. */
@@ -603,7 +612,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    As a fixed sheet it covers the list instead of following it, so closing it returns the
    user exactly where they were with no scrolling at all. */
 @media (max-width:1300px){
-  .shell{grid-template-columns:280px minmax(0,1fr)}
+  .shell{grid-template-columns:var(--fpane-w,280px) minmax(0,1fr)}
   .shell .detail{display:none}
   .shell.has-sel .detail{
     display:block;position:fixed;inset:0;z-index:80;background:var(--bg);
@@ -6188,6 +6197,56 @@ function chips2(name, pairs, sel, small){
     return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(p[0]) + '" aria-pressed="' + (sel.indexOf(p[0]) > -1 ? "true" : "false") + '">' + esc(p[1]) + '</button>';
   }).join("") + '</div>';
 }
+// Paid filter groups. Free accounts see the group, dimmed, with a way to the plans; the
+// server ignores these filters for them too (see the feed handler).
+// Drag the filter pane's right edge to set its width (desktop). The width is one CSS
+// variable on .shell and is remembered per browser. The handle is re-added after every
+// renderFilters(), which rewrites the pane's contents.
+var FPANE_KEY = "guaq.fpaneW";
+function ensureFilterResizer(){
+  var el = $("appFilters");
+  if (!el || el.querySelector(".fpane-resizer")) return;
+  var shell = el.parentNode;
+  var saved = parseInt(localStorage.getItem(FPANE_KEY) || "", 10);
+  if (saved && shell) shell.style.setProperty("--fpane-w", saved + "px");
+  var h = document.createElement("div");
+  h.className = "fpane-resizer";
+  h.setAttribute("role", "separator");
+  h.setAttribute("aria-orientation", "vertical");
+  h.setAttribute("aria-label", "Resize filters");
+  h.addEventListener("pointerdown", function(e){
+    if (window.innerWidth <= 900) return;
+    h.setPointerCapture(e.pointerId);
+    h.classList.add("drag");
+    var left = shell.getBoundingClientRect().left;
+    function move(ev){
+      var w = Math.max(220, Math.min(520, Math.round(ev.clientX - left)));
+      shell.style.setProperty("--fpane-w", w + "px");
+    }
+    function up(){
+      h.classList.remove("drag");
+      h.removeEventListener("pointermove", move);
+      h.removeEventListener("pointerup", up);
+      h.removeEventListener("pointercancel", up);
+      var cur = parseInt(getComputedStyle(shell).getPropertyValue("--fpane-w"), 10);
+      if (cur) localStorage.setItem(FPANE_KEY, String(cur));
+    }
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+    h.addEventListener("pointercancel", up);
+  });
+  el.appendChild(h);
+}
+function isPaidPlan(){ return state.planTier === "pro" || state.planTier === "ultimate"; }
+function gatedGroup(id, label, count, inner){
+  if (isPaidPlan()) return group(id, label, count, inner);
+  return group(id, label, count,
+    '<div class="fgate">' +
+      '<div class="fgate-body" aria-hidden="true">' + inner + '</div>' +
+      '<div class="fgate-cta"><p>Upgrade to use all filters.</p>' +
+        '<button class="btn primary sm" id="fgateUpgrade">See plans</button></div>' +
+    '</div>');
+}
 function group(id, label, count, inner){
   var open = !!state.open[id];
   return '<div class="fgroup">' +
@@ -6298,21 +6357,21 @@ function renderFilters(){
     chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
     '<div class="hint">Removes roles the posting states are unpaid, equity-only or commission-only. Postings that simply do not mention pay stay — most of them never do.</div>');
 
-  html += group("org", "Company", f.org.length,
+  html += gatedGroup("org", "Company", f.org.length,
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
     '<div class="hint">Read from the posting and the size of the employer’s board. Roles where we cannot tell are hidden while this is on.</div>');
 
-  html += group("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
+  html += gatedGroup("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
 
   // Field. Rooted in what the user chose at onboarding, but it drills: picking a broad
   // area reveals its subsets right there in the sidebar, so narrowing from "Engineering"
   // to "Embedded" mid-browse costs one click and never sends anyone back to the profile
   // tab. Same progressive disclosure as the onboarding cascade, in a 290px column.
-  html += group("cats", "Field", f.cats.length,
+  html += gatedGroup("cats", "Field", f.cats.length,
     catRoots().length ? catFilterHTML()
                       : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
 
-  html += group("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
+  html += gatedGroup("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
     singleHTML({ name: "fresh", min: 0, max: FRESH_STOPS.length - 1, step: 1,
                  value: freshIdx(f.fresh), fmt: "freshStop", label: "Posted within" }));
   // Filters already refetch themselves, debounced and silently, so the top-right Refresh
@@ -6328,6 +6387,7 @@ function renderFilters(){
     '</div></div>';
 
   el.innerHTML = html;
+  ensureFilterResizer();
   wireRanges(el, function(n, v, committed){
     // "fresh" hands back a stop index; everything downstream wants hours.
     state.f[n] = n === "fresh" ? FRESH_STOPS[v] : v;
@@ -11112,6 +11172,7 @@ document.addEventListener("click", function(e){
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
+    case "fgateUpgrade":
       $("shPay").classList.add("on"); break;
     case "tierCta":
       if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
