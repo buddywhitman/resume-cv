@@ -2946,6 +2946,11 @@ def _is_trusted_proxy(peer: str) -> bool:
     return any(ip in n for n in _CLOUDFLARE_NETS)
 
 
+DASHBOARD_MAX_CONCURRENT_REQUESTS = int(os.getenv("DASHBOARD_MAX_CONCURRENT_REQUESTS", "48"))
+DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
+_request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.0"
 
@@ -3764,17 +3769,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+    def _admit_request(self):
+        """Admission control. Every request takes one of DASHBOARD_MAX_CONCURRENT_REQUESTS
+        slots before doing any work. A request that cannot get one within
+        DASHBOARD_ADMISSION_WAIT_S gets a fast 503 with Retry-After, rather than another
+        thread piling onto a database pool that is already full. Under a launch spike this
+        is what keeps the server answering at all."""
+        if _request_slots.acquire(timeout=DASHBOARD_ADMISSION_WAIT_S):
+            return True
+        body = json.dumps({"error": "Busy",
+                           "message": "The service is busy. Please retry in a few seconds."}).encode("utf-8")
+        self.send_response(503)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Retry-After", "2")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return False
+
     def do_GET(self):
+        if not self._admit_request():
+            return
         try:
             self._do_GET()
         finally:
             self._release_pool()
+            _request_slots.release()
 
     def do_POST(self):
+        if not self._admit_request():
+            return
         try:
             self._do_POST()
         finally:
             self._release_pool()
+            _request_slots.release()
 
     def _do_GET(self):
         client_ip = self.get_client_ip()
@@ -8761,9 +8790,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 </html>
 """
 
+class _Server(ThreadingHTTPServer):
+    # The default backlog is 5. A burst of connections beyond that is refused at the TCP
+    # layer instead of waiting a moment in the kernel queue.
+    request_queue_size = 128
+
+
 def run_server(port=8050):
     server_address = ("", port)
-    httpd = ThreadingHTTPServer(server_address, DashboardHandler)
+    httpd = _Server(server_address, DashboardHandler)
     # Warm the slow caches off the request path, so the first visitor after a deploy
     # does not pay for them.
     threading.Thread(target=_live_city_options, daemon=True).start()
