@@ -109,7 +109,7 @@ live in **[docs/mission.md](docs/mission.md)**.
 
 ## Handoff and procedures (read before shipping or handing off)
 
-- **[docs/handoff.md](docs/handoff.md)** — launch blockers (Clerk is on its dev instance in prod; security headers don't reach the browser), verified production facts, and the performance and CSP rollout plan.
+- **[docs/handoff.md](docs/handoff.md)** — current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
 - **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** — before pushing to `main` (it auto-deploys): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 
 ## Architecture
