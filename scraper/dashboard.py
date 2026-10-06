@@ -1257,6 +1257,71 @@ def best_tier(tiers) -> str:
                default="free")
 
 
+
+def load_profile_preferences(cur, user_id: int) -> dict | None:
+    """The stored profile for one user, in the shape the client and the feed read. None when the user
+    has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
+    p_row = cur.fetchone()
+    if not p_row:
+        return None
+    (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
+     cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
+     edu_level, edu_status, stage, field_of_study, grad_month,
+     grad_year, categories, work_auth, location_countries,
+     employment_types, leadership_track, eligibility_routes) = p_row
+    preferences = {
+        "status": status or "Student",
+        "college": college or "",
+        "branch": branch or "",
+        "cgpa": float(cgpa) if cgpa else 7.5,
+        "exp": [exp_min or 0, exp_max or 3],
+        "skills": skills or [],
+        "fields": fields or [],
+        "cities": cities or [],
+        "modes": modes or [],
+        "kinds": kinds or [],
+        "education": edu_level or "",
+        "education_status": edu_status or "",
+        "pay": [pay_min or 0, pay_max or 1000],
+        "stage": stage or ("in_college" if (status or "Student") == "Student" else "professional"),
+        "field_of_study": field_of_study or "",
+        "grad_month": grad_month,
+        "grad_year": grad_year,
+        "categories": categories or [],
+        "work_auth": work_auth or {},
+        "location_countries": location_countries or [],
+        "employment_types": employment_types or [],
+        "leadership_track": leadership_track or "",
+        "routes": eligibility_routes or [],
+        # Inside preferences: every profile-card value rides one object.
+        "telegram": {"chat_id": tg_chat or "", "enabled": bool(tg_on)},
+    }
+    return {"onboarding_completed": bool(ob_done), "preferences": preferences}
+
+
+def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
+    """The top n roles for one user, ranked by the same scorer the feed uses, for digests.
+
+    Returns rows shaped for digest.render(). Empty when the user has no stored profile yet, so a
+    digest never ranks a blank profile and calls the result a match."""
+    row = canonical_user(cur, clerk_id)
+    if not row:
+        return []
+    loaded = load_profile_preferences(cur, row[0])
+    if not loaded or not loaded["onboarding_completed"]:
+        return []
+    cur.execute("SELECT resume_text FROM users WHERE id = %s;", (row[0],))
+    resume = (cur.fetchone() or [""])[0] or ""
+    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]))
+    # Ranked by match explicitly: the digest promises an order, and the scorer's own sort is not it.
+    ranked = sorted(list(scored), key=lambda j: -(j.get("match") or 0))
+    out = []
+    for j in ranked[:n]:
+        out.append({"title": j.get("role", ""), "company": j.get("co", ""),
+                    "url": j.get("url", ""), "match": j.get("match")})
+    return out
+
 def canonical_user(cur, clerk_id: str):
     """(user_id, clerk_id, plan_tier, is_pro) for the row this identity resolves to.
 
@@ -4145,43 +4210,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "appeal_text": appeal_text or "",
                                 }
 
-                            cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
-                            p_row = cur.fetchone()
-                            if p_row:
-                                (status, college, branch, cgpa, exp_min, exp_max, skills, fields,
-                                 cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
-                                 edu_level, edu_status, stage, field_of_study, grad_month,
-                                 grad_year, categories, work_auth, location_countries,
-                                 employment_types, leadership_track, eligibility_routes) = p_row
-                                user_info["onboarding_completed"] = bool(ob_done)
-                                user_info["preferences"] = {
-                                    "status": status or "Student",
-                                    "college": college or "",
-                                    "branch": branch or "",
-                                    "cgpa": float(cgpa) if cgpa else 7.5,
-                                    "exp": [exp_min or 0, exp_max or 3],
-                                    "skills": skills or [],
-                                    "fields": fields or [],
-                                    "cities": cities or [],
-                                    "modes": modes or [],
-                                    "kinds": kinds or [],
-                                    "education": edu_level or "",
-                                    "education_status": edu_status or "",
-                                    "pay": [pay_min or 0, pay_max or 1000],
-                                    "stage": stage or ("in_college" if (status or "Student") == "Student" else "professional"),
-                                    "field_of_study": field_of_study or "",
-                                    "grad_month": grad_month,
-                                    "grad_year": grad_year,
-                                    "categories": categories or [],
-                                    "work_auth": work_auth or {},
-                                    "location_countries": location_countries or [],
-                                    "employment_types": employment_types or [],
-                                    "leadership_track": leadership_track or "",
-                                    "routes": eligibility_routes or [],
-                                }
-                                # Inside preferences: every profile-card value rides one object,
-                                # so no load path has to remember a second key.
-                                user_info["preferences"]["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
+                            loaded = load_profile_preferences(cur, user_id)
+                            if loaded:
+                                user_info["onboarding_completed"] = loaded["onboarding_completed"]
+                                user_info["preferences"] = loaded["preferences"]
                     db_pool.putconn(conn)
 
                 # Applied last, deliberately: the preferences load above sets

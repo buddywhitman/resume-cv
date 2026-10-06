@@ -73,6 +73,7 @@ $Files = @(
     "account_deletion.py",
     "digest.py",
     "lucky.py",
+    "digest_runner.py",
     "public_api.py",
     "guaq_client.py",
     "guaq_cli.py",

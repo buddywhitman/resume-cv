@@ -141,7 +141,8 @@ class TestStaffRoutingInTheClient(unittest.TestCase):
         owner lands back in the wizard — which is how the reported bug survived a first
         attempt at fixing it."""
         i = DASH.index('user_info.get("platform_role") in ("admin", "analyst")')
-        j = DASH.index('user_info["onboarding_completed"] = bool(ob_done)')
+        # The preferences load now lives in load_profile_preferences and the route assigns its result.
+        j = DASH.index('user_info["onboarding_completed"] = loaded["onboarding_completed"]')
         self.assertGreater(i, j)
 
 
