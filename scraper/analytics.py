@@ -90,7 +90,14 @@ def init(component: str) -> bool:
 
 
 def capture(event: str, distinct_id: str, **properties) -> None:
-    """Record one server-side event. Silent no-op when PostHog isn't configured."""
+    """Record one server-side event. Silent no-op when PostHog isn't configured. Also
+    mirrored to Axiom as a structured event when that is on."""
+    try:
+        import axiom_sink
+        axiom_sink.send_event("event", {"event": event, "distinct_id": str(distinct_id or "anonymous"),
+                                        **(properties or {})})
+    except Exception:
+        pass
     if not _initialised or not _client:
         return
     try:

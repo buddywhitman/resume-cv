@@ -73,6 +73,10 @@ logging.basicConfig(
         logging.FileHandler("scraper.log"),
     ],
 )
+# Every scrape run ships its logs to Axiom when AXIOM_TOKEN is set. Installed after basicConfig,
+# which is a no-op once the root logger has handlers.
+import axiom_sink  # noqa: E402
+axiom_sink.install()
 log = logging.getLogger("job_scraper")
 
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and

@@ -1,5 +1,5 @@
-"""Axiom log shipping: off without a token, batched and dropped-on-failure when on. The HTTP
-calls are mocked. Nothing is sent."""
+"""Axiom log shipping: structured events, redaction, batching, and never blocking a request.
+The HTTP calls are mocked. Nothing is sent."""
 import json
 import logging
 import os
@@ -12,10 +12,17 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import axiom_sink  # noqa: E402
 
 
+def _ok():
+    cm = mock.MagicMock()
+    cm.__enter__.return_value = cm
+    cm.__exit__.return_value = False
+    return cm
+
+
 class Disabled(unittest.TestCase):
     def test_install_is_a_noop_without_a_token(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertIsNone(axiom_sink.install("job_scraper_test_off"))
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(axiom_sink, "_HANDLER", None):
+            self.assertIsNone(axiom_sink.install())
 
 
 class Shipping(unittest.TestCase):
@@ -24,43 +31,94 @@ class Shipping(unittest.TestCase):
 
         def fake_urlopen(req, timeout=None):
             self.sent.append((req.full_url, req.get_header("Authorization"), json.loads(req.data)))
-            return mock.MagicMock(__enter__=lambda s: s, __exit__=lambda s, *a: False)
+            return _ok()
 
         self.patch = mock.patch("urllib.request.urlopen", side_effect=fake_urlopen)
         self.patch.start()
         self.handler = axiom_sink.AxiomHandler("xaat-test", "employed-server")
         self.logger = logging.getLogger("job_scraper_axiom_test")
         self.logger.setLevel(logging.INFO)
+        self.logger.propagate = False
         self.logger.addHandler(self.handler)
 
     def tearDown(self):
         self.logger.removeHandler(self.handler)
         self.handler._stop.set()
+        self.handler._wake.set()
         self.patch.stop()
 
-    def test_records_are_batched_and_sent_to_the_dataset(self):
-        self.logger.warning("feed served %s", "x")
-        self.logger.info("second")
+    def _events(self):
         self.handler.flush()
-        self.assertEqual(len(self.sent), 1)
-        url, auth, events = self.sent[0]
-        self.assertTrue(url.endswith("/v1/datasets/employed-server/ingest"))
-        self.assertEqual(auth, "Bearer xaat-test")
-        self.assertEqual([e["message"] for e in events], ["feed served x", "second"])
-        self.assertEqual(events[0]["level"], "WARNING")
-        self.assertIn("_time", events[0])
+        return [e for _, _, batch in self.sent for e in batch]
+
+    def test_log_records_become_structured_events(self):
+        self.logger.warning("feed served %s", "x")
+        ev = self._events()[0]
+        self.assertEqual(ev["kind"], "log")
+        self.assertEqual(ev["level"], "WARNING")
+        self.assertEqual(ev["message"], "feed served x")
+        self.assertEqual(ev["logger"], "job_scraper_axiom_test")
+        self.assertIn("_time", ev)
+        self.assertEqual(ev["service"], axiom_sink.SERVICE)
+        self.assertIn("func", ev)
+        self.assertIn("line", ev)
+
+    def test_extra_fields_become_top_level_keys(self):
+        self.logger.info("billing", extra={"plan_tier": "pro", "Clerk Id": "user_1"})
+        ev = self._events()[0]
+        self.assertEqual(ev["plan_tier"], "pro")
+        self.assertEqual(ev["clerk_id"], "user_1")  # field names are snake_cased
+
+    def test_secret_fields_and_text_are_redacted(self):
+        self.logger.info("call with Bearer eyJabcdefgh.ijklmnopq.rstuvwxyz and guaq_sk_abc123 for a@b.com",
+                         extra={"api_key": "guaq_sk_zzz", "note": "mail a@b.com"})
+        ev = self._events()[0]
+        self.assertNotIn("abc123", ev["message"])
+        self.assertNotIn("eyJabcdefgh", ev["message"])
+        self.assertNotIn("a@b.com", ev["message"])
+        self.assertEqual(ev["api_key"], "[redacted]")
+        self.assertNotIn("a@b.com", ev["note"])
+
+    def test_exceptions_carry_type_message_and_traceback(self):
+        try:
+            raise ValueError("bad thing")
+        except ValueError:
+            self.logger.exception("failed")
+        ev = self._events()[0]
+        self.assertEqual(ev["exc_type"], "ValueError")
+        self.assertEqual(ev["exc_message"], "bad thing")
+        self.assertIn("ValueError", ev["traceback"])
+
+    def test_send_event_is_mirrored_as_an_event_kind(self):
+        with mock.patch.object(axiom_sink, "_HANDLER", self.handler):
+            axiom_sink.send_event("event", {"event": "feed_served", "distinct_id": "user_1",
+                                            "match_total": 42, "api_key": "x"})
+        ev = [e for e in self._events() if e["kind"] == "event"][0]
+        self.assertEqual(ev["event"], "feed_served")
+        self.assertEqual(ev["match_total"], 42)
+        self.assertEqual(ev["api_key"], "[redacted]")
+
+    def test_send_event_is_silent_when_axiom_is_off(self):
+        with mock.patch.object(axiom_sink, "_HANDLER", None):
+            axiom_sink.send_event("event", {"event": "x"})  # must not raise
+
+    def test_full_batch_is_sent_by_the_background_thread(self):
+        for i in range(axiom_sink.BATCH_MAX):
+            self.logger.info("n%d", i)
+        self.handler._wake.set()
+        for _ in range(100):
+            if self.sent:
+                break
+            import time
+            time.sleep(0.05)
+        self.assertTrue(self.sent)
+        self.assertEqual(len(self.sent[0][2]), axiom_sink.BATCH_MAX)
 
     def test_failed_send_is_dropped_not_raised(self):
         with mock.patch("urllib.request.urlopen", side_effect=OSError("axiom down")), \
              mock.patch("time.sleep"):
             self.logger.error("boom")
             self.handler.flush()  # must not raise
-
-    def test_full_batch_flushes_immediately(self):
-        for i in range(axiom_sink.BATCH_MAX):
-            self.logger.info("n%d", i)
-        self.assertEqual(len(self.sent), 1)
-        self.assertEqual(len(self.sent[0][2]), axiom_sink.BATCH_MAX)
 
 
 if __name__ == "__main__":

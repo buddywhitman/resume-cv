@@ -2961,6 +2961,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         msg = re.sub(r"(api_key|token|key)=[^&\s\"]+", r"\1=[redacted]", msg)
         sys.stderr.write("%s - - [%s] %s\n" % (self.address_string(),
                                                 self.log_date_time_string(), msg))
+        # Each request is also one structured http event (Axiom), so the access log can be
+        # queried by status and path, not only read as text.
+        if len(args) >= 2 and str(args[1]).isdigit():
+            import axiom_sink
+            axiom_sink.send_event("http", {
+                "method": self.command or "",
+                "path": re.sub(r"(api_key|token|key|clerk_id|email)=[^&\s]+", r"\1=[redacted]",
+                               self.path or ""),
+                "status": int(args[1]),
+                "client_ip": self.client_address[0] if self.client_address else "",
+            })
 
     def get_client_ip(self):
         peer = self.client_address[0]

@@ -173,6 +173,9 @@ services:
         max-size: "50m"
         max-file: "5"
     environment:
+      - AXIOM_TOKEN=${AXIOM_TOKEN:-}
+      - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
+      - AXIOM_SERVICE=employed-worker
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
