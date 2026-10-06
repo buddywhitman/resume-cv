@@ -1060,7 +1060,7 @@ body.detail-open{overflow:hidden}
 // Where we send the ₹99 per referred friend. Loaded from GET /api/user/payout and saved with
 // POST /api/user/payout. Account numbers only come back masked, so the form never shows a
 // saved number in full.
-var REWARD_TEXT = "We pay ₹99 flat for each friend who subscribes, whichever country they are in. We pay it in INR or USD.";
+var REWARD_TEXT = "We pay ₹99 (INR) for each friend who subscribes if you are in India, and USD 1 if you are anywhere else.";
 state.payout = null;
 state.payoutSet = false;
 function renderPayoutState(){
@@ -2268,9 +2268,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="screen" id="s-refer">
     <div class="pane wrapmid">
       <div class="coinbox">
-        <div class="coinnum" id="refRate">₹99</div>
+        <div class="coinnum" id="refRate">₹99 / $1</div>
         <div class="coinlbl">per friend who subscribes</div>
-        <p style="font-size:13px;margin-top:8px;opacity:.9">We pay it to you directly, in INR or USD, whichever country your friend is in. Add your payout details on your profile so we know where to send it.</p>
+        <p style="font-size:13px;margin-top:8px;opacity:.9">If you are in India we pay ₹99 (INR). Everywhere else we pay USD 1. Add your payout details on your profile so we know where to send it.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
@@ -2283,7 +2283,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
         <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
-        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p>When a friend you referred becomes a paying subscriber, we pay you ₹99 flat, in INR or USD, to the details on your profile.</p></div>
+        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p>When a friend you referred becomes a paying subscriber, we pay you ₹99 if you are in India, or USD 1 elsewhere, to the details on your profile.</p></div>
       </div>
     </div>
   </div>

@@ -44,6 +44,7 @@ import api_keys
 import company_alerts
 import clerk_oauth
 import referral_payouts
+import user_notify
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -626,6 +627,8 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
+                ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_by TEXT;
                 CREATE TABLE IF NOT EXISTS referral_payout_details (
                     user_id INTEGER PRIMARY KEY REFERENCES users(id),
                     country TEXT NOT NULL,
@@ -1275,20 +1278,15 @@ def canonical_user(cur, clerk_id: str):
 
 
 def referral_reward_amount(price_band: str) -> dict:
-    """₹200 converted into `price_band`'s currency, using PRICE_BANDS' own low/high
-    ratio for the 'pro' tier rather than a second, hand-maintained FX table — so a
-    future edit to PRICE_BANDS keeps this conversion consistent for free, exactly as
-    the task asked. The INR reference is always ₹200; only the output currency and
-    amount move with the band.
+    """The flat referral payout: INR 99 for an India-band referrer, USD 1 for everyone else.
+
+    Set in the referrer's terms, not by a conversion: India is paid in rupees, every other
+    country in dollars, whatever the friend's price. referral_payouts.REWARD_TEXT says the same.
     """
-    band = price_band if price_band in dodo_payments.PRICE_BANDS else "high"
-    inr_paise = 20000  # the fixed ₹200 reference every grant is denominated from
-    if dodo_payments.PRICE_BANDS[band]["currency"] == "INR":
-        return {"band": band, "currency": "INR", "amount_minor": inr_paise}
-    india_pro = dodo_payments.PRICE_BANDS["in"]["pro"]
-    amount_minor = int(round(inr_paise * dodo_payments.PRICE_BANDS[band]["pro"] / india_pro))
-    return {"band": band, "currency": dodo_payments.PRICE_BANDS[band]["currency"],
-            "amount_minor": amount_minor}
+    if price_band == "in":
+        return {"band": "in", "currency": "INR", "amount_minor": 9900}
+    return {"band": price_band if price_band in dodo_payments.PRICE_BANDS else "high",
+            "currency": "USD", "amount_minor": 100}
 
 
 def _referred_by_code_for(cur, canonical_id: int, own_code) -> str | None:
@@ -5375,7 +5373,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         SELECT rr.id, ru.email, ru.clerk_id, du.email, du.clerk_id,
                                du.created_at, du.plan_tier, rr.coins_granted,
                                rr.reward_currency, rr.reward_amount_minor,
-                               rr.price_band, rr.status, rr.created_at
+                               rr.price_band, rr.status, rr.created_at,
+                               rr.paid_at, rr.paid_by,
+                               (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id),
+                               (SELECT COUNT(*) FROM users f WHERE f.referred_by_code = ru.referral_code),
+                               (SELECT method FROM referral_payout_details pd WHERE pd.user_id = ru.id),
+                               (SELECT COALESCE(upi_id, paypal_email, bank_name) FROM referral_payout_details pd WHERE pd.user_id = ru.id)
                         FROM referral_rewards rr
                         JOIN users ru ON ru.id = rr.referrer_user_id
                         JOIN users du ON du.id = rr.referred_user_id
@@ -5389,6 +5392,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "reward_currency": r[8], "reward_amount_minor": r[9],
                         "price_band": r[10], "status": r[11],
                         "converted_at": r[12].isoformat() if r[12] else None,
+                        "paid_at": r[13].isoformat() if r[13] else None,
+                        "paid_by": r[14] or "",
+                        # Repeat referrers: how many they have referred in total, and how many signed up.
+                        "referrer_paid_count": r[15],
+                        "referrer_signups": r[16],
+                        # Where to pay the referrer. Method and a short label only, never full account numbers.
+                        "referrer_payout_method": r[17] or "",
+                        "referrer_payout_label": (r[18] or "")[-4:] if r[18] else "",
                     } for r in cur.fetchall()]
 
                     # Signed-up-but-not-converted referrals too, since "coins granted"
@@ -5912,6 +5923,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Onboarding Completion API
+        if path == "/api/admin/referral-paid":
+            # Admin marks one referral reward as paid out. Notifies the referrer in the app,
+            # by email and by Telegram. Only the first mark writes; repeats change nothing.
+            if not self.require_admin_auth():
+                return
+            reward_id = body.get("id")
+            if not str(reward_id).isdigit():
+                self.send_json({"error": "A referral reward id is required."}, 400)
+                return
+            clerk = None
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        UPDATE referral_rewards SET paid_at = NOW(), paid_by = %s
+                        WHERE id = %s AND paid_at IS NULL
+                        RETURNING referrer_user_id, reward_currency, reward_amount_minor;
+                    """, (getattr(self, "admin_email", "admin"), int(reward_id)))
+                    row = cur.fetchone()
+                    if not row:
+                        conn.commit()
+                        self.send_json({"success": True, "already_paid": True}, 200)
+                        return
+                    cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (row[0],))
+                    clerk_row = cur.fetchone()
+                    amount = referral_payouts.amount_text(row[1], row[2])
+                    contact = user_notify.contact_for(cur, row[0])
+                    if clerk_row:
+                        clerk = clerk_row[0]
+                        company_alerts.add_notice(
+                            cur, clerk, "referral", "Referral payout sent",
+                            f"We have paid you {amount} for a friend who subscribed.", "")
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+            if clerk:
+                user_notify.deliver(contact[0], contact[1], "Referral payout sent",
+                                    f"We have paid you {amount} for a friend who subscribed.")
+            self.send_json({"success": True, "already_paid": False}, 200)
+            return
         if path == "/api/user/payout":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):
@@ -6078,6 +6129,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         )
                         user_id, is_pro, u_ref_code = cur.fetchone()
 
+                        # Tell the referrer their friend signed up. The notice is written in this
+                        # transaction; email and Telegram go out after the commit below.
+                        signup_notice = None
+                        if referred_by:
+                            cur.execute("SELECT id, clerk_id FROM users WHERE referral_code = %s;", (referred_by,))
+                            _rr = cur.fetchone()
+                            if _rr:
+                                company_alerts.add_notice(
+                                    cur, _rr[1], "referral", "A friend signed up with your link",
+                                    "They have joined. You'll be paid when they subscribe to Pro or Ultimate. "
+                                    "Add your payout details on your profile so we can pay you.", "")
+                                signup_notice = (_rr[1], user_notify.contact_for(cur, _rr[0]))
+
                         cur.execute(
                             """
                             INSERT INTO user_preferences (
@@ -6134,6 +6198,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                                 self.headers.get("User-Agent", ""))
                         conn.commit()
                     db_pool.putconn(conn)
+                if signup_notice:
+                    user_notify.deliver(signup_notice[1][0], signup_notice[1][1],
+                                        "A friend signed up with your link",
+                                        "They have joined. You'll be paid when they subscribe to Pro or Ultimate.")
                 self.send_json({"success": True, "message": "Onboarding completed successfully"})
             except Exception as e:
                 log.error(f"Error in /api/user/onboarding: {e}")
