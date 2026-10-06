@@ -67,8 +67,10 @@ def render(roles: list[dict], plan_tier: str) -> tuple[str, str, str]:
 
 
 def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
-            send_email=None, send_telegram=None) -> dict:
-    """Send every due digest. `accounts` rows: clerk_id, plan_tier, email, telegram_chat."""
+            send_email=None, send_telegram=None, dry_run: bool = False) -> dict:
+    """Send every due digest. `accounts` rows: clerk_id, plan_tier, email, telegram_chat.
+
+    dry_run counts what would be due and changes nothing: no ranking, no sends, no records."""
     import user_notify  # noqa: E402
     now = now or datetime.now(timezone.utc)
     report = {"due": 0, "sent": 0, "skipped": 0, "failed": 0}
@@ -82,8 +84,11 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                 report["skipped"] += 1
                 continue
             report["due"] += 1
-            roles = feed(acct["clerk_id"], rows_for(acct.get("plan_tier")))[:rows_for(acct.get("plan_tier"))]
-            subject, text, body = render(roles, acct.get("plan_tier"))
+            if dry_run:
+                continue
+            roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
+            subject, text, _html = render(roles, plan)
+            # The body is the list without its heading, since deliver() adds the title itself.
             result = user_notify.deliver(acct.get("email"), acct.get("telegram_chat"), subject,
                                          text.split("\n\n", 1)[-1][:3500],
                                          send_email=send_email, send_telegram=send_telegram)
@@ -95,5 +100,6 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                                     "VALUES (%s, %s, %s, %s);", (acct["clerk_id"], now, channel, len(roles)))
             else:
                 report["failed"] += 1
-        conn.commit()
+        if not dry_run:
+            conn.commit()
     return report

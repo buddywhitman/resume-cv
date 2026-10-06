@@ -85,5 +85,17 @@ class RunDue(unittest.TestCase):
         self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO digest_sends" in str(c)])
 
 
+    def test_dry_run_counts_due_accounts_and_sends_nothing(self):
+        conn, cur = self._conn(last_sent=None)
+        called = []
+        rep = digest.run_due(conn, [{"clerk_id": "c1", "plan_tier": "free", "email": "a@b.co"}],
+                             lambda c, n: called.append(c) or [], now=NOW,
+                             send_email=lambda *a: called.append(a), dry_run=True)
+        self.assertEqual(rep["due"], 1)
+        self.assertEqual(called, [])
+        self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO digest_sends" in str(c)])
+        conn.commit.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
