@@ -7640,6 +7640,29 @@ _LEGAL_THEME_JS = """
 })();
 """
 
+# The language picker in the legal header. The legal text itself is English only (a
+# translation of a legal document needs a lawyer's review), so the picker does not
+# translate the page in place: it saves the choice and opens the home page, which is
+# translated. Names match the _name entries in dashboard_template.html; the test
+# TestLegalLanguagePicker keeps the two in step.
+_LEGAL_LANGS = [("en", "English"), ("fr", "Français"), ("de", "Deutsch"), ("es", "Español"),
+                ("pt", "Português"), ("it", "Italiano"), ("nl", "Nederlands"), ("ja", "日本語"),
+                ("zh", "中文"), ("ko", "한국어"), ("ru", "Русский"), ("ar", "العربية"),
+                ("id", "Bahasa Indonesia"), ("vi", "Tiếng Việt"), ("tr", "Türkçe"), ("pl", "Polski")]
+_LEGAL_LANG_JS = """
+(function(){
+  var sel=document.getElementById("langPick");
+  if(!sel) return;
+  var cur="en"; try{cur=localStorage.getItem("guaq_lang")||"en";}catch(e){}
+  sel.innerHTML=%s.map(function(l){
+    return '<option value="'+l[0]+'">'+l[0].toUpperCase()+" — "+l[1]+'</option>';}).join("");
+  sel.value=cur;
+  sel.onchange=function(){
+    try{localStorage.setItem("guaq_lang",sel.value);localStorage.setItem("guaq_lang_asked","1");}catch(e){}
+    location.href="/";};
+})();
+""" % json.dumps(_LEGAL_LANGS, ensure_ascii=False)
+
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 _GTM_HEAD = "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-N7Z3FWL4');</script>\n<!-- End Google Tag Manager -->"
@@ -7707,6 +7730,7 @@ def render_legal_page(slug):
 </article>
 {_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>
+<script>{_LEGAL_LANG_JS}</script>
 </body>
 </html>"""
 

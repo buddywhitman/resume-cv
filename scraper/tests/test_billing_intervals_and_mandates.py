@@ -9,11 +9,11 @@ not inferred from the docs:
     `payment_method_type: upi_intent`, so UPI works — but it only APPEARS when the
     session asks for it by name. A session without `allowed_payment_method_types`
     rendered cards only, twice, for an Indian billing address;
-  * the products are `tax_inclusive: false`, so the checkout total for Pro monthly is
-    ₹234.82 against a ₹199 page price, and for Ultimate 5-year ₹31,113.06 against
-    ₹26,367.
+  * the products were then `tax_inclusive: false`, which made the checkout total larger
+    than the page price. They are now `tax_inclusive: true` (2026-10-06), so the list
+    price is the charge: Pro monthly ₹199, Ultimate 5-year ₹26,367.
 
-The last one is why MANDATE_FLOOR_PAISE exists. RBI e-mandates below ₹15,000 get an
+The Ultimate 5-year figure is why MANDATE_FLOOR_PAISE exists. RBI e-mandates below ₹15,000 get an
 on-demand mandate capped at the floor; at or above it the mandate is for the exact
 amount. Ultimate 5-year is the only plan that crosses it, and a mandate registered below
 the amount does not fail at checkout — it fails on the first debit, after the customer
@@ -32,21 +32,19 @@ import dodo_payments as D  # noqa: E402
 
 
 class TestTheGrossAmountMatchesWhatCheckoutActuallyShows(unittest.TestCase):
-    """Page price is pre-tax; these are the totals the till printed."""
+    """Products are tax inclusive, so the charge is the list price. No tax is added."""
 
     def test_pro_monthly(self):
-        self.assertEqual(D.gross_paise("pro", "monthly"), 23482)      # ₹234.82
+        self.assertEqual(D.gross_paise("pro", "monthly"), 19900)      # ₹199
 
     def test_ultimate_five_year(self):
-        self.assertEqual(D.gross_paise("ultimate", "5y"), 3111306)    # ₹31,113.06
+        self.assertEqual(D.gross_paise("ultimate", "5y"), 2636700)    # ₹26,367
 
     def test_the_discounts_are_the_ones_the_page_advertises(self):
-        """Net of tax, annual is 20% off twelve months and 5y is 45% off sixty."""
+        """Annual is 20% off twelve months and 5y is 45% off sixty."""
         month = D.PRICE_BANDS["low"]["pro"]
-        self.assertEqual(round(D.gross_paise("pro", "annual") / 1.18),
-                         round(month * 12 * 0.80))
-        self.assertEqual(round(D.gross_paise("pro", "5y") / 1.18),
-                         round(month * 60 * 0.55))
+        self.assertEqual(D.gross_paise("pro", "annual"), round(month * 12 * 0.80))
+        self.assertEqual(D.gross_paise("pro", "5y"), round(month * 60 * 0.55))
 
 
 class TestOnlyThePlansThatCrossTheFloorGetACeiling(unittest.TestCase):
@@ -128,11 +126,14 @@ class TestUpiHasToBeAskedForByName(unittest.TestCase):
         self.assertTrue({"credit", "debit"} <= set(D.INDIA_PAYMENT_METHODS))
 
 
-class TestThePageSaysTaxIsExtraWhereItIs(unittest.TestCase):
-    def test_the_low_band_note_mentions_tax(self):
-        """₹199 billing as ₹234.82 with no warning is the most reliable way to lose
-        someone who had already decided."""
-        self.assertIn("GST", D.pricing_table("low")["note"])
+class TestThePageSaysTaxIsIncluded(unittest.TestCase):
+    def test_every_band_note_says_tax_is_included(self):
+        """The products are tax inclusive, so the page must not imply tax is added later."""
+        for band in ("low", "high", "eur", "gbp", "cad", "aud"):
+            with self.subTest(band=band):
+                note = D.pricing_table(band)["note"]
+                self.assertIn("include", note)
+                self.assertNotIn("exclude", note)
 
     def test_the_note_no_longer_claims_usd_conversion(self):
         """It said checkout "may show the equivalent in USD". It shows ₹ natively."""
@@ -180,8 +181,8 @@ class TestMultiCurrencyBandResolution(unittest.TestCase):
                 pro_plan = next(p for p in table["plans"] if p["tier"] == "pro")
                 self.assertTrue(pro_plan["display"].startswith(symbol))
 
-    def test_every_localized_band_has_a_country_list_pushed_by_setup(self):
-        """Guards setup_localized_pricing()'s band loop against silently dropping a band
+    def test_every_localized_band_has_a_country_list_pushed_by_sync(self):
+        """Guards sync_products()'s band loop against silently dropping a band
         (e.g. someone adds a band to PRICE_BANDS but forgets LOCALIZED_BANDS)."""
         for band in D.LOCALIZED_BANDS:
             self.assertIn(band, D.PRICE_BANDS)

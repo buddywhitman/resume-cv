@@ -6,10 +6,11 @@ extraction on the source files, so editing legal/*.html without re-running
 scripts/maintenance/build_legal_pages.py fails here, not in front of a user.
 """
 import os
+import re
 import sys
 import unittest
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE =os.path.dirname(os.path.abspath(__file__))
 SCRAPER_DIR = os.path.dirname(HERE)
 sys.path.insert(0, SCRAPER_DIR)
 sys.path.insert(0, os.path.join(SCRAPER_DIR, "scripts", "maintenance"))
@@ -118,3 +119,36 @@ class CrawlerFiles(unittest.TestCase):
         for path in ("/api/", "/v1/", "/webhook/", "/api/webhooks/"):
             self.assertIn(f"Disallow: {path}", self.dashboard.ROBOTS_TXT)
         self.assertIn("Sitemap:", self.dashboard.ROBOTS_TXT)
+
+
+class TestLegalLanguagePicker(unittest.TestCase):
+    """The legal header's picker used to render empty and do nothing. It now lists the
+    same languages as the home page and sends the visitor there in the chosen language.
+    The names are copied from the template, so this fails if the two drift apart."""
+
+    @classmethod
+    def setUpClass(cls):
+        import ast
+        import re
+        with open(os.path.join(SCRAPER_DIR, "dashboard.py"), encoding="utf-8") as f:
+            cls.src = f.read()
+        block = re.search(r"_LEGAL_LANGS = (\[.*?\])\n", cls.src, re.S).group(1)
+        cls.langs = ast.literal_eval(block)
+        with open(os.path.join(SCRAPER_DIR, "dashboard_template.html"), encoding="utf-8") as f:
+            cls.template = f.read()
+
+    def test_every_listed_language_is_in_the_home_page_dictionary(self):
+        for code, name in self.langs:
+            with self.subTest(code=code):
+                self.assertIn(f'_name: "{name}"', self.template)
+
+    def test_the_list_covers_every_home_page_language(self):
+        names = set(re.findall(r'_name: "([^"]+)"', self.template))
+        self.assertEqual(names, {name for _, name in self.langs})
+
+    def test_the_legal_shell_loads_the_picker_script(self):
+        self.assertIn("<script>{_LEGAL_LANG_JS}</script>", self.src)
+
+    def test_choosing_a_language_saves_it_and_opens_the_home_page(self):
+        self.assertIn('location.href="/"', self.src)
+        self.assertIn('localStorage.setItem("guaq_lang"', self.src)
