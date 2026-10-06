@@ -7679,6 +7679,10 @@ _SITE_FONTS = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', _SI
 _SITE_HEADER = _site_links(re.search(r'<header class="site-header">.*?</header>',
                                      _SITE_TEMPLATE, re.S).group(0)
                            .replace('class="wrap nav collapsed"', 'class="wrap nav"'))
+# Legal pages carry no language picker: the legal copy is English only, so a picker there only
+# confused people (the page switched language, then showed English again).
+_SITE_HEADER = re.sub(r'<label class="sr-only" for="langPick">.*?</select>\s*</span>', '', _SITE_HEADER, flags=re.S)
+_SITE_HEADER = _SITE_HEADER.replace('<div class="menu-lang" id="menuLang"></div>', '')
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
