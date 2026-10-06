@@ -2370,6 +2370,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     life_sciences — ~19.5k real listings no user could reach). Filtering first spends the
     row budget on rows that can actually match."""
     conditions = ["is_active = TRUE"]
+    # Aggregator rows (LinkedIn, Naukri, ...) are never re-checked by the per-target stale sweep,
+    # so a posting that closed stays is_active forever. Only ones seen in the last 7 days show.
+    conditions.append("NOT (is_aggregator IS TRUE AND COALESCE(last_seen_at, scraped_at) < NOW() - INTERVAL '7 days')")
     params = []
 
     # Diagnostic hook for /api/admin/diagnose-feed: a support question ("why is my feed
@@ -4135,7 +4138,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "leadership_track": leadership_track or "",
                                     "routes": eligibility_routes or [],
                                 }
-                                user_info["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
+                                # Inside preferences: every profile-card value rides one object,
+                                # so no load path has to remember a second key.
+                                user_info["preferences"]["telegram"] = {"chat_id": tg_chat or "", "enabled": bool(tg_on)}
                     db_pool.putconn(conn)
 
                 # Applied last, deliberately: the preferences load above sets
