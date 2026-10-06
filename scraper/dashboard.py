@@ -42,6 +42,7 @@ from legal_pages import LEGAL_PAGES
 from html import escape as _esc
 import api_keys
 import company_alerts
+import clerk_oauth
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -4811,6 +4812,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/user/social-profile":
+            # The signed-in user's own name and avatar from the provider they connected. The
+            # provider token is read server-side and never returned.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not clerk_id.startswith("user_"):
+                self.send_json({"error": "Sign in required."}, 401)
+                return
+            self.send_json({"profile": clerk_oauth.fetch_social_profile(clerk_id)})
         elif path == "/api/user/notifications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" or not db_pool:
