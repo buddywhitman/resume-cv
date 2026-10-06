@@ -7734,13 +7734,13 @@ def render_legal_page(slug):
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+{_GTM_HEAD}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_esc(title_text)} — Employed by Guaq AI</title>
 <meta name="description" content="{_esc(title_text)} for jobs.guaqai.me, operated by Guaq AI.">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
 <meta name="theme-color" content="#FFF9EC">
-{_GTM_HEAD}
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
