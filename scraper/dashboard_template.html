@@ -7677,8 +7677,11 @@ function renderAccountPanel(){
           toast("Signed out " + stale.length + " other device" + (stale.length > 1 ? "s" : ""));
           loadDevices();
         });
-      }).catch(function(){ toast("Could not sign out other devices"); })
-        .then(function(){ others.disabled = false; });
+      }).catch(function(err){
+        // Logged with the real reason, so a failed attempt can be diagnosed from the console.
+        console.error("Sign out other devices failed:", err);
+        toast("Could not sign out other devices" + (err && err.message ? ": " + err.message : "."));
+      }).then(function(){ others.disabled = false; });
     };
   }
   loadDevices();
