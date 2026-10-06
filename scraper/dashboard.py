@@ -5377,8 +5377,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                rr.paid_at, rr.paid_by,
                                (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id),
                                (SELECT COUNT(*) FROM users f WHERE f.referred_by_code = ru.referral_code),
-                               (SELECT method FROM referral_payout_details pd WHERE pd.user_id = ru.id),
-                               (SELECT COALESCE(upi_id, paypal_email, bank_name) FROM referral_payout_details pd WHERE pd.user_id = ru.id)
+                               (SELECT row_to_json(pd) FROM referral_payout_details pd WHERE pd.user_id = ru.id)
                         FROM referral_rewards rr
                         JOIN users ru ON ru.id = rr.referrer_user_id
                         JOIN users du ON du.id = rr.referred_user_id
@@ -5397,9 +5396,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # Repeat referrers: how many they have referred in total, and how many signed up.
                         "referrer_paid_count": r[15],
                         "referrer_signups": r[16],
-                        # Where to pay the referrer. Method and a short label only, never full account numbers.
-                        "referrer_payout_method": r[17] or "",
-                        "referrer_payout_label": (r[18] or "")[-4:] if r[18] else "",
+                        # Where to pay the referrer, in full. This route is admin-only; it is never
+                        # returned to the user, who sees masked details on their own profile.
+                        "referrer_payout": ({k: v for k, v in r[17].items() if k not in ("user_id", "updated_at")}
+                                            if r[17] else None),
                     } for r in cur.fetchall()]
 
                     # Signed-up-but-not-converted referrals too, since "coins granted"
@@ -8898,9 +8898,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       gBox.innerHTML = !g.length ? '<div class="empty">No conversions yet.</div>' :
         table(["Referrer","Payee","Referred","Plan","Converted","Pay","Paid",""], g, function(r){
           var pay = r.reward_currency === "INR" ? "INR 99" : "USD 1";
-          var payee = r.referrer_payout_method
-            ? esc(r.referrer_payout_method) + ' <span class="hint">…' + esc(r.referrer_payout_label) + '</span>'
-            : '<span class="hint">not added</span>';
+          var pp = r.referrer_payout;
+          var payee = !pp ? '<span class="hint">not added</span>' :
+            '<div class="mono" style="white-space:normal">' + esc(pp.account_holder || "") + '</div>' +
+            (pp.method === "upi" ? '<div>UPI ' + esc(pp.upi_id || "") + '</div>' :
+             pp.method === "paypal" ? '<div>PayPal ' + esc(pp.paypal_email || "") + '</div>' :
+             '<div>' + esc(pp.bank_name || "") + ' · SWIFT ' + esc(pp.swift_bic || "-") +
+               ' · IBAN ' + esc(pp.iban || "-") + ' · Acct ' + esc(pp.account_number || "-") +
+               (pp.routing ? ' · Routing ' + esc(pp.routing) : '') + '</div>') +
+            '<div class="hint">' + esc(pp.country || "") + ' · ' + esc(pp.currency || "") + '</div>';
           var paid = r.paid_at
             ? '<span class="pill">paid</span> <span class="hint">' + esc(String(r.paid_at).slice(0,10)) + ' by ' + esc(r.paid_by) + '</span>'
             : '<button class="abtn refPaid" data-id="' + r.id + '">Mark paid</button>';
