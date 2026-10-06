@@ -69,6 +69,7 @@ $Files = @(
     "clerk_oauth.py",
     "axiom_sink.py",
     "referral_payouts.py",
+    "user_notify.py",
     "public_api.py",
     "guaq_client.py",
     "guaq_cli.py",

@@ -17,9 +17,8 @@ IBAN_RE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{8,30}$")
 COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
 MAX_FIELD = 200
 
-REWARD_INR = 99
-REWARD_NOTE = ("A flat INR 99 for each friend who subscribes, whichever country they are in. "
-               "We pay it to you in INR or USD.")
+REWARD_NOTE = ("We pay INR 99 for each friend who subscribes if you are in India, "
+               "and USD 1 if you are anywhere else.")
 
 
 def _s(value, limit: int = MAX_FIELD) -> str:
@@ -78,3 +77,16 @@ def mask(record: dict) -> dict:
         if value:
             out[key] = ("•" * max(0, len(value) - 4)) + value[-4:]
     return out
+
+
+def reward_for(country: str) -> tuple[str, int]:
+    """(currency, minor units) owed for one referral: INR 99 for India, USD 1 for everyone else."""
+    return ("INR", 9900) if (country or "").upper() == "IN" else ("USD", 100)
+
+
+def amount_text(currency: str, amount_minor: int | None) -> str:
+    """'INR 99' or 'USD 1' for a stored reward. Falls back to the flat rule when the row has none."""
+    if not amount_minor:
+        currency, amount_minor = ("USD", 100)
+    major = amount_minor / 100
+    return f"{currency} {major:.0f}" if major == int(major) else f"{currency} {major:.2f}"

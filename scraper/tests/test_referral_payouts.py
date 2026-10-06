@@ -66,9 +66,16 @@ class MaskingAndReward(unittest.TestCase):
         self.assertTrue(m["iban"].endswith("4300"))
         self.assertNotIn("12345678", str(m))
 
-    def test_reward_copy_is_flat_inr_99(self):
-        self.assertEqual(rp.REWARD_INR, 99)
+    def test_reward_is_inr_99_in_india_and_usd_1_elsewhere(self):
+        self.assertEqual(rp.reward_for("IN"), ("INR", 9900))
+        self.assertEqual(rp.reward_for("us"), ("USD", 100))
         self.assertIn("INR 99", rp.REWARD_NOTE)
+        self.assertIn("USD 1", rp.REWARD_NOTE)
+
+    def test_amount_text_reads_back_the_stored_reward(self):
+        self.assertEqual(rp.amount_text("INR", 9900), "INR 99")
+        self.assertEqual(rp.amount_text("USD", 100), "USD 1")
+        self.assertEqual(rp.amount_text(None, None), "USD 1")
 
 
 if __name__ == "__main__":

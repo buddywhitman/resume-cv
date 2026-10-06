@@ -183,11 +183,8 @@ class TestReferralCoinsE2E(unittest.TestCase):
         import dodo_payments as DP
         band = row["price_band"]
         self.assertIn(band, DP.PRICE_BANDS)
-        if band == "low":
-            self.assertEqual(row["reward_amount_minor"], 20000)
-        else:
-            expected = round(20000 * DP.PRICE_BANDS["high"]["pro"] / DP.PRICE_BANDS["low"]["pro"])
-            self.assertEqual(row["reward_amount_minor"], expected)
+        # Flat rule: INR 99 for an India-band referrer, USD 1 for everyone else.
+        self.assertEqual(row["reward_amount_minor"], 9900 if band == "in" else 100)
 
     # -- Scenario: upgrades then renews/changes plan -> no second grant -----------------
     def test_renew_or_change_plan_does_not_grant_again(self):
@@ -315,6 +312,33 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertNotIn("pay.user", d["payout"]["upi_id"])
         s, d = call(self.base + "/api/user/payout", {"clerk_id": clerk, "country": "IN", "upi_id": "bad"})
         self.assertEqual(s, 400)
+
+    # -- Scenario: referrer hears about signups and payouts; mark-paid is once-only ----------
+    def test_referrer_is_notified_on_signup_and_on_payout_and_mark_paid_is_once_only(self):
+        r_clerk = f"t_e2e_ref9_{RUN}"
+        r_id, r_code = self.signup(r_clerk, f"ref9_{RUN}@x.test")
+        friend_clerk = f"t_e2e_friend9_{RUN}"
+        f_id, _ = self.signup(friend_clerk, f"friend9_{RUN}@x.test", referred_by_code=r_code)
+        s, n = call(self.base + f"/api/user/notifications?clerk_id={r_clerk}")
+        self.assertEqual(s, 200, n)
+        self.assertTrue(any(x["title"] == "A friend signed up with your link" for x in n["notifications"]))
+        s, d = self.send_dodo_event(dodo_event("subscription.active", friend_clerk, "pro"))
+        self.assertEqual(s, 200, d)
+        _, refs = self.admin_call("/api/admin/referrals")
+        reward = next(g for g in refs["granted"] if g["referred_email"] == f"friend9_{RUN}@x.test")
+        self.assertIsNone(reward["paid_at"])
+        s, d = self.admin_call("/api/admin/referral-paid", {"id": reward["id"]})
+        self.assertEqual(s, 200, d)
+        self.assertFalse(d["already_paid"])
+        s, d2 = self.admin_call("/api/admin/referral-paid", {"id": reward["id"]})
+        self.assertTrue(d2["already_paid"])
+        s, n = call(self.base + f"/api/user/notifications?clerk_id={r_clerk}")
+        titles = [x["title"] for x in n["notifications"]]
+        self.assertEqual(titles.count("Referral payout sent"), 1)
+        _, refs = self.admin_call("/api/admin/referrals")
+        g = next(g for g in refs["granted"] if g["id"] == reward["id"])
+        self.assertIsNotNone(g["paid_at"])
+        self.assertEqual(g["referrer_signups"], 1)
 
 if __name__ == "__main__":
     unittest.main()

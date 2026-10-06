@@ -41,17 +41,18 @@ class TestReferralRewardAmount(unittest.TestCase):
     """Pure math: PRICE_BANDS' own low/high ratio for 'pro', not a hand-maintained FX
     table, is what converts the fixed ₹200 reference."""
 
-    def test_low_band_is_inr_200_flat(self):
-        r = D.referral_reward_amount("low")
+    def test_india_is_inr_99_flat(self):
+        r = D.referral_reward_amount("in")
         self.assertEqual(r["currency"], "INR")
-        self.assertEqual(r["amount_minor"], 20000)
+        self.assertEqual(r["amount_minor"], 9900)
 
-    def test_high_band_uses_the_price_bands_ratio(self):
+    def test_everyone_else_is_usd_1_flat(self):
         r = D.referral_reward_amount("high")
-        expected = round(20000 * dodo_payments.PRICE_BANDS["high"]["pro"]
-                          / dodo_payments.PRICE_BANDS["low"]["pro"])
         self.assertEqual(r["currency"], "USD")
-        self.assertEqual(r["amount_minor"], expected)
+        self.assertEqual(r["amount_minor"], 100)
+
+    def test_a_referrer_outside_india_is_paid_in_usd_not_by_ratio(self):
+        self.assertEqual(D.referral_reward_amount("gb")["amount_minor"], 100)
 
     def test_unknown_band_defaults_to_high_not_a_crash(self):
         r = D.referral_reward_amount("nonsense")
@@ -83,16 +84,16 @@ class TestGrantReferralReward(unittest.TestCase):
     def test_first_paying_conversion_grants_once_correctly_converted(self):
         with self.conn.cursor() as cur:
             referrer = _mk_user(cur, "t_ref_c", "c@x.test", referral_code="ref_c",
-                                 price_band="low")
+                                 price_band="in")
             referred = _mk_user(cur, "t_ref_d", "d@x.test", referred_by_code="ref_c")
             reward = D.grant_referral_reward(cur, referred)
             self.assertIsNotNone(reward)
             self.assertEqual(reward["referrer_user_id"], referrer)
             self.assertEqual(reward["currency"], "INR")
-            self.assertEqual(reward["amount_minor"], 20000)  # low band == flat ₹200
-            self.assertEqual(reward["coins"], 200)
+            self.assertEqual(reward["amount_minor"], 9900)  # India: flat INR 99
+            self.assertEqual(reward["coins"], 99)
             cur.execute("SELECT coins FROM users WHERE id = %s;", (referrer,))
-            self.assertEqual(cur.fetchone()[0], 200)
+            self.assertEqual(cur.fetchone()[0], 99)
 
     def test_renewal_or_later_plan_change_grants_nothing_more(self):
         """grant_referral_reward called a second time for the same referred user (as the
