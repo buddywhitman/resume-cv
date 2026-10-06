@@ -564,11 +564,14 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    — so on a 1440px screen roughly a third of the viewport was reserved, for ever, to say
    nothing. The detail column now only exists once something is selected (`.has-sel`), and
    `.no-filters` lets the sidebar be collapsed on desktop too. */
-.shell{display:grid;grid-template-columns:var(--fpane-w,290px) minmax(0,1fr);transition:grid-template-columns .2s ease}
+.shell{position:relative;display:grid;grid-template-columns:var(--fpane-w,290px) minmax(0,1fr);transition:grid-template-columns .2s ease}
 /* Desktop filter pane width, set by dragging its right edge (see ensureFilterResizer). */
-.fpane-resizer{position:absolute;top:0;right:0;width:10px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
-.fpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent}
+/* The handle sits on the shell, not inside the pane: the pane scrolls and its scrollbar
+   would cover an edge handle. Positioned at the pane's right edge via the same variable. */
+.fpane-resizer{position:absolute;top:0;bottom:0;left:calc(var(--fpane-w,290px) - 6px);width:12px;cursor:col-resize;z-index:6;touch-action:none}
+.fpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:5px;width:2px;background:transparent}
 .fpane-resizer:hover::after,.fpane-resizer.drag::after{background:var(--ink,#111)}
+.shell.no-filters .fpane-resizer{display:none}
 @media (max-width:900px){.fpane-resizer{display:none}}
 .fgate{position:relative}
 .fgate-body{opacity:.35;filter:grayscale(.6);pointer-events:none;user-select:none}
@@ -6221,10 +6224,11 @@ function chips2(name, pairs, sel, small){
 var FPANE_KEY = "guaq.fpaneW";
 function ensureFilterResizer(){
   var el = $("appFilters");
-  if (!el || el.querySelector(".fpane-resizer")) return;
+  if (!el) return;
   var shell = el.parentNode;
+  if (!shell || shell.querySelector(".fpane-resizer")) return;
   var saved = parseInt(localStorage.getItem(FPANE_KEY) || "", 10);
-  if (saved && shell) shell.style.setProperty("--fpane-w", saved + "px");
+  if (saved) shell.style.setProperty("--fpane-w", saved + "px");
   var h = document.createElement("div");
   h.className = "fpane-resizer";
   h.setAttribute("role", "separator");
@@ -6251,7 +6255,7 @@ function ensureFilterResizer(){
     h.addEventListener("pointerup", up);
     h.addEventListener("pointercancel", up);
   });
-  el.appendChild(h);
+  shell.appendChild(h);
 }
 function isPaidPlan(){ return state.planTier === "pro" || state.planTier === "ultimate"; }
 function gatedGroup(id, label, count, inner){
