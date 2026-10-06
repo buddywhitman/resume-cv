@@ -26,10 +26,13 @@ EXCLUDED_CLERK_IDS = {c.strip() for c in os.getenv("RECONCILE_EXCLUDE_CLERK_IDS"
 
 
 def paid_users(conn) -> list[tuple[str, str, str]]:
+    # Also sweeps legacy rows that carry is_pro=TRUE with a Dodo customer but a free
+    # plan_tier. The feed no longer trusts is_pro, so Dodo decides for these accounts: a
+    # real subscriber is re-entitled here, and the rest are downgraded to free.
     with conn.cursor() as cur:
         cur.execute(
             "SELECT clerk_id, dodo_customer_id, COALESCE(plan_tier, 'free') FROM users "
-            "WHERE COALESCE(plan_tier, 'free') IN ('pro', 'ultimate') "
+            "WHERE (COALESCE(plan_tier, 'free') IN ('pro', 'ultimate') OR COALESCE(is_pro, FALSE)) "
             "AND dodo_customer_id IS NOT NULL AND dodo_customer_id <> '';")
         return [(r[0], r[1], r[2]) for r in cur.fetchall()]
 

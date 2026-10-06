@@ -39,9 +39,9 @@ LAUNCH_PROMO_END_TIME = _launch_week_start.timestamp() + (7 * 86400)
 # Clerk session tokens are RS256-signed JWTs; the verification key is Clerk's *public*
 # JWKS (no secret key needed — this is standard JWT asymmetric verification, the same
 # thing every "verify this token server-side" integration does). The frontend API
-# domain below must match the publishable key baked into dashboard_template.html
-# (pk_test_<base64>, which decodes to "<this domain>$").
-CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "exciting-blowfish-77.clerk.accounts.dev")
+# domain below must match the publishable key the dashboard serves (pk_live_<base64>,
+# which decodes to "<this domain>$").
+CLERK_FRONTEND_API = os.getenv("CLERK_FRONTEND_API", "clerk.guaqai.me")
 _CLERK_JWKS_URL = f"https://{CLERK_FRONTEND_API}/.well-known/jwks.json"
 _jwks_client = None
 
