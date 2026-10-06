@@ -6260,7 +6260,7 @@ function gatedGroup(id, label, count, inner){
     '<div class="fgate">' +
       '<div class="fgate-body" aria-hidden="true">' + inner + '</div>' +
       '<div class="fgate-cta"><p>Upgrade to use all filters.</p>' +
-        '<button class="btn primary sm" id="fgateUpgrade">See plans</button></div>' +
+        '<button class="btn primary sm" id="fgateUpgrade-' + id + '">See plans</button></div>' +
     '</div>');
 }
 function group(id, label, count, inner){
@@ -11188,6 +11188,10 @@ document.addEventListener("click", function(e){
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
+    case "fgateUpgrade-org":
+    case "fgateUpgrade-sourcesExcl":
+    case "fgateUpgrade-cats":
+    case "fgateUpgrade-fresh":
     case "fgateUpgrade":
       $("shPay").classList.add("on"); break;
     case "tierCta":

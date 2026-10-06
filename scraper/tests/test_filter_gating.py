@@ -23,9 +23,11 @@ class ClientGatesPaidGroups(unittest.TestCase):
             with self.subTest(group=group):
                 self.assertIn(group, TPL)
 
-    def test_upgrade_button_routes_to_the_plans_sheet(self):
-        self.assertIn('case "fgateUpgrade":', TPL)
-        self.assertIn('id="fgateUpgrade"', TPL)
+    def test_each_gated_group_has_its_own_upgrade_button(self):
+        # One shared id made every overlay share an id, which is invalid HTML and broke the click route.
+        self.assertIn("id=\"fgateUpgrade-' + id + '\"", TPL)
+        for g in ("org", "sourcesExcl", "cats", "fresh"):
+            self.assertIn(f'case "fgateUpgrade-{g}":', TPL)
 
 
 class FilterPaneResizes(unittest.TestCase):
