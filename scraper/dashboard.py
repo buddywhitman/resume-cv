@@ -44,6 +44,7 @@ import api_keys
 import company_alerts
 import clerk_oauth
 import referral_payouts
+import lucky
 import user_notify
 import account_deletion
 import email_alerts
@@ -4462,8 +4463,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # New dict, never mutate the cached one — it's shared across requests.
                             jobs.append({k: v for k, v in j.items() if not k.startswith("_")})
 
+                        # "I'm feeling lucky": the eligible roles outside the user's own fields, least
+                        # similar first. The pick sets the order, so the sort below must leave it alone.
+                        lucky_mode = (query.get("lucky", ["0"])[0] or "0") == "1"
+                        if lucky_mode:
+                            jobs = lucky.pick(jobs, _safe_prefs(user_prefs_str).get("categories") or [])
+                            sort_by = "lucky"
                         # Sort (no "pay" option — pay is fabricated data we don't have, see above)
-                        if sort_by == "match":
+                        if sort_by == "lucky":
+                            pass
+                        elif sort_by == "match":
                             # Score first, then interleave companies *within* a tie band.
                             # Scores tie in bulk for un-onboarded users (every job scores
                             # the same neutral baseline against an empty profile), and a
