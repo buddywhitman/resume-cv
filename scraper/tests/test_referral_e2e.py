@@ -258,5 +258,25 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertEqual(s2, 200, resp2)
 
 
+    # -- Scenario: account row already exists (sign-in created it) -> referral still attaches --
+    def test_referral_attaches_when_the_account_row_already_exists(self):
+        import psycopg2
+        r_id, r_code = self.signup(f"t_e2e_ref7_{RUN}", f"ref7_{RUN}@x.test")
+        s0, before = call(self.base + f"/api/user/profile?clerk_id=t_e2e_ref7_{RUN}")
+        self.assertEqual(s0, 200, before)
+        friend_clerk = f"t_e2e_pre_{RUN}"
+        friend_email = f"pre_{RUN}@x.test"
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL", "postgresql://postgres@localhost/job_alerts"))
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO users (clerk_id, email, name) VALUES (%s, %s, 'Pre') ON CONFLICT (clerk_id) DO NOTHING;",
+                        (friend_clerk, friend_email))
+        conn.commit(); conn.close()
+        self.signup(friend_clerk, friend_email, referred_by_code=r_code)
+        s1, after = call(self.base + f"/api/user/profile?clerk_id=t_e2e_ref7_{RUN}")
+        self.assertEqual(s1, 200, after)
+        self.assertEqual(after.get("friends_joined", 0), before.get("friends_joined", 0) + 1)
+        _, d = self.admin_call("/api/admin/referrals")
+        self.assertTrue(any(p["referred_email"] == friend_email for p in d["pending"]))
+
 if __name__ == "__main__":
     unittest.main()
