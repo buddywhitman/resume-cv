@@ -170,7 +170,8 @@ class TestMultiCurrencyBandResolution(unittest.TestCase):
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "localized_prices.json")
         with open(path, encoding="utf-8") as f:
             table = json.load(f)["countries"]
-        self.assertGreaterEqual(len(table), 180, "the table covers nearly every country Dodo sells to")
+        # 154 after Dodo refused 35 currencies for localized prices; those billed at USD base.
+        self.assertGreaterEqual(len(table), 150, "the table covers most countries Dodo sells to")
         for cc in table:
             with self.subTest(cc=cc):
                 self.assertEqual(D.resolve_price_band(cc), cc.lower())

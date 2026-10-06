@@ -33,13 +33,6 @@
    "pro": 6980,
    "ultimate": 29000
   },
-  "AG": {
-   "currency": "XCD",
-   "tier": "high",
-   "precision": 2,
-   "pro": 5130,
-   "ultimate": 21300
-  },
   "AL": {
    "currency": "ALL",
    "tier": "low",
@@ -53,20 +46,6 @@
    "precision": 2,
    "pro": 74800,
    "ultimate": 300000
-  },
-  "AO": {
-   "currency": "AOA",
-   "tier": "lower_middle",
-   "precision": 2,
-   "pro": 556000,
-   "ultimate": 2320000
-  },
-  "AR": {
-   "currency": "ARS",
-   "tier": "low",
-   "precision": 2,
-   "pro": 314000,
-   "ultimate": 1260000
   },
   "AS": {
    "currency": "USD",
@@ -110,13 +89,6 @@
    "pro": 360,
    "ultimate": 1450
   },
-  "BB": {
-   "currency": "BBD",
-   "tier": "high",
-   "precision": 2,
-   "pro": 3800,
-   "ultimate": 15800
-  },
   "BD": {
    "currency": "BDT",
    "tier": "low",
@@ -137,13 +109,6 @@
    "precision": 0,
    "pro": 1210,
    "ultimate": 4850
-  },
-  "BG": {
-   "currency": "BGN",
-   "tier": "low",
-   "precision": 2,
-   "pro": 360,
-   "ultimate": 1450
   },
   "BH": {
    "currency": "BHD",
@@ -271,26 +236,12 @@
    "pro": 8060,
    "ultimate": 33600
   },
-  "CO": {
-   "currency": "COP",
-   "tier": "low",
-   "precision": 2,
-   "pro": 678000,
-   "ultimate": 2720000
-  },
   "CR": {
    "currency": "CRC",
    "tier": "high",
    "precision": 2,
    "pro": 871000,
    "ultimate": 3620000
-  },
-  "CV": {
-   "currency": "CVE",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 118000,
-   "ultimate": 492000
   },
   "CY": {
    "currency": "EUR",
@@ -327,26 +278,12 @@
    "pro": 12700,
    "ultimate": 52700
   },
-  "DM": {
-   "currency": "XCD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 3240,
-   "ultimate": 13500
-  },
   "DO": {
    "currency": "DOP",
    "tier": "upper_middle",
    "precision": 2,
    "pro": 72000,
    "ultimate": 300000
-  },
-  "DZ": {
-   "currency": "DZD",
-   "tier": "low",
-   "precision": 2,
-   "pro": 27600,
-   "ultimate": 111000
   },
   "EC": {
    "currency": "USD",
@@ -432,33 +369,12 @@
    "pro": 1440,
    "ultimate": 5980
   },
-  "GD": {
-   "currency": "XCD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 3240,
-   "ultimate": 13500
-  },
   "GE": {
    "currency": "GEL",
    "tier": "low",
    "precision": 2,
    "pro": 537,
    "ultimate": 2160
-  },
-  "GH": {
-   "currency": "GHS",
-   "tier": "low",
-   "precision": 2,
-   "pro": 2430,
-   "ultimate": 9740
-  },
-  "GI": {
-   "currency": "GIP",
-   "tier": "high",
-   "precision": 2,
-   "pro": 1440,
-   "ultimate": 5980
   },
   "GL": {
    "currency": "DKK",
@@ -600,13 +516,6 @@
    "pro": 1700,
    "ultimate": 7050
   },
-  "JM": {
-   "currency": "JMD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 190000,
-   "ultimate": 792000
-  },
   "JO": {
    "currency": "JOD",
    "tier": "low",
@@ -620,27 +529,6 @@
    "precision": 0,
    "pro": 3000,
    "ultimate": 12500
-  },
-  "KE": {
-   "currency": "KES",
-   "tier": "low",
-   "precision": 2,
-   "pro": 26800,
-   "ultimate": 108000
-  },
-  "KG": {
-   "currency": "KGS",
-   "tier": "lower_middle",
-   "precision": 2,
-   "pro": 52500,
-   "ultimate": 219000
-  },
-  "KH": {
-   "currency": "KHR",
-   "tier": "low",
-   "precision": 2,
-   "pro": 838000,
-   "ultimate": 3360000
   },
   "KI": {
    "currency": "AUD",
@@ -656,13 +544,6 @@
    "pro": 2630,
    "ultimate": 11000
   },
-  "KN": {
-   "currency": "XCD",
-   "tier": "high",
-   "precision": 2,
-   "pro": 5130,
-   "ultimate": 21300
-  },
   "KR": {
    "currency": "KRW",
    "tier": "high",
@@ -677,40 +558,12 @@
    "pro": 5870,
    "ultimate": 24400
   },
-  "KY": {
-   "currency": "KYD",
-   "tier": "high",
-   "precision": 2,
-   "pro": 1580,
-   "ultimate": 6580
-  },
   "KZ": {
    "currency": "KZT",
    "tier": "low",
    "precision": 2,
    "pro": 94200,
    "ultimate": 378000
-  },
-  "LA": {
-   "currency": "LAK",
-   "tier": "lower_middle",
-   "precision": 0,
-   "pro": 134000,
-   "ultimate": 559000
-  },
-  "LB": {
-   "currency": "LBP",
-   "tier": "low",
-   "precision": 0,
-   "pro": 185000,
-   "ultimate": 742000
-  },
-  "LC": {
-   "currency": "XCD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 3240,
-   "ultimate": 13500
   },
   "LI": {
    "currency": "CHF",
@@ -775,13 +628,6 @@
    "pro": 1700,
    "ultimate": 7050
   },
-  "MD": {
-   "currency": "MDL",
-   "tier": "low",
-   "precision": 2,
-   "pro": 3690,
-   "ultimate": 14800
-  },
   "ME": {
    "currency": "EUR",
    "tier": "upper_middle",
@@ -817,13 +663,6 @@
    "pro": 11200,
    "ultimate": 45000
   },
-  "MN": {
-   "currency": "MNT",
-   "tier": "low",
-   "precision": 2,
-   "pro": 748000,
-   "ultimate": 3000000
-  },
   "MO": {
    "currency": "MOP",
    "tier": "high",
@@ -837,13 +676,6 @@
    "precision": 2,
    "pro": 1900,
    "ultimate": 7900
-  },
-  "MR": {
-   "currency": "MRU",
-   "tier": "lower_middle",
-   "precision": 2,
-   "pro": 24100,
-   "ultimate": 101000
   },
   "MT": {
    "currency": "EUR",
@@ -887,13 +719,6 @@
    "pro": 844,
    "ultimate": 3390
   },
-  "MZ": {
-   "currency": "MZN",
-   "tier": "low",
-   "precision": 2,
-   "pro": 13200,
-   "ultimate": 52900
-  },
   "NA": {
    "currency": "ZAR",
    "tier": "lower_middle",
@@ -921,13 +746,6 @@
    "precision": 2,
    "pro": 275000,
    "ultimate": 1100000
-  },
-  "NI": {
-   "currency": "NIO",
-   "tier": "lower_middle",
-   "precision": 2,
-   "pro": 22100,
-   "ultimate": 92000
   },
   "NL": {
    "currency": "EUR",
@@ -971,13 +789,6 @@
    "pro": 7310,
    "ultimate": 30400
   },
-  "PA": {
-   "currency": "PAB",
-   "tier": "high",
-   "precision": 2,
-   "pro": 1900,
-   "ultimate": 7900
-  },
   "PE": {
    "currency": "PEN",
    "tier": "low",
@@ -1005,13 +816,6 @@
    "precision": 2,
    "pro": 12900,
    "ultimate": 51900
-  },
-  "PK": {
-   "currency": "PKR",
-   "tier": "low",
-   "precision": 2,
-   "pro": 57200,
-   "ultimate": 230000
   },
   "PL": {
    "currency": "PLN",
@@ -1125,13 +929,6 @@
    "pro": 1700,
    "ultimate": 7050
   },
-  "SL": {
-   "currency": "SLE",
-   "tier": "low",
-   "precision": 2,
-   "pro": 5090,
-   "ultimate": 20400
-  },
   "SM": {
    "currency": "EUR",
    "tier": "high",
@@ -1145,20 +942,6 @@
    "precision": 0,
    "pro": 3510,
    "ultimate": 14600
-  },
-  "SR": {
-   "currency": "SRD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 45200,
-   "ultimate": 188000
-  },
-  "ST": {
-   "currency": "STN",
-   "tier": "lower_middle",
-   "precision": 2,
-   "pro": 13100,
-   "ultimate": 54600
   },
   "SV": {
    "currency": "USD",
@@ -1230,13 +1013,6 @@
    "pro": 10200,
    "ultimate": 40800
   },
-  "TT": {
-   "currency": "TTD",
-   "tier": "high",
-   "precision": 2,
-   "pro": 12800,
-   "ultimate": 53400
-  },
   "TV": {
    "currency": "AUD",
    "tier": "upper_middle",
@@ -1258,13 +1034,6 @@
    "pro": 545000,
    "ultimate": 2190000
   },
-  "UG": {
-   "currency": "UGX",
-   "tier": "low",
-   "precision": 0,
-   "pro": 8160,
-   "ultimate": 32800
-  },
   "US": {
    "currency": "USD",
    "tier": "high",
@@ -1278,20 +1047,6 @@
    "precision": 2,
    "pro": 8340,
    "ultimate": 33500
-  },
-  "UZ": {
-   "currency": "UZS",
-   "tier": "low",
-   "precision": 2,
-   "pro": 2440000,
-   "ultimate": 9780000
-  },
-  "VC": {
-   "currency": "XCD",
-   "tier": "upper_middle",
-   "precision": 2,
-   "pro": 3240,
-   "ultimate": 13500
   },
   "VG": {
    "currency": "USD",
@@ -1344,42 +1099,77 @@
   }
  },
  "skipped": {
+  "AG": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "AI": "no World Bank income group",
+  "AO": "Dodo rejects AOA for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "AR": "Dodo rejects ARS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "AX": "no World Bank income group",
+  "BB": "Dodo rejects BBD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "BG": "Dodo rejects BGN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "BL": "no World Bank income group",
   "BQ": "no World Bank income group",
   "BV": "no World Bank income group",
   "CC": "no World Bank income group",
   "CK": "no World Bank income group",
+  "CO": "Dodo rejects COP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "CV": "Dodo rejects CVE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "CW": "no Dodo-supported local currency with a live rate",
   "CX": "no World Bank income group",
+  "DM": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "DZ": "Dodo rejects DZD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "EH": "no World Bank income group",
   "ER": "no Dodo-supported local currency with a live rate",
   "FK": "no World Bank income group",
+  "GD": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "GF": "no World Bank income group",
   "GG": "no World Bank income group",
+  "GH": "Dodo rejects GHS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "GI": "Dodo rejects GIP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "GP": "no World Bank income group",
   "GS": "no World Bank income group",
   "HM": "no World Bank income group",
   "IO": "no World Bank income group",
   "IS": "no Dodo-supported local currency with a live rate",
   "JE": "no World Bank income group",
+  "JM": "Dodo rejects JMD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KE": "Dodo rejects KES for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KG": "Dodo rejects KGS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KH": "Dodo rejects KHR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KN": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KY": "Dodo rejects KYD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LA": "Dodo rejects LAK for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LB": "Dodo rejects LBP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MD": "Dodo rejects MDL for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MN": "Dodo rejects MNT for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "MQ": "no World Bank income group",
+  "MR": "Dodo rejects MRU for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "MS": "no World Bank income group",
+  "MZ": "Dodo rejects MZN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "NF": "no World Bank income group",
+  "NI": "Dodo rejects NIO for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "NU": "no World Bank income group",
+  "PA": "Dodo rejects PAB for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "PK": "Dodo rejects PKR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "PM": "no World Bank income group",
   "PN": "no World Bank income group",
   "RE": "no World Bank income group",
   "SH": "no World Bank income group",
   "SJ": "no World Bank income group",
+  "SL": "Dodo rejects SLE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "SR": "Dodo rejects SRD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "ST": "Dodo rejects STN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "SX": "no Dodo-supported local currency with a live rate",
   "TF": "no World Bank income group",
   "TJ": "no Dodo-supported local currency with a live rate",
   "TK": "no World Bank income group",
   "TM": "no Dodo-supported local currency with a live rate",
+  "TT": "Dodo rejects TTD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "UG": "Dodo rejects UGX for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "UM": "no World Bank income group",
+  "UZ": "Dodo rejects UZS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "VA": "no World Bank income group",
+  "VC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "WF": "no World Bank income group",
   "YT": "no World Bank income group"
  }
