@@ -251,11 +251,26 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                         "appeal_text = NULL, appeal_submitted_at = NULL WHERE id = %s;",
                         (reason, target_user_id))
                 cur.execute("DELETE FROM active_sessions WHERE user_id = %s;", (target_user_id,))
+                cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (target_user_id,))
+                _u = cur.fetchone()
+                if _u and _u[0]:
+                    from company_alerts import add_notice
+                    add_notice(cur, _u[0], "account",
+                               "Account banned" if days <= 0 else "Account suspended",
+                               reason + ("" if days <= 0 else f" Suspended for {days} days.")
+                               + " To appeal, write to " + os.getenv("SUPPORT_EMAIL", "support@guaqai.me") + ".",
+                               action="appeal")
             elif action == "unsuspend":
                 cur.execute(
                     "UPDATE users SET is_suspended = FALSE, suspension_reason = NULL, "
                     "suspended_until = NULL, suspended_at = NULL, appeal_text = NULL, "
                     "appeal_submitted_at = NULL WHERE id = %s;", (target_user_id,))
+                cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (target_user_id,))
+                _u = cur.fetchone()
+                if _u and _u[0]:
+                    from company_alerts import add_notice
+                    add_notice(cur, _u[0], "account", "Account restored",
+                               "Your account is active again.")
             elif action == "issue_warning":
                 msg = extra_data.get("warning_message", "Warning: Unauthorized activity detected on your account.")
                 cur.execute("UPDATE users SET warning_message = %s WHERE id = %s;", (msg, target_user_id))

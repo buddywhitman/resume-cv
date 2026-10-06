@@ -7808,6 +7808,7 @@ function loadNotifications(){
       '<p class="sub"><span class="s">Could not load notifications. Reload to try again.</span></p>'; });
 }
 
+var SUPPORT_CONTACT = "support@guaqai.me";
 function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
@@ -7820,14 +7821,22 @@ function renderNotifications(d){
     return;
   }
   box.innerHTML = notifs.map(function(n){
-    return '<div class="kvrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + n.id + '">' +
-      '<span class="kvk">' + esc(n.company) + '<span class="s"> — ' + esc(n.role) + '</span></span>' +
-      '<span class="kvv">' + esc(String(n.created_at).slice(0, 10)) +
-      (n.read_at ? '' : ' <button class="btn sm" data-markread="' + n.id + '">Mark read</button>') +
-      '</span></div>';
+    // Company alerts keep their company/role line. Account notices show a title and body.
+    // An "appeal" notice links straight to the appeal address, because a suspended account
+    // cannot reach the app to file one.
+    var head = n.kind === "company_alert"
+      ? '<span class="kvk">' + esc(n.company) + '<span class="s"> — ' + esc(n.role) + '</span></span>'
+      : '<span class="kvk">' + esc(n.title) + '</span>';
+    var sub = n.kind === "company_alert" ? "" : '<div class="s">' + esc(n.body) + '</div>';
+    var appeal = n.action === "appeal"
+      ? ' <a class="btn sm" href="mailto:' + esc(SUPPORT_CONTACT) + '?subject=Appeal">Appeal</a>' : "";
+    return '<div class="kvrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + esc(n.id) + '">' +
+      head + '<span class="kvv">' + esc(String(n.created_at).slice(0, 10)) + appeal +
+      (n.read_at ? '' : ' <button class="btn sm" data-markread="' + esc(n.id) + '">Mark read</button>') +
+      '</span>' + sub + '</div>';
   }).join("");
   box.querySelectorAll("[data-markread]").forEach(function(b){
-    b.onclick = function(){ notifAction({ mark_read: Number(b.dataset.markread) }); };
+    b.onclick = function(){ notifAction({ mark_read: b.dataset.markread }); };
   });
 }
 

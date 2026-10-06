@@ -117,6 +117,23 @@ CREATE TABLE IF NOT EXISTS email_suppressions (
 """
 
 
+# Account notices: referrals received, support-ticket updates, suspensions and their appeal.
+# Its own table, not company_alert_notifications, which is keyed to a job.
+NOTICES_SQL = """
+CREATE TABLE IF NOT EXISTS user_notices (
+    id         SERIAL PRIMARY KEY,
+    clerk_id   TEXT NOT NULL,
+    kind       TEXT NOT NULL,
+    title      TEXT NOT NULL,
+    body       TEXT NOT NULL DEFAULT '',
+    action     TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    read_at    TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_user_notices_clerk ON user_notices (clerk_id, read_at);
+"""
+
+
 def search_companies(conn, q: str, limit: int = 15) -> list[str]:
     """Company names from the live index matching `q` — the autocomplete source, so a
     tracked company can only ever be a real, exact string already in jobs.company.
@@ -229,38 +246,60 @@ def sync_notifications(conn, clerk_id: str) -> None:
 
 
 def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: int = 50) -> list[dict]:
+    """Company alerts and account notices, newest first, as one list.
+
+    Ids are prefixed so one mark-read call can address either table: "a:<id>" is a company
+    alert, "n:<id>" is a notice. Company alerts keep their own fields; notices carry
+    kind/title/body/action, and `action` is what the client turns into a button ("appeal").
+    """
     with conn.cursor() as cur:
-        q = ("SELECT id, job_id, company, role, created_at, read_at "
-             "FROM company_alert_notifications WHERE clerk_id = %s")
-        params = [clerk_id]
-        if unread_only:
-            q += " AND read_at IS NULL"
-        q += " ORDER BY created_at DESC LIMIT %s;"
-        params.append(limit)
-        cur.execute(q, params)
-        cols = [c[0] for c in cur.description]
-        return [dict(zip(cols, r)) for r in cur.fetchall()]
+        read_filter = " AND read_at IS NULL" if unread_only else ""
+        cur.execute(
+            "SELECT 'a:' || id, 'company_alert', '', '', '', company, role, created_at, read_at "
+            "FROM company_alert_notifications WHERE clerk_id = %s" + read_filter +
+            " UNION ALL "
+            "SELECT 'n:' || id, kind, title, body, action, '', '', created_at, read_at "
+            "FROM user_notices WHERE clerk_id = %s" + read_filter +
+            " ORDER BY created_at DESC LIMIT %s;",
+            (clerk_id, clerk_id, limit))
+        return [{"id": r[0], "kind": r[1], "title": r[2], "body": r[3], "action": r[4],
+                 "company": r[5], "role": r[6], "created_at": r[7], "read_at": r[8]}
+                for r in cur.fetchall()]
 
 
 def unread_count(conn, clerk_id: str) -> int:
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT COUNT(*) FROM company_alert_notifications WHERE clerk_id = %s AND read_at IS NULL;",
-            (clerk_id,))
+            "SELECT (SELECT COUNT(*) FROM company_alert_notifications WHERE clerk_id = %s AND read_at IS NULL)"
+            " + (SELECT COUNT(*) FROM user_notices WHERE clerk_id = %s AND read_at IS NULL);",
+            (clerk_id, clerk_id))
         return cur.fetchone()[0]
 
 
-def mark_read(conn, clerk_id: str, notif_id: int = None) -> None:
+def add_notice(cur, clerk_id: str, kind: str, title: str, body: str = "", action: str = "") -> None:
+    """Write one account notice inside the caller's transaction (pass its cursor)."""
+    cur.execute(
+        "INSERT INTO user_notices (clerk_id, kind, title, body, action) VALUES (%s, %s, %s, %s, %s);",
+        (clerk_id, kind, title, body, action))
+
+
+def mark_read(conn, clerk_id: str, notif_id=None) -> None:
     """notif_id=None marks every unread notification for this user read (the "mark all
-    read" action) — scoped to clerk_id either way, so an id alone is never enough to
-    mark someone else's notification."""
+    read" action). A key from list_notifications ("a:<id>" or "n:<id>") marks one row. A bare
+    integer means a company alert, as before. Every write is scoped to clerk_id, so an id
+    alone is never enough to mark someone else's notification."""
     with conn.cursor() as cur:
         if notif_id is None:
-            cur.execute(
-                "UPDATE company_alert_notifications SET read_at = NOW() "
-                "WHERE clerk_id = %s AND read_at IS NULL;", (clerk_id,))
+            cur.execute("UPDATE company_alert_notifications SET read_at = NOW() "
+                        "WHERE clerk_id = %s AND read_at IS NULL;", (clerk_id,))
+            cur.execute("UPDATE user_notices SET read_at = NOW() "
+                        "WHERE clerk_id = %s AND read_at IS NULL;", (clerk_id,))
         else:
-            cur.execute(
-                "UPDATE company_alert_notifications SET read_at = NOW() "
-                "WHERE clerk_id = %s AND id = %s;", (clerk_id, notif_id))
+            key = str(notif_id)
+            if key.startswith("n:"):
+                table, raw = "user_notices", key[2:]
+            else:
+                table, raw = "company_alert_notifications", key[2:] if key.startswith("a:") else key
+            cur.execute(f"UPDATE {table} SET read_at = NOW() WHERE clerk_id = %s AND id = %s;",
+                        (clerk_id, int(raw)))
     conn.commit()
