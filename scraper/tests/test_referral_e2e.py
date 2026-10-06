@@ -340,5 +340,42 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertIsNotNone(g["paid_at"])
         self.assertEqual(g["referrer_signups"], 1)
 
+    # -- Scenario: deletion routes need DELETE, delete-data keeps the account, delete-account tombstones --
+    def test_deletion_routes_require_the_confirmation_word(self):
+        clerk = f"t_e2e_del_{RUN}"
+        self.signup(clerk, f"del_{RUN}@x.test")
+        s, d = call(self.base + "/api/user/delete-data", {"clerk_id": clerk, "confirm": "delete"})
+        self.assertEqual(s, 400, d)
+        s, d = call(self.base + "/api/user/delete-account", {"clerk_id": clerk})
+        self.assertEqual(s, 400, d)
+
+    def test_delete_data_clears_the_payout_and_keeps_the_account(self):
+        clerk = f"t_e2e_deld_{RUN}"
+        self.signup(clerk, f"deld_{RUN}@x.test")
+        call(self.base + "/api/user/payout", {"clerk_id": clerk, "country": "IN",
+                                             "upi_id": "keep.me@okaxis", "account_holder": "Del Data"})
+        s, d = call(self.base + "/api/user/delete-data", {"clerk_id": clerk, "confirm": "DELETE"})
+        self.assertEqual(s, 200, d)
+        s, d = call(self.base + f"/api/user/payout?clerk_id={clerk}")
+        self.assertIsNone(d["payout"])
+        s, prof = call(self.base + f"/api/user/profile?clerk_id={clerk}")
+        self.assertEqual(s, 200, prof)
+
+    def test_delete_account_tombstones_the_row_and_the_identity_stops_resolving(self):
+        clerk = f"t_e2e_dela_{RUN}"
+        self.signup(clerk, f"dela_{RUN}@x.test")
+        s, d = call(self.base + "/api/user/delete-account", {"clerk_id": clerk, "confirm": "DELETE"})
+        self.assertEqual(s, 200, d)
+        self.assertFalse(d["clerk_deleted"])  # no Clerk key in the test server: reported honestly
+        s, d2 = call(self.base + f"/api/user/payout?clerk_id={clerk}")
+        self.assertEqual(s, 200, d2)
+        self.assertIsNone(d2["payout"])
+        s, prof = call(self.base + f"/api/user/profile?clerk_id={clerk}")
+        self.assertEqual(s, 200, prof)
+        # No row resolves for the old identity any more, so the profile falls back to the placeholder code
+        # built from the clerk id. (The test server's dev bypass forces is_pro, so that field is ignored.)
+        self.assertEqual(prof.get("referral_code"), "ref_" + clerk[:8], prof)
+        self.assertFalse(prof.get("onboarding_completed"))
+
 if __name__ == "__main__":
     unittest.main()
