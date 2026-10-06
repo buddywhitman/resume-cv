@@ -134,7 +134,7 @@ ENTITLED_STATUSES = {"active", "past_due"}
 
 def gross_paise(tier: str, interval: str = "monthly") -> int:
     """The INR the customer is charged. Products are tax_inclusive, so this is the list price."""
-    return interval_amount("low", tier, interval)
+    return interval_amount("in", tier, interval)
 
 
 def mandate_ceiling_paise(tier: str, interval: str = "monthly"):
@@ -179,74 +179,48 @@ PLAN_FEATURES = {
                  "Outreach messages drafted for you", "API access (25,000 calls a day)"],
 }
 
-# Amounts are in the smallest currency unit, which is what the Dodo API takes: paise for
-# INR, cents for USD/EUR/GBP/CAD/AUD.
+# Amounts are in the smallest currency unit: paise for INR, cents for USD, yen for JPY.
 #
-# eur/gbp/cad/aud keep the SAME headline number as the high (USD) band rather than an
-# FX-derived one — $19 = €19 = £19 = C$19 = A$19 is the common SaaS convention (see
-# Superhuman, Linear, etc.) and, more to the point here, it is a number this codebase can
-# defend without a finance sign-off on live exchange rates. Reprice these independently of
-# "high" once there's an actual pricing decision behind different numbers; until then they
-# ride PRICE_BANDS["high"]'s amounts (see PRICE_BANDS build below) so a change to the
-# headline USD price can't quietly leave EUR/GBP/CAD/AUD advertising the old one.
+# One band per country. localized_prices.json (built by scripts/maintenance/
+# build_localized_prices.py) gives every country Dodo sells to its own currency and a
+# PPP-adjusted price: INR 199/799 equivalent for low-income markets, USD 19/79 equivalent for
+# high-income ones, and the middle tiers in between. "high" is the USD base price, which
+# the products carry and which any country without an entry falls back to.
+_PRICES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "localized_prices.json")
+with open(_PRICES_FILE, encoding="utf-8") as _f:
+    _PRICE_TABLE = json.load(_f)["countries"]
+
+# Display prefixes. Any currency not listed shows its ISO code, which is always correct.
+_SYMBOLS = {"USD": "$", "INR": "₹", "EUR": "€", "GBP": "£", "CAD": "C$", "AUD": "A$",
+            "JPY": "¥", "CNY": "CN¥", "KRW": "₩", "BRL": "R$", "NGN": "₦", "PHP": "₱",
+            "TRY": "₺", "VND": "₫", "ILS": "₪", "THB": "฿", "RUB": "₽", "UAH": "₴",
+            "PLN": "zł", "HKD": "HK$", "NZD": "NZ$", "MXN": "MX$", "TWD": "NT$"}
+
 PRICE_BANDS = {
-    "low": {
-        "currency": "INR", "symbol": "₹",
-        "pro": 19900,          # ₹199
-        "ultimate": 79900,     # ₹799
-    },
-    "high": {
-        "currency": "USD", "symbol": "$",
-        "pro": 1900,           # $19
-        "ultimate": 7900,      # $79
-    },
+    "high": {"currency": "USD", "symbol": "$", "precision": 2, "tier": "high",
+             "pro": 1900, "ultimate": 7900},
 }
-for _cur, _sym in (("EUR", "€"), ("GBP", "£"), ("CAD", "C$"), ("AUD", "A$")):
-    PRICE_BANDS[_cur.lower()] = {
-        "currency": _cur, "symbol": _sym,
-        "pro": PRICE_BANDS["high"]["pro"], "ultimate": PRICE_BANDS["high"]["ultimate"],
+for _cc, _row in _PRICE_TABLE.items():
+    PRICE_BANDS[_cc.lower()] = {
+        "currency": _row["currency"],
+        "symbol": _SYMBOLS.get(_row["currency"], _row["currency"] + " "),
+        "precision": _row["precision"], "tier": _row["tier"],
+        "pro": _row["pro"], "ultimate": _row["ultimate"],
     }
-del _cur, _sym
+del _cc, _row
 
-# Which countries get which band. Everything not listed here falls through to "high"
-# (USD), which is the safe default: charging someone too little because we guessed wrong
-# is the expensive mistake, so a country only leaves USD once it has an explicit rule.
-#
-# "low" is unchanged from the original INR split (developing-economy markets). The
-# currency bands below are new: without them, every EU/UK/Canadian/Australian visitor —
-# which was most of "everyone not in LOW_BAND_COUNTRIES" — silently saw USD, which is the
-# "most of the world sees the wrong currency" bug this fixes. Source for the country lists:
-# Dodo's own Adaptive Currency supported-currency table (EUR = eurozone + the handful of
-# EU-pegged microstates Dodo lists under it; GBP/CAD/AUD are single-country currencies).
-LOW_BAND_COUNTRIES = {
-    "IN", "PK", "BD", "LK", "NP", "ID", "PH", "VN", "TH", "MY", "MM", "KH",
-    "BR", "AR", "CO", "PE", "CL", "MX", "EC", "BO", "PY", "UY", "VE",
-    "NG", "KE", "GH", "ZA", "EG", "MA", "TZ", "UG", "ET", "DZ", "TN",
-    "TR", "UA", "RS", "RO", "BG", "GE", "AM", "AZ", "KZ", "UZ", "MD",
-    "LK", "MN", "IQ", "JO", "LB", "IR", "BY", "AL", "MK", "BA",
-}
-EUR_BAND_COUNTRIES = {
-    "AT", "BE", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT",
-    "LU", "MT", "NL", "PT", "SK", "SI", "ES", "AD", "MC", "HR", "SM", "ME",
-}
-GBP_BAND_COUNTRIES = {"GB"}
-CAD_BAND_COUNTRIES = {"CA"}
-AUD_BAND_COUNTRIES = {"AU"}
+# Bands stored before per-country pricing (users.price_band). They keep their price by
+# pointing at the country that band meant, so existing rows still resolve.
+LEGACY_BANDS = {"low": "in", "eur": "de", "gbp": "gb", "cad": "ca", "aud": "au"}
+for _old, _new in LEGACY_BANDS.items():
+    PRICE_BANDS[_old] = PRICE_BANDS[_new]
+del _old, _new
 
-# One localized price per country per plan, so `pricing_mode: by_country` has something to
-# resolve to. Without this Dodo silently falls back to the product's base price, which
-# would charge an Indian customer $19 while our page said ₹199 (or a German customer $19
-# while our page said €19).
-BAND_FOR_COUNTRY = {c: "low" for c in LOW_BAND_COUNTRIES}
-BAND_FOR_COUNTRY.update({c: "eur" for c in EUR_BAND_COUNTRIES})
-BAND_FOR_COUNTRY.update({c: "gbp" for c in GBP_BAND_COUNTRIES})
-BAND_FOR_COUNTRY.update({c: "cad" for c in CAD_BAND_COUNTRIES})
-BAND_FOR_COUNTRY.update({c: "aud" for c in AUD_BAND_COUNTRIES})
+# Country -> band. Every country in the table has its own band; the rest use "high".
+BAND_FOR_COUNTRY = {cc: cc.lower() for cc in _PRICE_TABLE}
 
-# Bands with a real localized-price rule to push (everything except "high", which IS the
-# product's base price and needs no rule — by_country falls back to it for any country
-# with no rule at all).
-LOCALIZED_BANDS = ("low", "eur", "gbp", "cad", "aud")
+# Every country-level rule the sync writes. "high" is the base price, so it needs no rule.
+LOCALIZED_BANDS = tuple(cc.lower() for cc in _PRICE_TABLE)
 
 
 def is_configured() -> bool:
@@ -294,7 +268,7 @@ def _api(method: str, path: str, body: dict | None = None, timeout: int = 20) ->
 # PRICE BAND
 # ---------------------------------------------------------------------------
 def resolve_price_band(country_code: str | None, is_datacenter: bool = False) -> str:
-    """"low" | "high" from a *server-derived* country. Never pass a client-supplied one.
+    """A country's band code, or "high" for USD. Never pass a client-supplied country.
 
     A hosting/VPN network resolves to "high": a datacentre IP tells us where a server is,
     not where a person lives, and treating it as evidence of residence is precisely the
@@ -308,13 +282,13 @@ def resolve_price_band(country_code: str | None, is_datacenter: bool = False) ->
     return BAND_FOR_COUNTRY.get(cc, "high")
 
 
-def _major(minor_units: float):
+def _major(minor_units: float, precision: int = 2):
     """Minor units -> a display number that never understates the charge.
 
     Integer division used to floor ₹1,910.40 to "₹1,910" and $182.40 to "$182" — a page
     that shows less than the till asks for. Whole amounts stay whole; anything else keeps
-    its two decimals."""
-    v = round(minor_units) / 100
+    its two decimals. `precision` is the currency's minor-unit digits (0 for JPY)."""
+    v = round(minor_units) / (10 ** precision)
     return int(v) if v == int(v) else round(v, 2)
 
 
@@ -322,7 +296,7 @@ def pricing_table(band: str) -> dict:
     """What the pricing UI should show. Display only — Dodo charges by billing country."""
     band = band if band in PRICE_BANDS else "high"
     b = PRICE_BANDS[band]
-    minor = 100  # both INR and USD have 2 decimal places
+    p = b["precision"]
     return {
         "band": band,
         "currency": b["currency"],
@@ -331,11 +305,11 @@ def pricing_table(band: str) -> dict:
         "plans": [
             {"tier": "free", "amount": 0, "display": "Free",
              "features": PLAN_FEATURES["free"]},
-            {"tier": "pro", "amount": b["pro"] // minor,
-             "display": f"{b['symbol']}{b['pro'] // minor}",
+            {"tier": "pro", "amount": _major(b["pro"], p),
+             "display": f"{b['symbol']}{_major(b['pro'], p)}",
              "features": PLAN_FEATURES["pro"]},
-            {"tier": "ultimate", "amount": b["ultimate"] // minor,
-             "display": f"{b['symbol']}{b['ultimate'] // minor}",
+            {"tier": "ultimate", "amount": _major(b["ultimate"], p),
+             "display": f"{b['symbol']}{_major(b['ultimate'], p)}",
              "features": PLAN_FEATURES["ultimate"]},
         ],
         # Only intervals that can actually be bought — see available_intervals(). The
@@ -350,8 +324,8 @@ def pricing_table(band: str) -> dict:
                 "prices": {
                     t: {
                         "total": _major(b[t] * INTERVALS[k]["months"]
-                                        * (1 - INTERVALS[k]["discount"])),
-                        "per_month": _major(b[t] * (1 - INTERVALS[k]["discount"])),
+                                        * (1 - INTERVALS[k]["discount"]), p),
+                        "per_month": _major(b[t] * (1 - INTERVALS[k]["discount"]), p),
                     } for t in ("pro", "ultimate")
                 },
             } for k in available_intervals()
@@ -740,10 +714,6 @@ def sync_products(dry_run: bool = True) -> int:
     if not is_configured():
         print("DODO_API_KEY / DODO_PRODUCT_PRO / DODO_PRODUCT_ULTIMATE not set.")
         return 1
-    band_countries = {
-        "low": LOW_BAND_COUNTRIES, "eur": EUR_BAND_COUNTRIES,
-        "gbp": GBP_BAND_COUNTRIES, "cad": CAD_BAND_COUNTRIES, "aud": AUD_BAND_COUNTRIES,
-    }
     errors = 0
     for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
         pid = product_id(tier, interval)
@@ -776,8 +746,7 @@ def sync_products(dry_run: bool = True) -> int:
         rules = {r.get("country_code"): r for r in listed}
         wanted = {}
         for band in LOCALIZED_BANDS:
-            for cc in band_countries[band]:
-                wanted[cc] = (PRICE_BANDS[band]["currency"], interval_amount(band, tier, interval))
+            wanted[band.upper()] = (PRICE_BANDS[band]["currency"], interval_amount(band, tier, interval))
         counts = {"ok": 0, "patched": 0, "recreated": 0, "created": 0, "archived": 0}
         for cc, (currency, amount) in sorted(wanted.items()):
             have = rules.get(cc)
