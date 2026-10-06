@@ -449,12 +449,22 @@ REVOKING_EVENTS = {"refund.succeeded", "dispute.lost", "dispute.accepted"}
 RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
 
 
+# Products replaced during the 2026-10 localized-pricing rebuild. Subscriptions created on
+# them still exist and still bill, so their ids must keep resolving to a tier. Without this,
+# every pre-rebuild subscriber read as "free" in reconcile and in the webhook.
+LEGACY_PRODUCT_TIERS = {
+    "pdt_0NmTMnKftZFVZ9OdcI4yd": "pro",       # CareerAlerts Pro
+    "pdt_0NmTMnO6yXe9dgN1c7OwP": "ultimate",  # CareerAlerts Ultimate
+    "pdt_0NoB9EXtwG1sGNVsv0iDe": "ultimate",  # CareerAlerts Ultimate — 5 Year
+}
+
+
 def tier_for_product(product_id_: str) -> str:
     """The tier a Dodo product id sells, from OUR config — or "" if it isn't ours."""
     for key, pid in PRODUCT_IDS.items():
         if pid and pid == product_id_:
             return key.split("_")[0]
-    return ""
+    return LEGACY_PRODUCT_TIERS.get(product_id_, "")
 
 
 def list_subscriptions(customer_id: str) -> list:
