@@ -136,9 +136,8 @@ against a wider status set.
 
 Reviewed while this ADR was written, not part of the mechanism above:
 
-- The publishable key embedded in `dashboard_template.html` is `pk_test_…` (a **dev**
-  Clerk instance) on what is otherwise a production deployment. This needs the live
-  instance's publishable key from Clerk's dashboard — not something to invent here.
+- (Resolved 2026-10-06.) The key was `pk_test_…` (a **dev** Clerk instance). The
+  production key is now the default, derived from `clerk.guaqai.me`.
 - `POST /api/webhooks/clerk`'s `user.created` branch (added this session, for the
   signup-risk backstop) needs `user.created` added to the event subscription list in
   Clerk Dashboard → Webhooks; the signature verification code accepts any event type

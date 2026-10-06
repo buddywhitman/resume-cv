@@ -36,10 +36,9 @@ services:
       # generate and log a random one on startup rather than reuse a known committed
       # value. Set it in the host's real .env for a stable password across restarts.
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
-      # Both must name the same Clerk instance — see env.example for the production
-      # swap (pk_live_ key + custom domain, so the session cookie is first-party).
-      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_test_ZXhjaXRpbmctYmxvd2Zpc2gtNzcuY2xlcmsuYWNjb3VudHMuZGV2JA}
-      - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-exciting-blowfish-77.clerk.accounts.dev}
+      # Both must name the same Clerk instance (production: clerk.guaqai.me).
+      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_live_Y2xlcmsuZ3VhcWFpLm1lJA}
+      - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-clerk.guaqai.me}
       # Required for POST /api/webhooks/clerk to accept anything — set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
       - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}
@@ -71,7 +70,7 @@ services:
       # Billing. Unset means /api/billing/checkout answers "not configured" rather than
       # failing; see dodo_payments.py.
       - DODO_API_KEY=${DODO_API_KEY:-}
-      - DODO_ENVIRONMENT=${DODO_ENVIRONMENT:-test_mode}
+      - DODO_ENVIRONMENT=${DODO_ENVIRONMENT:-live_mode}
       - DODO_WEBHOOK_KEY=${DODO_WEBHOOK_KEY:-}
       - DODO_PRODUCT_PRO=${DODO_PRODUCT_PRO:-}
       - DODO_PRODUCT_ULTIMATE=${DODO_PRODUCT_ULTIMATE:-}

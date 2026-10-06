@@ -25,9 +25,24 @@ Sign in at <https://jobs.guaqai.me/profile> and generate a key (`guaq_sk_...`).
 # Try it directly — this is the whole install step
 GUAQ_API_KEY=guaq_sk_... npx -y employed-mcp
 
-# Claude Code
-claude mcp add employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp
+# Claude Code: one command, user scope. Works in any folder, with no approval prompt.
+claude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp
 ```
+
+Then start a new Claude Code session and run `/mcp`: `employed` should be listed as
+connected. Do not put the key in a project `.mcp.json` unless you need it per repo. A
+project server is only loaded after you approve it, and that prompt is easy to miss.
+
+### Troubleshooting
+
+- **`employed` is missing from `/mcp`:** check `claude mcp list`. If it's absent, re-run
+  the `claude mcp add --scope user` command above and restart the session.
+- **Project `.mcp.json` server shows as "needs approval":** open the session from the
+  folder that contains `.mcp.json`, then accept the prompt. Or run `claude mcp reset-project-choices`
+  and reopen the session.
+- **Tools load but calls fail with 401:** the key is wrong or revoked. Generate a new one
+  at <https://jobs.guaqai.me/profile> and re-run `claude mcp add --scope user` (it replaces the entry).
+- **`python3 not found`:** install Python 3.8+ (see "No Python found?" below).
 
 Claude Desktop (`claude_desktop_config.json` — macOS:
 `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows:

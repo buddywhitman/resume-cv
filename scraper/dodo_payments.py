@@ -25,7 +25,7 @@ What this module does on our side:
 
 Configuration (all via environment, nothing committed):
     DODO_API_KEY            secret key from the Dodo dashboard
-    DODO_ENVIRONMENT        test_mode | live_mode   (default test_mode)
+    DODO_ENVIRONMENT        live_mode (default) | test_mode (local development only)
     DODO_WEBHOOK_KEY        webhook signing secret
     DODO_PRODUCT_PRO        product id for the Pro plan
     DODO_PRODUCT_ULTIMATE   product id for the Ultimate plan
@@ -72,15 +72,15 @@ import urllib.request
 log = logging.getLogger("job_scraper.dodo")
 
 API_KEY = os.getenv("DODO_API_KEY", "")
-ENVIRONMENT = (os.getenv("DODO_ENVIRONMENT", "test_mode") or "test_mode").strip().lower()
+ENVIRONMENT = (os.getenv("DODO_ENVIRONMENT", "live_mode") or "live_mode").strip().lower()
 WEBHOOK_KEY = os.getenv("DODO_WEBHOOK_KEY", "")
 # Only the exact string selects live. Anything else ("live", "production", a typo) used to
 # fall through to the TEST host silently, so a live key 401'd on every checkout and the
 # only symptom was a generic "Could not start checkout". Named loudly instead.
 if ENVIRONMENT not in ("test_mode", "live_mode"):
-    log.error("DODO_ENVIRONMENT=%r is not test_mode or live_mode — using test_mode. "
-              "Checkouts with a live key will fail.", ENVIRONMENT)
-    ENVIRONMENT = "test_mode"
+    log.error("DODO_ENVIRONMENT=%r is not test_mode or live_mode — using live_mode. "
+              "Checkouts with a test key will fail.", ENVIRONMENT)
+    ENVIRONMENT = "live_mode"
 API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
             else "https://test.dodopayments.com")
 
@@ -449,12 +449,22 @@ REVOKING_EVENTS = {"refund.succeeded", "dispute.lost", "dispute.accepted"}
 RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
 
 
+# Products replaced during the 2026-10 localized-pricing rebuild. Subscriptions created on
+# them still exist and still bill, so their ids must keep resolving to a tier. Without this,
+# every pre-rebuild subscriber read as "free" in reconcile and in the webhook.
+LEGACY_PRODUCT_TIERS = {
+    "pdt_0NmTMnKftZFVZ9OdcI4yd": "pro",       # CareerAlerts Pro
+    "pdt_0NmTMnO6yXe9dgN1c7OwP": "ultimate",  # CareerAlerts Ultimate
+    "pdt_0NoB9EXtwG1sGNVsv0iDe": "ultimate",  # CareerAlerts Ultimate — 5 Year
+}
+
+
 def tier_for_product(product_id_: str) -> str:
     """The tier a Dodo product id sells, from OUR config — or "" if it isn't ours."""
     for key, pid in PRODUCT_IDS.items():
         if pid and pid == product_id_:
             return key.split("_")[0]
-    return ""
+    return LEGACY_PRODUCT_TIERS.get(product_id_, "")
 
 
 def list_subscriptions(customer_id: str) -> list:
