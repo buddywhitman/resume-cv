@@ -43,6 +43,7 @@ from html import escape as _esc
 import api_keys
 import company_alerts
 import clerk_oauth
+import referral_payouts
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -625,6 +626,22 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                CREATE TABLE IF NOT EXISTS referral_payout_details (
+                    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+                    country TEXT NOT NULL,
+                    method TEXT NOT NULL,
+                    currency TEXT NOT NULL,
+                    upi_id TEXT,
+                    paypal_email TEXT,
+                    account_holder TEXT,
+                    bank_name TEXT,
+                    swift_bic TEXT,
+                    iban TEXT,
+                    account_number TEXT,
+                    routing TEXT,
+                    bank_country TEXT,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
 
                 CREATE TABLE IF NOT EXISTS subscriptions (
                     id SERIAL PRIMARY KEY,
@@ -4831,6 +4848,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/user/payout":
+            # Where to pay this user's referral rewards. Account numbers come back masked.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in required."}, 401)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"payout": None, "reward": referral_payouts.REWARD_NOTE}, 200)
+                        return
+                    cur.execute("SELECT country, method, currency, upi_id, paypal_email, account_holder, "
+                                "bank_name, swift_bic, iban, account_number, routing, bank_country "
+                                "FROM referral_payout_details WHERE user_id = %s;", (row[0],))
+                    rec = cur.fetchone()
+                    cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
+                            "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
+                    payout = referral_payouts.mask(dict(zip(cols, rec))) if rec else None
+                    self.send_json({"payout": payout, "reward": referral_payouts.REWARD_NOTE}, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
         elif path == "/api/user/social-profile":
             # The signed-in user's own name and avatar from the provider they connected. The
             # provider token is read server-side and never returned.
@@ -5871,6 +5912,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 1. Onboarding Completion API
+        if path == "/api/user/payout":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            record, err = referral_payouts.validate(body)
+            if err:
+                self.send_json({"error": err}, 400)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"error": "Complete onboarding first."}, 400)
+                        return
+                    cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
+                            "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
+                    vals = [record.get(c, "") or None for c in cols]
+                    cur.execute(
+                        "INSERT INTO referral_payout_details (user_id, " + ", ".join(cols) + ", updated_at) "
+                        "VALUES (%s, " + ", ".join(["%s"] * len(cols)) + ", NOW()) "
+                        "ON CONFLICT (user_id) DO UPDATE SET " +
+                        ", ".join(f"{c} = EXCLUDED.{c}" for c in cols) + ", updated_at = NOW();",
+                        [row[0]] + vals)
+                conn.commit()
+                self.send_json({"success": True, "payout": referral_payouts.mask(record)}, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
         if path == "/api/user/onboarding":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):

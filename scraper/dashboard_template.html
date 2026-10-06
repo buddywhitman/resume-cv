@@ -1056,6 +1056,123 @@ body.detail-open{overflow:hidden}
 .elig .m.ok{background:var(--turq)}
 .elig .m.no{background:var(--surface-2);color:var(--text)}
 
+/* ── Referral payouts ───────────────────────────────── */
+// Where we send the ₹99 per referred friend. Loaded from GET /api/user/payout and saved with
+// POST /api/user/payout. Account numbers only come back masked, so the form never shows a
+// saved number in full.
+var REWARD_TEXT = "We pay ₹99 flat for each friend who subscribes, whichever country they are in. We pay it in INR or USD.";
+state.payout = null;
+state.payoutSet = false;
+function renderPayoutState(){
+  var el = $("refPayoutState");
+  if (!el) return;
+  el.textContent = state.payoutSet ? "Added. Change it on your profile." : "Not added yet. Add it on your profile.";
+}
+function loadPayout(){
+  if (!state.user) return;
+  authFetch("/api/user/payout?clerk_id=" + encodeURIComponent(state.user.id))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      state.payout = (d && d.payout) || null;
+      state.payoutSet = !!state.payout;
+      renderPayoutState();
+      renderPayoutCard();
+    }).catch(function(){});
+}
+function payoutSummary(pay){
+  if (pay.method === "upi") return "UPI " + (pay.upi_id || "");
+  if (pay.method === "paypal") return "PayPal " + (pay.paypal_email || "");
+  return "Bank transfer " + (pay.bank_name || "") + " " + (pay.iban || pay.account_number || "");
+}
+function renderPayoutCard(){
+  var box = $("payoutCard");
+  if (!box) return;
+  var pay = state.payout || {};
+  var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).indexOf("IN") > -1);
+  var summary = state.payoutSet
+    ? '<p class="sub" style="margin:0 0 10px"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
+    : '';
+  box.innerHTML =
+    '<span class="k">Payout details</span>' +
+    '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(REWARD_TEXT) + '</span></p>' + summary +
+    '<div class="grid2" style="gap:10px">' +
+      '<label class="s">Country<select id="poCountry" class="field">' +
+        '<option value="IN"' + (inIndia ? ' selected' : '') + '>India</option>' +
+        ['US','GB','CA','AU','DE','FR','NL','SG','AE'].map(function(c){
+          return '<option value="' + c + '">' + c + '</option>'; }).join("") +
+        '<option value="OTHER">Other</option>' +
+      '</select></label>' +
+      '<label class="s">Account holder name<input id="poHolder" class="field" value="' + esc(pay.account_holder || "") + '"></label>' +
+    '</div>' +
+    '<div id="poIndia" style="margin-top:10px"' + (inIndia ? '' : ' hidden') + '>' +
+      '<label class="s">UPI ID<input id="poUpi" class="field" placeholder="yourname@bank" value="' + esc(pay.upi_id || "") + '"></label>' +
+    '</div>' +
+    '<div id="poIntl" style="margin-top:10px"' + (inIndia ? ' hidden' : '') + '>' +
+      '<label class="s">Payment method<select id="poMethod" class="field"><option value="paypal">PayPal</option><option value="bank">Bank transfer (SWIFT / IBAN)</option></select></label>' +
+      '<div id="poPaypal" style="margin-top:8px"><label class="s">PayPal email<input id="poPaypalEmail" class="field"></label></div>' +
+      '<div id="poBank" hidden style="margin-top:8px">' +
+        '<label class="s">Bank name<input id="poBankName" class="field"></label>' +
+        '<label class="s">SWIFT / BIC<input id="poSwift" class="field" placeholder="8 or 11 characters"></label>' +
+        '<label class="s">IBAN (if your bank uses one)<input id="poIban" class="field"></label>' +
+        '<label class="s">Account number (if no IBAN)<input id="poAccount" class="field"></label>' +
+        '<label class="s">Routing or sort code (if your country uses one)<input id="poRouting" class="field"></label>' +
+      '</div>' +
+    '</div>' +
+    '<div style="margin-top:12px"><button class="btn primary" id="poSave">Save payout details</button>' +
+      ' <span class="s" id="poStatus" aria-live="polite"></span></div>';
+  $("poCountry").onchange = function(){
+    var india = $("poCountry").value === "IN";
+    $("poIndia").hidden = !india;
+    $("poIntl").hidden = india;
+  };
+  $("poMethod").onchange = function(){
+    var bank = $("poMethod").value === "bank";
+    $("poPaypal").hidden = bank;
+    $("poBank").hidden = !bank;
+  };
+  $("poSave").onclick = savePayout;
+}
+function savePayout(){
+  var country = $("poCountry").value;
+  var body = {
+    clerk_id: state.user ? state.user.id : "",
+    country: country === "OTHER" ? "" : country,
+    account_holder: $("poHolder").value
+  };
+  if (country === "IN") {
+    body.upi_id = $("poUpi").value;
+  } else if ($("poMethod").value === "paypal") {
+    body.method = "paypal";
+    body.paypal_email = $("poPaypalEmail").value;
+  } else {
+    body.method = "bank";
+    body.bank_name = $("poBankName").value;
+    body.swift_bic = $("poSwift").value;
+    body.iban = $("poIban").value;
+    body.account_number = $("poAccount").value;
+    body.routing = $("poRouting").value;
+  }
+  $("poStatus").textContent = "Saving…";
+  authFetch("/api/user/payout", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().then(function(d){ return { ok: r.ok, d: d }; });
+  }).then(function(res){
+    if (!res.ok || !res.d.success) {
+      $("poStatus").textContent = res.d.error || "Could not save.";
+      return;
+    }
+    state.payout = res.d.payout;
+    state.payoutSet = true;
+    $("poStatus").textContent = "Saved.";
+    renderPayoutState();
+    renderPayoutCard();
+  }).catch(function(){
+    $("poStatus").textContent = "Could not save. Check your connection.";
+  });
+}
 /* ── Referrals & Feedback & Profile ──────────────────── */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media (max-width:820px){.grid2{grid-template-columns:1fr}}
@@ -2151,27 +2268,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="screen" id="s-refer">
     <div class="pane wrapmid">
       <div class="coinbox">
-        <div class="coins" aria-hidden="true">
-          <span class="coin">★</span><span class="coin c2">★</span><span class="coin c3">★</span>
-        </div>
-        <div class="coinnum" id="coinNum">0</div>
-        <div class="coinlbl">coins earned</div>
-        <!-- A rupee glyph on the coins implied they were money. They are a tally; the cash
-             side of referrals is the 50% share below, paid out separately. -->
-        <p style="font-size:13px;margin-top:8px;opacity:.9">Coins keep count of the friends you bring in. They are not cash — ways to use them are coming soon.</p>
+        <div class="coinnum" id="refRate">₹99</div>
+        <div class="coinlbl">per friend who subscribes</div>
+        <p style="font-size:13px;margin-top:8px;opacity:.9">We pay it to you directly, in INR or USD, whichever country your friend is in. Add your payout details on your profile so we know where to send it.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
       </div>
       <div class="grid2" style="margin-top:20px">
         <div class="pf"><div><span class="k">Friends joined</span><div class="v" id="refJoined">0</div></div></div>
-        <div class="pf"><div><span class="k">You earn</span><div class="v">Coins worth ₹200 per friend who subscribes</div></div></div>
+        <div class="pf"><div><span class="k">Payout details</span><div class="v" id="refPayoutState">Not added yet</div></div></div>
       </div>
       <div class="sec-h" style="margin-top:26px;font-size:20px">How it works</div>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
         <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
-        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get coins</h4><p>Once a friend you referred becomes a paying subscriber, you get coins worth ₹200 (converted to your currency).</p></div>
+        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p>When a friend you referred becomes a paying subscriber, we pay you ₹99 flat, in INR or USD, to the details on your profile.</p></div>
       </div>
     </div>
   </div>
@@ -2227,6 +2339,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
       </div>
 
+      <div class="pf" id="payoutCard" style="margin-bottom:16px"></div>
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
@@ -7327,8 +7440,8 @@ function renderReferralContacts(jobId){
 
 /* ── Referrals & Feedback & Profile ──────────────────── */
 function renderRefer(){
-  $("coinNum").textContent = state.coins;
   $("refJoined").textContent = state.joined;
+  renderPayoutState();
   $("linkArea").innerHTML = state.refLink
     ? '<div class="rlink">' + esc(state.refLink) + '</div><button class="btn primary" id="copyLink" style="margin-top:12px">Copy link</button>'
     : state.user
@@ -8153,7 +8266,7 @@ function renderProfile(){
         return hit ? hit[1] : t;
       }).concat(p.modes || []).join(", ") || "Not set"],
     ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
-    [null, "Referral coins", String(state.coins)]
+    [null, "Payout details", state.payoutSet ? "Added" : "Not added yet"]
   );
 
   $("pfRows").innerHTML = rows.map(function(r){
@@ -9147,7 +9260,7 @@ function renderOnboard(){
   if (k === "referral") {
     // The server credits the REFERRER, not the person typing the code — the old copy
     // promised this person a bonus nothing would ever pay.
-    body = head("Were you referred by a friend?", "Enter their referral code below — they'll earn coins once you become a paying subscriber.") +
+    body = head("Were you referred by a friend?", "Enter their referral code below. It counts toward their rewards, and you get nothing from it.") +
       '<div class="block"><input type="text" id="obReferral" class="field" placeholder="e.g. ref_1a2b3c4d" style="text-align:center; font-family: monospace; font-size:1.2rem; max-width: 300px; margin: 0 auto; display: block;"></div>';
   }
 
@@ -11716,6 +11829,7 @@ async function bootApp(){
             state.isStaff = (state.role === "admin" || state.role === "analyst");
             identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
             state.coins = prof.coins || 0;
+            loadPayout();
             state.joined = prof.friends_joined || 0;
             state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));
 
