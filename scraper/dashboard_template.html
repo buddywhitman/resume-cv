@@ -11446,8 +11446,6 @@ async function bootApp(){
       .then(function(prof){
         if (prof && prof.preferences) {
           state.profile = Object.assign({}, state.profile, prof.preferences);
-          // Telegram lives beside preferences in the profile payload, not inside it.
-          if (prof.telegram) state.profile.telegram = prof.telegram;
           // The cascading pickers keep their own scratch selections; rebuild them from
           // what was saved so an edit opens on the real answer rather than an empty tree.
           state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
@@ -11629,8 +11627,6 @@ async function bootApp(){
 
             if (prof.preferences) {
               state.profile = Object.assign({}, state.profile, prof.preferences);
-              // Telegram lives beside preferences in the profile payload, not inside it.
-              if (prof.telegram) state.profile.telegram = prof.telegram;
               // Same rehydration as the bypass path: the cascades store their selections
               // in their own shape, so a loaded profile has to be translated back or an
               // edit opens empty and saving erases the answer.
