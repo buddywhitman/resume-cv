@@ -138,15 +138,20 @@ def gross_paise(tier: str, interval: str = "monthly") -> int:
 
 
 def mandate_ceiling_paise(tier: str, interval: str = "monthly"):
-    """Ceiling to register the e-mandate at, or None to let Dodo use its default.
+    """The e-mandate ceiling to register: the plan's own price, never Dodo's ₹15,000 default.
 
-    None below the floor: the default on-demand mandate already authorises up to ₹15,000,
-    which is more headroom than a ₹235 monthly charge will ever need, and naming a lower
-    number would only shrink it.
+    Dodo registers max(floor, charge), so omitting this made every card customer on a
+    ₹235 plan authorise "up to ₹15,000". Passing the gross price as the floor makes the
+    authorisation equal what they actually subscribed to. At or above the RBI floor the
+    mandate must cover the charge, so that case keeps its headroom against a later re-quote.
+    Trade-off: a Pro -> Ultimate change charges more than the Pro mandate allows and may
+    need re-authorisation; change_plan surfaces that failure.
     """
     gross = gross_paise(tier, interval)
-    if gross <= MANDATE_FLOOR_PAISE:
+    if not gross:
         return None
+    if gross <= MANDATE_FLOOR_PAISE:
+        return gross
     return int(round(gross * MANDATE_HEADROOM))
 
 

@@ -27,6 +27,23 @@ class ReferralAndPlanChange(unittest.TestCase):
     def test_feed_widens_a_near_empty_niche_feed(self):
         self.assertIn("FEED_MIN_ROWS", DASH)
 
+    def test_billing_button_lives_with_account_controls_not_pricing_modal(self):
+        acct = TPL[TPL.index('id="accountPanel"'):TPL.index('<!-- PAYWALL SHEET')]
+        self.assertIn('id="pfBilling"', acct)
+        self.assertEqual(TPL.count('id="pfBilling"'), 1)
+        self.assertNotIn('data-billing-portal="1" style="margin-top:8px"', TPL)
+        self.assertIn('class="danger-zone"', acct)
+        self.assertNotIn("background:#b42318", acct.split('id="btnExportData"')[1].split("</button>")[0])
+
+    def test_pricing_marks_current_tier_active(self):
+        self.assertIn('(isCurrent ? "Active" : "Included")', TPL)
+        self.assertIn("if (typeof PRICING", TPL)
+
+    def test_payout_form_offers_upi_and_reads_lowercase_country(self):
+        self.assertIn('opt("upi", "UPI (India)"', TPL)
+        self.assertIn("String(c).toUpperCase()", TPL)
+        self.assertNotIn('class="field"', TPL[TPL.index("function renderPayoutCard"):TPL.index("function savePayout")])
+
 
 if __name__ == "__main__":
     unittest.main()

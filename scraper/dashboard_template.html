@@ -1331,6 +1331,23 @@ body.detail-open{overflow:hidden}
    native <select> (kept for its free keyboard/screen-reader behaviour) rather than
    inside its open list — a real, but much smaller, limitation than the flag never
    rendering at all. */
+.danger-zone{margin-top:16px;padding:12px;border:1.5px solid #b42318;border-radius:10px;background:rgba(180,35,24,.06)}
+.danger-zone p{margin:8px 0 0;color:#b42318}
+.btn.danger{background:#b42318;color:#fff;border-color:#b42318;font-weight:700}
+:root[data-theme="dark"] .danger-zone p{color:#ff8a80}
+.po-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:6px}
+.po-form .wide{grid-column:1/-1}
+@media (max-width:560px){.po-form{grid-template-columns:1fr}}
+.po-form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--text)}
+.po-form label[hidden]{display:none}
+.po-form label small{font-weight:400;opacity:.7}
+.po-form input,.po-sel select{height:var(--ctl-h,40px);box-sizing:border-box;width:100%;padding:0 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-weight:500;font-size:14px;box-shadow:2px 2px 0 var(--line)}
+.po-form input:focus-visible,.po-sel select:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.po-sel{position:relative;display:block}
+.po-sel select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:34px;cursor:pointer}
+.po-sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.po-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.plan.is-current{opacity:.6}
 .lang-pick-wrap{position:relative;display:inline-flex;align-items:center}
 /* z-index is load-bearing, not decoration. The chip is painted BEFORE the <select> in
    document order, so with both at auto the select wins any overlap. That was invisible
@@ -2231,9 +2248,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
-            <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
-                 card, switch or cancel the plan. -->
-            <button class="btn" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing / cancel</button>
           </div></div>
         <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
           <button class="btn" id="pfReset">Redo onboarding</button></div>
@@ -2277,10 +2291,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div id="deviceSlots" style="margin:10px 0;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button class="btn" id="btnManageAccount">Manage account</button>
+          <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
+               card, switch or cancel the plan. Sits with the other account controls, not
+               in the upgrade modal. -->
+          <button class="btn" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing</button>
           <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
           <button class="btn" id="btnSignOut" style="font-weight:700;">Sign out</button>
-          <button class="btn" id="btnExportData" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Export my data</button>
-          <button class="btn" id="btnDeleteAccount" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Delete my account</button>
+          <button class="btn" id="btnExportData">Export my data</button>
+        </div>
+        <div class="danger-zone">
+          <button class="btn danger wide" id="btnDeleteAccount">Delete my account</button>
+          <p class="s" role="note"><b>This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
         </div>
       </div>
     </div>
@@ -2988,47 +3009,55 @@ function renderPayoutCard(){
   var box = $("payoutCard");
   if (!box) return;
   var pay = state.payout || {};
-  var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).indexOf("IN") > -1);
+  var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).map(function(c){ return String(c).toUpperCase(); }).indexOf("IN") > -1);
   var summary = state.payoutSet
     ? '<p class="sub" style="margin:0 0 10px"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
     : '';
+  var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
+  var method = pay.method === "bank" ? "bank" : "paypal";
   box.innerHTML =
     '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(REWARD_TEXT) + '</span></p>' + summary +
-    '<div class="grid2" style="gap:10px">' +
-      '<label class="s">Country<select id="poCountry" class="field">' +
-        '<option value="IN"' + (inIndia ? ' selected' : '') + '>India</option>' +
+    '<div class="po-form">' +
+      '<label>Country<span class="po-sel"><select id="poCountry">' +
+        opt("IN", "India", inIndia) +
         ['US','GB','CA','AU','DE','FR','NL','SG','AE'].map(function(c){
-          return '<option value="' + c + '">' + c + '</option>'; }).join("") +
-        '<option value="OTHER">Other</option>' +
-      '</select></label>' +
-      '<label class="s">Account holder name<input id="poHolder" class="field" value="' + esc(pay.account_holder || "") + '"></label>' +
+          return opt(c, c, !inIndia && pay.country === c); }).join("") +
+        opt("OTHER", "Other", !inIndia && pay.country === "OTHER") +
+      '</select></span></label>' +
+      '<label>Payout method<span class="po-sel"><select id="poMethod">' +
+        opt("upi", "UPI (India)", inIndia) +
+        opt("paypal", "PayPal", !inIndia && method === "paypal") +
+        opt("bank", "Bank transfer (SWIFT / IBAN)", !inIndia && method === "bank") +
+      '</select></span></label>' +
+      '<label class="wide">Account holder name<input id="poHolder" autocomplete="name" value="' + esc(pay.account_holder || "") + '"></label>' +
+      '<label class="wide" id="poUpiWrap">UPI ID<input id="poUpi" inputmode="email" autocapitalize="none" placeholder="yourname@bank" value="' + esc(pay.upi_id || "") + '"></label>' +
+      '<label class="wide" id="poPaypal">PayPal email<input id="poPaypalEmail" type="email" value="' + esc(pay.paypal_email || "") + '"></label>' +
+      '<label id="poBankName1">Bank name<input id="poBankName" value="' + esc(pay.bank_name || "") + '"></label>' +
+      '<label id="poSwift1">SWIFT / BIC<input id="poSwift" placeholder="8 or 11 characters" value="' + esc(pay.swift_bic || "") + '"></label>' +
+      '<label id="poIban1" class="wide">IBAN <small>(if your bank uses one)</small><input id="poIban" value="' + esc(pay.iban || "") + '"></label>' +
+      '<label id="poAccount1">Account number <small>(if no IBAN)</small><input id="poAccount" value="' + esc(pay.account_number || "") + '"></label>' +
+      '<label id="poRouting1">Routing / sort code <small>(if used)</small><input id="poRouting" value="' + esc(pay.routing || "") + '"></label>' +
     '</div>' +
-    '<div id="poIndia" style="margin-top:10px"' + (inIndia ? '' : ' hidden') + '>' +
-      '<label class="s">UPI ID<input id="poUpi" class="field" placeholder="yourname@bank" value="' + esc(pay.upi_id || "") + '"></label>' +
-    '</div>' +
-    '<div id="poIntl" style="margin-top:10px"' + (inIndia ? ' hidden' : '') + '>' +
-      '<label class="s">Payment method<select id="poMethod" class="field"><option value="paypal">PayPal</option><option value="bank">Bank transfer (SWIFT / IBAN)</option></select></label>' +
-      '<div id="poPaypal" style="margin-top:8px"><label class="s">PayPal email<input id="poPaypalEmail" class="field"></label></div>' +
-      '<div id="poBank" hidden style="margin-top:8px">' +
-        '<label class="s">Bank name<input id="poBankName" class="field"></label>' +
-        '<label class="s">SWIFT / BIC<input id="poSwift" class="field" placeholder="8 or 11 characters"></label>' +
-        '<label class="s">IBAN (if your bank uses one)<input id="poIban" class="field"></label>' +
-        '<label class="s">Account number (if no IBAN)<input id="poAccount" class="field"></label>' +
-        '<label class="s">Routing or sort code (if your country uses one)<input id="poRouting" class="field"></label>' +
-      '</div>' +
-    '</div>' +
-    '<div style="margin-top:12px"><button class="btn primary" id="poSave">Save payout details</button>' +
-      ' <span class="s" id="poStatus" aria-live="polite"></span></div>';
-  $("poCountry").onchange = function(){
+    '<div class="po-actions"><button class="btn primary" id="poSave">Save payout details</button>' +
+      '<span class="s" id="poStatus" aria-live="polite"></span></div>';
+  // India can only be paid by UPI and everywhere else only by PayPal or bank, so the
+  // method list follows the country and the matching fields are the only ones shown.
+  var syncPayoutFields = function(){
     var india = $("poCountry").value === "IN";
-    $("poIndia").hidden = !india;
-    $("poIntl").hidden = india;
+    var pm = $("poMethod");
+    Array.prototype.forEach.call(pm.options, function(o){
+      o.hidden = o.disabled = india ? o.value !== "upi" : o.value === "upi";
+    });
+    if (india) pm.value = "upi";
+    else if (pm.value === "upi") pm.value = "paypal";
+    var m = pm.value;
+    $("poUpiWrap").hidden = m !== "upi";
+    $("poPaypal").hidden = m !== "paypal";
+    ["poBankName1","poSwift1","poIban1","poAccount1","poRouting1"].forEach(function(id){ $(id).hidden = m !== "bank"; });
   };
-  $("poMethod").onchange = function(){
-    var bank = $("poMethod").value === "bank";
-    $("poPaypal").hidden = bank;
-    $("poBank").hidden = !bank;
-  };
+  syncPayoutFields();
+  $("poCountry").onchange = syncPayoutFields;
+  $("poMethod").onchange = syncPayoutFields;
   $("poSave").onclick = savePayout;
 }
 function savePayout(){
@@ -7079,6 +7108,9 @@ function renderTierCta(){
   btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan — manage in Profile"
                                        : "Upgrade — see plans in Profile");
   if (confetti) confetti.hidden = !paid;
+  // The pricing sheet marks the current plan; it must follow every plan change, not just
+  // whatever was true the last time it was opened.
+  if (typeof PRICING !== "undefined" && PRICING) renderPricing();
 }
 
 // A 2-second confetti burst across the whole viewport, fired when a paying subscriber
@@ -7117,14 +7149,14 @@ function renderPricing(){
   var current = state.planTier || "free";
   box.innerHTML = PRICING.plans.map(function(pl){
     var isCurrent = pl.tier === current;
-    return '<div class="plan">' +
+    return '<div class="plan' + (isCurrent ? ' is-current' : '') + '">' +
       '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
       (pl.tier === "free" || isCurrent
         ? '<button class="btn wide" disabled style="margin-top:14px;opacity:.55">' +
-          (isCurrent ? "Your plan" : "Included") + '</button>'
+          (isCurrent ? "Active" : "Included") + '</button>'
         : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
           'Get ' + esc(tierName(pl.tier)) + ' ↗</button>') +
       '</div>';
@@ -7167,10 +7199,9 @@ function startCheckout(tier, interval){
     if (d.code === "already_subscribed") {
       var note = $("pricingNote");
       if (note) {
-        note.innerHTML = esc(d.error || "You already have an active subscription.") +
-          ' <button class="btn sm" data-billing-portal="1" style="margin-top:8px">Manage billing</button>';
+        note.textContent = d.error || "You already have an active subscription.";
       }
-      toast(d.error || "You already have an active subscription — change it from Manage billing.");
+      toast(d.error || "You already have an active subscription — change it from Manage billing on your profile.");
       return;
     }
     toast(serverError(d, "Could not start checkout."));
