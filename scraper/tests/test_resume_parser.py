@@ -85,8 +85,18 @@ class TestFieldExtraction(unittest.TestCase):
     def test_categories_reuses_the_real_taxonomy_classifier(self):
         fields = rp.parse_profile_fields(PRO_RESUME)
         self.assertIn("categories", fields)
-        self.assertEqual(len(fields["categories"]), 1, "just the leaf, see resume_parser.py")
-        self.assertIn("engineering", fields["categories"][0])
+        cats = fields["categories"]
+        self.assertIn("engineering", cats[-1])
+        # The best match plus the family around it, as a person would tick them.
+        import taxonomy
+        self.assertEqual(cats, taxonomy.widen_leaves([cats[-1]]))
+
+    def test_leaf_match_brings_its_family(self):
+        """An NLP résumé ticks AI / ML too, so CV, MLE and AI-infra roles reach the feed."""
+        fields = rp.parse_profile_fields(
+            "Research intern working on natural language processing, transformers, "
+            "text classification and named entity recognition. NLP engineer.")
+        self.assertEqual(fields.get("categories"), ["data_ai/ai_ml", "data_ai/ai_ml/nlp"])
 
     def test_never_fabricates_work_auth_or_pay(self):
         """No resume text answers these, so onboarding must keep asking.

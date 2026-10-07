@@ -2078,6 +2078,80 @@ def role_type_condition(role_types, broad: bool = False) -> str:
     return "(" + base + "".join(" OR " + e for e in extra) + ")" if extra else base
 
 
+# Engagement shapes that are explicitly not a full-time job. Everything else is: an unstated
+# shape, permanent, contract, fellowship, a misread "internship" on a senior role.
+NOT_FULL_TIME = ["part_time", "part-time", "parttime", "volunteer", "freelance"]
+
+
+def employment_condition(kinds) -> tuple[str, list]:
+    """SQL for the employment-type chips, OR-ed, or ("", []) when none were picked.
+
+    "Full time" means a job rather than an internship, so it keeps every row that does not say
+    it is part time, voluntary or freelance, or sit on the internship rung. Measured on the live
+    index: about 74,000 permanent, contract and fellowship rows are jobs that the literal
+    `employment_type = 'full_time'` test hid. The other chips are explicit shapes and stay exact.
+    """
+    wanted = [str(k).strip().lower() for k in (kinds or []) if str(k).strip()]
+    parts, params = [], []
+    if "full_time" in wanted:
+        parts.append("(LOWER(COALESCE(role_type,'')) <> 'internship'"
+                     " AND LOWER(COALESCE(employment_type,'full_time')) <> ALL(%s))")
+        params.append(NOT_FULL_TIME)
+    rest = [k for k in wanted if k != "full_time"]
+    if rest:
+        parts.append("LOWER(COALESCE(employment_type,'full_time')) = ANY(%s)")
+        params.append(sorted(set(taxonomy.employment_type_values(rest))))
+    if not parts:
+        return "", []
+    return "(" + " OR ".join(parts) + ")", params
+
+
+def kind_condition(role_types, employment_kinds, broad: bool = False) -> tuple[str, list]:
+    """The "Type of role" chips as ONE condition: the union of what was ticked.
+
+    Internship and new grad are rungs (role_type); full and part time are shapes
+    (employment_type). They were two ANDed conditions, so ticking Internship and Full time,
+    meaning "either", asked for internships that are also non-internship jobs: 12 rows out of
+    456,602 on the live index, against 294,109 for the union. That combination is the most
+    common one a student picks, and it emptied feeds."""
+    rt_sql = role_type_condition(role_types, broad) if role_types else ""
+    rt_params = [sorted(set(role_types))] if role_types else []
+    emp_sql, emp_params = employment_condition(employment_kinds)
+    if rt_sql and emp_sql:
+        return f"({rt_sql} OR {emp_sql})", rt_params + emp_params
+    return (rt_sql, rt_params) if rt_sql else (emp_sql, emp_params)
+
+
+def work_mode_condition(modes) -> str:
+    """"remote" keeps roles stated remote; "office" keeps every role not stated remote.
+
+    Two modes because that is the real question (do I have to be at an office), and "office"
+    keeps the unstated majority because 66% of rows never say: most of those are office roles,
+    and hiding them to enforce a preference the posting cannot speak to emptied feeds. Both, or
+    neither, filters nothing."""
+    m = set(feed_relax.normalize_work_modes(modes))
+    remote = ("(LOWER(COALESCE(work_arrangement,'')) = 'remote'"
+              " OR LOWER(COALESCE(location_scope,'')) = 'remote')")
+    if m == {"remote"}:
+        return remote
+    if m == {"office"}:
+        return "NOT " + remote
+    return ""
+
+
+def org_type_condition(org_types) -> tuple[str, list]:
+    """Each company-type chip removes only the opposite, confidently tagged kind.
+
+    "Large company" hides tagged startups; "Startup" hides tagged multinationals. The 53% of
+    rows whose size is unknown stay either way and rank under the confirmed matches (the scorer
+    reads the chip). Strict equality hid every unknown, so a chip could empty a feed."""
+    picked = {str(o).strip().lower() for o in (org_types or [])} & {"startup", "mnc"}
+    if len(picked) != 1:
+        return "", []
+    return ("LOWER(COALESCE(org_type,'unspecified')) <> %s",
+            ["mnc" if picked == {"startup"} else "startup"])
+
+
 def category_prefix_conditions(paths) -> tuple[str, list]:
     """SQL for "the job is in any of these categories, or in a child of one".
 
@@ -2461,29 +2535,59 @@ def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
 FEED_MIN_ROWS = 20
 
 
+def scoring_prefs(user_prefs_str: str, categories=None, org_types=None, work_modes=None) -> dict:
+    """The profile the scorer ranks against, with the filter pane's chips folded in.
+
+    The chips are generous in SQL (they drop only contradictions), so ranking is what puts the
+    rows that positively match them first; the scorer already reads category, company type
+    and work mode."""
+    p = dict(_safe_prefs(user_prefs_str))
+    if categories:
+        p["categories"] = list(categories)
+    if org_types:
+        p["org_types"] = list(org_types)
+    if work_modes:
+        p["modes"] = list(work_modes)
+    return p
+
+
 def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bool = False,
                        searching: bool = False):
     """build_scored_jobs, loosened step by step (see feed_relax) until at least `min_rows` roles
     survive, and never returning an empty feed. `exact` only loosens when the answer would be
     empty. The result carries `.relaxed`: the labels of what was loosened, in order."""
     prefs = _safe_prefs(args["user_prefs_str"])
-    first = build_scored_jobs(cur, **args)
+    # Every step is ranked against what was actually asked for, so the closest matches still
+    # score highest inside each tier; only the filtering loosens.
+    score = json.dumps(scoring_prefs(args["user_prefs_str"], args.get("categories"),
+                                     args.get("org_types"), args.get("work_modes")))
+    first = build_scored_jobs(cur, **args, score_prefs_str=score)
     first.relaxed = []
+    for j in first:
+        j["tier"] = 0
     if searching:
         return first
     need = 1 if exact else min_rows
     if len(first) >= need:
         return first
+    # Each row's tier is the first step that let it in (0 = the exact filters), so whatever
+    # the sort, a row that matched what was asked for sits above one only loosening reached.
+    tier = {j["id"]: 0 for j in first}
     best, applied = first, []
-    for label, a2, p2 in feed_relax.steps({k: v for k, v in args.items() if k != "user_prefs_str"}, prefs):
+    for n, (label, a2, p2) in enumerate(
+            feed_relax.steps({k: v for k, v in args.items() if k != "user_prefs_str"}, prefs), 1):
         applied.append(label)
         a2["user_prefs_str"] = json.dumps(p2)
-        rows = build_scored_jobs(cur, **a2)
+        rows = build_scored_jobs(cur, **a2, score_prefs_str=score)
+        for j in rows:
+            tier.setdefault(j["id"], n)
         if len(rows) > len(best):
             best = rows
             best.relaxed = list(applied)
         if len(best) >= need:
             break
+    for j in best:
+        j["tier"] = tier.get(j["id"], 0)
     return best
 
 
@@ -2499,7 +2603,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       exclude_unpaid: bool = False,
                       excluded_sources: list = None,
                       auth_mode: str = "all", routes: list = None,
-                      diag_stages: list = None, broaden_roles: bool = False) -> list[dict]:
+                      diag_stages: list = None, broaden_roles: bool = False,
+                      score_prefs_str: str = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2551,11 +2656,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if domains:
         conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
         params.append(sorted(set(domains)))
-    # Labels such as "In office" used to arrive verbatim and match nothing.
-    work_modes = feed_relax.normalize_work_modes(work_modes)
-    if role_types:
-        conditions.append(role_type_condition(role_types, broaden_roles))
-        params.append(sorted(set(role_types)))
+    # The "Type of role" chips, as one OR: see kind_condition for the AND that emptied feeds.
+    kind_sql, kind_params = kind_condition(role_types, employment_kinds, broaden_roles)
+    if kind_sql:
+        conditions.append(kind_sql)
+        params.extend(kind_params)
     if location_scopes:
         conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = ANY(%s)")
         params.append(sorted(set(location_scopes)))
@@ -2605,7 +2710,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # SQL pushdown; `kinds` got neither, so a user whose only stated preference was
     # "Internship" had that preference read by nothing at all and spent their whole
     # 1500-row budget on senior and mid-level postings.
-    if (not role_type_filter or role_type_filter == "all") and not role_types and not search_query:
+    # Any Type-of-role chip replaces the saved answer, employment chips included: a saved
+    # "Internship" ANDed with a clicked "Full time" chip was the same empty contradiction.
+    if ((not role_type_filter or role_type_filter == "all") and not role_types
+            and not employment_kinds and not search_query):
         try:
             _prefs = json.loads(user_prefs_str)
         except Exception:
@@ -2677,7 +2785,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # Explicit chips beat the saved preference everywhere below, exactly as fields/kinds
     # already worked: a user who is actively filtering must not also have their signup
     # answers ANDed in on top.
-    _saved_cats = (_p.get("categories") or []) if not (
+    # A saved leaf reaches its family (NLP -> all of AI / ML), as a person ticking the picker
+    # by hand would have chosen; the scorer still reads the original picks, so the exact
+    # subfield ranks first. A chip clicked in the filter pane is taken literally and only
+    # widens through build_feed_relaxed when it leaves too little.
+    _saved_cats = taxonomy.widen_leaves(_p.get("categories") or []) if not (
         domains or (domain_filter and domain_filter != "all") or search_query) else []
     cat_sql, cat_params = category_prefix_conditions(categories or _saved_cats)
     if cat_sql:
@@ -2685,20 +2797,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         params.extend(cat_params)
     _mark("your chosen categories")
 
-    # These three are strict — an explicitly clicked chip narrows to rows that actually
-    # carry the value, and does NOT OR in the unspecified ones. "Unspecified must be
-    # shown" governs *default* behaviour (a preference the user stated once, applied to
-    # every request); a filter the user just clicked is an opt-in narrowing, and the
-    # sponsorship chip has always worked this way. ORing unknowns back in was tried and
-    # made org_type a no-op: with the size proxy unresolved on most rows, "Startup" and
-    # "Large company" both returned the entire feed.
-    if org_types:
-        conditions.append("LOWER(COALESCE(org_type,'unspecified')) = ANY(%s)")
-        params.append(sorted(set(org_types)))
+    # Company type and work mode exclude only what the posting contradicts, never what it is
+    # silent on: most rows state neither, and a chip that hid every silent row emptied feeds.
+    # They are not no-ops: each removes the opposite, stated kind, and the scorer ranks the
+    # stated matches first (the chips are folded into the scoring preferences below).
+    org_sql, org_params = org_type_condition(org_types)
+    if org_sql:
+        conditions.append(org_sql)
+        params.extend(org_params)
 
-    if work_modes:
-        conditions.append("LOWER(COALESCE(work_arrangement,'unspecified')) = ANY(%s)")
-        params.append(sorted(set(work_modes)))
+    mode_sql = work_mode_condition(work_modes)
+    if mode_sql:
+        conditions.append(mode_sql)
 
     if exclude_aggregators:
         # `IS NOT TRUE`, not `= FALSE`: the column is NULL on every row ingested before
@@ -2728,12 +2838,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("pay_kind IS NULL")
     _mark("paid roles only")
 
-    if employment_kinds:
-        # Expanded through the alias map: tens of thousands of rows predate the current
-        # ids and spell it "full-time". A filter that reaches only the new spelling
-        # silently loses the entire existing catalogue.
-        conditions.append("LOWER(COALESCE(employment_type,'full_time')) = ANY(%s)")
-        params.append(sorted(set(taxonomy.employment_type_values(employment_kinds))))
+    # Employment-type chips are applied with the role-type chips, as one OR (kind_condition).
     _mark("explicit chip filters (org type / work mode / employment type)")
 
     # New-grad roles are hidden from students who are too far out to take one. Internships
@@ -2827,10 +2932,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     )
     rows = cur.fetchall()
 
-    try:
-        user_prefs = json.loads(user_prefs_str)
-    except Exception:
-        user_prefs = {}
+    user_prefs = (_safe_prefs(score_prefs_str) if score_prefs_str is not None
+                  else scoring_prefs(user_prefs_str, categories, org_types, work_modes))
 
     now_ts = datetime.datetime.now(datetime.timezone.utc)
     jobs = ScoredJobs()
@@ -2872,6 +2975,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # work-mode preference bonuses read an absent key and could never fire at all.
             "role_type": r_level,
             "location": location or "",
+            "work_arrangement": work_arrangement or "",
             # taxonomy axes. The scorer reads all of these; without them a user's
             # category, cohort and IC/manager answers would once again be preferences
             # that nothing acts on — the exact failure `kinds` had.
@@ -4406,6 +4510,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "skill_area_for_category": taxonomy.SKILL_AREA_FOR_CATEGORY,
                     "org_types": [["startup", "Startup / early stage"],
                                   ["mnc", "Large company / MNC"]],
+                    # Top-level field -> the fields next to it, for the filter pane's
+                    # "related fields" and the same order the empty-feed loosening uses.
+                    "adjacent_roots": taxonomy.ADJACENT_ROOTS,
                     # Real cities from the live index, so no city card can return zero.
                     "cities": _live_city_options(),
                     # Same "only offer what exists" reasoning, for the Source filter.
@@ -4495,7 +4602,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 auth_mode = "all"
             sel_routes = [r for r in _csv(query.get("routes", []))
                           if r in ELIGIBILITY_ROUTES]
-            sort_by = query.get("sort_by", ["fresh"])[0].lower()
+            # Relevance by default: the free tier is the first FREE_TIER_ROWS of this order, and
+            # the upgrade prompt promises those are the best matches, not the newest.
+            sort_by = query.get("sort_by", ["match"])[0].lower()
             user_clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             user_prefs_str = query.get("user_prefs", ["{}"])[0]
 
@@ -4635,15 +4744,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # posted", others by "when we scraped it", interleaved in one
                             # list — which is exactly what reads as "random" rather than
                             # "freshest first".
-                            jobs.sort(key=lambda x: (-x["match"], x["checked_mins"]))
+                            # `tier` first: a row the exact filters matched always sits above
+                            # one that only a loosening step let in (build_feed_relaxed).
+                            jobs.sort(key=lambda x: (x.get("tier", 0), -x["match"], x["checked_mins"]))
                             company_seen = {}
                             ranked = []
                             for j in jobs:
                                 n = company_seen.get(j["co"], 0)
                                 company_seen[j["co"]] = n + 1
-                                ranked.append((-j["match"], n, j["checked_mins"], j))
-                            ranked.sort(key=lambda t: t[:3])
-                            jobs = [t[3] for t in ranked]
+                                ranked.append((j.get("tier", 0), -j["match"], n, j["checked_mins"], j))
+                            ranked.sort(key=lambda t: t[:4])
+                            jobs = [t[4] for t in ranked]
                         else:
                             # "Freshest" means "just found", not "employer says it's new".
                             # `mins` prefers posted_at (the badge's clock, and correctly so —
@@ -4657,7 +4768,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # so sorting on it here reproduces what "Freshest" always meant —
                             # newest to *our* index — while the badge keeps showing the
                             # employer's real posting date wherever we have one.
-                            jobs.sort(key=lambda x: x["checked_mins"])
+                            jobs.sort(key=lambda x: (x.get("tier", 0), x["checked_mins"]))
                             # A tenant that posts 300 roles in one scrape then held every
                             # slot on page one. Interleave companies within each hour of
                             # discovery — the same (band, Nth-from-company) tiebreak as the
@@ -4667,9 +4778,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             for j in jobs:
                                 n = company_seen.get(j["co"], 0)
                                 company_seen[j["co"]] = n + 1
-                                ranked.append((j["checked_mins"] // 60, n, j["checked_mins"], j))
-                            ranked.sort(key=lambda t: t[:3])
-                            jobs = [t[3] for t in ranked]
+                                ranked.append((j.get("tier", 0), j["checked_mins"] // 60, n, j["checked_mins"], j))
+                            ranked.sort(key=lambda t: t[:4])
+                            jobs = [t[4] for t in ranked]
 
                         # Tracked-company roles (see company_alerts.py) float to the top,
                         # stable otherwise — a Python list.sort() is guaranteed stable, so

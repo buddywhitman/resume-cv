@@ -367,10 +367,11 @@ something nothing acts on.
 - The scorer ranks exact category > generic parent > sibling, own graduation cohort >
   generic early-career, and named city > same country elsewhere. Matching city and country
   at the same weight collapses the "parent country still visible, ranked lower" requirement.
-- **Absent must never exclude, but an explicitly clicked chip may narrow strictly.** The
-  first rule governs a saved preference applied to every request; the second governs a
-  filter the user just clicked. ORing unknowns back into `org_type` was tried and made
-  "Startup" and "Large company" both return the entire feed.
+- **Absent must never exclude, and a chip removes only what the posting contradicts.**
+  Company type, work mode and Full time keep the rows that say nothing and drop the ones
+  that state the opposite; the scorer ranks the stated matches first. Chips within "Type of
+  role" are OR-ed. See ARCHITECTURE.md §8.1 for the measurements, the never-empty
+  loosening (`feed_relax`) and why the browser must not re-filter the server's rows.
 - **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 15). It
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;

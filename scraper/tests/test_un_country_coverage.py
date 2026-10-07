@@ -173,15 +173,18 @@ class TestTheFeedSurvivesTheBiggerTable(unittest.TestCase):
         self.assertIn("LOCATIONS.length", chunk,
                       "the Country filter no longer prefers the live location list")
 
-    def test_a_group_chip_is_expanded_before_the_client_side_pass(self):
-        """/api/domains can offer "eu", which is not any row's own scope. SQL expands it;
-        the in-browser re-filter has to as well, or selecting it empties the feed."""
+    def test_the_browser_never_refilters_by_country(self):
+        """/api/domains can offer "eu", which is not any row's own scope, and the server may
+        loosen a country that matched too little. SQL is the only place a country filters:
+        a second in-browser pass over loc_scope emptied feeds both ways."""
         import os
         here = os.path.dirname(os.path.abspath(__file__))
         tpl = open(os.path.join(here, "..", "dashboard_template.html"),
                    encoding="utf-8").read()
-        self.assertIn("LOCATION_MEMBERS[p]", tpl)
-        self.assertNotIn("f.places.indexOf(j.loc_scope)", tpl)
+        body = tpl[tpl.index("function visible(){"):]
+        body = body[:body.index("\n}\n")]
+        self.assertNotIn("loc_scope", body)
+        self.assertNotIn("f.places", body)
 
 
 if __name__ == "__main__":

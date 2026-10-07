@@ -432,13 +432,29 @@ flowchart TD
 ### 8.1 Two filter rules that look alike and are not
 
 * **Absent must never exclude.** A saved preference applied to every request must widen
-  when unknown. ORing unknowns back into `org_type` was tried and made "Startup" and
-  "Large company" both return the entire feed.
-* **An explicitly clicked chip may narrow strictly.** And — added after a report — a
-  clicked chip must never be *undermined* by a saved preference. "Abroad · sponsors a
+  when unknown.
+* **A chip removes only what the posting contradicts.** Company type, work mode and
+  "Full time" used to keep only rows that stated the value; most rows state none (53% of
+  org types, 66% of work modes), so a chip or two emptied feeds. Now "Large company" hides
+  tagged startups, "Startup" hides tagged multinationals, "In office or hybrid" hides
+  stated-remote roles, "Full time" hides part-time / volunteer / freelance and the
+  internship rung. They are not no-ops, because the scorer reads the chips
+  (`scoring_prefs`) and ranks the stated matches first. Remote and Part time stay exact.
+* **Chips in one group are OR-ed.** Internship (role_type) and Full time
+  (employment_type) were two ANDed conditions: ticking both returned 12 of 456,602 rows.
+  `kind_condition` makes them one OR.
+* **A clicked chip must never be *undermined* by a saved preference.** "Abroad · sponsors a
   visa" returned **0 jobs** because the account's onboarding cities (Bangalore, Hyderabad)
   were ANDed on top of "not in India, and sponsors". A role in Zurich is not in Bangalore;
-  the two are contradictory by construction.
+  the two are contradictory by construction. Same for any Type-of-role chip against the
+  saved employment types.
+* **A saved subfield means its family.** `taxonomy.widen_leaves` turns a saved NLP pick into
+  AI / ML + NLP in SQL; the scorer keeps the original pick, so NLP ranks first
+  (`category_affinity`: exact 1.0, the rest of a widened family 0.7).
+* **Never empty.** `build_feed_relaxed` loosens step by step (`feed_relax.steps`) until 20
+  rows survive, and tags each row with the step that admitted it (`tier`); every sort puts
+  tier 0 (exact) first. The browser never re-applies the chips to what the server sent:
+  that second pass threw the loosened rows away again.
 
 ### 8.2 Counting
 

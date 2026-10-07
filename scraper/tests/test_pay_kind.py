@@ -30,8 +30,21 @@ class TestStatedPayKind(unittest.TestCase):
             "No stipend is offered for this position.",
             "You will be working without pay for the first three months.",
             "Volunteer position with our outreach team.",
+            # Internship-board phrasings.
+            "Stipend: Unpaid. Duration: 3 months.",
+            "Stipend - None",
+            "This is a remote internship with no stipend.",
+            "Interns receive a certificate instead of a stipend.",
+            "Perks: only an experience certificate on completion.",
         ]:
             self.assertEqual("unpaid", detect_pay_kind(text), text)
+
+    def test_a_stipend_that_is_paid_is_not_flagged(self):
+        for text in [
+            "Stipend: INR 15,000 per month. Certificate and letter of recommendation.",
+            "Perks: certificate, flexible hours, stipend of 10k.",
+        ]:
+            self.assertIsNone(detect_pay_kind(text), text)
 
     def test_equity_in_place_of_a_salary_says_so(self):
         for text in [
@@ -41,6 +54,7 @@ class TestStatedPayKind(unittest.TestCase):
             "ESOPs in lieu of salary.",
             # The one a keyword prefilter used to drop: no literal "no salary" anywhere.
             "No cash salary until we raise our Series A.",
+            "Compensation: ESOPs only.",
         ]:
             self.assertEqual("equity_only", detect_pay_kind(text), text)
 

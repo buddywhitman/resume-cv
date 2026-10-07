@@ -997,6 +997,66 @@ def category_ancestors(path: str) -> list[str]:
     return ["/".join(parts[:i + 1]) for i in range(len(parts))]
 
 
+def category_family(path: str) -> str:
+    """A leaf pick widened to the family it sits in: NLP -> AI / ML, Backend -> Software.
+
+    Someone whose résumé reads as NLP wants the computer-vision, MLE and AI-infra roles
+    next to it too, and would have ticked AI / ML had they gone through the picker by
+    hand. A pick that still has children is already a family and comes back unchanged.
+    """
+    node = CATEGORY_INDEX.get(path)
+    if not node or node["children"] or "/" not in path:
+        return path
+    return path.rsplit("/", 1)[0]
+
+
+def widen_leaves(paths) -> list:
+    """Each pick plus its family, so a saved preference reaches the adjacent subfields."""
+    out = []
+    for p in paths or []:
+        for q in (category_family(p), p):
+            if q not in out:
+                out.append(q)
+    return out
+
+
+# Top-level fields people move between. Used for the filter pane's "related fields" and as
+# the last category loosening before the category is dropped altogether: a thin AI feed
+# fills with software and product roles before it fills with nursing ones.
+ADJACENT_ROOTS = {
+    "engineering": ["data_ai", "product"],
+    "data_ai": ["engineering", "product"],
+    "design": ["product", "media"],
+    "product": ["engineering", "design", "business"],
+    "finance": ["business", "legal"],
+    "business": ["product", "finance", "people"],
+    "operations": ["business", "trades"],
+    "healthcare": ["public", "education"],
+    "legal": ["finance", "public"],
+    "people": ["business", "education"],
+    "education": ["people", "public"],
+    "public": ["legal", "education", "healthcare"],
+    "trades": ["operations", "hospitality"],
+    "hospitality": ["business", "operations"],
+    "media": ["design", "business"],
+}
+
+
+def adjacent_roots(paths) -> list:
+    """The top-level fields of `paths` followed by the ones next to them, no repeats."""
+    roots = []
+    for p in paths or []:
+        r = str(p).split("/", 1)[0]
+        if r in CATEGORY_INDEX and r not in roots:
+            roots.append(r)
+    out = list(roots)
+    for r in roots:
+        for a in ADJACENT_ROOTS.get(r, []):
+            if a not in out:
+                out.append(a)
+    return out
+
+
 def category_affinity(job_path: str, wanted: Iterable[str]) -> float:
     """0..1 — how well a posting's category answers what the user asked for.
 
@@ -1016,7 +1076,11 @@ def category_affinity(job_path: str, wanted: Iterable[str]) -> float:
         if w == job_path:
             return 1.0
         if w in job_anc:                       # job is inside a category they picked
-            best = max(best, 1.0)
+            # A family that was picked alongside something narrower inside it (NLP plus
+            # the AI / ML it was widened to) is the wider net: its other members rank
+            # under the narrow pick, not level with it.
+            wider = any(v.startswith(w + "/") for v in wanted)
+            best = max(best, 0.7 if wider else 1.0)
         elif job_path in category_ancestors(w):  # job is the generic parent of their pick
             best = max(best, 0.55)
         else:
@@ -1766,8 +1830,11 @@ EMPLOYMENT_TYPES = [
     ("volunteer", "Volunteer", "pro"),
 ]
 
+# Two choices, because there are two kinds of job to a seeker: one that needs you at an office
+# (in office or hybrid, so you live or move near it) and one that does not. Saved answers in
+# the older three-way vocabulary map onto these (feed_relax.WORK_MODE_IDS).
 WORK_ARRANGEMENTS_UI = [
-    ("on_site", "In office"), ("hybrid", "Hybrid"), ("remote", "Remote"),
+    ("remote", "Remote"), ("office", "In office or hybrid"),
 ]
 
 # Skills offered at onboarding: a two-level tree, Area -> Skill, rendered by the same
