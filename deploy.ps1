@@ -71,6 +71,7 @@ $Files = @(
     "referral_payouts.py",
     "user_notify.py",
     "account_deletion.py",
+    "data_export.py",
     "digest.py",
     "lucky.py",
     "digest_runner.py",
@@ -91,6 +92,10 @@ $Files = @(
     "assets/hero-product.jpg",
     "assets/hero-demo.mp4",
     "assets/hero-poster.jpg",
+    # Served at /assets/brand/wordmark-light.png — the real email letterhead (digest.py's
+    # header_html, shared by digest/campaign_email/data_export). Without it every email's
+    # header is a broken image, not a fallback to the old recreated band.
+    "assets/brand/wordmark-light.png",
     # Not imported by anything — shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never

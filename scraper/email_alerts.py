@@ -139,15 +139,18 @@ def send(to: str, subject: str, text: str, html_body: str) -> str:
 
 def send_campaign(to: str, subject: str, text: str, html_body: str,
                   from_address: str | None = None, reply_to: str | None = None,
-                  headers: dict | None = None) -> str:
+                  headers: dict | None = None, attachments: list[dict] | None = None) -> str:
     """One campaign or digest email through Resend. `headers` carries List-Unsubscribe when the
-    caller is a bulk/marketing send; Resend passes custom headers straight to the message."""
+    caller is a bulk/marketing send; Resend passes custom headers straight to the message.
+    `attachments` is Resend's own shape: [{"filename": ..., "content": <base64 str>}]."""
     body = {"from": from_address or FROM_ADDRESS, "to": [to], "subject": subject,
             "text": text, "html": html_body, "tags": [{"name": "kind", "value": "campaign"}]}
     if reply_to:
         body["reply_to"] = reply_to
     if headers:
         body["headers"] = headers
+    if attachments:
+        body["attachments"] = attachments
     req = urllib.request.Request(
         "https://api.resend.com/emails", data=json.dumps(body).encode("utf-8"), method="POST",
         headers={"Authorization": f"Bearer {RESEND_API_KEY}",

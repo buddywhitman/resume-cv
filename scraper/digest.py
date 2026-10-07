@@ -30,6 +30,21 @@ STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CC
         "font_body": "'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif",
         "border": "2px solid #14110F", "shadow": "5px 5px 0 rgba(20,17,15,.16)"}
 
+# The actual wordmark, exported pixel-exact from the live site (see assets/brand/README.md) —
+# not a hand-rewritten approximation in a mail client's limited CSS. Every email here is locked
+# to light mode (the `color-scheme: light` meta each render() sets), so this is always the
+# cream-background variant; wordmark-dark.png has no email use while that holds.
+WORDMARK_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-light.png"
+
+
+def header_html(st: dict | None = None) -> str:
+    """The shared email header: the real wordmark on its own cream band. Used by digest,
+    campaign_email and data_export so there is one letterhead to get right, not three."""
+    st = st or STYLE
+    return (f'<tr><td style="background:{st["cream"]};padding:20px 28px;border-bottom:{st["border"]}">'
+            f'<img src="{WORDMARK_URL}" width="190" height="42" alt="Employed by Guaq AI" '
+            f'style="display:block;border:0;outline:0"></td></tr>')
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS digest_sends (
     clerk_id   TEXT NOT NULL,
@@ -103,10 +118,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
-  <tr><td style="background:{st["violet"]};padding:20px 28px;border-bottom:{st["border"]}">
-    <span style="font-family:{st["font_display"]};font-size:22px;font-weight:800;color:{st["cream"]}">
-      <span style="background:{st["lime"]};color:{st["ink"]};padding:0 6px;border:2px solid {st["ink"]}">E</span>mployed</span>
-  </td></tr>
+  {header_html(st)}
   <tr><td style="padding:24px 28px 10px">
     <h1 style="margin:0 0 10px;font-family:{st["font_display"]};font-size:24px;color:{st["ink"]};font-weight:800">{_e(label)}</h1>
   </td></tr>

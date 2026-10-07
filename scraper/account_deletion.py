@@ -1,14 +1,14 @@
-"""Delete a user's data, or their whole account.
+"""Delete a user's account, tombstoning their row.
 
-Two different things, and the UI says which one it means:
+delete_data (preferences, résumé text, applications, tracked companies, notices, alert
+settings, payout details, votes, sessions) is no longer exposed as its own button — the
+profile's "Export my data" button emails that same data instead (see data_export.py).
+It still runs here as the first step of delete_account/tombstone, so the tombstoned row
+has nothing personal left attached to it.
 
-  * delete_data: removes everything personal the user added (preferences, résumé text,
-    applications, tracked companies, notices, alert settings, payout details, votes, sessions).
-    The account stays, so they can keep using the product from scratch.
-
-  * delete_account: does the same, then cancels any live subscription, deletes the Clerk user, and
-    turns the local row into a tombstone. Payment, referral and Dodo records keep their foreign keys
-    so the books still balance, but nothing in them names the person any more.
+delete_account cancels any live subscription, deletes the Clerk user, and turns the local
+row into a tombstone. Payment, referral and Dodo records keep their foreign keys so the
+books still balance, but nothing in them names the person any more.
 
 Security and abuse records (device fingerprints, IP log, risk events) are kept under the
 security exception in the privacy policy. Those tables are not touched here.

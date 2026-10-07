@@ -47,10 +47,17 @@ class Render(unittest.TestCase):
 
     def test_uses_the_platform_palette_and_fonts(self):
         _, _, body = digest.render(self.ROLES, "free")
-        for token in (digest.STYLE["violet"], digest.STYLE["lime"], digest.STYLE["ink"],
+        # No more violet: the header is the real wordmark image now, not a hand-approximated
+        # band — see header_html's own test for that.
+        for token in (digest.STYLE["lime"], digest.STYLE["ink"],
                      digest.STYLE["cream"], "Bricolage Grotesque", "Hanken Grotesk"):
             with self.subTest(token=token):
                 self.assertIn(token, body)
+
+    def test_header_is_the_real_wordmark_image_not_a_recreated_band(self):
+        _, _, body = digest.render(self.ROLES, "free")
+        self.assertIn(digest.WORDMARK_URL, body)
+        self.assertIn("wordmark-light.png", digest.WORDMARK_URL)
 
     def test_has_an_unsubscribe_link_for_this_recipient_scoped_to_digest(self):
         import email_unsubscribe

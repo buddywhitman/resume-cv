@@ -33,6 +33,14 @@ class GoogleOneTap(unittest.TestCase):
         end = TPL.index("function clerkUnavailable(why){")
         self.assertIn("} catch (e) {\n    console.warn(\"Google One Tap unavailable:\", e);", TPL[start:end])
 
+    def test_signing_out_clears_the_once_per_tab_flag(self):
+        # Otherwise sessionStorage outlives the sign-out (it survives the reload sign-out
+        # triggers), and a visitor who signs out never sees One Tap offered again in that tab.
+        start = TPL.index("function setHadSession(on){")
+        end = TPL.index("function showAppNotice(")
+        block = TPL[start:end]
+        self.assertIn('sessionStorage.removeItem("guaq.oneTapOffered")', block)
+
 
 if __name__ == "__main__":
     unittest.main()

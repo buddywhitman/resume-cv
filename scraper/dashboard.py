@@ -47,6 +47,7 @@ import referral_payouts
 import lucky
 import user_notify
 import account_deletion
+import data_export
 import email_unsubscribe
 import notification_prefs
 import email_alerts
@@ -6078,7 +6079,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     f"We have paid you {amount} for a friend who subscribed.")
             self.send_json({"success": True, "already_paid": False}, 200)
             return
-        if path in ("/api/user/delete-data", "/api/user/delete-account"):
+        if path == "/api/user/export-data":
+            # Not destructive, so no DELETE confirmation — just bundle and email what's there.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"error": "Complete onboarding first."}, 400)
+                        return
+                    user_id = row[0]
+                    cur.execute("SELECT email FROM users WHERE id = %s;", (user_id,))
+                    email_row = cur.fetchone()
+                    data = data_export.collect(cur, user_id, clerk_id)
+            finally:
+                db_pool.putconn(conn)
+            to_email = (email_row or [""])[0] or ""
+            if not to_email:
+                self.send_json({"error": "No email on file to send the export to."}, 400)
+                return
+            try:
+                data_export.send(to_email, data_export.build_zip(data))
+            except Exception as e:
+                log.warning("data export email failed for %s: %s", clerk_id, e)
+                self.send_json({"error": "Could not send the export email. Try again, or write to "
+                                         + SUPPORT_EMAIL + "."}, 502)
+                return
+            self.send_json({"success": True}, 200)
+            return
+        if path == "/api/user/delete-account":
             # Deletion is irreversible, so it needs an explicit DELETE confirmation in the body.
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):
@@ -6094,11 +6126,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.send_json({"success": True, "already_gone": True}, 200)
                         return
                     user_id = row[0]
-                    if path == "/api/user/delete-data":
-                        counts = account_deletion.delete_data(cur, user_id, clerk_id)
-                        conn.commit()
-                        self.send_json({"success": True, "removed": sum(counts.values())}, 200)
-                        return
                     # Account deletion: cancel any live subscription first. If Dodo refuses, stop:
                     # deleting the account must never leave someone billed.
                     cur.execute("SELECT dodo_subscription_id, COALESCE(plan_tier, 'free') "

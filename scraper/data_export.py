@@ -1,0 +1,98 @@
+"""Bundle a user's personal data into a ZIP and email it to them.
+
+Replaces the old "Delete my data" button: nothing is removed here, the account and its
+data are untouched. Reuses account_deletion's table lists as the single source of truth
+for "what counts as personal data" — export and the account-deletion path must never
+drift apart on that list.
+
+Styled like digest.py's email (same platform palette/fonts). Follows the same "unset
+RESEND_API_KEY means nothing is sent, never fails" convention as email_alerts/digest.
+"""
+import base64
+import io
+import json
+import logging
+import zipfile
+
+import account_deletion
+import email_alerts
+from digest import PUBLIC_BASE_URL, STYLE, header_html
+
+log = logging.getLogger("job_scraper.data_export")
+
+
+def _rows(cur, table: str, column: str, value) -> list[dict]:
+    cur.execute(f"SELECT * FROM {table} WHERE {column} = %s;", (value,))
+    cols = [d.name for d in cur.description]
+    return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+
+def collect(cur, user_id: int, clerk_id: str) -> dict:
+    """Everything account_deletion.delete_data would have removed, as data instead of a delete."""
+    data = {table: _rows(cur, table, "user_id", user_id) for table in account_deletion.BY_USER_ID}
+    data.update({table: _rows(cur, table, "clerk_id", clerk_id) for table in account_deletion.BY_CLERK_ID})
+    cur.execute("SELECT email, name, resume_text, plan_tier, created_at FROM users WHERE id = %s;",
+                (user_id,))
+    cols = [d.name for d in cur.description]
+    row = cur.fetchone()
+    data["account"] = dict(zip(cols, row)) if row else {}
+    return data
+
+
+def build_zip(data: dict) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, rows in data.items():
+            zf.writestr(f"{name}.json", json.dumps(rows, default=str, indent=2))
+    return buf.getvalue()
+
+
+def render() -> tuple[str, str, str]:
+    """(subject, plain text, html) for the export-ready email."""
+    st = STYLE
+    subject = "Your data export is ready"
+    text = ("Attached is a ZIP of the personal data on your Employed by Guaq AI account: "
+            "preferences, applications, payout details, tracked companies, notices and more.\n\n"
+            "Nothing was deleted — your account is unchanged. If you'd rather remove your data "
+            f"or close your account, use the buttons on your profile: {PUBLIC_BASE_URL}/profile")
+    html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light"><title>{subject}</title></head>
+<body style="margin:0;padding:0;background:{st["cream"]}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
+  {header_html(st)}
+  <tr><td style="padding:24px 28px 10px">
+    <h1 style="margin:0 0 10px;font-family:{st["font_display"]};font-size:24px;color:{st["ink"]};font-weight:800">Your data export is ready</h1>
+    <p style="margin:0;font-family:{st["font_body"]};font-size:15px;color:{st["muted"]};line-height:1.6">
+      Attached is a ZIP of the personal data on your account: preferences, applications, payout
+      details, tracked companies, notices and more.</p>
+  </td></tr>
+  <tr><td style="padding:4px 28px 24px">
+    <p style="margin:0;font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};line-height:1.6">
+      Nothing was deleted — your account is unchanged. If you'd rather remove your data or close
+      your account, use the buttons on your profile.</p>
+  </td></tr>
+  <tr><td style="padding:0 28px 28px">
+    <a href="{PUBLIC_BASE_URL}/profile" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your profile</a>
+  </td></tr>
+  <tr><td style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
+    You get this because you asked us to export your data.
+  </td></tr>
+</table>
+</td></tr></table></body></html>"""
+    return subject, text, html_body
+
+
+def send(to_email: str, zip_bytes: bytes, sender=None) -> str:
+    """Emails the export. Returns the Resend id, or "" when RESEND_API_KEY isn't set
+    (same no-op-not-a-failure convention as the rest of the mailers)."""
+    sender = sender or email_alerts.send_campaign
+    if sender is email_alerts.send_campaign and not email_alerts.RESEND_API_KEY:
+        log.warning("RESEND_API_KEY not set; data export email not sent")
+        return ""
+    subject, text, html_body = render()
+    attachment = {"filename": "my-data.zip", "content": base64.b64encode(zip_bytes).decode("ascii")}
+    return sender(to_email, subject, text, html_body, attachments=[attachment])

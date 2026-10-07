@@ -1081,6 +1081,7 @@ function loadPayout(){
       state.payoutSet = !!state.payout;
       renderPayoutState();
       renderPayoutCard();
+      if (state.screen === "profile") renderProfile();
     }).catch(function(){});
 }
 /* ── Notification preferences ──────────────────────── */
@@ -1100,6 +1101,7 @@ function loadNotificationPrefs(){
       state.notifPrefs = d.prefs;
       state.telegramConnected = !!d.telegram_connected;
       renderNotifPrefsCard();
+      if (state.screen === "profile") renderProfile();
     }).catch(function(){});
 }
 function renderNotifPrefsCard(){
@@ -1119,7 +1121,6 @@ function renderNotifPrefsCard(){
       '<div style="display:flex;gap:18px;flex-wrap:wrap">' + cells + '</div>' + hint + '</div>';
   }).join("");
   box.innerHTML =
-    '<span class="k">Notification preferences</span>' +
     '<p class="sub" style="margin:6px 0 10px"><span class="s">Account, billing, sign-in and security ' +
     'messages always go through — only digests and product updates are optional.</span></p>' +
     rows + '<span class="s" id="notifPrefStatus" aria-live="polite" style="display:block;margin-top:8px"></span>';
@@ -1148,6 +1149,17 @@ function saveNotifPref(channel, category, enabled, el){
     });
 }
 
+// The Profile grid's concise one-liner for the Notifications card — the full channel ×
+// category matrix lives in the sheet the Edit button opens (renderNotifPrefsCard).
+function notifSummaryShort(){
+  if (!state.notifPrefs) return "Not loaded yet";
+  var on = NOTIF_CHANNELS.filter(function(ch){
+    return NOTIF_CATEGORIES.some(function(cat){
+      return !!(state.notifPrefs[ch[0]] && state.notifPrefs[ch[0]][cat[0]]);
+    });
+  }).map(function(ch){ return ch[1]; });
+  return on.length ? on.join(", ") + " on" : "All off";
+}
 function payoutSummary(pay){
   if (pay.method === "upi") return "UPI " + (pay.upi_id || "");
   if (pay.method === "paypal") return "PayPal " + (pay.paypal_email || "");
@@ -1162,7 +1174,6 @@ function renderPayoutCard(){
     ? '<p class="sub" style="margin:0 0 10px"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
     : '';
   box.innerHTML =
-    '<span class="k">Payout details</span>' +
     '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(REWARD_TEXT) + '</span></p>' + summary +
     '<div class="grid2" style="gap:10px">' +
       '<label class="s">Country<select id="poCountry" class="field">' +
@@ -2408,8 +2419,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
       </div>
 
-      <div class="pf" id="payoutCard" style="margin-bottom:16px"></div>
-      <div class="pf" id="notifPrefsCard" style="margin-bottom:16px"></div>
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
@@ -2463,10 +2472,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button class="btn" id="btnManageAccount">Manage account</button>
           <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
           <button class="btn" id="btnSignOut" style="font-weight:700;">Sign out</button>
-          <button class="btn" id="btnDeleteData" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318" aria-describedby="delDataHelp">Delete my data</button>
-          <p class="s" id="delDataHelp" style="margin:4px 0 0">Removes your résumé, preferences, applications, payout details and notices. Your account stays.</p>
-          <button class="btn" id="btnDeleteAccount" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318" aria-describedby="delAccHelp">Delete my account</button>
-          <p class="s" id="delAccHelp" style="margin:4px 0 0">Permanently deletes your account and signs you out everywhere. Any live subscription is cancelled first.</p>
+          <button class="btn" id="btnExportData" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Export my data</button>
+          <button class="btn" id="btnDeleteAccount" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Delete my account</button>
         </div>
       </div>
     </div>
@@ -2509,6 +2516,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="btn primary grow" id="whySave">Save</button>
       <button class="btn" data-close="shWhy">Cancel</button>
     </div>
+  </div>
+</div>
+
+<!-- Payout details and notification preferences: both opened from their Edit button on the
+     Profile grid (see editProfileStep's "payout"/"notifications" special cases), not from the
+     onboarding wizard — these two aren't onboarding questions. The card content itself
+     (#payoutCard/#notifPrefsCard) is unchanged from when it sat inline on the page; only its
+     home moved into a sheet, same as paywall/feedback already do. -->
+<div class="sheet" id="shPayout" role="dialog" aria-modal="true" aria-labelledby="shPayoutH">
+  <div class="panel">
+    <div class="sec-h" id="shPayoutH" style="font-size:20px">Payout details</div>
+    <div class="pf" id="payoutCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
+    <button class="btn" data-close="shPayout" style="margin-top:14px">Close</button>
+  </div>
+</div>
+<div class="sheet" id="shNotif" role="dialog" aria-modal="true" aria-labelledby="shNotifH">
+  <div class="panel">
+    <div class="sec-h" id="shNotifH" style="font-size:20px">Notification preferences</div>
+    <div class="pf" id="notifPrefsCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
+    <button class="btn" data-close="shNotif" style="margin-top:14px">Close</button>
   </div>
 </div>
 
@@ -7550,6 +7577,11 @@ function renderFeedback(){
 // every column, editing "Home city" silently erased everything the rebuilt onboarding had
 // collected. Reusing the wizard means one editor per question instead of two that drift.
 window.editProfileStep = function(stepKey) {
+  // Payout details and notification preferences aren't onboarding questions — they open
+  // their own sheet instead of reopening the wizard. #payoutCard/#notifPrefsCard are kept
+  // live by loadPayout()/loadNotificationPrefs() on sign-in, so there's nothing to render here.
+  if (stepKey === "payout") { $("shPayout").classList.add("on"); return; }
+  if (stepKey === "notifications") { $("shNotif").classList.add("on"); return; }
   // editOnly first, then steps(): steps() itself drops the resume step while editOnly is
   // set, so an index measured before this line is one too high for the list renderOnboard
   // will build, and every Edit button opened the question *after* the one it named.
@@ -7756,12 +7788,16 @@ function renderAccountPanel(){
   var mgr = $("btnManageAccount"), out = $("btnSignOut"), others = $("btnSignOutOthers");
   if (mgr) mgr.onclick = function(){ Clerk.openUserProfile(); };
   if (out) out.onclick = function(){ (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; })); };
-  var dData = $("btnDeleteData"), dAcc = $("btnDeleteAccount");
-  if (dData) dData.onclick = function(){
-    confirmDeletion("/api/user/delete-data", function(){
-      toast("Your data is deleted. Your account stays.");
-      loadPayout(); renderProfile();
-    });
+  var dExport = $("btnExportData"), dAcc = $("btnDeleteAccount");
+  if (dExport) dExport.onclick = function(){
+    dExport.disabled = true;
+    authFetch("/api/user/export-data", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clerk_id: state.user ? state.user.id : "" }) })
+      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+      .then(function(res){
+        toast(res.ok ? "We emailed you a copy of your data." : (res.d.error || "Could not export. Try again."));
+      }).catch(function(){ toast("Could not export. Check your connection and try again."); })
+      .then(function(){ dExport.disabled = false; });
   };
   if (dAcc) dAcc.onclick = function(){
     confirmDeletion("/api/user/delete-account", function(d){
@@ -8377,7 +8413,8 @@ function renderProfile(){
         return hit ? hit[1] : t;
       }).concat(p.modes || []).join(", ") || "Not set"],
     ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
-    [null, "Payout details", state.payoutSet ? "Added" : "Not added yet"]
+    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"],
+    ["notifications", "Notifications", notifSummaryShort()]
   );
 
   $("pfRows").innerHTML = rows.map(function(r){
@@ -11522,8 +11559,9 @@ $("q").addEventListener("input", function(){
 $("q").addEventListener("keydown", function(e){
   if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
 });
-$("shPay").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
-$("shWhy").addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+["shPay", "shWhy", "shPayout", "shNotif"].forEach(function(id){
+  $(id).addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+});
 
 function toggleTheme(){
   var attr = document.documentElement.getAttribute("data-theme");
@@ -11584,6 +11622,12 @@ var HAD_SESSION_KEY = "guaq.hadSession";
 function hadSession(){ try { return localStorage.getItem(HAD_SESSION_KEY) === "1"; } catch (e) { return false; } }
 function setHadSession(on){
   try { if (on) localStorage.setItem(HAD_SESSION_KEY, "1"); else localStorage.removeItem(HAD_SESSION_KEY); } catch (e) {}
+  // Every sign-out routes through here. One Tap's "offered once per tab" flag otherwise
+  // outlives the session it was offered in — sessionStorage survives both the reload sign-out
+  // triggers and the tab staying open, so a visitor who signed out never saw it again.
+  if (!on) {
+    try { sessionStorage.removeItem("guaq.oneTapOffered"); } catch (e) {}
+  }
 }
 function showAppNotice(html, cls){
   var n = $("appNotice");
