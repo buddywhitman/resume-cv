@@ -59,7 +59,7 @@ class Referrals(unittest.TestCase):
         self.assertIn('UPDATE referral_rewards SET referral_code = %s WHERE referral_code = %s', DASH)
 
     def test_feed_widening_covers_explicit_chips_when_empty(self):
-        self.assertIn('len(scored_jobs) < (1 if _explicit else FEED_MIN_ROWS)', DASH)
+        self.assertIn('scored_jobs = build_feed_relaxed(', DASH)
         self.assertIn('"widened": bool(', DASH)
 
 

@@ -10414,7 +10414,7 @@ function fetchBackendJobs(opts){
       // once per session rather than silently showing roles outside what was picked.
       if (data.widened && !state.widenedTold) {
         state.widenedTold = true;
-        toast("Few exact matches, so we widened your category and city. Roles shown are still ones you are eligible for.");
+        toast("Few exact matches, so we loosened: " + (data.relaxed || []).slice(0, 3).join(", ") + ". Roles shown are still ones you are eligible for.");
       }
       state.freeRows = data.free_tier_rows || 15;
       state.loading = false;

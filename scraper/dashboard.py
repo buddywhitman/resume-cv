@@ -45,6 +45,7 @@ import company_alerts
 import clerk_oauth
 import referral_payouts
 import ops_integrations
+import feed_relax
 import lucky
 import user_notify
 import account_deletion
@@ -2043,7 +2044,7 @@ def record_preference_write(cur, user_id: int, source: str, ip: str = "",
                     user_id, source, e)
 
 
-def role_type_condition(role_types) -> str:
+def role_type_condition(role_types, broad: bool = False) -> str:
     """SQL for "the job is at one of these rungs", with one deliberate widening.
 
     A posting titled "Software Engineer I" or "Associate Engineer" that asks for no
@@ -2060,11 +2061,21 @@ def role_type_condition(role_types) -> str:
     roles wanting two or more years stay out.
     """
     base = "LOWER(COALESCE(role_type, 'internship')) = ANY(%s)"
-    if "new_grad" in {str(r).strip().lower() for r in (role_types or [])}:
-        return ("(" + base +
-                " OR (LOWER(COALESCE(role_type,'')) = 'junior'"
-                " AND COALESCE(yoe_min, 0) <= 1))")
-    return base
+    wanted = {str(r).strip().lower() for r in (role_types or [])}
+    extra = []
+    if "new_grad" in wanted:
+        extra.append("(LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min, 0) <= 1)")
+    if broad:
+        # Used only when the exact filter leaves too little. "Trainee" is an internship in a lot
+        # of the world's job-board English, and an entry-level full-time role that asks for at
+        # most a year is one a new graduate can take whatever the title calls it.
+        if "internship" in wanted:
+            extra.append("LOWER(COALESCE(employment_type,'')) = 'trainee'")
+        if "new_grad" in wanted:
+            extra.append("(LOWER(COALESCE(employment_type,'full_time')) IN ('full_time','full-time','permanent')"
+                         " AND COALESCE(yoe_min, 0) <= 1"
+                         " AND LOWER(COALESCE(role_type,'')) NOT IN ('senior','lead_exec','internship'))")
+    return "(" + base + "".join(" OR " + e for e in extra) + ")" if extra else base
 
 
 def category_prefix_conditions(paths) -> tuple[str, list]:
@@ -2450,6 +2461,32 @@ def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
 FEED_MIN_ROWS = 20
 
 
+def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bool = False,
+                       searching: bool = False):
+    """build_scored_jobs, loosened step by step (see feed_relax) until at least `min_rows` roles
+    survive, and never returning an empty feed. `exact` only loosens when the answer would be
+    empty. The result carries `.relaxed`: the labels of what was loosened, in order."""
+    prefs = _safe_prefs(args["user_prefs_str"])
+    first = build_scored_jobs(cur, **args)
+    first.relaxed = []
+    if searching:
+        return first
+    need = 1 if exact else min_rows
+    if len(first) >= need:
+        return first
+    best, applied = first, []
+    for label, a2, p2 in feed_relax.steps({k: v for k, v in args.items() if k != "user_prefs_str"}, prefs):
+        applied.append(label)
+        a2["user_prefs_str"] = json.dumps(p2)
+        rows = build_scored_jobs(cur, **a2)
+        if len(rows) > len(best):
+            best = rows
+            best.relaxed = list(applied)
+        if len(best) >= need:
+            break
+    return best
+
+
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
                       location_scope: str = "all", work_mode: str = "all",
@@ -2462,7 +2499,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       exclude_unpaid: bool = False,
                       excluded_sources: list = None,
                       auth_mode: str = "all", routes: list = None,
-                      diag_stages: list = None) -> list[dict]:
+                      diag_stages: list = None, broaden_roles: bool = False) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2514,8 +2551,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if domains:
         conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
         params.append(sorted(set(domains)))
+    # Labels such as "In office" used to arrive verbatim and match nothing.
+    work_modes = feed_relax.normalize_work_modes(work_modes)
     if role_types:
-        conditions.append(role_type_condition(role_types))
+        conditions.append(role_type_condition(role_types, broaden_roles))
         params.append(sorted(set(role_types)))
     if location_scopes:
         conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = ANY(%s)")
@@ -2586,7 +2625,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         if wanted_roles:
             # Same widening as the explicit chips: an "Engineer I" wanting no experience
             # is a new-grad role whatever the classifier calls it.
-            conditions.append(role_type_condition(wanted_roles))
+            conditions.append(role_type_condition(wanted_roles, broaden_roles))
             params.append(sorted(wanted_roles))
     _mark("your 'kinds'/employment type preference")
 
@@ -4530,15 +4569,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # of the cached result — leaving them out of the key would serve a
                             # domain-filtered list to an unfiltered request and vice versa.
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}".encode("utf-8")
+                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{query.get('lucky')}:{query.get('exact')}".encode("utf-8")
                             ).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
-                            scored_jobs = build_scored_jobs(
-                                cur, search_query, resume_text, user_prefs_str,
-                                domain_filter, role_type_filter, location_scope,
-                                work_mode, visa_required,
+                            lucky_req = (query.get("lucky", ["0"])[0] or "0") == "1"
+                            _args = dict(
+                                search_query=search_query, resume_text=resume_text,
+                                user_prefs_str=user_prefs_str, domain_filter=domain_filter,
+                                role_type_filter=role_type_filter, location_scope=location_scope,
+                                work_mode=work_mode, visa_required=visa_required,
                                 domains=sel_domains, role_types=sel_role_types,
                                 location_scopes=sel_scopes, cities=sel_cities,
                                 categories=sel_categories, org_types=sel_org_types,
@@ -4546,55 +4587,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
                                 exclude_aggregators=exclude_aggregators,
                                 exclude_unpaid=exclude_unpaid,
-                                excluded_sources=sources_excluded,
-                                routes=sel_routes,
-                            )
-                            # A niche profile used to get a near-empty feed (NLP internships in one
-                            # city: 1 role) because categories and cities are hard ANDs. When too few
-                            # roles survive, widen step by step (leaf -> parent category, twice, then
-                            # drop cities) and tell the client. Saved prefs widen below FEED_MIN_ROWS;
-                            # chips the user set themselves only when they would leave NOTHING.
-                            # Eligibility (work auth, seniority, education) is never relaxed.
-                            _explicit = bool(sel_categories or sel_cities)
-                            if (len(scored_jobs) < (1 if _explicit else FEED_MIN_ROWS)
-                                    and not search_query):
-                                _pp = _safe_prefs(user_prefs_str)
-                                _cats = list(sel_categories or _pp.get("categories") or [])
-                                _cities = list(sel_cities)
-                                _best = scored_jobs
-                                for _step in (1, 2, 3):
-                                    if _step < 3:
-                                        _new = sorted({c.rsplit("/", 1)[0] if "/" in c else c for c in _cats})
-                                        if _new == sorted(set(_cats)):
-                                            continue
-                                        _cats = _new
-                                    else:
-                                        _cities = []
-                                        _pp["cities"] = []
-                                    if sel_categories:
-                                        _kw_cats = _cats
-                                    else:
-                                        _pp["categories"] = _cats
-                                        _kw_cats = sel_categories
-                                    _wide = build_scored_jobs(
-                                        cur, search_query, resume_text, json.dumps(_pp),
-                                        domain_filter, role_type_filter, location_scope,
-                                        work_mode, visa_required,
-                                        domains=sel_domains, role_types=sel_role_types,
-                                        location_scopes=sel_scopes, cities=_cities,
-                                        categories=_kw_cats, org_types=sel_org_types,
-                                        work_modes=sel_work_modes,
-                                        employment_kinds=sel_employment, auth_mode=auth_mode,
-                                        exclude_aggregators=exclude_aggregators,
-                                        exclude_unpaid=exclude_unpaid,
-                                        excluded_sources=sources_excluded, routes=sel_routes)
-                                    if len(_wide) > len(_best):
-                                        _best = _wide
-                                    if len(_best) >= FEED_MIN_ROWS:
-                                        break
-                                if _best is not scored_jobs:
-                                    scored_jobs = _best
-                                    scored_jobs.widened = True
+                                excluded_sources=sources_excluded, routes=sel_routes)
+                            if lucky_req:
+                                # "Outside your fields" cannot also be filtered to your fields: that
+                                # combination was empty by construction.
+                                _lp = _safe_prefs(user_prefs_str)
+                                _lp["categories"] = []
+                                _args["user_prefs_str"] = json.dumps(_lp)
+                                _args["categories"] = []
+                            scored_jobs = build_feed_relaxed(
+                                cur, _args, exact=query.get("exact", ["0"])[0] == "1",
+                                searching=bool(search_query))
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
@@ -4718,7 +4721,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
                             # True when the exact filters matched too little and were loosened.
-                            "widened": bool(getattr(scored_jobs, "widened", False)),
+                            "widened": bool(getattr(scored_jobs, "relaxed", [])),
+                            "relaxed": list(getattr(scored_jobs, "relaxed", [])),
                             # Work authorisation is the one onboarding answer that seeds a
                             # real filter, and it is the only one whose ABSENCE silently
                             # disables a legal safeguard rather than merely weakening

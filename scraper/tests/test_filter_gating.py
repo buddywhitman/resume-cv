@@ -13,7 +13,7 @@ class ServerEnforcesPaidFilters(unittest.TestCase):
         guard = "if not is_pro_access:\n                            sel_categories, sel_org_types, sources_excluded = [], [], []"
         self.assertEqual(DASH.count(guard), 1)
         # It must come before the scoring call that consumes these lists.
-        self.assertLess(DASH.index(guard), DASH.index("scored_jobs = build_scored_jobs("))
+        self.assertLess(DASH.index(guard), DASH.index("scored_jobs = build_feed_relaxed("))
 
 
 class ClientGatesPaidGroups(unittest.TestCase):
