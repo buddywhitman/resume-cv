@@ -385,9 +385,16 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     loc_lower = str(job_meta.get('location', '') or '').lower()
 
     if pref_modes:
-        if "Remote" in pref_modes and "remote" in loc_lower:
+        # Labels or ids, old three-way vocabulary or the current two-way one. The stated
+        # arrangement counts as well as the location text: the feed's work-mode chip keeps
+        # unstated rows, so this is what lifts the stated matches above them.
+        pm = {str(m).strip().lower() for m in pref_modes}
+        wa = str(job_meta.get('work_arrangement') or '')
+        wants_office = bool(pm & {"office", "in office or hybrid", "hybrid", "in office",
+                                  "on_site", "onsite"})
+        if pm & {"remote"} and (wa == "remote" or "remote" in loc_lower):
             final_score += 5.0
-        elif "Hybrid" in pref_modes and "hybrid" in loc_lower:
+        elif wants_office and (wa in ("hybrid", "on_site") or "hybrid" in loc_lower):
             final_score += 5.0
 
     # Location is a two-tier preference, not a boolean. Someone who named Bengaluru wants

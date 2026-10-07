@@ -7,7 +7,7 @@ leave too little, loosen them in this order, cheapest loss of precision first:
 
   1. role types   internship also takes trainee roles; new grad also takes full-time roles asking
                   for at most one year of experience
-  2. category     leaf -> parent -> top level
+  2. category     leaf -> parent -> top level -> top level plus the fields next to it
   3. cities       dropped (remote roles were never excluded by them)
   4. soft chips   work mode, company type, employment type, paid-only, direct-only, hidden sources
   5. category     dropped, along with the saved field / kind / employment-type answers
@@ -15,22 +15,27 @@ leave too little, loosen them in this order, cheapest loss of precision first:
   7. floor        every preference dropped: the newest live roles
 
 Eligibility (work authorisation, education, years of experience) is never loosened by steps 1-6;
-only the floor, which exists so the answer is never empty, drops it.
+only the floor, which exists so the answer is never empty, drops it. Rows that matched an earlier,
+tighter step always rank above rows only a looser step let in (see build_feed_relaxed).
 
 Pure functions only: nothing here touches the database.
 """
 import copy
 
-# What the filter pane's labels and older saved values mean, as the ids stored on jobs.
+import taxonomy
+
+# Two work modes, not three. What decides whether someone can take a role is whether it needs
+# them at an office; "hybrid" and "in office" both do. Older saved answers and labels map here.
 WORK_MODE_IDS = {
-    "on_site": "on_site", "onsite": "on_site", "on-site": "on_site", "in office": "on_site",
-    "in-office": "on_site", "office": "on_site", "remote": "remote", "work from home": "remote",
-    "wfh": "remote", "hybrid": "hybrid",
+    "remote": "remote", "work from home": "remote", "wfh": "remote",
+    "office": "office", "on_site": "office", "onsite": "office", "on-site": "office",
+    "in office": "office", "in-office": "office", "hybrid": "office",
+    "in office or hybrid": "office", "office or hybrid": "office",
 }
 
 
 def normalize_work_modes(values) -> list:
-    """Work-mode ids from ids or labels. Anything unrecognised is dropped, never matched.
+    """"remote" / "office" from ids or labels. Anything unrecognised is dropped, never matched.
 
     A saved answer of "In office" used to reach the query as the literal string and matched
     no row, which alone emptied a feed."""
@@ -77,6 +82,12 @@ def steps(args: dict, prefs: dict):
         if wider != sorted(set(now)):
             set_cats(wider)
             yield label, copy.deepcopy(a), copy.deepcopy(p)
+
+    now = cats()
+    near = taxonomy.adjacent_roots(now)
+    if now and sorted(near) != sorted(set(now)):
+        set_cats(near)
+        yield "related fields", copy.deepcopy(a), copy.deepcopy(p)
 
     a["cities"], p["cities"] = [], []
     yield "city", copy.deepcopy(a), copy.deepcopy(p)

@@ -117,7 +117,7 @@ class TestFrontend(unittest.TestCase):
                        'sortByPopularity(eduList, "education"',
                        'sortByPopularity(empPrimary, "employment_types"',
                        'sortByPopularity(empSecondary, "employment_types"',
-                       'sortByPopularity(TAX.work_arrangements'):
+                       'sortByPopularity(modeOpts(), "modes"'):
             self.assertIn(needle, self.tpl, needle)
 
     def test_skills_step_is_a_cascade_not_a_chip_wall(self):

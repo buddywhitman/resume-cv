@@ -2407,8 +2407,6 @@ var FIELDS = ["Business", "Consulting", "Data", "Design", "Finance", "Hardware",
 // Populated from /api/domains, which only offers scopes that actually have live jobs —
 // a chip that can never match is worse than no chip.
 var LOCATIONS = [];
-// value -> the scopes it stands for, for the options that are groups ("eu") not countries.
-var LOCATION_MEMBERS = {};
 // Mirrors dashboard.py's UI_EDUCATION_LEVELS; refreshed from /api/domains on load.
 var EDU_LEVELS = [["high_school","High school / Secondary"],["diploma","Diploma / Associate"],
                   ["bachelors","Bachelor’s degree"],["masters","Master’s degree"],
@@ -2818,14 +2816,34 @@ function indexCatLabels(list){
     indexCatLabels(n.children);
   });
 }
-// The categories the user picked, minus any whose parent they also picked — otherwise
-// choosing "Engineering" and "Engineering > Software" would render Software twice, once
+// A subfield with nothing under it stands for its family: NLP -> AI / ML. Mirrors
+// taxonomy.category_family, which the feed query applies to the saved preference.
+function catFamily(p){
+  return ((CAT_KIDS[p] || []).length || p.indexOf("/") < 0) ? p : p.slice(0, p.lastIndexOf("/"));
+}
+// The families of the categories the user picked, minus any whose parent is also there —
+// otherwise "Engineering" and "Engineering > Software" would render Software twice, once
 // as a root and once as its own parent's child.
 function catRoots(){
-  var chosen = state.profile.categories || [];
-  return chosen.filter(function(p){
-    return !chosen.some(function(q){ return q !== p && p.indexOf(q + "/") === 0; });
+  var fams = [];
+  (state.profile.categories || []).forEach(function(p){
+    var f = catFamily(p);
+    if (fams.indexOf(f) < 0) fams.push(f);
   });
+  return fams.filter(function(p){
+    return !fams.some(function(q){ return q !== p && p.indexOf(q + "/") === 0; });
+  });
+}
+// Top-level fields to offer beside them: their own top level, then the adjacent ones
+// (TAX.adjacent_roots, the same order the empty-feed loosening widens in).
+function catRelated(roots){
+  var out = [], tops = roots.map(function(r){ return r.split("/")[0]; });
+  tops.forEach(function(t){
+    [t].concat((TAX.adjacent_roots || {})[t] || []).forEach(function(a){
+      if (roots.indexOf(a) < 0 && out.indexOf(a) < 0 && CAT_LABEL[a]) out.push(a);
+    });
+  });
+  return out;
 }
 // Region -> country -> work-authorisation status.
 function authNodes(){
@@ -3237,6 +3255,8 @@ var UPGRADE_RETURN = (function(){
       Object.keys(state.f).forEach(function(k){
         if (Object.prototype.hasOwnProperty.call(saved, k)) state.f[k] = saved[k];
       });
+      // "on_site" / "hybrid" from the three-chip days are one chip now.
+      state.f.mode = normModes(state.f.mode);
     }
   } catch (e) {}
 })();
@@ -6448,82 +6468,38 @@ function srcType(src){
   if (s.indexOf("careers") > -1 || s.indexOf("jobs") === -1) return "Career page";
   return "Job board";
 }
-// Mirrors dashboard.py's CITY_SYNONYMS. Kept deliberately small — the server-side map is
-// authoritative and already filtered the rows; this only keeps the local view consistent
-// while a refetch is in flight.
-var CITY_ALIASES = {
-  "Bangalore": ["bangalore", "bengaluru"], "Mumbai": ["mumbai", "bombay"],
-  "Delhi": ["delhi", "ncr"], "Gurgaon": ["gurgaon", "gurugram"],
-  "Hyderabad": ["hyderabad", "secunderabad"], "Chennai": ["chennai", "madras"],
-  "Kolkata": ["kolkata", "calcutta"],
-  "San Francisco": ["san francisco", "sf bay", "bay area"],
-  "New York": ["new york", "nyc", "manhattan"],
-  "Remote": ["remote", "anywhere", "work from home"]
-};
-function cityMatches(chip, raw){
-  var hay = String(raw || "").toLowerCase();
-  var pats = CITY_ALIASES[chip] || [String(chip).toLowerCase()];
-  for (var i = 0; i < pats.length; i++) if (hay.indexOf(pats[i]) > -1) return true;
-  return false;
-}
-// The client-side pass. It exists only to make a chip feel instant while the real,
-// SQL-filtered result is fetched — it can narrow what has already arrived, never widen
-// it, so every rule here must mirror one the server applies. Anything it cannot evaluate
-// locally is simply left to the refetch.
+// The rows to show, from what the server sent. Every chip (type, mode, company, pay, city,
+// country, field) is applied in SQL, so it is NOT applied again here. It used to be, and that
+// second pass is how feeds went empty: when the exact chips matched too little the server
+// loosened them and sent roles outside them, and this pass threw every one of those away
+// again — "In office" kept only rows stating on_site, which two thirds never do.
+//
+// Only two things are local: the search box (narrows instantly while typing; the server
+// search follows) and "Posted within", which the server does not know about. Neither may
+// empty a feed that has roles: a window nothing fits is set aside and the hint says so.
 function visible(){
   var f = state.f, q = state.q.toLowerCase().trim();
-  var wantRoles = kindRoleTypes(f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) > -1; }));
-  var wantEmp = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) === -1; });
   var out = RAW_JOBS.filter(function(j){
-    if (q && (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
-              (j.category_name || "")).toLowerCase().indexOf(q) === -1) return false;
-    // Kinds map through the same table the server uses, on role_type — not on the card's
-    // coarse label, which is derived from it.
-    if (wantRoles && wantRoles.length && wantRoles.indexOf(roleTypeOf(j)) === -1) return false;
-    if (wantEmp.length && wantEmp.indexOf(normEmp(j.employment)) === -1) return false;
-    if (f.mode.length && f.mode.indexOf(modeKeyOf(j)) === -1) return false;
-    if (f.org.length && f.org.indexOf(j.org_type) === -1) return false;
-    // Mirrors the SQL: only rows the posting *says* are unpaid go, never the silent ones.
-    if (f.pay.length && j.pay_kind) return false;
-    // Substring, not equality: j.city is the raw scraped string ("Bengaluru, Karnataka,
-    // India"), so `indexOf(j.city)` against a bare chip name matched 613 rows out of
-    // 4,510 on the live index — and none of the 3,050 spelled "Bengaluru". The server
-    // applies the same match (with the same synonyms) before the row LIMIT.
-    if (f.cities.length && !f.cities.some(function(c){ return cityMatches(c, j.city); })) return false;
-    // A chip may be a group ("eu") rather than a country. SQL expands it; this second
-    // pass runs over rows that carry their own scope, so it has to expand it too or a
-    // group selection would match nothing and blank the feed.
-    if (f.places.length && !f.places.some(function(p){
-          var m = LOCATION_MEMBERS[p];
-          return m ? m.indexOf(j.loc_scope) > -1 : p === j.loc_scope; })) return false;
-    // Category is a path prefix, exactly as in SQL, so picking a parent keeps its
-    // children *and* the parent's own general roles.
-    if (f.cats.length && !f.cats.some(function(c){
-          return j.category === c || (j.category || "").indexOf(c + "/") === 0; })) return false;
-    if (j.mins > f.fresh * 60) return false;
-    return true;
+    return !q || (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
+                  (j.category_name || "")).toLowerCase().indexOf(q) > -1;
   });
+  var fresh = out.filter(function(j){ return j.mins <= f.fresh * 60; });
+  state.freshIgnored = !fresh.length && out.length > 0 && f.fresh < FRESHMAX;
+  if (!state.freshIgnored) out = fresh;
   var s = f.sort;
-  out.sort(function(a, b){ return s === "match" ? b.match - a.match : a.mins - b.mins; });
+  // Rows the exact filters matched (tier 0) always come before rows only loosening let in.
+  out.sort(function(a, b){
+    return ((a.tier || 0) - (b.tier || 0)) ||
+           (s === "match" ? b.match - a.match : a.mins - b.mins);
+  });
   return out;
 }
-// The card carries the coarse label; these recover the underlying values the filters and
-// the server both key on.
-var KIND_TO_ROLE = { "Internship": "internship", "New grad": "new_grad" };
 // Mirrors compensation.PAY_KIND_LABEL. Anything not in here renders nothing at all,
 // which is the right answer for the ~99% of rows where pay_kind is empty.
 var PAY_KIND_LABEL = { unpaid: "Unpaid", equity_only: "Equity only",
                        commission_only: "Commission only" };
-var LEVEL_TO_ROLE = { "Junior": "junior", "Mid": "mid", "Senior": "senior",
-                      "Lead / Exec": "lead_exec", "Founding": "founding_engineer",
-                      "Internship": "internship", "New grad": "new_grad" };
-function roleTypeOf(j){ return LEVEL_TO_ROLE[j.level] || KIND_TO_ROLE[j.kind] || ""; }
 // Rows written before the employment vocabulary was unified spell it with a hyphen.
 function normEmp(v){ return String(v || "full_time").replace(/-/g, "_"); }
-function modeKeyOf(j){
-  return j.mode === "Remote" ? "remote" : j.mode === "Hybrid" ? "hybrid"
-       : j.mode === "Onsite" ? "on_site" : "unspecified";
-}
 
 function chips(name, list, sel, small){
   return '<div class="opts" data-kbd-group="opts">' + list.map(function(o){
@@ -6700,11 +6676,12 @@ function renderFilters(){
                   ["part_time", "Part Time"]];
   // "New grad" is only offered to someone close enough to graduation for it to be real.
   if (newGradRelevant()) kindOpts.splice(1, 0, ["new_grad", "New grad"]);
-  html += group("kinds", "Type of role", f.kinds.length, chips2("kinds", kindOpts, f.kinds));
+  html += group("kinds", "Type of role", f.kinds.length, chips2("kinds", kindOpts, f.kinds) +
+    '<div class="hint">Pick several to see any of them. Full time means a job rather than an internship, whatever the posting calls it.</div>');
 
   html += group("mode", "How you work", f.mode.length,
-    chips2("mode", (TAX.work_arrangements || [["on_site","In office"],["remote","Remote"],["hybrid","Hybrid"]]),
-           f.mode));
+    chips2("mode", modeOpts(), f.mode) +
+    '<div class="hint">In office keeps every role that is not remote; most postings never say.</div>');
 
   html += group("pay", "Pay", f.pay.length,
     chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
@@ -6712,7 +6689,7 @@ function renderFilters(){
 
   html += gatedGroup("org", "Company", f.org.length,
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
-    '<div class="hint">Read from the posting and the size of the employer’s board. Roles where we cannot tell are hidden while this is on.</div>');
+    '<div class="hint">Hides only roles we know are the other kind. Roles where we cannot tell stay, below the confirmed ones.</div>');
 
   html += gatedGroup("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
 
@@ -6774,6 +6751,21 @@ function saveFilters(){
   try { localStorage.setItem("guaq.filters", JSON.stringify(state.f)); } catch (e) {}
 }
 
+// Two work modes: remote, or at an office (in office or hybrid). Older saved chips in the
+// three-way vocabulary are folded in when the filters are restored (see the restore IIFE).
+function modeOpts(){
+  return TAX.work_arrangements && TAX.work_arrangements.length === 2
+    ? TAX.work_arrangements : [["remote", "Remote"], ["office", "In office or hybrid"]];
+}
+function normModes(list){
+  var out = [];
+  (list || []).forEach(function(m){
+    var v = String(m).toLowerCase() === "remote" ? "remote" : "office";
+    if (out.indexOf(v) < 0) out.push(v);
+  });
+  return out;
+}
+
 // A branch of the field filter: the chip itself, plus its children once it is selected.
 // Children appear on selection rather than always, because a user with five broad areas
 // picked would otherwise face thirty chips before touching anything.
@@ -6786,9 +6778,9 @@ function catIsOpen(path){
     return c === path || c.indexOf(path + "/") === 0;
   });
 }
-function catBranchHTML(path, depth){
+function catBranchHTML(path, depth, forceOpen){
   var on = state.f.cats.indexOf(path) > -1;
-  var open = catIsOpen(path);
+  var open = forceOpen || catIsOpen(path);
   var kids = CAT_KIDS[path] || [];
   var out = '<button class="opt sm catopt" data-cat="' + esc(path) + '"' +
     ' style="margin-left:' + (depth * 12) + 'px" aria-pressed="' + on + '">' +
@@ -6801,12 +6793,18 @@ function catBranchHTML(path, depth){
   }
   return out;
 }
+// Your fields, each shown as the family it sits in with every subfield one click away, then
+// the top-level fields next to them. With nothing picked here the feed already uses those
+// families (dashboard.py widens a saved subfield the same way), so the list says so.
 function catFilterHTML(){
-  var roots = catRoots();
+  var roots = catRoots(), rel = catRelated(roots);
   return '<div class="cattree">' +
-    roots.map(function(r){ return catBranchHTML(r, 0); }).join("") + '</div>' +
-    (roots.some(function(r){ return (CAT_KIDS[r] || []).length; })
-      ? '<div class="hint">Pick an area to narrow it further.</div>' : '');
+    roots.map(function(r){ return catBranchHTML(r, 0, true); }).join("") + '</div>' +
+    (rel.length ? '<div class="hint" style="margin:10px 0 4px">Related fields</div><div class="cattree">' +
+      rel.map(function(r){ return catBranchHTML(r, 0, false); }).join("") + '</div>' : '') +
+    '<div class="hint">' + (state.f.cats.length
+      ? 'Showing only what is ticked. If that leaves few roles, nearby fields fill in below them.'
+      : 'Nothing ticked: your fields and the subfields around them, closest first.') + '</div>';
 }
 
 // Cities worth offering: those in the countries this user actually cares about. Offering
@@ -7079,6 +7077,10 @@ function renderList(){
       '<span class="feed-more-note">' + esc(fmt(t("showing_x_of_y"),
           {a: state.shown.toLocaleString(), b: list.length.toLocaleString()})) + '</span>' +
     '</div>';
+  }
+  if (state.freshIgnored) {
+    html = '<div class="notice-bar" role="status" style="margin-bottom:16px"><span>None of these ' +
+      'was posted inside your “Posted within” window, so it is set aside until one is.</span></div>' + html;
   }
   // The last refresh failed but earlier results are still good: keep them, and say so.
   if (state.loadError) {
@@ -9509,6 +9511,9 @@ function renderOnboard(){
              '<span class="route-l">' + esc(t[1]) + '</span>' +
              '<span class="route-d">' + esc(empMeaning(t[0])) + '</span></button>';
     }
+    // Saved answers from the three-way vocabulary ("In office", "Hybrid") are one choice now.
+    p.modes = normModes(p.modes).map(function(m){
+      return m === "remote" ? "Remote" : "In office or hybrid"; });
     body = head("What kind of engagement?",
                 "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
       '<div class="block"><div class="opts col" data-kbd-group="opts">' +
@@ -9520,7 +9525,7 @@ function renderOnboard(){
         '</div></details>' : '') +
       '</div>' +
       '<div class="block"><span class="k">How you work</span><div class="opts" data-kbd-group="opts">' +
-      sortByPopularity(TAX.work_arrangements || [], "modes", function(w){ return w[1]; }).map(function(w){
+      sortByPopularity(modeOpts(), "modes", function(w){ return w[1]; }).map(function(w){
         var on = p.modes.indexOf(w[1]) > -1;
         return '<button class="opt" data-multi="modes" data-val="' + esc(w[1]) + '" aria-pressed="' + on + '">' + esc(w[1]) + '</button>';
       }).join("") + '</div></div>';
@@ -10176,7 +10181,8 @@ function defaultRoutes(){
   if (abroadCountries().length) out.push("sponsored");
 
   var modes = state.profile.modes || [];
-  var wantsRemote = modes.indexOf("remote") >= 0 ||
+  // normModes: onboarding stores the label "Remote", which indexOf("remote") never found.
+  var wantsRemote = normModes(modes).indexOf("remote") >= 0 ||
     (state.profile.cities || []).some(function(c){
       return String(c).toLowerCase() === "remote";
     });
@@ -10416,7 +10422,6 @@ function kindRoleTypes(kinds){
   });
   return out;
 }
-var MODE_PARAM = { "Remote": "remote", "Hybrid": "hybrid", "Onsite": "on_site" };
 
 // Changing any of these has to reach SQL — filtering client-side over the newest 1500 is
 // ADR 010's starvation bug one layer up.
@@ -10468,7 +10473,8 @@ function fetchBackendJobs(opts){
   // a failure like any other.
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 15000) : null;
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery() + (state.lucky ? "&lucky=1" : ""),
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery() +
+            "&sort_by=" + encodeURIComponent(state.f.sort || "match") + (state.lucky ? "&lucky=1" : ""),
             ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
@@ -10509,7 +10515,8 @@ function fetchBackendJobs(opts){
       // once per session rather than silently showing roles outside what was picked.
       if (data.widened && !state.widenedTold) {
         state.widenedTold = true;
-        toast("Few exact matches, so we loosened: " + (data.relaxed || []).slice(0, 3).join(", ") + ". Roles shown are still ones you are eligible for.");
+        toast("Few exact matches, so the closest ones come first and we widened: " +
+              (data.relaxed || []).slice(-3).join(", ") + ".");
       }
       state.freeRows = data.free_tier_rows || 15;
       state.loading = false;
@@ -11938,7 +11945,6 @@ async function bootApp(){
       if (d.levels && d.levels.length) LEVELS = d.levels;
       if (d.locations && d.locations.length) {
         LOCATIONS = d.locations;
-        LOCATIONS.forEach(function(o){ if (o.members) LOCATION_MEMBERS[o.value] = o.members; });
       }
       if (d.education && d.education.length) EDU_LEVELS = d.education;
       if ($("view-app").style.display === "block") { renderFilters(); }

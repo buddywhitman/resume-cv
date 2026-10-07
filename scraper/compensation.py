@@ -333,9 +333,15 @@ _PAY_KIND_RES = (
         r"(?:is\s+)?(?:offered|provided|available|for this)\b"
         r"|\bwithout\s+(?:any\s+)?(?:pay|salary|compensation|remuneration)\b"
         r"|\bvolunteer\s+(?:position|role|basis|opportunity)\b"
-        r"|\bpro\s+bono\s+(?:position|role|basis)\b", re.I)),
+        r"|\bpro\s+bono\s+(?:position|role|basis)\b"
+        # Internship-board phrasings: "Stipend: Unpaid", "no stipend", a certificate
+        # offered in place of pay.
+        r"|\bstipend\s*[:\-–]\s*(?:unpaid|none|nil|not\s+provided|no\s+stipend)\b"
+        r"|\b(?:no|without(?:\s+any)?)\s+stipend\b"
+        r"|\bcertificate\s+instead\s+of\s+(?:a\s+)?(?:stipend|salary|pay)\b"
+        r"|\b(?:only|just)\s+an?\s+(?:experience|internship|completion)\s+certificate\b", re.I)),
     ("equity_only", re.compile(
-        r"\bequity[\s-]?only\b"
+        r"\bequity[\s-]?only\b|\besops?[\s-]only\b"
         r"|\bsweat\s+equity\b"
         r"|\b(?:compensation|pay|paid|remunerated)\s+(?:is\s+)?(?:solely\s+|purely\s+)?"
         r"in\s+(?:equity|shares|stock|esops?)\b"

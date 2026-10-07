@@ -630,10 +630,11 @@ def parse_profile_fields(text: str) -> dict:
     # separate "title", so it all goes in as description.
     category = taxonomy.classify_category("", text)
     if category:
-        # Just the leaf: the wizard's category cascade treats `selected` as the exact
-        # paths a person clicked, and a single click never produces its own ancestors —
-        # matching that shape rather than inventing a multi-path selection nobody made.
-        out["categories"] = [category]
+        # The best match plus the family around it, the way a person picks by hand: an NLP
+        # résumé ticks AI / ML (so computer vision, MLE and AI infra come too) and NLP. The
+        # lone leaf left Shashank's feed holding NLP titles only. The leaf stays in the
+        # list so it still ranks first (taxonomy.category_affinity).
+        out["categories"] = taxonomy.widen_leaves([category])
 
     # leadership_track — same IC-vs-manager signal used for job titles.
     leadership = taxonomy.classify_leadership("", text)
