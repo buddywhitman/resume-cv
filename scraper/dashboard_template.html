@@ -954,6 +954,17 @@ body.detail-open{overflow:hidden}
 .feed-upgrade{margin-top:16px;padding:20px;border:var(--bd);border-radius:0;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--sh)}
 .niche-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px;background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+/* Sub-headings inside one filter group (Level / Hours & contract), and inside the onboarding
+   engagement step: a label with its one-line meaning, ruled off from the row above. */
+.fsub{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;padding-top:10px;border-top:1px dashed var(--line-soft);font-size:12px}
+.fsub:first-child{border-top:0;padding-top:0;margin-top:2px}
+.fsub b{font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:10.5px}
+.fsub span{color:var(--muted);font-size:11px}
+.fgloss{margin-top:10px;font-size:11.5px}
+.fgloss summary{cursor:pointer;color:var(--muted);text-decoration:underline dotted}
+.fgloss dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0}
+.fgloss dt{font-weight:700}
+.fgloss dd{margin:0;color:var(--muted)}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
 .switch{width:46px;height:26px;border:2px solid var(--line);background:var(--surface-2);flex:none;display:flex;align-items:center;padding:2px}
 .switch i{width:18px;height:18px;background:var(--line);display:block;transition:transform .14s}
@@ -6672,12 +6683,23 @@ function renderFilters(){
     html += group("cities", t("city"), f.cities.length, cityFilterHTML());
   }
 
-  var kindOpts = [["internship", "Internship"], ["full_time", "Full Time"],
-                  ["part_time", "Part Time"]];
+  // Two questions people run together, kept visibly apart. Level is the stage the role is
+  // for; Hours & contract describes the job. "Full time" is hours, not "permanent", and
+  // not a level: a student's full-time roles are still entry-level ones.
+  var levelOpts = [["internship", "Internship"]];
   // "New grad" is only offered to someone close enough to graduation for it to be real.
-  if (newGradRelevant()) kindOpts.splice(1, 0, ["new_grad", "New grad"]);
-  html += group("kinds", "Type of role", f.kinds.length, chips2("kinds", kindOpts, f.kinds) +
-    '<div class="hint">Pick several to see any of them. Full time means a job rather than an internship, whatever the posting calls it.</div>');
+  if (newGradRelevant()) levelOpts.push(["new_grad", "New grad / entry level"]);
+  if (!stillStudyingProfile()) levelOpts.push(["experienced", "Experienced"]);
+  html += group("kinds", "Type of role", f.kinds.length,
+    '<div class="fsub"><b>Level</b><span>what stage the role is for</span></div>' +
+    chips2("kinds", levelOpts, f.kinds) +
+    '<div class="fsub"><b>Hours &amp; contract</b><span>what the job is like</span></div>' +
+    chips2("kinds", TERM_OPTS, f.kinds, true) +
+    EMP_GLOSSARY +
+    '<div class="hint">' + (stillStudyingProfile()
+      ? 'While you are still studying, every job here is internship or entry level.'
+      : 'Internships stay while Internship is ticked; Hours &amp; contract narrows the jobs.') +
+    '</div>');
 
   html += group("mode", "How you work", f.mode.length,
     chips2("mode", modeOpts(), f.mode) +
@@ -9024,14 +9046,15 @@ function employmentOptions(){
   var p = state.profile, groups, extra = [];
   var months = monthsToGraduation();
   if (p.stage === "in_college" && months !== null && months > 14) {
-    // Still years out: the only thing they can actually take is an internship.
+    // Still years out: internships, plus the side work a student can do around a degree.
     groups = ["student"];
+    extra = ["part_time", "freelance", "volunteer"];
   } else if (p.stage === "in_college") {
-    // Final year — internships, graduate programmes, and the two full-time shapes they
-    // might start in. Not the whole professional list: a graduating student does not
-    // need "Postdoc", "Fellowship" and "Volunteer" in front of them to answer this.
+    // Final year — internships, graduate programmes, and the shapes their first job could
+    // take. Every job they are shown stays entry level whatever they tick here (see
+    // dashboard.still_studying); these only say what the job is like.
     groups = ["student", "grad"];
-    extra = ["full_time", "part_time"];
+    extra = ["full_time", "part_time", "permanent", "contract", "freelance", "volunteer"];
   } else {
     groups = ["pro"];
   }
@@ -9067,17 +9090,16 @@ function empMeaning(key){
     case "campus_hire":
       return "Roles hired through campus placement drives.";
     case "full_time":
-      return fresh
-        ? "Permanent roles you could start on day one — because you are still studying, " +
-          "we cap these at 0-1 years' experience instead of showing the whole ladder."
-        : ("Permanent roles across seniority" +
-           (exp.length > 1 ? ", weighted to your " + exp[0] + "-" + exp[1] + " years" : "") + ".");
+      return "About a full working week. Not the same as permanent: a contract can be full time." +
+        (fresh ? " Entry-level roles only while you are still studying."
+               : (exp.length > 1 ? " Matched to your " + exp[0] + "-" + exp[1] + " years." : ""));
     case "part_time":
-      return "Under full hours. A schedule, not a level — your seniority comes from your other answers.";
+      return "Fewer hours than a full week. Hours, not a level" +
+        (fresh ? ": still entry-level roles only." : ".");
     case "contract":
-      return "Fixed-term or temporary engagements, including staffing-firm roles.";
+      return "Has an end date: fixed-term, temporary or through an agency. Usually full time.";
     case "permanent":
-      return "Open-ended employment. Same levels as Full time; this is about the contract.";
+      return "No end date. Can be full or part time; this is about how long it lasts.";
     case "freelance":
       return "Project work you invoice for, not a payroll job.";
     case "fellowship":
@@ -9499,8 +9521,13 @@ function renderOnboard(){
     // never lose a third of itself into a "More options" toggle just because
     // apprenticeship happens to be on the rare-picks list for the much longer
     // professional one.
-    var empPrimary = emp.length > 5 ? emp.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) === -1; }) : emp;
-    var empSecondary = emp.length > 5 ? emp.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) > -1; }) : [];
+    // Two sections, never one row: the level a role is pitched at (internship, graduate
+    // programme) and what the job is like (hours, how long it lasts). "Full time" sat next
+    // to "Internship" as if they were alternatives and was read as "permanent job".
+    var empStage = emp.filter(function(t){ return t[2] === "student" || t[2] === "grad"; });
+    var empTerms = emp.filter(function(t){ return t[2] !== "student" && t[2] !== "grad"; });
+    var empPrimary = empTerms.length > 5 ? empTerms.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) === -1; }) : empTerms;
+    var empSecondary = empTerms.length > 5 ? empTerms.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) > -1; }) : [];
     var secondaryHasPick = empSecondary.some(function(t){ return p.employment_types.indexOf(t[0]) > -1; });
     function empChip(t){
       var on = p.employment_types.indexOf(t[0]) > -1;
@@ -9514,15 +9541,23 @@ function renderOnboard(){
     // Saved answers from the three-way vocabulary ("In office", "Hybrid") are one choice now.
     p.modes = normModes(p.modes).map(function(m){
       return m === "remote" ? "Remote" : "In office or hybrid"; });
-    body = head("What kind of engagement?",
-                "Pick the ones you would actually take. Leave them all off and we show every kind — this only ever narrows, never hides something you asked for.") +
-      '<div class="block"><div class="opts col" data-kbd-group="opts">' +
+    body = head("What kind of role?",
+                "Pick the ones you would actually take. Leave a section empty and we show every kind in it.") +
+      '<div class="block">' +
+      (empStage.length ? '<div class="fsub"><b>Level</b><span>who the role is for</span></div>' +
+        '<div class="opts col" data-kbd-group="opts">' +
+        sortByPopularity(empStage, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
+        '</div>' : '') +
+      (empTerms.length ? '<div class="fsub"><b>Hours &amp; contract</b><span>what the job is like' +
+        (stillStudyingProfile() ? ' — always entry level while you study' : '') + '</span></div>' : '') +
+      '<div class="opts col" data-kbd-group="opts">' +
       sortByPopularity(empPrimary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
       '</div>' +
       (empSecondary.length ? '<details class="more-opts"' + (secondaryHasPick ? ' open' : '') + '>' +
         '<summary>More options</summary><div class="opts col" data-kbd-group="opts">' +
         sortByPopularity(empSecondary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
         '</div></details>' : '') +
+      EMP_GLOSSARY +
       '</div>' +
       '<div class="block"><span class="k">How you work</span><div class="opts" data-kbd-group="opts">' +
       sortByPopularity(modeOpts(), "modes", function(w){ return w[1]; }).map(function(w){
@@ -9660,10 +9695,13 @@ function obMatchQuery(){
   // Onboarding's employment-type codes overlap the feed's role_type ladder for exactly
   // two values (see ROLE_KINDS/KIND_ROLE_TYPES above); the rest map straight onto the
   // employment_type column as-is.
+  // Level answers become role types (mirrors suitability_scorer.EMPLOYMENT_TYPE_ROLE_MAP);
+  // the rest are Hours & contract and narrow the jobs, as in the feed's filter pane.
+  var STAGE_ROLE = { internship: "internship", apprenticeship: "internship",
+                     trainee: "new_grad", new_grad_program: "new_grad", campus_hire: "new_grad" };
   var rt = [];
-  if (emp.indexOf("internship") > -1) rt.push("internship");
-  if (emp.indexOf("new_grad_program") > -1) rt.push("new_grad");
-  var et = emp.filter(function(e){ return rt.indexOf(e) === -1 && e !== "new_grad_program"; });
+  emp.forEach(function(e){ var r = STAGE_ROLE[e]; if (r && rt.indexOf(r) < 0) rt.push(r); });
+  var et = emp.filter(function(e){ return !STAGE_ROLE[e]; });
   if (rt.length) parts.push("role_types=" + encodeURIComponent(rt.join(",")));
   if (et.length) parts.push("employment_types=" + encodeURIComponent(et.join(",")));
   if ((p.categories || []).length) parts.push("categories=" + encodeURIComponent(p.categories.join(",")));
@@ -10407,14 +10445,38 @@ function filterQuery(){
   if (et.length) p.push("employment_types=" + encodeURIComponent(et.join(",")));
   return p.length ? "&" + p.join("&") : "";
 }
-var ROLE_KINDS = ["internship", "new_grad"];
-// The coarse chips -> the role_type values each covers. Mirrors
-// suitability_scorer.KIND_ROLE_MAP, which is what the server filters on; a new-grad
-// posting *is* full time, so ticking "Full Time" must not hide it.
+// Level chips (role_type). Everything else in state.f.kinds is an Hours & contract chip
+// (employment_type); see dashboard.kind_condition for how the two groups combine.
+var ROLE_KINDS = ["internship", "new_grad", "experienced"];
 var KIND_ROLE_TYPES = {
   internship: ["internship"],
-  new_grad: ["new_grad"]
+  new_grad: ["new_grad"],
+  experienced: ["junior", "mid", "senior", "lead_exec", "founding_engineer"]
 };
+var TERM_OPTS = [["full_time", "Full time"], ["part_time", "Part time"],
+                 ["permanent", "Permanent"], ["contract", "Contract / temporary"],
+                 ["freelance", "Freelance"]];
+// Shared by the filter pane and the onboarding engagement step, so the words mean one thing.
+var EMP_GLOSSARY = '<details class="fgloss"><summary>Full time vs permanent vs contract</summary><dl>' +
+  '<dt>Full time</dt><dd>About a full working week. Says nothing about how long the job lasts.</dd>' +
+  '<dt>Part time</dt><dd>Fewer hours than a full week.</dd>' +
+  '<dt>Permanent</dt><dd>No end date. Can be full or part time.</dd>' +
+  '<dt>Contract / temporary</dt><dd>Has an end date, often through an agency. Usually full time, so a role can be both.</dd>' +
+  '<dt>Freelance</dt><dd>Project work you invoice for, not a payroll job.</dd>' +
+  '<dt>Internship / New grad</dt><dd>A level, not hours: who the role is for. Full-time internships exist.</dd>' +
+  '</dl></details>';
+// Mirrors dashboard.still_studying: yet to graduate and under two years of experience.
+function stillStudyingProfile(){
+  var p = state.profile || {};
+  var studying = p.stage === "in_college" || String(p.status || "").toLowerCase() === "student" ||
+                 p.education_status === "pursuing";
+  if (!studying && p.grad_year) {
+    var now = new Date(), y = Number(p.grad_year), m = Number(p.grad_month) || 6;
+    studying = (y * 12 + m) > (now.getFullYear() * 12 + now.getMonth() + 1);
+  }
+  var lo = p.exp && p.exp.length ? Number(p.exp[0]) || 0 : 0;
+  return studying && lo < 2;
+}
 function kindRoleTypes(kinds){
   var out = [];
   kinds.forEach(function(k){

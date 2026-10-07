@@ -11,7 +11,10 @@
 - `role_type` carries the real seniority ladder: `internship` / **`new_grad`** / `junior` / `mid` / `senior` /
   `lead_exec`, plus `founding_engineer`. **`new_grad` is a distinct tier, not a synonym for junior** (ADR 012)
   — junior wants 1-2 years, new-grad wants none — and getting it wrong is this platform's worst failure mode
-  since its core audience is graduating students. Before it existed, "New Grad Software Engineer" classified
+  since its core audience is graduating students. A grade suffix after a role noun ("Engineer II" → mid,
+  "Analyst III"/"IV" → senior; `taxonomy.title_rank_numeral`) ranks below intern/director/senior words and
+  above every entry pattern, and lifts `yoe_min` to the grade (mid 2, senior 3). Grade I is left to the entry
+  patterns so "New Grad Engineer I" stays new grad. Before it existed, "New Grad Software Engineer" classified
   as **mid with 2 YOE** and 152 live "New College Grad - …" rows were filed as mid, i.e. invisible to exactly
   the people they were for. `EXP_LEVELS` **dict order is the precedence order** (first match wins): internship
   beats new_grad (so "Graduate Engineer Internship" is an internship), and senior beats new_grad (so

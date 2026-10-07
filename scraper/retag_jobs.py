@@ -14,6 +14,7 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --apply --only-untagged   # cheaper: skip rows already classified
     python retag_jobs.py --seniority-floor         # only the title-derived entry-level
     python retag_jobs.py --seniority-floor --apply # repair (see seniority_floor)
+    python retag_jobs.py --rank-numerals [--apply] # "Engineer III" stored junior -> senior
 """
 import argparse
 import json
@@ -41,7 +42,7 @@ _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
 
 from hierarchical_tagger import tag_job_hierarchical  # noqa: E402
-from taxonomy import names_people_management  # noqa: E402
+from taxonomy import names_people_management, title_rank_numeral  # noqa: E402
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
@@ -195,6 +196,49 @@ def seniority_floor(conn, apply_changes):
     print("done")
 
 
+_LADDER = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
+_GRADE_YOE = {"mid": 2, "senior": 3}
+NUMERAL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = GREATEST(COALESCE(yoe_min, 0), %s) WHERE id = %s"
+
+
+def rank_numerals(conn, apply_changes):
+    """Lift stored rows whose TITLE carries a grade suffix ("Engineer III") to that grade.
+
+    Same reasoning as seniority_floor: the grade is a pure function of the title, so it can
+    be re-applied to stored rows with no loss of evidence, and a re-scrape never revisits
+    role_type. Only ever raises a level: a row already stored above its grade keeps it.
+    """
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, role_type, yoe_min, title FROM jobs WHERE is_active "
+                    "AND role_type IN ('new_grad','junior','mid');")
+        rows = cur.fetchall()
+    moves, todo, undo = Counter(), [], []
+    for jid, old, yoe, title in rows:
+        new = tag_job_hierarchical(title or "", "", "")["exp_level"]
+        if new in _GRADE_YOE and title_rank_numeral(title or "") == new \
+                and _LADDER.index(new) > _LADDER.index(old):
+            moves[f"{old} -> {new}"] += 1
+            todo.append((new, _GRADE_YOE[new], jid))
+            undo.append({"id": jid, "role_type": old, "yoe_min": yoe, "title": title})
+    print(f"scanned {len(rows)} active new_grad/junior/mid rows")
+    for k, n in moves.most_common():
+        print(f"    {k:22} {n}")
+    print(f"  would raise {len(todo)} rows to their title's grade")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"rank_numerals_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(undo, indent=1), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, NUMERAL_SQL, todo[i:i + 2000])
+            conn.commit()
+            print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -206,9 +250,15 @@ def main():
     ap.add_argument("--seniority-floor", action="store_true",
                     help="only repair stored rows whose title names direct reports but "
                          "whose role_type says entry level (see seniority_floor)")
+    ap.add_argument("--rank-numerals", action="store_true",
+                    help="only raise stored rows whose title carries a grade suffix "
+                         "(Engineer II/III) to that grade (see rank_numerals)")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
+    if args.rank_numerals:
+        rank_numerals(psycopg2.connect(args.dsn), args.apply)
+        return
     if args.seniority_floor:
         seniority_floor(psycopg2.connect(args.dsn), args.apply)
         return

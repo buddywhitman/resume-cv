@@ -10,7 +10,8 @@ from sector_adapters import (
 # own ladder. Two hand-maintained copies of one rule is exactly how the domain lists in
 # this file and sector_adapters.py silently drifted apart.
 from taxonomy import (strip_non_rank_senses, classify_employment_type,
-                      names_people_management, staffs_entry_programme)
+                      names_people_management, staffs_entry_programme,
+                      title_rank_numeral)
 
 # ---------------------------------------------------------------------------
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
@@ -540,11 +541,24 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # Lead" — and "Staff Nurse" (a base-grade RN) read as senior. taxonomy.py owns the
     # rule so the two classifiers cannot disagree about it.
     rank_title = strip_non_rank_senses(text_title)
+    # A grade suffix ("Engineer II", "Analyst III") is the employer's own ladder. It ranks
+    # below the explicit words (intern, director, senior) and above everything the generic
+    # entry patterns would read off the rest of the title ("Associate III" is not junior).
+    # Grade I is left to those patterns, so "New Grad Engineer I" stays new grad.
+    numeral = title_rank_numeral(rank_title)
+    if numeral not in ("mid", "senior"):
+        numeral = ""
     for e_id, pat in EXP_LEVELS.items():
+        if e_id == "new_grad" and numeral:
+            e_level = numeral
+            matched_signals += 1
+            break
         if pat.search(rank_title):
             e_level = e_id
             matched_signals += 1
             break
+    if numeral and e_level != numeral:
+        numeral = ""
 
     # A campus/graduate *recruiting* role is not a campus/graduate opening.
     # Remembered, not just cleared: the YOE fallback below re-derives a level from
@@ -626,6 +640,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if yoe_min is None:
         yoe_min = {"internship": 0, "new_grad": 0, "junior": 0,
                    "mid": 2, "senior": 5, "lead_exec": 5}.get(e_level, 2)
+
+    # A grade II/III role asking "0+ years" in a boilerplate line is still a grade II/III role;
+    # its experience floor follows the grade, so it never passes a fresher's years filter.
+    if numeral:
+        yoe_min = max(yoe_min, {"mid": 2, "senior": 3}[numeral])
 
     # A new-grad/internship posting means zero required experience by definition; a stray
     # "3 years" elsewhere in the text (often "3 years of our graduate programme") must not

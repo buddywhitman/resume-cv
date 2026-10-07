@@ -1165,7 +1165,7 @@ RANK_RULES = [
     ("principal",   r"\bprincipal\b|\bdistinguished\b|\bfellow\b|\barchitect\b|\bstaff\b",
                     "senior"),
     # Above the generic manager rule, so "Senior Product Manager" is senior, not mid.
-    ("senior",      r"\bsenior\b|\bsr\.?\b|\biii\b", "senior"),
+    ("senior",      r"\bsenior\b|\bsr\.?\b|\biii\b|\biv\b", "senior"),
     # A team lead / supervisor / foreman is a first-line role, not a senior IC — so it
     # sits below "senior" but above the generic "lead", which it would otherwise lose to.
     ("team_lead",   r"\bteam lead(er)?\b|\bsupervisor\b|\bforeman\b|\bshift in-?charge\b|"
@@ -1181,6 +1181,36 @@ RANK_RULES = [
     ("junior",      r"\bjunior\b|\bjr\.?\b|\bengineer 1\b|\s+i$|\bassistant\b", "junior"),
 ]
 _RANK_COMPILED = [(lbl, re.compile(pat, re.I), rt) for lbl, pat, rt in RANK_RULES]
+
+# Grade suffixes: "Software Engineer III", "Analyst II", "SDE-2", "Scientist IV". The number
+# is the employer's own ladder, so it outranks a years phrase lifted from the description.
+# Measured before this: of ~2,560 live "... III" rows only 276 were stored senior (667 junior,
+# 1,615 mid), and students were shown them. Only after a role noun, so "Class II Driver",
+# "Tier III support" and "Phase 2" are not grades, and never before a unit ("2 years",
+# "3 positions") or inside a longer token ("5G", "2026"). A range ("II/III") takes the lower.
+_RANK_NOUN = (r"(?:engineer|developer|programmer|sde|sdet|sre|swe|analyst|scientist|specialist|associate|"
+              r"technician|technologist|designer|consultant|accountant|administrator|"
+              r"representative|coordinator|manager|officer|nurse|researcher|writer|editor|"
+              r"advisor|adviser|auditor|tester|planner|buyer|chemist|biologist|economist|"
+              r"statistician|attorney|counsel|paralegal|recruiter|instructor|teacher|"
+              r"therapist|pharmacist|mechanic|operator|machinist|electrician|inspector|"
+              r"clerk|assistant|architect|investigator|underwriter|actuary|geologist)s?")
+_RANK_NUM = r"(?:iv|v|i{1,3}|[1-5])"
+_RANK_NUMERAL_RE = re.compile(
+    rf"\b{_RANK_NOUN}\b\s*[-,–(]?\s*({_RANK_NUM})(?:\s*[/\-–]\s*({_RANK_NUM}))?\b"
+    r"(?![+.%:]|\s*(?:years?|yrs?|months?|weeks?|days?|hours?|hrs?|positions?|openings?|"
+    r"vacanc\w*|roles?|nos?\b|shifts?|nights?|p\.?m\b|a\.?m\b|\d))", re.I)
+_RANK_NUM_VALUE = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5,
+                   "1": 1, "2": 2, "3": 3, "4": 4, "5": 5}
+
+
+def title_rank_numeral(title: str) -> str:
+    """"junior" / "mid" / "senior" from a grade suffix in the title, or "" when there is none."""
+    m = _RANK_NUMERAL_RE.search(title or "")
+    if not m:
+        return ""
+    n = min(_RANK_NUM_VALUE[g.lower()] for g in m.groups() if g)
+    return {1: "junior", 2: "mid"}.get(n, "senior")
 
 # Two words carry both a rank sense and an ordinary sense, and the ordinary sense is
 # common enough in real titles that leaving it in mislabels hundreds of live rows.

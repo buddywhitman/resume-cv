@@ -2078,26 +2078,31 @@ def role_type_condition(role_types, broad: bool = False) -> str:
     return "(" + base + "".join(" OR " + e for e in extra) + ")" if extra else base
 
 
-# Engagement shapes that are explicitly not a full-time job. Everything else is: an unstated
-# shape, permanent, contract, fellowship, a misread "internship" on a senior role.
+# "Hours & contract" chips. Two independent questions that "full time" gets confused for:
+#   hours     full time (about a working week) or part time
+#   duration  permanent (no end date) or contract / temporary (an end date)
+# A full-time contract is both Full time and Contract; a permanent part-time role is both
+# Permanent and Part time. Most postings state neither, so Full time and Permanent keep every
+# job that does not state the opposite; Part time, Contract, Freelance and Volunteer are
+# explicit shapes and stay exact.
 NOT_FULL_TIME = ["part_time", "part-time", "parttime", "volunteer", "freelance"]
+NOT_PERMANENT = ["contract", "freelance", "volunteer", "fellowship", "postdoc",
+                 "apprenticeship", "internship", "trainee"]
 
 
 def employment_condition(kinds) -> tuple[str, list]:
-    """SQL for the employment-type chips, OR-ed, or ("", []) when none were picked.
+    """SQL for the Hours & contract chips, OR-ed, or ("", []) when none were picked.
 
-    "Full time" means a job rather than an internship, so it keeps every row that does not say
-    it is part time, voluntary or freelance, or sit on the internship rung. Measured on the live
-    index: about 74,000 permanent, contract and fellowship rows are jobs that the literal
-    `employment_type = 'full_time'` test hid. The other chips are explicit shapes and stay exact.
-    """
+    Measured on the live index: about 74,000 permanent, contract and fellowship rows are
+    full-time jobs that a literal `employment_type = 'full_time'` test hid."""
     wanted = [str(k).strip().lower() for k in (kinds or []) if str(k).strip()]
     parts, params = [], []
-    if "full_time" in wanted:
-        parts.append("(LOWER(COALESCE(role_type,'')) <> 'internship'"
-                     " AND LOWER(COALESCE(employment_type,'full_time')) <> ALL(%s))")
-        params.append(NOT_FULL_TIME)
-    rest = [k for k in wanted if k != "full_time"]
+    for chip, excluded in (("full_time", NOT_FULL_TIME), ("permanent", NOT_PERMANENT)):
+        if chip in wanted:
+            parts.append("(LOWER(COALESCE(role_type,'')) <> 'internship'"
+                         " AND LOWER(COALESCE(employment_type,'full_time')) <> ALL(%s))")
+            params.append(excluded)
+    rest = [k for k in wanted if k not in ("full_time", "permanent")]
     if rest:
         parts.append("LOWER(COALESCE(employment_type,'full_time')) = ANY(%s)")
         params.append(sorted(set(taxonomy.employment_type_values(rest))))
@@ -2107,19 +2112,34 @@ def employment_condition(kinds) -> tuple[str, list]:
 
 
 def kind_condition(role_types, employment_kinds, broad: bool = False) -> tuple[str, list]:
-    """The "Type of role" chips as ONE condition: the union of what was ticked.
+    """The "Type of role" chips as ONE condition.
 
-    Internship and new grad are rungs (role_type); full and part time are shapes
-    (employment_type). They were two ANDed conditions, so ticking Internship and Full time,
-    meaning "either", asked for internships that are also non-internship jobs: 12 rows out of
-    456,602 on the live index, against 294,109 for the union. That combination is the most
-    common one a student picks, and it emptied feeds."""
-    rt_sql = role_type_condition(role_types, broad) if role_types else ""
-    rt_params = [sorted(set(role_types))] if role_types else []
+    Two groups, shown apart in the UI. Level (internship, new grad, experienced: role_type)
+    says which stages; Hours & contract (employment_type) narrows the jobs. So it reads:
+        internships (if ticked)  OR  (job levels ticked  AND  hours/contract ticked)
+    "Internship + Full time" is every internship plus full-time jobs; "New grad + Part time"
+    is part-time new-grad roles. The old AND of the two columns asked for internships that
+    are also non-internship jobs: 12 rows out of 456,602, and it emptied feeds."""
+    levels = sorted({str(r).strip().lower() for r in (role_types or []) if str(r).strip()})
+    jobs = [r for r in levels if r != "internship"]
     emp_sql, emp_params = employment_condition(employment_kinds)
-    if rt_sql and emp_sql:
-        return f"({rt_sql} OR {emp_sql})", rt_params + emp_params
-    return (rt_sql, rt_params) if rt_sql else (emp_sql, emp_params)
+    job_parts, job_params = [], []
+    if jobs:
+        job_parts.append(role_type_condition(jobs, broad))
+        job_params.append(jobs)
+    if emp_sql:
+        job_parts.append(emp_sql)
+        job_params.extend(emp_params)
+    parts, params = [], []
+    if "internship" in levels:
+        parts.append(role_type_condition(["internship"], broad))
+        params.append(["internship"])
+    if job_parts:
+        parts.append("(" + " AND ".join(job_parts) + ")" if len(job_parts) > 1 else job_parts[0])
+        params.extend(job_params)
+    if not parts:
+        return "", []
+    return ("(" + " OR ".join(parts) + ")" if len(parts) > 1 else parts[0]), params
 
 
 def work_mode_condition(modes) -> str:
@@ -2180,6 +2200,51 @@ def category_prefix_conditions(paths) -> tuple[str, list]:
     clean = known
     return ("(category_path = ANY(%s) OR category_path LIKE ANY(%s))",
             [clean, [p + "/%" for p in clean]])
+
+
+def still_studying(prefs: dict) -> bool:
+    """Yet to graduate and without real work experience: someone who can only take entry-level
+    roles, whatever they ticked. A student working part time through a degree with two or more
+    years behind them is not held to this."""
+    p = prefs or {}
+    studying = (str(p.get("stage") or "") == "in_college"
+                or str(p.get("status") or "").strip().lower() == "student"
+                or str(p.get("education_status") or "") == "pursuing")
+    if not studying:
+        m = months_until(p.get("grad_year"), p.get("grad_month"))
+        studying = m is not None and m > 0
+    exp = p.get("exp") or []
+    try:
+        lo = float(exp[0]) if exp else 0.0
+    except (TypeError, ValueError):
+        lo = 0.0
+    return studying and lo < 2
+
+
+# What someone still studying may be shown: internships and new-grad roles, plus junior roles
+# asking at most a year (a "Software Engineer I" wanting no experience is a new-grad role).
+# Not mid, senior or above, whatever the engagement: a full-time, part-time or contract role
+# graded II or III is not one a student can get. Students mostly keep the default 0-3 years
+# slider, so the years filter alone let every "Engineer III" asking two years through.
+# A roman grade in the title ("Engineer II", "SDET-III") is never entry level, whatever level
+# the row was stored with: checked here too, so a row classified before the grade rule
+# existed cannot reach a student. Internships are exempt ("Software Engineering Intern III").
+ENTRY_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) = 'internship'"
+                   " OR ((LOWER(COALESCE(role_type,'')) = 'new_grad'"
+                   "      OR (LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min,0) <= 1))"
+                   "     AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'))")
+# Gig work a student asked for (freelance, volunteer) at any level the posting does not
+# state as above entry.
+STUDENT_GIG_SQL = ("(LOWER(COALESCE(employment_type,'')) = ANY(%s)"
+                   " AND LOWER(COALESCE(role_type,'')) NOT IN ('senior','lead_exec','founding_engineer')"
+                   " AND (LOWER(COALESCE(role_type,'')) <> 'mid'"
+                   "      OR 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
+# The loosest a student's feed ever gets: rows whose level nothing stated (the classifier's
+# "mid" default) and that ask for two years at most. Only reached when entry-level roles run
+# out entirely; never a stated mid, senior or graded role.
+UNSTATED_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) IN ('junior','mid')"
+                      " AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))"
+                      " AND COALESCE(yoe_min,0) <= 2)")
 
 
 def new_grad_is_plausible(prefs: dict) -> bool:
@@ -2604,7 +2669,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       excluded_sources: list = None,
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None, broaden_roles: bool = False,
-                      score_prefs_str: str = None) -> list[dict]:
+                      score_prefs_str: str = None,
+                      broaden_levels: bool = False) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2780,6 +2846,21 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("(yoe_min IS NULL OR yoe_min <= %s)")
         params.append(int(_exp[1]))
     _mark("your years-of-experience range")
+
+    # Still studying: entry-level roles only, under every chip and every loosening step.
+    if still_studying(_p):
+        level_parts, level_params = [ENTRY_LEVEL_SQL], []
+        gigs = sorted({str(k).strip().lower() for k in
+                       (employment_kinds or _p.get("employment_types") or [])}
+                      & {"freelance", "volunteer"})
+        if gigs:
+            level_parts.append(STUDENT_GIG_SQL)
+            level_params.append(gigs)
+        if broaden_levels:
+            level_parts.append(UNSTATED_LEVEL_SQL)
+        conditions.append("(" + " OR ".join(level_parts) + ")")
+        params.extend(level_params)
+    _mark("entry-level roles only while still studying")
 
     # --- the rebuilt onboarding's axes -------------------------------------------------
     # Explicit chips beat the saved preference everywhere below, exactly as fields/kinds

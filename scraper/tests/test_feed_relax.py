@@ -23,7 +23,7 @@ class Relax(unittest.TestCase):
         self.assertEqual(out[2][1]["categories"], ["data_ai"])
         city_step = labels.index("city")
         self.assertEqual(out[city_step][1]["cities"], [])
-        self.assertEqual(out[-1][2], {})
+        self.assertEqual(out[-1][2], {})  # nothing eligibility-related was saved here
         self.assertEqual(args["cities"], ["bengaluru"])  # input untouched
         self.assertEqual(prefs["cities"], ["bengaluru"])
 
@@ -87,6 +87,67 @@ class GenerousChips(unittest.TestCase):
         self.assertTrue(office.startswith("NOT "), office)
         self.assertEqual(dashboard.work_mode_condition(["hybrid"]), office)
         self.assertEqual(dashboard.work_mode_condition(["remote", "on_site"]), "")
+
+
+class LevelsAndTerms(unittest.TestCase):
+    """Level chips pick stages; Hours & contract chips narrow the jobs; students stay entry level."""
+
+    def test_new_grad_and_part_time_means_part_time_new_grad_roles(self):
+        sql, params = dashboard.kind_condition(["new_grad"], ["part_time"])
+        self.assertIn(" AND ", sql)
+        self.assertNotIn(" OR LOWER(COALESCE(employment_type", sql)
+        self.assertEqual(params[0], ["new_grad"])  # no internship arm was added
+        self.assertNotIn(["internship"], params)
+        self.assertEqual(sql.count("%s"), len(params))
+
+    def test_internship_survives_hours_chips(self):
+        sql, params = dashboard.kind_condition(["internship", "new_grad"], ["full_time"])
+        self.assertTrue(sql.startswith("(") and " OR " in sql)
+        self.assertEqual(params[0], ["internship"])
+        self.assertEqual(sql.count("%s"), len(params))
+
+    def test_permanent_is_about_duration_not_hours(self):
+        sql, params = dashboard.employment_condition(["permanent"])
+        self.assertIn("contract", params[0])
+        self.assertNotIn("part_time", params[0])
+        ft_sql, ft_params = dashboard.employment_condition(["full_time"])
+        self.assertIn("part_time", ft_params[0])
+        self.assertNotIn("contract", ft_params[0])
+
+    def test_still_studying(self):
+        S = dashboard.still_studying
+        self.assertTrue(S({"stage": "in_college", "exp": [0, 3]}))
+        self.assertTrue(S({"status": "Student"}))
+        self.assertTrue(S({"stage": "professional", "education_status": "pursuing", "exp": [0, 1]}))
+        self.assertFalse(S({"stage": "in_college", "exp": [3, 5]}))
+        self.assertFalse(S({"stage": "professional", "exp": [0, 1]}))
+        self.assertFalse(S({}))
+
+    def test_the_student_gate_is_applied_and_survives_the_floor(self):
+        src = __import__("inspect").getsource(dashboard.build_scored_jobs)
+        self.assertIn("if still_studying(_p):", src)
+        self.assertIn("ENTRY_LEVEL_SQL", src)
+        for bad in ("'mid'", "'senior'"):
+            self.assertNotIn(bad, dashboard.ENTRY_LEVEL_SQL)
+        floor = list(fr.steps({}, {"stage": "in_college", "exp": [0, 3], "cities": ["pune"]}))[-1]
+        self.assertEqual(floor[2], {"stage": "in_college", "exp": [0, 3]})
+
+    def test_grade_suffixes_set_the_level(self):
+        import taxonomy
+        from hierarchical_tagger import tag_job_hierarchical as tag
+        self.assertEqual(taxonomy.title_rank_numeral("Software Engineer III, Ads"), "senior")
+        self.assertEqual(taxonomy.title_rank_numeral("Electrical Engineer II/III"), "mid")
+        for not_a_grade in ("Class II Driver", "Tier III Technician", "Engineer 5G",
+                            "Developer - 2 positions", "Analyst, 3 months", "Analyst 2026",
+                            "After Care Teacher (3:00 - 5:30 p.m.)",
+                            "Machinist Technician- 4 Shift Options"):
+            self.assertEqual(taxonomy.title_rank_numeral(not_a_grade), "", not_a_grade)
+        r = tag("Software Engineer III", "0-1 years of experience", "")
+        self.assertEqual((r["exp_level"], r["yoe_min"] >= 3), ("senior", True))
+        self.assertEqual(tag("Associate III", "", "")["exp_level"], "senior")
+        self.assertEqual(tag("Analyst II", "", "")["exp_level"], "mid")
+        self.assertEqual(tag("New Grad Software Engineer I", "", "")["exp_level"], "new_grad")
+        self.assertEqual(tag("Intern II", "", "")["exp_level"], "internship")
 
 
 class FamiliesAndRanking(unittest.TestCase):

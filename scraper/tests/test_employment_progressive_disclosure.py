@@ -35,7 +35,13 @@ EMPLOYMENT_BLOCK = TPL[TPL.index('if (k === "employment")'):TPL.index('if (k ===
 
 class TestProgressiveDisclosureRendering(unittest.TestCase):
     def test_only_splits_when_the_list_is_actually_long(self):
-        self.assertIn("emp.length > 5", EMPLOYMENT_BLOCK)
+        self.assertIn("empTerms.length > 5", EMPLOYMENT_BLOCK)
+
+    def test_level_and_hours_sit_in_separate_labelled_sections(self):
+        """"Full time" beside "Internship" read as alternatives, and as "permanent job"."""
+        self.assertIn("<b>Level</b>", EMPLOYMENT_BLOCK)
+        self.assertIn("<b>Hours &amp; contract</b>", EMPLOYMENT_BLOCK)
+        self.assertIn("EMP_GLOSSARY", EMPLOYMENT_BLOCK)
 
     def test_secondary_chips_sit_in_a_details_disclosure(self):
         self.assertIn('<details class="more-opts"', EMPLOYMENT_BLOCK)
