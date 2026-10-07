@@ -3,6 +3,7 @@ has a plain-text alternative. Send is injected, so no mail is sent."""
 import os
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -60,3 +61,38 @@ class Render(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RunCampaign(unittest.TestCase):
+    def _conn(self, already_sent=False):
+        cur = unittest.mock.MagicMock()
+        cur.fetchone.return_value = (1,) if already_sent else None
+        conn = unittest.mock.MagicMock()
+        conn.cursor.return_value.__enter__.return_value = cur
+        return conn, cur
+
+    def test_sends_once_per_recipient_and_records_it(self):
+        conn, cur = self._conn(already_sent=False)
+        sent = []
+        rep = campaign_email.run_campaign(conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co"}],
+                                          sender=lambda *a: sent.append(a) or "id1")
+        self.assertEqual(rep, {"total": 1, "sent": 1, "skipped": 0, "failed": 0})
+        self.assertEqual(len(sent), 1)
+        inserts = [c for c in cur.execute.call_args_list if "INSERT INTO campaign_sends" in str(c)]
+        self.assertEqual(len(inserts), 1)
+
+    def test_already_sent_recipient_is_skipped_not_resent(self):
+        conn, _ = self._conn(already_sent=True)
+        sent = []
+        rep = campaign_email.run_campaign(conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co"}],
+                                          sender=lambda *a: sent.append(a) or "id1")
+        self.assertEqual(rep, {"total": 1, "sent": 0, "skipped": 1, "failed": 0})
+        self.assertEqual(sent, [])
+
+    def test_a_failed_send_is_counted_and_not_recorded(self):
+        conn, cur = self._conn(already_sent=False)
+        def boom(*a):
+            raise OSError("resend down")
+        rep = campaign_email.run_campaign(conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co"}], sender=boom)
+        self.assertEqual(rep["failed"], 1)
+        self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO campaign_sends" in str(c)])
