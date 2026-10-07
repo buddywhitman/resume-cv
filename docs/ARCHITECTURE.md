@@ -400,73 +400,49 @@ Validated on a real target: of rows that actually left the feed, **82.9% were de
 
 ## 8. The feed query
 
-`build_scored_jobs()` builds one SQL statement. **Every filter is pushed into SQL before
-the `ORDER BY scraped_at DESC LIMIT 1500`.** Filtering in Python after the limit is this
-codebase's most-repeated bug (ADR 010) — the newest-1500 window was all tech, so every
-non-tech domain filter returned literally zero while ~19,500 matching rows sat in Postgres.
+`build_scored_jobs()` builds one SQL statement: eligibility in `WHERE`, preferences as a rank
+expression (`feed_rank_sql`), `ORDER BY tier, rank DESC, scraped_at DESC` and
+`LIMIT page_size OFFSET page*page_size`. **Nothing is filtered in Python after the limit**:
+that was this codebase's most-repeated bug (ADR 010) — the newest-1500 window was all tech,
+so every non-tech domain filter returned literally zero while ~19,500 matching rows sat in
+Postgres. The per-card match % is computed in Python on each page, with the chips folded in.
 
-```mermaid
-flowchart TD
-    A["active jobs"] --> B["fields preference"]
-    B --> C["kinds / employment_types<br/>(EMPLOYMENT_TYPE_ROLE_MAP)"]
-    C --> D["education level"]
-    D --> E["years-of-experience range"]
-    E --> F["chosen categories<br/>(path PREFIX, reaches children<br/>AND the parent's own misc roles)"]
-    F --> G["explicit chips<br/>org type / work mode / employment type"]
-    G --> H["new-grad hidden until within<br/>NEW_GRAD_HORIZON_MONTHS = 18"]
-    H --> I["internships hidden from<br/>experienced professionals"]
-    I --> J{"auth_mode"}
-    J -- all --> K["no constraint"]
-    J -- national --> L["scope IN authorised<br/>OR (remote/unspecified<br/>AND visa_supported IS NOT FALSE)"]
-    J -- international --> M["scope NOT IN authorised<br/>AND visa_supported IS NOT FALSE<br/>AND (stated TRUE OR odds >= 0.45)"]
-    K --> N{"cities"}
-    L --> N
-    M --> O["city preference SKIPPED<br/>— it contradicts 'abroad'"]
-    N -- "explicit chip" --> P["substring + CITY_SYNONYMS"]
-    N -- "none, from onboarding" --> P
-    P --> Q["ORDER BY scraped_at DESC<br/>LIMIT 1500"]
-    O --> Q
-    Q --> R["score in Python"]
-```
+### 8.1 Eligibility excludes; everything else ranks
 
-### 8.1 Two filter rules that look alike and are not
+The feed is **every role the person is eligible for**, ranked; scrolling far enough reaches all
+of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200).
 
-* **Absent must never exclude.** A saved preference applied to every request must widen
-  when unknown.
-* **A chip removes only what the posting contradicts.** Company type, work mode and
-  "Full time" used to keep only rows that stated the value; most rows state none (53% of
-  org types, 66% of work modes), so a chip or two emptied feeds. Now "Large company" hides
-  tagged startups, "Startup" hides tagged multinationals, "In office or hybrid" hides
-  stated-remote roles, "Full time" hides part-time / volunteer / freelance and the
-  internship rung. They are not no-ops, because the scorer reads the chips
-  (`scoring_prefs`) and ranks the stated matches first. Remote and Part time stay exact.
-* **Type of role is two groups, shown apart.** *Level* (Internship, New grad, Experienced:
-  `role_type`) picks stages; *Hours & contract* (Full time, Part time, Permanent,
-  Contract, Freelance: `employment_type`) narrows the jobs. `kind_condition` reads
-  `internships (if ticked) OR (job levels AND hours/contract)`. Internship and Full time
-  were two ANDed conditions before: ticking both returned 12 of 456,602 rows. Full time is
-  hours, Permanent is duration; a full-time contract is both.
-* **Still studying = entry level only** (`still_studying`, `ENTRY_LEVEL_SQL`): internship,
-  new grad, junior asking ≤1 year, plus freelance/volunteer if asked for. No chip and no
-  loosening step lifts it; the floor keeps it. Students mostly keep the default 0–3 years
-  slider, so the years filter alone let every "Engineer III" asking two years through.
-  The last loosening step may add rows whose level nothing stated (`UNSTATED_LEVEL_SQL`),
-  never a stated mid/senior/graded one.
+* **Only a stated disqualifier excludes** (the SQL `WHERE`): a stated degree above theirs; a
+  stated number of years, or a title-stated level ("Senior", "Engineer III"), above their
+  range; for someone still studying (`still_studying`), any role stated above entry level;
+  new-grad programmes for students far from graduating and internships for experienced
+  professionals (each lifted by ticking that level); work-authorisation routes; sources they
+  turned off. A posting that is *silent* is not evidence: inferred education, and rows whose
+  level and years are both the classifier's placeholders (`'experience'` and `'seniority'`
+  in `inferred_signals`), stay. 158,073 historic rows were marked `'experience'`.
+* **Preferences and chips only rank** (`feed_rank_sql`), never exclude: field, city, country,
+  level, hours & contract, work mode, company type, paid. Tiered points, each layer worth
+  more than everything below it can add: tracked company 5000; in your field area 400 (+40
+  exact pick / +30 its family / +20 parent / +10 top level / +0 adjacent field); your level
+  150 (widened 100); each explicit chip 60 (30 when the posting does not say); your city,
+  chosen country or remote 50; small tie-breakers (stated years in range, home over abroad,
+  stated sponsor). A field the posting never stated earns 0 and sinks. So a TPM in Bengaluru
+  comes first, then product roles in Bengaluru, then adjacent fields in Bengaluru, then TPM
+  elsewhere in India, then everything else they can take.
+* **Abroad:** a stated sponsor ranks up; an employer that already hires where the person
+  lives ranks down (−300), since it routes foreign applicants to its local office.
+* **I'm feeling lucky** is the same feed in ascending order (`sort_by=lucky`).
+* **Never empty:** if the eligible set is under 20 (a small market), `build_feed_relaxed`
+  re-runs with the routes as a rank tier instead of a filter (`routes_as_rank`): roles they
+  can take first (tier 0), the rest below (tier 1).
+* **Type of role is two groups.** *Level* (Internship, New grad, Experienced: `role_type`) and
+  *Hours & contract* (Full time, Part time, Permanent, Contract, Freelance: `employment_type`),
+  combined as `internships OR (job levels AND hours)` (`kind_condition`). Full time is hours,
+  Permanent is duration.
 * **Grade suffixes set the level** (`taxonomy.title_rank_numeral`): Engineer II → mid,
-  III/IV → senior, with a matching experience floor. 6,566 stored rows were repaired with
-  `retag_jobs.py --rank-numerals --apply` (undo file written).
-* **A clicked chip must never be *undermined* by a saved preference.** "Abroad · sponsors a
-  visa" returned **0 jobs** because the account's onboarding cities (Bangalore, Hyderabad)
-  were ANDed on top of "not in India, and sponsors". A role in Zurich is not in Bangalore;
-  the two are contradictory by construction. Same for any Type-of-role chip against the
-  saved employment types.
-* **A saved subfield means its family.** `taxonomy.widen_leaves` turns a saved NLP pick into
-  AI / ML + NLP in SQL; the scorer keeps the original pick, so NLP ranks first
-  (`category_affinity`: exact 1.0, the rest of a widened family 0.7).
-* **Never empty.** `build_feed_relaxed` loosens step by step (`feed_relax.steps`) until 20
-  rows survive, and tags each row with the step that admitted it (`tier`); every sort puts
-  tier 0 (exact) first. The browser never re-applies the chips to what the server sent:
-  that second pass threw the loosened rows away again.
+  III/IV → senior. 6,587 stored rows repaired (`retag_jobs.py --rank-numerals`).
+* **The browser never re-filters or re-sorts what the server sent**; it only applies search
+  text and "Posted within", and keeps the server's order across pages.
 
 ### 8.2 Counting
 

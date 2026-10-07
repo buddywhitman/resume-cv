@@ -11,36 +11,6 @@ class Relax(unittest.TestCase):
                          ["office", "remote"])
         self.assertEqual(fr.normalize_work_modes(None), [])
 
-    def test_steps_loosen_cumulatively_and_never_mutate_input(self):
-        args = {"categories": ["data_ai/ai_ml/nlp"], "cities": ["bengaluru"], "role_types": ["internship"],
-                "work_modes": ["on_site"], "employment_kinds": ["full_time"], "user_prefs_str": "x"}
-        prefs = {"categories": [], "cities": ["bengaluru"], "modes": ["In office"]}
-        out = list(fr.steps(args, prefs))
-        labels = [o[0] for o in out]
-        self.assertEqual(labels[0], "role types (trainee, entry-level full time)")
-        self.assertEqual(labels[-1], "everything else (newest live roles)")
-        self.assertEqual(out[1][1]["categories"], ["data_ai/ai_ml"])
-        self.assertEqual(out[2][1]["categories"], ["data_ai"])
-        city_step = labels.index("city")
-        self.assertEqual(out[city_step][1]["cities"], [])
-        self.assertEqual(out[-1][2], {})  # nothing eligibility-related was saved here
-        self.assertEqual(args["cities"], ["bengaluru"])  # input untouched
-        self.assertEqual(prefs["cities"], ["bengaluru"])
-
-    def test_saved_categories_widen_when_no_explicit_chip(self):
-        out = list(fr.steps({}, {"categories": ["healthcare/physician/neuro"]}))
-        self.assertEqual(out[1][2]["categories"], ["healthcare/physician"])
-
-    def test_category_widens_to_related_fields_before_it_is_dropped(self):
-        labels_cats = [(l, a.get("categories")) for l, a, _p in
-                       fr.steps({"categories": ["data_ai/ai_ml/nlp"]}, {})]
-        labels = [l for l, _ in labels_cats]
-        related = dict(labels_cats)["related fields"]
-        self.assertEqual(related[0], "data_ai")
-        self.assertIn("engineering", related)
-        self.assertLess(labels.index("category (top level)"), labels.index("related fields"))
-        self.assertLess(labels.index("related fields"), labels.index("category"))
-
     def test_broad_role_types_add_trainee_and_entry_level_full_time(self):
         exact = dashboard.role_type_condition(["internship"])
         broad = dashboard.role_type_condition(["internship", "new_grad"], broad=True)
@@ -73,12 +43,6 @@ class GenerousChips(unittest.TestCase):
         self.assertIn("= ANY(%s)", sql)
         self.assertIn("part-time", params[0])
         self.assertEqual(dashboard.employment_condition([]), ("", []))
-
-    def test_company_chip_drops_only_the_opposite_kind(self):
-        self.assertEqual(dashboard.org_type_condition(["mnc"])[1], ["startup"])
-        self.assertEqual(dashboard.org_type_condition(["startup"])[1], ["mnc"])
-        self.assertEqual(dashboard.org_type_condition(["startup", "mnc"]), ("", []))
-        self.assertEqual(dashboard.org_type_condition([]), ("", []))
 
     def test_work_mode_is_remote_or_office(self):
         remote = dashboard.work_mode_condition(["Remote"])
@@ -129,8 +93,6 @@ class LevelsAndTerms(unittest.TestCase):
         self.assertIn("ENTRY_LEVEL_SQL", src)
         for bad in ("'mid'", "'senior'"):
             self.assertNotIn(bad, dashboard.ENTRY_LEVEL_SQL)
-        floor = list(fr.steps({}, {"stage": "in_college", "exp": [0, 3], "cities": ["pune"]}))[-1]
-        self.assertEqual(floor[2], {"stage": "in_college", "exp": [0, 3]})
 
     def test_grade_suffixes_set_the_level(self):
         import taxonomy
@@ -165,28 +127,145 @@ class FamiliesAndRanking(unittest.TestCase):
         self.assertEqual(taxonomy.category_affinity("data_ai/ai_ml/cv", picks), 0.7)
         self.assertEqual(taxonomy.category_affinity("data_ai/ai_ml/cv", ["data_ai/ai_ml"]), 1.0)
 
-    def test_exact_matches_rank_above_loosened_ones(self):
-        """build_feed_relaxed tags each row with the first step that admitted it."""
+    def test_only_work_authorisation_is_loosened_and_it_ranks_instead(self):
         calls = []
 
         def fake(cur, **kw):
             calls.append(kw)
             rows = dashboard.ScoredJobs()
-            n = 1 if len(calls) == 1 else 30
-            rows.extend({"id": i, "match": 50} for i in range(n))
+            rows.match_total = 3 if len(calls) == 1 else 500
             return rows
 
         real = dashboard.build_scored_jobs
         dashboard.build_scored_jobs = fake
         try:
-            out = dashboard.build_feed_relaxed(None, {"user_prefs_str": "{}", "categories": ["data_ai/ai_ml/nlp"]})
+            out = dashboard.build_feed_relaxed(None, {"user_prefs_str": "{}"})
         finally:
             dashboard.build_scored_jobs = real
-        self.assertEqual(len(out), 30)
-        self.assertEqual([j["tier"] for j in out if j["id"] == 0], [0])
-        self.assertTrue(all(j["tier"] >= 1 for j in out if j["id"] != 0))
-        # Every step is ranked against what was asked for, not the loosened filters.
-        self.assertTrue(all('"data_ai/ai_ml/nlp"' in c["score_prefs_str"] for c in calls))
+        self.assertEqual(out.match_total, 500)
+        self.assertTrue(calls[1].get("routes_as_rank"))
+        self.assertEqual(len(out.relaxed), 1)
+
+
+class FakeCursor:
+    """Records the SQL build_scored_jobs runs; returns an empty feed."""
+    def __init__(self):
+        self.sql = []
+
+    def execute(self, sql, params=None):
+        self.sql.append((sql, list(params or [])))
+        if params is not None:
+            self.assertable = sql
+        assert sql.count("%s") == len(params or []), (sql.count("%s"), len(params or []))
+
+    def fetchone(self):
+        return (0,)
+
+    def fetchall(self):
+        return []
+
+
+class RankNotFilter(unittest.TestCase):
+    """Preferences and chips order the feed; only stated requirements exclude."""
+
+    PREFS = {"stage": "professional", "exp": [0, 2], "education": "bachelors",
+             "categories": ["product/tpm"], "cities": ["bengaluru"],
+             "work_auth": {"in": ["citizen"]}}
+
+    def where(self, **kw):
+        cur = FakeCursor()
+        dashboard.build_scored_jobs(cur, "", "", __import__("json").dumps(self.PREFS), **kw)
+        count_sql = cur.sql[0][0]
+        return count_sql.split(" WHERE ", 1)[1], cur.sql[-1][0]
+
+    def test_chips_never_reach_the_where_clause(self):
+        plain, _ = self.where()
+        chips, select = self.where(categories=["finance/ib"], cities=["pune"], org_types=["mnc"],
+                                   work_modes=["remote"], employment_kinds=["part_time"],
+                                   location_scopes=["us"], exclude_unpaid=True)
+        self.assertEqual(plain, chips)
+        for word in ("category_path", "org_type", "pay_kind", "%pune%"):
+            self.assertNotIn(word, chips)
+        self.assertIn("AS rank", select)
+        self.assertIn("ORDER BY tier ASC, rank DESC", select)
+
+    def test_stated_requirements_still_exclude(self):
+        where, _ = self.where()
+        self.assertIn("education_req", where)         # stated degree above theirs
+        self.assertIn("yoe_min <= %s", where)          # stated years above theirs
+        self.assertIn("location_scope", where)         # work authorisation routes
+
+    def test_tpm_in_bengaluru_then_product_then_the_rest(self):
+        D = dashboard
+        sql, params = D.feed_rank_sql(self.PREFS, auth_scopes=["india"])
+        self.assertEqual(sql.count("%s"), len(params))
+        self.assertIn(["product/tpm"], params)
+        leaf = D.RANK_FIELD + D.RANK_FIELD_STEP["leaf"]
+        family = D.RANK_FIELD + D.RANK_FIELD_STEP["family"]
+        adjacent = D.RANK_FIELD + D.RANK_FIELD_STEP["adjacent"]
+        for pts in (leaf, family, adjacent, D.RANK_PLACE):
+            self.assertIn(f"THEN {pts}", sql)
+        # TPM in Bengaluru > PM in Bengaluru > a related field in Bengaluru > TPM elsewhere
+        # in India > anything else in Bengaluru.
+        home = D.RANK_FINE["home"]
+        order = [leaf + D.RANK_PLACE, family + D.RANK_PLACE, adjacent + D.RANK_PLACE,
+                 leaf + home, D.RANK_PLACE]
+        self.assertEqual(order, sorted(order, reverse=True))
+
+    def test_layers_outweigh_everything_below_them(self):
+        D = dashboard
+        below_field = D.RANK_LEVEL + 3 * D.RANK_CHIP + D.RANK_PLACE + sum(D.RANK_FINE.values())
+        self.assertGreater(D.RANK_FIELD, D.RANK_LEVEL)
+        self.assertGreater(D.RANK_PLACE, max(D.RANK_FIELD_STEP.values()))
+        self.assertGreater(D.RANK_TRACKED, D.RANK_FIELD + max(D.RANK_FIELD_STEP.values()) + below_field)
+
+    def test_lucky_is_the_same_feed_upside_down(self):
+        cur = FakeCursor()
+        dashboard.build_scored_jobs(cur, "", "", "{}", sort_by="lucky")
+        self.assertIn("ORDER BY tier ASC, rank ASC", cur.sql[-1][0])
+
+    def test_missing_fields_score_nothing_rather_than_being_removed(self):
+        sql, _ = dashboard.feed_rank_sql({"categories": ["product/tpm"]})
+        self.assertIn("ELSE 0 END", sql)
+
+    def test_paid_only_sinks_rather_than_hides(self):
+        sql, _ = dashboard.feed_rank_sql({}, exclude_unpaid=True)
+        self.assertIn(f"pay_kind IS NOT NULL THEN {dashboard.RANK_UNPAID}", sql)
+
+
+class FeedLayouts(unittest.TestCase):
+    """Infinite scroll (default) pages through the whole ranked set; Pages is a real pager."""
+
+    @classmethod
+    def setUpClass(cls):
+        import os
+        cls.tpl = open(os.path.join(os.path.dirname(dashboard.__file__), "dashboard_template.html"),
+                       encoding="utf-8").read()
+
+    def test_infinite_scroll_is_the_default_and_fetches_the_next_page(self):
+        self.assertIn('localStorage.getItem("guaq.feedLayout") === "pages" ? "pages" : "scroll"', self.tpl)
+        self.assertIn("fetchNextPage().then(", self.tpl)
+        self.assertIn('"&page=" + page', self.tpl)
+
+    def test_pager_has_first_last_five_either_side_and_page_sizes(self):
+        i = self.tpl.index("function pagerHTML(){")
+        body = self.tpl[i:self.tpl.index("function feedTotal(", i)]
+        self.assertIn("cur - 5", body)
+        self.assertIn("cur + 5", body)
+        self.assertIn("btn(0, \"1\"", body)
+        self.assertIn("btn(pages - 1, String(pages)", body)
+        self.assertIn("data-pgsize", body)
+        self.assertIn("var PAGE_SIZES = [25, 50, 100, 200];", self.tpl)
+
+    def test_layout_card_sits_last_in_the_profile_grid(self):
+        self.assertIn('el.className = "pf"; el.id = "pfLayout";', self.tpl)
+        self.assertIn("renderLayoutCard();", self.tpl)
+
+    def test_server_honours_page_and_page_size(self):
+        import inspect
+        src = inspect.getsource(dashboard)
+        self.assertIn('query.get("page_size", [FEED_PAGE])', src)
+        self.assertIn("LIMIT %s OFFSET %s", src)
 
 
 if __name__ == "__main__":
