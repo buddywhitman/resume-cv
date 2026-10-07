@@ -7154,6 +7154,14 @@ function startCheckout(tier, interval){
   }).then(function(d){
     if (!d) return;
     if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+    // Pro -> Ultimate changes the existing subscription. The prorated difference is paid
+    // at payment_link; without this the success response fell through to the error toast.
+    if (d.changed) {
+      if (d.payment_link) { window.location.href = d.payment_link; return; }
+      toast("Plan changed. It will update in a moment.");
+      setTimeout(function(){ window.location.href = "/?upgraded=1"; }, 1500);
+      return;
+    }
     // The server refuses a second subscription (409 already_subscribed). A Pro user
     // moving to Ultimate changes plan in the billing portal rather than paying twice.
     if (d.code === "already_subscribed") {

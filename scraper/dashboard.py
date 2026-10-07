@@ -455,6 +455,7 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
+                UPDATE users SET referral_code = 'ref_' || substr(md5(random()::text || id::text), 1, 8) WHERE referral_code IS NULL;
                 -- This person's OWN price band (dodo_payments.PRICE_BANDS key), captured
                 -- at onboarding completion — the one authenticated request nearly every
                 -- account makes early — so that if they later refer someone who pays, the
@@ -2440,6 +2441,9 @@ def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
            "for a combination of narrow preferences rather than one filter.")
 
 
+FEED_MIN_ROWS = 20
+
+
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
                       domain_filter: str = "all", role_type_filter: str = "all",
                       location_scope: str = "all", work_mode: str = "all",
@@ -4227,7 +4231,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              appeal_at) = u_row
                             user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
-                            user_info["referral_code"] = ref_code or f"ref_{clerk_id[:8]}"
+                            if not ref_code:
+                                # Most accounts are created at sign-in with no code. Showing a
+                                # made-up one meant every shared code matched nobody.
+                                ref_code = f"ref_{__import__('uuid').uuid4().hex[:8]}"
+                                cur.execute("UPDATE users SET referral_code = %s WHERE id = %s "
+                                            "AND referral_code IS NULL RETURNING referral_code;",
+                                            (ref_code, user_id))
+                                _r = cur.fetchone()
+                                if not _r:
+                                    cur.execute("SELECT referral_code FROM users WHERE id = %s;", (user_id,))
+                                    _r = cur.fetchone()
+                                ref_code = _r[0]
+                                conn.commit()
+                            user_info["referral_code"] = ref_code
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
 
@@ -4526,6 +4543,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 excluded_sources=sources_excluded,
                                 routes=sel_routes,
                             )
+                            # A niche profile (NLP internships in one city: 1 role; a leaf
+                            # mechanical category: 24) used to get a near-empty feed, because
+                            # saved categories and cities are hard ANDs. When the saved prefs
+                            # alone leave fewer than FEED_MIN_ROWS, widen them step by step
+                            # (leaf -> parent category, then drop saved cities) instead of
+                            # showing nothing. Never touches explicit chip filters, and
+                            # eligibility (work auth, seniority, education) is never relaxed.
+                            if (len(scored_jobs) < FEED_MIN_ROWS and not search_query
+                                    and not (sel_categories or sel_cities)):
+                                _pp = _safe_prefs(user_prefs_str)
+                                for _step in (1, 2, 3):
+                                    _cats = _pp.get("categories") or []
+                                    if _step < 3:
+                                        _pp["categories"] = sorted({c.rsplit("/", 1)[0] if "/" in c else c
+                                                                    for c in _cats})
+                                        if _pp["categories"] == sorted(set(_cats)):
+                                            continue
+                                    else:
+                                        _pp["cities"] = []
+                                    _wide = build_scored_jobs(
+                                        cur, search_query, resume_text, json.dumps(_pp),
+                                        domain_filter, role_type_filter, location_scope,
+                                        work_mode, visa_required,
+                                        domains=sel_domains, role_types=sel_role_types,
+                                        location_scopes=sel_scopes, cities=sel_cities,
+                                        categories=sel_categories, org_types=sel_org_types,
+                                        work_modes=sel_work_modes,
+                                        employment_kinds=sel_employment, auth_mode=auth_mode,
+                                        exclude_aggregators=exclude_aggregators,
+                                        exclude_unpaid=exclude_unpaid,
+                                        excluded_sources=sources_excluded, routes=sel_routes)
+                                    if len(_wide) > len(scored_jobs):
+                                        scored_jobs = _wide
+                                    if len(scored_jobs) >= FEED_MIN_ROWS:
+                                        break
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
@@ -6298,7 +6350,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # the referral is attached whenever this account has no referrer yet, not
                         # only on first insert. The old `not existing` test dropped every referral
                         # from a real signup, which is why referrers never saw their friends.
-                        referred_by = body.get("referred_by_code", "").strip()
+                        referred_by = (body.get("referred_by_code") or "").strip()
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
                         # Attribution is for the signup that just happened, not for an old or paid account:
@@ -6334,6 +6386,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 email = COALESCE(EXCLUDED.email, users.email),
                                 name = COALESCE(EXCLUDED.name, users.name),
                                 referred_by_code = COALESCE(users.referred_by_code, EXCLUDED.referred_by_code),
+                                referral_code = COALESCE(users.referral_code, EXCLUDED.referral_code),
                                 price_band = COALESCE(users.price_band, EXCLUDED.price_band)
                             RETURNING id, is_pro, referral_code;
                             """,

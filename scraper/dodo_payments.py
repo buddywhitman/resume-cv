@@ -527,8 +527,11 @@ def change_plan(subscription_id: str, tier: str, interval: str = "monthly") -> d
                      "on_payment_failure": "prevent_change",
                      "metadata": {"tier": tier, "interval": interval}})
     except urllib.error.HTTPError as e:
-        log.warning("Dodo change-plan failed (%s): %s", e.code,
-                    e.read().decode("utf-8", "replace")[:300])
+        detail = e.read().decode("utf-8", "replace")[:300]
+        log.warning("Dodo change-plan failed (%s): %s", e.code, detail)
+        if "PENDING_PLAN_CHANGE_EXISTS" in detail:
+            return {"error": "An upgrade is already awaiting payment. Finish that payment "
+                             "or wait a few minutes, then try again."}
         return {"error": "Could not change your plan. Please try again."}
     except Exception as e:
         log.warning("Dodo change-plan failed: %s", e)
