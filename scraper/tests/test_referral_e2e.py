@@ -340,24 +340,22 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertIsNotNone(g["paid_at"])
         self.assertEqual(g["referrer_signups"], 1)
 
-    # -- Scenario: deletion routes need DELETE, delete-data keeps the account, delete-account tombstones --
-    def test_deletion_routes_require_the_confirmation_word(self):
+    # -- Scenario: delete-account needs DELETE and tombstones; export-data does not delete --
+    def test_delete_account_requires_the_confirmation_word(self):
         clerk = f"t_e2e_del_{RUN}"
         self.signup(clerk, f"del_{RUN}@x.test")
-        s, d = call(self.base + "/api/user/delete-data", {"clerk_id": clerk, "confirm": "delete"})
-        self.assertEqual(s, 400, d)
         s, d = call(self.base + "/api/user/delete-account", {"clerk_id": clerk})
         self.assertEqual(s, 400, d)
 
-    def test_delete_data_clears_the_payout_and_keeps_the_account(self):
+    def test_export_data_does_not_delete_or_need_confirmation(self):
         clerk = f"t_e2e_deld_{RUN}"
         self.signup(clerk, f"deld_{RUN}@x.test")
         call(self.base + "/api/user/payout", {"clerk_id": clerk, "country": "IN",
-                                             "upi_id": "keep.me@okaxis", "account_holder": "Del Data"})
-        s, d = call(self.base + "/api/user/delete-data", {"clerk_id": clerk, "confirm": "DELETE"})
+                                             "upi_id": "keep.me@okaxis", "account_holder": "Export Data"})
+        s, d = call(self.base + "/api/user/export-data", {"clerk_id": clerk})
         self.assertEqual(s, 200, d)
         s, d = call(self.base + f"/api/user/payout?clerk_id={clerk}")
-        self.assertIsNone(d["payout"])
+        self.assertIsNotNone(d["payout"])
         s, prof = call(self.base + f"/api/user/profile?clerk_id={clerk}")
         self.assertEqual(s, 200, prof)
 

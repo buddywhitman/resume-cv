@@ -7,6 +7,7 @@ import os
 
 import email_unsubscribe
 import notification_prefs
+from digest import header_html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPAIGN_DIR = os.path.join(HERE, "email_campaigns")
@@ -45,11 +46,7 @@ def render(c: dict, to_email: str = "") -> tuple[str, str, str]:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
-  <tr><td style="background:{st["violet"]};padding:22px 28px;border-bottom:{st["border"]}">
-    <span style="font-family:{st["font_display"]};font-size:26px;font-weight:800;color:{st["cream"]};letter-spacing:-0.5px">
-      <span style="background:{st["lime"]};color:{st["ink"]};padding:0 6px;border:2px solid {st["ink"]}">E</span>mployed</span>
-    <span style="font-family:{st["font_body"]};font-size:12px;color:{st["cream"]};margin-left:8px">by Guaq AI</span>
-  </td></tr>
+  {header_html(st)}
   <tr><td style="padding:30px 28px 8px">
     <div style="display:inline-block;font-family:{st["font_body"]};font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:{st["turq"]};color:{st["ink"]};padding:5px 10px;border:2px solid {st["ink"]}">{_e(c["eyebrow"])}</div>
     <h1 style="margin:16px 0 12px;font-family:{st["font_display"]};font-size:34px;line-height:1.1;color:{st["ink"]};font-weight:800">{_e(c["headline"])}</h1>
