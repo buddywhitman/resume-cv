@@ -51,12 +51,24 @@ class Render(unittest.TestCase):
         for p in self.c["points"]:
             self.assertIn(p, self.text)
 
-    def test_send_hands_the_campaign_sender_and_reply_to_to_the_mailer(self):
+    def test_send_hands_the_campaign_sender_reply_to_and_unsubscribe_header_to_the_mailer(self):
         seen = []
         campaign_email.send(self.c, "x@y.co", sender=lambda *a: seen.append(a) or "id1")
-        to, subject, text, body, frm, reply = seen[0]
+        to, subject, text, body, frm, reply, headers = seen[0]
         self.assertEqual((to, frm, reply), ("x@y.co", self.c["from"], self.c["reply_to"]))
         self.assertEqual(subject, self.c["subject"])
+        self.assertIn("List-Unsubscribe", headers)
+        self.assertEqual(headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
+
+    def test_rendered_email_has_a_visible_unsubscribe_link_for_this_recipient(self):
+        import email_unsubscribe
+        _, text, body = campaign_email.render(self.c, to_email="x@y.co")
+        self.assertIn("Unsubscribe", body)
+        self.assertIn("x%40y.co", body)  # the recipient's own email is in the link, url-encoded
+        self.assertIn("Unsubscribe:", text)
+
+    def test_cta_buttons_stack_as_blocks_not_inline(self):
+        self.assertIn('display:block', self.html)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,11 @@ import html
 import json
 import os
 
+import email_unsubscribe
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPAIGN_DIR = os.path.join(HERE, "email_campaigns")
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
 
 
 def load(campaign_id: str) -> dict:
@@ -20,9 +23,12 @@ def _e(v) -> str:
     return html.escape(str(v or ""), quote=True)
 
 
-def render(c: dict) -> tuple[str, str, str]:
-    """(subject, plain text, html) for one campaign config."""
+def render(c: dict, to_email: str = "") -> tuple[str, str, str]:
+    """(subject, plain text, html) for one campaign config. `to_email` is embedded in the
+    unsubscribe link below, since that link must prove it came from this recipient's own
+    message, not another one's."""
     st = c["style"]
+    unsub_url = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "campaign") if to_email else "#"
     points_html = "".join(
         f'<tr><td style="padding:10px 0;border-bottom:1px dashed {st["ink"]}33;font-family:{st["font_body"]};'
         f'font-size:15px;line-height:1.5;color:{st["ink"]}">'
@@ -48,12 +54,14 @@ def render(c: dict) -> tuple[str, str, str]:
   </td></tr>
   <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{points_html}</table></td></tr>
   <tr><td style="padding:26px 28px 8px" align="left">
-    <a href="{_e(c["cta_url"])}" style="display:inline-block;font-family:{st["font_body"]};font-size:16px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:13px 22px;border:{st["border"]};box-shadow:{st["shadow"]}">{_e(c["cta_label"])}</a>
-    <a href="{_e(c["secondary_url"])}" style="display:inline-block;margin-left:10px;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};text-decoration:underline">{_e(c["secondary_label"])}</a>
+    <!-- Each button is a block so a narrow viewport stacks them instead of crowding one under the other. -->
+    <a href="{_e(c["cta_url"])}" style="display:block;max-width:260px;box-sizing:border-box;margin:0 0 14px;font-family:{st["font_body"]};font-size:16px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:13px 22px;border:{st["border"]};box-shadow:{st["shadow"]}">{_e(c["cta_label"])}</a>
+    <a href="{_e(c["secondary_url"])}" style="display:block;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};text-decoration:underline">{_e(c["secondary_label"])}</a>
   </td></tr>
   <tr><td style="padding:22px 28px 30px;font-family:{st["font_body"]};font-size:15px;line-height:1.6;color:{st["ink"]}">{_e(c["signoff"])}</td></tr>
   <tr><td style="padding:16px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
-    {_e(c["footer"])}<br>{_e(c["address"])}
+    {_e(c["footer"])}<br>{_e(c["address"])}<br>
+    <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Unsubscribe from emails like this</a>
   </td></tr>
 </table>
 </td></tr></table></body></html>"""
@@ -63,6 +71,7 @@ def render(c: dict) -> tuple[str, str, str]:
         f'{c["cta_label"]}: {c["cta_url"]}',
         f'{c["secondary_label"]}: {c["secondary_url"]}', "",
         c["signoff"], "", c["footer"], c["address"],
+        f"Unsubscribe: {unsub_url}",
     ])
     return c["subject"], text, html_body
 
@@ -87,7 +96,7 @@ def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None) ->
         for r in recipients:
             cur.execute("SELECT 1 FROM campaign_sends WHERE campaign_id = %s AND clerk_id = %s;",
                         (campaign_id, r["clerk_id"]))
-            if cur.fetchone():
+            if cur.fetchone() or email_unsubscribe.is_unsubscribed(cur, r["email"], "campaign"):
                 report["skipped"] += 1
                 continue
             try:
@@ -107,5 +116,6 @@ def send(c: dict, to: str, sender=None) -> str:
     if sender is None:
         import email_alerts
         sender = email_alerts.send_campaign
-    subject, text, body = render(c)
-    return sender(to, subject, text, body, c.get("from"), c.get("reply_to"))
+    subject, text, body = render(c, to_email=to)
+    headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, to, "campaign")
+    return sender(to, subject, text, body, c.get("from"), c.get("reply_to"), headers)

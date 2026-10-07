@@ -47,6 +47,7 @@ import referral_payouts
 import lucky
 import user_notify
 import account_deletion
+import email_unsubscribe
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -3438,6 +3439,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.path.split("?")[0], self.get_client_ip())
         return "dev_admin"
 
+    def _handle_unsubscribe(self, email: str, scope: str, token: str) -> None:
+        """Public: anyone with the signed link (GET) or a mail client's one-click POST can use
+        this, and that is the point — it proves itself from the token, not from a session."""
+        ok = scope in ("campaign", "digest") and email and email_unsubscribe.verify(email, scope, token)
+        if ok and db_pool:
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    email_unsubscribe.unsubscribe(cur, email, scope)
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+        what = {"campaign": "announcements like this one", "digest": "the job digest email"}.get(scope, "this")
+        msg = (f"You will not get {what} again." if ok
+               else "That unsubscribe link is not valid. Write to privacy@guaqai.me and we will take care of it.")
+        body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+               f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribed</title></head>'
+               f'<body style="font-family:sans-serif;background:#FFF9EC;color:#14110F;padding:40px 20px;text-align:center">'
+               f'<h1 style="font-size:22px">{"Unsubscribed" if ok else "Link not valid"}</h1>'
+               f'<p>{_esc(msg)}</p></body></html>')
+        self.send_response(200 if ok else 400)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        encoded = body.encode("utf-8")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.end_headers()
+        self.wfile.write(encoded)
+
     def refuse_anonymous_write(self, clerk_id: str) -> bool:
         """True (and a 401 already sent) when this write has no verified owner.
 
@@ -4028,6 +4056,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                            200 if ok else 503)
             return
 
+        elif path == "/unsubscribe":
+            # Public, no sign-in: the token in the link is what proves the click is genuine (see
+            # email_unsubscribe.py). GET is a normal click; a mail client's one-click button also
+            # lands here with the same query string, so one handler covers both reads.
+            self._handle_unsubscribe(query.get("email", [""])[0], query.get("scope", [""])[0],
+                                     query.get("token", [""])[0])
+            return
         elif path == "/robots.txt":
             self.send_text(ROBOTS_TXT, "text/plain; charset=utf-8", max_age=86400)
             return
@@ -5853,6 +5888,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         client_ip = self.get_client_ip()
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
+
+        if path == "/unsubscribe":
+            # RFC 8058 one-click: the mail client POSTs here with the same query string the link
+            # carries, body "List-Unsubscribe=One-Click", and expects no further confirmation.
+            query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
+            self._handle_unsubscribe(query.get("email", [""])[0], query.get("scope", [""])[0],
+                                     query.get("token", [""])[0])
+            return
 
         # Every webhook we receive is signed, arrives from the vendor's own
         # infrastructure rather than from a user, and is retried on any non-2xx. None of

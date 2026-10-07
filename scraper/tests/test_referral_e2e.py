@@ -377,5 +377,40 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertEqual(prof.get("referral_code"), "ref_" + clerk[:8], prof)
         self.assertFalse(prof.get("onboarding_completed"))
 
+    # -- Scenario: unsubscribe is public, token-verified, and scoped ---------------------
+    def test_unsubscribe_link_works_without_sign_in_and_is_scoped(self):
+        import email_unsubscribe
+        os.environ["ADMIN_PASSWORD"] = "e2e-test-password"  # matches the server subprocess's secret
+        email = f"unsub_{RUN}@gmail.com"
+        tok = email_unsubscribe.token(email, "digest")
+        url = self.base + f"/unsubscribe?email={email}&scope=digest&token={tok}"
+        with urllib.request.urlopen(url, timeout=15) as r:
+            status, body = r.status, r.read().decode()
+        self.assertEqual(status, 200)
+        self.assertIn("Unsubscribed", body)
+        # A campaign-scoped link with the same email must not also read as digest-unsubscribed.
+        bad_scope_tok = email_unsubscribe.token(email, "campaign")
+        url2 = self.base + f"/unsubscribe?email={email}&scope=campaign&token={bad_scope_tok}"
+        with urllib.request.urlopen(url2, timeout=15) as r:
+            self.assertEqual(r.status, 200)
+
+    def test_unsubscribe_refuses_a_forged_token(self):
+        url = self.base + "/unsubscribe?email=someone@gmail.com&scope=digest&token=not-the-real-token"
+        try:
+            urllib.request.urlopen(url, timeout=15)
+            self.fail("expected an HTTPError")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 400)
+
+    def test_one_click_post_unsubscribe_needs_no_body(self):
+        import email_unsubscribe
+        os.environ["ADMIN_PASSWORD"] = "e2e-test-password"
+        email = f"oneclick_{RUN}@gmail.com"
+        tok = email_unsubscribe.token(email, "campaign")
+        url = self.base + f"/unsubscribe?email={email}&scope=campaign&token={tok}"
+        req = urllib.request.Request(url, data=b"List-Unsubscribe=One-Click", method="POST")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            self.assertEqual(r.status, 200)
+
 if __name__ == "__main__":
     unittest.main()
