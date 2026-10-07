@@ -456,6 +456,10 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
                 UPDATE users SET referral_code = 'ref_' || substr(md5(random()::text || id::text), 1, 8) WHERE referral_code IS NULL;
+                -- Rows are created from several places (Clerk webhook, sign-in, onboarding,
+                -- checkout). A column default means none of them can ever create a code-less user.
+                ALTER TABLE users ALTER COLUMN referral_code SET DEFAULT
+                    ('ref_' || substr(md5(random()::text || clock_timestamp()::text), 1, 8));
                 -- This person's OWN price band (dodo_payments.PRICE_BANDS key), captured
                 -- at onboarding completion — the one authenticated request nearly every
                 -- account makes early — so that if they later refer someone who pays, the
@@ -1613,15 +1617,15 @@ def apply_dodo_event(ident: dict):
                         (tier, tier in ("pro", "ultimate"), customer_id, primary, user_id))
             if cur.rowcount != 1:
                 raise RuntimeError(f"plan write matched {cur.rowcount} rows for {clerk_id}")
-            # Referral coins trigger HERE: a genuine free/no-plan -> paid transition, not
-            # a renewal or a later plan change (Pro -> Ultimate) on someone already
-            # paying. grant_referral_reward's own UNIQUE constraint is the real
-            # once-only guard; this tier check is just a cheap skip before touching the
-            # DB again, and it must run in THIS transaction so a rollback above (the
-            # `raise` two lines up) can't leave a reward granted for a plan write that
-            # never happened.
+            # The referral counts HERE, after the plan write succeeded: any upgrade into a
+            # paid tier (free -> Pro, free -> Ultimate, Pro -> Ultimate). Renewals and
+            # downgrades never reach it. grant_referral_reward's UNIQUE(referred_user_id)
+            # is the real once-only guard, so a Pro -> Ultimate after a Pro grant is a
+            # no-op. It runs in THIS transaction so a rollback above can't leave a reward
+            # granted for a plan write that never happened.
             reward = None
-            if old_tier not in ("pro", "ultimate") and tier in ("pro", "ultimate"):
+            if (tier in ("pro", "ultimate")
+                    and _TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)):
                 reward = grant_referral_reward(cur, user_id)
         conn.commit()
         if reward:
@@ -4219,7 +4223,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         user_info["platform_role"] = _role
                         cur.execute(
                             "SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, "
-                            "COALESCE(coins, 0), COALESCE(friends_joined, 0), "
+                            "COALESCE(coins, 0), (SELECT COUNT(*) FROM referral_rewards rr WHERE rr.referrer_user_id = users.id AND rr.reversed_at IS NULL), "
                             "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "
                             "appeal_text, appeal_submitted_at FROM users WHERE "
                             + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
@@ -5535,7 +5539,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                rr.reward_currency, rr.reward_amount_minor,
                                rr.price_band, rr.status, rr.created_at,
                                rr.paid_at, rr.paid_by,
-                               (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id),
+                               (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id AND x.reversed_at IS NULL),
                                (SELECT COUNT(*) FROM users f WHERE f.referred_by_code = ru.referral_code),
                                (SELECT row_to_json(pd) FROM referral_payout_details pd WHERE pd.user_id = ru.id)
                         FROM referral_rewards rr
@@ -6350,7 +6354,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # the referral is attached whenever this account has no referrer yet, not
                         # only on first insert. The old `not existing` test dropped every referral
                         # from a real signup, which is why referrers never saw their friends.
-                        referred_by = (body.get("referred_by_code") or "").strip()
+                        referred_by = (body.get("referred_by_code") or "").strip().lower()
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
                         # Attribution is for the signup that just happened, not for an old or paid account:
@@ -6366,9 +6370,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # it up under referred_by would just fail to match.
                             cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
                             referrer = cur.fetchone()
-                            if referrer and referrer[0] != own_id:
-                                cur.execute("UPDATE users SET friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
-                            else:
+                            # Signup only tags the relationship. The referrer's count and coins move
+                            # when this person actually pays (grant_referral_reward, from the webhook).
+                            if not referrer or referrer[0] == own_id:
                                 referred_by = None
                         else:
                             referred_by = None

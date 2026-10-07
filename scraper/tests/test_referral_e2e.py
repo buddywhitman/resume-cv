@@ -271,7 +271,8 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.signup(friend_clerk, friend_email, referred_by_code=r_code)
         s1, after = call(self.base + f"/api/user/profile?clerk_id=t_e2e_ref7_{RUN}")
         self.assertEqual(s1, 200, after)
-        self.assertEqual(after.get("friends_joined", 0), before.get("friends_joined", 0) + 1)
+        # A signup is pending; only a paid upgrade moves the count.
+        self.assertEqual(after.get("friends_joined", 0), before.get("friends_joined", 0))
         _, d = self.admin_call("/api/admin/referrals")
         self.assertTrue(any(p["referred_email"] == friend_email for p in d["pending"]))
 

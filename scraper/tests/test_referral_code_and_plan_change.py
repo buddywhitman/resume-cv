@@ -44,6 +44,24 @@ class ReferralAndPlanChange(unittest.TestCase):
         self.assertIn("String(c).toUpperCase()", TPL)
         self.assertNotIn('class="field"', TPL[TPL.index("function renderPayoutCard"):TPL.index("function savePayout")])
 
+    def test_every_new_user_gets_a_code_by_column_default(self):
+        self.assertIn("ALTER COLUMN referral_code SET DEFAULT", DASH)
+
+    def test_count_is_paid_referrals_not_signups(self):
+        self.assertNotIn("friends_joined = friends_joined + 1", DASH)
+        self.assertIn("FROM referral_rewards rr WHERE rr.referrer_user_id = users.id AND rr.reversed_at IS NULL", DASH)
+        # free->pro, free->ultimate and pro->ultimate all reach the (once-only) grant
+        self.assertIn('_TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)', DASH)
+
+    def test_link_code_survives_the_signup_round_trip(self):
+        self.assertIn('localStorage.setItem("guaq.ref", code)', TPL)
+        self.assertNotIn('"ref_" + state.user.id.slice(0, 8)', TPL)
+
+    def test_landing_header_has_theme_toggle_left_of_language(self):
+        nav = TPL[TPL.index('<div class="nav-actions">'):]
+        self.assertLess(nav.index('id="landingThemeBtn"'), nav.index('id="langPick"'))
+        self.assertIn('case "landingThemeBtn":', TPL)
+
 
 if __name__ == "__main__":
     unittest.main()

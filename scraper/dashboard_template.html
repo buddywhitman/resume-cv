@@ -1517,6 +1517,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
              request — not wedged between the two buttons, which is where an earlier
              draft of this put it and made both buttons read as a pair with a
              control interrupting them. -->
+        <button class="icon-btn" id="landingThemeBtn" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        </button>
         <label class="sr-only" for="langPick">Language</label>
         <span class="lang-pick-wrap">
           <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
@@ -3113,18 +3116,23 @@ function savePayout(){
 (function(){
   var params = new URLSearchParams(location.search);
   var code = params.get("r");
+  try {
+    if (code) localStorage.setItem("guaq.ref", code);
+    else code = localStorage.getItem("guaq.ref") || "";
+  } catch (e) {}
   if (code) {
     state.profile.referred_by_code = code;
     // Say so on the page. Until this existed the link's only visible effect was that the
     // code vanished from the address bar — nothing told the friend they had been invited,
     // and nothing offered them the signup the invite exists to produce.
     var bar = document.getElementById("inviteBar");
-    if (bar) bar.hidden = false;
+    if (bar && params.get("r")) bar.hidden = false;
     // Only "r" is consumed here — e2e_bypass/signed_out/view are read later by the
     // `load` handler and must still see them in location.search at that point.
+    var hadParam = params.has("r");
     params.delete("r");
     var rest = params.toString();
-    history.replaceState({}, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    if (hadParam) history.replaceState({}, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
   }
 })();
 
@@ -6040,7 +6048,8 @@ function positionLandingLang(collapsed){
     if (wrap.parentElement !== menu) menu.appendChild(wrap);
   } else if (wrap.parentElement !== actions) {
     // Back before the sign-in button, where it was.
-    actions.insertBefore(wrap, actions.firstElementChild);
+    var themeBtn = $("landingThemeBtn");
+    actions.insertBefore(wrap, themeBtn ? themeBtn.nextSibling : actions.firstElementChild);
   }
 }
 window.addEventListener("resize", fitLandingNav);
@@ -11498,6 +11507,7 @@ document.addEventListener("click", function(e){
       toast("Refreshed live from all ATS sources.");
       break;
     case "themeBtn":
+    case "landingThemeBtn":
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
@@ -11545,9 +11555,14 @@ document.addEventListener("click", function(e){
       // a random "REF…" code when nobody was signed in — a link that looked real and
       // paid no one.
       if (!state.user) { toast("Sign in to get your referral link."); window.openClerkAuth("sign-in"); break; }
-      state.refLink = window.location.origin + "/?r=" + ("ref_" + state.user.id.slice(0, 8));
-      renderRefer();
-      toast("Your referral link is ready.");
+      authFetch("/api/user/profile?clerk_id=" + encodeURIComponent(state.user.id))
+        .then(function(r){ return r.json(); })
+        .then(function(p){
+          if (!p.referral_code) { toast("Your code is not ready yet. Try again in a moment."); return; }
+          state.refLink = window.location.origin + "/?r=" + p.referral_code;
+          renderRefer();
+          toast("Your referral link is ready.");
+        }).catch(function(){ toast("Could not load your referral link."); });
       break;
     case "copyLink":
       if (navigator.clipboard) navigator.clipboard.writeText(state.refLink);
@@ -12045,6 +12060,8 @@ async function bootApp(){
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
             state.onboarded = !!prof.onboarding_completed;
+            // The captured referral link has done its job once onboarding is complete.
+            if (state.onboarded) { try { localStorage.removeItem("guaq.ref"); } catch (e) {} }
             // Server-resolved, never asserted by the browser: the role is only a routing
             // hint here, and every endpoint that depends on it re-checks it.
             state.role = prof.platform_role || "member";
@@ -12054,7 +12071,7 @@ async function bootApp(){
             loadPayout();
             loadNotificationPrefs();
             state.joined = prof.friends_joined || 0;
-            state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));
+            state.refLink = prof.referral_code ? window.location.origin + "/?r=" + prof.referral_code : "";
 
             if (prof.preferences) {
               state.profile = Object.assign({}, state.profile, prof.preferences);
