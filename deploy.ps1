@@ -75,6 +75,7 @@ $Files = @(
     "lucky.py",
     "digest_runner.py",
     "campaign_email.py",
+    "send_campaign.py",
     "email_campaigns/v1-0-release.json",
     "public_api.py",
     "guaq_client.py",

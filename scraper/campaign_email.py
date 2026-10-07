@@ -67,6 +67,41 @@ def render(c: dict) -> tuple[str, str, str]:
     return c["subject"], text, html_body
 
 
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS campaign_sends (
+    campaign_id TEXT NOT NULL,
+    clerk_id    TEXT NOT NULL,
+    sent_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (campaign_id, clerk_id)
+);
+"""
+
+
+def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None) -> dict:
+    """Send one campaign to a list of {clerk_id, email}. Each (campaign, clerk_id) pair sends at
+    most once, ever, so rerunning this after a crash never repeats a send."""
+    c = load(campaign_id)
+    report = {"total": len(recipients), "sent": 0, "skipped": 0, "failed": 0}
+    with conn.cursor() as cur:
+        cur.execute(SCHEMA_SQL)
+        for r in recipients:
+            cur.execute("SELECT 1 FROM campaign_sends WHERE campaign_id = %s AND clerk_id = %s;",
+                        (campaign_id, r["clerk_id"]))
+            if cur.fetchone():
+                report["skipped"] += 1
+                continue
+            try:
+                send(c, r["email"], sender=sender)
+            except Exception:
+                report["failed"] += 1
+                continue
+            cur.execute("INSERT INTO campaign_sends (campaign_id, clerk_id) VALUES (%s, %s);",
+                        (campaign_id, r["clerk_id"]))
+            conn.commit()
+            report["sent"] += 1
+    return report
+
+
 def send(c: dict, to: str, sender=None) -> str:
     """Send one rendered campaign to one address through Resend. Returns the Resend id."""
     if sender is None:
