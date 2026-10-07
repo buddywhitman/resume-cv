@@ -36,7 +36,9 @@ def render(c: dict, to_email: str = "") -> tuple[str, str, str]:
         f'border:2px solid {st["ink"]};margin-right:10px"></span>{_e(p)}</td></tr>'
         for p in c["points"])
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(c["subject"])}</title></head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light"><title>{_e(c["subject"])}</title></head>
 <body style="margin:0;padding:0;background:{st["cream"]}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{_e(c["preheader"])}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
