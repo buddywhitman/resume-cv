@@ -7205,10 +7205,10 @@ function feedTotal(list){ return state.hasMore ? Math.max(state.totalCount || 0,
 function extendFeed(all){
   var list = visible();
   var from = state.shown;
-  // Near the end of what is loaded, and the server has more: fetch the next page, then
-  // continue. Every eligible role is reachable by scrolling.
-  if (state.hasMore && from + FEED_PAGE >= list.length) {
-    fetchNextPage().then(function(added){ if (added) extendFeed(all); });
+  // Within 100 rows of the end of what is loaded, fetch the next page in the background, so
+  // it is there before the reader is. Every eligible role is reachable by scrolling.
+  if (state.hasMore && from + FEED_PAGE * 4 >= list.length) {
+    fetchNextPage().then(function(added){ if (added && from >= list.length) extendFeed(all); });
     if (from >= list.length) return;
   }
   state.shown = all ? list.length : Math.min(list.length, from + FEED_PAGE);

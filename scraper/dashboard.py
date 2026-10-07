@@ -2783,7 +2783,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None, page: int = 0, page_size: int = FEED_PAGE,
                       sort_by: str = "match", tracked: list = None,
-                      routes_as_rank: bool = False) -> list[dict]:
+                      routes_as_rank: bool = False, match_total: int = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2917,8 +2917,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
-    cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
-    match_total = cur.fetchone()[0]
+    # The count is a full pass over the eligible set (~0.85s on prod); page 2 onwards reuses
+    # page 1's (the caller caches it), so scrolling costs only the ranked page itself.
+    if match_total is None or diag_stages is not None:
+        cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
+        match_total = cur.fetchone()[0]
 
     # The funnel, from the exact conditions this call built.
     if diag_stages is not None:
@@ -4725,9 +4728,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         cache_key = None
                         if not search_query:
                             # Everything that changes the SQL or the order is part of the key.
+                            # The feed's identity (everything that changes which rows and in what
+                            # rank) and, for the cached page, its sort and page on top.
+                            _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}"
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{sort_by}:{page_no}:{page_size}:{tracked}:{query.get('exact')}".encode("utf-8")
-                            ).hexdigest()
+                                f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
@@ -4745,11 +4750,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 exclude_unpaid=exclude_unpaid,
                                 excluded_sources=sources_excluded, routes=sel_routes,
                                 page=page_no, page_size=page_size, sort_by=sort_by, tracked=tracked)
-                            scored_jobs = build_feed_relaxed(
-                                cur, _args, exact=query.get("exact", ["0"])[0] == "1",
-                                searching=bool(search_query))
+                            # Same feed, any page: the count (and whether work authorisation had
+                            # to be loosened) is shared, so only page 0 pays for the COUNT.
+                            count_key = ("jobs_count:" + hashlib.sha1(_feed_id.encode("utf-8")).hexdigest()
+                                         if cache_key else None)
+                            known = get_cached_response(count_key, ttl_seconds=300) if (count_key and page_no) else None
+                            if known:
+                                scored_jobs = build_scored_jobs(cur, **_args, match_total=known[0],
+                                                                routes_as_rank=bool(known[1]))
+                                scored_jobs.relaxed = list(known[1])
+                            else:
+                                scored_jobs = build_feed_relaxed(
+                                    cur, _args, exact=query.get("exact", ["0"])[0] == "1",
+                                    searching=bool(search_query))
+                                if count_key:
+                                    set_cached_response(count_key, (scored_jobs.match_total,
+                                                                    list(scored_jobs.relaxed)), ttl_seconds=300)
                             if cache_key:
-                                set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
+                                set_cached_response(cache_key, scored_jobs, ttl_seconds=60)
 
                         jobs = []
                         for j in scored_jobs:
