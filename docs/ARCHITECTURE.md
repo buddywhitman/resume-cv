@@ -440,9 +440,21 @@ flowchart TD
   stated-remote roles, "Full time" hides part-time / volunteer / freelance and the
   internship rung. They are not no-ops, because the scorer reads the chips
   (`scoring_prefs`) and ranks the stated matches first. Remote and Part time stay exact.
-* **Chips in one group are OR-ed.** Internship (role_type) and Full time
-  (employment_type) were two ANDed conditions: ticking both returned 12 of 456,602 rows.
-  `kind_condition` makes them one OR.
+* **Type of role is two groups, shown apart.** *Level* (Internship, New grad, Experienced:
+  `role_type`) picks stages; *Hours & contract* (Full time, Part time, Permanent,
+  Contract, Freelance: `employment_type`) narrows the jobs. `kind_condition` reads
+  `internships (if ticked) OR (job levels AND hours/contract)`. Internship and Full time
+  were two ANDed conditions before: ticking both returned 12 of 456,602 rows. Full time is
+  hours, Permanent is duration; a full-time contract is both.
+* **Still studying = entry level only** (`still_studying`, `ENTRY_LEVEL_SQL`): internship,
+  new grad, junior asking ≤1 year, plus freelance/volunteer if asked for. No chip and no
+  loosening step lifts it; the floor keeps it. Students mostly keep the default 0–3 years
+  slider, so the years filter alone let every "Engineer III" asking two years through.
+  The last loosening step may add rows whose level nothing stated (`UNSTATED_LEVEL_SQL`),
+  never a stated mid/senior/graded one.
+* **Grade suffixes set the level** (`taxonomy.title_rank_numeral`): Engineer II → mid,
+  III/IV → senior, with a matching experience floor. 6,566 stored rows were repaired with
+  `retag_jobs.py --rank-numerals --apply` (undo file written).
 * **A clicked chip must never be *undermined* by a saved preference.** "Abroad · sponsors a
   visa" returned **0 jobs** because the account's onboarding cities (Bangalore, Hyderabad)
   were ANDed on top of "not in India, and sponsors". A role in Zurich is not in Bangalore;

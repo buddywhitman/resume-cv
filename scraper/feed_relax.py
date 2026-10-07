@@ -11,11 +11,13 @@ leave too little, loosen them in this order, cheapest loss of precision first:
   3. cities       dropped (remote roles were never excluded by them)
   4. soft chips   work mode, company type, employment type, paid-only, direct-only, hidden sources
   5. category     dropped, along with the saved field / kind / employment-type answers
-  6. role types   dropped
-  7. floor        every preference dropped: the newest live roles
+  6. role types   dropped; a student may also see roles whose level nothing stated
+  7. floor        location, routes and preferences dropped: the newest live roles this
+                  person's stage, education and experience allow
 
-Eligibility (work authorisation, education, years of experience) is never loosened by steps 1-6;
-only the floor, which exists so the answer is never empty, drops it. Rows that matched an earlier,
+Education, years of experience and the student level ceiling are never loosened, not even by the
+floor: with location gone there are always internships and entry-level roles somewhere, and a
+senior role is a wrong answer, not a softer one. Work authorisation is dropped only at the floor. Rows that matched an earlier,
 tighter step always rank above rows only a looser step let in (see build_feed_relaxed).
 
 Pure functions only: nothing here touches the database.
@@ -54,6 +56,9 @@ def parent_path(path: str) -> str:
 def widen_categories(paths) -> list:
     return sorted({parent_path(p) for p in paths or []})
 
+
+ELIGIBILITY_KEYS = ("stage", "status", "education_status", "education", "exp",
+                    "grad_year", "grad_month")
 
 _SOFT = {"work_modes": [], "org_types": [], "employment_kinds": [], "exclude_unpaid": False,
          "exclude_aggregators": False, "excluded_sources": []}
@@ -102,11 +107,17 @@ def steps(args: dict, prefs: dict):
 
     a["role_types"] = []
     a["role_type_filter"] = "all"
+    # Someone still studying may now also see roles whose level nothing stated; never a
+    # stated mid, senior or graded one (dashboard.UNSTATED_LEVEL_SQL).
+    a["broaden_levels"] = True
     # A domain the user picked on purpose (a chip) is never dropped: a slice that mixes other
     # fields is a wrong answer, not a softer one. Saved field answers were dropped above.
     yield "role type", copy.deepcopy(a), copy.deepcopy(p)
 
     a.update({"location_scopes": [], "location_scope": "all", "work_mode": "all",
               "visa_required": False, "routes": None, "auth_mode": "all"})
-    p = {}
+    # The facts that decide which levels a person can take stay, so a student's floor is the
+    # newest internships and entry-level roles anywhere, not senior roles. Location is gone
+    # by now, so this is never empty.
+    p = {k: prefs[k] for k in ELIGIBILITY_KEYS if k in (prefs or {})}
     yield "everything else (newest live roles)", copy.deepcopy(a), copy.deepcopy(p)
