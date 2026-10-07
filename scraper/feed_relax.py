@@ -91,7 +91,8 @@ def steps(args: dict, prefs: dict):
 
     a["role_types"] = []
     a["role_type_filter"] = "all"
-    a["domains"], a["domain_filter"] = [], "all"
+    # A domain the user picked on purpose (a chip) is never dropped: a slice that mixes other
+    # fields is a wrong answer, not a softer one. Saved field answers were dropped above.
     yield "role type", copy.deepcopy(a), copy.deepcopy(p)
 
     a.update({"location_scopes": [], "location_scope": "all", "work_mode": "all",
