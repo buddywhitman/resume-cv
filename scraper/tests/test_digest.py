@@ -105,10 +105,13 @@ class RunDue(unittest.TestCase):
     def test_unsubscribed_from_digest_email_still_gets_telegram(self):
         conn, cur = self._conn(last_sent=None, unsubscribed=True)
         emailed, tg = [], []
-        rep = digest.run_due(
-            conn, [{"clerk_id": "c1", "plan_tier": "pro", "email": "a@b.co", "telegram_chat": "123"}],
-            lambda c, n: [{"title": "t", "company": "c", "url": "u"}], now=NOW,
-            send_email=lambda *a: emailed.append(a), send_telegram=lambda *a: tg.append(a) or True)
+        # user_notify.deliver only attempts Telegram when a bot token is configured, the same
+        # gate production runs under; the injected sender alone does not bypass it.
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}):
+            rep = digest.run_due(
+                conn, [{"clerk_id": "c1", "plan_tier": "pro", "email": "a@b.co", "telegram_chat": "123"}],
+                lambda c, n: [{"title": "t", "company": "c", "url": "u"}], now=NOW,
+                send_email=lambda *a: emailed.append(a), send_telegram=lambda *a: tg.append(a) or True)
         self.assertEqual(emailed, [])
         self.assertEqual(len(tg), 1)
         self.assertEqual(rep["sent"], 1)
