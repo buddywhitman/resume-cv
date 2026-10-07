@@ -112,7 +112,8 @@ class TestComprehensiveE2E(unittest.TestCase):
         # Verify relevant top matches
         top_job = jobs[0]
         self.assertGreaterEqual(top_job["match"], 45)
-        self.assertIn(top_job["kind"], ["Internship", "Full time"])
+        # The feed now broadens internship-seekers to trainee and entry-level full-time roles.
+        self.assertIn(top_job["kind"], ["Internship", "Full time", "Full Time", "Trainee", "New grad"])
 
     def test_persona_2_non_cs_design_and_product(self):
         """Persona 2: Non-CS student from Mechanical/Design looking for Product & UI/UX roles."""
