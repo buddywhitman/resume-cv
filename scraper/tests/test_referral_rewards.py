@@ -193,7 +193,7 @@ class TestWebhookHookPoint(unittest.TestCase):
         i = DASH_SRC.index("def apply_dodo_event")
         block = DASH_SRC[i:i + 4500]
         self.assertIn("grant_referral_reward(cur, user_id)", block)
-        self.assertIn('old_tier not in ("pro", "ultimate")', block)
+        self.assertIn('_TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)', block)
         self.assertIn('tier in ("pro", "ultimate")', block)
 
     def test_referral_rewards_table_has_the_uniqueness_guard(self):

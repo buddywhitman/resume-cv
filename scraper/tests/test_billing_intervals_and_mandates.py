@@ -49,15 +49,15 @@ class TestTheGrossAmountMatchesWhatCheckoutActuallyShows(unittest.TestCase):
 
 
 class TestOnlyThePlansThatCrossTheFloorGetACeiling(unittest.TestCase):
-    def test_everything_under_the_floor_keeps_dodos_default(self):
-        """Naming a ceiling below ₹15,000 would SHRINK the authorisation: the default
-        on-demand mandate already covers up to the floor, which is far more headroom
-        than a ₹235 monthly charge will ever need."""
+    def test_everything_under_the_floor_is_capped_at_its_own_price(self):
+        """Dodo registers max(floor, charge). Leaving the floor unset made a ₹235 plan
+        authorise "up to ₹15,000"; the ceiling is now the plan's own price."""
         for tier, interval in (("pro", "monthly"), ("ultimate", "monthly"),
                                ("pro", "annual"), ("ultimate", "annual"), ("pro", "5y")):
             with self.subTest(tier=tier, interval=interval):
                 self.assertLessEqual(D.gross_paise(tier, interval), D.MANDATE_FLOOR_PAISE)
-                self.assertIsNone(D.mandate_ceiling_paise(tier, interval))
+                self.assertEqual(D.mandate_ceiling_paise(tier, interval),
+                                 D.gross_paise(tier, interval))
 
     def test_the_one_plan_above_the_floor_gets_one(self):
         ceiling = D.mandate_ceiling_paise("ultimate", "5y")

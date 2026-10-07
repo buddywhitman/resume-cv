@@ -44,6 +44,7 @@ import api_keys
 import company_alerts
 import clerk_oauth
 import referral_payouts
+import ops_integrations
 import lucky
 import user_notify
 import account_deletion
@@ -455,6 +456,11 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS coins INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS friends_joined INT DEFAULT 0;
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by_code TEXT;
+                UPDATE users SET referral_code = 'ref_' || substr(md5(random()::text || id::text), 1, 8) WHERE referral_code IS NULL;
+                -- Rows are created from several places (Clerk webhook, sign-in, onboarding,
+                -- checkout). A column default means none of them can ever create a code-less user.
+                ALTER TABLE users ALTER COLUMN referral_code SET DEFAULT
+                    ('ref_' || substr(md5(random()::text || clock_timestamp()::text), 1, 8));
                 -- This person's OWN price band (dodo_payments.PRICE_BANDS key), captured
                 -- at onboarding completion — the one authenticated request nearly every
                 -- account makes early — so that if they later refer someone who pays, the
@@ -1417,7 +1423,8 @@ def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
     _rc = cur.fetchone()
     if _rc and _rc[0]:
         company_alerts.add_notice(cur, _rc[0], "referral", "Referral received",
-                                  f"A friend you referred joined on a paid plan. {coins} coins were added to your account.")
+                                  f"A friend you referred subscribed. We will pay you {referral_payouts.amount_text(reward['currency'], reward['amount_minor'])} "
+                                  "to your payout details. Add them on your profile if you have not.")
     return {"referrer_user_id": referrer_id, "coins": coins,
             "currency": reward["currency"], "amount_minor": reward["amount_minor"]}
 
@@ -1612,15 +1619,15 @@ def apply_dodo_event(ident: dict):
                         (tier, tier in ("pro", "ultimate"), customer_id, primary, user_id))
             if cur.rowcount != 1:
                 raise RuntimeError(f"plan write matched {cur.rowcount} rows for {clerk_id}")
-            # Referral coins trigger HERE: a genuine free/no-plan -> paid transition, not
-            # a renewal or a later plan change (Pro -> Ultimate) on someone already
-            # paying. grant_referral_reward's own UNIQUE constraint is the real
-            # once-only guard; this tier check is just a cheap skip before touching the
-            # DB again, and it must run in THIS transaction so a rollback above (the
-            # `raise` two lines up) can't leave a reward granted for a plan write that
-            # never happened.
+            # The referral counts HERE, after the plan write succeeded: any upgrade into a
+            # paid tier (free -> Pro, free -> Ultimate, Pro -> Ultimate). Renewals and
+            # downgrades never reach it. grant_referral_reward's UNIQUE(referred_user_id)
+            # is the real once-only guard, so a Pro -> Ultimate after a Pro grant is a
+            # no-op. It runs in THIS transaction so a rollback above can't leave a reward
+            # granted for a plan write that never happened.
             reward = None
-            if old_tier not in ("pro", "ultimate") and tier in ("pro", "ultimate"):
+            if (tier in ("pro", "ultimate")
+                    and _TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)):
                 reward = grant_referral_reward(cur, user_id)
         conn.commit()
         if reward:
@@ -2438,6 +2445,9 @@ def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
            "for this account to restore results.") if culprit else (
            "Empty, but no single stage in the funnel reached zero on its own — check "
            "for a combination of narrow preferences rather than one filter.")
+
+
+FEED_MIN_ROWS = 20
 
 
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
@@ -4215,7 +4225,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         user_info["platform_role"] = _role
                         cur.execute(
                             "SELECT id, is_pro, COALESCE(plan_tier, 'free'), referral_code, "
-                            "COALESCE(coins, 0), COALESCE(friends_joined, 0), "
+                            "COALESCE(coins, 0), (SELECT COUNT(*) FROM referral_rewards rr WHERE rr.referrer_user_id = users.id AND rr.reversed_at IS NULL), "
                             "COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "
                             "appeal_text, appeal_submitted_at FROM users WHERE "
                             + ("id = %s;" if _lookup_id else "clerk_id = %s;"),
@@ -4227,7 +4237,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              appeal_at) = u_row
                             user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
-                            user_info["referral_code"] = ref_code or f"ref_{clerk_id[:8]}"
+                            if not ref_code:
+                                # Most accounts are created at sign-in with no code. Showing a
+                                # made-up one meant every shared code matched nobody.
+                                ref_code = f"ref_{__import__('uuid').uuid4().hex[:8]}"
+                                cur.execute("UPDATE users SET referral_code = %s WHERE id = %s "
+                                            "AND referral_code IS NULL RETURNING referral_code;",
+                                            (ref_code, user_id))
+                                _r = cur.fetchone()
+                                if not _r:
+                                    cur.execute("SELECT referral_code FROM users WHERE id = %s;", (user_id,))
+                                    _r = cur.fetchone()
+                                ref_code = _r[0]
+                                conn.commit()
+                            user_info["referral_code"] = ref_code
                             user_info["coins"] = coins
                             user_info["friends_joined"] = friends
 
@@ -4526,6 +4549,52 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 excluded_sources=sources_excluded,
                                 routes=sel_routes,
                             )
+                            # A niche profile used to get a near-empty feed (NLP internships in one
+                            # city: 1 role) because categories and cities are hard ANDs. When too few
+                            # roles survive, widen step by step (leaf -> parent category, twice, then
+                            # drop cities) and tell the client. Saved prefs widen below FEED_MIN_ROWS;
+                            # chips the user set themselves only when they would leave NOTHING.
+                            # Eligibility (work auth, seniority, education) is never relaxed.
+                            _explicit = bool(sel_categories or sel_cities)
+                            if (len(scored_jobs) < (1 if _explicit else FEED_MIN_ROWS)
+                                    and not search_query):
+                                _pp = _safe_prefs(user_prefs_str)
+                                _cats = list(sel_categories or _pp.get("categories") or [])
+                                _cities = list(sel_cities)
+                                _best = scored_jobs
+                                for _step in (1, 2, 3):
+                                    if _step < 3:
+                                        _new = sorted({c.rsplit("/", 1)[0] if "/" in c else c for c in _cats})
+                                        if _new == sorted(set(_cats)):
+                                            continue
+                                        _cats = _new
+                                    else:
+                                        _cities = []
+                                        _pp["cities"] = []
+                                    if sel_categories:
+                                        _kw_cats = _cats
+                                    else:
+                                        _pp["categories"] = _cats
+                                        _kw_cats = sel_categories
+                                    _wide = build_scored_jobs(
+                                        cur, search_query, resume_text, json.dumps(_pp),
+                                        domain_filter, role_type_filter, location_scope,
+                                        work_mode, visa_required,
+                                        domains=sel_domains, role_types=sel_role_types,
+                                        location_scopes=sel_scopes, cities=_cities,
+                                        categories=_kw_cats, org_types=sel_org_types,
+                                        work_modes=sel_work_modes,
+                                        employment_kinds=sel_employment, auth_mode=auth_mode,
+                                        exclude_aggregators=exclude_aggregators,
+                                        exclude_unpaid=exclude_unpaid,
+                                        excluded_sources=sources_excluded, routes=sel_routes)
+                                    if len(_wide) > len(_best):
+                                        _best = _wide
+                                    if len(_best) >= FEED_MIN_ROWS:
+                                        break
+                                if _best is not scored_jobs:
+                                    scored_jobs = _best
+                                    scored_jobs.widened = True
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
 
@@ -4648,6 +4717,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
+                            # True when the exact filters matched too little and were loosened.
+                            "widened": bool(getattr(scored_jobs, "widened", False)),
                             # Work authorisation is the one onboarding answer that seeds a
                             # real filter, and it is the only one whose ABSENCE silently
                             # disables a legal safeguard rather than merely weakening
@@ -5483,7 +5554,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                rr.reward_currency, rr.reward_amount_minor,
                                rr.price_band, rr.status, rr.created_at,
                                rr.paid_at, rr.paid_by,
-                               (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id),
+                               (SELECT COUNT(*) FROM referral_rewards x WHERE x.referrer_user_id = ru.id AND x.reversed_at IS NULL),
                                (SELECT COUNT(*) FROM users f WHERE f.referred_by_code = ru.referral_code),
                                (SELECT row_to_json(pd) FROM referral_payout_details pd WHERE pd.user_id = ru.id)
                         FROM referral_rewards rr
@@ -5620,6 +5691,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # the panels are read together and every query here is an aggregate — issuing them
         # separately would mean a dozen round trips for one page load. Cached briefly:
         # these scan the whole jobs table and the page is read by humans, not polled.
+        elif path == "/api/admin/integrations":
+            if not self.require_admin_auth():
+                return
+            self.send_json(ops_integrations.collect(force=query.get("refresh", ["0"])[0] == "1"))
+            return
+
         elif path == "/api/admin/observability":
             if not self.require_admin_auth():
                 return
@@ -6175,6 +6252,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
+        if path == "/api/user/referral-code":
+            # Lets a user pick the code in their referral link. The old code stops working, so the
+            # people already attached to it are moved to the new one in the same transaction.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            code, err = referral_payouts.validate_code(body.get("code"))
+            if err:
+                self.send_json({"error": err}, 400)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"error": "Complete onboarding first."}, 400)
+                        return
+                    cur.execute("SELECT referral_code FROM users WHERE id = %s;", (row[0],))
+                    old = (cur.fetchone() or [None])[0]
+                    cur.execute("SELECT 1 FROM users WHERE referral_code = %s AND id <> %s;", (code, row[0]))
+                    if cur.fetchone():
+                        self.send_json({"error": "That code is already taken. Pick another."}, 409)
+                        return
+                    cur.execute("UPDATE users SET referral_code = %s WHERE id = %s;", (code, row[0]))
+                    if old and old != code:
+                        cur.execute("UPDATE users SET referred_by_code = %s WHERE referred_by_code = %s;", (code, old))
+                        cur.execute("UPDATE referral_rewards SET referral_code = %s WHERE referral_code = %s;", (code, old))
+                conn.commit()
+                self.send_json({"success": True, "referral_code": code}, 200)
+            except psycopg2.errors.UniqueViolation:
+                conn.rollback()
+                self.send_json({"error": "That code is already taken. Pick another."}, 409)
+            finally:
+                db_pool.putconn(conn)
+            return
         if path == "/api/user/payout":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
             if self.refuse_anonymous_write(clerk_id):
@@ -6298,7 +6410,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # the referral is attached whenever this account has no referrer yet, not
                         # only on first insert. The old `not existing` test dropped every referral
                         # from a real signup, which is why referrers never saw their friends.
-                        referred_by = body.get("referred_by_code", "").strip()
+                        referred_by = (body.get("referred_by_code") or "").strip().lower()
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
                         # Attribution is for the signup that just happened, not for an old or paid account:
@@ -6314,9 +6426,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # it up under referred_by would just fail to match.
                             cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
                             referrer = cur.fetchone()
-                            if referrer and referrer[0] != own_id:
-                                cur.execute("UPDATE users SET friends_joined = friends_joined + 1 WHERE id = %s", (referrer[0],))
-                            else:
+                            # Signup only tags the relationship. The referrer's count and coins move
+                            # when this person actually pays (grant_referral_reward, from the webhook).
+                            if not referrer or referrer[0] == own_id:
                                 referred_by = None
                         else:
                             referred_by = None
@@ -6334,6 +6446,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 email = COALESCE(EXCLUDED.email, users.email),
                                 name = COALESCE(EXCLUDED.name, users.name),
                                 referred_by_code = COALESCE(users.referred_by_code, EXCLUDED.referred_by_code),
+                                referral_code = COALESCE(users.referral_code, EXCLUDED.referral_code),
                                 price_band = COALESCE(users.price_band, EXCLUDED.price_band)
                             RETURNING id, is_pro, referral_code;
                             """,
@@ -8628,12 +8741,20 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       '<div id="ticketsBox" class="empty">Loading…</div>' +
       '<div id="ticketDetail"></div>');
 
-    html += panel("referrals", "Referral coins",
-      "referrer -> referred pairs, first-paying-conversion grants, pending signups", null,
-      '<div class="sect">Coins granted</div>' +
+    html += panel("referrals", "Referral payouts",
+      "cash owed to referrers: who to pay, how, and how much. Only paying subscribers count.", null,
+      '<div class="sect">By referrer</div>' +
+      '<div id="referralsByBox" class="empty">Loading…</div>' +
+      '<div class="sect">Payouts due</div>' +
+      '<div id="referralsDueBox" class="empty">Loading…</div>' +
+      '<div class="sect">Paid</div>' +
       '<div id="referralsGrantedBox" class="empty">Loading…</div>' +
-      '<div class="sect">Signed up, not yet paying (no coins granted)</div>' +
+      '<div class="sect">Signed up, not yet paying (nothing owed)</div>' +
       '<div id="referralsPendingBox" class="empty">Loading…</div>');
+
+    html += panel("signals", "Live signals",
+      "Axiom errors and traffic, Sentry issues, PostHog events — read here so nobody opens them", null,
+      '<div id="signalsBox" class="empty">Loading…</div>');
 
     // Product metrics. Deliberately first-party — PostHog and Sentry both need their own
     // API credentials to query and neither is available to this process, so nothing here
@@ -8911,7 +9032,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       if (t.classList && t.classList.contains("refPaid")) {
         // Marks one reward paid; the referrer is told in the app, by email and by Telegram.
-        if (!confirm("Mark this payout as sent? The referrer will be notified.")) return;
+        if (!confirm("Mark this payout as sent? The referrer is notified in the app, by email and on Telegram.")) return;
         fetch("/api/admin/referral-paid", {
           method:"POST", headers:{"Content-Type":"application/json"},
           body: JSON.stringify({id: Number(t.dataset.id)})
@@ -8919,20 +9040,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         return;
       }
       if (t.classList && t.classList.contains("refDelete")) {
-        if (!confirm("Delete this referral grant? The referrer's coin balance will be " +
-                     "decreased by the amount it granted.")) return;
+        if (!confirm("Void this referral? It is removed from the referrer's count and from payouts.")) return;
         fetch("/api/admin/manage-referral", {
           method:"POST", headers:{"Content-Type":"application/json"},
           body: JSON.stringify({action:"delete", id: Number(t.dataset.id)})
-        }).then(function(){ loadReferrals(); });
-      }
-      if (t.classList && t.classList.contains("refEdit")) {
-        var newCoins = prompt("Coins granted to the referrer:", t.dataset.coins);
-        if (newCoins === null || newCoins.trim() === "" || isNaN(Number(newCoins))) return;
-        fetch("/api/admin/manage-referral", {
-          method:"POST", headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({action:"update", id: Number(t.dataset.id),
-                                coins_granted: Number(newCoins)})
         }).then(function(){ loadReferrals(); });
       }
     });
@@ -8965,6 +9076,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       else if (d.querySelector("#riskBox")) { d.dataset.loaded="1"; loadRisk(); }
       else if (d.querySelector("#feedbackBox")) { d.dataset.loaded="1"; loadFeedback(); }
+      else if (d.querySelector("#signalsBox")) { d.dataset.loaded="1"; loadSignals(); }
       else if (d.querySelector("#referralsGrantedBox")) { d.dataset.loaded="1"; loadReferrals(); }
       else if (d.querySelector("#ticketsBox")) {
         d.dataset.loaded="1"; loadTickets();
@@ -9102,36 +9214,64 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
   async function loadReferrals(){
     var gBox = document.getElementById("referralsGrantedBox");
     var pBox = document.getElementById("referralsPendingBox");
+    var dBox = document.getElementById("referralsDueBox");
+    var bBox = document.getElementById("referralsByBox");
     if (!gBox) return;
-    gBox.innerHTML = "Loading…"; pBox.innerHTML = "Loading…";
+    gBox.innerHTML = pBox.innerHTML = dBox.innerHTML = bBox.innerHTML = "Loading…";
+    function amt(r){
+      var m = Number(r.reward_amount_minor || 0) / 100;
+      return esc(r.reward_currency || "USD") + " " + (m === Math.floor(m) ? m.toFixed(0) : m.toFixed(2));
+    }
+    function payeeCell(pp){
+      if (!pp) return '<span class="pill" style="background:#fde8e8">no payout details</span>';
+      var how = pp.method === "upi" ? '<div><b>UPI</b> <span class="mono">' + esc(pp.upi_id || "") + '</span></div>' :
+        pp.method === "paypal" ? '<div><b>PayPal</b> <span class="mono">' + esc(pp.paypal_email || "") + '</span></div>' :
+        '<div><b>Bank</b> ' + esc(pp.bank_name || "") + ' · SWIFT ' + esc(pp.swift_bic || "-") +
+          ' · IBAN ' + esc(pp.iban || "-") + ' · Acct ' + esc(pp.account_number || "-") +
+          (pp.routing ? ' · Routing ' + esc(pp.routing) : '') + '</div>';
+      return '<div>' + esc(pp.account_holder || "") + '</div>' + how +
+             '<div class="hint">' + esc(pp.country || "") + ' · ' + esc(pp.currency || "") + '</div>';
+    }
     try{
       var d = await (await fetch("/api/admin/referrals")).json();
       var g = d.granted || [], p = d.pending || [];
-      gBox.innerHTML = !g.length ? '<div class="empty">No conversions yet.</div>' :
-        table(["Referrer","Payee","Referred","Plan","Converted","Pay","Paid",""], g, function(r){
-          var pay = r.reward_currency === "INR" ? "INR 99" : "USD 1";
-          var pp = r.referrer_payout;
-          var payee = !pp ? '<span class="hint">not added</span>' :
-            '<div class="mono" style="white-space:normal">' + esc(pp.account_holder || "") + '</div>' +
-            (pp.method === "upi" ? '<div>UPI ' + esc(pp.upi_id || "") + '</div>' :
-             pp.method === "paypal" ? '<div>PayPal ' + esc(pp.paypal_email || "") + '</div>' :
-             '<div>' + esc(pp.bank_name || "") + ' · SWIFT ' + esc(pp.swift_bic || "-") +
-               ' · IBAN ' + esc(pp.iban || "-") + ' · Acct ' + esc(pp.account_number || "-") +
-               (pp.routing ? ' · Routing ' + esc(pp.routing) : '') + '</div>') +
-            '<div class="hint">' + esc(pp.country || "") + ' · ' + esc(pp.currency || "") + '</div>';
-          var paid = r.paid_at
-            ? '<span class="pill">paid</span> <span class="hint">' + esc(String(r.paid_at).slice(0,10)) + ' by ' + esc(r.paid_by) + '</span>'
-            : '<button class="abtn refPaid" data-id="' + r.id + '">Mark paid</button>';
-          return ['<td>'+esc(r.referrer_email)+'<div class="hint">' + num(r.referrer_signups) + ' signed up, ' +
-                    num(r.referrer_paid_count) + ' referred total</div></td>',
-                  '<td>'+payee+'</td>',
+      var due = g.filter(function(r){ return !r.paid_at; });
+      var paidRows = g.filter(function(r){ return r.paid_at; });
+      var byRef = {};
+      g.forEach(function(r){
+        var k = r.referrer_email || r.referrer_clerk_id;
+        var e = byRef[k] || (byRef[k] = {email: k, payout: r.referrer_payout, referred: [], owed: 0, cur: r.reward_currency});
+        e.referred.push(r.referred_email + (r.paid_at ? "" : " (unpaid)"));
+        if (!r.paid_at) e.owed += Number(r.reward_amount_minor || 0);
+      });
+      var refs = Object.keys(byRef).map(function(k){ return byRef[k]; })
+        .sort(function(a, b){ return b.referred.length - a.referred.length; });
+      bBox.innerHTML = !refs.length ? '<div class="empty">No paying referrals yet.</div>' :
+        table(["Referrer","Paying referrals","Who","Owed now","Pay to"], refs, function(e){
+          return ['<td>'+esc(e.email)+'</td>',
+                  '<td class="num tnum">'+e.referred.length+'</td>',
+                  '<td class="hint">'+e.referred.map(esc).join("<br>")+'</td>',
+                  '<td class="num tnum">'+esc(e.cur)+' '+(e.owed/100).toFixed(e.owed % 100 ? 2 : 0)+'</td>',
+                  '<td>'+payeeCell(e.payout)+'</td>'];
+        });
+      dBox.innerHTML = !due.length ? '<div class="empty">Nothing to pay.</div>' :
+        table(["Referrer","Pay to","Referred","Plan","Converted","Amount",""], due, function(r){
+          return ['<td>'+esc(r.referrer_email)+'</td>',
+                  '<td>'+payeeCell(r.referrer_payout)+'</td>',
                   '<td>'+esc(r.referred_email)+'</td>',
                   '<td><span class="pill">'+esc(r.referred_plan_tier)+'</span></td>',
                   '<td class="hint">'+esc(String(r.converted_at||"").slice(0,10))+'</td>',
-                  '<td class="num tnum">'+pay+'</td>',
-                  '<td>'+paid+'</td>',
-                  '<td><button class="abtn refEdit" data-id="'+r.id+'" data-coins="'+r.coins_granted+'">Edit</button> ' +
-                  '<button class="abtn refDelete" data-id="'+r.id+'">Delete</button></td>'];
+                  '<td class="num tnum">'+amt(r)+'</td>',
+                  '<td><button class="abtn refPaid" data-id="'+r.id+'"' + (r.referrer_payout ? '' : ' title="No payout details yet"') + '>Mark paid</button> ' +
+                  '<button class="abtn refDelete" data-id="'+r.id+'">Void</button></td>'];
+        });
+      gBox.innerHTML = !paidRows.length ? '<div class="empty">No payouts sent yet.</div>' :
+        table(["Referrer","Referred","Amount","Paid","By"], paidRows, function(r){
+          return ['<td>'+esc(r.referrer_email)+'</td>',
+                  '<td>'+esc(r.referred_email)+'</td>',
+                  '<td class="num tnum">'+amt(r)+'</td>',
+                  '<td class="hint">'+esc(String(r.paid_at).slice(0,10))+'</td>',
+                  '<td class="hint">'+esc(r.paid_by||"")+'</td>'];
         });
       pBox.innerHTML = !p.length ? '<div class="empty">None pending.</div>' :
         table(["Referrer","Referred","Joined","Plan"], p, function(r){
@@ -9141,8 +9281,33 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                   '<td><span class="pill">'+esc(r.referred_plan_tier)+'</span></td>'];
         });
     }catch(e){
-      gBox.innerHTML = '<div class="empty">Error loading referrals.</div>'; pBox.innerHTML = "";
+      gBox.innerHTML = '<div class="empty">Error loading referrals.</div>'; pBox.innerHTML = dBox.innerHTML = bBox.innerHTML = "";
     }
+  }
+
+  async function loadSignals(){
+    var box = document.getElementById("signalsBox");
+    if (!box) return;
+    try{
+      var d = await (await fetch("/api/admin/integrations")).json();
+      var names = {axiom: "Axiom", sentry: "Sentry", posthog: "PostHog"}, last = "", out = "";
+      (d.sections || []).forEach(function(s){
+        if (s.source !== last) { out += '<div class="sect">' + names[s.source] + '</div>'; last = s.source; }
+        if (s.state) {
+          out += '<p class="note"><b>' + esc(s.title) + '</b>: ' +
+            (s.state === "not_configured" ? 'not connected. ' : 'failed. ') + esc(s.detail) + '</p>';
+          return;
+        }
+        out += '<p class="note"><b>' + esc(s.title) + '</b></p>' + table(s.columns, s.rows, function(r){
+          return r.map(function(c, i){
+            var v = c === null || c === undefined ? "" : String(c);
+            if (v.indexOf("https://") === 0 && v.indexOf("sentry.io/") > 0) return '<td><a href="'+esc(v)+'" target="_blank" rel="noopener">open</a></td>';
+            return '<td' + (typeof c === "number" ? ' class="num tnum"' : '') + '>' + esc(v) + '</td>';
+          });
+        });
+      });
+      box.innerHTML = out || '<div class="empty">Nothing configured.</div>';
+    }catch(e){ box.innerHTML = '<div class="empty">Could not load live signals.</div>'; }
   }
 
   async function loadRisk(){

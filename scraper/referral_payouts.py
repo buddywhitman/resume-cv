@@ -90,3 +90,19 @@ def amount_text(currency: str, amount_minor: int | None) -> str:
         currency, amount_minor = ("USD", 100)
     major = amount_minor / 100
     return f"{currency} {major:.0f}" if major == int(major) else f"{currency} {major:.2f}"
+
+
+# A user-chosen referral code. Lowercase only because lookups are case-insensitive and the
+# stored code is the one in every shared link.
+CODE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{3,23}$")
+RESERVED_CODES = {"admin", "support", "guaq", "employed", "null", "undefined", "none"}
+
+
+def validate_code(raw) -> tuple[str | None, str | None]:
+    """(normalised code, None) or (None, message for the user)."""
+    code = str(raw or "").strip().lower()
+    if not CODE_RE.match(code):
+        return None, "Use 4 to 24 letters, numbers, dashes or underscores."
+    if code in RESERVED_CODES:
+        return None, "That code is reserved. Pick another."
+    return code, None

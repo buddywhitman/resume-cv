@@ -1331,6 +1331,23 @@ body.detail-open{overflow:hidden}
    native <select> (kept for its free keyboard/screen-reader behaviour) rather than
    inside its open list — a real, but much smaller, limitation than the flag never
    rendering at all. */
+.danger-zone{margin-top:16px;padding:12px;border:1.5px solid #b42318;border-radius:10px;background:rgba(180,35,24,.06)}
+.danger-zone p{margin:8px 0 0;color:#b42318}
+.btn.danger{background:#b42318;color:#fff;border-color:#b42318;font-weight:700}
+:root[data-theme="dark"] .danger-zone p{color:#ff8a80}
+.po-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:6px}
+.po-form .wide{grid-column:1/-1}
+@media (max-width:560px){.po-form{grid-template-columns:1fr}}
+.po-form label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--text)}
+.po-form label[hidden]{display:none}
+.po-form label small{font-weight:400;opacity:.7}
+.po-form input,.po-sel select{height:var(--ctl-h,40px);box-sizing:border-box;width:100%;padding:0 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-weight:500;font-size:14px;box-shadow:2px 2px 0 var(--line)}
+.po-form input:focus-visible,.po-sel select:focus-visible{outline:2px solid var(--violet);outline-offset:1px}
+.po-sel{position:relative;display:block}
+.po-sel select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:34px;cursor:pointer}
+.po-sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.po-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.plan.is-current{opacity:.6}
 .lang-pick-wrap{position:relative;display:inline-flex;align-items:center}
 /* z-index is load-bearing, not decoration. The chip is painted BEFORE the <select> in
    document order, so with both at auto the select wins any overlap. That was invisible
@@ -1500,6 +1517,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
              request — not wedged between the two buttons, which is where an earlier
              draft of this put it and made both buttons read as a pair with a
              control interrupting them. -->
+        <button class="icon-btn" id="landingThemeBtn" aria-label="Switch theme" title="Switch theme">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        </button>
         <label class="sr-only" for="langPick">Language</label>
         <span class="lang-pick-wrap">
           <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
@@ -2231,9 +2251,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
-            <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
-                 card, switch or cancel the plan. -->
-            <button class="btn" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing / cancel</button>
           </div></div>
         <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
           <button class="btn" id="pfReset">Redo onboarding</button></div>
@@ -2277,10 +2294,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div id="deviceSlots" style="margin:10px 0;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
           <button class="btn" id="btnManageAccount">Manage account</button>
+          <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
+               card, switch or cancel the plan. Sits with the other account controls, not
+               in the upgrade modal. -->
+          <button class="btn" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing</button>
           <button class="btn" id="btnSignOutOthers">Sign out other devices</button>
           <button class="btn" id="btnSignOut" style="font-weight:700;">Sign out</button>
-          <button class="btn" id="btnExportData" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Export my data</button>
-          <button class="btn" id="btnDeleteAccount" style="font-weight:700;background:#b42318;color:#fff;border-color:#b42318">Delete my account</button>
+          <button class="btn" id="btnExportData">Export my data</button>
+        </div>
+        <div class="danger-zone">
+          <button class="btn danger wide" id="btnDeleteAccount">Delete my account</button>
+          <p class="s" role="note"><b>This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
         </div>
       </div>
     </div>
@@ -2988,47 +3012,55 @@ function renderPayoutCard(){
   var box = $("payoutCard");
   if (!box) return;
   var pay = state.payout || {};
-  var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).indexOf("IN") > -1);
+  var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).map(function(c){ return String(c).toUpperCase(); }).indexOf("IN") > -1);
   var summary = state.payoutSet
     ? '<p class="sub" style="margin:0 0 10px"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
     : '';
+  var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
+  var method = pay.method === "bank" ? "bank" : "paypal";
   box.innerHTML =
     '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(REWARD_TEXT) + '</span></p>' + summary +
-    '<div class="grid2" style="gap:10px">' +
-      '<label class="s">Country<select id="poCountry" class="field">' +
-        '<option value="IN"' + (inIndia ? ' selected' : '') + '>India</option>' +
+    '<div class="po-form">' +
+      '<label>Country<span class="po-sel"><select id="poCountry">' +
+        opt("IN", "India", inIndia) +
         ['US','GB','CA','AU','DE','FR','NL','SG','AE'].map(function(c){
-          return '<option value="' + c + '">' + c + '</option>'; }).join("") +
-        '<option value="OTHER">Other</option>' +
-      '</select></label>' +
-      '<label class="s">Account holder name<input id="poHolder" class="field" value="' + esc(pay.account_holder || "") + '"></label>' +
+          return opt(c, c, !inIndia && pay.country === c); }).join("") +
+        opt("OTHER", "Other", !inIndia && pay.country === "OTHER") +
+      '</select></span></label>' +
+      '<label>Payout method<span class="po-sel"><select id="poMethod">' +
+        opt("upi", "UPI (India)", inIndia) +
+        opt("paypal", "PayPal", !inIndia && method === "paypal") +
+        opt("bank", "Bank transfer (SWIFT / IBAN)", !inIndia && method === "bank") +
+      '</select></span></label>' +
+      '<label class="wide">Account holder name<input id="poHolder" autocomplete="name" value="' + esc(pay.account_holder || "") + '"></label>' +
+      '<label class="wide" id="poUpiWrap">UPI ID<input id="poUpi" inputmode="email" autocapitalize="none" placeholder="yourname@bank" value="' + esc(pay.upi_id || "") + '"></label>' +
+      '<label class="wide" id="poPaypal">PayPal email<input id="poPaypalEmail" type="email" value="' + esc(pay.paypal_email || "") + '"></label>' +
+      '<label id="poBankName1">Bank name<input id="poBankName" value="' + esc(pay.bank_name || "") + '"></label>' +
+      '<label id="poSwift1">SWIFT / BIC<input id="poSwift" placeholder="8 or 11 characters" value="' + esc(pay.swift_bic || "") + '"></label>' +
+      '<label id="poIban1" class="wide">IBAN <small>(if your bank uses one)</small><input id="poIban" value="' + esc(pay.iban || "") + '"></label>' +
+      '<label id="poAccount1">Account number <small>(if no IBAN)</small><input id="poAccount" value="' + esc(pay.account_number || "") + '"></label>' +
+      '<label id="poRouting1">Routing / sort code <small>(if used)</small><input id="poRouting" value="' + esc(pay.routing || "") + '"></label>' +
     '</div>' +
-    '<div id="poIndia" style="margin-top:10px"' + (inIndia ? '' : ' hidden') + '>' +
-      '<label class="s">UPI ID<input id="poUpi" class="field" placeholder="yourname@bank" value="' + esc(pay.upi_id || "") + '"></label>' +
-    '</div>' +
-    '<div id="poIntl" style="margin-top:10px"' + (inIndia ? ' hidden' : '') + '>' +
-      '<label class="s">Payment method<select id="poMethod" class="field"><option value="paypal">PayPal</option><option value="bank">Bank transfer (SWIFT / IBAN)</option></select></label>' +
-      '<div id="poPaypal" style="margin-top:8px"><label class="s">PayPal email<input id="poPaypalEmail" class="field"></label></div>' +
-      '<div id="poBank" hidden style="margin-top:8px">' +
-        '<label class="s">Bank name<input id="poBankName" class="field"></label>' +
-        '<label class="s">SWIFT / BIC<input id="poSwift" class="field" placeholder="8 or 11 characters"></label>' +
-        '<label class="s">IBAN (if your bank uses one)<input id="poIban" class="field"></label>' +
-        '<label class="s">Account number (if no IBAN)<input id="poAccount" class="field"></label>' +
-        '<label class="s">Routing or sort code (if your country uses one)<input id="poRouting" class="field"></label>' +
-      '</div>' +
-    '</div>' +
-    '<div style="margin-top:12px"><button class="btn primary" id="poSave">Save payout details</button>' +
-      ' <span class="s" id="poStatus" aria-live="polite"></span></div>';
-  $("poCountry").onchange = function(){
+    '<div class="po-actions"><button class="btn primary" id="poSave">Save payout details</button>' +
+      '<span class="s" id="poStatus" aria-live="polite"></span></div>';
+  // India can only be paid by UPI and everywhere else only by PayPal or bank, so the
+  // method list follows the country and the matching fields are the only ones shown.
+  var syncPayoutFields = function(){
     var india = $("poCountry").value === "IN";
-    $("poIndia").hidden = !india;
-    $("poIntl").hidden = india;
+    var pm = $("poMethod");
+    Array.prototype.forEach.call(pm.options, function(o){
+      o.hidden = o.disabled = india ? o.value !== "upi" : o.value === "upi";
+    });
+    if (india) pm.value = "upi";
+    else if (pm.value === "upi") pm.value = "paypal";
+    var m = pm.value;
+    $("poUpiWrap").hidden = m !== "upi";
+    $("poPaypal").hidden = m !== "paypal";
+    ["poBankName1","poSwift1","poIban1","poAccount1","poRouting1"].forEach(function(id){ $(id).hidden = m !== "bank"; });
   };
-  $("poMethod").onchange = function(){
-    var bank = $("poMethod").value === "bank";
-    $("poPaypal").hidden = bank;
-    $("poBank").hidden = !bank;
-  };
+  syncPayoutFields();
+  $("poCountry").onchange = syncPayoutFields;
+  $("poMethod").onchange = syncPayoutFields;
   $("poSave").onclick = savePayout;
 }
 function savePayout(){
@@ -3084,18 +3116,23 @@ function savePayout(){
 (function(){
   var params = new URLSearchParams(location.search);
   var code = params.get("r");
+  try {
+    if (code) localStorage.setItem("guaq.ref", code);
+    else code = localStorage.getItem("guaq.ref") || "";
+  } catch (e) {}
   if (code) {
     state.profile.referred_by_code = code;
     // Say so on the page. Until this existed the link's only visible effect was that the
     // code vanished from the address bar — nothing told the friend they had been invited,
     // and nothing offered them the signup the invite exists to produce.
     var bar = document.getElementById("inviteBar");
-    if (bar) bar.hidden = false;
+    if (bar && params.get("r")) bar.hidden = false;
     // Only "r" is consumed here — e2e_bypass/signed_out/view are read later by the
     // `load` handler and must still see them in location.search at that point.
+    var hadParam = params.has("r");
     params.delete("r");
     var rest = params.toString();
-    history.replaceState({}, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    if (hadParam) history.replaceState({}, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
   }
 })();
 
@@ -6011,7 +6048,8 @@ function positionLandingLang(collapsed){
     if (wrap.parentElement !== menu) menu.appendChild(wrap);
   } else if (wrap.parentElement !== actions) {
     // Back before the sign-in button, where it was.
-    actions.insertBefore(wrap, actions.firstElementChild);
+    var themeBtn = $("landingThemeBtn");
+    actions.insertBefore(wrap, themeBtn ? themeBtn.nextSibling : actions.firstElementChild);
   }
 }
 window.addEventListener("resize", fitLandingNav);
@@ -7079,6 +7117,9 @@ function renderTierCta(){
   btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan — manage in Profile"
                                        : "Upgrade — see plans in Profile");
   if (confetti) confetti.hidden = !paid;
+  // The pricing sheet marks the current plan; it must follow every plan change, not just
+  // whatever was true the last time it was opened.
+  if (typeof PRICING !== "undefined" && PRICING) renderPricing();
 }
 
 // A 2-second confetti burst across the whole viewport, fired when a paying subscriber
@@ -7117,14 +7158,14 @@ function renderPricing(){
   var current = state.planTier || "free";
   box.innerHTML = PRICING.plans.map(function(pl){
     var isCurrent = pl.tier === current;
-    return '<div class="plan">' +
+    return '<div class="plan' + (isCurrent ? ' is-current' : '') + '">' +
       '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
       (pl.tier === "free" || isCurrent
         ? '<button class="btn wide" disabled style="margin-top:14px;opacity:.55">' +
-          (isCurrent ? "Your plan" : "Included") + '</button>'
+          (isCurrent ? "Active" : "Included") + '</button>'
         : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
           'Get ' + esc(tierName(pl.tier)) + ' ↗</button>') +
       '</div>';
@@ -7154,15 +7195,22 @@ function startCheckout(tier, interval){
   }).then(function(d){
     if (!d) return;
     if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+    // Pro -> Ultimate changes the existing subscription. The prorated difference is paid
+    // at payment_link; without this the success response fell through to the error toast.
+    if (d.changed) {
+      if (d.payment_link) { window.location.href = d.payment_link; return; }
+      toast("Plan changed. It will update in a moment.");
+      setTimeout(function(){ window.location.href = "/?upgraded=1"; }, 1500);
+      return;
+    }
     // The server refuses a second subscription (409 already_subscribed). A Pro user
     // moving to Ultimate changes plan in the billing portal rather than paying twice.
     if (d.code === "already_subscribed") {
       var note = $("pricingNote");
       if (note) {
-        note.innerHTML = esc(d.error || "You already have an active subscription.") +
-          ' <button class="btn sm" data-billing-portal="1" style="margin-top:8px">Manage billing</button>';
+        note.textContent = d.error || "You already have an active subscription.";
       }
-      toast(d.error || "You already have an active subscription — change it from Manage billing.");
+      toast(d.error || "You already have an active subscription — change it from Manage billing on your profile.");
       return;
     }
     toast(serverError(d, "Could not start checkout."));
@@ -7552,7 +7600,7 @@ function renderRefer(){
   $("refJoined").textContent = state.joined;
   renderPayoutState();
   $("linkArea").innerHTML = state.refLink
-    ? '<div class="rlink">' + esc(state.refLink) + '</div><button class="btn primary" id="copyLink" style="margin-top:12px">Copy link</button>'
+    ? '<div class="rlink">' + esc(state.refLink) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn primary" id="copyLink">Copy link</button><button class="btn" id="editCode">Edit code</button></div>'
     : state.user
       ? '<button class="btn primary" id="genLink">Generate my referral link</button>'
       : '<button class="btn primary" onclick="openClerkAuth(&#39;sign-in&#39;)">Sign in to get your link</button>';
@@ -10362,6 +10410,12 @@ function fetchBackendJobs(opts){
       // implies we weighed all 12,669.
       state.scoredCount = data.scored_count || RAW_JOBS.length;
       state.windowSaturated = !!data.window_saturated;
+      // The exact filters matched too little, so the server loosened category/city. Say so
+      // once per session rather than silently showing roles outside what was picked.
+      if (data.widened && !state.widenedTold) {
+        state.widenedTold = true;
+        toast("Few exact matches, so we widened your category and city. Roles shown are still ones you are eligible for.");
+      }
       state.freeRows = data.free_tier_rows || 15;
       state.loading = false;
       state.refreshedAt = new Date();
@@ -11459,6 +11513,7 @@ document.addEventListener("click", function(e){
       toast("Refreshed live from all ATS sources.");
       break;
     case "themeBtn":
+    case "landingThemeBtn":
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
@@ -11506,9 +11561,40 @@ document.addEventListener("click", function(e){
       // a random "REF…" code when nobody was signed in — a link that looked real and
       // paid no one.
       if (!state.user) { toast("Sign in to get your referral link."); window.openClerkAuth("sign-in"); break; }
-      state.refLink = window.location.origin + "/?r=" + ("ref_" + state.user.id.slice(0, 8));
-      renderRefer();
-      toast("Your referral link is ready.");
+      authFetch("/api/user/profile?clerk_id=" + encodeURIComponent(state.user.id))
+        .then(function(r){ return r.json(); })
+        .then(function(p){
+          if (!p.referral_code) { toast("Your code is not ready yet. Try again in a moment."); return; }
+          state.refLink = window.location.origin + "/?r=" + p.referral_code;
+          renderRefer();
+          toast("Your referral link is ready.");
+        }).catch(function(){ toast("Could not load your referral link."); });
+      break;
+    case "editCode":
+      var cur = (state.refLink.split("?r=")[1] || "");
+      $("linkArea").innerHTML =
+        '<label class="s" style="display:block;text-align:left">Your code (4 to 24 letters, numbers, - or _)' +
+        '<input id="codeInput" class="po-form-input" value="' + esc(cur) + '" maxlength="24" autocapitalize="none" spellcheck="false" ' +
+        'style="display:block;width:100%;margin-top:6px;height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;box-sizing:border-box"></label>' +
+        '<p class="s" id="codeMsg" style="margin:8px 0;min-height:18px" aria-live="polite">Your old link stops working once you save.</p>' +
+        '<div style="display:flex;gap:8px;justify-content:center"><button class="btn primary" id="saveCode">Save</button><button class="btn" id="cancelCode">Cancel</button></div>';
+      $("codeInput").focus();
+      break;
+    case "cancelCode":
+      renderRefer(); break;
+    case "saveCode":
+      var wanted = ($("codeInput").value || "").trim();
+      $("codeMsg").textContent = "Saving…";
+      authFetch("/api/user/referral-code", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clerk_id: state.user ? state.user.id : "", code: wanted })
+      }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+        .then(function(res){
+          if (!res.ok || !res.d.success) { $("codeMsg").textContent = res.d.error || "Could not save."; return; }
+          state.refLink = window.location.origin + "/?r=" + res.d.referral_code;
+          renderRefer();
+          toast("Referral code updated.");
+        }).catch(function(){ $("codeMsg").textContent = "Could not save. Check your connection."; });
       break;
     case "copyLink":
       if (navigator.clipboard) navigator.clipboard.writeText(state.refLink);
@@ -12006,6 +12092,8 @@ async function bootApp(){
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
             state.onboarded = !!prof.onboarding_completed;
+            // The captured referral link has done its job once onboarding is complete.
+            if (state.onboarded) { try { localStorage.removeItem("guaq.ref"); } catch (e) {} }
             // Server-resolved, never asserted by the browser: the role is only a routing
             // hint here, and every endpoint that depends on it re-checks it.
             state.role = prof.platform_role || "member";
@@ -12015,7 +12103,7 @@ async function bootApp(){
             loadPayout();
             loadNotificationPrefs();
             state.joined = prof.friends_joined || 0;
-            state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));
+            state.refLink = prof.referral_code ? window.location.origin + "/?r=" + prof.referral_code : "";
 
             if (prof.preferences) {
               state.profile = Object.assign({}, state.profile, prof.preferences);

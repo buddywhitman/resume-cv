@@ -160,6 +160,25 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertEqual(s, 200, prof)
         return prof["user_id"], prof["referral_code"]
 
+    # -- Scenario: a user edits their code; friends tagged to the old one follow it ------
+    def test_user_can_edit_their_referral_code(self):
+        clerk = f"t_e2e_edit_{RUN}"
+        r_id, old = self.signup(clerk, f"edit_{RUN}@x.test")
+        self.signup(f"t_e2e_editfriend_{RUN}", f"editfriend_{RUN}@x.test", referred_by_code=old)
+        new = f"mine-{RUN}"[:24].lower()
+        s, d = call(self.base + "/api/user/referral-code", {"clerk_id": clerk, "code": new})
+        self.assertEqual((s, d.get("referral_code")), (200, new), d)
+        _, prof = call(self.base + f"/api/user/profile?clerk_id={clerk}")
+        self.assertEqual(prof["referral_code"], new)
+        _, adm = self.admin_call("/api/admin/referrals")
+        self.assertTrue(any(p["referral_code"] == new for p in adm["pending"]))
+        # taken, and invalid
+        other, _c = self.signup(f"t_e2e_edit2_{RUN}", f"edit2_{RUN}@x.test")
+        s, d = call(self.base + "/api/user/referral-code", {"clerk_id": f"t_e2e_edit2_{RUN}", "code": new})
+        self.assertEqual(s, 409, d)
+        s, d = call(self.base + "/api/user/referral-code", {"clerk_id": clerk, "code": "no"})
+        self.assertEqual(s, 400, d)
+
     # -- Scenario: signup only, never pays -> 0 coins for referrer ----------------------
     def test_signup_only_never_pays_grants_zero(self):
         r_id, r_code = self.signup(f"t_e2e_ref1_{RUN}", f"ref1_{RUN}@x.test")
@@ -271,7 +290,8 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.signup(friend_clerk, friend_email, referred_by_code=r_code)
         s1, after = call(self.base + f"/api/user/profile?clerk_id=t_e2e_ref7_{RUN}")
         self.assertEqual(s1, 200, after)
-        self.assertEqual(after.get("friends_joined", 0), before.get("friends_joined", 0) + 1)
+        # A signup is pending; only a paid upgrade moves the count.
+        self.assertEqual(after.get("friends_joined", 0), before.get("friends_joined", 0))
         _, d = self.admin_call("/api/admin/referrals")
         self.assertTrue(any(p["referred_email"] == friend_email for p in d["pending"]))
 
