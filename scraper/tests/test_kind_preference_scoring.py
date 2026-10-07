@@ -260,8 +260,9 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         starvation this pushdown exists to prevent, quietly reintroduced."""
         import inspect
         import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
-        self.assertIn('_prefs.get("employment_types")', src)
+        # Saved answers rank the feed now (feed_rank_sql) rather than narrowing it.
+        src = inspect.getsource(dashboard.feed_rank_sql)
+        self.assertIn('prefs.get("employment_types")', src)
         # Reads through wanted_role_types() (shared with the scorer) rather than
         # EMPLOYMENT_TYPE_ROLE_MAP directly now — see
         # test_full_time_ticked_alongside_new_grad_does_not_erase_new_grad for why a bare

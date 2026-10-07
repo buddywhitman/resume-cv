@@ -954,6 +954,16 @@ body.detail-open{overflow:hidden}
 .feed-upgrade{margin-top:16px;padding:20px;border:var(--bd);border-radius:0;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--sh)}
 .niche-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px;background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+/* Literal pagination under the feed: full width, first/last and five either side. */
+.pager{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px;width:100%}
+.pg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:100%}
+.pg-row .pg{flex:1 1 auto;min-width:40px;padding:8px 10px;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-variant-numeric:tabular-nums;font-size:13px;border-radius:8px;cursor:pointer}
+.pg-row .pg.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+.pg-row .pg[disabled]{opacity:.45;cursor:default}
+.pg-gap{color:var(--muted);padding:0 2px}
+.pg-meta{justify-content:space-between;color:var(--muted);font-size:12px}
+.pg-sizes{display:flex;gap:6px;align-items:center}
+.pg-sizes .pg{flex:0 0 auto}
 /* Sub-headings inside one filter group (Level / Hours & contract), and inside the onboarding
    engagement step: a label with its one-line meaning, ruled off from the row above. */
 .fsub{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px;padding-top:10px;border-top:1px dashed var(--line-soft);font-size:12px}
@@ -2933,6 +2943,9 @@ function blankFilters(routes, sort){
 
 var state = {
   lucky: false,
+  layout: (function(){ try { return localStorage.getItem("guaq.feedLayout") === "pages" ? "pages" : "scroll"; } catch (e) { return "scroll"; } })(),
+  pageSize: (function(){ try { var z = +localStorage.getItem("guaq.pageSize"); return [25, 50, 100, 200].indexOf(z) > -1 ? z : 50; } catch (e) { return 50; } })(),
+  pageNo: 0,
   screen: "feed",
   loading: true,
   paid: false,
@@ -6497,12 +6510,8 @@ function visible(){
   var fresh = out.filter(function(j){ return j.mins <= f.fresh * 60; });
   state.freshIgnored = !fresh.length && out.length > 0 && f.fresh < FRESHMAX;
   if (!state.freshIgnored) out = fresh;
-  var s = f.sort;
-  // Rows the exact filters matched (tier 0) always come before rows only loosening let in.
-  out.sort(function(a, b){
-    return ((a.tier || 0) - (b.tier || 0)) ||
-           (s === "match" ? b.match - a.match : a.mins - b.mins);
-  });
+  // No re-sort: the server ranks the whole eligible set and sends it in pages, and the
+  // order across pages only holds if every page keeps the order it arrived in.
   return out;
 }
 // Mirrors compensation.PAY_KIND_LABEL. Anything not in here renders nothing at all,
@@ -6677,7 +6686,7 @@ function renderFilters(){
     places = places.filter(function(o){ return home.indexOf(o[0]) > -1; })
       .concat(places.filter(function(o){ return home.indexOf(o[0]) < 0; }));
     html += group("places", "Country", f.places.length, chips2("places", places, f.places, true) +
-      '<div class="hint">Pick countries to see only roles there. Leave it empty for every country you are eligible for, plus remote roles from anywhere.</div>');
+      '<div class="hint">Puts roles in these countries first. Every country you are eligible for still follows.</div>');
   }
   if (!showPlaces || f.routes.indexOf("authorized") > -1) {
     html += group("cities", t("city"), f.cities.length, cityFilterHTML());
@@ -6697,21 +6706,21 @@ function renderFilters(){
     chips2("kinds", TERM_OPTS, f.kinds, true) +
     EMP_GLOSSARY +
     '<div class="hint">' + (stillStudyingProfile()
-      ? 'While you are still studying, every job here is internship or entry level.'
-      : 'Internships stay while Internship is ticked; Hours &amp; contract narrows the jobs.') +
+      ? 'Puts these first. While you are still studying, roles stated above entry level never show.'
+      : 'Puts these first; everything else you can apply to follows below.') +
     '</div>');
 
   html += group("mode", "How you work", f.mode.length,
     chips2("mode", modeOpts(), f.mode) +
-    '<div class="hint">In office keeps every role that is not remote; most postings never say.</div>');
+    '<div class="hint">Puts these first. Most postings never say, so the rest follow.</div>');
 
   html += group("pay", "Pay", f.pay.length,
     chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
-    '<div class="hint">Removes roles the posting states are unpaid, equity-only or commission-only. Postings that simply do not mention pay stay — most of them never do.</div>');
+    '<div class="hint">Moves roles the posting states are unpaid, equity-only or commission-only to the end. Postings that do not mention pay are not affected.</div>');
 
   html += gatedGroup("org", "Company", f.org.length,
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
-    '<div class="hint">Hides only roles we know are the other kind. Roles where we cannot tell stay, below the confirmed ones.</div>');
+    '<div class="hint">Puts these first and the other kind last. Roles where we cannot tell sit in between.</div>');
 
   html += gatedGroup("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
 
@@ -6738,8 +6747,8 @@ function renderFilters(){
       '<button class="btn sm" id="refreshFilters">Refresh</button>' +
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
-      'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (Reset to turn off)" : "I’m feeling lucky") + '</button>' +
-    '<p class="hint" style="margin:6px 0 0">Shows eligible roles far outside your fields. Reset returns to your normal feed.</p>' +
+      'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
+    '<p class="hint" style="margin:6px 0 0">Turns the feed upside down: your least-matching eligible roles first. Turn it off for the normal order.</p>' +
   '</div>';
 
   el.innerHTML = html;
@@ -6771,6 +6780,28 @@ function renderFilters(){
 // paired with.
 function saveFilters(){
   try { localStorage.setItem("guaq.filters", JSON.stringify(state.f)); } catch (e) {}
+}
+
+// The Feed layout card on the Profile tab: the last card in the grid, which puts it beside
+// Notifications and under Payout details.
+function renderLayoutCard(){
+  var rows = $("pfRows");
+  if (!rows) return;
+  var el = $("pfLayout");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "pf"; el.id = "pfLayout";
+    rows.appendChild(el);
+  }
+  var paged = pagedLayout();
+  el.innerHTML = '<div><span class="k">Feed layout</span>' +
+    '<div class="v">' + (paged ? "Numbered pages, " + state.pageSize + " per page" : "Infinite scroll") + '</div>' +
+    '<div class="opts" style="margin-top:8px" data-kbd-group="opts">' +
+      '<button class="opt sm" data-layout="scroll" aria-pressed="' + !paged + '">Infinite scroll</button>' +
+      '<button class="opt sm" data-layout="pages" aria-pressed="' + paged + '">Pages</button>' +
+    '</div><div class="hint">Pages lets you pick how many roles a page shows and jump to any page.</div></div>';
+  // A new option group: one tab stop, like every other.
+  applyRovingTabindex();
 }
 
 // Two work modes: remote, or at an office (in office or hybrid). Older saved chips in the
@@ -6825,8 +6856,8 @@ function catFilterHTML(){
     (rel.length ? '<div class="hint" style="margin:10px 0 4px">Related fields</div><div class="cattree">' +
       rel.map(function(r){ return catBranchHTML(r, 0, false); }).join("") + '</div>' : '') +
     '<div class="hint">' + (state.f.cats.length
-      ? 'Showing only what is ticked. If that leaves few roles, nearby fields fill in below them.'
-      : 'Nothing ticked: your fields and the subfields around them, closest first.') + '</div>';
+      ? 'Ticked fields first, then the fields around them, then everything else you can apply to.'
+      : 'Your fields first, then the subfields and fields around them, then everything else you can apply to.') + '</div>';
 }
 
 // Cities worth offering: those in the countries this user actually cares about. Offering
@@ -7039,7 +7070,9 @@ function renderList(){
   // counted the whole index and read 12,669. When the client has narrowed the list
   // further in the browser, say both numbers rather than silently showing one.
   var total = state.totalCount || list.length;
-  var shownDiffers = list.length < total;
+  // "N of M" only when the rest is genuinely out of reach (free tier, a search narrowing it).
+  // While more pages wait on the server, or on another page of the pager, all M are reachable.
+  var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
   $("count").textContent = shownDiffers
     ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
     : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
@@ -7073,6 +7106,8 @@ function renderList(){
   var sig = JSON.stringify([state.f, state.q, state.totalCount]);
   if (sig !== state._feedSig) { state._feedSig = sig; state.shown = FEED_PAGE; }
   state.shown = Math.min(Math.max(state.shown || FEED_PAGE, FEED_PAGE), list.length);
+  // Pages: the whole page is laid out (it is at most 200 rows), with the pager under it.
+  if (pagedLayout()) state.shown = list.length;
   var html = list.slice(0, state.shown).map(card).join("");
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   // Free users at the bottom of the feed (nothing more to scroll): the same translucent
@@ -7092,12 +7127,15 @@ function renderList(){
   // below the feed is ever reachable. So the count and both controls are focusable
   // elements, and the observer is an ADDITION to them rather than the only way through.
   var remaining = list.length - state.shown;
-  if (remaining > 0) {
+  if (pagedLayout()) {
+    html += pagerHTML();
+  // More pages on the server count as more to show: the sentinel is what fetches them.
+  } else if (remaining > 0 || state.hasMore) {
     html += '<div class="feed-more" id="feedMore">' +
       '<button class="btn sm" id="feedMoreBtn">' + esc(t("show_more")) + '</button>' +
       '<button class="btn sm cream" id="feedAllBtn">' + esc(t("show_all")) + '</button>' +
       '<span class="feed-more-note">' + esc(fmt(t("showing_x_of_y"),
-          {a: state.shown.toLocaleString(), b: list.length.toLocaleString()})) + '</span>' +
+          {a: state.shown.toLocaleString(), b: feedTotal(list).toLocaleString()})) + '</span>' +
     '</div>';
   }
   if (state.freshIgnored) {
@@ -7120,6 +7158,45 @@ function renderList(){
 // is already in memory (see renderList) — just a bound on DOM size, which is what
 // actually costs on a phone.
 var FEED_PAGE = 25;
+// How many there are in all: the server's count while more pages wait there.
+// "scroll" (the default: one continuous feed, the next page fetched as you near the end) or
+// "pages" (numbered pages of a chosen size). Chosen on the Profile tab; kept per browser,
+// since a phone and a laptop can sensibly want different ones.
+function pagedLayout(){ return state.layout === "pages"; }
+function setLayout(v){
+  state.layout = v === "pages" ? "pages" : "scroll";
+  try { localStorage.setItem("guaq.feedLayout", state.layout); } catch (e) {}
+}
+var PAGE_SIZES = [25, 50, 100, 200];
+// First and last, the current page with the five either side, previous/next, and the page
+// size. Laid out across the full width under the feed.
+function pagerHTML(){
+  var size = state.pageSize, total = state.totalCount || RAW_JOBS.length;
+  var pages = state.paid ? Math.max(1, Math.ceil(total / size)) : 1;
+  var cur = Math.min(state.pageNo || 0, pages - 1);
+  function btn(n, label, on, aria){
+    var dis = n < 0 || n >= pages || n === cur;
+    return '<button class="pg' + (on ? " on" : "") + '"' + (dis ? " disabled" : ' data-pg="' + n + '"') +
+           (aria ? ' aria-label="' + aria + '"' : '') + (on ? ' aria-current="page"' : '') + '>' + label + '</button>';
+  }
+  var lo = Math.max(0, cur - 5), hi = Math.min(pages - 1, cur + 5);
+  var nums = "";
+  if (lo > 0) nums += btn(0, "1", false, "Page 1") + (lo > 1 ? '<span class="pg-gap">…</span>' : "");
+  for (var n = lo; n <= hi; n++) nums += btn(n, String(n + 1), n === cur, "Page " + (n + 1));
+  if (hi < pages - 1) nums += (hi < pages - 2 ? '<span class="pg-gap">…</span>' : "") +
+    btn(pages - 1, String(pages), false, "Page " + pages);
+  var from = total ? cur * size + 1 : 0, to = Math.min(total, (cur + 1) * size);
+  return '<nav class="pager" aria-label="Feed pages">' +
+    '<div class="pg-row">' + btn(cur - 1, "‹ Previous", false, "Previous page") + nums +
+      btn(cur + 1, "Next ›", false, "Next page") + '</div>' +
+    '<div class="pg-row pg-meta"><span>' + from.toLocaleString() + '–' + to.toLocaleString() +
+      ' of ' + total.toLocaleString() + '</span><span class="pg-sizes">Per page ' +
+      PAGE_SIZES.map(function(z){
+        return '<button class="pg' + (z === size ? " on" : "") + '" data-pgsize="' + z + '"' +
+               ' aria-pressed="' + (z === size) + '">' + z + '</button>';
+      }).join("") + '</span></div></nav>';
+}
+function feedTotal(list){ return state.hasMore ? Math.max(state.totalCount || 0, list.length) : list.length; }
 
 // Appends the next slice instead of re-rendering the whole list. A full re-render would
 // destroy every card above the fold, which throws away the reader's scroll anchor and
@@ -7128,6 +7205,12 @@ var FEED_PAGE = 25;
 function extendFeed(all){
   var list = visible();
   var from = state.shown;
+  // Within 100 rows of the end of what is loaded, fetch the next page in the background, so
+  // it is there before the reader is. Every eligible role is reachable by scrolling.
+  if (state.hasMore && from + FEED_PAGE * 4 >= list.length) {
+    fetchNextPage().then(function(added){ if (added && from >= list.length) extendFeed(all); });
+    if (from >= list.length) return;
+  }
   state.shown = all ? list.length : Math.min(list.length, from + FEED_PAGE);
   if (state.shown <= from) return;
   var more = $("feedMore");
@@ -7135,19 +7218,19 @@ function extendFeed(all){
   if (more) more.insertAdjacentHTML("beforebegin", frag);
   else $("list").insertAdjacentHTML("beforeend", frag);
 
-  if (state.shown >= list.length) {
+  if (state.shown >= list.length && !state.hasMore) {
     if (more) more.remove();
   } else if (more) {
     var remaining = list.length - state.shown;
     $("feedMoreBtn").textContent = t("show_more");
     more.querySelector(".feed-more-note").textContent =
       fmt(t("showing_x_of_y"), { a: state.shown.toLocaleString(),
-                                 b: list.length.toLocaleString() });
+                                 b: feedTotal(list).toLocaleString() });
   }
   // Announced, because for a screen-reader user new cards appearing silently below the
   // current position is indistinguishable from nothing having happened.
   var live = $("feedStatus");
-  if (live) live.textContent = "Showing " + state.shown + " of " + list.length + " roles.";
+  if (live) live.textContent = "Showing " + state.shown + " of " + feedTotal(list) + " roles.";
   applyRovingTabindex();
   renderLive();
   // Stage 4's "narrowed to cities you never picked" nudge (docs/onboarding-friction.md):
@@ -8585,6 +8668,7 @@ function renderProfile(){
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
   }).join("");
+  renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
   state.tgEditing = false;
@@ -10507,6 +10591,35 @@ function scheduleFilterRefetch(){
 }
 
 var _fetchSeq = 0;
+// The one place the feed request is spelled, so page N asks for exactly the feed page 0 did.
+function feedUrl(page, size){
+  var q = (state.q || "").trim();
+  return "/api/jobs?clerk_id=" + (state.user ? state.user.id : "dev_admin") +
+    "&user_prefs=" + encodeURIComponent(JSON.stringify(state.profile)) +
+    (q ? "&search=" + encodeURIComponent(q) : "") + filterQuery() +
+    "&sort_by=" + encodeURIComponent(state.f.sort || "match") +
+    (state.lucky ? "&lucky=1" : "") + (page ? "&page=" + page : "") +
+    (size ? "&page_size=" + size : "");
+}
+// Appends the next page of the ranked feed. Resolves to the number of new rows; a page that
+// fails or arrives after the filters changed adds nothing.
+var _pageLoading = null;
+function fetchNextPage(){
+  if (_pageLoading) return _pageLoading;
+  if (!state.hasMore) return Promise.resolve(0);
+  var seq = _fetchSeq, next = (state.page || 0) + 1;
+  _pageLoading = authFetch(feedUrl(next)).then(function(r){ return r.json(); }).then(function(d){
+    if (seq !== _fetchSeq || !d || !Array.isArray(d.jobs)) return 0;
+    var have = {};
+    RAW_JOBS.forEach(function(j){ have[j.id] = 1; });
+    var fresh = d.jobs.filter(function(j){ return !have[j.id]; });
+    RAW_JOBS = RAW_JOBS.concat(fresh);
+    state.page = next;
+    state.hasMore = !!d.has_more && fresh.length > 0;
+    return fresh.length;
+  }).catch(function(){ return 0; }).then(function(n){ _pageLoading = null; return n; });
+  return _pageLoading;
+}
 // `silent` keeps the current list on screen while a filter refetch is in flight. Blanking
 // to the loading skeleton on every chip click both looked broken (a ~400ms empty feed per
 // click) and hid the fact that the client-side pass has already narrowed the visible rows
@@ -10519,24 +10632,17 @@ function fetchBackendJobs(opts){
   // Every browser test that measured a count was really racing the debounce, and a filter
   // returning zero settled instantly and looked final. This is the honest signal.
   document.body.dataset.fetching = "1";
-  var clerkId = state.user ? state.user.id : "dev_admin";
-  var userPrefsStr = encodeURIComponent(JSON.stringify(state.profile));
   // Guards against an older, slower response landing after a newer one and repopulating
   // the list with the previous filter's rows.
   var seq = ++_fetchSeq;
-
-  // Text search has to reach SQL. Filtering the loaded page for a company name finds
-  // nothing whenever that employer's rows sit outside the newest 1,500 — the same
-  // starvation the chips had.
-  var q = (state.q || "").trim();
-  var search = q ? "&search=" + encodeURIComponent(q) : "";
 
   // A request that never answers must not leave the skeleton up forever: 15s, then it is
   // a failure like any other.
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 15000) : null;
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=" + userPrefsStr + search + filterQuery() +
-            "&sort_by=" + encodeURIComponent(state.f.sort || "match") + (state.lucky ? "&lucky=1" : ""),
+  // A filter change starts again at page one; only the pager keeps its page.
+  if (!(opts && opts.keepPage)) state.pageNo = 0;
+  authFetch(pagedLayout() ? feedUrl(state.pageNo, state.pageSize) : feedUrl(0),
             ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
@@ -10562,6 +10668,9 @@ function fetchBackendJobs(opts){
       }
       state.loadError = null;
       RAW_JOBS = data.jobs;
+      state.page = 0;
+      // Pages mode moves with the pager, never by appending.
+      state.hasMore = !pagedLayout() && !!data.has_more;
       state.paid = !!data.is_pro;
       state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
       renderTierCta();
@@ -11310,9 +11419,30 @@ document.addEventListener("click", function(e){
     renderFilters();
     return;
   }
+  if (b.dataset.pg) {
+    state.pageNo = +b.dataset.pg;
+    fetchBackendJobs({ keepPage: true });
+    var top = $("list"); if (top && top.scrollIntoView) top.scrollIntoView({ block: "start" });
+    return;
+  }
+  if (b.dataset.pgsize) {
+    state.pageSize = +b.dataset.pgsize;
+    try { localStorage.setItem("guaq.pageSize", String(state.pageSize)); } catch (e) {}
+    fetchBackendJobs();
+    return;
+  }
+  if (b.dataset.layout) {
+    setLayout(b.dataset.layout);
+    renderLayoutCard();
+    fetchBackendJobs({ silent: true });
+    toast(pagedLayout() ? "The feed now shows numbered pages." : "The feed now scrolls continuously.");
+    return;
+  }
   if (b.dataset.sort) {
+    // The order comes from the server (the whole eligible set is ranked there), so a new
+    // sort is a new first page, not a reshuffle of what happens to be loaded.
     state.f.sort = b.dataset.sort;
-    renderList();
+    saveFilters(); renderList(); fetchBackendJobs({ silent: true });
     return;
   }
   if (b.dataset.save) {

@@ -46,7 +46,6 @@ import clerk_oauth
 import referral_payouts
 import ops_integrations
 import feed_relax
-import lucky
 import user_notify
 import account_deletion
 import data_export
@@ -2159,19 +2158,6 @@ def work_mode_condition(modes) -> str:
     return ""
 
 
-def org_type_condition(org_types) -> tuple[str, list]:
-    """Each company-type chip removes only the opposite, confidently tagged kind.
-
-    "Large company" hides tagged startups; "Startup" hides tagged multinationals. The 53% of
-    rows whose size is unknown stay either way and rank under the confirmed matches (the scorer
-    reads the chip). Strict equality hid every unknown, so a chip could empty a feed."""
-    picked = {str(o).strip().lower() for o in (org_types or [])} & {"startup", "mnc"}
-    if len(picked) != 1:
-        return "", []
-    return ("LOWER(COALESCE(org_type,'unspecified')) <> %s",
-            ["mnc" if picked == {"startup"} else "startup"])
-
-
 def category_prefix_conditions(paths) -> tuple[str, list]:
     """SQL for "the job is in any of these categories, or in a child of one".
 
@@ -2239,12 +2225,14 @@ STUDENT_GIG_SQL = ("(LOWER(COALESCE(employment_type,'')) = ANY(%s)"
                    " AND LOWER(COALESCE(role_type,'')) NOT IN ('senior','lead_exec','founding_engineer')"
                    " AND (LOWER(COALESCE(role_type,'')) <> 'mid'"
                    "      OR 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
-# The loosest a student's feed ever gets: rows whose level nothing stated (the classifier's
-# "mid" default) and that ask for two years at most. Only reached when entry-level roles run
-# out entirely; never a stated mid, senior or graded role.
+# Rows that state neither a level nor years: the classifier's placeholder "mid, 2 years".
+# Innocent until proven guilty, so a student sees them, ranked below the entry-level roles;
+# never a role whose title or years say it is above entry.
 UNSTATED_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) IN ('junior','mid')"
                       " AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))"
-                      " AND COALESCE(yoe_min,0) <= 2)")
+                      " AND ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
+                      "      OR (role_type = 'mid' AND yoe_min = 2))"
+                      " AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M')")
 
 
 def new_grad_is_plausible(prefs: dict) -> bool:
@@ -2598,14 +2586,15 @@ def _diagnose_feed_verdict(ob_done: bool, stages: list) -> str:
 
 
 FEED_MIN_ROWS = 20
+# Rows per page of the feed. The feed is the whole eligible set, ranked; the browser asks for
+# the next page as the reader scrolls, so nobody is capped at a window of the newest rows.
+FEED_PAGE = 200
 
 
-def scoring_prefs(user_prefs_str: str, categories=None, org_types=None, work_modes=None) -> dict:
-    """The profile the scorer ranks against, with the filter pane's chips folded in.
-
-    The chips are generous in SQL (they drop only contradictions), so ranking is what puts the
-    rows that positively match them first; the scorer already reads category, company type
-    and work mode."""
+def scoring_prefs(user_prefs_str: str, categories=None, org_types=None, work_modes=None,
+                  cities=None, location_scopes=None) -> dict:
+    """The profile the per-card scorer reads, with the filter pane's chips folded in, so the
+    match % moves with the chips exactly as the order does."""
     p = dict(_safe_prefs(user_prefs_str))
     if categories:
         p["categories"] = list(categories)
@@ -2613,47 +2602,171 @@ def scoring_prefs(user_prefs_str: str, categories=None, org_types=None, work_mod
         p["org_types"] = list(org_types)
     if work_modes:
         p["modes"] = list(work_modes)
+    if cities:
+        p["cities"] = list(cities)
+    if location_scopes:
+        p["location_countries"] = list(location_scopes)
     return p
+
+
+def _prefix_case(paths) -> tuple[str, list]:
+    return "category_path = ANY(%s) OR category_path LIKE ANY(%s)", [list(paths), [x + "/%" for x in paths]]
+
+
+# The feed's order, as points. Each layer outweighs the most every layer below it can add, so
+# a better match on a higher layer always wins. Only a strict, exact match earns a layer's
+# full points; looser and partial matches earn less; a posting silent on something earns 0
+# for it and sinks, never disappears. Eligibility is decided before any of this (WHERE).
+RANK_TRACKED = 5000      # a company you track
+RANK_FIELD = 400         # in your field area at all (adjacent field or closer) ...
+RANK_FIELD_STEP = {      # ... plus how close: your exact pick, its family, parent, top level
+    "leaf": 40, "family": 30, "parent": 20, "top": 10, "adjacent": 0}
+RANK_LEVEL = 150         # your level exactly (100 for the widened level: trainee, entry FT)
+RANK_LEVEL_WIDE = 100
+RANK_CHIP = 60           # each explicit chip matched (company, work mode, hours); 30 if unsaid
+RANK_PLACE = 50          # your city or a country you chose, or remote; above field closeness,
+                         # so related roles in Bengaluru come before your exact field elsewhere
+RANK_UNPAID = -200       # a stated unpaid role, when Paid only is on
+RANK_LOCAL_OFFICE = -300 # abroad, at an employer that already hires where you live
+RANK_FINE = {"years": 5, "sponsor": 8, "home": 3}
+
+
+def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kinds=None,
+                  cities=None, location_scopes=None, org_types=None, work_modes=None,
+                  exclude_unpaid=False, routes=None, auth_scopes=None, tracked=None) -> tuple[str, list]:
+    """(SQL expression, params) scoring how well a row answers what this person asked for.
+
+    The feed shows every role a person is eligible for; this decides the order. Preferences
+    and filter-pane chips only add points, never exclude: a TPM in Bengaluru first, product and
+    business roles in Bengaluru next, then everything else in India they can take. Chips
+    override the saved answer to the same question."""
+    terms, params = [], []
+
+    def add(sql, ps=()):
+        terms.append(sql)
+        params.extend(ps)
+
+    # Field: the most specific picks, then their families, parents, top level, adjacent fields.
+    picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+    if picks:
+        leaves = sorted({c for c in picks if not any(o.startswith(c + "/") for o in picks)})
+        wide = sorted(set(taxonomy.widen_leaves(picks)) - set(leaves))
+        parents = sorted({c.rsplit("/", 1)[0] for c in leaves + wide if "/" in c}
+                         - set(leaves) - set(wide))
+        roots = {c.split("/", 1)[0] for c in picks}
+        top = sorted(roots - set(leaves) - set(wide) - set(parents))
+        adj = [r for r in taxonomy.adjacent_roots(picks) if r not in roots]
+        cases, ps = [], []
+        for group, step in ((leaves, "leaf"), (wide, "family"), (parents, "parent"),
+                            (top, "top"), (adj, "adjacent")):
+            if group:
+                cases.append(f"WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s)"
+                             f" THEN {RANK_FIELD + RANK_FIELD_STEP[step]}")
+                ps.extend([list(group), [x + "/%" for x in group]])
+        add("(CASE " + " ".join(cases) + " ELSE 0 END)", ps)
+    else:
+        doms = set()
+        for f in (prefs.get("fields") or []):
+            key = str(f).strip().lower()
+            doms.update(PREF_FIELD_DOMAIN_MAP.get(key, FIELD_DOMAIN_MAP.get(key, [])))
+        if doms:
+            add(f"(CASE WHEN LOWER(COALESCE(industry_domain,'')) = ANY(%s) THEN {RANK_FIELD} ELSE 0 END)",
+                [sorted(doms)])
+
+    # Level: the Level chips if any, else the saved answer, else entry level for students.
+    levels = [r for r in (role_types or [])]
+    if levels:
+        add(f"(CASE WHEN {role_type_condition(levels)} THEN {RANK_LEVEL}"
+            f" WHEN {role_type_condition(levels, True)} THEN {RANK_LEVEL_WIDE} ELSE 0 END)",
+            [sorted(set(levels))] * 2)
+    else:
+        wanted = sorted(wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+        if wanted:
+            add(f"(CASE WHEN {role_type_condition(wanted)} THEN {RANK_LEVEL}"
+                f" WHEN {role_type_condition(wanted, True)} THEN {RANK_LEVEL_WIDE} ELSE 0 END)",
+                [wanted, wanted])
+        elif still_studying(prefs):
+            add(f"(CASE WHEN {ENTRY_LEVEL_SQL} THEN {RANK_LEVEL} ELSE 0 END)")
+    exp = prefs.get("exp") or []
+    if isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2]):
+        add("(CASE WHEN COALESCE(yoe_min,-1) BETWEEN %s AND %s"
+            f" AND NOT 'experience' = ANY(COALESCE(inferred_signals,'{{}}')) THEN {RANK_FINE['years']} ELSE 0 END)",
+            [int(exp[0]), int(exp[1])])
+
+    # Explicit chips (and the saved answers to the same questions).
+    emp_sql, emp_params = employment_condition(employment_kinds)
+    if emp_sql:
+        add(f"(CASE WHEN {emp_sql} THEN {RANK_CHIP} ELSE 0 END)", emp_params)
+    modes = set(feed_relax.normalize_work_modes(work_modes or prefs.get("modes") or []))
+    if len(modes) == 1:
+        remote = ("(LOWER(COALESCE(work_arrangement,'')) = 'remote'"
+                  " OR LOWER(COALESCE(location_scope,'')) = 'remote')")
+        if modes == {"remote"}:
+            add(f"(CASE WHEN {remote} THEN {RANK_CHIP} ELSE 0 END)")
+        else:
+            add(f"(CASE WHEN LOWER(COALESCE(work_arrangement,'')) IN ('on_site','hybrid') THEN {RANK_CHIP}"
+                f" WHEN {remote} THEN 0 ELSE {RANK_CHIP // 2} END)")
+    picked = {str(o).strip().lower() for o in (org_types or prefs.get("org_types") or [])} & {"startup", "mnc"}
+    if len(picked) == 1:
+        want = picked.pop()
+        add(f"(CASE WHEN LOWER(COALESCE(org_type,'')) = %s THEN {RANK_CHIP}"
+            f" WHEN LOWER(COALESCE(org_type,'')) = %s THEN 0 ELSE {RANK_CHIP // 2} END)",
+            [want, "mnc" if want == "startup" else "startup"])
+    if exclude_unpaid:
+        add(f"(CASE WHEN pay_kind IS NOT NULL THEN {RANK_UNPAID} ELSE 0 END)")
+
+    # Place: a named city or chosen country, or remote; then anywhere at home.
+    pats = city_like_patterns(cities or prefs.get("cities") or [])
+    scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                     for c in (location_scopes or prefs.get("location_countries") or [])})
+    home = list(auth_scopes or [])
+    cases, ps = [], []
+    if pats:
+        cases.append(f"WHEN LOWER(COALESCE(location,'')) LIKE ANY(%s) THEN {RANK_PLACE}")
+        ps.append(pats)
+    if scopes:
+        cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) THEN {RANK_PLACE}")
+        ps.append(scopes)
+    if pats or scopes:
+        cases.append("WHEN LOWER(COALESCE(location_scope,'')) = 'remote'"
+                     f" OR LOWER(COALESCE(work_arrangement,'')) = 'remote' THEN {RANK_PLACE}")
+    if home:
+        cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) THEN {RANK_FINE['home']}")
+        ps.append(home)
+    if cases:
+        add("(CASE " + " ".join(cases) + " ELSE 0 END)", ps)
+
+    # Abroad: a stated sponsor first; an employer that already hires where you live sends its
+    # foreign roles to its local office, so those sink unless the posting says it sponsors.
+    if home and "sponsored" in (routes or ELIGIBILITY_ROUTES):
+        add("(CASE WHEN LOWER(COALESCE(location_scope,'')) <> ALL(%s)"
+            " AND LOWER(COALESCE(location_scope,'')) NOT IN ('remote','unspecified') THEN"
+            f"   (CASE WHEN visa_supported IS TRUE THEN {RANK_FINE['sponsor']}"
+            "         WHEN company IN (SELECT company FROM jobs WHERE is_active"
+            f"                          AND LOWER(COALESCE(location_scope,'')) = ANY(%s)) THEN {RANK_LOCAL_OFFICE}"
+            "         ELSE 0 END)"
+            " ELSE 0 END)", [home, home])
+    if tracked:
+        add(f"(CASE WHEN company = ANY(%s) THEN {RANK_TRACKED} ELSE 0 END)", [sorted(tracked)])
+    return ("(" + " + ".join(terms) + ")" if terms else "0"), params
 
 
 def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bool = False,
                        searching: bool = False):
-    """build_scored_jobs, loosened step by step (see feed_relax) until at least `min_rows` roles
-    survive, and never returning an empty feed. `exact` only loosens when the answer would be
-    empty. The result carries `.relaxed`: the labels of what was loosened, in order."""
-    prefs = _safe_prefs(args["user_prefs_str"])
-    # Every step is ranked against what was actually asked for, so the closest matches still
-    # score highest inside each tier; only the filtering loosens.
-    score = json.dumps(scoring_prefs(args["user_prefs_str"], args.get("categories"),
-                                     args.get("org_types"), args.get("work_modes")))
-    first = build_scored_jobs(cur, **args, score_prefs_str=score)
+    """build_scored_jobs, never empty. Preferences and chips only rank, so the one thing left
+    that can leave too few rows is work authorisation in a small market: then the routes stop
+    excluding and rank instead (the roles you can take first, tier 0; the rest below, tier 1),
+    and `.relaxed` says so."""
+    first = build_scored_jobs(cur, **args)
     first.relaxed = []
-    for j in first:
-        j["tier"] = 0
-    if searching:
-        return first
     need = 1 if exact else min_rows
-    if len(first) >= need:
+    if searching or first.match_total >= need:
         return first
-    # Each row's tier is the first step that let it in (0 = the exact filters), so whatever
-    # the sort, a row that matched what was asked for sits above one only loosening reached.
-    tier = {j["id"]: 0 for j in first}
-    best, applied = first, []
-    for n, (label, a2, p2) in enumerate(
-            feed_relax.steps({k: v for k, v in args.items() if k != "user_prefs_str"}, prefs), 1):
-        applied.append(label)
-        a2["user_prefs_str"] = json.dumps(p2)
-        rows = build_scored_jobs(cur, **a2, score_prefs_str=score)
-        for j in rows:
-            tier.setdefault(j["id"], n)
-        if len(rows) > len(best):
-            best = rows
-            best.relaxed = list(applied)
-        if len(best) >= need:
-            break
-    for j in best:
-        j["tier"] = tier.get(j["id"], 0)
-    return best
+    wide = build_scored_jobs(cur, **args, routes_as_rank=True)
+    if wide.match_total <= first.match_total:
+        return first
+    wide.relaxed = ["where you can work (roles you can take first)"]
+    return wide
 
 
 def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: str,
@@ -2668,9 +2781,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       exclude_unpaid: bool = False,
                       excluded_sources: list = None,
                       auth_mode: str = "all", routes: list = None,
-                      diag_stages: list = None, broaden_roles: bool = False,
-                      score_prefs_str: str = None,
-                      broaden_levels: bool = False) -> list[dict]:
+                      diag_stages: list = None, page: int = 0, page_size: int = FEED_PAGE,
+                      sort_by: str = "match", tracked: list = None,
+                      routes_as_rank: bool = False, match_total: int = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2712,285 +2825,105 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         conditions.append("LOWER(COALESCE(role_type, 'internship')) = %s")
         params.append(role_type_filter)
 
-    # Multi-select equivalents of the three filters above, for the UI's chip panel (the
-    # scalar params stay for existing single-value callers). These exist because the chips
-    # used to filter *client-side* over the already-fetched 1500 rows — ADR 010's
-    # starvation bug, reintroduced one layer up. Measured on the live index before this:
-    # design_media had 3,276 rows but only 20 inside the newest-1500 window, law_policy
-    # 3,330 -> 5, hardware_engineering 4,964 -> 8, india 16,950 -> 27, cn 3,893 -> 0. A
-    # user selecting "Design" was choosing among 0.6% of the design jobs that exist.
+    # The API's explicit domain list (the public /v1 API and the audits filter by domain).
     if domains:
         conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
         params.append(sorted(set(domains)))
-    # The "Type of role" chips, as one OR: see kind_condition for the AND that emptied feeds.
-    kind_sql, kind_params = kind_condition(role_types, employment_kinds, broaden_roles)
-    if kind_sql:
-        conditions.append(kind_sql)
-        params.extend(kind_params)
-    if location_scopes:
-        conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = ANY(%s)")
-        params.append(sorted(set(location_scopes)))
-    if cities:
-        pats = city_like_patterns(cities)
-        if pats:
-            # Substring, not equality: `location` is free scraped text ("Bengaluru,
-            # Karnataka, India"), so an equality test on a bare city name matches almost
-            # nothing. See CITY_SYNONYMS for why one chip needs several patterns.
-            conditions.append("LOWER(COALESCE(location, '')) LIKE ANY(%s)")
-            params.append(pats)
-    # Location is a stored column now (ADR 016), so it filters in SQL like domain and
-    # role type. It used to be derived from free-text at read time and filtered in Python
-    # *after* the LIMIT, which is the same starvation bug that hid 19.5k non-tech jobs:
-    # asking for India returned only the India rows that happened to be in the newest 1500.
+    # Legacy single-value filters, still sent by saved links and the API.
     if location_scope and location_scope != "all":
         conditions.append("LOWER(COALESCE(location_scope, 'unspecified')) = %s")
         params.append(location_scope)
-    # Hard eligibility gates, filtered in SQL for the same reason domain/location are:
-    # applying them after the row LIMIT would starve them.
     if work_mode and work_mode != "all":
         conditions.append("LOWER(COALESCE(work_arrangement, 'unspecified')) = %s")
         params.append(work_mode)
     if visa_required:
         conditions.append("visa_supported IS TRUE")
 
-    # No explicit domain filter, but the user told us during onboarding which fields they
-    # want — spend their budget there instead of on whatever happened to be scraped last
-    # (which, in practice, is overwhelmingly tech and starves every other profile).
-    # Explicit chips win over the onboarding preference: if the user is actively
-    # filtering by field, don't also AND in the fields they picked at signup.
-    if (not domain_filter or domain_filter == "all") and not domains and not search_query:
-        try:
-            _prefs = json.loads(user_prefs_str)
-        except Exception:
-            _prefs = {}
-        wanted = set()
-        for f in (_prefs.get("fields") or []):
-            wanted.update(PREF_FIELD_DOMAIN_MAP.get(str(f).strip().lower(),
-                                                    FIELD_DOMAIN_MAP.get(str(f).strip().lower(), [])))
-        if wanted:
-            conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = ANY(%s)")
-            params.append(sorted(wanted))
-    _mark("your 'fields' preference")
-
-    # Same treatment for the onboarding "kind" chips. `fields` got a scorer bonus *and* a
-    # SQL pushdown; `kinds` got neither, so a user whose only stated preference was
-    # "Internship" had that preference read by nothing at all and spent their whole
-    # 1500-row budget on senior and mid-level postings.
-    # Any Type-of-role chip replaces the saved answer, employment chips included: a saved
-    # "Internship" ANDed with a clicked "Full time" chip was the same empty contradiction.
-    if ((not role_type_filter or role_type_filter == "all") and not role_types
-            and not employment_kinds and not search_query):
-        try:
-            _prefs = json.loads(user_prefs_str)
-        except Exception:
-            _prefs = {}
-        # `kinds` is the filter panel's coarse chips; the onboarding wizard writes the
-        # richer `employment_types` instead (Trainee/Campus placement/Apprenticeship/...)
-        # and has done since it replaced an earlier step that also wrote `kinds` — a write
-        # this pushdown kept expecting. Every real account's saved profile carries
-        # `employment_types`, not `kinds`, so without this the whole safeguard above
-        # silently narrowed nothing for any of them: the exact starvation this block's own
-        # comment describes, regressed by the onboarding rewrite rather than fixed by it.
-        # wanted_role_types() (shared with the scorer) is what stops a still-studying
-        # user's "Full Time" chip from meaning "every rung including Partner" — it reads
-        # the rest of the profile to size that chip. Pass `_prefs`, not just the chips.
-        wanted_roles = wanted_role_types(_prefs.get("kinds"), _prefs.get("employment_types"),
-                                         _prefs)
-        if wanted_roles:
-            # Same widening as the explicit chips: an "Engineer I" wanting no experience
-            # is a new-grad role whatever the classifier calls it.
-            conditions.append(role_type_condition(wanted_roles, broaden_roles))
-            params.append(sorted(wanted_roles))
-    _mark("your 'kinds'/employment type preference")
-
-    # Cities the user named at onboarding. Without this their whole 1500-row budget went
-    # to wherever happened to be scraped last — audited, a student who asked for Bangalore
-    # got internships in Singapore and London, while `fields` and `kinds` from the same
-    # onboarding form filtered correctly. An inconsistent profile is worse than an
-    # ignored one, because the user can't tell which half is working.
-    #
-    # Remote roles are ORed in rather than excluded: a remote job IS one this user can
-    # take, and hard-ANDing the city would hide exactly the roles a location-constrained
-    # user benefits from most. That is the trap that made finishOnboard()'s old
-    # copy-prefs-into-filters behaviour wrong, and it applies here too.
-    #
-    # Onboarding *work mode* is deliberately not pushed down: 90.4% of rows carry
-    # work_arrangement = 'unspecified', so filtering on it would remove nine eligible
-    # roles in ten to enforce a preference the data usually can't speak to.
-    # Education and years-of-experience: stable facts about the person, not momentary
-    # filters, so they come from the profile and apply whenever it carries them.
-    try:
-        _p = json.loads(user_prefs_str)
-    except Exception:
-        _p = {}
+    # Everything below this point is eligibility: only what a posting STATES can exclude.
+    # Preferences and filter-pane chips (field, city, country, level, hours, work mode,
+    # company type, paid) never exclude; they order the feed (feed_rank_sql). A posting that
+    # is silent about a requirement is not evidence that it rules anyone out: it shows, ranked
+    # by what it does say. Anyone scrolling far enough sees every role they could apply to.
+    _p = _safe_prefs(user_prefs_str)
     allowed_edu = education_reqs_allowed(_p.get("education") or "")
     if allowed_edu:
-        # Only a *stated* requirement excludes. inference.py fills the silence so the
-        # filter has something to rank on — but a degree we merely deduced must not lock
-        # someone out of a job the employer never said they needed one for. That is a
-        # false negative manufactured by a guess, and it lands hardest on exactly the
-        # people this filter is meant to serve: 31,218 rows carry an inferred education,
-        # against ~2,700 that state one.
-        #
-        # Inferred rows come through and the scorer ranks them below the explicit matches.
+        # A stated degree requirement above the person's excludes; an inferred one never does
+        # (31,218 rows carry an inferred education against ~2,700 that state one).
         conditions.append(
             "(LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)"
             " OR 'education' = ANY(COALESCE(inferred_signals, '{}')))")
         params.append(sorted(allowed_edu))
     _mark("your education level")
-    # A role asking for more years than the user has is one they cannot get. Rows where
-    # yoe_min is null are kept for the same reason unspecified education is: the posting
-    # never set a bar.
+    # Stated experience above the person's excludes: years the posting gave, or a level its
+    # title states ("Senior", "Engineer III"). When the level and the years are both the
+    # classifier's placeholders the row stays, ranked below the ones that fit.
     _exp = _p.get("exp") or []
     if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
-        conditions.append("(yoe_min IS NULL OR yoe_min <= %s)")
+        conditions.append(
+            "(yoe_min IS NULL OR yoe_min <= %s"
+            " OR ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
+            "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}')))"
+            " OR (role_type = 'mid' AND yoe_min = 2"
+            "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
         params.append(int(_exp[1]))
     _mark("your years-of-experience range")
 
-    # Still studying: entry-level roles only, under every chip and every loosening step.
+    # Still studying: no role whose posting states it is above entry level.
     if still_studying(_p):
-        level_parts, level_params = [ENTRY_LEVEL_SQL], []
+        level_parts, level_params = [ENTRY_LEVEL_SQL, UNSTATED_LEVEL_SQL], []
         gigs = sorted({str(k).strip().lower() for k in
                        (employment_kinds or _p.get("employment_types") or [])}
                       & {"freelance", "volunteer"})
         if gigs:
             level_parts.append(STUDENT_GIG_SQL)
             level_params.append(gigs)
-        if broaden_levels:
-            level_parts.append(UNSTATED_LEVEL_SQL)
         conditions.append("(" + " OR ".join(level_parts) + ")")
         params.extend(level_params)
-    _mark("entry-level roles only while still studying")
+    _mark("no stated above-entry roles while still studying")
 
-    # --- the rebuilt onboarding's axes -------------------------------------------------
-    # Explicit chips beat the saved preference everywhere below, exactly as fields/kinds
-    # already worked: a user who is actively filtering must not also have their signup
-    # answers ANDed in on top.
-    # A saved leaf reaches its family (NLP -> all of AI / ML), as a person ticking the picker
-    # by hand would have chosen; the scorer still reads the original picks, so the exact
-    # subfield ranks first. A chip clicked in the filter pane is taken literally and only
-    # widens through build_feed_relaxed when it leaves too little.
-    _saved_cats = taxonomy.widen_leaves(_p.get("categories") or []) if not (
-        domains or (domain_filter and domain_filter != "all") or search_query) else []
-    cat_sql, cat_params = category_prefix_conditions(categories or _saved_cats)
-    if cat_sql:
-        conditions.append(cat_sql)
-        params.extend(cat_params)
-    _mark("your chosen categories")
+    # New-grad programmes require having graduated by the start date; internships are for
+    # students. Each rule lifts when the person ticks that level themselves.
+    asked = {str(r).strip().lower() for r in (role_types or [])}
+    if not new_grad_is_plausible(_p) and "new_grad" not in asked:
+        conditions.append("COALESCE(role_type,'') <> 'new_grad'")
+    _mark("new-grad roles hidden until close to graduation")
+    if "internship" not in asked and str(_p.get("stage") or "") == "professional":
+        _exp_lo = _exp[0] if isinstance(_exp, list) and _exp else 0
+        if isinstance(_exp_lo, (int, float)) and _exp_lo >= 1:
+            conditions.append("COALESCE(role_type,'') <> 'internship'")
+    _mark("internships hidden from experienced professionals")
 
-    # Company type and work mode exclude only what the posting contradicts, never what it is
-    # silent on: most rows state neither, and a chip that hid every silent row emptied feeds.
-    # They are not no-ops: each removes the opposite, stated kind, and the scorer ranks the
-    # stated matches first (the chips are folded into the scoring preferences below).
-    org_sql, org_params = org_type_condition(org_types)
-    if org_sql:
-        conditions.append(org_sql)
-        params.extend(org_params)
-
-    mode_sql = work_mode_condition(work_modes)
-    if mode_sql:
-        conditions.append(mode_sql)
-
+    # Roles the person turned off on purpose (a source, aggregators).
     if exclude_aggregators:
-        # `IS NOT TRUE`, not `= FALSE`: the column is NULL on every row ingested before
-        # it existed, and `= FALSE` would discard the entire back catalogue rather than
-        # the ~1.3% this is meant to remove. Absent must never exclude — the same rule
-        # that governs visa_supported and every other tri-state here.
         conditions.append("is_aggregator IS NOT TRUE")
-    _mark("direct-from-employer only")
-
-    # The Source filter chips: everything is shown by default, and each chip a user
-    # deselects excludes exactly that bucket — the inverse of every other filter group
-    # here, where nothing-selected means "show all" and picking narrows. Deliberately so:
-    # "narrow to just LinkedIn" is not a request anyone actually has, "hide LinkedIn
-    # results" is. See source_exclusion_conditions() for the "other" bucket's lockstep
-    # requirement with _build_source_options().
     if excluded_sources:
         src_conditions, src_params = source_exclusion_conditions(excluded_sources)
         conditions.extend(src_conditions)
         params.extend(src_params)
-    _mark("source platforms")
+    _mark("sources you turned off")
 
-    if exclude_unpaid:
-        # IS NULL, not <> 'unpaid': the column is NULL on every row ingested before
-        # it existed and on every posting that simply never mentioned pay, and both
-        # of those have to stay. This removes only rows where the employer SAID the
-        # role pays nothing.
-        conditions.append("pay_kind IS NULL")
-    _mark("paid roles only")
-
-    # Employment-type chips are applied with the role-type chips, as one OR (kind_condition).
-    _mark("explicit chip filters (org type / work mode / employment type)")
-
-    # New-grad roles are hidden from students who are too far out to take one. Internships
-    # are not — those are exactly what a first- or second-year should be seeing.
-    if not new_grad_is_plausible(_p) and not role_types:
-        conditions.append("COALESCE(role_type,'') <> 'new_grad'")
-    _mark("new-grad-roles-hidden-until-close-to-graduation rule")
-
-    # The mirror image, and the one that was missing: someone with real experience should
-    # not be shown internships. Nothing excluded them — an internship has yoe_min = 0, so
-    # it passes the "asks for no more years than I have" gate every time — and a person
-    # three to eight years into a career was getting "VLSI Design Internship" in their
-    # feed. That is the same failure as a senior role in a student's feed, just the way
-    # round nobody checks.
-    #
-    # Keyed on the *minimum* of their stated range: someone whose range starts at zero may
-    # be switching careers, and an internship is a real option for them.
-    if not role_types and str(_p.get("stage") or "") == "professional":
-        _exp_lo = _exp[0] if isinstance(_exp, list) and _exp else 0
-        if isinstance(_exp_lo, (int, float)) and _exp_lo >= 1:
-            conditions.append("COALESCE(role_type,'') <> 'internship'")
-    _mark("internships-hidden-from-experienced-professionals rule")
-
-    # --- work authorisation --------------------------------------------------------
-    # One OR of eligibility routes, with the saved city preference folded into the
-    # authorized arm. See eligibility_route_sql for why those two belong together and
-    # why the routes are a separate axis from work_arrangement.
+    # Work authorisation: the routes (where I may already work, abroad if they sponsor, remote
+    # with no permission needed). Saved cities rank, they no longer narrow this.
     _auth_scopes = authorised_scopes(_p)
-    # `?auth=` predates `?routes=` and still arrives from saved links, the persona
-    # suites and the E2E suites. Mapped rather than dropped, so no existing URL changes
-    # meaning: national == authorized, international == sponsored.
     _routes = routes if routes else LEGACY_AUTH_MODES.get(auth_mode, ELIGIBILITY_ROUTES)
-    _pref_city_pats = (city_like_patterns(_p.get("cities") or [])
-                       if (not cities and not search_query) else None)
-    _route_sql, _route_params = eligibility_route_sql(
-        _routes, _auth_scopes, _pref_city_pats)
-    if _route_sql:
+    _route_sql, _route_params = eligibility_route_sql(_routes, _auth_scopes, None)
+    tier_sql, tier_params = "0", []
+    if _route_sql and routes_as_rank:
+        tier_sql, tier_params = f"(CASE WHEN {_route_sql} THEN 0 ELSE 1 END)", list(_route_params)
+    elif _route_sql:
         conditions.append(_route_sql)
         params.extend(_route_params)
-    _mark("work authorisation and preferred cities")
-
-    # The saved home-city preference still has to apply when there is no eligibility
-    # restriction at all (nobody stated where they may work), or it would silently stop
-    # narrowing for exactly the users who skipped that onboarding step.
-    if _route_sql is None and _pref_city_pats:
-        conditions.append(
-            # location_scope='remote' only, NOT work_arrangement='remote'. Since
-            # region-restricted remote scopes to its region ('Remote - EMEA' -> multiple)
-            # while keeping work_arrangement='remote', ORing on the arrangement lets
-            # exactly the roles that restriction identifies back in — measured, 17
-            # EMEA-only rows reached a San Francisco profile.
-            "(LOWER(COALESCE(location, '')) LIKE ANY(%s)"
-            " OR LOWER(COALESCE(location_scope, '')) = 'remote')")
-        params.append(_pref_city_pats)
-        _mark("your preferred cities")
-
+    _mark("work authorisation")
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
-    # How many rows actually match, as opposed to how many fit in the scoring window.
-    # The feed header used to report `len(jobs)`, which is capped by the LIMIT below, so
-    # any filter matching more than the window said exactly "1500 jobs" — next to city
-    # chips counting the whole index and reading 12,669. Neither number was wrong; they
-    # were answering different questions under one label. One extra COUNT against the
-    # same predicate is cheap next to TF-IDF scoring 1500 rows.
-    cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
-    match_total = cur.fetchone()[0]
+    # The count is a full pass over the eligible set (~0.85s on prod); page 2 onwards reuses
+    # page 1's (the caller caches it), so scrolling costs only the ranked page itself.
+    if match_total is None or diag_stages is not None:
+        cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
+        match_total = cur.fetchone()[0]
 
-    # Run the funnel AFTER match_total, using the exact same conditions/params lists this
-    # call actually built — never a second, hand-written reconstruction that could drift
-    # from what the real query does.
+    # The funnel, from the exact conditions this call built.
     if diag_stages is not None:
         funnel = []
         for label, n_cond, n_param in diag_stages:
@@ -3001,25 +2934,35 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         diag_stages.clear()
         diag_stages.extend(funnel)
 
+    rank_sql, rank_params = feed_rank_sql(
+        _p, categories, role_types, employment_kinds, cities, location_scopes, org_types,
+        work_modes, exclude_unpaid, _routes, _auth_scopes, tracked)
+    order = {"fresh": "tier ASC, scraped_at DESC, id DESC",
+             "lucky": "tier ASC, rank ASC, scraped_at DESC, id DESC"}.get(
+                 sort_by, "tier ASC, rank DESC, scraped_at DESC, id DESC")
+    page = max(0, int(page or 0))
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally
+        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally,
+               {rank_sql} AS rank, {tier_sql} AS tier
         FROM jobs
         {where_clause}
-        ORDER BY scraped_at DESC
-        LIMIT 1500
+        ORDER BY {order}
+        LIMIT %s OFFSET %s
         """,
-        params
+        rank_params + tier_params + params + [page_size, page * page_size]
     )
     rows = cur.fetchall()
 
-    user_prefs = (_safe_prefs(score_prefs_str) if score_prefs_str is not None
-                  else scoring_prefs(user_prefs_str, categories, org_types, work_modes))
+    user_prefs = scoring_prefs(user_prefs_str, categories, org_types, work_modes,
+                               cities, location_scopes)
 
     now_ts = datetime.datetime.now(datetime.timezone.utc)
     jobs = ScoredJobs()
     jobs.match_total = match_total
-    jobs.window_saturated = len(rows) >= 1500
+    jobs.page = page
+    jobs.has_more = page * page_size + len(rows) < match_total
+    jobs.window_saturated = False
 
     for row in rows:
         (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
@@ -3032,7 +2975,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          # Appended to the SELECT rather than inserted mid-list, and unpacked in the
          # same place: this is positional, so a column added in the middle of one and
          # the end of the other silently shifts every field after it.
-         requires_local_residence, hires_globally) = row
+         requires_local_residence, hires_globally, rank, tier) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -3238,6 +3181,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "visa_basis": visa_basis or "",
             "inferred": list(inferred_signals or []),
             "loc_scope": m_loc,
+            # Position in the feed's order (feed_rank_sql) and whether the row only made it
+            # in because the routes were loosened (build_feed_relaxed).
+            "rank": int(rank or 0),
+            "tier": int(tier or 0),
             "_domain": p_domain,
             "_role_level": r_level,
             "_loc_scope": m_loc,
@@ -4752,19 +4699,43 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # a short TTL — cheap domain/role/location filtering and sorting still
                         # run fresh on every request. Skipped for text search, which narrows
                         # the underlying row set itself.
+                        lucky_req = (query.get("lucky", ["0"])[0] or "0") == "1"
+                        if lucky_req:
+                            sort_by = "lucky"
+                        if sort_by not in ("match", "fresh", "lucky"):
+                            sort_by = "match"
+                        # The feed is the whole eligible set in pages; the free tier only ever
+                        # gets the first page's top rows.
+                        try:
+                            page_no = max(0, int(query.get("page", ["0"])[0] or 0))
+                        except ValueError:
+                            page_no = 0
+                        try:
+                            page_size = min(200, max(10, int(query.get("page_size", [FEED_PAGE])[0] or FEED_PAGE)))
+                        except ValueError:
+                            page_size = FEED_PAGE
+                        if not is_pro_access:
+                            page_no = 0
+                        # Tracked-company roles (company_alerts.py) rank first, in SQL, so they
+                        # lead the whole feed rather than one page of it. Free users have none.
+                        tracked = []
+                        if user_clerk_id and user_clerk_id != "dev_admin" and db_pool:
+                            try:
+                                tracked = sorted(set(company_alerts.list_tracked(conn, user_clerk_id)))
+                            except Exception:
+                                tracked = []
                         scored_jobs = None
                         cache_key = None
                         if not search_query:
-                            # Filters are part of the SQL now, so they're part of the identity
-                            # of the cached result — leaving them out of the key would serve a
-                            # domain-filtered list to an unfiltered request and vice versa.
+                            # Everything that changes the SQL or the order is part of the key.
+                            # The feed's identity (everything that changes which rows and in what
+                            # rank) and, for the cached page, its sort and page on top.
+                            _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}"
                             cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{query.get('lucky')}:{query.get('exact')}".encode("utf-8")
-                            ).hexdigest()
+                                f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
                             scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
-                            lucky_req = (query.get("lucky", ["0"])[0] or "0") == "1"
                             _args = dict(
                                 search_query=search_query, resume_text=resume_text,
                                 user_prefs_str=user_prefs_str, domain_filter=domain_filter,
@@ -4777,106 +4748,48 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_kinds=sel_employment, auth_mode=auth_mode,
                                 exclude_aggregators=exclude_aggregators,
                                 exclude_unpaid=exclude_unpaid,
-                                excluded_sources=sources_excluded, routes=sel_routes)
-                            if lucky_req:
-                                # "Outside your fields" cannot also be filtered to your fields: that
-                                # combination was empty by construction.
-                                _lp = _safe_prefs(user_prefs_str)
-                                _lp["categories"] = []
-                                _args["user_prefs_str"] = json.dumps(_lp)
-                                _args["categories"] = []
-                            scored_jobs = build_feed_relaxed(
-                                cur, _args, exact=query.get("exact", ["0"])[0] == "1",
-                                searching=bool(search_query))
+                                excluded_sources=sources_excluded, routes=sel_routes,
+                                page=page_no, page_size=page_size, sort_by=sort_by, tracked=tracked)
+                            # Same feed, any page: the count (and whether work authorisation had
+                            # to be loosened) is shared, so only page 0 pays for the COUNT.
+                            count_key = ("jobs_count:" + hashlib.sha1(_feed_id.encode("utf-8")).hexdigest()
+                                         if cache_key else None)
+                            known = get_cached_response(count_key, ttl_seconds=300) if (count_key and page_no) else None
+                            if known:
+                                scored_jobs = build_scored_jobs(cur, **_args, match_total=known[0],
+                                                                routes_as_rank=bool(known[1]))
+                                scored_jobs.relaxed = list(known[1])
+                            else:
+                                scored_jobs = build_feed_relaxed(
+                                    cur, _args, exact=query.get("exact", ["0"])[0] == "1",
+                                    searching=bool(search_query))
+                                if count_key:
+                                    set_cached_response(count_key, (scored_jobs.match_total,
+                                                                    list(scored_jobs.relaxed)), ttl_seconds=300)
                             if cache_key:
-                                set_cached_response(cache_key, scored_jobs, ttl_seconds=20)
+                                set_cached_response(cache_key, scored_jobs, ttl_seconds=60)
 
                         jobs = []
                         for j in scored_jobs:
-                            # domain / role_type / location_scope are all applied in SQL above.
                             # New dict, never mutate the cached one — it's shared across requests.
                             jobs.append({k: v for k, v in j.items() if not k.startswith("_")})
 
-                        # "I'm feeling lucky": the eligible roles outside the user's own fields, least
-                        # similar first. The pick sets the order, so the sort below must leave it alone.
-                        lucky_mode = (query.get("lucky", ["0"])[0] or "0") == "1"
-                        if lucky_mode:
-                            jobs = lucky.pick(jobs, _safe_prefs(user_prefs_str).get("categories") or [])
-                            sort_by = "lucky"
-                        # Sort (no "pay" option — pay is fabricated data we don't have, see above)
-                        if sort_by == "lucky":
-                            pass
-                        elif sort_by == "match":
-                            # Score first, then interleave companies *within* a tie band.
-                            # Scores tie in bulk for un-onboarded users (every job scores
-                            # the same neutral baseline against an empty profile), and a
-                            # single company that happened to be scraped in one batch then
-                            # took every visible slot — 20/20 of the first page from one
-                            # employer. Ranking by (score, Nth-posting-from-this-company)
-                            # never reorders across scores, it only decides who goes first
-                            # among equals.
-                            #
-                            # That tiebreak is `checked_mins` (scraped_at), not `mins`
-                            # (posted_at-preferred) — and for a sparse or un-onboarded
-                            # profile, where almost everything ties on score, this tiebreak
-                            # *is* the visible order. Breaking it on `mins` mixed two clocks
-                            # depending on whether each row happened to have a parseable
-                            # posted_at: some jobs sorted by "when the employer says it
-                            # posted", others by "when we scraped it", interleaved in one
-                            # list — which is exactly what reads as "random" rather than
-                            # "freshest first".
-                            # `tier` first: a row the exact filters matched always sits above
-                            # one that only a loosening step let in (build_feed_relaxed).
-                            jobs.sort(key=lambda x: (x.get("tier", 0), -x["match"], x["checked_mins"]))
+                        # "I'm feeling lucky" is the same ranked feed reversed (sort_by=lucky in
+                        # SQL): lowest match first. Turning it off restores the normal order.
+                        if sort_by in ("match", "lucky"):
+                            # The SQL order is the feed's order (rank, then newest). Within one
+                            # rank, interleave companies so a tenant that posted 300 roles in one
+                            # scrape does not take every slot, then let the card score break ties.
                             company_seen = {}
                             ranked = []
                             for j in jobs:
-                                n = company_seen.get(j["co"], 0)
-                                company_seen[j["co"]] = n + 1
-                                ranked.append((j.get("tier", 0), -j["match"], n, j["checked_mins"], j))
+                                key = (j.get("tier", 0), -j.get("rank", 0) if sort_by == "match" else j.get("rank", 0))
+                                n = company_seen.get((key, j["co"]), 0)
+                                company_seen[(key, j["co"])] = n + 1
+                                ranked.append((key, n, -j["match"] if sort_by == "match" else j["match"],
+                                               j["checked_mins"], j))
                             ranked.sort(key=lambda t: t[:4])
                             jobs = [t[4] for t in ranked]
-                        else:
-                            # "Freshest" means "just found", not "employer says it's new".
-                            # `mins` prefers posted_at (the badge's clock, and correctly so —
-                            # a card should say when the job was actually posted when we
-                            # know it). But the SQL feeding this is already
-                            # `ORDER BY scraped_at DESC LIMIT 1500`, i.e. "the 1500 rows we
-                            # most recently discovered" — and resorting *that* pool by a
-                            # different clock (posted_at) is how a role genuinely posted 3
-                            # days ago outranked things scraped an hour ago: two clocks
-                            # blended under one sort. `checked_mins` is always scraped_at,
-                            # so sorting on it here reproduces what "Freshest" always meant —
-                            # newest to *our* index — while the badge keeps showing the
-                            # employer's real posting date wherever we have one.
-                            jobs.sort(key=lambda x: (x.get("tier", 0), x["checked_mins"]))
-                            # A tenant that posts 300 roles in one scrape then held every
-                            # slot on page one. Interleave companies within each hour of
-                            # discovery — the same (band, Nth-from-company) tiebreak as the
-                            # match sort — so order across hours is untouched.
-                            company_seen = {}
-                            ranked = []
-                            for j in jobs:
-                                n = company_seen.get(j["co"], 0)
-                                company_seen[j["co"]] = n + 1
-                                ranked.append((j.get("tier", 0), j["checked_mins"] // 60, n, j["checked_mins"], j))
-                            ranked.sort(key=lambda t: t[:4])
-                            jobs = [t[4] for t in ranked]
-
-                        # Tracked-company roles (see company_alerts.py) float to the top,
-                        # stable otherwise — a Python list.sort() is guaranteed stable, so
-                        # everything that was already ranked above stays in that same
-                        # relative order both above and below the split. Free users always
-                        # have an empty tracked list (tracking itself is Pro/Ultimate-gated
-                        # at the /api/user/company-alerts write), so this is a genuine no-op
-                        # for them rather than a tier check duplicated here.
-                        if user_clerk_id and user_clerk_id != "dev_admin" and db_pool:
-                            try:
-                                tracked_set = set(company_alerts.list_tracked(conn, user_clerk_id))
-                            except Exception:
-                                tracked_set = set()
-                            if tracked_set:
-                                jobs.sort(key=lambda j: j["co"] not in tracked_set)
 
                         # What the filter matches in the database, not what fitted in the
                         # scoring window. `len(jobs)` is capped at the 1500-row LIMIT, so
@@ -4884,10 +4797,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # city chips beside it counted the whole index. getattr keeps a
                         # cached plain list from a previous build working.
                         total_eligible = getattr(scored_jobs, "match_total", len(jobs))
-                        # True when there are more matches than we could score, so the UI
-                        # can rank honestly ("top 1500 of 12,669") instead of implying the
-                        # whole set was considered.
-                        window_saturated = getattr(scored_jobs, "window_saturated", False)
+                        window_saturated = False
                         # Captured before the free-tier slice below, or it would just
                         # repeat shown_count.
                         scored_count = len(jobs)
@@ -4912,6 +4822,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
+                            # Paging through the whole eligible set: the browser asks for
+                            # page + 1 while has_more, as the reader scrolls.
+                            "page": getattr(scored_jobs, "page", 0),
+                            "page_size": page_size,
+                            "has_more": bool(is_pro_access and getattr(scored_jobs, "has_more", False)),
                             # True when the exact filters matched too little and were loosened.
                             "widened": bool(getattr(scored_jobs, "relaxed", [])),
                             "relaxed": list(getattr(scored_jobs, "relaxed", [])),

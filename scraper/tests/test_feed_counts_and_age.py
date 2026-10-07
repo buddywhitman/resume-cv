@@ -162,14 +162,14 @@ class TestSortUsesTheScrapeClockNotThePostedClock(unittest.TestCase):
         self.src = dashboard_src()
 
     def test_freshest_sort_key_is_checked_mins(self):
-        # Tier first (exact matches above loosened ones), then the scrape clock.
-        i = self.src.index('jobs.sort(key=lambda x: (x.get("tier", 0), x["checked_mins"]))')
+        # Freshest is ordered in SQL now, over the whole eligible set: tier, then the scrape clock.
+        i = self.src.index('"fresh": "tier ASC, scraped_at DESC, id DESC"')
         self.assertGreater(i, 0)
         self.assertNotIn('jobs.sort(key=lambda x: x["mins"])', self.src)
 
     def test_match_tiebreak_is_checked_mins(self):
-        self.assertIn('jobs.sort(key=lambda x: (x.get("tier", 0), -x["match"], x["checked_mins"]))', self.src)
-        self.assertIn('ranked.append((j.get("tier", 0), -j["match"], n, j["checked_mins"], j))', self.src)
+        self.assertIn('"tier ASC, rank DESC, scraped_at DESC, id DESC"', self.src)
+        self.assertIn('j["checked_mins"], j))', self.src)
         self.assertNotIn('x["mins"]))', self.src)
         self.assertNotIn('n, j["mins"], j))', self.src)
 

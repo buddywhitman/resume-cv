@@ -586,6 +586,9 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if _has_any(text_all, ("year", "yr", "ano", "año", "jahr", "anni", "yoe")):
         yoe_min = extract_yoe(text_all)
 
+    # Whether the posting stated a number of years at all. Every floor filled in below is a
+    # placeholder, and the feed must never exclude anyone on a placeholder.
+    yoe_stated = yoe_min is not None
     yoe_says = None
     if yoe_min is not None:
         # Zero stated years means new_grad, deliberately — see
@@ -828,6 +831,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         # False when a title or a stated YOE actually said so; True when the value above
         # is the "mid" fallback. Only a caller working from a title alone needs this.
         "exp_level_inferred": exp_level_inferred,
+        "yoe_stated": yoe_stated,
         "yoe_min": yoe_min,
         "grad_year": grad_year,
         "work_arrangement": w_arr,

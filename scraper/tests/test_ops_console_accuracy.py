@@ -91,10 +91,11 @@ class TestFeedDiagnostic(unittest.TestCase):
         # steps would claim a precision the query no longer has. A funnel that invents a
         # stage boundary is worse than one with fewer stages: this panel exists to answer
         # "which filter emptied my feed", and a fabricated split points at the wrong one.
-        for label in ("active jobs", "your 'fields' preference",
-                     "your 'kinds'/employment type preference", "your education level",
-                     "your years-of-experience range", "your chosen categories",
-                     "work authorisation and preferred cities", "your preferred cities"):
+        # Only eligibility excludes now; preferences rank (feed_rank_sql), so they are not
+        # funnel stages.
+        for label in ("active jobs", "your education level", "your years-of-experience range",
+                     "no stated above-entry roles while still studying",
+                     "sources you turned off", "work authorisation"):
             self.assertIn(f'_mark("{label}")', block, f"missing snapshot: {label}")
 
     def test_the_funnel_replays_the_same_conditions_the_real_query_used(self):

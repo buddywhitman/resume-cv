@@ -75,7 +75,6 @@ $Files = @(
     "account_deletion.py",
     "data_export.py",
     "digest.py",
-    "lucky.py",
     "digest_runner.py",
     "campaign_email.py",
     "send_campaign.py",

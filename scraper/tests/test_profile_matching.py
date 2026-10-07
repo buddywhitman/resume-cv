@@ -471,4 +471,4 @@ class TestExperiencedPeopleDoNotSeeInternships(unittest.TestCase):
         import inspect
         src = inspect.getsource(D.build_scored_jobs)
         i = src.find("<> 'internship'")
-        self.assertIn("not role_types", src[max(0, i - 700):i])
+        self.assertIn('"internship" not in asked', src[max(0, i - 700):i])

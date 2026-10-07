@@ -1411,6 +1411,7 @@ class JobPosting:
     # rather than something the text actually said. Only retag_jobs.py reads it, to avoid
     # overwriting a level derived from a real description with a title-only default.
     level_inferred: bool = False
+    yoe_stated: bool = True
 
     def __post_init__(self) -> None:
         self.posted_at = parse_posted_date(self.posted_at)
@@ -1459,6 +1460,7 @@ class JobPosting:
 
         self.industry_domain = tags.get("primary_domain") or self.industry_domain
         self.level_inferred = bool(tags.get("exp_level_inferred"))
+        self.yoe_stated = bool(tags.get("yoe_stated"))
         # The tagger's ladder (internship/junior/mid/senior/lead_exec) is a real seniority
         # signal; the old value was "internship" or a blanket "new_grad" for everything
         # else, which made the role-level filter meaningless above entry level. Keep an
@@ -1566,6 +1568,9 @@ class JobPosting:
                     inferred.append("education")
             if getattr(self, "level_inferred", False):
                 inferred.append("seniority")
+            # No years in the posting: yoe_min is a placeholder, so it may rank but never exclude.
+            if not getattr(self, "yoe_stated", True):
+                inferred.append("experience")
             self.inferred_signals = inferred
         except Exception as e:
             log.debug(f"inference failed for {self.title!r}: {e}")
