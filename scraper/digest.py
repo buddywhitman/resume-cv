@@ -24,7 +24,7 @@ PERIOD = {"free": timedelta(days=30), "paid": timedelta(days=7)}
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
 
 STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CCFF33",
-        "turq": "#1DE9B6", "muted": "#544F47",
+        "turq": "#4FC9A8", "muted": "#544F47",
         "font_display": "'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif",
         "font_body": "'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif",
         "border": "2px solid #14110F", "shadow": "5px 5px 0 rgba(20,17,15,.16)"}
@@ -95,7 +95,9 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
         cards_html = "".join(cards)
 
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(label)}</title></head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light"><title>{_e(label)}</title></head>
 <body style="margin:0;padding:0;background:{st["cream"]}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
 <tr><td align="center">

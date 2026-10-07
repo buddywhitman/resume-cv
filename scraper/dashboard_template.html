@@ -98,11 +98,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
          structure still reads without every box outlining itself in black;
        - the offset shadow keeps its geometry (it is the brand's signature) at a
          fraction of the contrast — depth, not a second outline;
-       - --lime stays exactly as it is, because it is the brand and testers have never
-         objected to it. It is now used as a *tint* for state (see --lime-soft) and kept
-         at full strength only for the one primary action per view.
-     Do not "restore" the heavier values without a fresh round of user feedback — this
-     is the third pass at the same complaint. */
+       - --lime WAS kept at full strength for the one primary action per view (Apply),
+         on the reasoning that testers had never objected to it. 2026-10-07: the first
+         person to actually say so did — full-brightness #CCFF33 against this theme's
+         near-black ground reads as fluorescent, the same "overstimulating" complaint
+         this file already tracks for shadows and borders. Dimmed below, dark mode only;
+         light mode's --lime is untouched, so the brand mark on cream is unchanged.
+     Do not re-brighten this without a fresh complaint saying the dim version is wrong —
+     this is the fourth pass at the same family of complaint. */
   --line-soft:rgba(20,17,15,.62);
   --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);
   --bd:1.5px solid var(--line-soft);--top-h:64px;--ctl-h:40px;
@@ -111,6 +114,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 :root[data-theme="dark"]{
   --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
   --text:#FFF9EC;--muted:#BDB4A6;
+  --lime:#B5D43F; /* full-brightness #CCFF33 read as fluorescent on this near-black ground */
   /* The offset shadow was near-opaque cream (alpha .85) on an ink ground, behind every
      one of ~44 shadowed elements — and the borders are already cream in this theme, so
      each card carried a bright outline *and* a bright block behind it. That is what
@@ -11519,6 +11523,25 @@ function showAppNotice(html, cls){
   var n = $("appNotice");
   if (n) n.innerHTML = html ? '<div class="notice-bar ' + (cls || "") + '">' + html + '</div>' : "";
 }
+// Google One Tap: the small Google-branded prompt in the corner, for a first-time or
+// signed-out visitor. Enabled on the production Clerk instance (Google OAuth approved
+// 2026-10-07). Shown at most once per browser tab, so a visitor who dismisses it or signs
+// in by another route is not nagged again on the next render in the same session.
+function offerGoogleOneTap(){
+  if (!window.Clerk || typeof Clerk.openGoogleOneTap !== "function") return;
+  try {
+    if (sessionStorage.getItem("guaq.oneTapOffered") === "1") return;
+    sessionStorage.setItem("guaq.oneTapOffered", "1");
+  } catch (e) {}
+  try {
+    Clerk.openGoogleOneTap({ cancelOnTapOutside: true });
+    // openGoogleOneTap() completes the whole sign-in itself; this just gets the app to
+    // notice the result, the same reload-on-sign-in pattern clerkUnavailable() uses.
+    Clerk.addListener(function(ev){ if (ev && ev.user) { window.location.reload(); } });
+  } catch (e) {
+    console.warn("Google One Tap unavailable:", e);
+  }
+}
 function clerkUnavailable(why){
   console.warn("Sign-in unavailable (" + why + ")");
   if (!hadSession()) {
@@ -11952,6 +11975,7 @@ async function bootApp(){
         // Clerk answered and nobody is signed in: not a returning session any more.
         setHadSession(false);
         schedulePostHog();
+        offerGoogleOneTap();
       }
     } else {
       // Clerk's script never arrived (blocked CDN, ad blocker, offline).
