@@ -1083,6 +1083,71 @@ function loadPayout(){
       renderPayoutCard();
     }).catch(function(){});
 }
+/* ── Notification preferences ──────────────────────── */
+// Which channel (email, Telegram, in-app) gets which category (digest, product updates).
+// Loaded from and saved to /api/user/notification-prefs. Account, billing, auth and security
+// notices are never in this matrix — they are not optional, so there is nothing to toggle.
+state.notifPrefs = null;
+state.telegramConnected = false;
+var NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"]];
+var NOTIF_CHANNELS = [["email", "Email"], ["telegram", "Telegram"], ["in_app", "In-app"]];
+function loadNotificationPrefs(){
+  if (!state.user) return;
+  authFetch("/api/user/notification-prefs?clerk_id=" + encodeURIComponent(state.user.id))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !d.prefs) return;
+      state.notifPrefs = d.prefs;
+      state.telegramConnected = !!d.telegram_connected;
+      renderNotifPrefsCard();
+    }).catch(function(){});
+}
+function renderNotifPrefsCard(){
+  var box = $("notifPrefsCard");
+  if (!box || !state.notifPrefs) return;
+  var rows = NOTIF_CHANNELS.map(function(ch){
+    var hint = ch[0] === "telegram" && !state.telegramConnected
+      ? '<div class="hint" style="margin-top:2px">Connect Telegram below to use this</div>' : "";
+    var cells = NOTIF_CATEGORIES.map(function(cat){
+      var on = !!(state.notifPrefs[ch[0]] && state.notifPrefs[ch[0]][cat[0]]);
+      return '<label style="display:flex;align-items:center;gap:6px;font-size:13px">' +
+        '<input type="checkbox" class="notifPrefBox" data-channel="' + ch[0] + '" data-category="' + cat[0] + '"' +
+        (on ? ' checked' : '') + '> ' + esc(cat[1]) + '</label>';
+    }).join("");
+    return '<div style="padding:8px 0;border-bottom:1px dashed var(--line-soft)">' +
+      '<div style="font-weight:700;margin-bottom:4px">' + esc(ch[1]) + '</div>' +
+      '<div style="display:flex;gap:18px;flex-wrap:wrap">' + cells + '</div>' + hint + '</div>';
+  }).join("");
+  box.innerHTML =
+    '<span class="k">Notification preferences</span>' +
+    '<p class="sub" style="margin:6px 0 10px"><span class="s">Account, billing, sign-in and security ' +
+    'messages always go through — only digests and product updates are optional.</span></p>' +
+    rows + '<span class="s" id="notifPrefStatus" aria-live="polite" style="display:block;margin-top:8px"></span>';
+  box.querySelectorAll(".notifPrefBox").forEach(function(box2){
+    box2.onchange = function(){ saveNotifPref(box2.dataset.channel, box2.dataset.category, box2.checked, box2); };
+  });
+}
+function saveNotifPref(channel, category, enabled, el){
+  var status = $("notifPrefStatus");
+  if (status) status.textContent = "Saving…";
+  authFetch("/api/user/notification-prefs", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: state.user ? state.user.id : "", channel: channel, category: category, enabled: enabled })
+  }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+    .then(function(res){
+      if (!res.ok) {
+        if (el) el.checked = !enabled; // revert the checkbox: the server refused the change
+        if (status) status.textContent = res.d.error || "Could not save.";
+        return;
+      }
+      state.notifPrefs = res.d.prefs;
+      if (status) status.textContent = "Saved.";
+    }).catch(function(){
+      if (el) el.checked = !enabled;
+      if (status) status.textContent = "Could not save. Check your connection.";
+    });
+}
+
 function payoutSummary(pay){
   if (pay.method === "upi") return "UPI " + (pay.upi_id || "");
   if (pay.method === "paypal") return "PayPal " + (pay.paypal_email || "");
@@ -2344,6 +2409,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
 
       <div class="pf" id="payoutCard" style="margin-bottom:16px"></div>
+      <div class="pf" id="notifPrefsCard" style="margin-bottom:16px"></div>
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
@@ -11900,6 +11966,7 @@ async function bootApp(){
             identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
             state.coins = prof.coins || 0;
             loadPayout();
+            loadNotificationPrefs();
             state.joined = prof.friends_joined || 0;
             state.refLink = window.location.origin + "/?r=" + (prof.referral_code || ("ref_" + clerkId.slice(0, 8)));
 

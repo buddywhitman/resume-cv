@@ -48,6 +48,7 @@ import lucky
 import user_notify
 import account_deletion
 import email_unsubscribe
+import notification_prefs
 import email_alerts
 import webhook_handlers
 from security_engine import verify_resend_webhook
@@ -4950,6 +4951,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
+        elif path == "/api/user/notification-prefs":
+            # Which channels (email, telegram, in-app) get which category (digest, campaign).
+            # Never covers account, billing, auth or security notices — those are not optional.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"error": "Sign in required."}, 401)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"prefs": None}, 200)
+                        return
+                    cur.execute("SELECT email FROM users WHERE id = %s;", (row[0],))
+                    email = (cur.fetchone() or [""])[0] or ""
+                    cur.execute("SELECT telegram_chat_id, COALESCE(telegram_enabled, FALSE) "
+                                "FROM user_preferences WHERE user_id = %s;", (row[0],))
+                    tg = cur.fetchone()
+                    self.send_json({
+                        "prefs": notification_prefs.all_prefs(cur, row[1], email=email),
+                        "telegram_connected": bool(tg and tg[0] and tg[1]),
+                    }, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
         elif path == "/api/user/social-profile":
             # The signed-in user's own name and avatar from the provider they connected. The
             # provider token is read server-side and never returned.
@@ -6094,6 +6121,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # local account is already gone and the user is told so support can finish it.
             clerk_deleted = account_deletion.delete_clerk_user(clerk_id)
             self.send_json({"success": True, "clerk_deleted": clerk_deleted}, 200)
+            return
+        if path == "/api/user/notification-prefs":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            channel, category = str(body.get("channel", "")), str(body.get("category", ""))
+            if channel not in notification_prefs.CHANNELS or category not in notification_prefs.CATEGORIES:
+                self.send_json({"error": "Unknown channel or category."}, 400)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"error": "Complete onboarding first."}, 400)
+                        return
+                    cur.execute("SELECT email FROM users WHERE id = %s;", (row[0],))
+                    email = (cur.fetchone() or [""])[0] or ""
+                    notification_prefs.set_enabled(cur, row[1], channel, category,
+                                                   bool(body.get("enabled", True)), email=email)
+                conn.commit()
+                with conn.cursor() as cur:
+                    prefs = notification_prefs.all_prefs(cur, row[1], email=email)
+                self.send_json({"success": True, "prefs": prefs}, 200)
+            finally:
+                db_pool.putconn(conn)
             return
         if path == "/api/user/payout":
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))

@@ -6,6 +6,7 @@ import json
 import os
 
 import email_unsubscribe
+import notification_prefs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPAIGN_DIR = os.path.join(HERE, "email_campaigns")
@@ -88,9 +89,26 @@ CREATE TABLE IF NOT EXISTS campaign_sends (
 """
 
 
-def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None) -> dict:
-    """Send one campaign to a list of {clerk_id, email}. Each (campaign, clerk_id) pair sends at
-    most once, ever, so rerunning this after a crash never repeats a send."""
+def _email_sender(c: dict, headers: dict, styled_html: str, sender):
+    """Wraps the real transport (or an injected test double) behind the 4-arg shape
+    user_notify.deliver calls send_email with, while keeping the transport's own 7-arg
+    call shape unchanged, so a caller's `sender` override works exactly as it did before
+    run_campaign grew a Telegram and in-app leg."""
+    def inner(to, subject, text, _ignored_html):
+        transport = sender
+        if transport is None:
+            import email_alerts
+            transport = email_alerts.send_campaign
+        return transport(to, subject, text, styled_html, c.get("from"), c.get("reply_to"), headers)
+    return inner
+
+
+def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None, send_telegram=None) -> dict:
+    """Send one campaign to a list of {clerk_id, email, telegram_chat}. Each (campaign, clerk_id)
+    pair sends at most once, ever, so rerunning this after a crash never repeats a send. Each
+    channel honours the recipient's own notification preference (notification_prefs), and a
+    successful send writes an in-app notice unless that is turned off too."""
+    import user_notify
     c = load(campaign_id)
     report = {"total": len(recipients), "sent": 0, "skipped": 0, "failed": 0}
     with conn.cursor() as cur:
@@ -98,16 +116,31 @@ def run_campaign(conn, campaign_id: str, recipients: list[dict], sender=None) ->
         for r in recipients:
             cur.execute("SELECT 1 FROM campaign_sends WHERE campaign_id = %s AND clerk_id = %s;",
                         (campaign_id, r["clerk_id"]))
-            if cur.fetchone() or email_unsubscribe.is_unsubscribed(cur, r["email"], "campaign"):
+            if cur.fetchone():
                 report["skipped"] += 1
                 continue
-            try:
-                send(c, r["email"], sender=sender)
-            except Exception:
+            email = r.get("email")
+            if email and not notification_prefs.is_enabled(cur, r["clerk_id"], "email", "campaign", email=email):
+                email = None
+            telegram_chat = r.get("telegram_chat")
+            if telegram_chat and not notification_prefs.is_enabled(cur, r["clerk_id"], "telegram", "campaign"):
+                telegram_chat = None
+            if not email and not telegram_chat:
+                report["skipped"] += 1
+                continue
+            subject, text, body = render(c, to_email=r.get("email") or "")
+            headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, r.get("email") or "", "campaign")
+            result = user_notify.deliver(email, telegram_chat, subject, text,
+                                         send_email=_email_sender(c, headers, body, sender),
+                                         send_telegram=send_telegram)
+            if result["email"] != "sent" and result["telegram"] != "sent":
                 report["failed"] += 1
                 continue
             cur.execute("INSERT INTO campaign_sends (campaign_id, clerk_id) VALUES (%s, %s);",
                         (campaign_id, r["clerk_id"]))
+            if notification_prefs.is_enabled(cur, r["clerk_id"], "in_app", "campaign"):
+                import company_alerts
+                company_alerts.add_notice(cur, r["clerk_id"], "campaign", subject, c.get("intro", ""), "")
             conn.commit()
             report["sent"] += 1
     return report

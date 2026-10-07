@@ -77,6 +77,7 @@ $Files = @(
     "campaign_email.py",
     "send_campaign.py",
     "email_unsubscribe.py",
+    "notification_prefs.py",
     "email_campaigns/v1-0-release.json",
     "public_api.py",
     "guaq_client.py",

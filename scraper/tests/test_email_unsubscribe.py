@@ -79,6 +79,21 @@ class DatabaseState(unittest.TestCase):
             eu.unsubscribe(cur, self.email, "digest")  # must not raise
         self.conn.commit()
 
+    def test_resubscribe_undoes_an_unsubscribe(self):
+        with self.conn.cursor() as cur:
+            eu.unsubscribe(cur, self.email, "campaign")
+        self.conn.commit()
+        with self.conn.cursor() as cur:
+            self.assertTrue(eu.is_unsubscribed(cur, self.email, "campaign"))
+            eu.resubscribe(cur, self.email, "campaign")
+        self.conn.commit()
+        with self.conn.cursor() as cur:
+            self.assertFalse(eu.is_unsubscribed(cur, self.email, "campaign"))
+
+    def test_resubscribe_when_never_unsubscribed_does_not_error(self):
+        with self.conn.cursor() as cur:
+            eu.resubscribe(cur, self.email, "digest")  # must not raise
+
 
 if __name__ == "__main__":
     unittest.main()
