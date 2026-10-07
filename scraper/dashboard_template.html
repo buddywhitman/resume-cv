@@ -7600,7 +7600,7 @@ function renderRefer(){
   $("refJoined").textContent = state.joined;
   renderPayoutState();
   $("linkArea").innerHTML = state.refLink
-    ? '<div class="rlink">' + esc(state.refLink) + '</div><button class="btn primary" id="copyLink" style="margin-top:12px">Copy link</button>'
+    ? '<div class="rlink">' + esc(state.refLink) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn primary" id="copyLink">Copy link</button><button class="btn" id="editCode">Edit code</button></div>'
     : state.user
       ? '<button class="btn primary" id="genLink">Generate my referral link</button>'
       : '<button class="btn primary" onclick="openClerkAuth(&#39;sign-in&#39;)">Sign in to get your link</button>';
@@ -10410,6 +10410,12 @@ function fetchBackendJobs(opts){
       // implies we weighed all 12,669.
       state.scoredCount = data.scored_count || RAW_JOBS.length;
       state.windowSaturated = !!data.window_saturated;
+      // The exact filters matched too little, so the server loosened category/city. Say so
+      // once per session rather than silently showing roles outside what was picked.
+      if (data.widened && !state.widenedTold) {
+        state.widenedTold = true;
+        toast("Few exact matches, so we widened your category and city. Roles shown are still ones you are eligible for.");
+      }
       state.freeRows = data.free_tier_rows || 15;
       state.loading = false;
       state.refreshedAt = new Date();
@@ -11563,6 +11569,32 @@ document.addEventListener("click", function(e){
           renderRefer();
           toast("Your referral link is ready.");
         }).catch(function(){ toast("Could not load your referral link."); });
+      break;
+    case "editCode":
+      var cur = (state.refLink.split("?r=")[1] || "");
+      $("linkArea").innerHTML =
+        '<label class="s" style="display:block;text-align:left">Your code (4 to 24 letters, numbers, - or _)' +
+        '<input id="codeInput" class="po-form-input" value="' + esc(cur) + '" maxlength="24" autocapitalize="none" spellcheck="false" ' +
+        'style="display:block;width:100%;margin-top:6px;height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;box-sizing:border-box"></label>' +
+        '<p class="s" id="codeMsg" style="margin:8px 0;min-height:18px" aria-live="polite">Your old link stops working once you save.</p>' +
+        '<div style="display:flex;gap:8px;justify-content:center"><button class="btn primary" id="saveCode">Save</button><button class="btn" id="cancelCode">Cancel</button></div>';
+      $("codeInput").focus();
+      break;
+    case "cancelCode":
+      renderRefer(); break;
+    case "saveCode":
+      var wanted = ($("codeInput").value || "").trim();
+      $("codeMsg").textContent = "Saving…";
+      authFetch("/api/user/referral-code", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clerk_id: state.user ? state.user.id : "", code: wanted })
+      }).then(function(r){ return r.json().then(function(d){ return { ok: r.ok, d: d }; }); })
+        .then(function(res){
+          if (!res.ok || !res.d.success) { $("codeMsg").textContent = res.d.error || "Could not save."; return; }
+          state.refLink = window.location.origin + "/?r=" + res.d.referral_code;
+          renderRefer();
+          toast("Referral code updated.");
+        }).catch(function(){ $("codeMsg").textContent = "Could not save. Check your connection."; });
       break;
     case "copyLink":
       if (navigator.clipboard) navigator.clipboard.writeText(state.refLink);
