@@ -7,14 +7,27 @@ Who gets what:
 The role list comes from a feed callable the caller supplies, so the same matching the feed uses
 decides what is sent, and this module only decides who is due and how the message reads. Each
 send is recorded, so a rerun of the job never sends the same digest twice in one period.
+
+The email is styled with the platform's own palette and fonts (same tokens as campaign_email),
+and carries a List-Unsubscribe header scoped to "digest": opting out there only silences this
+email, never Telegram (a separate toggle) and never account, billing or auth mail.
 """
 import html
 import os
 from datetime import datetime, timedelta, timezone
 
+import email_unsubscribe
+
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
 PERIOD = {"free": timedelta(days=30), "paid": timedelta(days=7)}
+PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
+
+STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CCFF33",
+        "turq": "#1DE9B6", "muted": "#544F47",
+        "font_display": "'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif",
+        "font_body": "'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif",
+        "border": "2px solid #14110F", "shadow": "5px 5px 0 rgba(20,17,15,.16)"}
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS digest_sends (
@@ -44,33 +57,79 @@ def is_due(plan_tier: str, last_sent_at, now: datetime) -> bool:
     return now - last_sent_at >= PERIOD[cadence_for(plan_tier)]
 
 
-def render(roles: list[dict], plan_tier: str) -> tuple[str, str, str]:
-    """(subject, plain text, html) for one digest. Roles are already ranked by the caller."""
+def _e(v) -> str:
+    return html.escape(str(v or ""), quote=True)
+
+
+def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, str, str]:
+    """(subject, plain text, html) for one digest. Roles are already ranked by the caller.
+    `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render."""
+    st = STYLE
     cadence = cadence_for(plan_tier)
     label = "Your weekly job digest" if cadence == "paid" else "Your monthly job digest"
+    unsub_url = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "digest") if to_email else "#"
+
     if not roles:
-        text = f"{label}\n\nNo new roles matched your profile this period. Your profile is still live."
-        return label, text, f"<p>{html.escape(text)}</p>"
-    lines, items = [], []
-    for i, r in enumerate(roles, 1):
-        title = str(r.get("title") or "Role")
-        company = str(r.get("company") or "")
-        match = r.get("match")
-        url = str(r.get("url") or "")
-        tag = f" ({match}% match)" if match is not None else ""
-        lines.append(f"{i}. {title} — {company}{tag}\n   {url}")
-        items.append(f'<li><a href="{html.escape(url, quote=True)}">{html.escape(title)}</a> — '
-                     f'{html.escape(company)}{html.escape(tag)}</li>')
-    text = f"{label}\n\n" + "\n".join(lines) + "\n\nManage digests on your profile."
-    body = f"<p>{html.escape(label)}</p><ol>{''.join(items)}</ol><p>Manage digests on your profile.</p>"
-    return label, text, body
+        body_text = "No new roles matched your profile this period. Your profile is still live."
+        cards_html = (f'<tr><td style="padding:20px 28px;font-family:{st["font_body"]};font-size:15px;'
+                      f'color:{st["muted"]}">{_e(body_text)}</td></tr>')
+        lines = [body_text]
+    else:
+        lines, cards = [], []
+        for i, r in enumerate(roles, 1):
+            title = str(r.get("title") or "Role")
+            company = str(r.get("company") or "")
+            match = r.get("match")
+            url = str(r.get("url") or "")
+            tag = f"{match}% match" if match is not None else ""
+            lines.append(f"{i}. {title} — {company}" + (f" ({tag})" if tag else "") + f"\n   {url}")
+            badge = (f'<span style="display:inline-block;margin-left:8px;font-size:11px;font-weight:700;'
+                     f'background:{st["turq"]};color:{st["ink"]};border:1.5px solid {st["ink"]};'
+                     f'padding:2px 6px;vertical-align:middle">{_e(tag)}</span>') if tag else ""
+            cards.append(
+                f'<tr><td style="padding:14px 28px;border-bottom:1px dashed {st["ink"]}33">'
+                f'<a href="{_e(url)}" style="font-family:{st["font_body"]};font-size:16px;font-weight:700;'
+                f'color:{st["ink"]};text-decoration:none">{_e(title)}</a>{badge}'
+                f'<div style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
+                f'{_e(company)}</div></td></tr>')
+        cards_html = "".join(cards)
+
+    html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{_e(label)}</title></head>
+<body style="margin:0;padding:0;background:{st["cream"]}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
+  <tr><td style="background:{st["violet"]};padding:20px 28px;border-bottom:{st["border"]}">
+    <span style="font-family:{st["font_display"]};font-size:22px;font-weight:800;color:{st["cream"]}">
+      <span style="background:{st["lime"]};color:{st["ink"]};padding:0 6px;border:2px solid {st["ink"]}">E</span>mployed</span>
+  </td></tr>
+  <tr><td style="padding:24px 28px 10px">
+    <h1 style="margin:0 0 10px;font-family:{st["font_display"]};font-size:24px;color:{st["ink"]};font-weight:800">{_e(label)}</h1>
+  </td></tr>
+  <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{cards_html}</table></td></tr>
+  <tr><td style="padding:18px 28px 28px">
+    <a href="{PUBLIC_BASE_URL}/feed" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
+  </td></tr>
+  <tr><td style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
+    You get this because digests are on for your account.
+    <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Turn off this email</a>
+  </td></tr>
+</table>
+</td></tr></table></body></html>"""
+
+    text = f"{label}\n\n" + "\n".join(lines) + f"\n\nOpen your feed: {PUBLIC_BASE_URL}/feed" \
+           f"\nTurn off this email: {unsub_url}"
+    return label, text, html_body
 
 
 def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             send_email=None, send_telegram=None, dry_run: bool = False) -> dict:
     """Send every due digest. `accounts` rows: clerk_id, plan_tier, email, telegram_chat.
 
-    dry_run counts what would be due and changes nothing: no ranking, no sends, no records."""
+    dry_run counts what would be due and changes nothing: no ranking, no sends, no records. An
+    account that unsubscribed from "digest" email still gets its Telegram digest if configured;
+    the two channels are independent."""
     import user_notify  # noqa: E402
     now = now or datetime.now(timezone.utc)
     report = {"due": 0, "sent": 0, "skipped": 0, "failed": 0}
@@ -87,11 +146,14 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             if dry_run:
                 continue
             roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
-            subject, text, _html = render(roles, plan)
-            # The body is the list without its heading, since deliver() adds the title itself.
-            result = user_notify.deliver(acct.get("email"), acct.get("telegram_chat"), subject,
-                                         text.split("\n\n", 1)[-1][:3500],
-                                         send_email=send_email, send_telegram=send_telegram)
+            email = acct.get("email")
+            if email and email_unsubscribe.is_unsubscribed(cur, email, "digest"):
+                email = None
+            subject, text, body = render(roles, plan, to_email=acct.get("email") or "")
+            headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
+            result = user_notify.deliver(email, acct.get("telegram_chat"), subject, text,
+                                         send_email=send_email or _email_sender(headers, body),
+                                         send_telegram=send_telegram)
             if result["email"] == "sent" or result["telegram"] == "sent":
                 report["sent"] += 1
                 for channel in ("email", "telegram"):
@@ -103,3 +165,13 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
         if not dry_run:
             conn.commit()
     return report
+
+
+def _email_sender(headers: dict, styled_html: str):
+    """The default send_email for run_due: ignores user_notify's own HTML, since the digest has
+    already built a styled one, and attaches the List-Unsubscribe headers."""
+    import email_alerts
+
+    def sender(to, subject, text, _plain_html):
+        return email_alerts.send_campaign(to, subject, text, styled_html, headers=headers)
+    return sender

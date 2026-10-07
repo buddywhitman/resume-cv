@@ -1,4 +1,5 @@
 """Digest cadence, rendering and the send loop, with fake feed and senders. No network."""
+import itertools
 import os
 import sys
 import unittest
@@ -45,11 +46,27 @@ class Render(unittest.TestCase):
         _, text, _ = digest.render([], "free")
         self.assertIn("No new roles", text)
 
+    def test_uses_the_platform_palette_and_fonts(self):
+        _, _, body = digest.render(self.ROLES, "free")
+        for token in (digest.STYLE["violet"], digest.STYLE["lime"], digest.STYLE["ink"],
+                     digest.STYLE["cream"], "Bricolage Grotesque", "Hanken Grotesk"):
+            with self.subTest(token=token):
+                self.assertIn(token, body)
+
+    def test_has_an_unsubscribe_link_for_this_recipient_scoped_to_digest(self):
+        import email_unsubscribe
+        _, text, body = digest.render(self.ROLES, "free", to_email="a@b.co")
+        url = email_unsubscribe.unsubscribe_url(digest.PUBLIC_BASE_URL, "a@b.co", "digest")
+        self.assertIn(url, body)
+        self.assertIn(url, text)
+
 
 class RunDue(unittest.TestCase):
-    def _conn(self, last_sent=None):
+    def _conn(self, last_sent=None, unsubscribed=False):
+        # Two distinct fetchone() calls happen per due account: the last-sent check, then the
+        # unsubscribe check. A cycling side_effect keeps them from reusing one stale value.
         cur = mock.MagicMock()
-        cur.fetchone.return_value = (last_sent,)
+        cur.fetchone.side_effect = itertools.cycle([(last_sent,), ((1,) if unsubscribed else None)])
         conn = mock.MagicMock()
         conn.cursor.return_value.__enter__.return_value = cur
         return conn, cur
@@ -84,6 +101,17 @@ class RunDue(unittest.TestCase):
         self.assertEqual(rep["failed"], 1)
         self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO digest_sends" in str(c)])
 
+
+    def test_unsubscribed_from_digest_email_still_gets_telegram(self):
+        conn, cur = self._conn(last_sent=None, unsubscribed=True)
+        emailed, tg = [], []
+        rep = digest.run_due(
+            conn, [{"clerk_id": "c1", "plan_tier": "pro", "email": "a@b.co", "telegram_chat": "123"}],
+            lambda c, n: [{"title": "t", "company": "c", "url": "u"}], now=NOW,
+            send_email=lambda *a: emailed.append(a), send_telegram=lambda *a: tg.append(a) or True)
+        self.assertEqual(emailed, [])
+        self.assertEqual(len(tg), 1)
+        self.assertEqual(rep["sent"], 1)
 
     def test_dry_run_counts_due_accounts_and_sends_nothing(self):
         conn, cur = self._conn(last_sent=None)
