@@ -17,6 +17,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import email_unsubscribe
+import notification_prefs
 
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
@@ -149,11 +150,14 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                 continue
             roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
             email = acct.get("email")
-            if email and email_unsubscribe.is_unsubscribed(cur, email, "digest"):
+            if email and not notification_prefs.is_enabled(cur, acct["clerk_id"], "email", "digest", email=email):
                 email = None
+            telegram_chat = acct.get("telegram_chat")
+            if telegram_chat and not notification_prefs.is_enabled(cur, acct["clerk_id"], "telegram", "digest"):
+                telegram_chat = None
             subject, text, body = render(roles, plan, to_email=acct.get("email") or "")
             headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
-            result = user_notify.deliver(email, acct.get("telegram_chat"), subject, text,
+            result = user_notify.deliver(email, telegram_chat, subject, text,
                                          send_email=send_email or _email_sender(headers, body),
                                          send_telegram=send_telegram)
             if result["email"] == "sent" or result["telegram"] == "sent":
@@ -162,6 +166,11 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                     if result[channel] == "sent":
                         cur.execute("INSERT INTO digest_sends (clerk_id, sent_at, channel, roles) "
                                     "VALUES (%s, %s, %s, %s);", (acct["clerk_id"], now, channel, len(roles)))
+                if notification_prefs.is_enabled(cur, acct["clerk_id"], "in_app", "digest"):
+                    import company_alerts
+                    company_alerts.add_notice(
+                        cur, acct["clerk_id"], "digest", subject,
+                        f"{len(roles)} role" + ("s" if len(roles) != 1 else "") + " ranked for you this period.", "")
             else:
                 report["failed"] += 1
         if not dry_run:

@@ -108,3 +108,64 @@ class RunCampaign(unittest.TestCase):
         rep = campaign_email.run_campaign(conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co"}], sender=boom)
         self.assertEqual(rep["failed"], 1)
         self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO campaign_sends" in str(c)])
+
+    def _pref_conn(self, telegram_pref=None, in_app_pref=None, email_unsubscribed=False):
+        # Distinguishes the distinct queries run_campaign now makes, the same reasoning as
+        # test_digest.py's RunDue._conn: a blanket mock value cannot answer three differently
+        # shaped queries (already-sent, email unsubscribe, a channel pref) at once.
+        cur = unittest.mock.MagicMock()
+
+        def fetchone():
+            sql = cur.execute.call_args[0][0]
+            if "campaign_sends" in sql:
+                return None  # never already sent, in these tests
+            if "email_unsubscribes" in sql:
+                return (1,) if email_unsubscribed else None
+            if "notification_prefs" in sql and "SELECT enabled" in sql:
+                channel = cur.execute.call_args[0][1][1]
+                pref = {"telegram": telegram_pref, "in_app": in_app_pref}.get(channel)
+                return None if pref is None else (pref,)
+            return None
+        cur.fetchone.side_effect = fetchone
+        conn = unittest.mock.MagicMock()
+        conn.cursor.return_value.__enter__.return_value = cur
+        return conn, cur
+
+    def test_telegram_recipient_gets_telegram_when_email_is_unsubscribed(self):
+        conn, cur = self._pref_conn(email_unsubscribed=True)
+        emailed, tg = [], []
+        with unittest.mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "test-token"}):
+            rep = campaign_email.run_campaign(
+                conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co", "telegram_chat": "123"}],
+                sender=lambda *a: emailed.append(a), send_telegram=lambda *a: tg.append(a) or True)
+        self.assertEqual(emailed, [])
+        self.assertEqual(len(tg), 1)
+        self.assertEqual(rep["sent"], 1)
+
+    def test_telegram_pref_off_means_only_email_goes(self):
+        conn, cur = self._pref_conn(telegram_pref=False)
+        emailed, tg = [], []
+        rep = campaign_email.run_campaign(
+            conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co", "telegram_chat": "123"}],
+            sender=lambda *a: emailed.append(a) or "id1", send_telegram=lambda *a: tg.append(a) or True)
+        self.assertEqual(len(emailed), 1)
+        self.assertEqual(tg, [])
+        self.assertEqual(rep["sent"], 1)
+
+    def test_in_app_notice_written_unless_turned_off(self):
+        conn, cur = self._pref_conn(in_app_pref=False)
+        campaign_email.run_campaign(conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co"}],
+                                    sender=lambda *a: "id1")
+        self.assertFalse([c for c in cur.execute.call_args_list if "INSERT INTO user_notices" in str(c)])
+
+        conn2, cur2 = self._pref_conn()  # defaults to enabled
+        campaign_email.run_campaign(conn2, "v1-0-release", [{"clerk_id": "c2", "email": "a@b.co"}],
+                                    sender=lambda *a: "id1")
+        self.assertTrue([c for c in cur2.execute.call_args_list if "INSERT INTO user_notices" in str(c)])
+
+    def test_no_enabled_channel_is_skipped_not_sent(self):
+        conn, cur = self._pref_conn(telegram_pref=False, email_unsubscribed=True)
+        rep = campaign_email.run_campaign(
+            conn, "v1-0-release", [{"clerk_id": "c1", "email": "a@b.co", "telegram_chat": "123"}],
+            sender=lambda *a: "id1", send_telegram=lambda *a: True)
+        self.assertEqual(rep, {"total": 1, "sent": 0, "skipped": 1, "failed": 0})

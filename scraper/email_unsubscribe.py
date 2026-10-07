@@ -65,3 +65,11 @@ def unsubscribe(cur, email: str, scope: str) -> None:
     cur.execute(SCHEMA_SQL)
     cur.execute("INSERT INTO email_unsubscribes (email, scope) VALUES (%s, %s) "
                 "ON CONFLICT (email, scope) DO NOTHING;", ((email or "").strip().lower(), scope))
+
+
+def resubscribe(cur, email: str, scope: str) -> None:
+    """Undo an unsubscribe. Only reachable from the signed-in profile, never from the public
+    unsubscribe link, which only ever turns email off."""
+    cur.execute(SCHEMA_SQL)
+    cur.execute("DELETE FROM email_unsubscribes WHERE email = %s AND scope = %s;",
+                ((email or "").strip().lower(), scope))

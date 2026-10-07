@@ -412,5 +412,54 @@ class TestReferralCoinsE2E(unittest.TestCase):
         with urllib.request.urlopen(req, timeout=15) as r:
             self.assertEqual(r.status, 200)
 
+    # -- Scenario: notification preferences read and write, email/telegram/in-app -------
+    def test_notification_prefs_default_enabled_and_can_be_turned_off_and_back_on(self):
+        clerk = f"t_e2e_np_{RUN}"
+        self.signup(clerk, f"np_{RUN}@x.test")
+        s, d = call(self.base + f"/api/user/notification-prefs?clerk_id={clerk}")
+        self.assertEqual(s, 200, d)
+        self.assertEqual(d["prefs"], {"email": {"digest": True, "campaign": True},
+                                      "telegram": {"digest": True, "campaign": True},
+                                      "in_app": {"digest": True, "campaign": True}})
+        self.assertFalse(d["telegram_connected"])
+
+        s, d = call(self.base + "/api/user/notification-prefs",
+                   {"clerk_id": clerk, "channel": "telegram", "category": "digest", "enabled": False})
+        self.assertEqual(s, 200, d)
+        self.assertFalse(d["prefs"]["telegram"]["digest"])
+        self.assertTrue(d["prefs"]["telegram"]["campaign"])
+
+        s, d = call(self.base + "/api/user/notification-prefs",
+                   {"clerk_id": clerk, "channel": "telegram", "category": "digest", "enabled": True})
+        self.assertEqual(s, 200, d)
+        self.assertTrue(d["prefs"]["telegram"]["digest"])
+
+    def test_email_prefs_round_trip_through_the_same_unsubscribe_state(self):
+        import email_unsubscribe
+        import psycopg2
+        clerk = f"t_e2e_npe_{RUN}"
+        email = f"npe_{RUN}@x.test"
+        self.signup(clerk, email)
+        s, d = call(self.base + "/api/user/notification-prefs",
+                   {"clerk_id": clerk, "channel": "email", "category": "campaign", "enabled": False})
+        self.assertEqual(s, 200, d)
+        self.assertFalse(d["prefs"]["email"]["campaign"])
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL", "postgresql://postgres@localhost/job_alerts"))
+        with conn.cursor() as cur:
+            self.assertTrue(email_unsubscribe.is_unsubscribed(cur, email, "campaign"))
+        conn.close()
+
+    def test_notification_prefs_rejects_an_unknown_channel(self):
+        clerk = f"t_e2e_npb_{RUN}"
+        self.signup(clerk, f"npb_{RUN}@x.test")
+        s, d = call(self.base + "/api/user/notification-prefs",
+                   {"clerk_id": clerk, "channel": "carrier_pigeon", "category": "digest", "enabled": False})
+        self.assertEqual(s, 400, d)
+
+    def test_notification_prefs_endpoint_requires_sign_in(self):
+        s, d = call(self.base + "/api/user/notification-prefs?clerk_id=dev_admin")
+        self.assertEqual(s, 401, d)
+
+
 if __name__ == "__main__":
     unittest.main()

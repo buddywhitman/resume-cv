@@ -22,16 +22,21 @@ _TEST_EMAIL_SUFFIXES = ("@x.test", ".local", "@example.com", "@example.in")
 
 def recipients(conn) -> list[dict]:
     with conn.cursor() as cur:
-        cur.execute("SELECT clerk_id, email FROM users "
-                    "WHERE merged_into IS NULL AND COALESCE(is_suspended, FALSE) = FALSE "
-                    "AND email IS NOT NULL AND email LIKE '%%@%%' AND clerk_id NOT IN ('dev_admin', 'anonymous');")
+        cur.execute("""
+            SELECT u.clerk_id, u.email, p.telegram_chat_id, COALESCE(p.telegram_enabled, FALSE)
+            FROM users u LEFT JOIN user_preferences p ON p.user_id = u.id
+            WHERE u.merged_into IS NULL AND COALESCE(u.is_suspended, FALSE) = FALSE
+              AND u.email IS NOT NULL AND u.email LIKE '%%@%%'
+              AND u.clerk_id NOT IN ('dev_admin', 'anonymous');
+        """)
         out = []
-        for clerk, email in cur.fetchall():
+        for clerk, email, tg_chat, tg_on in cur.fetchall():
             if clerk.startswith(_TEST_CLERK_PREFIXES):
                 continue
             if any(email.lower().endswith(suf) for suf in _TEST_EMAIL_SUFFIXES):
                 continue
-            out.append({"clerk_id": clerk, "email": email})
+            out.append({"clerk_id": clerk, "email": email,
+                       "telegram_chat": tg_chat if tg_on and tg_chat else None})
     return out
 
 
