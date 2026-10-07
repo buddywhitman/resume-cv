@@ -848,6 +848,10 @@ body.detail-open{overflow:hidden}
 .kvrow.unread{background:var(--lime-soft)}
 .kvk{color:var(--muted);font-size:13px}
 .kvv{text-align:right;font-size:14px;font-weight:600}
+/* Resume-review rows carry an Edit button: the value wraps rather than pushing it off a 360px screen. */
+.kvrow.has-edit{align-items:center}
+.kvrow.has-edit .kvv{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.kvrow.has-edit .btn{flex:none}
 
 .fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
 /* The opposite chip to the one above, and it has to read as the opposite. A stated
@@ -1213,6 +1217,9 @@ body.detail-open{overflow:hidden}
 .casc-tick{width:16px;height:16px;flex:none;border:2px solid var(--line);display:grid;
            place-items:center;font-size:10px;line-height:1;background:var(--bg)}
 .casc-item[aria-pressed="true"] .casc-tick{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+/* A region with only some of what is under it picked. */
+.casc-item[aria-pressed="mixed"] .casc-tick{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.casc-all{margin-bottom:10px}
 .casc-more{margin-left:auto;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);flex:none}
 .casc-item[aria-pressed="true"] .casc-more{color:var(--ink)}
 .casc-empty{padding:14px 12px;font-size:12.5px;color:var(--muted)}
@@ -2515,6 +2522,8 @@ function Cascade(mountId, opts){
   // so it opens somewhere relevant instead of always on the alphabetically-first area).
   this.open = (opts.initialOpen || []).slice();
   this.labelFor = opts.labelFor || function(k){ return k; };
+  // Adds a "Select all / Clear all" button into #<mount>All (categories only).
+  this.selectAll = !!opts.selectAll;
   // Popularity-tracking step name (e.g. "categories", "workauth"). A cascade node's key
   // is already a full path ("engineering/software"), unique across the whole tree, so
   // one step name per Cascade instance is enough — no per-level namespacing needed.
@@ -2560,15 +2569,25 @@ Cascade.prototype.render = function(){
             '<div class="casc-head">' + esc(head) + '</div>' +
             nodes.map(function(n){
               var on = self.selected.indexOf(n.key) > -1;
+              // A group (a region on the location step) is never stored in `selected` —
+              // its tick is derived from what is picked beneath it, so nothing downstream
+              // ever has to filter a "region:" key back out of location_countries.
+              var gs = n.group ? self.groupState(n) : "";
+              if (n.group) on = gs === "true";
               var isOpen = self.open[lvl] === n.key;
               var kids = (n.children || []).length;
               return '<button class="casc-item' + (isOpen ? " open" : "") + '"' +
                 ' data-casc="' + esc(self.mount) + '" data-level="' + lvl + '"' +
-                ' data-key="' + esc(n.key) + '" aria-pressed="' + on + '">' +
+                ' data-key="' + esc(n.key) + '"' +
+                // The last level: nothing to open, so the whole row is the checkbox.
+                (!kids && !n.nav ? ' data-leaf="1"' : '') + (n.group ? ' data-cgroup="1"' : '') +
+                ' aria-pressed="' + (gs === "mixed" ? "mixed" : on) + '">' +
                 // A nav node is a way through, not an answer — a continent is not a
                 // place you are authorised to work. Rendering a tick on one invited
                 // people to "select" Asia Pacific and then wonder why nothing changed.
-                (n.nav ? '' : '<span class="casc-tick" aria-hidden="true">' + (on ? "✓" : "") + '</span>') +
+                // A group is the exception: its tick selects everything inside it.
+                (n.nav && !n.group ? '' : '<span class="casc-tick" aria-hidden="true">' +
+                  (gs === "mixed" ? "–" : on ? "✓" : "") + '</span>') +
                 '<span>' + esc(n.label) + '</span>' +
                 (kids ? '<span class="casc-more" aria-hidden="true">›</span>' : '') +
                 '</button>';
@@ -2635,6 +2654,9 @@ Cascade.prototype.render = function(){
   });
   var nb = $(this.mount + "Narrow");
   if (nb) nb.innerHTML = narrow;
+  var allb = this.selectAll && $(this.mount + "All");
+  if (allb) allb.innerHTML = '<button class="opt sm" data-cascall="' + esc(this.mount) + '">' +
+    (this.allSelected() ? "Clear all" : "Select all") + '</button>';
   // Summary of what is chosen. A tick three columns deep is otherwise invisible without
   // scrolling back to find it. It carries a heading because without one it reads as a
   // stray green box at the bottom of the step rather than as the answer so far — which
@@ -2736,6 +2758,49 @@ Cascade.prototype.toggle = function(key){
   this.render();
   this.onChange(this.selected);
 };
+// Every selectable (non-nav) key at or below `nodes`, parents included.
+function cascadeKeys(nodes, out){
+  (nodes || []).forEach(function(n){
+    if (!n.nav) out.push(n.key);
+    cascadeKeys(n.children, out);
+  });
+  return out;
+}
+Cascade.prototype.allSelected = function(){
+  var sel = this.selected;
+  return cascadeKeys(this.roots, []).every(function(k){ return sel.indexOf(k) > -1; });
+};
+// "Select all" / "Clear all": every field and every nested sub-category, including the
+// children a selected parent does not imply on its own.
+Cascade.prototype.toggleAll = function(){
+  var sel = this.selected, keys = cascadeKeys(this.roots, []);
+  if (this.allSelected()) keys.forEach(function(k){ var at = sel.indexOf(k); if (at > -1) sel.splice(at, 1); });
+  else keys.forEach(function(k){ if (sel.indexOf(k) < 0) sel.push(k); });
+  this.render();
+  this.onChange(this.selected);
+};
+// A group's tick: "true" when every country under it is picked, "mixed" when anything
+// beneath it (a country or one of its cities) is, else "false".
+Cascade.prototype.groupState = function(node){
+  var sel = this.selected, kids = node.children || [];
+  if (kids.length && kids.every(function(c){ return sel.indexOf(c.key) > -1; })) return "true";
+  return cascadeKeys(kids, []).some(function(k){ return sel.indexOf(k) > -1; }) ? "mixed" : "false";
+};
+// Ticking a group picks its direct children (countries) — a country already means all of
+// its cities, so adding them too would silently narrow the feed to the listed ones. Unticking
+// clears everything beneath it, cities included.
+Cascade.prototype.toggleGroup = function(key){
+  var hit = this.findNode(key);
+  if (!hit) return;
+  var sel = this.selected, kids = hit.node.children || [];
+  if (this.groupState(hit.node) === "true") {
+    cascadeKeys(kids, []).forEach(function(k){ var at = sel.indexOf(k); if (at > -1) sel.splice(at, 1); });
+  } else {
+    kids.forEach(function(c){ if (sel.indexOf(c.key) < 0) sel.push(c.key); });
+  }
+  this.render();
+  this.onChange(this.selected);
+};
 var CASCADES = {};
 
 // taxonomy category tree -> Cascade nodes. Paths are the keys, because that is what the
@@ -2776,7 +2841,7 @@ function authNodes(){
 // each actually has, so no city card can return zero.
 function placeNodes(){
   return (TAX.regions || []).map(function(r){
-    return { key: "region:" + r.id, label: r.name, nav: true, children: (r.countries || []).map(function(c){
+    return { key: "region:" + r.id, label: r.name, nav: true, group: true, children: (r.countries || []).map(function(c){
       var scope = countryCodeToScope(c.code);
       var cities = (TAX.cities[scope] || []).map(function(ct){
         return { key: "city:" + ct.value, label: ct.label + " (" + ct.count + ")", children: [] };
@@ -6598,10 +6663,16 @@ function renderFilters(){
     (f.routes.length ? '' :
       '<div class="hint">Nothing selected shows every role, including ones you may not be eligible for.</div>'));
 
-  // Geography: cities when you are looking where you can already work, countries when
-  // you are looking abroad. Asking for a city in a country you have not picked yet is a
-  // dead end, so the two are never shown together.
-  if (routesAreAbroadOnly()) {
+  // Geography: cities for where you can already work, countries as soon as an abroad or
+  // remote card is on. Both show when "Where I can already work" is on too, so the home
+  // country sits in the same list as the others instead of vanishing the moment you
+  // look abroad. Countries never filter anything until one is ticked: with none picked,
+  // remote roles from anywhere in the world stay in the feed.
+  var showPlaces = f.routes.indexOf("sponsored") > -1 || f.routes.indexOf("borderless") > -1;
+  if (showPlaces) {
+    // Open the first time it appears: the point of turning an abroad card on is to choose
+    // where, and a collapsed group hides exactly that.
+    if (state.open.places === undefined) state.open.places = true;
     // LOCATIONS, not the country table: the picker offers every country on earth so that
     // anyone can state where they may work, but the feed should only offer countries the
     // index actually holds jobs in — 197 chips, most of them matching nothing, is the
@@ -6614,8 +6685,14 @@ function renderFilters(){
             acc.push([countryCodeToScope(c.code), c.name]); });
           return acc;
         }, []);
-    html += group("places", "Country", f.places.length, chips2("places", places, f.places, true));
-  } else {
+    // The countries the profile is authorised in come first, then everywhere else.
+    var home = authCountries().map(countryCodeToScope);
+    places = places.filter(function(o){ return home.indexOf(o[0]) > -1; })
+      .concat(places.filter(function(o){ return home.indexOf(o[0]) < 0; }));
+    html += group("places", "Country", f.places.length, chips2("places", places, f.places, true) +
+      '<div class="hint">Pick countries to see only roles there. Leave it empty for every country you are eligible for, plus remote roles from anywhere.</div>');
+  }
+  if (!showPlaces || f.routes.indexOf("authorized") > -1) {
     html += group("cities", t("city"), f.cities.length, cityFilterHTML());
   }
 
@@ -8814,20 +8891,26 @@ function resumeSummaryRows(){
   var p = state.profile, out = [];
   var stageLabel = p.stage === "in_college" ? "Still studying"
                   : p.stage === "professional" ? "Working" : "";
-  if (stageLabel) out.push(["You", stageLabel]);
-  var edu = [];
+  // Third element: the onboarding step key the row's Edit button jumps to.
+  if (stageLabel) out.push(["You", stageLabel, "stage"]);
+  var edu = [], inCollege = p.stage === "in_college";
   if (p.education) edu.push(titleCase(String(p.education).replace(/_/g, " ")));
   if (p.field_of_study) edu.push(titleCase(p.field_of_study));
-  if (p.grad_year) edu.push((p.grad_month ? MONTHS[p.grad_month - 1] + " " : "") + p.grad_year);
-  if (edu.length) out.push(["Education", edu.join(" · ")]);
-  if (p.exp && (p.exp[1] || 0) > 0) out.push(["Experience", p.exp[0] + "–" + p.exp[1] + " years"]);
+  // A student's graduation date is its own screen ("grad"); for someone working there is
+  // no such screen, so the date stays on the Education row.
+  var gradTxt = p.grad_year ? (p.grad_month ? MONTHS[p.grad_month - 1] + " " : "") + p.grad_year : "";
+  if (gradTxt && !inCollege) edu.push(gradTxt);
+  if (edu.length) out.push(["Education", edu.join(" · "), "education"]);
+  if (gradTxt && inCollege) out.push(["Graduation", gradTxt, "grad"]);
+  // The experience screen only exists on the working track.
+  if (p.exp && (p.exp[1] || 0) > 0) out.push(["Experience", p.exp[0] + "–" + p.exp[1] + " years", inCollege ? "" : "exp"]);
   var places = (p.location_countries || []).map(placeLabel)
                  .concat((p.cities || []).map(titleCase));
-  if (places.length) out.push(["Places", places.slice(0, 5).join(", ")]);
+  if (places.length) out.push(["Places", places.slice(0, 5).join(", "), "location"]);
   if ((p.categories || []).length) out.push(["Field", (p.categories || []).map(function(c){
-    return titleCase(String(c).split("/").pop().replace(/_/g, " ")); }).slice(0, 3).join(", ")]);
+    return titleCase(String(c).split("/").pop().replace(/_/g, " ")); }).slice(0, 3).join(", "), "categories"]);
   if ((p.skills || []).length) out.push(["Skills", p.skills.slice(0, 8).join(", ") +
-    (p.skills.length > 8 ? " +" + (p.skills.length - 8) + " more" : "")]);
+    (p.skills.length > 8 ? " +" + (p.skills.length - 8) + " more" : ""), "skills"]);
   return out;
 }
 // True only for the FIRST time a fresh wizard run lands on "stage" — never while
@@ -9149,8 +9232,10 @@ function renderOnboard(){
         "from your profile. Nothing here is locked in.") +
       '<div class="block">' +
       rows.map(function(r){
-        return '<div class="kvrow"><span class="kvk">' + esc(r[0]) + '</span>' +
-               '<span class="kvv">' + esc(r[1]) + '</span></div>';
+        return '<div class="kvrow has-edit"><span class="kvk">' + esc(r[0]) + '</span>' +
+               '<span class="kvv">' + esc(r[1]) + '</span>' +
+               (r[2] ? '<button class="btn sm" data-obedit="' + r[2] + '" aria-label="Edit ' +
+                 esc(r[0]) + '">Edit</button>' : '') + '</div>';
       }).join("") +
       '<button class="skip" data-obact="expand" style="margin-top:14px">' +
       'Let me fix something</button></div>';
@@ -9341,7 +9426,7 @@ function renderOnboard(){
     body = head("What kind of work do you want?",
                 "Pick a broad area, then narrow it if you like. Picking a broad one keeps its general roles too — they just rank below your exact matches, never disappear.") +
       (TAX_READY
-        ? '<div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
+        ? '<div class="casc-all" id="catCascadeAll"></div><div class="cascade" id="catCascade"></div><div class="casc-narrow-wrap" id="catCascadeNarrow"></div><div class="casc-picked" id="catCascadePicked"></div>' +
           '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("fields") + '</div>' +
           '<div class="hint">Nothing here fits? Type it — we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');
@@ -9812,6 +9897,7 @@ function mountCascades(stepKey){
   if (stepKey === "categories" && $("catCascade")) {
     CASCADES.catCascade = new Cascade("catCascade", {
       popStep: "categories",
+      selectAll: true,
       roots: catNodes(TAX.categories), selected: p.categories,
       headings: ["Area of work", "Speciality", "Focus"],
       labelFor: function(k){ return CAT_LABEL[k] || k; }
@@ -10015,6 +10101,20 @@ function obNext(){
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
   if (state.ob.editOnly) { finishOnboard(); return; }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
+  // Only for someone who arrived on this screen from a resume-review row's Edit button:
+  // once it is done, skip the screens in between and ask the one thing a CV cannot say.
+  // Consumed here, so Back / Next from workauth on walk the list exactly as before.
+  if (state.ob.fastFwd === k) {
+    state.ob.fastFwd = "";
+    for (var ff = 0; ff < S.length; ff++) if (S[ff].k === "workauth") {
+      obTrackLeave(k, "next");
+      state.ob.i = ff;
+      saveOnboardingDraft();
+      pushOnboardingStepUrl();
+      renderOnboard();
+      return;
+    }
+  }
   if (state.ob.i < S.length - 1) {
     obTrackLeave(k, "next");
     state.ob.i++;
@@ -10083,12 +10183,6 @@ function defaultRoutes(){
   if (wantsRemote) out.push("borderless");
 
   return out;
-}
-// True when every selected route is one whose roles are, by definition, not in the
-// user's own cities — so the sidebar should offer countries rather than home cities.
-function routesAreAbroadOnly(){
-  var r = state.f.routes || [];
-  return r.length > 0 && r.indexOf("authorized") < 0;
 }
 // The exact shape /api/user/onboarding expects, shared between the final submit
 // (finishOnboard) and the mid-wizard autosave (saveOnboardingDraft) so the two can
@@ -10200,6 +10294,7 @@ function finishOnboard(){
   // eligibility routes have to be recomputed below.
   var wasEditing = state.ob.editOnly || "";
   state.ob.editOnly = null;
+  state.ob.fastFwd = "";
   // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
   // match score, not the feed filters — auto-applying them here as hard AND-ed
   // filters used to silently hide roles a user was genuinely eligible for just
@@ -10841,7 +10936,7 @@ window.addEventListener("popstate", function(e){
   if (e.state && e.state.onboardingStep && $("obWrap").classList.contains("on")) {
     var S = steps(), idx = -1;
     for (var n = 0; n < S.length; n++) if (S[n].k === e.state.onboardingStep) { idx = n; break; }
-    if (idx > -1) { state.ob.i = idx; renderOnboard(); return; }
+    if (idx > -1) { state.ob.i = idx; state.ob.fastFwd = ""; renderOnboard(); return; }
   }
   // A detail sheet is a layer on top of the feed, not a separate screen. If one is open
   // and the entry we are moving to is not itself a job, Back means "close this" — the
@@ -11309,8 +11404,16 @@ document.addEventListener("click", function(e){
     // menu that is open stays open. Anywhere else on the row only opens its children.
     // Before this, one click did both, so reaching into a row to explore it deselected
     // it and moved focus into the row's own column.
-    if (cs && e.target.closest(".casc-tick")) cs.toggle(b.dataset.key);
+    // A leaf row (no children, so nothing to open) toggles from anywhere on the row; the
+    // tick and the row are one branch, so a click on the checkbox cannot toggle twice.
+    if (cs && e.target.closest(".casc-tick") && b.dataset.cgroup) cs.toggleGroup(b.dataset.key);
+    else if (cs && (b.dataset.leaf || e.target.closest(".casc-tick"))) cs.toggle(b.dataset.key);
     else if (cs) cs.navigate(b.dataset.level, b.dataset.key);
+    return;
+  }
+  if (b.dataset.cascall) {
+    var csA = CASCADES[b.dataset.cascall];
+    if (csA) csA.toggleAll();
     return;
   }
   if (b.dataset.casccrumb) {
@@ -11428,6 +11531,22 @@ document.addEventListener("click", function(e){
   // One dispatch point for BOTH the wizard's bottom footer and its duplicate top bar
   // (see footRow() in renderOnboard) — data-obact, not a per-copy id, so adding the
   // redundant top row was a markup change only, not a second copy of this logic.
+  // A resume-review row's Edit button: straight to that one screen, and after it
+  // (obNext) on to work authorisation. Same step-list switch as "Let me fix something".
+  if (b.dataset.obedit) {
+    obTrackLeave("confirm", "edit_row");
+    state.ob.expand = true;
+    state.ob._stageSeparated = true;   // "You" edits the one stage question, not the merged screen
+    var editS = steps(), editAt = -1;
+    for (var en = 0; en < editS.length; en++) if (editS[en].k === b.dataset.obedit) { editAt = en; break; }
+    state.ob.i = editAt > -1 ? editAt : 1;
+    state.ob.fastFwd = editAt > -1 ? b.dataset.obedit : "";
+    pushOnboardingStepUrl();
+    renderOnboard();
+    return;
+  }
+  // Anything but Next leaves the single-edit detour (Back, Skip, Let me fix, jobs now).
+  if (b.dataset.obact && b.dataset.obact !== "next") state.ob.fastFwd = "";
   if (b.dataset.obact) {
     switch (b.dataset.obact) {
       case "next": obNext(); break;
