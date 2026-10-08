@@ -65,6 +65,9 @@ a different product.
   vars and `POSTHOG_KEY` in the deployment `.env`. Unset, payments and analytics both
   degrade to "not configured" rather than failing — PostHog in particular ships no script at
   all. An interval missing either tier's product is hidden from the pricing page.
+- Plan feature entitlements configured in Dodo: Pro includes 500 API calls/day; Ultimate includes
+  2,000 API calls/day (with bulk export). Org tiers are unmetered. Referral payouts offer ₹99 in
+  India and $1 elsewhere.
 
 ## Checkout and payment-flow edge cases
 

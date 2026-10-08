@@ -374,4 +374,23 @@ something nothing acts on.
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
   the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
+- **Feed freshness & role count guarantee**: `posted_within` (hours) is pushed down to `/api/jobs`
+  query parameter and filtered before slicing the free-tier cap (`FREE_TIER_ROWS = 15`). A fallback
+  ensures users receive at least 15 roles whenever candidate roles exist in the index. The filter slider
+  triggers debounced `scheduleFilterRefetch()` on commit.
+- **API keys & usage quotas**: Consumer tiers provide 500 calls/day on Pro and 2,000 calls/day on
+  Ultimate (matching credits configured in Dodo Payments), while org/enterprise tiers have unlimited access.
+  Usage is tracked in `api_usage` and resets at 00:00 UTC. The profile tab displays a daily API usage
+  meter with visual progress and reset notices.
+- **Company alerts & nested fields**: `tracked_companies` supports per-company `fields TEXT[]`
+  filtering (`Software`, `Data & AI`, `Design`, `Hardware`, `Product`, `Operations`). New alerts from
+  tracked employers only trigger if the role matches the selected fields.
+- **Responsive navigation & Dark mode styling**:
+  - In mobile viewports, the dark mode toggle moves into the collapsible hamburger menu next to the
+    language selector to prevent header row wrapping.
+    - Dark mode contrast is softened with 1.5px borders and `rgba(255, 249, 236, 0.30)` line tokens,
+      removing harsh stark-white 3D bevels.
+  - Feed card badges and facts flow inside a unified flex row container to prevent wrapping overflow.
+  - Referral rewards display strictly INR (₹99) for Indian visitors and USD ($1) for international visitors.
+
 

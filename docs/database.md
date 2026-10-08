@@ -17,7 +17,7 @@
   `industry_domain`, `yoe_min`, `grad_year`, `tech_stack`, `education_req`, `clearance_req`, `employment_type`,
   `certifications`. No `suitability_score` column (see above).
 - Also `users`, `user_preferences`, `active_sessions`, `subscriptions`, `referrals`, `admin_users`,
-  `feedback_ideas`.
+  `feedback_ideas`, `api_keys`, `api_usage`, `tracked_companies` (with `fields TEXT[]`), `organizations`, `org_memberships`.
 - Local dev: `postgresql://admin:admin@localhost/job_alerts`. Edge-node: Tailscale `100.109.10.43`
   (= LAN `192.168.1.200`) running the `job-scraper-dashboard` container on `:8050`, publicly routed at
   `https://jobs.guaqai.me`. Adjust `DATABASE_URL` per environment — don't hardcode one over the other. See
