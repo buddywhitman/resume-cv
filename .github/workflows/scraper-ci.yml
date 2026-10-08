@@ -153,9 +153,11 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
 
-      - name: Initialize DB schema
+      - name: Initialize DB schema & seed sample postings
         working-directory: scraper
-        run: python -c "import dashboard; print('DB ready')"
+        run: |
+          python -c "import dashboard; print('DB ready')"
+          python tests/test_multi_domain_ingestion.py
 
       - name: Get Playwright version
         run: echo "PLAYWRIGHT_VERSION=$(pip show playwright | grep Version | cut -d ' ' -f 2)" >> $GITHUB_ENV
