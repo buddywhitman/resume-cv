@@ -1,0 +1,6 @@
+name: employed-jobs
+description: Live ATS job search and hiring intelligence from Employed by Guaq AI
+tools:
+  - name: employed
+    type: mcp
+    server: employed

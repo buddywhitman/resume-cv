@@ -281,7 +281,7 @@ def handle(g: Guaq, msg: dict):
             elif e.status == 429:
                 hint = " The daily quota resets at 00:00 UTC."
             elif e.status == 401:
-                hint = " Set GUAQ_API_KEY to a key from https://jobs.guaqai.me/profile."
+                hint = " Run 'npx -y employed-mcp login' (or click Authenticate in your agent) or set GUAQ_API_KEY from https://jobs.guaqai.me/profile."
             return _error(f"{e}{hint}")
         except Exception as e:
             return _error(f"{type(e).__name__}: {e}")
@@ -339,4 +339,8 @@ if __name__ == "__main__":
         print("Usage: guaq_mcp.py (reads JSON-RPC messages from stdin, writes to stdout)")
         print("Environment variables: GUAQ_API_KEY, GUAQ_API_BASE")
         sys.exit(0)
+    if len(sys.argv) > 1 and sys.argv[1] in ("login", "auth"):
+        from guaq_client import run_oauth_flow
+        base = os.getenv("GUAQ_API_BASE", "https://jobs.guaqai.me")
+        sys.exit(0 if run_oauth_flow(base) else 1)
     serve()

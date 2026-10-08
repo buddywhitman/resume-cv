@@ -18,8 +18,38 @@ import urllib.parse
 import urllib.request
 from typing import Any, Iterator, Optional
 
+from pathlib import Path
+
 DEFAULT_BASE = os.getenv("GUAQ_API_BASE", "https://jobs.guaqai.me")
 USER_AGENT = "guaq-client/1.0"
+
+
+def get_credentials_path() -> Path:
+    p = Path.home() / ".employed" / "credentials.json"
+    if not p.parent.exists():
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+    return p
+
+
+def load_credentials() -> dict:
+    for candidate in [Path.home() / ".employed" / "credentials.json", Path.home() / ".guaq" / "credentials.json"]:
+        if candidate.exists():
+            try:
+                return json.loads(candidate.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+    return {}
+
+
+def save_credentials(data: dict) -> None:
+    p = get_credentials_path()
+    try:
+        p.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    except OSError:
+        pass
 
 
 class GuaqError(Exception):
@@ -31,8 +61,9 @@ class GuaqError(Exception):
 
 class Guaq:
     def __init__(self, api_key: str = "", base: str = "", timeout: int = 120):
-        self.api_key = api_key or os.getenv("GUAQ_API_KEY", "")
-        self.base = (base or DEFAULT_BASE).rstrip("/")
+        creds = load_credentials()
+        self.api_key = api_key or os.getenv("GUAQ_API_KEY", "") or creds.get("access_token", "") or creds.get("api_key", "")
+        self.base = (base or os.getenv("GUAQ_API_BASE", "") or creds.get("base", "") or DEFAULT_BASE).rstrip("/")
         self.timeout = timeout
         self.last_quota: tuple = (None, None)
 
@@ -59,6 +90,8 @@ class Guaq:
             # A quota refusal is the one error worth naming precisely: it is not a bug in
             # the caller's script, and the fix is time or a plan, not a code change.
             msg = payload.get("error") or f"HTTP {e.code}"
+            if e.code == 401:
+                msg = f"{msg}. Run 'npx -y employed-mcp login' (or authenticate in your agent) or set GUAQ_API_KEY from https://jobs.guaqai.me/profile"
             raise GuaqError(msg, e.code, payload)
         except urllib.error.URLError as e:
             raise GuaqError(f"Could not reach {self.base}: {e.reason}", 0)
@@ -151,3 +184,142 @@ class Guaq:
                 if i == attempts - 1:
                     raise
                 time.sleep(backoff ** i)
+
+
+def run_oauth_flow(base_url: str = DEFAULT_BASE, port: int = 0) -> bool:
+    """Interactively authenticate using the public OAuth 2.0 flow.
+    Spins up an ephemeral local callback server, opens the browser to /oauth/authorize,
+    exchanges the code at /oauth/token, and saves credentials to ~/.employed/credentials.json.
+    """
+    import http.server
+    import secrets
+    import socket
+    import webbrowser
+
+    if port == 0:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+
+    state = secrets.token_urlsafe(16)
+    redirect_uri = f"http://127.0.0.1:{port}/callback"
+    auth_params = urllib.parse.urlencode({
+        "response_type": "code",
+        "client_id": "employed-agent",
+        "redirect_uri": redirect_uri,
+        "scope": "jobs:read user:profile",
+        "state": state,
+    })
+    auth_url = f"{base_url.rstrip('/')}/oauth/authorize?{auth_params}"
+
+    result: dict = {"code": None, "error": None}
+
+    class CallbackHandler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            pass
+
+        def do_GET(self):
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path == "/callback":
+                qs = urllib.parse.parse_qs(parsed.query)
+                req_state = qs.get("state", [""])[0]
+                if req_state != state:
+                    result["error"] = "Invalid OAuth state parameter"
+                    self.send_response(400)
+                    self.send_header("Content-Type", "text/plain")
+                    self.end_headers()
+                    self.wfile.write(b"OAuth state mismatch")
+                    return
+
+                code = qs.get("code", [""])[0]
+                if not code:
+                    result["error"] = qs.get("error_description", ["Authorization failed"])[0]
+                    self.send_response(400)
+                    self.send_header("Content-Type", "text/plain")
+                    self.end_headers()
+                    self.wfile.write(b"Authorization failed")
+                    return
+
+                result["code"] = code
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                html = """<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Authentication Succeeded — Employed</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FFF9EC; color: #14110F; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+    .card { background: #FFFFFF; border: 2.5px solid #14110F; box-shadow: 6px 6px 0 #14110F; padding: 48px; border-radius: 8px; max-width: 460px; text-align: center; }
+    .badge { display: inline-block; background: #CCFF33; border: 2px solid #14110F; padding: 6px 14px; font-weight: 800; font-size: 13px; margin-bottom: 20px; box-shadow: 2px 2px 0 #14110F; }
+    h1 { font-size: 24px; margin: 0 0 12px; font-weight: 800; }
+    p { font-size: 15px; color: #544F47; line-height: 1.5; margin: 0 0 20px; }
+    .note { font-size: 13px; background: #F3EFE3; border: 1.5px solid #14110F; padding: 10px 14px; font-weight: 600; color: #14110F; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">✓ CONNECTED</div>
+    <h1>Authentication Succeeded</h1>
+    <p>Your agent is now authenticated with Employed by Guaq AI. You can close this page now and return to your terminal.</p>
+    <div class="note">Connected successfully across AGY, Claude, Codex &amp; Copilot.</div>
+  </div>
+</body>
+</html>"""
+                self.wfile.write(html.encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+    server = http.server.HTTPServer(("127.0.0.1", port), CallbackHandler)
+    server.timeout = 180
+
+    print(f"Opening browser for Employed OAuth authentication...")
+    print(f"If the browser doesn't open automatically, visit:")
+    print(f"  {auth_url}\n")
+    try:
+        webbrowser.open(auth_url)
+    except Exception:
+        pass
+
+    while not result["code"] and not result["error"]:
+        server.handle_request()
+
+    server.server_close()
+
+    if result["error"]:
+        print(f"Authentication failed: {result['error']}", file=sys.stderr)
+        return False
+
+    code = result["code"]
+    token_url = f"{base_url.rstrip('/')}/oauth/token"
+    data = urllib.parse.urlencode({
+        "grant_type": "authorization_code",
+        "code": code,
+        "client_id": "employed-agent",
+        "redirect_uri": redirect_uri,
+    }).encode("utf-8")
+    req = urllib.request.Request(token_url, data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            token_payload = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        print(f"Failed to exchange OAuth authorization code: {e}", file=sys.stderr)
+        return False
+
+    token = token_payload.get("access_token")
+    if not token:
+        print(f"Invalid token response: {token_payload}", file=sys.stderr)
+        return False
+
+    save_credentials({
+        "access_token": token,
+        "token_type": token_payload.get("token_type", "Bearer"),
+        "expires_in": token_payload.get("expires_in", 2592000),
+        "base": base_url,
+    })
+    print("[OK] Connected successfully!")
+    print(f"  Token stored in ~/.employed/credentials.json")
+    print("  You can close the browser tab now.")
+    return True

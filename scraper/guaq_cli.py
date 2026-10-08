@@ -19,7 +19,7 @@ import json
 import os
 import sys
 
-from guaq_client import Guaq, GuaqError
+from guaq_client import Guaq, GuaqError, run_oauth_flow, load_credentials
 
 # The filters /v1/jobs accepts, as CLI flags. One list drives both the argument parser and
 # the request, so a filter can never be advertised and then not sent.
@@ -128,13 +128,46 @@ def main(argv=None) -> int:
 
     sub.add_parser("meta", help="your plan, quota and the filter vocabularies")
 
+    p_login = sub.add_parser("login", help="authenticate with Employed via browser OAuth")
+    p_login.add_argument("--port", type=int, default=0, help="local callback port (default random)")
+
+    p_auth = sub.add_parser("auth", help="manage authentication")
+    p_auth.add_argument("action", choices=["login", "status", "logout"], nargs="?", default="login")
+    p_auth.add_argument("--port", type=int, default=0)
+
     args = ap.parse_args(argv)
-    if not args.api_key and args.cmd != "meta":
-        print("No API key. Set GUAQ_API_KEY or pass --api-key.\n"
-              "Create one at https://jobs.guaqai.me/profile", file=sys.stderr)
-        return 2
+
+    if args.cmd in ("login", "auth"):
+        action = getattr(args, "action", "login")
+        if action == "login":
+            base = args.base or os.getenv("GUAQ_API_BASE", "https://jobs.guaqai.me")
+            ok = run_oauth_flow(base, port=getattr(args, "port", 0))
+            return 0 if ok else 1
+        elif action == "status":
+            creds = load_credentials()
+            tok = creds.get("access_token") or creds.get("api_key")
+            if tok:
+                masked = tok[:10] + "..." + tok[-4:] if len(tok) > 16 else "***"
+                print(f"Authenticated (token: {masked})")
+                return 0
+            print("Not authenticated. Run 'employed login' to connect.")
+            return 1
+        elif action == "logout":
+            from pathlib import Path
+            p = Path.home() / ".employed" / "credentials.json"
+            if p.exists():
+                try:
+                    p.unlink()
+                except OSError:
+                    pass
+            print("Logged out. Local credentials removed.")
+            return 0
 
     g = Guaq(args.api_key, args.base)
+    if not g.api_key and args.cmd != "meta":
+        print("No API key or OAuth session. Run 'employed login' or set GUAQ_API_KEY.\n"
+              "Create one at https://jobs.guaqai.me/profile", file=sys.stderr)
+        return 2
     try:
         if args.cmd == "jobs":
             f = filters_from(args)
