@@ -146,6 +146,14 @@ Each doc below is scoped to one area and self-contained — open only the one yo
 - **[docs/observability.md](docs/observability.md)** — Sentry/PostHog no-op-until-configured
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
+### Third party tools and integrations (relevant CLIs, MCPs, plugins authenticated and available)
+- Dodo Payments
+- Clerk Authentication
+- PostHog Analytics
+- Sentry Error Tracking
+- Axiom Logs
+- Resend Emails
+
 ### Auxiliary scripts
 `referral_finder.py` (imported elsewhere, stays at `scraper/` root) / `scripts/referrals/referral_dorking.py` /
 `scripts/referrals/referral_autofill.py` — find and prefill employee-referral contacts per company/domain.

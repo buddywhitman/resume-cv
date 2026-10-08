@@ -49,13 +49,13 @@ KEY_PREFIX = "guaq_sk_"
 # rather than as a quota of nothing that looks like a bug to the caller.
 CONSUMER_TIERS = {
     "pro": {
-        "api_calls_per_day": 1_000,
+        "api_calls_per_day": 500,
         "max_page_size": 100,
         "bulk_export": False,
         "signals": False,
     },
     "ultimate": {
-        "api_calls_per_day": 25_000,
+        "api_calls_per_day": 2_000,
         "max_page_size": 1_000,
         "bulk_export": True,
         "signals": False,   # market signals are the B2B product, sold per seat
@@ -172,6 +172,20 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
     ent["tier"] = tier
     ent["scope"] = "user"
     return ent
+
+
+def calls_today_for(conn, clerk_id: str = "", org_key: str = "") -> int:
+    """Aggregate calls made today across active keys belonging to this user/org."""
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT COALESCE(SUM(u.calls), 0)
+            FROM api_usage u
+            JOIN api_keys k ON k.key_hash = u.key_hash
+            WHERE ((%s <> '' AND k.clerk_id = %s) OR (%s <> '' AND k.org_key = %s))
+              AND u.day = CURRENT_DATE;
+        """, (clerk_id, clerk_id, org_key, org_key))
+        row = cur.fetchone()
+        return int(row[0]) if row and row[0] is not None else 0
 
 
 class AuthError(Exception):

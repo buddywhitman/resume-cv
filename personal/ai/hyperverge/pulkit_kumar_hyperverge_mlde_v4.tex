@@ -1,0 +1,185 @@
+%-------------
+% Resume — ML / Data Engineering variant (HyperVerge FY26-27)
+% Author: Pulkit Kumar
+%------------
+
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\newcommand{\rupee}{Rs.\,}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\setlength{\footskip}{5pt}
+\begin{document}
+
+%-----HEADING-----
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{2pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+\vspace{-4pt}
+
+\small{\textbf{Final-year B.Tech student. Ship vision and document-AI systems under real deployment constraints - 50TB of degraded scans through OCR, YOLO/TensorRT perception on a 30W Jetson - and the inference infrastructure underneath. Electronics Head of a national solar racing team; upstream contributor to vLLM and SGLang; first authored an IEEE VTC 2026 accepted paper. AWS \& Anthropic Certified Architect. }}
+
+%------EDUCATION------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, IN}
+      {B.Tech, Electrical \& Electronics Engineering \textbar{} Springer Nature $\cdot$ IEEE VTC $\cdot$ 3 Patents}{Aug 2023 - Jul 2027}
+  \resumeSubHeadingListEnd
+
+%------SKILLS------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \item \small{
+     \textbf{Languages:} Python, C/C++, SQL, TypeScript, Bash \\
+     \textbf{ML \& Vision:} PyTorch, OpenCV, YOLO, OCR pipelines, Hugging Face Transformers, scikit-learn, CasADi/IPOPT \\
+     \textbf{Inference:} TensorRT, ONNX, CUDA, vLLM, SGLang, quantisation \& batching, drift monitoring \\
+     \textbf{Data \& Platform:} Redis, PostgreSQL/pgvector, Pinecone, Kafka, Celery, Kubernetes (HPA), Docker, FastAPI, GCS/S3, Prometheus, Grafana \\
+    }
+ \end{itemize}
+\vspace{-9pt}
+
+%---EXPERIENCE---
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    \resumeSubheading
+      {Electronics Head}{Jan 2024 - Aug 2025}
+      {University Solar Racing $\cdot$ \href{https://solarmobilmanipal.org/}{Team SolarMobil}, MIT Manipal}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Built race strategy's modelling side: $>$500Hz CAN telemetry into InfluxDB fused with irradiance/geospatial feeds, EKF state-of-charge estimation, and a stochastic MPC energy optimiser (CasADi/IPOPT) - basis of the IEEE VTC 2026 paper}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Co-founder \& CTO}{Nov 2025 - Present}
+      {Self-employed $\cdot$ \href{https://guaqai.me}{Guaq AI}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Agentic workflows driving live hospitality PMS, real-estate CRM and ERP portals for 15 paying clients; built the tool-call validation and confidence-gated human escalation that keep extraction errors out of customer records}
+        \resumeItem{Own the SME-finance vertical (\href{https://finance.guaqai.me}{finance.guaqai.me}) end to end - product, pricing and customer pipeline alongside engineering}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Software Engineer (Platform)}{Jan 2026 - Jun 2026}
+      {Internship $\cdot$ \href{https://www.letsfettle.com/}{Fettle}}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Cut per-call model warm-up cost on multilingual voice pipelines by replacing per-session model loads with a shared STT/TTS/LLM inference pool under Redis concurrency control, fitting the service into $\sim$4GB RAM}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Machine Learning Engineer}{Jul 2025 - Dec 2025}
+      {Internship $\cdot$ \href{https://teachafy.com/}{Teachafy Labs}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Rebuilt a document intelligence service around adaptive concurrency, dead-letter queues and health-gated Kubernetes HPA, holding throughput stable on multi-TB batches instead of collapsing under OCR backpressure}
+        \resumeItem{Halved mean retrieval latency with a semantic Redis cache in front of the embedding/rerank stages, holding 95\% citation accuracy on compliance queries}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Machine Learning Engineer}{Jan 2025 - Jun 2025}
+      {Internship $\cdot$ \href{https://kropai.com/}{Krop AI}}{Manipal, IN}
+      \resumeItemListStart
+        \resumeItem{Trained a crop-health CV pipeline (OpenCV, Jetson Nano) to 93.47\% accuracy on imagery pulled from real plantations rather than a curated benchmark, and wrote the ESP32 sensor drivers feeding it}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Data Engineer}{Jul 2024 - Dec 2024}
+      {Internship $\cdot$ \href{https://dcpr.teachafy.com/}{DCPR AI}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Ingested 50TB of degraded municipal and legal scans through an OCR pipeline of concurrent Python workers, tuning image preprocessing and per-field confidence thresholds to keep extraction usable on low-quality inputs}
+        \resumeItem{Eliminated duplicate-page reprocessing under worker restarts by replacing at-least-once queue semantics with Redis distributed locks keyed per document-page, making the pipeline safely resumable}
+        \resumeItem{Built a page-level-citation RAG layer over zoning and legal corpora (Pinecone + OpenAI Assistants), reaching 92\% citation accuracy and halving compliance review timelines for real-estate clients}
+      \resumeItemListEnd
+
+  \resumeSubHeadingListEnd
+
+%---OPEN SOURCE & RESEARCH---
+\section{Open Source \& Research}
+    \resumeSubHeadingListStart
+
+      \resumeProjectHeading
+          {\textbf{\href{https://github.com/vllm-project/vllm}{vLLM}} \textbar{} \textbf{\href{https://github.com/sgl-project/sglang}{SGLang}} $|$ \emph{Python, CUDA, PyTorch}}{2025 - Present}
+          \resumeItemListStart
+            \resumeItem{Open PRs to both serving stacks: a FlowPrefill-style prefill scheduler in vLLM (implementing a published policy) and P-EAGLE speculative decoding in SGLang, benchmarked against upstream baselines}
+            \resumeItem{Merged contributions to Microsoft \href{https://github.com/microsoft/vidur}{Vidur} (LLM inference simulator) and the Anthropic Python SDK}
+          \resumeItemListEnd
+
+      \resumeProjectHeading
+          {\textbf{Publications} $|$ \emph{Stochastic control, multimodal biosignal ML}}{2026}
+          \resumeItemListStart
+            \resumeItem{\textbf{First author}, ``Physics-Informed Stochastic Receding Horizon Control for Autonomous Energy Management in Solar Racing'' - \emph{IEEE VTC 2026}}
+            \resumeItem{\textbf{Co-author}, technical validation of a multimodal emotion-adaptive biofeedback system - \emph{Springer Nature, Scientific Reports} (2026), \href{https://doi.org/10.1038/s41598-026-46105-9}{doi:10.1038/s41598-026-46105-9}}
+          \resumeItemListEnd
+
+    \resumeSubHeadingListEnd
+
+\vspace{1pt}
+\small{\textbf{Certifications:} AWS Certified Solutions Architect $\cdot$ ISC2 SSCP $\cdot$ Claude Certified Architect - Foundations (Anthropic)}
+
+\end{document}

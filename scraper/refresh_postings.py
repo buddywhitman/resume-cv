@@ -50,11 +50,18 @@ FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "t
           "grad_years", "visa_likelihood", "visa_basis", "inferred_signals", "salary_min",
           "salary_max", "salary_currency", "salary_period", "pay_kind"]
 
+# A fetch that was throttled or got no answer is retried later, at the back of the queue, up
+# to MAX_TRIES; a readable page, or a definitive answer such as 404, is final.
+MAX_TRIES = 3
+RETRY_SQL = "CREATE TABLE IF NOT EXISTS refresh_retry (job_id BIGINT PRIMARY KEY, tries INT NOT NULL DEFAULT 0)"
+RETRYABLE = {0, 403, 408, 425, 429, 500, 502, 503, 504}
+
 PENDING_SQL = """
-    SELECT id, target_id, company, title, url, """ + ", ".join(FIELDS) + """
-    FROM jobs
+    SELECT id, target_id, company, title, url, """ + ", ".join("jobs." + f for f in FIELDS) + """
+    FROM jobs LEFT JOIN refresh_retry rr ON rr.job_id = jobs.id
     WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
-    ORDER BY (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
+    ORDER BY COALESCE(rr.tries, 0) ASC,
+             (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
              (LOWER(COALESCE(role_type,'')) IN ('internship','new_grad')
               OR LOWER(COALESCE(employment_type,'')) IN ('internship','trainee','volunteer',
                                                          'part_time','part-time','apprenticeship')) DESC,
@@ -174,8 +181,10 @@ async def run_chunk(rows, targets_by_id, concurrency):
                                  headers={"User-Agent": UA}) as client:
         async def one(row):
             target = targets_by_id.get(row["target_id"]) or {"id": row["target_id"]}
+            stub = _Stub(row["url"], row["location"])
             async with gate:
-                text, places = await S.fetch_posting(client, _Stub(row["url"], row["location"]), target)
+                text, places = await S.fetch_posting(client, stub, target)
+            row["_status"] = getattr(stub, "fetch_status", None)
             try:
                 results[row["id"]] = derive(row, text, places)
             except Exception as e:  # a tagger crash on one posting never stops the pass
@@ -187,7 +196,7 @@ async def run_chunk(rows, targets_by_id, concurrency):
 class _Stub:
     """fetch_posting reads `.url`; apply_locations reads `.location`."""
     def __init__(self, url, location):
-        self.url, self.location = url, location
+        self.url, self.location, self.fetch_status = url, location, None
 
 
 def main():
@@ -215,6 +224,9 @@ def main():
 
     targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in targets}
+    with conn.cursor() as cur:
+        cur.execute(RETRY_SQL)
+    conn.commit()
     with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
         cur.execute(PENDING_SQL, [args.limit])
         rows = [dict(r) for r in cur.fetchall()]
@@ -224,13 +236,17 @@ def main():
         return
 
     results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
-    stats = {"read": 0, "unreadable": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
+    stats = {"read": 0, "unreadable": 0, "retry": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
+    retry = []
     log = []
     with conn.cursor() as cur:
         for row in rows:
             new = results.get(row["id"])
             if new is None:
                 stats["unreadable"] += 1
+                if row.get("_status") in RETRYABLE:
+                    stats["retry"] += 1
+                    retry.append(row["id"])
                 continue
             stats["read"] += 1
             row["_title_field"] = taxonomy.classify_category(row["title"] or "")
@@ -247,8 +263,16 @@ def main():
                 cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
                             [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
         if args.apply:
-            # Every row attempted is answered, readable or not, so it is never re-queued.
-            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", ([r["id"] for r in rows],))
+            # Throttled or unanswered: tried again later, until MAX_TRIES. Everything else
+            # attempted is answered, readable or not, and never re-queued.
+            given_up = []
+            for jid in retry:
+                cur.execute("INSERT INTO refresh_retry (job_id, tries) VALUES (%s, 1) ON CONFLICT (job_id)"
+                            " DO UPDATE SET tries = refresh_retry.tries + 1 RETURNING tries", (jid,))
+                if cur.fetchone()[0] >= MAX_TRIES:
+                    given_up.append(jid)
+            done = [r["id"] for r in rows if r["id"] not in set(retry)] + given_up
+            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
     if args.apply:
         UNDO_DIR.mkdir(exist_ok=True)
         path = UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz"
@@ -257,7 +281,7 @@ def main():
                 f.write(json.dumps(rec, default=str) + "\n")
         conn.commit()
     conn.close()
-    print("re-read: {read}  unreadable (left as it was): {unreadable}  changed: {changed}  "
+    print("re-read: {read}  unreadable (left as it was): {unreadable}  of which retry later: {retry}  changed: {changed}  "
           "places: {places}  pay wording: {pay}  field: {field}  level: {level}".format(**stats)
           + ("" if args.apply else "   (dry run)"))
 

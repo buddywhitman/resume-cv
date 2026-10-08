@@ -1,0 +1,136 @@
+- generic [active] [ref=f22e1]:
+  - link "Skip to job list" [ref=f22e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f22e3]:
+    - banner [ref=f22e4]:
+      - generic [ref=f22e5]:
+        - link "E mployed by Guaq AI" [ref=f22e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f22e7]: E
+          - generic [ref=f22e8]: mployed
+          - generic [ref=f22e9]: by Guaq AI
+        - navigation [ref=f22e10]:
+          - button "Feed" [ref=f22e11] [cursor=pointer]
+          - button "Saved 0" [ref=f22e12] [cursor=pointer]:
+            - text: Saved
+            - generic [ref=f22e13]: "0"
+          - button "Referrals" [ref=f22e14] [cursor=pointer]
+          - button "Feedback" [ref=f22e15] [cursor=pointer]
+          - link "Docs" [ref=f22e16] [cursor=pointer]:
+            - /url: /docs
+          - button "Refresh" [ref=f22e17] [cursor=pointer]
+          - button "Your profile" [ref=f22e18] [cursor=pointer]:
+            - generic [ref=f22e20]: Profile
+          - generic [ref=f22e21]: Language
+        - generic [ref=f22e22]:
+          - searchbox "Search jobs" [ref=f22e23]
+          - button "Switch theme" [ref=f22e24] [cursor=pointer]
+          - combobox "Language" [ref=f22e28] [cursor=pointer]:
+            - option "EN — English" [selected]
+            - option "ID — Bahasa Indonesia"
+            - option "DE — Deutsch"
+            - option "ES — Español"
+            - option "FR — Français"
+            - option "IT — Italiano"
+            - option "NL — Nederlands"
+            - option "PL — Polski"
+            - option "PT — Português"
+            - option "VI — Tiếng Việt"
+            - option "TR — Türkçe"
+            - option "RU — Русский"
+            - option "AR — العربية"
+            - option "KO — 한국어"
+            - option "ZH — 中文"
+            - option "JA — 日本語"
+    - generic [ref=f22e30]:
+      - complementary [ref=f22e31]:
+        - generic [ref=f22e32]:
+          - button "How you could take the job ›" [expanded] [ref=f22e33] [cursor=pointer]:
+            - text: How you could take the job
+            - generic [ref=f22e34]: ›
+          - generic [ref=f22e35]:
+            - generic [ref=f22e36]:
+              - button "Where I can already work Office, hybrid or remote — in a country your profile says you are authorised in." [ref=f22e37] [cursor=pointer]:
+                - generic [ref=f22e38]: Where I can already work
+                - generic [ref=f22e39]: Office, hybrid or remote — in a country your profile says you are authorised in.
+              - button "Abroad, if they sponsor a visa Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded." [ref=f22e40] [cursor=pointer]:
+                - generic [ref=f22e41]: Abroad, if they sponsor a visa
+                - generic [ref=f22e42]: Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded.
+              - button "Remote for a company abroad — no visa They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so." [ref=f22e43] [cursor=pointer]:
+                - generic [ref=f22e44]: Remote for a company abroad — no visa
+                - generic [ref=f22e45]: They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so.
+            - generic [ref=f22e46]: Nothing selected shows every role, including ones you may not be eligible for.
+        - generic [ref=f22e47]:
+          - button "City ›" [expanded] [ref=f22e48] [cursor=pointer]:
+            - text: City
+            - generic [ref=f22e49]: ›
+          - generic [ref=f22e51]:
+            - button "Bengaluru (837)" [ref=f22e52] [cursor=pointer]
+            - button "Delhi (296)" [ref=f22e53] [cursor=pointer]
+            - button "Noida (210)" [ref=f22e54] [cursor=pointer]
+            - button "Pune (159)" [ref=f22e55] [cursor=pointer]
+            - button "Hyderabad (150)" [ref=f22e56] [cursor=pointer]
+            - button "Mumbai (116)" [ref=f22e57] [cursor=pointer]
+            - button "Gurugram (74)" [ref=f22e58] [cursor=pointer]
+            - button "Chennai (63)" [ref=f22e59] [cursor=pointer]
+            - button "Ahmedabad (32)" [ref=f22e60] [cursor=pointer]
+            - button "Kochi (18)" [ref=f22e61] [cursor=pointer]
+            - button "Coimbatore (16)" [ref=f22e62] [cursor=pointer]
+            - button "Jaipur (11)" [ref=f22e63] [cursor=pointer]
+            - button "Bay Area (1228)" [ref=f22e64] [cursor=pointer]
+            - button "New York (500)" [ref=f22e65] [cursor=pointer]
+            - button "Austin (403)" [ref=f22e66] [cursor=pointer]
+            - button "Seattle (181)" [ref=f22e67] [cursor=pointer]
+            - button "Washington DC (84)" [ref=f22e68] [cursor=pointer]
+            - button "Atlanta (33)" [ref=f22e69] [cursor=pointer]
+            - button "Boston (22)" [ref=f22e70] [cursor=pointer]
+            - button "San Diego (15)" [ref=f22e71] [cursor=pointer]
+            - button "Chicago (13)" [ref=f22e72] [cursor=pointer]
+            - button "London (176)" [ref=f22e73] [cursor=pointer]
+            - button "Cambridge (35)" [ref=f22e74] [cursor=pointer]
+            - button "Bristol (10)" [ref=f22e75] [cursor=pointer]
+            - button "Munich (45)" [ref=f22e76] [cursor=pointer]
+            - button "Berlin (23)" [ref=f22e77] [cursor=pointer]
+            - button "Hamburg (23)" [ref=f22e78] [cursor=pointer]
+            - button "Toronto (76)" [ref=f22e79] [cursor=pointer]
+            - button "Ottawa (12)" [ref=f22e80] [cursor=pointer]
+            - button "Montreal (11)" [ref=f22e81] [cursor=pointer]
+            - button "Vancouver (10)" [ref=f22e82] [cursor=pointer]
+            - button "Singapore (271)" [ref=f22e83] [cursor=pointer]
+            - button "Dublin (22)" [ref=f22e84] [cursor=pointer]
+            - button "Amsterdam (31)" [ref=f22e85] [cursor=pointer]
+            - button "Paris (30)" [ref=f22e86] [cursor=pointer]
+            - button "Zurich (24)" [ref=f22e87] [cursor=pointer]
+            - button "Sydney (31)" [ref=f22e88] [cursor=pointer]
+            - button "Tokyo (80)" [ref=f22e89] [cursor=pointer]
+            - button "Sao Paulo (11)" [ref=f22e90] [cursor=pointer]
+            - button "Krakow (20)" [ref=f22e91] [cursor=pointer]
+            - button "Madrid (12)" [ref=f22e92] [cursor=pointer]
+        - generic [ref=f22e93]:
+          - button "Type of role ›" [expanded] [ref=f22e94] [cursor=pointer]:
+            - text: Type of role
+            - generic [ref=f22e95]: ›
+          - generic [ref=f22e97]:
+            - button "Internship" [ref=f22e98] [cursor=pointer]
+            - button "New grad" [ref=f22e99] [cursor=pointer]
+            - button "Full time" [ref=f22e100] [cursor=pointer]
+            - button "Part time" [ref=f22e101] [cursor=pointer]
+        - button "How you work ›" [ref=f22e103] [cursor=pointer]:
+          - text: How you work
+          - generic [ref=f22e104]: ›
+        - button "Company ›" [ref=f22e106] [cursor=pointer]:
+          - text: Company
+          - generic [ref=f22e107]: ›
+        - button "Field ›" [ref=f22e109] [cursor=pointer]:
+          - text: Field
+          - generic [ref=f22e110]: ›
+        - button "Posted within ›" [ref=f22e112] [cursor=pointer]:
+          - text: Posted within
+          - generic [ref=f22e113]: ›
+        - generic [ref=f22e116]:
+          - button "Clear all" [ref=f22e117] [cursor=pointer]
+          - button "Refresh" [ref=f22e118] [cursor=pointer]
+      - generic [ref=f22e119]:
+        - generic [ref=f22e120]: 0 jobs
+        - status [ref=f22e139]
+  - status

@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS tracked_companies (
 );
 CREATE INDEX IF NOT EXISTS idx_tracked_companies_clerk ON tracked_companies (clerk_id);
 CREATE INDEX IF NOT EXISTS idx_tracked_companies_company ON tracked_companies (company);
+ALTER TABLE tracked_companies ADD COLUMN IF NOT EXISTS fields TEXT[] DEFAULT '{}';
 
 CREATE TABLE IF NOT EXISTS company_alert_notifications (
     id          SERIAL PRIMARY KEY,
@@ -157,7 +158,15 @@ def list_tracked(conn, clerk_id: str) -> list[str]:
         return [r[0] for r in cur.fetchall()]
 
 
-def track(conn, clerk_id: str, company: str) -> list[str]:
+def list_tracked_details(conn, clerk_id: str) -> list[dict]:
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT company, COALESCE(fields, '{}') FROM tracked_companies WHERE clerk_id = %s ORDER BY created_at;",
+            (clerk_id,))
+        return [{"company": r[0], "fields": list(r[1]) if r[1] else []} for r in cur.fetchall()]
+
+
+def track(conn, clerk_id: str, company: str, fields: list[str] | None = None) -> list[str]:
     company = (company or "").strip()
     if not company:
         raise ValueError("company name required")
@@ -165,9 +174,15 @@ def track(conn, clerk_id: str, company: str) -> list[str]:
         cur.execute("SELECT COUNT(*) FROM tracked_companies WHERE clerk_id = %s;", (clerk_id,))
         if cur.fetchone()[0] >= MAX_TRACKED:
             raise ValueError(f"You can track up to {MAX_TRACKED} companies. Untrack one first.")
-        cur.execute(
-            "INSERT INTO tracked_companies (clerk_id, company) VALUES (%s, %s) "
-            "ON CONFLICT (clerk_id, company) DO NOTHING;", (clerk_id, company))
+        if fields is not None:
+            cur.execute(
+                "INSERT INTO tracked_companies (clerk_id, company, fields) VALUES (%s, %s, %s) "
+                "ON CONFLICT (clerk_id, company) DO UPDATE SET fields = EXCLUDED.fields;",
+                (clerk_id, company, fields))
+        else:
+            cur.execute(
+                "INSERT INTO tracked_companies (clerk_id, company) VALUES (%s, %s) "
+                "ON CONFLICT (clerk_id, company) DO NOTHING;", (clerk_id, company))
         # Seed/advance the watermark to the current max job id so THIS company's
         # pre-existing postings never flood in as "new" notifications the next time
         # sync_notifications() runs — only postings from after this moment should. Never
@@ -186,6 +201,16 @@ def track(conn, clerk_id: str, company: str) -> list[str]:
             (clerk_id, current_max, current_max))
     conn.commit()
     return list_tracked(conn, clerk_id)
+
+
+def update_tracked_fields(conn, clerk_id: str, company: str, fields: list[str]) -> list[dict]:
+    company = (company or "").strip()
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE tracked_companies SET fields = %s WHERE clerk_id = %s AND company = %s;",
+            (fields or [], clerk_id, company))
+    conn.commit()
+    return list_tracked_details(conn, clerk_id)
 
 
 def untrack(conn, clerk_id: str, company: str) -> list[str]:
@@ -207,9 +232,11 @@ def sync_notifications(conn, clerk_id: str) -> None:
     chosen — one call per newly-inserted notification row, right after the INSERT.
     Deferred per explicit instruction; in-app notifications ship without it.
     """
-    tracked = list_tracked(conn, clerk_id)
-    if not tracked:
+    details = list_tracked_details(conn, clerk_id)
+    if not details:
         return
+    tracked_names = [d["company"] for d in details]
+    fields_map = {d["company"].lower(): [f.lower() for f in d["fields"]] for d in details if d.get("fields")}
     with conn.cursor() as cur:
         cur.execute(
             "SELECT last_synced_job_id FROM company_alert_sync_state WHERE clerk_id = %s;",
@@ -218,17 +245,26 @@ def sync_notifications(conn, clerk_id: str) -> None:
         last_id = row[0] if row else 0
 
         cur.execute(
-            "SELECT id, company, title FROM jobs "
+            "SELECT id, company, title, industry_domain, category_path FROM jobs "
             "WHERE is_active AND company = ANY(%s) AND id > %s ORDER BY id;",
-            (tracked, last_id))
+            (tracked_names, last_id))
         new_rows = cur.fetchall()
 
         if new_rows:
-            cur.executemany(
-                "INSERT INTO company_alert_notifications (clerk_id, job_id, company, role) "
-                "VALUES (%s, %s, %s, %s) ON CONFLICT (clerk_id, job_id) DO NOTHING;",
-                [(clerk_id, jid, company, title) for jid, company, title in new_rows])
-            new_watermark = max(jid for jid, _, _ in new_rows)
+            matching_rows = []
+            for jid, comp, title, domain, cat in new_rows:
+                cf = fields_map.get(comp.lower())
+                if cf:
+                    haystack = f"{domain or ''} {cat or ''} {title or ''}".lower()
+                    if not any(f in haystack for f in cf):
+                        continue
+                matching_rows.append((clerk_id, jid, comp, title))
+            if matching_rows:
+                cur.executemany(
+                    "INSERT INTO company_alert_notifications (clerk_id, job_id, company, role) "
+                    "VALUES (%s, %s, %s, %s) ON CONFLICT (clerk_id, job_id) DO NOTHING;",
+                    matching_rows)
+            new_watermark = max(jid for jid, _, _, _, _ in new_rows)
         else:
             # Still advance the watermark to the current max id even with nothing new,
             # so a user who tracks a company AFTER older roles already exist doesn't get
