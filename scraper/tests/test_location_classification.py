@@ -218,3 +218,19 @@ class TestWordsAreNotCodes(unittest.TestCase):
         for loc in ("Rostov-on-Don", "Al-Kut", "Port-de-Paix", "Nam Định"):
             with self.subTest(loc=loc):
                 self.assertNotIn(classify(loc), ("ca", "au", "us", "th"))
+
+
+class TestCodesThatAreAlsoCountries(unittest.TestCase):
+    """A two-letter code that is a state/province and a country, and names before codes."""
+
+    def test_cases(self):
+        cases = {
+            "München, DE, 80809": "de", "Dover, DE": "us", "Nagpur, MH, IN": "india",
+            "Indianapolis, IN": "us", "Bratislava, SK": "sk", "Regina, SK": "ca",
+            "Magdeburg, SA, Germany": "de", "Sanand - 303A - AT/SSD/MOD, India": "india",
+            "US, New Mexico, Albuquerque": "us", "Baja California, Tijuana, MEX": "mx",
+            "Toronto, ON, CA, K1G6R7": "ca", "Berlin, BE, Germany": "de", "London, ON": "ca",
+        }
+        for loc, want in cases.items():
+            with self.subTest(loc=loc):
+                self.assertEqual(classify(loc), want)
