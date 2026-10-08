@@ -9526,6 +9526,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
        leftovers (white buttons, #ccc borders) sitting on the dark panel. */
     :root{color-scheme:dark}
     [hidden]{display:none !important}
+    .note{color:var(--muted);font-size:12.5px}
+    a.btn{text-decoration:none}
     input,select,textarea{font:inherit;font-size:12.5px;color:var(--ink);background:var(--bg);
       border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:34px}
     select{cursor:pointer;padding-right:8px}
@@ -9822,7 +9824,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
         '<select id="orgTier"></select>' +
         '<button class="abtn" id="orgCreate">Create</button>' +
       '</div>' +
-      '<div id="orgErr" class="note" style="color:#b00"></div>' +
+      '<div id="orgErr" class="note" role="alert" style="color:var(--bad)"></div>' +
       '<div class="sect">Organisations</div>' +
       '<div id="orgBox" class="empty">Loading…</div>', false);
 
@@ -9917,7 +9919,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       // A panel rendered already-open never fires `toggle`, so its on-demand content
       // would sit on "Loading…" for ever. The Accounts panel opens itself when there are
       // split identities to look at, which is exactly when it must not be empty.
-      if (d.open) maybeLoad(d);
+      // Panels in a view that is not showing wait until showView() reveals them.
+      if (d.open && !d.hidden) maybeLoad(d);
     });
     function fmtSeats(o){
       return o.seats_used + "/" + (o.seats_limit == null ? "\u221e" : o.seats_limit);
@@ -10059,7 +10062,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           org_key: body3.dataset.org, tier: body3.querySelector(".tierSel").value
         }, function(){ loadOrgs(); });
       }
-      if (t.classList && t.classList.contains("openTicket")) openTicket(t.dataset.ticketid);
+      if (t.classList && t.classList.contains("openTicket")) {
+        // The same button collapses the ticket it opened.
+        if (String(OPEN_TICKET) === t.dataset.ticketid) closeTicket(); else openTicket(t.dataset.ticketid);
+      }
+      if (t.id === "ticketHide") closeTicket();
       if (t.id === "ticketReplySend") {
         var tmsg = document.getElementById("ticketReplyMsg").value.trim();
         var tstatus = document.getElementById("ticketReplyStatus").value;
@@ -10069,8 +10076,10 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           body: JSON.stringify({message: tmsg, status: tstatus})
         }).then(function(r){ return r.json(); }).then(function(d){
           if (d.error) { alert(d.error); return; }
-          openTicket(t.dataset.ticketid);
-          loadTickets(document.getElementById("ticketStatusFilter").value);
+          // Reload the list first: it clears the detail pane, which would otherwise
+          // race with (and wipe) the re-opened ticket.
+          loadTickets(document.getElementById("ticketStatusFilter").value)
+            .then(function(){ openTicket(t.dataset.ticketid); });
         }).catch(function(){ alert("Request failed."); });
       }
       if (t.id === "runRepairOutcomes") {
@@ -10261,9 +10270,33 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
   var STATUS_TONE = {open: "warn", in_progress: "warn", resolved: "ok", closed: ""};
 
+  var OPEN_TICKET = null;
+
+  // Highlights the row whose ticket is expanded and keeps each Open button's
+  // aria-expanded in step, so the state is visible and announced.
+  function markOpenTicket(){
+    document.querySelectorAll("#ticketsBox .openTicket").forEach(function(b){
+      var on = String(OPEN_TICKET) === b.dataset.ticketid;
+      b.setAttribute("aria-expanded", on ? "true" : "false");
+      b.textContent = on ? "Hide" : "Open";
+      var tr = b.closest("tr");
+      if (tr) tr.classList.toggle("is-open", on);
+    });
+  }
+
+  function closeTicket(){
+    var was = OPEN_TICKET;
+    OPEN_TICKET = null;
+    document.getElementById("ticketDetail").innerHTML = "";
+    markOpenTicket();
+    var b = document.querySelector('#ticketsBox .openTicket[data-ticketid="' + was + '"]');
+    if (b) b.focus();
+  }
+
   async function loadTickets(status){
     var box = document.getElementById("ticketsBox");
     box.innerHTML = "Loading…";
+    OPEN_TICKET = null;
     document.getElementById("ticketDetail").innerHTML = "";
     try{
       var url = "/api/admin/tickets" + (status ? "?status=" + encodeURIComponent(status) : "");
@@ -10277,40 +10310,54 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 '<td><span class="pill '+(STATUS_TONE[r.status]||"")+'">'+esc(r.status)+'</span></td>',
                 '<td class="num tnum">'+num(r.reply_count)+'</td>',
                 '<td class="hint">'+esc(String(r.updated_at||"").slice(0,16).replace("T"," "))+'</td>',
-                '<td><button class="abtn openTicket" data-ticketid="'+r.id+'">Open</button></td>'];
+                '<td><button class="abtn openTicket" data-ticketid="'+r.id+'" aria-controls="ticketDetail" aria-expanded="false">Open</button></td>'];
       });
     }catch(e){ box.innerHTML = '<div class="empty">Error loading tickets.</div>'; }
   }
 
   async function openTicket(id){
     var box = document.getElementById("ticketDetail");
-    box.innerHTML = "Loading…";
+    OPEN_TICKET = id;
+    markOpenTicket();
+    box.innerHTML = '<div class="ticket empty">Loading ticket #' + esc(id) + '…</div>';
+    function when(s){ return esc(String(s||"").slice(0,16).replace("T"," ")); }
     try{
       var t = await (await fetch("/api/admin/tickets/" + id)).json();
-      if (t.error) { box.innerHTML = '<div class="empty">'+esc(t.error)+'</div>'; return; }
+      if (String(OPEN_TICKET) !== String(id)) return;   // hidden or switched while loading
+      if (t.error) { box.innerHTML = '<div class="ticket empty">'+esc(t.error)+'</div>'; return; }
       var thread = (t.replies||[]).map(function(r){
-        return '<div class="orgrow"><b>'+(r.author === "admin" ? esc(r.author_label||"Support") : "User")+
-          '</b> <span class="hint">'+esc(String(r.created_at||"").slice(0,16).replace("T"," "))+'</span>' +
-          '<p class="note" style="margin:4px 0 0">'+esc(r.message)+'</p></div>';
+        var admin = r.author === "admin";
+        return '<div class="msg'+(admin ? ' admin' : '')+'"><div class="who">' +
+          (admin ? esc(r.author_label||"Support") : "User") +
+          '<span class="when">'+when(r.created_at)+'</span></div>' +
+          '<p>'+esc(r.message)+'</p></div>';
       }).join("");
       box.innerHTML =
-        '<div class="orgrow" data-ticketid="'+t.id+'">' +
-        '<div><b>#'+t.id+' — '+esc(t.subject)+'</b> <span class="hint">'+
-          esc(t.email)+(t.phone ? " · "+esc(t.phone) : "")+'</span></div>' +
-        '<p class="note" style="margin:6px 0">'+esc(t.message)+'</p>' +
+        '<section class="ticket" data-ticketid="'+t.id+'" aria-labelledby="ticketTitle">' +
+        '<div class="ticket-head"><div>' +
+          '<h3 id="ticketTitle">#'+t.id+' — '+esc(t.subject)+'</h3>' +
+          '<div class="hint">'+esc(t.email)+(t.phone ? " · "+esc(t.phone) : "") +
+            (t.status ? ' · <span class="pill '+(STATUS_TONE[t.status]||"")+'">'+esc(t.status)+'</span>' : '') +
+          '</div></div>' +
+          '<span class="spacer"></span>' +
+          '<button class="abtn" id="ticketHide" aria-controls="ticketDetail" title="Collapse this ticket">Hide ticket</button>' +
+        '</div>' +
+        '<div class="msg"><div class="who">User<span class="when">'+when(t.created_at)+'</span></div>' +
+          '<p>'+esc(t.message)+'</p></div>' +
         (thread ? '<div class="sect">Thread</div>' + thread : '') +
         '<div class="sect">Reply</div>' +
-        '<textarea id="ticketReplyMsg" class="note" style="width:100%;min-height:70px" ' +
-          'placeholder="Write back to '+esc(t.email)+'…"></textarea>' +
-        '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">' +
+        '<div class="field"><label for="ticketReplyMsg">Message to '+esc(t.email)+'</label>' +
+          '<textarea id="ticketReplyMsg" rows="5" placeholder="Write a reply…"></textarea></div>' +
+        '<div class="ticket-actions">' +
+          '<div class="field"><label for="ticketReplyStatus">Status</label>' +
           '<select id="ticketReplyStatus">' +
-            '<option value="">Leave status as-is (or set in-progress on reply)</option>' +
+            '<option value="">Leave as-is (a reply sets in progress)</option>' +
             '<option value="open">Open</option><option value="in_progress">In progress</option>' +
             '<option value="resolved">Resolved</option><option value="closed">Closed</option>' +
-          '</select>' +
-          '<button class="abtn" id="ticketReplySend" data-ticketid="'+t.id+'">Send</button>' +
-        '</div>';
-    }catch(e){ box.innerHTML = '<div class="empty">Error loading ticket.</div>'; }
+          '</select></div>' +
+          '<button class="btn primary" id="ticketReplySend" data-ticketid="'+t.id+'">Send reply</button>' +
+        '</div></section>';
+    }catch(e){ box.innerHTML = '<div class="ticket empty">Error loading ticket.</div>'; }
   }
 
 
@@ -10482,7 +10529,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       return esc(r.reward_currency || "USD") + " " + (m === Math.floor(m) ? m.toFixed(0) : m.toFixed(2));
     }
     function payeeCell(pp){
-      if (!pp) return '<span class="pill" style="background:#fde8e8">no payout details</span>';
+      if (!pp) return '<span class="pill bad">no payout details</span>';
       var how = pp.method === "upi" ? '<div><b>UPI</b> <span class="mono">' + esc(pp.upi_id || "") + '</span></div>' :
         pp.method === "paypal" ? '<div><b>PayPal</b> <span class="mono">' + esc(pp.paypal_email || "") + '</span></div>' :
         '<div><b>Bank</b> ' + esc(pp.bank_name || "") + ' · SWIFT ' + esc(pp.swift_bic || "-") +

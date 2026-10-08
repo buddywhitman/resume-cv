@@ -9,7 +9,9 @@ Consolidates the standalone subprocess runner tests:
 and runs all test files in scraper/tests/js/ (*.test.js).
 """
 import glob
+import io
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -19,12 +21,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 JS_DIR = os.path.join(HERE, "js")
 
 
+def ensure_i18n_core():
+    core_path = os.path.join(JS_DIR, "i18n_core.js")
+    if not os.path.exists(core_path):
+        template_path = os.path.join(os.path.dirname(HERE), "dashboard_template.html")
+        if os.path.exists(template_path):
+            with io.open(template_path, "r", encoding="utf-8") as f:
+                template = f.read()
+            scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", template, re.S)
+            if scripts:
+                body = max(scripts, key=len)
+                if "var COUNTRY_LANG" in body:
+                    core = body[body.index("var COUNTRY_LANG"):body.index("function currentLang()")]
+                    for fn in ("function currentLang()", "function t(", "function fmt(", "function detectLang()"):
+                        i = body.index(fn)
+                        core += "\n" + body[i:body.index("\n}\n", i) + 3]
+                    with io.open(core_path, "w", encoding="utf-8") as f:
+                        f.write(core)
+
+
 class TestClientScripts(unittest.TestCase):
     """Executes client JavaScript test suites under Node.js."""
 
     @classmethod
     def setUpClass(cls):
         cls.node = shutil.which("node")
+        ensure_i18n_core()
 
     def _run_js_test(self, test_file):
         if not self.node:

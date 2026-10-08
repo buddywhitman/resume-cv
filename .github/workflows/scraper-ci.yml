@@ -120,6 +120,25 @@ jobs:
     # candidate for. Bump this only alongside a coordinated Playwright version bump.
     runs-on: ubuntu-22.04
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: job_alerts
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      ENABLE_DEV_BYPASS: "true"
+
     steps:
       - uses: actions/checkout@v5
 
@@ -133,6 +152,10 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Initialize DB schema
+        working-directory: scraper
+        run: python -c "import dashboard; print('DB ready')"
 
       - name: Get Playwright version
         run: echo "PLAYWRIGHT_VERSION=$(pip show playwright | grep Version | cut -d ' ' -f 2)" >> $GITHUB_ENV

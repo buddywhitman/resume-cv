@@ -287,5 +287,19 @@ class TestAdminLogout(unittest.TestCase):
                          "the userinfo-credential trick is back; it does not work")
 
 
+class TestConsoleViewsAndTicketPane(unittest.TestCase):
+    def test_views_nav_and_hide_ticket_control_exist(self):
+        html = DASH[DASH.index('ADMIN_PORTAL_HTML = """'):]
+        self.assertIn('<nav class="views"', html)
+        for view in ("overview", "ingestion", "users", "support", "growth", "integrations"):
+            self.assertIn('href="#%s"' % view, html)
+        self.assertIn('window.addEventListener("hashchange", showView)', html)
+        # Panels carry the id and view the nav and maybeLoad() key on.
+        self.assertIn('data-view="', html)
+        # An expanded ticket can be collapsed again.
+        self.assertIn('id="ticketHide"', html)
+        self.assertIn('if (t.id === "ticketHide") closeTicket();', html)
+
+
 if __name__ == "__main__":
     unittest.main()

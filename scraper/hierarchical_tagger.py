@@ -117,15 +117,22 @@ _HIRING_FUNCTION_RE = re.compile(
 # "Hybrid or Remote" and "San Francisco, CA (Hybrid) (Remote)" describe a hybrid role that
 # also allows remote days; reading them as fully remote overstates the flexibility.
 WORK_ARRANGEMENTS = {
-    "hybrid": re.compile(r"\b(hybrid|hybride|h[íi]brido|partial\s+remote)\b", re.I),
+    # "mobiles Arbeiten" is the German contract term for working partly from home.
+    "hybrid": re.compile(r"\b(hybrid|hybride|h[íi]brido|ibrido|partial(?:ly)?\s+remote|"
+                         r"mobiles\s+arbeiten|deels\s+thuis)\b", re.I),
     # "home based"/"home office"/"telecommute" were missing, so 796 live rows that state
     # remote working in their location string were tagged "unspecified" — the Work-mode
     # filter simply couldn't see them.
     "remote": re.compile(
         r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
         r"home\s?office|telecommut\w*|telework\w*|fully[\s-]?remote|"
-        r"remoto|teletrabajo|t[ée]l[ée]travail)\b", re.I),
-    "on_site": re.compile(r"\b(on-site|onsite|in-office|office-based|vor\s+ort|presencial)\b", re.I),
+        r"remoto|teletrabajo|t[ée]l[ée]travail|thuiswerk\w*|zdaln\w+)\b"
+        r"|リモート|在宅勤務|远程|재택", re.I),
+    # "WFO" (work from office) is how Indian postings say it; "field-based" roles are
+    # out on the road, which is the opposite of remote for anyone filtering on it.
+    "on_site": re.compile(r"\b(on-site|onsite|on\s+site|in-office|in[\s-]person|office[\s-]based|"
+                          r"work\s+from\s+office|wfo|field[\s-]based|site[\s-]based|"
+                          r"vor\s+ort|presencial|pr[äa]senz|sur\s+site|in\s+sede)\b", re.I),
 }
 
 # In a description the same words are mostly about something else: "take this virtual tour of
@@ -134,16 +141,34 @@ WORK_ARRANGEMENTS = {
 # remote (about 15% of healthcare), and remote roles count as a match for every city. So the
 # broad patterns read only the title and location; a description has to describe the job.
 _WORK_DESC = {
+    # 1-4 office days is hybrid; five is simply on-site and is matched below instead.
     "hybrid": re.compile(
-        r"\bhybrid\s+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis)\b|"
-        r"\b\d\s*(?:-\s*\d\s*)?days?\s+(?:a|per)\s+week\s+(?:in|at)\s+(?:the\s+|our\s+)?office\b", re.I),
+        r"\bhybrid\s+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis|"
+        r"setup|set-up|environment|policy|pattern)\b|"
+        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:a|per|each)\s+week\s+(?:in|at|from)\s+"
+        r"(?:the\s+|our\s+)?(?:office|site|studio|hub)\b|"
+        r"\b[1-4]\s*(?:(?:-|to|or)\s*[1-4]\s*)?days?\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
+        r"\b(?:split|mix|combination|balance)\s+(?:of\s+)?(?:time\s+)?(?:between\s+)?(?:working\s+)?"
+        r"(?:from\s+)?(?:home|remote(?:ly)?)\s+and\s+(?:in[\s-]office|on[\s-]?site|(?:the\s+)?office)\b|"
+        r"\bpart(?:ly|ially)\s+remote\b|\bmobiles\s+arbeiten\b", re.I),
     "remote": re.compile(
         r"\b(?:fully|100\s*%|completely|entirely)[\s-]+remote\b|"
         r"\bremote[\s-]+(?:role|position|job|opportunity|work(?:er|ing)?|first|based|employee)\b|"
         r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:fully\s+)?remote\b|"
         r"\bwork(?:ing)?\s+(?:from\s+home|remotely)\b|\bwfh\b|\btelecommut\w*\b|"
+        r"\b(?:role|position|job)\s+can\s+be\s+(?:performed|done|based)\s+remotely\b|"
         r"\bwork\s+from\s+anywhere\b|\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]", re.I),
-    "on_site": WORK_ARRANGEMENTS["on_site"],
+    # Bare "onsite" in a description is too often a perk ("onsite gym", "onsite parking"),
+    # so the description has to say the JOB is on site, or that the person must be.
+    "on_site": re.compile(
+        r"\b(?:fully|100\s*%|entirely)\s+(?:on[\s-]?site|in[\s-]office|office[\s-]based|in[\s-]person)\b|"
+        r"\b(?:on[\s-]?site|in[\s-]person|in[\s-]office|office[\s-]based)\s+(?:role|position|job|work\w*|basis|only)\b|"
+        r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:based\s+)?(?:fully\s+)?"
+        r"(?:on[\s-]?site|in[\s-]office|in[\s-]person|office[\s-]based)\b|"
+        r"\bwork(?:ing)?\s+from\s+(?:the\s+|our\s+)?office\b|\bwfo\b|"
+        r"\b(?:5|five)\s+days\s+(?:a|per)\s+week\s+(?:in|at|from)\s+(?:the\s+|our\s+)?office\b|"
+        r"\bmust\s+(?:be\s+able\s+to\s+)?(?:work|report)\s+(?:on[\s-]?site|in[\s-]person|in\s+(?:the|our)\s+office)\b|"
+        r"\b(?:vor\s+ort|presencial)\b", re.I),
 }
 _WORK_NEGATED = re.compile(
     r"\b(?:telework\s+eligible|remote\s+job|remote\s+work|remote)\s*[:\-]?\s*no\b|"
@@ -243,6 +268,152 @@ TECH_KEYWORDS.update(_VENDOR_PATTERNS)
 TECH_KEYWORD_HINTS.update(_VENDOR_HINTS)
 
 
+# ---------------------------------------------------------------------------
+# SKILLS, FOR EVERY FIELD
+# ---------------------------------------------------------------------------
+# The list above only knew software, so a nurse, an electrician, a sales rep or a chef
+# got an empty skills list and nothing to match a profile against. The vocabulary here is
+# taxonomy.SKILL_AREAS — the ~470 skills onboarding already offers across all 24 areas —
+# so a skill a person picks and a skill a posting names are the same thing.
+#
+# Matchers are derived from each label ("Accounting (GAAP/IFRS)" -> accounting | GAAP |
+# IFRS; "PLC / SCADA" -> PLC | SCADA). Labels whose plain form is an ordinary word or a
+# letter ("C", "R", "Spring", "Sketch", "Unity", "Assembly") are left to `_SKILL_EXTRAS`,
+# which glues them to context — the same discipline as the `go` rule above. "Ways of
+# working" (communication, time management...) is in every posting's boilerplate and
+# would tag everything, so it is skipped.
+from taxonomy import SKILL_AREAS as _SKILL_AREAS  # noqa: E402
+
+_SKILL_SKIP_AREAS = {"ways_of_working"}
+_SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembly"}
+# Parenthesised acronyms that are not skill names on their own.
+_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM"}
+
+# key -> (pattern, hint tokens). A hint is a whole word that every match must contain;
+# the gate below checks it against the posting's word set, so a skill the text never
+# mentions costs one set lookup.
+_SKILL_EXTRAS = {
+    "r": (r"\br\s+(?:programming|language|studio)\b|\brstudio\b"
+          r"|\b(?:python|sql|sas|stata|matlab)\s*(?:,|/|or|and)\s*r\b(?![&-])", ("r", "rstudio")),
+    "assembly": (r"\bassembly\s+language\b|\b(?:x86|arm|mips|risc-v)\s+assembly\b", ("assembly",)),
+    "spring": (r"\bspring\s+(?:boot|framework|mvc|cloud)\b", ("spring",)),
+    "sketch": (r"\bsketch\s*(?:,|/|or|and)\s*(?:figma|adobe|invision)\b"
+               r"|\b(?:figma|xd|invision)\s*(?:,|/|or|and)\s*sketch\b", ("sketch",)),
+    "unity": (r"\bunity\s*(?:3d|engine|developer)\b|\bunity3d\b"
+              r"|\bunity\s*(?:/|,|or|and)\s*unreal\b|\bunreal\s*(?:/|,|or|and)\s*unity\b", ("unity", "unity3d", "unreal")),
+    "crm": (r"\bcrm\b|\bsalesforce\b|\bhubspot\b|\bzoho\s+crm\b", ("crm", "salesforce", "hubspot", "zoho")),
+    "cold outreach": (r"\bcold\s+(?:call\w*|email\w*|outreach)\b", ("cold",)),
+    "lead generation": (r"\blead\s+gen(?:eration)?\b", ("lead",)),
+    "pipeline management": (r"\bpipeline\s+(?:management|generation)\b"
+                            r"|\bmanag\w*\s+(?:a|your|the)\s+(?:sales\s+)?pipeline\b",
+                            ("pipeline", "manage", "managing", "manages")),
+    "b2b sales": (r"\bb2b\s+(?:sales|selling)\b|\b(?:saas|enterprise|inside|field|solution|consultative)\s+sales\b",
+                  ("b2b", "saas", "enterprise", "inside", "field", "solution", "consultative")),
+    "quota attainment": (r"\bquotas?\b", ("quota", "quotas")),
+    "customer service": (r"\bcustomer\s+service\b", ("customer",)),
+    "cash handling": (r"\bcash\s+handling\b|\bhandl\w*\s+cash\b", ("cash", "handle", "handling", "handles")),
+    "point of sale": (r"\bpoint[\s-]of[\s-]sale\b|\bpos\s+(?:system|terminal|software)s?\b", ("point", "pos")),
+    "food & beverage service": (r"\bfood\s+(?:&|and)\s+beverage\b|\bf\s?&\s?b\b", ("food", "f")),
+    "food safety": (r"\bfood\s+(?:safety|hygiene|handler'?s?)\b|\bhaccp\b|\bservsafe\b",
+                    ("food", "haccp", "servsafe")),
+    "forklift operation": (r"\bforklifts?\b|\breach\s+trucks?\b|\bpallet\s+jacks?\b",
+                           ("forklift", "forklifts", "reach", "pallet")),
+    "commercial driver's license": (r"\bclass\s+[abc]\s+(?:cdl|licen[cs]e)\b|\bhgv\b|\blgv\b",
+                                    ("class", "hgv", "lgv")),
+    "first aid / cpr certification": (r"\bfirst\s+aid\b|\bcpr\b|\bbls\b|\bacls\b",
+                                      ("first", "cpr", "bls", "acls")),
+    "patient care": (r"\bpatient\s+care\b|\bdirect\s+care\b|\bbedside\b", ("patient", "direct", "bedside")),
+    "phlebotomy": (r"\bphlebotom\w*\b|\bvenipuncture\b", ("phlebotomy", "phlebotomist", "venipuncture")),
+    "medication administration": (r"\bmedication\s+administration\b|\badminister\w*\s+medications?\b",
+                                  ("medication", "administer", "administering")),
+    "electronic health records": (r"\bemr\b|\bepic\s+(?:ehr|emr|systems?)\b|\bcerner\b", ("emr", "epic", "cerner")),
+    "welding": (r"\bweld(?:er|ers|ing|s)?\b|\b(?:mig|tig)\s+weld\w*", ("weld", "welder", "welders", "welding", "welds", "mig", "tig")),
+    "plumbing": (r"\bplumb(?:er|ers|ing)\b", ("plumber", "plumbers", "plumbing")),
+    "carpentry": (r"\bcarpent(?:er|ers|ry)\b|\bjoinery?\b", ("carpenter", "carpenters", "carpentry", "joiner", "joinery")),
+    "electrical wiring & installation": (r"\belectrical\s+(?:wiring|installations?)\b|\bwiring\b", ("electrical", "wiring")),
+    "hvac installation & repair": (r"\bhvac\b", ("hvac",)),
+    "blueprint reading": (r"\b(?:read|interpret)\w*\s+(?:blueprints|schematics|technical\s+drawings)\b|\bblueprints?\b",
+                          ("read", "reading", "interpret", "interpreting", "blueprint", "blueprints")),
+    "machinery maintenance": (r"\b(?:preventive|preventative|machine|equipment)\s+maintenance\b",
+                              ("preventive", "preventative", "machine", "equipment")),
+    "lesson planning": (r"\blesson\s+plan\w*\b", ("lesson",)),
+    "curriculum design": (r"\bcurriculum\s+(?:design|development)\b", ("curriculum",)),
+    "advanced excel": (r"\badvanced\s+excel\b|\b(?:ms|microsoft)\s+excel\b|\bexcel\b(?!\s+(?:in|at|as)\b)"
+                       r"|\bvlookup\b|\bpivot\s+tables?\b", ("advanced", "ms", "microsoft", "excel", "vlookup", "pivot")),
+    "ms office": (r"\b(?:ms|microsoft)\s+office\b|\bmicrosoft\s+365\b", ("ms", "microsoft")),
+    "financial modelling": (r"\bfinancial\s+model(?:l)?ing\b", ("financial",)),
+    "accounting software": (r"\btally(?:\s*erp|\s*prime)?\b|\bquickbooks\b|\bxero\b", ("tally", "quickbooks", "xero")),
+    "bookkeeping": (r"\bbook[\s-]?keeping\b", ("bookkeeping", "book")),
+    "social media strategy": (r"\bsocial\s+media\b", ("social",)),
+    "content writing": (r"\bcontent\s+(?:writing|creation)\b", ("content",)),
+    "inventory management": (r"\binventory\s+(?:management|control)\b|\bstock\s+(?:control|management)\b",
+                             ("inventory", "stock")),
+    "data entry": (r"\bdata\s+entry\b", ("data",)),
+    "front desk & guest services": (r"\bfront\s+(?:desk|office)\b|\bguest\s+(?:services|relations)\b",
+                                    ("front", "guest")),
+    "housekeeping operations": (r"\bhousekeeping\b", ("housekeeping",)),
+    "culinary skills": (r"\bculinary\b|\bknife\s+skills\b", ("culinary", "knife")),
+    "bartending": (r"\bbartend\w*\b|\bmixolog\w*\b", ("bartending", "bartender", "bartenders", "mixology", "mixologist")),
+    "retail merchandising": (r"\b(?:visual\s+)?merchandis\w*\b", ("visual", "merchandising", "merchandiser", "merchandise")),
+}
+
+
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _skill_key(label: str) -> str:
+    return re.sub(r"\s*\([^)]*\)", "", label).strip().lower()
+
+
+def _skill_phrase_re(alt: str) -> str:
+    words = []
+    for w in alt.lower().split():
+        words.append(r"(?:&|and)" if w == "&" else re.escape(w).replace(r"\-", r"[\s-]?"))
+    return r"(?<![\w+#])" + r"\s+".join(words) + r"(?![\w+#])"
+
+
+def _build_skill_patterns():
+    have = {re.sub(r"[^a-z0-9]", "", k) for k in TECH_KEYWORDS}
+    out = {}
+    for area, _label, items in _SKILL_AREAS:
+        if area in _SKILL_SKIP_AREAS:
+            continue
+        for label in items:
+            key = _skill_key(label)
+            if key in _SKILL_EXTRAS or key in out:
+                continue
+            if re.sub(r"[^a-z0-9]", "", key) in have or key in _SKILL_SKIP_WORDS:
+                continue
+            alts = [a.strip() for a in re.split(r"\s+/\s+", key) if len(a.strip()) >= 3]
+            for inner in re.findall(r"\(([^)]*)\)", label):
+                alts += [p for p in re.split(r"\s*[,/]\s*", inner)
+                         if re.fullmatch(r"[A-Z][A-Z0-9-]{2,}", p) and p not in _SKILL_SKIP_ACRONYMS]
+            if not alts:
+                continue
+            # Every word of at least one alternative must be in the posting: a phrase
+            # whose words are not all present cannot match, and skipping it is what
+            # keeps ~400 patterns affordable on a long description.
+            hints = tuple({tuple(_WORD_RE.findall(a.lower())) for a in alts})
+            # The text is lowercased before matching, so no re.I (measurably faster).
+            out[key] = (re.compile("|".join(_skill_phrase_re(a) for a in alts)), hints)
+    for key, (pat, hints) in _SKILL_EXTRAS.items():
+        out[key] = (re.compile(pat), tuple((h,) for h in hints))
+    return out
+
+
+SKILL_PATTERNS = _build_skill_patterns()
+
+
+def extract_skills(text_lower: str) -> list:
+    """Every skill the posting names: the developer/vendor list, then every other field."""
+    found = [t for t, pat in TECH_KEYWORDS.items()
+             if _has_any(text_lower, TECH_KEYWORD_HINTS[t]) and pat.search(text_lower)]
+    words = set(_WORD_RE.findall(text_lower))
+    found += [k for k, (pat, hints) in SKILL_PATTERNS.items()
+              if any(words.issuperset(h) for h in hints) and pat.search(text_lower)]
+    return found
+
+
 # Sponsorship is stated in the job *description*, essentially never in the title — so
 # these only ever fire for sources that hand us description text (Greenhouse, Lever,
 # Ashby). Coverage is therefore partial by construction, which is exactly why
@@ -257,7 +428,15 @@ VISA_KEYWORDS = re.compile(
     r"h1b|h-1b|h1-b|visa\s+transfer|stem\s+opt|"
     r"tier\s*2\s+(?:visa|sponsorship)|skilled\s+worker\s+visa|"
     r"certificate\s+of\s+sponsorship|blue\s+card|"
-    r"relocation\s+and\s+visa|work\s+permit\s+(?:support|sponsorship|provided))\b", re.I)
+    r"relocation\s+and\s+visa|work\s+permit\s+(?:support|sponsorship|provided)|"
+    # The same offer phrased as support, or named by the destination's own visa.
+    r"visa\s+(?:support|assistance)|immigration\s+(?:support|assistance)|"
+    r"(?:open\s+to|happy\s+to|can)\s+sponsor\w*|sponsorship\s+(?:is\s+)?possible|"
+    r"sponsorship\s+(?:can|will)\s+be\s+(?:provided|offered|considered)|"
+    r"(?:welcome|consider)\s+(?:candidates|applicants)\s+(?:who\s+)?(?:require|need)\w*\s+(?:visa\s+)?sponsorship|"
+    r"employment\s+pass|critical\s+skills\s+(?:employment\s+)?permit|lmia|"
+    r"global\s+talent\s+(?:stream|visa)|(?:tss|482)\s+visa|"
+    r"highly\s+skilled\s+migrant|kennismigrant|eu\s+blue\s+card)\b", re.I)
 # Deliberately broad: refusing sponsorship is stated in many ways, and a false "sponsors"
 # is far more costly to an international applicant than a false "doesn't".
 NO_VISA_KEYWORDS = re.compile(
@@ -282,7 +461,21 @@ NO_VISA_KEYWORDS = re.compile(
     r"must\s+be\s+a\s+citizen|us\s+citizens?\s+only|citizens?\s+only|"
     r"must\s+(?:have|possess)\s+(?:the\s+)?(?:legal\s+)?right\s+to\s+work|"
     r"authoriz\w+\s+to\s+work\s+(?:in|without)|"
-    r"c2c\s+not\s+allowed|no\s+visa)\b", re.I)
+    r"c2c\s+not\s+allowed|no\s+visa|"
+    # "Visa sponsorship: No", "not sponsoring", "not eligible for sponsorship", "must not
+    # require sponsorship now or in the future", "U.S. person" (ITAR's citizen-or-green-
+    # card test) — all refusals that read as silence before.
+    r"(?:visa\s+|immigration\s+)?sponsorship\s*(?:available)?\s*[:\-]\s*(?:no|none|not\s+available)|"
+    r"not\s+(?:currently\s+)?sponsoring|"
+    r"(?:do(?:es)?\s+not|cannot|can't|unable\s+to|will\s+not)\s+(?:offer|provide)\s+(?:visa|immigration)\s+(?:support|assistance)|"
+    r"not\s+(?:in\s+a\s+position|able)\s+to\s+(?:offer|provide|support)\s+(?:visa\s+|immigration\s+)?sponsorship|"
+    r"(?:not|in)eligible\s+for\s+(?:visa\s+|immigration\s+)?sponsorship|"
+    r"(?:must|should)\s+not\s+(?:now\s+or\s+in\s+the\s+future\s+)?require\s+(?:visa\s+|employment\s+|immigration\s+)?sponsorship|"
+    r"without\s+(?:the\s+need\s+for\s+|requiring\s+)?(?:current\s+or\s+future\s+)?(?:visa\s+|employer\s+)?sponsorship|"
+    r"(?:candidates|applicants)\s+(?:who|that)\s+(?:will\s+)?(?:now\s+or\s+in\s+the\s+future\s+)?"
+    r"(?:require|need)\s+(?:visa\s+)?sponsorship\s+(?:will\s+not|won't|cannot|can\s?not)\s+be\s+considered|"
+    r"no\s+(?:h-?1b|visa)\s+(?:transfers?|sponsorship)|"
+    r"must\s+be\s+(?:a\s+)?u\.?s\.?\s+persons?|u\.?s\.?\s+persons?\s+only)\b", re.I)
 RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+package|relocation\s+provided|relocation\s+supported)\b", re.I)
 
 # The employer says it engages people wherever they already live. This is a DIFFERENT
@@ -502,6 +695,30 @@ def _has_any(text: str, needles: tuple) -> bool:
         if n in text:
             return True
     return False
+
+
+_EDU_RANK = {"high_school": 0, "diploma": 1, "bachelors": 2, "masters": 3,
+             "phd": 4, "md": 4, "jd": 4}
+
+# Bare "sci" used to be the TS/SCI rule and tagged spinal-cord-injury nursing and
+# "Computer Sci" as top secret. SC/DV (UK), NV1/NV2/Baseline (Australia) and US Public
+# Trust are the same requirement under other names, mapped to the nearest US level.
+CLEARANCE_PATTERNS = {
+    "ts_sci": re.compile(r"\bts\s*[/-]\s*sci\b|\btop\s+secret\s*/\s*sci\b"
+                         r"|\bsci\s+(?:eligib\w*|clearance|access)\b|\bpolygraph\b", re.I),
+    "ts": re.compile(r"\btop\s+secret\b|\bts\s+clearance\b|\bnv2\b|\bq\s+clearance\b"
+                     r"|\b(?:dv|developed\s+vetting)\s+(?:clearance|cleared|level)\b", re.I),
+    "secret": re.compile(r"\bsecret\s+clearance\b|\bsecurity\s+clearance\b|\bactive\s+clearance\b"
+                         r"|\b(?:sc|security\s+check)\s+(?:clearance|cleared|level)\b|\bnv1\b"
+                         r"|\bbaseline\s+(?:clearance|vetting)\b|\bpublic\s+trust\b"
+                         r"|\bclearance\s+(?:is\s+)?required\b"
+                         r"|\b(?:obtain|maintain|hold|possess)\s+(?:an?\s+|the\s+)?(?:active\s+)?"
+                         r"(?:u\.?s\.?\s+)?(?:government\s+)?(?:security\s+)?clearance\b", re.I),
+}
+_CLEARANCE_NEGATED = re.compile(
+    r"\bno\s+(?:security\s+)?clearance\s+(?:is\s+)?(?:required|needed)\b"
+    r"|\b(?:does\s+not|doesn't|will\s+not|won't)\s+require\s+(?:a|an|any)?\s*(?:security\s+)?clearance\b"
+    r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b", re.I)
 
 
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
@@ -746,11 +963,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         if m_scope == "us_local" and pat.search(text_all):
             m_scope = m_id
 
-    # 5. Tech Stack Extraction
-    # Substring-gated: `\bpython\b` over 38k chars costs real time, `"python" in text`
-    # costs almost none, and most postings mention only a handful of these.
-    tech_stack = [t for t, pat in TECH_KEYWORDS.items()
-                  if _has_any(text_all, TECH_KEYWORD_HINTS[t]) and pat.search(text_all)]
+    # 5. Skills (stored in the `tech_stack` column, which predates non-tech skills).
+    # Gated: `\bpython\b` over 38k chars costs real time, `"python" in text` costs
+    # almost none, and most postings mention only a handful of these.
+    tech_stack = extract_skills(text_all)
     if tech_stack:
         matched_signals += len(tech_stack)
 
@@ -768,7 +984,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     if _has_any(text_all, ("sponsor", "citizen", "authoriz", "authoris", "right to work",
                            "h1b", "h-1b", "visa", "work permit", "opt",
                            "permanent resident", "green card", "greencard",
-                           "leave to remain", "residency")):
+                           "leave to remain", "residency", "employment pass", "lmia",
+                           "blue card", "kennismigrant", "skilled migrant", "critical skills",
+                           "global talent", "482", "tss", "immigration", "u.s. person",
+                           "us person")):
         if NO_VISA_KEYWORDS.search(text_all):
             visa_supported = False
         elif VISA_KEYWORDS.search(text_all):
@@ -814,53 +1033,92 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         "phd": re.compile(r"\b(ph\.?\s?d\.?|doctorate|doctoral|dphil)\b", re.I),
         "md": re.compile(r"\b(doctor\s+of\s+medicine|m\.d\.)\b"
                          r"|\bmd\b(?=\s+(?:degree|required|preferred))", re.I),
-        "jd": re.compile(r"\b(juris\s+doctor|law\s+degree|ll\.?b|ll\.?m)\b"
+        # LLB is NOT here: in India and the UK it is the undergraduate law degree every
+        # practising lawyer holds, and filing it as a doctorate hid legal roles from them.
+        "jd": re.compile(r"\b(juris\s+doctor)\b"
                          r"|\bjd\b(?=\s+(?:degree|required|preferred))", re.I),
-        "masters": re.compile(r"\bmaster'?s?\b|\bm\.?sc\b|\bmba\b|\bm\.?tech\b"
-                              r"|\bpost[\s-]?graduate\s+degree\b"
+        # "Master" alone is a job word (Master Electrician, Scrum Master, master data), so
+        # the degree sense needs the possessive or a degree word after it.
+        "masters": re.compile(r"\bmaster['’]s\b|\bmasters?\s+(?:degree|of\s+\w+|in|level|program(?:me)?)\b"
+                              r"|\bm\.?sc\b|\bmba\b|\bm\.?\s?tech\b|\bll\.?m\b|\bmca\b|\bm\.com\b|\bpgdm\b"
+                              r"|\bm\.?\s?s\.?\s+(?:degree|in)\b|\bm\.?s\.?\s*(?:,|/|or)\s*ph\.?d\b|\bm\.?e\.?\s*/\s*m\.?\s?tech\b"
+                              r"|\bpost[\s-]?graduate\s+(?:degree|diploma)\b"
                               # es/pt/fr/de/it and CJK equivalents
                               r"|\bmaestr[íi]a\b|\bmestrado\b|\bma[îi]trise\b"
                               r"|\bmagister\b|\blaurea\s+magistrale\b|\bdiplom\b"
                               r"|修士|석사|硕士", re.I),
-        "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?tech\b"
-                                r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b"
+        "bachelors": re.compile(r"\bbachelor'?s?\b|\bb\.?sc\b|\bb\.?\s?tech\b|\bll\.?b\b"
+                                r"|\bundergraduate\s+degree\b|\bb\.?e\.?\s+degree\b|\bbaccalaureate\s+degree\b"
+                                r"|\bb\.?\s?[sa]\.?\s+(?:degree|in)\b"
+                                r"|\bb\.?[sa]\.?\s*(?:,|/|or)\s*(?:b\.?[sa]|m\.?[sa]|ph\.?d)\b"
+                                r"|\bb\.?e\.?\s*/\s*b\.?\s?tech\b|\bb\.com\b|\bbcom\b|\bbba\b|\bbca\b|\bmbbs\b"
+                                r"|\b(?:4|four)[\s-]year\s+(?:college\s+|university\s+)?degree\b"
+                                r"|\b(?:college|university|undergraduate|academic)\s+degree\b"
+                                r"|\b(?:relevant|related|technical|engineering)\s+degree\b"
+                                r"|\bdegree\s+in\s+(?:a\s+)?(?:related|relevant|computer|electrical|electronics?|"
+                                r"mechanical|civil|chemical|engineering|science|business|finance|accounting|"
+                                r"economics|mathematics|maths?|statistics|physics|nursing|marketing|law|"
+                                r"pharmacy|biology|chemistry|commerce|information)\b"
+                                r"|\b(?:any\s+graduate|graduate\s+in\s+any\s+(?:discipline|stream))\b"
                                 r"|\blicenciatura\b|\bgraduaç[ãa]o\b|\blicence\b"
                                 r"|\blaurea\s+triennale\b|\bbakkalaureus\b"
                                 r"|学士|학사|学士学位", re.I),
+        # Vocational routes: ITI/NCVT (India), NVQ/BTEC/City & Guilds (UK), Cert III/IV
+        # and TAFE (Australia), trade school (US).
         "diploma": re.compile(r"\bdiploma\b|\bassociate'?s?\s+degree\b|\bhnd\b"
-                              r"|\bpolytechnic\b|\bfoundation\s+degree\b", re.I),
-        "high_school": re.compile(r"\bhigh\s+school\b|\bsecondary\s+school\b|\bged\b"
-                                  r"|\b12th\s+(?:pass|standard|grade)\b|\ba[\s-]?levels?\b"
+                              r"|\bpolytechnic\b|\bfoundation\s+degree\b"
+                              r"|\biti\b(?=\s*(?:/|pass|certified|certificate|trade|holder|in\b|diploma))|\b(?:ncvt|scvt)\b"
+                              r"|\bvocational\s+(?:training|qualification|certificate|diploma|school|program(?:me)?)\b"
+                              r"|\btrade\s+(?:school|certificate|qualification|certification)\b"
+                              r"|\bnvq\s+(?:level\s*)?[2-5]\b|\bcity\s*(?:&|and)\s*guilds\b|\bbtec\b"
+                              r"|\bcert(?:ificate)?\s+(?:iii|iv|3|4)\b|\btafe\b"
+                              r"|\bpost[\s-]?secondary\s+(?:education|diploma|certificate|qualification)\b", re.I),
+        # Requirement phrasing only: a bare "high school" is as often the subject of the
+        # job ("High School Maths Teacher", "work with high school students").
+        "high_school": re.compile(r"\bhigh\s+school\s+(?:diploma|graduate|education|degree|equivalent|"
+                                  r"or\s+(?:ged|equivalent))\b|\bsecondary\s+school\s+(?:certificate|"
+                                  r"education|diploma|completion)\b|\bged\b"
+                                  r"|\b(?:10th|12th|tenth|twelfth)\s+(?:pass|passed|standard|grade|class)\b"
+                                  r"|\bmatriculat\w*\b|\bgcses?\b|\ba[\s-]?levels?\b"
                                   r"|\babitur\b|\bbaccalaur[ée]at\b|\bbachillerato\b", re.I),
     }
     # "unspecified", not "high_school": most postings state no education requirement at
     # all, and defaulting to the lowest rung invents a requirement the employer never set.
     # (high_school is a *detected* value here — it is only set when the posting says so.)
+    #
+    # The LOWEST level named wins, as with years of experience: "Bachelor's required,
+    # Master's preferred" is reachable with a bachelor's. The old first-match-from-the-top
+    # read every "BS, MS or PhD" as a doctorate requirement, which hid the role from the
+    # very graduates it was open to.
     edu_req = "unspecified"
-    if _has_any(text_all, ("phd", "doctor", "master", "bachelor", "degree", "mba",
-                           "msc", "bsc", "btech", "b.tech", "juris", "diploma",
-                           "associate", "high school", "secondary", "ged", "hnd",
-                           "polytechnic", "abitur", "licen", "maestr", "mestrado",
-                           "maîtrise", "maitrise", "magister", "laurea",
-                           "bachillerato", "baccalaur", "a-level", "a level",
-                           "修士", "学士", "석사", "학사",
-                           "硕士")):
-        for edu_lvl, pat in EDU_PATTERNS.items():
-            if pat.search(text_all):
-                edu_req = edu_lvl
-                break
+    if _has_any(text_all, ("phd", "ph.d", "doctor", "dphil", "master", "bachelor", "degree",
+                           "mba", "msc", "m.sc", "bsc", "b.sc", "btech", "b.tech", "m.tech",
+                           "mtech", "juris", "diploma", "associate", "high school",
+                           "secondary", "ged", "hnd", "polytechnic", "abitur", "licen",
+                           "maestr", "mestrado", "maîtrise", "maitrise", "magister", "laurea",
+                           "bachillerato", "baccalaur", "a-level", "a level", "alevel",
+                           "llb", "ll.b", "llm", "ll.m", "mca", "m.com", "b.com", "bcom",
+                           "bba", "bca", "mbbs", "pgdm", "graduate", "iti", "ncvt", "scvt",
+                           "vocational", "trade ", "nvq", "guilds", "btec", "cert", "tafe",
+                           "secondary", "10th", "12th", "tenth", "twelfth", "matricul",
+                           "gcse", "b.s", "bs ", "bs/", "b.a", "ba ", "ba/", "m.s", "ms ",
+                           "ms/", "b.e", "be/", "m.e", "me/", "m.d", "md ", "jd ",
+                           "修士", "学士", "석사", "학사", "硕士")):
+        found = [lvl for lvl, pat in EDU_PATTERNS.items() if pat.search(text_all)]
+        if found:
+            edu_req = min(found, key=lambda lvl: (_EDU_RANK[lvl], list(EDU_PATTERNS).index(lvl)))
             
     # 9. Clearance Requirement
-    CLEARANCE_PATTERNS = {
-        "ts_sci": re.compile(r"\b(ts/sci|top\s+secret/sci|sci)\b", re.I),
-        "ts": re.compile(r"\b(top\s+secret|ts\s+clearance)\b", re.I),
-        "secret": re.compile(r"\b(secret\s+clearance|security\s+clearance)\b", re.I)
-    }
+    # "none" unless the posting names one: silence about clearance means none is needed,
+    # so this is a decided value on every row, not an unknown.
     clearance_req = "none"
-    for clr_lvl, pat in CLEARANCE_PATTERNS.items():
-        if pat.search(text_all):
-            clearance_req = clr_lvl
-            break
+    if _has_any(text_all, ("secret", "clearance", "sci", "nv1", "nv2", "public trust",
+                           "vetting", "cleared", "polygraph")):
+        clr_text = _CLEARANCE_NEGATED.sub(" ", text_all)
+        for clr_lvl, pat in CLEARANCE_PATTERNS.items():
+            if pat.search(clr_text):
+                clearance_req = clr_lvl
+                break
 
     # 10. Employment Type
     # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices
