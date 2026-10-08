@@ -122,6 +122,26 @@ def _is_asyncio_orphan_future(event) -> bool:
     return False
 
 
+def _is_client_disconnect(event, hint) -> bool:
+    """Drop client-initiated disconnects (BrokenPipeError, ConnectionResetError,
+    ConnectionAbortedError) when streaming HTTP responses or assets. A user navigating
+    away, closing the browser tab, or cancelling a curl/media download is normal network
+    activity, not a server exception."""
+    try:
+        if hint and isinstance(hint, dict) and "exc_info" in hint:
+            exc_info = hint["exc_info"]
+            if exc_info and len(exc_info) >= 2 and exc_info[0]:
+                exc_type = exc_info[0]
+                if issubclass(exc_type, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)):
+                    return True
+        for exc in (event.get("exception", {}).get("values") or []):
+            if exc.get("type") in ("BrokenPipeError", "ConnectionResetError", "ConnectionAbortedError"):
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def _scrub(event, _hint):
     """Strip credentials before an event leaves the process, and drop the one asyncio
     condition that isn't ours to begin with (see _is_asyncio_orphan_future).
@@ -130,7 +150,7 @@ def _scrub(event, _hint):
     product stores — a whole CV — and it is a request parameter on the profile endpoint,
     so it would otherwise ride along on any exception raised there.
     """
-    if _is_asyncio_orphan_future(event):
+    if _is_asyncio_orphan_future(event) or _is_client_disconnect(event, _hint):
         return None
     try:
         # A logged message's %s arguments travel separately from the template; the

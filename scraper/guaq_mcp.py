@@ -43,7 +43,7 @@ import traceback
 from guaq_client import Guaq, GuaqError
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "guaq-jobs", "version": "1.0.0"}
+SERVER_INFO = {"name": "guaq-jobs", "version": "1.0.3"}
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.

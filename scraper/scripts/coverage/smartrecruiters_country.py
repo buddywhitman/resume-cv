@@ -33,7 +33,21 @@ ROLES = ["", "sales", "business development", "relationship manager", "medical r
          "clinical", "pharma", "designer", "graphic designer", "video editor", "content", "marketing",
          "social media", "photographer", "animator", "creative", "media", "copywriter", "hotel",
          "restaurant", "chef", "retail", "store", "customer service", "operations", "finance",
-         "accountant", "hr", "engineer", "software", "data", "intern", "graduate", "manager"]
+         "accountant", "hr", "engineer", "software", "data", "intern", "graduate", "manager",
+         # Sector titles: each query returns at most 100 postings, so the broad words
+         # above saturate and hide smaller employers that these surface.
+         "staff nurse", "medical officer", "dentist", "radiographer", "radiology", "pathology",
+         "phlebotomist", "dietitian", "optometrist", "clinical research", "pharmacovigilance",
+         "medical coding", "medical writer", "regulatory affairs", "quality assurance pharma",
+         "patient care", "diagnostics", "medical devices", "biotech", "veterinary",
+         "sales executive", "field sales", "area sales manager", "territory manager",
+         "key account manager", "inside sales", "telesales", "account executive",
+         "sales officer", "channel sales", "insurance", "banking", "real estate", "fmcg",
+         "art director", "visualiser", "ui designer", "ux designer", "motion graphics",
+         "3d artist", "vfx", "illustrator", "journalist", "content writer", "editor",
+         "fashion designer", "interior designer", "architect", "brand", "advertising",
+         "front office", "housekeeping", "food and beverage", "steward", "beautician",
+         "spa", "travel", "event"]
 
 
 def get(url, timeout=40):

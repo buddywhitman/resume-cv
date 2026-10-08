@@ -652,9 +652,12 @@ body.detail-open{overflow:hidden}
 /* The sheet's own dismiss control. NOT sticky — a sticky close row sat on top of and
    overlapped the scrolled description text, which is worse than the "have to scroll up
    to exit" problem it was meant to fix. Scrolls away with the rest of the sheet. */
-.detail-close{position:static;display:flex;justify-content:flex-end;
+.detail-close{position:static;display:flex;justify-content:flex-end;align-items:stretch;gap:6px;
   padding:10px 0 6px;background:var(--bg)}
 @media (min-width:1301px){.detail-close{padding-top:0}}
+.detail-close .report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:auto;height:auto}
+.detail-close .report-btn svg{width:15px;height:15px;display:block}
+
 /* Above that width the detail pane is a permanently visible side column, so the card's
    "Details" button repeats what clicking the card already does. It stays below 1300px,
    where the pane sits under the list and the button is what scrolls you to it. */
@@ -1177,6 +1180,12 @@ body.detail-open{overflow:hidden}
 .fbform{border:var(--bd);background:var(--surface);padding:18px;box-shadow:var(--sh);margin-bottom:22px}
 .fbform textarea{width:100%;border:2px solid var(--line);background:var(--surface-2);padding:12px;min-height:92px;resize:vertical;font-weight:600}
 .idea{display:flex;gap:14px;border:var(--bd);background:var(--surface);padding:15px;box-shadow:var(--sh);margin-bottom:14px;align-items:flex-start}
+.idea .body{flex:1;min-width:0}
+.idea-actions{margin-left:auto;flex-shrink:0;align-self:flex-start}
+.fb-report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:30px;height:30px;border:var(--bd);background:var(--surface-2);color:var(--text);cursor:pointer}
+.fb-report-btn:hover{background:var(--surface);border-color:var(--ink)}
+.fb-report-btn svg{width:13px;height:13px;display:block}
+
 .votes{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:52px}
 .vbtn{width:44px;height:30px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;font-size:12px;font-weight:800}
 .vbtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
@@ -1307,8 +1316,9 @@ body.detail-open{overflow:hidden}
 .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 
 /* ── Paywall Modal & Toast ───────────────────────────── */
-.sheet{position:fixed;inset:0;z-index:90;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
+.sheet{position:fixed;inset:0;z-index:110;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
 .sheet.on{display:flex}
+
 .panel.wide{max-width:min(1060px,100%)}
 .panel{width:100%;max-width:520px;background:var(--bg);border:var(--bd);box-shadow:var(--sh-lg);padding:26px;max-height:90vh;overflow-y:auto}
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
@@ -2420,7 +2430,88 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<div class="sheet" id="shReportRole" role="dialog" aria-modal="true" aria-labelledby="shReportRoleH">
+  <div class="panel" style="position:relative">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h" id="shReportRoleH" style="font-size:20px;margin:0">Report role</div>
+        <div class="sub" id="repRoleSub" style="margin-top:2px;font-size:13px"><span class="s"></span></div>
+      </div>
+      <button class="btn sm" data-close="shReportRole" aria-label="Close" style="padding:4px 9px;font-size:14px">✕</button>
+    </div>
+    <div style="margin-bottom:14px">
+      <label for="roleReportReason" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Reason for reporting</label>
+      <select id="roleReportReason" class="opt select-styled" style="width:100%;padding:10px;font-weight:600;border:var(--bd);background:var(--surface);color:var(--text)">
+        <option value="not_accepting_applications">Not accepting applications anymore</option>
+        <option value="not_claimed_role">Not the role it claimed to be</option>
+        <option value="not_eligible">Not eligible to apply to the role</option>
+        <option value="garbage_listing">Not even a role, just garbage</option>
+        <option value="not_claimed_company">Not the claimed company</option>
+        <option value="misclassified_mistagged">Misclassified / mistagged role</option>
+        <option value="other">Other issue</option>
+      </select>
+    </div>
+    <div id="roleFieldTags" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportTagsIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Suggested correct tags / classification</label>
+      <input id="roleReportTagsIn" type="text" placeholder="e.g. Seniority level, tech stack (Python/React), remote mode, YOE..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13.5px">
+    </div>
+    <div id="roleFieldCompany" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportCoIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Actual employer / recruiting agency name</label>
+      <input id="roleReportCoIn" type="text" placeholder="e.g. Staffing agency, recruiting firm, actual company..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13.5px">
+    </div>
+    <div id="roleFieldClosed" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportClosedIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Application issue observed</label>
+      <input id="roleReportClosedIn" type="text" placeholder="e.g. 404 page, 'applications closed' banner, expired link..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13.5px">
+    </div>
+    <div id="roleFieldElig" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportEligIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Ineligibility reason observed</label>
+      <input id="roleReportEligIn" type="text" placeholder="e.g. Requires active clearance, closed graduation year, internal only..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13.5px">
+    </div>
+    <div style="margin-bottom:16px">
+      <label for="roleReportNotesIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Additional notes / comments (optional)</label>
+      <textarea id="roleReportNotesIn" rows="3" placeholder="Provide any extra details to help our team investigate..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13px;resize:vertical"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" data-close="shReportRole">Cancel</button>
+      <button class="btn primary" id="roleReportSubmitBtn">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shReportFeedback" role="dialog" aria-modal="true" aria-labelledby="shReportFbH">
+  <div class="panel" style="position:relative">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h" id="shReportFbH" style="font-size:20px;margin:0">Report feedback</div>
+        <div class="sub" id="repFbSub" style="margin-top:2px;font-size:13px"><span class="s"></span></div>
+      </div>
+      <button class="btn sm" data-close="shReportFeedback" aria-label="Close" style="padding:4px 9px;font-size:14px">✕</button>
+    </div>
+    <div style="margin-bottom:14px">
+      <label for="fbReportReason" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Reason for reporting</label>
+      <select id="fbReportReason" class="opt select-styled" style="width:100%;padding:10px;font-weight:600;border:var(--bd);background:var(--surface);color:var(--text)">
+        <option value="spam_advertising">Spam or commercial promotion</option>
+        <option value="harassment_hate">Harassment, hate speech, or abuse</option>
+        <option value="inappropriate_offensive">Inappropriate or offensive content</option>
+        <option value="misinformation">Misinformation or misleading</option>
+        <option value="doxxing_privacy">Personal information / privacy violation</option>
+        <option value="ip_infringement">Copyright or IP infringement</option>
+        <option value="other">Other policy violation</option>
+      </select>
+    </div>
+    <div style="margin-bottom:16px">
+      <label for="fbReportNotesIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Additional context / explanation (optional)</label>
+      <textarea id="fbReportNotesIn" rows="3" placeholder="Tell us why this content violates community guidelines..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13px;resize:vertical"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" data-close="shReportFeedback">Cancel</button>
+      <button class="btn primary" id="fbReportSubmitBtn">Submit report</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 
 <!-- Clerk Authentication SDK Scripts -->
 <!-- __CLERK_FRONTEND_API__ / __CLERK_PUBLISHABLE_KEY__ are substituted server-side in
@@ -3363,16 +3454,12 @@ function initPostHog(){
     o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
   posthog.init(PH_KEY, {
     api_host: PH_HOST,
-    // Pins the defaults PostHog shipped on this date. Without it, a future SDK release
-    // can silently change what is captured — which for an analytics library means the
-    // numbers move without anyone changing anything.
     defaults: "2026-05-30",
-    // The cookie banner is the consent gate; until it is accepted nothing is persisted.
     persistence: "localStorage+cookie",
     capture_pageview: true,
     capture_pageleave: true,
-    // Job titles and company names are not secrets, but a résumé paste or an email in an
-    // input is. Mask inputs by default and opt specific elements in instead.
+    capture_performance: true,
+    enable_recording_console_log: true,
     mask_all_text: false,
     autocapture: { dom_event_allowlist: ["click"] },
     session_recording: { maskAllInputs: true },
@@ -3380,8 +3467,62 @@ function initPostHog(){
       PH_READY = true;
       var q = PH_PENDING; PH_PENDING = [];
       q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
+      initPerformanceMetrics();
     }
   });
+}
+
+function initPerformanceMetrics(){
+  if (!window.PerformanceObserver) return;
+  var lcp = 0, cls = 0, inp = 0, fcp = 0, sent = false;
+  try {
+    var pObs = new PerformanceObserver(function(list){
+      list.getEntries().forEach(function(e){
+        if (e.name === "first-contentful-paint") fcp = Math.round(e.startTime);
+      });
+    });
+    pObs.observe({ type: "paint", buffered: true });
+  } catch (e) {}
+  try {
+    var lObs = new PerformanceObserver(function(list){
+      var entries = list.getEntries();
+      if (entries.length) lcp = Math.round(entries[entries.length - 1].startTime);
+    });
+    lObs.observe({ type: "largest-contentful-paint", buffered: true });
+  } catch (e) {}
+  try {
+    var cObs = new PerformanceObserver(function(list){
+      list.getEntries().forEach(function(e){ if (!e.hadRecentInput) cls += e.value; });
+    });
+    cObs.observe({ type: "layout-shift", buffered: true });
+  } catch (e) {}
+  try {
+    var iObs = new PerformanceObserver(function(list){
+      list.getEntries().forEach(function(e){ if (e.duration > inp) inp = Math.round(e.duration); });
+    });
+    iObs.observe({ type: "first-input", buffered: true });
+  } catch (e) {}
+  function reportVitals(){
+    if (sent) return;
+    sent = true;
+    var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+    var ttfb = nav.responseStart ? Math.round(nav.responseStart - (nav.requestStart || 0)) : 0;
+    var domDone = nav.domInteractive ? Math.round(nav.domInteractive) : 0;
+    track("web_vitals_summary", {
+      ttfb_ms: ttfb,
+      fcp_ms: fcp,
+      lcp_ms: lcp,
+      cls: Number(cls.toFixed(4)),
+      inp_ms: inp,
+      dom_interactive_ms: domDone,
+      connection: (navigator.connection && navigator.connection.effectiveType) || "unknown"
+    });
+  }
+  window.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden") reportVitals();
+  });
+  window.addEventListener("pagehide", reportVitals);
+  setTimeout(reportVitals, 8000);
 }
 // Attaches the real Clerk session token (when signed in) so the server can verify who's
 // actually asking instead of trusting whatever clerk_id a request claims — use this for
@@ -3473,7 +3614,19 @@ async function authFetch(url, opts){
       }
     }
   } catch (e) { /* no session — proceed unauthenticated */ }
-  return fetch(url, opts);
+  var _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  try {
+    var _res = await fetch(url, opts);
+    var _dur = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0);
+    if (_dur > 3000 || !_res.ok) {
+      track("api_latency_anomaly", { endpoint: String(url).split("?")[0], duration_ms: _dur, status: _res.status });
+    }
+    return _res;
+  } catch (_err) {
+    var _durErr = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0);
+    track("api_fetch_error", { endpoint: String(url).split("?")[0], duration_ms: _durErr, error: String(_err && _err.message) });
+    throw _err;
+  }
 }
 // Escapes the single quote too: a few attributes in this file are single-quoted, and an
 // escaper that is only safe in double-quoted ones is one careless edit from an XSS.
@@ -7775,7 +7928,13 @@ function renderDetail(){
   box.innerHTML = '<div class="pad">' +
     // "there is no option to just exit the details tab and it makes it distracting".
     // Sticky, so it stays reachable part-way down a long posting.
-    '<div class="detail-close"><button class="btn sm" data-close-detail="1" ' + 'aria-label="Close details">Close \u2715</button></div>' +
+    '<div class="detail-close">' +
+      '<button class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
+      '</button>' +
+      '<button class="btn sm" data-close-detail="1" aria-label="Close details">Close \u2715</button>' +
+    '</div>' +
+
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
       // tabindex=-1 so openJob() can move focus here: the pane is the thing that just
       // appeared, and leaving focus on <body> made a keyboard user start over.
@@ -7899,8 +8058,14 @@ function renderFeedback(){
       '<span class="score">' + (i.up - i.down) + '</span>' +
       '<button class="vbtn down" data-vote="down" data-id="' + i.id + '" aria-pressed="' + (i.v === -1) + '" aria-label="Downvote">▼</button>' +
       '</div><div class="body"><h4>' + esc(i.t) + '</h4><p>' + esc(i.d) + '</p>' +
-      '<span class="tagline">' + esc(i.tag) + ' · ' + i.up + ' up · ' + i.down + ' down</span></div></div>';
+      '<span class="tagline">' + esc(i.tag) + ' · ' + i.up + ' up · ' + i.down + ' down</span></div>' +
+      '<div class="idea-actions">' +
+        '<button class="btn sm icon-sq fb-report-btn" data-report-fb="' + i.id + '" title="Report feedback" aria-label="Report feedback">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
+        '</button>' +
+      '</div></div>';
   }).join("");
+
 }
 
 // Editing one profile answer reopens the onboarding at exactly that question.
@@ -9134,6 +9299,82 @@ function saveWhy(){
                              level: j.level, match: j.match, source: j.src });
 }
 
+var reportingJob = null;
+function openReportRole(jobId){
+  var j = RAW_JOBS.filter(function(x){ return x.id === jobId; })[0];
+  if (!j) return;
+  reportingJob = j;
+  $("repRoleSub").innerHTML = '<span class="s">' + esc(j.role) + ' @ ' + esc(j.co) + '</span>';
+  $("roleReportReason").value = "not_accepting_applications";
+  $("roleReportTagsIn").value = "";
+  $("roleReportCoIn").value = "";
+  $("roleReportClosedIn").value = "";
+  $("roleReportEligIn").value = "";
+  $("roleReportNotesIn").value = "";
+  updateRoleReportFields();
+  $("shReportRole").classList.add("on");
+}
+function updateRoleReportFields(){
+  var r = $("roleReportReason").value;
+  $("roleFieldTags").style.display = r === "misclassified_mistagged" ? "block" : "none";
+  $("roleFieldCompany").style.display = r === "not_claimed_company" ? "block" : "none";
+  $("roleFieldClosed").style.display = r === "not_accepting_applications" ? "block" : "none";
+  $("roleFieldElig").style.display = r === "not_eligible" ? "block" : "none";
+}
+function submitRoleReport(){
+  if (!reportingJob) return;
+  var sel = $("roleReportReason"), r = sel.value, rLbl = sel.options[sel.selectedIndex].text;
+  var tags = $("roleReportTagsIn").value.trim(), co = $("roleReportCoIn").value.trim();
+  var closed = $("roleReportClosedIn").value.trim(), elig = $("roleReportEligIn").value.trim();
+  var notes = $("roleReportNotesIn").value.trim();
+  if (co) notes = (notes ? notes + "\n" : "") + "Actual company: " + co;
+  if (closed) notes = (notes ? notes + "\n" : "") + "Application status: " + closed;
+  if (elig) notes = (notes ? notes + "\n" : "") + "Eligibility: " + elig;
+  var btn = $("roleReportSubmitBtn"); btn.disabled = true; btn.textContent = "Submitting…";
+  fetch("/api/reports/role", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      job_id: reportingJob.id, role_title: reportingJob.role, company: reportingJob.co,
+      url: reportingJob.url || "", reason: r, reason_label: rLbl, suggested_tags: tags,
+      notes: notes, clerk_id: state.clerkId || "", email: state.email || ""
+    })
+  }).then(function(res){ return res.json(); }).then(function(d){
+    btn.disabled = false; btn.textContent = "Submit report";
+    if (d.error) { toast(d.error); return; }
+    $("shReportRole").classList.remove("on"); toast("Thank you! Report submitted for review.");
+  }).catch(function(){ btn.disabled = false; btn.textContent = "Submit report"; toast("Failed to submit report."); });
+}
+
+var reportingFeedback = null;
+function openReportFeedback(fbId){
+  var it = IDEAS.filter(function(x){ return x.id === fbId; })[0];
+  reportingFeedback = it || { id: fbId, t: "Feedback #" + fbId, d: "" };
+  $("repFbSub").innerHTML = '<span class="s">' + esc(reportingFeedback.t) + '</span>';
+  $("fbReportReason").value = "spam_advertising";
+  $("fbReportNotesIn").value = "";
+  $("shReportFeedback").classList.add("on");
+}
+function submitFeedbackReport(){
+  if (!reportingFeedback) return;
+  var sel = $("fbReportReason"), r = sel.value, rLbl = sel.options[sel.selectedIndex].text;
+  var notes = $("fbReportNotesIn").value.trim();
+  var btn = $("fbReportSubmitBtn"); btn.disabled = true; btn.textContent = "Submitting…";
+  fetch("/api/reports/feedback", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      feedback_id: reportingFeedback.id, feedback_title: reportingFeedback.t,
+      feedback_description: reportingFeedback.d || "", reason: r, reason_label: rLbl,
+      notes: notes, clerk_id: state.clerkId || "", email: state.email || ""
+    })
+  }).then(function(res){ return res.json(); }).then(function(d){
+    btn.disabled = false; btn.textContent = "Submit report";
+    if (d.error) { toast(d.error); return; }
+    $("shReportFeedback").classList.remove("on"); toast("Thank you! Content report submitted.");
+  }).catch(function(){ btn.disabled = false; btn.textContent = "Submit report"; toast("Failed to submit report."); });
+}
+
+
+
 /* ── Guided Onboarding Wizard ────────────────────────── */
 // Which questions this person is asked, in order. Branches on stage rather than asking
 // everyone everything: a first-year has no years of experience to slide, and someone
@@ -9619,7 +9860,7 @@ function renderOnboard(){
       // it: only grad_year is validated in obNext(), and someone who picks year first
       // then comes back for month would find the screen already gone if month also
       // gated the advance.
-      '<select id="obGradYear" aria-label="Graduation year" onchange="if(this.value && !state.ob.editOnly) setTimeout(obNext, 250)">' +
+      '<select id="obGradYear" aria-label="Graduation year">' +
       '<option value="">Year</option>' +
       years.map(function(y){ return '<option value="' + y + '"' + (p.grad_year === y ? " selected" : "") + '>' + y + '</option>'; }).join("") +
       '</select></div>';
@@ -9914,6 +10155,12 @@ function renderOnboard(){
   });
   mountCascades(k);
   wireResumeUpload();
+  var gyEl = $("obGradYear");
+  if (gyEl) {
+    gyEl.addEventListener("change", function(){
+      if (this.value && !state.ob.editOnly) setTimeout(obNext, 250);
+    });
+  }
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
@@ -11325,7 +11572,7 @@ document.addEventListener("keydown", function(e){
 // is inert — no tabbing out into a page you cannot see — and focus goes into the dialog;
 // when it closes, focus goes back to whatever opened it.
 (function(){
-  var ids = ["obWrap", "shPay", "shWhy"], opener = {};
+  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback"], opener = {};
   function anyOpen(){
     return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
   }
@@ -11667,7 +11914,12 @@ document.addEventListener("click", function(e){
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
   if (b.id === "whySave") { saveWhy(); return; }
+  if (b.dataset.reportJob) { openReportRole(+b.dataset.reportJob); return; }
+  if (b.dataset.reportFb) { openReportFeedback(+b.dataset.reportFb); return; }
+  if (b.id === "roleReportSubmitBtn") { submitRoleReport(); return; }
+  if (b.id === "fbReportSubmitBtn") { submitFeedbackReport(); return; }
   if (b.dataset.appRemove) {
+
     var rid = +b.dataset.appRemove;
     untrackApplication(rid).then(function(){
       toast("Removed.");
@@ -12143,9 +12395,12 @@ $("q").addEventListener("input", function(){
 $("q").addEventListener("keydown", function(e){
   if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
 });
-["shPay", "shWhy", "shPayout", "shNotif"].forEach(function(id){
-  $(id).addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
+["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback"].forEach(function(id){
+  var el = $(id);
+  if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });
+var repReason = $("roleReportReason");
+if (repReason) repReason.addEventListener("change", updateRoleReportFields);
 
 function toggleTheme(){
   var attr = document.documentElement.getAttribute("data-theme");

@@ -16,12 +16,35 @@ on:
       - "deploy.ps1"
       - ".github/workflows/scraper-ci.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
-  test:
-    # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") — Playwright 1.40.0 (matching
-    # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
-    # install libasound2, which noble renamed to libasound2t64 and has no install
-    # candidate for. Bump this only alongside a coordinated Playwright version bump.
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Fast syntax bytecode check
+        run: python -m compileall scraper/ -q
+
+      - name: Fast unit tests (no server, no DB)
+        working-directory: scraper
+        run: python tests/run_fast_tests.py -v
+
+  integration-tests:
     runs-on: ubuntu-22.04
     services:
       postgres:
@@ -49,18 +72,12 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
-          cache-dependency-path: scraper/requirements.txt
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
 
       - name: Install Python dependencies
         run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
-
-      - name: Install Playwright Chromium
-        run: playwright install --with-deps chromium
-
-      - name: Fast unit tests (no server, no DB)
-        working-directory: scraper
-        run: |
-          python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_ingest_enrichment tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching tests.test_source_integrity tests.test_inference tests.test_deploy_manifest tests.test_source_integrations tests.test_pool_leak tests.test_stats_live_no_fabrication tests.test_feed_counts_and_age tests.test_location_classification tests.test_onboarding_popularity tests.test_paid_feature_signalling tests.test_probe_slug_candidates tests.test_school_teaching_boards tests.test_skill_areas tests.test_target_resolver_no_fabrication tests.test_telegram_panel tests.test_verify_targets tests.test_market_panel tests.test_vendors tests.test_platform_roles tests.test_account_controls tests.test_device_limit tests.test_entities tests.test_organizations tests.test_clerk_orgs tests.test_dashboard_admission tests.test_production_defaults tests.test_clerk_oauth tests.test_filter_gating tests.test_axiom_sink tests.test_referral_payouts tests.test_user_notify tests.test_account_deletion tests.test_digest tests.test_profile_preferences tests.test_digest_feed tests.test_campaign_email tests.test_send_campaign tests.test_email_unsubscribe tests.test_google_one_tap tests.test_notification_prefs tests.test_notification_prefs_card tests.test_no_js_inside_style_tag tests.test_public_api tests.test_indian_it_targets tests.test_degraded_target_repairs tests.test_ops_console_accuracy tests.test_onboarding_ux_fixes tests.test_niche_domain_coverage tests.test_feed_never_silently_empty tests.test_jazzhr_discovery tests.test_workable_directory_discovery tests.test_hiringthing_boards tests.test_workable_pagination tests.test_seniority_floor tests.test_filters_pane_controls tests.test_resume_parser tests.test_billing_intervals_and_mandates tests.test_profile_card_expand tests.test_app_header_reorg tests.test_apple_google_meta_dom_extraction tests.test_application_tracking_ui tests.test_card_apply_layout tests.test_cascade_advance tests.test_compensation tests.test_docs_markdown tests.test_docs_page tests.test_eligibility_routes tests.test_employment_progressive_disclosure tests.test_filter_persistence tests.test_fresh_stops tests.test_guaq_mcp tests.test_mcp_transport tests.test_oauth_flow tests.test_cli_oauth tests.test_header_layout_fixes tests.test_i18n tests.test_landing_footer tests.test_landing_header_polish tests.test_landing_hero_media tests.test_landing_i18n_coverage tests.test_landing_nav_fit tests.test_landing_nav_menu tests.test_lang_flag_icons tests.test_logo_nav tests.test_no_fabricated_unspecified tests.test_onboarding_autoadvance tests.test_onboarding_other_escape_hatch tests.test_onboarding_progress_and_urls tests.test_onboarding_top_nav tests.test_parse_body_json tests.test_pay_kind tests.test_posting_dates tests.test_range_slider_drag tests.test_referral_url_skip tests.test_resume_shortcut_and_instrumentation tests.test_sign_out_race tests.test_skill_jd_promotion tests.test_ingestion_launch_fixes tests.test_scorer_performance tests.test_stale_listing_purge tests.test_taleo_brassring tests.test_telemetry_scrub tests.test_theme_persistence tests.test_tier_labels tests.test_un_country_coverage tests.test_referral_rewards tests.test_onboarding_stages_2_3_4 tests.test_city_scopes tests.test_company_logo_domain tests.test_tier_cta_click tests.test_source_filter tests.test_company_alerts tests.test_legal_pages tests.test_webhooks_and_email_alerts tests.test_referral_gate tests.test_referral_code_and_plan_change tests.test_ops_integrations tests.test_feed_relax tests.test_feed_search tests.test_refresh_and_alerts tests.test_telegram_commands tests.test_world_places tests.test_onboarding_filter_ui tests.test_sector_classification tests.test_nhs_jobs tests.test_smartrecruiters_country -v
 
       - name: Initialize DB schema
         # The CI Postgres service starts empty — no "jobs"/"users"/etc. tables. Importing
@@ -82,7 +99,7 @@ jobs:
           python -m unittest tests.test_risk_gate_e2e -v
           # DB-backed / server-spawning suites that previously never ran anywhere. Here,
           # not on the fast line, because they need the schema the step above creates.
-          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e -v
+          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_report_roles_and_feedback -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
           sleep 3
@@ -96,31 +113,53 @@ jobs:
         working-directory: scraper
         run: python -m unittest tests.test_feed_integrity_e2e -v
 
+  browser-e2e:
+    # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") — Playwright 1.40.0 (matching
+    # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
+    # install libasound2, which noble renamed to libasound2t64 and has no install
+    # candidate for. Bump this only alongside a coordinated Playwright version bump.
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            scraper/requirements.txt
+            scraper/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+
+      - name: Get Playwright version
+        run: echo "PLAYWRIGHT_VERSION=$(pip show playwright | grep Version | cut -d ' ' -f 2)" >> $GITHUB_ENV
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: playwright install --with-deps chromium
+
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper
         run: |
-          python tests/test_ui_filters_e2e.py
-          python tests/test_full_ui_e2e.py
-          python tests/test_mobile_layout_e2e.py
-          python tests/test_intel_workspace_e2e.py
-          python tests/test_hero_video_fullscreen.py
-          python tests/test_dark_mode_contrast.py
-          python tests/test_tier_cta_responsive.py
-          python tests/test_tier_cta_click.py
-          python tests/test_source_filter_ui.py
+          python tests/run_browser_e2e.py
           python -m unittest tests.test_routing_e2e -v
-          python tests/test_a11y_keyboard_e2e.py
-          python tests/test_detail_pane_e2e.py
-          python tests/test_resume_reimport_confirmation_e2e.py
-          python tests/test_onboarding_filter_ui_e2e.py
-          python tests/test_hamburger_overlap_e2e.py
 
   deploy:
-    # Runs only for a real push to main, after the test job above is green. This job
+    # Runs only for a real push to main, after the test jobs above are green. This job
     # executes ON the edge node itself (self-hosted runner registered there — see
     # docs/deployment/edge_node.md), so "deploy" is just a local file copy + docker
     # restart. No SSH keys or network access to the home LAN needed as GitHub secrets.
-    needs: [test, secret-scan]
+    needs: [unit-tests, integration-tests, browser-e2e, secret-scan]
     # Gated on a repo variable, not just the branch — was OFF for a while because the
     # self-hosted runner had never been registered (0 runners), so every push queued a
     # deploy job that waited ~24h for a runner that would never appear. Confirmed

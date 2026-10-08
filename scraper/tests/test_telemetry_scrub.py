@@ -55,6 +55,12 @@ class TestScrubEvents(unittest.TestCase):
         ev = {"message": "feed query took 3s", "tags": {"component": "dashboard"}}
         self.assertEqual(telemetry._scrub(dict(ev), None), ev)
 
+    def test_client_disconnect_exceptions_are_dropped(self):
+        ev = {"exception": {"values": [{"type": "BrokenPipeError", "value": "[Errno 32] Broken pipe"}]}}
+        self.assertIsNone(telemetry._scrub(ev, {"exc_info": (BrokenPipeError, BrokenPipeError(), None)}))
+        ev_reset = {"exception": {"values": [{"type": "ConnectionResetError", "value": "[Errno 104] Connection reset by peer"}]}}
+        self.assertIsNone(telemetry._scrub(ev_reset, {"exc_info": (ConnectionResetError, ConnectionResetError(), None)}))
+
 
 class TestScrubLogs(unittest.TestCase):
     def test_the_generated_admin_password_log_line_is_redacted(self):

@@ -33,15 +33,14 @@ class TestTheLogoIsARealLink(unittest.TestCase):
         self.assertIn('"/feed"', dash)
 
 
+from tests.test_client_scripts import TestClientScripts
+
+
 class TestPlainClicksAreInterceptedUnderNode(unittest.TestCase):
     def test_node_cases_pass(self):
-        node = shutil.which("node")
-        if not node:
-            self.skipTest("node is not installed on this runner")
-        r = subprocess.run([node, JS_TEST], capture_output=True, text=True,
-                           cwd=os.path.join(HERE, "js"), timeout=120)
-        sys.stdout.write(r.stdout[-3000:])
-        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-1500:])
+        t = TestClientScripts()
+        t.setUpClass()
+        t.test_logo_nav()
 
 
 if __name__ == "__main__":

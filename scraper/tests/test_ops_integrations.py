@@ -1,9 +1,12 @@
-"""Ops console integrations: parsing, degradation and the referral payout section."""
+"""Ops console integrations: parsing, degradation, diagnose_role_telemetry and the referral payout section."""
 import os
+import sys
 import unittest
 import urllib.error
 from pathlib import Path
 from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import ops_integrations as oi
 import referral_payouts as rp
@@ -39,6 +42,17 @@ class Integrations(unittest.TestCase):
         with mock.patch.dict(os.environ, env):
             sec = oi.sentry_sections(http=lambda *a, **k: issues)[0]
         self.assertEqual(sec["rows"][0][0], "A-1")
+
+    def test_diagnose_role_telemetry_graceful_fallback(self):
+        with mock.patch.dict(os.environ, {k: "" for k in (
+                "AXIOM_TOKEN", "SENTRY_AUTH_TOKEN", "POSTHOG_PERSONAL_API_KEY")}):
+            diag = oi.diagnose_role_telemetry({"id": 123, "company": "Acme", "target_id": "tgt"})
+            self.assertEqual(diag["company"], "Acme")
+            self.assertEqual(diag["target_id"], "tgt")
+            self.assertIn("sources", diag)
+            for src in ("axiom", "sentry", "posthog"):
+                self.assertIn(src, diag["sources"])
+                self.assertEqual(diag["sources"][src]["status"], "not_configured")
 
 
 class Referrals(unittest.TestCase):

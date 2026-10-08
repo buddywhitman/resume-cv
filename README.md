@@ -46,6 +46,19 @@ python scraper/job_board_aggregator.py
 python scraper/dashboard.py --port 8050
 ```
 
+### Testing & Verification
+```bash
+# Fast unit tests (no DB/server required, ~1,950 tests in ~25s):
+python scraper/tests/run_fast_tests.py
+
+# DB & API integration tests (requires PostgreSQL):
+python scraper/tests/run_integration_tests.py
+
+# Browser E2E suites (Playwright):
+python scraper/tests/run_browser_e2e.py
+```
+*(Automated via GitHub Actions in a 3-lane parallel DAG with Chromium caching and PR concurrency cancellation; see [ADR 027](docs/adr/027-test-suite-consolidation-and-ci-simplification.md) and [ADR 028](docs/adr/028-ci-cd-parallelism-caching-and-concurrency.md)).*
+
 ## Agent Connectors & Marketplace Plugins
 
 Employed provides bundled connectors (Skills + CLI + MCP) ensuring frictionless, zero-hallucination integration across all major AI agent platforms:

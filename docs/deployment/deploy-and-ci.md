@@ -25,14 +25,17 @@ Tailscale IP in `docs/deployment/edge_node.md` requires the caller's own machine
 tailnet). Docker/Compose files are in `scraper/deployment/`.
 
 ## CI/CD (`.github/workflows/scraper-ci.yml`)
-- `test` job (GitHub-hosted `ubuntu-latest`, triggers on any push/PR touching `scraper/**`):
-  installs `scraper/requirements.txt` + Playwright Chromium, spins up a Postgres service
-  container, and runs the full local test suite above end to end.
-- `deploy` job (`needs: test`, only on push to `main`): runs on a **self-hosted runner
+The workflow operates as a parallel DAG with concurrency cancellation on PRs (`cancel-in-progress: true` for non-`main` branches; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurrency.md)):
+- `unit-tests` (`ubuntu-latest`): Pip cached on both requirements files. Runs bytecode compilation (`compileall`) and `python tests/run_fast_tests.py -v` (1,957 tests across 145 modules in ~25s, `SKIP_DB_POOL=1`, 0 DB dependency). Delivers feedback in ~35s.
+- `integration-tests` (`ubuntu-22.04` + `postgres:16` service): Initializes DB schema, runs `python tests/test_multi_domain_ingestion.py`, all DB-backed API E2E suites, scratch-port dashboard E2E tests, and feed integrity audits.
+- `browser-e2e` (`ubuntu-22.04`): Playwright Chromium cached via `actions/cache@v4` on `~/.cache/ms-playwright` keyed by OS + Playwright version (~50s download saved). Runs `python tests/run_browser_e2e.py` and `python -m unittest tests.test_routing_e2e -v`.
+- `secret-scan` (`ubuntu-latest`): Regex scanner refusing committed API credentials or secret tokens.
+- `deploy` job (`needs: [unit-tests, integration-tests, browser-e2e, secret-scan]`, only on push to `main`): runs on a **self-hosted runner
   registered directly on the edge node** (labels `[self-hosted, edge-node]`) — so "deploy" is
   just `cp` + `docker cp` + `docker restart` on the same machine, no SSH keys or LAN access
   needed as GitHub secrets. The runner itself has to be registered once by hand (short-lived
   registration token from repo Settings → Actions → Runners, or `gh api
   repos/<owner>/<repo>/actions/runners/registration-token -X POST`) — that's a one-time,
   human-run setup step, not something to automate from CI itself.
+  *(See ADR 027 for test runner consolidation and ADR 028 for CI parallelism & caching architecture).*
 

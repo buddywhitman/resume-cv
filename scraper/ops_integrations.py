@@ -132,3 +132,62 @@ def collect(force: bool = False) -> dict:
             "sections": axiom_sections() + sentry_sections() + posthog_sections()}
     _cache["all"] = (time.time(), data)
     return data
+
+
+def diagnose_role_telemetry(job: dict, http=_http) -> dict:
+    """Fetches diagnostic telemetry for a specific role across Axiom, Sentry, and PostHog."""
+    company = str(job.get("company") or "").strip()
+    job_id = str(job.get("id") or job.get("job_id") or "").strip()
+    target = str(job.get("target_id") or "").strip()
+    clean_co = company.replace("'", "\\'").replace('"', '\\"')
+    out = {"job_id": job_id, "company": company, "target_id": target, "sources": {}}
+
+    # 1. Axiom Logs
+    axiom_token, axiom_dataset = os.getenv("AXIOM_TOKEN", ""), os.getenv("AXIOM_DATASET", "")
+    if axiom_token and axiom_dataset:
+        co_filter = f"message contains '{clean_co}'" if clean_co else "true"
+        id_filter = f" or message contains '{job_id}'" if job_id else ""
+        apl = f"['{axiom_dataset}'] | where ({co_filter}{id_filter}) | summarize count=count(), last=max(_time) by message=substring(message, 0, 200) | top 10 by count desc"
+        try:
+            res = http("https://api.axiom.co/v1/datasets/_apl?format=tabular", axiom_token,
+                       {"apl": apl, "startTime": "now-7d", "endTime": "now"})
+            names, rows = axiom_rows(res)
+            out["sources"]["axiom"] = {"status": "ok", "columns": names, "rows": rows}
+        except Exception as e:
+            out["sources"]["axiom"] = {"status": "error", "error": str(e)[:160]}
+    else:
+        out["sources"]["axiom"] = {"status": "not_configured", "note": "AXIOM_TOKEN or AXIOM_DATASET not set"}
+
+    # 2. Sentry Issues
+    s_tok, s_org, s_proj = (os.getenv(k, "") for k in ("SENTRY_AUTH_TOKEN", "SENTRY_ORG", "SENTRY_PROJECT"))
+    if s_tok and s_org and s_proj:
+        q_str = f"is:unresolved {company}" if company else "is:unresolved"
+        q = urllib.parse.urlencode({"query": q_str, "statsPeriod": "7d", "limit": 10})
+        try:
+            issues = http(f"https://sentry.io/api/0/projects/{s_org}/{s_proj}/issues/?{q}", s_tok)
+            rows = [[i.get("shortId"), (i.get("title") or "")[:110], i.get("count"), i.get("lastSeen"), i.get("permalink")] for i in issues]
+            out["sources"]["sentry"] = {"status": "ok", "columns": ["issue", "title", "events", "lastSeen", "link"], "rows": rows}
+        except Exception as e:
+            out["sources"]["sentry"] = {"status": "error", "error": str(e)[:160]}
+    else:
+        out["sources"]["sentry"] = {"status": "not_configured", "note": "Sentry credentials not set"}
+
+    # 3. PostHog Events
+    ph_key, ph_pid = os.getenv("POSTHOG_PERSONAL_API_KEY", ""), os.getenv("POSTHOG_PROJECT_ID", "")
+    ph_host = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com").replace("i.posthog.com", "posthog.com")
+    if ph_key and ph_pid:
+        hogql = (f"SELECT timestamp, event, distinct_id, properties.$current_url AS url "
+                 f"FROM events WHERE timestamp > now() - INTERVAL 7 DAY "
+                 f"AND (properties.job_id = '{job_id}' OR properties.company = '{clean_co}') "
+                 f"ORDER BY timestamp DESC LIMIT 15")
+        try:
+            res = http(f"{ph_host}/api/projects/{ph_pid}/query/", ph_key,
+                       {"query": {"kind": "HogQLQuery", "query": hogql}})
+            out["sources"]["posthog"] = {"status": "ok", "columns": res.get("columns", []), "rows": res.get("results", [])}
+        except Exception as e:
+            out["sources"]["posthog"] = {"status": "error", "error": str(e)[:160]}
+    else:
+        out["sources"]["posthog"] = {"status": "not_configured", "note": "PostHog credentials not set"}
+
+    return out
+

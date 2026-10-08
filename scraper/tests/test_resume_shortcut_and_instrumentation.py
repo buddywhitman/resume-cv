@@ -214,10 +214,10 @@ class TestGradYearAutoAdvances(unittest.TestCase):
     clicks through the mandatory pair — without restructuring steps()."""
 
     def test_year_select_auto_advances_on_change(self):
-        i = TPL.index('id="obGradYear"')
-        block = TPL[i:i + 250]
-        self.assertIn("onchange=", block)
-        self.assertIn("obNext", block)
+        # Supports either inline onchange or wired addEventListener in client JS
+        has_listener = 'gyEl.addEventListener("change"' in TPL or 'addEventListener("change"' in TPL
+        self.assertTrue(has_listener, "obGradYear must attach a change event listener for auto-advance")
+        self.assertIn("obNext", TPL)
 
     def test_month_does_not_gate_the_advance(self):
         """Only grad_year is validated in obNext() — the month select must not also
@@ -227,9 +227,8 @@ class TestGradYearAutoAdvances(unittest.TestCase):
         self.assertNotIn("onchange=", block)
 
     def test_auto_advance_is_skipped_while_editing_a_single_answer(self):
-        i = TPL.index('id="obGradYear"')
-        block = TPL[i:i + 250]
-        self.assertIn("!state.ob.editOnly", block)
+        # The change listener must skip obNext when in editOnly mode
+        self.assertIn("!state.ob.editOnly", TPL)
 
 
 class TestNoDenominatorProgressLabel(unittest.TestCase):

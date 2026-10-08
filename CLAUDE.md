@@ -56,8 +56,28 @@ python scripts/maintenance/review.py --applied 42
 python scripts/maintenance/review.py --mark 37
 
 # Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
-# (cwd=repo root) both work. Pure-function suites need no DB/server:
-python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_clerk_webhook tests.test_risk_engine tests.test_health_drift tests.test_kind_preference_scoring tests.test_domain_taxonomy tests.test_remote_and_visa tests.test_description_extraction tests.test_education_matching tests.test_taxonomy tests.test_profile_matching
+# (cwd=repo root) both work.
+# Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests — 0 DB dependency):
+python tests/run_fast_tests.py                    # runs all ~1,950 unit tests across 145 modules in ~25s
+python tests/run_fast_tests.py -v                 # verbose output
+python tests/run_fast_tests.py <name>             # filter by module name (e.g. tagger, scorer, auth)
+python tests/run_fast_tests.py --list             # list all covered unit modules
+# Or run individual pure-function suites:
+python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_job_posting_title_sanitization tests.test_hierarchical_tagger tests.test_risk_engine tests.test_client_scripts
+
+# Integration suites (needs a reachable Postgres: DATABASE_URL / .env):
+python tests/run_integration_tests.py             # runs all 18 DB/server integration suites
+python tests/test_multi_domain_ingestion.py       # plain script, writes to CI Postgres service
+python -m unittest tests.test_e2e_all_personas     # spawns its own dashboard.py on a scratch port
+python -m unittest tests.test_auth_security        # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
+python -m unittest tests.test_risk_gate_e2e        # asserts the abuse-risk gate is actually wired, not just written
+python -m unittest tests.test_record_target_health_drift  # asserts drift classification is actually persisted
+TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
+
+# Browser E2E suites (Playwright):
+python tests/run_browser_e2e.py                   # orchestrates all 14 Playwright browser E2E suites
+python tests/run_browser_e2e.py <pattern>         # run specific suite (e.g. mobile, filters, contrast)
+
 # Persona feed audit — builds the profile a real person would have after onboarding, asks
 # /api/jobs for their feed, and checks EVERY returned row against what they are eligible
 # for. Needs a populated database, so run it against production, not CI:
@@ -69,21 +89,11 @@ TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_feed_integrit
 # Retro-apply the data-quality gate to rows already in Postgres (dry-run by default):
 python purge_junk_listings.py            # report
 python purge_junk_listings.py --apply    # soft-delete + clean titles, writes purge_undo_*.json
-# Needs a reachable Postgres (DATABASE_URL / .env):
-python tests/test_multi_domain_ingestion.py           # plain script, not unittest — no assertions, just prints
-python -m unittest tests.test_e2e_all_personas         # spawns its own dashboard.py on a scratch port
-python -m unittest tests.test_auth_security            # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
-python -m unittest tests.test_risk_gate_e2e            # asserts the abuse-risk gate is actually wired, not just written
-python -m unittest tests.test_record_target_health_drift  # asserts drift classification is actually persisted, not just correct in isolation
-TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
-python tests/test_ui_filters_e2e.py                    # Playwright browser E2E (async), spawns its own server
-python tests/test_full_ui_e2e.py                       # Playwright browser E2E (async), spawns its own server
-python tests/test_mobile_layout_e2e.py                 # Playwright: asserts no horizontal overflow at 360/412/768px
 ```
 
 See **[docs/deployment/deploy-and-ci.md](docs/deployment/deploy-and-ci.md)** for `deploy.ps1`, the
 edge-node hot-swap mechanics, the config-precedence gotcha (`.env` vs `docker exec -e`), and the
-CI/CD pipeline (`.github/workflows/scraper-ci.yml`).
+CI/CD pipeline (`.github/workflows/scraper-ci.yml`; see [ADR 027](docs/adr/027-test-suite-consolidation-and-ci-simplification.md) and [ADR 028](docs/adr/028-ci-cd-parallelism-caching-and-concurrency.md)).
 
 ## The platform's actual mission — read this before "improve coverage" work
 
