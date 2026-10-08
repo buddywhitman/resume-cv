@@ -889,12 +889,103 @@ def _build(nodes, prefix=""):
 CATEGORY_INDEX, CATEGORY_ORDER = _build(_T)
 ROOT_CATEGORIES = [p for p in CATEGORY_ORDER if "/" not in p]
 
+# Titles the tree above missed, measured on the 27,792 live rows that had no category: store
+# and warehouse floor roles, wealth and branch banking, plant and trade work, and the same
+# roles as they are titled across Europe and Latin America (German postal and logistics
+# boards alone were ~4,000 of them). Written accent-free; titles are folded the same way.
+_EXTRA_KEYWORDS = {
+    "operations/supply_chain/lastmile": [
+        "postbote", "paketzusteller", "briefzusteller", "zusteller", "kurier", "kurierfahrer",
+        "mail carrier", "postal carrier", "letter carrier", "rural carrier", "livreur", "livreuse",
+        "repartidor", "repartidora", "mensajero", "entregador", "motoboy", "bezorger", "postbode",
+        "dostawca", "fattorino", "corriere", "delivery driver"],
+    "operations/supply_chain/warehouse": [
+        "sortierer", "lagermitarbeiter", "lagerist", "lagerhelfer", "paketsortierung",
+        "kommissionierer", "preparateur de commandes", "preparateur", "preparatrice", "cariste",
+        "magasinier", "auxiliar logistico", "auxiliar de almacen", "almacenista", "operario de almacen",
+        "magazijnmedewerker", "orderpicker", "pracownik magazynu", "magazynier", "magazziniere",
+        "material handler", "package handler", "stock associate", "stocker", "forklift operator",
+        "forklift driver", "inventory specialist", "warehouse associate"],
+    "operations/supply_chain/planning": ["material planner", "materialdisponent", "disponent"],
+    "hospitality/retail_ops": [
+        "department supervisor", "store support", "store associate", "lot associate",
+        "counter service", "retail merchandiser", "merchandiser", "front end associate",
+        "sales floor associate", "store lead", "vendedor", "vendedora", "dependiente",
+        "dependienta", "cajero", "cajera", "kassierer", "kassiererin", "verkaufer", "verkauferin",
+        "vendeur", "vendeuse", "caissier", "caissiere", "employe libre service", "commesso",
+        "commessa", "cassiere", "winkelmedewerker", "verkoper", "kasjer", "sprzedawca",
+        "sprzedawczyni", "repositor", "reponedor"],
+    "trades/security_services": [
+        "asset protection", "loss prevention", "pracownik ochrony", "ochrona", "ochrony",
+        "zastitar", "cuvar", "beveiliger", "agent de securite", "agent de surete", "vigile",
+        "vigilante", "guardia de seguridad", "sicherheitsmitarbeiter", "sicherheitsdienst",
+        "werkschutz", "guardia giurata"],
+    "finance/am": ["investment advisor", "investment adviser", "client advisor", "wealth executive",
+                   "wealth advisor", "financial advisor", "financial adviser", "private banker"],
+    "finance/fin_ops": ["personal banker", "universal banker", "relationship banker", "branch banker",
+                        "bank teller"],
+    "finance/credit_risk": ["loan originator", "mortgage loan originator", "mortgage advisor",
+                            "mortgage adviser", "credit officer"],
+    "finance/accounting": ["f&a", "r2r", "record to report", "i2c", "invoice to cash", "comptable",
+                           "buchhalter", "buchhalterin", "contable", "contador", "contadora",
+                           "boekhouder", "ksiegowy", "ksiegowa", "contabile"],
+    "finance/insurance": ["insurance agent", "life insurance agent", "auto damage", "claims representative",
+                          "insurance sales agent", "insurance advisor"],
+    "business/sales": ["entry level manager", "entry level leader", "asesor comercial", "ejecutivo comercial",
+                       "ejecutivo de ventas", "attache commercial", "charge d'affaires", "conseiller commercial",
+                       "vertriebsmitarbeiter", "aussendienst", "vertrieb", "verkoopadviseur",
+                       "przedstawiciel handlowy", "account representative", "sales agent"],
+    "business/marketing": ["campus ambassador", "brand ambassador", "marketeer"],
+    "operations/manufacturing/prod_ops": [
+        "assembler", "assembly operator", "assembly technician", "produktionsmitarbeiter",
+        "produktionshelfer", "maschinenbediener", "maschinenfuhrer", "operario de produccion",
+        "operario", "operaria", "operador de produccion", "ouvrier", "operateur de production",
+        "operatrice de production", "operatore di produzione", "productiemedewerker",
+        "operator produkcji", "pracownik produkcji", "line operator"],
+    "operations/manufacturing/quality": ["quality specialist", "quality technician", "quality auditor"],
+    "trades/auto_trade": ["automotive detailer", "detailer", "kfz", "kfz techniker", "kfz mechatroniker",
+                          "kfz mechaniker", "mecanicien automobile", "mecanico automotriz", "autoteknieker"],
+    "trades/mech_trade": ["mechatroniker", "monteur", "mecanicien", "mecanico", "schlosser",
+                          "industriemechaniker", "zerspanungsmechaniker", "soudeur", "soldador",
+                          "lasser", "spawacz", "tornero", "fresador"],
+    "trades/electrical_trade": ["installationstechniker", "elektroniker", "elektriker", "electricien",
+                                "electricista", "elektricien", "elektryk", "elettricista"],
+    "trades": ["servicetechniker", "techniker", "technicien", "tecnico", "technik", "technicus"],
+    "trades/construction": ["conducteur de travaux", "chef de chantier", "macon", "ouvrier du batiment",
+                            "bauleiter", "maurer", "zimmermann", "albanil", "obrero", "carpintero",
+                            "metselaar", "timmerman", "murarz", "ciesla", "muratore", "carpentiere",
+                            "travaux"],
+    "trades/driving": ["lkw fahrer", "fahrer", "berufskraftfahrer", "conducteur", "chofer", "conductor",
+                       "motorista", "vrachtwagenchauffeur", "kierowca", "autista"],
+    "trades/cleaning": ["reinigungskraft", "agent d'entretien", "agent de proprete", "limpiador",
+                        "limpiadora", "schoonmaker", "sprzataczka", "addetto alle pulizie"],
+    "hospitality/fnb": ["dietary aide", "food service worker", "kitchen helper", "kuchenhilfe",
+                        "cuisinier", "cocinero", "cocinera", "camarero", "camarera", "serveur",
+                        "serveuse", "kellner", "kellnerin", "barista"],
+    "healthcare/allied_health": ["social worker", "social services", "msw", "master social worker"],
+    "healthcare": ["clinician"],
+    "people": ["human resource"],
+    "education": ["instructor"],
+    "media": ["translator", "translators", "linguist", "linguists", "interpreter", "localization specialist"],
+}
+for _path, _extra in _EXTRA_KEYWORDS.items():
+    if _path in CATEGORY_INDEX:
+        CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
+
+
+def _fold(text: str) -> str:
+    """Lower case without accents: "Préparateur" and "Verkäufer" match "preparateur", "verkaufer"."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text or "")
+                   if not unicodedata.combining(c)).lower()
+
+
 # phrase -> [paths]. Built once; the same phrase may legitimately belong to several nodes
 # (a role that is honestly both), in which case each gets credit.
 _KW_INDEX: dict[str, list[str]] = {}
 for _path, _node in CATEGORY_INDEX.items():
     for _kw in _node["kw"]:
-        _KW_INDEX.setdefault(" ".join(_kw.split()), []).append(_path)
+        _KW_INDEX.setdefault(" ".join(_fold(_kw).split()), []).append(_path)
 
 _MAX_NGRAM = max((len(k.split()) for k in _KW_INDEX), default=1)
 _TOKEN_RE = re.compile(r"[a-z0-9&+#']+")
@@ -914,7 +1005,7 @@ def _phrase_hits(text: str, max_tokens: int = _MAX_NGRAM):
     never filed as a cybersecurity engineer. Same for "customer support" vs "it support",
     and "solution architect" (software) vs a bare "architect" (building design).
     """
-    toks = _TOKEN_RE.findall((text or "").lower())
+    toks = _TOKEN_RE.findall(_fold(text or ""))
     n = len(toks)
     i = 0
     while i < n:
@@ -1715,20 +1806,222 @@ CITY_ALIASES = {
 # than in dashboard.py because two modules now need it, which is how sector_adapters and
 # hierarchical_tagger's domain lists drifted apart the last time a list had two homes.
 CITIES_BY_COUNTRY = {
+    # Large markets: every centre with a real job market. The rest of the world: the capital
+    # and the main commercial cities. Only cities with live roles are ever offered (dashboard
+    # _live_city_options drops any with fewer than ten), so a long list costs nothing on
+    # screen. Names that are ordinary English words (Reading, Bath, Nice, Mobile) are left
+    # out: the résumé parser matches this list as whole words.
     "india": ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune",
               "Gurugram", "Noida", "Kolkata", "Ahmedabad", "Kochi", "Jaipur",
-              "Indore", "Coimbatore", "Chandigarh"],
+              "Indore", "Coimbatore", "Chandigarh", "Thiruvananthapuram", "Mysuru",
+              "Mangaluru", "Nagpur", "Lucknow", "Bhubaneswar", "Visakhapatnam", "Vadodara",
+              "Surat", "Nashik", "Bhopal", "Kanpur", "Patna", "Ranchi", "Guwahati",
+              "Dehradun", "Goa", "Vijayawada", "Madurai", "Tiruchirappalli", "Hubballi",
+              "Aurangabad", "Raipur", "Ludhiana", "Mohali", "Faridabad", "Ghaziabad",
+              "Navi Mumbai", "Thane", "Greater Noida", "Gandhinagar", "Rajkot", "Jamshedpur",
+              "Vellore", "Kozhikode", "Thrissur", "Udaipur", "Jodhpur", "Amritsar", "Agra",
+              "Varanasi", "Hosur", "Manesar", "Sriperumbudur", "Belagavi", "Puducherry"],
     "us": ["Bay Area", "New York", "Seattle", "Los Angeles", "Washington DC",
            "Boston", "Austin", "Chicago", "Denver", "Atlanta", "San Diego",
-           "Dallas", "Phoenix", "Portland"],
-    "uk": ["London", "Manchester", "Edinburgh", "Cambridge", "Bristol", "Leeds"],
-    "de": ["Berlin", "Munich", "Hamburg", "Frankfurt", "Stuttgart"],
-    "ca": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Calgary"],
-    "sg": ["Singapore"], "ae": ["Dubai"], "ie": ["Dublin"],
-    "nl": ["Amsterdam"], "fr": ["Paris"], "ch": ["Zurich", "Geneva"],
-    "au": ["Sydney", "Melbourne"], "jp": ["Tokyo", "Osaka"],
-    "br": ["Sao Paulo"], "pl": ["Warsaw", "Krakow"], "es": ["Madrid", "Barcelona"],
+           "Dallas", "Phoenix", "Portland", "Houston", "San Francisco", "San Jose",
+           "Philadelphia", "Miami", "Minneapolis", "Detroit", "Pittsburgh", "Raleigh",
+           "Charlotte", "Nashville", "Salt Lake City", "San Antonio", "Sacramento",
+           "Columbus", "Indianapolis", "Kansas City", "St. Louis", "Cincinnati",
+           "Cleveland", "Baltimore", "Tampa", "Orlando", "Jacksonville", "Las Vegas",
+           "Albuquerque", "Tucson", "Oklahoma City", "Tulsa", "Omaha", "Milwaukee",
+           "Madison", "Louisville", "Memphis", "New Orleans", "Richmond", "Hartford",
+           "Providence", "Buffalo", "Rochester", "Irvine", "Boulder", "Ann Arbor",
+           "Durham", "Huntsville", "Honolulu", "Boise", "Des Moines", "Fort Worth",
+           "El Paso", "Fresno", "Spokane", "Reno", "Knoxville", "Greenville"],
+    "uk": ["London", "Manchester", "Edinburgh", "Cambridge", "Bristol", "Leeds",
+           "Birmingham", "Glasgow", "Oxford", "Belfast", "Cardiff", "Liverpool",
+           "Newcastle", "Sheffield", "Nottingham", "Leicester", "Southampton",
+           "Milton Keynes", "Aberdeen", "Brighton", "Coventry", "York", "Swindon",
+           "Guildford", "Slough", "Norwich", "Exeter", "Plymouth", "Dundee", "Watford",
+           "Basingstoke", "Warrington", "Crawley", "Derby", "Stoke-on-Trent", "Bournemouth"],
+    "de": ["Berlin", "Munich", "Hamburg", "Frankfurt", "Stuttgart", "Cologne",
+           "Düsseldorf", "Leipzig", "Dresden", "Nuremberg", "Karlsruhe", "Hanover",
+           "Bremen", "Essen", "Dortmund", "Bonn", "Mannheim", "Heidelberg", "Aachen",
+           "Wolfsburg", "Ingolstadt", "Regensburg", "Darmstadt", "Freiburg", "Münster",
+           "Augsburg", "Erlangen", "Jena", "Potsdam", "Kiel", "Walldorf"],
+    "ca": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Calgary", "Edmonton",
+           "Waterloo", "Kitchener", "Mississauga", "Winnipeg", "Quebec City", "Halifax",
+           "Saskatoon", "Regina", "Markham", "Burnaby", "Oakville", "Brampton", "Kelowna",
+           "Fredericton", "Moncton", "Guelph"],
+    "sg": ["Singapore"], "ae": ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah"],
+    "ie": ["Dublin", "Cork", "Galway", "Limerick", "Waterford", "Athlone"],
+    "nl": ["Amsterdam", "Rotterdam", "Eindhoven", "Utrecht", "The Hague", "Delft", "Leiden",
+           "Groningen", "Hoofddorp", "Amstelveen", "Nijmegen", "Arnhem", "Breda", "Tilburg",
+           "Enschede", "Veldhoven"],
+    "fr": ["Paris", "Lyon", "Toulouse", "Marseille", "Nantes", "Lille", "Bordeaux",
+           "Grenoble", "Sophia Antipolis", "Rennes", "Strasbourg", "Montpellier",
+           "Aix-en-Provence", "Rouen", "Clermont-Ferrand"],
+    "ch": ["Zurich", "Geneva", "Basel", "Lausanne", "Bern", "Zug", "Lugano", "Lucerne",
+           "Winterthur", "St. Gallen"],
+    "au": ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Canberra", "Gold Coast",
+           "Hobart", "Darwin", "Geelong"],
+    "jp": ["Tokyo", "Osaka", "Kyoto", "Yokohama", "Nagoya", "Fukuoka", "Sapporo", "Kobe",
+           "Sendai", "Kawasaki"],
+    "br": ["Sao Paulo", "Rio de Janeiro", "Belo Horizonte", "Brasília", "Curitiba",
+           "Porto Alegre", "Campinas", "Recife", "Florianópolis", "Fortaleza", "Goiânia",
+           "Manaus", "São José dos Campos"],
+    "pl": ["Warsaw", "Krakow", "Wroclaw", "Gdansk", "Poznan", "Lodz", "Katowice", "Lublin",
+           "Szczecin", "Bydgoszcz", "Gdynia"],
+    "es": ["Madrid", "Barcelona", "Valencia", "Seville", "Malaga", "Bilbao", "Zaragoza",
+           "Palma", "Alicante", "Las Palmas", "Granada", "Vigo"],
+    "mx": ["Mexico City", "Guadalajara", "Monterrey", "Querétaro", "Tijuana", "Puebla",
+           "León", "Mérida", "Cancún", "Chihuahua", "Ciudad Juárez", "Aguascalientes",
+           "Saltillo", "Hermosillo", "San Luis Potosí"],
+    "it": ["Milan", "Rome", "Turin", "Bologna", "Florence", "Naples", "Genoa", "Padua",
+           "Verona", "Venice", "Pisa", "Trieste", "Bari", "Catania"],
+    "pt": ["Lisbon", "Porto", "Braga", "Coimbra", "Aveiro", "Faro"],
+    "be": ["Brussels", "Antwerp", "Ghent", "Leuven", "Liège", "Mechelen", "Charleroi"],
+    "at": ["Vienna", "Graz", "Linz", "Salzburg", "Innsbruck"],
+    "lu": ["Luxembourg"], "gr": ["Athens", "Thessaloniki", "Patras", "Heraklion"],
+    "cy": ["Nicosia", "Limassol", "Larnaca"], "mt": ["Valletta", "Sliema", "St. Julian's"],
+    "li": ["Vaduz"], "ad": ["Andorra la Vella"], "mc": ["Monaco"], "sm": ["San Marino"],
+    "se": ["Stockholm", "Gothenburg", "Malmö", "Uppsala", "Lund", "Linköping", "Västerås"],
+    "dk": ["Copenhagen", "Aarhus", "Odense", "Aalborg"],
+    "no": ["Oslo", "Bergen", "Trondheim", "Stavanger"],
+    "fi": ["Helsinki", "Espoo", "Tampere", "Oulu", "Turku"], "is": ["Reykjavik"],
+    "cz": ["Prague", "Brno", "Ostrava", "Plzen"], "sk": ["Bratislava", "Kosice"],
+    "hu": ["Budapest", "Debrecen", "Szeged"],
+    "ro": ["Bucharest", "Cluj-Napoca", "Iasi", "Timisoara", "Brasov", "Sibiu", "Constanta",
+           "Craiova", "Oradea"],
+    "bg": ["Sofia", "Plovdiv", "Varna"], "hr": ["Zagreb", "Split", "Rijeka"],
+    "si": ["Ljubljana", "Maribor"], "ee": ["Tallinn", "Tartu"], "lv": ["Riga"],
+    "lt": ["Vilnius", "Kaunas"], "rs": ["Belgrade", "Novi Sad", "Nis"],
+    "ba": ["Sarajevo", "Banja Luka"], "me": ["Podgorica"], "mk": ["Skopje"], "al": ["Tirana"],
+    "ua": ["Kyiv", "Lviv", "Kharkiv", "Odesa", "Dnipro"], "by": ["Minsk"], "md": ["Chisinau"],
+    "ru": ["Moscow", "Saint Petersburg", "Novosibirsk", "Kazan", "Yekaterinburg"],
+    "sa": ["Riyadh", "Jeddah", "Dammam", "Khobar", "Dhahran", "NEOM", "Mecca", "Medina"],
+    "il": ["Tel Aviv", "Jerusalem", "Haifa", "Herzliya", "Petah Tikva", "Ra'anana", "Beersheba"],
+    "tr": ["Istanbul", "Ankara", "Izmir", "Bursa", "Antalya"], "qa": ["Doha"],
+    "kw": ["Kuwait City"], "bh": ["Manama"], "om": ["Muscat"], "jo": ["Amman"],
+    "lb": ["Beirut"], "iq": ["Baghdad", "Erbil", "Basra"],
+    "ir": ["Tehran", "Isfahan", "Mashhad", "Shiraz"], "sy": ["Damascus", "Aleppo"],
+    "ye": ["Sanaa", "Aden"],
+    "kz": ["Almaty", "Astana"], "uz": ["Tashkent", "Samarkand"], "kg": ["Bishkek"],
+    "tj": ["Dushanbe"], "tm": ["Ashgabat"], "ge": ["Tbilisi", "Batumi"], "am": ["Yerevan"],
+    "az": ["Baku"],
+    "pk": ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Peshawar", "Multan"],
+    "bd": ["Dhaka", "Chittagong", "Sylhet"], "lk": ["Colombo", "Kandy"],
+    "np": ["Kathmandu", "Lalitpur", "Pokhara"], "af": ["Kabul"], "bt": ["Thimphu"],
+    "mv": ["Malé"],
+    "kr": ["Seoul", "Busan", "Incheon", "Pangyo", "Daejeon", "Suwon", "Daegu", "Gwangju"],
+    "cn": ["Shanghai", "Beijing", "Shenzhen", "Guangzhou", "Hangzhou", "Chengdu", "Suzhou",
+           "Nanjing", "Wuhan", "Xi'an", "Tianjin", "Chongqing", "Xiamen", "Qingdao", "Dalian",
+           "Shenyang", "Hefei", "Changsha", "Zhengzhou", "Jinan", "Ningbo", "Dongguan",
+           "Zhuhai", "Kunming"],
+    "tw": ["Taipei", "Hsinchu", "Taichung", "Kaohsiung", "Tainan", "Taoyuan"],
+    "hk": ["Hong Kong"], "mo": ["Macau"],
+    "my": ["Kuala Lumpur", "Penang", "Petaling Jaya", "Cyberjaya", "Johor Bahru", "Kuching",
+           "Kota Kinabalu", "Shah Alam", "Ipoh", "Putrajaya"],
+    "id": ["Jakarta", "Surabaya", "Bandung", "Denpasar", "Medan", "Yogyakarta", "Semarang",
+           "Batam", "Tangerang"],
+    "ph": ["Manila", "Makati", "Taguig", "Cebu", "Quezon City", "Pasig", "Davao", "Clark",
+           "Iloilo", "Bacolod"],
+    "vn": ["Ho Chi Minh City", "Hanoi", "Da Nang", "Hai Phong", "Can Tho"],
+    "th": ["Bangkok", "Chiang Mai", "Phuket", "Pattaya", "Chonburi"],
+    "kh": ["Phnom Penh", "Siem Reap"], "la": ["Vientiane"], "mm": ["Yangon", "Mandalay"],
+    "bn": ["Bandar Seri Begawan"], "tl": ["Dili"], "mn": ["Ulaanbaatar"], "kp": ["Pyongyang"],
+    "nz": ["Auckland", "Wellington", "Christchurch", "Dunedin", "Tauranga"],
+    "pg": ["Port Moresby"], "fj": ["Suva"], "sb": ["Honiara"], "vu": ["Port Vila"],
+    "ws": ["Apia"], "to": ["Nuku'alofa"], "ki": ["Tarawa"], "tv": ["Funafuti"], "nr": ["Yaren"],
+    "fm": ["Palikir"], "mh": ["Majuro"], "pw": ["Koror"],
+    "ar": ["Buenos Aires", "Córdoba", "Rosario", "Mendoza", "La Plata"],
+    "cl": ["Santiago", "Valparaíso", "Concepción", "Viña del Mar"],
+    "co": ["Bogotá", "Medellín", "Cali", "Barranquilla", "Cartagena", "Bucaramanga"],
+    "pe": ["Lima", "Arequipa", "Trujillo", "Cusco"], "ve": ["Caracas", "Maracaibo"],
+    "ec": ["Quito", "Guayaquil", "Cuenca"], "bo": ["La Paz", "Santa Cruz de la Sierra", "Cochabamba"],
+    "py": ["Asunción"], "uy": ["Montevideo"], "gy": ["Georgetown"], "sr": ["Paramaribo"],
+    "cr": ["San José", "Heredia", "Alajuela"], "pa": ["Panama City"],
+    "gt": ["Guatemala City"], "hn": ["Tegucigalpa", "San Pedro Sula"], "sv": ["San Salvador"],
+    "ni": ["Managua"], "bz": ["Belize City", "Belmopan"], "cu": ["Havana"],
+    "do": ["Santo Domingo", "Santiago de los Caballeros"], "ht": ["Port-au-Prince"],
+    "jm": ["Kingston", "Montego Bay"], "tt": ["Port of Spain"], "bb": ["Bridgetown"],
+    "bs": ["Nassau"], "ag": ["Saint John's"], "dm": ["Roseau"], "gd": ["St. George's"],
+    "kn": ["Basseterre"], "lc": ["Castries"], "vc": ["Kingstown"], "pr": ["San Juan"],
+    "za": ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Sandton", "Centurion",
+           "Gqeberha", "Stellenbosch", "Bloemfontein"],
+    "ng": ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Benin City", "Enugu"],
+    "ke": ["Nairobi", "Mombasa", "Kisumu"], "eg": ["Cairo", "Alexandria", "Giza", "New Cairo"],
+    "gh": ["Accra", "Kumasi", "Takoradi"], "et": ["Addis Ababa"],
+    "tz": ["Dar es Salaam", "Dodoma", "Arusha", "Zanzibar"], "ug": ["Kampala", "Entebbe"],
+    "rw": ["Kigali"], "sn": ["Dakar"], "ci": ["Abidjan", "Yamoussoukro"],
+    "ma": ["Casablanca", "Rabat", "Marrakesh", "Tangier", "Fes"], "dz": ["Algiers", "Oran"],
+    "tn": ["Tunis", "Sfax"], "ly": ["Tripoli", "Benghazi"], "sd": ["Khartoum"], "ss": ["Juba"],
+    "ao": ["Luanda"], "mz": ["Maputo"], "zm": ["Lusaka"], "zw": ["Harare", "Bulawayo"],
+    "bw": ["Gaborone"], "na": ["Windhoek"], "mw": ["Lilongwe", "Blantyre"],
+    "mg": ["Antananarivo"], "mu": ["Port Louis", "Ebene"], "sc": ["Mahé"],
+    "cm": ["Douala", "Yaoundé"], "cd": ["Kinshasa", "Lubumbashi"],
+    "cg": ["Brazzaville", "Pointe-Noire"], "ga": ["Libreville"], "gq": ["Malabo"],
+    "cf": ["Bangui"], "td": ["N'Djamena"], "ne": ["Niamey"], "ml": ["Bamako"],
+    "bf": ["Ouagadougou"], "bj": ["Cotonou", "Porto-Novo"], "tg": ["Lomé"], "gn": ["Conakry"],
+    "gw": ["Bissau"], "sl": ["Freetown"], "lr": ["Monrovia"], "gm": ["Banjul"],
+    "mr": ["Nouakchott"], "cv": ["Praia"], "st": ["São Tomé"], "km": ["Moroni"],
+    "dj": ["Djibouti"], "er": ["Asmara"], "so": ["Mogadishu", "Hargeisa"], "bi": ["Bujumbura"],
+    "ls": ["Maseru"], "sz": ["Mbabane", "Manzini"],
 }
+
+# More spellings people (and postings) use for the cities above. Accent-free forms are
+# added automatically (dashboard.city_like_patterns), so only real alternates live here.
+CITY_ALIASES.update({
+    "kochi": ["kochi", "cochin"], "thiruvananthapuram": ["thiruvananthapuram", "trivandrum"],
+    "mysuru": ["mysuru", "mysore"], "mangaluru": ["mangaluru", "mangalore"],
+    "visakhapatnam": ["visakhapatnam", "vizag"], "vadodara": ["vadodara", "baroda"],
+    "hubballi": ["hubballi", "hubli"], "belagavi": ["belagavi", "belgaum"],
+    "puducherry": ["puducherry", "pondicherry"], "tiruchirappalli": ["tiruchirappalli", "trichy"],
+    "gurugram": ["gurugram", "gurgaon"], "navi mumbai": ["navi mumbai"],
+    "ho chi minh city": ["ho chi minh", "saigon", "hcmc"], "kyiv": ["kyiv", "kiev"],
+    "cluj-napoca": ["cluj-napoca", "cluj napoca", "cluj"], "the hague": ["the hague", "den haag"],
+    "cologne": ["cologne", "köln", "koeln"], "düsseldorf": ["düsseldorf", "duesseldorf"],
+    "nuremberg": ["nuremberg", "nürnberg", "nuernberg"], "hanover": ["hanover", "hannover"],
+    "malmö": ["malmö", "malmoe"], "krakow": ["krakow", "kraków", "cracow"],
+    "wroclaw": ["wroclaw", "wrocław"], "gdansk": ["gdansk", "gdańsk"],
+    "poznan": ["poznan", "poznań"], "lodz": ["lodz", "łódź"],
+    "bogotá": ["bogotá"], "mexico city": ["mexico city", "cdmx", "ciudad de méxico"],
+    "tel aviv": ["tel aviv", "tel-aviv", "tel aviv-yafo"], "xi'an": ["xi'an", "xian"],
+    "saint petersburg": ["saint petersburg", "st. petersburg, russia", "st petersburg, russia"],
+    "belgrade": ["belgrade", "beograd"], "prague": ["prague", "praha"],
+    "warsaw": ["warsaw", "warszawa"], "lisbon": ["lisbon", "lisboa"], "vienna": ["vienna", "wien"],
+    "copenhagen": ["copenhagen", "københavn"], "gothenburg": ["gothenburg", "göteborg"],
+    "brussels": ["brussels", "bruxelles", "brussel"], "antwerp": ["antwerp", "antwerpen"],
+    "ghent": ["ghent", "gent"], "geneva": ["geneva", "genève"], "milan": ["milan", "milano"],
+    "rome": ["rome", "roma"], "turin": ["turin", "torino"], "naples": ["naples", "napoli"],
+    "florence": ["florence, italy", "firenze"], "seville": ["seville", "sevilla"],
+    "athens": ["athens, greece", "athina"], "moscow": ["moscow", "moskva"],
+    "beijing": ["beijing", "peking"], "dhaka": ["dhaka", "dacca"],
+    "chittagong": ["chittagong", "chattogram"], "yangon": ["yangon", "rangoon"],
+    "almaty": ["almaty", "alma-ata"], "astana": ["astana", "nur-sultan"],
+    "gqeberha": ["gqeberha", "port elizabeth"], "marrakesh": ["marrakesh", "marrakech"],
+    "fes": ["fes, morocco", "fez, morocco"], "abu dhabi": ["abu dhabi"],
+    "washington dc": ["washington dc", "washington, dc", "washington, d.c.", "arlington", "bethesda", "mclean"],
+    "san josé": ["san josé, costa rica", "san jose, costa rica"],
+    "santiago": ["santiago, chile", "santiago de chile"],
+    "valencia": ["valencia, spain", "valència"], "córdoba": ["córdoba, argentina", "cordoba, argentina"],
+    "panama city": ["panama city, panama", "ciudad de panamá"],
+    "kingston": ["kingston, jamaica"], "split": ["split, croatia"],
+    "perth": ["perth, australia", "perth wa", "perth, wa"], "newcastle": ["newcastle upon tyne", "newcastle, uk"],
+    "cambridge": ["cambridge, uk", "cambridge, england", "cambridge, united kingdom", "cambridgeshire"],
+    "birmingham": ["birmingham, uk", "birmingham, england", "birmingham, united kingdom"],
+    "richmond": ["richmond, va", "richmond, virginia"], "durham": ["durham, nc", "durham, north carolina"],
+    "columbus": ["columbus, oh", "columbus, ohio"], "rochester": ["rochester, ny", "rochester, mn"],
+    "georgetown": ["georgetown, guyana"], "saint john's": ["st. john's, antigua", "saint john's, antigua"],
+    "santa cruz de la sierra": ["santa cruz de la sierra", "santa cruz, bolivia"],
+    "clark": ["clark, pampanga", "clark freeport"], "madison": ["madison, wi", "madison, wisconsin"],
+    "charlotte": ["charlotte, nc", "charlotte, north carolina"],
+    # Names that are also words, first names, or part of a longer place ("York" is inside
+    # "New York"): the résumé parser needs the country beside them before it believes them.
+    "york": ["york, uk", "york, england", "york, united kingdom"],
+    "regina": ["regina, sk", "regina, saskatchewan"], "sofia": ["sofia, bulgaria"],
+    "darwin": ["darwin, nt", "darwin, australia"], "medina": ["medina, saudi arabia"],
+    "lund": ["lund, sweden"], "bergen": ["bergen, norway"], "nassau": ["nassau, bahamas"],
+    "lima": ["lima, peru"], "mendoza": ["mendoza, argentina"], "jena": ["jena, germany"],
+    "cali": ["cali, colombia"], "reno": ["reno, nv", "reno, nevada"], "essen": ["essen, germany"],
+    "zug": ["zug, switzerland"], "faro": ["faro, portugal"], "padua": ["padua", "padova"],
+    "genoa": ["genoa, italy", "genova"], "mecca": ["mecca, saudi arabia", "makkah"],
+})
 
 # "bengaluru" -> "india". Same table read the other way, for turning a detected city back
 # into the country it implies.
@@ -1741,7 +2034,9 @@ def city_patterns(city: str) -> list[str]:
     key = (city or "").strip().lower()
     if not key:
         return []
-    return [f"%{v}%" for v in CITY_ALIASES.get(key, [key])]
+    # The bare name too: callers match within the city's own country, which is what keeps
+    # "Cambridge" (UK) off Cambridge, Massachusetts; the aliases add other spellings.
+    return [f"%{v}%" for v in dict.fromkeys([key] + CITY_ALIASES.get(key, []))]
 
 
 # ---------------------------------------------------------------------------

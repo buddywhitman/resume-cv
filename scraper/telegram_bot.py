@@ -64,47 +64,12 @@ async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[s
 
     msg = (
         "⚡ <b>Employed by GuaqAI - Telegram Alert Connected!</b>\n\n"
-        "Your OpenClaw-style self-serve notifications are now active!\n"
-        "You will receive instant alerts for roles matching your personalized profile preferences.\n\n"
+        "Your notifications are now active.\n"
+        "When new roles that exactly match your profile arrive, we send you up to five of them "
+        "here within the hour (turn this off under Profile, Notifications), plus your job digest.\n\n"
         "• <b>Status</b>: Active & Synced\n"
         "• <b>Location Focus</b>: Configured in UI\n"
         "• <b>Domain Tracks</b>: Configured in UI"
     )
 
     return await send_telegram_message(token, chat_id, msg)
-
-
-async def dispatch_job_alerts_to_users(job_data: Dict[str, Any]):
-    """Dispatches new job alerts to all registered users matching their custom UI preferences."""
-    try:
-        conn = psycopg2.connect(DB_DSN)
-        with conn.cursor() as cur:
-            cur.execute("""
-                SELECT u.clerk_id, up.location_scope, up.preferred_tracks, up.role_types, u.email
-                FROM users u
-                JOIN user_preferences up ON u.id = up.user_id
-                WHERE u.clerk_id IS NOT NULL;
-            """)
-            users = cur.fetchall()
-
-        conn.close()
-
-        for u in users:
-            clerk_id, loc_scope, preferred_tracks, role_types, email = u
-            
-            # Simple matching check
-            if loc_scope != "all" and loc_scope != job_data.get("location_scope", "all"):
-                continue
-
-            msg = (
-                f"🚨 <b>NEW ROLE ALERT - {job_data.get('company')}</b>\n\n"
-                f"💼 <b>Title</b>: {job_data.get('title')}\n"
-                f"📍 <b>Location</b>: {job_data.get('location')}\n"
-                f"🏷️ <b>Tracks</b>: {', '.join(job_data.get('tracks', []))}\n\n"
-                f"🔗 <a href='{job_data.get('url')}'>Apply Now ↗</a>"
-            )
-            # Log dispatch
-            log.info(f"Dispatched alert for job '{job_data.get('title')}' to user {email or clerk_id}")
-
-    except Exception as e:
-        log.error(f"Error dispatching job alerts: {e}")

@@ -46,6 +46,7 @@ import clerk_oauth
 import referral_payouts
 import ops_integrations
 import feed_relax
+import feed_search
 import user_notify
 import account_deletion
 import data_export
@@ -554,6 +555,10 @@ def init_db_schema():
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_chat_id TEXT;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_bot_token TEXT;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS telegram_enabled BOOLEAN DEFAULT FALSE;
+                -- Feed layout ("scroll" | "pages") and page size, chosen on the Profile tab.
+                -- Kept on the account so it follows the person to every device.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS feed_layout TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS feed_page_size INTEGER;
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_domain TEXT DEFAULT 'tech';
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS preferred_tracks TEXT[];
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS location_scope TEXT DEFAULT 'all';
@@ -1322,11 +1327,12 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
         return []
     cur.execute("SELECT resume_text FROM users WHERE id = %s;", (row[0],))
     resume = (cur.fetchone() or [""])[0] or ""
-    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]))
-    # Ranked by match explicitly: the digest promises an order, and the scorer's own sort is not it.
-    ranked = sorted(list(scored), key=lambda j: -(j.get("match") or 0))
+    scored = build_scored_jobs(cur, "", resume, json.dumps(loaded["preferences"]), page_size=max(n, 10))
+    # The feed's own order (exact matches first, then by rank), so the digest leads with the
+    # same roles the feed does. Re-sorting by the card's text-match percentage put a loosely
+    # related role above an exact one.
     out = []
-    for j in ranked[:n]:
+    for j in list(scored)[:n]:
         out.append({"title": j.get("role", ""), "company": j.get("co", ""),
                     "url": j.get("url", ""), "match": j.get("match")})
     return out
@@ -1953,10 +1959,13 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns):
             # `unspecified` scope is the plurality of the index (38,911 active rows) and
             # absent must never exclude — a posting that failed to name a country is not
             # evidence that it is abroad. It is admitted here unless it states a refusal.
+            # A role offered in several countries ("Bengaluru; Singapore", "Remote - APAC")
+            # is one they may take when ANY of its countries is one they may work in.
             arm = ("(LOWER(COALESCE(location_scope,'unspecified')) = ANY(%s)"
+                   " OR location_scopes && %s::text[]"
                    " OR (LOWER(COALESCE(location_scope,'')) IN ('remote','unspecified')"
                    "     AND visa_supported IS NOT FALSE))")
-            arm_params = [auth_scopes]
+            arm_params = [auth_scopes, list(auth_scopes)]
             if city_patterns:
                 # A globally-remote role has no city to match, so requiring one would
                 # discard exactly the roles a "Remote" city preference is asking for.
@@ -2417,17 +2426,23 @@ def _build_city_options() -> dict:
         conn = db_pool.getconn()
         try:
             with conn.cursor() as cur:
+                # One pass per country for all its cities (787 cities; one query each took
+                # minutes). A city counts a row once however many of its spellings match.
                 for scope, cities in by_country.items():
-                    rows = []
+                    names, pats = [], []
                     for city in cities:
-                        pats = [x.lower() for x in taxonomy.city_patterns(city)]
-                        cur.execute(
-                            "SELECT COUNT(*) FROM jobs WHERE is_active "
-                            "AND LOWER(COALESCE(location_scope,'')) = %s "
-                            "AND LOWER(COALESCE(location, '')) LIKE ANY(%s);", (scope, pats))
-                        n = cur.fetchone()[0]
-                        if n >= 10:
-                            rows.append({"value": city.lower(), "label": city, "count": n})
+                        for pat in taxonomy.city_patterns(city):
+                            names.append(city)
+                            pats.append(pat.lower())
+                    cur.execute(
+                        "SELECT p.city, COUNT(DISTINCT j.id) FROM jobs j"
+                        " JOIN unnest(%s::text[], %s::text[]) AS p(city, pat)"
+                        "   ON LOWER(COALESCE(j.location, '')) LIKE p.pat"
+                        " WHERE j.is_active AND (LOWER(COALESCE(j.location_scope,'')) = %s"
+                        "                        OR j.location_scopes && %s::text[])"
+                        " GROUP BY p.city;", (names, pats, scope, [scope]))
+                    rows = [{"value": c.lower(), "label": c, "count": n}
+                            for c, n in cur.fetchall() if n >= 10]
                     if rows:
                         out[scope] = sorted(rows, key=lambda r: -r["count"])
         finally:
@@ -2455,7 +2470,7 @@ _CITY_VARIANTS = {k: sorted(v) for k, v in _CITY_VARIANTS.items()}
 
 
 def city_like_patterns(cities) -> list[str]:
-    """ILIKE patterns covering every spelling of the requested cities."""
+    """ILIKE patterns covering every spelling of the requested cities, accented or not."""
     pats = []
     for c in cities:
         # Postgres rejects a NUL byte in a string literal outright ("A string literal
@@ -2468,6 +2483,7 @@ def city_like_patterns(cities) -> list[str]:
             continue
         for variant in _CITY_VARIANTS.get(key, [key]):
             pats.append(f"%{variant}%".lower())
+            pats.append(f"%{feed_search.fold(variant)}%")
     return sorted(set(pats))
 
 
@@ -2622,8 +2638,10 @@ RANK_TRACKED = 5000      # a company you track
 RANK_FIELD = 400         # in your field area at all (adjacent field or closer) ...
 RANK_FIELD_STEP = {      # ... plus how close: your exact pick, its family, parent, top level
     "leaf": 40, "family": 30, "parent": 20, "top": 10, "adjacent": 0}
-RANK_LEVEL = 150         # your level exactly (100 for the widened level: trainee, entry FT)
-RANK_LEVEL_WIDE = 100
+RANK_LEVEL = 150         # your level exactly, as the posting states it
+RANK_LEVEL_WIDE = 100    # the widened level (trainee, entry full time), as stated
+RANK_LEVEL_GUESS = 50    # a level the classifier guessed that fits: below any stated fit
+GUESSED_LEVEL_SQL = "('seniority' = ANY(COALESCE(inferred_signals,'{}')))"
 RANK_CHIP = 60           # each explicit chip matched (company, work mode, hours); 30 if unsaid
 RANK_PLACE = 50          # your city or a country you chose, or remote; above field closeness,
                          # so related roles in Bengaluru come before your exact field elsewhere
@@ -2658,24 +2676,59 @@ def _field_domains(prefs: dict) -> list:
     return sorted(doms)
 
 
+def _city_scope(city: str):
+    """The country a picked city is in (any of its spellings), or None if unknown."""
+    key = str(city).strip().lower()
+    for v in [key] + _CITY_VARIANTS.get(key, []):
+        if v in taxonomy.CITY_TO_SCOPE:
+            return taxonomy.CITY_TO_SCOPE[v]
+    return None
+
+
+def _city_text_sql(cities) -> tuple[str, list]:
+    """(SQL, params) true when the location names one of these cities. Short names match as
+    whole words ("Cali" must not match "California"); longer ones anywhere."""
+    pats = city_like_patterns(cities)
+    long = [p for p in pats if len(p.strip("%")) > 4]
+    short = sorted({p.strip("%") for p in pats if len(p.strip("%")) <= 4})
+    parts, ps = [], []
+    if long:
+        parts.append("LOWER(COALESCE(location,'')) LIKE ANY(%s)")
+        ps.append(long)
+    if short:
+        parts.append("LOWER(COALESCE(location,'')) ~ %s")
+        ps.append(r"(^|[^a-z])(" + "|".join(re.escape(x) for x in short) + r")($|[^a-z])")
+    return ("(" + " OR ".join(parts) + ")" if parts else ""), ps
+
+
 def _place_match(prefs: dict, cities=None, location_scopes=None) -> tuple[str, list]:
     """(SQL, params) true for a row in a named city or chosen country, or remote; ("", [])
     when the person named no place. A city narrows its own country: "Bengaluru" with "India"
-    (how most profiles read) means Bengaluru; the rest of India is home, not the place asked for."""
-    city_list = cities or prefs.get("cities") or []
-    pats = city_like_patterns(city_list)
-    covered = {taxonomy.CITY_TO_SCOPE[v] for c in city_list
-               for v in _CITY_VARIANTS.get(str(c).strip().lower(), [str(c).strip().lower()])
-               if v in taxonomy.CITY_TO_SCOPE}
+    (how most profiles read) means Bengaluru; the rest of India is home, not the place asked for.
+    A city matches only inside its own country (or a row that names no country): Cambridge
+    in the UK is not Cambridge, Massachusetts, and Hyderabad in India is not Hyderabad, Sindh."""
+    city_list = [c for c in (cities or prefs.get("cities") or []) if str(c).strip()]
+    by_scope = {}
+    for c in city_list:
+        by_scope.setdefault(_city_scope(c), []).append(c)
+    covered = {sc for sc in by_scope if sc}
     scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
                      for c in (location_scopes or prefs.get("location_countries") or [])} - covered)
     parts, ps = [], []
-    if pats:
-        parts.append("LOWER(COALESCE(location,'')) LIKE ANY(%s)")
-        ps.append(pats)
+    for sc, cs in sorted(by_scope.items(), key=lambda kv: kv[0] or ""):
+        text_sql, text_ps = _city_text_sql(cs)
+        if not text_sql:
+            continue
+        if sc:
+            parts.append(f"({text_sql} AND (LOWER(COALESCE(location_scope,'')) IN (%s, 'unspecified', 'multiple')"
+                         " OR location_scopes && %s::text[]))")
+            ps.extend(text_ps + [sc, [sc]])
+        else:
+            parts.append(text_sql)
+            ps.extend(text_ps)
     if scopes:
-        parts.append("LOWER(COALESCE(location_scope,'')) = ANY(%s)")
-        ps.append(scopes)
+        parts.append("(LOWER(COALESCE(location_scope,'')) = ANY(%s) OR location_scopes && %s::text[])")
+        ps.extend([scopes, scopes])
     if not parts:
         return "", []
     parts.append("LOWER(COALESCE(location_scope,'')) = 'remote'"
@@ -2706,6 +2759,29 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     if not parts:
         return "", []
     return "COALESCE(" + " AND ".join(parts) + ", FALSE)", ps
+
+
+def feed_offbeat_sql(prefs: dict, categories=None) -> tuple[str, list]:
+    """(SQL, params): how far a row's field is from what this person picked, 0 farthest.
+
+    "I'm feeling lucky" orders by this: roles nobody with this profile would think to look
+    at (a field unrelated to theirs) first, then adjacent fields, then their own; rows that
+    state no field at all last, since nothing says they are offbeat. Eligibility is decided
+    before any of this, so every one of them is a role they could apply to."""
+    groups = _field_groups(prefs, categories)
+    if groups:
+        # Their own field is everything under the top level they picked from.
+        own = sorted({p.split("/", 1)[0] for g, step in groups if step != "adjacent" for p in g})
+        adj = sorted({p for g, step in groups if step == "adjacent" for p in g})
+        return ("(CASE WHEN category_path IS NULL OR category_path = '' THEN 3"
+                " WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s) THEN 2"
+                " WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s) THEN 1 ELSE 0 END)",
+                [own, [x + "/%" for x in own], adj, [x + "/%" for x in adj]])
+    doms = _field_domains(prefs)
+    if doms:
+        return ("(CASE WHEN category_path IS NULL OR category_path = '' THEN 3"
+                " WHEN LOWER(COALESCE(industry_domain,'')) = ANY(%s) THEN 2 ELSE 0 END)", [doms])
+    return "(CASE WHEN category_path IS NULL OR category_path = '' THEN 3 ELSE 0 END)", []
 
 
 def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kinds=None,
@@ -2739,19 +2815,20 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
                 [doms])
 
     # Level: the Level chips if any, else the saved answer, else entry level for students.
-    levels = [r for r in (role_types or [])]
-    if levels:
-        add(f"(CASE WHEN {role_type_condition(levels)} THEN {RANK_LEVEL}"
-            f" WHEN {role_type_condition(levels, True)} THEN {RANK_LEVEL_WIDE} ELSE 0 END)",
-            [sorted(set(levels))] * 2)
-    else:
-        wanted = sorted(wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
-        if wanted:
-            add(f"(CASE WHEN {role_type_condition(wanted)} THEN {RANK_LEVEL}"
-                f" WHEN {role_type_condition(wanted, True)} THEN {RANK_LEVEL_WIDE} ELSE 0 END)",
-                [wanted, wanted])
-        elif still_studying(prefs):
-            add(f"(CASE WHEN {ENTRY_LEVEL_SQL} THEN {RANK_LEVEL} ELSE 0 END)")
+    # A level the posting states outranks one the classifier guessed (two thirds of the
+    # index: a posting silent on level is filed "mid, 2 years"), so a guess that happens to
+    # match never reads as an exact match.
+    def level_case(want):
+        return (f"(CASE WHEN NOT {GUESSED_LEVEL_SQL} AND {role_type_condition(want)} THEN {RANK_LEVEL}"
+                f" WHEN NOT {GUESSED_LEVEL_SQL} AND {role_type_condition(want, True)} THEN {RANK_LEVEL_WIDE}"
+                f" WHEN {role_type_condition(want, True)} THEN {RANK_LEVEL_GUESS} ELSE 0 END)", [want] * 3)
+    levels = sorted(set(role_types or []))
+    wanted = levels or sorted(wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    if wanted:
+        add(*level_case(wanted))
+    elif still_studying(prefs):
+        add(f"(CASE WHEN {ENTRY_LEVEL_SQL} AND NOT {GUESSED_LEVEL_SQL} THEN {RANK_LEVEL}"
+            f" WHEN {ENTRY_LEVEL_SQL} THEN {RANK_LEVEL_GUESS} ELSE 0 END)")
     exp = prefs.get("exp") or []
     if isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2]):
         add("(CASE WHEN COALESCE(yoe_min,-1) BETWEEN %s AND %s"
@@ -2788,8 +2865,9 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
         cases.append(f"WHEN {place_sql} THEN {RANK_PLACE}")
         ps.extend(place_ps)
     if home:
-        cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) THEN {RANK_FINE['home']}")
-        ps.append(home)
+        cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) OR location_scopes && %s::text[]"
+                     f" THEN {RANK_FINE['home']}")
+        ps.extend([home, home])
     if cases:
         add("(CASE " + " ".join(cases) + " ELSE 0 END)", ps)
 
@@ -2797,15 +2875,29 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
     # foreign roles to its local office, so those sink unless the posting says it sponsors.
     if home and "sponsored" in (routes or ELIGIBILITY_ROUTES):
         add("(CASE WHEN LOWER(COALESCE(location_scope,'')) <> ALL(%s)"
+            " AND NOT COALESCE(location_scopes && %s::text[], FALSE)"
             " AND LOWER(COALESCE(location_scope,'')) NOT IN ('remote','unspecified') THEN"
             f"   (CASE WHEN visa_supported IS TRUE THEN {RANK_FINE['sponsor']}"
             "         WHEN company IN (SELECT company FROM jobs WHERE is_active"
             f"                          AND LOWER(COALESCE(location_scope,'')) = ANY(%s)) THEN {RANK_LOCAL_OFFICE}"
             "         ELSE 0 END)"
-            " ELSE 0 END)", [home, home])
+            " ELSE 0 END)", [home, home, home])
     if tracked:
         add(f"(CASE WHEN company = ANY(%s) THEN {RANK_TRACKED} ELSE 0 END)", [sorted(tracked)])
     return ("(" + " + ".join(terms) + ")" if terms else "0"), params
+
+
+_company_index_cache = {"at": 0.0, "index": None}
+
+
+def company_index(cur):
+    """Live employer names for search (acronyms, squashed names), rebuilt hourly."""
+    now = time.time()
+    if _company_index_cache["index"] is None or now - _company_index_cache["at"] > 3600:
+        cur.execute("SELECT DISTINCT company FROM jobs WHERE is_active AND company IS NOT NULL")
+        _company_index_cache["index"] = feed_search.CompanyIndex(r[0] for r in cur.fetchall())
+        _company_index_cache["at"] = now
+    return _company_index_cache["index"]
 
 
 def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bool = False,
@@ -2841,7 +2933,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       diag_stages: list = None, page: int = 0, page_size: int = FEED_PAGE,
                       sort_by: str = "match", tracked: list = None,
                       routes_as_rank: bool = False, match_total: int = None,
-                      exact_total: int = None) -> list[dict]:
+                      exact_total: int = None, min_id: int = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2873,9 +2965,18 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             diag_stages.append((label, len(conditions), len(params)))
 
     _mark("active jobs")
+    # Only rows newer than this (role_alerts.py: what arrived since the last alert).
+    if min_id is not None:
+        conditions.append("id > %s")
+        params.append(int(min_id))
+    # The search box, the feed's one literal filter (feed_search): every term must match,
+    # in any field, under any of its spellings ("swe" = "software engineer", "bangalore" =
+    # "bengaluru", "jpmc" = "JPMorgan Chase").
     if search_query:
-        conditions.append("(LOWER(company) LIKE %s OR LOWER(title) LIKE %s OR LOWER(COALESCE(location, '')) LIKE %s)")
-        params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+        s_sql, s_params = feed_search.search_sql(search_query, company_index(cur), _CITY_VARIANTS)
+        if s_sql:
+            conditions.append(s_sql)
+            params.extend(s_params)
     if domain_filter and domain_filter != "all":
         conditions.append("LOWER(COALESCE(industry_domain, 'tech')) = %s")
         params.append(domain_filter)
@@ -3001,20 +3102,30 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     rank_sql, rank_params = feed_rank_sql(
         _p, categories, role_types, employment_kinds, cities, location_scopes, org_types,
         work_modes, exclude_unpaid, _routes, _auth_scopes, tracked)
+    # "I'm feeling lucky": the most offbeat roles they can still take (feed_offbeat_sql),
+    # shuffled within each band. The shuffle is seeded per person per day, so pages agree with
+    # each other and tomorrow brings a different set.
+    offbeat_sql, offbeat_params, seed = "0", [], ""
+    if sort_by == "lucky":
+        offbeat_sql, offbeat_params = feed_offbeat_sql(_p, categories)
+        seed = hashlib.sha1(f"{user_prefs_str}:{datetime.date.today()}".encode()).hexdigest()[:12]
     order = {"fresh": "tier ASC, scraped_at DESC, id DESC",
-             "lucky": "tier ASC, is_exact ASC, rank ASC, scraped_at DESC, id DESC"}.get(
+             "lucky": "tier ASC, offbeat ASC, md5(id::text || %s), id"}.get(
                  sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
+    order_params = [seed] if sort_by == "lucky" else []
     page = max(0, int(page or 0))
     cur.execute(
         f"""
         SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally,
-               {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact
+               {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
+               {offbeat_sql} AS offbeat
         FROM jobs
         {where_clause}
         ORDER BY {order}
         LIMIT %s OFFSET %s
         """,
-        rank_params + tier_params + exact_params + tier_params + params + [page_size, page * page_size]
+        rank_params + tier_params + exact_params + tier_params + offbeat_params + params
+        + order_params + [page_size, page * page_size]
     )
     rows = cur.fetchall()
 
@@ -3041,7 +3152,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          # Appended to the SELECT rather than inserted mid-list, and unpacked in the
          # same place: this is positional, so a column added in the middle of one and
          # the end of the other silently shifts every field after it.
-         requires_local_residence, hires_globally, rank, tier, is_exact) = row
+         requires_local_residence, hires_globally, rank, tier, is_exact, _offbeat) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -4793,14 +4904,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 tracked = []
                         scored_jobs = None
                         cache_key = None
-                        if not search_query:
-                            # Everything that changes the SQL or the order is part of the key.
-                            # The feed's identity (everything that changes which rows and in what
-                            # rank) and, for the cached page, its sort and page on top.
-                            _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}"
-                            cache_key = "jobs_scored:" + hashlib.sha1(
-                                f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
-                            scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
+                        # Searches are cached like everything else: the query is part of the
+                        # feed's identity, so a changed profile, chip or query is a new key.
+                        # Everything that changes the SQL or the order is part of the key.
+                        # The feed's identity (everything that changes which rows and in what
+                        # rank) and, for the cached page, its sort and page on top.
+                        _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{' '.join(search_query.split())}"
+                        cache_key = "jobs_scored:" + hashlib.sha1(
+                            f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
+                        scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
                             _args = dict(
@@ -4845,7 +4957,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         # "I'm feeling lucky" is the same ranked feed reversed (sort_by=lucky in
                         # SQL): lowest match first. Turning it off restores the normal order.
-                        if sort_by in ("match", "lucky"):
+                        # Lucky keeps the SQL order as it is: its shuffle is the point.
+                        if sort_by == "match":
                             # The SQL order is the feed's order (rank, then newest). Within one
                             # rank, interleave companies so a tenant that posted 300 roles in one
                             # scrape does not take every slot, then let the card score break ties.
@@ -4854,12 +4967,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             for j in jobs:
                                 # Exact matches stay above the "similar roles" card.
                                 ex = 1 if j.get("exact") is False else 0
-                                key = (j.get("tier", 0), ex if sort_by == "match" else -ex,
-                                       -j.get("rank", 0) if sort_by == "match" else j.get("rank", 0))
+                                key = (j.get("tier", 0), ex, -j.get("rank", 0))
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
-                                ranked.append((key, n, -j["match"] if sort_by == "match" else j["match"],
-                                               j["checked_mins"], j))
+                                ranked.append((key, n, -j["match"], j["checked_mins"], j))
                             ranked.sort(key=lambda t: t[:4])
                             jobs = [t[4] for t in ranked]
 
@@ -5233,6 +5344,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "prefs": notification_prefs.all_prefs(cur, row[1], email=email),
                         "telegram_connected": bool(tg and tg[0] and tg[1]),
                     }, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
+        elif path == "/api/user/feed-layout":
+            # The account's feed layout and page size (Profile tab), so every device agrees.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" or not db_pool:
+                self.send_json({"layout": None, "page_size": None}, 200)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    got = None
+                    if row:
+                        cur.execute("SELECT feed_layout, feed_page_size FROM user_preferences WHERE user_id = %s;",
+                                    (row[0],))
+                        got = cur.fetchone()
+                    self.send_json({"layout": got[0] if got else None,
+                                    "page_size": got[1] if got else None}, 200)
             finally:
                 db_pool.putconn(conn)
             return
@@ -6436,6 +6567,31 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 with conn.cursor() as cur:
                     prefs = notification_prefs.all_prefs(cur, row[1], email=email)
                 self.send_json({"success": True, "prefs": prefs}, 200)
+            finally:
+                db_pool.putconn(conn)
+            return
+        if path == "/api/user/feed-layout":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            layout = body.get("layout")
+            size = body.get("page_size")
+            if layout not in ("scroll", "pages") or size not in (25, 50, 100, 200):
+                self.send_json({"error": "layout must be scroll or pages; page_size 25, 50, 100 or 200."}, 400)
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        self.send_json({"error": "Complete onboarding first."}, 400)
+                        return
+                    cur.execute("INSERT INTO user_preferences (user_id, feed_layout, feed_page_size) "
+                                "VALUES (%s, %s, %s) ON CONFLICT (user_id) DO UPDATE SET "
+                                "feed_layout = EXCLUDED.feed_layout, feed_page_size = EXCLUDED.feed_page_size;",
+                                (row[0], layout, size))
+                conn.commit()
+                self.send_json({"success": True, "layout": layout, "page_size": size}, 200)
             finally:
                 db_pool.putconn(conn)
             return

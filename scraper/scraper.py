@@ -47,7 +47,7 @@ from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
 from hierarchical_tagger import tag_job_hierarchical
-from sector_adapters import classify_market_location_scope
+from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
     from skill_syncer import note_description, watch_custom_skills
 except Exception:  # rapidfuzz missing, scorer import broken — never fail a scrape over it
@@ -390,12 +390,16 @@ def workday_detail_url(job_url: str, scrape_url: str) -> str:
     return f"{m.group(1)}{jm.group(1)}" if jm else ""
 
 
-async def fetch_description(client: httpx.AsyncClient, job: "JobPosting",
-                            target: dict = None) -> str:
-    """Best-effort description for one posting. Never raises."""
+async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
+                        target: dict = None) -> tuple[str, list]:
+    """Best-effort (description, locations) for one posting. Never raises.
+
+    `locations` is every place the posting lists, when the source says (Workday's detail
+    JSON: the primary location plus `additionalLocations`). Its list page only says
+    "5 Locations", which is how 29,354 rows came to name no place at all."""
     url = job.url or ""
     if not url.startswith("http"):
-        return ""
+        return "", []
     try:
         wd = workday_detail_url(url, (target or {}).get("scrape_url", ""))
         if wd:
@@ -403,16 +407,33 @@ async def fetch_description(client: httpx.AsyncClient, job: "JobPosting",
                                  headers={"Accept": "application/json"})
             if r.status_code == 200:
                 info = (r.json() or {}).get("jobPostingInfo") or {}
-                return html_to_text(info.get("jobDescription") or "")
-            return ""
+                places = [info.get("location")] + list(info.get("additionalLocations") or [])
+                places = [str(p).strip() for p in places if p and str(p).strip()]
+                return html_to_text(info.get("jobDescription") or ""), list(dict.fromkeys(places))
+            return "", []
         # Generic: the posting's own page. Most ATS job pages are server-rendered, so the
         # requirements text is in the HTML without needing a browser.
         r = await client.get(url, timeout=DESCRIPTION_FETCH_TIMEOUT)
         if r.status_code == 200 and "html" in r.headers.get("content-type", "").lower():
-            return html_to_text(r.text)[:60000]
+            return html_to_text(r.text)[:60000], []
     except Exception:
-        return ""
-    return ""
+        return "", []
+    return "", []
+
+
+def apply_locations(job: "JobPosting", places: list) -> bool:
+    """Replace a placeholder location ("5 Locations") with the places the posting lists.
+    A real location is never overwritten; nothing found leaves the row as it was."""
+    if not places or not is_location_placeholder(job.location or ""):
+        return False
+    job.location = "; ".join(places)[:500]
+    return True
+
+
+async def fetch_description(client: httpx.AsyncClient, job: "JobPosting",
+                            target: dict = None) -> str:
+    """Best-effort description for one posting. Never raises."""
+    return (await fetch_posting(client, job, target))[0]
 
 
 async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
@@ -451,9 +472,11 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     async def one(job):
         nonlocal filled
         async with gate:
-            text = await fetch_description(client, job, target)
+            text, places = await fetch_posting(client, job, target)
+        moved = apply_locations(job, places)
         if text and len(text) > 200:
             job.description = text
+        if moved or (text and len(text) > 200):
             # Re-run the tagger now that there is something to read. enrich() is
             # idempotent and only ever adds signal here.
             try:
@@ -1361,6 +1384,9 @@ class JobPosting:
     employment_type: str = "full-time"
     certifications: list[str] = field(default_factory=list)
     location_scope: str = "unspecified"
+    # Every country the role can be worked from (sector_adapters.location_scopes): a role
+    # in "Bengaluru; Singapore" or "Remote - APAC" matches anyone authorised in ANY of them.
+    location_scopes: list[str] = field(default_factory=list)
     work_arrangement: str = "unspecified"
     # Optional[bool], not the string annotation "bool | None": dataclasses resolves string
     # annotations through sys.modules[cls.__module__], which is None when this file is
@@ -1500,8 +1526,12 @@ class JobPosting:
         # to call at read time, so the value is identical, just computed once.
         try:
             self.location_scope = classify_market_location_scope(self.location or "")
+            self.location_scopes = location_scopes(self.location or "")
         except Exception:
-            self.location_scope = "unspecified"
+            self.location_scope, self.location_scopes = "unspecified", []
+        # Several countries: no single one describes it; location_scopes holds them all.
+        if len(self.location_scopes) > 1:
+            self.location_scope = "multiple"
         # Eligibility signals the tagger already produced and nothing ever stored.
         # work_arrangement comes from the tagger (which reads the description) rather than
         # being guessed from the location string, which produced 99.3% "Onsite".
@@ -1706,14 +1736,21 @@ class DB:
             with self.conn.cursor() as cur:
                 query = """
                     INSERT INTO jobs
-                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind)
+                        (fingerprint, target_id, company, title, url, location, job_id, posted_at, role_type, is_active, last_seen_at, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, hires_globally, requires_local_residence, is_aggregator, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, location_scopes)
                     VALUES %s
                     ON CONFLICT (fingerprint) DO UPDATE SET
                         last_seen_at = NOW(), is_active = TRUE,
                         -- Refresh derived columns on re-scrape too. Without this a row
                         -- inserted before a classifier existed keeps its old value for
                         -- ever, because dedup means it is never re-inserted.
-                        location_scope = EXCLUDED.location_scope,
+                        -- A placeholder ("5 Locations") never overwrites real places a
+                        -- detail fetch already stored for this posting.
+                        location_scope = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
+                                              AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
+                                         THEN jobs.location_scope ELSE EXCLUDED.location_scope END,
+                        location_scopes = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
+                                               AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
+                                          THEN jobs.location_scopes ELSE EXCLUDED.location_scopes END,
                         work_arrangement = EXCLUDED.work_arrangement,
                         visa_supported = EXCLUDED.visa_supported,
                         hires_globally = EXCLUDED.hires_globally,
@@ -1807,6 +1844,7 @@ class DB:
                         j.salary_min, j.salary_max,
                         j.salary_currency or None, j.salary_period or None,
                         j.pay_kind or None,
+                        list(j.location_scopes or []),
                     ) for j in jobs
                 ]
                 

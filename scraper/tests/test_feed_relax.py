@@ -219,10 +219,26 @@ class RankNotFilter(unittest.TestCase):
         self.assertGreater(D.RANK_PLACE, max(D.RANK_FIELD_STEP.values()))
         self.assertGreater(D.RANK_TRACKED, D.RANK_FIELD + max(D.RANK_FIELD_STEP.values()) + below_field)
 
-    def test_lucky_is_the_same_feed_upside_down(self):
+    def test_lucky_leads_with_the_most_offbeat_roles_they_can_take(self):
+        """Not the feed upside down (that is mostly postings missing fields): unrelated
+        fields first, then adjacent, then their own, unknown last; shuffled per day."""
         cur = FakeCursor()
-        dashboard.build_scored_jobs(cur, "", "", "{}", sort_by="lucky")
-        self.assertIn("ORDER BY tier ASC, is_exact ASC, rank ASC", cur.sql[-1][0])
+        dashboard.build_scored_jobs(cur, "", "", __import__("json").dumps(self.PREFS), sort_by="lucky")
+        select = cur.sql[-1][0]
+        self.assertIn("ORDER BY tier ASC, offbeat ASC, md5(id::text || %s)", select)
+        sql, params = dashboard.feed_offbeat_sql(self.PREFS)
+        self.assertEqual(sql.count("%s"), len(params))
+        self.assertIn(["product"], params)                 # their own field: band 2
+        self.assertIn("business", params[2])               # adjacent: band 1
+        self.assertIn("THEN 3", sql)                       # no field stated: last
+
+    def test_level_stated_outranks_level_guessed(self):
+        D = dashboard
+        self.assertGreater(D.RANK_LEVEL_WIDE, D.RANK_LEVEL_GUESS)
+        sql, params = D.feed_rank_sql({"kinds": ["internship"]}, role_types=["internship"])
+        self.assertEqual(sql.count("%s"), len(params))
+        self.assertIn(f"THEN {D.RANK_LEVEL_GUESS}", sql)
+        self.assertIn("NOT ('seniority' = ANY", sql)
 
     def test_missing_fields_score_nothing_rather_than_being_removed(self):
         sql, _ = dashboard.feed_rank_sql({"categories": ["product/tpm"]})
@@ -249,12 +265,22 @@ class ExactThenSimilar(unittest.TestCase):
 
     def test_a_city_narrows_its_own_country(self):
         # How most profiles read: a city plus the country it is in.
+        country_wide = "location_scope,'')) = ANY(%s)"
         sql, params = dashboard._place_match({"cities": ["bangalore"], "location_countries": ["in"]})
-        self.assertNotIn(["india"], params)
-        self.assertIn("%bengaluru%", params[0])
+        self.assertNotIn(country_wide, sql)                # India as a whole is not the place
+        self.assertIn(["%bangalore%", "%bangaluru%", "%bengaluru%"], params)
         # Another country with no city picked still counts whole.
-        _, params = dashboard._place_match({"cities": ["zurich"], "location_countries": ["ch", "be"]})
-        self.assertEqual(params[1], ["be"])
+        sql, params = dashboard._place_match({"cities": ["zurich"], "location_countries": ["ch", "be"]})
+        self.assertIn(country_wide, sql)
+        self.assertIn(["be"], params)
+        self.assertEqual(params.count(["ch"]), 1)          # only as Zurich's own country
+
+    def test_a_city_matches_only_inside_its_own_country(self):
+        sql, params = dashboard._place_match({"cities": ["cambridge"]})
+        self.assertEqual(sql.count("%s"), len(params))
+        self.assertIn("uk", params)                        # Cambridge, UK: not Massachusetts
+        sql, params = dashboard._place_match({"cities": ["cali"]})
+        self.assertTrue(any(isinstance(p, str) and p.startswith("(^|[^a-z])") for p in params))
 
     def test_nothing_picked_means_no_line_to_draw(self):
         self.assertEqual(dashboard.feed_exact_sql({}), ("", []))

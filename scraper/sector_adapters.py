@@ -614,6 +614,46 @@ UNAMBIGUOUS_CITIES = {
     "suzhou": "cn", "nanjing": "cn", "tianjin": "cn",
 }
 
+# Every other city in the vocabulary (taxonomy.CITIES_BY_COUNTRY) whose name points at one
+# country only. Names shared with a town elsewhere, usually in the US or UK, are left out
+# and need their country stated beside them.
+_AMBIGUOUS_CITY_NAMES = {
+    "cambridge", "birmingham", "manchester", "perth", "newcastle", "richmond", "durham",
+    "rochester", "kingston", "georgetown", "santiago", "valencia", "córdoba", "cordoba",
+    "san josé", "san jose", "hamilton", "victoria", "york", "regina", "medina", "lima",
+    "florence", "naples", "athens", "alexandria", "mecca", "cali", "clark", "lalitpur",
+    "waterloo", "oakville", "brampton", "halifax", "oxford", "liverpool", "leicester",
+    "southampton", "aberdeen", "brighton", "coventry", "norwich", "exeter", "plymouth",
+    "warrington", "derby", "hanover", "bremen", "potsdam", "kiel", "split", "bergen", "lund",
+    "darwin", "nassau", "tripoli", "san juan", "panama city", "león", "leon", "mérida",
+    "merida", "granada", "trujillo", "la paz", "concepción", "concepcion", "huntsville",
+    "hartford", "irvine", "saint petersburg", "saint john's", "st. george's", "rosario",
+    "santa cruz de la sierra", "salvador", "columbus", "goa", "reno", "jena", "palma",
+}
+
+
+def _vocabulary_cities():
+    import taxonomy
+    import unicodedata
+
+    def fold(text):
+        return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).lower()
+    out = {}
+    for scope, cities in taxonomy.CITIES_BY_COUNTRY.items():
+        for city in cities:
+            for name in {city.lower(), fold(city)}:
+                if name not in _AMBIGUOUS_CITY_NAMES and len(name) > 3:
+                    out.setdefault(name, scope)
+    return out
+
+
+for _name, _scope in _vocabulary_cities().items():
+    UNAMBIGUOUS_CITIES.setdefault(_name, _scope)
+# One pass over the string for every city at once, longest name first ("new york city"
+# before "york"). A regex per city overflowed re's cache and made a 458k-row retag crawl.
+_UNAMBIGUOUS_CITY_RE = re.compile(
+    r"\b(" + "|".join(re.escape(c) for c in sorted(UNAMBIGUOUS_CITIES, key=len, reverse=True)) + r")\b")
+
 # Multi-market regions. Not one country, but not "unknown" either — telling a user we
 # don't know where a job is when the posting said "EMEA" throws away real information.
 REGION_HINTS = re.compile(
@@ -635,6 +675,14 @@ _RESTRICTING_REGION_RE = re.compile(
 # remote. They were 800+ rows filed as remote.
 _MULTI_RE = re.compile(r"\b(\d+\s+locations|multiple\s+locations|various\s+locations|multiple|various)\b",
                        re.IGNORECASE)
+# A placeholder that names no place at all: Workday's "5 Locations", "Multiple Locations".
+# The posting does list its places, we just were not given them. That is a missing field,
+# not evidence the role is abroad, so it reads as 'unspecified' (shown to everyone it does
+# not exclude, ranked low) rather than 'multiple' (which no one's work authorisation
+# matches, and which hid 29,354 roles from almost everyone).
+_PLACEHOLDER_RE = re.compile(
+    r"^\s*(\d+\s+locations?|multiple\s+(locations|cities|sites|offices)|various(\s+locations)?|multiple)\b",
+    re.IGNORECASE)
 
 
 def _norm_token(tok: str) -> str:
@@ -774,8 +822,10 @@ def classify_market_location_scope(location_str: str) -> str:
             if len(words) > 1 and words[0] in ("remote", "remotely"):
                 if words[1] in COUNTRY_ALIASES and words[1] not in _NOT_A_COUNTRY_WORD:
                     return COUNTRY_ALIASES[words[1]]
-        if _RESTRICTING_REGION_RE.search(low) or _MULTI_RE.search(low):
+        if _RESTRICTING_REGION_RE.search(low):
             return "multiple"
+        if _MULTI_RE.search(low):
+            return "unspecified"
         # A named, unambiguous city pins the country even when the role is remote-friendly:
         # 'San Francisco (Remote)' is a US role you may work remotely, not a role open to
         # anyone anywhere. 676 rows read 'San Francisco (Remote)', 153 'London (Remote)'.
@@ -789,16 +839,85 @@ def classify_market_location_scope(location_str: str) -> str:
     for t in toks:
         if t in UNAMBIGUOUS_CITIES:
             return UNAMBIGUOUS_CITIES[t]
-    for city, code in UNAMBIGUOUS_CITIES.items():
-        if re.search(rf"\b{re.escape(city)}\b", low):
-            return code
+    m = _UNAMBIGUOUS_CITY_RE.search(low)
+    if m:
+        return UNAMBIGUOUS_CITIES[m.group(1)]
 
-    # 5. "3 Locations", "EMEA", "APAC": real and multi-market, but not remote and not one
-    #    country. Reporting these as unknown would discard information the posting gave us.
+    # 5. "EMEA", "APAC", "Multiple Countries": real and multi-market, but not remote and not
+    #    one country. Reporting these as unknown would discard information the posting gave
+    #    us. A bare "3 Locations" names no place, so it is unknown (see _PLACEHOLDER_RE).
+    if _PLACEHOLDER_RE.search(low) and not REGION_HINTS.search(low):
+        return "unspecified"
     if _MULTI_RE.search(low) or REGION_HINTS.search(low):
         return "multiple"
 
     return "unspecified"
+
+
+def is_location_placeholder(location_str: str) -> bool:
+    """"5 Locations", "Multiple Locations": a location that names no place."""
+    low = (location_str or "").strip().lower()
+    return not low or bool(_PLACEHOLDER_RE.search(low) and not REGION_HINTS.search(low))
+
+
+def _region_countries():
+    import taxonomy
+    by_id = {r["id"]: [taxonomy.COUNTRY_TO_SCOPE.get(c["code"], c["code"]) for c in r["countries"]]
+             for r in taxonomy.REGIONS}
+    europe = by_id["europe_west"] + by_id["europe_nordic"] + by_id["europe_east"]
+    north_africa = ["eg", "ma", "dz", "tn", "ly"]
+    asia = by_id["asia_pacific"] + by_id["south_asia"]
+    groups = {
+        "emea": europe + by_id["middle_east"] + by_id["africa"],
+        "europe": europe, "eu": europe, "nordic": by_id["europe_nordic"],
+        "nordics": by_id["europe_nordic"], "dach": ["de", "at", "ch"],
+        "benelux": ["be", "nl", "lu"], "middle east": by_id["middle_east"],
+        "mena": by_id["middle_east"] + north_africa, "africa": by_id["africa"],
+        "apac": asia, "apj": asia, "asia pacific": asia, "asia": asia + by_id["central_asia"],
+        "anz": ["au", "nz"], "latam": by_id["latam"] + ["mx"],
+        "latin america": by_id["latam"] + ["mx"],
+        "americas": by_id["north_america"] + by_id["latam"],
+        "north america": by_id["north_america"],
+    }
+    return {k: sorted(set(v)) for k, v in groups.items()}
+
+
+_REGION_COUNTRIES = None
+_REGION_WORD_RE = re.compile(
+    r"\b(emea|apac|apj|asia\s+pacific|asia|anz|latam|latin\s+america|americas|north\s+america|"
+    r"europe|eu|nordics?|dach|benelux|middle\s+east|mena|africa)\b", re.IGNORECASE)
+# How multi-place strings separate their places: "Bengaluru; Hyderabad", "London | Paris",
+# Workday's joined primary + additional locations, "Pune or Mumbai".
+_PLACE_SPLIT_RE = re.compile(r"\s*(?:;|\||\n|\s+/\s+|\s+or\s+)\s*", re.IGNORECASE)
+
+
+def location_scopes(location_str: str) -> list:
+    """Every country a posting can be worked from, as location_scope codes.
+
+    `location_scope` holds one value, which cannot say "Bengaluru; Hyderabad; Singapore" or
+    "Remote - APAC". This lists them all, so work authorisation and place preferences match
+    a role offered in several countries when ANY of them fits, and a region-locked remote
+    role ("Remote - APAC") reaches the people inside that region instead of no one.
+    Empty when nothing is known: a missing place never excludes."""
+    global _REGION_COUNTRIES
+    if not location_str or not location_str.strip():
+        return []
+    if _REGION_COUNTRIES is None:
+        _REGION_COUNTRIES = _region_countries()
+    out = set()
+    for part in _PLACE_SPLIT_RE.split(location_str):
+        if not part or not part.strip():
+            continue
+        scope = classify_market_location_scope(part)
+        if scope not in ("unspecified", "remote", "multiple"):
+            out.add(scope)
+        elif scope == "multiple":
+            for m in _REGION_WORD_RE.finditer(part):
+                out.update(_REGION_COUNTRIES.get(re.sub(r"\s+", " ", m.group(1).lower()), []))
+    whole = classify_market_location_scope(location_str)
+    if whole not in ("unspecified", "remote", "multiple"):
+        out.add(whole)
+    return sorted(out)
 
 
 SECTOR_DOMAINS = [

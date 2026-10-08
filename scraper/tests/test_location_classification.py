@@ -127,9 +127,47 @@ class TestUnknownIsNotRemote(unittest.TestCase):
                 self.assertEqual(classify(loc), "remote")
 
     def test_multi_market_is_neither_remote_nor_unknown(self):
-        for loc in ["2 Locations", "Multiple Locations", "EMEA", "APAC", "Asia"]:
+        for loc in ["EMEA", "APAC", "Asia"]:
             with self.subTest(loc=loc):
                 self.assertEqual(classify(loc), "multiple")
+
+    def test_a_placeholder_naming_no_place_is_unknown_not_abroad(self):
+        """Workday's "5 Locations" names no place. As 'multiple' it matched no one's work
+        authorisation and hid 29,354 roles; unknown is shown, ranked low."""
+        for loc in ["2 Locations", "17 Locations", "Multiple Locations",
+                    "4 Locations   |   Regional Wealth Management"]:
+            with self.subTest(loc=loc):
+                self.assertEqual(classify(loc), "unspecified")
+
+
+class TestLocationScopes(unittest.TestCase):
+    """Every country a role can be worked from."""
+
+    def setUp(self):
+        from sector_adapters import location_scopes, is_location_placeholder
+        self.scopes, self.placeholder = location_scopes, is_location_placeholder
+
+    def test_several_places_list_each_country(self):
+        self.assertEqual(self.scopes("Bengaluru; Hyderabad; Singapore"), ["india", "sg"])
+        self.assertEqual(self.scopes("London | Paris"), ["fr", "uk"])
+        self.assertEqual(self.scopes("Remote-Canada; Remote-US"), ["ca", "us"])
+
+    def test_a_region_lists_its_countries(self):
+        apac = self.scopes("Remote - APAC")
+        self.assertIn("india", apac)
+        self.assertIn("au", apac)
+        self.assertNotIn("us", apac)
+        self.assertIn("de", self.scopes("Remote - EMEA"))
+        self.assertNotIn("india", self.scopes("Remote - EMEA"))
+
+    def test_nothing_known_is_empty(self):
+        for loc in ("", "5 Locations", "Remote", "Multiple Locations"):
+            self.assertEqual(self.scopes(loc), [], loc)
+
+    def test_placeholders(self):
+        self.assertTrue(self.placeholder("3 Locations"))
+        self.assertFalse(self.placeholder("Remote - EMEA"))
+        self.assertFalse(self.placeholder("Pune"))
 
     def test_us_towns_named_after_countries_are_us(self):
         """Addresses run city -> state -> country, so a country name sitting *before* a

@@ -13,7 +13,8 @@ Everything defaults to enabled: a user who has never touched these settings gets
 they have configured (a connected Telegram chat, a known email), exactly as today.
 """
 CHANNELS = ("email", "telegram", "in_app")
-CATEGORIES = ("digest", "campaign")
+# role_alerts: the newest exact matches as they arrive (role_alerts.py), sent on Telegram.
+CATEGORIES = ("digest", "campaign", "role_alerts")
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS notification_prefs (
