@@ -965,12 +965,43 @@ _EXTRA_KEYWORDS = {
     "healthcare/allied_health": ["social worker", "social services", "msw", "master social worker"],
     "healthcare": ["clinician"],
     "people": ["human resource"],
-    "education": ["instructor"],
+    "people/learning": ["training associate", "training specialist", "trainer"],
+    "education": ["instructor", "child and youth program", "youth program", "childcare", "child care",
+                  "daycare", "preschool"],
     "media": ["translator", "translators", "linguist", "linguists", "interpreter", "localization specialist"],
 }
-for _path, _extra in _EXTRA_KEYWORDS.items():
-    if _path in CATEGORY_INDEX:
-        CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
+# A second pass over what was still uncategorised after the first.
+_MORE_KEYWORDS = {
+    "finance": ["banker", "banquero", "banquera", "bancario", "relationship manager", "bank"],
+    "finance/am": ["wealth manager", "wealth management advisor"],
+    "finance/credit_risk": ["mortgage specialist", "mortgage", "loan processor", "loan specialist"],
+    "trades/mech_trade": ["mechanic", "diesel mechanic", "heavy equipment mechanic", "millwright"],
+    "trades/auto_trade": ["auto repair", "parts advisor", "parts specialist", "tire technician",
+                          "lube technician"],
+    "trades/construction": ["superintendent", "construction", "foreman", "estimator", "installer"],
+    "trades/electrical_trade": ["betriebstechnik", "elektronikerin"],
+    "trades/security_services": ["canine handler", "k9 handler"],
+    "operations/manufacturing/quality": ["inspector", "quality inspector"],
+    "operations/manufacturing/maintenance": ["maintenance"],
+    "operations/manufacturing/ehs": ["safety"],
+    "operations/supply_chain/planning": ["planner"],
+    "operations/supply_chain": ["order management", "order handling", "inventory control"],
+    "operations/supply_chain/warehouse": ["fachkraft lagerung", "lagerung", "lagerlogistik",
+                                          "fachkraft fur lagerlogistik"],
+    "operations/admin": ["virtual assistant", "kaufmann", "kauffrau", "burokaufmann", "burokauffrau",
+                         "buromanagement", "secretaria", "secretaire", "assistente amministrativo"],
+    "business/customer/support": ["kundenberatung", "kundendienstberater", "kundenberater",
+                                  "kundenservice", "atencion al cliente", "service client"],
+    "business/sales/sdr": ["tele commercial", "telecommercial", "telemarketer", "telesales"],
+    "hospitality/retail_ops": ["shift supervisor", "district manager", "assistant store manager",
+                               "responsable de departement"],
+    "engineering": ["ingenieur", "ingenieurin", "ingeniero", "ingeniera", "ingegnere", "inzynier",
+                    "engenheiro", "engenheira"],
+}
+for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS):
+    for _path, _extra in _extra_set.items():
+        if _path in CATEGORY_INDEX:
+            CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
 
 
 def _fold(text: str) -> str:
