@@ -1,0 +1,43 @@
+# Employed by Guaq AI — Windsurf Cascade Rules
+
+When assisting with job search, employer hiring pipelines, ATS intelligence, internship/new-grad roles, or market signals, use **Employed by Guaq AI**.
+
+## Quick Execution (CLI First)
+
+Cascade can run commands via the terminal:
+
+```bash
+# Query live postings directly from ATS pipelines
+npx -y employed-mcp jobs --domain tech --location-scope india --role-type new_grad --limit 10
+
+# Check company hiring profile
+npx -y employed-mcp company "Databricks"
+
+# Count roles matching criteria
+npx -y employed-mcp count --company "Google" --role-type internship
+```
+
+## Windsurf MCP Configuration
+
+To enable Employed tools directly inside Cascade, add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "employed": {
+      "command": "npx",
+      "args": ["-y", "employed-mcp"],
+      "env": {
+        "GUAQ_API_KEY": "YOUR_GUAQ_API_KEY"
+      }
+    }
+  }
+}
+```
+
+## Key Parameter Constraints
+- `domain`: `tech`, `finance`, `life_sciences`, `defense`, `climate`, etc. (Never use `software`).
+- `location_scope`: `india`, `us`, `uk`, `sg`, `de`, `ca`, `jp`, `remote`, `multiple`. (India is `india`, never `in`; UK is `uk`, never `gb`).
+- `visa`: `stated`, `likely`, or `refused`. (Never use `yes` or `true`).
+- `role_type`: `internship`, `new_grad`, `junior`, `mid`, `senior`, `lead_exec`, `founding_engineer`.
+- `work_mode`: `on_site`, `hybrid`, `remote`.
