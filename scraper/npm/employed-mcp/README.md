@@ -27,19 +27,26 @@ GUAQ_API_KEY=guaq_sk_... npx -y employed-mcp
 
 # Claude Code: one command, user scope. Works in any folder, with no approval prompt.
 claude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp
+
+# Windows PowerShell: quote the "--" separator so PowerShell does not strip it:
+claude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... "--" npx -y employed-mcp
 ```
 
 Then start a new Claude Code session and run `/mcp`: `employed` should be listed as
-connected. Do not put the key in a project `.mcp.json` unless you need it per repo. A
-project server is only loaded after you approve it, and that prompt is easy to miss.
+connected. Do not put the key in a project `.mcp.json` unless you explicitly want it per-repo.
+A project server is only loaded after you interactively approve it in that exact directory,
+and that approval prompt is easy to miss or suppress.
 
 ### Troubleshooting
 
 - **`employed` is missing from `/mcp`:** check `claude mcp list`. If it's absent, re-run
   the `claude mcp add --scope user` command above and restart the session.
-- **Project `.mcp.json` server shows as "needs approval":** open the session from the
-  folder that contains `.mcp.json`, then accept the prompt. Or run `claude mcp reset-project-choices`
-  and reopen the session.
+- **Project `.mcp.json` server shows as "needs approval" / pending:** Project-scoped servers
+  require interactive prompt confirmation when Claude Code launches in that specific directory.
+  If Claude Code is launched from a parent/different directory or the prompt was dismissed,
+  the server remains unapproved. Fix: remove the project entry (`claude mcp remove employed`)
+  and add it at user scope (`claude mcp add --scope user ...`), or run
+  `claude mcp reset-project-choices` and reopen the session from the folder with `.mcp.json`.
 - **Tools load but calls fail with 401:** the key is wrong or revoked. Generate a new one
   at <https://jobs.guaqai.me/profile> and re-run `claude mcp add --scope user` (it replaces the entry).
 - **`python3 not found`:** install Python 3.8+ (see "No Python found?" below).
@@ -66,15 +73,15 @@ Restart the host after editing its config.
 
 ```bash
 export GUAQ_API_KEY=guaq_sk_...
-npx -y employed jobs --domain tech --location-scope india --limit 10
-npx -y employed count --company "Jane Street" --role-type new_grad
-npx -y employed export jobs.parquet --format parquet --domain finance
-npx -y employed signals india
-npx -y employed company "Optiver"
+npx -y employed-mcp jobs --domain tech --location-scope india --limit 10
+npx -y employed-mcp count --company "Jane Street" --role-type new_grad
+npx -y employed-mcp export jobs.parquet --format parquet --domain finance
+npx -y employed-mcp signals india
+npx -y employed-mcp company "Optiver"
 ```
 
 Install it once instead of re-fetching every time with `npm install -g employed-mcp`,
-then just run `employed-mcp` / `employed` directly.
+then just run `employed-mcp` (or `employed`) directly.
 
 ## What this package actually ships
 
