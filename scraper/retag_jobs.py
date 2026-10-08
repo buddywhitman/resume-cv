@@ -17,6 +17,7 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --rank-numerals [--apply] # "Engineer III" stored junior -> senior
     python retag_jobs.py --locations [--apply]     # "5 Locations" -> unspecified; every country listed
     python retag_jobs.py --categories [--apply]    # rows with no field gain one from the title
+    python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
 """
 import argparse
 import json
@@ -283,6 +284,61 @@ def locations(conn, apply_changes):
     print("done")
 
 
+def levels(conn, apply_changes):
+    """Repair stored levels flagged as guessed ('seniority' in inferred_signals):
+      * years the posting stated decided the level: evidence, so the flag goes;
+      * the title carries a grade suffix matching the level ("Engineer III"): the flag goes;
+      * the title is an internship in another language (Werkstudent, stagiaire, becario...):
+        internship, stated;
+      * no level and no years, front-line title (cashier, caregiver, picker...): the guess
+        moves from the blanket "mid, 2 years" to "junior, 1 year" (still a guess).
+    """
+    from hierarchical_tagger import EXP_LEVELS, _ENTRY_FAMILY_RE, _NOT_ENTRY_FAMILY_RE
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, title, role_type, yoe_min, inferred_signals FROM jobs WHERE is_active "
+                    "AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'));")
+        rows = cur.fetchall()
+    moves, todo, undo = Counter(), [], []
+    for jid, title, role, yoe, inf in rows:
+        inf = list(inf or [])
+        t = title or ""
+        new_role, new_yoe, new_inf, why = role, yoe, list(inf), None
+        if EXP_LEVELS["internship"].search(t) and role != "internship":
+            new_role, new_yoe, why = "internship", 0, "foreign internship title"
+            new_inf.remove("seniority")
+        elif "experience" not in inf:
+            new_inf.remove("seniority")
+            why = "level from stated years"
+        elif title_rank_numeral(t) == role:
+            new_inf.remove("seniority")
+            why = "grade suffix"
+        elif (role == "mid" and yoe == 2 and _ENTRY_FAMILY_RE.search(t)
+              and not _NOT_ENTRY_FAMILY_RE.search(t) and not names_people_management(t)):
+            new_role, new_yoe, why = "junior", 1, "front-line title guess"
+        if why:
+            moves[why] += 1
+            todo.append((new_role, new_yoe, new_inf, jid))
+            undo.append({"id": jid, "role_type": role, "yoe_min": yoe, "inferred_signals": inf})
+    print(f"scanned {len(rows)} active rows with a guessed level; {len(todo)} change")
+    for k, n in moves.most_common():
+        print(f"    {k:26} {n}")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"levels_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(
+                cur, "UPDATE jobs SET role_type = %s, yoe_min = %s, inferred_signals = %s WHERE id = %s",
+                todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 def categories(conn, apply_changes):
     """Fill category_path on rows that have none, from the title, when the matchers now find
     one. Fill-only: a row that has a field keeps it (it may have come from a description,
@@ -334,11 +390,16 @@ def main():
     ap.add_argument("--locations", action="store_true",
                     help="only re-derive location_scope/location_scopes from the stored "
                          "location text (see locations)")
+    ap.add_argument("--levels", action="store_true",
+                    help="only repair levels flagged as guessed that the posting did state (see levels)")
     ap.add_argument("--categories", action="store_true",
                     help="only fill category_path on rows with none, from the title (see categories)")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
+    if args.levels:
+        levels(psycopg2.connect(args.dsn), args.apply)
+        return
     if args.categories:
         categories(psycopg2.connect(args.dsn), args.apply)
         return

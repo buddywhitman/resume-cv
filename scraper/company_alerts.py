@@ -71,6 +71,9 @@ CREATE TABLE IF NOT EXISTS company_alert_sync_state (
 -- a digest never repeats an alert. ADD COLUMN IF NOT EXISTS keeps existing deployments
 -- working: CREATE TABLE is a no-op on a table that already exists.
 ALTER TABLE company_alert_notifications ADD COLUMN IF NOT EXISTS emailed_at TIMESTAMPTZ;
+-- When role_alerts.py delivered this alert by email/Telegram (or found nothing to deliver
+-- it on). NULL: still waiting for the next run, or for a free account's weekly batch.
+ALTER TABLE company_alert_notifications ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS email_alert_state (
     clerk_id      TEXT PRIMARY KEY,
@@ -133,6 +136,35 @@ CREATE TABLE IF NOT EXISTS user_notices (
 );
 CREATE INDEX IF NOT EXISTS idx_user_notices_clerk ON user_notices (clerk_id, read_at);
 """
+
+
+# The field chips on each tracked company (the profile card's ALERT_FIELDS), as the category
+# subtrees they mean. Matched on category_path, not on the label text: "Data & AI" never
+# appears in a path ("data_ai/..."), so a substring test silently matched nothing.
+FIELD_CATEGORIES = {
+    "software": ["engineering/software", "engineering/infra", "engineering/security"],
+    "data & ai": ["data_ai"],
+    "design": ["design"],
+    "hardware": ["engineering/hardware", "engineering/core_eng"],
+    "product": ["product"],
+    "operations": ["operations"],
+}
+
+
+def matches_fields(fields: list, category_path: str, domain: str = "", title: str = "") -> bool:
+    """Whether a role falls in any of the chosen fields. No fields chosen: every role does.
+    A role with no category falls back to the field's name in its title or domain."""
+    if not fields:
+        return True
+    cat = (category_path or "").lower()
+    for f in fields:
+        key = str(f).strip().lower()
+        prefixes = FIELD_CATEGORIES.get(key)
+        if prefixes and cat and any(cat == p or cat.startswith(p + "/") for p in prefixes):
+            return True
+        if not cat and key.split(" ")[0] in f"{domain or ''} {title or ''}".lower():
+            return True
+    return False
 
 
 def search_companies(conn, q: str, limit: int = 15) -> list[str]:
@@ -236,7 +268,7 @@ def sync_notifications(conn, clerk_id: str) -> None:
     if not details:
         return
     tracked_names = [d["company"] for d in details]
-    fields_map = {d["company"].lower(): [f.lower() for f in d["fields"]] for d in details if d.get("fields")}
+    fields_map = {d["company"].lower(): d["fields"] for d in details if d.get("fields")}
     with conn.cursor() as cur:
         cur.execute(
             "SELECT last_synced_job_id FROM company_alert_sync_state WHERE clerk_id = %s;",
@@ -253,11 +285,8 @@ def sync_notifications(conn, clerk_id: str) -> None:
         if new_rows:
             matching_rows = []
             for jid, comp, title, domain, cat in new_rows:
-                cf = fields_map.get(comp.lower())
-                if cf:
-                    haystack = f"{domain or ''} {cat or ''} {title or ''}".lower()
-                    if not any(f in haystack for f in cf):
-                        continue
+                if not matches_fields(fields_map.get(comp.lower()), cat, domain, title):
+                    continue
                 matching_rows.append((clerk_id, jid, comp, title))
             if matching_rows:
                 cur.executemany(
@@ -281,7 +310,8 @@ def sync_notifications(conn, clerk_id: str) -> None:
     conn.commit()
 
 
-def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: int = 50) -> list[dict]:
+def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: int = 50,
+                       include_alerts: bool = True) -> list[dict]:
     """Company alerts and account notices, newest first, as one list.
 
     Ids are prefixed so one mark-read call can address either table: "a:<id>" is a company
@@ -290,9 +320,12 @@ def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: in
     """
     with conn.cursor() as cur:
         read_filter = " AND read_at IS NULL" if unread_only else ""
+        # In-app new-role alerts can be switched off (Profile, Notifications): then the tab
+        # shows account notices only.
+        alerts_filter = "" if include_alerts else " AND FALSE"
         cur.execute(
             "SELECT 'a:' || id, 'company_alert', '', '', '', company, role, created_at, read_at "
-            "FROM company_alert_notifications WHERE clerk_id = %s" + read_filter +
+            "FROM company_alert_notifications WHERE clerk_id = %s" + read_filter + alerts_filter +
             " UNION ALL "
             "SELECT 'n:' || id, kind, title, body, action, '', '', created_at, read_at "
             "FROM user_notices WHERE clerk_id = %s" + read_filter +
@@ -303,10 +336,11 @@ def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: in
                 for r in cur.fetchall()]
 
 
-def unread_count(conn, clerk_id: str) -> int:
+def unread_count(conn, clerk_id: str, include_alerts: bool = True) -> int:
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT (SELECT COUNT(*) FROM company_alert_notifications WHERE clerk_id = %s AND read_at IS NULL)"
+            "SELECT (SELECT COUNT(*) FROM company_alert_notifications WHERE clerk_id = %s AND read_at IS NULL"
+            + ("" if include_alerts else " AND FALSE") + ")"
             " + (SELECT COUNT(*) FROM user_notices WHERE clerk_id = %s AND read_at IS NULL);",
             (clerk_id, clerk_id))
         return cur.fetchone()[0]

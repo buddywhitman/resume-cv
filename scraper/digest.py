@@ -1,8 +1,8 @@
 """Scheduled role digests, sent by Telegram and email.
 
-Who gets what:
-  * free accounts: monthly, the same roles the feed shows them (FREE_TIER_ROWS), ranked by match.
-  * Pro and Ultimate: weekly, the top roles ranked by match.
+Who gets what (one cadence per plan, never two):
+  * Free: monthly, the same roles the feed shows them (FREE_TIER_ROWS), in the feed's order.
+  * Pro: weekly. Ultimate: daily. The top roles, in the feed's order.
 
 The role list comes from a feed callable the caller supplies, so the same matching the feed uses
 decides what is sent, and this module only decides who is due and how the message reads. Each
@@ -21,7 +21,9 @@ import notification_prefs
 
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
-PERIOD = {"free": timedelta(days=30), "paid": timedelta(days=7)}
+PERIOD = {"free": timedelta(days=30), "pro": timedelta(days=7), "ultimate": timedelta(days=1)}
+LABEL = {"free": "Your monthly job digest", "pro": "Your weekly job digest",
+         "ultimate": "Your daily job digest"}
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me")
 
 STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CCFF33",
@@ -57,11 +59,13 @@ CREATE INDEX IF NOT EXISTS idx_digest_sends_clerk ON digest_sends (clerk_id, sen
 
 
 def cadence_for(plan_tier: str) -> str:
-    return "paid" if (plan_tier or "free") in ("pro", "ultimate") else "free"
+    """"free" (monthly), "pro" (weekly) or "ultimate" (daily). Anything unknown is free."""
+    plan = (plan_tier or "free").lower()
+    return plan if plan in ("pro", "ultimate") else "free"
 
 
 def rows_for(plan_tier: str) -> int:
-    return PAID_ROWS if cadence_for(plan_tier) == "paid" else FREE_ROWS
+    return FREE_ROWS if cadence_for(plan_tier) == "free" else PAID_ROWS
 
 
 def is_due(plan_tier: str, last_sent_at, now: datetime) -> bool:
@@ -70,7 +74,9 @@ def is_due(plan_tier: str, last_sent_at, now: datetime) -> bool:
         return True
     if last_sent_at.tzinfo is None:
         last_sent_at = last_sent_at.replace(tzinfo=timezone.utc)
-    return now - last_sent_at >= PERIOD[cadence_for(plan_tier)]
+    # A few hours' slack, so a daily run that starts a little earlier than yesterday's
+    # still sends rather than slipping a whole day.
+    return now - last_sent_at >= PERIOD[cadence_for(plan_tier)] - timedelta(hours=3)
 
 
 def _e(v) -> str:
@@ -81,8 +87,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
     """(subject, plain text, html) for one digest. Roles are already ranked by the caller.
     `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render."""
     st = STYLE
-    cadence = cadence_for(plan_tier)
-    label = "Your weekly job digest" if cadence == "paid" else "Your monthly job digest"
+    label = LABEL[cadence_for(plan_tier)]
     unsub_url = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "digest") if to_email else "#"
 
     if not roles:
@@ -138,6 +143,28 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
     return label, text, html_body
 
 
+def render_telegram(roles: list[dict], plan_tier: str) -> str:
+    """The digest as a Telegram message (HTML parse mode): a bold heading, then each role as a
+    linked title with its company and match, then the feed. Under Telegram's 4,096 limit."""
+    label = LABEL[cadence_for(plan_tier)]
+    feed = f'<a href="{PUBLIC_BASE_URL}/feed">Open your feed</a>'
+    if not roles:
+        return (f"<b>{_e(label)}</b>\n\nNo new roles matched your profile this period. "
+                f"Your profile is still live.\n\n{feed}")
+    lines = [f"<b>{_e(label)}</b>", ""]
+    for i, r in enumerate(roles, 1):
+        title, company = str(r.get("title") or "Role"), str(r.get("company") or "")
+        match = r.get("match")
+        url = str(r.get("url") or f"{PUBLIC_BASE_URL}/feed")
+        line = f'{i}. <a href="{_e(url)}">{_e(title)}</a>\n    {_e(company)}'
+        if match is not None:
+            line += f" · {int(match)}% match"
+        lines.append(line)
+    lines += ["", f"{feed} · /help for settings"]
+    text = "\n".join(lines)
+    return text if len(text) <= 4000 else text[:3990].rsplit("\n", 1)[0] + "\n…"
+
+
 def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             send_email=None, send_telegram=None, dry_run: bool = False) -> dict:
     """Send every due digest. `accounts` rows: clerk_id, plan_tier, email, telegram_chat.
@@ -171,7 +198,8 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
             result = user_notify.deliver(email, telegram_chat, subject, text,
                                          send_email=send_email or _email_sender(headers, body),
-                                         send_telegram=send_telegram)
+                                         send_telegram=send_telegram,
+                                         telegram_text=render_telegram(roles, plan))
             if result["email"] == "sent" or result["telegram"] == "sent":
                 report["sent"] += 1
                 for channel in ("email", "telegram"):

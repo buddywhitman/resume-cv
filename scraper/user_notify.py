@@ -16,9 +16,11 @@ SUPPORT = os.getenv("SUPPORT_EMAIL", "support@guaqai.me")
 
 
 def deliver(email: str | None, telegram_chat: str | None, title: str, body: str,
-            send_email=None, send_telegram=None) -> dict:
+            send_email=None, send_telegram=None, telegram_text: str | None = None) -> dict:
     """Send the same message by email and Telegram. Returns what was attempted and what worked.
-    The senders are injectable so tests never call a real service."""
+    The senders are injectable so tests never call a real service. `telegram_text` is a
+    message already formatted as Telegram HTML; without it the plain title and body are sent,
+    escaped (Telegram rejects the whole message on a stray "&" or "<", as in "R&D Engineer")."""
     result: dict[str, str | None] = {"email": None, "telegram": None}
     if email:
         try:
@@ -39,7 +41,8 @@ def deliver(email: str | None, telegram_chat: str | None, title: str, body: str,
             if send_telegram is None:
                 from telegram_bot import send_telegram_message
                 send_telegram = lambda chat, text: asyncio.run(send_telegram_message(token, chat, text))
-            ok = send_telegram(telegram_chat, f"{title}\n\n{body}")
+            text = telegram_text or f"<b>{html.escape(title)}</b>\n\n{html.escape(body)}"
+            ok = send_telegram(telegram_chat, text)
             result["telegram"] = "sent" if ok else "failed"
         except Exception as e:
             log.warning("notify telegram failed: %s", e)

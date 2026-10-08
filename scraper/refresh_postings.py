@@ -52,14 +52,39 @@ FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "t
 
 # A fetch that was throttled or got no answer is retried later, at the back of the queue, up
 # to MAX_TRIES; a readable page, or a definitive answer such as 404, is final.
-MAX_TRIES = 3
-RETRY_SQL = "CREATE TABLE IF NOT EXISTS refresh_retry (job_id BIGINT PRIMARY KEY, tries INT NOT NULL DEFAULT 0)"
+MAX_TRIES = 5
+RETRY_SQL = """
+CREATE TABLE IF NOT EXISTS refresh_retry (job_id BIGINT PRIMARY KEY, tries INT NOT NULL DEFAULT 0);
+ALTER TABLE refresh_retry ADD COLUMN IF NOT EXISTS next_try_at TIMESTAMPTZ;
+"""
 RETRYABLE = {0, 403, 408, 425, 429, 500, 502, 503, 504}
+# When to try a throttled posting again. The ATS's own Retry-After wins (that is its stated
+# relaxation schedule); without one, exponential backoff with full jitter (a random wait up to
+# BASE * 2^(tries-1), capped at a day), the scheme Workday, Greenhouse and Lever document for
+# their own clients, so a retry wave never lines up into the burst that tripped the limit.
+BACKOFF_BASE = 15 * 60
+BACKOFF_CAP = 24 * 3600
+
+
+def retry_delay(tries: int, retry_after=None, rand=None) -> float:
+    """Seconds until the next try, after `tries` throttled attempts."""
+    import email.utils
+    import random
+    if retry_after:
+        try:
+            return min(BACKOFF_CAP, max(1.0, float(retry_after)))
+        except (TypeError, ValueError):
+            when = email.utils.parsedate_to_datetime(str(retry_after))
+            if when is not None:
+                return min(BACKOFF_CAP, max(1.0, (when - datetime.datetime.now(when.tzinfo)).total_seconds()))
+    ceiling = min(BACKOFF_CAP, BACKOFF_BASE * (2 ** max(0, tries - 1)))
+    return max(BACKOFF_BASE / 2, (rand or random.random)() * ceiling)
 
 PENDING_SQL = """
     SELECT id, target_id, company, title, url, """ + ", ".join("jobs." + f for f in FIELDS) + """
     FROM jobs LEFT JOIN refresh_retry rr ON rr.job_id = jobs.id
     WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
+      AND (rr.next_try_at IS NULL OR rr.next_try_at <= NOW())
     ORDER BY COALESCE(rr.tries, 0) ASC,
              (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
              (LOWER(COALESCE(role_type,'')) IN ('internship','new_grad')
@@ -175,16 +200,29 @@ def _adapt(field, value):
 
 
 async def run_chunk(rows, targets_by_id, concurrency):
+    from urllib.parse import urlparse
     gate = asyncio.Semaphore(concurrency)
     results = {}
+    # A host that throttled us once in this chunk gets no further requests until the chunk
+    # ends: the rest of its rows wait for the same retry, instead of hammering a limiter
+    # that has already said stop.
+    paused = {}
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers={"User-Agent": UA}) as client:
         async def one(row):
             target = targets_by_id.get(row["target_id"]) or {"id": row["target_id"]}
+            host = urlparse(row["url"]).netloc
             stub = _Stub(row["url"], row["location"])
             async with gate:
+                if host in paused:
+                    row["_status"], row["_retry_after"] = 429, paused[host]
+                    results[row["id"]] = None
+                    return
                 text, places = await S.fetch_posting(client, stub, target)
             row["_status"] = getattr(stub, "fetch_status", None)
+            row["_retry_after"] = getattr(stub, "retry_after", None)
+            if row["_status"] in (429, 503):
+                paused[host] = row["_retry_after"]
             try:
                 results[row["id"]] = derive(row, text, places)
             except Exception as e:  # a tagger crash on one posting never stops the pass
@@ -196,7 +234,7 @@ async def run_chunk(rows, targets_by_id, concurrency):
 class _Stub:
     """fetch_posting reads `.url`; apply_locations reads `.location`."""
     def __init__(self, url, location):
-        self.url, self.location, self.fetch_status = url, location, None
+        self.url, self.location, self.fetch_status, self.retry_after = url, location, None, None
 
 
 def main():
@@ -246,7 +284,7 @@ def main():
                 stats["unreadable"] += 1
                 if row.get("_status") in RETRYABLE:
                     stats["retry"] += 1
-                    retry.append(row["id"])
+                    retry.append((row["id"], row.get("_retry_after")))
                 continue
             stats["read"] += 1
             row["_title_field"] = taxonomy.classify_category(row["title"] or "")
@@ -266,12 +304,17 @@ def main():
             # Throttled or unanswered: tried again later, until MAX_TRIES. Everything else
             # attempted is answered, readable or not, and never re-queued.
             given_up = []
-            for jid in retry:
+            for jid, retry_after in retry:
                 cur.execute("INSERT INTO refresh_retry (job_id, tries) VALUES (%s, 1) ON CONFLICT (job_id)"
                             " DO UPDATE SET tries = refresh_retry.tries + 1 RETURNING tries", (jid,))
-                if cur.fetchone()[0] >= MAX_TRIES:
+                tries = cur.fetchone()[0]
+                if tries >= MAX_TRIES:
                     given_up.append(jid)
-            done = [r["id"] for r in rows if r["id"] not in set(retry)] + given_up
+                else:
+                    cur.execute("UPDATE refresh_retry SET next_try_at = NOW() + make_interval(secs => %s)"
+                                " WHERE job_id = %s", (retry_delay(tries, retry_after), jid))
+            waiting = {jid for jid, _ in retry}
+            done = [r["id"] for r in rows if r["id"] not in waiting] + given_up
             cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
     if args.apply:
         UNDO_DIR.mkdir(exist_ok=True)

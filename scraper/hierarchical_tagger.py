@@ -51,6 +51,10 @@ EXP_LEVELS = {
     # programmes, not internships, and were being filed as internships.
     "internship": re.compile(
         r"\b(intern|interns|internships?|co-?op|apprentice|apprenticeships?|summer\s+(analyst|associate|intern))\b"
+        # The same rung as titled across Europe and Latin America: German working students
+        # and interns, French/Spanish/Portuguese/Italian/Polish interns.
+        r"|\b(werkstudent(in)?|praktikant(in)?|praktikum|stagiaire|pasante|becari[oa]|estagi[aá]ri[oa]|"
+        r"est[aá]gio|stagista|tirocinante|tirocinio|sta[zż]ysta|praktykant(ka)?)\b"
         r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b", re.I),
     "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b|^general\s+counsel\b", re.I),
     # "General Counsel" in any form (Associate/Assistant/Deputy GC) is a senior legal
@@ -80,6 +84,20 @@ EXP_LEVELS = {
     "mid": re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii)\b", re.I),
     "junior": re.compile(r"\b(junior|jr\.?|entry|associate|graduate|sde\s*[-]?\s*[1i]\b|swe\s*[-]?\s*[1i]\b|engineer\s+i\b|analyst\s+i\b|developer\s+i\b)\b", re.I),
 }
+
+# Front-line titles whose usual entry point is no experience (store, warehouse, care,
+# service counter, office support). Only ever a GUESS for a posting that states neither a
+# level nor years; a title naming people management overrides it (see the guard below).
+_ENTRY_FAMILY_RE = re.compile(
+    r"\b(assistant|cashier|clerk|receptionist|crew\s+member|team\s+member|store\s+associate|"
+    r"sales\s+associate|helper|aide|attendant|picker|packer|sorter|stocker|barista|"
+    r"busser|dishwasher|caregiver|care\s+worker|courier|delivery\s+(driver|associate)|"
+    r"call\s+center|customer\s+service\s+representative|postbote|zusteller|aushilfe|minijob|"
+    r"sortierer|vendedor(a)?|cajer[oa]|repartidor(a)?)\b", re.I)
+# "Assistant" titles that are senior posts in their own right.
+_NOT_ENTRY_FAMILY_RE = re.compile(
+    r"\b(executive\s+assistant|assistant\s+(professor|principal|vice|general|director|chief|"
+    r"superintendent|controller|treasurer|editor|conductor|attorney|counsel|dean|curator))\b", re.I)
 
 # Roles *about* campus/graduate hiring are not themselves campus/graduate roles. Without
 # this guard "Campus Recruiter" and "Early Career Talent Development Programs Specialist"
@@ -610,9 +628,16 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # Whether the level below is *evidence* or a *fallback*. Callers that only have a
     # title (retag_jobs.py) must not overwrite a level derived from a real description
     # with this default — doing so silently reclassified 15,214 live rows to "mid".
-    exp_level_inferred = e_level == "unspecified"
+    # A level read off stated years is the posting's own evidence, not a guess: only the
+    # bare fallback below is. (145,575 live rows read "junior, 1 year stated" and were still
+    # flagged as guessed, so the feed ranked them as unknowns.)
+    exp_level_inferred = e_level == "unspecified" and yoe_says is None
     if e_level == "unspecified":
-        e_level = yoe_says or "mid"
+        # No level in the title and no years stated: a better guess than a blanket "mid"
+        # for front-line titles whose usual entry point is no experience at all. Still a
+        # guess (exp_level_inferred stays True), so it ranks below anything stated.
+        e_level = yoe_says or ("junior" if _ENTRY_FAMILY_RE.search(text_title)
+                               and not _NOT_ENTRY_FAMILY_RE.search(text_title) else "mid")
         # Two things a description-derived level must never be allowed to claim, because
         # the title already ruled them out and the title is the stronger evidence:
         #   * a recruiting role is not the cohort it recruits (see `hiring_function`);
@@ -636,7 +661,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         if runs_programme:
             exp_level_inferred = False
         if yoe_min is None:
-            yoe_min = 2
+            yoe_min = 1 if e_level == "junior" else 2
 
     # No YOE found in the text — infer a representative floor from the level so the
     # eligibility filter has something to compare against.
