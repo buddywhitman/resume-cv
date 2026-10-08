@@ -32,6 +32,7 @@ import psycopg2.extras
 from dotenv import load_dotenv
 
 import scraper as S
+import taxonomy
 
 load_dotenv()
 DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
@@ -121,11 +122,38 @@ def _plain(v):
     return v
 
 
+# What "the re-read could not tell" looks like per value. Some signals come from the employer
+# registry at ingest (org_type) or from text this pass may not see again; an unknown answer
+# never overwrites a known one.
+_UNKNOWN = (None, "", "unspecified", "none", [], ())
+
+
 def changes(row: dict, new: dict) -> dict:
-    """{field: (old, new)} for what actually differs."""
+    """{field: (old, new)} for what actually differs, never replacing a known value with an
+    unknown one."""
     out = {}
     for k, v in new.items():
         old = row.get(k)
+        if (v in _UNKNOWN or v == []) and old not in _UNKNOWN and old != []:
+            continue
+        # The tagger's default when a posting says nothing about hours is full time.
+        if k == "employment_type" and v in ("full_time", "full-time") and old not in _UNKNOWN:
+            continue
+        # Employer-level facts come from the registry at ingest; a posting's wording only fills a gap.
+        if k == "org_type" and old not in _UNKNOWN:
+            continue
+        # A guessed level (or the years that come with the guess) never replaces a stated one.
+        if k in ("role_type", "yoe_min") and old not in _UNKNOWN \
+                and "seniority" in (new.get("inferred_signals") or []) \
+                and "seniority" not in (row.get("inferred_signals") or []):
+            continue
+        # A field read from a description picks up its boilerplate ("Estimator" filed under
+        # HR operations from a benefits paragraph), so a stored field is replaced only when
+        # the title itself names another; an empty one is always filled.
+        if k in ("category_path", "industry_domain") and old not in _UNKNOWN:
+            if k == "industry_domain" or not row.get("_title_field") or row["_title_field"] == old:
+                continue
+            v = row["_title_field"]
         if isinstance(old, list) or isinstance(v, list):
             if sorted(map(str, old or [])) == sorted(map(str, v or [])):
                 continue
@@ -205,6 +233,7 @@ def main():
                 stats["unreadable"] += 1
                 continue
             stats["read"] += 1
+            row["_title_field"] = taxonomy.classify_category(row["title"] or "")
             diff = changes(row, new)
             if not diff:
                 continue

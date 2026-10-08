@@ -28,6 +28,20 @@ class Refresh(unittest.TestCase):
         self.assertEqual(new["location_scope"], "multiple")
         self.assertEqual(new["location_scopes"], ["india", "sg"])
 
+    def test_an_unknown_never_overwrites_a_known_value(self):
+        diff = rp.changes({"org_type": "mnc", "visa_supported": True, "pay_kind": None},
+                          {"org_type": "unspecified", "visa_supported": None, "pay_kind": "unpaid"})
+        self.assertEqual(list(diff), ["pay_kind"])
+
+    def test_a_stored_field_changes_only_when_the_title_says_so(self):
+        row = {"category_path": "data_ai/ai_ml", "industry_domain": "life_sciences", "_title_field": ""}
+        new = {"category_path": "people/hr_ops", "industry_domain": "hr_people"}
+        self.assertEqual(rp.changes(dict(row), new), {})
+        row["_title_field"] = "trades/construction"
+        self.assertEqual(rp.changes(dict(row), new)["category_path"][1], "trades/construction")
+        self.assertIn("category_path", rp.changes({"category_path": None, "_title_field": ""},
+                                                  {"category_path": "people/hr_ops"}))
+
     def test_only_real_differences_are_written(self):
         diff = rp.changes({"location_scopes": ["sg", "india"], "pay_kind": None},
                           {"location_scopes": ["india", "sg"], "pay_kind": "unpaid"})
