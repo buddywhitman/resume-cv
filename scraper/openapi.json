@@ -1,0 +1,502 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Employed by Guaq AI API",
+    "description": "Universal 24/7 off-campus job monitoring and ATS ingestion engine. Query live open roles across 17+ ATS platforms (Greenhouse, Lever, Workday, Ashby, SmartRecruiters, etc.) filterable by domain, role type, location scope, visa sponsorship, years of experience, graduation batch year, and technology stack.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Employed Support",
+      "email": "support@guaqai.me",
+      "url": "https://jobs.guaqai.me/docs"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://jobs.guaqai.me",
+      "description": "Production API"
+    }
+  ],
+  "security": [
+    {
+      "BearerAuth": []
+    },
+    {
+      "ApiKeyAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/jobs": {
+      "get": {
+        "summary": "List live job postings",
+        "description": "Returns a filtered, cursor-paginated list of live job postings indexed directly from employer ATS platforms.",
+        "operationId": "listJobs",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Substring match against title or company (case-insensitive).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "description": "Exact company name match (repeatable or comma-separated).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "description": "Industry domain (e.g. tech, finance, life_sciences, defense, climate). See /v1/meta.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Taxonomy category path (e.g. engineering/software, data_ai).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "role_type",
+            "in": "query",
+            "description": "Seniority ladder: internship, new_grad, junior, mid, senior, lead_exec, founding_engineer.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "employment_type",
+            "in": "query",
+            "description": "full_time, part_time, internship, contract.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "location_scope",
+            "in": "query",
+            "description": "Market bucket: india, us, uk, sg, de, ca, jp, remote, multiple, unspecified.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "work_mode",
+            "in": "query",
+            "description": "Work arrangement: on_site, hybrid, remote, unspecified.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "description": "Substring match against free-text location (e.g. bangalore, london, new york).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "tech",
+            "in": "query",
+            "description": "Technology token overlap against tech_stack (e.g. python, react, rust).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "visa",
+            "in": "query",
+            "description": "Visa filter: stated (explicitly sponsors), likely (inferred probable), refused (explicitly denies).",
+            "schema": { "type": "string", "enum": ["stated", "likely", "refused"] }
+          },
+          {
+            "name": "yoe_min",
+            "in": "query",
+            "description": "Filter for roles asking for at least this many years of experience (job.yoe_min >= val).",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "yoe_max",
+            "in": "query",
+            "description": "Filter for roles asking for at most this many years of experience (job.yoe_min <= val).",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "grad_year",
+            "in": "query",
+            "description": "Graduation cohort year (e.g. 2024, 2025, 2026, 2027).",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "description": "Filter by active status (default true). Set false to include closed roles.",
+            "schema": { "type": "boolean", "default": true }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Page size. Default 50, maximum capped by plan (Pro 100, Ultimate 1000).",
+            "schema": { "type": "integer", "default": 50 }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Pagination cursor (next_cursor value from previous response).",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of jobs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/JobListResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/jobs/count": {
+      "get": {
+        "summary": "Count jobs matching filter criteria",
+        "description": "Returns the exact count of active jobs matching the specified filter criteria without pagination overhead.",
+        "operationId": "countJobs",
+        "parameters": [
+          { "$ref": "#/components/parameters/queryQ" },
+          { "$ref": "#/components/parameters/queryCompany" },
+          { "$ref": "#/components/parameters/queryDomain" },
+          { "$ref": "#/components/parameters/queryCategory" },
+          { "$ref": "#/components/parameters/queryRoleType" },
+          { "$ref": "#/components/parameters/queryLocationScope" },
+          { "$ref": "#/components/parameters/queryWorkMode" },
+          { "$ref": "#/components/parameters/queryTech" },
+          { "$ref": "#/components/parameters/queryVisa" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job count",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CountResponse" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "summary": "Get job by ID",
+        "description": "Retrieves the full details of a specific job posting by its integer ID.",
+        "operationId": "getJobById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The unique integer ID of the job posting.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job posting details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Job" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/companies": {
+      "get": {
+        "summary": "List employers with open roles",
+        "description": "Returns employers matching filters with their open role counts and geographic breadth.",
+        "operationId": "listCompanies",
+        "parameters": [
+          { "$ref": "#/components/parameters/queryDomain" },
+          { "$ref": "#/components/parameters/queryLocationScope" },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of companies to return (default 200, max 5000).",
+            "schema": { "type": "integer", "default": 200 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of companies",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompaniesResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/companies/{name}": {
+      "get": {
+        "summary": "Get company hiring profile",
+        "description": "Returns deep hiring analytics for a company: seniority mix, functional departments, technology stack, and weekly posting velocity.",
+        "operationId": "getCompanyProfile",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "description": "The company name (URL-encoded).",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Company profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CompanyProfile" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/v1/meta": {
+      "get": {
+        "summary": "Get metadata and filter vocabularies",
+        "description": "Returns authenticated plan tier, daily quota usage, and authoritative vocabulary choices for domains, role types, and cities.",
+        "operationId": "getMeta",
+        "responses": {
+          "200": {
+            "description": "API metadata",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MetaResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Standard Bearer authentication header: Authorization: Bearer guaq_sk_..."
+      },
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Alternative API key header: X-API-Key: guaq_sk_..."
+      }
+    },
+    "parameters": {
+      "queryQ": {
+        "name": "q",
+        "in": "query",
+        "description": "Substring match against title or company.",
+        "schema": { "type": "string" }
+      },
+      "queryCompany": {
+        "name": "company",
+        "in": "query",
+        "description": "Company name.",
+        "schema": { "type": "string" }
+      },
+      "queryDomain": {
+        "name": "domain",
+        "in": "query",
+        "description": "Industry domain.",
+        "schema": { "type": "string" }
+      },
+      "queryCategory": {
+        "name": "category",
+        "in": "query",
+        "description": "Taxonomy category path.",
+        "schema": { "type": "string" }
+      },
+      "queryRoleType": {
+        "name": "role_type",
+        "in": "query",
+        "description": "Seniority role type.",
+        "schema": { "type": "string" }
+      },
+      "queryLocationScope": {
+        "name": "location_scope",
+        "in": "query",
+        "description": "Target geographic scope.",
+        "schema": { "type": "string" }
+      },
+      "queryWorkMode": {
+        "name": "work_mode",
+        "in": "query",
+        "description": "Work mode (on_site, hybrid, remote).",
+        "schema": { "type": "string" }
+      },
+      "queryTech": {
+        "name": "tech",
+        "in": "query",
+        "description": "Technology token.",
+        "schema": { "type": "string" }
+      },
+      "queryVisa": {
+        "name": "visa",
+        "in": "query",
+        "description": "Visa status (stated, likely, refused).",
+        "schema": { "type": "string", "enum": ["stated", "likely", "refused"] }
+      }
+    },
+    "schemas": {
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "description": "Unique stable posting ID" },
+          "company": { "type": "string", "description": "Employer name" },
+          "title": { "type": "string", "description": "Sanitized job title" },
+          "url": { "type": "string", "format": "uri", "description": "Direct application URL" },
+          "location": { "type": ["string", "null"], "description": "Free-text scraped location" },
+          "posted_at": { "type": ["string", "null"], "description": "Employer stated posting date (YYYY-MM-DD)" },
+          "scraped_at": { "type": "string", "format": "date-time", "description": "First discovery timestamp" },
+          "last_seen_at": { "type": "string", "format": "date-time", "description": "Latest re-verification timestamp" },
+          "is_active": { "type": "boolean", "description": "Whether the role is currently open" },
+          "industry_domain": { "type": "string", "description": "Domain taxonomy" },
+          "category_path": { "type": ["string", "null"], "description": "Sub-category hierarchy" },
+          "role_type": { "type": "string", "description": "Standardized seniority ladder level" },
+          "seniority_label": { "type": ["string", "null"], "description": "Raw employer-stated seniority token" },
+          "leadership": { "type": ["string", "null"], "description": "ic or manager" },
+          "employment_type": { "type": "string", "description": "full_time, contract, internship, etc." },
+          "yoe_min": { "type": "integer", "description": "Minimum years of experience required" },
+          "grad_year": { "type": ["integer", "null"], "description": "Graduation cohort year" },
+          "education_req": { "type": "string", "description": "Degree requirement" },
+          "clearance_req": { "type": "string", "description": "Security clearance requirement" },
+          "work_arrangement": { "type": ["string", "null"], "description": "on_site, hybrid, or remote" },
+          "location_scope": { "type": ["string", "null"], "description": "Market geography bucket" },
+          "visa_supported": { "type": ["boolean", "null"], "description": "Explicit sponsorship statement" },
+          "visa_likelihood": { "type": ["number", "null"], "description": "Inferred sponsorship probability (0-1)" },
+          "visa_basis": { "type": ["string", "null"], "description": "Reasoning for visa likelihood" },
+          "relocation_supported": { "type": "boolean", "description": "Whether relocation assistance is offered" },
+          "tech_stack": { "type": "array", "items": { "type": "string" }, "description": "Technology skill tokens" },
+          "org_type": { "type": ["string", "null"], "description": "startup, midsize, or mnc" },
+          "is_campus": { "type": "boolean", "description": "Whether sourced from early careers portal" },
+          "target_id": { "type": "string", "description": "Source board identifier" },
+          "inferred_signals": { "type": "array", "items": { "type": "string" }, "description": "Fields deduced rather than explicit" }
+        }
+      },
+      "JobListResponse": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Job" } },
+          "next_cursor": { "type": ["integer", "null"], "description": "Cursor for next page" },
+          "has_more": { "type": "boolean", "description": "Whether further matching rows exist" }
+        }
+      },
+      "CountResponse": {
+        "type": "object",
+        "properties": {
+          "count": { "type": "integer", "description": "Number of matching postings" }
+        }
+      },
+      "CompanyItem": {
+        "type": "object",
+        "properties": {
+          "company": { "type": "string" },
+          "open_roles": { "type": "integer" },
+          "last_seen": { "type": "string" },
+          "geographies": { "type": "integer" }
+        }
+      },
+      "CompaniesResponse": {
+        "type": "object",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/CompanyItem" } }
+        }
+      },
+      "CompanyProfile": {
+        "type": "object",
+        "properties": {
+          "company": { "type": "string" },
+          "open_roles": { "type": "integer" },
+          "distinct_locations": { "type": "integer" },
+          "avg_days_open": { "type": "number" },
+          "seniority_mix": { "type": "object" },
+          "function_mix": { "type": "object" },
+          "top_cities": { "type": "object" },
+          "tech_stack": { "type": "object" },
+          "longest_open_roles": { "type": "array", "items": { "type": "object" } },
+          "posting_flow": { "type": "object" }
+        }
+      },
+      "MetaResponse": {
+        "type": "object",
+        "properties": {
+          "tier": { "type": "string" },
+          "scope": { "type": "string" },
+          "entitlements": { "type": "object" },
+          "calls_today": { "type": "integer" },
+          "quota": { "type": "integer" },
+          "job_fields": { "type": "array", "items": { "type": "string" } },
+          "domains": { "type": "array", "items": { "type": "string" } },
+          "role_types": { "type": "array", "items": { "type": "string" } },
+          "employment_types": { "type": "array", "items": { "type": "string" } },
+          "cities": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid API key",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Plan entitlement or page limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string" },
+                "upgrade_required": { "type": "boolean" },
+                "tier": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": { "error": { "type": "string" } }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Daily API rate limit exhausted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string" },
+                "quota": { "type": "integer" },
+                "used": { "type": "integer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

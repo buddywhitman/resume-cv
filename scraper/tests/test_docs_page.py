@@ -35,6 +35,20 @@ class TestDocsRouteIsPublic(unittest.TestCase):
         self.assertNotIn("resolve_clerk_id", block)
         self.assertIn("send_html(DOCS_HTML)", block)
 
+    def test_openapi_json_route_exists_and_serves_spec(self):
+        import json
+        src = io.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                   "dashboard.py"), encoding="utf-8").read()
+        self.assertIn('path == "/openapi.json"', src)
+        openapi_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                    "openapi.json")
+        self.assertTrue(os.path.exists(openapi_path))
+        with io.open(openapi_path, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(data["openapi"], "3.1.0")
+        self.assertIn("/v1/jobs", data["paths"])
+        self.assertIn("/v1/jobs/count", data["paths"])
+
 
 class TestDocsContentIsAccurate(unittest.TestCase):
     """Every endpoint, filter and field named here must be real — this page is the one

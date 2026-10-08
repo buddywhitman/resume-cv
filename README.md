@@ -46,6 +46,31 @@ python scraper/job_board_aggregator.py
 python scraper/dashboard.py --port 8050
 ```
 
+## Agent Connectors & Marketplace Plugins
+
+Employed provides bundled connectors (Skills + CLI + MCP) ensuring frictionless, zero-hallucination integration across all major AI agent platforms:
+
+* **Claude Code Plugin Marketplace**:
+  ```bash
+  /plugin marketplace add buddywhitman/resume-cv
+  /plugin install employed@employed-marketplace
+  ```
+* **Universal Agent Skills** (Claude Code, Codex, Cursor, Windsurf):
+  ```bash
+  npx skills add buddywhitman/resume-cv --skill employed-jobs
+  ```
+* **Google Antigravity (AGY)**:
+  Auto-discovered in `.agents/plugins/employed/` (or copy to `~/.gemini/config/plugins/employed` for global user scope).
+* **Cursor & Windsurf**:
+  Auto-detected via `.cursor/rules/employed.mdc` and `.windsurfrules`.
+* **ChatGPT Custom GPT Actions (OpenAPI 3.1)**:
+  Import `https://jobs.guaqai.me/openapi.json` into ChatGPT Actions with Bearer auth.
+* **Standalone CLI & Multi-Client Installer**:
+  ```bash
+  npx -y mcp-add employed-mcp      # Interactive installer
+  npx -y employed-mcp jobs --limit 10  # Shell execution
+  ```
+
 ### Resume Sources (Legacy)
 *   **`software-resume.tex`**
 *   **`hardware-resume.tex`**
