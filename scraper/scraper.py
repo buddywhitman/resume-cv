@@ -7063,6 +7063,15 @@ def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
     return {"started_at": now.isoformat(timespec="seconds"), "finished": False, "completed": []}
 
 
+def target_timeout(target: dict) -> float:
+    """The hard per-target limit. A whole-sector feed (NHS Jobs: 12,500 postings to enrich)
+    can set `timeout_seconds` in targets.json; single employers keep the global limit."""
+    try:
+        return float(target.get("timeout_seconds") or TARGET_TIMEOUT_SECONDS)
+    except (TypeError, ValueError):
+        return TARGET_TIMEOUT_SECONDS
+
+
 def acquire_run_lock(path: Path):
     """An exclusive, non-blocking lock held for the life of the process, or None if
     another full run holds it. Cron fires every 8h and a pass can outlast that; two
@@ -7367,13 +7376,13 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing,
                                 amazon_scraper=amazon
                             ),
-                            timeout=TARGET_TIMEOUT_SECONDS
+                            timeout=target_timeout(target)
                         )
                         target_status, target_error = "ok", ""
                     except asyncio.TimeoutError:
-                        log.warning(f"[TIMEOUT] Target '{target['id']}' ({target['name']}) exceeded {TARGET_TIMEOUT_SECONDS}s hard timeout. Skipping.")
+                        log.warning(f"[TIMEOUT] Target '{target['id']}' ({target['name']}) exceeded {target_timeout(target)}s hard timeout. Skipping.")
                         jobs = []
-                        target_status, target_error = "timeout", f"exceeded {TARGET_TIMEOUT_SECONDS}s hard timeout"
+                        target_status, target_error = "timeout", f"exceeded {target_timeout(target)}s hard timeout"
                     except Exception as t_err:
                         log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
                         # Deliberately swallowed — one broken source must not stop the

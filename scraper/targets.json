@@ -168672,7 +168672,8 @@
     "scrape_url": "https://www.jobs.nhs.uk/api/v1/search_xml",
     "scrape_method": "nhs_jobs_api",
     "market": "uk",
-    "notes": "Official public NHS Jobs search feed, no key: every live vacancy across NHS trusts and GP practices. company is each posting's own employer -- see NhsJobsScraper."
+    "notes": "Official public NHS Jobs search feed, no key: every live vacancy across NHS trusts and GP practices. company is each posting's own employer -- see NhsJobsScraper.",
+    "timeout_seconds": 1200
   },
   {
     "id": "sutter-health",

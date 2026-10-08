@@ -86,6 +86,10 @@ PENDING_SQL = """
     WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
       AND (rr.next_try_at IS NULL OR rr.next_try_at <= NOW())
     ORDER BY COALESCE(rr.tries, 0) ASC,
+             -- remote/hybrid that only the description claimed, often wrongly ("virtual tour")
+             (work_arrangement IN ('remote','hybrid')
+              AND COALESCE(title,'') || ' ' || COALESCE(location,'')
+                  !~* '(remote|hybrid|home|virtual|telework|telecommut|anywhere|wfh|remoto|t[eé]l[eé]travail|h[ií]brido)') DESC,
              (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
              (LOWER(COALESCE(role_type,'')) IN ('internship','new_grad')
               OR LOWER(COALESCE(employment_type,'')) IN ('internship','trainee','volunteer',
