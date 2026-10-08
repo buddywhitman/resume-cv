@@ -1926,7 +1926,16 @@ LEGACY_AUTH_MODES = {
 }
 
 
-def eligibility_route_sql(routes, auth_scopes, city_patterns):
+def needs_sponsorship_everywhere(prefs: dict) -> bool:
+    """Stated a country and that they would need sponsorship there, and named nowhere they
+    may already work (an F-1 student in the US). Not the same as never having answered."""
+    auth = prefs.get("work_auth") or {}
+    if not isinstance(auth, dict) or authorised_scopes(prefs):
+        return False
+    return any("need_sponsorship" in (statuses or []) for statuses in auth.values())
+
+
+def eligibility_route_sql(routes, auth_scopes, city_patterns, needs_sponsorship: bool = False):
     """`(sql, params)` for "I could actually take this job", or `(None, [])` for no
     restriction.
 
@@ -1942,10 +1951,15 @@ def eligibility_route_sql(routes, auth_scopes, city_patterns):
     "Cities I want to live in" is a statement about roles I would take *locally*; it has
     nothing to say about a role I would relocate for or invoice from home.
     """
-    if not auth_scopes:
+    if not auth_scopes and not needs_sponsorship:
         # Nothing to compare against — with no stated authorisation every route is
         # vacuous, and guessing one would hide roles rather than protect anyone.
         return None, []
+    # Someone who said they need sponsorship wherever they named has no "authorised" home,
+    # but is still protected from roles that state they will not sponsor: the routes run
+    # with an empty home, so only likely sponsors, location-free roles that do not refuse,
+    # and roles open worldwide pass.
+    auth_scopes = list(auth_scopes or [])
     routes = [r for r in (routes or ()) if r in ELIGIBILITY_ROUTES]
     if not routes or len(routes) == len(ELIGIBILITY_ROUTES):
         # All three selected is genuinely "no eligibility restriction" only if the
@@ -3065,7 +3079,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # with no permission needed). Saved cities rank, they no longer narrow this.
     _auth_scopes = authorised_scopes(_p)
     _routes = routes if routes else LEGACY_AUTH_MODES.get(auth_mode, ELIGIBILITY_ROUTES)
-    _route_sql, _route_params = eligibility_route_sql(_routes, _auth_scopes, None)
+    _route_sql, _route_params = eligibility_route_sql(_routes, _auth_scopes, None,
+                                                      needs_sponsorship_everywhere(_p))
     tier_sql, tier_params = "0", []
     if _route_sql and routes_as_rank:
         tier_sql, tier_params = f"(CASE WHEN {_route_sql} THEN 0 ELSE 1 END)", list(_route_params)
@@ -5029,7 +5044,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # the honest move is the one this codebase already applies to
                             # onboarding itself: when it is not known, ask.
                             "work_auth_missing": not authorised_scopes(
-                                _safe_prefs(user_prefs_str)),
+                                _safe_prefs(user_prefs_str))
+                                and not needs_sponsorship_everywhere(_safe_prefs(user_prefs_str)),
                         })
 
                         # How big a real person's feed actually is, recorded where the

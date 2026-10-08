@@ -436,6 +436,10 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
   the browser puts a full-width "That's all the exact matches we could find. Now showing
   similar roles..." card after that many rows (both layouts; best-match order only). No field
   or place picked: `exact_total` is null and there is no card.
+* **Needs sponsorship everywhere** (`needs_sponsorship_everywhere`: an F-1 student who named the
+  US with "need sponsorship" and nowhere else): no authorised home, but the routes still run with
+  an empty one, so roles that state they will not sponsor stay out. Never answering still
+  restricts nothing.
 * **Abroad:** a stated sponsor ranks up; an employer that already hires where the person
   lives ranks down (−300), since it routes foreign applicants to its local office.
 * **A guessed level ranks below a stated one.** Two thirds of the index carries a level the

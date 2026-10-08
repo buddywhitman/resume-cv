@@ -55,6 +55,23 @@ class WorkAuthorisationAcrossCountries(unittest.TestCase):
         self.assertEqual(sql.count("%s"), len(params))
 
 
+class NeedsSponsorship(unittest.TestCase):
+    """An F-1 student who needs sponsorship in the US has no authorised home, but the routes
+    still keep out roles that state they will not sponsor."""
+
+    def test_routes_apply_with_an_empty_home(self):
+        p = {"work_auth": {"us": ["need_sponsorship"]}}
+        self.assertTrue(dashboard.needs_sponsorship_everywhere(p))
+        sql, params = dashboard.eligibility_route_sql(None, dashboard.authorised_scopes(p), None, True)
+        self.assertIn("visa_supported IS NOT FALSE", sql)
+        self.assertEqual(sql.count("%s"), len(params))
+
+    def test_never_answering_still_restricts_nothing(self):
+        self.assertFalse(dashboard.needs_sponsorship_everywhere({}))
+        self.assertEqual(dashboard.eligibility_route_sql(None, [], None, False), (None, []))
+        self.assertFalse(dashboard.needs_sponsorship_everywhere({"work_auth": {"in": ["citizen"]}}))
+
+
 class _Cur:
     def __init__(self, accounts, state):
         self.accounts, self.state, self.writes, self._last = accounts, state, [], None
