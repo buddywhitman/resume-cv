@@ -3545,11 +3545,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # queried by status and path, not only read as text.
         if len(args) >= 2 and str(args[1]).isdigit():
             import axiom_sink
+            status = int(args[1])
+            started = getattr(self, "_req_start_time", None)
+            tx = getattr(self, "_tx", None)
+            if tx is not None:
+                tx.set_status(status)
             axiom_sink.send_event("http", {
                 "method": self.command or "",
                 "path": re.sub(r"(api_key|token|key|clerk_id|email)=[^&\s]+", r"\1=[redacted]",
                                self.path or ""),
-                "status": int(args[1]),
+                # Route groups /x/42 with /x/43; duration is admission to the response
+                # status line (send_response), i.e. server time. Unsampled, so Axiom has
+                # exact p50/p95/p99 per route; Sentry only sees a sampled fraction.
+                "route": telemetry.route_name(self.path or ""),
+                "status": status,
+                "duration_ms": (round((time.perf_counter() - started) * 1000, 1)
+                                if started is not None else None),
+                "country": (self.headers.get("CF-IPCountry", "") if self.headers else ""),
                 "client_ip": self.client_address[0] if self.client_address else "",
             })
 
@@ -4432,7 +4444,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._admit_request():
             return
         try:
-            self._do_GET()
+            with telemetry.transaction("GET", self.path) as self._tx:
+                self._do_GET()
         finally:
             self._release_pool()
             _request_slots.release()
@@ -4441,7 +4454,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._admit_request():
             return
         try:
-            self._do_POST()
+            with telemetry.transaction("POST", self.path) as self._tx:
+                self._do_POST()
         finally:
             self._release_pool()
             _request_slots.release()

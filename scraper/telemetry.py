@@ -264,3 +264,52 @@ def capture(exc: BaseException, **tags) -> None:
             sentry_sdk.capture_exception(exc)
     except Exception:
         pass
+
+
+# Ids inside a path ("/api/support/tickets/42", "/j/9f3a…", "user_2abc") would make every
+# request its own transaction name, which Sentry then collapses into "<< unparameterized >>".
+_ROUTE_ID_RE = re.compile(r"/(?:\d+|[0-9a-f]{8,}|[0-9a-f-]{36}|user_[A-Za-z0-9]+)(?=/|$)", re.I)
+
+
+def route_name(path: str) -> str:
+    """The route a request path belongs to, ids replaced by {id} and no query string."""
+    return _ROUTE_ID_RE.sub("/{id}", (path or "").split("?", 1)[0])[:120] or "/"
+
+
+class transaction:
+    """One Sentry performance transaction around a request. A no-op when Sentry is off.
+
+    dashboard.py is a bare BaseHTTPRequestHandler, which no Sentry integration wraps, so
+    with tracing configured at 10% it still recorded zero transactions: nothing ever
+    started one. Every request now does.
+    """
+
+    def __init__(self, method: str, path: str):
+        self._name = f"{method} {route_name(path)}"
+        self._tx = None
+
+    def __enter__(self):
+        if _initialised:
+            try:
+                import sentry_sdk
+                self._tx = sentry_sdk.start_transaction(op="http.server", name=self._name,
+                                                        source="route")
+                self._tx.__enter__()
+            except Exception:
+                self._tx = None
+        return self
+
+    def set_status(self, code: int) -> None:
+        if self._tx is not None:
+            try:
+                self._tx.set_http_status(int(code))
+            except Exception:
+                pass
+
+    def __exit__(self, *exc):
+        if self._tx is not None:
+            try:
+                self._tx.__exit__(*exc)
+            except Exception:
+                pass
+        return False
