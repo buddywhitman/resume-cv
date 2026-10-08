@@ -90,6 +90,11 @@ COMMANDS = [
     ("help", "All commands"),
 ]
 DIGEST_CADENCE = {"free": "monthly", "pro": "weekly", "ultimate": "daily"}
+BOT_ABOUT = "Job alerts from Employed by Guaq AI: new roles at companies you follow, and your job digest."
+BOT_DESCRIPTION = ("Employed by Guaq AI finds every role you are eligible for, from employers' own career "
+                   "sites. Connect this chat to your account to get new roles at the companies you follow "
+                   "and your job digest here.\n\nPress Start for your chat ID, then paste it into "
+                   "Profile → Telegram alerts on jobs.guaqai.me.")
 
 
 def _account(cur, chat_id: str):
@@ -158,6 +163,11 @@ async def set_webhook(token: str, url: str, secret: str) -> dict:
                               json={"url": url, "secret_token": secret, "allowed_updates": ["message"]})
         await client.post(f"https://api.telegram.org/bot{token}/setMyCommands",
                           json={"commands": [{"command": c, "description": d} for c, d in COMMANDS]})
+        # What people see before pressing Start, and on the bot's profile.
+        await client.post(f"https://api.telegram.org/bot{token}/setMyDescription",
+                          json={"description": BOT_DESCRIPTION})
+        await client.post(f"https://api.telegram.org/bot{token}/setMyShortDescription",
+                          json={"short_description": BOT_ABOUT})
         return r.json()
 
 

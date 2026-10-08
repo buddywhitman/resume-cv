@@ -89,7 +89,7 @@ class NeedsSponsorship(unittest.TestCase):
 
 class Alerts(unittest.TestCase):
     """New-role alerts: the companies (and fields) a person follows, on every channel they have
-    on, after each scrape; Free weekly."""
+    on, after each scrape. Pro and Ultimate only."""
 
     ROLES = [{"id": 1, "company": "Acme & Co", "role": "TPM <Platform>", "url": "https://x/1", "location": "Pune"},
              {"id": 2, "company": "Acme & Co", "role": "Data Analyst", "url": "https://x/2", "location": ""}]
@@ -118,13 +118,8 @@ class Alerts(unittest.TestCase):
         self.assertIn("TPM &lt;Platform&gt;", sent["telegram"][0])   # escaped Telegram HTML
         self.assertIn("Acme &amp; Co", sent["telegram"][0])
 
-    def test_free_waits_for_its_weekly_batch(self):
-        import datetime as dt
-        report, sent, _ = self.run_one("free", last_sent=dt.datetime(2026, 10, 5, tzinfo=dt.timezone.utc))
-        self.assertEqual(report["waiting_for_week"], 1)
-        self.assertFalse(sent["email"] or sent["telegram"])
-        report, sent, _ = self.run_one("free", last_sent=dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc))
-        self.assertEqual(report["sent"], 1)
+    def test_only_paid_accounts_are_asked_for(self):
+        self.assertIn("IN ('pro', 'ultimate')", __import__("inspect").getsource(ra.accounts))
 
     def test_in_app_only_counts_as_delivered(self):
         report, sent, _ = self.run_one("pro", email=None, chat=None)

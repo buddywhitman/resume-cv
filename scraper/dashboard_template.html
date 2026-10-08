@@ -8418,21 +8418,31 @@ function renderCompanyAlerts(d){
     'you by email, Telegram and the Notifications tab, whichever you have on under ' +
     'Notifications; roles already open jump to the top of your feed right away.</span></p>';
 
-  var details = d.tracked_details || (d.tracked || []).map(function(c){ return { company: c, fields: [] }; });
-  var ALERT_FIELDS = ["Software", "Data & AI", "Design", "Hardware", "Product", "Operations"];
+  var details = d.tracked_details || (d.tracked || []).map(function(c){ return { company: c, fields: [], available: [] }; });
+  var tracked = details.map(function(it){ return it.company; });
+  // The fields each company has open roles in (server side, busiest first), plus any chosen
+  // before (including the six fixed labels the card used to offer). Nothing chosen means
+  // every field: then every chip shows pressed, and a click takes that field out.
+  function companyFields(item){
+    var out = (item.available || []).map(function(a){ return { value: a.path, label: a.label }; });
+    (item.fields || []).forEach(function(f){
+      if (!out.some(function(o){ return o.value === f; })) out.push({ value: f, label: f });
+    });
+    return out;
+  }
   html += '<div id="companyAlertsTracked" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
     (details.length ? details.map(function(item){
       var comp = item.company, selFields = item.fields || [];
-      var fieldChips = ALERT_FIELDS.map(function(fld){
-        var active = selFields.indexOf(fld) > -1;
-        return '<button class="opt sm" data-comp-field="' + esc(comp) + '" data-field="' + esc(fld) + '" aria-pressed="' + (active ? 'true' : 'false') + '" style="font-size:11px;padding:3px 8px">' + esc(fld) + '</button>';
-      }).join("");
+      var fieldChips = companyFields(item).map(function(fld){
+        var active = !selFields.length || selFields.indexOf(fld.value) > -1;
+        return '<button class="opt sm" data-comp-field="' + esc(comp) + '" data-field="' + esc(fld.value) + '" aria-pressed="' + (active ? 'true' : 'false') + '" style="font-size:11px;padding:3px 8px">' + esc(fld.label) + '</button>';
+      }).join("") || '<span class="s">No open roles here right now: you will hear about any field.</span>';
       return '<div style="border:var(--bd);border-radius:9px;padding:9px 12px;background:var(--surface)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
           '<b style="font-size:14.5px">' + esc(comp) + '</b>' +
           '<button class="btn sm" data-untrack-company="' + esc(comp) + '" title="Stop tracking">Remove ✕</button>' +
         '</div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Narrow alerts to fields (all if none chosen):</div>' +
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Alerts for these fields (tap one to leave it out):</div>' +
         '<div class="opts" data-kbd-group="opts" style="margin-top:4px;gap:5px">' + fieldChips + '</div>' +
       '</div>';
     }).join("") : '<span class="sub"><span class="s">Not tracking anyone yet.</span></span>') +
@@ -8450,12 +8460,18 @@ function renderCompanyAlerts(d){
   box.querySelectorAll("[data-comp-field]").forEach(function(b){
     b.onclick = function(){
       var comp = b.dataset.compField, fld = b.dataset.field;
-      var curItem = details.filter(function(it){ return it.company === comp; })[0];
-      var curFields = (curItem && curItem.fields) ? curItem.fields.slice() : [];
-      var idx = curFields.indexOf(fld);
-      if (idx > -1) curFields.splice(idx, 1);
-      else curFields.push(fld);
-      companyAlertsAction({ update_fields: comp, fields: curFields });
+      var curItem = details.filter(function(it){ return it.company === comp; })[0] || { fields: [] };
+      var all = companyFields(curItem).map(function(f){ return f.value; });
+      // Start from what is effectively on: every field when nothing was narrowed.
+      var on = (curItem.fields && curItem.fields.length) ? curItem.fields.slice() : all.slice();
+      var idx = on.indexOf(fld);
+      if (idx > -1) {
+        if (on.length === 1) { toast("Keep at least one field, or remove the company."); return; }
+        on.splice(idx, 1);
+      } else on.push(fld);
+      // Everything back on is the same as not narrowing at all.
+      var everything = all.every(function(f){ return on.indexOf(f) > -1; });
+      companyAlertsAction({ update_fields: comp, fields: everything ? [] : on });
     };
   });
 

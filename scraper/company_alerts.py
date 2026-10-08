@@ -151,6 +151,10 @@ FIELD_CATEGORIES = {
 }
 
 
+_ROOTS = {"business", "data_ai", "design", "education", "engineering", "finance", "healthcare",
+          "hospitality", "legal", "media", "operations", "people", "product", "public", "trades"}
+
+
 def matches_fields(fields: list, category_path: str, domain: str = "", title: str = "") -> bool:
     """Whether a role falls in any of the chosen fields. No fields chosen: every role does.
     A role with no category falls back to the field's name in its title or domain."""
@@ -159,7 +163,9 @@ def matches_fields(fields: list, category_path: str, domain: str = "", title: st
     cat = (category_path or "").lower()
     for f in fields:
         key = str(f).strip().lower()
-        prefixes = FIELD_CATEGORIES.get(key)
+        # A category path (what the card stores now: the company's own fields), or one of the
+        # six labels it used to offer.
+        prefixes = FIELD_CATEGORIES.get(key) or ([key] if "/" in key or key in _ROOTS else None)
         if prefixes and cat and any(cat == p or cat.startswith(p + "/") for p in prefixes):
             return True
         if not cat and key.split(" ")[0] in f"{domain or ''} {title or ''}".lower():
@@ -167,19 +173,26 @@ def matches_fields(fields: list, category_path: str, domain: str = "", title: st
     return False
 
 
-def search_companies(conn, q: str, limit: int = 15) -> list[str]:
+def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
     """Company names from the live index matching `q` — the autocomplete source, so a
     tracked company can only ever be a real, exact string already in jobs.company.
     Free text here would let "Stripe" and "stripe inc" both get tracked as different
-    companies that never match anything."""
+    companies that never match anything.
+
+    Names people actually type match too ("jpmc", "jp morgan", "tcs", "bofa"): `index` is
+    the feed search's CompanyIndex (acronyms, squashed names, one employer under several
+    names). Names starting with what was typed come first, then the rest, busiest first."""
     q = (q or "").strip()
     if not q:
         return []
+    found = list(index.find(q, limit=50)) if index is not None else []
     with conn.cursor() as cur:
         cur.execute(
-            "SELECT DISTINCT company FROM jobs WHERE is_active AND company ILIKE %s "
-            "ORDER BY company LIMIT %s;", (f"%{q}%", limit))
-        return [r[0] for r in cur.fetchall()]
+            "SELECT company FROM jobs WHERE is_active AND company ILIKE %s "
+            "GROUP BY company ORDER BY (company ILIKE %s) DESC, COUNT(*) DESC LIMIT %s;",
+            (f"%{q}%", f"{q}%", limit))
+        found += [r[0] for r in cur.fetchall() if r[0] not in found]
+    return found[:limit]
 
 
 def list_tracked(conn, clerk_id: str) -> list[str]:
@@ -191,11 +204,28 @@ def list_tracked(conn, clerk_id: str) -> list[str]:
 
 
 def list_tracked_details(conn, clerk_id: str) -> list[dict]:
+    """Each tracked company, the fields chosen for it ([] = all), and the fields it actually
+    has live roles in (the chips the card offers), busiest first."""
+    import taxonomy
     with conn.cursor() as cur:
         cur.execute(
             "SELECT company, COALESCE(fields, '{}') FROM tracked_companies WHERE clerk_id = %s ORDER BY created_at;",
             (clerk_id,))
-        return [{"company": r[0], "fields": list(r[1]) if r[1] else []} for r in cur.fetchall()]
+        rows = cur.fetchall()
+        available = {}
+        if rows:
+            cur.execute(
+                "SELECT company, CASE WHEN position('/' in category_path) > 0"
+                "  THEN split_part(category_path, '/', 1) || '/' || split_part(category_path, '/', 2)"
+                "  ELSE category_path END AS field, COUNT(*) "
+                "FROM jobs WHERE is_active AND company = ANY(%s) AND COALESCE(category_path, '') <> '' "
+                "GROUP BY 1, 2 ORDER BY 3 DESC;", ([r[0] for r in rows],))
+            for comp, path, n in cur.fetchall():
+                node = taxonomy.CATEGORY_INDEX.get(path)
+                if node:
+                    available.setdefault(comp, []).append({"path": path, "label": node["name"], "count": n})
+    return [{"company": r[0], "fields": list(r[1]) if r[1] else [], "available": available.get(r[0], [])[:12]}
+            for r in rows]
 
 
 def track(conn, clerk_id: str, company: str, fields: list[str] | None = None) -> list[str]:

@@ -5346,7 +5346,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             conn = None
             try:
                 conn = db_pool.getconn()
-                self.send_json({"companies": company_alerts.search_companies(conn, q)})
+                with conn.cursor() as _cur:
+                    _idx = company_index(_cur)
+                self.send_json({"companies": company_alerts.search_companies(conn, q, index=_idx)})
             except Exception as e:
                 log.warning("company search failed: %s", e)
                 self.send_json({"companies": []})

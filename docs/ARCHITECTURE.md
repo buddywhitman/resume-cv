@@ -476,7 +476,7 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
 * **New-role alerts** (`role_alerts.py`): new roles at the companies in "Interested in", narrowed
   to each company's field chips (`company_alerts.matches_fields`, by category), on every channel
   that is on (email, Telegram, the Notifications tab; category `role_alerts`). Run after each
-  scrape; Pro/Ultimate every run, Free one batch a week.
+  scrape, for Pro and Ultimate (following companies is a paid feature).
 * **Telegram bot commands** (`/api/webhooks/telegram`, `telegram_bot.handle_command`): /start
   (gives the chat ID), /status, /alerts on|off, /digest on|off, /feed, /unsubscribe (turns the
   Profile Telegram card off until "Turn on alerts" is pressed again).

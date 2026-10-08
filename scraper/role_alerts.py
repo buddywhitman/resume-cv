@@ -4,7 +4,7 @@ on: the in-app Notifications tab, email and Telegram.
 
 Runs after each scrape (the edge cron chains it after scraper.py, about every 8 hours), so a
 check happens exactly when there can be something new, and nothing is sent when nothing
-matched. Pro and Ultimate hear after every scrape; Free gets one batch a week. Each alert is
+matched. A paid feature (Pro and Ultimate), like following companies itself. Each alert is
 delivered once (company_alert_notifications.delivered_at); a failed send is retried next run.
 
     python role_alerts.py            # deliver
@@ -21,8 +21,6 @@ import psycopg2
 
 log = logging.getLogger("job_scraper.role_alerts")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
-# Free accounts get one batch a week; paid accounts after every scrape.
-CADENCE = {"free": timedelta(days=7)}
 MAX_ROLES = 25
 # An alert older than this is never sent: it is news only while the role is new.
 FRESH_FOR = timedelta(days=14)
@@ -44,6 +42,7 @@ def accounts(cur) -> list:
         FROM tracked_companies t
         JOIN users u ON u.clerk_id = t.clerk_id
         LEFT JOIN user_preferences p ON p.user_id = u.id
+        WHERE COALESCE(u.plan_tier, 'free') IN ('pro', 'ultimate')
     """)
     return cur.fetchall()
 
@@ -123,7 +122,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
     import company_alerts
     import notification_prefs
     now = now or datetime.now(timezone.utc)
-    report = {"accounts": 0, "sent": 0, "nothing_new": 0, "waiting_for_week": 0, "failed": 0}
+    report = {"accounts": 0, "sent": 0, "nothing_new": 0, "failed": 0}
     with conn.cursor() as cur:
         cur.execute(SCHEMA_SQL)
         cur.execute(company_alerts.SCHEMA_SQL)
@@ -137,13 +136,6 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
             if not roles:
                 report["nothing_new"] += 1
                 continue
-            cadence = None if (plan or "").lower() in ("pro", "ultimate") else CADENCE["free"]
-            if cadence:
-                cur.execute("SELECT sent_at FROM role_alert_state WHERE clerk_id = %s;", (clerk_id,))
-                row = cur.fetchone()
-                if row and row[0] and now - row[0] < cadence:
-                    report["waiting_for_week"] += 1
-                    continue
             to_email = email if (email and "@" in email and not email.endswith(".local")
                                  and notification_prefs.is_enabled(cur, clerk_id, "email", "role_alerts", email=email)) else None
             to_chat = chat if (chat and tg_on and notification_prefs.is_enabled(cur, clerk_id, "telegram", "role_alerts")) else None
