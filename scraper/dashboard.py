@@ -7729,8 +7729,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 org_key = m["org_key"] if m else ""
                 if body.get("revoke"):
                     ok = api_keys.revoke(conn, int(body["revoke"]), clerk_id, org_key)
+                    ent = api_keys.entitlements_for(conn, clerk_id, org_key)
+                    calls_today = api_keys.calls_today_for(conn, clerk_id, org_key)
                     self.send_json({"revoked": ok,
-                                    "keys": api_keys.list_keys(conn, clerk_id, org_key)})
+                                    "keys": api_keys.list_keys(conn, clerk_id, org_key),
+                                    "calls_today": calls_today,
+                                    "quota": (ent or {}).get("api_calls_per_day"),
+                                    "entitlements": ent})
                     return
                 ent = api_keys.entitlements_for(conn, clerk_id, org_key)
                 # Refused here rather than at first use: a key that exists but answers 403

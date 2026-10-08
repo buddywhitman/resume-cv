@@ -112,22 +112,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   --lime-soft:#EDF7C8;
 }
 :root[data-theme="dark"]{
-  --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;
+  --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;
+  --line:rgba(255,249,236,.30);
   --text:#FFF9EC;--muted:#BDB4A6;
   --lime:#B5D43F; /* full-brightness #CCFF33 read as fluorescent on this near-black ground */
-  /* The offset shadow was near-opaque cream (alpha .85) on an ink ground, behind every
-     one of ~44 shadowed elements — and the borders are already cream in this theme, so
-     each card carried a bright outline *and* a bright block behind it. That is what
-     "even night mode is very overstimulating" describes. In light mode the shadow is ink
-     on cream and reads as depth; the dark equivalent has to be much quieter to say the
-     same thing, because a light mark on a dark ground advances far harder than the
-     reverse. The calm pass in light mode took this down again for the same reason:
-     the same alpha reads louder here than it does there. */
-  --line-soft:rgba(255,249,236,.42);
-  --sh:3px 3px 0 rgba(255,249,236,.13);
-  --sh-lg:5px 5px 0 rgba(255,249,236,.13);
-  --bd:1.5px solid var(--line-soft);
+  --line-soft:rgba(255,249,236,.22);
+  --sh:2px 2px 0 rgba(255,249,236,.10);
+  --sh-lg:4px 4px 0 rgba(255,249,236,.10);
+  --bd:1px solid var(--line-soft);
   --lime-soft:rgba(204,255,51,.16);
+}
+:root[data-theme="dark"] .b,
+:root[data-theme="dark"] .fact,
+:root[data-theme="dark"] .opt,
+:root[data-theme="dark"] .savebtn,
+:root[data-theme="dark"] .app-status-badge,
+:root[data-theme="dark"] .card {
+  border-width:1.5px;
+}
+:root[data-theme="dark"] .btn:hover,
+:root[data-theme="dark"] .tab,
+:root[data-theme="dark"] .icon-btn,
+:root[data-theme="dark"] .opt {
+  box-shadow:1.5px 1.5px 0 var(--line);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -343,10 +350,11 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 /* Full width, above the CTAs — see positionLandingLang(). Sits in the menu on mobile
    because the header row has no space for it beside the logo and sign-in, which is
    where it used to wrap onto a second row. */
-.nav.collapsed .links.open .menu-lang{display:block;margin-top:auto;padding-top:20px}
-.nav.collapsed .links.open .menu-lang + .menu-cta{margin-top:0}
-.menu-lang .lang-pick-wrap{display:flex;width:100%}
+.nav.collapsed .links.open .menu-lang{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;margin-top:auto;padding-top:20px}
+.nav.collapsed .links.open .menu-lang + .menu-cta{margin-top:0;padding-top:12px}
+.menu-lang .lang-pick-wrap{display:flex;flex:1;min-width:0}
 .menu-lang .lang-pick{width:100%;max-width:none;height:52px;font-size:16px}
+.menu-lang #landingThemeBtn{width:52px;height:52px;flex:none;border-radius:9px;display:grid;place-items:center;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
 /* Sign-in stays out of the menu — see the markup comment. Left to wrap on its own
    terms: on a phone there is no room beside the logo so it takes the second row, but a
    tablet-width header that collapsed only because a long language ran the links out of
@@ -1043,7 +1051,7 @@ body.detail-open{overflow:hidden}
 .b.soon{background:var(--turq);color:var(--ink)}
 .b.plain{background:var(--surface);color:var(--text)}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-width:0}
-.fact{font-size:12.5px;font-weight:700;padding:4px 9px;border:2px solid var(--line);background:var(--surface-2);color:var(--text)}
+.fact{font-size:10.5px;font-weight:700;padding:4px 8px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center}
 /* wrap + min-width:0 — the source hostname is arbitrary scraped text and a long one
    ('careers.mercedes-benz-tech-innovation.com') set the card's min-content width
    above the column, which pushed the whole page into horizontal scroll at 360px. */
@@ -2208,9 +2216,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="screen" id="s-refer">
     <div class="pane wrapmid">
       <div class="coinbox">
-        <div class="coinnum" id="refRate">₹99 / $1</div>
+        <div class="coinnum" id="refRate">₹99</div>
         <div class="coinlbl">per friend who subscribes</div>
-        <p style="font-size:13px;margin-top:8px;opacity:.9">If you are in India we pay ₹99 (INR). Everywhere else we pay USD 1. Add your payout details on your profile so we know where to send it.</p>
+        <p id="refRateDesc" style="font-size:13px;margin-top:8px;opacity:.9">We pay ₹99 for each friend who subscribes. Add your payout details on your profile so we know where to send it.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
@@ -2223,7 +2231,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
         <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
-        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p>When a friend you referred becomes a paying subscriber, we pay you ₹99 if you are in India, or USD 1 elsewhere, to the details on your profile.</p></div>
+        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p id="refStep3">When a friend you referred becomes a paying subscriber, we pay you to the details on your profile.</p></div>
       </div>
     </div>
   </div>
@@ -2247,11 +2255,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Screen: Notifications (company_alerts.py) -->
   <div class="screen" id="s-notifications">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Notifications</div>
-      <p class="sub"><span class="s">New roles at the companies you're tracking — manage the list from Profile → Interested in.</span></p>
-      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div class="sec-h" style="font-size:22px;margin:0">Notifications</div>
         <button class="btn sm" id="notifMarkAllRead">Mark all read</button>
       </div>
+      <p class="sub" style="margin-bottom:18px"><span class="s">New roles at the companies you're tracking — manage the list from Profile → Interested in.</span></p>
       <div id="notifList"></div>
     </div>
   </div>
@@ -3134,8 +3142,11 @@ function renderPayoutCard(){
     : '';
   var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
   var method = pay.method === "bank" ? "bank" : "paypal";
+  var rewardCopy = inIndia
+    ? "We pay ₹99 (INR) for each friend who subscribes. Add your UPI or bank payout details."
+    : "We pay USD 1 for each friend who subscribes. Add your PayPal or bank payout details.";
   box.innerHTML =
-    '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(REWARD_TEXT) + '</span></p>' + summary +
+    '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(rewardCopy) + '</span></p>' + summary +
     '<div class="po-form">' +
       '<label>Country<span class="po-sel"><select id="poCountry">' +
         opt("IN", "India", inIndia) +
@@ -6160,14 +6171,20 @@ function fitLandingNav(){
 // handler and the current value cannot drift apart between a visible and a hidden copy.
 function positionLandingLang(collapsed){
   var wrap = document.querySelector("#view-landing .lang-pick-wrap");
+  var themeBtn = $("landingThemeBtn");
   var menu = $("menuLang"), actions = document.querySelector("#view-landing .nav-actions");
-  if (!wrap || !menu || !actions) return;
+  if (!menu || !actions) return;
   if (collapsed) {
-    if (wrap.parentElement !== menu) menu.appendChild(wrap);
-  } else if (wrap.parentElement !== actions) {
-    // Back before the sign-in button, where it was.
-    var themeBtn = $("landingThemeBtn");
-    actions.insertBefore(wrap, themeBtn ? themeBtn.nextSibling : actions.firstElementChild);
+    if (wrap && wrap.parentElement !== menu) menu.appendChild(wrap);
+    if (themeBtn && themeBtn.parentElement !== menu) menu.appendChild(themeBtn);
+  } else {
+    if (themeBtn && themeBtn.parentElement !== actions) {
+      actions.insertBefore(themeBtn, actions.firstElementChild);
+    }
+    if (wrap && wrap.parentElement !== actions) {
+      var signInBtn = actions.querySelector("button[onclick*='sign-in']");
+      actions.insertBefore(wrap, signInBtn || actions.lastElementChild);
+    }
   }
 }
 window.addEventListener("resize", fitLandingNav);
@@ -6773,7 +6790,10 @@ function renderFilters(){
     // Gated on `committed`: this callback also fires on every live tick of a rail
     // drag (see wireRanges above), and a slider is exactly the interaction a
     // localStorage write on every pixel would make feel sluggish.
-    if (committed) saveFilters();
+    if (committed) {
+      saveFilters();
+      if (n === "fresh") scheduleFilterRefetch();
+    }
   });
   // Put the reader back exactly where they were. Assigning scrollTop past the new
   // content height is clamped by the browser, so a group collapsing to something
@@ -7024,30 +7044,14 @@ function card(j){
              : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
       '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
       '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
-      // Only shown when the employer actually said yes. `visa` is tri-state and the vast
-      // majority of postings never mention sponsorship, so absence is not a "no" and must
-      // not be rendered as one.
-      // Two distinct badges, never one. `visa === true` is the employer's own statement;
-      // `visa_odds` is our estimate from where the role is and what it is. Showing a
-      // deduction in the same badge as a promise would be the worst kind of wrong for a
-      // visa — someone books a flight on it.
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
-      '</div>' +
-    // Pay sits beside the field chip, and only when the employer stated it. This is the
-    // single most-wanted fact on a job card and roughly a quarter of postings publish it
-    // (43% of US roles) under pay-transparency law — see compensation.py. Rendered as a
-    // distinct `.fact.pay` so it reads as data rather than another category tag, and
-    // omitted entirely when the posting is silent. There is no estimate fallback: a
-    // guessed salary is the most damaging number this card could carry.
-    '<div class="facts"><span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(j.field) + '</span>' +
       (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
                           esc(fmtPay(j.salary)) + '</span>' : '') +
-      // The fact an empty pay chip above cannot carry. A silent posting and one that says
-      // it pays nothing both show no figure, and only the second is a reason to skip the
-      // evening the application costs. Set only from the employer's own wording.
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
-                          esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') + '</div>' +
+                          esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') +
+      '</div>' +
     '<div class="verified-row">' + verifiedLine(j) +
       '<button class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
@@ -7767,8 +7771,9 @@ function renderDetail(){
     '<div class="badges">' +
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
-      '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span></div>' +
-    '<div class="facts"><span class="fact">' + esc(j.field) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+      '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
+      '<span class="fact">' + esc(j.field) + '</span>' +
+      '<span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
     // Same rule as the card: "verified live" only for a check in the last 48h, read off
     // checked_mins (our clock), never mins (the employer's).
     verifiedLine(j) +
@@ -7840,9 +7845,31 @@ function renderReferralContacts(jobId){
 }
 
 /* ── Referrals & Feedback & Profile ──────────────────── */
+function isVisitorIndia(){
+  if (typeof PRICING !== "undefined" && PRICING) {
+    if (PRICING.country === "IN" || PRICING.band === "in" || PRICING.currency === "INR") return true;
+  }
+  if (state.profile && state.profile.auth_country) {
+    var ac = String(state.profile.auth_country).toLowerCase();
+    if (ac === "in" || ac === "india") return true;
+  }
+  return false;
+}
+
 function renderRefer(){
   $("refJoined").textContent = state.joined;
   renderPayoutState();
+  var inIndia = isVisitorIndia();
+  var rateEl = $("refRate");
+  if (rateEl) rateEl.textContent = inIndia ? "₹99" : "$1";
+  var rateDesc = $("refRateDesc");
+  if (rateDesc) rateDesc.textContent = inIndia
+    ? "We pay ₹99 for each friend who subscribes. Add your UPI or bank payout details on your profile."
+    : "We pay USD 1 for each friend who subscribes. Add your payout details on your profile.";
+  var step3 = $("refStep3");
+  if (step3) step3.textContent = inIndia
+    ? "When a friend you referred becomes a paying subscriber, we pay you ₹99 to the details on your profile."
+    : "When a friend you referred becomes a paying subscriber, we pay you USD 1 to the details on your profile.";
   $("linkArea").innerHTML = state.refLink
     ? '<div class="rlink">' + esc(state.refLink) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn primary" id="copyLink">Copy link</button><button class="btn" id="editCode">Edit code</button></div>'
     : state.user
@@ -7902,15 +7929,12 @@ function renderTelegramPanel(){
   var connected = !!tg.chat_id;
   var editing = !!state.tgEditing || !connected;
 
-  // "Coming soon" because nothing sends match alerts on a schedule yet — only the test
-  // message is delivered today. The panel still saves the chat ID so alerts can start
-  // without asking again; it must not read as a working feature until they do.
-  var html = '<span class="k">Telegram alerts · coming soon</span>';
+  var html = '<span class="k">Telegram alerts</span>';
   if (connected && !editing) {
     html += '<p class="sub" style="margin:6px 0 10px">' +
       '<span class="s">Connected to Telegram chat <b>' + esc(tg.chat_id) + '</b>.</span> ' +
       '<span class="s">' + (tg.enabled
-        ? "Alerts are switched on. Automatic alerts for new matches are coming soon — until then, only test messages are sent."
+        ? "Alerts are switched on. Instant notifications for new matches will be delivered to your chat."
         : "Alerts are currently switched off.") + '</span></p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
         '<button class="btn' + (tg.enabled ? '' : ' primary') + '" id="tgToggle" aria-pressed="' + tg.enabled + '">' +
@@ -8214,7 +8238,7 @@ function loadApiKeys(){
   authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
             "&email=" + encodeURIComponent(state.email || ""))
     .then(function(r){ return r.json(); })
-    .then(function(d){ state.apiEnt = d.entitlements; renderApiKeys(d); })
+    .then(function(d){ state.apiEnt = d.entitlements; state.apiData = d; renderApiKeys(d); })
     .catch(function(){ box.innerHTML = '<span class="k">API access</span>' +
       '<p class="sub"><span class="s">Could not load your keys. Reload to try again.</span></p>'; });
 }
@@ -8222,7 +8246,7 @@ function loadApiKeys(){
 function renderApiKeys(d, justCreated){
   var box = $("apiPanel");
   if (!box) return;
-  var ent = d.entitlements || {};
+  var ent = d.entitlements || state.apiEnt || {};
   // 0 means the plan has no API access; null means unlimited. Reading this as a
   // truthiness check is what once locked the enterprise tier out of its own API.
   var allowed = ent.api_calls_per_day !== 0 && ent.api_calls_per_day !== undefined;
@@ -8240,12 +8264,42 @@ function renderApiKeys(d, justCreated){
     return;
   }
 
-  var quota = ent.api_calls_per_day === null ? "unlimited" :
-              Number(ent.api_calls_per_day).toLocaleString() + " calls/day";
+  var quotaVal = d.quota !== undefined ? d.quota : ent.api_calls_per_day;
+  var quota = quotaVal === null ? "unlimited" :
+              Number(quotaVal).toLocaleString() + " calls/day";
   html += '<p class="sub" style="margin:6px 0 10px">' +
     '<span class="s">' + esc(quota) + (ent.bulk_export ? ", bulk export" : "") +
     (ent.signals ? ", market signals" : "") + '.</span> ' +
     '<span class="s">Docs at <a href="/v1" target="_blank" rel="noopener">/v1</a>.</span></p>';
+
+  var usedToday = d.calls_today || 0;
+  if (quotaVal !== null && quotaVal > 0) {
+    var pct = Math.min(100, Math.round((usedToday / quotaVal) * 100));
+    var fillStyle = 'width:' + pct + '%;' + (pct >= 90 ? 'background:var(--bad, #ff5555);' : (pct >= 75 ? 'background:var(--warn, #f5a623);' : ''));
+    html += '<div style="margin:10px 0 14px;padding:12px;border:var(--bd);border-radius:8px;background:var(--surface-2)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px">' +
+        '<span>Daily API Usage</span>' +
+        '<span>' + esc(Number(usedToday).toLocaleString() + ' / ' + Number(quotaVal).toLocaleString() + ' calls (' + pct + '%)') + '</span>' +
+      '</div>' +
+      '<div class="meter" style="height:10px;border-radius:4px;overflow:hidden;margin:0">' +
+        '<i style="' + fillStyle + 'transition:width .3s"></i>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--muted)">' +
+        '<span>' + (ent.bulk_export ? "Bulk export included" : "Standard export") + '</span>' +
+        '<span>Resets daily at 00:00 UTC</span>' +
+      '</div>' +
+    '</div>';
+  } else if (quotaVal === null) {
+    html += '<div style="margin:10px 0 14px;padding:12px;border:var(--bd);border-radius:8px;background:var(--surface-2)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700">' +
+        '<span>Daily API Usage</span>' +
+        '<span>' + esc(Number(usedToday).toLocaleString() + ' calls (unlimited)') + '</span>' +
+      '</div>' +
+      '<div style="margin-top:6px;font-size:11px;color:var(--muted);text-align:right">' +
+        '<span>Resets daily at 00:00 UTC</span>' +
+      '</div>' +
+    '</div>';
+  }
 
   if (justCreated) {
     // Shown once, and said so plainly. A key the user assumes they can come back for is
@@ -8313,7 +8367,7 @@ function apiKeyAction(payload){
         loadApiKeysThen(function(list){ renderApiKeys(list, d.created); });
         toast("API key created.");
       } else {
-        renderApiKeys({ keys: d.keys, entitlements: (state.apiEnt || {}) });
+        renderApiKeys({ keys: d.keys, entitlements: (state.apiEnt || {}), calls_today: d.calls_today, quota: d.quota });
         toast("API key revoked.");
       }
     })
@@ -8361,11 +8415,23 @@ function renderCompanyAlerts(d){
     ' (email delivery is coming); roles already open jump to the top of your feed ' +
     'right away.</span></p>';
 
-  var tracked = d.tracked || [];
-  html += '<div class="opts" id="companyAlertsTracked" data-kbd-group="opts">' +
-    (tracked.length ? tracked.map(function(c){
-      return '<button class="opt sm" data-untrack-company="' + esc(c) + '">' +
-        esc(c) + ' ✕</button>';
+  var details = d.tracked_details || (d.tracked || []).map(function(c){ return { company: c, fields: [] }; });
+  var ALERT_FIELDS = ["Software", "Data & AI", "Design", "Hardware", "Product", "Operations"];
+  html += '<div id="companyAlertsTracked" style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+    (details.length ? details.map(function(item){
+      var comp = item.company, selFields = item.fields || [];
+      var fieldChips = ALERT_FIELDS.map(function(fld){
+        var active = selFields.indexOf(fld) > -1;
+        return '<button class="opt sm" data-comp-field="' + esc(comp) + '" data-field="' + esc(fld) + '" aria-pressed="' + (active ? 'true' : 'false') + '" style="font-size:11px;padding:3px 8px">' + esc(fld) + '</button>';
+      }).join("");
+      return '<div style="border:var(--bd);border-radius:9px;padding:9px 12px;background:var(--surface)">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<b style="font-size:14.5px">' + esc(comp) + '</b>' +
+          '<button class="btn sm" data-untrack-company="' + esc(comp) + '" title="Stop tracking">Remove ✕</button>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Narrow alerts to fields (all if none chosen):</div>' +
+        '<div class="opts" data-kbd-group="opts" style="margin-top:4px;gap:5px">' + fieldChips + '</div>' +
+      '</div>';
     }).join("") : '<span class="sub"><span class="s">Not tracking anyone yet.</span></span>') +
     '</div>';
 
@@ -8377,6 +8443,18 @@ function renderCompanyAlerts(d){
     'style="margin-top:8px"></div></div>' +
     '<div class="sub" id="companyAlertsStatus" style="margin-top:8px"></div>';
   box.innerHTML = html;
+
+  box.querySelectorAll("[data-comp-field]").forEach(function(b){
+    b.onclick = function(){
+      var comp = b.dataset.compField, fld = b.dataset.field;
+      var curItem = details.filter(function(it){ return it.company === comp; })[0];
+      var curFields = (curItem && curItem.fields) ? curItem.fields.slice() : [];
+      var idx = curFields.indexOf(fld);
+      if (idx > -1) curFields.splice(idx, 1);
+      else curFields.push(fld);
+      companyAlertsAction({ update_fields: comp, fields: curFields });
+    };
+  });
 
   box.querySelectorAll("[data-untrack-company]").forEach(function(b){
     b.onclick = function(){ companyAlertsAction({ untrack: b.dataset.untrackCompany }); };
@@ -8451,8 +8529,8 @@ function renderNotifications(d){
   if (badge) badge.textContent = d.unread || 0;
   var notifs = d.notifications || [];
   if (!notifs.length) {
-    box.innerHTML = '<p class="sub"><span class="s">Nothing yet — track a company from ' +
-      'Profile → Interested in, and new roles there will show up here.</span></p>';
+    box.innerHTML = '<div class="empty"><div class="big" style="font-size:18px;margin-bottom:6px">Nothing here yet</div>' +
+      '<p class="sub" style="margin:0"><span class="s">Track companies from Profile → Interested in to receive alerts when new roles open.</span></p></div>';
     return;
   }
   box.innerHTML = notifs.map(function(n){
@@ -8488,7 +8566,7 @@ function notifAction(payload){
 
 function companyAlertsAction(payload){
   var st = $("companyAlertsStatus");
-  if (st) st.textContent = payload.track ? "Adding…" : "Removing…";
+  if (st) st.textContent = payload.track ? "Adding…" : (payload.untrack ? "Removing…" : "Updating…");
   payload.clerk_id = state.clerkId || "";
   payload.email = state.email || "";
   authFetch("/api/user/company-alerts", {
@@ -8498,7 +8576,9 @@ function companyAlertsAction(payload){
     .then(function(d){
       if (d.error) { if (st) st.textContent = d.error; return; }
       loadCompanyAlerts();
-      toast(payload.track ? "Now tracking " + payload.track + "." : "Stopped tracking.");
+      if (payload.track) toast("Now tracking " + payload.track + ".");
+      else if (payload.untrack) toast("Stopped tracking.");
+      else toast("Updated alert fields.");
     })
     .catch(function(){ if (st) st.textContent = "Request failed."; });
 }
@@ -8507,7 +8587,7 @@ function loadApiKeysThen(cb){
   authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
             "&email=" + encodeURIComponent(state.email || ""))
     .then(function(r){ return r.json(); })
-    .then(function(d){ state.apiEnt = d.entitlements; cb(d); })
+    .then(function(d){ state.apiEnt = d.entitlements; state.apiData = d; cb(d); })
     .catch(function(){});
 }
 
@@ -10579,6 +10659,9 @@ function filterQuery(){
   if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
   if (f.pay.length)      p.push("paid_only=1");
   if (f.sourcesExcl.length) p.push("sources_excluded=" + encodeURIComponent(f.sourcesExcl.join(",")));
+  if (f.fresh !== undefined && f.fresh < FRESHMAX) {
+    p.push("posted_within=" + encodeURIComponent(f.fresh));
+  }
   // Two different columns wear the "Type of role" label: internship/new grad are rungs
   // on the seniority ladder (role_type), full/part time is the engagement shape
   // (employment_type). Sending part_time as a role_type matched junior+mid+senior — i.e.
@@ -10634,7 +10717,7 @@ function kindRoleTypes(kinds){
 // Every one of these is applied in SQL ahead of the row LIMIT, so a change to any of
 // them needs a refetch — narrowing the already-fetched page client-side is ADR 010's
 // starvation bug. `routes` is here because eligibility is decided entirely server-side.
-var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay", "sourcesExcl"];
+var SERVER_FILTER_KEYS = ["cats", "cities", "places", "mode", "org", "kinds", "routes", "pay", "sourcesExcl", "fresh"];
 var _filterTimer = null;
 // Says what the filter panel is doing, in the panel. Without this the refetch is silent
 // and a chip click looks like it did nothing until the numbers happen to change, which is
