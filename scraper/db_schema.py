@@ -177,23 +177,27 @@ CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
 CREATE INDEX IF NOT EXISTS idx_jobs_work_arrangement ON jobs (work_arrangement);
-CREATE INDEX IF NOT EXISTS idx_jobs_visa ON jobs (visa_supported);
 -- text_pattern_ops, not the default: the category filter is a prefix match
 -- (category_path LIKE 'engineering/%') and the default collation's opclass cannot serve
 -- a LIKE prefix scan. Without this the filter degrades to a seq scan over the whole index.
 CREATE INDEX IF NOT EXISTS idx_jobs_category_path ON jobs (category_path text_pattern_ops);
-CREATE INDEX IF NOT EXISTS idx_jobs_org_type ON jobs (org_type);
-CREATE INDEX IF NOT EXISTS idx_jobs_campus ON jobs (is_campus) WHERE is_campus;
 -- Partial: the backfill only ever asks for rows it has not tried yet.
 CREATE INDEX IF NOT EXISTS idx_jobs_desc_pending ON jobs (scraped_at DESC)
   WHERE description_fetched_at IS NULL;
--- The international feed filters on this, and it is selective.
-CREATE INDEX IF NOT EXISTS idx_jobs_visa_likelihood ON jobs (visa_likelihood DESC)
-  WHERE visa_likelihood IS NOT NULL;
--- Work authorisation and place match a multi-country role with `location_scopes && %s`.
-CREATE INDEX IF NOT EXISTS idx_jobs_location_scopes ON jobs USING gin (location_scopes);
--- refresh_postings.py walks only rows it has not re-read yet.
-CREATE INDEX IF NOT EXISTS idx_jobs_refresh_pending ON jobs (id) WHERE refreshed_at IS NULL AND is_active;
+-- Never once used by any query in production (pg_stat_user_indexes, lifetime, Oct 2026):
+-- booleans and 4-value enums the planner will not pick over a scan of the active rows,
+-- and a GIN/partial pair the feed and refresh queries never chose. Each still cost a write
+-- on every UPDATE (the refresher touches thousands of rows an hour), ~133MB of cache, and
+-- refresh_pending's predicate on refreshed_at made every refresh UPDATE non-HOT.
+DROP INDEX IF EXISTS idx_jobs_visa;
+DROP INDEX IF EXISTS idx_jobs_org_type;
+DROP INDEX IF EXISTS idx_jobs_campus;
+DROP INDEX IF EXISTS idx_jobs_visa_likelihood;
+DROP INDEX IF EXISTS idx_jobs_location_scopes;
+DROP INDEX IF EXISTS idx_jobs_refresh_pending;
+-- 20% of jobs was dead tuples: refreshes update rows far faster than the default 20%
+-- scale factor triggers a vacuum. 2% keeps the heap and the feed's index scans tight.
+ALTER TABLE jobs SET (autovacuum_vacuum_scale_factor = 0.02, autovacuum_analyze_scale_factor = 0.02);
 
 """
 
