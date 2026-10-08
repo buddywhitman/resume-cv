@@ -162,6 +162,11 @@ def install() -> AxiomHandler | None:
     global _HANDLER
     if _HANDLER is not None:
         return _HANDLER
+    # httpx/httpcore log one INFO line per outbound request: 247k of 345k events a day
+    # (72% of everything shipped) were "HTTP Request: GET ... 200 OK" from scraping. Their
+    # warnings and errors still come through.
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     token = os.getenv("AXIOM_TOKEN", "").strip()
     if not token:
         return None

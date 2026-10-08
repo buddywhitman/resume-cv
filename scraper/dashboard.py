@@ -305,6 +305,20 @@ class _LeakProofPool:
         while True:
             try:
                 conn = self._pool.getconn(*a, **kw)
+                # A Postgres restart leaves every pooled connection dead while `closed`
+                # still reads 0, and each one then failed a user's request before being
+                # discarded (measured: ~2 minutes of /api/jobs errors after one restart).
+                # The server sends a termination notice before closing, so poll() — a
+                # local read, no round trip — raises on exactly those.
+                poll = getattr(conn, "poll", None)
+                if poll and getattr(conn, "closed", 0) == 0:
+                    try:
+                        poll()
+                    except Exception:
+                        try:
+                            conn.close()
+                        except Exception:
+                            pass
                 if getattr(conn, "closed", 0) != 0:
                     try:
                         self._pool.putconn(conn, close=True)
@@ -4572,7 +4586,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Social profile retrieval via Clerk OAuth access token (getUserOauthAccessToken)
         elif path in ("/api/user/social-profile", "/v1/user/social-profile"):
             import clerk_oauth
-            clerk_id = self.resolve_clerk_id()
+            # resolve_clerk_id needs the claimed id (it crashed every call without one) and
+            # answers "dev_admin" for anonymous, which is nobody's social profile.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", [""])[0])
+            if clerk_id == "dev_admin":
+                clerk_id = ""
             if not clerk_id:
                 token = self.api_key_from_request(query)
                 if token and token.startswith("guaq_oauth_"):
@@ -5609,14 +5627,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
-        elif path == "/api/user/social-profile":
-            # The signed-in user's own name and avatar from the provider they connected. The
-            # provider token is read server-side and never returned.
-            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
-            if clerk_id == "dev_admin" or not clerk_id.startswith("user_"):
-                self.send_json({"error": "Sign in required."}, 401)
-                return
-            self.send_json({"profile": clerk_oauth.fetch_social_profile(clerk_id)})
         elif path == "/api/user/notifications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" or not db_pool:
@@ -6208,12 +6218,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             break
             if not job_info and rep_info:
                 job_info = {"id": rep_info.get("job_id"), "company": rep_info.get("company"), "title": rep_info.get("role_title"), "url": rep_info.get("url")}
-            telemetry = ops_integrations.diagnose_role_telemetry(job_info or rep_info)
+            # Not named `telemetry`: assigning that name anywhere in _do_GET makes it local
+            # to the whole method, and every `telemetry.capture()` error path in GET then
+            # crashed with UnboundLocalError instead of answering (seen live: /api/jobs
+            # gave 502s instead of 500s after a Postgres restart).
+            role_telemetry = ops_integrations.diagnose_role_telemetry(job_info or rep_info)
             debug_trace = {
                 "diagnosis_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "report": rep_info, "role": job_info, "telemetry": telemetry
+                "report": rep_info, "role": job_info, "telemetry": role_telemetry
             }
-            self.send_json({"report": rep_info, "role": job_info, "telemetry": telemetry, "debug_trace": json.dumps(debug_trace, indent=2)})
+            self.send_json({"report": rep_info, "role": job_info, "telemetry": role_telemetry, "debug_trace": json.dumps(debug_trace, indent=2)})
             return
 
 
