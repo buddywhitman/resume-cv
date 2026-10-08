@@ -61,3 +61,10 @@ class TestNhsJobsFeed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPerTargetTimeout(unittest.TestCase):
+    def test_a_sector_feed_can_raise_its_own_limit(self):
+        self.assertEqual(scraper.target_timeout({"timeout_seconds": 1200}), 1200.0)
+        self.assertEqual(scraper.target_timeout({}), scraper.TARGET_TIMEOUT_SECONDS)
+        self.assertEqual(scraper.target_timeout({"timeout_seconds": "junk"}), scraper.TARGET_TIMEOUT_SECONDS)
