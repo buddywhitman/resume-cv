@@ -6790,10 +6790,8 @@ function renderFilters(){
     // Gated on `committed`: this callback also fires on every live tick of a rail
     // drag (see wireRanges above), and a slider is exactly the interaction a
     // localStorage write on every pixel would make feel sluggish.
-    if (committed) {
-      saveFilters();
-      if (n === "fresh") scheduleFilterRefetch();
-    }
+    if (committed) saveFilters();
+    if (committed && n === "fresh") scheduleFilterRefetch();
   });
   // Put the reader back exactly where they were. Assigning scrollTop past the new
   // content height is clamped by the browser, so a group collapsing to something
