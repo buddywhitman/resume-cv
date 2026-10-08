@@ -88,6 +88,8 @@ $Files = @(
     "guaq_client.py",
     "guaq_cli.py",
     "guaq_mcp.py",
+    "mcp_transport.py",
+    "oauth_flow.py",
     "vendors.py",
     "resume_parser.py",
     # Real product media the landing page embeds (see dashboard.py's /assets/ route) —
