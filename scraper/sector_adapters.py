@@ -607,7 +607,10 @@ def _extend_country_aliases():
         if name not in COUNTRY_ALIASES:
             _ADDED_COUNTRY_NAMES.add(name)
         COUNTRY_ALIASES.setdefault(name, scope)
-    extra2 = {"guinea bissau": "gw", "timor leste": "tl"}
+    # Mexican states named after California would read as the US state through the
+    # suffix widening ("Baja California, Tijuana").
+    extra2 = {"guinea bissau": "gw", "timor leste": "tl", "baja california": "mx",
+              "baja california sur": "mx"}
     for name, scope in extra2.items():
         COUNTRY_ALIASES.setdefault(name, scope)
     # Tokens lose apostrophes ("Côte d'Ivoire" -> "cote divoire"), so the aliases need that
@@ -860,12 +863,23 @@ def classify_market_location_scope(location_str: str) -> str:
     #    Pennsylvania. An explicit list cannot misfire that way.
     state_named = any(t in US_STATE_CODES or t in US_STATE_NAMES
                       for i, t in enumerate(toks) if i not in weak and t != "georgia")
-    for idx, t in enumerate(toks):
+    # The city named in the string, when it points at one country: it settles a two-letter
+    # code that is both a country and a state/province ("München, DE" is Germany, not
+    # Delaware; "Nagpur, MH, IN" is India, not Indiana; "Bratislava, SK" is Slovakia).
+    m_city = _UNAMBIGUOUS_CITY_RE.search(low)
+    city_country = UNAMBIGUOUS_CITIES[m_city.group(1)] if m_city else None
+    # Full country names before two-letter codes: "Magdeburg, SA, Germany" names Germany
+    # (SA is Saxony-Anhalt), "Sanand - AT/SSD/MOD, India" names India.
+    order = sorted(range(len(toks)), key=lambda i: (len(toks[i]) <= 2, i))
+    for idx in order:
+        t = toks[idx]
         if idx in weak:
             continue
         if t in _ADDED_COUNTRY_NAMES and state_named:
             continue  # 'Jamaica, NY' -> Queens, not Jamaica
         if t in COUNTRY_ALIASES:
+            if len(t) == 2 and city_country and COUNTRY_ALIASES[t] == city_country:
+                return city_country
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
             nxt = seg_toks[idx + 1] if idx + 1 < len(seg_toks) else None
@@ -880,6 +894,14 @@ def classify_market_location_scope(location_str: str) -> str:
     #    'Ontario, CA' is Ontario, California (a real city, and the standard US address
     #    form) — Canada would be written 'Ontario, Canada'. Interleaving let the province
     #    name "ontario" win before the state code "ca" was ever seen.
+    # A two-letter code that is the named city's own country code ("Bratislava, SK") is that
+    # country, not a province. "London, ON" stays Ontario: ON is not the UK's code.
+    if city_country and city_country not in ("us", "ca"):
+        import taxonomy
+        codes = {k for k, v in taxonomy.COUNTRY_TO_SCOPE.items() if v == city_country} | (
+            {"gb", "uk"} if city_country == "uk" else set())
+        if any(len(t) == 2 and t in codes for t in strong):
+            return city_country
     us_hits = {t for t in strong if t in US_STATE_CODES or t in US_STATE_NAMES}
     # "Georgia" is a state and a country: "Tbilisi, Georgia" is the country.
     if us_hits == {"georgia"}:
@@ -942,6 +964,16 @@ def classify_market_location_scope(location_str: str) -> str:
     m = _UNAMBIGUOUS_CITY_RE.search(low)
     if m:
         return UNAMBIGUOUS_CITIES[m.group(1)]
+    # 4b. Any other city in the world whose name points at one country (GeoNames, ~55,000
+    #     names): a whole token only, never a substring, and only after every explicit
+    #     signal above. "Metzingen", "Velizy-Villacoublay", "Kitwe" stop reading as unknown.
+    #     Whole segments only: a piece of "Komsomolsk-on-Amur" or "Croix-des-Bouquets" is
+    #     not a city of its own; "Velizy-Villacoublay" as a whole is.
+    for seg in re.split(r"[,/|;•·\n()]+", low):
+        seg = re.sub(r"^[\W\d_]+|[\W\d_]+$", "", seg).strip()
+        hit = world_city(seg) if seg else None
+        if hit:
+            return hit[0]
 
     # 5. "EMEA", "APAC", "Multiple Countries": real and multi-market, but not remote and not
     #    one country. Reporting these as unknown would discard information the posting gave
@@ -952,6 +984,25 @@ def classify_market_location_scope(location_str: str) -> str:
         return "multiple"
 
     return "unspecified"
+
+
+_WORLD_CITIES = None
+
+
+def world_city(name: str):
+    """(location_scope, display name, population) for a city name that points at one country
+    anywhere in the world (data/world_cities.json, from GeoNames), else None."""
+    global _WORLD_CITIES
+    if _WORLD_CITIES is None:
+        import json
+        import os
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "world_cities.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _WORLD_CITIES = json.load(f).get("cities", {})
+        except (OSError, ValueError):
+            _WORLD_CITIES = {}
+    return _WORLD_CITIES.get(_fold(name or "").lower().strip())
 
 
 def is_location_placeholder(location_str: str) -> bool:
