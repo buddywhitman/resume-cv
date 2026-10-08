@@ -3243,19 +3243,34 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
              "lucky": "tier ASC, offbeat ASC, md5(id::text || %s), id"}.get(
                  sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
     order_params = [seed] if sort_by == "lucky" else []
+    # The same order over the ranked page below, qualified so it reads the CTE's columns.
+    order_outer = ", ".join(
+        part.replace("md5(id", "md5(t.id") if part.startswith("md5(") else "t." + part
+        for part in order.split(", "))
     page = max(0, int(page or 0))
+    # Two phases. Ranking every eligible row while carrying all ~40 columns (arrays and
+    # jsonb among them) into the top-N sort made the sort project and detoast ~480k wide
+    # tuples to keep 20; measured on prod the default feed took 676ms that way and 385ms
+    # ranking only id + sort keys, then reading the 20 winners by primary key. Same rows,
+    # same order (verified id-for-id).
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally,
-               {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
-               {offbeat_sql} AS offbeat
-        FROM jobs
-        {where_clause}
-        ORDER BY {order}
-        LIMIT %s OFFSET %s
+        WITH t AS (
+            SELECT id, scraped_at,
+                   {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
+                   {offbeat_sql} AS offbeat
+            FROM jobs
+            {where_clause}
+            ORDER BY {order}
+            LIMIT %s OFFSET %s
+        )
+        SELECT j.id, j.target_id, j.company, j.title, j.url, j.location, j.job_id, j.posted_at, j.scraped_at, j.reviewed, j.applied, j.role_type, j.industry_domain, j.yoe_min, j.grad_year, j.tech_stack, j.education_req, j.clearance_req, j.employment_type, j.certifications, j.location_scope, j.work_arrangement, j.visa_supported, j.relocation_supported, j.category_path, j.seniority_label, j.leadership, j.org_type, j.is_campus, j.grad_years, j.visa_likelihood, j.visa_basis, j.inferred_signals, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.pay_kind, j.requires_local_residence, j.hires_globally,
+               t.rank, t.tier, t.is_exact, t.offbeat
+        FROM t JOIN jobs j ON j.id = t.id
+        ORDER BY {order_outer}
         """,
         rank_params + tier_params + exact_params + tier_params + offbeat_params + params
-        + order_params + [page_size, page * page_size]
+        + order_params + [page_size, page * page_size] + order_params
     )
     rows = cur.fetchall()
 
