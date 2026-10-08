@@ -155,6 +155,13 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_period TEXT;   -- year|month|we
 -- never collapse into one badge. Set only from employer wording (compensation.detect_pay_kind),
 -- never deduced from salary_min being absent. 'unpaid'|'equity_only'|'commission_only'.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS pay_kind TEXT;
+-- Every country the role can be worked from (sector_adapters.location_scopes). location_scope
+-- holds one value; a role in "Bengaluru; Singapore" or "Remote - APAC" needs all of them so
+-- work authorisation and place preferences match when ANY fits. Empty: nothing known.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scopes TEXT[];
+-- When refresh_postings.py last re-read the posting and re-derived every signal with the
+-- current code (pay wording, places, field, level). NULL: not yet; the pass is resumable.
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS refreshed_at TIMESTAMPTZ;
 """
 
 JOBS_INDEXES_SQL = """
@@ -183,6 +190,10 @@ CREATE INDEX IF NOT EXISTS idx_jobs_desc_pending ON jobs (scraped_at DESC)
 -- The international feed filters on this, and it is selective.
 CREATE INDEX IF NOT EXISTS idx_jobs_visa_likelihood ON jobs (visa_likelihood DESC)
   WHERE visa_likelihood IS NOT NULL;
+-- Work authorisation and place match a multi-country role with `location_scopes && %s`.
+CREATE INDEX IF NOT EXISTS idx_jobs_location_scopes ON jobs USING gin (location_scopes);
+-- refresh_postings.py walks only rows it has not re-read yet.
+CREATE INDEX IF NOT EXISTS idx_jobs_refresh_pending ON jobs (id) WHERE refreshed_at IS NULL AND is_active;
 
 """
 

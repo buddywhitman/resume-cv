@@ -310,8 +310,11 @@ class TestVocabularyIntegrity(unittest.TestCase):
         pats = tx.city_patterns("bengaluru")
         self.assertIn("%bangalore%", pats)
         self.assertIn("%bengaluru%", pats)
-        # An unknown city still produces a usable pattern rather than nothing.
-        self.assertEqual(tx.city_patterns("kochi"), ["%kochi%"])
+        # A city with no other spelling, or one we have never heard of, still produces a
+        # usable pattern rather than nothing.
+        self.assertEqual(tx.city_patterns("jaipur"), ["%jaipur%"])
+        self.assertEqual(tx.city_patterns("smalltown"), ["%smalltown%"])
+        self.assertIn("%cochin%", tx.city_patterns("kochi"))
 
 
 class TestPerformanceBudget(unittest.TestCase):

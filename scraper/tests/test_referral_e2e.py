@@ -436,9 +436,8 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.signup(clerk, f"np_{RUN}@x.test")
         s, d = call(self.base + f"/api/user/notification-prefs?clerk_id={clerk}")
         self.assertEqual(s, 200, d)
-        self.assertEqual(d["prefs"], {"email": {"digest": True, "campaign": True},
-                                      "telegram": {"digest": True, "campaign": True},
-                                      "in_app": {"digest": True, "campaign": True}})
+        on = {"digest": True, "campaign": True, "role_alerts": True}
+        self.assertEqual(d["prefs"], {"email": on, "telegram": on, "in_app": on})
         self.assertFalse(d["telegram_connected"])
 
         s, d = call(self.base + "/api/user/notification-prefs",

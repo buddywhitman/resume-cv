@@ -15,6 +15,8 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --seniority-floor         # only the title-derived entry-level
     python retag_jobs.py --seniority-floor --apply # repair (see seniority_floor)
     python retag_jobs.py --rank-numerals [--apply] # "Engineer III" stored junior -> senior
+    python retag_jobs.py --locations [--apply]     # "5 Locations" -> unspecified; every country listed
+    python retag_jobs.py --categories [--apply]    # rows with no field gain one from the title
 """
 import argparse
 import json
@@ -239,6 +241,82 @@ def rank_numerals(conn, apply_changes):
     print("done")
 
 
+def locations(conn, apply_changes):
+    """Re-derive location_scope and location_scopes from the stored location text.
+
+    Both are pure functions of the text, so this loses no evidence. It turns "5 Locations"
+    from 'multiple' (matched no one's work authorisation) into 'unspecified' (shown, ranked
+    low), corrects rows stored with a stale classification ("Warsaw" as 'multiple'), and
+    lists every country of multi-place and region-locked rows ("Remote - APAC")."""
+    from sector_adapters import classify_market_location_scope, location_scopes
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active;")
+        rows = cur.fetchall()
+    moves, todo, undo = Counter(), [], []
+    for jid, loc, old, old_list in rows:
+        scopes = location_scopes(loc or "")
+        new = "multiple" if len(scopes) > 1 else classify_market_location_scope(loc or "")
+        if new == (old or "unspecified") and sorted(scopes) == sorted(old_list or []):
+            continue
+        if new != (old or "unspecified"):
+            moves[f"{old} -> {new}"] += 1
+        todo.append((new, scopes, jid))
+        undo.append({"id": jid, "location_scope": old, "location_scopes": old_list})
+    print(f"scanned {len(rows)} active rows; {len(todo)} change")
+    for k, n in moves.most_common(25):
+        print(f"    {k:28} {n}")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"locations_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(
+                cur, "UPDATE jobs SET location_scope = %s, location_scopes = %s WHERE id = %s",
+                todo[i:i + 2000])
+            conn.commit()
+            print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
+def categories(conn, apply_changes):
+    """Fill category_path on rows that have none, from the title, when the matchers now find
+    one. Fill-only: a row that has a field keeps it (it may have come from a description,
+    which this pass cannot see)."""
+    from taxonomy import classify_category
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, title FROM jobs WHERE is_active AND (category_path IS NULL OR category_path = '');")
+        rows = cur.fetchall()
+    todo, roots = [], Counter()
+    for jid, title in rows:
+        path = classify_category(title or "")
+        if path:
+            todo.append((path, jid))
+            roots[path.split("/", 1)[0]] += 1
+    print(f"scanned {len(rows)} active rows with no field; {len(todo)} gain one")
+    for k, n in roots.most_common():
+        print(f"    {k:22} {n}")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"categories_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps([jid for _, jid in todo]), encoding="utf-8")
+    print(f"  undo (these ids had no field): {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(
+                cur, "UPDATE jobs SET category_path = %s WHERE id = %s AND (category_path IS NULL OR category_path = '')",
+                todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -253,8 +331,20 @@ def main():
     ap.add_argument("--rank-numerals", action="store_true",
                     help="only raise stored rows whose title carries a grade suffix "
                          "(Engineer II/III) to that grade (see rank_numerals)")
+    ap.add_argument("--locations", action="store_true",
+                    help="only re-derive location_scope/location_scopes from the stored "
+                         "location text (see locations)")
+    ap.add_argument("--categories", action="store_true",
+                    help="only fill category_path on rows with none, from the title (see categories)")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
+
+    if args.categories:
+        categories(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.locations:
+        locations(psycopg2.connect(args.dsn), args.apply)
+        return
 
     if args.rank_numerals:
         rank_numerals(psycopg2.connect(args.dsn), args.apply)

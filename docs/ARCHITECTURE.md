@@ -438,7 +438,34 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
   or place picked: `exact_total` is null and there is no card.
 * **Abroad:** a stated sponsor ranks up; an employer that already hires where the person
   lives ranks down (−300), since it routes foreign applicants to its local office.
-* **I'm feeling lucky** is the same feed in ascending order (`sort_by=lucky`).
+* **A guessed level ranks below a stated one.** Two thirds of the index carries a level the
+  classifier guessed (`'seniority'` in `inferred_signals`; a silent posting is filed "mid,
+  2 years"). Stated exact level 150, stated widened 100, guessed fit 50 (`RANK_LEVEL_GUESS`).
+* **Places are lists.** `location_scopes` (TEXT[], `sector_adapters.location_scopes`) holds
+  every country a role can be worked from: "Bengaluru; Singapore" → `[india, sg]`, "Remote -
+  APAC" → every APAC country. Work authorisation and place match when ANY of them fits.
+  Workday's "5 Locations" names no place: it is `unspecified` (shown, ranked low), never
+  `multiple` (which matched no one and hid 29,354 roles); the posting's real places come from
+  the detail JSON at ingest (`scraper.fetch_posting`/`apply_locations`) and for stored rows
+  from `refresh_postings.py`. A placeholder never overwrites stored places on re-scrape.
+* **A picked city matches only inside its own country** (or a row naming no country):
+  Cambridge, UK is not Cambridge, MA. Short names match whole words ("Cali" ≠ California).
+  The vocabulary (`taxonomy.CITIES_BY_COUNTRY`) covers 787 cities in all 197 countries;
+  only those with ≥10 live roles are offered.
+* **I'm feeling lucky** (`sort_by=lucky`, `feed_offbeat_sql`) is not the feed upside down
+  (that is mostly postings missing fields). It leads with roles in fields unrelated to the
+  person's, then adjacent fields, then their own; rows with no field last; shuffled within
+  each band by a per-person, per-day seed. Still only roles they are eligible for.
+* **Search is the one literal filter** (`feed_search.py`), applied inside the eligible set
+  and cached like any feed (the query is part of the key). Terms are the longest known
+  phrase first; every term must match, in any field (title, company, location, category,
+  country, level, hours/contract, work mode, tech stack), under any spelling: synonyms
+  ("swe" = "software engineer"), city spellings, accents, company acronyms and the same
+  employer under several names (`entities.resolve`: "Jpmc" = "JPMorganChase"). The browser
+  stops re-filtering once the server has answered that query.
+* **Digests and Telegram alerts follow the feed's order.** The digest takes the feed's top
+  rows as ranked (exact first); `role_alerts.py` (hourly) sends each Telegram user up to five
+  new exact matches since their last alert.
 * **Never empty:** if the eligible set is under 20 (a small market), `build_feed_relaxed`
   re-runs with the routes as a rank tier instead of a filter (`routes_as_rank`): roles they
   can take first (tier 0), the rest below (tier 1).

@@ -3045,7 +3045,9 @@ function loadPayout(){
 // notices are never in this matrix — they are not optional, so there is nothing to toggle.
 state.notifPrefs = null;
 state.telegramConnected = false;
-var NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"]];
+var NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"], ["role_alerts", "New-role alerts"]];
+// Categories a channel does not carry get no checkbox there: new-role alerts go to Telegram only.
+var NOTIF_ONLY = { role_alerts: ["telegram"] };
 var NOTIF_CHANNELS = [["email", "Email"], ["telegram", "Telegram"], ["in_app", "In-app"]];
 function loadNotificationPrefs(){
   if (!state.user) return;
@@ -3065,7 +3067,9 @@ function renderNotifPrefsCard(){
   var rows = NOTIF_CHANNELS.map(function(ch){
     var hint = ch[0] === "telegram" && !state.telegramConnected
       ? '<div class="hint" style="margin-top:2px">Connect Telegram below to use this</div>' : "";
-    var cells = NOTIF_CATEGORIES.map(function(cat){
+    var cells = NOTIF_CATEGORIES.filter(function(cat){
+      return !NOTIF_ONLY[cat[0]] || NOTIF_ONLY[cat[0]].indexOf(ch[0]) > -1;
+    }).map(function(cat){
       var on = !!(state.notifPrefs[ch[0]] && state.notifPrefs[ch[0]][cat[0]]);
       return '<label style="display:flex;align-items:center;gap:6px;font-size:13px">' +
         '<input type="checkbox" class="notifPrefBox" data-channel="' + ch[0] + '" data-category="' + cat[0] + '"' +
@@ -3077,7 +3081,7 @@ function renderNotifPrefsCard(){
   }).join("");
   box.innerHTML =
     '<p class="sub" style="margin:6px 0 10px"><span class="s">Account, billing, sign-in and security ' +
-    'messages always go through — only digests and product updates are optional.</span></p>' +
+    'messages always go through — only digests, product updates and new-role alerts are optional.</span></p>' +
     rows + '<span class="s" id="notifPrefStatus" aria-live="polite" style="display:block;margin-top:8px"></span>';
   box.querySelectorAll(".notifPrefBox").forEach(function(box2){
     box2.onchange = function(){ saveNotifPref(box2.dataset.channel, box2.dataset.category, box2.checked, box2); };
@@ -6508,6 +6512,10 @@ function srcType(src){
 // empty a feed that has roles: a window nothing fits is set aside and the hint says so.
 function visible(){
   var f = state.f, q = state.q.toLowerCase().trim();
+  // Once the server has answered this query its matches stand as sent: it knows the
+  // spellings ("swe" finds "Software Engineer", "jpmc" finds JPMorgan Chase) that a plain
+  // substring check here would throw away. The local check only bridges the typing gap.
+  if (q === (state.serverQ || "")) q = "";
   var out = RAW_JOBS.filter(function(j){
     return !q || (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
                   (j.category_name || "")).toLowerCase().indexOf(q) > -1;
@@ -6753,7 +6761,7 @@ function renderFilters(){
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
       'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
-    '<p class="hint" style="margin:6px 0 0">Turns the feed upside down: your least-matching eligible roles first. Turn it off for the normal order.</p>' +
+    '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' +
   '</div>';
 
   el.innerHTML = html;
@@ -6804,7 +6812,7 @@ function renderLayoutCard(){
     '<div class="opts" style="margin-top:8px" data-kbd-group="opts">' +
       '<button class="opt sm" data-layout="scroll" aria-pressed="' + !paged + '">Infinite scroll</button>' +
       '<button class="opt sm" data-layout="pages" aria-pressed="' + paged + '">Pages</button>' +
-    '</div><div class="hint">Pages lets you pick how many roles a page shows and jump to any page.</div></div>';
+    '</div><div class="hint">Pages lets you pick how many roles a page shows and jump to any page. Saved to your account, so it holds on every device.</div></div>';
   // A new option group: one tab stop, like every other.
   applyRovingTabindex();
 }
@@ -7194,6 +7202,30 @@ function cardsHTML(rows, prev, offset){
 function setLayout(v){
   state.layout = v === "pages" ? "pages" : "scroll";
   try { localStorage.setItem("guaq.feedLayout", state.layout); } catch (e) {}
+}
+// The layout and page size live on the account, so a choice made on one device holds on all
+// of them. localStorage is the instant copy the page starts from; the account's wins.
+function saveFeedLayout(){
+  if (!state.user) return;
+  authFetch("/api/user/feed-layout", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: state.user.id, layout: state.layout, page_size: state.pageSize })
+  }).catch(function(){});
+}
+function loadFeedLayout(){
+  if (!state.user) return;
+  authFetch("/api/user/feed-layout?clerk_id=" + encodeURIComponent(state.user.id))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if (!d || !d.layout) return;
+      var size = PAGE_SIZES.indexOf(d.page_size) > -1 ? d.page_size : state.pageSize;
+      if (d.layout === state.layout && size === state.pageSize) return;
+      setLayout(d.layout);
+      state.pageSize = size;
+      try { localStorage.setItem("guaq.pageSize", String(size)); } catch (e) {}
+      renderLayoutCard();
+      fetchBackendJobs({ silent: true });
+    }).catch(function(){});
 }
 var PAGE_SIZES = [25, 50, 100, 200];
 // First and last, the current page with the five either side, previous/next, and the page
@@ -10663,6 +10695,7 @@ function fetchBackendJobs(opts){
   // Guards against an older, slower response landing after a newer one and repopulating
   // the list with the previous filter's rows.
   var seq = ++_fetchSeq;
+  var askedQ = (state.q || "").toLowerCase().trim();
 
   // A request that never answers must not leave the skeleton up forever: 15s, then it is
   // a failure like any other.
@@ -10695,6 +10728,7 @@ function fetchBackendJobs(opts){
         throw { shown: serverError(data, t("load_failed_sub")) };
       }
       state.loadError = null;
+      state.serverQ = askedQ;
       RAW_JOBS = data.jobs;
       state.page = 0;
       // Pages mode moves with the pager, never by appending.
@@ -11458,11 +11492,13 @@ document.addEventListener("click", function(e){
   if (b.dataset.pgsize) {
     state.pageSize = +b.dataset.pgsize;
     try { localStorage.setItem("guaq.pageSize", String(state.pageSize)); } catch (e) {}
+    saveFeedLayout();
     fetchBackendJobs();
     return;
   }
   if (b.dataset.layout) {
     setLayout(b.dataset.layout);
+    saveFeedLayout();
     renderLayoutCard();
     fetchBackendJobs({ silent: true });
     toast(pagedLayout() ? "The feed now shows numbered pages." : "The feed now scrolls continuously.");
@@ -12449,6 +12485,7 @@ async function bootApp(){
             state.coins = prof.coins || 0;
             loadPayout();
             loadNotificationPrefs();
+            loadFeedLayout();
             state.joined = prof.friends_joined || 0;
             state.refLink = prof.referral_code ? window.location.origin + "/?r=" + prof.referral_code : "";
 

@@ -1,0 +1,237 @@
+"""Re-read postings already in Postgres and re-derive every signal with the current code.
+
+backfill_descriptions.py opened each posting once, with the tagger of the day, and never wrote
+pay wording ("unpaid", "certificate instead of stipend"), the residency/global-hiring facts or
+the places a Workday posting lists behind "5 Locations". Descriptions are not stored, so the
+only way to apply today's rules to yesterday's rows is to read them again. This does that,
+resumably (`refreshed_at`), most useful rows first: placeholder locations, then the levels
+and engagements unpaid wording lives in (internships, trainee, volunteer, part time), then
+everything else, newest first.
+
+Never makes a row worse. A failed fetch, or a page that does not mention the job's title (a
+closed posting redirecting to the careers home page), leaves every signal as it was and only
+stamps refreshed_at. Each change is logged, old values included, to undo/refresh_<day>.jsonl.gz;
+--restore <file> puts them back.
+
+    python refresh_postings.py --limit 200                 # dry run, report only
+    python refresh_postings.py --limit 400 --apply --concurrency 10
+    python refresh_postings.py --restore undo/refresh_20261008.jsonl.gz
+"""
+import argparse
+import asyncio
+import datetime
+import gzip
+import json
+import os
+import re
+from pathlib import Path
+
+import httpx
+import psycopg2
+import psycopg2.extras
+from dotenv import load_dotenv
+
+import scraper as S
+
+load_dotenv()
+DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+TARGETS_FILE = Path(__file__).parent / "targets.json"
+UNDO_DIR = Path(__file__).parent / "undo"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+# Columns re-derived from the posting. `location` only changes when it was a placeholder.
+FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "tech_stack",
+          "education_req", "clearance_req", "employment_type", "certifications",
+          "location_scope", "location_scopes", "work_arrangement", "visa_supported",
+          "hires_globally", "requires_local_residence", "relocation_supported",
+          "category_path", "seniority_label", "leadership", "org_type", "is_campus",
+          "grad_years", "visa_likelihood", "visa_basis", "inferred_signals", "salary_min",
+          "salary_max", "salary_currency", "salary_period", "pay_kind"]
+
+PENDING_SQL = """
+    SELECT id, target_id, company, title, url, """ + ", ".join(FIELDS) + """
+    FROM jobs
+    WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
+    ORDER BY (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
+             (LOWER(COALESCE(role_type,'')) IN ('internship','new_grad')
+              OR LOWER(COALESCE(employment_type,'')) IN ('internship','trainee','volunteer',
+                                                         'part_time','part-time','apprenticeship')) DESC,
+             scraped_at DESC
+    LIMIT %s
+"""
+
+_WORD_RE = re.compile(r"[a-z][a-z0-9+#]{3,}")
+
+
+def mentions_title(text: str, title: str) -> bool:
+    """Whether the page is about this posting: at least half of the title's words appear."""
+    words = set(_WORD_RE.findall((title or "").lower()))
+    if not words:
+        return True
+    low = (text or "").lower()
+    return sum(1 for w in words if w in low) * 2 >= len(words)
+
+
+def derive(row: dict, text: str, places: list) -> dict | None:
+    """The new values for FIELDS, or None when the fetch gave nothing to go on."""
+    usable = bool(text) and len(text) >= 200 and mentions_title(text, row["title"])
+    posting = S.JobPosting(target_id=row["target_id"], company=row["company"] or "",
+                           title=row["title"] or "", url=row["url"], location=row["location"] or "",
+                           description=text if usable else "")
+    moved = S.apply_locations(posting, places)
+    if not usable and not moved:
+        return None
+    if moved:
+        posting.enrich()
+    if not usable:
+        # Only the places are new: re-derive just what they decide.
+        return {"location": posting.location, "location_scope": posting.location_scope,
+                "location_scopes": list(posting.location_scopes or [])}
+    return {
+        "location": posting.location, "role_type": posting.role_type,
+        "industry_domain": posting.industry_domain, "yoe_min": posting.yoe_min,
+        "grad_year": posting.grad_year, "tech_stack": list(posting.tech_stack or []),
+        "education_req": posting.education_req, "clearance_req": posting.clearance_req,
+        "employment_type": posting.employment_type,
+        "certifications": list(posting.certifications or []),
+        "location_scope": posting.location_scope,
+        "location_scopes": list(posting.location_scopes or []),
+        "work_arrangement": posting.work_arrangement, "visa_supported": posting.visa_supported,
+        "hires_globally": posting.hires_globally,
+        "requires_local_residence": posting.requires_local_residence,
+        "relocation_supported": posting.relocation_supported,
+        "category_path": posting.category_path or None,
+        "seniority_label": posting.seniority_label or None,
+        "leadership": posting.leadership or None, "org_type": posting.org_type or None,
+        "is_campus": bool(posting.is_campus), "grad_years": list(posting.grad_years or []),
+        "visa_likelihood": posting.visa_likelihood, "visa_basis": posting.visa_basis or None,
+        "inferred_signals": list(posting.inferred_signals or []),
+        "salary_min": posting.salary_min, "salary_max": posting.salary_max,
+        "salary_currency": posting.salary_currency or None,
+        "salary_period": posting.salary_period or None, "pay_kind": posting.pay_kind or None,
+    }
+
+
+def _plain(v):
+    if isinstance(v, (datetime.date, datetime.datetime)):
+        return v.isoformat()
+    if hasattr(v, "__float__") and not isinstance(v, (int, float, bool)):
+        return float(v)
+    return v
+
+
+def changes(row: dict, new: dict) -> dict:
+    """{field: (old, new)} for what actually differs."""
+    out = {}
+    for k, v in new.items():
+        old = row.get(k)
+        if isinstance(old, list) or isinstance(v, list):
+            if sorted(map(str, old or [])) == sorted(map(str, v or [])):
+                continue
+        elif _plain(old) == _plain(v):
+            continue
+        out[k] = (_plain(old), _plain(v))
+    return out
+
+
+def _adapt(field, value):
+    return psycopg2.extras.Json(value or []) if field == "certifications" else value
+
+
+async def run_chunk(rows, targets_by_id, concurrency):
+    gate = asyncio.Semaphore(concurrency)
+    results = {}
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30,
+                                 headers={"User-Agent": UA}) as client:
+        async def one(row):
+            target = targets_by_id.get(row["target_id"]) or {"id": row["target_id"]}
+            async with gate:
+                text, places = await S.fetch_posting(client, _Stub(row["url"], row["location"]), target)
+            try:
+                results[row["id"]] = derive(row, text, places)
+            except Exception as e:  # a tagger crash on one posting never stops the pass
+                print(f"  derive failed for {row['id']}: {type(e).__name__}: {e}")
+        await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
+    return results
+
+
+class _Stub:
+    """fetch_posting reads `.url`; apply_locations reads `.location`."""
+    def __init__(self, url, location):
+        self.url, self.location = url, location
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--limit", type=int, default=400)
+    ap.add_argument("--concurrency", type=int, default=10)
+    ap.add_argument("--restore", default="")
+    ap.add_argument("--dsn", default=DB_DSN)
+    args = ap.parse_args()
+    conn = psycopg2.connect(args.dsn, connect_timeout=15)
+
+    if args.restore:
+        n = 0
+        with gzip.open(args.restore, "rt", encoding="utf-8") as f, conn.cursor() as cur:
+            for line in f:
+                rec = json.loads(line)
+                old = {k: v[0] for k, v in rec["changes"].items()}
+                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in old) + " WHERE id = %s",
+                            [_adapt(k, v) for k, v in old.items()] + [rec["id"]])
+                n += 1
+        conn.commit()
+        print(f"restored {n} rows")
+        return
+
+    targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in targets}
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(PENDING_SQL, [args.limit])
+        rows = [dict(r) for r in cur.fetchall()]
+    print(f"postings not yet re-read: {len(rows)} (limit {args.limit})")
+    if not rows:
+        conn.close()
+        return
+
+    results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
+    stats = {"read": 0, "unreadable": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
+    log = []
+    with conn.cursor() as cur:
+        for row in rows:
+            new = results.get(row["id"])
+            if new is None:
+                stats["unreadable"] += 1
+                continue
+            stats["read"] += 1
+            diff = changes(row, new)
+            if not diff:
+                continue
+            stats["changed"] += 1
+            stats["places"] += "location_scopes" in diff
+            stats["pay"] += "pay_kind" in diff
+            stats["field"] += "category_path" in diff
+            stats["level"] += "role_type" in diff
+            log.append({"id": row["id"], "changes": diff})
+            if args.apply:
+                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
+                            [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
+        if args.apply:
+            # Every row attempted is answered, readable or not, so it is never re-queued.
+            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", ([r["id"] for r in rows],))
+    if args.apply:
+        UNDO_DIR.mkdir(exist_ok=True)
+        path = UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz"
+        with gzip.open(path, "at", encoding="utf-8") as f:
+            for rec in log:
+                f.write(json.dumps(rec, default=str) + "\n")
+        conn.commit()
+    conn.close()
+    print("re-read: {read}  unreadable (left as it was): {unreadable}  changed: {changed}  "
+          "places: {places}  pay wording: {pay}  field: {field}  level: {level}".format(**stats)
+          + ("" if args.apply else "   (dry run)"))
+
+
+if __name__ == "__main__":
+    main()
