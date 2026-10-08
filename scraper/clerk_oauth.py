@@ -19,7 +19,7 @@ log = logging.getLogger("job_scraper.clerk_oauth")
 CLERK_API = "https://api.clerk.com/v1"
 TIMEOUT_S = 8
 # Provider in Clerk's naming -> how we read its profile.
-PROVIDERS = ("oauth_github", "oauth_linkedin_oidc")
+PROVIDERS = ("oauth_github", "oauth_linkedin_oidc", "oauth_google")
 
 
 def _clerk_get(path: str):
@@ -69,7 +69,14 @@ def _read_linkedin(token: str) -> dict:
             "avatar_url": me.get("picture") or "", "profile_url": ""}
 
 
-READERS = {"oauth_github": _read_github, "oauth_linkedin_oidc": _read_linkedin}
+def _read_google(token: str) -> dict:
+    me = _get_json("https://www.googleapis.com/oauth2/v2/userinfo", token)
+    return {"provider": "google", "name": me.get("name") or "",
+            "username": me.get("email") or "",
+            "avatar_url": me.get("picture") or "", "profile_url": ""}
+
+
+READERS = {"oauth_github": _read_github, "oauth_linkedin_oidc": _read_linkedin, "oauth_google": _read_google}
 
 
 def fetch_social_profile(clerk_user_id: str) -> dict | None:

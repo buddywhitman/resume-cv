@@ -283,13 +283,26 @@
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Standard Bearer authentication header: Authorization: Bearer guaq_sk_..."
+        "description": "Standard Bearer authentication header: Authorization: Bearer guaq_sk_... or guaq_oauth_..."
       },
       "ApiKeyAuth": {
         "type": "apiKey",
         "in": "header",
         "name": "X-API-Key",
         "description": "Alternative API key header: X-API-Key: guaq_sk_..."
+      },
+      "OAuth2": {
+        "type": "oauth2",
+        "description": "Public OAuth 2.0 authorization code flow for remote MCP clients and integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://jobs.guaqai.me/oauth/authorize",
+            "tokenUrl": "https://jobs.guaqai.me/oauth/token",
+            "scopes": {
+              "read:jobs": "Access to live open positions, company profiles, and market intelligence"
+            }
+          }
+        }
       }
     },
     "parameters": {

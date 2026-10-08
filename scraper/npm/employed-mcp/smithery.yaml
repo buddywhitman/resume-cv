@@ -1,0 +1,20 @@
+# Smithery configuration for Employed by Guaq AI
+# See https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - GUAQ_API_KEY
+    properties:
+      GUAQ_API_KEY:
+        type: string
+        description: "Employed by Guaq AI API Key (obtain from https://jobs.guaqai.me/profile)"
+  commandFunction: |-
+    (config) => ({
+      command: 'npx',
+      args: ['-y', 'employed-mcp'],
+      env: {
+        GUAQ_API_KEY: config.GUAQ_API_KEY
+      }
+    })
