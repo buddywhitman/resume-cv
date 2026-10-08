@@ -3119,7 +3119,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     allowed_edu = education_reqs_allowed(_p.get("education") or "")
     if allowed_edu:
         # A stated degree requirement above the person's excludes; an inferred one never does
-        # (31,218 rows carry an inferred education against ~2,700 that state one).
+        # (31,218 rows carry an inferred education against ~2,700 that state one) — except
+        # `education_field`: a field whose qualification is a gate (engineering, nursing,
+        # law; see inference._FIELD_REQUIRES). Only the plain `education` marker bypasses,
+        # so a school leaver looking for sales roles is no longer shown silent engineering ones.
         conditions.append(
             "(LOWER(COALESCE(education_req, 'unspecified')) = ANY(%s)"
             " OR 'education' = ANY(COALESCE(inferred_signals, '{}')))")
@@ -3360,6 +3363,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         # here for the same reason it is for location: most postings simply don't say.
         mode = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "Onsite"}.get(
             work_arrangement or "", "")
+        # Deduced from the field (a ward, a kitchen, a site), not stated: say so.
+        if mode and "work_arrangement" in (inferred_signals or []):
+            mode += " (likely)"
         if not mode:
             loc_lower = (location or "").lower()
             if "remote" in loc_lower:
@@ -6415,20 +6421,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # it was invisible while sponsorship and education sat empty on 99%
                     # of the catalogue.
                     total = max(out["totals"]["active_jobs"], 1)
+                    # Stated and defaulted are separate rows on purpose: a default (US roles
+                    # don't sponsor, an engineering role needs a degree, a ward is on site)
+                    # gives every row an answer, but it is not the posting saying so.
+                    # Clearance is "none unless the posting names one", so every row with
+                    # a value is decided; the stated count is the rows that require one.
                     cov = rows(
                         "SELECT "
                         " COUNT(*) FILTER (WHERE visa_supported IS NOT NULL),"
+                        " COUNT(*) FILTER (WHERE visa_supported IS NOT NULL OR visa_likelihood IS NOT NULL),"
+                        " COUNT(*) FILTER (WHERE COALESCE(education_req,'unspecified') <> 'unspecified'"
+                        "   AND NOT COALESCE(inferred_signals,'{}') && ARRAY['education','education_field']),"
                         " COUNT(*) FILTER (WHERE COALESCE(education_req,'unspecified') <> 'unspecified'),"
                         " COUNT(*) FILTER (WHERE tech_stack IS NOT NULL AND cardinality(tech_stack) > 0),"
+                        " COUNT(*) FILTER (WHERE COALESCE(work_arrangement,'unspecified') <> 'unspecified'"
+                        "   AND NOT 'work_arrangement' = ANY(COALESCE(inferred_signals,'{}'))),"
                         " COUNT(*) FILTER (WHERE COALESCE(work_arrangement,'unspecified') <> 'unspecified'),"
                         " COUNT(*) FILTER (WHERE COALESCE(location_scope,'unspecified') <> 'unspecified'),"
                         " COUNT(*) FILTER (WHERE COALESCE(industry_domain,'unspecified') <> 'unspecified'),"
                         " COUNT(*) FILTER (WHERE COALESCE(clearance_req,'none') <> 'none'),"
+                        " COUNT(*) FILTER (WHERE clearance_req IS NOT NULL),"
                         " COUNT(*) FILTER (WHERE yoe_min IS NOT NULL)"
                         " FROM jobs WHERE is_active")[0]
-                    labels = ["Visa sponsorship", "Education requirement", "Tech stack",
-                              "Work arrangement", "Location scope", "Domain",
-                              "Security clearance", "Years of experience"]
+                    labels = ["Visa sponsorship (stated)", "Visa sponsorship (stated or default)",
+                              "Education requirement (stated)",
+                              "Education requirement (stated or inferred)", "Skills",
+                              "Work arrangement (stated)",
+                              "Work arrangement (stated or inferred)", "Location scope", "Domain",
+                              "Security clearance required", "Security clearance (none unless stated)",
+                              "Years of experience"]
                     out["signal_coverage"] = [
                         {"signal": lbl, "known": int(n or 0),
                          "pct": round((n or 0) / total * 100, 1)}

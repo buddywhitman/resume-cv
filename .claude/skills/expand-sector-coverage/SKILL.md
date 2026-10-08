@@ -84,10 +84,19 @@ What worked, best yield first:
    `scripts/coverage/smartrecruiters_country.py in out.json` queries role x city keywords.
    Run vendor passes one at a time: the name probe also hits Workable and SmartRecruiters
    from the same IP, and running them together got the Workable proof throttled to zero.
+   Workable's `apply.workable.com` block outlives a run by hours (still 429 alone at
+   16s/request); give it a day before retrying. SmartRecruiters keeps abandoned boards
+   answering with years-old postings (VMware 2015, Hortonworks 2018), so a board counts
+   only if it has postings released in the last 180 days (`live_roles`). Sector-title
+   keywords (staff nurse, area sales manager, VFX...) found 174 more boards after the
+   broad words saturated at 100 results per query.
 
 Not sources, by decision: LinkedIn, Naukri, Reddit (and by the same rule Indeed, Foundit,
 Shine, Apna). Their terms prohibit automated access; the targets carry
 `unresolvable_reason: Disabled for v1 commercial launch`. Don't re-enable them.
+India's National Career Service (ncs.gov.in) encrypts its job-search request bodies in
+the browser; that is an access barrier, not an API, so it is not a source either.
+MyGreenhouse's cross-employer search needs a login.
 
 What didn't: most hospital and Indian employer careers pages are bespoke JS sites (Apollo,
 Fortis, Kaiser, Mayo) that no render pass places; look for a sector feed instead. Workday

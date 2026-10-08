@@ -1,0 +1,132 @@
+"""Pins the October 2026 coverage pass: work arrangement, education, clearance, explicit
+visa phrasing and skills for every field (hierarchical_tagger), plus the retag backfill's
+row-level inference (retag_jobs.infer_row). Pure functions, no DB."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from hierarchical_tagger import classify_work_arrangement, tag_job_hierarchical  # noqa: E402
+
+
+def tag(title, desc="", location=""):
+    return tag_job_hierarchical(title, location, desc)
+
+
+class WorkArrangement(unittest.TestCase):
+    def test_stated_arrangements(self):
+        cases = [
+            (("SWE", "Bengaluru (WFO)", ""), "on_site"),
+            (("Sales Rep", "Field based - UK", ""), "on_site"),
+            (("SWE", "NYC", "We work 3 days a week in the office."), "hybrid"),
+            (("SWE", "NYC", "Five days a week in the office."), "on_site"),
+            (("SWE", "NYC", "This is an on-site role in Austin."), "on_site"),
+            (("Dev", "Berlin", "Mobiles Arbeiten möglich"), "hybrid"),
+            (("Dev", "", "This position can be performed remotely."), "remote"),
+        ]
+        for args, want in cases:
+            self.assertEqual(classify_work_arrangement(*args), want, args)
+
+    def test_perks_and_tech_words_are_not_arrangements(self):
+        for desc in ("Enjoy our onsite gym and cafe.", "Experience with hybrid cloud."):
+            self.assertEqual(classify_work_arrangement("SWE", "NYC", desc), "unspecified", desc)
+
+
+class Education(unittest.TestCase):
+    def test_the_lowest_stated_level_wins(self):
+        self.assertEqual(tag("SWE", "Bachelor's degree required; Master's preferred.")["education_req"], "bachelors")
+        self.assertEqual(tag("SWE", "BS, MS or PhD in Computer Science.")["education_req"], "bachelors")
+        self.assertEqual(tag("Picker", "High school diploma or GED; degree a plus.")["education_req"], "high_school")
+
+    def test_new_phrasings(self):
+        cases = {"Any graduate can apply.": "bachelors",
+                 "Degree in a related field.": "bachelors",
+                 "ITI pass in Fitter trade.": "diploma",
+                 "NVQ Level 3 in Electrical Installation.": "diploma",
+                 "LLB from a recognised university.": "bachelors"}
+        for desc, want in cases.items():
+            self.assertEqual(tag("Role", desc)["education_req"], want, desc)
+
+    def test_job_words_are_not_degrees(self):
+        self.assertEqual(tag("Master Electrician", "Valid license.")["education_req"], "unspecified")
+        self.assertEqual(tag("High School Math Teacher", "Teach high school students.")["education_req"],
+                         "unspecified")
+
+
+class Clearance(unittest.TestCase):
+    def test_levels_and_silence(self):
+        self.assertEqual(tag("Engineer", "Active TS/SCI with polygraph.")["clearance_req"], "ts_sci")
+        self.assertEqual(tag("Engineer", "SC clearance required.")["clearance_req"], "secret")
+        self.assertEqual(tag("Engineer", "Build web apps.")["clearance_req"], "none")
+
+    def test_negations_and_lookalikes_are_none(self):
+        self.assertEqual(tag("Engineer", "No security clearance required.")["clearance_req"], "none")
+        self.assertEqual(tag("Nurse", "Experience with SCI patients.")["clearance_req"], "none")
+
+
+class ExplicitVisa(unittest.TestCase):
+    def test_refusals(self):
+        for desc in ("Visa sponsorship: No", "Applicants must not require sponsorship now or in the future.",
+                     "Must be a U.S. person as defined by ITAR.", "We do not offer visa support."):
+            self.assertIs(tag("SWE", desc)["visa_supported"], False, desc)
+
+    def test_offers(self):
+        for desc in ("Employment Pass will be provided.", "We offer visa support and relocation.",
+                     "Open to sponsoring the right candidate."):
+            self.assertIs(tag("SWE", desc)["visa_supported"], True, desc)
+
+
+class Skills(unittest.TestCase):
+    def test_every_field_gets_skills(self):
+        cases = {
+            ("Registered Nurse", "Patient care, BLS, medication administration."):
+                {"patient care", "first aid / cpr certification", "medication administration"},
+            ("Sales Development Rep", "Cold calling, lead generation, Salesforce, B2B SaaS sales."):
+                {"cold outreach", "lead generation", "crm", "b2b sales"},
+            ("Line Cook", "Food safety, HACCP, culinary experience."): {"food safety", "culinary skills"},
+            ("Welder", "MIG welding and blueprint reading."): {"welding", "blueprint reading"},
+            ("Accountant", "Tally ERP, GAAP, advanced Excel."): {"accounting", "accounting software", "advanced excel"},
+        }
+        for (title, desc), want in cases.items():
+            self.assertTrue(want <= set(tag(title, desc)["tech_stack"]), (title, tag(title, desc)["tech_stack"]))
+
+    def test_ordinary_words_are_not_skills(self):
+        got = tag("Assembly Line Worker", "Spring hiring event. You will excel in a team.")["tech_stack"]
+        self.assertEqual([s for s in got if s in ("assembly", "spring", "advanced excel")], [])
+
+
+class RetagInferRow(unittest.TestCase):
+    def row(self, **kw):
+        base = dict(title="Backend Engineer", location="Austin, TX", company="Acme",
+                    category_path="engineering/software/backend", role_type="mid",
+                    org_type="unspecified", employment_type="full_time", location_scope="us",
+                    work_arrangement="unspecified", education_req="unspecified",
+                    visa_supported=None, hires_globally=None, visa_likelihood=0.2,
+                    visa_basis="country_prior", inferred_signals=["visa"], tech_stack=[])
+        base.update(kw)
+        return base
+
+    def test_defaults_fill_silence(self):
+        from retag_jobs import infer_row
+        wa, edu, p, basis, inf, _skills = infer_row(self.row())
+        self.assertEqual((edu, basis), ("bachelors", "us_default"))
+        self.assertIn("education_field", inf)
+        self.assertLess(p, 0.45)
+
+    def test_stated_values_are_never_touched(self):
+        from retag_jobs import infer_row
+        wa, edu, p, basis, inf, _ = infer_row(self.row(
+            work_arrangement="remote", education_req="masters", visa_supported=True,
+            visa_likelihood=1.0, visa_basis="explicit_yes", inferred_signals=[]))
+        self.assertEqual((wa, edu, p, basis, inf), ("remote", "masters", 1.0, "explicit_yes", []))
+
+    def test_physical_work_is_on_site(self):
+        from retag_jobs import infer_row
+        wa, *_rest, inf, _ = infer_row(self.row(title="ICU Nurse", category_path="healthcare/nursing"))
+        self.assertEqual(wa, "on_site")
+        self.assertIn("work_arrangement", inf)
+
+
+if __name__ == "__main__":
+    unittest.main()

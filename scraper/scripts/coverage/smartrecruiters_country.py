@@ -15,11 +15,13 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCRAPER = Path(__file__).resolve().parents[2]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 GAP = 1.0
+FRESH_DAYS = 180
 
 CITIES = {
     "in": ["India", "Mumbai", "Delhi", "New Delhi", "Bengaluru", "Bangalore", "Hyderabad", "Chennai",
@@ -78,12 +80,23 @@ def harvest(country):
     return found
 
 
-def live_roles(identifier):
+def live_roles(identifier, now=None):
+    """Postings released in the last FRESH_DAYS. Abandoned boards keep serving their old
+    postings as open (VMware's from 2015, Hortonworks' from 2018), so a non-zero total
+    is not evidence that anyone hires through the board."""
+    now = now or datetime.now(timezone.utc)
     try:
-        d = get(f"https://api.smartrecruiters.com/v1/companies/{urllib.parse.quote(identifier)}/postings?limit=1")
-        return int(d.get("totalFound") or 0)
+        d = get(f"https://api.smartrecruiters.com/v1/companies/{urllib.parse.quote(identifier)}/postings?limit=100")
     except Exception:
         return 0
+    fresh = 0
+    for p in d.get("content") or []:
+        try:
+            released = datetime.fromisoformat((p.get("releasedDate") or "").replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        fresh += (now - released).days <= FRESH_DAYS
+    return fresh
 
 
 def main():

@@ -245,7 +245,15 @@ class TestEligibilitySignals(unittest.TestCase):
     def test_education_defaults_to_unspecified_not_high_school(self):
         """Most postings state no education requirement; defaulting to the lowest rung
         invents a requirement the employer never set."""
-        self.assertEqual(self.mk().education_req, "unspecified")
+        self.assertEqual(self.mk(title="Account Executive").education_req, "unspecified")
+
+    def test_a_gated_field_infers_its_degree_and_marks_it_as_a_gate(self):
+        """Silent engineering postings get the degree the field requires, marked
+        `education_field` (estimated on the card, but able to exclude in the feed)."""
+        j = self.mk()
+        self.assertEqual(j.education_req, "bachelors")
+        self.assertIn("education_field", j.inferred_signals)
+        self.assertNotIn("education", j.inferred_signals)
 
     def test_work_arrangement_reads_the_description(self):
         """`mode` used to be a substring check on the location string alone, which

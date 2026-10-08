@@ -18,6 +18,7 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --locations [--apply]     # "5 Locations" -> unspecified; every country listed
     python retag_jobs.py --categories [--apply]    # rows with no field gain one from the title
     python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
+    python retag_jobs.py --inference [--apply]     # education/work/visa defaults + title skills
 """
 import argparse
 import json
@@ -387,6 +388,101 @@ def categories(conn, apply_changes, recategorize=False):
     print("done")
 
 
+INFER_SQL = ("UPDATE jobs SET work_arrangement = %s, education_req = %s, visa_likelihood = %s,"
+             " visa_basis = %s, inferred_signals = %s, tech_stack = %s WHERE id = %s")
+# Sponsorship bases only a description can produce; a title-only pass keeps them.
+_DESC_ONLY_VISA_BASES = {"blocked", "local_only", "relocation"}
+
+
+def _f(v):
+    return None if v is None else round(float(v), 3)
+
+
+def infer_row(r):
+    """New (work_arrangement, education_req, visa_likelihood, visa_basis, inferred_signals,
+    tech_stack) for one stored row, re-applying inference.py's defaults from what the row
+    holds. A STATED value is never touched: only values that were unspecified or carry
+    an inferred marker are recomputed, and the title is the only text available."""
+    import inference
+    from hierarchical_tagger import extract_skills
+    inf = set(r["inferred_signals"] or [])
+    blob = f"{r['title'] or ''}\n{r['location'] or ''}"
+    cat = r["category_path"] or ""
+
+    wa, wa_inf = r["work_arrangement"] or "unspecified", "work_arrangement" in inf
+    if wa_inf or wa not in ("remote", "hybrid", "on_site"):
+        wa, wa_inf = inference.work_arrangement_default("unspecified", cat, blob)
+
+    edu = r["education_req"] or "unspecified"
+    edu_marker = None
+    if edu == "unspecified" or inf & {"education", "education_field"}:
+        lvl, conf, basis = inference.education_likelihood(
+            "unspecified", cat, blob, r["role_type"] or "", employment_type=r["employment_type"] or "")
+        edu = lvl
+        if lvl != "unspecified":
+            edu_marker = "education_field" if basis == inference.FIELD_GATE_BASIS else "education"
+
+    p, basis = _f(r["visa_likelihood"]), r["visa_basis"]
+    if r["visa_supported"] is None and basis not in _DESC_ONLY_VISA_BASES:
+        p2, b2 = inference.sponsorship_likelihood(
+            None, r["location_scope"], blob, role_type=r["role_type"] or "",
+            org_type=r["org_type"] or "", company=r["company"] or "",
+            employment_type=r["employment_type"] or "",
+            work_arrangement="" if wa_inf else wa, hires_globally=r["hires_globally"])
+        # A specialism read from the description is not visible in the title; keep it.
+        if not (basis == "scarce_skill" and b2 != "scarce_skill"):
+            p, basis = p2, b2
+
+    keep = [s for s in (r["inferred_signals"] or [])
+            if s not in ("work_arrangement", "education", "education_field")]
+    new_inf = keep + (["work_arrangement"] if wa_inf else []) + ([edu_marker] if edu_marker else [])
+    old_skills = list(r["tech_stack"] or [])
+    skills = old_skills + [s for s in extract_skills((r["title"] or "").lower()) if s not in old_skills]
+    return wa, edu, p, basis, new_inf, skills
+
+
+def inference_pass(conn, apply_changes):
+    """Re-apply the inference defaults (work arrangement and education by field,
+    sponsorship by country / employer / role) and title-named skills to every active row."""
+    cols = ("id, title, location, company, category_path, role_type, org_type, employment_type, "
+            "location_scope, work_arrangement, education_req, visa_supported, hires_globally, "
+            "visa_likelihood, visa_basis, inferred_signals, tech_stack")
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(f"SELECT {cols} FROM jobs WHERE is_active")
+        rows = cur.fetchall()
+    moves, todo, undo = Counter(), [], []
+    for r in rows:
+        new = infer_row(r)
+        old = (r["work_arrangement"], r["education_req"], _f(r["visa_likelihood"]), r["visa_basis"],
+               list(r["inferred_signals"] or []), list(r["tech_stack"] or []))
+        if new == old:
+            continue
+        for name, a, b in zip(("work", "edu", "visa", "skills"), (old[0], old[1], old[3], len(old[5])),
+                              (new[0], new[1], new[3], len(new[5]))):
+            if a != b:
+                moves[f"{name}: {a} -> {b}" if name != "skills" else "skills: gained"] += 1
+        todo.append(new + (r["id"],))
+        undo.append({"id": r["id"], "work_arrangement": old[0], "education_req": old[1],
+                     "visa_likelihood": old[2], "visa_basis": old[3],
+                     "inferred_signals": old[4], "tech_stack": old[5]})
+    print(f"scanned {len(rows)} active rows, {len(todo)} would change")
+    for k, n in moves.most_common(30):
+        print(f"    {k:52} {n}")
+    if not apply_changes:
+        print("\n(dry run — pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"inference_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(undo, indent=1, default=str), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, INFER_SQL, todo[i:i + 2000])
+            conn.commit()
+            print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -410,9 +506,14 @@ def main():
                     help="only fill category_path on rows with none, from the title (see categories)")
     ap.add_argument("--recategorize", action="store_true",
                     help="with --categories: also move rows whose title now names another field")
+    ap.add_argument("--inference", action="store_true",
+                    help="only re-apply inference defaults + title skills (see inference_pass)")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
+    if args.inference:
+        inference_pass(psycopg2.connect(args.dsn), args.apply)
+        return
     if args.levels:
         levels(psycopg2.connect(args.dsn), args.apply)
         return

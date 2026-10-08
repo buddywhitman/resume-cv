@@ -169148,17 +169148,6 @@
     "repaired_from": "playwright_html"
   },
   {
-    "id": "acigroup",
-    "name": "ACI Group",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ACIGroup",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ACIGroup/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "aecom2",
     "name": "AECOM",
     "tier": 3,
@@ -169177,39 +169166,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/ASSYSTEM",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/ASSYSTEM/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "aarikaproductionsprivatelimited",
-    "name": "Aarika Productions Private Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AarikaProductionsPrivateLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AarikaProductionsPrivateLimited/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "aarnahrsolutions1",
-    "name": "Aarna HR Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AarnaHRSolutions1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AarnaHRSolutions1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "aarnahrsolutionspvtltd",
-    "name": "Aarna HR Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AarnaHRSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AarnaHRSolutionsPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169236,28 +169192,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "accustertechnologiespvtltd",
-    "name": "Accuster Technologies Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AccusterTechnologiesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AccusterTechnologiesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "acrobytetechnologies",
-    "name": "Acrobyte Technologies",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AcrobyteTechnologies",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AcrobyteTechnologies/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "acumatica",
     "name": "Acumatica",
     "tier": 3,
@@ -169265,17 +169199,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Acumatica",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Acumatica/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "adeebaeservicespvtltd",
-    "name": "Adeeba e Services Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AdeebaEServicesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AdeebaEServicesPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169291,28 +169214,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "ally-executivehrconsulting",
-    "name": "Ally-eXecutive HR consulting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Ally-eXecutiveHRConsulting",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Ally-eXecutiveHRConsulting/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "altencalsoftlabs1",
-    "name": "Alten Calsoft Labs",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AltenCalsoftLabs1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AltenCalsoftLabs1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "altisource",
     "name": "Altisource",
     "tier": 3,
@@ -169324,50 +169225,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "amazaticsolutions",
-    "name": "Amazatic Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AmazaticSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AmazaticSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "anaxeedigitalrunnersprivatelimited",
-    "name": "Anaxee Digital Runners Private Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AnaxeeDigitalRunnersPrivateLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AnaxeeDigitalRunnersPrivateLimited/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "anikainternational",
-    "name": "Anika International",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AnikaInternational",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AnikaInternational/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "anteelo",
-    "name": "Anteelo",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Anteelo",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Anteelo/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "applusidiada1",
     "name": "Applus IDIADA",
     "tier": 3,
@@ -169375,17 +169232,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/ApplusIDIADA1",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/ApplusIDIADA1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "askitconsulting",
-    "name": "Ask IT consulting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/AskITConsulting",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/AskITConsulting/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169500,17 +169346,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "basaisehi",
-    "name": "Bas Aise Hi",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BasAiseHi",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BasAiseHi/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "believe",
     "name": "Believe",
     "tier": 3,
@@ -169518,17 +169353,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Believe",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Believe/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "berryworks",
-    "name": "BerryWorks",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BerryWorks",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BerryWorks/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169544,17 +169368,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "bhartisofttechpvtltd",
-    "name": "Bharti Soft Tech pvt ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BhartiSoftTechPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BhartiSoftTechPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "blend360",
     "name": "Blend360",
     "tier": 3,
@@ -169566,17 +169379,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "blueberrye-servicespvtltd",
-    "name": "Blue Berry e- Services Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BlueBerryE-ServicesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BlueBerryE-ServicesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "blueoptima",
     "name": "BlueOptima",
     "tier": 3,
@@ -169584,28 +169386,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/BlueOptima",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/BlueOptima/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "blueberrydigitallabs",
-    "name": "Blueberry Digital Labs",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BlueberryDigitalLabs",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BlueberryDigitalLabs/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "blueberrylabsprivatelimited",
-    "name": "Blueberry Labs Private Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BlueberryLabsPrivateLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BlueberryLabsPrivateLimited/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169632,39 +169412,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "brandwidget",
-    "name": "brandwidget",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Brandwidget",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Brandwidget/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "bringleexcellence",
-    "name": "Bringle Excellence",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/BringleExcellence",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/BringleExcellence/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "cielhrservicesprivatelimited",
-    "name": "CIEL HR Services Private Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CIELHRServicesPrivateLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CIELHRServicesPrivateLimited/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "crux1",
     "name": "CRUX",
     "tier": 3,
@@ -169672,61 +169419,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/CRUX1",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/CRUX1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "cairnmartinexecutivesearch",
-    "name": "CairnMartin Executive Search",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CairnMartinExecutiveSearch",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CairnMartinExecutiveSearch/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "camiai",
-    "name": "Cami.AI",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CamiAI",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CamiAI/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "capitalaimfinancialadvisorypvtltd",
-    "name": "Capital Aim Financial Advisory Pvt. Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CapitalAimFinancialAdvisoryPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CapitalAimFinancialAdvisoryPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "cardinaltechnologysolutions2",
-    "name": "Cardinal technology Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CardinalTechnologySolutions2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CardinalTechnologySolutions2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "centroxysolutionpvtltd",
-    "name": "Centroxy Solution Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CentroxySolutionPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CentroxySolutionPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169753,17 +169445,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "clikai",
-    "name": "Clik.ai",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Clikai",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Clikai/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "coface",
     "name": "Coface",
     "tier": 3,
@@ -169771,17 +169452,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Coface",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Coface/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "collabera2",
-    "name": "Collabera",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Collabera2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Collabera2/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169797,17 +169467,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "conativeitsolutionspvtltd",
-    "name": "Conative IT Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ConativeITSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ConativeITSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "continentalgroupsectorcontitech",
     "name": "Continental Group Sector ContiTech",
     "tier": 3,
@@ -169815,50 +169474,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/ContinentalGroupSectorContiTech",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/ContinentalGroupSectorContiTech/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "corporaterecruiters2",
-    "name": "Corporate Recruiters",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CorporateRecruiters2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CorporateRecruiters2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "crazywebdesigners",
-    "name": "Crazy Web Designers",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CrazyWebDesigners",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CrazyWebDesigners/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "creatingvalues",
-    "name": "Creating Values",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/CreatingValues",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/CreatingValues/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "ctzapp",
-    "name": "ctzapp",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Ctzapp",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Ctzapp/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169874,72 +169489,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "dconsumerisolutions",
-    "name": "dConsumerI Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DConsumerISolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DConsumerISolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "darwinsbussinessdevelopers",
-    "name": "Darwins Bussiness Developers",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DarwinsBussinessDevelopers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DarwinsBussinessDevelopers/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "dataflairwebservicespvtltd",
-    "name": "DataFlair Web Services Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DataFlairWebServicesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DataFlairWebServicesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "datasciencelab",
-    "name": "DataScienceLab",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DataScienceLab",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DataScienceLab/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "dhanesvaricommoditiespvtltd",
-    "name": "Dhanesvari Commodities pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DhanesvariCommoditiesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DhanesvariCommoditiesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "digipercept",
-    "name": "Digipercept",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Digipercept",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Digipercept/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "dohlergmbh",
     "name": "D\u00f6hler GmbH",
     "tier": 3,
@@ -169947,17 +169496,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/DohlerGmbH",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/DohlerGmbH/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "drreddysfoundation",
-    "name": "Dr. Reddys Foundation",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/DrReddysFoundation",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DrReddysFoundation/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -169984,17 +169522,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "exaweddingcompany",
-    "name": "EXA WEDDING COMPANY",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EXAWEDDINGCOMPANY",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EXAWEDDINGCOMPANY/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "eclicksoftwaresandsolutionspvtltd",
     "name": "Eclick Softwares and Solutions Pvt Ltd",
     "tier": 3,
@@ -170006,17 +169533,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "edviconinternational",
-    "name": "Edvicon International",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EdviconInternational",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EdviconInternational/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "egisgroup",
     "name": "Egis Group",
     "tier": 3,
@@ -170024,83 +169540,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/EgisGroup",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/EgisGroup/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "eleecontrolspvtltd",
-    "name": "Elee Controls Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EleeControlsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EleeControlsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "elmechengineers",
-    "name": "Elmech Engineers",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ElmechEngineers",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ElmechEngineers/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "endeavoritsolution",
-    "name": "Endeavor IT Solution",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EndeavorITSolution",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EndeavorITSolution/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "endeavoritsolution10",
-    "name": "Endeavor IT solution",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EndeavorITSolution10",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EndeavorITSolution10/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "endeavoritsolutionspvtltd2",
-    "name": "Endeavor IT Solutions Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EndeavorITSolutionsPvtLtd2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EndeavorITSolutionsPvtLtd2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "endeavoritsolutionspvtltd1",
-    "name": "Endeavor It Solutions Pvt.Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EndeavorItSolutionsPvtLtd1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EndeavorItSolutionsPvtLtd1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "ensol1",
-    "name": "Ensol",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Ensol1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Ensol1/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170149,28 +169588,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "eworkplaceapps",
-    "name": "Eworkplace Apps",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/EworkplaceApps",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/EworkplaceApps/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "excelglobalsolutions1",
-    "name": "Excel Global Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ExcelGlobalSolutions1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ExcelGlobalSolutions1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "exinity",
     "name": "Exinity",
     "tier": 3,
@@ -170178,28 +169595,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Exinity",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Exinity/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "expertglobalsolutionspvtltd",
-    "name": "expert global solutions Pvt. Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ExpertGlobalSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ExpertGlobalSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "exsecant",
-    "name": "Exsecant",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Exsecant",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Exsecant/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170215,39 +169610,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "finitehrconsulting",
-    "name": "FiniteHR Consulting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/FiniteHRConsulting",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/FiniteHRConsulting/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "fluentgridlimited",
-    "name": "Fluentgrid Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/FluentgridLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/FluentgridLimited/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "freshboxmediapvtltd",
-    "name": "FreshBox Media Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/FreshBoxMediaPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/FreshBoxMediaPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "fusionconsulting",
     "name": "Fusion Consulting",
     "tier": 3,
@@ -170259,28 +169621,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "gnp1",
-    "name": "GNP",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/GNP1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/GNP1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "geeksrecruiting",
-    "name": "Geeks Recruiting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/GeeksRecruiting",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/GeeksRecruiting/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "gerresheimer",
     "name": "Gerresheimer",
     "tier": 3,
@@ -170288,17 +169628,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Gerresheimer",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Gerresheimer/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "getmyuni",
-    "name": "GetMyUni",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/GetMyUni",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/GetMyUni/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170325,17 +169654,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "greeninitiatives",
-    "name": "Green Initiatives",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/GreenInitiatives",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/GreenInitiatives/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "groupecanam",
     "name": "Canam",
     "tier": 3,
@@ -170343,39 +169661,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/GroupeCanam",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/GroupeCanam/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "guest-tekindia",
-    "name": "Guest-tek India",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Guest-tekIndia",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Guest-tekIndia/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "guybrochemicalpltd1",
-    "name": "Guybro Chemical P. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/GuybroChemicalPLtd1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/GuybroChemicalPLtd1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "gyanwave",
-    "name": "Gyanwave",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Gyanwave",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Gyanwave/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170391,50 +169676,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "hgs2",
-    "name": "HGS",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/HGS2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/HGS2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "hrblogging",
-    "name": "HRblogging",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/HRblogging",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/HRblogging/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "hackveda",
-    "name": "Hackveda",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Hackveda",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Hackveda/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "heliozsolutionsinc",
-    "name": "Helioz Solutions INC",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/HeliozSolutionsINC",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/HeliozSolutionsINC/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "hitachisolutions",
     "name": "Hitachi Solutions",
     "tier": 3,
@@ -170442,17 +169683,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/HitachiSolutions",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/HitachiSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "hungrybirdresources1",
-    "name": "Hungry Bird Resources",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/HungryBirdResources1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/HungryBirdResources1/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170479,39 +169709,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "igraftglobalhairservicespvtltd2",
-    "name": "I GRAFT GLOBAL HAIR SERVICES PVT LTD",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/IGRAFTGLOBALHAIRSERVICESPVTLTD2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/IGRAFTGLOBALHAIRSERVICESPVTLTD2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "imdesigns",
-    "name": "IM Designs",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/IMDesigns",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/IMDesigns/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "inasolution",
-    "name": "INA Solution",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/INASolution",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/INASolution/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "iqeq",
     "name": "IQ-EQ",
     "tier": 3,
@@ -170519,28 +169716,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/IQEQ",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/IQEQ/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "itexcelllc",
-    "name": "I.T. Excel LLC",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ITExcelLLC",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ITExcelLLC/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "ignatiuzcom",
-    "name": "Ignatiuz.com",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Ignatiuzcom",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Ignatiuzcom/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170578,17 +169753,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "innomindtechnologies",
-    "name": "InnoMind Technologies",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/InnoMindTechnologies",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/InnoMindTechnologies/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "instatalentrecruitllp1",
     "name": "InstaTalent Recruit LLP",
     "tier": 3,
@@ -170611,50 +169775,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "interviewkickstart",
-    "name": "Interview Kickstart",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/InterviewKickstart",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/InterviewKickstart/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "investmentbulls",
-    "name": "Investment Bulls",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/InvestmentBulls",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/InvestmentBulls/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "ivanwebsolutions",
-    "name": "Ivan Web solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/IvanWebSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/IvanWebSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "jatglobalpvtltd",
-    "name": "JAT Global Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/JATGlobalPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/JATGlobalPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "jsheldllc",
     "name": "J.S. Held LLC",
     "tier": 3,
@@ -170662,17 +169782,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/JSHeldLLC",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/JSHeldLLC/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "jindalbiotechprivatelimited",
-    "name": "Jindal Biotech Private Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/JindalBiotechPrivateLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/JindalBiotechPrivateLimited/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170688,61 +169797,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "jupitorconsulting",
-    "name": "jupitorconsulting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Jupitorconsulting",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Jupitorconsulting/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "kitspvtltd",
-    "name": "KITS Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/KITSPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/KITSPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "kaapromanagementsolutionpvtltd",
-    "name": "Kaapro Management solution pvt ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/KaaproManagementSolutionPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/KaaproManagementSolutionPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "kaaryaconsultingservices",
-    "name": "Kaarya Consulting Services",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/KaaryaConsultingServices",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/KaaryaConsultingServices/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "karmicksolutionspvtltd",
-    "name": "Karmick Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/KarmickSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/KarmickSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "kimohatechnologies",
     "name": "Kimoha Technologies",
     "tier": 3,
@@ -170754,17 +169808,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "knimbus",
-    "name": "Knimbus",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Knimbus",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Knimbus/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "konecranes",
     "name": "Konecranes",
     "tier": 3,
@@ -170772,17 +169815,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Konecranes",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Konecranes/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "kovaico",
-    "name": "Kovai.co",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Kovaico",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Kovaico/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170809,39 +169841,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "lingochapstranslationservices",
-    "name": "Lingo Chaps Translation Services",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/LingoChapsTranslationServices",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/LingoChapsTranslationServices/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "linktag",
-    "name": "LinkTag",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/LinkTag",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/LinkTag/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "linuxbeansolutionpvtltd",
-    "name": "LinuxBean Solution Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/LinuxBeanSolutionPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/LinuxBeanSolutionPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "lokal",
     "name": "Lokal",
     "tier": 3,
@@ -170860,17 +169859,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/LouisDreyfusCompany",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/LouisDreyfusCompany/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "lucideus1",
-    "name": "Lucideus",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Lucideus1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Lucideus1/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170897,39 +169885,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "mitresource",
-    "name": "MIT RESOURCE",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MITRESOURCE",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MITRESOURCE/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "mariposainc",
-    "name": "Mariposa Inc",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MariposaInc",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MariposaInc/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "markeeterscom",
-    "name": "Markeeters.com",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Markeeterscom",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Markeeterscom/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "mastersindiaprivatelimited",
     "name": "Masters India Private Limited",
     "tier": 3,
@@ -170952,17 +169907,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "megabyteitservices",
-    "name": "Megabyte IT Services",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MegabyteITServices",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MegabyteITServices/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "microstrategy1",
     "name": "MicroStrategy",
     "tier": 3,
@@ -170970,17 +169914,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/MicroStrategy1",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/MicroStrategy1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "mindnudge",
-    "name": "MindNudge",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MindNudge",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MindNudge/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -170996,17 +169929,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "mounttalentconsulting2",
-    "name": "Mount Talent Consulting",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MountTalentConsulting2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MountTalentConsulting2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "mountfitchetgroup",
     "name": "Mountfitchet Group",
     "tier": 3,
@@ -171014,17 +169936,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/MountfitchetGroup",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/MountfitchetGroup/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "movingwallsindiapvtltd",
-    "name": "Moving walls India Pvt ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/MovingWallsIndiaPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MovingWallsIndiaPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171047,39 +169958,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Nagarro1",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Nagarro1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "narmadatech",
-    "name": "Narmadatech",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Narmadatech",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Narmadatech/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "newpagesolutionsinc",
-    "name": "NewPage Solutions Inc",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/NewPageSolutionsInc",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/NewPageSolutionsInc/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "newtonschool",
-    "name": "Newton School",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/NewtonSchool",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/NewtonSchool/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171117,17 +169995,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "oaklandsystemspvtltd",
-    "name": "Oakland Systems Pvt. Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/OaklandSystemsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/OaklandSystemsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "ollion",
     "name": "Ollion",
     "tier": 3,
@@ -171135,17 +170002,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Ollion",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Ollion/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "omamconsultantservicespvtltd",
-    "name": "Omam Consultant Services Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/OmamConsultantServicesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/OmamConsultantServicesPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171161,17 +170017,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "pnppolytexpvtltd",
-    "name": "PNP Polytex Pvt.Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PNPPolytexPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PNPPolytexPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "psicro",
     "name": "PSI CRO",
     "tier": 3,
@@ -171179,61 +170024,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/PSICRO",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/PSICRO/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "pstag",
-    "name": "PST.AG",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PSTAG",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PSTAG/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "parkerdrilling1",
-    "name": "Parker Wellbore",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ParkerDrilling1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ParkerDrilling1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "parkhyasolutionpvtltd",
-    "name": "Parkhya Solution Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ParkhyaSolutionPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ParkhyaSolutionPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "parkhyasolutionspvtltd",
-    "name": "Parkhya Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ParkhyaSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ParkhyaSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "pegasuscorporatesolutions1",
-    "name": "Pegasus Corporate Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PegasusCorporateSolutions1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PegasusCorporateSolutions1/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171293,17 +170083,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "pramiratech",
-    "name": "Pramira Tech",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PramiraTech",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PramiraTech/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "provaltechnologies",
     "name": "ProVal Technologies",
     "tier": 3,
@@ -171322,28 +170101,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/PrometteurSolutionsPvtLtd",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/PrometteurSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "prutectsolutions",
-    "name": "Prutect Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PrutectSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PrutectSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "pusatinovasiglobal",
-    "name": "Pusat Inovasi Global",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/PusatInovasiGlobal",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/PusatInovasiGlobal/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171377,17 +170134,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Quantazone",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Quantazone/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "questglobaltechnologies",
-    "name": "Quest Global Technologies",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/QuestGlobalTechnologies",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/QuestGlobalTechnologies/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171436,50 +170182,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "redpantherssoftwaresolutionspvtltd",
-    "name": "Red Panthers Software Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/RedPanthersSoftwareSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RedPanthersSoftwareSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "refyne",
-    "name": "Refyne",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Refyne",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Refyne/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "repliconsoftware",
-    "name": "Replicon Software",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/RepliconSoftware",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RepliconSoftware/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "rockyou",
-    "name": "RockYou",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/RockYou",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RockYou/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "rodeofx",
     "name": "Rodeo FX",
     "tier": 3,
@@ -171487,28 +170189,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/RodeoFX",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/RodeoFX/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "rolandassociates",
-    "name": "Roland & Associates",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/RolandAssociates",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RolandAssociates/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "rostantechnoloiges",
-    "name": "Rostan Technoloiges",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/RostanTechnoloiges",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/RostanTechnoloiges/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171546,50 +170226,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "smtechnologies",
-    "name": "SM TECHNOLOGIES",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SMTECHNOLOGIES",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SMTECHNOLOGIES/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "squircleitconsultingservicespvtltd",
-    "name": "SQUIRCLE IT CONSULTING SERVICES PVT. LTD",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SQUIRCLEITCONSULTINGSERVICESPVTLTD",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SQUIRCLEITCONSULTINGSERVICESPVTLTD/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "stagecatchuptechnologiespvtltd",
-    "name": "STAGE (Catch Up Technologies Pvt. Ltd.)",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/STAGECatchUpTechnologiesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/STAGECatchUpTechnologiesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "strategicalliancemanagementservicespvtltd",
-    "name": "STRATEGIC ALLIANCE MANAGEMENT SERVICES PVT LTD",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/STRATEGICALLIANCEMANAGEMENTSERVICESPVTLTD",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/STRATEGICALLIANCEMANAGEMENTSERVICESPVTLTD/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "syntegon",
     "name": "SYNTEGON",
     "tier": 3,
@@ -171597,28 +170233,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/SYNTEGON",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/SYNTEGON/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "samvadatacom",
-    "name": "Samvadata.com",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Samvadatacom",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Samvadatacom/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "sanmaxinc",
-    "name": "Sanmax Inc.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SanmaxInc",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SanmaxInc/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171634,17 +170248,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "shasvatcommunications",
-    "name": "Shasvat Communications",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ShasvatCommunications",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ShasvatCommunications/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "shippeo",
     "name": "Shippeo",
     "tier": 3,
@@ -171652,17 +170255,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Shippeo",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Shippeo/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "shreevenkateshfilmspvtltd",
-    "name": "Shree Venkatesh Films Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ShreeVenkateshFilmsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ShreeVenkateshFilmsPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171685,17 +170277,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/SibyllineLtd",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/SibyllineLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "sibzsolutions",
-    "name": "Sibz Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SibzSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SibzSolutions/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171733,17 +170314,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "solarhitechsolutions",
-    "name": "Solar Hitech Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SolarHitechSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SolarHitechSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "solviostechnology1",
     "name": "Solvios Technology",
     "tier": 3,
@@ -171751,17 +170321,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/SolviosTechnology1",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/SolviosTechnology1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "solwininfotech",
-    "name": "Solwin Infotech",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SolwinInfotech",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SolwinInfotech/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171777,28 +170336,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "speakwell",
-    "name": "Speakwell",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Speakwell",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Speakwell/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "starclinch",
-    "name": "StarClinch",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/StarClinch",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/StarClinch/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "staubligroup",
     "name": "St\u00e4ubli",
     "tier": 3,
@@ -171806,17 +170343,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/StaubliGroup",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/StaubliGroup/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "stemxpert1",
-    "name": "Stem Xpert",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/StemXpert1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/StemXpert1/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171832,39 +170358,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "sykelegalengineering",
-    "name": "Syke Legal Engineering",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SykeLegalEngineering",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SykeLegalEngineering/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "symphonizeenterprisesolutionspvtltd",
-    "name": "Symphonize Enterprise Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SymphonizeEnterpriseSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SymphonizeEnterpriseSolutionsPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "synergymachines",
-    "name": "Synergy Machines",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/SynergyMachines",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/SynergyMachines/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "syngentagroup",
     "name": "Syngenta Group",
     "tier": 3,
@@ -171872,17 +170365,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/SyngentaGroup",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/SyngentaGroup/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "tbmtechnologiespvtltd",
-    "name": "TBM Technologies Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TBMTechnologiesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TBMTechnologiesPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -171898,17 +170380,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "tectammina",
-    "name": "TecTammina",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TecTammina",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TecTammina/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "techfayainnovationspvtltd",
     "name": "Techfaya Innovations Pvt Ltd",
     "tier": 3,
@@ -171920,61 +170391,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "techjockeycom",
-    "name": "Techjockey.com",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Techjockeycom",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Techjockeycom/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "techmagnate",
-    "name": "Techmagnate",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Techmagnate",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Techmagnate/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "techmatessolutions",
-    "name": "Techmates Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TechmatesSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TechmatesSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "technorizensoftwaresolution",
-    "name": "Technorizen Software Solution",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TechnorizenSoftwareSolution",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TechnorizenSoftwareSolution/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "tekkiwebsolutionspvtlimited",
-    "name": "Tekki Web Solutions Pvt. Limited",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TekkiWebSolutionsPvtLimited",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TekkiWebSolutionsPvtLimited/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "telefonicatech",
     "name": "Telefonica Tech",
     "tier": 3,
@@ -171982,17 +170398,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/TelefonicaTech",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/TelefonicaTech/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "thinksurfmedia",
-    "name": "Thinksurf Media",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ThinksurfMedia",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ThinksurfMedia/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -172019,17 +170424,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "transhrstaffingsolutions",
-    "name": "TransHR Staffing Solutions",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TransHRStaffingSolutions",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TransHRStaffingSolutions/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "turnertownsend",
     "name": "Turner & Townsend",
     "tier": 3,
@@ -172048,28 +170442,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/TurnitinLLC",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/TurnitinLLC/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "twarakinfotechpvtltd",
-    "name": "Twarak Infotech Pvt ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/TwarakInfotechPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/TwarakInfotechPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "uvhomespvtltd",
-    "name": "UV Homes Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/UVHomesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/UVHomesPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -172107,28 +170479,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "utilityhubindiallp",
-    "name": "Utility Hub India LLP",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/UtilityHubIndiaLLP",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/UtilityHubIndiaLLP/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "vams",
-    "name": "VAMS",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/VAMS",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/VAMS/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "variosystemsag",
     "name": "Variosystems AG",
     "tier": 3,
@@ -172162,39 +170512,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "vivifyhealthcarepvtltd",
-    "name": "Vivify Healthcare Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/VivifyHealthcarePvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/VivifyHealthcarePvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "vizexperts",
-    "name": "VizExperts India Pvt. Ltd.",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/VizExperts",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/VizExperts/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "vizzmedia1",
-    "name": "Vizz Media",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/VizzMedia1",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/VizzMedia1/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "vroutes",
     "name": "VROUTES",
     "tier": 3,
@@ -172202,17 +170519,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Vroutes",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Vroutes/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "wcube",
-    "name": "WCube",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/WCube",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/WCube/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -172228,50 +170534,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "webleetechnologies",
-    "name": "Weblee Technologies",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/WebleeTechnologies",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/WebleeTechnologies/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "whirlwind",
-    "name": "Whirlwind",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Whirlwind",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Whirlwind/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "winningedgesolutionsllc",
-    "name": "Winning Edge Solutions LLC",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/WinningEdgeSolutionsLLC",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/WinningEdgeSolutionsLLC/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "witmatestechnologiespvtltd",
-    "name": "Witmates Technologies Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/WitmatesTechnologiesPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/WitmatesTechnologiesPvtLtd/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "wizikey",
     "name": "Wizikey",
     "tier": 3,
@@ -172279,28 +170541,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Wizikey",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Wizikey/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "workspend",
-    "name": "Workspend",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/Workspend",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Workspend/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "worldhealthpartners",
-    "name": "World Health Partners",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/WorldHealthPartners",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/WorldHealthPartners/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -172316,17 +170556,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "xcellenceit",
-    "name": "Xcellence-IT",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/XcellenceIT",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/XcellenceIT/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "xplor",
     "name": "Xplor",
     "tier": 3,
@@ -172334,39 +170563,6 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/Xplor",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Xplor/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "yellowclass",
-    "name": "Yellow Class",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/YellowClass",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/YellowClass/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "zentekinfosoft",
-    "name": "zentek infosoft",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ZentekInfosoft",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ZentekInfosoft/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "zewiasoftwaresolutionspvtltd",
-    "name": "Zewia Software Solutions Pvt Ltd",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/ZewiaSoftwareSolutionsPvtLtd",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ZewiaSoftwareSolutionsPvtLtd/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   },
@@ -172382,39 +170578,6 @@
     "discovered_from": "smartrecruiters_search_in"
   },
   {
-    "id": "oceanstarships",
-    "name": "ocean star ships",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/oceanStarShips",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/oceanStarShips/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "oceanstarshipscom",
-    "name": "oceanstarships.com",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/oceanstarshipscom",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/oceanstarshipscom/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
-    "id": "tminetwork2",
-    "name": "TMI Group",
-    "tier": 3,
-    "track": "general",
-    "ats": "smartrecruiters",
-    "careers_url": "https://careers.smartrecruiters.com/tminetwork2",
-    "scrape_url": "https://api.smartrecruiters.com/v1/companies/tminetwork2/postings",
-    "scrape_method": "smartrecruiters_api",
-    "discovered_from": "smartrecruiters_search_in"
-  },
-  {
     "id": "toplegal",
     "name": "top.legal",
     "tier": 3,
@@ -172422,6 +170585,98 @@
     "ats": "smartrecruiters",
     "careers_url": "https://careers.smartrecruiters.com/toplegal",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/toplegal/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "porter",
+    "name": "Porter",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "custom",
+    "careers_url": "https://porter.in/careers",
+    "scrape_url": "https://api.lever.co/v0/postings/porter?mode=json",
+    "scrape_method": "lever_api",
+    "market": "india",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "datakrewpvtltd",
+    "name": "DataKrew Pvt. Ltd.",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/DataKrewPvtLtd",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/DataKrewPvtLtd/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "esourcecorp",
+    "name": "ESource Corp",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/ESourceCorp",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ESourceCorp/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "lesaffre",
+    "name": "Lesaffre",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/Lesaffre",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Lesaffre/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "migratecorp",
+    "name": "Migrate Corp",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/MigrateCorp",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/MigrateCorp/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "oetiker",
+    "name": "Oetiker",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/Oetiker",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Oetiker/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "outpostvfx",
+    "name": "Outpost VFX",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/OutpostVFX",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/OutpostVFX/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "winbold",
+    "name": "Winbold",
+    "tier": 3,
+    "track": "general",
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.smartrecruiters.com/Winbold",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/Winbold/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
   }
