@@ -159,7 +159,7 @@ class FakeCursor:
         assert sql.count("%s") == len(params or []), (sql.count("%s"), len(params or []))
 
     def fetchone(self):
-        return (0,)
+        return (0, 0)
 
     def fetchall(self):
         return []
@@ -187,7 +187,7 @@ class RankNotFilter(unittest.TestCase):
         for word in ("category_path", "org_type", "pay_kind", "%pune%"):
             self.assertNotIn(word, chips)
         self.assertIn("AS rank", select)
-        self.assertIn("ORDER BY tier ASC, rank DESC", select)
+        self.assertIn("ORDER BY tier ASC, is_exact DESC, rank DESC", select)
 
     def test_stated_requirements_still_exclude(self):
         where, _ = self.where()
@@ -222,7 +222,7 @@ class RankNotFilter(unittest.TestCase):
     def test_lucky_is_the_same_feed_upside_down(self):
         cur = FakeCursor()
         dashboard.build_scored_jobs(cur, "", "", "{}", sort_by="lucky")
-        self.assertIn("ORDER BY tier ASC, rank ASC", cur.sql[-1][0])
+        self.assertIn("ORDER BY tier ASC, is_exact ASC, rank ASC", cur.sql[-1][0])
 
     def test_missing_fields_score_nothing_rather_than_being_removed(self):
         sql, _ = dashboard.feed_rank_sql({"categories": ["product/tpm"]})
@@ -231,6 +231,62 @@ class RankNotFilter(unittest.TestCase):
     def test_paid_only_sinks_rather_than_hides(self):
         sql, _ = dashboard.feed_rank_sql({}, exclude_unpaid=True)
         self.assertIn(f"pay_kind IS NOT NULL THEN {dashboard.RANK_UNPAID}", sql)
+
+
+class ExactThenSimilar(unittest.TestCase):
+    """Exact matches (field within its parent, a place named) lead; a full-width card marks
+    where the similar roles start, so the feed running past the filters never looks broken."""
+
+    def test_exact_is_field_within_parent_and_a_named_place(self):
+        sql, params = dashboard.feed_exact_sql({"categories": ["product/tpm"], "cities": ["bengaluru"]})
+        self.assertEqual(sql.count("%s"), len(params))
+        paths = params[0]
+        self.assertIn("product/tpm", paths)
+        self.assertIn("product", paths)                    # the parent counts as exact
+        self.assertNotIn("business", paths)                # an adjacent field does not
+        self.assertTrue(any("bengaluru" in p for p in params[2]))
+        self.assertIn("remote", sql)
+
+    def test_a_city_narrows_its_own_country(self):
+        # How most profiles read: a city plus the country it is in.
+        sql, params = dashboard._place_match({"cities": ["bangalore"], "location_countries": ["in"]})
+        self.assertNotIn(["india"], params)
+        self.assertIn("%bengaluru%", params[0])
+        # Another country with no city picked still counts whole.
+        _, params = dashboard._place_match({"cities": ["zurich"], "location_countries": ["ch", "be"]})
+        self.assertEqual(params[1], ["be"])
+
+    def test_nothing_picked_means_no_line_to_draw(self):
+        self.assertEqual(dashboard.feed_exact_sql({}), ("", []))
+        cur = FakeCursor()
+        out = dashboard.build_scored_jobs(cur, "", "", "{}")
+        self.assertIsNone(out.exact_total)
+
+    def test_only_a_place_or_only_a_field_still_draws_it(self):
+        self.assertNotIn("category_path", dashboard.feed_exact_sql({"cities": ["pune"]})[0])
+        self.assertNotIn("location", dashboard.feed_exact_sql({"categories": ["product/tpm"]})[0])
+
+    def test_chips_override_saved_answers(self):
+        _, params = dashboard.feed_exact_sql({"categories": ["product/tpm"]}, categories=["finance/ib"])
+        self.assertIn("finance/ib", params[0])
+        self.assertNotIn("product/tpm", params[0])
+
+    def test_exact_rows_lead_and_are_counted(self):
+        cur = FakeCursor()
+        out = dashboard.build_scored_jobs(cur, "", "", __import__("json").dumps(RankNotFilter.PREFS))
+        self.assertIn("COUNT(*) FILTER (WHERE", cur.sql[0][0])
+        self.assertIn("AS is_exact", cur.sql[-1][0])
+        self.assertEqual(out.exact_total, 0)
+
+    def test_card_sits_at_the_boundary_in_both_layouts(self):
+        import os
+        tpl = open(os.path.join(os.path.dirname(dashboard.__file__), "dashboard_template.html"),
+                   encoding="utf-8").read()
+        self.assertIn("function similarCardHTML(", tpl)
+        self.assertIn("That’s all the exact matches we could find", tpl)
+        self.assertIn("state.exactTotal = ", tpl)
+        self.assertIn('"exact_total": getattr(scored_jobs, "exact_total", None)',
+                      __import__("inspect").getsource(dashboard))
 
 
 class FeedLayouts(unittest.TestCase):

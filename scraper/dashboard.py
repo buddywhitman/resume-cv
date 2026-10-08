@@ -2553,6 +2553,7 @@ class ScoredJobs(list):
     slice, and only the header needs the extra figure.
     """
     match_total = 0
+    exact_total = None
     window_saturated = False
 
 
@@ -2631,6 +2632,82 @@ RANK_LOCAL_OFFICE = -300 # abroad, at an employer that already hires where you l
 RANK_FINE = {"years": 5, "sponsor": 8, "home": 3}
 
 
+def _field_groups(prefs: dict, categories=None) -> list:
+    """[(paths, step)] from closest to loosest: the picks, their families, parents, top level,
+    adjacent fields. Chips override the saved answer."""
+    picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+    if not picks:
+        return []
+    leaves = sorted({c for c in picks if not any(o.startswith(c + "/") for o in picks)})
+    wide = sorted(set(taxonomy.widen_leaves(picks)) - set(leaves))
+    parents = sorted({c.rsplit("/", 1)[0] for c in leaves + wide if "/" in c}
+                     - set(leaves) - set(wide))
+    roots = {c.split("/", 1)[0] for c in picks}
+    top = sorted(roots - set(leaves) - set(wide) - set(parents))
+    adj = [r for r in taxonomy.adjacent_roots(picks) if r not in roots]
+    return [(g, step) for g, step in ((leaves, "leaf"), (wide, "family"), (parents, "parent"),
+                                      (top, "top"), (adj, "adjacent")) if g]
+
+
+def _field_domains(prefs: dict) -> list:
+    """Industry domains from the older broad "fields" answer, for profiles with no category."""
+    doms = set()
+    for f in (prefs.get("fields") or []):
+        key = str(f).strip().lower()
+        doms.update(PREF_FIELD_DOMAIN_MAP.get(key, FIELD_DOMAIN_MAP.get(key, [])))
+    return sorted(doms)
+
+
+def _place_match(prefs: dict, cities=None, location_scopes=None) -> tuple[str, list]:
+    """(SQL, params) true for a row in a named city or chosen country, or remote; ("", [])
+    when the person named no place. A city narrows its own country: "Bengaluru" with "India"
+    (how most profiles read) means Bengaluru; the rest of India is home, not the place asked for."""
+    city_list = cities or prefs.get("cities") or []
+    pats = city_like_patterns(city_list)
+    covered = {taxonomy.CITY_TO_SCOPE[v] for c in city_list
+               for v in _CITY_VARIANTS.get(str(c).strip().lower(), [str(c).strip().lower()])
+               if v in taxonomy.CITY_TO_SCOPE}
+    scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                     for c in (location_scopes or prefs.get("location_countries") or [])} - covered)
+    parts, ps = [], []
+    if pats:
+        parts.append("LOWER(COALESCE(location,'')) LIKE ANY(%s)")
+        ps.append(pats)
+    if scopes:
+        parts.append("LOWER(COALESCE(location_scope,'')) = ANY(%s)")
+        ps.append(scopes)
+    if not parts:
+        return "", []
+    parts.append("LOWER(COALESCE(location_scope,'')) = 'remote'"
+                 " OR LOWER(COALESCE(work_arrangement,'')) = 'remote'")
+    return "(" + " OR ".join(parts) + ")", ps
+
+
+def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=None) -> tuple[str, list]:
+    """(SQL, params) true for an exact match: within the parent of the field picked and in a
+    place named (city, country, or remote). The feed lists these first; the rest sit under a
+    "similar roles" card, so a feed that runs past what was asked for never looks like the
+    filters stopped working. ("", []) when the person picked neither field nor place."""
+    parts, ps = [], []
+    near = [g for g, step in _field_groups(prefs, categories) if step in ("leaf", "family", "parent")]
+    if near:
+        paths = sorted({p for g in near for p in g})
+        parts.append("(category_path = ANY(%s) OR category_path LIKE ANY(%s))")
+        ps.extend([paths, [x + "/%" for x in paths]])
+    elif not (categories or prefs.get("categories")):
+        doms = _field_domains(prefs)
+        if doms:
+            parts.append("LOWER(COALESCE(industry_domain,'')) = ANY(%s)")
+            ps.append(doms)
+    place_sql, place_ps = _place_match(prefs, cities, location_scopes)
+    if place_sql:
+        parts.append(place_sql)
+        ps.extend(place_ps)
+    if not parts:
+        return "", []
+    return "COALESCE(" + " AND ".join(parts) + ", FALSE)", ps
+
+
 def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kinds=None,
                   cities=None, location_scopes=None, org_types=None, work_modes=None,
                   exclude_unpaid=False, routes=None, auth_scopes=None, tracked=None) -> tuple[str, list]:
@@ -2647,31 +2724,19 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
         params.extend(ps)
 
     # Field: the most specific picks, then their families, parents, top level, adjacent fields.
-    picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
-    if picks:
-        leaves = sorted({c for c in picks if not any(o.startswith(c + "/") for o in picks)})
-        wide = sorted(set(taxonomy.widen_leaves(picks)) - set(leaves))
-        parents = sorted({c.rsplit("/", 1)[0] for c in leaves + wide if "/" in c}
-                         - set(leaves) - set(wide))
-        roots = {c.split("/", 1)[0] for c in picks}
-        top = sorted(roots - set(leaves) - set(wide) - set(parents))
-        adj = [r for r in taxonomy.adjacent_roots(picks) if r not in roots]
+    groups = _field_groups(prefs, categories)
+    if groups:
         cases, ps = [], []
-        for group, step in ((leaves, "leaf"), (wide, "family"), (parents, "parent"),
-                            (top, "top"), (adj, "adjacent")):
-            if group:
-                cases.append(f"WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s)"
-                             f" THEN {RANK_FIELD + RANK_FIELD_STEP[step]}")
-                ps.extend([list(group), [x + "/%" for x in group]])
+        for group, step in groups:
+            cases.append(f"WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s)"
+                         f" THEN {RANK_FIELD + RANK_FIELD_STEP[step]}")
+            ps.extend([list(group), [x + "/%" for x in group]])
         add("(CASE " + " ".join(cases) + " ELSE 0 END)", ps)
     else:
-        doms = set()
-        for f in (prefs.get("fields") or []):
-            key = str(f).strip().lower()
-            doms.update(PREF_FIELD_DOMAIN_MAP.get(key, FIELD_DOMAIN_MAP.get(key, [])))
+        doms = _field_domains(prefs)
         if doms:
             add(f"(CASE WHEN LOWER(COALESCE(industry_domain,'')) = ANY(%s) THEN {RANK_FIELD} ELSE 0 END)",
-                [sorted(doms)])
+                [doms])
 
     # Level: the Level chips if any, else the saved answer, else entry level for students.
     levels = [r for r in (role_types or [])]
@@ -2716,20 +2781,12 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
         add(f"(CASE WHEN pay_kind IS NOT NULL THEN {RANK_UNPAID} ELSE 0 END)")
 
     # Place: a named city or chosen country, or remote; then anywhere at home.
-    pats = city_like_patterns(cities or prefs.get("cities") or [])
-    scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
-                     for c in (location_scopes or prefs.get("location_countries") or [])})
     home = list(auth_scopes or [])
+    place_sql, place_ps = _place_match(prefs, cities, location_scopes)
     cases, ps = [], []
-    if pats:
-        cases.append(f"WHEN LOWER(COALESCE(location,'')) LIKE ANY(%s) THEN {RANK_PLACE}")
-        ps.append(pats)
-    if scopes:
-        cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) THEN {RANK_PLACE}")
-        ps.append(scopes)
-    if pats or scopes:
-        cases.append("WHEN LOWER(COALESCE(location_scope,'')) = 'remote'"
-                     f" OR LOWER(COALESCE(work_arrangement,'')) = 'remote' THEN {RANK_PLACE}")
+    if place_sql:
+        cases.append(f"WHEN {place_sql} THEN {RANK_PLACE}")
+        ps.extend(place_ps)
     if home:
         cases.append(f"WHEN LOWER(COALESCE(location_scope,'')) = ANY(%s) THEN {RANK_FINE['home']}")
         ps.append(home)
@@ -2783,7 +2840,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
                       auth_mode: str = "all", routes: list = None,
                       diag_stages: list = None, page: int = 0, page_size: int = FEED_PAGE,
                       sort_by: str = "match", tracked: list = None,
-                      routes_as_rank: bool = False, match_total: int = None) -> list[dict]:
+                      routes_as_rank: bool = False, match_total: int = None,
+                      exact_total: int = None) -> list[dict]:
     """Fetch active jobs and score each against the résumé/prefs. This is the expensive
     part of /api/jobs (TF-IDF over up to 1500 rows) — callers should cache the result per
     (user, résumé, prefs, filters) rather than call this on every request. Returns dicts
@@ -2917,11 +2975,17 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     where_clause = " WHERE " + " AND ".join(conditions)
 
+    # Exact matches (field within its parent, a place named) lead; the rest follow under the
+    # feed's "similar roles" card, which sits at row exact_total. "TRUE" when nothing was picked.
+    exact_sql, exact_params = feed_exact_sql(_p, categories, cities, location_scopes)
+    if not exact_sql:
+        exact_sql = "TRUE"
     # The count is a full pass over the eligible set (~0.85s on prod); page 2 onwards reuses
     # page 1's (the caller caches it), so scrolling costs only the ranked page itself.
     if match_total is None or diag_stages is not None:
-        cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)
-        match_total = cur.fetchone()[0]
+        cur.execute(f"SELECT COUNT(*), COUNT(*) FILTER (WHERE {exact_sql} AND {tier_sql} = 0)"
+                    f" FROM jobs {where_clause}", exact_params + tier_params + params)
+        match_total, exact_total = cur.fetchone()
 
     # The funnel, from the exact conditions this call built.
     if diag_stages is not None:
@@ -2938,19 +3002,19 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         _p, categories, role_types, employment_kinds, cities, location_scopes, org_types,
         work_modes, exclude_unpaid, _routes, _auth_scopes, tracked)
     order = {"fresh": "tier ASC, scraped_at DESC, id DESC",
-             "lucky": "tier ASC, rank ASC, scraped_at DESC, id DESC"}.get(
-                 sort_by, "tier ASC, rank DESC, scraped_at DESC, id DESC")
+             "lucky": "tier ASC, is_exact ASC, rank ASC, scraped_at DESC, id DESC"}.get(
+                 sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
     page = max(0, int(page or 0))
     cur.execute(
         f"""
         SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally,
-               {rank_sql} AS rank, {tier_sql} AS tier
+               {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact
         FROM jobs
         {where_clause}
         ORDER BY {order}
         LIMIT %s OFFSET %s
         """,
-        rank_params + tier_params + params + [page_size, page * page_size]
+        rank_params + tier_params + exact_params + tier_params + params + [page_size, page * page_size]
     )
     rows = cur.fetchall()
 
@@ -2962,6 +3026,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     jobs.match_total = match_total
     jobs.page = page
     jobs.has_more = page * page_size + len(rows) < match_total
+    # Where the "similar roles" card goes; None when nothing was picked to match exactly.
+    jobs.exact_total = exact_total if exact_sql != "TRUE" else None
     jobs.window_saturated = False
 
     for row in rows:
@@ -2975,7 +3041,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          # Appended to the SELECT rather than inserted mid-list, and unpacked in the
          # same place: this is positional, so a column added in the middle of one and
          # the end of the other silently shifts every field after it.
-         requires_local_residence, hires_globally, rank, tier) = row
+         requires_local_residence, hires_globally, rank, tier, is_exact) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -3185,6 +3251,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             # in because the routes were loosened (build_feed_relaxed).
             "rank": int(rank or 0),
             "tier": int(tier or 0),
+            "exact": bool(is_exact) if exact_sql != "TRUE" else None,
             "_domain": p_domain,
             "_role_level": r_level,
             "_loc_scope": m_loc,
@@ -4757,7 +4824,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             known = get_cached_response(count_key, ttl_seconds=300) if (count_key and page_no) else None
                             if known:
                                 scored_jobs = build_scored_jobs(cur, **_args, match_total=known[0],
-                                                                routes_as_rank=bool(known[1]))
+                                                                routes_as_rank=bool(known[1]),
+                                                                exact_total=known[2] if len(known) > 2 else None)
                                 scored_jobs.relaxed = list(known[1])
                             else:
                                 scored_jobs = build_feed_relaxed(
@@ -4765,7 +4833,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     searching=bool(search_query))
                                 if count_key:
                                     set_cached_response(count_key, (scored_jobs.match_total,
-                                                                    list(scored_jobs.relaxed)), ttl_seconds=300)
+                                                                    list(scored_jobs.relaxed),
+                                                                    scored_jobs.exact_total), ttl_seconds=300)
                             if cache_key:
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=60)
 
@@ -4783,7 +4852,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             company_seen = {}
                             ranked = []
                             for j in jobs:
-                                key = (j.get("tier", 0), -j.get("rank", 0) if sort_by == "match" else j.get("rank", 0))
+                                # Exact matches stay above the "similar roles" card.
+                                ex = 1 if j.get("exact") is False else 0
+                                key = (j.get("tier", 0), ex if sort_by == "match" else -ex,
+                                       -j.get("rank", 0) if sort_by == "match" else j.get("rank", 0))
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
                                 ranked.append((key, n, -j["match"] if sort_by == "match" else j["match"],
@@ -4827,6 +4899,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "page": getattr(scored_jobs, "page", 0),
                             "page_size": page_size,
                             "has_more": bool(is_pro_access and getattr(scored_jobs, "has_more", False)),
+                            # Exact matches (field within its parent, a place named) come first;
+                            # the feed's "similar roles" card goes after this many. None: nothing
+                            # was picked, so there is no line to draw.
+                            "exact_total": getattr(scored_jobs, "exact_total", None),
                             # True when the exact filters matched too little and were loosened.
                             "widened": bool(getattr(scored_jobs, "relaxed", [])),
                             "relaxed": list(getattr(scored_jobs, "relaxed", [])),

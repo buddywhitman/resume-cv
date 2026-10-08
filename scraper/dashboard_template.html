@@ -1402,6 +1402,11 @@ body.detail-open{overflow:hidden}
 .feed-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
   padding:18px 2px 6px;justify-content:center}
 .feed-more-note{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Where the exact matches end and similar roles begin: full width, between two cards. */
+.feed-similar{grid-column:1/-1;width:100%;margin:18px 0;padding:16px 20px;border:var(--bd);
+  background:var(--lime-soft);color:var(--text)}
+.feed-similar .big{font-size:15px;font-weight:700;margin-bottom:4px}
+.feed-similar .s{font-size:13.5px}
 
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
@@ -7108,7 +7113,8 @@ function renderList(){
   state.shown = Math.min(Math.max(state.shown || FEED_PAGE, FEED_PAGE), list.length);
   // Pages: the whole page is laid out (it is at most 200 rows), with the pager under it.
   if (pagedLayout()) state.shown = list.length;
-  var html = list.slice(0, state.shown).map(card).join("");
+  var html = cardsHTML(list.slice(0, state.shown), null,
+                       pagedLayout() ? (state.pageNo || 0) * state.pageSize : 0);
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   // Free users at the bottom of the feed (nothing more to scroll): the same translucent
   // upgrade prompt as the profile page, not an empty-state box.
@@ -7163,6 +7169,28 @@ var FEED_PAGE = 25;
 // "pages" (numbered pages of a chosen size). Chosen on the Profile tab; kept per browser,
 // since a phone and a laptop can sensibly want different ones.
 function pagedLayout(){ return state.layout === "pages"; }
+// The feed lists exact matches first (the field picked, within its parent, in a place named),
+// then everything else the person can apply to. A full-width card marks where that happens,
+// so a feed running past the filters never reads as the filters not working. Best-match
+// order only: newest-first and Feeling lucky are not split that way.
+function similarCardHTML(){
+  var none = !state.exactTotal;
+  return '<div class="feed-similar" role="note">' +
+    '<div class="big">' + (none ? "No exact matches for your field and places yet."
+                                : "That’s all the exact matches we could find.") + '</div>' +
+    '<span class="s">Now showing similar roles you might be interested in: related fields and ' +
+    'other places you can work, closest first.</span></div>';
+}
+// Cards for `rows`, with the similar-roles card before the first that is not an exact match.
+// `prev` is the row just above them; with none, `offset` is rows[0]'s place in the whole feed.
+function cardsHTML(rows, prev, offset){
+  var on = state.exactTotal != null && (state.f.sort || "match") === "match" && !state.lucky;
+  return rows.map(function(j, i){
+    var above = i ? rows[i - 1] : prev;
+    var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
+    return (edge ? similarCardHTML() : "") + card(j);
+  }).join("");
+}
 function setLayout(v){
   state.layout = v === "pages" ? "pages" : "scroll";
   try { localStorage.setItem("guaq.feedLayout", state.layout); } catch (e) {}
@@ -7214,7 +7242,7 @@ function extendFeed(all){
   state.shown = all ? list.length : Math.min(list.length, from + FEED_PAGE);
   if (state.shown <= from) return;
   var more = $("feedMore");
-  var frag = list.slice(from, state.shown).map(card).join("");
+  var frag = cardsHTML(list.slice(from, state.shown), list[from - 1], from);
   if (more) more.insertAdjacentHTML("beforebegin", frag);
   else $("list").insertAdjacentHTML("beforeend", frag);
 
@@ -10677,6 +10705,8 @@ function fetchBackendJobs(opts){
       // The server sends only what this plan may see, so the count of what exists has to
       // come from the response rather than from RAW_JOBS.length.
       state.totalCount = data.total_count || RAW_JOBS.length;
+      // How many exact matches lead the feed (null: nothing picked to match exactly).
+      state.exactTotal = typeof data.exact_total === "number" ? data.exact_total : null;
       // How many the server was able to rank, and whether there were more matches than
       // it could look at. Shown as a tooltip on the count so "1,500 of 12,669" never
       // implies we weighed all 12,669.
