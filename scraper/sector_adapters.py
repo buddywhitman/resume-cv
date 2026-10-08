@@ -560,6 +560,60 @@ COUNTRY_ALIASES = {
     "id": "id", "my": "my", "vn": "vn", "th": "th", "ph": "ph",
 }
 
+def _fold(text: str) -> str:
+    """Accents removed, case kept: "São Paulo" -> "Sao Paulo", "Cần Thơ" -> "Can Tho"."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c))
+
+
+# ISO short names carry an inverted part after a comma; read them whole.
+_OFFICIAL_COUNTRY_NAMES = {
+    "korea, democratic people's republic of": "north korea", "korea, republic of": "south korea",
+    "iran, islamic republic of": "iran", "moldova, republic of": "moldova",
+    "tanzania, united republic of": "tanzania", "congo, the democratic republic of the": "dr congo",
+    "bolivia, plurinational state of": "bolivia", "venezuela, bolivarian republic of": "venezuela",
+    "micronesia, federated states of": "micronesia", "taiwan, province of china": "taiwan",
+    "palestine, state of": "palestine",
+    # Hyphenated country names would split into another country's name ("Guinea").
+    "guinea-bissau": "guinea bissau", "timor-leste": "timor leste",
+}
+
+
+def _extend_country_aliases():
+    """Every supported country's own name (taxonomy.REGIONS) and the common alternates, so
+    "Kitwe, Zambia" or "Durrës, Albania" stop reading as unknown. "Georgia" stays out: it is
+    also a US state, and classify resolves it from the city beside it."""
+    import taxonomy
+    extra = {"north korea": "kp", "dprk": "kp", "south korea": "kr", "republic of korea": "kr",
+             "russian federation": "ru", "syrian arab republic": "sy", "viet nam": "vn",
+             "lao people's democratic republic": "la", "turkey": "tr", "turkiye": "tr",
+             "czech republic": "cz", "ivory coast": "ci", "cote d'ivoire": "ci", "dr congo": "cd",
+             "democratic republic of the congo": "cd", "republic of the congo": "cg",
+             "macedonia": "mk", "burma": "mm", "swaziland": "sz", "cape verde": "cv",
+             "east timor": "tl", "holland": "nl", "the netherlands": "nl", "the bahamas": "bs",
+             "the gambia": "gm", "brunei darussalam": "bn", "united arab emirates": "ae", "uae": "ae",
+             "ksa": "sa", "hong kong sar": "hk", "macao": "mo"}
+    for region in taxonomy.REGIONS:
+        for c in region["countries"]:
+            name = _fold(c["name"]).lower()
+            if name != "georgia":
+                extra.setdefault(name, taxonomy.COUNTRY_TO_SCOPE.get(c["code"], c["code"]))
+    for name, scope in extra.items():
+        COUNTRY_ALIASES.setdefault(name, scope)
+    extra2 = {"guinea bissau": "gw", "timor leste": "tl"}
+    for name, scope in extra2.items():
+        COUNTRY_ALIASES.setdefault(name, scope)
+    # Tokens lose apostrophes ("Côte d'Ivoire" -> "cote divoire"), so the aliases need that
+    # spelling too, besides the accent-free one.
+    for name in list(COUNTRY_ALIASES):
+        folded = _fold(name).lower()
+        COUNTRY_ALIASES.setdefault(folded, COUNTRY_ALIASES[name])
+        COUNTRY_ALIASES.setdefault(folded.replace("'", ""), COUNTRY_ALIASES[name])
+
+
+_extend_country_aliases()
+
+
 # Only genuinely unambiguous cities. Anything that also names a US/other town
 # (Cambridge, Birmingham, Manchester, Dublin, Sydney, Perth, Ontario) is deliberately
 # absent — those need a state/country qualifier to be safe, and guessing them wrong is
@@ -649,6 +703,9 @@ def _vocabulary_cities():
 
 for _name, _scope in _vocabulary_cities().items():
     UNAMBIGUOUS_CITIES.setdefault(_name, _scope)
+# Locations are folded before matching, so every key needs its accent-free spelling too.
+for _name in list(UNAMBIGUOUS_CITIES):
+    UNAMBIGUOUS_CITIES.setdefault(_fold(_name).lower(), UNAMBIGUOUS_CITIES[_name])
 # One pass over the string for every city at once, longest name first ("new york city"
 # before "york"). A regex per city overflowed re's cache and made a 458k-row retag crawl.
 _UNAMBIGUOUS_CITY_RE = re.compile(
@@ -717,7 +774,13 @@ def classify_market_location_scope(location_str: str) -> str:
     if not location_str or not location_str.strip():
         return "unspecified"
 
-    raw = location_str.strip()
+    # Accents folded first: "Cần Thơ" lost its accented letters to _norm_token and became
+    # "cn th" (Thailand), "Nam Định" became "nh" (New Hampshire).
+    raw = _fold(location_str.strip())
+    # Official names with an internal comma ("Korea, Democratic People's Republic of")
+    # would split into "korea" (South Korea); read them as their short names first.
+    for official, short in _OFFICIAL_COUNTRY_NAMES.items():
+        raw = re.sub(re.escape(official), short, raw, flags=re.I)
     low = raw.lower()
 
     # Split on the separators ATS feeds actually use — including bare hyphens, which
@@ -726,9 +789,20 @@ def classify_market_location_scope(location_str: str) -> str:
     # Parentheses are separators too: "USA (home based)" is one token without them, so the
     # country never matched and the string fell through to the remote check — a US-only
     # role was being published as location-independent.
-    parts = [p for p in re.split(r"[,/|;•·\n()\-]+", raw) if p.strip()]
-    toks = [_norm_token(p) for p in parts]
-    toks = [t for t in toks if t]
+    #
+    # A two-letter piece INSIDE a hyphenated name is a word, not a code, unless written in
+    # capitals the way feeds write codes ("US-CA-San Jose", "IN-Bangalore"): "Stoke-on-Trent"
+    # read as Ontario, "Port-au-Prince" as Australia, "Al-Kut" and "Port-de-Paix" as US states.
+    toks, weak = [], set()
+    for seg in re.split(r"[,/|;•·\n()]+", raw):
+        pieces = [p for p in re.split(r"-+", seg) if p.strip()]
+        for piece in pieces:
+            tok = _norm_token(piece)
+            if not tok:
+                continue
+            if len(pieces) > 1 and len(tok) <= 2 and not piece.strip().isupper():
+                weak.add(len(toks))
+            toks.append(tok)
     # Some feeds omit the comma before the country ('San Mateo, CA United States'), so a
     # segment can hold both a state and a country. Add the trailing 1-3 word suffixes of
     # each segment as candidate tokens; they are only ever *matched* against known
@@ -743,8 +817,11 @@ def classify_market_location_scope(location_str: str) -> str:
         for n in (2, 3):
             if len(words) > n:
                 toks.append(" ".join(words[-n:]))
-        if len(words) > 1:
+        # Never a bare two-letter word ("Abu al-..." ends in "al", Alabama): this widening
+        # is for country NAMES a feed glued onto a segment.
+        if len(words) > 1 and len(words[-1]) > 2:
             toks.append(words[-1])
+    strong = [t for i, t in enumerate(toks) if i not in weak]
 
     # 1. An explicit country anywhere in the string is the strongest signal. Checked over
     #    whole comma-separated segments only, so the "la" in "La Defense" can't match
@@ -771,6 +848,8 @@ def classify_market_location_scope(location_str: str) -> str:
     #    and 'Brazil, PA, Juruti' became US because Pará shares an abbreviation with
     #    Pennsylvania. An explicit list cannot misfire that way.
     for idx, t in enumerate(toks):
+        if idx in weak:
+            continue
         if t in COUNTRY_ALIASES:
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
@@ -786,9 +865,15 @@ def classify_market_location_scope(location_str: str) -> str:
     #    'Ontario, CA' is Ontario, California (a real city, and the standard US address
     #    form) — Canada would be written 'Ontario, Canada'. Interleaving let the province
     #    name "ontario" win before the state code "ca" was ever seen.
-    if any(t in US_STATE_CODES or t in US_STATE_NAMES for t in toks):
+    us_hits = {t for t in strong if t in US_STATE_CODES or t in US_STATE_NAMES}
+    # "Georgia" is a state and a country: "Tbilisi, Georgia" is the country.
+    if us_hits == {"georgia"}:
+        m = _UNAMBIGUOUS_CITY_RE.search(low)
+        if m and UNAMBIGUOUS_CITIES[m.group(1)] != "us":
+            return UNAMBIGUOUS_CITIES[m.group(1)]
+    if us_hits:
         return "us"
-    if any(t in CA_PROVINCES for t in toks):
+    if any(t in CA_PROVINCES for t in strong):
         return "ca"
 
     # 3. Genuinely remote, stated as such — and only when nothing restricts *where* from.

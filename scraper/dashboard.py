@@ -2849,8 +2849,15 @@ def feed_rank_sql(prefs: dict, categories=None, role_types=None, employment_kind
             f" AND NOT 'experience' = ANY(COALESCE(inferred_signals,'{{}}')) THEN {RANK_FINE['years']} ELSE 0 END)",
             [int(exp[0]), int(exp[1])])
 
-    # Explicit chips (and the saved answers to the same questions).
-    emp_sql, emp_params = employment_condition(employment_kinds)
+    # Explicit chips (and the saved answers to the same questions). Nobody picked hours or a
+    # contract anywhere: full time is the preference, since it is what most people want.
+    # Not for someone still studying (internships are their main road) or who picked only a
+    # level (Internship, New grad): the full-time test excludes internships.
+    saved = [str(k) for k in (prefs.get("employment_types") or [])]
+    hours = [k for k in saved if k not in ("internship", "new_grad")]
+    kinds_wanted = (employment_kinds or hours
+                    or ([] if (saved or still_studying(prefs)) else ["full_time"]))
+    emp_sql, emp_params = employment_condition(kinds_wanted)
     if emp_sql:
         add(f"(CASE WHEN {emp_sql} THEN {RANK_CHIP} ELSE 0 END)", emp_params)
     modes = set(feed_relax.normalize_work_modes(work_modes or prefs.get("modes") or []))
@@ -3818,7 +3825,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def _handle_unsubscribe(self, email: str, scope: str, token: str) -> None:
         """Public: anyone with the signed link (GET) or a mail client's one-click POST can use
         this, and that is the point — it proves itself from the token, not from a session."""
-        ok = scope in ("campaign", "digest") and email and email_unsubscribe.verify(email, scope, token)
+        ok = scope in ("campaign", "digest", "role_alerts") and email and email_unsubscribe.verify(email, scope, token)
         if ok and db_pool:
             conn = db_pool.getconn()
             try:
@@ -3827,7 +3834,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 conn.commit()
             finally:
                 db_pool.putconn(conn)
-        what = {"campaign": "announcements like this one", "digest": "the job digest email"}.get(scope, "this")
+        what = {"campaign": "announcements like this one", "digest": "the job digest email",
+                "role_alerts": "new-role alert emails"}.get(scope, "this")
         msg = (f"You will not get {what} again." if ok
                else "That unsubscribe link is not valid. Write to privacy@guaqai.me and we will take care of it.")
         body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
@@ -5422,9 +5430,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 conn = db_pool.getconn()
                 company_alerts.sync_notifications(conn, clerk_id)
+                with conn.cursor() as _c:
+                    _alerts_on = notification_prefs.is_enabled(_c, clerk_id, "in_app", "role_alerts")
                 self.send_json({
-                    "notifications": company_alerts.list_notifications(conn, clerk_id),
-                    "unread": company_alerts.unread_count(conn, clerk_id),
+                    "notifications": company_alerts.list_notifications(conn, clerk_id, include_alerts=_alerts_on),
+                    "unread": company_alerts.unread_count(conn, clerk_id, include_alerts=_alerts_on),
                 })
             except Exception as e:
                 log.warning("notifications list failed for %s: %s", clerk_id, e)
@@ -6378,7 +6388,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # to the rate limiter too.
         is_signed_webhook = path in ("/api/webhooks/clerk", "/webhook/clerk", "/api/webhooks/dodo",
                                      "/webhook/dodo", "/api/webhooks/resend", "/webhook/resend",
-                                     "/api/webhooks/posthog", "/webhook/posthog")
+                                     "/api/webhooks/posthog", "/webhook/posthog",
+                                     "/api/webhooks/telegram")
 
         if not is_signed_webhook and is_rate_limited(client_ip, MAX_SENSITIVE_PER_MINUTE):
             self.send_json({"error": "Too Many Requests", "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
@@ -7839,9 +7850,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # "a:<id>" / "n:<id>" keys from list_notifications; a bare number is a company alert.
                 company_alerts.mark_read(conn, clerk_id,
                                          notif_id if notif_id not in (None, "") else None)
+                with conn.cursor() as _c:
+                    _alerts_on = notification_prefs.is_enabled(_c, clerk_id, "in_app", "role_alerts")
                 self.send_json({
-                    "notifications": company_alerts.list_notifications(conn, clerk_id),
-                    "unread": company_alerts.unread_count(conn, clerk_id),
+                    "notifications": company_alerts.list_notifications(conn, clerk_id, include_alerts=_alerts_on),
+                    "unread": company_alerts.unread_count(conn, clerk_id, include_alerts=_alerts_on),
                 })
             except Exception as e:
                 log.warning("notifications update failed for %s: %s", clerk_id, e)
@@ -8168,6 +8181,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "processing failed"}, 500)  # 500 makes Resend retry
             finally:
                 db_pool.putconn(_rc)
+            return
+
+        elif path == "/api/webhooks/telegram":
+            # Messages sent to the bot (/start, /status, /alerts off, /unsubscribe...).
+            # Authenticated by the secret Telegram echoes back; without one configured,
+            # nothing here is reachable.
+            import hmac as _hmac
+            import telegram_bot as _tb
+            got = self.headers.get("X-Telegram-Bot-Api-Secret-Token", "") or ""
+            if not _tb.WEBHOOK_SECRET or not _hmac.compare_digest(got, _tb.WEBHOOK_SECRET):
+                self.send_json({"error": "Verification failed"}, 401)
+                return
+            msg = (body or {}).get("message") or {}
+            chat_id = (msg.get("chat") or {}).get("id")
+            text = msg.get("text") or ""
+            if not chat_id or not db_pool:
+                self.send_json({"ok": True})
+                return
+            _tc = db_pool.getconn()
+            try:
+                with _tc.cursor() as cur:
+                    reply = _tb.handle_command(cur, chat_id, text)
+                _tc.commit()
+            except Exception as e:
+                _tc.rollback()
+                log.error(f"Error in telegram webhook: {e}")
+                reply = "Something went wrong on our side. Try again in a minute."
+            finally:
+                db_pool.putconn(_tc)
+            # Answered in the webhook response itself (Telegram's documented shortcut): one
+            # round trip, and no outbound call to fail.
+            self.send_json({"method": "sendMessage", "chat_id": chat_id, "text": reply,
+                            "parse_mode": "HTML", "disable_web_page_preview": True})
             return
 
         elif path in ("/api/webhooks/posthog", "/webhook/posthog"):

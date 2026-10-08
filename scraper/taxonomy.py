@@ -1933,7 +1933,7 @@ CITIES_BY_COUNTRY = {
     "ir": ["Tehran", "Isfahan", "Mashhad", "Shiraz"], "sy": ["Damascus", "Aleppo"],
     "ye": ["Sanaa", "Aden"],
     "kz": ["Almaty", "Astana"], "uz": ["Tashkent", "Samarkand"], "kg": ["Bishkek"],
-    "tj": ["Dushanbe"], "tm": ["Ashgabat"], "ge": ["Tbilisi", "Batumi"], "am": ["Yerevan"],
+    "tj": ["Dushanbe"], "tm": ["Ashgabat"], "ge": ["Tbilisi", "Batumi", "Kutaisi"], "am": ["Yerevan"],
     "az": ["Baku"],
     "pk": ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Peshawar", "Multan"],
     "bd": ["Dhaka", "Chittagong", "Sylhet"], "lk": ["Colombo", "Kandy"],

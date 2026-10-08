@@ -145,6 +145,9 @@ class TestTheFloorCountsAsTitleEvidenceNotAGuess(unittest.TestCase):
         """The flag has to keep meaning something — if everything is "stated", the
         overwrite guard in retag_jobs.py stops protecting anything."""
         self.assertTrue(
+            tag_job_hierarchical("Software Engineer", "", "")["exp_level_inferred"])
+        # Years the posting states are its own evidence: the level they decide is not a guess.
+        self.assertFalse(
             tag_job_hierarchical("Software Engineer", "", ZERO_YOE)["exp_level_inferred"])
 
 

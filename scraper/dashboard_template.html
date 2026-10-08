@@ -2999,7 +2999,9 @@ var state = {
   profile: {
     status: "Student", stage: "", college: "", branch: "", exp: [0, 3],
     education: "", field_of_study: "", grad_month: null, grad_year: null,
-    categories: [], work_auth: {}, location_countries: [], employment_types: [],
+    // Full time to start with: what most people are looking for. One tick they can undo, not
+    // a page of pre-answered options.
+    categories: [], work_auth: {}, location_countries: [], employment_types: ["full_time"],
     // How they said they would take a role somewhere they cannot already work.
     // Persisted, because it is an answer to a question we asked — not something to
     // re-derive from location_countries on every load, which is the inference this
@@ -3054,8 +3056,9 @@ function loadPayout(){
 state.notifPrefs = null;
 state.telegramConnected = false;
 var NOTIF_CATEGORIES = [["digest", "Job digest"], ["campaign", "Product updates"], ["role_alerts", "New-role alerts"]];
-// Categories a channel does not carry get no checkbox there: new-role alerts go to Telegram only.
-var NOTIF_ONLY = { role_alerts: ["telegram"] };
+// Categories a channel does not carry get no checkbox there. New-role alerts (the companies in
+// "Interested in") go everywhere: email, Telegram and the Notifications tab.
+var NOTIF_ONLY = {};
 var NOTIF_CHANNELS = [["email", "Email"], ["telegram", "Telegram"], ["in_app", "In-app"]];
 function loadNotificationPrefs(){
   if (!state.user) return;
@@ -6737,7 +6740,9 @@ function renderFilters(){
     EMP_GLOSSARY +
     '<div class="hint">' + (stillStudyingProfile()
       ? 'Puts these first. While you are still studying, roles stated above entry level never show.'
-      : 'Puts these first; everything else you can apply to follows below.') +
+      : 'Puts these first; everything else you can apply to follows below.' +
+        (f.kinds.length || (state.profile.employment_types || []).length ? ''
+          : ' With nothing picked here or in your profile, full-time roles come first.')) +
     '</div>');
 
   html += group("mode", "How you work", f.mode.length,
@@ -6746,7 +6751,7 @@ function renderFilters(){
 
   html += group("pay", "Pay", f.pay.length,
     chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
-    '<div class="hint">Moves roles the posting states are unpaid, equity-only or commission-only to the end. Postings that do not mention pay are not affected.</div>');
+    '<div class="hint">Every role counts as paid unless its posting says otherwise. This moves the ones that state they are unpaid, equity-only or commission-only to the end.</div>');
 
   html += gatedGroup("org", "Company", f.org.length,
     chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
@@ -8409,9 +8414,9 @@ function renderCompanyAlerts(d){
   }
 
   html += '<p class="sub" style="margin:6px 0 10px"><span class="s">Track up to ' +
-    d.max_tracked + ' companies. New roles there notify you here' +
-    ' (email delivery is coming); roles already open jump to the top of your feed ' +
-    'right away.</span></p>';
+    d.max_tracked + ' companies. After every scan (about every 8 hours) new roles there reach ' +
+    'you by email, Telegram and the Notifications tab, whichever you have on under ' +
+    'Notifications; roles already open jump to the top of your feed right away.</span></p>';
 
   var details = d.tracked_details || (d.tracked || []).map(function(c){ return { company: c, fields: [] }; });
   var ALERT_FIELDS = ["Software", "Data & AI", "Design", "Hardware", "Product", "Operations"];
@@ -9764,7 +9769,9 @@ function renderOnboard(){
     p.modes = normModes(p.modes).map(function(m){
       return m === "remote" ? "Remote" : "In office or hybrid"; });
     body = head("What kind of role?",
-                "Pick the ones you would actually take. Leave a section empty and we show every kind in it.") +
+                "Pick the ones you would actually take." + (stillStudyingProfile() ? "" :
+                " Full time is ticked to start with, since it is what most people look for: untick it or add others.") +
+                " Leave a section empty and we show every kind in it.") +
       '<div class="block">' +
       (empStage.length ? '<div class="fsub"><b>Level</b><span>who the role is for</span></div>' +
         '<div class="opts col" data-kbd-group="opts">' +
@@ -11700,14 +11707,12 @@ document.addEventListener("click", function(e){
     if (b.dataset.fresh) state.profile.exp = [0, 1];
     else if (b.dataset.stage === "professional" && Number((state.profile.exp || [])[1]) <= 1) state.profile.exp = [0, 3];
     state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
-    // Nothing pre-selected. These used to arrive with every option already ticked, on
-    // the reasoning that an empty set would read as "I'll take nothing" — but a tester
-    // read the pre-ticked version as the app having decided for them, and an empty set
-    // is already how every other filter here means "no restriction" (see the
-    // `if (et.length)` guard on the query string: unsent means unfiltered). So leave it
-    // empty and say what empty means, rather than pre-answering a question on their
-    // behalf and hoping they notice.
-    state.profile.employment_types = [];
+    // Full time ticked, nothing else. Every option used to arrive ticked, which a tester read
+    // as the app deciding for them; then nothing was ticked. Most people are looking for
+    // full-time work, so that one answer starts ticked, the step says so, and it is one
+    // click to undo. It only orders the feed: nothing is hidden for not being full time.
+    // Students start with nothing ticked: internships are their main road.
+    state.profile.employment_types = b.dataset.stage === "in_college" ? [] : ["full_time"];
     renderOnboard();
     // Typeform-style auto-advance, per explicit request ("eg. currently working or
     // currently studying - the first onboarding screen should automatically move to

@@ -13,11 +13,25 @@ NOW = datetime(2026, 10, 7, 12, 0, tzinfo=timezone.utc)
 
 
 class Cadence(unittest.TestCase):
-    def test_free_gets_fifteen_monthly_and_paid_gets_weekly(self):
+    def test_one_cadence_per_plan_monthly_weekly_daily(self):
         self.assertEqual(digest.rows_for("free"), 15)
-        self.assertEqual(digest.cadence_for("pro"), "paid")
-        self.assertEqual(digest.cadence_for("ultimate"), "paid")
         self.assertEqual(digest.cadence_for("free"), "free")
+        self.assertEqual(digest.cadence_for("pro"), "pro")
+        self.assertEqual(digest.cadence_for("ultimate"), "ultimate")
+        self.assertEqual(digest.cadence_for("anything else"), "free")
+        # Free never weekly, Pro never monthly-only or daily, Ultimate daily.
+        self.assertFalse(digest.is_due("free", NOW - timedelta(days=8), NOW))
+        self.assertFalse(digest.is_due("pro", NOW - timedelta(days=1), NOW))
+        self.assertTrue(digest.is_due("ultimate", NOW - timedelta(days=1), NOW))
+        self.assertFalse(digest.is_due("ultimate", NOW - timedelta(hours=12), NOW))
+        self.assertIn("daily", digest.render([], "ultimate")[0])
+        self.assertIn("weekly", digest.render([], "pro")[0])
+        self.assertIn("monthly", digest.render([], "free")[0])
+
+    def test_telegram_digest_is_escaped_html(self):
+        text = digest.render_telegram([{"title": "R&D <Lead>", "company": "A&B", "url": "https://x/1"}], "pro")
+        self.assertIn("R&amp;D &lt;Lead&gt;", text)
+        self.assertIn('<a href="https://x/1">', text)
 
     def test_due_after_the_period_not_before(self):
         self.assertTrue(digest.is_due("free", None, NOW))

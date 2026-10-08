@@ -467,9 +467,19 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
   ("swe" = "software engineer"), city spellings, accents, company acronyms and the same
   employer under several names (`entities.resolve`: "Jpmc" = "JPMorganChase"). The browser
   stops re-filtering once the server has answered that query.
-* **Digests and Telegram alerts follow the feed's order.** The digest takes the feed's top
-  rows as ranked (exact first); `role_alerts.py` (hourly) sends each Telegram user up to five
-  new exact matches since their last alert.
+* **Levels: stated vs guessed.** A level decided by years the posting states is stated, not
+  guessed (145,575 rows were mis-flagged). Internship titles in other languages (Werkstudent,
+  stagiaire, becario...) are stated. With no level and no years, front-line titles (cashier,
+  caregiver, picker) guess junior/1 year instead of the blanket mid/2. `retag_jobs.py --levels`.
+* **Digests:** one cadence per plan: Free monthly, Pro weekly, Ultimate daily (`digest.py`),
+  in the feed's order, by email and Telegram (`render_telegram`). `digest_runner.py` runs daily.
+* **New-role alerts** (`role_alerts.py`): new roles at the companies in "Interested in", narrowed
+  to each company's field chips (`company_alerts.matches_fields`, by category), on every channel
+  that is on (email, Telegram, the Notifications tab; category `role_alerts`). Run after each
+  scrape; Pro/Ultimate every run, Free one batch a week.
+* **Telegram bot commands** (`/api/webhooks/telegram`, `telegram_bot.handle_command`): /start
+  (gives the chat ID), /status, /alerts on|off, /digest on|off, /feed, /unsubscribe (turns the
+  Profile Telegram card off until "Turn on alerts" is pressed again).
 * **Never empty:** if the eligible set is under 20 (a small market), `build_feed_relaxed`
   re-runs with the routes as a rank tier instead of a filter (`routes_as_rank`): roles they
   can take first (tier 0), the rest below (tier 1).

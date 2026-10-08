@@ -401,10 +401,12 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
     if not url.startswith("http"):
         return "", []
 
-    def _status(code):
-        # The HTTP status (0: no response), for callers that retry throttling but not a 404.
+    def _status(code, resp=None):
+        # The HTTP status (0: no response) and the server's Retry-After, for callers that
+        # retry throttling (on the server's own schedule) but not a 404.
         try:
             job.fetch_status = code
+            job.retry_after = (resp.headers.get("Retry-After") if resp is not None else None)
         except Exception:
             pass
     try:
@@ -412,7 +414,7 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
         if wd:
             r = await client.get(wd, timeout=DESCRIPTION_FETCH_TIMEOUT,
                                  headers={"Accept": "application/json"})
-            _status(r.status_code)
+            _status(r.status_code, r)
             if r.status_code == 200:
                 info = (r.json() or {}).get("jobPostingInfo") or {}
                 places = [info.get("location")] + list(info.get("additionalLocations") or [])
@@ -422,7 +424,7 @@ async def fetch_posting(client: httpx.AsyncClient, job: "JobPosting",
         # Generic: the posting's own page. Most ATS job pages are server-rendered, so the
         # requirements text is in the HTML without needing a browser.
         r = await client.get(url, timeout=DESCRIPTION_FETCH_TIMEOUT)
-        _status(r.status_code)
+        _status(r.status_code, r)
         if r.status_code == 200 and "html" in r.headers.get("content-type", "").lower():
             return html_to_text(r.text)[:60000], []
     except Exception:

@@ -49,6 +49,14 @@ class Refresh(unittest.TestCase):
             self.assertNotIn(code, rp.RETRYABLE)
         self.assertIn("ORDER BY COALESCE(rr.tries, 0) ASC", rp.PENDING_SQL)
 
+    def test_backoff_follows_retry_after_then_doubles_with_jitter(self):
+        self.assertEqual(rp.retry_delay(1, "120"), 120.0)            # the ATS's own schedule
+        top = [rp.retry_delay(t, None, lambda: 1.0) for t in (1, 2, 3)]
+        self.assertEqual(top, [900, 1800, 3600])                    # doubles
+        self.assertLessEqual(rp.retry_delay(20, None, lambda: 1.0), rp.BACKOFF_CAP)
+        self.assertGreaterEqual(rp.retry_delay(3, None, lambda: 0.0), rp.BACKOFF_BASE / 2)
+        self.assertIn("rr.next_try_at <= NOW()", rp.PENDING_SQL)
+
     def test_only_real_differences_are_written(self):
         diff = rp.changes({"location_scopes": ["sg", "india"], "pay_kind": None},
                           {"location_scopes": ["india", "sg"], "pay_kind": "unpaid"})
@@ -79,68 +87,61 @@ class NeedsSponsorship(unittest.TestCase):
         self.assertFalse(dashboard.needs_sponsorship_everywhere({"work_auth": {"in": ["citizen"]}}))
 
 
-class _Cur:
-    def __init__(self, accounts, state):
-        self.accounts, self.state, self.writes, self._last = accounts, state, [], None
-
-    def execute(self, sql, params=None):
-        self._last = (sql, params)
-        if sql.lstrip().startswith(("INSERT", "UPDATE")):
-            self.writes.append((sql.split()[0], params))
-
-    def fetchone(self):
-        sql = self._last[0]
-        if "MAX(id)" in sql:
-            return (500,)
-        if "role_alert_state" in sql:
-            v = self.state.get(self._last[1][0])
-            return (v,) if v is not None else None
-        if "notification_prefs" in sql:
-            return None
-        return None
-
-    def fetchall(self):
-        return self.accounts
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *a):
-        return False
-
-
-class _Conn:
-    def __init__(self, cur):
-        self.cur = cur
-
-    def cursor(self):
-        return self.cur
-
-    def commit(self):
-        pass
-
-
 class Alerts(unittest.TestCase):
-    def test_first_run_starts_from_now_and_sends_nothing(self):
-        cur = _Cur([(1, "user_a", "123", None)], {})
-        sent = []
-        report = ra.run(_Conn(cur), dashboard, lambda *a: sent.append(a) or True)
-        self.assertEqual(report["started"], 1)
-        self.assertFalse(sent)
-        self.assertIn(("INSERT", ("user_a", 500)), cur.writes)
+    """New-role alerts: the companies (and fields) a person follows, on every channel they have
+    on, after each scrape; Free weekly."""
 
-    def test_only_exact_matches_are_sent_and_the_marker_moves(self):
-        cur = _Cur([(1, "user_a", "123", None)], {"user_a": 100})
-        real = ra.matches
-        ra.matches = lambda *a: [{"role": "TPM <Platform>", "co": "Acme", "url": "https://x/1", "city": "Pune"}]
-        try:
-            sent = []
-            report = ra.run(_Conn(cur), dashboard, lambda tok, chat, text: sent.append(text) or True)
-        finally:
-            ra.matches = real
+    ROLES = [{"id": 1, "company": "Acme & Co", "role": "TPM <Platform>", "url": "https://x/1", "location": "Pune"},
+             {"id": 2, "company": "Acme & Co", "role": "Data Analyst", "url": "https://x/2", "location": ""}]
+
+    def run_one(self, plan, last_sent=None, email="a@b.com", chat="123", tg_on=True):
+        import datetime as dt
+        from unittest import mock
+        now = dt.datetime(2026, 10, 8, tzinfo=dt.timezone.utc)
+        cur = mock.MagicMock()
+        cur.__enter__.return_value = cur
+        cur.fetchall.return_value = [("user_a", plan, email, chat, tg_on, None)]
+        cur.fetchone.return_value = (last_sent,) if last_sent else None
+        conn = mock.MagicMock()
+        conn.cursor.return_value = cur
+        sent = {"email": [], "telegram": []}
+        with mock.patch("company_alerts.sync_notifications"),              mock.patch.object(ra, "pending", return_value=list(self.ROLES)),              mock.patch("notification_prefs.is_enabled", return_value=True):
+            report = ra.run(conn, lambda *a: sent["email"].append(a),
+                            lambda tok, chat, text: sent["telegram"].append(text) or True, now=now)
+        return report, sent, now
+
+    def test_paid_hears_after_every_scrape_on_email_and_telegram(self):
+        import datetime as dt
+        report, sent, now = self.run_one("pro", last_sent=dt.datetime(2026, 10, 7, tzinfo=dt.timezone.utc))
         self.assertEqual(report["sent"], 1)
-        self.assertIn("TPM &lt;Platform&gt;", sent[0])       # escaped for Telegram HTML
-        self.assertTrue(any(w[0] == "UPDATE" and w[1][0] == 500 for w in cur.writes))
+        self.assertEqual(len(sent["email"]), 1)
+        self.assertIn("TPM &lt;Platform&gt;", sent["telegram"][0])   # escaped Telegram HTML
+        self.assertIn("Acme &amp; Co", sent["telegram"][0])
+
+    def test_free_waits_for_its_weekly_batch(self):
+        import datetime as dt
+        report, sent, _ = self.run_one("free", last_sent=dt.datetime(2026, 10, 5, tzinfo=dt.timezone.utc))
+        self.assertEqual(report["waiting_for_week"], 1)
+        self.assertFalse(sent["email"] or sent["telegram"])
+        report, sent, _ = self.run_one("free", last_sent=dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc))
+        self.assertEqual(report["sent"], 1)
+
+    def test_in_app_only_counts_as_delivered(self):
+        report, sent, _ = self.run_one("pro", email=None, chat=None)
+        self.assertEqual(report["sent"], 1)
+        self.assertFalse(sent["email"] or sent["telegram"])
+
+
+class FieldChips(unittest.TestCase):
+    """The per-company field chips match on category, not on label text."""
+
+    def test_data_and_ai_matches_its_category(self):
+        import company_alerts as ca
+        self.assertTrue(ca.matches_fields(["Data & AI"], "data_ai/ai_ml/mle"))
+        self.assertFalse(ca.matches_fields(["Data & AI"], "engineering/software"))
+        self.assertTrue(ca.matches_fields(["Software"], "engineering/software/backend"))
+        self.assertTrue(ca.matches_fields([], "anything"))
+        self.assertTrue(ca.matches_fields(["Product"], "", "", "Product Manager"))
 
 
 if __name__ == "__main__":
