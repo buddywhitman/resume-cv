@@ -411,7 +411,8 @@ def _board_from_url(url, target, strong):
 # Flowserve's `applied`), so expect this to place most tenants and leave a tail that needs
 # the URL read off the careers page instead.
 # ---------------------------------------------------------------------------
-WORKDAY_DCS = ["wd1", "wd3", "wd5", "wd2", "wd10", "wd12", "wd101", "wd103", "wd105",
+# wd102 hosts JioStar (231 roles) and was missing, so its render hit was unplaceable.
+WORKDAY_DCS = ["wd1", "wd3", "wd5", "wd2", "wd10", "wd12", "wd101", "wd102", "wd103", "wd105",
                "wd108", "wd501", "wd502", "wd505"]
 
 

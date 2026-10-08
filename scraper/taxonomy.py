@@ -1118,6 +1118,29 @@ _SECTOR_KEYWORDS = {
                          "copy editor", "podcast producer", "video journalist"],
     "trades/cleaning": ["housekeeper", "environmental services", "evs technician"],
 }
+# UK (NHS) titles. Never bare "gp": in finance it is a general partner.
+for _path, _extra in {
+    "healthcare/physician/general_med": ["salaried gp", "locum gp", "gp partner", "pcn gp", "gp registrar",
+                                         "gp trainee", "specialty doctor", "speciality doctor",
+                                         "clinical fellow", "foundation doctor", "core trainee",
+                                         "specialty registrar", "consultant in"],
+    "healthcare/nursing": ["carer", "senior carer", "night carer", "care worker", "senior care worker",
+                           "healthcare support worker", "health care support worker", "nursing associate",
+                           "trainee nursing associate", "assistant practitioner", "staff nurse band",
+                           "ward sister", "district nurse", "community nurse", "practice nurse",
+                           "health visitor", "school nurse", "dental nurse", "theatre nurse"],
+    "healthcare/allied_health": ["speech and language therapist", "biomedical scientist", "clinical scientist",
+                                 "operating department practitioner", "theatre practitioner", "podiatrist",
+                                 "orthoptist", "occupational therapist", "therapy assistant",
+                                 "rehabilitation assistant", "healthcare scientist", "physiotherapy assistant",
+                                 "diagnostic radiographer", "therapeutic radiographer", "dietetic assistant"],
+    "healthcare/physician/psych": ["psychological wellbeing practitioner", "mental health practitioner",
+                                   "mental health nurse", "cbt therapist", "clinical psychologist",
+                                   "autism assessor", "talking therapies"],
+    "healthcare/health_admin": ["ward clerk", "medical secretary", "gp receptionist", "patient services",
+                                "practice manager", "clinical coder", "booking clerk"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:
@@ -1156,7 +1179,8 @@ def _phrase_hits(text: str, max_tokens: int = _MAX_NGRAM):
     never filed as a cybersecurity engineer. Same for "customer support" vs "it support",
     and "solution architect" (software) vs a bare "architect" (building design).
     """
-    toks = _TOKEN_RE.findall(_fold(text or ""))
+    # A standalone "&" reads as "and" ("Food & Beverage" is "food and beverage"); "f&b" stays one token.
+    toks = ["and" if t == "&" else t for t in _TOKEN_RE.findall(_fold(text or ""))]
     n = len(toks)
     i = 0
     while i < n:

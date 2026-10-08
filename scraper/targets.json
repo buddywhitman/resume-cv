@@ -168631,5 +168631,461 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "nhs-jobs",
+    "name": "NHS Jobs (NHS England & Wales)",
+    "tier": 1,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "nhs_jobs",
+    "careers_url": "https://www.jobs.nhs.uk/",
+    "scrape_url": "https://www.jobs.nhs.uk/api/v1/search_xml",
+    "scrape_method": "nhs_jobs_api",
+    "market": "uk",
+    "notes": "Official public NHS Jobs search feed, no key: every live vacancy across NHS trusts and GP practices. company is each posting's own employer -- see NhsJobsScraper."
+  },
+  {
+    "id": "sutter-health",
+    "name": "Sutter Health",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://jobs.sutterhealth.org/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/sutterhealth/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "memorial-sloan-kettering",
+    "name": "Memorial Sloan Kettering",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.mskcc.org/",
+    "scrape_url": "https://msk.wd108.myworkdayjobs.com/wday/cxs/msk/MSKCC_Careers_Primary/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "aya-healthcare",
+    "name": "Aya Healthcare",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ayahealthcare.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ayahealthcare/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "choice-hotels",
+    "name": "Choice Hotels",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.choicehotels.com/",
+    "scrape_url": "https://choicehotels.wd5.myworkdayjobs.com/wday/cxs/choicehotels/HotelExternal/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "minor-hotels",
+    "name": "Minor Hotels",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.minorhotels.com/en/careers",
+    "scrape_url": "https://minor.wd102.myworkdayjobs.com/wday/cxs/minor/Careers/jobs",
+    "scrape_method": "workday_api",
+    "market": "th",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "aramark",
+    "name": "Aramark",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.aramark.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aramark/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "dominos",
+    "name": "Domino's",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://jobs.dominos.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/dominos/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "norwegian-cruise-line",
+    "name": "Norwegian Cruise Line Holdings",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.nclhltd.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/norwegiancruiseline/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "wynn-resorts",
+    "name": "Wynn Resorts",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.wynncareers.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/wynnresorts/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "a24",
+    "name": "A24",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://a24films.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/a24/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "warner-music-group",
+    "name": "Warner Music Group",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.wmg.com/careers",
+    "scrape_url": "https://wmg.wd1.myworkdayjobs.com/wday/cxs/wmg/WMGUS/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "live-nation",
+    "name": "Live Nation Entertainment",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.livenationentertainment.com/careers/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/livenationentertainment/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "iheartmedia",
+    "name": "iHeartMedia",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.iheartmedia.com/careers",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/iheartmedia/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "new-york-times",
+    "name": "The New York Times",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.nytco.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/thenewyorktimes/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "reach-plc",
+    "name": "Reach plc",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.reachplc.com/careers",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/reachplc/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "weber-shandwick",
+    "name": "Weber Shandwick",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://webershandwick.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/webershandwick/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "brunswick-group",
+    "name": "Brunswick Group",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.brunswickgroup.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/brunswickgroup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "ideo",
+    "name": "IDEO",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ideo.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ideo/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "getty-images",
+    "name": "Getty Images",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gettyimages.com/company/careers",
+    "scrape_url": "https://api.lever.co/v0/postings/gettyimages?mode=json",
+    "scrape_method": "lever_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "hearst",
+    "name": "Hearst",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hearst.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hearst/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "northwestern-mutual",
+    "name": "Northwestern Mutual",
+    "tier": 2,
+    "track": [
+      "sales"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.northwesternmutual.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/northwesternmutual/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "jiostar",
+    "name": "JioStar",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "workday",
+    "careers_url": "https://jiostar.wd102.myworkdayjobs.com/en-US/JioStar",
+    "scrape_url": "https://jiostar.wd102.myworkdayjobs.com/wday/cxs/jiostar/JioStar/jobs",
+    "scrape_method": "workday_api",
+    "market": "india",
+    "discovered_from": "sector_expand",
+    "notes": "Viacom18 and Star India merged into JioStar; viacom18.com careers now redirect here."
+  },
+  {
+    "id": "labcorp",
+    "name": "Labcorp",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "workday",
+    "careers_url": "https://labcorp.wd1.myworkdayjobs.com/wday/cxs/labcorp/External/jobs",
+    "scrape_url": "https://labcorp.wd1.myworkdayjobs.com/wday/cxs/labcorp/External/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "sector_expand",
+    "market": "us"
+  },
+  {
+    "id": "mediclinic",
+    "name": "Mediclinic",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.mediclinic.com/search/",
+    "scrape_url": "https://careers.mediclinic.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand",
+    "market": "za"
+  },
+  {
+    "id": "paramount-global",
+    "name": "Paramount",
+    "tier": 2,
+    "track": [
+      "media_creative"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.paramount.com/search/",
+    "scrape_url": "https://careers.paramount.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand",
+    "market": "us"
+  },
+  {
+    "id": "cintas",
+    "name": "Cintas",
+    "tier": 2,
+    "track": [
+      "sales"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.cintas.com/search/",
+    "scrape_url": "https://careers.cintas.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand",
+    "market": "us"
+  },
+  {
+    "id": "aflac",
+    "name": "Aflac",
+    "tier": 2,
+    "track": [
+      "sales"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.aflac.com/search/",
+    "scrape_url": "https://careers.aflac.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand",
+    "market": "us"
+  },
+  {
+    "id": "sephora",
+    "name": "Sephora",
+    "tier": 2,
+    "track": [
+      "sales"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.sephora.com/search/",
+    "scrape_url": "https://jobs.sephora.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "sector_expand",
+    "market": "us"
+  },
+  {
+    "id": "itc-hotels",
+    "name": "ITC Hotels",
+    "tier": 2,
+    "track": [
+      "hospitality"
+    ],
+    "ats": "darwinbox",
+    "careers_url": "https://itchotels.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+    "scrape_url": "https://itchotels.darwinbox.in/",
+    "scrape_method": "darwinbox_api",
+    "market": "india",
+    "discovered_from": "sector_expand"
+  },
+  {
+    "id": "glenmark",
+    "name": "Glenmark Pharmaceuticals",
+    "tier": 2,
+    "track": [
+      "healthcare"
+    ],
+    "ats": "darwinbox",
+    "careers_url": "https://glenmark.darwinbox.in/ms/candidatev2/main/careers/allJobs",
+    "scrape_url": "https://glenmark.darwinbox.in/",
+    "scrape_method": "darwinbox_api",
+    "market": "india",
+    "discovered_from": "sector_expand"
   }
 ]
