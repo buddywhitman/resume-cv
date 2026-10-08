@@ -19,7 +19,7 @@ This repository is the central hub for the **Employed by GuaqAI** platform (jobs
     *   **Rate Limiting**: Sliding window in-memory rate limiter (120 req/min public, 15 req/min sensitive).
 
 ### Database Schema & Credentials
-*   **Database Engine**: PostgreSQL (running locally via Docker or on edge-node `192.168.1.7`).
+*   **Database Engine**: PostgreSQL (running locally via Docker or on edge-node `192.168.1.200`).
 *   **Connection URL Format**: `postgresql://admin:admin@localhost/job_alerts` (Note: adjust host/credentials based on local vs edge-node deployment).
 *   **Core Tables**:
     *   `jobs` (`id`, `title`, `company`, `location`, `url`, `is_active`, `suitability_score`, `applied`, `reviewed`, `created_at`).
