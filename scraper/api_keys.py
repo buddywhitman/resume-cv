@@ -204,6 +204,35 @@ def verify(conn, raw_key: str) -> dict:
     a live key on a plan that does not include the API — because "401" alone sends a
     paying customer to support to find out they need to upgrade.
     """
+    if raw_key and raw_key.startswith("guaq_oauth_"):
+        import oauth_flow
+        tok = oauth_flow.validate_oauth_token(raw_key)
+        if not tok:
+            raise AuthError("Invalid or expired OAuth access token.", 401)
+        clerk_id = tok["clerk_id"]
+        ent = entitlements_for(conn, clerk_id, "")
+        if not ent or ent.get("api_calls_per_day") == 0:
+            raise AuthError(
+                "The API is available on the Pro and Ultimate plans, and on every "
+                "organisation seat. Your current plan does not include it.",
+                403, upgrade_required=True, tier=(ent or {}).get("tier", "free"))
+        kh = hash_key(raw_key)
+        used = _record_call(conn, kh)
+        limit = ent.get("api_calls_per_day")
+        if limit is not None and used > limit:
+            raise AuthError(f"Daily API quota exhausted ({used - 1}/{limit} calls used). "
+                            "The quota resets at 00:00 UTC.", 429,
+                            quota=limit, used=used - 1)
+        return {
+            "key_id": 0,
+            "clerk_id": clerk_id,
+            "org_key": None,
+            "name": "oauth_token",
+            "entitlements": ent,
+            "calls_today": used,
+            "quota": limit,
+        }
+
     if not raw_key or not raw_key.startswith(KEY_PREFIX):
         raise AuthError("Missing or malformed API key. Send 'Authorization: Bearer "
                         f"{KEY_PREFIX}...' or ?api_key=", 401)
