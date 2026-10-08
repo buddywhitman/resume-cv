@@ -168,7 +168,7 @@ class TestSortUsesTheScrapeClockNotThePostedClock(unittest.TestCase):
         self.assertNotIn('jobs.sort(key=lambda x: x["mins"])', self.src)
 
     def test_match_tiebreak_is_checked_mins(self):
-        self.assertIn('"tier ASC, rank DESC, scraped_at DESC, id DESC"', self.src)
+        self.assertIn('"tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC"', self.src)
         self.assertIn('j["checked_mins"], j))', self.src)
         self.assertNotIn('x["mins"]))', self.src)
         self.assertNotIn('n, j["mins"], j))', self.src)
@@ -181,7 +181,7 @@ class TestMatchCount(unittest.TestCase):
         self.src = dashboard_src()
 
     def test_a_count_query_runs_against_the_same_predicate(self):
-        self.assertIn('cur.execute(f"SELECT COUNT(*) FROM jobs {where_clause}", params)', self.src)
+        self.assertIn('f" FROM jobs {where_clause}", exact_params + tier_params + params)', self.src)
 
     def test_the_count_travels_with_the_rows(self):
         """A plain list cannot carry it, and changing the return type would touch every

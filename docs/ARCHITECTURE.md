@@ -428,7 +428,14 @@ of it (`page`/`page_size`, `LIMIT/OFFSET` over the ranked set, `FEED_PAGE` = 200
   chosen country or remote 50; small tie-breakers (stated years in range, home over abroad,
   stated sponsor). A field the posting never stated earns 0 and sinks. So a TPM in Bengaluru
   comes first, then product roles in Bengaluru, then adjacent fields in Bengaluru, then TPM
-  elsewhere in India, then everything else they can take.
+  elsewhere in India, then everything else they can take. A picked city narrows its own
+  country (most profiles store `["bengaluru"]` with `["in"]`); other countries count whole.
+* **Exact matches first, then a "similar roles" card** (`feed_exact_sql`): a row within the
+  parent of the field picked *and* in a place named (city, country, remote) is exact. The
+  order is `tier, is_exact DESC, rank DESC`, the count query also returns `exact_total`, and
+  the browser puts a full-width "That's all the exact matches we could find. Now showing
+  similar roles..." card after that many rows (both layouts; best-match order only). No field
+  or place picked: `exact_total` is null and there is no card.
 * **Abroad:** a stated sponsor ranks up; an employer that already hires where the person
   lives ranks down (−300), since it routes foreign applicants to its local office.
 * **I'm feeling lucky** is the same feed in ascending order (`sort_by=lucky`).
