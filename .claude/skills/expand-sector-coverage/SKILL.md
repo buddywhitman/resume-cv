@@ -80,8 +80,15 @@ What didn't: most hospital and Indian employer careers pages are bespoke JS site
 Fortis, Kaiser, Mayo) that no render pass places; look for a sector feed instead. Workday
 tenants on `wd102`+ were missed until the datacentre lists included them.
 
-Redirect rejections (`landed on <other domain>`) are often renames (Viacom18 -> JioStar);
-add those by hand under the current name after checking the board.
+Redirect rejections (`landed on <other domain>`) are often the employer's own domain
+(lseg.com, home.sandvik), the Workday board itself (myworkdayjobs.com), or a rename
+(Viacom18 -> JioStar). Check each, then re-run just those ids with
+`repair_targets.py --ids-file ids.txt --render --allow-redirected --apply`; add renames under
+the current name.
+
+Work arrangement is tagged from title/location broadly but from descriptions only by
+phrases about the job (`hierarchical_tagger.classify_work_arrangement`). Clinical and
+hospitality roles are where loose description words did the most damage.
 
 ## 4. Ship, then backfill
 

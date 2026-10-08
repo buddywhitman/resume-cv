@@ -166,6 +166,11 @@ def changes(row: dict, new: dict) -> dict:
     out = {}
     for k, v in new.items():
         old = row.get(k)
+        # A read posting that no longer supports remote/hybrid clears it: the old tag came
+        # from description words like "virtual tour" or "Remote job: No", not a statement.
+        if k == "work_arrangement" and v == "unspecified" and old in ("remote", "hybrid"):
+            out[k] = (old, v)
+            continue
         if (v in _UNKNOWN or v == []) and old not in _UNKNOWN and old != []:
             continue
         # The tagger's default when a posting says nothing about hours is full time.
