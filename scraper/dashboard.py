@@ -24,6 +24,7 @@ from psycopg2 import pool
 from dotenv import load_dotenv
 
 # Import pluggable sector adapters & suitability scorer
+import sector_adapters
 from sector_adapters import (
     classify_primary_domain,
     classify_role_level,
@@ -2459,6 +2460,26 @@ def _build_city_options() -> dict:
                             for c, n in cur.fetchall() if n >= 10]
                     if rows:
                         out[scope] = sorted(rows, key=lambda r: -r["count"])
+                # Every other city that actually has roles, anywhere: the first part of each
+                # live location, read through the world city table (GeoNames), kept when it
+                # names a city in the same country the row is in and has ten or more roles.
+                cur.execute(
+                    "SELECT LOWER(COALESCE(location_scope,'')), LOWER(split_part(location, ',', 1)), COUNT(*)"
+                    " FROM jobs WHERE is_active AND COALESCE(location,'') <> ''"
+                    " GROUP BY 1, 2 HAVING COUNT(*) >= 3;")
+                found: dict = {}
+                for scope, seg, n in cur.fetchall():
+                    seg = re.sub(r"^[\W\d_]+|[\W\d_]+$", "", seg or "").strip()
+                    hit = sector_adapters.world_city(seg) if seg else None
+                    if hit and hit[0] == scope:
+                        found.setdefault(scope, {}).setdefault(hit[1], 0)
+                        found[scope][hit[1]] += n
+                for scope, cities in found.items():
+                    have = {feed_search.fold(r["label"]) for r in out.get(scope, [])}
+                    extra = [{"value": name.lower(), "label": name, "count": n}
+                             for name, n in cities.items() if n >= 10 and feed_search.fold(name) not in have]
+                    if extra:
+                        out[scope] = sorted(out.get(scope, []) + extra, key=lambda r: -r["count"])[:150]
         finally:
             db_pool.putconn(conn)
     except Exception as e:
@@ -2696,7 +2717,9 @@ def _city_scope(city: str):
     for v in [key] + _CITY_VARIANTS.get(key, []):
         if v in taxonomy.CITY_TO_SCOPE:
             return taxonomy.CITY_TO_SCOPE[v]
-    return None
+    # Any other city in the world whose name points at one country.
+    hit = sector_adapters.world_city(key)
+    return hit[0] if hit else None
 
 
 def _city_text_sql(cities) -> tuple[str, list]:
@@ -5187,12 +5210,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     conn = db_pool.getconn() if db_pool else None
                     if conn:
                         with conn.cursor() as cur:
-                            cur.execute("SELECT company, title, location, industry_domain FROM jobs WHERE id = %s;", (job_db_id,))
+                            cur.execute("SELECT company, title, location, industry_domain, category_path, org_type,"
+                                        " location_scope FROM jobs WHERE id = %s;", (job_db_id,))
                             row = cur.fetchone()
                             if row:
-                                company, title, location, domain = row
+                                company, title, location, domain, cat, org, scope = row
+                                # Company size (live roles) stands in for its stage; the
+                                # seeker's own profile sets how senior the contacts should be.
+                                cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active AND company = %s;", (company,))
+                                open_roles = cur.fetchone()[0]
+                                seeker = {}
+                                me = canonical_user(cur, caller) if caller and caller != "dev_admin" else None
+                                if me:
+                                    loaded = load_profile_preferences(cur, me[0])
+                                    seeker = (loaded or {}).get("preferences") or {}
                                 from referral_finder import get_referral_contacts_for_job
-                                data = get_referral_contacts_for_job(company, title, location or "", domain or "tech")
+                                data = get_referral_contacts_for_job(
+                                    company, title, location or "", domain or "tech", category_path=cat or "",
+                                    org_type=org or "", location_scope=scope or "", seeker=seeker,
+                                    open_roles=open_roles)
                                 self.send_json({"success": True, "referral_data": data})
                             else:
                                 self.send_json({"error": "Job not found"}, 404)

@@ -11,7 +11,7 @@ sys.path.insert(0, str(SCRAPER_DIR))
 
 from sector_adapters import classify_primary_domain
 from suitability_scorer import score_job_match
-from referral_finder import get_referral_contacts_for_job, DOMAIN_PERSONA_MATRIX
+from referral_finder import get_referral_contacts_for_job
 
 class TestE2EPlatformFlow(unittest.TestCase):
 
@@ -38,33 +38,30 @@ class TestE2EPlatformFlow(unittest.TestCase):
         self.assertGreaterEqual(score, 70, "Suitability score should be >= 70 for matching skills")
 
     def test_3_domain_referral_personas(self):
-        """Verify Cold DM referral contact search persona generation across ALL 8 DOMAINS."""
-        domains = ["tech", "finance", "life_sciences", "law_policy", "design_media", "consulting", "operations", "business"]
-        
-        for dom in domains:
+        """Referral contacts follow the field, the seeker's level, the company's stage and the
+        country: three groups, each a search, every domain served."""
+        import urllib.parse
+        for dom in ["tech", "finance", "life_sciences", "law_policy", "design_media", "consulting",
+                    "operations", "business"]:
             res = get_referral_contacts_for_job("Acme Corp", "Role Analyst", "Bengaluru", dom)
             self.assertEqual(res["domain"], dom)
-            self.assertEqual(len(res["contacts"]), 3, f"Failed contacts count for domain {dom}")
-            
-            peer_contact = res["contacts"][0]
-            lead_contact = res["contacts"][1]
-            recruiter_contact = res["contacts"][2]
+            self.assertEqual(len(res["contacts"]), 3)
+            for c in res["contacts"]:
+                self.assertIn("Bengaluru", urllib.parse.unquote(c["google_dork_url"]))
+        bank = get_referral_contacts_for_job("Big Bank", "Analyst", "", "finance", category_path="finance/ib")
+        self.assertIn("Vice President", bank["contacts"][1]["target_role"])      # banking ladder
+        student = get_referral_contacts_for_job("Acme", "SWE", "", category_path="engineering/software",
+                                                org_type="mnc", seeker={"stage": "in_college"}, open_roles=400)
+        self.assertIn("Campus Recruiter", student["contacts"][2]["target_role"])
+        self.assertNotIn("CTO", student["contacts"][1]["target_role"])
+        founder = get_referral_contacts_for_job("Tiny", "Staff Engineer", "", category_path="engineering/software",
+                                                org_type="startup", seeker={"exp": [12, 15]}, open_roles=4)
+        self.assertIn("Founder", founder["contacts"][1]["target_role"])
+        senior_de = get_referral_contacts_for_job("Acme", "COO", "", category_path="operations", org_type="mnc",
+                                                  location_scope="de", seeker={"exp": [18, 25]}, open_roles=500)
+        self.assertIn("Geschäftsführer", senior_de["contacts"][1]["target_role"])
+        self.assertNotIn("Teamleiter", senior_de["contacts"][1]["target_role"])
 
-            self.assertIn("google_dork_url", peer_contact)
-            self.assertIn("google_dork_url", lead_contact)
-            self.assertIn("google_dork_url", recruiter_contact)
-            
-            # Check domain specific title keywords in dork URL
-            if dom == "finance":
-                self.assertIn("Quantitative", peer_contact["google_dork_url"])
-            elif dom == "life_sciences":
-                self.assertIn("Bioinformatics", peer_contact["google_dork_url"])
-            elif dom == "law_policy":
-                self.assertIn("Paralegal", peer_contact["google_dork_url"])
-            elif dom == "design_media":
-                self.assertIn("UI", peer_contact["google_dork_url"])
-            elif dom == "consulting":
-                self.assertIn("Management", peer_contact["google_dork_url"])
 
 if __name__ == "__main__":
     unittest.main()
