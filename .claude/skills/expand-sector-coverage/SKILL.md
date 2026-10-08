@@ -104,3 +104,11 @@ hospitality roles are where loose description words did the most damage.
 
 Re-run the pool table and persona feeds after the next scrape. The win condition is the
 thin cells filling and persona top-20s staying in the right root, not a bigger total.
+Then add the sector to `SECTOR_PERSONAS` in `tests/test_persona_feeds_e2e.py` (minimum
+~40% of the measured exact count) and run
+`TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_persona_feeds_e2e.SectorPersonaFeeds`.
+
+Measure feed latency only while nothing else heavy runs: an ingest loop on top of the
+8-hourly scrape pushed cold feeds past Cloudflare's 100s limit (524), against 3-4s normally.
+Darwinbox's API blocks by client fingerprint/WAF intermittently (curl always 403); its
+existing targets fall back to Playwright. Don't burst-probe it from the edge network.
