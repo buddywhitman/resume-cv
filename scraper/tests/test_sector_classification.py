@@ -1,0 +1,91 @@
+"""Sales, creative, clinical and hospitality titles land in their own field.
+
+Measured on the live index before this: a sales profile saw engineering first, "Lead Server"
+and "Housekeeper" were filed under dentistry (the benefits paragraph says "medical, dental"),
+"Mobile Associate - Retail Sales" was a mobile engineer, photographers had no field, and
+"Assistant Director, Sales" or a hair "Colorist" were film/video roles.
+"""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+import taxonomy  # noqa: E402
+
+BENEFITS = "We offer medical, dental and vision insurance, 401(k) and PTO. Join our team."
+
+EXPECT = {
+    "Neurology Specialty Sales Representative, Omaha, NE": "business/sales",
+    "Mobile Associate - Retail Sales": "business/sales/retail_sales",
+    "Account Executive": "business/sales/ae",
+    "Assistant Director, Sales": "business/sales",
+    "Staff Pharmacist - Accredo Fulfillment (Tempe, AZ)": "healthcare/pharma",
+    "LPN - Night Shift": "healthcare/nursing",
+    "Registered Nurse - ICU": "healthcare/nursing",
+    "CNA": "healthcare/nursing",
+    "Medical Assistant": "healthcare/allied_health",
+    "Ultrasound Technician": "healthcare/allied_health",
+    "Registered Behavior Technician, ABA Therapist": "healthcare/allied_health",
+    "Physical Therapist (New grads are welcome!)": "healthcare/allied_health",
+    "Lead Server": "hospitality/fnb",
+    "Server": "hospitality/fnb",
+    "Line Cook": "hospitality/fnb",
+    "Executive Chef": "hospitality/fnb",
+    "Front Desk Agent": "hospitality/hotel_ops",
+    "Room Attendant": "hospitality/hotel_ops",
+    "Valet Attendant (On-Call)": "hospitality/hotel_ops",
+    "Hair Stylist / Colorist": "hospitality/beauty_wellness",
+    "Freelance Makeup Artist": "hospitality/beauty_wellness",
+    "Photographer": "design/photography",
+    "Video Editor": "design/motion_video",
+    "Art Director": "design/graphic",
+    "First Assistant Director": "media/film_tv/film_prod",
+    "Social Media Content Creator": "business/marketing/social",
+}
+
+# The role-noun rule must not drag engineering titles out of engineering.
+UNCHANGED = {
+    "Software Engineer, Mobile": "engineering/software/mobile",
+    "Senior Backend Engineer": "engineering/software/backend",
+    "AI Architect": "data_ai/ai_ml",
+    "Principal Security Researcher (Cortex - AgentiX)": "engineering/security",
+    "Fullstack Architect": "engineering/software/fullstack",
+}
+
+
+class TestSectorTitles(unittest.TestCase):
+    def test_each_title_lands_in_its_field(self):
+        for title, want in {**EXPECT, **UNCHANGED}.items():
+            with self.subTest(title=title):
+                self.assertEqual(taxonomy.classify_category(title, BENEFITS), want)
+
+    def test_benefits_paragraph_names_no_field(self):
+        self.assertEqual(taxonomy.classify_category("Housekeeper", BENEFITS), "trades/cleaning")
+        self.assertNotIn("dental", taxonomy.classify_category("Team Lead", BENEFITS))
+
+    def test_server_engineer_is_still_engineering(self):
+        self.assertTrue(taxonomy.classify_category("Senior Server Engineer").startswith("engineering"))
+
+
+class TestBroadFieldsBecomeCategories(unittest.TestCase):
+    """Profiles from the older onboarding store "Sales"/"Healthcare" as fields, not categories."""
+
+    def test_labels(self):
+        f = taxonomy.categories_for_fields
+        self.assertEqual(f(["Sales"]), ["business/sales"])
+        self.assertEqual(f(["Healthcare"]), ["healthcare"])
+        self.assertEqual(f(["Creative"]), ["design", "media"])
+        self.assertEqual(f(["Film, TV & Broadcast"]), ["media/film_tv"])
+        self.assertEqual(f(["Nursing & Patient Care"]), ["healthcare/nursing"])
+        self.assertEqual(f(["nonsense label"]), [])
+
+    def test_feed_ranks_a_fields_only_profile_by_its_field(self):
+        import dashboard
+        groups = dashboard._field_groups({"fields": ["Sales"]})
+        self.assertTrue(groups, "a fields-only profile must still have a field to rank by")
+        self.assertIn("business/sales", groups[0][0])
+
+
+if __name__ == "__main__":
+    unittest.main()

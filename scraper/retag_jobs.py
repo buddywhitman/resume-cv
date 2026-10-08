@@ -343,36 +343,46 @@ def levels(conn, apply_changes):
     print("done")
 
 
-def categories(conn, apply_changes):
+def categories(conn, apply_changes, recategorize=False):
     """Fill category_path on rows that have none, from the title, when the matchers now find
     one. Fill-only: a row that has a field keeps it (it may have come from a description,
-    which this pass cannot see)."""
+    which this pass cannot see).
+
+    With recategorize, also move rows whose title now names a different top-level field, or
+    a deeper node of the stored one. classify_category takes the top-level field from the
+    title whenever the title names one, so for the root this is exactly what a fresh scrape
+    would store; within the same root a stored leaf is kept (the description may have
+    refined it) unless the title names a node below it."""
     from taxonomy import classify_category
     with conn.cursor() as cur:
-        cur.execute("SELECT id, title FROM jobs WHERE is_active AND (category_path IS NULL OR category_path = '');")
+        cur.execute("SELECT id, title, coalesce(category_path, '') FROM jobs WHERE is_active"
+                    + ("" if recategorize else " AND (category_path IS NULL OR category_path = '')"))
         rows = cur.fetchall()
-    todo, roots = [], Counter()
-    for jid, title in rows:
+    todo, undo, moves = [], [], Counter()
+    for jid, title, stored in rows:
         path = classify_category(title or "")
-        if path:
-            todo.append((path, jid))
-            roots[path.split("/", 1)[0]] += 1
-    print(f"scanned {len(rows)} active rows with no field; {len(todo)} gain one")
-    for k, n in roots.most_common():
-        print(f"    {k:22} {n}")
+        if not path or path == stored:
+            continue
+        if stored and path.split("/")[0] == stored.split("/")[0] and not path.startswith(stored + "/"):
+            continue
+        todo.append((path, jid))
+        undo.append((jid, stored))
+        moves[f"{stored.split('/')[0] or '(none)'} -> {path.split('/')[0]}"] += 1
+    print(f"scanned {len(rows)} active rows; {len(todo)} change")
+    for k, n in moves.most_common(40):
+        print(f"    {k:34} {n}")
     if not apply_changes:
         print("\n(dry run — pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / "undo" / f"categories_undo_{stamp}.json"
     undo_path.parent.mkdir(exist_ok=True)
-    undo_path.write_text(json.dumps([jid for _, jid in todo]), encoding="utf-8")
-    print(f"  undo (these ids had no field): {undo_path}")
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo ([id, previous category_path]): {undo_path}")
     with conn.cursor() as cur:
         for i in range(0, len(todo), 2000):
-            psycopg2.extras.execute_batch(
-                cur, "UPDATE jobs SET category_path = %s WHERE id = %s AND (category_path IS NULL OR category_path = '')",
-                todo[i:i + 2000])
+            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET category_path = %s WHERE id = %s",
+                                          todo[i:i + 2000])
             conn.commit()
     print("done")
 
@@ -398,6 +408,8 @@ def main():
                     help="only repair levels flagged as guessed that the posting did state (see levels)")
     ap.add_argument("--categories", action="store_true",
                     help="only fill category_path on rows with none, from the title (see categories)")
+    ap.add_argument("--recategorize", action="store_true",
+                    help="with --categories: also move rows whose title now names another field")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -405,7 +417,7 @@ def main():
         levels(psycopg2.connect(args.dsn), args.apply)
         return
     if args.categories:
-        categories(psycopg2.connect(args.dsn), args.apply)
+        categories(psycopg2.connect(args.dsn), args.apply, args.recategorize)
         return
     if args.locations:
         locations(psycopg2.connect(args.dsn), args.apply)

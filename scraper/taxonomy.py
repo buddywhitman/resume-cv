@@ -269,9 +269,16 @@ _T = [
     []),
    ("motion_video", "Video, Motion & Post Production",
     "video editor|video editing|motion graphics|motion designer|post production|"
-    "post-production|vfx|visual effects|compositor|colorist|color grading|"
+    "post-production|vfx|visual effects|compositor|video colorist|film colorist|color grading|"
     "animator|animation|3d artist|cgi|storyboard|videographer|cinematographer|"
-    "camera operator",
+    "camera operator|video producer|content producer|video creator|reels editor|"
+    "youtube editor|short form video|vfx artist|3d animator|2d animator|motion artist",
+    []),
+   # Its own node: photographers were scattered across motion/video, journalism and nothing.
+   ("photography", "Photography",
+    "photographer|photography|photo editor|retoucher|photo retoucher|image retoucher|"
+    "studio photographer|product photographer|wedding photographer|fashion photographer|"
+    "photo assistant|photography assistant|photo studio|photo producer",
     []),
    ("industrial_design", "Industrial & Physical Design",
     "industrial designer|product design engineer|cmf designer|"
@@ -816,6 +823,13 @@ _T = [
    ("events", "Events & Banqueting", "event manager|event coordinator|"
     "event executive|wedding planner|banquet manager|"
     "conference producer|exhibition manager", []),
+   # Salons, spas and personal care: a large employer of people who were landing in film
+   # ("Freelance Makeup Artist") or motion design ("Hair Stylist / Colorist").
+   ("beauty_wellness", "Beauty, Spa & Wellness", "hair stylist|hairstylist|hairdresser|"
+    "barber|hair colorist|colorist hair|beautician|cosmetologist|esthetician|aesthetician|"
+    "makeup artist|nail technician|nail artist|spa therapist|massage therapist|"
+    "spa manager|spa attendant|salon manager|salon assistant|beauty advisor|"
+    "beauty therapist|skin therapist|lash technician|brow artist", []),
   ]),
 
  ("media", "Media, Entertainment & Gaming",
@@ -841,14 +855,18 @@ _T = [
    ("film_tv", "Film, TV & Broadcast",
     "film|television|broadcast|production house|ott",
     [
+     # Not bare "assistant director": in titles it is mostly "Assistant Director, Sales" or
+     # "Assistant Director of Forensic Psychology", which landed here.
      ("film_prod", "Production & Direction", "line producer|"
-      "assistant director|production manager film|director film|"
-      "showrunner|casting director|location manager|"
-      "production coordinator", []),
+      "first assistant director|1st assistant director|second assistant director|"
+      "2nd assistant director|production manager film|director film|film director|"
+      "showrunner|casting director|casting assistant|location manager|"
+      "production coordinator film|production assistant film|film producer|"
+      "tv producer|television producer|post production supervisor|film editor", []),
      ("film_craft", "Camera, Lighting & Craft", "gaffer|grip|"
       "director of photography|dop|lighting technician|"
       "sound recordist|boom operator|art director film|"
-      "production designer film|costume designer|makeup artist", []),
+      "production designer film|costume designer|sfx makeup artist|prosthetics artist", []),
      ("screenwriting", "Screenwriting & Development",
       "screenwriter|script writer|story editor|development executive", []),
     ]),
@@ -998,7 +1016,109 @@ _MORE_KEYWORDS = {
     "engineering": ["ingenieur", "ingenieurin", "ingeniero", "ingeniera", "ingegnere", "inzynier",
                     "engenheiro", "engenheira"],
 }
-for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS):
+# Sector title vocabulary measured missing on the live index (titles with these words had
+# no field, or the field of whatever the description mentioned): US/UK/Indian forms of
+# clinical, hotel, kitchen, sales and creative roles. Single words only where they are
+# unambiguous as a job title; ambiguous ones ("server", "host") only inside a phrase.
+_SECTOR_KEYWORDS = {
+    "healthcare/nursing": ["lpn", "licensed practical nurse", "lvn", "licensed vocational nurse",
+                           "cna", "certified nursing assistant", "nursing assistant", "nurse aide",
+                           "patient care technician", "patient care assistant", "pct",
+                           "nurse anesthetist", "crna", "nurse manager", "charge nurse",
+                           "clinical nurse", "travel nurse", "rn case manager", "home care nurse",
+                           "healthcare assistant", "health care assistant", "support worker",
+                           "personal care assistant", "personal support worker",
+                           "direct support professional"],
+    "healthcare/allied_health": ["medical assistant", "certified medical assistant", "surgical technologist",
+                                 "surgical tech", "sterile processing", "sterile processing technician",
+                                 "histotechnician", "histotechnologist", "histology technician",
+                                 "cytotechnologist", "medical technologist", "medical laboratory scientist",
+                                 "clinical laboratory scientist", "lab assistant", "sonographer",
+                                 "diagnostic medical sonographer", "ultrasound technician",
+                                 "ultrasound technologist", "radiologic technologist", "rad tech",
+                                 "x ray technician", "x ray technologist", "ct technologist",
+                                 "mri technologist", "mammography technologist",
+                                 "nuclear medicine technologist", "cardiovascular technologist",
+                                 "ekg technician", "echocardiographer", "physical therapist",
+                                 "physical therapist assistant", "physical therapy",
+                                 "occupational therapy assistant", "cota", "speech therapist", "slp",
+                                 "behavior technician", "registered behavior technician", "rbt",
+                                 "behavior therapist", "aba therapist", "bcba", "audiology", "orthotist",
+                                 "pharmacy technician", "pharmacy assistant", "dental assistant",
+                                 "anesthesia technician", "eeg technician", "polysomnographic technologist",
+                                 "athletic trainer", "exercise physiologist"],
+    "healthcare/physician": ["hospitalist", "attending physician", "resident physician", "locum",
+                             "locum tenens", "medical director", "mbbs", "surgeon", "general surgeon",
+                             "urologist", "nephrologist", "pulmonologist", "endocrinologist",
+                             "ent surgeon", "ophthalmologist", "pathologist", "rheumatologist"],
+    "healthcare/physician/psych": ["mental health counselor", "mental health therapist", "lcsw",
+                                   "licensed clinical social worker", "licensed professional counselor",
+                                   "psychotherapist", "behavioral health", "substance abuse counselor",
+                                   "addiction counselor", "marriage and family therapist", "lmft"],
+    "healthcare/pharma": ["staff pharmacist", "clinical pharmacist", "retail pharmacist", "pharmacy manager",
+                          "medical representative", "pharma sales", "pharmaceutical sales"],
+    "healthcare/veterinary": ["vet tech", "veterinary technician", "veterinary assistant", "veterinary nurse",
+                              "kennel attendant", "animal care attendant", "associate veterinarian"],
+    "healthcare/health_admin": ["patient access representative", "patient service representative",
+                                "medical receptionist", "unit secretary", "health unit coordinator",
+                                "medical scribe", "medical records", "prior authorization"],
+    "hospitality/hotel_ops": ["front desk agent", "front desk associate", "front desk clerk",
+                              "front desk supervisor", "front desk manager", "front office manager",
+                              "front office associate", "guest service agent", "guest service associate",
+                              "guest services agent", "guest service representative",
+                              "guest service manager", "guest service host", "guest experience",
+                              "room attendant", "guest room attendant", "housekeeping attendant",
+                              "hotel housekeeper", "executive housekeeper", "housekeeping manager",
+                              "laundry attendant", "houseman", "house person", "bellman", "bellhop",
+                              "bell attendant", "bell person", "valet attendant", "valet parker", "doorman",
+                              "reservations agent", "reservations manager", "hotel general manager",
+                              "director of rooms", "rooms division manager", "hotel sales manager",
+                              "night audit", "lifeguard", "pool attendant", "recreation attendant"],
+    "hospitality/fnb": ["line cook", "prep cook", "short order cook", "grill cook", "kitchen porter",
+                        "dishwasher", "busser", "busperson", "food runner",
+                        "lead server", "head server", "banquet server", "dining server", "cocktail server",
+                        "food server", "restaurant server", "breakfast server", "room service server",
+                        "server assistant", "server bartender", "fine dining server",
+                        "restaurant host", "hostess", "executive chef", "chef de cuisine", "chef de partie",
+                        "demi chef", "pastry chef", "pastry cook", "culinary", "kitchen supervisor",
+                        "kitchen assistant", "food service worker", "food service", "dietary aide",
+                        "cafeteria", "sommelier", "mixologist", "beverage manager", "bar manager",
+                        "barback", "pizza maker", "sushi chef", "tandoor chef", "commis chef",
+                        "restaurant general manager"],
+    "hospitality/travel": ["cabin crew", "flight attendant", "ground staff", "check in agent", "gate agent",
+                           "ticket agent", "tour manager", "travel advisor"],
+    "hospitality/events": ["event planner", "event specialist", "event producer", "events manager",
+                           "events coordinator", "catering sales manager", "venue manager"],
+    "business/sales": ["sales representative", "sales rep", "sales specialist", "sales manager",
+                       "sales consultant", "sales executive", "sales officer", "sales advisor",
+                       "sales agent", "sales director", "head of sales", "sales lead",
+                       "outside sales", "medical sales", "insurance sales", "insurance agent",
+                       "real estate agent", "realtor", "leasing consultant", "leasing agent",
+                       "loan officer", "mortgage loan officer", "area sales manager",
+                       "territory sales", "sales trainee", "sales intern", "pre sales", "presales",
+                       "telecaller", "tele caller", "field sales executive", "door to door sales",
+                       "direct sales", "b2b sales", "saas sales"],
+    "business/sales/ae": ["enterprise account executive", "strategic account manager", "client partner"],
+    "business/marketing/social": ["content creator", "ugc creator", "social media specialist",
+                                  "social media coordinator", "social media executive",
+                                  "social media strategist", "social media intern", "tiktok",
+                                  "instagram", "youtube", "creator manager", "influencer manager",
+                                  "digital creator"],
+    "design/motion_video": ["video specialist", "video production", "video content", "multimedia producer",
+                            "multimedia specialist", "multimedia designer", "post producer",
+                            "assistant editor", "finishing editor", "motion graphics designer"],
+    "design/graphic": ["marketing designer", "creative designer", "art director", "associate art director",
+                       "creative director", "junior designer", "senior designer", "packaging designer",
+                       "print designer", "creative services"],
+    "design/photography": ["photo stylist", "food stylist", "prop stylist", "imaging specialist"],
+    "media/film_tv": ["broadcast engineer", "broadcast technician", "master control operator",
+                      "news producer", "tv production", "television production", "film production",
+                      "post production coordinator", "camera assistant", "floor manager"],
+    "media/journalism": ["news writer", "staff writer", "editor in chief", "managing editor",
+                         "copy editor", "podcast producer", "video journalist"],
+    "trades/cleaning": ["housekeeper", "environmental services", "evs technician"],
+}
+for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:
             CATEGORY_INDEX[_path]["kw"] = list(CATEGORY_INDEX[_path]["kw"]) + _extra
@@ -1065,6 +1185,53 @@ _W_DESC = 1
 # own when the title names nothing, which is the case this scan exists for.
 _DESC_CAP = 9.0
 
+# A benefits paragraph ("medical, dental and vision insurance, 401(k)") is in almost every US
+# posting and named no field: it filed Servers and Housekeepers under dentistry. A sentence
+# naming two or more benefits is dropped from the description scan.
+_BENEFIT_WORDS_RE = re.compile(
+    r"\b(dental|vision|401\s*\(?k\)?|insurance|pto|paid time off|retirement|benefits?|"
+    r"coverage|wellness|disability|tuition|pension|hsa|fsa)\b", re.I)
+
+
+def _strip_benefits(text: str) -> str:
+    return " . ".join(s for s in re.split(r"[.\n;•·]+", text)
+                      if len(set(m.lower() for m in _BENEFIT_WORDS_RE.findall(s))) < 2)
+
+
+# The noun that names the job. A title hit ending in one of these names the role; any other hit
+# names its subject. "Neurology Sales Representative" is sales, "Mobile Associate - Retail
+# Sales" is retail, "Staff Pharmacist - Accredo Fulfillment" is pharmacy: the subject word was
+# deeper or earlier and won. Used to pick the top-level field, not the leaf within it.
+_ROLE_NOUNS = frozenset(
+    "engineer developer programmer nurse midwife pharmacist physician doctor surgeon dentist "
+    "hygienist therapist technician technologist tech assistant associate representative rep "
+    "executive manager specialist consultant analyst designer photographer videographer editor "
+    "producer chef cook baker server bartender barista attendant agent officer coordinator "
+    "director scientist researcher teacher tutor driver writer copywriter artist animator "
+    "illustrator architect accountant auditor lawyer attorney counsel paralegal recruiter clerk "
+    "cashier housekeeper caregiver aide administrator operator inspector planner buyer advisor "
+    "adviser supervisor receptionist host hostess waiter waitress stylist hairdresser barber "
+    "concierge auditor sonographer radiographer phlebotomist optometrist veterinarian "
+    "paramedic counselor counsellor psychologist psychiatrist dietitian nutritionist "
+    "journalist reporter correspondent anchor presenter actor dancer musician mechanic "
+    "electrician plumber welder carpenter machinist guard steward stewardess".split())
+_W_ROLE = 2
+# On their own these name no field ("AI Architect" is not building design, "Security
+# Researcher" is not academic research); they count as a role only inside a phrase.
+_GENERIC_ROLES = frozenset(
+    "engineer developer assistant associate representative rep executive manager specialist "
+    "consultant analyst designer editor producer attendant agent officer coordinator director "
+    "scientist researcher writer artist architect clerk administrator operator inspector planner "
+    "buyer advisor adviser supervisor host server technician technologist tech aide guard "
+    "steward counsel".split())
+
+
+def _is_role_phrase(toks: list) -> bool:
+    return toks[-1] in _ROLE_NOUNS and (len(toks) > 1 or toks[-1] not in _GENERIC_ROLES)
+_BARE_TITLES = {"server": "hospitality/fnb", "servers": "hospitality/fnb", "host": "hospitality/fnb",
+                "host server": "hospitality/fnb", "crew member": "hospitality/fnb",
+                "team member": "hospitality/fnb", "busser": "hospitality/fnb"}
+
 
 def classify_category(title: str, description: str = "") -> str:
     """The deepest category path this posting belongs to, or "" when nothing matched.
@@ -1075,12 +1242,19 @@ def classify_category(title: str, description: str = "") -> str:
     """
     scores: dict[str, float] = {}
     first_at: dict[str, int] = {}
+    # Top-level field from the title alone: score, longest phrase, earliest position.
+    roots: dict[str, list] = {}
 
     def _scan(into: dict, text: str, weight: int, record_pos: bool):
         for _phrase, paths, idx in _phrase_hits(text):
+            ptoks = _phrase.split()
             for path in paths:
                 node = CATEGORY_INDEX[path]
                 into[path] = into.get(path, 0.0) + weight * node["depth"]
+                if record_pos:
+                    r = roots.setdefault(path.split("/")[0], [0.0, 0, -idx])
+                    r[0] += weight * node["depth"] * (_W_ROLE if _is_role_phrase(ptoks) else 1)
+                    r[1] = max(r[1], len(ptoks))
                 if record_pos and path not in first_at:
                     first_at[path] = idx
                 # A leaf hit is also evidence for its ancestors, at a discount. Without
@@ -1096,12 +1270,22 @@ def classify_category(title: str, description: str = "") -> str:
     _scan(scores, title or "", _W_TITLE, True)
     if description:
         desc_scores: dict[str, float] = {}
-        _scan(desc_scores, description[:DESC_SCAN_CHARS], _W_DESC, False)
+        _scan(desc_scores, _strip_benefits(description[:DESC_SCAN_CHARS]), _W_DESC, False)
         for path, val in desc_scores.items():
             scores[path] = scores.get(path, 0.0) + min(val, _DESC_CAP)
 
+    if not roots:
+        # A title that is only an ambiguous word is the restaurant role; "Server Engineer" never
+        # gets here because its phrase matched.
+        bare = " ".join(_TOKEN_RE.findall(_fold(re.split(r"\s[-–|(]|[(,/]", title or "")[0])))
+        bare = re.sub(r"^(?:lead|head|senior|part time|full time|ft|pt|seasonal)\s+", "", bare)
+        if bare in _BARE_TITLES:
+            return _BARE_TITLES[bare]
     if not scores:
         return ""
+    if roots:
+        root = max(roots.items(), key=lambda kv: tuple(kv[1]))[0]
+        scores = {p: v for p, v in scores.items() if p.split("/")[0] == root}
     # Highest score, then deepest (most specific), then earliest in the title — the same
     # tie-break the domain classifier uses, and for the same reason: a title names the
     # role first and its subject matter after.
@@ -2592,3 +2776,56 @@ def demo() -> None:
 
 if __name__ == "__main__":
     demo()
+
+
+# The broad "fields" an older onboarding (and the résumé parser) stored instead of categories:
+# "Sales", "Healthcare", "Creative". Without a category the feed had no field to rank by, so a
+# sales profile got whatever was most numerous (engineering). Each maps to category subtrees.
+FIELD_LABEL_CATEGORIES = {
+    "software": ["engineering/software"], "engineering": ["engineering"], "tech": ["engineering/software"],
+    "hardware": ["engineering/hardware"], "data": ["data_ai/data"], "ai": ["data_ai/ai_ml"],
+    "ai/ml": ["data_ai/ai_ml"], "machine learning": ["data_ai/ai_ml"], "data science": ["data_ai"],
+    "research": ["data_ai/research"], "product": ["product"], "design": ["design"],
+    "ux": ["design/product_design"], "creative": ["design", "media"], "art": ["design"],
+    "photography": ["design/photography"], "video": ["design/motion_video"], "film": ["media/film_tv"],
+    "media": ["media"], "entertainment": ["media"], "gaming": ["media/gaming"], "music": ["design/audio", "media"],
+    "journalism": ["media/journalism"], "writing": ["design/writing"], "content": ["design/writing", "business/marketing/seo_content"],
+    "social media": ["business/marketing/social"], "marketing": ["business/marketing"], "sales": ["business/sales"],
+    "business": ["business"], "business development": ["business/bd_strategy", "business/sales"],
+    "consulting": ["business/consulting"], "customer success": ["business/customer"], "support": ["business/customer/support"],
+    "finance": ["finance"], "accounting": ["finance/accounting"], "banking": ["finance"], "investment": ["finance/am"],
+    "insurance": ["finance/insurance"], "legal": ["legal"], "law": ["legal"], "hr": ["people"], "people": ["people"],
+    "recruiting": ["people/recruiting"], "operations": ["operations"], "supply chain": ["operations/supply_chain"],
+    "manufacturing": ["operations/manufacturing"], "healthcare": ["healthcare"], "health": ["healthcare"],
+    "medical": ["healthcare/physician", "healthcare"], "medicine": ["healthcare/physician"], "doctor": ["healthcare/physician"],
+    "nursing": ["healthcare/nursing"], "pharma": ["healthcare/pharma"], "pharmacy": ["healthcare/pharma"],
+    "biotech": ["healthcare/biotech"], "life sciences": ["healthcare/biotech", "healthcare/pharma"],
+    "sciences": ["healthcare/biotech", "data_ai/research"], "allied health": ["healthcare/allied_health"],
+    "veterinary": ["healthcare/veterinary"], "public health": ["healthcare/public_health"],
+    "hospitality": ["hospitality"], "hotel": ["hospitality/hotel_ops"], "hotels": ["hospitality/hotel_ops"],
+    "culinary": ["hospitality/fnb"], "food": ["hospitality/fnb"], "travel": ["hospitality/travel"],
+    "retail": ["hospitality/retail_ops", "business/sales/retail_sales"], "beauty": ["hospitality/beauty_wellness"],
+    "education": ["education"], "teaching": ["education/school_teaching"], "government": ["public"],
+    "public sector": ["public"], "nonprofit": ["public/development"], "trades": ["trades"],
+    "construction": ["trades/construction"], "logistics": ["operations/supply_chain"],
+}
+
+
+def categories_for_fields(fields) -> list:
+    """Category paths for broad field labels; unknown labels fall back to a category whose
+    name is that label ("Sales" -> business/sales, "Film, TV & Broadcast" -> media/film_tv)."""
+    out = []
+    for f in fields or []:
+        key = _fold(str(f)).strip().replace("&", "and")
+        key = " ".join(key.split())
+        paths = FIELD_LABEL_CATEGORIES.get(key) or FIELD_LABEL_CATEGORIES.get(key.replace(" and ", " & "))
+        if not paths:
+            exact = [p for p, n in CATEGORY_INDEX.items()
+                     if _fold(n["name"]).replace("&", "and") == key or _fold(n["name"]) == key]
+            if not exact:
+                exact = sorted((p for p, n in CATEGORY_INDEX.items()
+                                if key and (key in _fold(n["name"]).split(" & ") or key in n["kw"])),
+                               key=lambda p: p.count("/"))[:1]
+            paths = exact
+        out.extend(p for p in paths if p in CATEGORY_INDEX and p not in out)
+    return out

@@ -2690,6 +2690,10 @@ def _field_groups(prefs: dict, categories=None) -> list:
     adjacent fields. Chips override the saved answer."""
     picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
     if not picks:
+        # Profiles from the older onboarding hold broad fields ("Sales", "Healthcare") rather
+        # than categories; without this a sales profile ranked engineering first.
+        picks = taxonomy.categories_for_fields(prefs.get("fields"))
+    if not picks:
         return []
     leaves = sorted({c for c in picks if not any(o.startswith(c + "/") for o in picks)})
     wide = sorted(set(taxonomy.widen_leaves(picks)) - set(leaves))
