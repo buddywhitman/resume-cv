@@ -1,0 +1,30 @@
+- generic [active] [ref=f1e1]:
+  - link "Skip to job list" [ref=f1e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f1e3]:
+    - banner [ref=f1e4]:
+      - generic [ref=f1e5]:
+        - link "E mployed by Guaq AI" [ref=f1e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f1e7]: E
+          - generic [ref=f1e8]: mployed
+          - generic [ref=f1e9]: by Guaq AI
+        - generic [ref=f1e10]:
+          - searchbox "Search jobs" [ref=f1e11]
+          - button "Menu" [ref=f1e12] [cursor=pointer]
+    - generic [ref=f1e15]:
+      - generic [ref=f1e16]:
+        - button "Filters" [ref=f1e17] [cursor=pointer]
+        - button "Check for new roles" [ref=f1e18] [cursor=pointer]
+      - generic [ref=f1e22]:
+        - generic [ref=f1e23]:
+          - generic [ref=f1e24]: 0 jobs
+          - generic [ref=f1e25]:
+            - button "Newest" [ref=f1e26] [cursor=pointer]
+            - button "Best match" [pressed] [ref=f1e27] [cursor=pointer]
+        - generic [ref=f1e29]:
+          - generic [ref=f1e30]: Nothing matches that yet.
+          - paragraph [ref=f1e31]:
+            - generic [ref=f1e32]: We check the sources every few minutes. Loosen a filter and try again.
+        - status [ref=f1e33]
+  - status

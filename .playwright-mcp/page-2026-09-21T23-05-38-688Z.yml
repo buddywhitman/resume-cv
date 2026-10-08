@@ -1,0 +1,98 @@
+- generic [active] [ref=f29e1]:
+  - link "Skip to job list" [ref=f29e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f29e3]:
+    - banner [ref=f29e4]:
+      - generic [ref=f29e5]:
+        - link "E mployed by Guaq AI" [ref=f29e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f29e7]: E
+          - generic [ref=f29e8]: mployed
+          - generic [ref=f29e9]: by Guaq AI
+        - navigation [ref=f29e10]:
+          - button "Feed" [ref=f29e11] [cursor=pointer]
+          - button "Saved 0" [ref=f29e12] [cursor=pointer]:
+            - text: Saved
+            - generic [ref=f29e13]: "0"
+          - button "Referrals" [ref=f29e14] [cursor=pointer]
+          - button "Feedback" [ref=f29e15] [cursor=pointer]
+          - link "Docs" [ref=f29e16] [cursor=pointer]:
+            - /url: /docs
+          - button "Refresh" [ref=f29e17] [cursor=pointer]
+          - button "Your profile" [ref=f29e18] [cursor=pointer]:
+            - generic [ref=f29e20]: Profile
+          - generic [ref=f29e21]: Language
+        - generic [ref=f29e22]:
+          - searchbox "Search jobs" [ref=f29e23]
+          - button "Switch theme" [ref=f29e24] [cursor=pointer]
+          - combobox "Language" [ref=f29e28] [cursor=pointer]:
+            - option "EN — English" [selected]
+            - option "ID — Bahasa Indonesia"
+            - option "DE — Deutsch"
+            - option "ES — Español"
+            - option "FR — Français"
+            - option "IT — Italiano"
+            - option "NL — Nederlands"
+            - option "PL — Polski"
+            - option "PT — Português"
+            - option "VI — Tiếng Việt"
+            - option "TR — Türkçe"
+            - option "RU — Русский"
+            - option "AR — العربية"
+            - option "KO — 한국어"
+            - option "ZH — 中文"
+            - option "JA — 日本語"
+    - generic [ref=f29e30]:
+      - complementary [ref=f29e31]:
+        - generic [ref=f29e32]:
+          - button "How you could take the job ›" [expanded] [ref=f29e33] [cursor=pointer]:
+            - text: How you could take the job
+            - generic [ref=f29e34]: ›
+          - generic [ref=f29e35]:
+            - generic [ref=f29e36]:
+              - button "Where I can already work Office, hybrid or remote — in a country your profile says you are authorised in." [ref=f29e37] [cursor=pointer]:
+                - generic [ref=f29e38]: Where I can already work
+                - generic [ref=f29e39]: Office, hybrid or remote — in a country your profile says you are authorised in.
+              - button "Abroad, if they sponsor a visa Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded." [ref=f29e40] [cursor=pointer]:
+                - generic [ref=f29e41]: Abroad, if they sponsor a visa
+                - generic [ref=f29e42]: Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded.
+              - button "Remote for a company abroad — no visa They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so." [ref=f29e43] [cursor=pointer]:
+                - generic [ref=f29e44]: Remote for a company abroad — no visa
+                - generic [ref=f29e45]: They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so.
+            - generic [ref=f29e46]: Nothing selected shows every role, including ones you may not be eligible for.
+        - generic [ref=f29e47]:
+          - button "City ›" [expanded] [ref=f29e48] [cursor=pointer]:
+            - text: City
+            - generic [ref=f29e49]: ›
+          - generic [ref=f29e50]: Pick countries in your profile to see their cities here.
+        - generic [ref=f29e52]:
+          - button "Type of role ›" [expanded] [ref=f29e53] [cursor=pointer]:
+            - text: Type of role
+            - generic [ref=f29e54]: ›
+          - generic [ref=f29e56]:
+            - button "Internship" [ref=f29e57] [cursor=pointer]
+            - button "New grad" [ref=f29e58] [cursor=pointer]
+            - button "Full time" [ref=f29e59] [cursor=pointer]
+            - button "Part time" [ref=f29e60] [cursor=pointer]
+        - button "How you work ›" [ref=f29e62] [cursor=pointer]:
+          - text: How you work
+          - generic [ref=f29e63]: ›
+        - button "Pay ›" [ref=f29e65] [cursor=pointer]:
+          - text: Pay
+          - generic [ref=f29e66]: ›
+        - button "Company ›" [ref=f29e68] [cursor=pointer]:
+          - text: Company
+          - generic [ref=f29e69]: ›
+        - button "Field ›" [ref=f29e71] [cursor=pointer]:
+          - text: Field
+          - generic [ref=f29e72]: ›
+        - button "Posted within ›" [ref=f29e74] [cursor=pointer]:
+          - text: Posted within
+          - generic [ref=f29e75]: ›
+        - generic [ref=f29e78]:
+          - button "Clear all" [ref=f29e79] [cursor=pointer]
+          - button "Refresh" [ref=f29e80] [cursor=pointer]
+      - generic [ref=f29e81]:
+        - generic [ref=f29e82]: 0 jobs
+        - status [ref=f29e101]
+  - status

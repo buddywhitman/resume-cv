@@ -1,0 +1,146 @@
+- generic [active] [ref=f43e1]:
+  - link "Skip to job list" [ref=f43e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f43e3]:
+    - banner [ref=f43e4]:
+      - generic [ref=f43e5]:
+        - link "E mployed by Guaq AI" [ref=f43e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f43e7]: E
+          - generic [ref=f43e8]: mployed
+          - generic [ref=f43e9]: by Guaq AI
+        - navigation [ref=f43e10]:
+          - button "Feed" [ref=f43e11] [cursor=pointer]
+          - button "Saved 0" [ref=f43e12] [cursor=pointer]:
+            - text: Saved
+            - generic [ref=f43e13]: "0"
+          - button "Referrals" [ref=f43e14] [cursor=pointer]
+          - button "Feedback" [ref=f43e15] [cursor=pointer]
+          - link "Docs" [ref=f43e16] [cursor=pointer]:
+            - /url: /docs
+          - button "Refresh" [ref=f43e17] [cursor=pointer]
+          - button "Your profile" [ref=f43e18] [cursor=pointer]:
+            - generic [ref=f43e19]: "Y"
+            - generic [ref=f43e20]: Profile
+          - generic [ref=f43e21]: Language
+        - generic [ref=f43e22]:
+          - searchbox "Search jobs" [ref=f43e23]
+          - button "Switch theme" [ref=f43e24] [cursor=pointer]
+          - combobox "Language" [ref=f43e28] [cursor=pointer]:
+            - option "EN — English" [selected]
+            - option "ID — Bahasa Indonesia"
+            - option "DE — Deutsch"
+            - option "ES — Español"
+            - option "FR — Français"
+            - option "IT — Italiano"
+            - option "NL — Nederlands"
+            - option "PL — Polski"
+            - option "PT — Português"
+            - option "VI — Tiếng Việt"
+            - option "TR — Türkçe"
+            - option "RU — Русский"
+            - option "AR — العربية"
+            - option "KO — 한국어"
+            - option "ZH — 中文"
+            - option "JA — 日本語"
+    - generic [ref=f43e30]:
+      - generic [ref=f43e31]: Your profile
+      - paragraph [ref=f43e32]:
+        - generic [ref=f43e33]: This is who you are, and it feeds your suitability match score.
+      - generic [ref=f43e34]:
+        - generic [ref=f43e35]:
+          - text: Go further
+          - generic [ref=f43e36]: Get every listing, the minute it lands
+          - paragraph [ref=f43e37]:
+            - generic [ref=f43e38]: Free preview shows the first 15 matches.
+            - generic [ref=f43e39]: Pro and Ultimate unlock all 8,884+ open positions.
+        - button "★ Get Ultimate" [ref=f43e40] [cursor=pointer]
+      - generic [ref=f43e41]:
+        - generic [ref=f43e42]:
+          - generic [ref=f43e43]:
+            - text: Where you are
+            - generic [ref=f43e44]: In college
+          - button "Edit" [ref=f43e45] [cursor=pointer]
+        - generic [ref=f43e46]:
+          - generic [ref=f43e47]:
+            - text: Education
+            - generic [ref=f43e48]: Bachelor's degree
+          - button "Edit" [ref=f43e49] [cursor=pointer]
+        - generic [ref=f43e50]:
+          - generic [ref=f43e51]:
+            - text: Graduating
+            - generic [ref=f43e52]: Not set
+          - button "Edit" [ref=f43e53] [cursor=pointer]
+        - generic [ref=f43e54]:
+          - generic [ref=f43e55]:
+            - text: Fields
+            - generic [ref=f43e56]: Not set
+          - button "Edit" [ref=f43e57] [cursor=pointer]
+        - generic [ref=f43e58]:
+          - generic [ref=f43e59]:
+            - text: Work authorisation
+            - generic [ref=f43e60]: Not set
+          - button "Edit" [ref=f43e61] [cursor=pointer]
+        - generic [ref=f43e62]:
+          - generic [ref=f43e63]:
+            - text: Locations
+            - generic [ref=f43e64]: Not set
+          - button "Edit" [ref=f43e65] [cursor=pointer]
+        - generic [ref=f43e67]:
+          - text: Working abroad
+          - generic [ref=f43e68]: Only where you can already work
+        - generic [ref=f43e69]:
+          - generic [ref=f43e70]:
+            - text: Engagement
+            - generic [ref=f43e71]: Full time, New grad / Graduate programme
+          - button "Edit" [ref=f43e72] [cursor=pointer]
+        - generic [ref=f43e73]:
+          - generic [ref=f43e74]:
+            - text: Skills
+            - generic [ref=f43e75]: python
+          - button "Edit" [ref=f43e76] [cursor=pointer]
+        - generic [ref=f43e78]:
+          - text: Referral coins
+          - generic [ref=f43e79]: "0"
+      - generic [ref=f43e80]:
+        - generic [ref=f43e81]:
+          - generic [ref=f43e82]:
+            - text: Plan
+            - generic [ref=f43e83]: Pro
+          - button "★ Get Ultimate" [ref=f43e84] [cursor=pointer]
+        - generic [ref=f43e85]:
+          - generic [ref=f43e86]:
+            - text: Setup
+            - generic [ref=f43e87]: Change your answers
+          - button "Redo onboarding" [ref=f43e88] [cursor=pointer]
+      - generic [ref=f43e89]:
+        - text: Manage alerts
+        - paragraph [ref=f43e90]:
+          - generic [ref=f43e91]: Message @userinfobot on Telegram to get your chat ID, then open our bot and press Start — Telegram only lets a bot message someone who has started it first. Paste the ID below.
+        - generic [ref=f43e92]:
+          - textbox "Telegram chat ID" [ref=f43e93]
+          - button "Connect" [ref=f43e94] [cursor=pointer]
+      - generic [ref=f43e95]:
+        - text: API access
+        - paragraph [ref=f43e96]:
+          - generic [ref=f43e97]: Loading…
+      - generic [ref=f43e98]:
+        - text: Support
+        - paragraph [ref=f43e99]:
+          - generic [ref=f43e100]: Something wrong, or a question about your account?
+          - generic [ref=f43e101]:
+            - text: Raise it here and track the reply — or email
+            - link "support@guaqai.me" [ref=f43e102] [cursor=pointer]:
+              - /url: mailto:support@guaqai.me
+            - text: directly.
+        - paragraph [ref=f43e103]:
+          - generic [ref=f43e104]: No tickets yet.
+        - generic [ref=f43e105]: New ticket
+        - generic [ref=f43e106]:
+          - textbox "What's this about?" [ref=f43e107]
+          - textbox "Details…" [ref=f43e108]
+          - generic [ref=f43e109]:
+            - textbox "Contact email" [ref=f43e110]
+            - textbox "Phone (optional)" [ref=f43e111]
+          - button "Submit ticket" [ref=f43e112] [cursor=pointer]
+  - status

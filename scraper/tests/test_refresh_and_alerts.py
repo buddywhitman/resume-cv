@@ -42,6 +42,13 @@ class Refresh(unittest.TestCase):
         self.assertIn("category_path", rp.changes({"category_path": None, "_title_field": ""},
                                                   {"category_path": "people/hr_ops"}))
 
+    def test_throttling_is_retried_and_a_404_is_final(self):
+        for code in (0, 429, 503, 403):
+            self.assertIn(code, rp.RETRYABLE)
+        for code in (200, 404, 410):
+            self.assertNotIn(code, rp.RETRYABLE)
+        self.assertIn("ORDER BY COALESCE(rr.tries, 0) ASC", rp.PENDING_SQL)
+
     def test_only_real_differences_are_written(self):
         diff = rp.changes({"location_scopes": ["sg", "india"], "pay_kind": None},
                           {"location_scopes": ["india", "sg"], "pay_kind": "unpaid"})

@@ -179,9 +179,9 @@ PLAN_FEATURES = {
              "Save and track applications"],
     "pro": ["Every role you're eligible for — no 15-match cap",
             "Alerts for any company, not just your list — notified the moment they post",
-            "API access (1,000 calls a day)", "Everything in Free"],
+            "API access (500 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
-                 "Outreach messages drafted for you", "API access (25,000 calls a day)"],
+                 "Outreach messages drafted for you", "API access (2,000 calls a day)"],
 }
 
 # Amounts are in the smallest currency unit: paise for INR, cents for USD, yen for JPY.
