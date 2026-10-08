@@ -76,6 +76,19 @@ What worked, best yield first:
    tenant, `careers.<name>.com`); short slugs on Ashby/SmartRecruiters often belong to a
    different company with the same word.
 
+5. **Vendor job searches that name the board.** Workable's directory filters by country
+   (`discover_ats_tenants.py --vendor workable --location India`: 3,760 Indian postings,
+   306 employers). SmartRecruiters' public search (`jobs.smartrecruiters.com/sr-jobs/search`)
+   cannot page or filter by country, but its keyword matches locations and every posting
+   carries `company.identifier`, which is the board slug:
+   `scripts/coverage/smartrecruiters_country.py in out.json` queries role x city keywords.
+   Run vendor passes one at a time: the name probe also hits Workable and SmartRecruiters
+   from the same IP, and running them together got the Workable proof throttled to zero.
+
+Not sources, by decision: LinkedIn, Naukri, Reddit (and by the same rule Indeed, Foundit,
+Shine, Apna). Their terms prohibit automated access; the targets carry
+`unresolvable_reason: Disabled for v1 commercial launch`. Don't re-enable them.
+
 What didn't: most hospital and Indian employer careers pages are bespoke JS sites (Apollo,
 Fortis, Kaiser, Mayo) that no render pass places; look for a sector feed instead. Workday
 tenants on `wd102`+ were missed until the datacentre lists included them.
