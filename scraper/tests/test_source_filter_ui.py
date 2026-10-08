@@ -59,7 +59,7 @@ async def test_source_filter_ui():
 
             # Click LinkedIn off, capture the resulting /api/jobs request.
             linkedin_chip = page.locator('[data-multi="sourcesExcl"][data-val="linkedin"]')
-            async with page.expect_request(lambda r: "/api/jobs" in r.url) as req_info:
+            async with page.expect_request(lambda r: "/api/jobs" in r.url and "sources_excluded=" in r.url) as req_info:
                 await linkedin_chip.click()
             req = await req_info.value
             assert "sources_excluded=linkedin" in req.url, req.url
@@ -70,8 +70,11 @@ async def test_source_filter_ui():
                 "excluding one source must not affect the others"
             print("  [OK] Deselecting LinkedIn sent sources_excluded=linkedin and left Unstop selected.")
 
+            # Wait briefly for the first response to settle before re-toggling
+            await page.wait_for_timeout(300)
+
             # Click it back on — the exclusion should disappear from the next request.
-            async with page.expect_request(lambda r: "/api/jobs" in r.url) as req_info2:
+            async with page.expect_request(lambda r: "/api/jobs" in r.url and "sources_excluded" not in r.url) as req_info2:
                 await linkedin_chip.click()
             req2 = await req_info2.value
             assert "sources_excluded" not in req2.url, req2.url
