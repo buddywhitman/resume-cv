@@ -579,6 +579,11 @@ _OFFICIAL_COUNTRY_NAMES = {
 }
 
 
+# Country names added from taxonomy.REGIONS. Many are also US towns ("Jamaica, NY",
+# "West Lebanon, NH", "Peru, IN"), so beside a US state they read as the town.
+_ADDED_COUNTRY_NAMES = set()
+
+
 def _extend_country_aliases():
     """Every supported country's own name (taxonomy.REGIONS) and the common alternates, so
     "Kitwe, Zambia" or "Durrës, Albania" stop reading as unknown. "Georgia" stays out: it is
@@ -599,6 +604,8 @@ def _extend_country_aliases():
             if name != "georgia":
                 extra.setdefault(name, taxonomy.COUNTRY_TO_SCOPE.get(c["code"], c["code"]))
     for name, scope in extra.items():
+        if name not in COUNTRY_ALIASES:
+            _ADDED_COUNTRY_NAMES.add(name)
         COUNTRY_ALIASES.setdefault(name, scope)
     extra2 = {"guinea bissau": "gw", "timor leste": "tl"}
     for name, scope in extra2.items():
@@ -793,7 +800,7 @@ def classify_market_location_scope(location_str: str) -> str:
     # A two-letter piece INSIDE a hyphenated name is a word, not a code, unless written in
     # capitals the way feeds write codes ("US-CA-San Jose", "IN-Bangalore"): "Stoke-on-Trent"
     # read as Ontario, "Port-au-Prince" as Australia, "Al-Kut" and "Port-de-Paix" as US states.
-    toks, weak = [], set()
+    toks, weak, upper_tail = [], set(), set()
     for seg in re.split(r"[,/|;•·\n()]+", raw):
         pieces = [p for p in re.split(r"-+", seg) if p.strip()]
         for piece in pieces:
@@ -802,6 +809,10 @@ def classify_market_location_scope(location_str: str) -> str:
                 continue
             if len(pieces) > 1 and len(tok) <= 2 and not piece.strip().isupper():
                 weak.add(len(toks))
+            # A capitalised two-letter last word is a code ("1983 - COUNTRYSIDE IL").
+            words_in = piece.split()
+            if words_in and len(words_in[-1]) == 2 and words_in[-1].isupper():
+                upper_tail.add(tok)
             toks.append(tok)
     # Some feeds omit the comma before the country ('San Mateo, CA United States'), so a
     # segment can hold both a state and a country. Add the trailing 1-3 word suffixes of
@@ -819,7 +830,7 @@ def classify_market_location_scope(location_str: str) -> str:
                 toks.append(" ".join(words[-n:]))
         # Never a bare two-letter word ("Abu al-..." ends in "al", Alabama): this widening
         # is for country NAMES a feed glued onto a segment.
-        if len(words) > 1 and len(words[-1]) > 2:
+        if len(words) > 1 and (len(words[-1]) > 2 or t in upper_tail):
             toks.append(words[-1])
     strong = [t for i, t in enumerate(toks) if i not in weak]
 
@@ -847,9 +858,13 @@ def classify_market_location_scope(location_str: str) -> str:
     #    became Mexico (the suffix-token widening above emits 'mexico' from 'new mexico'),
     #    and 'Brazil, PA, Juruti' became US because Pará shares an abbreviation with
     #    Pennsylvania. An explicit list cannot misfire that way.
+    state_named = any(t in US_STATE_CODES or t in US_STATE_NAMES
+                      for i, t in enumerate(toks) if i not in weak and t != "georgia")
     for idx, t in enumerate(toks):
         if idx in weak:
             continue
+        if t in _ADDED_COUNTRY_NAMES and state_named:
+            continue  # 'Jamaica, NY' -> Queens, not Jamaica
         if t in COUNTRY_ALIASES:
             if len(t) == 2 and t in US_STATE_CODES and idx > 0:
                 continue  # 'Hawthorne, CA' -> California, not Canada
@@ -869,8 +884,8 @@ def classify_market_location_scope(location_str: str) -> str:
     # "Georgia" is a state and a country: "Tbilisi, Georgia" is the country.
     if us_hits == {"georgia"}:
         m = _UNAMBIGUOUS_CITY_RE.search(low)
-        if m and UNAMBIGUOUS_CITIES[m.group(1)] != "us":
-            return UNAMBIGUOUS_CITIES[m.group(1)]
+        if m and UNAMBIGUOUS_CITIES[m.group(1)] == "ge":  # Athens, Georgia stays US
+            return "ge"
     if us_hits:
         return "us"
     if any(t in CA_PROVINCES for t in strong):

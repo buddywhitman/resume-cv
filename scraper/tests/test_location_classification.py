@@ -196,3 +196,25 @@ class TestLocationScopes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestWordsAreNotCodes(unittest.TestCase):
+    """Two-letter pieces of names, accents, and countries that are also US towns."""
+
+    def test_cases(self):
+        cases = {
+            "Stoke-on-Trent": "uk", "Port-au-Prince, Haiti": "ht", "1983 - COUNTRYSIDE IL": "us",
+            "US-CA-San Jose": "us", "IN-Bangalore": "india", "Jamaica, NY": "us",
+            "West Lebanon, NH": "us", "Kingston, Jamaica": "jm", "Athens, Georgia": "us",
+            "Tbilisi, Georgia": "ge", "Kitwe, Zambia": "zm", "Bissau, Guinea-Bissau": "gw",
+            "Pyongyang, Korea, Democratic People's Republic of": "kp",
+            "Seoul, Korea, Republic of": "kr", "Cần Thơ": "vn", "Hawthorne, CA": "us",
+        }
+        for loc, want in cases.items():
+            with self.subTest(loc=loc):
+                self.assertEqual(classify(loc), want)
+
+    def test_never_a_wrong_country_from_a_word(self):
+        for loc in ("Rostov-on-Don", "Al-Kut", "Port-de-Paix", "Nam Định"):
+            with self.subTest(loc=loc):
+                self.assertNotIn(classify(loc), ("ca", "au", "us", "th"))
