@@ -249,12 +249,16 @@ def locations(conn, apply_changes):
     from 'multiple' (matched no one's work authorisation) into 'unspecified' (shown, ranked
     low), corrects rows stored with a stale classification ("Warsaw" as 'multiple'), and
     lists every country of multi-place and region-locked rows ("Remote - APAC")."""
-    from sector_adapters import classify_market_location_scope, location_scopes
+    from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
     with conn.cursor() as cur:
         cur.execute("SELECT id, location, location_scope, location_scopes FROM jobs WHERE is_active;")
         rows = cur.fetchall()
     moves, todo, undo = Counter(), [], []
     for jid, loc, old, old_list in rows:
+        # "5 Locations" text with real places already stored (from the posting's detail):
+        # the text says nothing, so it must not overwrite what the detail said.
+        if old_list and is_location_placeholder(loc or ""):
+            continue
         scopes = location_scopes(loc or "")
         new = "multiple" if len(scopes) > 1 else classify_market_location_scope(loc or "")
         if new == (old or "unspecified") and sorted(scopes) == sorted(old_list or []):

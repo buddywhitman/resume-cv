@@ -1756,7 +1756,12 @@ class DB:
                         -- inserted before a classifier existed keeps its old value for
                         -- ever, because dedup means it is never re-inserted.
                         -- A placeholder ("5 Locations") never overwrites real places a
-                        -- detail fetch already stored for this posting.
+                        -- detail fetch already stored for this posting, and real places
+                        -- replace a stored placeholder text (491 rows kept "N Locations"
+                        -- text beside real countries because location was never updated).
+                        location = CASE WHEN jobs.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
+                                         AND NOT EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
+                                    THEN EXCLUDED.location ELSE jobs.location END,
                         location_scope = CASE WHEN EXCLUDED.location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations|various)'
                                               AND cardinality(COALESCE(jobs.location_scopes, '{}')) > 0
                                          THEN jobs.location_scope ELSE EXCLUDED.location_scope END,
