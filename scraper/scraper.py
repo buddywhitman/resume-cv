@@ -4877,6 +4877,91 @@ class UsajobsScraper:
         return jobs
 
 
+NHS_CONTRACT_KINDS = {"permanent": "permanent", "fixed-term": "contract", "locum": "contract",
+                      "bank": "part_time", "voluntary": "volunteer", "apprenticeship": "apprenticeship"}
+
+
+class NhsJobsScraper:
+    """NHS Jobs public search feed (jobs.nhs.uk/api/v1/search_xml): every live vacancy across
+    NHS trusts and GP practices in England and Wales, ~12,500 at a time. No key. Like USAJOBS,
+    `company` is the posting's own employer (the trust), and candidates apply on NHS Jobs
+    itself, which is the trusts' recruitment system rather than a reposting board.
+
+    Measured before this: 17 UK nursing roles in the whole index."""
+
+    URL = "https://www.jobs.nhs.uk/api/v1/search_xml"
+    PER_PAGE = 100  # the feed's ceiling; larger `limit` values still return 100
+    # The whole feed is ~12,500 rows in ~125 requests (~2 min); the global 5,000 cap is for
+    # single employers and would drop 60% of the NHS.
+    CAP = 20000
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(xml_text: str, target: dict) -> tuple[list[JobPosting], int]:
+        from defusedxml.ElementTree import fromstring
+        root = fromstring(xml_text)
+        jobs = []
+        for v in root.iter("vacancyDetails"):
+            g = lambda k: (v.findtext(k) or "").strip()  # noqa: E731
+            title, url = g("title"), g("url")
+            if not title or not url:
+                continue
+            places = [p.text.strip() for p in v.iter("location") if p.text and p.text.strip()]
+            location = "; ".join(f"{p}, United Kingdom" for p in places) or "United Kingdom"
+            # The salary and contract lines are stated by the advert; the description extractors
+            # read them from here rather than this reader guessing a band.
+            # The feed writes "£28392.00"; compensation.py wants the separator a person would
+            # write before it treats a bare figure as pay.
+            salary = re.sub(r"\d{4,}(?=\.\d\d\b|\b)", lambda m: f"{int(m.group()):,}", g("salary"))
+            desc = "\n".join(x for x in (g("description"), salary and f"Salary: {salary}",
+                                         g("type") and f"Employment: {g('type')}") if x)
+            if not is_eligible(title, location, desc):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=g("employer") or "NHS", title=title, url=url,
+                location=location, posted_at=parse_posted_date(g("postDate")[:19]),
+                job_id=g("reference") or g("id"), description=desc)
+            # The feed states the engagement in a field of its own; the text classifier read
+            # "Contract:" as a contract job. Bank is the NHS's flexible as-needed shift pool,
+            # the closest existing kind being part time.
+            kind = NHS_CONTRACT_KINDS.get(g("type").lower())
+            if kind and posting.employment_type != "volunteer":
+                posting.employment_type = kind
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        pages = int((root.findtext("totalPages") or "0").strip() or 0)
+        return jobs, pages
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        page, pages = 1, 1
+        while page <= pages and len(jobs) < self.CAP:
+            # Unsorted, the feed reorders between requests: one pass saw 900 rows twice and
+            # missed as many. Newest-first is stable; a row posted mid-pass only repeats.
+            # One transient error used to end the pass halfway (6,395 of 12,498 rows).
+            for attempt in range(3):
+                try:
+                    r = await self.client.get(self.URL, params={"page": page, "limit": self.PER_PAGE,
+                                                                "sort": "publicationDateDesc"},
+                                              headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                    if r.status_code == 200:
+                        break
+                    log.warning(f"[nhs_jobs] {r.status_code} on page {page}")
+                except httpx.HTTPError as e:
+                    log.warning(f"[nhs_jobs] {e!r} on page {page}")
+                    r = None
+                await asyncio.sleep(2 * 2 ** attempt)
+            if r is None or r.status_code != 200:
+                break
+            batch, pages = self.parse(r.text, target)
+            jobs.extend(batch)
+            page += 1
+            await asyncio.sleep(0.3)
+        return jobs[:self.CAP]
+
+
 class OracleCloudHCMScraper:
     """
     Oracle Cloud HCM Careers JSON API.
@@ -6809,6 +6894,7 @@ async def scrape_target(
     talentbrew_scraper: Optional[TalentBrewScraper] = None,
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
     usajobs_scraper: Optional[UsajobsScraper] = None,
+    nhs_jobs_scraper: Optional["NhsJobsScraper"] = None,
     tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
     infosys_scraper: Optional["InfosysScraper"] = None,
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
@@ -6864,6 +6950,7 @@ async def scrape_target(
         "talentbrew_api": talentbrew_scraper,
         "greyorange_api": greyorange_scraper,
         "usajobs_api": usajobs_scraper,
+        "nhs_jobs_api": nhs_jobs_scraper,
         "tcs_ibegin_api": tcs_ibegin_scraper,
         "infosys_api": infosys_scraper,
         "jazzhr_api": jazzhr_scraper,
@@ -7147,6 +7234,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             talentbrew = TalentBrewScraper(client)
             greyorange = GreyOrangeScraper(client)
             usajobs = UsajobsScraper(client)
+            nhs_jobs = NhsJobsScraper(client)
 
             # Resume state: only a full run resumes, and only its own unfinished pass.
             # See load_resume_state for why it is no longer keyed by date.
@@ -7274,7 +7362,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 jibe_scraper=jibe, cohesity_scraper=cohesity, phenom_scraper=phenom, talentbrew_scraper=talentbrew,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
-                                greyorange_scraper=greyorange, usajobs_scraper=usajobs,
+                                greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing,
                                 amazon_scraper=amazon

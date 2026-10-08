@@ -167,7 +167,9 @@ def board_roles(kind, slug):
 # Workday needs tenant + datacentre + site, and only the tenant is guessable. The CXS
 # endpoint distinguishes its failure modes — 404 means right datacentre/wrong site, 422
 # means wrong datacentre or unknown tenant — so a few probes locate it or rule it out.
-WD_DCS = ["wd1", "wd2", "wd3", "wd5", "wd12"]
+# Newer tenants live on wd10x/wd50x; the old five-item list could never place them.
+WD_DCS = ["wd1", "wd2", "wd3", "wd5", "wd10", "wd12", "wd101", "wd102", "wd103", "wd105",
+          "wd108", "wd501", "wd502", "wd505"]
 WD_SITES = ["External", "careers", "Careers", "External_Career_Site",
             "ExternalCareerSite", "External_Careers", "jobs"]
 
