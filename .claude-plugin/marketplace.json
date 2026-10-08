@@ -1,0 +1,18 @@
+{
+  "name": "employed-marketplace",
+  "owner": {
+    "name": "buddywhitman"
+  },
+  "metadata": {
+    "description": "Official marketplace for Employed by Guaq AI plugins and agent tools."
+  },
+  "plugins": [
+    {
+      "name": "employed",
+      "description": "Live, verified ATS job search, employer hiring profiles, and labor market intelligence.",
+      "source": {
+        "path": "./"
+      }
+    }
+  ]
+}

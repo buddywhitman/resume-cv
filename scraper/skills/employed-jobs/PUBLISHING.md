@@ -11,41 +11,40 @@ publish step**, unlike the npm package.
 ## Installing it (what a user runs)
 
 ```bash
-# Claude Code / Claude.ai
+# Claude Code / Claude.ai (via npx skills)
 npx skills add buddywhitman/resume-cv --skill employed-jobs
 
 # Codex
 npx agent-skills-cli add buddywhitman/resume-cv --agent codex --skill employed-jobs
+
+# Claude Code (via native Plugin Marketplace)
+/plugin marketplace add buddywhitman/resume-cv
+/plugin install employed@employed-marketplace
+
+# Antigravity (AGY)
+# Automatically discovered in .agents/plugins/employed/
 ```
 
-Both fetch `scraper/skills/employed-jobs/SKILL.md` from the default branch into the
-local agent's skills directory (`.claude/skills/employed-jobs/` for Claude Code). No
-npm registry account, no version bump, no CI — editing `SKILL.md` on `main` is the
-entire update mechanism; the next `npx skills add` (or `npx skills update`, where
-supported) picks up the new copy.
+Both `npx skills` commands fetch `skills/employed-jobs/SKILL.md` directly from the repository
+root into the local agent's skills directory (`.claude/skills/employed-jobs/` for Claude Code).
+No npm registry account, no version bump, no CI — editing `SKILL.md` on `main` is the
+entire update mechanism; the next `npx skills add` picks up the new copy.
 
-## The packaged `.skill` file
+## Claude Code Plugin & Marketplace
 
-`employed-jobs.skill` (a zip, built with the Anthropic `skill-creator` tool's
-`package_skill.py`) sits alongside `SKILL.md` in this directory, for anyone who wants a
-single downloadable artifact instead of a `git`-based install — e.g. Claude.ai's UI,
-which accepts a `.skill` upload directly. Rebuild it after editing `SKILL.md`:
+This repo defines both:
+- `.claude-plugin/plugin.json`: Claude Code plugin manifest bundling the `employed` MCP server and tools.
+- `.claude-plugin/marketplace.json`: Plugin marketplace catalog.
 
-```bash
-python -m scripts.package_skill scraper/skills/employed-jobs scraper/skills
-# (run from wherever your skill-creator tool is installed; see its own docs)
+Users can add this repo as a marketplace in Claude Code:
 ```
-
-## Getting it into a curated marketplace
-
-Claude Code and Codex both also support **plugin marketplaces** — a curated,
-maintainer-reviewed listing installed with `/plugin marketplace add <marketplace>` then
-`/plugin install <skill>@<marketplace>`, rather than a raw GitHub path. That's a
-separate, manual submission process to each marketplace maintainer (there is no
-automated CI step for it, and no single canonical registry as of this writing) — if you
-want this skill listed there, look up the specific marketplace's own submission docs and
-open a PR/request against it, pointing at this directory. Not done as part of this
-change; the GitHub-path install above works today without needing anyone's approval.
+/plugin marketplace add buddywhitman/resume-cv
+/plugin install employed@employed-marketplace
+```
+Or test locally with:
+```
+claude --plugin-dir .
+```
 
 ## Keeping it in sync with the CLI
 

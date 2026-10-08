@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "employed": {
+      "command": "npx",
+      "args": ["-y", "employed-mcp"],
+      "env": {
+        "GUAQ_API_KEY": "${GUAQ_API_KEY}"
+      }
+    }
+  }
+}
