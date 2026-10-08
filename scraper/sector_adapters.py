@@ -870,7 +870,9 @@ def classify_market_location_scope(location_str: str) -> str:
     city_country = UNAMBIGUOUS_CITIES[m_city.group(1)] if m_city else None
     # Full country names before two-letter codes: "Magdeburg, SA, Germany" names Germany
     # (SA is Saxony-Anhalt), "Sanand - AT/SSD/MOD, India" names India.
-    order = sorted(range(len(toks)), key=lambda i: (len(toks[i]) <= 2, i))
+    # Suffix words the widening derived ("mexico" from "New Mexico") come after every token
+    # the string actually has, codes included: "US, New Mexico, Albuquerque" is the US.
+    order = sorted(range(len(toks)), key=lambda i: (i >= len(seg_toks), len(toks[i]) <= 2, i))
     for idx in order:
         t = toks[idx]
         if idx in weak:
