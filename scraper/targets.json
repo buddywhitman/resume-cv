@@ -543,6 +543,8 @@
   },
   {
     "id": "ai-palette",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "AI Palette",
     "tier": 2,
     "track": [
@@ -1004,6 +1006,8 @@
   },
   {
     "id": "allegro",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Allegro",
     "tier": 2,
     "track": [
@@ -2060,6 +2064,8 @@
   },
   {
     "id": "armis",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Armis",
     "tier": 2,
     "track": [
@@ -2146,6 +2152,8 @@
   },
   {
     "id": "asml",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Asml",
     "tier": 2,
     "track": [
@@ -4386,6 +4394,8 @@
   },
   {
     "id": "bytedance",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Bytedance",
     "tier": 2,
     "track": [
@@ -4426,6 +4436,8 @@
   },
   {
     "id": "caci-intl",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Caci Intl",
     "tier": 2,
     "track": [
@@ -4831,6 +4843,8 @@
   },
   {
     "id": "cars24",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Cars24",
     "tier": 1,
     "track": [
@@ -5913,6 +5927,8 @@
   },
   {
     "id": "codenation",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Codenation",
     "tier": 2,
     "track": [
@@ -6271,6 +6287,8 @@
   },
   {
     "id": "continental-ag",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Continental AG",
     "tier": 1,
     "track": [
@@ -8871,6 +8889,8 @@
   },
   {
     "id": "essilorluxottica",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "EssilorLuxottica",
     "tier": 1,
     "track": [
@@ -9732,6 +9752,8 @@
   },
   {
     "id": "freecharge",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Freecharge",
     "tier": 1,
     "track": [
@@ -11341,6 +11363,8 @@
   },
   {
     "id": "hibob",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "HiBob",
     "tier": 2,
     "track": [
@@ -11860,6 +11884,8 @@
   },
   {
     "id": "husqvarna",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Husqvarna",
     "tier": 2,
     "track": [
@@ -12366,6 +12392,8 @@
   },
   {
     "id": "infracloud",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Infracloud",
     "tier": 2,
     "track": [
@@ -13424,6 +13452,8 @@
   },
   {
     "id": "kenvue",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Kenvue",
     "tier": 1,
     "track": [
@@ -14709,6 +14739,8 @@
   },
   {
     "id": "loreal",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "L'Or\u00e9al",
     "tier": 1,
     "track": [
@@ -14865,6 +14897,8 @@
   },
   {
     "id": "lvmh",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "LVMH",
     "tier": 1,
     "track": [
@@ -15523,6 +15557,8 @@
   },
   {
     "id": "media-net",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Media Net",
     "tier": 2,
     "track": [
@@ -16715,6 +16751,8 @@
   },
   {
     "id": "narayana-health",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Narayana Health",
     "tier": 2,
     "track": [
@@ -16763,6 +16801,8 @@
   },
   {
     "id": "natco-pharma",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Natco Pharma",
     "tier": 1,
     "track": [
@@ -17139,6 +17179,8 @@
   },
   {
     "id": "news-corp",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "News Corp",
     "tier": 2,
     "track": [
@@ -17378,6 +17420,8 @@
   },
   {
     "id": "nobroker",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "NoBroker",
     "tier": 1,
     "track": [
@@ -17995,6 +18039,8 @@
   },
   {
     "id": "omnicom",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Omnicom Group",
     "tier": 1,
     "track": [
@@ -18376,6 +18422,8 @@
   },
   {
     "id": "outreach-io",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Outreach io",
     "tier": 2,
     "track": [
@@ -20065,6 +20113,8 @@
   },
   {
     "id": "raygun",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Raygun",
     "tier": 2,
     "track": [
@@ -20104,6 +20154,8 @@
   },
   {
     "id": "raytheon-technologies",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Raytheon Technologies",
     "tier": 1,
     "track": [
@@ -20751,6 +20803,8 @@
   },
   {
     "id": "resmed",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "ResMed",
     "tier": 1,
     "track": [
@@ -21401,6 +21455,8 @@
   },
   {
     "id": "saint-gobain",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Saint-Gobain",
     "tier": 1,
     "track": [
@@ -21835,6 +21891,8 @@
   },
   {
     "id": "second-talent",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Second Talent",
     "tier": 2,
     "track": [
@@ -22809,6 +22867,8 @@
   },
   {
     "id": "speakeasy",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Speakeasy",
     "tier": 2,
     "track": [
@@ -24293,6 +24353,8 @@
   },
   {
     "id": "thales",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Thales",
     "tier": 2,
     "track": [
@@ -25325,6 +25387,8 @@
   },
   {
     "id": "uber",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Uber",
     "tier": 2,
     "track": [
@@ -25545,6 +25609,8 @@
   },
   {
     "id": "unacademy",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Unacademy",
     "tier": 2,
     "track": [
@@ -25688,6 +25754,8 @@
   },
   {
     "id": "universal-music-group",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Universal Music Group",
     "tier": 1,
     "track": [
@@ -26465,6 +26533,8 @@
   },
   {
     "id": "vivint",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Vivint",
     "tier": 2,
     "track": [
@@ -26796,6 +26866,8 @@
   },
   {
     "id": "wayfair",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Wayfair",
     "tier": 2,
     "track": [
@@ -27017,6 +27089,8 @@
   },
   {
     "id": "whatfix",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Whatfix",
     "tier": 1,
     "track": [
@@ -27396,6 +27470,8 @@
   },
   {
     "id": "xiaomi",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Xiaomi",
     "tier": 2,
     "track": [
@@ -27482,6 +27558,8 @@
   },
   {
     "id": "yamaha-motor",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Yamaha Motor",
     "tier": 2,
     "track": [
@@ -29107,6 +29185,8 @@
   },
   {
     "id": "360connect",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "360Connect",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/360connect/postings",
@@ -35060,6 +35140,8 @@
   },
   {
     "id": "ascendhrcorp",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Ascend HR Corp",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/ascendhrcorp/postings",
@@ -94808,6 +94890,8 @@
   },
   {
     "id": "sdxhomecareoperationsllc",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Comfort Keepers",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/comfortkeepers/postings",
@@ -168677,6 +168761,8 @@
   },
   {
     "id": "sutter-health",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Sutter Health",
     "tier": 2,
     "track": [
@@ -168782,6 +168868,8 @@
   },
   {
     "id": "norwegian-cruise-line",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Norwegian Cruise Line Holdings",
     "tier": 2,
     "track": [
@@ -168842,6 +168930,8 @@
   },
   {
     "id": "live-nation",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Live Nation Entertainment",
     "tier": 2,
     "track": [
@@ -168857,6 +168947,8 @@
   },
   {
     "id": "iheartmedia",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "iHeartMedia",
     "tier": 2,
     "track": [
@@ -168977,6 +169069,8 @@
   },
   {
     "id": "northwestern-mutual",
+    "unresolvable": true,
+    "unresolvable_reason": "SmartRecruiters board serves only postings older than 180 days (abandoned board, checked 2026-10-09)",
     "name": "Northwestern Mutual",
     "tier": 2,
     "track": [
