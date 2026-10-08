@@ -89,3 +89,32 @@ class TestBroadFieldsBecomeCategories(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestWorkArrangementFromDescription(unittest.TestCase):
+    """Description words that are not about the job no longer make it remote: ~15% of
+    healthcare rows were on-site clinical roles tagged remote, which ranked them as a match
+    for every city."""
+
+    def test_incidental_mentions_are_not_remote(self):
+        import hierarchical_tagger as h
+        c = h.classify_work_arrangement
+        self.assertEqual(c("Medical Screener", "USA - WI - Pewaukee",
+                           "Please take this virtual tour of our Plasma Donation Centers."), "unspecified")
+        self.assertNotEqual(c("Physician", "Los Angeles, CA",
+                              "Telework eligible No Remote job No. Includes home-based care."), "remote")
+        self.assertEqual(c("Engineer", "NYC", "We run a hybrid cloud platform."), "unspecified")
+
+    def test_stated_arrangements_still_count(self):
+        import hierarchical_tagger as h
+        c = h.classify_work_arrangement
+        self.assertEqual(c("Engineer", "Remote - US", ""), "remote")
+        self.assertEqual(c("Engineer", "San Francisco", "This is a fully remote position."), "remote")
+        self.assertEqual(c("Nurse Case Manager", "Austin", "You will work from home."), "remote")
+        self.assertEqual(c("Engineer", "NYC", "Hybrid role, 3 days a week in office."), "hybrid")
+
+    def test_a_reread_posting_can_clear_remote(self):
+        import refresh_postings as rp
+        self.assertEqual(rp.changes({"work_arrangement": "remote"}, {"work_arrangement": "unspecified"}),
+                         {"work_arrangement": ("remote", "unspecified")})
+        self.assertEqual(rp.changes({"org_type": "mnc"}, {"org_type": "unspecified"}), {})

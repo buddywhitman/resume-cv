@@ -616,9 +616,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.airliquide.com/careers",
-    "scrape_url": "https://www.airliquide.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "eu"
+    "scrape_url": "https://airliquidehr.wd3.myworkdayjobs.com/wday/cxs/airliquidehr/AirLiquideExternalCareer/jobs",
+    "scrape_method": "workday_api",
+    "market": "eu",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "airbase",
@@ -3415,9 +3416,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.bio-techne.com/careers",
-    "scrape_url": "https://www.bio-techne.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://biotechne.wd5.myworkdayjobs.com/wday/cxs/biotechne/Biotechne/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "biocon",
@@ -4181,10 +4183,10 @@
     ],
     "ats": "workday",
     "careers_url": "https://www.broadridge.com/careers",
-    "scrape_url": "https://www.broadridge.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://broadridge.wd5.myworkdayjobs.com/wday/cxs/broadridge/Careers/jobs",
+    "scrape_method": "workday_api",
     "region": "us_finance_pe_banking",
-    "repaired_from": "verify_targets:mismethod"
+    "repaired_from": "playwright_html"
   },
   {
     "id": "brookings",
@@ -4784,9 +4786,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.carmax.com/careers",
-    "scrape_url": "https://www.carmax.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_fmcG_retail_consumer"
+    "scrape_url": "https://carmax.wd1.myworkdayjobs.com/wday/cxs/carmax/External/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_fmcG_retail_consumer",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "carmax-external",
@@ -5822,8 +5825,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.cmu.edu/jobs/",
-    "scrape_url": "https://www.cmu.edu/jobs/",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://cmu.wd115.myworkdayjobs.com/wday/cxs/cmu/CMU/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "co---star",
@@ -6194,10 +6198,10 @@
     ],
     "ats": "workday",
     "careers_url": "https://www.conocophillips.com/careers",
-    "scrape_url": "https://www.conocophillips.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://conocophillips.wd1.myworkdayjobs.com/wday/cxs/conocophillips/External/jobs",
+    "scrape_method": "workday_api",
     "market": "us",
-    "repaired_from": "verify_targets:mismethod"
+    "repaired_from": "playwright_html"
   },
   {
     "id": "conocophillips-external",
@@ -6869,12 +6873,13 @@
     ],
     "ats": "custom",
     "careers_url": "https://cynlr.com/careers",
-    "scrape_url": "https://cynlr.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cynlr",
+    "scrape_method": "ashby_api",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Robot vision startup. ROS2, perception, C++. Small team, watch for any new role text."
+    "notes": "Robot vision startup. ROS2, perception, C++. Small team, watch for any new role text.",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "cypress",
@@ -12186,10 +12191,10 @@
       "life_sciences"
     ],
     "ats": "workday",
-    "scrape_method": "playwright_html",
+    "scrape_method": "workday_api",
     "careers_url": "https://www.illumina.com/careers",
-    "scrape_url": "https://www.illumina.com/careers",
-    "repaired_from": "verify_targets:mismethod"
+    "scrape_url": "https://illumina.wd1.myworkdayjobs.com/wday/cxs/illumina/illumina-careers/jobs",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "image-line",
@@ -14247,8 +14252,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://lemon.io/find-a-job/",
-    "scrape_url": "https://lemon.io/find-a-job/",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lemon-io",
+    "scrape_method": "ashby_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lemongrass",
@@ -14488,9 +14494,9 @@
     ],
     "ats": "workday",
     "careers_url": "https://careers.linklaters.com",
-    "scrape_url": "https://careers.linklaters.com",
-    "scrape_method": "playwright_html",
-    "repaired_from": "verify_targets:mismethod"
+    "scrape_url": "https://linklaters.wd3.myworkdayjobs.com/wday/cxs/linklaters/Linklaters/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lionsgate",
@@ -14662,9 +14668,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.londonstockexchangegroup.com/careers",
-    "scrape_url": "https://www.londonstockexchangegroup.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "uk"
+    "scrape_url": "https://lseg.wd3.myworkdayjobs.com/wday/cxs/lseg/Careers/jobs",
+    "scrape_method": "workday_api",
+    "market": "uk",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lonza",
@@ -14794,10 +14801,10 @@
     ],
     "ats": "workday",
     "careers_url": "https://www.lumentum.com/careers",
-    "scrape_url": "https://www.lumentum.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://lumentum.wd5.myworkdayjobs.com/wday/cxs/lumentum/LITE/jobs",
+    "scrape_method": "workday_api",
     "region": "us_tech_and_defense",
-    "repaired_from": "verify_targets:mismethod"
+    "repaired_from": "playwright_html"
   },
   {
     "id": "lumentum-lite",
@@ -17473,9 +17480,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.northerntrust.com/careers",
-    "scrape_url": "https://www.northerntrust.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_finance_pe_banking"
+    "scrape_url": "https://ntrs.wd1.myworkdayjobs.com/wday/cxs/ntrs/northerntrust/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_finance_pe_banking",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "northrop",
@@ -18714,9 +18722,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.pernod-ricard.com/careers",
-    "scrape_url": "https://www.pernod-ricard.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "france_benelux"
+    "scrape_url": "https://pernodricard.wd3.myworkdayjobs.com/wday/cxs/pernodricard/pernod-ricard/jobs",
+    "scrape_method": "workday_api",
+    "region": "france_benelux",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "perplexity",
@@ -21479,9 +21488,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.sandvik.com/careers",
-    "scrape_url": "https://www.sandvik.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "nordics"
+    "scrape_url": "https://sandvik.wd3.myworkdayjobs.com/wday/cxs/sandvik/sandvik-jobs/jobs",
+    "scrape_method": "workday_api",
+    "region": "nordics",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "sanofi",
@@ -26172,8 +26182,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://verily.com/about-us/careers",
-    "scrape_url": "https://verily.com/about-us/careers",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://verily.wd1.myworkdayjobs.com/wday/cxs/verily/Verily_Careers/jobs",
+    "scrape_method": "workday_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "verily-verily-careers",
@@ -27697,9 +27708,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.zoetis.com/careers",
-    "scrape_url": "https://www.zoetis.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_pharma_healthcare"
+    "scrape_url": "https://zoetis.wd5.myworkdayjobs.com/wday/cxs/zoetis/zoetis/jobs",
+    "scrape_method": "workday_api",
+    "region": "us_pharma_healthcare",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "zoetis-zoetis",
@@ -28513,9 +28525,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://sailcareers.com/",
-    "scrape_url": "https://sailcareers.com/",
-    "scrape_method": "playwright_html",
-    "notes": "Maharatna PSU, Ministry of Steel."
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/sail",
+    "scrape_method": "ashby_api",
+    "notes": "Maharatna PSU, Ministry of Steel.",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "iocl",

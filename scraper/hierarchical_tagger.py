@@ -128,6 +128,41 @@ WORK_ARRANGEMENTS = {
     "on_site": re.compile(r"\b(on-site|onsite|in-office|office-based|vor\s+ort|presencial)\b", re.I),
 }
 
+# In a description the same words are mostly about something else: "take this virtual tour of
+# our plasma center", "HCP include remote and onsite staff", "home-based care", "hybrid cloud",
+# and USAJOBS' own "Telework eligible No / Remote job No". Those tagged on-site clinical roles
+# remote (about 15% of healthcare), and remote roles count as a match for every city. So the
+# broad patterns read only the title and location; a description has to describe the job.
+_WORK_DESC = {
+    "hybrid": re.compile(
+        r"\bhybrid\s+(?:role|position|work\w*|schedule|model|arrangement|opportunity|basis)\b|"
+        r"\b\d\s*(?:-\s*\d\s*)?days?\s+(?:a|per)\s+week\s+(?:in|at)\s+(?:the\s+|our\s+)?office\b", re.I),
+    "remote": re.compile(
+        r"\b(?:fully|100\s*%|completely|entirely)[\s-]+remote\b|"
+        r"\bremote[\s-]+(?:role|position|job|opportunity|work(?:er|ing)?|first|based|employee)\b|"
+        r"\bthis\s+(?:is\s+an?\s+)?(?:role|position|job)\s+is\s+(?:fully\s+)?remote\b|"
+        r"\bwork(?:ing)?\s+(?:from\s+home|remotely)\b|\bwfh\b|\btelecommut\w*\b|"
+        r"\bwork\s+from\s+anywhere\b|\bremote(?:ly)?\s+(?:within|from|anywhere|in)\s+(?:the\s+)?[a-z]", re.I),
+    "on_site": WORK_ARRANGEMENTS["on_site"],
+}
+_WORK_NEGATED = re.compile(
+    r"\b(?:telework\s+eligible|remote\s+job|remote\s+work|remote)\s*[:\-]?\s*no\b|"
+    r"\bnot\s+(?:a\s+)?(?:remote|hybrid)\b|\bno\s+(?:remote|hybrid)\b|"
+    r"\b(?:remote|hybrid)\s+(?:work\s+)?(?:is\s+)?not\s+(?:available|possible|permitted|an\s+option|offered)\b", re.I)
+
+
+def classify_work_arrangement(title: str, location: str = "", description: str = "") -> str:
+    head = f"{title or ''} {location or ''}"
+    for w_id, pat in WORK_ARRANGEMENTS.items():
+        if pat.search(head):
+            return w_id
+    desc = _WORK_NEGATED.sub(" ", description or "")
+    for w_id, pat in _WORK_DESC.items():
+        if pat.search(desc):
+            return w_id
+    return "unspecified"
+
+
 # Cheap substring hints per skill, derived from each pattern's own literals. The gate
 # only has to be a superset of what the regex can match — the regex still decides.
 TECH_KEYWORD_HINTS = {
@@ -694,12 +729,9 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # assuming on-site is what produced 99.3% "Onsite" with zero Hybrid across the live
     # feed — a default masquerading as a classification, which made the Work-mode filter
     # useless (Onsite returned everything, Hybrid returned nothing).
-    w_arr = "unspecified"
-    for w_id, pat in WORK_ARRANGEMENTS.items():
-        if pat.search(text_all):
-            w_arr = w_id
-            matched_signals += 1
-            break
+    w_arr = classify_work_arrangement(title, location, description)
+    if w_arr != "unspecified":
+        matched_signals += 1
 
     # 4. Market Scope
     # NB this coarse 6-bucket scope is separate from sector_adapters'
