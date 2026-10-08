@@ -474,6 +474,53 @@ class PersonaFeedAudit(unittest.TestCase):
 
 
 # The card carries display labels; these recover the stored values the filters key on.
+# Sector personas: someone in a non-tech field, in a real city, with no chips. The feed must
+# lead with their own field and hold enough exact matches (field within its parent, in their
+# city or remote) to be worth opening. Minimums are ~40% of what production held on
+# 2026-10-08 after the sector pass (UK nursing went from 17 roles in the whole index to
+# 2,916); a drop below them means a source broke or tagging regressed.
+SECTOR_PERSONAS = [
+    # (field, auth code, country, city, minimum exact matches)
+    ("healthcare/nursing", "us", "us", "new york", 1300),
+    ("healthcare/nursing", "uk", "uk", "london", 400),
+    ("healthcare/physician", "uk", "uk", "london", 400),
+    ("healthcare/allied_health", "us", "us", "new york", 1300),
+    ("healthcare/pharma", "in", "india", "mumbai", 250),
+    ("business/sales", "us", "us", "new york", 4000),
+    ("business/sales", "in", "india", "mumbai", 2000),
+    ("business/sales", "uk", "uk", "london", 2000),
+    ("design/graphic", "us", "us", "new york", 250),
+    ("design/photography", "us", "us", "new york", 250),
+    ("design/motion_video", "in", "india", "mumbai", 150),
+    ("media/film_tv", "uk", "uk", "london", 150),
+    ("media/film_tv", "us", "us", "new york", 300),
+    ("hospitality/hotel_ops", "us", "us", "new york", 350),
+    ("hospitality/fnb", "uk", "uk", "london", 90),
+    ("hospitality/hotel_ops", "in", "india", "mumbai", 80),
+]
+
+
+class SectorPersonaFeeds(unittest.TestCase):
+    maxDiff = None
+
+    def test_each_sector_leads_with_its_field_and_has_enough(self):
+        problems = []
+        for leaf, code, country, city, minimum in SECTOR_PERSONAS:
+            profile = {"stage": "professional", "education": "bachelors", "exp": [1, 4],
+                       "categories": [leaf], "cities": [city], "location_countries": [country],
+                       "work_auth": {code: ["citizen"]}}
+            data = feed(profile)
+            root = leaf.split("/")[0]
+            top = [(j.get("category") or "").split("/")[0] for j in data.get("jobs", [])[:20]]
+            on_field = sum(1 for r in top if r == root)
+            exact = data.get("exact_total") or 0
+            # The first page is 15 rows on the free tier; all of them should be in the field.
+            if exact < minimum or not top or on_field < len(top):
+                problems.append(f"{leaf} in {city}: exact {exact} (min {minimum}), "
+                                f"first page in field {on_field}/{len(top)}")
+        self.assertEqual(problems, [])
+
+
 _ROLE_FROM_LABEL = {"Internship": "internship", "New grad": "new_grad", "Junior": "junior",
                     "Mid": "mid", "Senior": "senior", "Lead / Exec": "lead_exec",
                     "Founding": "founding_engineer"}
