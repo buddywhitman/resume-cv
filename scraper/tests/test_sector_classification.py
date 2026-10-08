@@ -118,3 +118,32 @@ class TestWorkArrangementFromDescription(unittest.TestCase):
         self.assertEqual(rp.changes({"work_arrangement": "remote"}, {"work_arrangement": "unspecified"}),
                          {"work_arrangement": ("remote", "unspecified")})
         self.assertEqual(rp.changes({"org_type": "mnc"}, {"org_type": "unspecified"}), {})
+
+
+class TestIndianTitles(unittest.TestCase):
+    """Indian usage: pharma field sales (ABM/TBM), bank account sales (RM - CASA), resident
+    doctors, ward staff, agency visualisers, VFX roles. Ambiguous acronyms stay unmatched."""
+
+    def test_titles(self):
+        for title, want in {
+            "Junior Resident - Medicine": "healthcare/physician",
+            "DNB Trainee": "healthcare/physician",
+            "Ward Boy": "healthcare/nursing",
+            "Dietician": "healthcare/allied_health",
+            "Area Business Manager": "business/sales",
+            "Territory Business Manager": "business/sales",
+            "Relationship Manager - Casa": "business/sales",
+            "BDE": "business/sales",
+            "Visualiser": "design/graphic",
+            "Rotoscope Artist": "design/motion_video",
+            "Assistant Director (Films)": "media/film_tv",
+            "Radio Jockey": "media/film_tv",
+            "Jewellery Designer": "design/industrial_design",
+        }.items():
+            with self.subTest(title=title):
+                self.assertEqual(taxonomy.classify_category(title), want)
+
+    def test_ambiguous_acronyms_stay_out(self):
+        self.assertEqual(taxonomy.classify_category("CMO"), "")
+        self.assertEqual(taxonomy.classify_category("Assistant Store Manager"), "hospitality/retail_ops")
+        self.assertNotEqual(taxonomy.classify_category("Online Editor - News"), "design/motion_video")

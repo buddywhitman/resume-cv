@@ -1141,6 +1141,45 @@ for _path, _extra in {
                                 "practice manager", "clinical coder", "booking clerk"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# Indian titles. ABM/TBM are pharma field-sales roles and an Indian bank's "Relationship
+# Manager - CASA" sells accounts: sales, whatever industry they sit in. Not bare "asm" (also
+# assistant store manager), "rsm", "cmo" (chief marketing officer) or "colourist" (hair).
+for _path, _extra in {
+    "healthcare/physician": ["junior resident", "senior resident", "dnb", "dnb trainee", "dnb resident",
+                             "cmo casualty", "duty medical officer", "emergency medical officer",
+                             "rmo", "consultant physician", "visiting consultant", "bams", "bhms", "bums",
+                             "ayurvedic doctor", "homeopathic doctor", "clinical associate"],
+    "healthcare/nursing": ["ward boy", "ward girl", "ward attendant", "patient attendant", "gda",
+                           "general duty assistant", "nursing aide", "nursing attendant", "bsc nursing",
+                           "post basic nursing", "nursing tutor", "icu staff nurse", "dialysis nurse"],
+    "healthcare/allied_health": ["dietician", "clinical dietician", "dmlt", "bmlt", "mlt", "lab assistant",
+                                 "x ray technician", "cath lab technician", "dialysis technician",
+                                 "anaesthesia technician", "ecg technician", "audiologist", "speech therapist",
+                                 "occupational therapist", "optometrist", "radiology technician"],
+    "healthcare/health_admin": ["front office executive hospital", "hospital front office", "tpa executive",
+                                "insurance desk executive", "medical records technician", "mrd executive",
+                                "billing executive hospital", "hospital administrator", "unit head hospital",
+                                "facility director hospital", "patient relations executive"],
+    "business/sales": ["area business manager", "territory business manager", "regional business manager",
+                       "zonal business manager", "abm", "tbm", "bde", "bdm", "business development executive",
+                       "business development manager", "relationship manager casa", "casa sales",
+                       "acquisition manager", "sales coordinator", "sales officer", "tsm",
+                       "territory sales manager", "zonal sales manager", "branch sales manager",
+                       "counter sales", "showroom sales executive", "dealer sales", "distributor sales",
+                       "field sales officer", "pre sales executive", "sales trainee", "medical sales"],
+    "design/graphic": ["visualiser", "visualizer", "senior visualiser", "dtp operator", "dtp designer",
+                       "creative designer", "packaging designer", "brand designer", "illustrator"],
+    "design/motion_video": ["rotoscope artist", "roto artist", "matchmove artist", "prep artist",
+                            "lighting artist", "fx artist", "di colourist", "di colorist", "colourist di",
+                            "rigging artist", "texturing artist", "modeling artist", "video editor",
+                            "offline editor", "motion graphics artist", "vfx supervisor"],
+    "design/industrial_design": ["jewellery designer", "jewelry designer", "cad designer jewellery",
+                                 "apparel designer", "garment designer"],
+    "media/film_tv": ["assistant director films", "assistant director film", "editor films", "film editor",
+                      "radio jockey", "tv anchor", "anchor presenter", "content producer tv",
+                      "line producer", "casting director", "production manager films", "dop"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:
