@@ -171,10 +171,11 @@ mean rewriting all of that at once; not attempted in this pass.
 
 `guaq_client.py` / `guaq_cli.py` / `guaq_mcp.py` — the public `/v1` API's stdlib-only Python client, CLI and
 MCP server (downloadable straight from `/docs`). `scraper/npm/employed-mcp/` wraps them as an npm package (`npx
-employed-mcp` / `npx employed`) — a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
+employed-mcp`) — a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
 three files on every `npm pack`/`publish`. See that directory's `README.md` and `PUBLISHING.md` for the
 release process (a GitHub Release, not a push to `main`, triggers the npm publish).
 
-`scraper/skills/employed-jobs/` — a Claude/Codex Agent Skill teaching an LLM the `employed` CLI's own filter
-vocabulary (installable today via `npx skills add buddywhitman/resume-cv --skill employed-jobs`, no separate
-publish step — see that directory's `PUBLISHING.md`).
+`skills/employed-jobs/` & `scraper/skills/employed-jobs/` — Agent Skill teaching an LLM the `employed` CLI's
+filter vocabulary (installable via `npx skills add buddywhitman/resume-cv --skill employed-jobs`,
+or via Claude Code Plugin Marketplace `/plugin marketplace add buddywhitman/resume-cv`, or AGY via
+`.agents/plugins/employed/` — see `scraper/skills/employed-jobs/PUBLISHING.md`).
