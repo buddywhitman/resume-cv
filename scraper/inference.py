@@ -45,27 +45,35 @@ import re
 #   0.25   possible but not the default; the employer has to want to
 #   0.10   structurally hard, expensive, or lottery-gated
 COUNTRY_SPONSOR_PRIOR = {
-    # City-states and hubs whose professional workforce is substantially foreign. A global
-    # firm posting here is hiring internationally by construction.
-    "sg": 0.85, "hk": 0.85, "ae": 0.85, "qa": 0.85, "sa": 0.75, "lu": 0.80,
-    # EU/EEA — Blue Card, highly-skilled-migrant and equivalents are standard and named.
-    "nl": 0.70, "de": 0.65, "ie": 0.70, "ch": 0.60, "se": 0.60, "dk": 0.60,
-    "be": 0.55, "at": 0.55, "fi": 0.55, "no": 0.55, "pl": 0.50, "cz": 0.50,
-    "es": 0.40, "it": 0.40, "pt": 0.45, "fr": 0.50,
-    # UK — Skilled Worker route is routine, but the employer needs a sponsor licence, so
-    # it is a real filter rather than a formality.
-    "uk": 0.55,
-    # Canada and Australia actively recruit abroad; both have employer-driven routes.
-    "ca": 0.60, "au": 0.55, "nz": 0.50,
-    # US — the lottery makes sponsorship a genuine cost decision, and silence more often
-    # means "no" than "yes". Deliberately the lowest of the developed markets.
-    "us": 0.20,
-    "jp": 0.45, "kr": 0.35, "tw": 0.35, "cn": 0.25,
-    "il": 0.35, "za": 0.30, "br": 0.20, "mx": 0.20,
+    # City-states and Gulf hubs whose professional workforce is substantially foreign. A
+    # work visa is the ordinary route there, not an exception.
+    "sg": 0.85, "hk": 0.85, "ae": 0.85, "qa": 0.85, "sa": 0.80, "lu": 0.80,
+    "kw": 0.70, "om": 0.70, "bh": 0.70, "mo": 0.60,
+    # Acute skilled-labour shortage and EXPANDING skilled migration: Germany's
+    # Fachkräfteeinwanderungsgesetz and Chancenkarte, the Dutch kennismigrant route,
+    # Ireland's Critical Skills permit, Canada's Express Entry and Global Talent Stream,
+    # Australia's Skills in Demand visa, New Zealand's Green List, the Nordics' and
+    # Baltics' fast-track permits, Japan's Specified Skilled Worker expansion. Silence in
+    # these markets reads as "sponsorship available" — the default the person asked for.
+    "de": 0.75, "nl": 0.75, "ie": 0.75, "ca": 0.70, "au": 0.70, "nz": 0.70,
+    "se": 0.65, "dk": 0.65, "fi": 0.65, "no": 0.65, "is": 0.60, "at": 0.65,
+    "ee": 0.65, "lt": 0.60, "lv": 0.55, "mt": 0.65, "cy": 0.55,
+    "be": 0.60, "ch": 0.55, "pl": 0.55, "cz": 0.55, "pt": 0.60, "hr": 0.55,
+    "si": 0.55, "sk": 0.50, "hu": 0.50, "ro": 0.50,
+    "jp": 0.65, "kr": 0.50, "tw": 0.50,
+    "es": 0.45, "it": 0.45, "fr": 0.50, "gr": 0.40,
+    # UK — Skilled Worker is routine, but the 2025 changes raised the salary and skill
+    # floors and the employer needs a sponsor licence: a real filter, middling.
+    "uk": 0.50,
+    # US — the H-1B lottery makes sponsorship a genuine cost decision, so an ordinary
+    # role there is NOT sponsored unless the posting says so. Specialised roles and
+    # startups hiring remotely on contract are the exceptions, handled below.
+    "us": 0.10,
+    "cn": 0.25, "il": 0.40, "za": 0.30, "br": 0.15, "mx": 0.15, "cl": 0.30,
     # Large domestic markets with deep local talent pools: an employer has little reason
     # to sponsor, and the roles are overwhelmingly advertised to locals.
-    "india": 0.10, "id": 0.15, "ph": 0.15, "vn": 0.15, "th": 0.15,
-    "my": 0.35, "pk": 0.10, "bd": 0.10, "lk": 0.10, "np": 0.10,
+    "india": 0.05, "id": 0.15, "ph": 0.15, "vn": 0.15, "th": 0.15,
+    "my": 0.35, "pk": 0.05, "bd": 0.05, "lk": 0.05, "np": 0.05,
     # Remote roles are the interesting case: no visa is needed to do the work, but most
     # "remote" postings are remote *within* a country. Mid, and the region-restriction
     # detector already scopes the genuinely-restricted ones away from "remote".
@@ -130,16 +138,70 @@ BASIS_LABELS = {
     "hub": "in a market where work visas are the norm",
     "scarce_skill": "a specialism employers routinely hire abroad for",
     "country_prior": "typical for this country",
+    "us_default": "US roles rarely sponsor unless the posting says so",
+    "mnc_local_hiring": "global employer that staffs this role from its own offices abroad",
+    "startup_flexible": "startup hiring remotely or on contract",
 }
+
+# Lottery-gated or otherwise expensive work-visa regimes: an ordinary role is not
+# sponsored there by default.
+HARD_VISA_SCOPES = {"us"}
+
+# Multinationals running global capability centres (GCCs / captive delivery centres) in
+# India, Poland, the Philippines, Mexico, Malaysia, Costa Rica and the like. For a generic
+# role in a country where a visa costs them money, they hire from the centre in the
+# candidate's own country instead — so they do not sponsor it, unless the role is
+# specialised. Matched on the employer name; `org_type` alone (board size) cannot tell a
+# GCC operator from a large regional hospital.
+_GCC_EMPLOYER_RE = re.compile(
+    r"\b(?:google|alphabet|microsoft|amazon|aws|meta\b|facebook|apple|oracle|ibm|intel|"
+    r"nvidia|qualcomm|amd\b|cisco|adobe|salesforce|sap\b|vmware|broadcom|dell|hp\b|hpe\b|"
+    r"hewlett|texas\s+instruments|micron|western\s+digital|applied\s+materials|"
+    r"servicenow|workday|intuit|paypal|uber|walmart|target\b|lowe'?s|home\s+depot|"
+    r"kroger|costco|tesco|ikea|"
+    r"jpmorgan|jp\s*morgan|j\.p\.\s*morgan|chase\b|goldman\s+sachs|morgan\s+stanley|citi(?:group|bank)?\b|"
+    r"bank\s+of\s+america|wells\s+fargo|hsbc|barclays|deutsche\s+bank|ubs\b|"
+    r"standard\s+chartered|bnp\s+paribas|societe\s+generale|credit\s+suisse|natwest|lloyds|"
+    r"american\s+express|mastercard|visa\s+inc|fidelity|state\s+street|blackrock|"
+    r"northern\s+trust|bny|bank\s+of\s+new\s+york|vanguard|nomura|macquarie|ing\b|"
+    r"accenture|deloitte|pwc|pricewaterhouse|ernst\s*&\s*young|\bey\b|kpmg|capgemini|"
+    r"cognizant|infosys|tata\s+consultancy|tcs\b|wipro|hcl|tech\s+mahindra|genpact|"
+    r"exl\b|wns\b|concentrix|teleperformance|ltimindtree|mphasis|"
+    r"siemens|bosch|honeywell|general\s+electric|ge\s+(?:aerospace|vernova|healthcare)|"
+    r"philips|abb\b|schneider\s+electric|caterpillar|john\s+deere|deere|boeing|airbus|"
+    r"rolls[\s-]royce|shell\b|bp\b|unilever|procter|p&g|nestl[eé]|pepsico|coca[\s-]cola|"
+    r"mondelez|diageo|astrazeneca|novartis|pfizer|sanofi|gsk|roche|bayer|"
+    r"johnson\s*&\s*johnson|merck|abbott|medtronic|optum|unitedhealth|cvs|"
+    r"ericsson|nokia|verizon|at&t|vodafone|ntt|fujitsu|hitachi|"
+    r"mckinsey|boston\s+consulting|bcg\b|bain\b|lseg|london\s+stock\s+exchange|"
+    r"thomson\s+reuters|s&p\s+global|moody'?s|gartner|maersk|dhl|fedex|ups\b)", re.I)
+
+# A remote contract/freelance engagement, or a stated hire-anywhere: the arrangements
+# under which an early-stage startup engages someone wherever they are, with no visa
+# involved at all. Part-time, temporary and a W2 contract on site still need US work
+# authorisation, so they do not count.
+_INFORMAL_TYPES = {"contract", "contractor", "freelance"}
 
 
 def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
-                           org_type="") -> tuple[float, str]:
+                           org_type="", company="", employment_type="",
+                           work_arrangement="", hires_globally=None) -> tuple[float, str]:
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
     so, None when it is silent — which is the overwhelming majority. A stated answer is
-    never overridden; the rest of this only fills the silence.
+    never overridden; the rest of this only fills the silence, and only ever with a
+    default the feed labels as estimated.
+
+    Defaults, in the order they apply:
+      * clearance / citizenship / right-to-work language: no.
+      * the US: no, unless the role is specialised, or an early-stage startup is hiring
+        it remotely / on contract (where no visa is needed at all).
+      * a skilled-shortage market (Germany, Canada, Australia, the Gulf...): yes.
+      * a multinational with offices in the candidate's own country: no for a generic
+        role anywhere — it staffs those from its own centre there — yes if specialised.
+      * startups lean towards yes, more so in easy-visa markets and specialised roles.
+      * junior and generic roles lean towards no everywhere.
     """
     if explicit is True:
         return 1.0, "explicit_yes"
@@ -155,31 +217,48 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
 
     scope = (location_scope or "").strip().lower()
     p = COUNTRY_SPONSOR_PRIOR.get(scope, DEFAULT_PRIOR)
-    basis = "country_prior"
+    basis = "hub" if p >= 0.60 else "country_prior"
+    specialised = bool(_SCARCE_SKILL_RE.search(blob))
+    relocation = bool(_GLOBAL_HIRER_RE.search(blob))
+    gcc_mnc = bool(company and _GCC_EMPLOYER_RE.search(company))
+    startup = org_type == "startup"
+    informal = hires_globally is True or (
+        work_arrangement == "remote"
+        and str(employment_type or "").lower().replace("-", "_") in _INFORMAL_TYPES)
+    generic = role_type in ("internship", "new_grad", "junior")
 
     # Relocation or visa *support* language is nearly as good as saying yes: an employer
     # does not offer to move someone it cannot hire.
-    if _GLOBAL_HIRER_RE.search(blob):
-        p = max(p, 0.80)
-        basis = "relocation"
-    elif p >= 0.60:
-        basis = "hub"
+    if relocation:
+        p, basis = max(p, 0.80), "relocation"
+    elif scope in HARD_VISA_SCOPES:
+        if specialised:
+            p, basis = max(p, 0.55), "scarce_skill"
+        elif startup and informal and not gcc_mnc:
+            p, basis = max(p, 0.50), "startup_flexible"
+        else:
+            p, basis = min(p, 0.10), "us_default"
+    else:
+        if specialised:
+            p = p + 0.25
+            if basis == "country_prior":
+                basis = "scarce_skill"
+        if startup:
+            # Startups compete for talent they cannot find locally and have no foreign
+            # office to fall back on; easiest where the visa itself is easy.
+            p += 0.10 if p >= 0.50 else 0.05
 
-    # A specialism with a thin local pool raises it everywhere, most visibly in the US,
-    # where the prior is low precisely because ordinary roles are not worth the lottery.
-    if _SCARCE_SKILL_RE.search(blob):
-        p = min(1.0, p + 0.25)
-        if basis == "country_prior":
-            basis = "scarce_skill"
+    # A GCC multinational fills a generic role from its centre in the candidate's own
+    # country. Hubs are capped higher: their professional workforce is mostly foreign.
+    if gcc_mnc and not specialised and not relocation:
+        cap = 0.03 if scope in HARD_VISA_SCOPES else (0.50 if p >= 0.80 else 0.30)
+        if p > cap:
+            p, basis = cap, "mnc_local_hiring"
 
-    # Interns and new grads are sponsored far less often — the cost is the same and the
-    # commitment is shorter. Startups sponsor less than multinationals for the same reason.
-    if role_type in ("internship", "new_grad"):
+    # Interns, new grads and juniors are sponsored far less often: the cost is the same
+    # and the local pool for the role is deep.
+    if generic and not relocation:
         p *= 0.55
-    if org_type == "startup":
-        p *= 0.75
-    elif org_type == "mnc":
-        p = min(1.0, p * 1.15)
 
     return round(max(0.0, min(1.0, p)), 3), basis
 
@@ -204,45 +283,148 @@ _MASTERS_IMPLIED_RE = re.compile(
     r"principal scientist|staff scientist)\b", re.I)
 _NO_DEGREE_RE = re.compile(
     r"\b(?:no degree required|degree not required|equivalent experience|"
-    r"or equivalent practical experience|self[\s-]taught welcome)\b", re.I)
+    r"or equivalent practical experience|self[\s-]taught welcome|"
+    r"no (?:formal )?(?:qualifications?|experience) (?:required|needed|necessary)|"
+    r"bootcamp graduates)\b", re.I)
 
-# Categories whose roles essentially always require a degree, and those that essentially
-# never do. Anything not listed stays unspecified rather than being guessed at.
-_DEGREE_CATEGORIES = (
-    "healthcare/physician", "healthcare/pharma", "healthcare/biotech",
-    "legal/counsel", "legal/litigation", "data_ai/research",
-    "engineering/hardware/silicon", "finance/ib", "finance/markets",
-)
+# Apprenticeships and trainee schemes are the route INTO a field for people without its
+# qualification; inferring the qualification would hide them from exactly those people.
+_TRAINING_ROUTE_RE = re.compile(
+    r"\b(?:apprentice\w*|trainee\w*|helper|labou?rer|pre[\s-]?apprentice\w*|"
+    r"learnership|ausbildung|azubi)\b", re.I)
+# Technician-grade titles inside an engineering field: a diploma, not a degree.
+_TECHNICIAN_RE = re.compile(
+    r"\b(?:technician|technologist|tech\b|operator|drafts(?:man|person)|draughts(?:man|person)|"
+    r"fitter|machinist|installer|inspector|assembler|mechanic|maintenance|"
+    r"cad\s+designer|lab\s+assistant)\b", re.I)
+
+_NURSE_TITLE_RE = re.compile(r"\b(?:nurse|nursing|rn|lpn|lvn|rgn|midwi\w*|"
+                             r"krankenpfleger\w*|pflegefachkraft|enfermer[oa]|infirmi[eè]re?)\b", re.I)
+
+# Fields where the qualification is a gate, not a preference: nobody is hired as a
+# mechanical, civil or software engineer, a nurse, a lawyer or an accountant straight
+# from school. Inferred from the field when the posting is silent and, unlike every
+# other inference, allowed to EXCLUDE — a college dropout looking for sales jobs was
+# being shown engineering roles because "the posting didn't say". Longest prefix wins.
+_FIELD_REQUIRES = {
+    "engineering": "bachelors",
+    "engineering/it_support": None,       # certifications and experience, not a degree
+    "data_ai": "bachelors",
+    "healthcare/physician": "bachelors",  # MBBS is the undergraduate medical degree
+    "healthcare/nursing": "diploma",      # GNM / ADN / diploma nursing qualify
+    "healthcare/pharma": "bachelors",
+    "healthcare/biotech": "bachelors",
+    "healthcare/veterinary": "bachelors",
+    "legal/counsel": "bachelors",
+    "legal/litigation": "bachelors",
+    "finance/ib": "bachelors", "finance/markets": "bachelors",
+    "finance/research_fin": "bachelors", "finance/am": "bachelors",
+    "finance/pe_vc": "bachelors", "finance/corpfin": "bachelors",
+    "finance/accounting": "bachelors", "finance/tax": "bachelors",
+    "finance/credit_risk": "bachelors",
+    "education/school_teaching": "bachelors", "education/higher_ed": "bachelors",
+}
+# Fields that USUALLY want a qualification but where people do get in without one.
+# Inferred so a filter can rank on it, never to exclude.
+_FIELD_USUALLY = {
+    "trades": "diploma",                  # ITI / trade school / Cert III / NVQ
+    "healthcare/allied_health": "diploma",
+    "healthcare/emergency": "diploma",
+    "hospitality/beauty_wellness": "diploma",
+    "engineering/it_support": "diploma",
+    "product": "bachelors",
+    "business/consulting": "bachelors",
+    "public/policy": "bachelors",
+}
 _NO_DEGREE_CATEGORIES = (
-    "trades", "hospitality/fnb", "hospitality/retail_ops",
+    "hospitality/fnb", "hospitality/retail_ops",
     "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
+    "trades/cleaning", "trades/driving", "trades/security_services", "trades/landscaping",
 )
 
 
-def education_likelihood(explicit_req, category_path="", text="", role_type=""):
+def _longest_prefix(cat, table):
+    best = None
+    for prefix in table:
+        if (cat == prefix or cat.startswith(prefix + "/")) and (best is None or len(prefix) > len(best)):
+            best = prefix
+    return best
+
+
+def education_likelihood(explicit_req, category_path="", text="", role_type="",
+                         employment_type=""):
     """(level, confidence, basis). `explicit_req` of anything but 'unspecified' wins.
 
-    Returns ('unspecified', 0.0, ...) rather than guessing when there is no basis — an
-    invented requirement would hide roles from exactly the people a "no degree needed"
-    filter is for.
+    basis "field_requires_a_degree" is the one inference the feed lets exclude (see
+    FIELD_GATE_BASIS); every other inferred level only ranks. Returns ('unspecified', 0.0,
+    ...) rather than guessing when there is no basis — an invented requirement would hide
+    roles from exactly the people a "no degree needed" filter is for.
     """
     if explicit_req and explicit_req != "unspecified":
         return explicit_req, 1.0, "explicit"
     blob = text or ""
     if _NO_DEGREE_RE.search(blob):
         return "unspecified", 0.0, "explicitly_open"
+    title = blob.split("\n", 1)[0]
+    if (_TRAINING_ROUTE_RE.search(title)
+            or str(employment_type or "").lower() in ("apprenticeship", "trainee", "volunteer")):
+        return "unspecified", 0.0, "training_route"
+    cat = category_path or ""
+    if cat.startswith(_NO_DEGREE_CATEGORIES):
+        return "unspecified", 0.0, "field_rarely_requires_one"
+    gate = _longest_prefix(cat, _FIELD_REQUIRES)
+    # Nursing's gate is for nurses: carers, aides and healthcare assistants filed under
+    # it are hired without a nursing qualification.
+    if gate == "healthcare/nursing" and not _NURSE_TITLE_RE.search(title):
+        gate = None
+    if gate and _FIELD_REQUIRES[gate] and role_type != "internship":
+        if _FIELD_REQUIRES[gate] == "bachelors" and _TECHNICIAN_RE.search(title):
+            return "diploma", 0.6, "field_usually_requires_one"
+        return _FIELD_REQUIRES[gate], 0.85, FIELD_GATE_BASIS
     if _DEGREE_IMPLIED_RE.search(blob):
         return "phd", 0.7, "role_implies_doctorate"
     if _MASTERS_IMPLIED_RE.search(blob):
         return "masters", 0.6, "role_implies_masters"
-    cat = category_path or ""
-    if cat.startswith(_DEGREE_CATEGORIES):
-        return "bachelors", 0.65, "field_requires_a_degree"
-    if cat.startswith(_NO_DEGREE_CATEGORIES):
-        return "unspecified", 0.0, "field_rarely_requires_one"
+    usual = _longest_prefix(cat, _FIELD_USUALLY)
+    if usual:
+        return _FIELD_USUALLY[usual], 0.6, "field_usually_requires_one"
     if role_type in ("internship", "new_grad"):
         return "bachelors", 0.5, "early_career_implies_study"
     return "unspecified", 0.0, "unknown"
+
+
+FIELD_GATE_BASIS = "field_requires_a_degree"
+
+
+# ---------------------------------------------------------------------------
+# WORK ARRANGEMENT DEFAULT
+# ---------------------------------------------------------------------------
+# Most postings never say. For work that physically happens somewhere — a ward, a
+# kitchen, a building site, a warehouse floor, a classroom — the answer is not in
+# doubt, and leaving it `unspecified` is what kept work-arrangement coverage near 30%.
+_ON_SITE_FIELDS = (
+    "trades", "hospitality/hotel_ops", "hospitality/fnb", "hospitality/retail_ops",
+    "hospitality/events", "hospitality/beauty_wellness",
+    "healthcare/nursing", "healthcare/physician", "healthcare/allied_health",
+    "healthcare/emergency", "healthcare/veterinary",
+    "operations/supply_chain/warehouse", "operations/supply_chain/lastmile",
+    "operations/manufacturing", "operations/facilities", "operations/maritime_aviation",
+    "education/school_teaching", "public/defence", "media/sports",
+)
+_REMOTE_CAPABLE_RE = re.compile(
+    r"\b(?:tele\s?health|tele\s?medicine|virtual|remote|work\s+from\s+home|telecommut\w*|"
+    r"call\s+cent(?:er|re)|online\s+tutor\w*|e-?learning)\b", re.I)
+
+
+def work_arrangement_default(stated, category_path="", text=""):
+    """(arrangement, inferred?) — the stated value when there is one, else on_site for
+    physically-bound fields, else unspecified."""
+    if stated in ("remote", "hybrid", "on_site"):
+        return stated, False
+    cat = category_path or ""
+    if cat.startswith(_ON_SITE_FIELDS) and not _REMOTE_CAPABLE_RE.search(text or ""):
+        return "on_site", True
+    return "unspecified", False
 
 
 def demo() -> None:
@@ -285,9 +467,41 @@ def demo() -> None:
 
     # Education: stated wins; a field that never asks for a degree is left open.
     assert education_likelihood("masters", "", "")[:2] == ("masters", 1.0)
-    assert education_likelihood("unspecified", "trades/electrical_trade")[0] == "unspecified"
+    assert education_likelihood("unspecified", "trades/electrical_trade")[:3:2] == (
+        "diploma", "field_usually_requires_one")
     assert education_likelihood("unspecified", "healthcare/physician/cardio")[0] == "bachelors"
     assert education_likelihood("unspecified", "", "or equivalent practical experience")[0] == "unspecified"
+    # Engineering is a gate; its apprenticeships and technicians are not.
+    assert education_likelihood("unspecified", "engineering/core_eng/mechanical",
+                                "Mechanical Engineer\nPune")[2] == FIELD_GATE_BASIS
+    assert education_likelihood("unspecified", "engineering/core_eng/mechanical",
+                                "Mechanical Engineering Apprentice\nPune")[0] == "unspecified"
+    assert education_likelihood("unspecified", "engineering/core_eng/mechanical",
+                                "Maintenance Technician\nPune")[0] == "diploma"
+    assert education_likelihood("unspecified", "business/sales", "Sales Executive")[0] == "unspecified"
+
+    # The US does not sponsor by default; specialised roles and remote startups can.
+    assert sponsorship_likelihood(None, "us", "Account Executive")[1] == "us_default"
+    assert sponsorship_likelihood(None, "us", "Research Scientist")[0] >= SPONSOR_FEED_THRESHOLD
+    assert sponsorship_likelihood(None, "us", "Backend Engineer", org_type="startup",
+                                  work_arrangement="remote", employment_type="contract"
+                                  )[0] >= SPONSOR_FEED_THRESHOLD
+    assert sponsorship_likelihood(None, "us", "Server", org_type="startup",
+                                  employment_type="part_time")[1] == "us_default"
+    assert education_likelihood("unspecified", "healthcare/nursing", "In Home Caregiver")[0] == "unspecified"
+    assert education_likelihood("unspecified", "healthcare/nursing", "ICU Nurse")[2] == FIELD_GATE_BASIS
+    # A shortage market sponsors by default; a GCC multinational there does not for a
+    # generic role, but does for a specialised one.
+    assert sponsorship_likelihood(None, "de", "Backend Engineer")[0] >= SPONSOR_FEED_THRESHOLD
+    gen, b = sponsorship_likelihood(None, "de", "Backend Engineer", company="Accenture")
+    assert gen < SPONSOR_FEED_THRESHOLD and b == "mnc_local_hiring", (gen, b)
+    assert sponsorship_likelihood(None, "de", "Research Scientist",
+                                  company="Accenture")[0] >= SPONSOR_FEED_THRESHOLD
+
+    # Physically-bound work is on site unless stated otherwise.
+    assert work_arrangement_default("unspecified", "healthcare/nursing/icu", "ICU Nurse") == ("on_site", True)
+    assert work_arrangement_default("remote", "healthcare/nursing", "x") == ("remote", False)
+    assert work_arrangement_default("unspecified", "healthcare/nursing", "Telehealth Nurse")[0] == "unspecified"
 
     print("inference self-check ok — %d country priors" % len(COUNTRY_SPONSOR_PRIOR))
 

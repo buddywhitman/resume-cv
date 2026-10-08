@@ -7865,9 +7865,10 @@ function detailFacts(j){
   if (j.seniority)     rows.push(factRow("Level stated", vocabLabel(TAX.seniority, j.seniority), false));
   if (j.leadership === "ic")           rows.push(factRow("Track", "Individual contributor", false));
   else if (j.leadership === "manager") rows.push(factRow("Track", "People management", false));
-  if (j.yoe_min > 0)   rows.push(factRow("Experience wanted", j.yoe_min + "+ years", was("yoe_min")));
+  if (j.yoe_min > 0)   rows.push(factRow("Experience wanted", j.yoe_min + "+ years", was("experience")));
   if (j.education && j.education !== "unspecified")
-    rows.push(factRow("Education", EDU_LABEL[j.education] || j.education, was("education_req")));
+    rows.push(factRow("Education", EDU_LABEL[j.education] || j.education,
+                      was("education") || was("education_field")));
   // The server sends "full-time" as its default but the stored values use underscores
   // ("full_time"), so comparing against the hyphenated form printed "Employment type:
   // full_time" on every full-time role. Normalised once, labelled from the taxonomy.

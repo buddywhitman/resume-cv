@@ -175,4 +175,31 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
   rows carry an inferred degree requirement against ~2,700 that state one, so hard-filtering
   on it lost a candidate ten times more roles to our guess than to any employer's actual
   rule — and it landed on exactly the people an education filter exists to serve.
+  **One deliberate exception (Oct 2026): `education_field`.** Fields whose qualification is
+  a gate (engineering, data/AI, nursing for nurse titles, law, physician, core finance,
+  school/higher-ed teaching: `inference._FIELD_REQUIRES`) infer their degree and mark it
+  `education_field`, which the pushdown does *not* bypass. College dropouts looking for
+  sales roles and apprenticeships were being shown silent engineering postings. Technician
+  titles in those fields infer a diploma (ranking only); apprenticeships, trainees and
+  helpers infer nothing. Trades / allied health infer a vocational floor that only ranks.
+- **Oct 2026 defaults** (labelled estimated everywhere, never overriding a statement):
+  - Sponsorship: the **US is "no" unless stated** (`us_default`, 0.10), except specialised
+    roles (`scarce_skill`) and startups hiring remote on contract / hire-anywhere
+    (`startup_flexible`). Skilled-shortage markets (DE, NL, IE, CA, AU, NZ, Nordics,
+    Baltics, Gulf, JP) default to likely. A multinational with global capability centres
+    (`_GCC_EMPLOYER_RE`, matched on company name) is capped low for a generic role
+    (`mnc_local_hiring`: it staffs from the candidate's own country), not for a
+    specialised one. Junior/new-grad/intern roles are discounted everywhere.
+  - Work arrangement: physically-bound fields (wards, kitchens, sites, warehouses,
+    classrooms) default to `on_site`, marked `work_arrangement` in `inferred_signals` and
+    shown as "Onsite (likely)".
+  - Clearance: `none` unless the posting names one (incl. UK SC/DV, AU NV1/NV2, Public
+    Trust); bare "SCI" no longer matches (spinal-cord-injury nursing was "TS/SCI").
+  - Education extraction takes the **lowest** level named ("BS/MS/PhD" is bachelors).
+- `tech_stack` now holds **skills for every field** (`hierarchical_tagger.extract_skills`):
+  the developer/vendor list plus every skill in `taxonomy.SKILL_AREAS` except "ways of
+  working", each word-gated so ~400 patterns cost ~0.1ms on a description that names none.
+- Backfill: `retag_jobs.py --inference [--apply]` re-applies these defaults to stored rows
+  from their columns (no descriptions are stored), never touching a stated value, and
+  writes `inference_undo_<stamp>.json`.
 

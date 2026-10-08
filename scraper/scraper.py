@@ -1591,10 +1591,19 @@ class JobPosting:
         # bug in a *guess* must never cost a posting the facts already established.
         try:
             blob = f"{self.title or ''}\n{self.location or ''}\n{desc}"
+            # Work arrangement first: the sponsorship default reads it (a startup hiring
+            # remotely needs no visa at all).
+            self.work_arrangement, wa_inferred = inference.work_arrangement_default(
+                self.work_arrangement, self.category_path, blob)
             self.visa_likelihood, self.visa_basis = inference.sponsorship_likelihood(
                 self.visa_supported, self.location_scope, blob,
-                role_type=self.role_type, org_type=self.org_type)
+                role_type=self.role_type, org_type=self.org_type, company=self.company,
+                employment_type=self.employment_type,
+                work_arrangement="" if wa_inferred else self.work_arrangement,
+                hires_globally=self.hires_globally)
             inferred = []
+            if wa_inferred:
+                inferred.append("work_arrangement")
             if self.visa_supported is None and self.visa_basis not in ("blocked",):
                 inferred.append("visa")
             # Education: fill the silence so an education filter has something to rank on,
@@ -1602,12 +1611,18 @@ class JobPosting:
             # that does not ask ("no degree required" roles are exactly who the filter is
             # for). `education_req` keeps the inferred value; `inferred_signals` is what
             # tells the feed to rank it below a stated one.
-            edu, edu_conf, _basis = inference.education_likelihood(
-                self.education_req, self.category_path, blob, self.role_type)
+            # A field whose qualification is a gate (engineering, nursing, law...) is
+            # marked `education_field` rather than `education`: still shown as estimated,
+            # but the feed lets it exclude someone below it (see dashboard's education
+            # condition), which a plain inferred level never does.
+            edu, edu_conf, basis = inference.education_likelihood(
+                self.education_req, self.category_path, blob, self.role_type,
+                employment_type=self.employment_type)
             if edu_conf < 1.0 and edu != self.education_req:
                 self.education_req = edu
                 if edu != "unspecified":
-                    inferred.append("education")
+                    inferred.append("education_field" if basis == inference.FIELD_GATE_BASIS
+                                    else "education")
             if getattr(self, "level_inferred", False):
                 inferred.append("seniority")
             # No years in the posting: yoe_min is a placeholder, so it may rank but never exclude.

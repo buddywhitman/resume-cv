@@ -98,10 +98,28 @@ class TestEducationInference(unittest.TestCase):
     def test_a_field_that_never_asks_is_left_open(self):
         """"No degree required" roles are exactly who an education filter is for —
         inventing a requirement would hide them from the people who need them."""
-        for cat in ("trades/electrical_trade", "hospitality/fnb",
+        for cat in ("trades/cleaning", "hospitality/fnb",
                     "operations/supply_chain/warehouse"):
             self.assertEqual(inference.education_likelihood("unspecified", cat)[0],
                              "unspecified", cat)
+
+    def test_trades_rank_on_a_vocational_floor_but_never_exclude(self):
+        """A skilled trade wants ITI / trade school / Cert III; inferred to rank on, but
+        not the field gate — apprentices and helpers get in without it."""
+        lvl, _c, basis = inference.education_likelihood("unspecified", "trades/electrical_trade",
+                                                        "Electrician")
+        self.assertEqual((lvl, basis), ("diploma", "field_usually_requires_one"))
+        self.assertEqual(inference.education_likelihood(
+            "unspecified", "trades/electrical_trade", "Electrical Apprentice")[0], "unspecified")
+
+    def test_engineering_is_a_field_gate(self):
+        """Engineering roles need a degree even when silent: the one inference allowed to
+        exclude, so a school leaver looking for sales roles is not shown them."""
+        for cat, title in (("engineering/core_eng/civil", "Site Engineer"),
+                           ("engineering/software/backend", "Backend Engineer"),
+                           ("data_ai/ai_ml", "ML Engineer")):
+            lvl, _c, basis = inference.education_likelihood("unspecified", cat, title)
+            self.assertEqual((lvl, basis), ("bachelors", inference.FIELD_GATE_BASIS), cat)
 
     def test_explicitly_open_beats_the_field_prior(self):
         level, conf, _ = inference.education_likelihood(

@@ -43,7 +43,7 @@ class TestServerNeverFabricatesTheseStrings(unittest.TestCase):
 
     def test_mode_falls_back_to_none_not_the_word_unspecified(self):
         i = DASH.index('mode = {"remote": "Remote"')
-        block = _code_only(DASH[i:i + 900])
+        block = _code_only(DASH[i:i + 1200])
         self.assertNotIn('mode = "Unspecified"', block)
         self.assertIn("mode = None", block)
 
