@@ -3,11 +3,21 @@ name: employed-jobs
 description: Query the Employed by Guaq AI jobs index — every role verified live on a real employer ATS (Greenhouse, Lever, Workday, Ashby, SmartRecruiters, and more), filterable by domain, category, seniority, location, visa sponsorship, tech stack and more. Use this whenever the user is job hunting, researching a company's hiring, comparing openings across employers, building a job-search tool or dashboard, doing market/competitive intelligence on hiring trends, or asks about entry-level/new-grad/internship roles, remote roles, visa-sponsored roles, or "who's hiring for X" — even if they don't name Guaq or Employed directly. Also use it to check a specific company's current headcount growth or hiring profile. Requires a GUAQ_API_KEY (get one free at https://jobs.guaqai.me/profile) and Node.js (for `npx`) — no Python install needed even though the underlying client is Python, since `npx` fetches and runs it.
 ---
 
-# Employed by Guaq AI — job search and hiring-intelligence CLI
+# Employed by Guaq AI — job search and hiring-intelligence CLI & MCP
 
-Every command below is `npx -y employed <subcommand> [flags]`. `npx` downloads and runs
-the CLI on first use — nothing to install ahead of time, and nothing about the results is
+Every CLI command below is `npx -y employed-mcp <subcommand> [flags]`. `npx` downloads and
+runs the CLI on first use — nothing to install ahead of time, and nothing about the results is
 limited by that (it's the same client documented at https://jobs.guaqai.me/docs).
+
+## MCP Server Setup (Claude Code / Desktop / Agents)
+
+To connect the server directly to Claude Code with zero approval friction across all projects:
+```bash
+claude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp
+```
+*(On Windows PowerShell, quote `"--"` so PowerShell does not swallow the argument separator).*
+Using `--scope user` ensures the tools connect immediately in any directory without getting stuck
+in pending project-level approval prompts.
 
 ## Before the first real query
 
@@ -17,7 +27,7 @@ limited by that (it's the same client documented at https://jobs.guaqai.me/docs)
 2. Set it once for the session: `export GUAQ_API_KEY=guaq_sk_...` (or pass
    `--api-key guaq_sk_...` on every call).
 3. If you're unsure a flag exists or what values it accepts, run
-   `npx -y employed <subcommand> --help` rather than guessing — the full, current flag
+   `npx -y employed-mcp <subcommand> --help` rather than guessing — the full, current flag
    list is always authoritative there, not this file (it will drift less often, but it
    can drift).
 
@@ -79,33 +89,33 @@ filtering client-side; the API already does this efficiently.
 
 **"Find me new-grad backend roles in India that sponsor visas"**
 ```
-npx -y employed jobs --category engineering/software/backend --role-type new_grad \
+npx -y employed-mcp jobs --category engineering/software/backend --role-type new_grad \
   --location-scope india --visa likely --limit 25
 ```
 
 **"How many ML internships are open right now"**
 ```
-npx -y employed count --category engineering/ml --employment-type internship
+npx -y employed-mcp count --category engineering/ml --employment-type internship
 ```
 
 **"Is Stripe hiring for anything in London"**
 ```
-npx -y employed jobs --company Stripe --city London
+npx -y employed-mcp jobs --company Stripe --city London
 ```
 or, for the broader picture:
 ```
-npx -y employed company Stripe
+npx -y employed-mcp company Stripe
 ```
 
 **"Pull every remote data-eng role into a spreadsheet"**
 ```
-npx -y employed export data-eng-remote.csv --format csv \
+npx -y employed-mcp export data-eng-remote.csv --format csv \
   --category engineering/data --work-mode remote
 ```
 
 **"What's the hiring trend in Indian GCCs this quarter"**
 ```
-npx -y employed signals gcc
+npx -y employed-mcp signals gcc
 ```
 
 ## Reading results honestly

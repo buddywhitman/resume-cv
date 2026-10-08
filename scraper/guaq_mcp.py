@@ -334,4 +334,9 @@ def serve(stdin=None, stdout=None, client=None) -> None:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help", "help"):
+        print("Employed MCP Server (JSON-RPC 2.0 over stdio)")
+        print("Usage: guaq_mcp.py (reads JSON-RPC messages from stdin, writes to stdout)")
+        print("Environment variables: GUAQ_API_KEY, GUAQ_API_BASE")
+        sys.exit(0)
     serve()

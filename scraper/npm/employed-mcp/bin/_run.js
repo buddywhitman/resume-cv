@@ -32,11 +32,16 @@ function run(scriptName) {
     );
     process.exit(1);
   }
-  const scriptPath = path.join(__dirname, "..", "py", scriptName);
+  let scriptPath = path.join(__dirname, "..", "py", scriptName);
   if (!fs.existsSync(scriptPath)) {
-    process.stderr.write(`employed-mcp: bundled script missing: ${scriptPath}\n` +
-      "This is a packaging bug, not a config problem — please open an issue.\n");
-    process.exit(1);
+    const monoPath = path.join(__dirname, "..", "..", "..", scriptName);
+    if (fs.existsSync(monoPath)) {
+      scriptPath = monoPath;
+    } else {
+      process.stderr.write(`employed-mcp: bundled script missing: ${scriptPath}\n` +
+        "This is a packaging bug, not a config problem — please open an issue.\n");
+      process.exit(1);
+    }
   }
   const result = spawnSync(python, [scriptPath, ...process.argv.slice(2)], {
     stdio: "inherit",
