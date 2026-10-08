@@ -4263,8 +4263,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def send_html(self, html: str, status=200):
         body_bytes = html.encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
+        key = hashlib.sha1(body_bytes).digest()
+        # The page is the same for everyone until it changes, so its hash is its version.
+        # A repeat visit revalidates and gets a 304 instead of ~240KB, and a deploy changes
+        # the hash, so nobody is served a stale shell. Cloudflare weakens the tag when it
+        # re-compresses, so a W/ prefix on the way back still matches.
+        etag = '"' + key.hex()[:20] + '"'
+        private = (self.path or "").startswith("/admin")
+        if status == 200 and not private:
+            sent = [t.strip().removeprefix("W/") for t in
+                    (self.headers.get("If-None-Match", "") if self.headers else "").split(",")]
+            if etag in sent:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.close_connection = True
+                self.end_headers()
+                return
         if use_gzip:
-            key = hashlib.sha1(body_bytes).digest()
             gz = DashboardHandler._gzip_cache.get(key)
             if gz is None:
                 gz = gzip.compress(body_bytes, compresslevel=6)
@@ -4275,9 +4293,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
+        if private:
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
+        else:
+            # no-cache, not no-store: the browser keeps it but asks first (ETag above), and
+            # the page becomes eligible for the back/forward cache, which no-store forbids.
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("ETag", etag)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
@@ -5206,7 +5230,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                                                     list(scored_jobs.relaxed),
                                                                     scored_jobs.exact_total), ttl_seconds=300)
                             if cache_key:
-                                set_cached_response(cache_key, scored_jobs, ttl_seconds=60)
+                                # A signed-out feed with no profile is the same for every
+                                # visitor and only changes when a scrape or refresh lands, so
+                                # it can live far longer than a personal one (whose applied/
+                                # hidden state moves under it). At 60s every landing visitor
+                                # after each minute paid the ~0.6s rebuild.
+                                anonymous = (user_clerk_id in ("", "dev_admin")
+                                             and not resume_text and not user_prefs_str)
+                                set_cached_response(cache_key, scored_jobs,
+                                                    ttl_seconds=600 if anonymous else 60)
 
                         jobs = []
                         for j in scored_jobs:

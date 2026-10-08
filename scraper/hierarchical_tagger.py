@@ -1104,9 +1104,13 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                            "gcse", "b.s", "bs ", "bs/", "b.a", "ba ", "ba/", "m.s", "ms ",
                            "ms/", "b.e", "be/", "m.e", "me/", "m.d", "md ", "jd ",
                            "修士", "学士", "석사", "학사", "硕士")):
-        found = [lvl for lvl, pat in EDU_PATTERNS.items() if pat.search(text_all)]
-        if found:
-            edu_req = min(found, key=lambda lvl: (_EDU_RANK[lvl], list(EDU_PATTERNS).index(lvl)))
+        # Lowest rung first, stop at the first hit: the same answer as taking the minimum
+        # over every level, without running the master's and doctorate patterns (~15ms
+        # each on a long posting) once a lower requirement has already been found.
+        for lvl in sorted(EDU_PATTERNS, key=lambda lvl: (_EDU_RANK[lvl], list(EDU_PATTERNS).index(lvl))):
+            if EDU_PATTERNS[lvl].search(text_all):
+                edu_req = lvl
+                break
             
     # 9. Clearance Requirement
     # "none" unless the posting names one: silence about clearance means none is needed,
