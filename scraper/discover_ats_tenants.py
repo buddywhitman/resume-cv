@@ -331,7 +331,7 @@ def directory_pages(url, pages, page_size=20):
     is the same lie as a paging loop that re-reads page one."""
     token, seen = None, 0
     while pages <= 0 or seen < pages:
-        u = "%s?limit=%d" % (url, page_size)
+        u = "%s%slimit=%d" % (url, "&" if "?" in url else "?", page_size)
         if token:
             u += "&pageToken=" + urllib.parse.quote(token)
         _pace()
@@ -603,6 +603,9 @@ def main():
                          "a page, and the endpoint 429s around page 150 — a run is a "
                          "slice either way). A shorter read is a smaller pass, not a "
                          "weaker one; see harvest_workable.")
+    ap.add_argument("--location", default="",
+                    help="workable only: walk just the directory for this place "
+                         "(\"India\": 3,760 postings, ~190 pages, inside the throttle)")
     ap.add_argument("--vendor-gaps", action="store_true",
                     help="report ATS vendors with no integration (needs production DB)")
     args = ap.parse_args()
@@ -624,6 +627,9 @@ def main():
         # A vendor that publishes slugs is read by the generic pair; one that publishes
         # employers instead brings its own, because resolving a name to a slug needs
         # evidence the sitemap vendors never have to produce.
+        if args.location and "directory" in spec:
+            spec = dict(spec, directory=spec["directory"] + "?location="
+                        + urllib.parse.quote(args.location))
         tenants = spec.get("harvest_fn", harvest)(vendor, spec, args.pages)
         if not tenants:
             # Never a real answer: every vendor here lists thousands. Empty means the
