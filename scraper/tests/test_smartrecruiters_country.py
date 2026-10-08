@@ -3,6 +3,7 @@ takes the board slug from SmartRecruiters' own company identifier, and never re-
 that is already configured."""
 import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -28,9 +29,19 @@ class TestHarvest(unittest.TestCase):
         self.assertEqual(found, {"DrReddysLaboratoriesLimited": "Dr Reddy's Laboratories Limited"})
 
     def test_board_url_is_the_identifier(self):
-        with mock.patch.object(src, "get", return_value={"totalFound": 42}) as g:
-            self.assertEqual(src.live_roles("DrReddysLaboratoriesLimited"), 42)
+        with mock.patch.object(src, "get", return_value={"content": []}) as g:
+            src.live_roles("DrReddysLaboratoriesLimited")
         self.assertIn("/v1/companies/DrReddysLaboratoriesLimited/postings", g.call_args[0][0])
+
+    def test_only_recent_postings_count(self):
+        # An abandoned board still serves 2015 postings as open.
+        now = datetime(2026, 10, 9, tzinfo=timezone.utc)
+        page = {"totalFound": 3, "content": [
+            {"releasedDate": "2015-10-23T07:00:00.000Z"},
+            {"releasedDate": "2026-09-01T07:00:00.000Z"},
+            {"releasedDate": None}]}
+        with mock.patch.object(src, "get", return_value=page):
+            self.assertEqual(src.live_roles("vmware2", now=now), 1)
 
 
 if __name__ == "__main__":
