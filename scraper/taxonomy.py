@@ -875,6 +875,15 @@ _T = [
     "news anchor|newsroom|photojournalist|fact checker|"
     "publishing editor|acquisitions editor|commissioning editor",
     []),
+   # People whose work is a channel and audience of their own, and the agencies that manage
+   # them. Not bare "influencer" (influencer *marketing* is a brand role) or "talent manager"
+   # (in HR, talent management means people development).
+   ("creator", "Creators & Talent Management",
+    "content creator|youtuber|youtube creator|video essayist|ugc creator|live streamer|"
+    "creator manager|creator talent manager|talent manager creators|talent manager creator|"
+    "influencer talent manager|artist manager|celebrity manager|talent management executive|"
+    "creator success manager|creator operations",
+    []),
    ("sports", "Sports & Athletics",
     "athlete|sports manager|sports analyst|team manager sports|"
     "scout|referee|umpire|sports physiotherapist|strength and conditioning",
@@ -1178,6 +1187,26 @@ for _path, _extra in {
     "media/film_tv": ["assistant director films", "assistant director film", "editor films", "film editor",
                       "radio jockey", "tv anchor", "anchor presenter", "content producer tv",
                       "line producer", "casting director", "production manager films", "dop"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# Outsourced sales / GTM agencies and studio, streaming and creator-economy titles. Not bare
+# "adr" (architecture decision records, depositary receipts) or "originals" (Adidas
+# Originals retail).
+for _path, _extra in {
+    "business/sales/sdr": ["account development representative", "appointment setter", "cold caller",
+                           "outbound sales representative", "outbound sales rep", "sales development",
+                           "business development associate", "lead qualification", "market development representative"],
+    "business/sales/sales_ops": ["gtm engineer", "go to market engineer", "gtm operations", "gtm ops",
+                                 "go to market operations", "sales systems"],
+    "business/sales/channel": ["channel account manager", "partner account manager", "channel partner manager",
+                               "partner sales manager"],
+    "business/marketing/growth": ["demand generation manager", "demand generation", "demand gen"],
+    "design/graphic": ["thumbnail designer", "thumbnail artist", "youtube thumbnail"],
+    "media/film_tv/film_prod": ["script supervisor", "associate producer", "documentary producer",
+                                "series producer", "segment producer", "field producer", "executive producer",
+                                "development producer", "content originals", "head of originals",
+                                "commissioning executive", "researcher documentary", "researcher documentaries",
+                                "documentary researcher", "post producer"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):

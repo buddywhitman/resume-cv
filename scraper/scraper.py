@@ -5940,119 +5940,125 @@ class HNHiringScraper:
 
 
 class NaukriScraper:
-    """
-    Naukri.com — India's largest job board.
-    Scrapes multiple search result feeds for both interns and entry-level new grads
-    using Google Chrome inside Playwright.
-    """
-    SEARCH_URLS = [
-        # Internships
-        "https://www.naukri.com/software-developer-intern-jobs-in-india?k=software+developer+intern&l=india&experience=0&jobAge=7",
-        "https://www.naukri.com/embedded-intern-jobs-in-india?k=embedded+intern&l=india&experience=0&jobAge=7",
-        "https://www.naukri.com/firmware-intern-jobs-in-india?k=firmware+intern&l=india&experience=0&jobAge=7",
-        # New Grads / Entry Level (0 years YoE)
-        "https://www.naukri.com/software-developer-jobs-in-india?k=software+developer&l=india&experience=0&jobAge=7",
-        "https://www.naukri.com/embedded-engineer-jobs-in-india?k=embedded+engineer&l=india&experience=0&jobAge=7",
-        "https://www.naukri.com/firmware-engineer-jobs-in-india?k=firmware+engineer&l=india&experience=0&jobAge=7",
+    """Naukri.com, India's largest job board, read under an agreement whose condition is at
+    least 8 hours between scraping attempts (enforced by the target's `min_interval_hours`
+    window, not here).
+
+    A search page (`/staff-nurse-jobs-in-india`, `/...-2` for page 2) loads its results from
+    `jobapi/v3/search` with a token its own script computes per request, so this loads the
+    pages as a browser does and reads the JSON each page receives -- never calling the API
+    directly. Every row carries what Naukri itself says: the hiring company (an employer or a
+    recruiting consultancy, as listed), place, experience range, disclosed salary, posting
+    time and Naukri's job URL. The old DOM reader matched no cards on the current page and
+    wrote "Naukri Recruiter" as the employer when it could not find one.
+
+    target: `naukri_keywords` (comma-separated, default DEFAULT_KEYWORDS), `naukri_location`
+    (default "india"), `naukri_pages` per keyword (default 2, 20 jobs a page)."""
+    DEFAULT_KEYWORDS = [
+        "staff nurse", "medical officer", "resident doctor", "pharmacist", "lab technician",
+        "physiotherapist", "radiographer", "medical coder", "medical representative",
+        "hospital administration", "area sales manager", "sales executive", "field sales",
+        "business development executive", "relationship manager", "inside sales", "telecaller",
+        "key account manager", "channel sales", "retail sales", "graphic designer", "video editor",
+        "motion graphics", "animator", "content writer", "copywriter", "social media manager",
+        "digital marketing executive", "photographer", "ui ux designer", "front office executive",
+        "chef", "hotel management", "customer support", "accountant", "hr executive",
+        "teacher", "fresher", "intern", "software developer", "data analyst",
     ]
+    GAP_SECONDS = 3.0
 
     def __init__(self, client: httpx.AsyncClient, browser):
         self.client = client
         self.browser = browser
 
-    async def scrape(self, target: dict) -> list[JobPosting]:
-        jobs: list[JobPosting] = []
-        context = None
-        try:
-            context = await self.browser.new_context(
-                user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                viewport={"width": 1280, "height": 800}
-            )
-            page = await context.new_page()
-            
-            try:
-                await Stealth().apply_stealth_async(page)
-            except Exception as se:
-                log.debug(f"[naukri] stealth error: {se}")
+    @staticmethod
+    def search_url(keyword: str, location: str, page: int) -> str:
+        slug = lambda s: re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+        return (f"https://www.naukri.com/{slug(keyword)}-jobs-in-{slug(location)}"
+                + (f"-{page}" if page > 1 else ""))
 
-            for url in self.SEARCH_URLS:
-                log.info(f"[naukri] Scraping feed: {url.split('?')[0].split('/')[-1]}")
-                try:
-                    await page.goto(url, wait_until="domcontentloaded", timeout=30000)
-                    await asyncio.sleep(3)
-                    
-                    # Extract cards using page evaluation
-                    cards = await page.evaluate("""
-                        () => {
-                            const results = [];
-                            const elements = document.querySelectorAll('.srp-jobtuple, [data-job-id], .jobTuple, .cust-job-tuple');
-                            elements.forEach(card => {
-                                const titleEl = card.querySelector('a.title, a.jobCard_title');
-                                const compEl = card.querySelector('a.comp-name, .companyName, a.comp-name-link');
-                                const locEl = card.querySelector('.locWdth, .location, .loc-wrap, .loc');
-                                if (titleEl) {
-                                    results.push({
-                                        title: titleEl.innerText.trim(),
-                                        href: titleEl.href,
-                                        company: compEl ? compEl.innerText.trim() : 'Naukri Recruiter',
-                                        location: locEl ? locEl.innerText.trim() : 'India'
-                                    });
-                                }
-                            });
-                            
-                            // Fallback
-                            if (results.length === 0) {
-                                document.querySelectorAll('a[href]').forEach(a => {
-                                    const text = a.innerText.trim();
-                                    if (text.length > 10 && (text.toLowerCase().includes('intern') || text.toLowerCase().includes('engineer') || text.toLowerCase().includes('developer'))) {
-                                        results.push({
-                                            title: text,
-                                            href: a.href,
-                                            company: 'Naukri Recruiter',
-                                            location: 'India'
-                                        });
-                                    }
-                                });
-                            }
-                            return results;
-                        }
-                    """)
-                    
-                    for card in cards:
-                        title = card["title"]
-                        href = card["href"]
-                        company = card["company"]
-                        loc = card["location"]
-                        
-                        if not title or not href:
-                            continue
-                        if not is_eligible(title, location=loc):
-                            continue
-                            
-                        rtype = classified_role_type_ctx.get()
-                        posting = JobPosting(
-                            target_id="naukri",
-                            company=company,
-                            title=title,
-                            url=href,
-                            location=loc,
-                            role_type=rtype,
-                            job_id=hashlib.sha1(href.encode()).hexdigest()[:12]
-                        )
-                        posting.compute_fingerprint()
-                        jobs.append(posting)
-                        
-                except Exception as e:
-                    log.warning(f"[naukri] failed to scrape {url}: {e}")
-        except Exception as general_e:
-            log.warning(f"[naukri] general error: {general_e}")
-        finally:
-            if context:
-                try:
-                    await context.close()
-                except Exception:
-                    pass
+    @staticmethod
+    def parse(data: dict, target: dict) -> list[JobPosting]:
+        jobs = []
+        for j in data.get("jobDetails") or []:
+            title = " ".join(str(j.get("title") or "").split())
+            company = " ".join(str(j.get("companyName") or "").split())
+            jd = j.get("jdURL") or ""
+            if not title or not company or not jd:
+                continue
+            places = {p.get("type"): p.get("label") for p in j.get("placeholders") or []}
+            location = places.get("location") or ""
+            description = html_to_text(str(j.get("jobDescription") or ""))
+            if not is_eligible(title, location, description):
+                continue
+            created = j.get("createdDate")
+            posted = (datetime.fromtimestamp(created / 1000, tz=timezone.utc).date().isoformat()
+                      if isinstance(created, (int, float)) and created > 0 else "")
+            posting = JobPosting(
+                target_id=target["id"], company=company, title=title,
+                url=urllib.parse.urljoin("https://www.naukri.com/", jd),
+                location=location, posted_at=posted, job_id=str(j.get("jobId") or ""),
+                description=description)
+            try:
+                posting.yoe_min = int(j.get("minimumExperience"))
+            except (TypeError, ValueError):
+                pass
+            sal = j.get("salaryDetail") or {}
+            if not sal.get("hideSalary") and (sal.get("minimumSalary") or 0) > 0:
+                # Naukri's figures are annual CTC.
+                posting.salary_min = float(sal["minimumSalary"])
+                posting.salary_max = float(sal.get("maximumSalary") or sal["minimumSalary"])
+                posting.salary_currency = sal.get("currency") or "INR"
+                posting.salary_period = "year"
+            posting.compute_fingerprint()
+            jobs.append(posting)
         return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        keywords = [k.strip() for k in (target.get("naukri_keywords") or "").split(",") if k.strip()] \
+            or self.DEFAULT_KEYWORDS
+        location = target.get("naukri_location") or "india"
+        pages = int(target.get("naukri_pages") or 2)
+        jobs, seen = [], set()
+        context = await self.browser.new_context(
+            user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"),
+            viewport={"width": 1280, "height": 900}, locale="en-IN")
+        page = await context.new_page()
+        try:
+            for kw in keywords:
+                for n in range(1, pages + 1):
+                    if len(jobs) >= MAX_JOBS_PER_TARGET:
+                        return jobs
+                    try:
+                        async with page.expect_response(
+                                lambda r: "/jobapi/v3/search" in r.url, timeout=30000) as info:
+                            await page.goto(self.search_url(kw, location, n),
+                                            wait_until="domcontentloaded", timeout=45000)
+                        resp = await info.value
+                    except Exception as e:
+                        log.warning(f"[naukri] no results feed for '{kw}' page {n}: {e}")
+                        break
+                    if resp.status in (401, 403, 429):
+                        # Blocked: stop the whole run rather than keep knocking.
+                        log.warning(f"[naukri] search answered {resp.status}; stopping this run")
+                        return jobs
+                    try:
+                        data = await resp.json()
+                    except Exception:
+                        break
+                    rows = [j for j in self.parse(data, target) if j.fingerprint not in seen]
+                    seen.update(j.fingerprint for j in rows)
+                    jobs.extend(rows)
+                    await asyncio.sleep(self.GAP_SECONDS)
+                    if len(data.get("jobDetails") or []) < 20:
+                        break
+            return jobs
+        finally:
+            try:
+                await context.close()
+            except Exception:
+                pass
 
 
 async def _goto_with_backoff(page, url: str, timeout: int, label: str):
