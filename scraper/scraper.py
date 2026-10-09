@@ -83,7 +83,9 @@ log = logging.getLogger("job_scraper")
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and
 # logged so one broken source cannot stop the other ~4,900 - which also means a whole
 # class of real failure has never been visible anywhere but scraper.log.
-telemetry.init_sentry("scraper")
+# Dry runs are probes (CI, local checks); they must not report to Sentry.
+if "--dry-run" not in sys.argv:
+    telemetry.init_sentry("scraper")
 analytics.init("scraper")
 
 
