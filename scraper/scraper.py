@@ -1040,7 +1040,7 @@ _ATS_HOST_RE = re.compile(
     r"smartrecruiters\.com|icims\.com|taleo\.net|oraclecloud\.com|successfactors\.(?:com|eu)|"
     r"workable\.com|jobvite\.com|bamboohr\.com|breezy\.hr|recruitee\.com|teamtailor\.com|"
     r"personio\.de|join\.com|phenompeople\.com|eightfold\.ai|avature\.net|brassring\.com|"
-    r"silkroad\.com|kula\.ai|[a-z0-9-]+\.jobs"
+    r"silkroad\.com|kula\.ai|peoplestrong\.com|keka\.com|zwayam\.com|[a-z0-9-]+\.jobs"
     r")(/|$)",
     re.IGNORECASE,
 )
@@ -4802,6 +4802,218 @@ class JsonFeedScraper:
         return self.parse(r.json(), target)
 
 
+class PeopleStrongScraper:
+    """PeopleStrong (`<tenant>.peoplestrong.com`), an Indian ATS used by hospital chains and
+    BFSI employers (Max Healthcare). Every candidate portal lists its openings from
+    `POST /api/cp/rest/altone/cp/jobs/v1?offset=&limit=` with an empty JSON body -- no session
+    needed. Each item has the title, its own `jobDetailUrl`, posting date, experience range,
+    and the location as a path from country down (`India>DELHI>New Delhi>site...`).
+
+    target: scrape_url `https://<tenant>.peoplestrong.com`, scrape_method `peoplestrong_api`."""
+    PAGE = 50
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def location(path: str) -> str:
+        parts = [p.strip() for p in (path or "").split(">") if p.strip()]
+        # country > state > city > (internal site names): keep the first three, city first.
+        return ", ".join(reversed(parts[:3])) if parts else ""
+
+    @staticmethod
+    def parse(items: list, target: dict) -> list[JobPosting]:
+        jobs = []
+        for it in items or []:
+            title = " ".join(str(it.get("jobTitle") or "").split())
+            url = it.get("jobDetailUrl") or ""
+            location = PeopleStrongScraper.location(it.get("locationHierarchyComplete") or "")
+            if not title or not url or not is_eligible(title, location):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title, url=url,
+                location=location, posted_at=it.get("jobPostedDate") or "",
+                job_id=str(it.get("jobCode") or ""))
+            m = re.match(r"\s*(\d+)", str(it.get("expRange") or ""))
+            if m:
+                posting.yoe_min = int(m.group(1))
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        host = target["scrape_url"].rstrip("/")
+        items, offset = [], 0
+        while len(items) < MAX_JOBS_PER_TARGET:
+            r = await self.client.post(
+                f"{host}/api/cp/rest/altone/cp/jobs/v1?offset={offset}&limit={self.PAGE}",
+                json={}, headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+            batch = data.get("response") or []
+            items.extend(batch)
+            offset += self.PAGE
+            if not batch or offset >= int(data.get("totalRecords") or 0):
+                break
+            await asyncio.sleep(0.5)
+        return self.parse(items, target)
+
+
+class RecruiteeScraper:
+    """Recruitee (`<company>.recruitee.com`): one public endpoint, `/api/offers/`, with every
+    published offer, its own `careers_url`, city/country and publish date (Framestore).
+
+    target: scrape_url `https://<company>.recruitee.com`, scrape_method `recruitee_api`."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(data: dict, target: dict) -> list[JobPosting]:
+        jobs = []
+        for o in data.get("offers") or []:
+            if o.get("status") not in (None, "published"):
+                continue
+            title = " ".join(str(o.get("title") or "").split())
+            place = ", ".join(x for x in (o.get("city"), o.get("state_name") or o.get("state"), o.get("country")) if x)
+            location = f"Remote ({place})" if o.get("remote") and place else ("Remote" if o.get("remote") else place)
+            description = html_to_text(str(o.get("description") or "") + " " + str(o.get("requirements") or ""))
+            if not title or not o.get("careers_url") or not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(target_id=target["id"], company=target["name"], title=title,
+                                 url=o["careers_url"], location=location,
+                                 posted_at=str(o.get("published_at") or "")[:10],
+                                 job_id=str(o.get("id") or ""), description=description)
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        host = target["scrape_url"].split("/api/")[0].rstrip("/")
+        r = await self.client.get(f"{host}/api/offers/", headers={"Accept": "application/json"},
+                                  timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return self.parse(r.json(), target)
+
+
+class KekaScraper:
+    """Keka Hire (`<tenant>.keka.com/careers`), the HR suite many Indian startups and agencies
+    use (Inc42, Anarock). The careers page embeds a script keyed by a portal GUID; the jobs
+    behind it are `GET /careers/api/embedjobs/default/active/<guid>`, each with title, HTML
+    description, structured locations, experience range and publish date. Postings live at
+    `/careers/jobdetails/<id>`.
+
+    target: scrape_url `https://<tenant>.keka.com/careers/api/embedjobs/default/active/<guid>`
+    (or just `https://<tenant>.keka.com/careers/`, and the GUID is read from the portal info)."""
+    GUID_RE = re.compile(r"embedjobs/(?:js|default/active)/([0-9a-f-]{36})", re.I)
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(rows: list, target: dict, base: str) -> list[JobPosting]:
+        jobs = []
+        for j in rows or []:
+            title = " ".join(str(j.get("title") or "").split())
+            locs = j.get("jobLocations") or []
+            if isinstance(locs, str):
+                try:
+                    locs = json.loads(locs)
+                except ValueError:
+                    locs = []
+            location = "; ".join(dict.fromkeys(
+                ", ".join(x for x in (l.get("city") or l.get("name"), l.get("countryName")) if x)
+                for l in locs if isinstance(l, dict)))
+            description = html_to_text(str(j.get("description") or ""))
+            if not title or not j.get("id") or not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(target_id=target["id"], company=target["name"], title=title,
+                                 url=f"{base}/careers/jobdetails/{j['id']}", location=location,
+                                 posted_at=str(j.get("publishedOn") or "")[:10],
+                                 job_id=str(j["id"]), description=description)
+            m = re.match(r"\s*(\d+)", str(j.get("experience") or ""))
+            if m:
+                posting.yoe_min = int(m.group(1))
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        url = target["scrape_url"]
+        base = re.match(r"https?://[^/]+", url).group(0)
+        m = self.GUID_RE.search(url)
+        if not m:
+            # The page loads the id by script; the portal's own info names it in its
+            # document paths (`/ats/documents/<guid>/careerportal/...`).
+            info = await self.client.get(f"{base}/careers/api/organization/default/careerportalinfo",
+                                         headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+            m = re.search(r"/documents/([0-9a-f-]{36})/", info.text, re.I)
+            if not m:
+                raise ValueError("no Keka career portal id in careerportalinfo")
+        r = await self.client.get(f"{base}/careers/api/embedjobs/default/active/{m.group(1)}",
+                                  headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return self.parse(r.json(), target, base)
+
+
+class ZwayamScraper:
+    """Zwayam (Info Edge's ATS), whose career sites sit on employers' own domains: cult.fit,
+    Motherhood and Nova IVF hospitals, Hinduja Hospital, Kia India. Every site searches
+    `POST public.zwayam.com/jobs/search` (multipart: `filterCri` JSON with the page start,
+    the site's `domain`, and its base64 `companyId`), 10 postings a page. A posting opens at
+    `<site base>/jobview/<jobUrl>?id=<id>`.
+
+    target: scrape_method `zwayam_api`, `zwayam`: {"domain": "careers.cult.fit",
+    "company_id": "MTU0NzA=", "base": "https://careers.cult.fit/cult/"}"""
+    SEARCH = "https://public.zwayam.com/jobs/search"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(hits: list, target: dict) -> list[JobPosting]:
+        base = target["zwayam"]["base"].rstrip("/")
+        jobs = []
+        for h in hits or []:
+            s = h.get("_source") or {}
+            title = " ".join(str(s.get("jobTitle") or "").split())
+            slug, jid = s.get("jobUrl"), s.get("id") or h.get("_id")
+            location = (s.get("locationSeparatedbySlash") or s.get("officeLocation") or "").replace("/", ", ")
+            description = html_to_text(str(s.get("jobDescription") or s.get("description") or ""))
+            if not title or not slug or not jid or not is_eligible(title, location, description):
+                continue
+            created = s.get("jobCreatedDate") or s.get("createdDate")
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title,
+                url=f"{base}/jobview/{slug}?id={jid}", location=location,
+                posted_at=(datetime.fromtimestamp(created / 1000, tz=timezone.utc).date().isoformat()
+                           if isinstance(created, (int, float)) and created > 0 else ""),
+                job_id=str(jid), description=description)
+            if isinstance(s.get("minYearOfExperience"), int):
+                posting.yoe_min = s["minYearOfExperience"]
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        cfg, hits, start = target["zwayam"], [], 0
+        while len(hits) < MAX_JOBS_PER_TARGET:
+            crit = {"paginationStartNo": start, "selectedCall": "sort",
+                    "sortCriteria": {"name": "modifiedDate", "isAscending": False}, "anyOfTheseWords": ""}
+            r = await self.client.post(self.SEARCH, timeout=REQUEST_TIMEOUT, files={
+                "filterCri": (None, json.dumps(crit)), "domain": (None, cfg["domain"]),
+                "companyId": (None, cfg["company_id"])})
+            r.raise_for_status()
+            data = (r.json() or {}).get("data") or {}
+            batch = data.get("data") or []
+            hits.extend(batch)
+            start += len(batch)
+            if not batch or not data.get("hasMoreData") or start >= int(data.get("totalCount") or 0):
+                break
+            await asyncio.sleep(0.5)
+        return self.parse(hits, target)
+
+
 class HiringThingScraper:
     """
     HiringThing boards, which are almost never served from hiringthing.com.
@@ -7151,6 +7363,10 @@ async def scrape_target(
     hiringthing_scraper: Optional["HiringThingScraper"] = None,
     kula_scraper: Optional["KulaScraper"] = None,
     json_feed_scraper: Optional["JsonFeedScraper"] = None,
+    peoplestrong_scraper: Optional["PeopleStrongScraper"] = None,
+    recruitee_scraper: Optional["RecruiteeScraper"] = None,
+    keka_scraper: Optional["KekaScraper"] = None,
+    zwayam_scraper: Optional["ZwayamScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
@@ -7209,6 +7425,10 @@ async def scrape_target(
         "hiringthing_html": hiringthing_scraper,
         "kula_api": kula_scraper,
         "json_feed": json_feed_scraper,
+        "peoplestrong_api": peoplestrong_scraper,
+        "recruitee_api": recruitee_scraper,
+        "keka_api": keka_scraper,
+        "zwayam_api": zwayam_scraper,
         "amazon_api": amazon_scraper,
     }
 
@@ -7488,6 +7708,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             hiringthing = HiringThingScraper(client)
             kula = KulaScraper(client)
             json_feed = JsonFeedScraper(client)
+            peoplestrong = PeopleStrongScraper(client)
+            recruitee = RecruiteeScraper(client)
+            keka = KekaScraper(client)
+            zwayam = ZwayamScraper(client)
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
@@ -7643,7 +7867,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
-                                json_feed_scraper=json_feed,
+                                json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
+                                recruitee_scraper=recruitee, keka_scraper=keka, zwayam_scraper=zwayam,
                                 amazon_scraper=amazon
                             ),
                             timeout=target_timeout(target)

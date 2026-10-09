@@ -103,7 +103,8 @@ DNS_REPAIRS = {
     "siemens-ag":              ("playwright_html", "www.siemens.com", None),
     "ideaforge":               ("playwright_html", "ideaforgetech.com", None),
     "vedantu":                 ("playwright_html", "courses.vedantu.com", None),
-    "urban-company":           ("playwright_html", "www.urbancompany.com", None),
+    # 2026-10-09: its job list lives at careers.urbancompany.com (6 roles; the www page lists none).
+    "urban-company":           ("playwright_html", "careers.urbancompany.com", None),
 }
 
 OLD_FABRICATED_URLS = {

@@ -91,11 +91,30 @@ What worked, best yield first:
    keywords (staff nurse, area sales manager, VFX...) found 174 more boards after the
    broad words saturated at 100 results per query.
 
-Not sources, by decision: LinkedIn, Naukri, Reddit (and by the same rule Indeed, Foundit,
-Shine, Apna). Their terms prohibit automated access; the targets carry
-`unresolvable_reason: Disabled for v1 commercial launch`. Don't re-enable them.
-India's National Career Service (ncs.gov.in) encrypts its job-search request bodies in
-the browser; that is an access barrier, not an API, so it is not a source either.
+6. **Employers' own careers pages, and the job systems behind them.**
+   `scripts/coverage/careers_page_probe.py cand.json out.json` starts from a careers page or
+   homepage, follows the employer's own Careers link, reads JobPosting markup and role-named
+   job links, and records every JSON job feed the page loads. Aggregating those feed hosts
+   across a few hundred employers is how unread Indian systems were found: Kula (Acko),
+   PeopleStrong (Max Healthcare), Zwayam (cult.fit, Hinduja, Motherhood, Nova IVF), Keka
+   (Inc42, Anarock), Recruitee (Framestore), plus ZingHR, Zoho Recruit and Zappyhire not yet
+   read. Bespoke JSON feeds (Sahyadri Hospitals) need no code: `scrape_method: json_feed`.
+   Treat probe `ok` as a lead, not a target: ~1 in 3 were nav text ("View openings", a
+   leadership page). Every new target gets `scraper.py --dry-run --target <id>` first.
+7. **Vendor-wide name discovery** where a vendor answers unknown tenants distinctly:
+   `scripts/coverage/india_ats_tenants.py` (Keka: "Invalid Tenant" page vs portal JSON
+   naming the org, kept only if the name matches; PeopleStrong: `response: null` vs
+   `totalRecords`). Strip only legal suffixes from names: dropping "hospitals" makes Apollo
+   Hospitals and Apollo Tyres the same slug.
+
+Aggregators: LinkedIn and Naukri are enabled under a B2B agreement whose condition is at
+least 8 hours between scraping attempts. Targets carry `min_interval_hours: 8`,
+`rate_window` and `access_basis`; `claim_source_window` enforces it in every run, including
+dry runs and `--target`. A development page load counts as an attempt: record it in
+`source_windows` first. Naukri is read from the JSON its own search pages receive (never
+the API directly; it needs a per-request page token). Reddit, Indeed, Foundit, Shine and
+Apna stay off: no agreement. India's National Career Service (ncs.gov.in) encrypts its
+search request bodies in the browser, an access barrier, so it is not a source.
 MyGreenhouse's cross-employer search needs a login.
 
 What didn't: most hospital and Indian employer careers pages are bespoke JS sites (Apollo,
