@@ -4203,6 +4203,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return o.decode("utf-8", "replace")
         raise TypeError(f"{type(o).__name__} is not JSON serialisable")
 
+    def send_error_json(self, status, message):
+        """`{"error": message}` with `status`. Six handlers (OpenAPI, MCP, OAuth) called this
+        before it existed, so each of their error paths crashed into a 502 instead."""
+        self.send_json({"error": message}, status=status)
+
     def send_json(self, data, status=200):
         # About thirty handlers end in `send_json({"error": str(e)}, 500)`, which handed
         # raw psycopg2 text (column types, constraint names, SQL fragments) to whoever
@@ -4275,14 +4280,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         key = hashlib.sha1(body_bytes).digest()
         # The page is the same for everyone until it changes, so its hash is its version.
         # A repeat visit revalidates and gets a 304 instead of ~240KB, and a deploy changes
-        # the hash, so nobody is served a stale shell. Cloudflare weakens the tag when it
-        # re-compresses, so a W/ prefix on the way back still matches.
-        etag = '"' + key.hex()[:20] + '"'
+        # the hash, so nobody is served a stale shell. Weak (W/) on purpose: Cloudflare strips
+        # a strong ETag from any response it re-compresses, which is every HTML page here, so
+        # a strong tag never reached a browser (verified on prod). Byte-identical bodies are
+        # what we promise either way.
+        etag = 'W/"' + key.hex()[:20] + '"'
         private = (self.path or "").startswith("/admin")
         if status == 200 and not private:
             sent = [t.strip().removeprefix("W/") for t in
                     (self.headers.get("If-None-Match", "") if self.headers else "").split(",")]
-            if etag in sent:
+            if etag.removeprefix("W/") in sent:
                 self.send_response(304)
                 self.send_header("ETag", etag)
                 self.send_header("Cache-Control", "no-cache")
