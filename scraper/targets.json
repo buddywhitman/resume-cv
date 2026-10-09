@@ -257,10 +257,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "kula",
     "careers_url": "https://www.acko.com/careers",
-    "scrape_url": "https://www.acko.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://careers.kula.ai/acko",
+    "scrape_method": "kula_api",
     "category": "series_b_plus_and_global_mnc"
   },
   {
@@ -14511,6 +14511,8 @@
   },
   {
     "id": "linkedin_jobs",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn Jobs India",
     "tier": 1,
     "track": [
@@ -16865,6 +16867,8 @@
   },
   {
     "id": "naukri",
+    "min_interval_hours": 8,
+    "rate_window": "naukri",
     "name": "Naukri",
     "tier": 2,
     "track": [
@@ -28369,6 +28373,8 @@
   },
   {
     "id": "linkedin-early-hyderabad",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Hyderabad)",
     "tier": 1,
     "track": [
@@ -28387,6 +28393,8 @@
   },
   {
     "id": "linkedin-early-bengaluru",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Bengaluru)",
     "tier": 1,
     "track": [
@@ -28405,6 +28413,8 @@
   },
   {
     "id": "linkedin-early-pune",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Pune)",
     "tier": 1,
     "track": [
@@ -28423,6 +28433,8 @@
   },
   {
     "id": "linkedin-early-chennai",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Chennai)",
     "tier": 1,
     "track": [
@@ -28441,6 +28453,8 @@
   },
   {
     "id": "linkedin-early-gurugram",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Gurugram)",
     "tier": 1,
     "track": [
@@ -28459,6 +28473,8 @@
   },
   {
     "id": "linkedin-early-mumbai",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Mumbai)",
     "tier": 1,
     "track": [
@@ -28477,6 +28493,8 @@
   },
   {
     "id": "linkedin-early-noida",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Noida)",
     "tier": 1,
     "track": [
@@ -28495,6 +28513,8 @@
   },
   {
     "id": "linkedin-nontech-india",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn non-tech (India)",
     "tier": 1,
     "track": [
@@ -170773,5 +170793,56 @@
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Winbold/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "sahyadri-hospitals",
+    "name": "Sahyadri Hospitals",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://sahyadrihospital.com/careers",
+    "scrape_url": "https://sahyadrihospital.com/api/get-career-List",
+    "scrape_method": "json_feed",
+    "feed": {
+      "url": "https://sahyadrihospital.com/api/get-career-List",
+      "items": "",
+      "title": "job_title",
+      "link": "https://sahyadrihospital.com/careers/{slug}",
+      "description": "job_description",
+      "posted": "posted_date",
+      "default_location": "Maharashtra, India",
+      "where": {
+        "status": 1
+      }
+    },
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "sakra-world-hospital",
+    "name": "Sakra World Hospital",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sakraworldhospital.com/career",
+    "scrape_url": "https://www.sakraworldhospital.com/career",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "berger-paints",
+    "name": "Berger Paints India",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://iabiiz.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://iabiiz.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "careers_page_probe"
   }
 ]

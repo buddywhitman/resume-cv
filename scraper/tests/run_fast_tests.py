@@ -60,6 +60,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_application_tracking_e2e",
     "test_feedback_votes",
     "test_record_target_health_drift",
+    "test_source_windows",
     "test_remote_unreachable",
     "test_resume_import_e2e",
     "test_resume_import_formats_e2e",

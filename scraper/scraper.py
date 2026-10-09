@@ -32,6 +32,7 @@ import sys
 import contextvars
 import time
 import urllib.parse
+import uuid
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -1039,7 +1040,7 @@ _ATS_HOST_RE = re.compile(
     r"smartrecruiters\.com|icims\.com|taleo\.net|oraclecloud\.com|successfactors\.(?:com|eu)|"
     r"workable\.com|jobvite\.com|bamboohr\.com|breezy\.hr|recruitee\.com|teamtailor\.com|"
     r"personio\.de|join\.com|phenompeople\.com|eightfold\.ai|avature\.net|brassring\.com|"
-    r"silkroad\.com|[a-z0-9-]+\.jobs"
+    r"silkroad\.com|kula\.ai|[a-z0-9-]+\.jobs"
     r")(/|$)",
     re.IGNORECASE,
 )
@@ -1987,6 +1988,28 @@ class DB:
         if removed:
             log.info(f"pruned {removed} target_health rows for targets no longer configured")
         return removed
+
+    def claim_source_window(self, platform: str, run_id: str, hours: float) -> bool:
+        """True if this run may scrape `platform`: it already holds the window, or the
+        last attempt by any run is at least `hours` old (then this run takes it). One
+        statement, so two runs racing for the same window cannot both win. Fails closed:
+        if the claim cannot be checked, the platform is not scraped."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    """INSERT INTO source_windows (platform, last_attempt_at, run_id)
+                       VALUES (%s, NOW(), %s)
+                       ON CONFLICT (platform) DO UPDATE
+                         SET last_attempt_at = NOW(), run_id = EXCLUDED.run_id
+                         WHERE source_windows.run_id = EXCLUDED.run_id
+                            OR source_windows.last_attempt_at
+                               <= NOW() - make_interval(secs => %s)
+                       RETURNING run_id;""",
+                    (platform, run_id, hours * 3600))
+                return cur.fetchone() is not None
+        except Exception as e:
+            log.warning(f"source window check failed for {platform}, skipping it: {e}")
+            return False
 
     def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
                              jobs_inserted: int = 0, error_message: str = "",
@@ -4656,6 +4679,129 @@ class JazzHRScraper:
         return jobs
 
 
+class KulaScraper:
+    """Kula (careers.kula.ai), an ATS used by Indian employers (Acko). Every board's page
+    loads its postings from one public JSON endpoint, `api/internal/ats_job_posts`, with the
+    account name in the query and the full description, offices and launch date inline.
+    Postings live at `careers.kula.ai/<account>/<id>` (which redirects to a slugged URL; the
+    id form is the stable one, so it is the fingerprint).
+
+    target: scrape_url `https://careers.kula.ai/<account>`, scrape_method `kula_api`."""
+    API = ("https://careers.kula.ai/api/internal/ats_job_posts?accountName={account}"
+           "&page={page}&type=ats_job_post.index&items=99")
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def account(target: dict) -> str:
+        m = re.search(r"careers\.kula\.ai/([^/?#]+)", target.get("scrape_url") or "")
+        return m.group(1) if m else target["id"]
+
+    @staticmethod
+    def parse(rows: list, target: dict, account: str) -> list[JobPosting]:
+        jobs = []
+        for p in rows:
+            if not p.get("listed", True) or p.get("is_confidential"):
+                continue
+            job = p.get("ats_job") or {}
+            title = " ".join((p.get("title") or "").split())
+            description = html_to_text(job.get("job_description") or "")
+            places = []
+            for o in job.get("offices") or []:
+                place = ", ".join(x for x in (o.get("city") or o.get("name"), o.get("state"),
+                                              o.get("country")) if x)
+                if o.get("remote") or o.get("workplace") == "remote":
+                    place = f"Remote ({place})" if place else "Remote"
+                places.append(place)
+            location = "; ".join(dict.fromkeys(x for x in places if x))
+            if not title or not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"],
+                company=target["name"],
+                title=title,
+                url=f"https://careers.kula.ai/{account}/{p.get('id')}",
+                location=location,
+                posted_at=p.get("launch_at") or "",
+                job_id=str(p.get("id") or ""),
+                description=description,
+            )
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        account, rows, page = self.account(target), [], 1
+        while len(rows) < MAX_JOBS_PER_TARGET:
+            r = await self.client.get(self.API.format(account=urllib.parse.quote(account), page=page),
+                                      headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            data = r.json()
+            rows.extend(data.get("data") or [])
+            if page >= int((data.get("meta") or {}).get("pages") or 1):
+                break
+            page += 1
+            await asyncio.sleep(0.5)
+        return self.parse(rows, target, account)
+
+
+class JsonFeedScraper:
+    """An employer's own JSON job feed, described by the target rather than by code.
+
+    Many careers pages that sit on no ATS still load their openings from one JSON endpoint
+    of their own (Sahyadri Hospitals: `/api/get-career-List`, 64 roles). Writing a scraper
+    per employer does not scale; describing the feed does:
+
+        "scrape_method": "json_feed",
+        "feed": {"url": ..., "items": "data" (dotted path; "" when the body is the list),
+                 "title": "job_title", "link": "https://site/careers/{slug}",
+                 "description": "job_description", "posted": "posted_date",
+                 "location": "city" (optional key), "default_location": "Maharashtra, India",
+                 "where": {"status": 1}}
+
+    `link` is a template over the item's own fields. `default_location` is only for a feed
+    whose items carry no place but whose employer is in one region (every Sahyadri
+    hospital is in Maharashtra); it is never a guess about a single posting."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(data, target: dict) -> list[JobPosting]:
+        feed = target["feed"]
+        items = data
+        for key in filter(None, (feed.get("items") or "").split(".")):
+            items = (items or {}).get(key)
+        jobs = []
+        for it in items or []:
+            if not isinstance(it, dict) or any(it.get(k) != v for k, v in (feed.get("where") or {}).items()):
+                continue
+            title = " ".join(str(it.get(feed["title"]) or "").split())
+            try:
+                url = feed["link"].format(**it)
+            except (KeyError, IndexError):
+                continue
+            description = html_to_text(str(it.get(feed.get("description") or "") or ""))
+            location = str(it.get(feed["location"]) or "") if feed.get("location") else ""
+            location = location or feed.get("default_location", "")
+            if not title or not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title, url=url,
+                location=location, posted_at=str(it.get(feed.get("posted") or "") or ""),
+                job_id=str(it.get("id") or ""), description=description)
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        r = await self.client.get(target["feed"]["url"], headers={"Accept": "application/json"},
+                                  timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return self.parse(r.json(), target)
+
+
 class HiringThingScraper:
     """
     HiringThing boards, which are almost never served from hiringthing.com.
@@ -5992,6 +6138,76 @@ def parse_metacareers_anchor_text(text: str) -> tuple[str, str, str]:
     return title, ", ".join(locations), " ".join(tags)
 
 
+_READ_JSONLD_JS = """() => Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+    .map(s => { try { return JSON.parse(s.textContent); } catch (e) { return null; } })
+    .filter(x => x)"""
+
+
+def _jsonld_location(jp: dict) -> str:
+    if str(jp.get("jobLocationType") or "").upper() == "TELECOMMUTE":
+        return "Remote"
+    locs = jp.get("jobLocation") or []
+    out = []
+    for loc in locs if isinstance(locs, list) else [locs]:
+        addr = (loc or {}).get("address") if isinstance(loc, dict) else None
+        if isinstance(addr, str):
+            out.append(addr)
+        elif isinstance(addr, dict):
+            country = addr.get("addressCountry")
+            if isinstance(country, dict):
+                country = country.get("name")
+            parts = [addr.get("addressLocality"), addr.get("addressRegion"), country]
+            out.append(", ".join(str(p) for p in parts if p))
+    return "; ".join(p for p in out if p)
+
+
+def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPosting"]:
+    """Rows from schema.org JobPosting markup on a careers page (however nested: @graph,
+    ItemList, a bare list). Employers publish this for Google's job search, so when it is
+    there it is the page's own statement of title, place, date and description — far
+    better than guessing from link text, which carries no location at all. A posting
+    without its own URL is skipped: the listing page is not an apply link."""
+    stack, found = list(blobs), []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict):
+            t = node.get("@type")
+            if t == "JobPosting" or (isinstance(t, list) and "JobPosting" in t):
+                found.append(node)
+            for k in ("@graph", "itemListElement", "item", "mainEntity"):
+                if k in node:
+                    stack.append(node[k])
+    jobs, seen = [], set()
+    for jp in found:
+        title = " ".join(str(jp.get("title") or "").split())
+        url = urllib.parse.urljoin(page_url, str(jp.get("url") or jp.get("sameAs") or ""))
+        if not title or not url or url.rstrip("/") == page_url.rstrip("/") or url in seen:
+            continue
+        description = html_to_text(str(jp.get("description") or ""))
+        location = _jsonld_location(jp)
+        if not is_eligible(title, location, description):
+            continue
+        org = jp.get("hiringOrganization")
+        ident = jp.get("identifier")
+        seen.add(url)
+        posting = JobPosting(
+            target_id=target["id"],
+            company=(org.get("name") if isinstance(org, dict) and org.get("name") else target["name"]),
+            title=title,
+            url=url,
+            location=location,
+            posted_at=str(jp.get("datePosted") or ""),
+            job_id=str(ident.get("value") if isinstance(ident, dict) else ident or ""),
+            description=description,
+        )
+        posting.from_markup = True
+        posting.compute_fingerprint()
+        jobs.append(posting)
+    return jobs
+
+
 class PlaywrightScraper:
     """
     Fallback for custom/JS-rendered pages.
@@ -6020,8 +6236,10 @@ class PlaywrightScraper:
             jobs = await self._scrape_inner(target)
         # ...and the one place every generic-page row passes, so the job-URL check lives
         # here rather than in is_probably_a_job_title, which also judges structured-API
-        # rows whose URLs are fine by construction.
-        return [j for j in jobs if looks_like_a_job_url(j.url)] if jobs else jobs
+        # rows whose URLs are fine by construction. JobPosting-markup rows are structured
+        # too: the page itself declared them postings, whatever their URLs look like.
+        return [j for j in jobs if getattr(j, "from_markup", False) or looks_like_a_job_url(j.url)] \
+            if jobs else jobs
 
     async def _scrape_inner(self, target: dict) -> list[JobPosting]:
         if target.get("id") == "citadel":
@@ -6092,11 +6310,22 @@ class PlaywrightScraper:
                 }))
             """)
 
+            # Strategy 0: schema.org JobPosting markup, when the page publishes it. It
+            # carries location, date and description, which link text never does.
+            try:
+                jobs.extend(jsonld_job_postings(await page.evaluate(_READ_JSONLD_JS),
+                                                target, page.url))
+            except Exception as le:
+                log.debug(f"[playwright:{target['id']}] ld+json read failed: {le}")
+            seen = {j.fingerprint for j in jobs}
+
             # Strategy 1: scan anchors for job links
             for anchor in anchors:
                 text = anchor.get("text", "")
                 href = anchor.get("href", "")
                 if not text or not href:
+                    continue
+                if hashlib.sha1(href.strip().rstrip("/").encode()).hexdigest() in seen:
                     continue
                 # Skip navigation-type links
                 if len(text) < 5 or len(text) > 200:
@@ -6914,6 +7143,8 @@ async def scrape_target(
     infosys_scraper: Optional["InfosysScraper"] = None,
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
     hiringthing_scraper: Optional["HiringThingScraper"] = None,
+    kula_scraper: Optional["KulaScraper"] = None,
+    json_feed_scraper: Optional["JsonFeedScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
@@ -6970,6 +7201,8 @@ async def scrape_target(
         "infosys_api": infosys_scraper,
         "jazzhr_api": jazzhr_scraper,
         "hiringthing_html": hiringthing_scraper,
+        "kula_api": kula_scraper,
+        "json_feed": json_feed_scraper,
         "amazon_api": amazon_scraper,
     }
 
@@ -7247,6 +7480,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             infosys = InfosysScraper(client)
             jazzhr = JazzHRScraper(client)
             hiringthing = HiringThingScraper(client)
+            kula = KulaScraper(client)
+            json_feed = JsonFeedScraper(client)
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
@@ -7328,12 +7563,25 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # therefore cannot interleave mid-statement, so shared-DB access stays safe.
             sem = asyncio.Semaphore(SCRAPE_CONCURRENCY)
             state_lock = asyncio.Lock()
+            run_id = uuid.uuid4().hex
             log.info(f"Scraping {len(pending)} targets with concurrency={SCRAPE_CONCURRENCY}")
 
             async def process_target(target):
                 nonlocal target_count, browser
                 async with sem:
                     target_count += 1
+
+                    # Platforms whose access terms set a minimum interval between scraping
+                    # attempts. Checked before any network call, in every kind of run: a
+                    # dry run or `--target` debug run counts as an attempt too, so with no
+                    # database to hold the window the target is simply not scraped.
+                    if target.get("min_interval_hours"):
+                        platform = target.get("rate_window") or target["id"]
+                        if db is None or not db.claim_source_window(
+                                platform, run_id, float(target["min_interval_hours"])):
+                            log.info(f"[{target['id']}] {platform} scraped less than "
+                                     f"{target['min_interval_hours']}h ago, skipped this run")
+                            return
 
                     # Cheapest possible early-out: if the hostname does not resolve, no
                     # scraper can succeed, and waiting out the per-target timeout to learn
@@ -7388,7 +7636,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
-                                jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing,
+                                jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
+                                json_feed_scraper=json_feed,
                                 amazon_scraper=amazon
                             ),
                             timeout=target_timeout(target)

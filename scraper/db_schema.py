@@ -262,6 +262,15 @@ CREATE INDEX IF NOT EXISTS idx_target_health_fails ON target_health (consecutive
 -- with the config it replaced, which is what makes an automatic repair safe to run on a
 -- cron: a repair that doesn't help can be identified and reverted from this table rather
 -- than reconstructed from a diff nobody took.
+-- One row per platform whose access terms set a minimum interval between scraping
+-- attempts (targets carrying `min_interval_hours`, keyed by `rate_window`). A run claims the
+-- window once; every target of that platform in the same run shares the claim, and any
+-- other run inside the interval -- cron, `--target`, a dry run -- skips them.
+CREATE TABLE IF NOT EXISTS source_windows (
+    platform        TEXT PRIMARY KEY,
+    last_attempt_at TIMESTAMPTZ NOT NULL,
+    run_id          TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS target_repairs (
     id              SERIAL PRIMARY KEY,
     target_id       TEXT NOT NULL,
