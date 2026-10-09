@@ -14512,6 +14512,7 @@
   {
     "id": "linkedin_jobs",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn Jobs India",
     "tier": 1,
@@ -14521,9 +14522,7 @@
     "ats": "custom",
     "careers_url": "https://www.linkedin.com/jobs",
     "scrape_url": "https://www.linkedin.com/jobs/search?keywords=Software%20Engineer&location=India&f_E=2",
-    "scrape_method": "linkedin_jobs_api",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "scrape_method": "linkedin_jobs_api"
   },
   {
     "id": "linklaters",
@@ -16868,18 +16867,18 @@
   {
     "id": "naukri",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "naukri",
     "name": "Naukri",
+    "timeout_seconds": 2400,
     "tier": 2,
     "track": [
       "platform"
     ],
     "ats": "custom",
     "careers_url": "https://www.naukri.com/jobs-in-india",
-    "scrape_url": "https://www.naukri.com/software-developer-intern-jobs-in-india?k=software+developer+intern&l=india&experience=0&jobAge=7",
-    "scrape_method": "playwright_html",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: Naukri's terms prohibit automated access; this target used Playwright with stealth to get around that."
+    "scrape_url": "https://www.naukri.com/jobs-in-india",
+    "scrape_method": "naukri_api"
   },
   {
     "id": "navan",
@@ -28374,6 +28373,7 @@
   {
     "id": "linkedin-early-hyderabad",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Hyderabad)",
     "tier": 1,
@@ -28387,13 +28387,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Hyderabad, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-bengaluru",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Bengaluru)",
     "tier": 1,
@@ -28407,13 +28406,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Bengaluru, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-pune",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Pune)",
     "tier": 1,
@@ -28427,13 +28425,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Pune, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-chennai",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Chennai)",
     "tier": 1,
@@ -28447,13 +28444,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Chennai, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-gurugram",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Gurugram)",
     "tier": 1,
@@ -28467,13 +28463,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Gurugram, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-mumbai",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Mumbai)",
     "tier": 1,
@@ -28487,13 +28482,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Mumbai, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-early-noida",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn early careers (Noida)",
     "tier": 1,
@@ -28507,13 +28501,12 @@
     "linkedin_keywords": "Graduate Engineer Trainee,Software Engineer Intern,Associate Software Engineer,Data Analyst,Business Analyst,Trainee,Fresher,Graduate Trainee",
     "linkedin_location": "Noida, India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "linkedin-nontech-india",
     "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
     "rate_window": "linkedin",
     "name": "LinkedIn non-tech (India)",
     "tier": 1,
@@ -28527,9 +28520,7 @@
     "linkedin_keywords": "Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
     "linkedin_location": "India",
     "linkedin_depth": 40,
-    "discovered_from": "linkedin-slice",
-    "unresolvable": true,
-    "unresolvable_reason": "Disabled for v1 commercial launch: LinkedIn's User Agreement prohibits scraping, including its guest jobs API. Code kept; re-enable only with a licensed feed."
+    "discovered_from": "linkedin-slice"
   },
   {
     "id": "gems-education",
@@ -170844,5 +170835,27 @@
     "scrape_url": "https://iabiiz.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
     "scrape_method": "oracle_api",
     "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "linkedin-sectors-india",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "name": "LinkedIn healthcare, sales & creative (India)",
+    "tier": 1,
+    "track": [
+      "india_healthcare",
+      "india_sales",
+      "india_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api",
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef",
+    "linkedin_location": "India",
+    "linkedin_depth": 40,
+    "timeout_seconds": 1800,
+    "discovered_from": "linkedin-slice"
   }
 ]
