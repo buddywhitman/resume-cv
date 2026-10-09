@@ -73,5 +73,18 @@ class Rendering(unittest.TestCase):
         self.assertIn("A&amp;B", body)
 
 
+class IndexNow(unittest.TestCase):
+    def test_submits_every_hub_once_a_day_and_only_in_production(self):
+        sent = []
+        H._indexnow["at"] = 0.0
+        n = H.submit_indexnow(INDEX, "https://jobs.guaqai.me", "k", post=lambda req, timeout: sent.append(req))
+        self.assertEqual(n, len(H.all_urls(INDEX)))
+        body = json.loads(sent[0].data)
+        self.assertEqual(body["host"], "jobs.guaqai.me")
+        self.assertIn("https://jobs.guaqai.me/jobs/india", body["urlList"])
+        self.assertEqual(H.submit_indexnow(INDEX, "https://jobs.guaqai.me", "k", post=lambda r, timeout: None), 0)
+        self.assertFalse(H._indexnow_enabled())   # tests never run against the prod DB in a container
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -28,7 +28,6 @@ $Files = @(
     "localized_prices.json",
     "legal_pages.py",
     "job_hubs.py",
-    "scripts/maintenance/ping_indexnow.py",
     "blog_data.py",
     "email_alerts.py",
     "webhook_handlers.py",
