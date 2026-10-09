@@ -7474,7 +7474,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_free = bool((not existing) or existing[4])
 
                         if raw_referred_by:
-                            if already_referred:
+                            cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
+                            referrer = cur.fetchone()
+                            if not referrer:
+                                ref_info.update({
+                                    "status": "invalid_code",
+                                    "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
+                                })
+                                referred_by = None
+                            elif own_id and referrer[0] == own_id:
+                                ref_info.update({
+                                    "status": "self_referral",
+                                    "message": "You cannot use your own referral code."
+                                })
+                                referred_by = None
+                            elif already_referred:
                                 ref_info.update({
                                     "status": "already_used",
                                     "message": "A referral code has already been applied to your account."
@@ -7487,25 +7501,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 })
                                 referred_by = None
                             else:
-                                cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
-                                referrer = cur.fetchone()
-                                if not referrer:
-                                    ref_info.update({
-                                        "status": "invalid_code",
-                                        "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
-                                    })
-                                    referred_by = None
-                                elif own_id and referrer[0] == own_id:
-                                    ref_info.update({
-                                        "status": "self_referral",
-                                        "message": "You cannot use your own referral code."
-                                    })
-                                    referred_by = None
-                                else:
-                                    ref_info.update({
-                                        "status": "accepted",
-                                        "message": "Referral code accepted! Thank you for joining through your friend."
-                                    })
+                                ref_info.update({
+                                    "status": "accepted",
+                                    "message": "Referral code accepted! Thank you for joining through your friend."
+                                })
                         else:
                             referred_by = None
 

@@ -519,6 +519,22 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.assertTrue(d["referral"]["submitted"])
         self.assertEqual(d["referral"]["status"], "self_referral")
 
+        # 6. Account too old (> 24 hours old)
+        old_clerk = f"t_e2e_old_{RUN}"
+        self.signup(old_clerk, f"old_{RUN}@x.test")
+        import psycopg2
+        conn = psycopg2.connect(os.environ.get("DATABASE_URL", "postgresql://postgres@localhost/job_alerts"))
+        with conn.cursor() as cur:
+            cur.execute("UPDATE users SET created_at = NOW() - INTERVAL '48 hours', is_pro = FALSE, plan_tier = 'free' WHERE clerk_id = %s", (old_clerk,))
+        conn.commit(); conn.close()
+        s, d = call(self.base + "/api/user/onboarding", {
+            "clerk_id": old_clerk, "email": f"old_{RUN}@x.test",
+            "referred_by_code": ref_code, "completed": True
+        })
+        self.assertEqual(s, 200)
+        self.assertTrue(d["referral"]["submitted"])
+        self.assertEqual(d["referral"]["status"], "account_too_old")
+
 
 if __name__ == "__main__":
     unittest.main()
