@@ -171476,5 +171476,161 @@
     "scrape_url": "https://www.randstad.in/jobs/",
     "scrape_method": "playwright_html",
     "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "jupiter-hospital",
+    "name": "Jupiter Hospital",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://jupiterhospitalcareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://jupiterhospitalcareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "torrent-careers",
+    "name": "Torrent Pharmaceuticals",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://torrentcareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://torrentcareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "kuku-fm",
+    "name": "Kuku FM",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "keka",
+    "careers_url": "https://kukufm.keka.com/careers/",
+    "scrape_url": "https://kukufm.keka.com/careers/api/embedjobs/default/active/5362872d-daba-45b9-9d81-a0512a324b2c",
+    "scrape_method": "keka_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "raymond",
+    "name": "Raymond",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://raymondcareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://raymondcareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "tata-motors-v7",
+    "name": "Tata Motors",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://tatamotorscareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://tatamotorscareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "cars24-v7",
+    "name": "CARS24",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "keka",
+    "careers_url": "https://cars24.keka.com/careers/",
+    "scrape_url": "https://cars24.keka.com/careers/api/embedjobs/default/active/97b60e0e-c2f6-4215-89a8-84d29118b028",
+    "scrape_method": "keka_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "lodha",
+    "name": "Lodha (Macrotech Developers)",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://lodhacareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://lodhacareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "eka-care",
+    "name": "Eka Care",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "keka",
+    "careers_url": "https://ekacare.keka.com/careers/",
+    "scrape_url": "https://ekacare.keka.com/careers/api/embedjobs/default/active/114ba46e-561d-4002-9403-a55b0bba5f1a",
+    "scrape_method": "keka_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "hdfc-ergo",
+    "name": "HDFC ERGO",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://hdfcergocareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://hdfcergocareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "golden-robot",
+    "name": "Basilic Fly Studio",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "keka",
+    "careers_url": "https://basilicflystudio.keka.com/careers/",
+    "scrape_url": "https://basilicflystudio.keka.com/careers/api/embedjobs/default/active/f6fdb78a-28b0-4aa6-854f-5aa2ee292aaa",
+    "scrape_method": "keka_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "amara-raja",
+    "name": "Amara Raja Energy & Mobility",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "peoplestrong",
+    "careers_url": "https://amararajacareers.peoplestrong.com/job/joblist",
+    "scrape_url": "https://amararajacareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "discovered_from": "india_ats_tenants"
+  },
+  {
+    "id": "adda247",
+    "name": "Adda247",
+    "tier": 2,
+    "track": [
+      "gtm_sales_outsourcing"
+    ],
+    "ats": "keka",
+    "careers_url": "https://adda247.keka.com/careers/",
+    "scrape_url": "https://adda247.keka.com/careers/api/embedjobs/default/active/a2c6bcbf-4b57-4b9b-a671-eff8d95be323",
+    "scrape_method": "keka_api",
+    "discovered_from": "india_ats_tenants"
   }
 ]
