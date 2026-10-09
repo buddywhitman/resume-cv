@@ -257,10 +257,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "kula",
     "careers_url": "https://www.acko.com/careers",
-    "scrape_url": "https://www.acko.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://careers.kula.ai/acko",
+    "scrape_method": "kula_api",
     "category": "series_b_plus_and_global_mnc"
   },
   {
@@ -14511,6 +14511,8 @@
   },
   {
     "id": "linkedin_jobs",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn Jobs India",
     "tier": 1,
     "track": [
@@ -16865,6 +16867,8 @@
   },
   {
     "id": "naukri",
+    "min_interval_hours": 8,
+    "rate_window": "naukri",
     "name": "Naukri",
     "tier": 2,
     "track": [
@@ -28369,6 +28373,8 @@
   },
   {
     "id": "linkedin-early-hyderabad",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Hyderabad)",
     "tier": 1,
     "track": [
@@ -28387,6 +28393,8 @@
   },
   {
     "id": "linkedin-early-bengaluru",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Bengaluru)",
     "tier": 1,
     "track": [
@@ -28405,6 +28413,8 @@
   },
   {
     "id": "linkedin-early-pune",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Pune)",
     "tier": 1,
     "track": [
@@ -28423,6 +28433,8 @@
   },
   {
     "id": "linkedin-early-chennai",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Chennai)",
     "tier": 1,
     "track": [
@@ -28441,6 +28453,8 @@
   },
   {
     "id": "linkedin-early-gurugram",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Gurugram)",
     "tier": 1,
     "track": [
@@ -28459,6 +28473,8 @@
   },
   {
     "id": "linkedin-early-mumbai",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Mumbai)",
     "tier": 1,
     "track": [
@@ -28477,6 +28493,8 @@
   },
   {
     "id": "linkedin-early-noida",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn early careers (Noida)",
     "tier": 1,
     "track": [
@@ -28495,6 +28513,8 @@
   },
   {
     "id": "linkedin-nontech-india",
+    "min_interval_hours": 8,
+    "rate_window": "linkedin",
     "name": "LinkedIn non-tech (India)",
     "tier": 1,
     "track": [

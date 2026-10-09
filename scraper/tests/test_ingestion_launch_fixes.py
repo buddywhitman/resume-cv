@@ -380,8 +380,18 @@ class TestProgrammeStaffAreNotTheCohort(unittest.TestCase):
 class TestCatalogueState(unittest.TestCase):
     def test_tos_restricted_sources_are_disabled(self):
         for t in TARGETS:
-            if t.get("scrape_method") in ("linkedin_jobs_api", "reddit_api") or t["id"] == "naukri":
+            if t.get("scrape_method") == "reddit_api":
                 self.assertTrue(t.get("unresolvable") and t.get("unresolvable_reason"), t["id"])
+
+    def test_linkedin_and_naukri_carry_their_eight_hour_window(self):
+        # Access to both is on the condition of at least 8 hours between scraping
+        # attempts, enforced by claim_source_window in every run. A target without the
+        # window would be scraped on every run, so it may not exist even disabled.
+        for t in TARGETS:
+            if t.get("scrape_method") == "linkedin_jobs_api" or t["id"] == "naukri" \
+                    or "naukri.com" in (t.get("scrape_url") or ""):
+                self.assertGreaterEqual(t.get("min_interval_hours") or 0, 8, t["id"])
+                self.assertIn(t.get("rate_window"), ("linkedin", "naukri"), t["id"])
 
     def test_wrongly_repaired_targets_are_back_on_their_own_boards(self):
         self.assertEqual(BY_ID["flextronics-careers"]["scrape_url"],
