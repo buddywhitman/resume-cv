@@ -471,6 +471,7 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
       <content:encoded><![CDATA[{p['html']}]]></content:encoded>
     </item>""")
 
+    joined_items = "\n".join(items)
     feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
@@ -480,7 +481,7 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
     <language>en</language>
     <lastBuildDate>{build_rfc822}</lastBuildDate>
     <atom:link href="{PUBLIC_BASE_URL}/blogs/feed.xml" rel="self" type="application/rss+xml" />
-{"\n".join(items)}
+{joined_items}
   </channel>
 </rss>
 """
