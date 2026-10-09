@@ -9982,6 +9982,7 @@ _BLOG_CSS = """
 .blog-prose{max-width:var(--prose-max-w);min-width:0;line-height:1.75;font-size:16px;overflow-wrap:anywhere}
 .blog-prose h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;margin:40px 0 16px;line-height:1.25}
 .blog-prose h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:19px;margin:32px 0 12px;line-height:1.3}
+.blog-heading{scroll-margin-top:96px}
 .heading-anchor{color:var(--muted,#999);text-decoration:none;font-size:0.85em;opacity:0.35;margin-right:4px}
 .blog-heading:hover .heading-anchor{opacity:1}
 .blog-prose p{margin:0 0 20px;color:var(--text,#14110F)}
@@ -10005,7 +10006,7 @@ _BLOG_CSS = """
 .copy-code-btn:hover{background:#333}
 .code-block pre{margin:0;padding:16px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.5}
 .author-card{display:flex;gap:16px;align-items:center;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:10px;padding:20px;margin:40px 0}
-.author-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#E0DACB);background:var(--surface-2,#F3EFE3)}
+.author-avatar-mark{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;background:var(--lime,#CCFF33);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;transform:rotate(-4deg);font-family:Georgia,serif;font-size:37px;font-weight:800;line-height:1}
 .author-info h4{margin:0 0 4px;font-size:16px;font-weight:700}
 .author-role{margin:0 0 4px;font-size:13px;color:var(--violet,#6C3BF4);font-weight:600}
 .author-desc{margin:0;font-size:13px;color:var(--muted,#544F47)}
@@ -10021,7 +10022,6 @@ _BLOG_CSS = """
 .blog-mobile-toc ul{list-style:none;padding:12px 0 0;margin:0}
 .blog-mobile-toc li{margin-bottom:8px}
 .blog-mobile-toc a{color:var(--muted,#544F47);text-decoration:none;font-size:13px}
-
 @media(max-width:900px){
   body,html{overflow-x:hidden}
   .site-header .links{display:none !important}
@@ -10037,23 +10037,12 @@ _BLOG_CSS = """
 
 _BLOG_JS = """
 (function(){
-  var copyMdBtn=document.getElementById("btnCopyMd");
   var toast=document.getElementById("blogToast");
   function showToast(msg){
     if(!toast)return;
     toast.textContent=msg;
     toast.classList.add("show");
     setTimeout(function(){toast.classList.remove("show");},2500);
-  }
-  if(copyMdBtn){
-    copyMdBtn.addEventListener("click",function(){
-      var raw=document.getElementById("rawMarkdownHolder");
-      if(raw&&navigator.clipboard){
-        navigator.clipboard.writeText(raw.value).then(function(){
-          showToast("Copied full Markdown to clipboard!");
-        });
-      }
-    });
   }
   document.querySelectorAll(".copy-code-btn").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -10194,7 +10183,6 @@ def render_blog_post(slug: str) -> str:
     date_display = published_at[:10]
     canonical_url = f"{PUBLIC_BASE_URL}/blogs/{slug}"
     markdown_url = f"{PUBLIC_BASE_URL}/blogs/{slug}.md"
-    raw_md = BLOG_RAW_MARKDOWN.get(slug, "")
 
     # Prompts for AI buttons
     ai_prompt = f"Please read and analyze this technical research report from Employed by Guaq AI: {markdown_url}\\n\\nProvide key takeaways, statistical highlights, and strategic implications for software engineering candidates and hiring teams."
@@ -10334,8 +10322,6 @@ def render_blog_post(slug: str) -> str:
         <span>By {_esc(author.get('name', 'Guaq AI'))} ({_esc(author.get('role', 'Systems Architect'))})</span>
       </div>
       <div class="blog-actions-bar">
-        <button type="button" id="btnCopyMd" class="btn-blog-action">📄 Copy as Markdown</button>
-        <a href="{markdown_url}" download="{slug}.md" class="btn-blog-action">⬇️ Download .md</a>
         <a href="{chatgpt_url}" target="_blank" rel="noopener noreferrer" class="btn-blog-action">🤖 Open in ChatGPT &rarr;</a>
         <a href="{claude_url}" target="_blank" rel="noopener noreferrer" class="btn-blog-action">🧠 Open in Claude &rarr;</a>
       </div>
@@ -10362,7 +10348,7 @@ def render_blog_post(slug: str) -> str:
         {cross_links_html}
 
         <div class="author-card">
-          <img class="author-avatar" src="{author.get('avatar_url') or '/assets/brand/wordmark-light.png'}" alt="{_esc(author.get('name', 'Author'))}">
+          <span class="author-avatar-mark" role="img" aria-label="Employed by Guaq AI">E</span>
           <div class="author-info">
             <h4>{_esc(author.get('name', 'Author'))}</h4>
             <p class="author-role">{_esc(author.get('role', 'Author'))}</p>
@@ -10375,14 +10361,12 @@ def render_blog_post(slug: str) -> str:
           <p>Employed indexes 460,000+ live verified tech postings with zero candidate application fees.</p>
           <div class="blog-live-callout-btns">
             <a href="/feed" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
-            <a href="/docs" class="btn-blog-action">Read Public API Docs &rarr;</a>
           </div>
         </div>
       </section>
     </div>
   </article>
 </main>
-<textarea id="rawMarkdownHolder" style="display:none;" readonly aria-hidden="true">{_esc(raw_md)}</textarea>
 <div id="blogToast" class="blog-toast" role="status" aria-live="polite"></div>
 {_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>

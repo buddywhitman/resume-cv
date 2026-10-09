@@ -99,8 +99,10 @@ class TestBlogRoutesE2E(unittest.TestCase):
         self.assertIn("State of ATS Ingestion", body)
 
         # Action bar buttons
-        self.assertIn("Copy as Markdown", body)
-        self.assertIn(f"/blogs/{slug}.md", body)
+        self.assertNotIn("LinkedIn post", body)
+        self.assertNotIn("Reddit post", body)
+        self.assertNotIn("Copy as Markdown", body)
+        self.assertNotIn("Download .md", body)
         self.assertIn("chatgpt.com", body)
         self.assertIn("claude.ai", body)
 
@@ -108,10 +110,13 @@ class TestBlogRoutesE2E(unittest.TestCase):
         self.assertIn('class="heading-anchor"', body)
         self.assertIn('id="executive-summary-audit-methodology"', body)
         self.assertIn('Table of Contents', body)
+        self.assertIn("scroll-margin-top:96px", body)
 
         # Author E-E-A-T card
         self.assertIn("Pulkit Kumar", body)
         self.assertIn("Lead Systems Architect", body)
+        self.assertIn('class="author-avatar-mark"', body)
+        self.assertNotIn("Read Public API Docs", body)
 
         # Structured Data Schema.org
         self.assertIn('application/ld+json', body)

@@ -2,7 +2,7 @@
 
 Runs headless Chromium across viewports (320px, 360px, 390px, 768px, 1280px) and checks:
   - Zero horizontal scroll overflow (scrollWidth <= clientWidth)
-  - Action buttons (Copy as Markdown, Open in ChatGPT, Open in Claude)
+  - Action buttons (Open in ChatGPT, Open in Claude)
   - Table of Contents sidebar on desktop and drawer on mobile
   - Dark / light theme toggle
 """
@@ -118,6 +118,20 @@ async def main():
                     assert initial_theme != new_theme, "Theme toggle did not change data-theme"
 
                 await context.close()
+
+            # A ToC click must leave the heading visible below the sticky site header.
+            toc_context = await browser.new_context(viewport={"width": 1280, "height": 800})
+            toc_page = await toc_context.new_page()
+            fresher_slug = "best-job-portals-for-freshers-india"
+            await toc_page.goto(f"{base}/blogs/{fresher_slug}", wait_until="networkidle")
+            anchor = "#4-the-company-career-portal-is-the-final-authority-for-a-public-application"
+            await toc_page.click(f'.blog-toc a[href="{anchor}"]')
+            await toc_page.wait_for_timeout(1200)
+            heading_box = await toc_page.locator(f'[id="{anchor[1:]}"]').bounding_box()
+            assert heading_box and 72 <= heading_box["y"] <= 150, (
+                f"ToC target heading is hidden or misplaced after navigation: {heading_box}"
+            )
+            await toc_context.close()
 
             await browser.close()
             print("All blog Playwright responsive & interactive tests PASSED!")
