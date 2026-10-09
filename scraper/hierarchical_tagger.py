@@ -599,7 +599,7 @@ _NUMBER_WORDS = {
 }
 _YOE_CANDIDATE = re.compile(
     # "3-5 years", "3 to 5 years", "3 a 5 anos"
-    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–-/]|to|a|bis)\s*(?P<hi>\d{1,2})\s*\+?\s*"
+    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–—/]|to|a|bis)\s*(?P<hi>\d{1,2})\s*\+?\s*"
     + _YEARS_WORD
     # "5 years", "5+ yrs"
     + r"|(?P<n>\d{1,2})\s*(?:\+|plus)?\s*" + _YEARS_WORD
