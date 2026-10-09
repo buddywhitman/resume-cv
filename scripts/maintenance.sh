@@ -42,7 +42,9 @@ esac
 docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down, skipping"; exit 0; }
 
 # Rule 2: yield to the scrape rather than compete with it for the uplink.
-if docker exec "$C" sh -c 'ps aux | grep -q "[s]craper.py"'; then
+# The scrape runs in the worker container, not the dashboard one.
+W=job-scraper-worker
+if docker exec "$W" sh -c 'ps aux | grep -q "[s]craper.py"' 2>/dev/null; then
   log "scrape in progress - skipping this tick"; exit 0
 fi
 

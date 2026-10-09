@@ -38,10 +38,15 @@ def run(base, mix, concurrency, seconds):
     lock = threading.Lock()
     stop = time.time() + seconds
 
-    def worker():
+    def worker(n):
         nonlocal errors
+        # The server keys a feed build on address + User-Agent (latest wins per owner), so
+        # identical workers look like ONE visitor superseding themselves: 409/503, not load.
+        # Give each worker its own identity. X-Forwarded-For is only honoured from loopback/LAN.
+        ident = {"Accept-Encoding": "gzip", "User-Agent": f"loadtest/{n}",
+                 "X-Forwarded-For": f"10.{(n >> 8) & 255}.{n & 255}.{random.randint(1, 254)}"}
         while time.time() < stop:
-            req = urllib.request.Request(url_for(mix, base), headers={"Accept-Encoding": "gzip"})
+            req = urllib.request.Request(url_for(mix, base), headers=ident)
             t = time.perf_counter()
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
@@ -59,7 +64,7 @@ def run(base, mix, concurrency, seconds):
                 else:
                     errors += 1
 
-    threads = [threading.Thread(target=worker) for _ in range(concurrency)]
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(concurrency)]
     t0 = time.time()
     for th in threads:
         th.start()
