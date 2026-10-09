@@ -4746,6 +4746,62 @@ class KulaScraper:
         return self.parse(rows, target, account)
 
 
+class JsonFeedScraper:
+    """An employer's own JSON job feed, described by the target rather than by code.
+
+    Many careers pages that sit on no ATS still load their openings from one JSON endpoint
+    of their own (Sahyadri Hospitals: `/api/get-career-List`, 64 roles). Writing a scraper
+    per employer does not scale; describing the feed does:
+
+        "scrape_method": "json_feed",
+        "feed": {"url": ..., "items": "data" (dotted path; "" when the body is the list),
+                 "title": "job_title", "link": "https://site/careers/{slug}",
+                 "description": "job_description", "posted": "posted_date",
+                 "location": "city" (optional key), "default_location": "Maharashtra, India",
+                 "where": {"status": 1}}
+
+    `link` is a template over the item's own fields. `default_location` is only for a feed
+    whose items carry no place but whose employer is in one region (every Sahyadri
+    hospital is in Maharashtra); it is never a guess about a single posting."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(data, target: dict) -> list[JobPosting]:
+        feed = target["feed"]
+        items = data
+        for key in filter(None, (feed.get("items") or "").split(".")):
+            items = (items or {}).get(key)
+        jobs = []
+        for it in items or []:
+            if not isinstance(it, dict) or any(it.get(k) != v for k, v in (feed.get("where") or {}).items()):
+                continue
+            title = " ".join(str(it.get(feed["title"]) or "").split())
+            try:
+                url = feed["link"].format(**it)
+            except (KeyError, IndexError):
+                continue
+            description = html_to_text(str(it.get(feed.get("description") or "") or ""))
+            location = str(it.get(feed["location"]) or "") if feed.get("location") else ""
+            location = location or feed.get("default_location", "")
+            if not title or not is_eligible(title, location, description):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title, url=url,
+                location=location, posted_at=str(it.get(feed.get("posted") or "") or ""),
+                job_id=str(it.get("id") or ""), description=description)
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        r = await self.client.get(target["feed"]["url"], headers={"Accept": "application/json"},
+                                  timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return self.parse(r.json(), target)
+
+
 class HiringThingScraper:
     """
     HiringThing boards, which are almost never served from hiringthing.com.
@@ -7088,6 +7144,7 @@ async def scrape_target(
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
     hiringthing_scraper: Optional["HiringThingScraper"] = None,
     kula_scraper: Optional["KulaScraper"] = None,
+    json_feed_scraper: Optional["JsonFeedScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
@@ -7145,6 +7202,7 @@ async def scrape_target(
         "jazzhr_api": jazzhr_scraper,
         "hiringthing_html": hiringthing_scraper,
         "kula_api": kula_scraper,
+        "json_feed": json_feed_scraper,
         "amazon_api": amazon_scraper,
     }
 
@@ -7423,6 +7481,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             jazzhr = JazzHRScraper(client)
             hiringthing = HiringThingScraper(client)
             kula = KulaScraper(client)
+            json_feed = JsonFeedScraper(client)
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
@@ -7578,6 +7637,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
+                                json_feed_scraper=json_feed,
                                 amazon_scraper=amazon
                             ),
                             timeout=target_timeout(target)

@@ -170793,5 +170793,43 @@
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/Winbold/postings",
     "scrape_method": "smartrecruiters_api",
     "discovered_from": "smartrecruiters_search_in"
+  },
+  {
+    "id": "sahyadri-hospitals",
+    "name": "Sahyadri Hospitals",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://sahyadrihospital.com/careers",
+    "scrape_url": "https://sahyadrihospital.com/api/get-career-List",
+    "scrape_method": "json_feed",
+    "feed": {
+      "url": "https://sahyadrihospital.com/api/get-career-List",
+      "items": "",
+      "title": "job_title",
+      "link": "https://sahyadrihospital.com/careers/{slug}",
+      "description": "job_description",
+      "posted": "posted_date",
+      "default_location": "Maharashtra, India",
+      "where": {
+        "status": 1
+      }
+    },
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "sakra-world-hospital",
+    "name": "Sakra World Hospital",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sakraworldhospital.com/career",
+    "scrape_url": "https://www.sakraworldhospital.com/career",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
   }
 ]
