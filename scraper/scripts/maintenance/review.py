@@ -1,5 +1,5 @@
 """
-review.py — Morning review CLI.
+review.py - Morning review CLI.
 
 Usage:
     python review.py              # show all unreviewed from last 24h
@@ -54,7 +54,7 @@ def show_jobs(all_time: bool = False):
         return
 
     print(f"\n{BOLD}{'='*70}{RESET}")
-    print(f"{BOLD}  UNREVIEWED JOBS — {datetime.now().strftime('%Y-%m-%d %H:%M')}{RESET}")
+    print(f"{BOLD}  UNREVIEWED JOBS - {datetime.now().strftime('%Y-%m-%d %H:%M')}{RESET}")
     print(f"{BOLD}{'='*70}{RESET}\n")
 
     for row in rows:

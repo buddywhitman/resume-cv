@@ -130,7 +130,7 @@ class TestSignupGate(unittest.TestCase):
         self.assertEqual(a.tier, R.BLOCK)
 
     def test_signup_blocks_below_the_request_threshold(self):
-        """Signup is stricter than a request: 60, not 85 — there's no history to weigh."""
+        """Signup is stricter than a request: 60, not 85 - there's no history to weigh."""
         self.assertLess(R.SIGNUP_BLOCK_SCORE, 85)
 
 

@@ -1,4 +1,4 @@
-# job_scraper — Pulkit's career alert system
+# job_scraper - Pulkit's career alert system
 
 Scrapes 90+ target companies every morning. No LLMs. Playwright + regex + Postgres.
 
@@ -118,7 +118,7 @@ Current filters accept:
   switch its `scrape_method` to `playwright_html` in targets.json.
 - **Graviton, Quadeye, Alphagrep**: Sites are sparse. The Playwright scraper detects page *changes*
   and flags them. You still need to visit the page manually when flagged.
-- **Samsung R&D**: Heavy JS. Playwright scraper may not extract jobs reliably — add explicit
+- **Samsung R&D**: Heavy JS. Playwright scraper may not extract jobs reliably - add explicit
   selectors for their job card CSS class if needed.
 - **TI (Taleo)**: Taleo is notoriously hard to scrape. Consider checking manually weekly.
 

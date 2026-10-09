@@ -10,7 +10,7 @@ actually accumulates in a live catalogue:
     boards-api.greenhouse.io resolves perfectly. The slug on the end of it does not exist
     any more, because the employer moved to Ashby eighteen months ago.
 
-The host is fine, DNS is fine, the scraper runs without throwing — and the target returns
+The host is fine, DNS is fine, the scraper runs without throwing - and the target returns
 zero rows for ever while `target_health` records `empty`, which is indistinguishable from
 "this employer has nothing open right now". Microsoft's move to a different vendor sat
 undetected for weeks on exactly this (ADR 024).
@@ -18,14 +18,14 @@ undetected for weeks on exactly this (ADR 024).
 So this probes the **configured endpoint itself**, one request per target, and sorts the
 answers into four buckets:
 
-  * **live**   — returns roles. Nothing to do.
-  * **empty**  — answers, but with no roles. Usually genuine; left alone.
-  * **gone**   — 404/410/422, or a slug the ATS says it has never heard of. Deprecated.
-  * **error**  — timeout, connection reset, throttling. *Inconclusive*, and never acted on.
+  * **live**   - returns roles. Nothing to do.
+  * **empty**  - answers, but with no roles. Usually genuine; left alone.
+  * **gone**   - 404/410/422, or a slug the ATS says it has never heard of. Deprecated.
+  * **error**  - timeout, connection reset, throttling. *Inconclusive*, and never acted on.
 
 For a `gone` target it then looks for where the employer went, using the same verified
 probing as `probe_employer_boards.py`. Found, and the target is repaired in place; not
-found, and it is removed only if it has never produced a job — the rule
+found, and it is removed only if it has never produced a job - the rule
 `prune_dead_targets.py` already holds, and for the same reason: deleting a source that
 works to tidy a list is a far worse outcome than leaving a dead one in.
 
@@ -78,7 +78,7 @@ SKIP_METHODS = {
 
 
 def _get(url, timeout=25, cap=None):
-    """`cap` truncates the body — only ever safe for HTML, where we look for a marker.
+    """`cap` truncates the body - only ever safe for HTML, where we look for a marker.
 
     Never truncate a JSON response. A Greenhouse board fetched with content=true carries
     every job description and runs to megabytes; cutting it at 400KB yields a fragment
@@ -120,7 +120,7 @@ def check_json(target):
 
 
 # A Workday board has two URLs: the one a person visits and the one the API answers on.
-# 25 targets were configured with the first, which the scraper cannot read at all — they
+# 25 targets were configured with the first, which the scraper cannot read at all - they
 # have produced nothing for as long as they have existed while reporting a clean run,
 # which is precisely the silent-zero failure target_health was built to surface.
 # The mapping is exact, so repairing it is a transformation rather than a guess:
@@ -154,7 +154,7 @@ def check_workday(target):
         # It may just be the human-facing form of a perfectly good board.
         fixed = cxs_url_from_human(url)
         if not fixed:
-            # scrape_method says Workday but the URL is not a Workday board at all —
+            # scrape_method says Workday but the URL is not a Workday board at all -
             # the employer migrated off it. There is no Workday scraper that can read
             # this, so it is a silent zero every run. The page may still be a real
             # careers page, so hand it to the generic Playwright path rather than
@@ -165,7 +165,7 @@ def check_workday(target):
             return "malformed", fixed
         # The transform is exact, so a 404/422 on the derived endpoint is the board
         # itself being gone, not a URL we guessed wrong. Reporting it as "error" left
-        # these targets out of the removal path entirely — they stayed configured,
+        # these targets out of the removal path entirely - they stayed configured,
         # reported clean runs, and produced nothing.
         if state == "gone":
             return "gone", f"site {m_site(url)} no longer exists"
@@ -188,7 +188,7 @@ def check_workday(target):
 
 def check_html(target):
     """For the HTML-rendered sources, only a hard 404/410 is evidence. A page that loads
-    but shows nothing is not proof — it may be JS-rendered, which is the whole reason
+    but shows nothing is not proof - it may be JS-rendered, which is the whole reason
     those targets use Playwright rather than a fetch."""
     url = target.get("scrape_url") or target.get("careers_url") or ""
     if not url.startswith("http"):
@@ -216,7 +216,7 @@ def check(target):
 # A local dev database answers "has this target ever produced a job" for a handful of
 # targets and "no" for everything else, which turns every 404 into a removal. Measured:
 # the dev DB here held 8,899 rows across 122 targets against production's 335,303 across
-# ~1,900 — pointing this tool at it marked 122 live employers removable in one run.
+# ~1,900 - pointing this tool at it marked 122 live employers removable in one run.
 # `prune_dead_targets.py` already refuses to run below this bar for the same reason; the
 # rule belongs to anything that decides deletions on "has it ever produced".
 MIN_PROVEN_TARGETS = 500
@@ -226,7 +226,7 @@ def load_job_counts():
     """How many rows each target has ever produced. A target that has produced any is
     never removed, whatever a probe says today.
 
-    Returns None — meaning *nothing is removable* — if the counts cannot be read or the
+    Returns None - meaning *nothing is removable* - if the counts cannot be read or the
     database does not look like production. Failing closed is the whole point: a wrong
     answer here deletes employers that are working."""
     try:
@@ -239,7 +239,7 @@ def load_job_counts():
         return None
     if len(counts) < MIN_PROVEN_TARGETS:
         print(f"  (DATABASE_URL knows only {len(counts)} producing targets, under the "
-              f"{MIN_PROVEN_TARGETS} this expects of production — that reads as "
+              f"{MIN_PROVEN_TARGETS} this expects of production - that reads as "
               f"'never produced' for almost every target, so nothing will be removed.\n"
               f"   Point DATABASE_URL at the real database, or run this inside the "
               f"edge-node container.)")
@@ -298,7 +298,7 @@ def main() -> int:
     mismethod = [tid for tid, _ in buckets.get("mismethod", [])]
     if mismethod:
         print(f"\n=== {len(mismethod)} targets whose scrape_method does not match their URL ===")
-        print("    configured for an ATS API the URL is not on, so no scraper can read them —")
+        print("    configured for an ATS API the URL is not on, so no scraper can read them -")
         print("    a silent zero every run. Handed to the generic Playwright path, which can")
         print("    at least read a page; never deleted, since it is usually a real careers site.")
         for tid in mismethod[:20]:
@@ -315,7 +315,7 @@ def main() -> int:
         print("   %-34s %-20s %s"
               % (tid[:34], t.get("scrape_method"), dict(results)[tid][1]))
 
-    # Where did they go? Same verified probing as probe_employer_boards — a board is only
+    # Where did they go? Same verified probing as probe_employer_boards - a board is only
     # accepted if it answers *and* returns roles.
     migrated = {}
     if not args.no_migrate:
@@ -336,11 +336,11 @@ def main() -> int:
 
     print(f"\n  migrated (repairable)      : {len(migrated)}")
     print(f"  gone and never produced    : {len(removable)}  (removable)")
-    print(f"  gone but produced before   : {len(kept)}  (kept — a source that worked is "
+    print(f"  gone but produced before   : {len(kept)}  (kept - a source that worked is "
           f"never deleted on one probe)")
 
     if not args.apply:
-        print("\ndry run — pass --apply to write")
+        print("\ndry run - pass --apply to write")
         return 0
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

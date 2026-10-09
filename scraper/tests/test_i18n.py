@@ -1,14 +1,14 @@
 """Localisation: a static dictionary, and a language that is suggested rather than imposed.
 
-No machine translation and no model — every string is written as a string, which is the
+No machine translation and no model - every string is written as a string, which is the
 only way the wording can be reviewed and corrected like the rest of the product. A
 translation produced at request time is a translation nobody has read.
 
 The interesting part is the detection rule, and it is interesting because the obvious
 version is wrong in two different directions:
 
-  * Trusting the IP is wrong because a $3 VPN defeats it — this platform already refuses
-    to trust IP alone for the price band for exactly that reason — and because it answers
+  * Trusting the IP is wrong because a $3 VPN defeats it - this platform already refuses
+    to trust IP alone for the price band for exactly that reason - and because it answers
     the wrong question. Where a request came from is not what the reader reads.
   * Treating all signals as interchangeable votes is ALSO wrong, and that version was
     written first: summing weights let location outvote the reader, and a German speaker
@@ -38,7 +38,7 @@ JS_TEST = os.path.join(HERE, "js", "i18n_detection.test.js")
 def _script_body() -> str:
     """The main app script, not just the first inline one. A tiny early script (the
     theme-flash-prevention snippet, run before <style> so a saved dark-mode choice
-    applies before first paint) now sits ahead of it in document order — picking "first"
+    applies before first paint) now sits ahead of it in document order - picking "first"
     silently started returning 8 lines instead of the whole app. Picking the longest is
     robust to any future small script landing before or after it, without hardcoding a
     position or a name."""
@@ -88,7 +88,7 @@ class TestTheSuggestionIsOnlyASuggestion(unittest.TestCase):
 
     def test_a_manual_toggle_exists_on_both_surfaces(self):
         """Someone who declined, or who was never offered anything, still needs a way in
-        — on the landing page and inside the app."""
+        - on the landing page and inside the app."""
         self.assertIn('id="langPick"', TEMPLATE)
         self.assertIn('id="langPickApp"', TEMPLATE)
 

@@ -5,7 +5,7 @@ into a message that sent the user to debug the wrong thing.
 
   * Referral contacts answer 402 + `upgrade_required` below Ultimate. That response has
     no `referral_data`, so the UI fell through to "No referral contacts found for this
-    role" — untrue, unactionable, and shown for the exact capability the upgrade sheet is
+    role" - untrue, unactionable, and shown for the exact capability the upgrade sheet is
     selling on the same screen.
   * The Telegram test reported success when the server had no bot token, because the
     no-token path returned True. Nothing was sent, the user was told it had been, and the
@@ -42,7 +42,7 @@ class TestTelegramTestSend(unittest.TestCase):
         self.assertIsNone(got, "no token must report 'not configured', never success")
 
     def test_the_mock_success_branch_is_gone(self):
-        """The branch, not the word — the docstring still names MOCK_TOKEN to explain
+        """The branch, not the word - the docstring still names MOCK_TOKEN to explain
         what was removed and why, which is worth keeping."""
         src = read("telegram_bot.py")
         self.assertNotIn('token = "MOCK_TOKEN"', src)
@@ -85,7 +85,7 @@ class TestReferralPaywall(unittest.TestCase):
         self.assertIn('data-pay="1"', branch)
 
     def test_endpoint_still_gates_the_feature(self):
-        """The fix is to the message, not to the gate — this endpoint once checked
+        """The fix is to the message, not to the gate - this endpoint once checked
         nothing at all and gave the paid feature to anyone who found the URL."""
         src = read("dashboard.py")
         self.assertIn('"upgrade_required": "ultimate"', src)

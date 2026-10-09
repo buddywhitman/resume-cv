@@ -3,7 +3,7 @@
 
 Clerk creates a second user when a social sign-in isn't linked to an existing verified
 email. Each identity otherwise carries its own preferences, its own onboarding and its own
-`plan_tier`, so someone who paid on one is on the free tier on the other — and neither
+`plan_tier`, so someone who paid on one is on the free tier on the other - and neither
 they nor we would see why.
 
 Going forward this happens automatically on the `user.created` / `user.updated` webhook,
@@ -99,7 +99,7 @@ def main() -> int:
         print(f"  {email:<40} {n} accounts  tiers={list(tiers)} -> {best}{flag}")
 
     if not args.apply:
-        print(f"\ndry run — {len(todo)} would be merged. Pass --apply to write.")
+        print(f"\ndry run - {len(todo)} would be merged. Pass --apply to write.")
         return 0
 
     merged = 0
@@ -109,7 +109,7 @@ def main() -> int:
             merged += 1
             print(f"  merged {result['merged']} into {result['canonical']} "
                   f"at tier={result['tier']}")
-    print(f"\ndone — {merged} account group(s) merged")
+    print(f"\ndone - {merged} account group(s) merged")
     return 0
 
 

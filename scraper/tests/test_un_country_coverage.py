@@ -4,10 +4,10 @@ The work-authorisation step offered 45 countries while the location classifier c
 already file a posting under 105. The two were never compared, so the gap sat there: 28
 countries had live roles in the index that no user could claim the right to work in, and
 the feed's own eligibility filter is the thing that hid them. Measured on the live index
-at the time this was written, 337 active rows — Romania 35, Armenia 17, Hungary 11,
+at the time this was written, 337 active rows - Romania 35, Armenia 17, Hungary 11,
 Ukraine 10, Costa Rica 10, Slovakia 10, Egypt 9, Greece 8, Turkiye 7, Serbia 7,
 Luxembourg 6, Czechia 5, Qatar 4, Lithuania 4, Bulgaria 4, Kuwait 3, Morocco 3, Peru 3,
-Cyprus 2, Malta 1, Croatia 1, Latvia 1, Estonia 1, Kazakhstan 1, Moldova 1 — were
+Cyprus 2, Malta 1, Croatia 1, Latvia 1, Estonia 1, Kazakhstan 1, Moldova 1 - were
 reachable only by someone who had switched every eligibility filter off.
 
 Two invariants, and the first is the one that matters:
@@ -23,7 +23,7 @@ Two invariants, and the first is the one that matters:
     dependency that can resolve differently between the runner and the edge node is a
     worse way to store it than 193 literals somebody can read.
 
-Non-UN entries are deliberate and allowed — Taiwan, Hong Kong, Macau and Puerto Rico
+Non-UN entries are deliberate and allowed - Taiwan, Hong Kong, Macau and Puerto Rico
 employ people and the classifier already emits all four.
 """
 import unittest
@@ -76,7 +76,7 @@ class TestEveryClassifiedCountryIsClaimable(unittest.TestCase):
                          "with eligibility filters on: " + ", ".join(orphans))
 
     def test_no_market_code_has_a_space_in_it(self):
-        """`"laos": "la country"` — the disambiguating suffix that belongs on a key,
+        """`"laos": "la country"` - the disambiguating suffix that belongs on a key,
         pasted onto the value. It reaches the database as location_scope and nothing
         downstream can match it."""
         bad = sorted(v for v in sector_adapters.COUNTRY_ALIASES.values() if " " in v)
@@ -122,7 +122,7 @@ class TestTheTableIsWellFormed(unittest.TestCase):
                                             % c["code"])
 
     def test_every_status_has_a_label(self):
-        """An unlabelled key renders as the raw token — "highly_skilled_migrant" in a
+        """An unlabelled key renders as the raw token - "highly_skilled_migrant" in a
         list of prose options."""
         for r in taxonomy.REGIONS:
             for c in r["countries"]:
@@ -153,7 +153,7 @@ class TestTheFeedSurvivesTheBiggerTable(unittest.TestCase):
 
     def test_every_country_has_a_label_that_is_not_its_own_code(self):
         """LOCATION_SCOPE_LABEL used to be a second hand-typed country list, and its
-        fallback is `scope.upper()` — so a newly-offered country's filter chip read "RO"."""
+        fallback is `scope.upper()` - so a newly-offered country's filter chip read "RO"."""
         import dashboard
         for code, name in taxonomy.COUNTRY_NAME.items():
             scope = taxonomy.COUNTRY_TO_SCOPE[code]

@@ -1,5 +1,5 @@
 """Every resume format the onboarding UI claims to accept must actually come back with
-onboarding answers pre-filled — over HTTP, through the real endpoint.
+onboarding answers pre-filled - over HTTP, through the real endpoint.
 
 The file picker advertises `.pdf,.docx,.txt,.tex,.zip` and there is a separate Google Doc
 link field. Each of those is a separate extractor in resume_parser.py, and "supported"
@@ -8,7 +8,7 @@ whole point of uploading. So each case asserts real onboarding keys came back, a
 their values match what the source document actually says.
 
 PDFs, .tex and .txt come from the real resume corpus in the repo (master/, ai/, ...) rather
-than synthesised strings — a handcrafted sample proves the regex works on a handcrafted
+than synthesised strings - a handcrafted sample proves the regex works on a handcrafted
 sample. .docx and the LinkedIn .zip are built here with `zipfile` because the corpus has no
 representative of either.
 
@@ -46,7 +46,7 @@ ONBOARDING_KEYS = {
 
 
 def corpus(*relative):
-    """First existing path among the candidates — the corpus is a personal vault, so an
+    """First existing path among the candidates - the corpus is a personal vault, so an
     individual file may legitimately not be there on someone else's checkout."""
     for rel in relative:
         p = REPO / rel
@@ -176,7 +176,7 @@ class TestEveryClaimedFormat(ImportFormatsBase):
 
     def test_a_tex_and_its_compiled_pdf_agree(self):
         """They are the same document. A divergence means one extractor is lying about
-        the person — `\\&` surviving unescaped once made the .tex read as a different
+        the person - `\\&` surviving unescaped once made the .tex read as a different
         degree branch than the PDF it compiles to."""
         tex, pdf = corpus("master/software-resume.tex"), corpus("master/software-resume.pdf")
         if not (tex and pdf):
@@ -227,7 +227,7 @@ class TestEveryClaimedFormat(ImportFormatsBase):
 
     def test_google_doc_link(self):
         """The one input that leaves our network. A private/nonexistent doc must fail with
-        a readable message rather than a stack trace — that is the common case, since the
+        a readable message rather than a stack trace - that is the common case, since the
         export endpoint only works for link-shared docs."""
         status, body = post_import({"google_doc_url":
                                     "https://docs.google.com/document/d/1NotARealDocId/edit"})

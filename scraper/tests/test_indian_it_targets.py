@@ -23,7 +23,7 @@ TARGETS = {t["id"]: t for t in json.loads((ROOT / "targets.json").read_text(enco
 SCRAPER_SRC = (ROOT / "scraper.py").read_text(encoding="utf-8")
 
 # A careers page that is a brochure, not a board. Pointing a target at one of these is
-# the exact failure this file is about — it looks configured and yields nothing.
+# the exact failure this file is about - it looks configured and yields nothing.
 MARKETING_PAGES = (
     "https://www.tcs.com/careers",
     "https://www.infosys.com/careers",
@@ -40,7 +40,7 @@ class TestTheBigFourAreReachable(unittest.TestCase):
             self.assertIn(tid, TARGETS, f"{tid} is missing from targets.json")
 
     def test_none_of_them_points_at_a_marketing_page(self):
-        """`scrape_url` has to be the board. `careers_url` may stay the brochure — it is
+        """`scrape_url` has to be the board. `careers_url` may stay the brochure - it is
         only ever used as a human-facing link and as the Playwright fallback."""
         for tid in ("tcs", "infosys", "hcltech", "wipro", "ltimindtree"):
             url = TARGETS[tid].get("scrape_url", "")
@@ -48,7 +48,7 @@ class TestTheBigFourAreReachable(unittest.TestCase):
                              f"{tid} is pointed at a marketing page again")
 
     def test_tcs_uses_the_domain_that_actually_exists(self):
-        """ibegin.tcs.com and nextstep.tcs.com are NXDOMAIN — confirmed from a real
+        """ibegin.tcs.com and nextstep.tcs.com are NXDOMAIN - confirmed from a real
         browser, not a container resolver. TCS moved iBegin to tcsapps.com."""
         url = TARGETS["tcs"]["scrape_url"]
         self.assertIn("tcsapps.com", url)
@@ -64,7 +64,7 @@ class TestTheBigFourAreReachable(unittest.TestCase):
 
     def test_the_successfactors_targets_point_at_a_search_path(self):
         """`_search_url` derives the origin from this, and the JSON probe hangs off the
-        origin — a marketing host would probe the wrong server entirely."""
+        origin - a marketing host would probe the wrong server entirely."""
         for tid in ("hcltech", "wipro", "ltimindtree"):
             self.assertIn("/search", TARGETS[tid]["scrape_url"], tid)
 
@@ -78,7 +78,7 @@ class TestTheBigFourAreReachable(unittest.TestCase):
             self.assertIn("recruitingCEJobRequisitions", url, tid)
 
     def test_track_is_a_list_everywhere_it_was_touched(self):
-        """target_resolver does set(target["track"]) on every sync — a bare string there
+        """target_resolver does set(target["track"]) on every sync - a bare string there
         becomes a set of single characters."""
         for tid in ("cognizant", "hexaware", "zensar"):
             self.assertIsInstance(TARGETS[tid].get("track"), list, tid)
@@ -105,7 +105,7 @@ class TestScrapersExistForTheMethodsConfigured(unittest.TestCase):
             self.assertIn(f"{param}=", SCRAPER_SRC, f"{cls} is never passed in")
 
     def test_tcs_sends_every_field_its_api_demands(self):
-        """searchJ answers 500 to any subset of its payload — including obvious ones —
+        """searchJ answers 500 to any subset of its payload - including obvious ones -
         because it reads userText before validating anything. The shape came out of the
         site's own controller; a field dropped here is a total, silent failure."""
         i = SCRAPER_SRC.index("class TcsIbeginScraper")
@@ -123,7 +123,7 @@ class TestScrapersExistForTheMethodsConfigured(unittest.TestCase):
     def test_infosys_keeps_the_descriptions_it_is_given(self):
         """Almost every other source here arrives title-only and needs
         backfill_descriptions.py to learn anything about degree, YOE or sponsorship.
-        These records already carry it — throwing that away would be the expensive
+        These records already carry it - throwing that away would be the expensive
         mistake."""
         i = SCRAPER_SRC.index("class InfosysScraper")
         block = SCRAPER_SRC[i:i + 6000]

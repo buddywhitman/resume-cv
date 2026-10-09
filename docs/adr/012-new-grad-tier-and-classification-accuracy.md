@@ -1,4 +1,4 @@
-# 012 — A Real New-Grad Tier, and Classification Accuracy
+# 012 - A Real New-Grad Tier, and Classification Accuracy
 
 Date: 2026-08-22
 
@@ -21,7 +21,7 @@ students, and:
 | `Graduate Engineer Trainee` | **internship** |
 
 A `new_grad` value existed in the code but was only reachable when an explicit "0 years
-of experience" phrase appeared in the text — 0 rows in production had it. Filtering for
+of experience" phrase appeared in the text - 0 rows in production had it. Filtering for
 new-grad roles returned senior openings or nothing. The UI made this worse: `kind` was
 only `Internship` / `Full time`, so there was no new-grad filter to use even if the data
 had been right.
@@ -30,7 +30,7 @@ had been right.
 
 ### A distinct `new_grad` tier, keyword + YOE
 
-`new_grad` sits between `internship` and `junior` — junior wants 1-2 years of
+`new_grad` sits between `internship` and `junior` - junior wants 1-2 years of
 professional experience, new-grad wants none and targets people finishing study.
 Detected from: new/recent/university/college grad, campus hire/programme, early career,
 entry level, graduate programme/scheme/rotation, **fresher**, graduate/management/
@@ -41,7 +41,7 @@ an explicit 0-YOE phrase.
 "Management Trainee" are full-time new-grad programmes, and filing them as internships
 (which is what happened) is wrong in the direction that costs a graduate the job.
 
-**`EXP_LEVELS` dict order is the precedence order** — first match wins:
+**`EXP_LEVELS` dict order is the precedence order** - first match wins:
 
 1. `internship` first, so "Spring 2027 Graduate Engineer Internship/Co-op" stays an
    internship rather than being caught by the graduate-engineer rule.
@@ -65,7 +65,7 @@ stray "3 years" elsewhere in the text can't make an entry-level role look unreac
 A job title names the role first and its subject matter afterwards. "Sr. Counsel,
 Datacenter Development & Infrastructure" is a lawyer; "Nurse Practitioner, Software
 Systems" is a clinician. Ties (both domains scoring one title hit) used to be broken by
-dict iteration order, which always handed them to `tech` — real legal, finance and
+dict iteration order, which always handed them to `tech` - real legal, finance and
 clinical roles were being reclassified as engineering whenever their subject matter was
 technical. Ties now go to the domain that matched earliest in the title.
 
@@ -77,7 +77,7 @@ Added as a real domain (837 rows).
 
 `UI_FIELD_LABELS` now derives from the domains the classifier can actually emit rather
 than from every value in `DOMAIN_FIELD_MAP`, which included legacy aliases (`data`,
-`product`) no matcher produces. A filter that can never match is worse than no filter —
+`product`) no matcher produces. A filter that can never match is worse than no filter -
 the user reads the empty result as "there are no data jobs".
 
 ### The ladder is exposed to users
@@ -98,7 +98,7 @@ independent scraper classes and covers future ones for free.
 
 ### The pagination budget had to grow with "all" mode
 
-Workday caps page size at 20 (50 and 100 return nothing — measured), so a deep fetch is
+Workday caps page size at 20 (50 and 100 return nothing - measured), so a deep fetch is
 dozens of sequential pages. At the old 2s courtesy delay a 1200-role tenant spent 120s
 asleep against a 45s per-target timeout, so **every large Workday target timed out with
 zero rows** the moment "all" mode started paginating properly. `WORKDAY_PAGE_DELAY` is
@@ -106,12 +106,12 @@ now 0.4s and `TARGET_TIMEOUT_SECONDS` 90 (both env-tunable).
 
 ## Verification
 
-Run against live sources, not fixtures — this is the round where running the scraper was
+Run against live sources, not fixtures - this is the round where running the scraper was
 the point:
 
 - **Workday fully restored and expanded.** It was in a maintenance window during ADR 011
   and unverifiable. Now: boeing 705 roles, cadence_india 572, broadcom 360, alliancebernstein
-  115 — all previously 0. `target_health` reports workday_api **4/4 ok, 1,622 roles**, no
+  115 - all previously 0. `target_health` reports workday_api **4/4 ok, 1,622 roles**, no
   failing targets.
 - **`SCRAPE_ROLE_TYPE=all` proven against a live Workday tenant**: the returned levels are
   mid 54 / senior 24 / junior 23 / lead_exec 14. Under the old keyword-limited behaviour
@@ -131,6 +131,6 @@ the point:
   classifier changed, not just the coverage.
 - ~1.4% of unambiguously-tech titles move to another domain under the position tie-break;
   spot-checked as genuinely ambiguous ML-in-finance/ops roles.
-- Still open: the `senior` tier absorbed +1,676 rows purely from recognising "Sr." — correct,
+- Still open: the `senior` tier absorbed +1,676 rows purely from recognising "Sr." - correct,
   but it means the pre-existing corpus was under-counting seniority, and any historical
   analytics built on `role_type` before today are not comparable.

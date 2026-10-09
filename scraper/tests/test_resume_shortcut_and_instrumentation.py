@@ -1,19 +1,19 @@
 """Onboarding friction, stages 0 and 1 (docs/onboarding-friction.md).
 
-Stage 1 — the highest-value change in that document — cuts a resume upload straight to
+Stage 1 - the highest-value change in that document - cuts a resume upload straight to
 a single confirm screen plus work authorisation, instead of re-walking all 9-11 screens
 to have the person hand-confirm data already read off their CV. This was previously only
 HALF built: dashboard.py's ONBOARDING_STEP_PATHS and the client's ONBOARDING_STEP_KEYS
 both already listed "confirm" as a valid step key/path, but steps() never actually
-produced it and renderOnboard() had no branch to draw it — dead scaffolding two lists
+produced it and renderOnboard() had no branch to draw it - dead scaffolding two lists
 agreeing with each other, not a working feature. This file exercises the real thing.
 
 Stage 0 adds the per-step analytics the friction doc calls a prerequisite for every
-other stage ("every number below is a hypothesis until instrumented") — previously the
+other stage ("every number below is a hypothesis until instrumented") - previously the
 only onboarding events anywhere in the template were resume_import and
 onboarding_completed.
 
-Static/structural checks on the template rather than a full node harness — see
+Static/structural checks on the template rather than a full node harness - see
 tests/test_referral_url_skip.py for the same call on the same function (steps() pulls
 in enough surrounding state, abroadIsAmbiguous(), the whole profile shape, that stubbing
 it faithfully would test the stub more than the logic).
@@ -28,7 +28,7 @@ TPL = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 def _fn_body(name):
     """The body of a top-level `function name(...){...}` declaration, up to the next
-    top-level `function` keyword — same technique test_referral_url_skip.py uses,
+    top-level `function` keyword - same technique test_referral_url_skip.py uses,
     extended to allow a parameter list."""
     m = re.search(r"function %s\([^)]*\)\{" % re.escape(name), TPL)
     if not m:
@@ -39,7 +39,7 @@ def _fn_body(name):
 
 class TestResumeShortcutGating(unittest.TestCase):
     def test_gated_on_a_real_field_count_not_just_a_file_having_been_uploaded(self):
-        """A CV we could read but learned nothing from must still ask — the shortcut
+        """A CV we could read but learned nothing from must still ask - the shortcut
         would otherwise strand someone with an empty profile in the feed."""
         body = _fn_body("resumeShortcutActive")
         self.assertIn("_resumeImport", body)
@@ -53,7 +53,7 @@ class TestResumeShortcutGating(unittest.TestCase):
 
     def test_never_active_while_editing_a_single_answer_from_profile(self):
         """editProfileStep sets editOnly THEN calls steps() to find its target step's
-        index. The shortcut's list is only {confirm, workauth, routes, referral} — if
+        index. The shortcut's list is only {confirm, workauth, routes, referral} - if
         the shortcut fired for an editOnly call targeting, say, "skills", that key
         would be missing from the list and editProfileStep bounces with "That answer
         is set during onboarding." Reproduced by editing Skills on any account that
@@ -66,14 +66,14 @@ class TestStepsProducesTheShortenedListWhenActive(unittest.TestCase):
     def test_steps_branches_on_the_shortcut_before_the_full_list(self):
         body = _fn_body("steps")
         i = body.index("resumeShortcutActive()")
-        # Must be checked, and must return early — a later `st.push({k:"stage"})`
+        # Must be checked, and must return early - a later `st.push({k:"stage"})`
         # reachable after this branch would defeat the whole point.
         after = body[i:i + 400]
         self.assertIn('st.push({ k: "confirm" }, { k: "workauth" })', after)
         self.assertIn("return st;", after)
 
     def test_the_shortcut_still_asks_the_one_thing_a_cv_cannot_state(self):
-        """Work authorisation is a legal fact, never on a CV — the one required
+        """Work authorisation is a legal fact, never on a CV - the one required
         question in the shortcut path."""
         body = _fn_body("steps")
         i = body.index("resumeShortcutActive()")
@@ -81,7 +81,7 @@ class TestStepsProducesTheShortenedListWhenActive(unittest.TestCase):
         self.assertIn('"workauth"', shortcut_block)
 
     def test_the_shortcut_still_respects_referral_and_routes_conditionals(self):
-        """The shortcut is a shorter LIST, not a different set of rules — a referral
+        """The shortcut is a shorter LIST, not a different set of rules - a referral
         code already on the profile or an unambiguous work-location answer must still
         skip their steps inside the shortened path too."""
         body = _fn_body("steps")
@@ -105,7 +105,7 @@ class TestConfirmScreenRendersTheSummaryAndAnEscapeHatch(unittest.TestCase):
         j = TPL.index('if (k === "resume") {', i)
         block = TPL[i:j]
         self.assertIn("resumeSummaryRows()", block)
-        # Reuses the existing key-value row classes rather than inventing new CSS —
+        # Reuses the existing key-value row classes rather than inventing new CSS -
         # see .kvrow/.kvk/.kvv, already used by the hiring-intel workspace.
         self.assertIn("kvrow", block)
 
@@ -140,7 +140,7 @@ class TestResumeSummaryRowsCoversWhatTheImporterActuallyReturns(unittest.TestCas
 class TestStage0Instrumentation(unittest.TestCase):
     """Prerequisite the friction doc names for every other stage: before this, the only
     onboarding analytics anywhere in the template were resume_import and
-    onboarding_completed — real drop-off was known to exist but not WHERE."""
+    onboarding_completed - real drop-off was known to exist but not WHERE."""
 
     def test_step_viewed_fires_once_per_step_not_once_per_render(self):
         body = _fn_body("obTrackStep")
@@ -171,7 +171,7 @@ class TestStage0Instrumentation(unittest.TestCase):
         self.assertIn('"skip"', skip_block)
 
     def test_abandonment_is_tracked_only_while_the_wizard_is_actually_open(self):
-        """Registered once for the page's whole life — must not fire for the vast
+        """Registered once for the page's whole life - must not fire for the vast
         majority of visits that never open onboarding at all."""
         i = TPL.index('window.addEventListener("beforeunload"')
         block = TPL[i:i + 500]
@@ -181,7 +181,7 @@ class TestStage0Instrumentation(unittest.TestCase):
 
 class TestShowMeJobsNowEscapeHatch(unittest.TestCase):
     """docs/onboarding-friction.md, Stage 5: Add 'Show me jobs now' on every optional
-    step — the single-press escape that currently requires eight presses."""
+    step - the single-press escape that currently requires eight presses."""
 
     def test_gated_on_the_two_mandatory_answers_being_satisfied(self):
         i = TPL.index("var mandatoryAnswered =")
@@ -210,8 +210,8 @@ class TestGradYearAutoAdvances(unittest.TestCase):
     rejected: it would break editProfileStep's per-field addressability (it looks up a
     step by KEY, and "stage"/"grad" would no longer exist as separate keys) and the
     existing test suite's use of `if (k === "stage")` as a text-slice boundary marker.
-    Auto-advancing the grad select on change gets most of the same value — near-zero
-    clicks through the mandatory pair — without restructuring steps()."""
+    Auto-advancing the grad select on change gets most of the same value - near-zero
+    clicks through the mandatory pair - without restructuring steps()."""
 
     def test_year_select_auto_advances_on_change(self):
         # Supports either inline onchange or wired addEventListener in client JS
@@ -220,7 +220,7 @@ class TestGradYearAutoAdvances(unittest.TestCase):
         self.assertIn("obNext", TPL)
 
     def test_month_does_not_gate_the_advance(self):
-        """Only grad_year is validated in obNext() — the month select must not also
+        """Only grad_year is validated in obNext() - the month select must not also
         require a value before the year select's own change can advance."""
         i = TPL.index('id="obGradMonth"')
         block = TPL[i:i + 150]
@@ -233,7 +233,7 @@ class TestGradYearAutoAdvances(unittest.TestCase):
 
 class TestNoDenominatorProgressLabel(unittest.TestCase):
     """"Step 1 of 11" sets the price of the whole path before a first-time visitor has
-    seen a single job — named directly in docs/onboarding-friction.md as a reason to
+    seen a single job - named directly in docs/onboarding-friction.md as a reason to
     leave before starting."""
 
     def test_head_does_not_render_a_total_count(self):

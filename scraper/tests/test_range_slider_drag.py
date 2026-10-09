@@ -1,24 +1,24 @@
-"""Range sliders (YOE, CGPA, "Posted within") — reported live: "still only increases in
+"""Range sliders (YOE, CGPA, "Posted within") - reported live: "still only increases in
 steps instead of being freely draggable". Two independent, compounding bugs, both real:
 
 1. Every <input type=range> in a .range/.single is `pointer-events:none` (so a
    dual-handle slider's two overlapping native inputs don't let clicking near one
    handle drag the other). The rail's own click handler only listened for
    `pointerdown`, so a genuine drag gesture moved the nearest handle once, to wherever
-   the pointer FIRST went down, and then did nothing as the pointer kept moving — the
+   the pointer FIRST went down, and then did nothing as the pointer kept moving - the
    handle could only ever land on whichever spot you started the gesture at. Fixed
    with `pointermove` tracking (+ pointer capture) for continuous follow. This also
    silently affected single-handle sliders (CGPA, "Posted within"), which had no drag
-   affordance of any kind before this — the "nearest handle" rail logic was gated
+   affordance of any kind before this - the "nearest handle" rail logic was gated
    `!single` and never ran for them at all.
 2. The onboarding wizard's own onChange handler for the "exp" (YOE) slider calls
-   renderOnboard() — a full re-render of the current step's HTML, including the very
-   slider being dragged — on every value change, to show/hide a later question. Doing
+   renderOnboard() - a full re-render of the current step's HTML, including the very
+   slider being dragged - on every value change, to show/hide a later question. Doing
    that on every live tick of a drag tears the DOM out from under the gesture on every
    single pixel of movement, which cannot help but look and feel like discrete jumps
    however smooth the pointer-tracking fix above is on its own. Fixed by adding a
    `committed` flag to wireRanges' onChange (true only at the natural end of a
-   gesture — pointerup, a keyboard nudge, a quick-pick tap) and gating the re-render
+   gesture - pointerup, a keyboard nudge, a quick-pick tap) and gating the re-render
    on it.
 """
 import os
@@ -45,7 +45,7 @@ class TestPointerTrackingIsContinuousNotOneShot(unittest.TestCase):
 
     def test_single_handle_sliders_also_get_the_rail_drag(self):
         """The dual-handle-only `if (rail && !single)` guard from the first cut is
-        gone — CGPA and "Posted within" (both single-handle) had no way to interact
+        gone - CGPA and "Posted within" (both single-handle) had no way to interact
         with the slider at all before this, since pointer-events:none applies to
         every .range input regardless of single/dual."""
         i = TPL.index('var rail = r.querySelector(".rail");')

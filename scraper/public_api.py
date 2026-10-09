@@ -5,7 +5,7 @@ WHY THIS IS NOT dashboard.build_scored_jobs
 The feed ranks rows against one person's résumé and hands back the newest 1,500 it could
 score. That is the right answer for a job seeker and the wrong one for every programmatic
 consumer: a quant pulling a panel wants *every* matching row, in a stable order, with a
-cursor they can resume from — and does not want a similarity score computed against a
+cursor they can resume from - and does not want a similarity score computed against a
 résumé they do not have.
 
 So this is a plain, filtered, cursor-paginated read of `jobs`. Same columns the tagger
@@ -20,7 +20,7 @@ THREE THINGS THIS FILE IS CAREFUL ABOUT
 
 2. AN ABSENT FILTER NEVER EXCLUDES. Every parameter is optional and omitting it widens.
    The one place this is subtle is the visa filter, where "not stated" is the common case
-   — see `visa` below.
+   - see `visa` below.
 
 3. THE CURSOR IS THE PRIMARY KEY, DESCENDING. Stable under concurrent inserts (a new row
    gets a higher id and simply is not in a page you already fetched), needs no OFFSET
@@ -71,7 +71,7 @@ def _one(params: dict, key: str, default: str = "") -> str:
 
 
 def _many(params: dict, key: str) -> list[str]:
-    """Accepts ?x=a&x=b and ?x=a,b — both spellings are in the wild and neither is wrong."""
+    """Accepts ?x=a&x=b and ?x=a,b - both spellings are in the wild and neither is wrong."""
     raw = params.get(key) or []
     if isinstance(raw, str):
         raw = [raw]
@@ -113,7 +113,7 @@ def _date(params: dict, key: str):
 
 
 def build_where(params: dict) -> tuple[str, list]:
-    """Every filter, as SQL. Returns (where_sql, args) with no LIMIT — see rule 1."""
+    """Every filter, as SQL. Returns (where_sql, args) with no LIMIT - see rule 1."""
     where: list[str] = []
     args: list[Any] = []
 
@@ -150,7 +150,7 @@ def build_where(params: dict) -> tuple[str, list]:
     cats = _many(params, "category")
     if cats:
         # A parent filter is a path prefix, so it reaches every child AND the parent's own
-        # misc roles — dropping those is how a category filter quietly loses real jobs.
+        # misc roles - dropping those is how a category filter quietly loses real jobs.
         clauses = []
         for c in cats:
             clauses.append("(j.category_path = %s OR j.category_path LIKE %s)")
@@ -160,7 +160,7 @@ def build_where(params: dict) -> tuple[str, list]:
     cities = _many(params, "city")
     if cities:
         # Substring plus synonyms, never equality: `location` is free scraped text, and
-        # "Bangalore" equals 613 rows while being a substring of 4,510 — another 3,050
+        # "Bangalore" equals 613 rows while being a substring of 4,510 - another 3,050
         # spell it "Bengaluru".
         clauses, seen = [], set()
         for c in cities:
@@ -275,7 +275,7 @@ def get_job(conn, job_id: int) -> dict:
 
 
 def companies(conn, params: dict) -> dict:
-    """Employers in the index, with their live role count — the list a consumer needs to
+    """Employers in the index, with their live role count - the list a consumer needs to
     know what `company=` accepts."""
     where, args = build_where(params)
     limit = _int(params, "limit", 200)
@@ -299,7 +299,7 @@ def company_profile(conn, name: str) -> dict:
 
     `/v1/jobs?company=` already matches case-insensitively, so a name that works there
     must work here too. An employer with no live postings is a 404, as the error table
-    documents — a 200 with open_roles 0 reads as "this company exists and is not hiring",
+    documents - a 200 with open_roles 0 reads as "this company exists and is not hiring",
     which is a claim about a company we may never have heard of.
     """
     import signals
@@ -331,7 +331,7 @@ def _server_cursor(conn, where: str, args: list, cap: Optional[int]):
     """
     # NB a named cursor's `.description` is None until the first row has been fetched, so
     # every caller below takes its column names from JOB_FIELDS instead. Reading
-    # description here is what makes an export 500 after the 200 has already been sent —
+    # description here is what makes an export 500 after the 200 has already been sent -
     # the worst shape of failure, because the client has a truncated file and a success
     # status.
     name = f"export_{id(args):x}"
@@ -363,7 +363,7 @@ def export(conn, params: dict, fmt: str = "jsonl",
     where, args = build_where(params)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d")
 
-    # Anything that can refuse must refuse HERE, before a generator is handed back — the
+    # Anything that can refuse must refuse HERE, before a generator is handed back - the
     # caller sends its 200 and its headers the moment it has one. A check left inside the
     # generator body does not run until the first chunk is pulled, which is after the
     # success status is already on the wire: the client then gets a truncated file under
@@ -419,13 +419,13 @@ def _require_pyarrow():
     except ImportError:
         raise ApiError(
             "Parquet export needs pyarrow, which is not installed on this deployment. "
-            "Use format=jsonl or format=csv — pandas and polars read both directly.", 503)
+            "Use format=jsonl or format=csv - pandas and polars read both directly.", 503)
 
 
 # Parquet column types, one per JOB_FIELDS entry. Explicit because pyarrow's inference
 # reads only the batch in front of it: a column that is all-NULL in the first 20k rows
 # (clearance_req, visa_basis often are) infers as `null`, and the next batch that has a
-# value fails with "Table schema does not match schema used to create file" — a 400 with
+# value fails with "Table schema does not match schema used to create file" - a 400 with
 # pyarrow's text in it, for a perfectly valid request.
 _PARQUET_TYPES = {
     "id": "int64", "yoe_min": "int32", "grad_year": "int32",
@@ -448,7 +448,7 @@ def _parquet(conn, where, args, cap) -> Iterator[bytes]:
 
     Written in 20k-row row groups against one fixed schema into a temporary FILE, then
     streamed out in 1MB chunks. Parquet's footer (the row-group index) is only known once
-    every group is written, so nothing can be sent before the last row — but the bytes
+    every group is written, so nothing can be sent before the last row - but the bytes
     wait on disk, not in this process: an in-memory sink would hold the whole file (up to
     the 250k-row cap) in RAM on a 1.5GB container.
     """

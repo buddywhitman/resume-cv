@@ -2,7 +2,7 @@
 
 The feature board decides what gets built, and it used to count clicks. `/api/feedback/vote`
 was a bare `upvotes = upvotes + 1` with no idea who was calling, and `/api/feedback` handed
-back a hardcoded `v: 0` — so nothing stopped one person from sending the same request a
+back a hardcoded `v: 0` - so nothing stopped one person from sending the same request a
 thousand times, your own vote came back unlit after a refresh, and pressing the arrow again
 to take it back added a second vote instead of removing the first.
 
@@ -115,7 +115,7 @@ class TestOneVotePerPerson(unittest.TestCase):
         return body
 
     def stored(self, who):
-        """The idea as this person sees it — counts plus their own vote."""
+        """The idea as this person sees it - counts plus their own vote."""
         status, body = call(self.base + "/api/feedback?clerk_id=" + who)
         self.assertEqual(status, 200, body)
         for i in body["ideas"]:
@@ -129,7 +129,7 @@ class TestOneVotePerPerson(unittest.TestCase):
         seen = set()
         for _ in range(10):
             seen.add(self.vote("fbvote_spammer", "up")["up"] - before)
-        # Every intermediate state is either "voted" or "took it back" — never a third,
+        # Every intermediate state is either "voted" or "took it back" - never a third,
         # fourth or tenth vote. An increment-only endpoint would have reached 10 here.
         self.assertEqual({0, 1}, seen, "a single identity moved the count past one vote")
         # An even number of presses lands back where it started.

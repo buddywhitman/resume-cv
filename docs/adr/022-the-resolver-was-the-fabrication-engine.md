@@ -1,4 +1,4 @@
-# 022 — The Resolver Was the Fabrication Engine
+# 022 - The Resolver Was the Fabrication Engine
 
 Date: 2026-08-24
 
@@ -26,7 +26,7 @@ and `new folder (4)` -> `https://www.yahoo.com`.
    folder scanned became a target, whatever it was.
 
 2. **Search fallback.** Failing everything else, it took the "first non-generic organic
-   domain" from a Yahoo result for `"{company} careers"` — an arbitrary page that nobody
+   domain" from a Yahoo result for `"{company} careers"` - an arbitrary page that nobody
    checked was a careers page, or this company's site, or a site at all.
 
 3. **Careers-domain probe.** It accepted any 200 from `https://{name}.com/careers`. A 200
@@ -42,7 +42,7 @@ and `new folder (4)` -> `https://www.yahoo.com`.
 A fifth was found while verifying the fix, and is the subtlest of them. Once the ATS probe
 required a *non-empty* posting list, the search path started returning boards that were
 real and populated but belonged to someone else: a search engine silently corrects a
-misspelt query, so the folder `felxport` resolved to Greenhouse slug `flexport` —
+misspelt query, so the folder `felxport` resolved to Greenhouse slug `flexport` -
 Flexport's genuine board. A content check cannot catch this. The result is the worst kind
 of bad target: live, verified, full of real jobs, and attributed to the wrong employer.
 
@@ -52,8 +52,8 @@ of bad target: live, verified, full of real jobs, and attributed to the wrong em
 already filtered falsy results, so a company that cannot be placed simply keeps its folder
 and is re-resolved on a later run once it has a real board.
 
-**Identity is checked wherever a candidate comes from outside.** `stems_match()` —
-containment on the alphanumerics — backs both `host_matches_company()` (path 3) and
+**Identity is checked wherever a candidate comes from outside.** `stems_match()` -
+containment on the alphanumerics - backs both `host_matches_company()` (path 3) and
 `slug_matches_company()` (path 5). Containment rather than fuzzy matching is deliberate:
 it accepts the legitimate variants (`abb` for `abb-india`, `soundcloud71` for
 `soundcloud`, `infineon-technologies` for `infineon`) while rejecting a transposition,
@@ -71,7 +71,7 @@ them.
 ## Consequences
 
 On the same filesystem, the same run: **35 fabricated targets became 4**, every one
-verified real — CERN (65 live roles), CACI (14), and two careers pages served from the
+verified real - CERN (65 live roles), CACI (14), and two careers pages served from the
 employer's own domain.
 
 The load-bearing consequence is about the *other* tools. `prune_dead_targets.py`,
@@ -87,7 +87,7 @@ neither would have surfaced from reading the code:
 
 * `target_resolver.py` is imported at `scraper.py`'s top level and was **not in the deploy
   file list**. Deployment is a hot-swap of named files into a running container, so an
-  omission does not fail the deploy — it pins that module to whatever the last built image
+  omission does not fail the deploy - it pins that module to whatever the last built image
   holds. The edge node was running a stale copy, so this fix would have changed nothing in
   production.
 * `targets.json` was never deployed either, so the 4,962 -> 2,143 cleanup and every
@@ -96,6 +96,6 @@ neither would have surfaced from reading the code:
 The list had drifted three times by then (`db_schema.py` once crashed a deploy on import,
 which was the *visible* failure mode; these two failed invisibly, which is worse). It is
 no longer hand-maintained: `tests/test_deploy_manifest.py` walks both entrypoints' imports
-through the AST — including the ones inside functions, which a top-of-file grep misses —
+through the AST - including the ones inside functions, which a top-of-file grep misses -
 and fails if any repo module is absent from `deploy.ps1` or from the `FILES=` line in
 `scraper-ci.yml`, or if the two disagree.

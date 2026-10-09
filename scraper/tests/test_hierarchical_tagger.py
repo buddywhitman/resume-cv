@@ -1,6 +1,6 @@
 """hierarchical_tagger.PRIMARY_DOMAINS now imports its 8 shared domains from
 sector_adapters.DOMAIN_MATCHERS instead of an independently hand-copied (and already
-drifted) set of the same regexes. These tests pin the behavior across that refactor —
+drifted) set of the same regexes. These tests pin the behavior across that refactor -
 including the two domains (hardware_engineering, hr_people) this file classifies that
 sector_adapters deliberately doesn't.
 """
@@ -30,7 +30,7 @@ class TestHierarchicalTaggerDomainSharing(unittest.TestCase):
 class TestTagJobHierarchical(unittest.TestCase):
     def test_classifies_asic_role_as_tech(self):
         # Regression check: hierarchical_tagger's own "tech" pattern used to lack
-        # asic/rtl/digital-verification terms that sector_adapters' had — this title
+        # asic/rtl/digital-verification terms that sector_adapters' had - this title
         # would previously NOT have classified as tech.
         r = tag_job_hierarchical("Senior ASIC Digital Verification Engineer", "Bangalore, India")
         self.assertEqual(r["primary_domain"], "tech")
@@ -51,8 +51,8 @@ class TestTagJobHierarchical(unittest.TestCase):
         self.assertIn("kubernetes", r["tech_stack"])
 
     def test_go_is_not_matched_from_the_english_verb(self):
-        """Bare \\bgo\\b made Go the #1 skill on the B2B hiring-intelligence dashboard —
-        35,737 roles, ahead of Python — by matching "go-to-market", "ready to go live"
+        """Bare \\bgo\\b made Go the #1 skill on the B2B hiring-intelligence dashboard -
+        35,737 roles, ahead of Python - by matching "go-to-market", "ready to go live"
         and "go the extra mile". Only 37% of go-tagged rows had a technical title,
         against 71-80% for python/rust/js/ts. On a product sold as market intelligence,
         a visibly wrong headline number discredits every other number next to it."""
@@ -81,7 +81,7 @@ class TestTagJobHierarchical(unittest.TestCase):
     def test_benefits_boilerplate_does_not_override_a_real_full_time_title(self):
         """Reported live: real Boeing senior/associate engineering postings were tagged
         employment_type=volunteer because their descriptions mention paid volunteer time
-        off — a benefits-blurb word, not the job's engagement shape. The title alone must
+        off - a benefits-blurb word, not the job's engagement shape. The title alone must
         decide when it says something; the description scan is a fallback for titles that
         don't, same precedent as role_type/EXP_LEVELS."""
         r = tag_job_hierarchical(

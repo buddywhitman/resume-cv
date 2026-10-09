@@ -11,8 +11,8 @@
   5. Leaf rows (no children) toggle from anywhere on the row, exactly once.
 
 The app's script is one closure, so this only reads the DOM and the requests the page
-sends. Uses ?e2e_bypass=1, spawns its own dashboard.py, and — like
-tests/test_resume_reimport_confirmation_e2e.py — rewrites dev_admin's onboarding answers,
+sends. Uses ?e2e_bypass=1, spawns its own dashboard.py, and - like
+tests/test_resume_reimport_confirmation_e2e.py - rewrites dev_admin's onboarding answers,
 so it runs after the feed-dependent suites in CI. Not a unittest suite for the same
 reason as the other Playwright files: one linear script against a real browser."""
 import asyncio

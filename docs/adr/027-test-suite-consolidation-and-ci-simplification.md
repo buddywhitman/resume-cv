@@ -1,4 +1,4 @@
-# ADR 027 — Test Suite Consolidation and CI/CD Simplification
+# ADR 027 - Test Suite Consolidation and CI/CD Simplification
 
 Status: accepted
 Date: 2026-10-09

@@ -1,4 +1,4 @@
-# ADR 028 — CI/CD Parallelism, Playwright Caching, and Concurrency Control
+# ADR 028 - CI/CD Parallelism, Playwright Caching, and Concurrency Control
 
 Status: accepted
 Date: 2026-10-09

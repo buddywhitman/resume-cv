@@ -1,6 +1,6 @@
 """guaq_mcp.py over the wire: vocabularies an LLM copies literally, and JSON-RPC framing.
 
-guaq_mcp.py is downloaded standalone from /v1/mcp, so it cannot import taxonomy — its
+guaq_mcp.py is downloaded standalone from /v1/mcp, so it cannot import taxonomy - its
 filter vocabularies are hardcoded. These tests are what keeps them equal to the server's.
 """
 import io

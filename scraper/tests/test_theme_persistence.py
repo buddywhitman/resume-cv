@@ -4,7 +4,7 @@
 mode until they found the toggle), and `toggleTheme()` never wrote its choice anywhere,
 so even a manual pick reverted on the next reload.
 
-Static/structural checks — the actual toggle-direction logic is pinned functionally in
+Static/structural checks - the actual toggle-direction logic is pinned functionally in
 the node snippet this test's docstring reproduces; see the commit for that run. What
 matters here is shape: no hardcoded attribute, the early script runs before paint, and
 the toggle persists and reads back the media query when nothing is saved.
@@ -31,7 +31,7 @@ class TestSavedThemeAppliedBeforePaint(unittest.TestCase):
 
     def test_unset_preference_leaves_the_attribute_unset(self):
         """No saved choice must fall through to the CSS's own prefers-color-scheme
-        block, not force a default — that forcing is the exact bug being fixed."""
+        block, not force a default - that forcing is the exact bug being fixed."""
         i = TPL.index("guaq.theme")
         block = TPL[i:i + 300]
         self.assertIn("if (!t) return;", block)

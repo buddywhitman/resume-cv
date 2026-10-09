@@ -2,7 +2,7 @@
 # Self-improvement + cleanup orchestrator for the Employed by GuaqAI edge node.
 #
 # Every tool invoked here already existed and none of them ran: discover_targets.py
-# ("the highest-yield coverage lever, by a distance" — 585 verified boards on its first
+# ("the highest-yield coverage lever, by a distance" - 585 verified boards on its first
 # run), repair_targets.py, verify_targets.py, purge_junk_listings.py, retag_jobs.py and
 # dedupe_by_url.py were all manual scripts somebody had to remember. A capability nobody
 # invokes is the same as one that doesn't exist.
@@ -18,7 +18,7 @@
 #  2. NEVER OVERLAP THE SCRAPE. Both want the same home uplink; running too much at once
 #     has taken SSH and the public site down. flock + an explicit scrape check.
 #  3. targets.json IS COMMITTED BACK. It is in the deploy manifest, so the next CI deploy
-#     overwrites the host copy from the repo — every discovered board would be silently
+#     overwrites the host copy from the repo - every discovered board would be silently
 #     reverted. Discoveries are pushed to main so the repo stays the source of truth.
 #  4. DESTRUCTIVE WORK IS RARE AND GUARDED. prune/verify only monthly, and both refuse to
 #     act against a database with < 500 proven targets (their own built-in gate).
@@ -43,7 +43,7 @@ docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down, skippi
 
 # Rule 2: yield to the scrape rather than compete with it for the uplink.
 if docker exec "$C" sh -c 'ps aux | grep -q "[s]craper.py"'; then
-  log "scrape in progress — skipping this tick"; exit 0
+  log "scrape in progress - skipping this tick"; exit 0
 fi
 
 # Rule 1 + a per-job timeout so one wedged tool can't hold the lock all day.
@@ -63,7 +63,7 @@ run() {
 case "$PROFILE" in
   daily)
     # Tagging gaps: rows that arrived before an enrichment rule existed, or whose
-    # description showed up later via the backfill. Fills gaps only — never overwrites
+    # description showed up later via the backfill. Fills gaps only - never overwrites
     # ingest-time values, which are strictly better informed (retag has title+location
     # only). A blind --force run once reclassified 29,722 rows to the `mid` fallback.
     run retag_untagged      30 retag_jobs.py --only-untagged --apply
@@ -75,7 +75,7 @@ case "$PROFILE" in
     # Copilot answer from. One POST per 10k URLs.
     run indexnow            5 scripts/maintenance/ping_indexnow.py --sitemap https://jobs.guaqai.me/sitemap.xml
     # Panel backstop. The scrape writes company_daily itself, but the panel is the one
-    # artefact that CANNOT be backfilled — a day with no row is a permanent hole in every
+    # artefact that CANNOT be backfilled - a day with no row is a permanent hole in every
     # series built on it. If all three of today's scrapes failed, this still records the
     # day (honestly, with whatever coverage was achieved) rather than leaving a gap that
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
@@ -89,10 +89,10 @@ case "$PROFILE" in
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own
     # ATS boards, so every scrape yields candidate boards we weren't scraping. Each is
-    # verified to answer its API *and* return roles before being written — that check is
+    # verified to answer its API *and* return roles before being written - that check is
     # the whole difference between this and the generators that fabricated targets.json.
     run discover_targets    90 discover_targets.py --apply --limit 400
-    # Re-detects the ATS for degraded/empty/error targets and rewrites scrape_method —
+    # Re-detects the ATS for degraded/empty/error targets and rewrites scrape_method -
     # this is the "assign an ATS API, else fall back to Playwright" step. Every applied
     # repair writes a target_repairs row first.
     run repair_targets      90 repair_targets.py --apply --limit 250
@@ -117,7 +117,7 @@ esac
 #
 # Uses a DEDICATED clone, never the self-hosted runner's workspace: committing there
 # races with whatever CI job is mid-flight, and actions/checkout resets that tree on
-# every run so the commit is discarded anyway. It also failed for the obvious reason —
+# every run so the commit is discarded anyway. It also failed for the obvious reason -
 # the runner's checkout is pinned to whatever SHA CI last built, so the push came back
 # "rejected ... the remote contains work that you do not have locally".
 #
@@ -126,7 +126,7 @@ esac
 # Compared against the REPO, not against a before/after hash of this run. A run that
 # changes nothing can still have a backlog to push: the first weekly run added 116
 # boards and its push was rejected (stale checkout), and a within-run check would then
-# never retry — targets.json only changes when discovery finds something, so those 116
+# never retry - targets.json only changes when discovery finds something, so those 116
 # would sit unpushed until the next lucky discovery, and the next CI deploy would have
 # reverted them. Diffing against origin/main makes every run self-healing.
 if true; then
@@ -147,17 +147,17 @@ chore(targets): automated $PROFILE maintenance ($N targets)
 Written by maintenance.sh on the edge node: discover_targets adds newly-verified
 employer boards, repair_targets rewrites scrape_method for targets whose ATS moved.
 
-Committed back because targets.json is in the deploy manifest — without this the next
+Committed back because targets.json is in the deploy manifest - without this the next
 CI deploy overwrites the host copy and silently reverts every discovery.
 COMMITMSG
       if git -C "$SYNC_REPO" push -q origin main 2>>"$LOG"; then
         log "pushed targets.json ($N targets, attempt $attempt)"; pushed=1; break
       fi
-      log "push attempt $attempt rejected — refetching and retrying"
+      log "push attempt $attempt rejected - refetching and retrying"
     done
     [ "$pushed" = "1" ] || { log "FAIL push targets.json"; FAILED+=("targets_push"); }
   else
-    log "no sync clone at $SYNC_REPO — targets.json NOT persisted upstream"
+    log "no sync clone at $SYNC_REPO - targets.json NOT persisted upstream"
     FAILED+=("targets_no_repo")
   fi
 fi

@@ -13,7 +13,7 @@ services:
     # Docker's default json-file driver has NO size limit, and this container is the
     # noisiest thing on the box: BaseHTTPRequestHandler writes an access line per
     # request, and a scrape run started with `docker exec` logs an httpx line per
-    # upstream call — tens of thousands per pass, all of it into one file under
+    # upstream call - tens of thousands per pass, all of it into one file under
     # /var/lib/docker/containers/ that nothing rotates. On an edge node that also holds
     # Postgres, filling the disk takes the database down with it, and the failure looks
     # like a database problem rather than a logging one.
@@ -29,17 +29,17 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
-      # Secure-by-default — do not set this to true here. Only for local dev/CI.
+      # Secure-by-default - do not set this to true here. Only for local dev/CI.
       - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@marketintel.local}
-      # No ADMIN_PASSWORD default here on purpose — leaving it unset makes dashboard.py
+      # No ADMIN_PASSWORD default here on purpose - leaving it unset makes dashboard.py
       # generate and log a random one on startup rather than reuse a known committed
       # value. Set it in the host's real .env for a stable password across restarts.
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       # Both must name the same Clerk instance (production: clerk.guaqai.me).
       - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_live_Y2xlcmsuZ3VhcWFpLm1lJA}
       - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-clerk.guaqai.me}
-      # Required for POST /api/webhooks/clerk to accept anything — set in the host's
+      # Required for POST /api/webhooks/clerk to accept anything - set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
       - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}
       # Resend (transactional + alert email, and its Svix-signed webhooks). Without these the
@@ -56,7 +56,7 @@ services:
       - SENTRY_PROJECT=${SENTRY_PROJECT:-}
       - POSTHOG_PERSONAL_API_KEY=${POSTHOG_PERSONAL_API_KEY:-}
       - POSTHOG_PROJECT_ID=${POSTHOG_PROJECT_ID:-}
-      # Clerk Backend API key — only needed by merge_accounts.py --require-clerk, which
+      # Clerk Backend API key - only needed by merge_accounts.py --require-clerk, which
       # confirms an address is verified before folding two identities together.
       - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
       # Signs the /admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD, so
@@ -71,7 +71,7 @@ services:
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       # This block is an explicit allowlist, not a pass-through of the host .env: a
       # variable that isn't named here simply never reaches the process, however it is
-      # set. That cost an afternoon once — POSTHOG_KEY and SENTRY_DSN were in .env, the
+      # set. That cost an afternoon once - POSTHOG_KEY and SENTRY_DSN were in .env, the
       # container was recreated, and both were still unset inside it.
       #
       # Billing. Unset means /api/billing/checkout answers "not configured" rather than
@@ -101,7 +101,7 @@ services:
       # Telegram alert delivery. This was missing from the allowlist, which is why the
       # feature had never worked in any deployment: the token was always empty inside the
       # container however the host .env was written, and send_user_test_notification's
-      # no-token branch used to return True — so the UI reported "test sent" and nothing
+      # no-token branch used to return True - so the UI reported "test sent" and nothing
       # was ever sent. Unset now means the endpoint answers "not configured" and says so.
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       # Authenticates Telegram's calls to /api/webhooks/telegram (bot commands). Unset: the
@@ -124,7 +124,7 @@ services:
       #
       # This used to mount only page_hashes.json / targets.json / dynamic_skills.json,
       # and every code deploy was a `docker cp` of individual .py files into the running
-      # container's writable layer. That layer does not survive `docker rm` — so any
+      # container's writable layer. That layer does not survive `docker rm` - so any
       # recreate (an image rebuild, an environment change, a compose edit) silently
       # reverted the app to whatever the last *built image* held, which was months of
       # commits behind. It happened: a recreate to pick up new env vars rolled
@@ -141,7 +141,7 @@ services:
       resources:
         limits:
           # Sized for the web server alone now that the scraper has its own container
-          # (see `scraper:` below) — a stdlib HTTP server + a psycopg2 pool needs
+          # (see `scraper:` below) - a stdlib HTTP server + a psycopg2 pool needs
           # nowhere near what an 11k-target Playwright crawl does. Revisit with real
           # traffic data.
           cpus: '0.5'
@@ -155,24 +155,24 @@ services:
     container_name: job-scraper-worker
     restart: always
     # Idle by design. cron `docker exec`s `python scraper.py` into this container on its
-    # own 8-hourly schedule (see the crontab on the host — NOT run via `command:` here,
+    # own 8-hourly schedule (see the crontab on the host - NOT run via `command:` here,
     # so a stuck scrape never blocks `docker compose up` from bringing this service back).
     #
     # This is a SEPARATE container from `dashboard`, not a docker exec target shared with
     # it, for exactly one reason: `docker restart job-scraper-dashboard` runs on every CI
-    # deploy (scraper-ci.yml), and a scrape run takes hours — sharing a container meant
+    # deploy (scraper-ci.yml), and a scrape run takes hours - sharing a container meant
     # every code push (however unrelated to ingestion) killed whatever scrape was
     # mid-flight. Measured 2026-09-28: 8 deploys in the preceding 24h, each truncating
     # the in-progress run, which is what actually explains a days-long decline in fresh
-    # rows — nothing was wrong with the scraper itself. This container is never touched
+    # rows - nothing was wrong with the scraper itself. This container is never touched
     # by the deploy step, so a scrape now only stops at its own natural end.
     #
     # The whole app directory is bind-mounted (see `volumes:` below), so a scrape started
-    # by the NEXT cron tick always runs whatever is on disk — this container does not
+    # by the NEXT cron tick always runs whatever is on disk - this container does not
     # need restarting for a code change to take effect, only for a dependency/image change.
     command: ["sleep", "infinity"]
     # The image's baked-in HEALTHCHECK probes :8050, which nothing in this container
-    # serves. Leaving it enabled would make autoheal (AUTOHEAL_CONTAINER_LABEL=all —
+    # serves. Leaving it enabled would make autoheal (AUTOHEAL_CONTAINER_LABEL=all -
     # every container with a healthcheck) restart this container on a loop, which is
     # the exact failure mode this service exists to get away from.
     healthcheck:

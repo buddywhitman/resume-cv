@@ -1,7 +1,7 @@
 """Onboarding friction, stages 2-4 (docs/onboarding-friction.md).
 
 Stage 2 merges stage/education/grad into one visual screen for a FRESH wizard run,
-while keeping "stage"/"grad"/"education" as separate step KEYS — steps() is untouched,
+while keeping "stage"/"grad"/"education" as separate step KEYS - steps() is untouched,
 editProfileStep still jumps to each one individually, and ONBOARDING_STEP_KEYS/the
 existing test_onboarding_ux_fixes.py text-slice boundary (`if (k === "stage") {`) both
 still work exactly as before. mergedStageActive() is the single gate that decides
@@ -9,7 +9,7 @@ whether "stage" renders as the merged sentence (a fresh run) or the original
 one-question-at-a-time screen (editing, or reached via Back).
 
 Stage 3 adds a live "N roles match you so far" line under the question, fed by
-/api/jobs's own total_count via a debounced, cancel-in-flight fetch — obMatchQuery()
+/api/jobs's own total_count via a debounced, cancel-in-flight fetch - obMatchQuery()
 maps the in-progress profile onto the same filter params the feed's own filterQuery()
 sends (the ones that actually reach SQL), not user_prefs (scoring only).
 
@@ -20,7 +20,7 @@ banner (never a modal), each sets a real preference through the same
 localStorage so a declined nudge never reappears.
 
 Static/structural checks on the template, matching tests/test_resume_shortcut_and_instrumentation.py's
-approach — the template is one JS IIFE, so a real function call needs a browser; a
+approach - the template is one JS IIFE, so a real function call needs a browser; a
 Playwright render of the merged screen and the feed backs this up separately.
 """
 import os
@@ -39,11 +39,11 @@ def _fn_body(name):
     return TPL[i:TPL.index("\nfunction ", i + 10)]
 
 
-# ───────────────────────────── Stage 2 — merged sentence screen ─────────────────────
+# ───────────────────────────── Stage 2 - merged sentence screen ─────────────────────
 
 class TestMergedStepKeysStayAddressable(unittest.TestCase):
     def test_steps_still_lists_stage_education_grad_as_three_separate_keys(self):
-        """The merge is a RENDER decision, not a step-list change — steps() itself
+        """The merge is a RENDER decision, not a step-list change - steps() itself
         must be untouched, or editProfileStep's per-field jump and
         ONBOARDING_STEP_KEYS both break."""
         body = _fn_body("steps")
@@ -57,7 +57,7 @@ class TestMergedStepKeysStayAddressable(unittest.TestCase):
             TPL)
 
     def test_edit_profile_step_still_reaches_stage_education_grad_individually(self):
-        """editProfileStep sets editOnly before calling steps() — mergedStageActive()
+        """editProfileStep sets editOnly before calling steps() - mergedStageActive()
         must refuse to merge whenever editOnly is set, or editing one field alone
         would show the whole sentence instead of just that field's editor."""
         body = _fn_body("mergedStageActive")
@@ -65,7 +65,7 @@ class TestMergedStepKeysStayAddressable(unittest.TestCase):
 
     def test_existing_ux_fixes_boundary_marker_still_present_verbatim(self):
         """tests/test_onboarding_ux_fixes.py slices TPL between
-        `if (k === "resume") {` and `if (k === "stage") {` — that exact string must
+        `if (k === "resume") {` and `if (k === "stage") {` - that exact string must
         still exist immediately as the render branch for "stage", unmodified."""
         self.assertIn('if (k === "stage") {', TPL)
 
@@ -92,7 +92,7 @@ class TestMergedStageActiveGating(unittest.TestCase):
 
     def test_back_navigation_lands_on_the_separated_solo_screen(self):
         """Reaching "stage" via Back (from "education"/"grad"/"exp") must show it
-        separated — the merge only shortens the FORWARD path, per
+        separated - the merge only shortens the FORWARD path, per
         docs/onboarding-friction.md's resolution of the Stage 2 tension."""
         i = TPL.index('case "back":')
         block = TPL[i:TPL.index('case "skip":', i)]
@@ -113,7 +113,7 @@ class TestObNextMergedJump(unittest.TestCase):
         self.assertIn("Pick your graduation year", body)
 
     def test_merge_branch_covers_exactly_stage_education_and_grad_or_exp(self):
-        """leadership must NOT be swallowed by the jump — it stays its own screen
+        """leadership must NOT be swallowed by the jump - it stays its own screen
         even when merge is active for a 3+ year professional."""
         body = _fn_body("obNext")
         i = body.index('if (k === "stage" && mergedStageActive())')
@@ -134,7 +134,7 @@ class TestObNextMergedJump(unittest.TestCase):
         self.assertIn("pushOnboardingStepUrl();", block)
 
 
-# ───────────────────────────── Stage 3 — live match count ───────────────────────────
+# ───────────────────────────── Stage 3 - live match count ───────────────────────────
 
 class TestLiveMatchCount(unittest.TestCase):
     def test_count_is_shown_on_real_questions_but_not_resume_confirm_referral(self):
@@ -144,7 +144,7 @@ class TestLiveMatchCount(unittest.TestCase):
 
     def test_query_maps_categories_cities_modes_and_routes_to_real_filter_params(self):
         """These are the params that reach SQL in build_scored_jobs (same as the
-        feed's own filterQuery()) — NOT user_prefs, which only affects ranking, never
+        feed's own filterQuery()) - NOT user_prefs, which only affects ranking, never
         the row count."""
         body = _fn_body("obMatchQuery")
         self.assertIn('"categories=" + encodeURIComponent(p.categories.join(","))', body)
@@ -154,7 +154,7 @@ class TestLiveMatchCount(unittest.TestCase):
 
     def test_schedule_aborts_the_in_flight_request_before_debouncing_a_new_one(self):
         """A debounce alone still lets an older, slower response land after a newer
-        one and paint a stale count — only aborting the in-flight request closes
+        one and paint a stale count - only aborting the in-flight request closes
         that gap, which is the exact risk docs/onboarding-friction.md calls out."""
         body = _fn_body("scheduleObMatchCount")
         abort_at = body.index("_obCountCtl.abort()")
@@ -169,13 +169,13 @@ class TestLiveMatchCount(unittest.TestCase):
         i = TPL.index("function renderOnboard(){")
         j = TPL.index("\nfunction ", i + 10)
         # There can be a nested nudge-unrelated nested fn (head, stagePickerBody, ...),
-        # so walk forward past those to the real end via the same helper used above —
+        # so walk forward past those to the real end via the same helper used above -
         # renderOnboard has several inner `function` keywords, none of them at column 0.
         block = TPL[i:j]
         self.assertIn('if ($("obMatchCount")) scheduleObMatchCount();', block)
 
 
-# ───────────────────────────── Stage 4 — progressive nudges ─────────────────────────
+# ───────────────────────────── Stage 4 - progressive nudges ─────────────────────────
 
 class TestNudgeInfrastructure(unittest.TestCase):
     def test_dismissal_persists_to_localstorage_keyed_per_nudge(self):
@@ -187,7 +187,7 @@ class TestNudgeInfrastructure(unittest.TestCase):
         self.assertIn("if (state.nudge || nudgesDismissed()[id]) return;", body)
 
     def test_banner_is_not_a_modal(self):
-        """A banner the feed pane sits under, never something that blocks it — no
+        """A banner the feed pane sits under, never something that blocks it - no
         overlay/backdrop class anywhere near the markup."""
         self.assertIn('id="feedNudge"', TPL)
         self.assertNotIn('id="feedNudge" class="modal', TPL)
@@ -221,7 +221,7 @@ class TestNudgeOne_SavedCategory(unittest.TestCase):
         self.assertIn("topCategory(j.category)", body)
 
     def test_skipped_once_categories_are_already_set(self):
-        """Nothing to nudge once the person already answered this — the mandatory-set
+        """Nothing to nudge once the person already answered this - the mandatory-set
         philosophy (absent preference widens, an existing one should not be silently
         overwritten by a nudge)."""
         body = _fn_body("checkNudges")
@@ -230,14 +230,14 @@ class TestNudgeOne_SavedCategory(unittest.TestCase):
 
 class TestNudgeTwo_NarrowCities(unittest.TestCase):
     def test_impressions_exclude_cities_already_picked(self):
-        """"Scrolled past cities NEVER picked" — a city already in state.profile.cities
+        """"Scrolled past cities NEVER picked" - a city already in state.profile.cities
         scrolling past is not evidence of anything."""
         body = _fn_body("recordCityImpressions")
         self.assertIn("already.indexOf(city.toLowerCase()) > -1", body)
 
     def test_only_counted_for_cards_that_actually_scrolled_into_view(self):
         """extendFeed only records impressions for the slice it just appended
-        (from..state.shown), not the whole visible list on every unrelated render —
+        (from..state.shown), not the whole visible list on every unrelated render -
         recounting on every render would inflate the count for nothing the user did."""
         body = _fn_body("extendFeed")
         self.assertIn("recordCityImpressions(list.slice(from, state.shown));", body)
@@ -251,7 +251,7 @@ class TestNudgeTwo_NarrowCities(unittest.TestCase):
 class TestNudgeThree_VisaSponsored(unittest.TestCase):
     def test_requires_an_explicit_employer_statement_not_an_inferred_odds(self):
         """visa_odds is a deduction; only visa === true (the employer's own words)
-        may trigger this — mixing the two would be exactly the kind of wrong the
+        may trigger this - mixing the two would be exactly the kind of wrong the
         codebase already refuses to do for a visa (see the card badge comment)."""
         body = _fn_body("checkVisaNudge")
         self.assertIn("j.visa !== true", body)

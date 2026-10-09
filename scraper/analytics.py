@@ -1,6 +1,6 @@
 """Server-side PostHog, for the events the browser cannot see.
 
-The template already loads posthog-js and reports what happens in the page — clicks,
+The template already loads posthog-js and reports what happens in the page - clicks,
 screens, funnels. That leaves a hole exactly where the answers matter most, because the
 events worth the most money never happen in a browser at all:
 
@@ -11,12 +11,12 @@ events worth the most money never happen in a browser at all:
   * a scrape run happens on a cron with no browser anywhere near it.
   * a suspension is applied by staff to somebody else's account.
   * how many roles a real user's filters actually produce is decided in SQL. The page can
-    only report the number it was handed, which is capped at the scoring window — the
+    only report the number it was handed, which is capped at the scoring window - the
     same "1500 jobs" confusion `total_count` already had to fix once.
 
 Same contract as telemetry.py, deliberately: unset `POSTHOG_KEY` and every function here
 is a no-op, so local dev, CI and the Playwright suites send nothing and pay nothing. And
-nothing in this module may ever raise into a caller — analytics failing is not a reason
+nothing in this module may ever raise into a caller - analytics failing is not a reason
 for a feed request or a scrape to fail.
 
 Error tracking stays in Sentry. PostHog can do it too, and running both would double the
@@ -36,7 +36,7 @@ _client = None
 _initialised = False
 
 # Property names that must never leave this process. Narrower than telemetry's list on
-# purpose — an analytics event is *composed* here rather than captured from a request, so
+# purpose - an analytics event is *composed* here rather than captured from a request, so
 # the defence is not sending it, and this is the backstop for a careless caller.
 _SECRET_SUBSTRINGS = ("password", "token", "secret", "api_key", "apikey",
                       "resume", "dsn", "webhook_key", "authorization")
@@ -60,7 +60,7 @@ def init(component: str) -> bool:
     try:
         from posthog import Posthog
     except ImportError:
-        log.warning("POSTHOG_KEY is set but the posthog package is not installed — "
+        log.warning("POSTHOG_KEY is set but the posthog package is not installed - "
                     "server-side analytics disabled")
         return False
     try:
@@ -76,7 +76,7 @@ def init(component: str) -> bool:
             max_retries=2,
             # Historical events would be dated by arrival rather than by when they
             # happened; the SDK timestamps at capture, which is what we want.
-            enable_exception_autocapture=False,   # Sentry owns errors — see the docstring
+            enable_exception_autocapture=False,   # Sentry owns errors - see the docstring
             # Stamped onto every event from this process, so "which entrypoint" is a
             # filter in PostHog rather than something to infer from the event name.
             super_properties={"component": component},
@@ -128,7 +128,7 @@ def flush() -> None:
     """Send anything queued. Call before a short-lived process exits.
 
     The scraper runs on a cron and exits, and an event still sitting in the batch queue
-    at exit is simply lost — which would make the run-completed event, the one that only
+    at exit is simply lost - which would make the run-completed event, the one that only
     ever fires at exit, the least reliable event in the system.
     """
     if not _initialised or not _client:

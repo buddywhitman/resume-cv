@@ -5,15 +5,15 @@ WHY THIS SHAPE
 `security_engine.enforce_device_session_limit` used to do this and was deleted, for two
 reasons recorded in risk_engine's docstring:
 
-  * too harsh — a third device *permanently suspended* the account, so buying a laptop
+  * too harsh - a third device *permanently suspended* the account, so buying a laptop
     cost a paying customer their access with no way back;
-  * too weak — the fingerprint hashed the full User-Agent, so a Chrome auto-update minted
+  * too weak - the fingerprint hashed the full User-Agent, so a Chrome auto-update minted
     a brand-new device and a one-line header change evaded the limit entirely.
 
 Both failures are fixed here rather than reintroduced:
 
   * The identity is `risk_engine.stable_device_id`, which hashes only platform/GPU/cores/
-    memory/screen — things that survive a browser update. The volatile parts (UA,
+    memory/screen - things that survive a browser update. The volatile parts (UA,
     timezone, language) are compared separately and never fold into the id.
   * Exceeding the limit blocks THAT DEVICE and nothing else. The account keeps working
     everywhere it already worked, and the user resolves it themselves by revoking a
@@ -21,12 +21,12 @@ Both failures are fixed here rather than reintroduced:
 
 That is Netflix's actual behaviour, and the distinction is the whole point: the failure
 mode of a hard limit is that it punishes the legitimate customer who bought a new
-machine, while the abuser — one account, one device, 9,000 requests an hour — never
+machine, while the abuser - one account, one device, 9,000 requests an hour - never
 trips it at all. That abuser is risk_engine's job, not this module's.
 
 THE RULE THAT KEEPS PEOPLE OUT OF A CORNER
 ------------------------------------------
-A device that is refused can still read the device list and revoke — otherwise the only
+A device that is refused can still read the device list and revoke - otherwise the only
 way to fix "too many devices" would be from a device you have already been locked out of,
 which is a trap rather than a limit.
 """
@@ -87,7 +87,7 @@ def list_devices(conn, clerk_id: str, current_device_id: str = "") -> list[dict]
 def authorize(conn, clerk_id: str, device_id: str, limit: Optional[int] = None) -> dict:
     """May this device use the account?
 
-    Returns {allowed, reason, devices, limit}. `allowed=False` refuses THIS DEVICE only —
+    Returns {allowed, reason, devices, limit}. `allowed=False` refuses THIS DEVICE only -
     never the account, and never anything already working elsewhere.
     """
     limit = DEVICE_LIMIT if limit is None else limit
@@ -124,13 +124,13 @@ def authorize(conn, clerk_id: str, device_id: str, limit: Optional[int] = None) 
     # Refused. The message has to say what to do, not just that something is wrong: this
     # is recoverable by the user in one action, and saying so is the difference between a
     # limit and a dead end.
-    log.info("device limit reached for %s (%d active, limit %d) — refusing new device %s",
+    log.info("device limit reached for %s (%d active, limit %d) - refusing new device %s",
              clerk_id, active, limit, device_id[:12])
     return {
         "allowed": False,
         "reason": "device_limit_reached",
         "message": (f"You're signed in on {active} devices, which is the limit for your "
-                    f"plan. Sign out one of them below to use this device — your other "
+                    f"plan. Sign out one of them below to use this device - your other "
                     f"devices keep working."),
         "devices": list_devices(conn, clerk_id, device_id),
         "limit": limit,

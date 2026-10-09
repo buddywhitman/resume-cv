@@ -1,6 +1,6 @@
 /* "Posted within" moves between a dozen stops, and the handle carries the INDEX of a
- * stop while everything downstream — visible(), the saved filter, the server's idea of
- * age — is in hours. Two things can go wrong silently there:
+ * stop while everything downstream - visible(), the saved filter, the server's idea of
+ * age - is in hours. Two things can go wrong silently there:
  *
  *   - the two ends stop agreeing. If the last stop is not FRESHMAX, the default
  *     setting is off the rail: the pane shows "Posted within" as an active filter
@@ -24,7 +24,7 @@ function cut(startsWith, endsBefore) {
     process.exit(1);
   }
   // Trailing "\n" so two cut() results can never merge a trailing `//` comment from one
-  // into the opening line of the next when concatenated — see city_scopes.test.js's
+  // into the opening line of the next when concatenated - see city_scopes.test.js's
   // identical fix for the exact reproduction (a real SyntaxError, CI-only).
   return TPL.slice(a, b) + "\n";
 }
@@ -53,7 +53,7 @@ check("every stop round-trips index -> hours",
       FRESH_STOPS.map(freshIdx).map(i => FRESH_STOPS[i]), FRESH_STOPS);
 
 /* Between two stops, widen. Narrowing drops rows the user is currently looking at,
- * on a setting they never touched — it was restored from localStorage. */
+ * on a setting they never touched - it was restored from localStorage. */
 check("a value between stops widens, never narrows",
       [2, 25, 200, 500, 5000].map(h => FRESH_STOPS[freshIdx(h)] >= h),
       [true, true, true, true, true]);

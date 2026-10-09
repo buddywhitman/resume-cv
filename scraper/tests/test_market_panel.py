@@ -6,7 +6,7 @@ innocent-looking change, so they are pinned here rather than left to review:
 
   1. A gap is not a zero. `observed = FALSE` means "we did not look"; `open_roles = 0`
      with `observed = TRUE` means "we looked, they had none". Collapsing them
-     manufactures hiring freezes — the exact event a fund would trade.
+     manufactures hiring freezes - the exact event a fund would trade.
   2. History is not revised. A row states what we believed on that date. Restating it
      later lets a backtest see knowledge the trader could not have had.
   3. A partial run never becomes the day's record, or every company the subset didn't
@@ -73,7 +73,7 @@ class TestPartialRunsDoNotWriteThePanel(unittest.TestCase):
         guard = src[max(0, i - 900):i]
         for flag in ("only_target", "only_methods", "sample_n", "targets_file"):
             self.assertIn(flag, guard,
-                          f"panel snapshot not gated on {flag} — a partial run would "
+                          f"panel snapshot not gated on {flag} - a partial run would "
                           f"overwrite the day's record")
         self.assertIn("not dry_run", guard)
 
@@ -87,7 +87,7 @@ class TestPartialRunsDoNotWriteThePanel(unittest.TestCase):
 class TestConsumersSeeTheGapFlag(unittest.TestCase):
     def test_company_series_returns_observed(self):
         """If the accessor drops `observed`, every downstream chart silently plots gaps
-        as zeros — the failure this whole table exists to prevent."""
+        as zeros - the failure this whole table exists to prevent."""
         import inspect
         src = inspect.getsource(market_panel.company_series)
         self.assertIn("observed", src)

@@ -1,11 +1,11 @@
 """Apple/Google/Meta moved off the generic anchor-text scraper onto per-site DOM
 extraction (docs/sprint.txt's "GAP: they need per-site DOM extraction, not the generic
-text-regex path" — the selectors this file exercises are the ones recorded there,
+text-regex path" - the selectors this file exercises are the ones recorded there,
 confirmed live against the rendered DOM 2026-09-27, not re-derived from guesswork).
 
 None of the three exposes a JSON API (checked directly: Apple's only JSON XHR is the
 site-header flyout, Google and Meta issue none at all for the results list), so every
-scraper here has to be a real Chromium render + DOM query — the parts worth unit-testing
+scraper here has to be a real Chromium render + DOM query - the parts worth unit-testing
 without a browser are the pure text/regex parsing each one does afterward.
 """
 import importlib.util
@@ -27,7 +27,7 @@ SRC = (ROOT / "scraper.py").read_text(encoding="utf-8")
 
 class TestMetaAnchorTextParsing(unittest.TestCase):
     """metacareers.com puts title, locations and team tags all inside one anchor's
-    inner text with no class-based signal — only line position and the "⋅" separator
+    inner text with no class-based signal - only line position and the "⋅" separator
     distinguish them. Fixture text below is copied verbatim from a live anchor.
     """
 
@@ -43,7 +43,7 @@ class TestMetaAnchorTextParsing(unittest.TestCase):
         self.assertEqual(description, "Data Center Data Center Operations")
 
     def test_single_location_no_separator(self):
-        """No "⋅" at all means exactly one location — the loop must fall out on the
+        """No "⋅" at all means exactly one location - the loop must fall out on the
         first iteration rather than mistaking the first tag for a second location."""
         text = "QA Engineering Lead\nMenlo Park, CA\nFacebook\nInstagram\nMessenger\nEngineering"
         title, location, description = S.parse_metacareers_anchor_text(text)
@@ -72,7 +72,7 @@ class TestMetaAnchorTextParsing(unittest.TestCase):
 
 
 class TestAppleJobIdExtraction(unittest.TestCase):
-    """Apple's job detail href is /en-in/details/<id>/<slug>?team=... — the id regex
+    """Apple's job detail href is /en-in/details/<id>/<slug>?team=... - the id regex
     used to key seen-job dedup and to build the ATS job_id."""
 
     def test_extracts_numeric_id_from_a_real_href(self):
@@ -84,7 +84,7 @@ class TestAppleJobIdExtraction(unittest.TestCase):
     def test_two_listings_sharing_a_title_but_different_ids_are_distinct(self):
         """The same role can be posted more than once with different req numbers
         (seen live: "Full Stack Engineer - Java and React JS" at both -0321 and
-        -1052) — the id, not the slug, is what must tell them apart."""
+        -1052) - the id, not the slug, is what must tell them apart."""
         h1 = "/en-in/details/200627053-0321/full-stack-engineer-java-and-react-js?team=SFTWR"
         h2 = "/en-in/details/200627053-1052/full-stack-engineer-java-and-react-js?team=SFTWR"
         m1 = re.search(r"/details/(\d+(?:-\d+)?)/", h1)
@@ -94,7 +94,7 @@ class TestAppleJobIdExtraction(unittest.TestCase):
 
 class TestGoogleTitleAndLocationExtraction(unittest.TestCase):
     """Google's results anchor has EMPTY inner text by design (it's an invisible
-    "Learn more" overlay link) — the title has to come from the visible h3 sibling, or,
+    "Learn more" overlay link) - the title has to come from the visible h3 sibling, or,
     failing that, the anchor's own aria-label ("Learn more about <Title>")."""
 
     def test_aria_label_prefix_is_stripped_cleanly(self):
@@ -108,7 +108,7 @@ class TestGoogleTitleAndLocationExtraction(unittest.TestCase):
         self.assertEqual(m.group(1), "128322892419998406")
 
     def test_location_line_is_split_on_the_first_pipe_only(self):
-        """"Google | Atlanta, GA, USA; Austin, TX, USA" — split on the FIRST "|" only,
+        """"Google | Atlanta, GA, USA; Austin, TX, USA" - split on the FIRST "|" only,
         since a location string could in principle contain its own punctuation."""
         line = "Google | Atlanta, GA, USA; Austin, TX, USA; +2 more"
         location = line.split("|", 1)[1].strip()
@@ -135,7 +135,7 @@ class TestAboutLandingPageRegexIsScopedCorrectly(unittest.TestCase):
         j = SRC.index("\n", i)
         pattern = SRC[i:j]
         # "$" (end of path) is what makes it safe to re-add "about" without
-        # reintroducing the Google false-positive — "/|$" (matching mid-path too)
+        # reintroducing the Google false-positive - "/|$" (matching mid-path too)
         # would be the bug coming back.
         self.assertIn("$", pattern)
 

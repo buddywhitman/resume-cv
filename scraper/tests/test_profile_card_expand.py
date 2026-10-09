@@ -2,14 +2,14 @@
 
 Sprint item: "Redesign fields/locations/skills cards on profile (no full-list-before-
 expand)". Skills, locations and fields are the three values on that screen with no upper
-bound — a real profile with 30+ skills rendered as one unbroken comma run, taller than
+bound - a real profile with 30+ skills rendered as one unbroken comma run, taller than
 the card beside it, which you had to read past to reach the Edit button.
 
 Static assertions over the template, same reason as the other template suites: the app
 script is wrapped in an IIFE, so `pfValue` is deliberately not reachable from
 page.evaluate, and dashboard.py connects to Postgres at import time. The render itself is
 covered by a browser check (profile page, 390 and 1280, ten rows, no page errors, no
-horizontal overflow) — what static assertions add is the reasoning that is easy to
+horizontal overflow) - what static assertions add is the reasoning that is easy to
 "simplify" away later.
 """
 import os

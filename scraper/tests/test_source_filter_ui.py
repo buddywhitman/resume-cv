@@ -1,10 +1,10 @@
 """The Source filter chips (Direct / LinkedIn / Unstop / Other job boards) are the one
 group in the filters panel that's inverted from every sibling: everything is selected
 by default, and a click EXCLUDES that source rather than narrowing to it. Real browser
-only — this is DOM state + the actual /api/jobs request the toggle produces.
+only - this is DOM state + the actual /api/jobs request the toggle produces.
 
 /api/taxonomy's real "sources" list depends on live aggregator inventory (see
-dashboard.py's SOURCE_PLATFORMS comment — local/test databases rarely have any), so this
+dashboard.py's SOURCE_PLATFORMS comment - local/test databases rarely have any), so this
 intercepts that one response and injects a fixed 4-option list rather than depending on
 whatever happens to be in whatever Postgres this runs against.
 """
@@ -73,7 +73,7 @@ async def test_source_filter_ui():
             # Wait briefly for the first response to settle before re-toggling
             await page.wait_for_timeout(300)
 
-            # Click it back on — the exclusion should disappear from the next request.
+            # Click it back on - the exclusion should disappear from the next request.
             async with page.expect_request(lambda r: "/api/jobs" in r.url and "sources_excluded" not in r.url) as req_info2:
                 await linkedin_chip.click()
             req2 = await req_info2.value

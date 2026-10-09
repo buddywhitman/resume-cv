@@ -1,7 +1,7 @@
 """Mechanical/heavy-industrial, legal and healthcare employers reported as under-served.
 
 Most of the large industrial names (Caterpillar, Cummins, Deere, Raytheon, Lockheed,
-Parker Hannifin) were already configured — the actual complaint traces to two of them
+Parker Hannifin) were already configured - the actual complaint traces to two of them
 being broken, not absent. Honeywell was pointed at a marketing homepage with
 scrape_method=oracle_api (a URL shape the scraper cannot use at all); Baker McKenzie was
 pointed at its own marketing page instead of its real Avature-hosted board.
@@ -35,7 +35,7 @@ class TestBakerMcKenzieUsesItsRealBoard(unittest.TestCase):
 
 
 class TestKnownMechLegalMedicalEmployersAreAllConfigured(unittest.TestCase):
-    """Confirms the earlier finding that these were mostly already present — a future
+    """Confirms the earlier finding that these were mostly already present - a future
     pass should check health/repair before assuming they need to be added again."""
 
     def test_major_industrial_employers_exist(self):
@@ -94,7 +94,7 @@ class TestMechanicalEngineeringHasItsOwnCategory(unittest.TestCase):
 
 class TestAnUnknownCategoryFilterIsVisible(unittest.TestCase):
     """A saved preference naming a category a later taxonomy edit renamed would silently
-    widen the feed to the entire index while the user believes it is filtered — the
+    widen the feed to the entire index while the user believes it is filtered - the
     inverse of the starvation bug, and just as dishonest. It stays wide (an empty feed
     with no explanation is worse) but now says so in the log."""
 

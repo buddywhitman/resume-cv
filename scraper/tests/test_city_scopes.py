@@ -1,4 +1,4 @@
-"""The Location filter's country scoping (myCityScopes() in dashboard_template.html) —
+"""The Location filter's country scoping (myCityScopes() in dashboard_template.html) -
 see tests/js/city_scopes.test.js for the regression this guards: an authorised country
 (work-auth) must never be dropped just because the user never touched the separate
 abroad/relocation cascade for it.

@@ -1,27 +1,27 @@
 """Company-wise job alerts: a Pro/Ultimate user tracks specific employers and sees a
-notification (in-app now — email delivery is an explicitly deferred follow-up, see the
+notification (in-app now - email delivery is an explicitly deferred follow-up, see the
 TODO on sync_notifications) when a new role at one of them is indexed.
 
 WHY A LAZY READ-TIME SYNC, NOT A HOOK IN scraper.py's insert_many()
 ---------------------------------------------------------------------
-insert_many() is the hottest path in the platform — every scrape run, every target,
-thousands of times a day in production — and it deliberately does NOT use RETURNING
+insert_many() is the hottest path in the platform - every scrape run, every target,
+thousands of times a day in production - and it deliberately does NOT use RETURNING
 today (see its own comment: "execute_values doesn't easily return inserted vs updated
 count directly with ON CONFLICT, so we just return the total"). Adding a RETURNING
 clause to detect genuinely-new rows there would touch a hot path I cannot load-test from
 here, for a feature only a small minority of Pro/Ultimate users with tracked companies
-would ever trigger. Instead, sync_notifications() runs lazily — at read time, scoped to
-one user's own tracked list, comparing against a per-user watermark — so scraper.py is
+would ever trigger. Instead, sync_notifications() runs lazily - at read time, scoped to
+one user's own tracked list, comparing against a per-user watermark - so scraper.py is
 never touched and the cost is proportional to how many people are actually watching.
 
 WHAT "ELIGIBLE" MEANS HERE (a real simplification, not silently overclaimed)
 -------------------------------------------------------------------------
-A notification is created for every new active row at a tracked company — not filtered
+A notification is created for every new active row at a tracked company - not filtered
 through the full resume/profile suitability score build_scored_jobs() computes for the
 feed. Replicating that scoring here would mean re-running TF-IDF matching outside the
 one place it already lives, for every tracked company on every sync. The practical
 middle ground: is_active is checked (a pulled posting never notifies), and the feed
-re-rank in dashboard.py's /api/jobs handler is what actually applies full eligibility —
+re-rank in dashboard.py's /api/jobs handler is what actually applies full eligibility -
 a tracked company's roles surface at the top of the feed only if the user's own
 eligibility filters already let them through. Notifications are broader (any new role,
 not just eligible ones); the ranking is where "eligible" is enforced for real.
@@ -42,7 +42,7 @@ except ImportError:
 
 log = logging.getLogger("job_scraper.company_alerts")
 
-MAX_TRACKED = 25  # generous but bounded — unbounded tracking turns "roles from
+MAX_TRACKED = 25  # generous but bounded - unbounded tracking turns "roles from
                    # companies I picked" into "roles from everywhere", defeating the point
 
 SCHEMA_SQL = """
@@ -207,7 +207,7 @@ def company_variants(comp: str) -> list[str]:
 
 
 def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
-    """Company names from the live index matching `q` — the autocomplete source, so a
+    """Company names from the live index matching `q` - the autocomplete source, so a
     tracked company can only ever be a real, exact string already in jobs.company.
     Free text here would let "Stripe" and "stripe inc" both get tracked as different
     companies that never match anything.
@@ -307,11 +307,11 @@ def track(conn, clerk_id: str, company: str, fields: list[str] | None = None) ->
                 "ON CONFLICT (clerk_id, company) DO NOTHING;", (clerk_id, company))
         # Seed/advance the watermark to the current max job id so THIS company's
         # pre-existing postings never flood in as "new" notifications the next time
-        # sync_notifications() runs — only postings from after this moment should. Never
+        # sync_notifications() runs - only postings from after this moment should. Never
         # moves the watermark backward (GREATEST): tracking a second company later must
         # not re-open notifications for a company already tracked, since sync scans
         # forward from one shared per-user watermark across every tracked company.
-        # (Pre-existing roles at the newly-tracked company still surface immediately —
+        # (Pre-existing roles at the newly-tracked company still surface immediately -
         # via the feed re-rank in dashboard.py, which reads the live tracked list fresh
         # on every request, not through this notification log at all.)
         cur.execute("SELECT COALESCE(MAX(id), 0) FROM jobs;")
@@ -351,7 +351,7 @@ def sync_notifications(conn, clerk_id: str) -> None:
     scan forward from the watermark, never the whole jobs table.
 
     TODO(email): this is where an email send would hook in once a delivery provider is
-    chosen — one call per newly-inserted notification row, right after the INSERT.
+    chosen - one call per newly-inserted notification row, right after the INSERT.
     Deferred per explicit instruction; in-app notifications ship without it.
     """
     details = list_tracked_details(conn, clerk_id)

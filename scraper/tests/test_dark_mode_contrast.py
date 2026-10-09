@@ -1,6 +1,6 @@
 """The referral pitch section's three step cards (.trio.plain .card) sit inside a
 section with a fixed lime background (color:var(--ink), correctly dark against lime),
-but the cards themselves swap to var(--surface), which DOES flip dark in dark mode —
+but the cards themselves swap to var(--surface), which DOES flip dark in dark mode -
 without overriding the inherited ink text color, the cards rendered near-black text on
 a near-black background (docs/landing.png). Real browser only: computed color is a
 cascade/inheritance result no static template assertion can verify.

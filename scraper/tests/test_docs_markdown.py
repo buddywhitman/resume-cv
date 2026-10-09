@@ -6,7 +6,7 @@ stale half. That makes the converter the thing to pin: if it silently drops a se
 table or a code block, the page still looks right and the Markdown quietly stops being the
 same document.
 
-Pure functions — imports dashboard.py's constants without starting a server.
+Pure functions - imports dashboard.py's constants without starting a server.
 """
 import html
 import os
@@ -84,7 +84,7 @@ class TestDocsMarkdown(unittest.TestCase):
         self.assertIn("`guaq_sk_...`", self.md)
 
     def test_the_chrome_is_gone(self):
-        # The sidebar's 20 nav links and the header buttons are navigation, not content —
+        # The sidebar's 20 nav links and the header buttons are navigation, not content -
         # they would read as a meaningless link dump at the top of the file.
         self.assertNotIn("For enterprise", self.md)
         self.assertNotIn("Open app", self.md)

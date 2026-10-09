@@ -2,13 +2,13 @@
 
 A taxonomy of fields of study, skills, role categories or cities is a list someone wrote
 down; the person answering knows their own answer. Asking them to pick the nearest wrong
-option is worse data than letting them type theirs. The two lists that ARE complete — the
-197 UN member states behind work authorisation and location countries — deliberately have
+option is worse data than letting them type theirs. The two lists that ARE complete - the
+197 UN member states behind work authorisation and location countries - deliberately have
 no hatch, because an "other country" is an answer nothing on any posting can match.
 
 Static/structural checks on the template, the same reason as tests/test_referral_url_skip.py:
 renderOnboard pulls in the whole profile shape and the cascading pickers, so stubbing it
-faithfully would test the stub. The browser run that this pins covered the rest — typing
+faithfully would test the stub. The browser run that this pins covered the rest - typing
 into both a single-value key and a list key and seeing the chip come back pressed.
 """
 import os
@@ -33,9 +33,9 @@ class TestHatchWhereTheListCannotBeComplete(unittest.TestCase):
 
     def test_education_and_location_steps_render_their_hatch(self):
         # The two added last: the cascade alone used to be the only way to answer.
-        # Education's markup lives in eduPickerBody() — reused by both the solo
+        # Education's markup lives in eduPickerBody() - reused by both the solo
         # "education" step and the Stage 2 merged sentence screen (docs/onboarding-
-        # friction.md) — rather than inline in the "education" branch itself.
+        # friction.md) - rather than inline in the "education" branch itself.
         edu_body = TPL[TPL.index("function eduPickerBody(){"):]
         edu_body = edu_body[:edu_body.index("\n  }")]
         self.assertIn('otherChips("field_of_study")', edu_body)
@@ -43,7 +43,7 @@ class TestHatchWhereTheListCannotBeComplete(unittest.TestCase):
 
     def test_complete_lists_have_no_hatch(self):
         # Work authorisation is countries-only; so is the country half of location.
-        # Neither may grow an "other" — see the module docstring.
+        # Neither may grow an "other" - see the module docstring.
         self.assertNotIn("otherChips", _step_body("workauth"))
         self.assertNotIn('otherChips("location_countries")', TPL)
         self.assertNotIn('otherChips("work_auth")', TPL)

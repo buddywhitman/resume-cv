@@ -1,13 +1,13 @@
 """admin_manage_user's `issue_api_key` action.
 
 Before this, the only issuer of an API key was the user's own authenticated profile
-page — so support/ops had no way to mint one on someone's behalf (an enterprise trial,
+page - so support/ops had no way to mint one on someone's behalf (an enterprise trial,
 a locked-out user, standing up an internal integration under a real account) without
 SSHing a raw INSERT into production, which is exactly the "no caller for a built
 capability" gap this codebase has already found twice elsewhere.
 
-Deliberately a thin pass-through to api_keys.issue() — the same function the profile
-page calls — so there is exactly one code path that ever mints a key, not a second one
+Deliberately a thin pass-through to api_keys.issue() - the same function the profile
+page calls - so there is exactly one code path that ever mints a key, not a second one
 that could drift (wrong prefix, unhashed plaintext stored, etc).
 """
 import os
@@ -51,7 +51,7 @@ class TestIssueApiKeyAdminAction(unittest.TestCase):
             return cur.fetchone()[0]
 
     def test_issues_a_real_key_the_verifier_accepts(self):
-        """Not just "returns something that looks like a key" — the key api_keys.verify()
+        """Not just "returns something that looks like a key" - the key api_keys.verify()
         actually accepts is the thing that matters, since that is what every /v1 caller
         goes through."""
         uid = self._make_user("test_admin_issue_1")
@@ -76,7 +76,7 @@ class TestIssueApiKeyAdminAction(unittest.TestCase):
     def test_refuses_an_empty_clerk_id(self):
         """`clerk_id` is NOT NULL on this table, so an empty string is the real shape a
         malformed row can take. A key with no resolvable identity would sit in the table
-        forever, unusable and unrevokable by its supposed owner — worse than not
+        forever, unusable and unrevokable by its supposed owner - worse than not
         issuing one."""
         with self.conn.cursor() as cur:
             cur.execute("INSERT INTO users (clerk_id, email) VALUES ('', "

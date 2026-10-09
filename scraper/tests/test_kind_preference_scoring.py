@@ -4,7 +4,7 @@ reach the score.
 Reported from production: a user whose only stated preference was Internship got a feed
 sorted by Best match whose top result was "Machine Learning Engineer, Perception" at 98%,
 with a real internship below it at 90% and a "Senior AI Research Scientist" on the same
-page. The tagging was correct (mid/yoe 3, internship/yoe 0, senior/yoe 5) — nothing read
+page. The tagging was correct (mid/yoe 3, internship/yoe 0, senior/yoe 5) - nothing read
 it. `kinds` was consulted by neither the scorer nor the SQL row budget, and the seniority
 signal ran off a yoe_min proxy whose bands left mid-level roles completely unscored.
 """
@@ -45,13 +45,13 @@ class TestReportedRegression(unittest.TestCase):
                            score(SENIOR, WANTS_INTERNSHIP))
 
     def test_a_senior_role_reads_as_a_bad_match_not_a_plausible_one(self):
-        """Not merely ranked lower — it has to *look* wrong, or users stop trusting the
+        """Not merely ranked lower - it has to *look* wrong, or users stop trusting the
         number. Same reasoning as removing the old 45-point score floor."""
         self.assertLess(score(SENIOR, WANTS_INTERNSHIP), 40)
 
     def test_seniority_penalty_scales_with_distance(self):
         """'Wanted internship, got senior' must hurt more than 'wanted internship, got
-        new grad' — otherwise every non-match is equally bad and ranking is arbitrary."""
+        new grad' - otherwise every non-match is equally bad and ranking is arbitrary."""
         new_grad = ("Graduate Software Engineer",
                     {"role_type": "new_grad", "yoe_min": 0, "employment_type": "full-time"})
         self.assertGreater(score(new_grad, WANTS_INTERNSHIP), score(SENIOR, WANTS_INTERNSHIP))
@@ -65,7 +65,7 @@ class TestReportedRegression(unittest.TestCase):
         self.assertGreater(score(INTERNSHIP, WANTS_INTERNSHIP), score(INTERNSHIP, no_kinds))
 
     def test_full_time_seeker_is_not_penalised_for_a_mid_role(self):
-        """The inverse of the bug — the fix must not just invert the bias."""
+        """The inverse of the bug - the fix must not just invert the bias."""
         wants_ft = dict(WANTS_INTERNSHIP, status="Working professional",
                         kinds=["Full time"], exp=[2, 6])
         self.assertGreater(score(ML_ENGINEER, wants_ft), score(INTERNSHIP, wants_ft))
@@ -74,7 +74,7 @@ class TestReportedRegression(unittest.TestCase):
         """Reported live: a still-studying user who selected Full time + New grad still
         saw Senior Staff Engineer / Partner / Manager titles. "Full time" mapped to every
         non-internship rung, and KIND_ROLE_MAP.update()'s union with {"new_grad"} was
-        still every non-internship rung — the explicit New grad ask vanished."""
+        still every non-internship rung - the explicit New grad ask vanished."""
         wants_both = {"status": "Student", "kinds": ["Full time", "New grad"],
                      "skills": ["python"], "fields": ["Software"]}
         new_grad = ("Graduate Software Engineer",
@@ -92,7 +92,7 @@ class TestKindRoleMap(unittest.TestCase):
         self.assertIn("new_grad", KIND_ROLE_MAP["full time"])
 
     def test_every_mapped_role_is_a_real_role_type(self):
-        """Guards a typo silently mapping a chip to zero rows — the filter would look
+        """Guards a typo silently mapping a chip to zero rows - the filter would look
         like it worked and return an empty feed."""
         from dashboard import ROLE_TYPE_LABEL
         for chip, roles in KIND_ROLE_MAP.items():
@@ -135,7 +135,7 @@ class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
     test on the title.
 
     dashboard.py carried `if "intern" in title.lower(): kind = "Internship"`, which
-    relabelled 969 live rows — 233 senior and 151 lead/exec among them ("Internal Audit
+    relabelled 969 live rows - 233 senior and 151 lead/exec among them ("Internal Audit
     Manager", "Staff Product Manager, Tax International", "Search International Jobs").
     The card then said Internship while the level said Senior, and the client-side kind
     filter believed the card. Same substring bug as the scorer's old `is_internship`.
@@ -159,7 +159,7 @@ class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
 
     def test_dashboard_does_not_override_kind_from_the_title(self):
         """Asserted on the source: the override is easy to reintroduce as a 'safety net'
-        and it is strictly harmful — role_type already matches intern forms on word
+        and it is strictly harmful - role_type already matches intern forms on word
         boundaries."""
         import inspect
         import dashboard
@@ -169,11 +169,11 @@ class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
 
 class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
     """The onboarding wizard writes `employment_types` (Trainee / Campus placement /
-    Apprenticeship / ...), not `kinds` — it replaced an earlier step that wrote `kinds`,
+    Apprenticeship / ...), not `kinds` - it replaced an earlier step that wrote `kinds`,
     and `state.profile.kinds` in the template is declared, defaulted to [], and never
     assigned again by the current wizard. So every account onboarded since that rewrite
-    saved a profile with `kinds: []`, and this entire seniority-matching mechanism —
-    reinstated by the fix this file is named for — went silently dead a second time
+    saved a profile with `kinds: []`, and this entire seniority-matching mechanism -
+    reinstated by the fix this file is named for - went silently dead a second time
     without a single test noticing, because every existing test here still passed
     `kinds` directly rather than going through the real onboarding shape.
 
@@ -204,7 +204,7 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
 
     def test_full_time_stops_at_junior_for_someone_still_studying(self):
         """"Full time" is a schedule, not a seniority ask. For a student it means the
-        full-time roles they can actually get — 0-1 YoE — not Partner and Manager."""
+        full-time roles they can actually get - 0-1 YoE - not Partner and Manager."""
         prefs = {"status": "Student", "stage": "in_college",
                  "employment_types": ["full_time"], "kinds": []}
         self.assertEqual(wanted_role_types([], ["full_time"], prefs), {"new_grad", "junior"})
@@ -231,7 +231,7 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         self.assertIn("senior", wanted_role_types([], ["full_time"], {"exp": [3, 8]}))
 
     def test_an_unstated_profile_gets_the_broad_full_time_reading(self):
-        """No signal at all must not silently cap someone at junior — absent is not
+        """No signal at all must not silently cap someone at junior - absent is not
         'fresher'. Same rule as 'absent must never exclude' elsewhere in the scorer."""
         self.assertIn("senior", wanted_role_types([], ["full_time"], None))
         self.assertIn("senior", wanted_role_types([], ["full_time"], {}))
@@ -243,7 +243,7 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         self.assertIn("senior", got)
 
     def test_kinds_and_employment_types_union_rather_than_shadow(self):
-        """Whichever UI wrote the profile, both are honoured — the two vocabularies name
+        """Whichever UI wrote the profile, both are honoured - the two vocabularies name
         disjoint values, so there is nothing to reconcile, only to not silently drop."""
         prefs = {"status": "Student", "kinds": ["Internship"],
                  "employment_types": ["new_grad_program"]}
@@ -256,7 +256,7 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
     def test_sql_pushdown_reads_employment_types_too(self):
         """The other half of the same bug: the row-budget narrowing in dashboard.py's
         /api/jobs read only `kinds` from the saved profile, so a profile with only
-        `employment_types` set spent its whole 1500-row window unnarrowed — the exact
+        `employment_types` set spent its whole 1500-row window unnarrowed - the exact
         starvation this pushdown exists to prevent, quietly reintroduced."""
         import inspect
         import dashboard
@@ -264,7 +264,7 @@ class TestEmploymentTypesReachTheSameScoring(unittest.TestCase):
         src = inspect.getsource(dashboard.feed_rank_sql)
         self.assertIn('prefs.get("employment_types")', src)
         # Reads through wanted_role_types() (shared with the scorer) rather than
-        # EMPLOYMENT_TYPE_ROLE_MAP directly now — see
+        # EMPLOYMENT_TYPE_ROLE_MAP directly now - see
         # test_full_time_ticked_alongside_new_grad_does_not_erase_new_grad for why a bare
         # union of the two maps was itself a bug.
         self.assertIn("wanted_role_types(", src)

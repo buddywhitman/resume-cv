@@ -47,7 +47,7 @@ class Render(unittest.TestCase):
     def test_paid_digest_is_titled_weekly_and_ranks_in_order(self):
         subject, text, body = digest.render(self.ROLES, "pro")
         self.assertIn("weekly", subject)
-        self.assertIn("1. Backend <Eng> — Acme (91% match)", text)
+        self.assertIn("1. Backend <Eng> - Acme (91% match)", text)
 
     def test_free_digest_is_monthly_and_escapes_html(self):
         subject, text, body = digest.render(self.ROLES, "free")
@@ -62,7 +62,7 @@ class Render(unittest.TestCase):
     def test_uses_the_platform_palette_and_fonts(self):
         _, _, body = digest.render(self.ROLES, "free")
         # No more violet: the header is the real wordmark image now, not a hand-approximated
-        # band — see header_html's own test for that.
+        # band - see header_html's own test for that.
         for token in (digest.STYLE["lime"], digest.STYLE["ink"],
                      digest.STYLE["cream"], "Bricolage Grotesque", "Hanken Grotesk"):
             with self.subTest(token=token):

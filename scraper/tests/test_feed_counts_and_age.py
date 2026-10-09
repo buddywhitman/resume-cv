@@ -1,6 +1,6 @@
 """The two numbers on a job card and above the feed, and which clock each one is on.
 
-Both were reported by testers as bugs and both were the same kind of mistake — a value
+Both were reported by testers as bugs and both were the same kind of mistake - a value
 that was easy to reach standing in for the value that was actually meant.
 
   * The age badge read `scraped_at`, so "7d ago" meant "we crawled this a week ago".
@@ -91,7 +91,7 @@ class TestPostedAtParsing(unittest.TestCase):
 
     Measured on the live index: 98% of rows carry a value, and the values are a mix of
     ISO dates and epoch stamps in two different units. One parser has to take all of it,
-    and must return None rather than guess — the caller falls back to the scrape time and
+    and must return None rather than guess - the caller falls back to the scrape time and
     labels the card "seen" instead of "posted", which is honest. A wrong date is worse
     than no date, because "posted 3 days ago" is a claim someone acts on.
     """
@@ -148,13 +148,13 @@ class TestSortUsesTheScrapeClockNotThePostedClock(unittest.TestCase):
     despite the scraper having ingested 40,000+ rows in the previous 24 hours, and the
     match-sorted feed "looked very random". Root cause was the same substitution in two
     places: the SQL pool for both sort modes is already `ORDER BY scraped_at DESC LIMIT
-    1500` — "the rows we most recently discovered" — and re-sorting that pool by `mins`
+    1500` - "the rows we most recently discovered" - and re-sorting that pool by `mins`
     resorts it by a *different* clock (the employer's claimed posting date) that happens
     to be missing or stale on an arbitrary subset of rows. Two clocks blended under one
     sort key is indistinguishable from random to whoever is looking at the result.
 
     For a sparse or un-onboarded profile, where most rows tie on match score, the
-    tiebreak *is* the visible order — so this bug's effect was far bigger under "Best
+    tiebreak *is* the visible order - so this bug's effect was far bigger under "Best
     match" than the "Freshest" toggle where it was first noticed.
     """
 
@@ -185,7 +185,7 @@ class TestMatchCount(unittest.TestCase):
 
     def test_the_count_travels_with_the_rows(self):
         """A plain list cannot carry it, and changing the return type would touch every
-        caller — hence the list subclass."""
+        caller - hence the list subclass."""
         self.assertIn("class ScoredJobs(list)", self.src)
         self.assertIn("jobs.match_total = match_total", self.src)
 
@@ -244,7 +244,7 @@ class TestResponsiveSpecificity(unittest.TestCase):
     `.btn.wide{display:block}` is specificity (0,2,0). A bare `.filters-toggle-btn` is
     (0,1,0), so its `display:none` lost at every width and the mobile Filters button
     rendered as a full-width bar across the desktop layout. Media queries add no
-    specificity, so nothing about the media block saves it — and the same trap had
+    specificity, so nothing about the media block saves it - and the same trap had
     already been found and fixed once in this file for `width`, on the same element.
     """
 
@@ -267,7 +267,7 @@ class TestResponsiveSpecificity(unittest.TestCase):
 
         Asserts the PROPERTY (every dark-mode shadow alpha stays low), not one literal
         value. It used to pin `.22` exactly, and a later calm pass that lowered it to
-        `.13` — strictly more compliant with what this test is protecting — failed it.
+        `.13` - strictly more compliant with what this test is protecting - failed it.
         A threshold survives the next tuning pass; a magic number does not.
         """
         import re
@@ -275,7 +275,7 @@ class TestResponsiveSpecificity(unittest.TestCase):
         block = self.tpl[i:i + 1600]
         alphas = [float(a) for a in
                   re.findall(r"--sh(?:-lg)?:[^;]*rgba\(255,\s*249,\s*236,\s*([.\d]+)\)", block)]
-        self.assertTrue(alphas, "no dark-mode shadow alpha found — did the token move?")
+        self.assertTrue(alphas, "no dark-mode shadow alpha found - did the token move?")
         for a in alphas:
             self.assertLessEqual(a, 0.30, f"dark-mode shadow alpha {a} is back in "
                                           f"'bright block' territory")
@@ -284,8 +284,8 @@ class TestResponsiveSpecificity(unittest.TestCase):
 class TestCityAliasesResolveBothWays(unittest.TestCase):
     """Asking for a city by any of its names must find rows spelled with any other.
 
-    `CITY_ALIASES` is keyed on the canonical name — "bengaluru" -> [bengaluru, bangalore,
-    bangaluru] — and the lookup used to be forward-only. So a request for "Bangalore",
+    `CITY_ALIASES` is keyed on the canonical name - "bengaluru" -> [bengaluru, bangalore,
+    bangaluru] - and the lookup used to be forward-only. So a request for "Bangalore",
     which is what the onboarding stores and what most people type, missed the map
     entirely and searched a bare `%bangalore%`, matching none of the rows spelled
     "Bengaluru". On the live index that is roughly 3,050 rows invisible to someone
@@ -308,7 +308,7 @@ class TestCityAliasesResolveBothWays(unittest.TestCase):
         self.assertIn("%mumbai%", self.pats(["Bombay"]))
 
     def test_an_unknown_city_still_searches_for_itself(self):
-        """No alias group is not an error — most cities have one spelling."""
+        """No alias group is not an error - most cities have one spelling."""
         self.assertEqual(self.pats(["Reykjavik"]), ["%reykjavik%"])
 
     def test_case_and_padding_are_ignored(self):
@@ -317,8 +317,8 @@ class TestCityAliasesResolveBothWays(unittest.TestCase):
     def test_a_nul_byte_does_not_reach_the_sql_param(self):
         """`cities` is arbitrary user_prefs JSON, never validated against a taxonomy
         (unlike `categories`). A NUL byte in it used to reach psycopg2 as a query
-        parameter unchanged, and Postgres rejects that outright — "A string literal
-        cannot contain NUL (0x00) characters" — turning into an unhandled 500 on
+        parameter unchanged, and Postgres rejects that outright - "A string literal
+        cannot contain NUL (0x00) characters" - turning into an unhandled 500 on
         /api/jobs for any profile whose saved city happened to contain one. Reproduced
         live against production with `cities: ["b\\x00engaluru"]`."""
         self.assertNotIn("\x00", "".join(self.pats(["beng\x00aluru"])))
@@ -331,17 +331,17 @@ class TestFreshnessDefaultDoesNotExcludeByAccident(unittest.TestCase):
     the vast majority of real, matching jobs.
 
     Reported live and reproduced exactly: a real onboarded profile's feed showed "1 of
-    656 jobs" — the server correctly returned 656 matches, but the client's own
+    656 jobs" - the server correctly returned 656 matches, but the client's own
     `visible()` filter (`j.mins > f.fresh * 60`) discarded 655 of them. FRESHMAX (the
     default value of `f.fresh`) was 336 hours (14 days), which was harmless right up
-    until `mins` started preferring `posted_at` over `scraped_at` — before that change
+    until `mins` started preferring `posted_at` over `scraped_at` - before that change
     `mins` was always the scrape clock, always small, and this default never actually
     excluded anything. Once `mins` reflects a real posting date, 14 days excludes nearly
     every currently-open role that was simply posted a while ago: measured on that same
     feed, 655 of 656 real matches were older than 14 days.
 
     Same failure class as every other "absent must never exclude" bug this codebase has
-    already fixed elsewhere — just introduced fresh by the age-clock change rather than
+    already fixed elsewhere - just introduced fresh by the age-clock change rather than
     inherited from one.
     """
 
@@ -353,7 +353,7 @@ class TestFreshnessDefaultDoesNotExcludeByAccident(unittest.TestCase):
         line = self.tpl[i:self.tpl.index(";", i)]
         value = int(line.split("=")[1].strip())
         # 336 (14 days) is the exact value that caused the reported bug; anything in that
-        # neighbourhood reintroduces it. A year is the deliberate replacement — see the
+        # neighbourhood reintroduces it. A year is the deliberate replacement - see the
         # comment directly above this line in the template for the measured justification.
         self.assertGreaterEqual(value, 8760, "FRESHMAX must comfortably cover a year-old "
                                 "posting, or this regresses to excluding most real jobs")

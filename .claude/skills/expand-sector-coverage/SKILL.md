@@ -18,16 +18,16 @@ dashboard. Stage modified modules in `/tmp/<dir>` and `sys.path.insert(0, ...)` 
 
 Three numbers decide what kind of fix it is:
 
-1. **Pool per (leaf category x country)** — counts of active jobs whose `category_path`
+1. **Pool per (leaf category x country)** - counts of active jobs whose `category_path`
    is under the leaf and whose `location_scope`/`location_scopes` contains the country.
    The October pass: US healthcare was fine (9k nurses), UK nursing 17, India hotel ops 23.
    A thin cell is a *sources* problem; a thick cell that users still don't see is a
    *ranking or tagging* problem.
-2. **Misfiled titles** — titles matching a sector regex whose `category_path` root is
+2. **Misfiled titles** - titles matching a sector regex whose `category_path` root is
    something else, with 25 random examples per root. This found "Lead Server" under
    dentistry (benefits boilerplate), "Mobile Associate - Retail Sales" under mobile
    engineering, "Assistant Director, Sales" under film.
-3. **Persona feeds** — `build_feed_relaxed` for synthetic profiles (category + city +
+3. **Persona feeds** - `build_feed_relaxed` for synthetic profiles (category + city +
    country + work auth) per sector and market: total, `exact_total`, and the root of the
    top 20. Also run every *real* onboarded profile in the sector. A real profile with
    `fields` but no `categories` (older onboarding) was the cause of "sales users get tech
@@ -68,10 +68,10 @@ What worked, best yield first:
    `sector_expand.py merge <sandbox targets.json>` appends only verified boards.
    ~10% of large-employer careers pages resolved (22 of 212); big wins were Workday and
    SmartRecruiters tenants (Minor Hotels 2,000, Domino's, Wynn, MSK, NYT).
-3. **Darwinbox for Indian employers** — probe the JSON API
+3. **Darwinbox for Indian employers** - probe the JSON API
    (`/ms/candidateapi/job/alljobs?companyId=main`), never the HTML: every subdomain answers
    200. ITC Hotels was there (140 roles).
-4. **Name probe** (`probe_employer_boards.py --names <ids>`) — pass ids, not display
+4. **Name probe** (`probe_employer_boards.py --names <ids>`) - pass ids, not display
    names. Accept only hits on a host or tenant that carries the employer's name (Workday
    tenant, `careers.<name>.com`); short slugs on Ashby/SmartRecruiters often belong to a
    different company with the same word.

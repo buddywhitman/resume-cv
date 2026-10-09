@@ -9,7 +9,7 @@ behind it, and each is a different kind of invisible:
     no control anywhere that closed it.
   * `.shell.no-filters{...}` and `.shell.no-filters .filters{display:none}` were declared
     INSIDE the same 1301px block. So even a control that had been visible in that band
-    would have toggled a class no rule read — the class went on, the pane did not move.
+    would have toggled a class no rule read - the class went on, the pane did not move.
 
 The fix splits one relabelling button into two fixed-label ones, which is the part most
 likely to be "tidied" back into a single toggle later. It cannot be: the Hide control
@@ -31,7 +31,7 @@ LANGS = len(re.findall(r"^\s+nav_what: ", TPL, re.M))
 
 
 def css_rule(selector):
-    """The declaration block for `selector`, or "" — enough to assert what it sets."""
+    """The declaration block for `selector`, or "" - enough to assert what it sets."""
     m = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", TPL)
     return m.group(1) if m else ""
 
@@ -72,7 +72,7 @@ class TestBothHalvesOfTheToggleExist(unittest.TestCase):
 
     def test_neither_button_relabels_itself(self):
         """A single control that rewrites its own text is what made this state so easy to
-        get wrong — and .textContent assignment also silently overwrites the data-i18n
+        get wrong - and .textContent assignment also silently overwrites the data-i18n
         translation, leaving one English word in a page offered in sixteen languages."""
         handler = TPL[TPL.index('if (b.id === "filtersCollapse"'):]
         handler = handler[:handler.index("return;")]
@@ -106,14 +106,14 @@ class TestTheControlAppearsWhereverTheSidebarDoes(unittest.TestCase):
         self.assertIn(".shell.no-filters .btn.sm.filters-collapse{display:inline-flex", TPL)
 
     def test_the_pane_control_is_hidden_below_the_sidebar_breakpoint(self):
-        """Under 900px #filtersToggleBtn both opens and closes the block — a second
+        """Under 900px #filtersToggleBtn both opens and closes the block - a second
         control for the same action in the same place is how a panel gets two states."""
         self.assertIn("@media (max-width:900px){ .fpanel-head #filtersHide{display:none} }",
                       TPL)
 
 
 class TestRefreshSitsBesideFiltersOnMobile(unittest.TestCase):
-    """"Move refresh button next to Filters button, shrink Filters button on mobile" —
+    """"Move refresh button next to Filters button, shrink Filters button on mobile" -
     it was a full-width tab inside the hamburger menu."""
 
     def test_the_two_controls_share_one_row(self):

@@ -1,11 +1,11 @@
-"""Location classification — false positives and false negatives both matter.
+"""Location classification - false positives and false negatives both matter.
 
 `classify_market_location_scope` decides the market a job belongs to, which is what a
 seeker filters on. The previous version matched a hardcoded city list anywhere in the
 string and fell back to "remote". Measured against 46,795 live rows it was wrong in both
 directions at scale:
 
-  * 32.8% of all jobs landed in "remote" — mostly on-site US roles whose city wasn't on
+  * 32.8% of all jobs landed in "remote" - mostly on-site US roles whose city wasn't on
     the list ('Hawthorne, CA' 800 rows, 'Bastrop, TX' 622, 'Redmond, WA' 468). There were
     no US state codes at all.
   * Bare city names are ambiguous and the first dict entry won: 'Cambridge, MA' -> uk,
@@ -187,7 +187,7 @@ class TestLocationScopes(unittest.TestCase):
                 self.assertEqual(classify(loc), want)
 
     def test_iso_prefixed_feeds_still_resolve(self):
-        """'US,CA,San Jose' and 'CN,Shanghai' put the country first — the positional rule
+        """'US,CA,San Jose' and 'CN,Shanghai' put the country first - the positional rule
         must not break the feeds it was originally written for."""
         self.assertEqual(classify("US,CA,San Jose"), "us")
         self.assertEqual(classify("CN,Shanghai"), "cn")

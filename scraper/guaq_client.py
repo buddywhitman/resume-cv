@@ -1,7 +1,7 @@
 """One HTTP client for the /v1 API, shared by the CLI and the MCP server.
 
 Deliberately stdlib-only (urllib, no requests, no httpx). This file is the one people
-copy onto their own machine to talk to us — a laptop, a research box, an MCP host — and
+copy onto their own machine to talk to us - a laptop, a research box, an MCP host - and
 every dependency it carries is a dependency they have to install before anything works.
 
 The two frontends differ only in how they present results; the requests, the pagination,
@@ -133,7 +133,7 @@ class Guaq:
         """Every matching row, following the cursor.
 
         This is the paging loop every consumer would otherwise write themselves, and get
-        subtly wrong — the usual mistake being an offset, which silently duplicates and
+        subtly wrong - the usual mistake being an offset, which silently duplicates and
         skips rows whenever a scrape lands between two pages.
         """
         cursor, seen = None, 0
@@ -173,7 +173,7 @@ class Guaq:
         return total
 
     def retry(self, fn, attempts: int = 3, backoff: float = 2.0):
-        """Retry a transient failure. 4xx is never retried — a bad filter or an exhausted
+        """Retry a transient failure. 4xx is never retried - a bad filter or an exhausted
         quota does not get better by being asked again."""
         for i in range(attempts):
             try:
@@ -248,7 +248,7 @@ def run_oauth_flow(base_url: str = DEFAULT_BASE, port: int = 0) -> bool:
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Authentication Succeeded — Employed</title>
+  <title>Authentication Succeeded - Employed</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FFF9EC; color: #14110F; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
     .card { background: #FFFFFF; border: 2.5px solid #14110F; box-shadow: 6px 6px 0 #14110F; padding: 48px; border-radius: 8px; max-width: 460px; text-align: center; }

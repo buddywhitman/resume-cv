@@ -1,11 +1,11 @@
-"""company_alerts.py — company-wise tracking and the notification log it feeds.
+"""company_alerts.py - company-wise tracking and the notification log it feeds.
 
 The one thing that actually mattered to get right: tracking a company must NOT flood
 the new subscriber with every pre-existing posting at that company as if each were a
 fresh "new role" notification. sync_notifications() scans forward from a per-user
 watermark, and track() seeds that watermark to "now" specifically so history never
 counts as new. This needs a real Postgres (uses live jobs rows for realistic company
-names), so it's skipped when one isn't reachable rather than mocked — the watermark
+names), so it's skipped when one isn't reachable rather than mocked - the watermark
 math is exactly the kind of off-by-one that a mock would paper over.
 """
 import os

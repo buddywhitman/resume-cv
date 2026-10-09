@@ -1,16 +1,16 @@
-"""A batch of `degraded` targets, repaired — and the identity trap that nearly caught one.
+"""A batch of `degraded` targets, repaired - and the identity trap that nearly caught one.
 
 Production's admin observability listed 30 targets whose `jobs_kept` had collapsed to
 under 40% of their historical peak (`classify_health_status`, ADR 024). Inspecting the
 worst of them showed the actual cause: each was still pointed at a company homepage or a
-marketing brochure — `https://nykaa.com`, `https://www.bayer.com/careers` — so the
+marketing brochure - `https://nykaa.com`, `https://www.bayer.com/careers` - so the
 Playwright path was finding thousands of navigation links and the data-quality gate was
 correctly discarding nearly all of them. That is the gate working as designed on a target
 aimed at the wrong page, not a scraper bug.
 
 `probe_employer_boards.py` proposed 15 replacement boards. One of them was rejected after
 an identity check: the Greenhouse slug `tcs` answers with real jobs, but they are all for
-**Thornbury Community Services**, a UK nursing agency — not Tata Consultancy Services.
+**Thornbury Community Services**, a UK nursing agency - not Tata Consultancy Services.
 That is the fifth instance of the exact trap CLAUDE.md already documents (us-bancorp,
 galaxy_eye, fi-money, knight-swift): a shared ATS slug proves nothing about identity on
 its own, however many real jobs sit behind it. TCS keeps its verified iBegin config
@@ -80,7 +80,7 @@ class TestDegradedTargetsWereRepairedNotJustReconfigured(unittest.TestCase):
 
     def test_merck_carries_the_phenom_ref_num(self):
         """CLAUDE.md: a phenom target with no ref_num bails to Playwright and silently
-        yields nothing — 8 of 11 Phenom targets were in that state at the time it was
+        yields nothing - 8 of 11 Phenom targets were in that state at the time it was
         written. The value came from the POST the careers page itself makes, not a guess."""
         self.assertEqual(TARGETS["merck-kgaa"].get("ref_num"), "MQAMKDGLOBAL")
 
@@ -119,8 +119,8 @@ OLD_FABRICATED_URLS = {
 
 
 class TestNxdomainTargetsWereDehyphenatedNotGuessed(unittest.TestCase):
-    """Each of these was a `https://www.<id>.com/careers`-shaped guess — exactly ADR
-    015's fabrication pattern — confirmed NXDOMAIN in production and repaired only after
+    """Each of these was a `https://www.<id>.com/careers`-shaped guess - exactly ADR
+    015's fabrication pattern - confirmed NXDOMAIN in production and repaired only after
     the real hostname was confirmed to resolve AND serve a real page."""
 
     def test_every_repair_landed(self):
@@ -154,7 +154,7 @@ class TestNxdomainTargetsWereDehyphenatedNotGuessed(unittest.TestCase):
             self.assertNotIn("infineon", (t.get("scrape_url") or "").lower())
 
     def test_iisc_was_left_alone_because_it_already_resolves(self):
-        """A resolver hiccup must not be treated the same as a genuinely dead hostname —
+        """A resolver hiccup must not be treated the same as a genuinely dead hostname -
         ADR 016. iisc.ac.in resolves fine; production's NXDOMAIN was almost certainly
         transient, and this target should self-heal rather than be rewritten on a guess."""
         t = TARGETS.get("iisc")
@@ -164,7 +164,7 @@ class TestNxdomainTargetsWereDehyphenatedNotGuessed(unittest.TestCase):
 
 class TestTheRejectedGreenhouseSlugStaysRejected(unittest.TestCase):
     """A future repair pass re-probing `tcs` will find the exact same board and, if this
-    test did not exist, might reapply it — the mis-resolution is a property of the slug,
+    test did not exist, might reapply it - the mis-resolution is a property of the slug,
     not of when it was checked."""
 
     def test_tcs_is_not_configured_on_greenhouse(self):
@@ -179,8 +179,8 @@ class TestOliverWymanWasAMisResolvedSlug(unittest.TestCase):
     """Surfaced by the `reverted` outcome flag doing exactly its job: a repair scored
     52 -> 2 roles, and the board turned out not to be Oliver Wyman at all.
 
-    The Lever slug `oliverwyman` serves two San Francisco postings — "Account Executive"
-    and "Software Engineer" — whose descriptions are generic startup boilerplate ("help
+    The Lever slug `oliverwyman` serves two San Francisco postings - "Account Executive"
+    and "Software Engineer" - whose descriptions are generic startup boilerplate ("help
     us build out our core product"). That is not the shape of a 6,000-person management
     consultancy. Same shared-ATS-slug mis-resolution as greenhouse `tcs` = Thornbury
     Community Services, and the sixth recorded instance of it.

@@ -28,7 +28,7 @@ def deliver(email: str | None, telegram_chat: str | None, title: str, body: str,
                 import email_alerts
                 send_email = email_alerts.send
             safe_body = html.escape(body)
-            send_email(email, title, f"{title}\n\n{body}\n\n— Employed by Guaq AI",
+            send_email(email, title, f"{title}\n\n{body}\n\n- Employed by Guaq AI",
                        f"<p><strong>{html.escape(title)}</strong></p><p>{safe_body}</p>"
                        f"<p style=\"color:#666\">Employed by Guaq AI</p>")
             result["email"] = "sent"

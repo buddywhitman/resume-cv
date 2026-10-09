@@ -4,7 +4,7 @@ WHY A SEPARATE CREDENTIAL AT ALL
 --------------------------------
 A Clerk session token is a browser credential: short-lived, refreshed by a page, and
 useless to a cron job, a notebook, or an MCP server running on someone's laptop. Every
-non-browser consumer of this platform — the CLI, the MCP server, a quant's parquet pull —
+non-browser consumer of this platform - the CLI, the MCP server, a quant's parquet pull -
 needs a credential that can sit in an environment variable for a year.
 
 THE RULES
@@ -16,7 +16,7 @@ THE RULES
 2. ENTITLEMENT IS RESOLVED AT EVERY CALL, NEVER BAKED INTO THE KEY. A key carries an
    identity, not a plan. If the tier were copied onto the row at issue time, a downgrade,
    a cancelled subscription or a removed org seat would leave a key that keeps working at
-   the old level until somebody remembers to revoke it — which is the whole failure mode
+   the old level until somebody remembers to revoke it - which is the whole failure mode
    `organizations.py` exists to avoid, reintroduced through a side door.
 
 3. A KEY DIES WITH ITS SEAT. An org key belongs to a seat; deactivate the seat and the
@@ -42,7 +42,7 @@ log = logging.getLogger("job_scraper.api_keys")
 KEY_PREFIX = "guaq_sk_"
 
 # What each CONSUMER plan may do through the API. Org plans come from organizations.TIERS
-# instead — a seat's entitlement is the organisation's, per rule 2 above.
+# instead - a seat's entitlement is the organisation's, per rule 2 above.
 #
 # `free` is absent on purpose rather than present with zeroes: the API is a paid surface,
 # and a plan that is missing here reads as "no API access" with a message that says so,
@@ -148,7 +148,7 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
                         (org_key,))
             row = cur.fetchone()
         if not row:
-            return None                       # org deactivated — the key stops answering
+            return None                       # org deactivated - the key stops answering
         tier = row[0]
         ent = dict(orgs.TIERS.get(tier, orgs.TIERS["trial"]))
         ent.update(ORG_EXTRAS)
@@ -200,8 +200,8 @@ class AuthError(Exception):
 def verify(conn, raw_key: str) -> dict:
     """Resolve a key to its caller and entitlement, or raise AuthError.
 
-    Every refusal says which of the three things is wrong — unknown key, revoked key, or
-    a live key on a plan that does not include the API — because "401" alone sends a
+    Every refusal says which of the three things is wrong - unknown key, revoked key, or
+    a live key on a plan that does not include the API - because "401" alone sends a
     paying customer to support to find out they need to upgrade.
     """
     if raw_key and raw_key.startswith("guaq_oauth_"):
@@ -262,7 +262,7 @@ def verify(conn, raw_key: str) -> dict:
                                 "active.", 403)
 
     ent = entitlements_for(conn, clerk_id or "", org_key or "")
-    # `None` here means UNLIMITED, and `0` means no access — so this cannot be a
+    # `None` here means UNLIMITED, and `0` means no access - so this cannot be a
     # truthiness check. Written as one, it refused every enterprise key: the tier with
     # the most access was the only one locked out.
     if not ent or ent.get("api_calls_per_day") == 0:
@@ -286,7 +286,7 @@ def _record_call(conn, key_hash: str) -> int:
     """Increment today's counter and return the new total.
 
     Counted BEFORE the work is done, so a request that is about to be refused for quota
-    still costs a call — otherwise a caller past their limit can hammer the endpoint for
+    still costs a call - otherwise a caller past their limit can hammer the endpoint for
     free forever, which is the opposite of what a quota is for.
     """
     day = datetime.datetime.now(datetime.timezone.utc).date()

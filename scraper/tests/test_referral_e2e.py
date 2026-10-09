@@ -1,5 +1,5 @@
 """Referral coins, end to end against a running dashboard.py: real onboarding calls,
-real (locally-signed) Dodo webhooks, and the real admin CRUD route — not just the
+real (locally-signed) Dodo webhooks, and the real admin CRUD route - not just the
 grant_referral_reward() unit tests in tests.test_referral_rewards.
 
 Spawns its own dashboard.py on a scratch port with ENABLE_DEV_BYPASS on (same trust
@@ -85,7 +85,7 @@ class TestReferralCoinsE2E(unittest.TestCase):
         # stderr/stdout go to a real file, not subprocess.PIPE: nothing in this test
         # drains that pipe as the server runs, and dashboard.py logs enough over six
         # scenarios that the pipe's OS buffer fills and the server blocks on its own
-        # log write mid-request — a hang that looks like a dead server, not a log.
+        # log write mid-request - a hang that looks like a dead server, not a log.
         cls._log = open(os.path.join(SCRAPER_DIR, "tests", ".referral_e2e_server.log"), "wb")
         cls.proc = subprocess.Popen(
             [sys.executable, "dashboard.py", "--port", str(cls.port)],
@@ -197,7 +197,7 @@ class TestReferralCoinsE2E(unittest.TestCase):
         row = next(g for g in admin_d["granted"] if g["referred_email"] == f"friend2_{RUN}@x.test")
         self.assertGreater(row["coins_granted"], 0)
         # A country-less test client resolves to the "high" (USD) band by default
-        # (resolve_price_band's safe fallback) — assert the conversion, not a bare 20000,
+        # (resolve_price_band's safe fallback) - assert the conversion, not a bare 20000,
         # so this does not silently pass if the band happened to come out "low".
         import dodo_payments as DP
         band = row["price_band"]
@@ -212,7 +212,7 @@ class TestReferralCoinsE2E(unittest.TestCase):
         self.send_dodo_event(dodo_event("subscription.active", f"t_e2e_friend3_{RUN}", "pro"))
         _, before = self.admin_call("/api/admin/referrals")
         before_row = next(g for g in before["granted"] if g["referred_email"] == f"friend3_{RUN}@x.test")
-        # Renewal, then a plan change to ultimate — both are ACTIVATING_EVENTS.
+        # Renewal, then a plan change to ultimate - both are ACTIVATING_EVENTS.
         self.send_dodo_event(dodo_event("subscription.renewed", f"t_e2e_friend3_{RUN}", "pro"))
         self.send_dodo_event(dodo_event("subscription.plan_changed", f"t_e2e_friend3_{RUN}", "ultimate"))
         _, after = self.admin_call("/api/admin/referrals")
@@ -240,7 +240,7 @@ class TestReferralCoinsE2E(unittest.TestCase):
     # -- Scenario: self-referral -> blocked ----------------------------------------------
     def test_self_referral_blocked(self):
         r_id, r_code = self.signup(f"t_e2e_ref5_{RUN}", f"ref5_{RUN}@x.test", referred_by_code=None)
-        # Re-save with their own code as their own referrer — the onboarding endpoint's
+        # Re-save with their own code as their own referrer - the onboarding endpoint's
         # own "referrer[0] == referred_user_id" guard (or, if that ever slipped, the one
         # grant_referral_reward carries) must refuse this.
         call(self.base + "/api/user/onboarding",

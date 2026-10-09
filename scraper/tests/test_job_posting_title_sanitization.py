@@ -14,7 +14,7 @@ from pathlib import Path
 # scraper/ on sys.path regardless of how *this* file resolves its own import below.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-# Load scraper/scraper.py by explicit path rather than `from scraper import ...` — this
+# Load scraper/scraper.py by explicit path rather than `from scraper import ...` - this
 # test can be run as bare "tests.test_job_posting_title_sanitization" (cwd=scraper/) or as
 # "scraper.tests.test_job_posting_title_sanitization" (cwd=repo root); the latter loads the
 # scraper/ *package* into sys.modules first, and a plain `import scraper` then resolves to
@@ -78,7 +78,7 @@ class TestIsValidJobUrl(unittest.TestCase):
         self.assertFalse(is_valid_job_url("https://example.com/about-us/"))
 
     def test_a_real_job_nested_under_about_is_not_rejected_for_that_alone(self):
-        """Google's entire careers site is served from /about/careers/... — a real,
+        """Google's entire careers site is served from /about/careers/... - a real,
         specific job URL there legitimately starts with the exact segment
         _NON_JOB_SECTION_RE used to reject on sight, discarding all ~300 of its real
         postings once DOM extraction started returning canonical URLs instead of
@@ -87,7 +87,7 @@ class TestIsValidJobUrl(unittest.TestCase):
         self.assertTrue(is_valid_job_url(
             "https://www.google.com/about/careers/applications/jobs/results/"
             "128322892419998406-trust-and-safety-analyst"))
-        # Still correctly rejected — matches "press-release" on its own, unrelated to
+        # Still correctly rejected - matches "press-release" on its own, unrelated to
         # the about-landing-page fix.
         self.assertFalse(is_valid_job_url(
             "https://example.com/about/press-release/geopolitics-tops-the-agenda"))
@@ -111,7 +111,7 @@ class TestTwoTierTitleValidation(unittest.TestCase):
     """The blocklist alone let open-ended junk through: 110k live production rows
     contained "Overview", "Luxembourg", "Neck Creams", "1-800-MY-APPLE" and
     "Follow us on X" as job listings. A generic company page needs a positive
-    role signal; an ATS host does not (and must not — that bar is English-biased)."""
+    role signal; an ATS host does not (and must not - that bar is English-biased)."""
 
     ATS = "https://job-boards.greenhouse.io/acme/jobs/123"
     SITE = "https://acme.com/careers/some-page"
@@ -206,8 +206,8 @@ class TestWorkdayApplyUrlConstruction(unittest.TestCase):
 class TestFingerprintIsTheUrl(unittest.TestCase):
     """A posting's identity is its apply URL. The fingerprint used to be
     sha1(target_id:url:title), which meant the same URL re-scraped with a slightly
-    different title became a second row — 6,423 duplicate rows on the live index, one
-    Toast error-page URL stored 23 times under 23 titles — and made it unsafe to add a
+    different title became a second row - 6,423 duplicate rows on the live index, one
+    Toast error-page URL stored 23 times under 23 titles - and made it unsafe to add a
     second board for a company already covered by another ATS."""
 
     @staticmethod
@@ -233,7 +233,7 @@ class TestFingerprintIsTheUrl(unittest.TestCase):
         self.assertNotEqual(self.fp("https://x.com/j/1"), self.fp("https://x.com/j/2"))
 
     def test_query_string_is_part_of_identity(self):
-        """?gh_jid= and friends identify the role on several ATSs — stripping the query
+        """?gh_jid= and friends identify the role on several ATSs - stripping the query
         would collapse genuinely different jobs into one."""
         self.assertNotEqual(self.fp("https://x.com/jobs?gh_jid=1"),
                             self.fp("https://x.com/jobs?gh_jid=2"))
@@ -247,7 +247,7 @@ class TestProgrammeLandingPages(unittest.TestCase):
     """A careers portal's nav links name a hiring *programme*, not a role.
 
     "Interns", "Students & Graduates", "Internship And Early Careers" and "Summer Intern
-    Programs" all pass the role-noun test — they literally contain "intern"/"graduate" —
+    Programs" all pass the role-noun test - they literally contain "intern"/"graduate" -
     and all four were sitting in the live feed as jobs, each linking to a landing page
     rather than a posting. Same for marketing calls to action that happen to contain a
     role noun ("Partner With Us", "Get Matched with a Financial Advisor").
@@ -274,7 +274,7 @@ class TestProgrammeLandingPages(unittest.TestCase):
         """The filter must not eat the roles it sits next to.
 
         "Graduate Trainee" is a standard, real, singular job title in India and is built
-        entirely out of programme words — it is kept because nothing in it marks a
+        entirely out of programme words - it is kept because nothing in it marks a
         *category* (no plural, no "programme"/"careers"/"opportunities").
         """
         for title in ["Graduate Trainee", "Management Trainee", "Graduate Engineer",
@@ -296,7 +296,7 @@ class TestProgrammeLandingPages(unittest.TestCase):
                             f"{title!r} is a real posting and must be kept")
 
     def test_ats_hosted_rows_are_untouched(self):
-        """Structured-API rows stay real by construction — the two-tier split is
+        """Structured-API rows stay real by construction - the two-tier split is
         deliberate, so these English-only heuristics never run against them."""
         ats = "https://boards.greenhouse.io/acme/jobs/123"
         self.assertTrue(is_probably_a_job_title("Interns", ats))
@@ -306,7 +306,7 @@ class TestJobIdInQueryString(unittest.TestCase):
     """A generic path plus a role id in the query is a specific posting.
 
     This is how Greenhouse works whenever an employer serves its board from its own
-    domain, which most large ones do — the path is a plain landing page and the role lives
+    domain, which most large ones do - the path is a plain landing page and the role lives
     entirely in the query. Judging the path alone discarded every one of those postings:
     167 targets found 6,153 roles and inserted none, while `target_health` recorded status
     `ok` for all of them. Waymo 367, Elastic 241, Pinterest 219.
@@ -378,7 +378,7 @@ class TestOccupationalCoverage(unittest.TestCase):
     """The role-noun list decides whether a posting from a non-ATS source survives, so a
     missing noun deletes that whole occupation from the platform.
 
-    Measured against a spread of 59 ordinary real titles, 24 were being rejected — care
+    Measured against a spread of 59 ordinary real titles, 24 were being rejected - care
     work, the skilled trades, hospitality, allied health, and several standard tech
     titles. This platform is meant to serve every job seeker, not only the ones whose job
     title happened to already be in the regex.
@@ -423,7 +423,7 @@ class TestDomainParkingPagesAreNotJobs(unittest.TestCase):
     testimonials".
 
     The decision is made on the HOST, not the title, and that is the point. One of those
-    rows is titled "How do I transfer to another registrar such as GoDaddy?" — which
+    rows is titled "How do I transfer to another registrar such as GoDaddy?" - which
     clears the role-noun bar honestly, because **registrar is a real job** (university
     registrar, medical registrar). Tightening the title rules to catch it would reject
     genuine registrar postings; a domain marketplace never serves a posting under any
@@ -454,7 +454,7 @@ class TestDomainParkingPagesAreNotJobs(unittest.TestCase):
 class TestHtmlEntitiesAreDecodedInTitles(unittest.TestCase):
     """Measured on the live index: 39 active rows across 12 unrelated targets (airbus,
     amgen, lg, hn-hiring, remote-ok, rupeek, techgig…) were showing users literal entity
-    text — "Software Engineer, Data &amp; ML", "Sr Manager (Growth &amp; Strategy)".
+    text - "Software Engineer, Data &amp; ML", "Sr Manager (Growth &amp; Strategy)".
 
     Decoded in `clean_job_title` rather than in each scraper, because that is the single
     choke point every source already routes through; fixing it per-source would mean

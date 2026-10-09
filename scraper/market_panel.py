@@ -5,7 +5,7 @@ WHY THIS EXISTS
 `jobs` holds one mutable row per posting. It can answer "what is open now"; it cannot
 answer "what was Nvidia advertising on 12 August", because `last_seen_at` only advances
 when the scraper actually revisits that target. Reconstructing a daily series from it
-yields the shape of our crawler rather than of the labour market — measured on live data:
+yields the shape of our crawler rather than of the labour market - measured on live data:
 
     Aug 23  46,658      Aug 29 171,191   <- "peak"
     Aug 25 106,542      Sep 02  18,568   <- "collapse"
@@ -14,8 +14,8 @@ yields the shape of our crawler rather than of the labour market — measured on
 Nothing happened on 2 September. That is the tail of postings not yet re-crawled. A fund
 trading that curve would be trading our scrape schedule.
 
-So the panel is written once per day and never revised. Everything downstream — velocity,
-acceleration, mix shift, expansion detection — reads `company_daily`, never `jobs`.
+So the panel is written once per day and never revised. Everything downstream - velocity,
+acceleration, mix shift, expansion detection - reads `company_daily`, never `jobs`.
 
 THE RULE THAT MAKES IT SELLABLE
 -------------------------------
@@ -160,7 +160,7 @@ def write_daily_snapshot(conn, as_of: Optional[date] = None,
     """Write today's panel row for every company. Idempotent within a day.
 
     Called at the end of a scrape, when the run has just refreshed `target_health` and
-    `jobs` — so "what we believe right now" is as good as it gets for this date.
+    `jobs` - so "what we believe right now" is as good as it gets for this date.
     """
     as_of = as_of or date.today()
     day_start = as_of  # DATE compares against timestamptz at midnight, which is what we want

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guaq AI jobs — an MCP server, so an LLM can query the index directly.
+"""Guaq AI jobs - an MCP server, so an LLM can query the index directly.
 
 Run it from any MCP host (Claude Desktop, Claude Code, an agent framework):
 
@@ -17,7 +17,7 @@ WHY THIS IS HAND-WRITTEN JSON-RPC
 ---------------------------------
 The MCP wire protocol over stdio is JSON-RPC 2.0 with three methods that matter
 (initialize, tools/list, tools/call). Implementing them directly is about a hundred lines
-and costs the user no `pip install` — which matters because this file runs on the
+and costs the user no `pip install` - which matters because this file runs on the
 customer's machine, not ours, often inside a locked-down Python where adding a dependency
 is a ticket. If this ever needs resources, prompts or sampling, take the SDK then.
 
@@ -66,9 +66,9 @@ _FILTERS = {
     "q": "Text to match in the job title or company name.",
     "company": "Employer name, case-insensitive. Comma-separated for several.",
     "domain": "Industry domain (exact id).",
-    "category": "Taxonomy path prefix, e.g. 'engineering/software' — matches that node and everything under it.",
+    "category": "Taxonomy path prefix, e.g. 'engineering/software' - matches that node and everything under it.",
     "role_type": "Seniority tier.",
-    "employment_type": "Employment type — the exact id, with underscores (full_time, part_time).",
+    "employment_type": "Employment type - the exact id, with underscores (full_time, part_time).",
     "location_scope": "Country bucket, lowercase: india, us, uk, sg, or a lowercase ISO "
                       "country code for anywhere else (de, ca, jp, ...); also remote, "
                       "multiple, unspecified. India is 'india' (not 'in') and the UK is "
@@ -93,7 +93,7 @@ TOOLS = [
     {
         "name": "search_jobs",
         "description": "Search live job postings across ~5,000 employers. Returns at most "
-                       "50 rows plus has_more/next_cursor — narrow with filters rather "
+                       "50 rows plus has_more/next_cursor - narrow with filters rather "
                        "than paging far, and call count_jobs if you need the size of "
                        "the match.",
         "inputSchema": {
@@ -183,7 +183,7 @@ TOOLS = [
     },
 ]
 
-# Field sets kept deliberately narrow — see note 1 in the module docstring.
+# Field sets kept deliberately narrow - see note 1 in the module docstring.
 _ROW_FIELDS = ("id", "company", "title", "location", "location_scope", "role_type",
                "seniority_label", "employment_type", "yoe_min", "work_arrangement",
                "category_path", "tech_stack", "posted_at", "url")
@@ -276,7 +276,7 @@ def handle(g: Guaq, msg: dict):
         except GuaqError as e:
             hint = ""
             if e.payload.get("upgrade_required"):
-                hint = (" This needs a higher plan — Ultimate for bulk export, an "
+                hint = (" This needs a higher plan - Ultimate for bulk export, an "
                         "organisation seat for market signals. Contact hello@guaqai.me.")
             elif e.status == 429:
                 hint = " The daily quota resets at 00:00 UTC."
@@ -326,7 +326,7 @@ def serve(stdin=None, stdout=None, client=None) -> None:
         except Exception:
             traceback.print_exc(file=sys.stderr)
             result, error = None, {"code": -32603, "message": "Internal error"}
-        # A notification has no id and must get no response at all — replying to one is
+        # A notification has no id and must get no response at all - replying to one is
         # a protocol violation that some hosts treat as a fatal error.
         if msg_id is None:
             continue

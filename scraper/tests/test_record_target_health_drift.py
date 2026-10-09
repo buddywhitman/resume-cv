@@ -1,5 +1,5 @@
 """Confirms record_target_health() actually persists the drift classification, not just
-that classify_health_status() is correct in isolation — the class of bug this whole
+that classify_health_status() is correct in isolation - the class of bug this whole
 feature exists to catch is a wired-looking function nothing calls with real values.
 
 Needs a reachable Postgres (DATABASE_URL / .env), like the other DB-backed suites.
@@ -58,7 +58,7 @@ class TestRecordTargetHealthDrift(unittest.TestCase):
         self.assertEqual(status, "degraded")
         self.assertEqual(prev_host, "boards.greenhouse.io", "prev_apply_host must lag by one run")
         self.assertIn("apply host changed", reason)
-        # History must not have been erased by the bad run — a later real fix needs it.
+        # History must not have been erased by the bad run - a later real fix needs it.
         self.assertEqual(jobs_max, 800)
 
     def test_degraded_does_not_increment_consecutive_failures(self):
@@ -74,7 +74,7 @@ class TestRecordTargetHealthDrift(unittest.TestCase):
                          "a degraded (but mechanically ok) run must not count as a failure")
 
     def test_a_genuine_error_after_history_is_error_not_degraded(self):
-        """The mechanical status still wins when the scraper actually failed — drift
+        """The mechanical status still wins when the scraper actually failed - drift
         classification only applies to status == 'ok'."""
         target = {"id": self.target_id, "name": "Drift Test Co", "scrape_method": "greenhouse_api"}
         self.db.record_target_health(target, "ok", jobs_found=800, jobs_kept=800,

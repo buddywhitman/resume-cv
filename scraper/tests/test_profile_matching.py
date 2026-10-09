@@ -19,7 +19,7 @@ from suitability_scorer import score_job_match
 
 
 class TestGraduationHorizon(unittest.TestCase):
-    """New-grad roles are hidden from students too far out to take one — and only them."""
+    """New-grad roles are hidden from students too far out to take one - and only them."""
 
     def test_a_student_graduating_soon_still_sees_new_grad_roles(self):
         soon = datetime.date.today() + datetime.timedelta(days=200)
@@ -129,7 +129,7 @@ class TestPriceBand(unittest.TestCase):
         self.assertEqual(dodo_payments.resolve_price_band("ZZ"), "high")
 
     def test_a_hosting_network_never_gets_the_discount(self):
-        """A datacentre IP says where a server is, not where a person lives — which is
+        """A datacentre IP says where a server is, not where a person lives - which is
         exactly the hole a VPN is bought to exploit."""
         self.assertEqual(dodo_payments.resolve_price_band("IN", is_datacenter=True), "high")
 
@@ -162,7 +162,7 @@ class TestWebhookIsTheOnlyWayToChangeAPlan(unittest.TestCase):
         self.assertEqual(dodo_payments.plan_change_from_event(cancel), ("u_1", "free"))
 
     def test_an_event_without_our_metadata_changes_nothing(self):
-        """The tier comes from metadata we set, not from a product name — renaming a
+        """The tier comes from metadata we set, not from a product name - renaming a
         product in the Dodo dashboard must not silently change who gets what."""
         self.assertIsNone(dodo_payments.plan_change_from_event(
             {"type": "subscription.active", "data": {}}))
@@ -183,7 +183,7 @@ class TestWebhookIsTheOnlyWayToChangeAPlan(unittest.TestCase):
 
 
 class TestScorerReadsTheNewProfile(unittest.TestCase):
-    """A preference nothing reads is worse than no preference — that is exactly what
+    """A preference nothing reads is worse than no preference - that is exactly what
     happened to `kinds`, which had a scorer bonus and no pushdown for months."""
 
     def _score(self, meta, prefs):
@@ -222,7 +222,7 @@ class TestScorerReadsTheNewProfile(unittest.TestCase):
         self.assertGreater(unknown, mismatch)
 
     def test_a_named_city_outranks_the_same_country_elsewhere(self):
-        """"Parent country roles still visible, ranked lower" — matching city and country
+        """"Parent country roles still visible, ranked lower" - matching city and country
         with the same weight collapses exactly that requirement."""
         prefs = {"cities": ["bengaluru"], "location_countries": ["in"]}
         city = self._score({"location": "Bengaluru, Karnataka, India",
@@ -248,7 +248,7 @@ class TestTaxonomyPayloadMatchesWhatTheIndexStores(unittest.TestCase):
 
     def test_employment_types_offered_are_the_ones_validated_on_save(self):
         """A value the onboarding offers but the save path drops is a silently lost
-        answer — the user picks it, it never lands, and nothing says so."""
+        answer - the user picks it, it never lands, and nothing says so."""
         import inspect
         src = inspect.getsource(D.DashboardHandler._do_POST)  # _do_POST is the real
         # handler; do_POST is the thin wrapper that guarantees pooled
@@ -266,7 +266,7 @@ class TestRetagNeverDowngrades(unittest.TestCase):
     computes is therefore weaker than what the ingest path produced, and a first
     production run proved what happens when it writes anyway: **29,722 rows' domain**
     changed (3,971 operations -> unspecified alone) and **15,214 rows' seniority**, almost
-    all of the latter to the tagger's "mid" fallback — a title naming no level defaults to
+    all of the latter to the tagger's "mid" fallback - a title naming no level defaults to
     mid, while a real description had said otherwise.
 
     The rule is now: a computed value wins only when it is more informative than the
@@ -352,7 +352,7 @@ class TestAccountMerging(unittest.TestCase):
         self.assertEqual(D.best_tier([None, "ultimate"]), "ultimate")
 
     def test_only_a_verified_email_can_merge(self):
-        """An unverified address is a claim, not an identity — merging on one would let
+        """An unverified address is a claim, not an identity - merging on one would let
         anyone take over an account by signing up with someone else's email and never
         confirming it."""
         verified = {
@@ -404,7 +404,7 @@ class TestAccountMerging(unittest.TestCase):
     def test_synthetic_identities_are_never_merged(self):
         """`dev_admin` is the fallback every unauthenticated request resolves to and the
         identity ?e2e_bypass=1 browses as, so it carries whatever email the last request
-        sent. Merging it folded the E2E identity into a real customer's account — anyone
+        sent. Merging it folded the E2E identity into a real customer's account - anyone
         hitting the bypass would have been shown that person's saved profile."""
         self.assertIn("dev_admin", D.SYNTHETIC_IDENTITIES)
         import inspect
@@ -415,7 +415,7 @@ class TestAccountMerging(unittest.TestCase):
 class TestNewGradIsNotJustTheLabel(unittest.TestCase):
     """A posting titled "Software Engineer I" that asks for no experience *is* a new-grad
     role. The classifier files it as `junior` because that is what the title says, and it
-    is right to — but a graduating student asking for new-grad roles wants those.
+    is right to - but a graduating student asking for new-grad roles wants those.
 
     Measured on the live index: Hyderabad holds 10 rows classified `new_grad` and 118
     classified `junior` with yoe_min <= 1. Filtering on the label alone hid 92% of what
@@ -429,7 +429,7 @@ class TestNewGradIsNotJustTheLabel(unittest.TestCase):
         self.assertIn("yoe_min", sql)
 
     def test_the_widening_is_bounded_by_stated_experience(self):
-        """Junior roles wanting real experience must stay out — otherwise "new grad"
+        """Junior roles wanting real experience must stay out - otherwise "new grad"
         quietly becomes "anything below senior"."""
         self.assertIn("<= 1", D.role_type_condition(["new_grad"]))
 
@@ -445,7 +445,7 @@ class TestNewGradIsNotJustTheLabel(unittest.TestCase):
 class TestExperiencedPeopleDoNotSeeInternships(unittest.TestCase):
     """The mirror of "no senior roles in a student's feed", and the direction nobody
     checks. An internship has yoe_min = 0, so it passes the "asks for no more years than
-    I have" gate every time — a person three to eight years into a career was being shown
+    I have" gate every time - a person three to eight years into a career was being shown
     "VLSI Design Internship"."""
 
     def test_the_exclusion_exists_and_is_keyed_on_the_range_minimum(self):
@@ -459,7 +459,7 @@ class TestExperiencedPeopleDoNotSeeInternships(unittest.TestCase):
 
     def test_a_career_switcher_still_sees_them(self):
         """Someone whose stated range starts at zero may be changing field, and an
-        internship is a real option for them — so the gate is the minimum, not the stage
+        internship is a real option for them - so the gate is the minimum, not the stage
         alone."""
         import inspect
         src = inspect.getsource(D.build_scored_jobs)

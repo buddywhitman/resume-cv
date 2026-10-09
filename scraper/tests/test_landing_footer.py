@@ -1,4 +1,4 @@
-"""The landing footer is a place to go next, not a dead end — and not the header's own
+"""The landing footer is a place to go next, not a dead end - and not the header's own
 "Hiring Intelligence" / "Go to the platform" buttons repeated at the bottom of the page,
 which is what it was before this file's assertions were rewritten: two CTAs with nothing
 underneath to read. It is a real three-column footer now (Platform / Company / Connect),
@@ -7,8 +7,8 @@ industry-standard shape, with the legal links going to real routes.
 Two things are easy to get wrong here and neither shows up in a screenshot: a link that
 points at an anchor or a route nobody serves, and a label written in English on a page
 that is translated into sixteen languages. Both are pinned below. Legal PAGE CONTENT
-(the ToS/privacy/refund bodies themselves) ships English-only on purpose — see
-legal_page_html's docstring in dashboard.py — but the footer LINK LABELS are cheap UI
+(the ToS/privacy/refund bodies themselves) ships English-only on purpose - see
+legal_page_html's docstring in dashboard.py - but the footer LINK LABELS are cheap UI
 chrome and stay translated like everything else on the page.
 
 Static checks on the template for the usual reason: the landing markup is served by
@@ -33,7 +33,7 @@ def _between(text, start, end):
     return text[i:j if j > -1 else len(text)]
 
 
-# The landing <footer>, which is the only one — the app shell and the org shell have none.
+# The landing <footer>, which is the only one - the app shell and the org shell have none.
 _FOOTER = _between(TPL, "\n  <footer>", "</footer>")
 _COLS = _between(_FOOTER, '<div class="f-cols">', '<div class="f-base">')
 
@@ -64,7 +64,7 @@ class TestTheFooterIsThreeColumnsNotTwoRepeatedHeaderButtons(unittest.TestCase):
 
     def test_the_live_counts_are_in_the_footer_base(self):
         # Filled by document.querySelectorAll on the class, so adding the spans is
-        # enough — there is no second place to register them.
+        # enough - there is no second place to register them.
         base = _FOOTER[_FOOTER.index('class="f-base"'):]
         self.assertIn('class="live-jobcount"', base)
         self.assertIn('class="live-targetcount"', base)

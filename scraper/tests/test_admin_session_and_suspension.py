@@ -3,9 +3,9 @@
 1. **The ops console could not be logged out of.** `/admin` was gated by HTTP Basic
    Auth, and Basic Auth has no logout: once the browser has cached a credential for an
    origin+realm it re-sends it on every request before any server code runs. The Log out
-   button navigated to `https://logout:<ts>@host/admin` — a trick browsers stopped
+   button navigated to `https://logout:<ts>@host/admin` - a trick browsers stopped
    honouring when Chrome began stripping the userinfo component from top-level
-   navigations — so it landed back on the console, still signed in. Reported exactly so.
+   navigations - so it landed back on the console, still signed in. Reported exactly so.
 
    The fix is not a better trick. It is to stop sending `WWW-Authenticate`, which is the
    only thing that makes the native password box appear AND the only thing that teaches
@@ -37,7 +37,7 @@ DASH_SRC = open(os.path.join(HERE, "dashboard.py"), encoding="utf-8").read()
 
 def _code_only(src: str) -> str:
     """Strip comment lines. Several of these assertions forbid a construct that the
-    surrounding comment necessarily names in order to explain why it is forbidden —
+    surrounding comment necessarily names in order to explain why it is forbidden -
     matching the raw file makes the test fail on its own rationale."""
     return "\n".join(ln for ln in src.splitlines()
                      if not ln.lstrip().startswith(("#", "//", "*", "/*")))
@@ -52,7 +52,7 @@ class TestAdminSessionToken(unittest.TestCase):
         self.assertFalse(D.verify_admin_session(stale))
 
     def test_signature_is_required(self):
-        """The expiry travels in the clear, so extending it must invalidate the token —
+        """The expiry travels in the clear, so extending it must invalidate the token -
         otherwise the cookie is a self-service permanent grant."""
         tok = D.issue_admin_session()
         exp, _, mac = tok.partition(".")
@@ -94,7 +94,7 @@ class TestTheBasicAuthChallengeIsGone(unittest.TestCase):
         self.assertIn("Max-Age=0", DASH_SRC)
 
     def test_basic_auth_still_accepted_for_scripts(self):
-        """Not advertising it is not the same as removing it — curl -u and the CI
+        """Not advertising it is not the same as removing it - curl -u and the CI
         scripts send it preemptively and must keep working."""
         self.assertIn('auth_header.startswith("Basic ")', DASH_SRC)
 

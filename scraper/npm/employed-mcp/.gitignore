@@ -1,5 +1,5 @@
 # Regenerated from scraper/guaq_*.py by scripts/sync-python.js on every `npm pack`/
-# `npm publish` (see package.json's prepack). Not committed — scraper/ is the one place
+# `npm publish` (see package.json's prepack). Not committed - scraper/ is the one place
 # this code is meant to be edited.
 /py/
 __pycache__/

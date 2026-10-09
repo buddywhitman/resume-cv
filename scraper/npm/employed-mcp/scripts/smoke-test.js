@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-// Proves the package actually runs end to end, not just that it packs cleanly — a
+// Proves the package actually runs end to end, not just that it packs cleanly - a
 // wrapper this thin has almost no logic of its own, so the one thing worth automating
 // is "does invoking it do the right thing," not unit-testing _run.js's thirty lines.
 const { spawnSync } = require("child_process");

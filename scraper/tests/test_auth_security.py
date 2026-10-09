@@ -1,7 +1,7 @@
 """Verifies the real fix, not just that endpoints still respond: without
 ENABLE_DEV_BYPASS, an unverified clerk_id claim must NOT be trusted as that user's real
 identity. Before this fix, anyone could read another user's profile, résumé-matched
-jobs, or is_pro status by simply passing `?clerk_id=<their id>` — no session token
+jobs, or is_pro status by simply passing `?clerk_id=<their id>` - no session token
 checked anywhere. This spins up dashboard.py with ENABLE_DEV_BYPASS explicitly off
 (the production posture) rather than relying on the .env/CI convenience default.
 """
@@ -45,10 +45,10 @@ class TestAuthSecurity(unittest.TestCase):
 
     def test_unverified_clerk_id_claim_is_not_trusted(self):
         """No Authorization header + a specific (non-"dev_admin") claimed clerk_id must
-        be treated as anonymous, not as that user — this is the actual vulnerability."""
+        be treated as anonymous, not as that user - this is the actual vulnerability."""
         victim = self.get_json("/api/user/profile?clerk_id=some_real_victim_user")
         anon = self.get_json("/api/user/profile?clerk_id=dev_admin")
-        # Both must resolve to the same (anonymous) identity server-side — an unverified
+        # Both must resolve to the same (anonymous) identity server-side - an unverified
         # claim of "some_real_victim_user" must not produce a referral_code, is_pro, or
         # any other field derived from that specific identity.
         self.assertEqual(victim["referral_code"], anon["referral_code"])
@@ -88,7 +88,7 @@ class TestAuthSecurity(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 404)
 
     def test_anonymous_browsing_still_works(self):
-        """The fix must not break guest/free-preview browsing — only impersonation."""
+        """The fix must not break guest/free-preview browsing - only impersonation."""
         res = self.get_json("/api/jobs?clerk_id=dev_admin")
         self.assertIn("jobs", res)
 

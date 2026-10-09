@@ -64,7 +64,7 @@
     - generic [ref=f30e39]:
       - generic [ref=f30e40]:
         - heading "Docs" [level=1] [ref=f30e41]
-        - paragraph [ref=f30e42]: Everything for using the product day to day, and everything for building against the API — one live index, updated continuously from real employer career pages.
+        - paragraph [ref=f30e42]: Everything for using the product day to day, and everything for building against the API - one live index, updated continuously from real employer career pages.
       - generic [ref=f30e43]:
         - heading "Getting started" [level=2] [ref=f30e44]
         - paragraph [ref=f30e45]: The web app needs nothing beyond signing in. The API needs a Pro or Ultimate plan and a key.
@@ -73,12 +73,12 @@
             - text: Sign in at
             - link "jobs.guaqai.me" [ref=f30e48] [cursor=pointer]:
               - /url: /
-            - text: and complete onboarding — your work authorisation, categories and location answers drive matching and eligibility filtering automatically; nothing else on this page is required to use the feed.
+            - text: and complete onboarding - your work authorisation, categories and location answers drive matching and eligibility filtering automatically; nothing else on this page is required to use the feed.
           - listitem [ref=f30e49]: "For API access: upgrade to Pro or Ultimate from your Profile screen."
           - listitem [ref=f30e50]:
             - text: Open Profile → API access and click Create key. The key (
             - code [ref=f30e51]: guaq_sk_...
-            - text: ) is shown exactly once — copy it immediately. Losing it means revoking and issuing a new one; the plaintext is never stored, so nobody, including us, can show it to you again.
+            - text: ) is shown exactly once - copy it immediately. Losing it means revoking and issuing a new one; the plaintext is never stored, so nobody, including us, can show it to you again.
           - listitem [ref=f30e52]:
             - text: Send it as
             - code [ref=f30e53]: "Authorization: Bearer guaq_sk_..."
@@ -86,24 +86,24 @@
         - generic [ref=f30e54]: "curl -H \"Authorization: Bearer guaq_sk_...\" \\ \"https://jobs.guaqai.me/v1/jobs?domain=tech&location_scope=india&limit=10\""
       - generic [ref=f30e55]:
         - heading "How matching works" [level=2] [ref=f30e56]
-        - paragraph [ref=f30e57]: The feed you see in the app is scored per-person against your résumé and profile answers. The API is not — it is a plain filtered read of the same underlying rows, with no similarity score, because a script or a notebook has no résumé to score against.
-        - paragraph [ref=f30e58]: In the app, seniority and category preferences carry real weight in ranking — much more than a raw keyword match — because they are things you stated explicitly, and a title alone (with no description text behind most listings) is a thin, noisy signal on its own. A stated fact always outranks a deduced one.
+        - paragraph [ref=f30e57]: The feed you see in the app is scored per-person against your résumé and profile answers. The API is not - it is a plain filtered read of the same underlying rows, with no similarity score, because a script or a notebook has no résumé to score against.
+        - paragraph [ref=f30e58]: In the app, seniority and category preferences carry real weight in ranking - much more than a raw keyword match - because they are things you stated explicitly, and a title alone (with no description text behind most listings) is a thin, noisy signal on its own. A stated fact always outranks a deduced one.
       - generic [ref=f30e59]:
         - heading "Remote & visa eligibility" [level=2] [ref=f30e60]
         - paragraph [ref=f30e61]: "\"Remote\" is not one thing, and the feed does not treat it as one. Two independent questions decide whether a role is actually reachable for you:"
         - list [ref=f30e62]:
           - listitem [ref=f30e63]:
-            - text: Where the work happens — on-site, hybrid, or remote (
+            - text: Where the work happens - on-site, hybrid, or remote (
             - code [ref=f30e64]: work_mode
             - text: /
             - code [ref=f30e65]: work_arrangement
             - text: ).
           - listitem [ref=f30e66]:
-            - text: "What makes you allowed to take it — one of three routes, all of which can apply at once and are chosen as checkboxes in the app, never a single either/or toggle:"
+            - text: "What makes you allowed to take it - one of three routes, all of which can apply at once and are chosen as checkboxes in the app, never a single either/or toggle:"
             - list [ref=f30e67]:
-              - listitem [ref=f30e68]: "Authorized — countries you are already permitted to work in (your onboarding answer). A stated refusal to hire outside your country is respected even on a remote posting: \"US Remote\" still requires US work authorisation."
-              - listitem [ref=f30e69]: "Sponsored — abroad, if the employer sponsors a visa. Ranked by how explicitly the posting says so, never by a guess dressed as a fact: a posting that states sponsorship always outranks one merely judged likely, and a stated refusal is always excluded outright."
-              - listitem [ref=f30e70]: "Borderless — remote for a foreign employer with no visa involved at all (an employer-of-record or contractor arrangement). Deliberately narrow: this requires the posting to actually say it hires globally, never just \"remote\" plus a contract role — a great many ordinary remote-but-domestic contract postings would otherwise be miscategorised as visa-free."
+              - listitem [ref=f30e68]: "Authorized - countries you are already permitted to work in (your onboarding answer). A stated refusal to hire outside your country is respected even on a remote posting: \"US Remote\" still requires US work authorisation."
+              - listitem [ref=f30e69]: "Sponsored - abroad, if the employer sponsors a visa. Ranked by how explicitly the posting says so, never by a guess dressed as a fact: a posting that states sponsorship always outranks one merely judged likely, and a stated refusal is always excluded outright."
+              - listitem [ref=f30e70]: "Borderless - remote for a foreign employer with no visa involved at all (an employer-of-record or contractor arrangement). Deliberately narrow: this requires the posting to actually say it hires globally, never just \"remote\" plus a contract role - a great many ordinary remote-but-domestic contract postings would otherwise be miscategorised as visa-free."
         - generic [ref=f30e71]:
           - text: Via the API, use
           - code [ref=f30e72]: visa=stated
@@ -117,7 +117,7 @@
         - paragraph [ref=f30e77]: Two different clocks, both preserved rather than collapsed into one.
         - paragraph [ref=f30e78]:
           - code [ref=f30e79]: posted_at
-          - text: is the employer's own stated date, when the posting states one —
+          - text: is the employer's own stated date, when the posting states one -
           - code [ref=f30e80]: "null"
           - text: when it does not, never defaulted to "today".
           - code [ref=f30e81]: scraped_at
@@ -127,22 +127,22 @@
           - code [ref=f30e83]: last_seen_at
           - text: just now) while having been originally posted weeks ago (
           - code [ref=f30e84]: posted_at
-          - text: ) — that is normal, and the two should not be read as contradicting each other.
+          - text: ) - that is normal, and the two should not be read as contradicting each other.
       - generic [ref=f30e85]:
         - heading "Telegram alerts" [level=2] [ref=f30e86]
         - paragraph [ref=f30e87]:
           - text: Connect a Telegram chat from Profile → Manage alerts to get new matches pushed to you instead of checking the feed. Provide your chat ID (message
           - link "@userinfobot" [ref=f30e88] [cursor=pointer]:
             - /url: https://t.me/userinfobot
-          - text: to get it, after pressing Start on our bot first — Telegram refuses to message a chat that has never started a conversation with the bot), send a test, and toggle alerts on. Disabling alerts keeps your chat ID on file so turning them back on needs no re-entry.
+          - text: to get it, after pressing Start on our bot first - Telegram refuses to message a chat that has never started a conversation with the bot), send a test, and toggle alerts on. Disabling alerts keeps your chat ID on file so turning them back on needs no re-entry.
       - separator [ref=f30e89]
       - generic [ref=f30e90]:
         - heading "API overview" [level=2] [ref=f30e91]
-        - paragraph [ref=f30e92]: One plain, filtered, cursor-paginated read of the live jobs index. No résumé scoring, no 1,500-row scoring window — every row your filters match is reachable, in a stable order, resumable with a cursor.
+        - paragraph [ref=f30e92]: One plain, filtered, cursor-paginated read of the live jobs index. No résumé scoring, no 1,500-row scoring window - every row your filters match is reachable, in a stable order, resumable with a cursor.
         - generic [ref=f30e93]:
           - text: Absent filters never exclude. Every parameter below is optional, and omitting one always widens the result, never narrows it by a default you did not ask for. The one place this needs care is
           - code [ref=f30e94]: visa
-          - text: — most postings say nothing about sponsorship at all, and that silence is not a "no".
+          - text: - most postings say nothing about sponsorship at all, and that silence is not a "no".
         - paragraph [ref=f30e95]:
           - text: "Base URL:"
           - code [ref=f30e96]: https://jobs.guaqai.me/v1
@@ -171,12 +171,12 @@
               - cell "Query parameter" [ref=f30e116]
               - cell [ref=f30e117]:
                 - code [ref=f30e118]: "?api_key=guaq_sk_..."
-        - paragraph [ref=f30e119]: The header form is recommended — a URL with a key in it ends up in shell history and server logs. The query form exists because it is the only one that works pasted straight into a browser tab.
-        - generic [ref=f30e120]: Keys are shown once, at creation, and only the SHA-256 hash is ever stored. If you lose one, revoke it from Profile and issue a new one — there is no way for support to recover a lost plaintext key, by design.
+        - paragraph [ref=f30e119]: The header form is recommended - a URL with a key in it ends up in shell history and server logs. The query form exists because it is the only one that works pasted straight into a browser tab.
+        - generic [ref=f30e120]: Keys are shown once, at creation, and only the SHA-256 hash is ever stored. If you lose one, revoke it from Profile and issue a new one - there is no way for support to recover a lost plaintext key, by design.
       - generic [ref=f30e121]:
         - heading "Plans & quota" [level=2] [ref=f30e122]
         - paragraph [ref=f30e123]:
-          - text: The API is a paid surface — there is no free-tier API access. Every response carries
+          - text: The API is a paid surface - there is no free-tier API access. Every response carries
           - code [ref=f30e124]: X-RateLimit-Used
           - text: and
           - code [ref=f30e125]: X-RateLimit-Limit
@@ -203,7 +203,7 @@
               - listitem [ref=f30e145]: Max 5,000 rows per page
               - listitem [ref=f30e146]: Bulk export included
               - listitem [ref=f30e147]: Market signals included
-        - paragraph [ref=f30e148]: Quota is counted server-side, per key, per UTC day — not per account and not per IP, so one leaked key can be revoked without touching every other key you hold, and one address behind a shared NAT is never throttled by someone else's usage.
+        - paragraph [ref=f30e148]: Quota is counted server-side, per key, per UTC day - not per account and not per IP, so one leaked key can be revoked without touching every other key you hold, and one address behind a shared NAT is never throttled by someone else's usage.
       - generic [ref=f30e149]:
         - heading "Filter reference" [level=2] [ref=f30e150]
         - paragraph [ref=f30e151]:
@@ -215,13 +215,13 @@
           - code [ref=f30e154]: /v1/companies
           - text: ", and"
           - code [ref=f30e155]: /v1/export
-          - text: — the same
+          - text: - the same
           - code [ref=f30e156]: WHERE
           - text: the row count, the row list, and the bulk export all agree on. List-valued filters accept either repeated params (
           - code [ref=f30e157]: "?domain=tech&domain=finance"
           - text: ) or one comma-separated value (
           - code [ref=f30e158]: "?domain=tech,finance"
-          - text: ) — both are equivalent.
+          - text: ) - both are equivalent.
         - table [ref=f30e160]:
           - rowgroup [ref=f30e161]:
             - row [ref=f30e162]:
@@ -250,7 +250,7 @@
               - cell "string list" [ref=f30e185]
               - cell "optional" [ref=f30e186]
               - cell [ref=f30e187]:
-                - text: industry_domain — see
+                - text: industry_domain - see
                 - link "/v1/meta" [ref=f30e188] [cursor=pointer]:
                   - /url: "#ep-meta"
                 - text: for the full vocabulary.
@@ -261,7 +261,7 @@
               - cell [ref=f30e193]:
                 - text: Taxonomy path (e.g.
                 - code [ref=f30e194]: engineering/software
-                - text: ). A parent path matches every child path AND the parent's own uncategorised rows — dropping the parent's own rows is how a category filter quietly loses real jobs.
+                - text: ). A parent path matches every child path AND the parent's own uncategorised rows - dropping the parent's own rows is how a category filter quietly loses real jobs.
             - row [ref=f30e195]:
               - cell "role_type" [ref=f30e196]
               - cell "string list" [ref=f30e197]
@@ -281,7 +281,7 @@
               - cell "string list" [ref=f30e208]
               - cell "optional" [ref=f30e209]
               - cell [ref=f30e210]:
-                - text: The employer's own stated seniority word (e.g. "vp", "principal"), when present — different from the normalised
+                - text: The employer's own stated seniority word (e.g. "vp", "principal"), when present - different from the normalised
                 - code [ref=f30e211]: role_type
                 - text: ladder.
             - row [ref=f30e212]:
@@ -292,7 +292,7 @@
                 - code [ref=f30e217]: ic
                 - text: or
                 - code [ref=f30e218]: manager
-                - text: . Orthogonal to seniority — a Staff Engineer and an Engineering Manager sit at the same rung and are different jobs.
+                - text: . Orthogonal to seniority - a Staff Engineer and an Engineering Manager sit at the same rung and are different jobs.
             - row [ref=f30e219]:
               - cell "org_type" [ref=f30e220]
               - cell "string list" [ref=f30e221]
@@ -302,7 +302,7 @@
               - cell "education" [ref=f30e225]
               - cell "string list" [ref=f30e226]
               - cell "optional" [ref=f30e227]
-              - cell "education_req — bachelors, masters, phd, unspecified, etc." [ref=f30e228]
+              - cell "education_req - bachelors, masters, phd, unspecified, etc." [ref=f30e228]
             - row [ref=f30e229]:
               - cell "location_scope" [ref=f30e230]
               - cell "string list" [ref=f30e231]
@@ -313,14 +313,14 @@
               - cell "string list" [ref=f30e236]
               - cell "optional" [ref=f30e237]
               - cell [ref=f30e238]:
-                - text: on_site, hybrid, remote, unspecified — maps to the
+                - text: on_site, hybrid, remote, unspecified - maps to the
                 - code [ref=f30e239]: work_arrangement
                 - text: field in the response.
             - row [ref=f30e240]:
               - cell "city" [ref=f30e241]
               - cell "string list" [ref=f30e242]
               - cell "optional" [ref=f30e243]
-              - cell "Substring match against the free-text location, including known spelling variants (e.g. Bangalore/Bengaluru) — never exact-equality, since the source text is scraped and unnormalised." [ref=f30e244]
+              - cell "Substring match against the free-text location, including known spelling variants (e.g. Bangalore/Bengaluru) - never exact-equality, since the source text is scraped and unnormalised." [ref=f30e244]
             - row [ref=f30e245]:
               - cell "tech" [ref=f30e246]
               - cell "string list" [ref=f30e247]
@@ -337,7 +337,7 @@
                 - code [ref=f30e256]: stated
                 - text: (posting explicitly says it sponsors) ·
                 - code [ref=f30e257]: likely
-                - text: (stated OR judged probable — an inferred signal) ·
+                - text: (stated OR judged probable - an inferred signal) ·
                 - code [ref=f30e258]: refused
                 - text: (explicitly rules it out). Omitted, every row matches regardless of what it says about sponsorship.
             - row [ref=f30e259]:
@@ -352,7 +352,7 @@
               - cell [ref=f30e268]:
                 - text: Keeps roles that ask for at least this many years (
                 - code [ref=f30e269]: job.yoe_min ≥ value
-                - text: ) — i.e. this raises the floor and excludes junior roles below it.
+                - text: ) - i.e. this raises the floor and excludes junior roles below it.
             - row [ref=f30e270]:
               - cell "yoe_max" [ref=f30e271]
               - cell "integer" [ref=f30e272]
@@ -360,7 +360,7 @@
               - cell [ref=f30e274]:
                 - text: Keeps roles that ask for at most this many years (
                 - code [ref=f30e275]: job.yoe_min ≤ value
-                - text: ) — i.e. this caps how senior a role's stated requirement may be.
+                - text: ) - i.e. this caps how senior a role's stated requirement may be.
             - row [ref=f30e276]:
               - cell "grad_year" [ref=f30e277]
               - cell "integer" [ref=f30e278]
@@ -372,14 +372,14 @@
               - cell "optional" [ref=f30e284]
               - cell [ref=f30e285]:
                 - code [ref=f30e286]: last_seen_at ≥
-                - text: this date — postings re-confirmed live on/after this date.
+                - text: this date - postings re-confirmed live on/after this date.
             - row [ref=f30e287]:
               - cell "scraped_after" [ref=f30e288]
               - cell "ISO date" [ref=f30e289]
               - cell "optional" [ref=f30e290]
               - cell [ref=f30e291]:
                 - code [ref=f30e292]: scraped_at ≥
-                - text: this date — postings first discovered on/after this date. Use this, not
+                - text: this date - postings first discovered on/after this date. Use this, not
                 - code [ref=f30e293]: posted_at
                 - text: (which reflects the employer's own possibly-older date), when what you want is "new to the index since I last checked".
             - row [ref=f30e294]:
@@ -394,7 +394,7 @@
               - cell [ref=f30e303]:
                 - text: Rows per page. Capped at your plan's
                 - code [ref=f30e304]: max_page_size
-                - text: — see
+                - text: - see
                 - link "Plans" [ref=f30e305] [cursor=pointer]:
                   - /url: "#plans"
                 - text: . Above the cap, the endpoint returns
@@ -409,7 +409,7 @@
                 - code [ref=f30e312]: next_cursor
                 - text: from a previous page. Pages by descending
                 - code [ref=f30e313]: id
-                - text: ", which stays correct under concurrent inserts — a new row gets a higher id and simply is not in a page you already fetched."
+                - text: ", which stays correct under concurrent inserts - a new row gets a higher id and simply is not in a page you already fetched."
       - generic [ref=f30e314]:
         - heading "Endpoints" [level=2] [ref=f30e315]
         - generic [ref=f30e316]:
@@ -455,7 +455,7 @@
           - generic [ref=f30e349]: /v1/companies
         - generic [ref=f30e350]:
           - paragraph [ref=f30e351]:
-            - text: Employers matching the same filters, grouped, with their live role count — the list a caller needs to know what a subsequent
+            - text: Employers matching the same filters, grouped, with their live role count - the list a caller needs to know what a subsequent
             - code [ref=f30e352]: company=
             - text: filter will actually match. Accepts
             - code [ref=f30e353]: limit
@@ -469,7 +469,7 @@
         - generic [ref=f30e361]:
           - paragraph [ref=f30e362]: One employer's hiring profile, computed live from their current open postings. URL-encode the company name.
           - generic [ref=f30e363]: "{ \"company\": \"Acme Corp\", \"open_roles\": 42, \"distinct_locations\": 6, \"avg_days_open\": 18.4, \"seniority_mix\": { \"mid\": 20, \"senior\": 12, \"new_grad\": 10 }, \"function_mix\": { \"engineering\": 25, \"sales\": 8, \"operations\": 9 }, \"top_cities\": { \"bengaluru\": 15, \"remote\": 9 }, \"tech_stack\": { \"python\": 14, \"kubernetes\": 9 }, \"longest_open_roles\": [ { \"title\": \"Staff SRE\", \"location\": \"Remote\", \"days_open\": 61 } ], \"posting_flow\": { \"company\": \"Acme Corp\", \"series\": [ { \"week\": \"2026-08-24\", \"posted\": 6 } ], \"window_days\": 56, \"survivorship_safe\": true, \"caveat\": \"Counts roles by the employer's own posted_at. Only postings still live now are counted, so older weeks undercount by however many of that week's roles have since closed.\" } }"
-          - paragraph [ref=f30e364]: All counts are over currently-live postings only — this is a snapshot, not a historical archive of every role ever posted.
+          - paragraph [ref=f30e364]: All counts are over currently-live postings only - this is a snapshot, not a historical archive of every role ever posted.
       - generic [ref=f30e366]:
         - generic [ref=f30e367]:
           - generic [ref=f30e368]: GET
@@ -477,7 +477,7 @@
           - generic [ref=f30e370]: Ultimate / org
         - generic [ref=f30e371]:
           - paragraph [ref=f30e372]:
-            - text: Bulk pull of the same filters, streamed — not assembled in memory, so a 300k-row export does not require buffering the whole result set. Add
+            - text: Bulk pull of the same filters, streamed - not assembled in memory, so a 300k-row export does not require buffering the whole result set. Add
             - code [ref=f30e373]: format=jsonl|csv|parquet
             - text: (default
             - code [ref=f30e374]: jsonl
@@ -555,7 +555,7 @@
           - paragraph [ref=f30e443]:
             - text: An individual Pro/Ultimate key gets
             - code [ref=f30e444]: 403 upgrade_required
-            - text: here — signals ship with an organisation seat. Contact
+            - text: here - signals ship with an organisation seat. Contact
             - link "hello@guaqai.me" [ref=f30e445] [cursor=pointer]:
               - /url: mailto:hello@guaqai.me
             - text: .
@@ -564,7 +564,7 @@
           - generic [ref=f30e449]: GET
           - generic [ref=f30e450]: /v1/meta
         - generic [ref=f30e451]:
-          - paragraph [ref=f30e452]: Your own plan, quota, and the exact vocabularies the filters above accept — the authoritative list, since these are extended over time.
+          - paragraph [ref=f30e452]: Your own plan, quota, and the exact vocabularies the filters above accept - the authoritative list, since these are extended over time.
           - generic [ref=f30e453]: "{ \"tier\": \"ultimate\", \"scope\": \"user\", \"entitlements\": { \"api_calls_per_day\": 25000, \"max_page_size\": 1000, \"bulk_export\": true, \"signals\": false }, \"calls_today\": 42, \"quota\": 25000, \"job_fields\": [ \"id\", \"company\", \"title\", \"...\" ], \"domains\": [ \"tech\", \"finance\", \"...\" ], \"role_types\": [ \"internship\", \"new_grad\", \"junior\", \"mid\", \"senior\", \"lead_exec\", \"founding_engineer\" ], \"employment_types\": [ \"full_time\", \"...\" ], \"cities\": [ \"bangalore\", \"...\" ] }"
       - generic [ref=f30e454]:
         - heading "Job field reference" [level=2] [ref=f30e455]
@@ -603,7 +603,7 @@
               - cell "location" [ref=f30e485]
               - cell "string or null" [ref=f30e486]
               - cell [ref=f30e487]:
-                - text: Free-text, as scraped — not normalised, which is why
+                - text: Free-text, as scraped - not normalised, which is why
                 - code [ref=f30e488]: city=
                 - text: filters by substring rather than equality.
             - row [ref=f30e489]:
@@ -612,7 +612,7 @@
               - cell [ref=f30e492]:
                 - text: Employer-stated date.
                 - code [ref=f30e493]: "null"
-                - text: means not stated — never defaulted to today.
+                - text: means not stated - never defaulted to today.
             - row [ref=f30e494]:
               - cell "scraped_at" [ref=f30e495]
               - cell "timestamp" [ref=f30e496]
@@ -628,7 +628,7 @@
             - row [ref=f30e506]:
               - cell "industry_domain" [ref=f30e507]
               - cell "string" [ref=f30e508]
-              - cell "Coarse field, e.g. tech, finance, life_sciences — see /v1/meta." [ref=f30e509]
+              - cell "Coarse field, e.g. tech, finance, life_sciences - see /v1/meta." [ref=f30e509]
             - row [ref=f30e510]:
               - cell "category_path" [ref=f30e511]
               - cell "string or null" [ref=f30e512]
@@ -639,7 +639,7 @@
             - row [ref=f30e515]:
               - cell "role_type" [ref=f30e516]
               - cell "string" [ref=f30e517]
-              - cell "Seniority rung — internship, new_grad, junior, mid, senior, lead_exec, founding_engineer." [ref=f30e518]
+              - cell "Seniority rung - internship, new_grad, junior, mid, senior, lead_exec, founding_engineer." [ref=f30e518]
             - row [ref=f30e519]:
               - cell "seniority_label" [ref=f30e520]
               - cell "string or null" [ref=f30e521]
@@ -655,7 +655,7 @@
             - row [ref=f30e529]:
               - cell "employment_type" [ref=f30e530]
               - cell "string" [ref=f30e531]
-              - cell "full_time, part_time, internship, contract, and others — see /v1/meta." [ref=f30e532]
+              - cell "full_time, part_time, internship, contract, and others - see /v1/meta." [ref=f30e532]
             - row [ref=f30e533]:
               - cell "yoe_min" [ref=f30e534]
               - cell "integer" [ref=f30e535]
@@ -690,7 +690,7 @@
               - cell [ref=f30e564]:
                 - text: 0–1 estimate used only when
                 - code [ref=f30e565]: visa_supported
-                - text: is null — an inference, not a statement.
+                - text: is null - an inference, not a statement.
             - row [ref=f30e566]:
               - cell "visa_basis" [ref=f30e567]
               - cell "string or null" [ref=f30e568]
@@ -714,20 +714,20 @@
             - row [ref=f30e586]:
               - cell "target_id" [ref=f30e587]
               - cell "string" [ref=f30e588]
-              - cell "Internal id of the source board this posting came from — useful for grouping postings by source." [ref=f30e589]
+              - cell "Internal id of the source board this posting came from - useful for grouping postings by source." [ref=f30e589]
             - row [ref=f30e590]:
               - cell "inferred_signals" [ref=f30e591]
               - cell "string array" [ref=f30e592]
               - cell [ref=f30e593]:
                 - text: Which of the above fields were DEDUCED rather than read directly from the posting text (e.g.
                 - code [ref=f30e594]: "[\"visa\",\"education\"]"
-                - text: ) — a stated fact is always ranked above a deduced one wherever this applies.
+                - text: ) - a stated fact is always ranked above a deduced one wherever this applies.
       - generic [ref=f30e595]:
         - heading "Errors" [level=2] [ref=f30e596]
         - paragraph [ref=f30e597]:
           - text: Every error is JSON with an
           - code [ref=f30e598]: error
-          - text: string. Some carry extra context —
+          - text: string. Some carry extra context -
           - code [ref=f30e599]: upgrade_required
           - text: and
           - code [ref=f30e600]: tier
@@ -769,17 +769,17 @@
       - generic [ref=f30e629]:
         - heading "CLI & MCP server" [level=2] [ref=f30e630]
         - paragraph [ref=f30e631]:
-          - text: Stdlib-only Python — nothing to
+          - text: Stdlib-only Python - nothing to
           - code [ref=f30e632]: pip install
           - text: . Downloaded, not installed from a package index, because the API's own key is what authenticates the download and there is no public package to publish.
-        - generic [ref=f30e633]: "curl -o guaq_client.py https://jobs.guaqai.me/v1/client curl -o guaq_cli.py https://jobs.guaqai.me/v1/cli # both saved beside each other — the CLI imports the shared client export GUAQ_API_KEY=guaq_sk_... python guaq_cli.py jobs --domain tech --location-scope india --limit 10"
+        - generic [ref=f30e633]: "curl -o guaq_client.py https://jobs.guaqai.me/v1/client curl -o guaq_cli.py https://jobs.guaqai.me/v1/cli # both saved beside each other - the CLI imports the shared client export GUAQ_API_KEY=guaq_sk_... python guaq_cli.py jobs --domain tech --location-scope india --limit 10"
         - paragraph [ref=f30e634]: "For an MCP-compatible host (Claude, an agent framework, etc.):"
         - generic [ref=f30e635]: "curl -o guaq_client.py https://jobs.guaqai.me/v1/client curl -o guaq_mcp.py https://jobs.guaqai.me/v1/mcp GUAQ_API_KEY=guaq_sk_... python guaq_mcp.py # point your MCP host at this process"
       - generic [ref=f30e636]:
         - heading "Get help" [level=2] [ref=f30e637]
         - paragraph [ref=f30e638]: Two ways to reach us, and one way to track what happens after.
         - list [ref=f30e639]:
-          - listitem [ref=f30e640]: Sign in and raise a ticket from Profile → Support. You'll see the full reply thread and current status right there — nothing gets lost in an inbox.
+          - listitem [ref=f30e640]: Sign in and raise a ticket from Profile → Support. You'll see the full reply thread and current status right there - nothing gets lost in an inbox.
           - listitem [ref=f30e641]:
             - generic [ref=f30e642]:
               - text: Email

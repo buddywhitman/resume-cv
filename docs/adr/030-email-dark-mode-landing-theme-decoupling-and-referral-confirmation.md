@@ -1,4 +1,4 @@
-# ADR 030 — Email Dark Mode, Landing Theme Decoupling, and Onboarding Referral Flow
+# ADR 030 - Email Dark Mode, Landing Theme Decoupling, and Onboarding Referral Flow
 
 Status: accepted
 Date: 2026-10-09

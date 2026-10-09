@@ -1,16 +1,16 @@
 > Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
-# Classification (no LLMs — everything is regex-based)
+# Classification (no LLMs - everything is regex-based)
 - **Classification runs at ingest**, in `JobPosting.enrich()` (called from `__post_init__`, alongside the
-  other data-quality rules) — see ADR 011. It used to run nowhere: `hierarchical_tagger` existed but its only
+  other data-quality rules) - see ADR 011. It used to run nowhere: `hierarchical_tagger` existed but its only
   caller was `patch_tagging.py`, a manual whole-table script, so every row scraped after the last manual run
   sat in Postgres with the dataclass defaults (`industry_domain='tech'`, `role_type='new_grad'`, `yoe_min=0`,
   empty `tech_stack`). Measured: the 12.4k rows scraped in the four days before the fix were 100% tech / 100%
-  yoe 0 / 100% no stack — a third of the catalogue matched against the wrong profile, growing every scrape.
+  yoe 0 / 100% no stack - a third of the catalogue matched against the wrong profile, growing every scrape.
   Don't move enrichment back out into a batch job.
 - `role_type` carries the real seniority ladder: `internship` / **`new_grad`** / `junior` / `mid` / `senior` /
   `lead_exec`, plus `founding_engineer`. **`new_grad` is a distinct tier, not a synonym for junior** (ADR 012)
-  — junior wants 1-2 years, new-grad wants none — and getting it wrong is this platform's worst failure mode
+  - junior wants 1-2 years, new-grad wants none - and getting it wrong is this platform's worst failure mode
   since its core audience is graduating students. A grade suffix after a role noun ("Engineer II" → mid,
   "Analyst III"/"IV" → senior; `taxonomy.title_rank_numeral`) ranks below intern/director/senior words and
   above every entry pattern, and lifts `yoe_min` to the grade (mid 2, senior 3). Grade I is left to the entry
@@ -19,7 +19,7 @@
   the people they were for. `EXP_LEVELS` **dict order is the precedence order** (first match wins): internship
   beats new_grad (so "Graduate Engineer Internship" is an internship), and senior beats new_grad (so
   "Sr. Data Engineer I" isn't junior). `_HIRING_FUNCTION_RE` stops "Campus Recruiter" and "Early Career Talent
-  Development Specialist" — jobs *about* graduate hiring — being filed as graduate openings.
+  Development Specialist" - jobs *about* graduate hiring - being filed as graduate openings.
 - Bare `trainee` maps to **new_grad, not internship**: in India "Graduate Engineer Trainee" / "Management
   Trainee" are full-time new-grad programmes. `fresher` is handled for the same reason.
 - **An explicit level in the title beats a YOE phrase**, not the other way round. YOE is usually lifted from a
@@ -34,75 +34,75 @@
   `mode` was a substring check on the location string alone (99.3% "Onsite", zero Hybrid across the entire
   live feed); the tagger defaulted `work_arrangement` to `on_site` and `education_req` to `high_school` when
   the posting said nothing. All three now return `unspecified`, and **`visa_supported` is tri-state**
-  (True sponsors / False explicitly refuses / None never said) — reporting "not mentioned" as False told
+  (True sponsors / False explicitly refuses / None never said) - reporting "not mentioned" as False told
   every international seeker that no job sponsors.
 - **Location classification** (`classify_market_location_scope`, ADR 016) reads a location most-specific-signal
-  first — explicit country, then US state / Canadian province, then stated-remote, then an unambiguous city —
+  first - explicit country, then US state / Canadian province, then stated-remote, then an unambiguous city -
   and returns **`unspecified`** (never `remote`) when it can't tell. The old version matched a hardcoded city
   list anywhere in the string and fell back to `remote`, which was wrong both ways: 32.8% of all rows landed
-  in `remote` (mostly on-site US jobs — there were no state codes at all), while `Cambridge, MA` read as uk,
+  in `remote` (mostly on-site US jobs - there were no state codes at all), while `Cambridge, MA` read as uk,
   `Dublin, OH` as ie and `La Defense, France` as us. Now: us 38.6%, remote 5.4%, and only 1.8% of rows are
   non-empty but unparsed. Don't add ambiguous cities (Cambridge/Birmingham/Manchester/Dublin/Sydney/Perth/
-  Ontario) to `UNAMBIGUOUS_CITIES` — they name places in several countries and need a qualifier.
+  Ontario) to `UNAMBIGUOUS_CITIES` - they name places in several countries and need a qualifier.
 - Two-letter codes that are both a US state and a country (`CA`, `IN`, `DE`, `GA`…) are resolved **by
   position**: ISO-prefixing feeds put the country first (`CN,Shanghai`, `US,CA,San Jose`), a US address puts
   the state after the city (`Hawthorne, CA`). Without that rule every Californian job read as Canadian.
 - `jobs.location_scope` is **persisted at ingest** and filtered in SQL, like domain and role_type. It used to
-  be derived at read time and filtered in Python after the row LIMIT — the same starvation bug that hid 19.5k
+  be derived at read time and filtered in Python after the row LIMIT - the same starvation bug that hid 19.5k
   non-tech jobs, applied to location (asking for India returned only the India rows inside the newest 1500).
 - Domain ties are broken by **earliest match position in the title**, because a title names the role first and
-  its subject matter after — "Sr. Counsel, Datacenter Development & Infrastructure" is a lawyer, not an
+  its subject matter after - "Sr. Counsel, Datacenter Development & Infrastructure" is a lawyer, not an
   infrastructure engineer. Ties used to fall to dict order, which always handed them to `tech`.
-- The level is derived from the title, **not** from `classified_role_type_ctx` — that contextvar defaults to
+- The level is derived from the title, **not** from `classified_role_type_ctx` - that contextvar defaults to
   `"internship"` and is only set when a source routes through `is_eligible()`, so reading it labels every
   directly-constructed posting an internship.
 - `retag_jobs.py` backfills existing rows (`--apply`, `--only-untagged`). It builds a real `JobPosting` and
   reads the enriched fields back rather than re-implementing the mapping, so backfill and ingest cannot drift
-  — a test asserts they agree. It replaced `patch_tagging.py`, which had its own copy of the mapping and its
+  - a test asserts they agree. It replaced `patch_tagging.py`, which had its own copy of the mapping and its
   own hardcoded DSN, which is how they drifted in the first place.
 - `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
-  `law_policy`, `design_media`, `consulting`, `operations`, `business` — its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
+  `law_policy`, `design_media`, `consulting`, `operations`, `business` - its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
   8 total) via keyword-pattern matchers, and exposes per-domain eligibility adapters used to accept/reject
   roles for a given sector. This is also what the dashboard's domain filter dropdown is limited to.
 - `hierarchical_tagger.py` is the fuller progressive parameterizer: extracts YOE, grad batch year, work
   arrangement (remote/hybrid/on-site), market/location scope, visa sponsorship (H1B), and tech-stack keywords.
   Its `PRIMARY_DOMAINS` **imports the same 8 domain matchers from `sector_adapters.DOMAIN_MATCHERS`** (they used
-  to be an independently hand-copied set that had already drifted — edit the pattern in `sector_adapters.py`
+  to be an independently hand-copied set that had already drifted - edit the pattern in `sector_adapters.py`
   and both benefit) plus two extra domains sector_adapters deliberately doesn't classify
-  (`hardware_engineering`, `hr_people` — no UI filter bucket exists for them). Its `MARKET_SCOPES` (6 coarse
+  (`hardware_engineering`, `hr_people` - no UI filter bucket exists for them). Its `MARKET_SCOPES` (6 coarse
   buckets: india/us/uk/sg/eu/global_remote) is a genuinely different, coarser thing from
-  `sector_adapters.classify_market_location_scope`'s ~35-country granularity — not consolidated, since they
+  `sector_adapters.classify_market_location_scope`'s ~35-country granularity - not consolidated, since they
   serve different granularity needs and merging would silently change either's output values.
 - `suitability_scorer.py` does zero-cost TF-IDF + cosine-similarity matching between a parsed résumé and a job
-  posting to produce a 0–100 suitability score. **Not stored in the DB** — computed per-request in
+  posting to produce a 0–100 suitability score. **Not stored in the DB** - computed per-request in
   `dashboard.py` against the logged-in user's profile, so scores are always per-user and never stale/shared.
   Scoring runs in Python, but **domain and role-type filtering is pushed into SQL** in `build_scored_jobs()`,
-  ahead of its `ORDER BY scraped_at DESC LIMIT 1500` — that ordering is the whole point and must not be
+  ahead of its `ORDER BY scraped_at DESC LIMIT 1500` - that ordering is the whole point and must not be
   reversed (see ADR 010). Filtering in Python *after* the limit meant the newest-1500 window was all tech, so
   every non-tech domain filter returned literally zero while ~19.5k matching rows sat in Postgres. When no
   explicit domain filter is passed, the caller's onboarding `fields` preferences are pushed down the same way,
-  so a finance user's row budget isn't spent on tech. `location_scope` is still filtered in Python — it's
+  so a finance user's row budget isn't spent on tech. `location_scope` is still filtered in Python - it's
   derived from free-text location at read time and has no column to filter on. yoe eligibility is likewise
   still Python-side.
-- The scorer has **no artificial floor** — it used to hard-clamp every score to a 45–98 range (and 40 inside
+- The scorer has **no artificial floor** - it used to hard-clamp every score to a 45–98 range (and 40 inside
   the raw TF-IDF calc, and a flat 80 for a résumé-less/empty profile), which meant a wildly wrong-domain,
   wrong-seniority job could never read as a bad match and an empty profile looked like a strong one on every
   listing. Floor is now 5 (just enough to avoid a nonsensical negative percentage after stacked penalties);
   an empty profile now reads as neutral (~50), not falsely confident (80). Don't reintroduce a floor "to make
-  scores look nicer" — a low score being visibly low is the point.
+  scores look nicer" - a low score being visibly low is the point.
 - `skill_syncer.py` makes the tech-stack dictionary self-improving: it queries real custom skills from
-  `user_preferences.skills`, fuzzy-clusters typos/variants against `SKILL_DICTIONARY` (`rapidfuzz` —
+  `user_preferences.skills`, fuzzy-clusters typos/variants against `SKILL_DICTIONARY` (`rapidfuzz` -
   `fuzzywuzzy` was unmaintained, swapped for a maintained drop-in), and persists newly-promoted canonical
   skills to `scraper/dynamic_skills.json`, which `suitability_scorer.py` loads at import time as an extra
-  `SKILL_DICTIONARY["custom"]` category. Not wired to run automatically anywhere — it's a manually-run
+  `SKILL_DICTIONARY["custom"]` category. Not wired to run automatically anywhere - it's a manually-run
   maintenance script like `audit_targets_coverage.py`, invoked via `python skill_syncer.py`.
   `dynamic_skills.json` is mounted as a docker volume (`scraper/deployment/docker-compose.yml`) so promoted
   skills survive redeploys instead of resetting to `[]` every time.
 
 
 ## Job taxonomy, seniority and profile matching (`taxonomy.py`)
-`industry_domain`'s 18 buckets stay — right granularity for a coarse Field chip, and the
-whole index is tagged with them — but they cannot express what people search on: Anthropic
+`industry_domain`'s 18 buckets stay - right granularity for a coarse Field chip, and the
+whole index is tagged with them - but they cannot express what people search on: Anthropic
 has ~10 teams under "AI", JPMC ~10 under finance, Narayana Health ~20 clinical departments.
 `taxonomy.py` adds a **226-node tree** stored per posting as `jobs.category_path`
 ("engineering/software/backend"), so a parent filter is a SQL prefix and reaches every
@@ -124,39 +124,39 @@ loses real jobs).
   Enablement Lead") plus every "HR Business Partner"; `staff` made "Staff Nurse" (a
   base-grade RN) and "Kitchen Staff" senior. Neither is expressible as a lookbehind
   (variable width) or a lookahead qualifier (the rank sense puts unbounded words before the
-  role noun — "Staff Memory Circuit Design Engineer"). `hierarchical_tagger.EXP_LEVELS` had
+  role noun - "Staff Memory Circuit Design Engineer"). `hierarchical_tagger.EXP_LEVELS` had
   the identical bug and calls the same function; do not add a second copy.
 - **Rank and leadership are separate passes.** One table forced an impossible precedence:
   the generic "manager" rule above "senior" made "Senior Product Manager" mid, below it
   made "Engineering Manager" an IC. `leadership` ('ic'/'manager') is orthogonal to the rung
-  — a Staff Engineer and an Engineering Manager sit on the same one and are different jobs
-  — and deliberately stays *unknown* for Product/Program/Project/Account Manager, which are
+  - a Staff Engineer and an Engineering Manager sit on the same one and are different jobs
+  - and deliberately stays *unknown* for Product/Program/Project/Account Manager, which are
   normally ICs. Asserting otherwise hides every PM from anyone filtering for IC roles.
 - `EMPLOYMENT_TYPE_PATTERNS` lives here because onboarding offers these as choices and the
   feed filters on them. The tagger knew only internship/contract/full-time, so Part time,
   Apprenticeship, Trainee, Fellowship, Postdoc and Volunteer were all offered and all
   matched nothing. `EMPLOYMENT_TYPE_ALIASES` keeps the ~200k rows spelling it "full-time"
-  reachable — a filter that only knows the new id silently loses the whole existing index.
+  reachable - a filter that only knows the new id silently loses the whole existing index.
 - `is_campus_url()` flags postings from student/early-careers boards, and
   `discover_campus_boards.py` finds the *separate* boards employers run alongside their main
   site (higher.gs.com/campus, /students-and-graduates). Those roles are frequently absent
   from the board we scrape, and no amount of parsing recovers a posting never fetched. It
   probes only hosts a target already names and keeps only boards that verifiably list roles
-  — the discipline that separates discover_targets.py from the generators of ADR 015.
+  - the discipline that separates discover_targets.py from the generators of ADR 015.
 - `org_type` is decided by explicit text first ("founding engineer", "Fortune 500"), then by
-  how many roles the employer's board returned — free, already counted, and a better signal
+  how many roles the employer's board returned - free, already counted, and a better signal
   than any title: a board with 400 open roles is not a startup whatever its copy says.
 
 
 ## Probabilistic signals (`inference.py`)
 The explicit extractors answer "what does this posting say". For most eligibility signals
-the answer is "nothing", and that is not an extraction bug — it is how postings are
+the answer is "nothing", and that is not an extraction bug - it is how postings are
 written. `visa_supported` is stated on 0.2% of the live index. A feed gated on the literal
 statement showed a candidate **three roles**; the same feed on inferred likelihood shows
 **63,844**.
 - **Sponsorship is a country prior, not a keyword.** An Indian role advertised to Indians
   has no reason to mention a visa. A US posting usually only mentions it to *refuse* it,
-  because the H-1B lottery makes it expensive — so silence there leans negative (prior
+  because the H-1B lottery makes it expensive - so silence there leans negative (prior
   0.20). Singapore/Hong Kong/UAE roles at global firms almost never mention it because an
   Employment Pass is the ordinary route and firms run whole regions from those cities
   (0.82–0.85). The EU mentions it most, since Blue Card / highly-skilled-migrant routes are
@@ -174,7 +174,7 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
   requirement was inferred and lets the ranking do the work. This was got wrong once: 31k
   rows carry an inferred degree requirement against ~2,700 that state one, so hard-filtering
   on it lost a candidate ten times more roles to our guess than to any employer's actual
-  rule — and it landed on exactly the people an education filter exists to serve.
+  rule - and it landed on exactly the people an education filter exists to serve.
   **One deliberate exception (Oct 2026): `education_field`.** Fields whose qualification is
   a gate (engineering, data/AI, nursing for nurse titles, law, physician, core finance,
   school/higher-ed teaching: `inference._FIELD_REQUIRES`) infer their degree and mark it

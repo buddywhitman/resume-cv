@@ -4,7 +4,7 @@ Context for whoever changes this next. `discover_targets.py` can only ever find 
 whose board is already linked from a posting we ingested, which is why `applytojob.com`
 appeared in **0** of 386,014 live rows despite JazzHR publishing 7,600 tenants and ~115,000
 open roles. `discover_ats_tenants.py` closes that by reading the directory the vendor
-itself publishes for Google for Jobs — measured, not guessed.
+itself publishes for Google for Jobs - measured, not guessed.
 
 Two enumeration approaches were tried first and failed; the module docstring records them
 so they are not retried. This file pins the things that broke while building the reader.
@@ -86,7 +86,7 @@ def scrape(html, tid="easeinc", status=200):
 
 class TestTheHttpSchemeBugThatSilentlyReturnedZero(unittest.TestCase):
     """The first version of the href pattern required `https://`. Ease Inc's board serves
-    `http://`, so a board that visibly listed a role parsed as zero roles — with no error,
+    `http://`, so a board that visibly listed a role parsed as zero roles - with no error,
     no warning, and a clean `empty` health status. Across 7,600 tenants that is an unknown
     but certainly non-zero slice of the vendor silently missing."""
 
@@ -109,7 +109,7 @@ class TestTheHttpSchemeBugThatSilentlyReturnedZero(unittest.TestCase):
 class TestRowsAreSplitNotEndAnchored(unittest.TestCase):
     """A row's location sits in a nested <ul><li>…</li></ul>. An end-anchored pattern has
     to stop at that inner </li>, so a row with an EMPTY location list runs on into the next
-    row — merging two postings and dropping one. Splitting on the row-start marker cannot
+    row - merging two postings and dropping one. Splitting on the row-start marker cannot
     do that, because a chunk ends where the next row begins."""
 
     def test_a_row_with_no_location_does_not_swallow_the_next_row(self):
@@ -124,7 +124,7 @@ class TestRowsAreSplitNotEndAnchored(unittest.TestCase):
 class TestALapsedTenantIsNotReportedAsAnEmptyBoard(unittest.TestCase):
     """A lapsed JazzHR tenant keeps serving a 200 page titled "Inactive Career Page" with
     no roles. To anything that only counts rows that reads as a healthy employer with
-    nothing open this week — which is exactly the distinction `target_health` exists to
+    nothing open this week - which is exactly the distinction `target_health` exists to
     draw. It must warn, so `ScrapeWarningCapture` records `error`, not `empty`."""
 
     def test_it_yields_nothing(self):
@@ -232,7 +232,7 @@ class TestOneVendorMustNotMonopoliseTheRun(unittest.TestCase):
 
     def test_the_vendor_gate_is_not_narrower_than_the_global_limit(self):
         """The per-target task takes the GLOBAL semaphore first and the vendor gate second.
-        A gate narrower than the global limit therefore does not slow the vendor — it parks
+        A gate narrower than the global limit therefore does not slow the vendor - it parks
         the difference *holding global slots*, starving every other target behind it. With
         most of the catalogue on one vendor that throttles the whole run to gate width.
         Rate limiting is JAZZHR_DELAY's job; the gate is only a ceiling."""
@@ -260,7 +260,7 @@ class TestOneVendorMustNotMonopoliseTheRun(unittest.TestCase):
         self.assertGreater(len({t["scrape_method"] for t in head}), 1)
 
     def test_no_target_is_lost_or_duplicated(self):
-        """An ordering change that drops targets would silently shrink coverage — the
+        """An ordering change that drops targets would silently shrink coverage - the
         failure mode this codebase has hit repeatedly, and the one nobody notices."""
         src = self._targets([("a", 7), ("b", 3), ("c", 100), ("d", 1)])
         out = S.interleave_by_method(src)
@@ -285,7 +285,7 @@ class TestOneVendorMustNotMonopoliseTheRun(unittest.TestCase):
 class TestTheOneTimeBackfillIsNotRunInsideTheCron(unittest.TestCase):
     """~110,000 postings arrive new to Postgres in the first run after this acquisition.
     The ingest-time description fetch caps per TARGET (400), which never binds at ~15 roles
-    per employer — so the cap that protects every other source protects nothing here, and
+    per employer - so the cap that protects every other source protects nothing here, and
     the run would fire ~110k requests at one vendor at up to 72 concurrent. Two failures at
     once: abusive to the vendor, and slow enough to push healthy employers past
     TARGET_TIMEOUT_SECONDS and record them as timeouts."""
@@ -317,7 +317,7 @@ class TestTitlesAreUnescapedNotJustDetagged(unittest.TestCase):
 
     def test_tags_are_stripped_before_unescaping_not_after(self):
         """Unescaping first would turn an escaped tag in the employer's own text into a
-        real one, which the strip would then eat — silently deleting part of the title."""
+        real one, which the strip would then eat - silently deleting part of the title."""
         self.assertEqual(S._clean_text("Dev &lt;b&gt;Lead&lt;/b&gt;"), "Dev <b>Lead</b>")
 
     def test_nbsp_collapses_to_a_normal_space(self):

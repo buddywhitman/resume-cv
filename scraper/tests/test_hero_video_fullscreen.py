@@ -1,12 +1,12 @@
 """The hero video's full-screen-with-sound control (wireHeroVideo() in
-dashboard_template.html). Real browser only — this is DOM event wiring and the
+dashboard_template.html). Real browser only - this is DOM event wiring and the
 Fullscreen API, neither of which a static source assertion can verify.
 
 Covers the two failure modes that actually matter for this feature:
   * a tap/click on the VIDEO itself must never launch full screen with sound outright
-    (that would ambush a visitor scrolling past it) — it only reveals the button.
+    (that would ambush a visitor scrolling past it) - it only reveals the button.
   * the close button must still be visible WHILE full screen (the classic bug here is
-    fullscreening the bare <video> element, which makes any sibling control vanish —
+    fullscreening the bare <video> element, which makes any sibling control vanish -
     see wireHeroVideo()'s own comment on why it fullscreens the wrapper instead).
 """
 import asyncio
@@ -44,12 +44,12 @@ async def test_hero_video_fullscreen():
             print("  [OK] Desktop hover reveals the full-screen button.")
 
             # document.fullscreenEnabled reports the API is exposed even in a headless
-            # runner with no real display — but the actual requestFullscreen() call
+            # runner with no real display - but the actual requestFullscreen() call
             # still silently never resolves there (measured on GitHub's own runner: the
             # static flag was true, fullscreenElement stayed null after the click
             # regardless). So the real capability check is attempting the click and
             # seeing whether it worked, not trusting the static flag. Not reproducible
-            # against a real (even headless-flagged) local browser — the button-reveal
+            # against a real (even headless-flagged) local browser - the button-reveal
             # coverage above and tap-doesn't-auto-launch coverage below are real
             # regardless; only the "did it actually go fullscreen" assertions need a
             # capability some CI environments don't actually have despite claiming to.
@@ -58,9 +58,9 @@ async def test_hero_video_fullscreen():
             fs_engaged = await page.evaluate("() => !!document.fullscreenElement")
             if fs_engaged:
                 assert not await page.evaluate("() => document.getElementById('heroVideo').muted"), \
-                    "entering full screen must unmute — that's the whole point of asking for it"
+                    "entering full screen must unmute - that's the whole point of asking for it"
                 assert not await page.locator("#heroFsClose").evaluate("el => el.hidden"), \
-                    "close button must be visible WHILE full screen, not just after — this is " \
+                    "close button must be visible WHILE full screen, not just after - this is " \
                     "the fullscreen-the-wrapper-not-the-bare-video regression test"
                 print("  [OK] Click enters full screen, unmutes, and the close button is visible.")
 
@@ -72,7 +72,7 @@ async def test_hero_video_fullscreen():
                 print("  [OK] Close button exits full screen and re-mutes.")
             else:
                 print("  [SKIP] requestFullscreen() did not actually engage in this environment "
-                      "(headless Chromium, no display) — verified manually in a real browser instead.")
+                      "(headless Chromium, no display) - verified manually in a real browser instead.")
             await page.close()
 
             # --- Mobile: first tap only reveals, never launches full screen outright ---
@@ -95,7 +95,7 @@ async def test_hero_video_fullscreen():
                 print("  [OK] Mobile: tapping the revealed button enters full screen.")
             else:
                 print("  [SKIP] requestFullscreen() did not actually engage in this environment "
-                      "(headless Chromium, no display) — verified manually in a real browser instead.")
+                      "(headless Chromium, no display) - verified manually in a real browser instead.")
             await mobile.close()
 
             await browser.close()

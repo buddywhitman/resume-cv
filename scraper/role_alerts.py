@@ -91,7 +91,7 @@ def email_parts(roles: list, to_email: str) -> tuple:
     unsub = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "role_alerts")
     text_lines, cards = [subject(roles), ""], []
     for r in roles[:MAX_ROLES]:
-        text_lines.append(f"- {r['role']} — {r['company']}" + (f" ({r['location']})" if r["location"] else "")
+        text_lines.append(f"- {r['role']} - {r['company']}" + (f" ({r['location']})" if r["location"] else "")
                           + f"\n  {r['url']}")
         cards.append(
             f'<tr class="email-card-row"><td style="padding:12px 28px;border-bottom:1px dashed {st["ink"]}33">'

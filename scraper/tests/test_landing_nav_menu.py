@@ -1,12 +1,12 @@
 """The landing header is a menu now, and menus hide things.
 
 Below 700px the five section links used to take a full-width second row, so the sticky
-header was three rows tall on a phone — logo, links, then language + sign-in. They now
+header was three rows tall on a phone - logo, links, then language + sign-in. They now
 collapse behind a hamburger, the same control the app shell already uses for its tabs.
 
 Collapsing a nav is a two-sided change and only one side is visible in review: the markup
 says what is inside the menu, and a media query somewhere else decides when the menu
-exists at all. Both sides broke once already while this was being written —
+exists at all. Both sides broke once already while this was being written -
 
   * `.hamburger-btn{display:grid}` in the 1100px block was unscoped, and the landing
     header uses the same classes. Between 701 and 1100px it drew a hamburger next to
@@ -53,7 +53,7 @@ class TestEveryHamburgerActuallyOpensSomething(unittest.TestCase):
 
 
 class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
-    """A signed-out visitor must always have a sign-in control outside the menu — a
+    """A signed-out visitor must always have a sign-in control outside the menu - a
     "Go to the platform" CTA pinned to the *bottom* of the open menu (see .menu-cta) is
     an extra, convenience entry point once the panel already fills the viewport, not a
     replacement for it. Only "sign-in is the ONLY way in" is the bug this guards."""
@@ -62,7 +62,7 @@ class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
         menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
         menu = menu[:menu.index("</nav>")]
         self.assertNotIn("openClerkAuth('sign-in')", menu,
-                         "the actual sign-in button is inside the collapsible menu — "
+                         "the actual sign-in button is inside the collapsible menu - "
                          "on a phone that is now the only way in")
         self.assertNotIn("<select", menu,
                          "the language picker is inside the collapsible menu; someone "
@@ -74,7 +74,7 @@ class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
         self.assertIn("openClerkAuth('sign-in')", outside)
 
     def test_the_bottom_cta_row_is_inside_the_menu_and_offers_both_actions(self):
-        """Explicit request: two adjacent buttons at the bottom of the open panel —
+        """Explicit request: two adjacent buttons at the bottom of the open panel -
         Hiring Intelligence and a "get started" sign-up, alongside the scrolling links,
         not instead of the outside sign-in button checked above."""
         menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
@@ -86,7 +86,7 @@ class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
 
 class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
     def test_the_1100px_hamburger_rule_is_scoped(self):
-        """Unscoped, this fires on the landing header too — 400px before its own menu
+        """Unscoped, this fires on the landing header too - 400px before its own menu
         styles do, so the button appears beside links that have not collapsed."""
         # `\s*` after the brace, not just `{display:grid`: the landing rule is a
         # multi-line block now, and a matcher that only sees one-liners silently stops
@@ -95,14 +95,14 @@ class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):
         self.assertEqual(2, len(rules), "expected one show rule per header, got %r" % rules)
         for rule in rules:
             self.assertTrue("#view-app" in rule or "#view-landing" in rule,
-                            "%r is unscoped, so it applies to both headers — and they "
+                            "%r is unscoped, so it applies to both headers - and they "
                             "do not collapse at the same point" % rule)
 
     def test_the_1100px_nav_flexwrap_rule_is_scoped(self):
         """The sibling bug the rule above was already fixed for: an unscoped
         `.nav{...flex-wrap:wrap...}` in the same @media (max-width:1100px) block forces
         the LANDING nav to visually wrap at any width <=1100px. fitLandingNav() then
-        measures that forced wrap as "doesn't fit" and adds .collapsed permanently — the
+        measures that forced wrap as "doesn't fit" and adds .collapsed permanently - the
         landing header gets stuck showing a hamburger across the whole laptop/tablet
         range even though nothing about its own content overflowed. Reported live as
         "landing page header is still a hamburger menu even in laptop and tab viewports."

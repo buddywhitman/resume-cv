@@ -1,9 +1,9 @@
-/* The app shell's logo used to be `<a href="#">` — a link that went nowhere. It now
+/* The app shell's logo used to be `<a href="#">` - a link that went nowhere. It now
  * points at /feed (a real served route, see APP_SCREEN_PATHS in dashboard.py) and the
  * global click delegate turns a plain click into an SPA screen swap.
  *
  * The interesting part is what it must NOT swallow. preventDefault() on every click
- * would break ctrl/cmd-click and middle-click — "open in a new tab" is how people keep
+ * would break ctrl/cmd-click and middle-click - "open in a new tab" is how people keep
  * the feed open while reading something else, and silently doing nothing there reads as
  * a broken link. So the branch is exercised here against the real source: the branch is
  * cut out of dashboard_template.html at run time, never a copy, so this cannot pass

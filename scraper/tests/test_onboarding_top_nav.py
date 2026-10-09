@@ -1,4 +1,4 @@
-"""Back/Next/Skip visible without scrolling — reported live: for the cascade-based
+"""Back/Next/Skip visible without scrolling - reported live: for the cascade-based
 onboarding steps (categories/location/skills) and education, the real footer sits
 below the fold at a common 1280x800 viewport, so a first-time visitor has no visible
 sign they can skip or go back until they scroll. Fixed by adding the redundant top
@@ -25,7 +25,7 @@ class TestTopBarIsRendered(unittest.TestCase):
 
     def test_top_and_bottom_copies_use_distinct_ids(self):
         """Two elements sharing one id is invalid HTML, and getElementById would only
-        ever find the first — the top copy must get its own "Top"-suffixed ids."""
+        ever find the first - the top copy must get its own "Top"-suffixed ids."""
         i = TPL.index("function footRow(")
         block = TPL[i:TPL.index("\n  }", i)]
         self.assertIn('"Top"', block)
@@ -41,7 +41,7 @@ class TestSingleDispatchPointForBothCopies(unittest.TestCase):
 
     def test_old_id_based_switch_cases_are_gone(self):
         """Guards against a second, drifting copy of this logic under the old
-        `switch(b.id)` cases — there must be exactly one place obNext()/back/skip are
+        `switch(b.id)` cases - there must be exactly one place obNext()/back/skip are
         wired for the wizard now."""
         i = TPL.index("switch(b.id){")
         block = TPL[i:i + 400]

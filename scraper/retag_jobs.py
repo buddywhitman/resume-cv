@@ -80,8 +80,8 @@ def classify(title, location, url, existing=None, force=False):
     """Single source of truth: the same enrichment a freshly-scraped posting gets, then
     merged over what the row already holds.
 
-    The merge is the important half. This script has only title+location — descriptions
-    are not stored — so every description-derived signal it computes is weaker than what
+    The merge is the important half. This script has only title+location - descriptions
+    are not stored - so every description-derived signal it computes is weaker than what
     the ingest path produced. Overwriting unconditionally is a downgrade, and it was
     measured: a first production run reclassified **29,722 rows' domain** (3,971
     operations -> unspecified alone) and **15,214 rows' seniority**, almost all of the
@@ -104,7 +104,7 @@ def classify(title, location, url, existing=None, force=False):
     def fill_only(field, new):
         """Only write when the row has nothing. A title-only pass has strictly less
         information than whatever produced the stored value, so it has no business
-        overruling one specific answer with another — "Specialist" reads as business and
+        overruling one specific answer with another - "Specialist" reads as business and
         would have overwritten a description-derived life_sciences. Pass --force when you
         have deliberately changed the matchers and want a full reclassification."""
         prev = old.get(field)
@@ -113,7 +113,7 @@ def classify(title, location, url, existing=None, force=False):
         return prev
 
     # Seniority: only overwrite when the text actually stated a level. `level_inferred`
-    # marks the "mid" fallback — see hierarchical_tagger's exp_level_inferred.
+    # marks the "mid" fallback - see hierarchical_tagger's exp_level_inferred.
     role_type = old.get("role_type") if (not force and j.level_inferred and old.get("role_type")) else j.role_type
     # yoe_min pairs with it: the same fallback stamps a representative 2.
     yoe_min = old.get("yoe_min") if (not force and j.level_inferred and old.get("yoe_min")) else j.yoe_min
@@ -126,18 +126,18 @@ def classify(title, location, url, existing=None, force=False):
             j.grad_year or old.get("grad_year"), tech_stack,
             keep("education_req", j.education_req), keep("clearance_req", j.clearance_req),
             keep("employment_type", j.employment_type),
-            # jsonb column, unlike text[] tech_stack — a bare list adapts to text[] and
+            # jsonb column, unlike text[] tech_stack - a bare list adapts to text[] and
             # fails the batch. Same trap as DB.insert_many; see ADR 011.
             psycopg2.extras.Json(certs), j.location_scope,
             keep("work_arrangement", j.work_arrangement), visa,
             j.relocation_supported or bool(old.get("relocation_supported")),
-            # taxonomy.py axes, all derived from the title/URL — safe to compute here.
+            # taxonomy.py axes, all derived from the title/URL - safe to compute here.
             # "" -> NULL so the category prefix filter never has to reason about an empty
             # path; grad_years is INTEGER[] and takes a bare list.
             j.category_path or None, j.seniority_label or None, j.leadership or None,
             j.org_type or None, bool(j.is_campus), list(j.grad_years or []),
-            # Sponsorship likelihood is computable from the location alone — the country
-            # prior does not need a description — so this pass can populate it across the
+            # Sponsorship likelihood is computable from the location alone - the country
+            # prior does not need a description - so this pass can populate it across the
             # whole index immediately rather than waiting for the description backfill to
             # reach every row. A row that HAS been backfilled keeps its richer value:
             # relocation language raises the estimate and a title-only pass cannot see it.
@@ -155,7 +155,7 @@ def seniority_floor(conn, apply_changes):
 
     Separate from the full reclassification above because the full pass cannot do it.
     `role_type` is derived from the description, descriptions are not stored, and it is
-    deliberately absent from the ingest upsert's SET list — so a row typed `junior` from
+    deliberately absent from the ingest upsert's SET list - so a row typed `junior` from
     a stray "0 years" is never revisited by either a re-scrape or a plain retag, which
     refuses (correctly) to overwrite a description-derived level with a title-only guess.
 
@@ -182,11 +182,11 @@ def seniority_floor(conn, apply_changes):
         print(f"    {k:22} {n}")
     print(f"  would lift {len(ids)} rows off the entry-level rungs")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     # Written BEFORE the update, same reasoning as purge_junk_listings.py's undo file: a
     # bulk classification write with no record of the previous values is not reversible,
-    # and "we can just recompute it" is false here — the old value came from a description
+    # and "we can just recompute it" is false here - the old value came from a description
     # that was never stored.
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / f"seniority_floor_undo_{stamp}.json"
@@ -229,7 +229,7 @@ def rank_numerals(conn, apply_changes):
         print(f"    {k:22} {n}")
     print(f"  would raise {len(todo)} rows to their title's grade")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / f"rank_numerals_undo_{stamp}.json"
@@ -272,7 +272,7 @@ def locations(conn, apply_changes):
     for k, n in moves.most_common(25):
         print(f"    {k:28} {n}")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / "undo" / f"locations_undo_{stamp}.json"
@@ -328,7 +328,7 @@ def levels(conn, apply_changes):
     for k, n in moves.most_common():
         print(f"    {k:26} {n}")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / "undo" / f"levels_undo_{stamp}.json"
@@ -373,7 +373,7 @@ def categories(conn, apply_changes, recategorize=False):
     for k, n in moves.most_common(40):
         print(f"    {k:34} {n}")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / "undo" / f"categories_undo_{stamp}.json"
@@ -469,7 +469,7 @@ def inference_pass(conn, apply_changes):
     for k, n in moves.most_common(30):
         print(f"    {k:52} {n}")
     if not apply_changes:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / f"inference_undo_{stamp}.json"
@@ -577,7 +577,7 @@ def main():
         print(f"    {k:38} {n}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
 
     with conn.cursor() as cur:

@@ -475,7 +475,7 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
     feed_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Employed by Guaq AI — Engineering &amp; Labor Market Intelligence</title>
+    <title>Employed by Guaq AI - Engineering &amp; Labor Market Intelligence</title>
     <link>{PUBLIC_BASE_URL}/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>

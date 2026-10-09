@@ -1,7 +1,7 @@
 """A Workable board is paged at 10, and the vendor directory brings boards far past that.
 
 WorkableScraper deliberately shipped without pagination and with a warning that would
-fire "the day it matters" — the day arrived when discover_ats_tenants started resolving
+fire "the day it matters" - the day arrived when discover_ats_tenants started resolving
 employers out of Workable's own directory. Measured on that day against a real board,
 serenity-mental-health-centers: total 227, 10 results a page, 23 pages, and the walk ends
 on its own.
@@ -9,7 +9,7 @@ on its own.
 Two measured facts about the cursor that a rewrite would silently lose:
 
   * it comes back as `nextPage` and goes back out as `token`. Sending it under its own
-    name is a 400 — the same trap Workable's directory sets with `nextPageToken` vs
+    name is a 400 - the same trap Workable's directory sets with `nextPageToken` vs
     `pageToken`;
   * `total` is the board's real size, so it bounds the walk. A cursor that keeps
     advancing past it is the failure that reads as a working crawl.
@@ -116,7 +116,7 @@ class TestTheWalkStopsRatherThanRunningForEver(unittest.TestCase):
 class TestAFailureMidWalkKeepsWhatWasRead(unittest.TestCase):
 
     def test_a_first_page_failure_is_still_a_failed_scrape(self):
-        """None, not [] — an empty list would read as "this employer has no roles" and
+        """None, not [] - an empty list would read as "this employer has no roles" and
         let the caller retire live postings."""
         client = _Client([_Resp({}, status=429)])
         self.assertIsNone(asyncio.run(S.WorkableScraper(client).scrape(TARGET)))

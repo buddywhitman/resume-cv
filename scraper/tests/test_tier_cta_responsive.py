@@ -4,7 +4,7 @@ dashboard_template.html): visible on mobile (top-right, above the hamburger), hi
 640-839px, visible 840-1100px (between logo and search bar, since #tabs is already
 hidden behind the hamburger there), hidden 1101-1440px, visible above 1440px (between
 the profile button and the search bar). A pure CSS/media-query feature like this needs a
-real browser to verify — a static template assertion can't evaluate `@media`.
+real browser to verify - a static template assertion can't evaluate `@media`.
 """
 import asyncio
 import os

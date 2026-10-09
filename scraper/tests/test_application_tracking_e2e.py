@@ -1,4 +1,4 @@
-"""POST/GET /api/user/applications and /api/user/applications/remove — the
+"""POST/GET /api/user/applications and /api/user/applications/remove - the
 application-tracking pipeline requested live: "track each apply button click to
 automatically save in saved tab as 'applied' with ui ux to remove from 'applied' under
 saved tab (and remove other saved roles as well) with options to update status (eg.
@@ -38,7 +38,7 @@ class TestApplicationTrackingE2E(unittest.TestCase):
             [sys.executable, str(DASHBOARD_PY), "--port", str(PORT)],
             env={**os.environ, "ENABLE_DEV_BYPASS": "true"})
         time.sleep(2.5)
-        # /api/user/applications requires an existing `users` row for the clerk_id —
+        # /api/user/applications requires an existing `users` row for the clerk_id -
         # true by accident on any long-lived local Postgres (stray rows from months of
         # prior manual testing), false on CI's always-fresh database, where this whole
         # class 400'd on every test with "Profile not found". Same seed call every
@@ -59,11 +59,11 @@ class TestApplicationTrackingE2E(unittest.TestCase):
     _next_offset = 0
 
     def setUp(self):
-        # dev_admin is a shared identity against a real, persistent database — tests
+        # dev_admin is a shared identity against a real, persistent database - tests
         # run in the same process against the same row set, so each test tracks its
         # OWN job_id (removed afterward) rather than asserting an exact history length
         # on a row other tests in this class also touch. A plain incrementing offset
-        # off the real seeded job_id, not a random one — it only has to be distinct
+        # off the real seeded job_id, not a random one - it only has to be distinct
         # per test in this run, not globally unique.
         TestApplicationTrackingE2E._next_offset += 1
         self.job_id = self.__class__.job_id + TestApplicationTrackingE2E._next_offset
@@ -134,7 +134,7 @@ class TestApplicationTrackingE2E(unittest.TestCase):
         values = [s["value"] for s in resp["statuses"]]
         for expected in ("applied", "technical_interview", "offer", "rejected"):
             self.assertIn(expected, values)
-        self.assertNotIn("saved", values)  # never a manual pick — see APPLICATION_STATUSES comment
+        self.assertNotIn("saved", values)  # never a manual pick - see APPLICATION_STATUSES comment
 
 
 if __name__ == "__main__":

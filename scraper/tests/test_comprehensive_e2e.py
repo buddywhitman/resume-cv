@@ -98,7 +98,7 @@ class TestComprehensiveE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(res.get("success"))
 
-        # Fetch personalized jobs, sorted by match — without sort_by=match, jobs[0] is
+        # Fetch personalized jobs, sorted by match - without sort_by=match, jobs[0] is
         # just the freshest-scraped listing, not the best fit, and asserting a match-
         # score floor on "whatever happened to be freshest" is testing the wrong thing
         # (it only ever passed before because the old score floor guaranteed every job
@@ -168,14 +168,14 @@ class TestComprehensiveE2E(unittest.TestCase):
         jobs = feed.get("jobs", [])
         self.assertGreater(len(jobs), 0)
         # No real salary data is scraped, so there's no "pay" field/sort to assert on
-        # (removed — it used to be a fabricated estimate). Best-match sort should still
+        # (removed - it used to be a fabricated estimate). Best-match sort should still
         # put the best available match first (jobs[0]["match"] >= every other job's).
         # Not asserting a specific score floor here: against real scraped data (dev/prod)
         # a senior cloud SDE profile scores well above 40, but against a sparse synthetic
-        # seed set (CI — see test_multi_domain_ingestion.py, 8 rows spanning 8 unrelated
+        # seed set (CI - see test_multi_domain_ingestion.py, 8 rows spanning 8 unrelated
         # domains) the best "match" can legitimately be mediocre if none of the 8 happen to
         # be a good fit. That's the suitability scorer being honest post score-floor-removal
-        # (see suitability_scorer.py), not a bug — don't reintroduce a floor to make this
+        # (see suitability_scorer.py), not a bug - don't reintroduce a floor to make this
         # assertion pass on thin data.
         self.assertTrue(all(jobs[0]["match"] >= j["match"] for j in jobs))
 
@@ -257,9 +257,9 @@ class TestComprehensiveE2E(unittest.TestCase):
         """Verify GZIP compression meaningfully shrinks the /api/jobs payload.
 
         The >70% figure this used to assert was tuned against a rich local dataset
-        (hundreds of real scraped jobs, highly repetitive JSON keys/structure — gzip
+        (hundreds of real scraped jobs, highly repetitive JSON keys/structure - gzip
         loves that). Against CI's sparse synthetic seed data (a handful of rows) the
-        ratio is legitimately lower — small payloads compress worse relative to their
+        ratio is legitimately lower - small payloads compress worse relative to their
         size, that's not a regression. 40% still proves compression is doing real work
         without being brittle to how much data happens to be seeded."""
         # Request with GZIP

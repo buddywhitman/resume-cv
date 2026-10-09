@@ -32,7 +32,7 @@ STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CC
         "font_body": "'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif",
         "border": "2px solid #14110F", "shadow": "5px 5px 0 rgba(20,17,15,.16)"}
 
-# The actual wordmark, exported pixel-exact from the live site (see assets/brand/README.md) —
+# The actual wordmark, exported pixel-exact from the live site (see assets/brand/README.md) -
 # available in both light and dark background variants.
 WORDMARK_LIGHT_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-light.png"
 WORDMARK_DARK_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-dark.png"
@@ -135,7 +135,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
             match = r.get("match")
             url = str(r.get("url") or "")
             tag = f"{match}% match" if match is not None else ""
-            lines.append(f"{i}. {title} — {company}" + (f" ({tag})" if tag else "") + f"\n   {url}")
+            lines.append(f"{i}. {title} - {company}" + (f" ({tag})" if tag else "") + f"\n   {url}")
             badge = (f'<span style="display:inline-block;margin-left:8px;font-size:11px;font-weight:700;'
                      f'background:{st["turq"]};color:{st["ink"]};border:1.5px solid {st["ink"]};'
                      f'padding:2px 6px;vertical-align:middle">{_e(tag)}</span>') if tag else ""

@@ -2,12 +2,12 @@
 
 Deployment here is a hot-swap: named files are copied into the running container. Whatever
 is not named keeps whatever the last *built image* holds. So an omission doesn't fail the
-deploy — it silently pins that module to an old version, which is far worse than a crash.
+deploy - it silently pins that module to an old version, which is far worse than a crash.
 
 This has now drifted three times:
 
   * `db_schema.py` was omitted and the deploy crashed on import (the visible failure).
-  * `target_resolver.py` — imported at scraper.py's top level — was omitted for much
+  * `target_resolver.py` - imported at scraper.py's top level - was omitted for much
     longer and produced the invisible one: the container ran a stale copy that kept
     fabricating targets on every scrape, so fixing it locally changed nothing in
     production.
@@ -15,8 +15,8 @@ This has now drifted three times:
     Every prune, repair and discovery run rewrites it, and none of that had ever reached
     the edge node.
 
-Two lists have to agree — `deploy.ps1` (manual deploys) and the `FILES=` line in
-`.github/workflows/scraper-ci.yml` (the self-hosted runner) — so this checks both.
+Two lists have to agree - `deploy.ps1` (manual deploys) and the `FILES=` line in
+`.github/workflows/scraper-ci.yml` (the self-hosted runner) - so this checks both.
 """
 import ast
 import re
@@ -32,14 +32,14 @@ ENTRYPOINTS = ["dashboard.py", "scraper.py"]
 
 
 def _repo_modules():
-    """Module names that live in scraper/ — anything else is a pip dependency."""
+    """Module names that live in scraper/ - anything else is a pip dependency."""
     return {p.stem for p in SCRAPER_DIR.glob("*.py")}
 
 
 def _imported_by(path, known):
     """Every repo module `path` imports, including imports inside functions.
 
-    Walking the AST rather than grepping is what catches the lazy ones — `skill_syncer`
+    Walking the AST rather than grepping is what catches the lazy ones - `skill_syncer`
     and `referral_finder` are imported inside the functions that use them, and a
     top-of-file grep misses both.
     """
@@ -114,19 +114,19 @@ class TestDeployManifest(unittest.TestCase):
         self.assertIn("targets.json", _ci_files())
 
     def test_requirements_txt_is_deployed(self):
-        """Also not an import — but the edge node builds its image FROM the host copy,
+        """Also not an import - but the edge node builds its image FROM the host copy,
         so a stale one installs the wrong dependency set on every rebuild.
 
         Measured: sentry-sdk sat in the repo's requirements.txt while the host copy
         predated it, so a rebuild installed everything *except* sentry-sdk and
-        telemetry.py stayed a silent no-op — the deployment had no error reporting at
+        telemetry.py stayed a silent no-op - the deployment had no error reporting at
         all, and nothing anywhere said so.
         """
         self.assertIn("requirements.txt", _deploy_ps1_files())
         self.assertIn("requirements.txt", _ci_files())
 
     def test_landing_page_media_assets_are_deployed(self):
-        """Also not an import — the hero video/poster/fallback dashboard.py's /assets/
+        """Also not an import - the hero video/poster/fallback dashboard.py's /assets/
         route reads from disk. Same failure shape as targets.json: an omission doesn't
         crash the deploy, it just leaves the edge node 404ing the landing page's hero
         media forever, invisibly, until someone happens to look."""
@@ -137,7 +137,7 @@ class TestDeployManifest(unittest.TestCase):
     def test_both_deploy_paths_create_a_files_own_subdirectory_before_writing_it(self):
         """The real incident this pins: assets/hero-*.jpg were added to both file
         lists, deploy.ps1 got a one-off `mkdir -p .../assets` for that specific
-        directory, and scraper-ci.yml got none — so its `cp scraper/assets/hero-*.jpg
+        directory, and scraper-ci.yml got none - so its `cp scraper/assets/hero-*.jpg
         ...` failed outright with "No such file or directory", `set -e` aborted the
         whole deploy step, and a crash-looping production container went un-deployed
         for two pushes before anyone noticed. Both paths must derive the mkdir from

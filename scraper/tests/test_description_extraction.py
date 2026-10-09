@@ -1,7 +1,7 @@
 """Full-description signal extraction.
 
 The product promise is that a seeker's filters mean something, and nearly every
-eligibility signal — sponsorship, clearance, degree, real years of experience, skills —
+eligibility signal - sponsorship, clearance, degree, real years of experience, skills -
 is stated in the job description rather than the title. Two things prevented that:
 
 1. Most sources never handed a description to the tagger. Workday alone is 43% of the
@@ -11,8 +11,8 @@ is stated in the job description rather than the title. Two things prevented tha
    the wrong half for anything stated as closing boilerplate.
 
 Both are fixed, and the cap is gone. It is affordable because the expensive pattern group
-(domain matching, ~200ms of a ~250ms total) reads only the opening of the description —
-it is decided by the title anyway — while every full-text regex sits behind a substring
+(domain matching, ~200ms of a ~250ms total) reads only the opening of the description -
+it is decided by the title anyway - while every full-text regex sits behind a substring
 pre-filter. Measured on a 38KB posting: 353ms before, 43ms after, strictly more signal.
 """
 import os
@@ -63,7 +63,7 @@ class TestFullDescriptionIsScanned(unittest.TestCase):
         Best-of-3 rather than a single timing. This is a CPU-bound budget, so the fastest
         run is the honest measure of the code's cost; a slower one is measuring whatever
         else the machine was doing. It failed twice in one session at ~158ms while passing
-        3/3 in isolation at ~72ms, purely because eleven suites were running together — a
+        3/3 in isolation at ~72ms, purely because eleven suites were running together - a
         flaky guard gets muted, and this one is worth keeping.
         """
         n = 20
@@ -157,8 +157,8 @@ class TestBackfillGating(unittest.TestCase):
 
 
 class TestEducationPatterns(unittest.TestCase):
-    """`\\bbachelors\\b` cannot match "Bachelor's degree" — the most common phrasing there
-    is — which is much of why education_req was unspecified on 98.7% of rows."""
+    """`\\bbachelors\\b` cannot match "Bachelor's degree" - the most common phrasing there
+    is - which is much of why education_req was unspecified on 98.7% of rows."""
 
     def test_apostrophes_and_singulars(self):
         for desc, want in [("Bachelor's degree in CS required", "bachelors"),
@@ -185,7 +185,7 @@ class TestBackfillWritesCorrectly(unittest.TestCase):
     """Two silent-failure modes the first run of backfill_descriptions.py hit: it reported
     1,540 successful fetches and 0 rows updated, because the writes were happening inside
     concurrent coroutines sharing one psycopg2 connection and every error was swallowed by
-    gather(return_exceptions=True) — and underneath that, tech_stack is text[] while
+    gather(return_exceptions=True) - and underneath that, tech_stack is text[] while
     certifications is jsonb, so Json() on tech_stack produced a malformed array literal."""
 
     def test_writes_happen_outside_the_concurrent_fetch(self):
@@ -196,7 +196,7 @@ class TestBackfillWritesCorrectly(unittest.TestCase):
         write_at = src.find("cur.execute(UPDATE_SQL")
         self.assertGreater(gather_at, -1)
         self.assertGreater(write_at, gather_at,
-                           "UPDATE runs inside the concurrent fetch — a psycopg2 "
+                           "UPDATE runs inside the concurrent fetch - a psycopg2 "
                            "connection is not safe to share across coroutines")
 
     def test_tech_stack_is_adapted_as_an_array_not_json(self):
@@ -218,7 +218,7 @@ if __name__ == "__main__":
 
 class TestYoeExtraction(unittest.TestCase):
     """The old pattern handled two shapes and required "experience" immediately after the
-    number. Against thirteen real phrasings it caught three — which is why yoe_min had
+    number. Against thirteen real phrasings it caught three - which is why yoe_min had
     only three distinct values across the whole index: it was almost never read from the
     text, just inferred from the seniority ladder."""
 
@@ -242,7 +242,7 @@ class TestYoeExtraction(unittest.TestCase):
                 self.assertEqual(extract_yoe(text), want)
 
     def test_years_without_experience_context_are_ignored(self):
-        """A number of years is only a requirement if the surrounding text says so —
+        """A number of years is only a requirement if the surrounding text says so -
         otherwise company history and programme lengths read as an experience bar."""
         from hierarchical_tagger import extract_yoe
         for text in ["Our company was founded 20 years ago",
@@ -268,7 +268,7 @@ class TestBackfillCandidateSelectionCannotBeKilledByInference(unittest.TestCase)
     """`backfill_descriptions.py` selected literally ZERO rows on production.
 
     Its candidate query also required `visa_supported IS NULL`, `education_req =
-    'unspecified'` and an empty `tech_stack` — "a row that has them was already enriched".
+    'unspecified'` and an empty `tech_stack` - "a row that has them was already enriched".
     True when written, and `inference.py` silently invalidated it: the inference engine
     fills education_req probabilistically AT INGEST, so 52,497 rows read "bachelors"
     without a single byte of their description ever having been fetched. The three

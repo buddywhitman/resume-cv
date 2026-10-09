@@ -3,7 +3,7 @@
 Diagnosed from his actual production session (07 Sep, read out of the container's own
 access log): after onboarding saved and one successful /api/jobs call, his browser
 reloaded the page every ~30 seconds for four minutes and issued **not one** API request
-in that time — no /api/user/profile, no /api/jobs — ending in a `__clerk_handshake`
+in that time - no /api/user/profile, no /api/jobs - ending in a `__clerk_handshake`
 navigation that cleared and re-set the session cookie.
 
 `await Clerk.load()` had hung. A hung promise resolves nothing and rejects nothing, so
@@ -73,7 +73,7 @@ class TestClerkLoadCannotHangTheApp(unittest.TestCase):
 class TestEveryBootstrapBranchReachesAFeed(unittest.TestCase):
     """The onboarding branch used to show the wizard and fetch nothing, so every route
     out of it that isn't finishOnboard() (Skip, closing it, an error part-way) landed on
-    an empty feed — indistinguishable from the product being broken."""
+    an empty feed - indistinguishable from the product being broken."""
 
     def test_the_onboarding_branch_also_fetches(self):
         i = TPL.index("} else if (!prof.onboarding_completed) {")

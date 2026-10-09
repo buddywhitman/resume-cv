@@ -1,7 +1,7 @@
 """Education level: detection across languages, and eligibility as an ordinal ladder.
 
 Education is the one profile fact that doesn't change between sessions, so it belongs in
-onboarding rather than the filter panel — and it is ordinal: a Master's holder qualifies
+onboarding rather than the filter panel - and it is ordinal: a Master's holder qualifies
 for roles asking for a Bachelor's, not just for Master's roles.
 
 The load-bearing rule is that `unspecified` is always shown. Most postings state no
@@ -68,7 +68,7 @@ class TestEducationLadder(unittest.TestCase):
                 self.assertIn("unspecified", education_reqs_allowed(level))
 
     def test_doctorate_covers_the_professional_degrees(self):
-        """md/jd are terminal professional degrees sitting alongside phd, not above it —
+        """md/jd are terminal professional degrees sitting alongside phd, not above it -
         without the aliases a doctorate holder misses every MD and JD role."""
         allowed = education_reqs_allowed("phd")
         self.assertIn("md", allowed)

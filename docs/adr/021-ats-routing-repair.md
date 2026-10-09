@@ -1,4 +1,4 @@
-# 021 — Repairing Broken Targets by Routing Them to the Real ATS
+# 021 - Repairing Broken Targets by Routing Them to the Real ATS
 
 Date: 2026-08-23
 
@@ -6,7 +6,7 @@ Date: 2026-08-23
 
 After ADR 015/019, ~1,127 targets sat in `target_health` as `empty`: the scrape ran, the
 page loaded, and no jobs came out. Deleting them would have been the easy move and the
-wrong one — most are real employers whose careers page we simply cannot parse.
+wrong one - most are real employers whose careers page we simply cannot parse.
 
 Almost every company careers portal is powered by one of a handful of ATS providers, and
 every one of those providers exposes a public JSON API. A target failing as
@@ -20,22 +20,22 @@ each ATS API directly.
 
 **Rendered detection** (`--render`): load the careers page in Chromium and watch network
 traffic for ATS endpoints. This matters because an earlier attempt at *static* detection
-scored **0 hits on 45 targets** and I wrongly concluded the idea wasn't worth pursuing —
+scored **0 hits on 45 targets** and I wrongly concluded the idea wasn't worth pursuing -
 modern careers pages load their ATS over XHR or inside an iframe, so the signature is
 never in the initial HTML. Rendering finds Greenhouse (Monzo, Darktrace) and BambooHR
 (Rightmove) immediately.
 
 ## Identity verification is the whole design
 
-The obvious implementation — take the first token of the id and try it — produces
+The obvious implementation - take the first token of the id and try it - produces
 confident, silent, wrong answers. Measured against real boards:
 
 | target | naive slug | what that board actually is |
 |---|---|---|
-| `atlas-copco` — industrial, ~50k staff | `atlas` | a startup hiring a "Founding Applied AI Engineer" |
-| `eon` — German energy utility | `eon` | a space startup |
-| `icon-plc` — clinical research org | `icon` | a startup hiring "Founding Sales" |
-| `sona-blw` — Indian auto components | `sona` | an unrelated ML startup |
+| `atlas-copco` - industrial, ~50k staff | `atlas` | a startup hiring a "Founding Applied AI Engineer" |
+| `eon` - German energy utility | `eon` | a space startup |
+| `icon-plc` - clinical research org | `icon` | a startup hiring "Founding Sales" |
+| `sona-blw` - Indian auto components | `sona` | an unrelated ML startup |
 
 Short generic slugs get claimed by whoever registers first, and nothing downstream would
 ever flag the mistake: the jobs would simply appear under the wrong employer's name, with
@@ -47,8 +47,8 @@ So the rules are:
 * Candidate slugs are only the id, the de-hyphenated id, or the id minus a **region or
   legal** suffix (`abb-india` → `abb`, `continental-ag` → `continental`). Never a bare
   first token.
-* Where the ATS exposes a company name — Greenhouse's board endpoint, SmartRecruiters'
-  `company.name` — it must fuzzy-match the target's name at ≥80.
+* Where the ATS exposes a company name - Greenhouse's board endpoint, SmartRecruiters'
+  `company.name` - it must fuzzy-match the target's name at ≥80.
 * Where it does not (Ashby, Lever, Workable), only exact or de-hyphenated slugs are
   accepted, because a suffix-stripped guess cannot be checked.
 
@@ -68,5 +68,5 @@ HighRadius 89**, plus Together AI, Udemy, Supercell, Thought Machine, insitro, L
   Rendered detection with a stealth profile is the next lever for those, and it is
   deliberately opt-in (`--render`) because it costs a browser launch per target.
 - This does **not** replace pruning. `prune_dead_targets.py` removes what cannot exist;
-  this rescues what can. Run repair first — a target that can be fixed should never reach
+  this rescues what can. Run repair first - a target that can be fixed should never reach
   the pruner.

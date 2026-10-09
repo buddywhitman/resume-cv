@@ -22,7 +22,7 @@ KEEP_WEEKLY=8
 
 mkdir -p "$BACKUP_DIR/daily" "$BACKUP_DIR/weekly"
 
-# DATABASE_URL is the single source of truth for credentials — never a second copy
+# DATABASE_URL is the single source of truth for credentials - never a second copy
 # here that can drift from what the app actually uses.
 DB_URL="$(grep -m1 '^DATABASE_URL=' "$ENV_FILE" | cut -d= -f2-)"
 if [ -z "$DB_URL" ]; then
@@ -40,10 +40,10 @@ OUT="$BACKUP_DIR/daily/${DB_NAME}-$STAMP.dump.gz"
 if docker exec -e PGPASSWORD="$DB_PASS" "$PG_CONTAINER" \
      pg_dump -Fc -U "$DB_USER" -d "$DB_NAME" 2>>"$LOG" | gzip > "$OUT"; then
   SIZE=$(stat -c%s "$OUT")
-  # A dump that is suspiciously small is a failed dump that exited 0 — a 396k-row
+  # A dump that is suspiciously small is a failed dump that exited 0 - a 396k-row
   # database does not compress to a few KB. Catch it here, not during a restore.
   if [ "$SIZE" -lt 1000000 ]; then
-    echo "$(date -Is) FAIL: dump only ${SIZE}B — flagging: $OUT" >> "$LOG"; exit 1
+    echo "$(date -Is) FAIL: dump only ${SIZE}B - flagging: $OUT" >> "$LOG"; exit 1
   fi
   echo "$(date -Is) OK: $OUT ($(numfmt --to=iec "$SIZE"))" >> "$LOG"
 else

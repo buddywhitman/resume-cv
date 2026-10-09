@@ -1,4 +1,4 @@
-"""The job-category, seniority, geography and education vocabulary — one source of truth
+"""The job-category, seniority, geography and education vocabulary - one source of truth
 for onboarding (what the user picks), ingestion (what a posting is tagged as) and the feed
 (what gets filtered and scored).
 
@@ -14,7 +14,7 @@ into 300 sibling chips nobody can scan.
 So this file holds a *tree*. The UI walks it one level at a time (progressive disclosure);
 ingestion stores the deepest node a posting matches as `jobs.category_path`
 ("engineering/software/backend"); the feed filters on a path prefix, which means picking a
-parent transparently includes every child — and, deliberately, also includes roles that
+parent transparently includes every child - and, deliberately, also includes roles that
 only matched the parent itself. Those are the misc roles no subcategory names, and
 dropping them would silently hide real jobs (the failure this codebase keeps re-learning).
 
@@ -43,7 +43,7 @@ from typing import Iterable
 #
 # Keywords are lowercase phrases, matched on whole-token boundaries. Put the *specific*
 # phrase on the specific node ("security guard" on trades) and the general one on the
-# general node ("security" on cyber) — longest-match-wins does the disambiguation, so you
+# general node ("security" on cyber) - longest-match-wins does the disambiguation, so you
 # never need a negative lookahead.
 #
 # A parent's own keywords are for roles that genuinely belong to it but to no child
@@ -669,13 +669,13 @@ _T = [
     "special educator|special education|homeroom",
     [
      # Curriculum board, nested under teaching the same way medical specialty is nested
-     # under "Physicians" and practice area under "Counsel" above — a school hiring an
+     # under "Physicians" and practice area under "Counsel" above - a school hiring an
      # IB Hindi teacher and one hiring a CBSE Hindi teacher are looking for genuinely
      # different qualifications and experience, and a parent asking for "Teaching" still
      # gets both (ancestor credit, same as everywhere else in this tree).
      #
      # Every phrase here is a *plain literal phrase*, matched by exact n-gram lookup
-     # (`_KW_INDEX`/`_phrase_hits`) — this file's keyword strings are not regex, whatever
+     # (`_KW_INDEX`/`_phrase_hits`) - this file's keyword strings are not regex, whatever
      # they look like; `|` only separates alternatives, `_TOKEN_RE` only ever extracts
      # alnum words. That ruled out several natural-looking short forms: "IB" and "AP" are
      # both real acronyms elsewhere in ordinary English (investment banking, accounts
@@ -684,11 +684,11 @@ _T = [
      # short acronym below is written glued to a word that only occurs in a curriculum
      # context ("ib teacher", "ib pyp", "ap biology"), never on its own.
      ("board_ib", "IB (PYP / MYP / DP)",
-      # Bare "pyp"/"myp" are safe — they name nothing outside the IB system. Bare "ib"
+      # Bare "pyp"/"myp" are safe - they name nothing outside the IB system. Bare "ib"
       # and "dp" are not (investment banking; deputy/down payment/display picture), so
       # those stay glued to a word that only occurs in a curriculum context. Titles
       # interpose the subject ("IB Hindi Teacher"), which an exact-phrase index cannot
-      # bridge — accepted as a real, bounded miss rather than loosening the acronym.
+      # bridge - accepted as a real, bounded miss rather than loosening the acronym.
       "pyp|myp|international baccalaureate|ib teacher|ib school|ib curriculum|"
       "ib coordinator|ib diploma|ib dp|dp teacher|dp coordinator|"
       "diploma programme coordinator|primary years programme|middle years programme",
@@ -700,7 +700,7 @@ _T = [
       []),
      ("board_cbse", "CBSE",
       # Unlike IB/AP, CBSE (Central Board of Secondary Education) names nothing else in
-      # ordinary English — safe bare.
+      # ordinary English - safe bare.
       "cbse",
       []),
      ("board_icse", "ICSE / ISC",
@@ -795,7 +795,7 @@ _T = [
 
  ("hospitality", "Hospitality, Travel & Retail",
   # `retail`, `store` and `guest` were bare tokens here and pulled in roles that have
-  # nothing to do with hospitality — measured on the live index: "RETAIL RISK ASSOCIATE I"
+  # nothing to do with hospitality - measured on the live index: "RETAIL RISK ASSOCIATE I"
   # at BBVA (a bank), "Senior Manager, Commerce & Retail Media" at Dentsu (advertising),
   # and a "Windows Systems Administrator" at BAE all sat under `hospitality`. Same rule
   # this file already applies to short ambiguous acronyms: a token that is ordinary
@@ -1271,8 +1271,8 @@ _W_TITLE = 10
 _W_DESC = 1
 # Ceiling on how much one description can contribute to a single category, chosen to sit
 # just under the weakest possible title hit (10 x depth 1). A posting that says "partner
-# with our marketing and sales teams" thirty times is not thirty times the evidence — it
-# is one weak signal — and without this cap that repetition outvoted the title outright:
+# with our marketing and sales teams" thirty times is not thirty times the evidence - it
+# is one weak signal - and without this cap that repetition outvoted the title outright:
 # "Senior Backend Engineer" classified as marketing. The description still decides on its
 # own when the title names nothing, which is the case this scan exists for.
 _DESC_CAP = 9.0
@@ -1378,7 +1378,7 @@ def classify_category(title: str, description: str = "") -> str:
     if roots:
         root = max(roots.items(), key=lambda kv: tuple(kv[1]))[0]
         scores = {p: v for p, v in scores.items() if p.split("/")[0] == root}
-    # Highest score, then deepest (most specific), then earliest in the title — the same
+    # Highest score, then deepest (most specific), then earliest in the title - the same
     # tie-break the domain classifier uses, and for the same reason: a title names the
     # role first and its subject matter after.
     best = max(scores.items(),
@@ -1456,12 +1456,12 @@ def adjacent_roots(paths) -> list:
 
 
 def category_affinity(job_path: str, wanted: Iterable[str]) -> float:
-    """0..1 — how well a posting's category answers what the user asked for.
+    """0..1 - how well a posting's category answers what the user asked for.
 
     Exact match is 1.0. A posting *inside* a category the user picked is also 1.0 (picking
     "Engineering" means you want backend roles). A posting at an ancestor of what they
     picked scores 0.55: they asked for "Backend" and this is a generic "Software Engineer"
-    that might be it — worth showing, ranked below the exact ones, which is precisely the
+    that might be it - worth showing, ranked below the exact ones, which is precisely the
     "parent roles still visible but lower" behaviour the product needs. Siblings sharing a
     parent get 0.25. Nothing in common is 0.
     """
@@ -1511,12 +1511,12 @@ def ui_tree() -> list[dict]:
 # -> Partner. Mapping all of them onto the single `role_type` ladder this index already
 # stores is what lets one filter work across every employer.
 #
-# (label, regex, role_type, leadership) — leadership: "ic" | "manager" | "" (unknown).
+# (label, regex, role_type, leadership) - leadership: "ic" | "manager" | "" (unknown).
 # Order is precedence: the first match wins, so the most specific phrasings come first.
 # Rank and leadership are two independent questions and were one rule table, which forced
 # an impossible precedence: putting the generic "manager" rule above "senior" made "Senior
 # Product Manager" mid, and below it made "Engineering Manager" an IC. They are separate
-# passes now. Order within each table is precedence — first match wins.
+# passes now. Order within each table is precedence - first match wins.
 #
 # (label, regex, role_type)
 RANK_RULES = [
@@ -1524,7 +1524,7 @@ RANK_RULES = [
                     r"\bsummer analyst\b|\bindustrial trainee\b|\bwerkstudent\b|"
                     r"\bpraktikum\b|\bbecario\b", "internship"),
     # "Graduate Engineer Trainee" and "Management Trainee" are full-time new-grad
-    # programmes, especially in India — not internships. `intern` comes first so
+    # programmes, especially in India - not internships. `intern` comes first so
     # "Graduate Engineering Internship" is still an internship.
     ("new_grad",    r"\bnew grad(uate)?\b|\bcampus hire\b|\buniversity graduate\b|"
                     r"\bgraduate (engineer|trainee|program|programme|scheme|analyst|developer|role)\b|"
@@ -1542,7 +1542,7 @@ RANK_RULES = [
     # the vp rule, which would otherwise promote every one of them to lead_exec.
     ("avp",         r"\bassistant vice president\b|\bavp\b", "senior"),
     # Consulting/PE/law use a bare "Partner" as the top title, but partner-*facing* roles
-    # are ordinary sales jobs — measured, "Cloud Partner Enablement Lead" and "Partner
+    # are ordinary sales jobs - measured, "Cloud Partner Enablement Lead" and "Partner
     # Account Manager, DACH" both read as executives, and "HR Business Partner" did too.
     # An exclusion list cannot win that (the noun after "partner" is unbounded), so the
     # rank sense is positionally anchored, which is how it is actually written.
@@ -1556,7 +1556,7 @@ RANK_RULES = [
     ("sr_manager",  r"\bsenior manager\b|\bsr\.? manager\b|\bgroup manager\b", "senior"),
     # Bare \bstaff\b is safe here only because strip_non_rank_senses() has already removed
     # the noun senses ("Staff Nurse", "Kitchen Staff"). Trying to express that as a
-    # qualifier instead — \bstaff\s+(?:\w+\s+){0,2}(engineer|...) — was tried and dropped:
+    # qualifier instead - \bstaff\s+(?:\w+\s+){0,2}(engineer|...) - was tried and dropped:
     # it missed "Staff+ Application Security Engineer", "Staff Memory Circuit Design
     # Engineer" and "Principal Member of Technical Staff", because the rank sense puts an
     # unbounded number of words between "staff" and the role noun.
@@ -1564,7 +1564,7 @@ RANK_RULES = [
                     "senior"),
     # Above the generic manager rule, so "Senior Product Manager" is senior, not mid.
     ("senior",      r"\bsenior\b|\bsr\.?\b|\biii\b|\biv\b", "senior"),
-    # A team lead / supervisor / foreman is a first-line role, not a senior IC — so it
+    # A team lead / supervisor / foreman is a first-line role, not a senior IC - so it
     # sits below "senior" but above the generic "lead", which it would otherwise lose to.
     ("team_lead",   r"\bteam lead(er)?\b|\bsupervisor\b|\bforeman\b|\bshift in-?charge\b|"
                     r"\bward in-?charge\b", "mid"),
@@ -1617,9 +1617,9 @@ def title_rank_numeral(title: str) -> str:
 # lookahead qualifier fails the rank sense, which puts unbounded words between the rank
 # word and the role noun ("Staff Memory Circuit Design Engineer").
 #
-#   staff   — "Staff Engineer" is a rank; "Staff Nurse" is a base-grade RN, "Staff
+#   staff   - "Staff Engineer" is a rank; "Staff Nurse" is a base-grade RN, "Staff
 #             Accountant" is the US entry grade, and "Kitchen Staff" is the workforce.
-#   partner — "Partner, Corporate Law" is the top of the ladder; "Partner Sales Manager"
+#   partner - "Partner, Corporate Law" is the top of the ladder; "Partner Sales Manager"
 #             and "HR Business Partner" are ordinary mid-level roles. Measured on the
 #             live index, 73 rows were classified lead_exec purely on this word.
 # Only the unambiguous workforce senses. "technical staff" and "security staff" were
@@ -1638,7 +1638,7 @@ _PARTNER_ANY_RE = re.compile(r"\bpartner\w*\b", re.I)
 def strip_non_rank_senses(title: str) -> str:
     """Remove occurrences of rank words that are not being used as a rank.
 
-    Shared with hierarchical_tagger.EXP_LEVELS, which had the identical bug — two
+    Shared with hierarchical_tagger.EXP_LEVELS, which had the identical bug - two
     hand-maintained copies of one rule is exactly how this codebase's domain lists drifted
     apart before, so there is one copy and both classifiers call it.
     """
@@ -1662,7 +1662,7 @@ _TITLE_MANAGER = re.compile(
     # "Manager, Electronic Trading Consultant" / "Supervisor - Night Shift": the comma
     # form reads "manager OF x", which is the opposite of the "<noun> Manager" form the
     # exclusions above are about. "Product Manager" is an IC; "Manager, Product" runs a
-    # team. Anchored to the start so it only fires on the head noun — a trailing
+    # team. Anchored to the start so it only fires on the head noun - a trailing
     # ", Manager" in a department string is not a rank. 3,920 live rows carry this shape.
     r"^(manager|supervisor)\s*[,:]",
     re.I)
@@ -1673,7 +1673,7 @@ def names_people_management(title: str) -> bool:
 
     Shared with hierarchical_tagger for the same reason strip_non_rank_senses() is: two
     hand-maintained copies of one rule is exactly how this codebase's domain lists drifted
-    apart before. Title-only on purpose — classify_leadership() also reads the description,
+    apart before. Title-only on purpose - classify_leadership() also reads the description,
     where "manage a team of stakeholders" is boilerplate in plenty of IC postings, and this
     is used to *reject* an entry-level classification, so a false positive costs a real
     junior role its audience.
@@ -1725,7 +1725,7 @@ def staffs_entry_programme(title: str) -> bool:
 
 
 _TITLE_IC = re.compile(
-    # Bare \bstaff\b, like the principal rank rule — strip_non_rank_senses() ran first.
+    # Bare \bstaff\b, like the principal rank rule - strip_non_rank_senses() ran first.
     r"\bstaff\b|"
     r"\bprincipal\b|\bdistinguished\b|\bfellow\b|\barchitect\b|\bindividual contributor\b|"
     r"\bintern(ship)?\b|\bexecutive assistant\b|\bassistant vice president\b|\bavp\b",
@@ -1779,7 +1779,7 @@ _MGR_HINT = re.compile(
 
 
 def classify_leadership(title: str, description: str = "") -> str:
-    """"ic" | "manager" | "" — read from the title first, description as backup."""
+    """"ic" | "manager" | "" - read from the title first, description as backup."""
     lead = classify_seniority(title)[2]
     if lead:
         return lead
@@ -1795,7 +1795,7 @@ def classify_leadership(title: str, description: str = "") -> str:
 # CAMPUS / EARLY-CAREERS SOURCES
 # ---------------------------------------------------------------------------
 # Several large employers run a *separate* board for students that their main careers
-# search does not surface — Goldman Sachs at higher.gs.com/campus, Jane Street at
+# search does not surface - Goldman Sachs at higher.gs.com/campus, Jane Street at
 # janestreet.com/join-jane-street/internships, JPMorgan's "students and graduates" site.
 # Scraping only the main board silently loses exactly the roles this platform's core
 # audience wants, and no amount of title parsing recovers a posting that was never fetched.
@@ -1831,7 +1831,7 @@ _ENTERPRISE_TEXT = re.compile(
     r"\bgcc\b|\bglobal leader\b|\bfortune global\b|\bnyse[:\s]|\bnasdaq[:\s]", re.I)
 
 # How many live roles a single employer's board returns, used as a size proxy. This is
-# free — the scrape already knows the count — and it is a far better signal than anything
+# free - the scrape already knows the count - and it is a far better signal than anything
 # a title can say. A board with 400 open roles is not a startup whatever its copy claims.
 MNC_ROLE_COUNT = 150
 STARTUP_ROLE_COUNT = 25
@@ -1849,7 +1849,7 @@ def classify_org_type(title: str, description: str = "", target_role_count: int 
     if _STARTUP_TEXT.search(blob):
         return "startup"
     # A senior/lead title asking for almost no experience is the shape of an early-stage
-    # role — "Head of Engineering, 2+ years" is not a job a large company posts.
+    # role - "Head of Engineering, 2+ years" is not a job a large company posts.
     if role_type in ("senior", "lead_exec", "founding_engineer") and (yoe_min or 0) <= 2:
         return "startup"
     if _ENTERPRISE_TEXT.search(blob):
@@ -1866,7 +1866,7 @@ def classify_org_type(title: str, description: str = "", target_role_count: int 
 # ---------------------------------------------------------------------------
 # GRADUATION BATCH
 # ---------------------------------------------------------------------------
-# Postings aimed at a specific cohort say so — "Class of 2026", "2026 batch",
+# Postings aimed at a specific cohort say so - "Class of 2026", "2026 batch",
 # "graduating in 2025/2026", "Summer 2026 Internship". Matching that against the user's
 # own graduation month/year is the single strongest relevance signal a student has, and
 # it is worth more than any keyword overlap: a 2027 grad cannot take a 2025 start date.
@@ -1898,7 +1898,7 @@ def extract_grad_batches(text: str) -> list[int]:
 # for countries where a posting realistically states a specific status, because a picker
 # full of statuses no employer ever writes down is noise the user has to click through.
 # The full list, not a shortlist of "interesting" markets. It used to hold 45 countries
-# while the location classifier could already file a posting under 105 — so 28 countries
+# while the location classifier could already file a posting under 105 - so 28 countries
 # had live roles in the index that literally no user could claim the right to work in
 # (337 rows, measured: Romania, Hungary, Ukraine, Greece, Türkiye, Egypt, Czechia, Qatar,
 # Costa Rica, Peru, Morocco, Armenia, the Baltics, ...). Those rows could only ever be
@@ -1907,7 +1907,7 @@ def extract_grad_batches(text: str) -> list[int]:
 #
 # So: all 193 UN member states, plus the four non-member markets that employ people and
 # that the classifier already emits (Taiwan, Hong Kong, Macau, Puerto Rico).
-# tests/test_un_country_coverage.py holds the line — a scope the classifier can produce
+# tests/test_un_country_coverage.py holds the line - a scope the classifier can produce
 # but the picker cannot claim is a test failure now, not something noticed in production
 # a year later.
 
@@ -1960,8 +1960,8 @@ REGIONS = [
     # Split out of what used to be "Nordics & Eastern Europe": one region cannot usefully
     # hold Denmark and the Caucasus' neighbours at once, and once the Balkans and the
     # Baltics were added it was the longest list in the picker by a wide margin. Region
-    # ids are navigation only — never stored on a profile, see the `region:` guards in
-    # dashboard_template.html — so re-grouping costs nobody their saved answers. `pl`
+    # ids are navigation only - never stored on a profile, see the `region:` guards in
+    # dashboard_template.html - so re-grouping costs nobody their saved answers. `pl`
     # moves here from the Nordics; its own key is unchanged, which is what a profile holds.
     {"id": "europe_east", "name": "Central & Eastern Europe", "countries": _cs([
         ("pl", "Poland", _EU), ("cz", "Czechia", _EU), ("sk", "Slovakia", _EU),
@@ -2040,7 +2040,7 @@ REGIONS = [
 VISA_LABEL = {
     # The answer to "can you work here" when the person does not want to name which
     # document says so. Picking a country card without drilling into a status is a real
-    # answer, and without a value to store it silently sent nothing — the user saw their
+    # answer, and without a value to store it silently sent nothing - the user saw their
     # country ticked and the server saw an empty work_auth map.
     "authorised": "I can work here",
     "citizen": "Citizen / National", "oci": "OCI", "pr": "Permanent resident",
@@ -2069,7 +2069,7 @@ COUNTRY_NAME = {c["code"]: c["name"] for r in REGIONS for c in r["countries"]}
 SCOPE_TO_COUNTRY = {v: k for k, v in COUNTRY_TO_SCOPE.items()}
 
 # Same-place-different-spelling. `location` is free scraped text, so a city card has to
-# reach every spelling an employer might use or picking it hides more than it shows —
+# reach every spelling an employer might use or picking it hides more than it shows -
 # "Bangalore" is a substring of 4,510 live rows and "Bengaluru" of another 3,050.
 CITY_ALIASES = {
     "bengaluru": ["bengaluru", "bangalore", "bangaluru"],
@@ -2108,7 +2108,7 @@ CITY_ALIASES = {
 # Which cities are offered, per country scope. THE city vocabulary: dashboard's
 # _live_city_options() counts live rows for exactly these names (dropping any that are
 # too thin to offer) and the onboarding location cascade's `city:` keys are their
-# lowercased form — so resume_parser has to emit the same spellings or a pre-filled city
+# lowercased form - so resume_parser has to emit the same spellings or a pre-filled city
 # is silently discarded the moment the user reaches the location step. Lived here rather
 # than in dashboard.py because two modules now need it, which is how sector_adapters and
 # hierarchical_tagger's domain lists drifted apart the last time a list had two homes.
@@ -2366,7 +2366,7 @@ EDUCATION_LEVELS = [
      "PhD, MD, JD and other terminal degrees."),
 ]
 
-# Fields of study, one tree reused at every level — a "Mechanical Engineering" diploma and
+# Fields of study, one tree reused at every level - a "Mechanical Engineering" diploma and
 # a "Mechanical Engineering" PhD name the same field, so duplicating the list per level
 # would just be four copies to drift apart. `levels` narrows the ones that genuinely do
 # not exist below a rung.
@@ -2374,7 +2374,7 @@ FIELDS_OF_STUDY = [
     ("engineering", "Engineering & Technology", [
         ("cs", "Computer Science & IT"),
         # BCA/MCA (Bachelor's/Master's of Computer Applications) is its own recognised
-        # stream at Indian universities, run alongside — not underneath — a B.Tech/M.Tech
+        # stream at Indian universities, run alongside - not underneath - a B.Tech/M.Tech
         # CS programme, and graduates from it don't read "Computer Science & IT" as their
         # degree. Reported directly: a software architect with an MCA opened this list at
         # the postgrad level and found nothing that named his degree, only "Engineering &
@@ -2470,26 +2470,26 @@ WORK_ARRANGEMENTS_UI = [
 ]
 
 # Skills offered at onboarding: a two-level tree, Area -> Skill, rendered by the same
-# Cascade component the category/work-authorisation/location steps already use — a
+# Cascade component the category/work-authorisation/location steps already use - a
 # tester's "no skills related to mechanical engineering" was really two separate
 # problems. The narrower one, four hardcoded arrays that were all programming, is fixed
 # by having any coverage at all outside software. The broader one is that a flat wall of
 # chips does not scale to real coverage: `SKILL_GROUPS` (13 areas, 167 skills) still left
 # out HR, teaching, government, every trade, hospitality, and half of media, because
 # there was nowhere for them to live that did not make the step longer than the roles it
-# is trying to describe. A cascade — pick the area, then see only its skills — is what
+# is trying to describe. A cascade - pick the area, then see only its skills - is what
 # makes actually covering all fifteen top-level categories tractable in the same UI.
 #
 # `SKILL_AREAS` is 24 areas, ~470 skills. It does not mirror the category tree's 226 nodes
-# one-for-one — skills are a flatter axis than career taxonomy, and a third level here
-# would be drilling for its own sake — but every one of the 15 top-level categories has at
+# one-for-one - skills are a flatter axis than career taxonomy, and a third level here
+# would be drilling for its own sake - but every one of the 15 top-level categories has at
 # least one area that speaks to it, several (engineering, business, media) have more than
 # one, and the ones that had none before (people, education, public, trades, hospitality)
 # now do.
 #
 # Keep the labels here in step with `suitability_scorer.SKILL_DICTIONARY` where you can: a
 # skill offered here that the scorer has never heard of still contributes to matching as
-# an ordinary TF-IDF term, just without the 3x "recognised skill" weight boost — not
+# an ordinary TF-IDF term, just without the 3x "recognised skill" weight boost - not
 # broken, just weaker than it could be. `skill_syncer.py` exists to close that gap over
 # time from what real users actually type into "Other".
 SKILL_AREAS = [
@@ -2517,7 +2517,7 @@ SKILL_AREAS = [
         "Identity & access management", "SOC operations", "Malware analysis",
         "Security compliance (ISO 27001, SOC 2)", "Zero trust architecture",
         "Cloud security", "Red teaming",
-        # A red-teaming analyst's own toolkit and adjacent disciplines — named directly
+        # A red-teaming analyst's own toolkit and adjacent disciplines - named directly
         # by a test user's feedback as missing, alongside the verification/RTL gap below.
         "Purple teaming", "Social engineering assessment", "OSINT",
         "Exploit development", "Reverse engineering", "CTF / wargames",
@@ -2540,7 +2540,7 @@ SKILL_AREAS = [
         "VHDL", "Embedded C", "RTOS", "Arduino", "Raspberry Pi", "PLC / SCADA",
         "Power systems", "Signal processing", "RF design", "Motor control",
         "FPGA", "Battery management systems", "Analog circuit design",
-        # Directly from a test user's own words — a hardware persona's skills were being
+        # Directly from a test user's own words - a hardware persona's skills were being
         # reduced to "C/C++", which surfaces plain SDE roles instead of the RTL/
         # verification/physical-design roles this vocabulary actually targets.
         "SystemVerilog", "UVM (Universal Verification Methodology)", "RTL design",
@@ -2682,7 +2682,7 @@ SKILL_AREAS = [
 ]
 
 # Which skill area's branch to open first in the cascade, keyed by a category path or
-# path prefix — checked longest-prefix-first, same discipline as taxonomy matching
+# path prefix - checked longest-prefix-first, same discipline as taxonomy matching
 # elsewhere in this file. Falls back to nothing pre-opened (every area collapsed) rather
 # than guessing, which is the honest behaviour for a category with no obvious skill match.
 SKILL_AREA_FOR_CATEGORY = {
@@ -2734,7 +2734,7 @@ SKILL_AREA_FOR_CATEGORY = {
 # filters on them: three copies of one vocabulary is how a chip ends up offering a value
 # the classifier cannot produce, which reads to the user as "there are no part-time jobs".
 #
-# The tagger previously knew only internship / contract / full-time — so "Part time",
+# The tagger previously knew only internship / contract / full-time - so "Part time",
 # "Apprenticeship", "Fellowship" and "Postdoc" were all offered and all matched nothing.
 #
 # Order is precedence, first match wins; the most specific forms come first.
@@ -2796,7 +2796,7 @@ def classify_employment_type(text: str, title: str = "") -> str:
     The title is checked alone first, same precedent as role_type/EXP_LEVELS ("an explicit
     level in the title beats a YOE phrase"). A real "Senior Systems Engineer" description
     routinely says "employees can take paid volunteer time off" or similar EEO/benefits
-    boilerplate — scanning the whole blob flipped real full-time senior roles (Boeing) to
+    boilerplate - scanning the whole blob flipped real full-time senior roles (Boeing) to
     employment_type=volunteer on that one word. The description still decides when the
     title names nothing, which is the case this fallback exists for.
     """
@@ -2862,7 +2862,7 @@ def demo() -> None:
     assert extract_grad_batches("Class of 2026 hires, batch 2027 also welcome") == [2026, 2027]
     assert classify_org_type("Founding Engineer") == "startup"
     assert classify_org_type("Software Engineer", target_role_count=400) == "mnc"
-    print("taxonomy self-check ok — "
+    print("taxonomy self-check ok - "
           f"{len(CATEGORY_INDEX)} categories, {len(_KW_INDEX)} phrases")
 
 

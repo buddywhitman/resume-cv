@@ -4,13 +4,13 @@ endpoint, scored on how many onboarding fields it actually filled in.
 
 This is not tests/test_resume_import_formats_e2e.py (one handcrafted doc per claimed
 format, asserting exact values). This is "how well does the parser do across every real
-variation and convention the personal vault happens to contain" — different template
-authors, section headers, date formats, degree phrasings, LaTeX escaping quirks — a
-completeness score, not a pass/fail suite. Plain script, not unittest — no assertions,
+variation and convention the personal vault happens to contain" - different template
+authors, section headers, date formats, degree phrasings, LaTeX escaping quirks - a
+completeness score, not a pass/fail suite. Plain script, not unittest - no assertions,
 just a report, same pattern as test_multi_domain_ingestion.py.
 
 Needs a checkout with the personal vault dirs (ai/, master/, hardware/, ...) alongside
-scraper/ — those don't exist on every clone, hence not a CI-gated test.
+scraper/ - those don't exist on every clone, hence not a CI-gated test.
 
 Usage (from scraper/):
     python score_resume_corpus.py
@@ -31,18 +31,18 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/140.0 Safari/537.36")
 
 # Core onboarding fields a resume should be able to yield. Not every doc can yield every
-# field (a resume with no "Present" job has no stage signal from experience alone) — this
+# field (a resume with no "Present" job has no stage signal from experience alone) - this
 # is a completeness proxy, not a hard per-file requirement.
 CORE_FIELDS = ["education", "education_status", "field_of_study", "grad_year",
                "stage", "skills", "categories", "cities", "location_countries"]
 
 # Non-resume documents that share the vault (cover letters, diagrams, recruiter lists,
-# scanned images) — scored separately, since "parses to ~nothing" is the correct outcome
+# scanned images) - scored separately, since "parses to ~nothing" is the correct outcome
 # for these, not a parser defect.
 _NON_RESUME_RE = re.compile(
     r"cover.?letter|diagrams|recruiter.?list|company_list|headless_scraping|solnn", re.I)
 # Genuine CVs/resumes among the vault's incidental paperwork (application forms,
-# passports, certificates, factsheets) — those score lower for a legitimate reason (less
+# passports, certificates, factsheets) - those score lower for a legitimate reason (less
 # resume-shaped content) and would otherwise drag the aggregate down misleadingly.
 _RESUME_HINT_RE = re.compile(
     r"resume|\bcv\b|_mts|_mlss|_fde|_mlde|healthcare|backend_api|full_stack_ai|"
@@ -55,7 +55,7 @@ def post_import(base, payload, timeout=60):
         base + "/api/onboarding/import-resume",
         data=json.dumps(payload).encode(),
         # Cloudflare answers the default urllib UA with a 403 before the request reaches
-        # the app — see tests/test_resume_import_formats_e2e.py.
+        # the app - see tests/test_resume_import_formats_e2e.py.
         headers={"Content-Type": "application/json", "User-Agent": UA},
     )
     try:

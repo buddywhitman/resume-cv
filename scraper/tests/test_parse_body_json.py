@@ -1,5 +1,5 @@
 """parse_body_json must not log an empty/whitespace body (Content-Length set, no real
-bytes behind it — a scanner or malformed proxy, not a parse failure) as an ERROR. It was
+bytes behind it - a scanner or malformed proxy, not a parse failure) as an ERROR. It was
 flooding Sentry with "Error parsing JSON body: Expecting value: line 1 column 1 (char 0)"
 on every one of those probes.
 """
@@ -15,7 +15,7 @@ import dashboard
 
 
 class _FakeHandler:
-    """Only the attributes parse_body_json touches — no real socket needed."""
+    """Only the attributes parse_body_json touches - no real socket needed."""
 
     def __init__(self, body: bytes):
         self.headers = {"Content-Length": str(len(body))}
@@ -37,7 +37,7 @@ class TestParseBodyJson(unittest.TestCase):
             mock_error.assert_not_called()
 
     def test_genuinely_malformed_json_is_reported_but_not_as_an_error(self):
-        """The fix must not swallow a real parse failure — but a body the caller sent
+        """The fix must not swallow a real parse failure - but a body the caller sent
         badly is their fault, not an incident, and the log line has to name the route
         or the resulting Sentry issue can't be triaged."""
         with patch.object(dashboard.log, "error") as mock_error, \

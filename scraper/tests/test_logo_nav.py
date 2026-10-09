@@ -1,10 +1,10 @@
-"""In the app shell the logo was `<a href="#">` — the one thing everybody clicks to get
+"""In the app shell the logo was `<a href="#">` - the one thing everybody clicks to get
 back to the start, wired to nothing. It now points at /feed and swaps screens in place.
 
 Two halves, tested in two ways. The markup is a static check here: a real served href, so
 the link still works with JavaScript broken and still opens a new tab on ctrl-click. The
 branch that intercepts the plain click is behaviour, so it runs under node against the
-branch cut out of the live template — see tests/js/logo_nav.test.js, and tests/test_i18n.py
+branch cut out of the live template - see tests/js/logo_nav.test.js, and tests/test_i18n.py
 for the same arrangement.
 """
 import os

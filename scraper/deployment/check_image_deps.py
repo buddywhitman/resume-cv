@@ -3,7 +3,7 @@
 Runs INSIDE the container (`docker exec -i job-scraper-dashboard python - < this`),
 reading the requirements.txt the compose mount already exposes at /app.
 
-Both deploy paths copy files onto a bind mount and `docker restart` — neither installs
+Both deploy paths copy files onto a bind mount and `docker restart` - neither installs
 anything, so a new pip dependency reaches disk and is never present in the interpreter.
 That fails silently: the import is lazy precisely so one optional feature's missing
 dependency can't crash-loop the app, which means the only symptom is that feature

@@ -1,12 +1,12 @@
 """Feed filters (routes/cities/kinds/mode/org/cats/fresh/sort) reset to blank on every
-visit — pick "Remote" and "Full time" today, gone tomorrow. Persisted to localStorage,
+visit - pick "Remote" and "Full time" today, gone tomorrow. Persisted to localStorage,
 restored merged over the blank defaults (so a filter type added later, absent from an
 old saved blob, falls back to its own default rather than `undefined`), and saved from
 the one place every filter mutation already routes through (renderFilters()) plus the
 slider callback, which is the one mutation path that doesn't.
 
 `routes` is the deliberate exception: it's recomputed from the profile's eligibility on
-every load regardless of what's restored, because eligibility is a fact, not a taste —
+every load regardless of what's restored, because eligibility is a fact, not a taste -
 see the profile-fetch handler's own `state.f.routes = defaultRoutes()`.
 """
 import os
@@ -25,7 +25,7 @@ class TestFiltersRestoredOnLoad(unittest.TestCase):
 
     def test_restore_merges_by_own_property_not_prototype_chain(self):
         """`k in saved` would resolve a key like "sort" through the prototype chain to
-        Array.prototype.sort if `saved` were ever anything but a plain object — a
+        Array.prototype.sort if `saved` were ever anything but a plain object - a
         function value that then silently vanishes on the next JSON.stringify."""
         i = TPL.index('localStorage.getItem("guaq.filters")')
         block = TPL[i:i + 700]
@@ -54,7 +54,7 @@ class TestFiltersSavedOnEveryChange(unittest.TestCase):
 
     def test_slider_changes_save_only_once_committed(self):
         """wireRanges fires its callback on every live tick of a drag, not just the end
-        of the gesture — saving to localStorage on every pixel would make a slider feel
+        of the gesture - saving to localStorage on every pixel would make a slider feel
         sluggish for a filter change that will be saved again seconds later anyway."""
         i = TPL.index("wireRanges(el, function(n, v, committed)")
         body = TPL[i:TPL.index("});", i)]

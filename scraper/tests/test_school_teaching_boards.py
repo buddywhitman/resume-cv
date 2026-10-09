@@ -4,7 +4,7 @@ give it something real to classify.
 Reported: a user's mother teaches Hindi at an IGCSE/IB school and is job-hunting for the
 same. `education/school_teaching` was a flat leaf while healthcare/physician (13
 specialties) and legal/counsel (5 practice areas) already had exactly this kind of
-nesting — this closes that specific asymmetry, not a general "add boards everywhere"
+nesting - this closes that specific asymmetry, not a general "add boards everywhere"
 change (finance was checked and already has 13 second-level categories; it wasn't short
 of nesting to begin with).
 """
@@ -43,7 +43,7 @@ class TestBoardTaxonomy(unittest.TestCase):
     def test_ambiguous_bare_acronyms_are_not_used(self):
         """IB and AP name real, unrelated things elsewhere in English (investment
         banking, accounts payable). Matching them bare would misclassify any unrelated
-        posting whose description happened to contain the letters — this is exactly the
+        posting whose description happened to contain the letters - this is exactly the
         class of bug this codebase's own keyword-writing discipline (n-gram phrase
         lookup, not regex) already warns about."""
         self.assertEqual(t.classify_category("Investment Banking Analyst"), "finance/ib")
@@ -54,10 +54,10 @@ class TestBoardTaxonomy(unittest.TestCase):
         self.assertNotIn("school_teaching", got)
 
     def test_pyp_and_myp_are_safe_as_bare_tokens(self):
-        """Unlike IB, these name nothing outside the IB system — deliberately looser
+        """Unlike IB, these name nothing outside the IB system - deliberately looser
         matching for the two acronyms that can afford it."""
         self.assertEqual(t.classify_category("PYP Homeroom Teacher"),
-                         "education/school_teaching")  # parent, not a false miss — see
+                         "education/school_teaching")  # parent, not a false miss - see
                          # the module docstring on the accepted tolerance here
         self.assertIn("pyp", t._KW_INDEX)
         self.assertIn("myp", t._KW_INDEX)
@@ -65,7 +65,7 @@ class TestBoardTaxonomy(unittest.TestCase):
     def test_a_mismatch_still_ranks_as_a_parent_not_nothing(self):
         """The tolerance this taxonomy already relies on everywhere: a job classified
         only to the parent still surfaces for someone who picked the specific child,
-        just ranked below an exact match — never silently dropped."""
+        just ranked below an exact match - never silently dropped."""
         affinity = t.category_affinity("education/school_teaching",
                                        ["education/school_teaching/board_ib"])
         self.assertGreater(affinity, 0)
@@ -74,14 +74,14 @@ class TestBoardTaxonomy(unittest.TestCase):
 
 class TestNoSimilarGapInFinance(unittest.TestCase):
     def test_finance_already_has_real_second_level_nesting(self):
-        """Checked as part of the same investigation — finance was not actually short
+        """Checked as part of the same investigation - finance was not actually short
         of nesting the way education was, so nothing was added there."""
         finance_children = t.CATEGORY_INDEX["finance"]["children"]
         self.assertGreaterEqual(len(finance_children), 10)
 
 
 class TestTeachingSourcesExist(unittest.TestCase):
-    """Before this, targets.json had zero dedicated school/teacher-hiring sources — the
+    """Before this, targets.json had zero dedicated school/teacher-hiring sources - the
     closest entry was an ed-tech company tagged for its own software engineering hiring,
     not teacher hiring. A taxonomy with nothing to classify is cosmetic."""
 

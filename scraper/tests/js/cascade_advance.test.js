@@ -1,8 +1,8 @@
 /* Ticking a country used to throw you into the next column.
  *
  * The cascade scrolls a newly-opened column into view. On a 390px viewport that means
- * the strip glides to its rightmost edge, so after ticking Brazil the country column —
- * with Argentina in it — was entirely off-screen and had to be swiped back to. Measured
+ * the strip glides to its rightmost edge, so after ticking Brazil the country column -
+ * with Argentina in it - was entirely off-screen and had to be swiped back to. Measured
  * live: scrollLeft went 344 -> 676 on the tick.
  *
  * A region is navigation and nothing else, so opening one should carry you in. Ticking
@@ -68,7 +68,7 @@ function check(name, got, want) {
 
 let c = inst(TREE);
 c.click(0, "region:latam");
-check("opening a region advances — that is all a region does", c._advance, true);
+check("opening a region advances - that is all a region does", c._advance, true);
 check("...and a nav node is never selected", c.selected, []);
 
 c.click(1, "br");

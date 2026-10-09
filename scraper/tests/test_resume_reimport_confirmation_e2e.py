@@ -5,7 +5,7 @@ fields the user may already be mid-way through editing.
 
 Root cause: `data-obact="expand"` ("Let me fix something" on the confirm screen) sets
 `state.ob.expand = true` for the rest of the session, and `resumeShortcutActive()`
-excludes the "confirm" step whenever `expand` is true — correct for the original
+excludes the "confirm" step whenever `expand` is true - correct for the original
 import (the person already saw and dismissed that confirmation), wrong for a second,
 unrelated file picked afterwards. The fix resets `state.ob.expand = false` in the
 "Import a different file" click handler, so a fresh successful import re-earns its own
@@ -32,7 +32,7 @@ DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 # Two unrelated résumés, each rich enough to clear resumeShortcutActive()'s
 # `(r.count || 0) >= 4` gate (education + education_status + field_of_study + grad_year
-# + grad_month + stage + skills + cities/location_countries — comfortably over 4).
+# + grad_month + stage + skills + cities/location_countries - comfortably over 4).
 RESUME_1 = (
     "Priya Sharma\n"
     "Master of Science in Statistics, Columbia University, May 2021\n"
@@ -51,7 +51,7 @@ async def upload_resume(page, text, tmpdir, filename):
     path.write_text(text, encoding="utf-8")
     await page.locator("#obResumeFile").set_input_files(str(path))
     # submitResumeImport() shows "Reading..." then, on success, auto-advances via
-    # setTimeout(obNext, 900) — wait for the confirm screen's own heading rather than a
+    # setTimeout(obNext, 900) - wait for the confirm screen's own heading rather than a
     # fixed sleep, so this doesn't race the network round trip.
     await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=15000)
 
@@ -76,7 +76,7 @@ async def test_resume_reimport_shows_its_own_confirmation():
                 await page.wait_for_selector("#view-app", state="visible", timeout=15000)
 
                 # Reach onboarding deterministically regardless of dev_admin's saved
-                # onboarding_completed flag (a prior test run may have finished it) —
+                # onboarding_completed flag (a prior test run may have finished it) -
                 # "Redo onboarding" on the Profile screen always reopens the wizard at
                 # step 0, which is "resume" outside editOnly.
                 await page.locator("#profileBtn").click()
@@ -92,7 +92,7 @@ async def test_resume_reimport_shows_its_own_confirmation():
                 # --- "Let me fix something" -> state.ob.expand latches true ---
                 await page.locator('[data-obact="expand"]').click()
                 await page.wait_for_selector("#obBody", timeout=10000)
-                # Lands on the first real question ("stage"), not back on "resume" —
+                # Lands on the first real question ("stage"), not back on "resume" -
                 # walk Back once to reach the resume step, same as a real user would.
                 # #obBack (the bottom row) rather than the generic [data-obact="back"]
                 # locator: the duplicate top row (#obBackTop) is conditionally hidden

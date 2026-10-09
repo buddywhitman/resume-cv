@@ -1,13 +1,13 @@
 # AGENTS.md
 
-This repo's canonical agent instructions live in **[CLAUDE.md](CLAUDE.md)** — read it in full before
+This repo's canonical agent instructions live in **[CLAUDE.md](CLAUDE.md)** - read it in full before
 touching anything here, then open the specific `docs/*.md` it links to for the area you're changing.
 This file exists only so tools that look for `AGENTS.md` (Codex, opencode, Antigravity, etc.) land
-somewhere; don't duplicate CLAUDE.md's content here — it will drift. If CLAUDE.md changes, nothing
+somewhere; don't duplicate CLAUDE.md's content here - it will drift. If CLAUDE.md changes, nothing
 here needs to change too.
 
 Same rule applies to `docs/adr/` (why past decisions were made) and `docs/mission.md` (what "better
-coverage" actually means for this project) — CLAUDE.md links to both; don't skip them.
+coverage" actually means for this project) - CLAUDE.md links to both; don't skip them.
 
 <!-- agit:begin -->
 ## Session version control (agit)

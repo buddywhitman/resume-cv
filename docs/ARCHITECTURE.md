@@ -1,4 +1,4 @@
-# Employed by GuaqAI — architecture and algorithm
+# Employed by GuaqAI - architecture and algorithm
 
 How a job gets from an employer's careers page into somebody's feed, and every decision
 made on the way. Written to be read top to bottom.
@@ -47,7 +47,7 @@ Four mechanisms, in descending order of trust. Every one of them ends at the sam
 
 ```mermaid
 flowchart TD
-    subgraph seeded["Seeded — needs something we already have"]
+    subgraph seeded["Seeded - needs something we already have"]
         A1["discover_targets.py<br/>reads ATS URLs out of<br/>postings already ingested"]
         A2["repair_targets.py<br/>re-detects an employer<br/>that migrated ATS"]
         A3["discover_campus_boards.py<br/>student boards on hosts<br/>a target already names"]
@@ -62,15 +62,15 @@ flowchart TD
     B1 --> V
     V -- no --> X["discarded<br/>(costs nothing to<br/>rediscover later)"]
     V -- yes --> N{"Identity check"}
-    N -- "shared ATS slug<br/>(greenhouse/lever/…)" --> W["WEAK — a slug proves nothing.<br/>6 recorded mis-resolutions."]
-    N -- "employer's own hostname<br/>(careers.acme.com)" --> S["STRONG — the hostname<br/>is the proof"]
+    N -- "shared ATS slug<br/>(greenhouse/lever/…)" --> W["WEAK - a slug proves nothing.<br/>6 recorded mis-resolutions."]
+    N -- "employer's own hostname<br/>(careers.acme.com)" --> S["STRONG - the hostname<br/>is the proof"]
     N -- "vendor directory +<br/>board's own JSON-LD name" --> S
     W --> M["manual confirmation<br/>before writing"]
     S --> T["written to targets.json"]
     M --> T
 ```
 
-### 2.1 The identity trap — the most expensive recurring bug
+### 2.1 The identity trap - the most expensive recurring bug
 
 A slug on a shared ATS host proves **nothing** about who owns it. Six employers have been
 mis-resolved this way, every one to a *live board with real jobs on it*, so no content
@@ -87,17 +87,17 @@ check would have caught them:
 
 **Rule:** never probe the bare first word of a target id as a slug. Trailing tokens may be
 dropped only when they are a corporate form or a geography (`ai`, `ab`, `technologies`,
-`india`) — never the distinctive half (`swift`, `bancorp`, `eye`, `money`).
+`india`) - never the distinctive half (`swift`, `bancorp`, `eye`, `money`).
 
 `discover_ats_tenants.py` inverts the question and is therefore safe: it learns that slug
 `foo` exists, then reads the employer's name out of that board's own `Organization`
 JSON-LD. `1647` turns out to be "Engineer Up"; the slug never had to be guessed.
 
-### 2.2 Rejected discovery mechanisms — do not retry
+### 2.2 Rejected discovery mechanisms - do not retry
 
 | approach | why it fails |
 |---|---|
-| **Certificate Transparency** (crt.sh) | Blind to both ATS shapes. Subdomain-per-tenant vendors use **wildcard certs** — `%.myworkdayjobs.com` returned 124 names, every one infrastructure (`dr`, `cp2-wd10`), not one employer. Path-per-tenant vendors (`jobs.lever.co/<slug>`) have no tenant hostname at all. |
+| **Certificate Transparency** (crt.sh) | Blind to both ATS shapes. Subdomain-per-tenant vendors use **wildcard certs** - `%.myworkdayjobs.com` returned 124 names, every one infrastructure (`dr`, `cp2-wd10`), not one employer. Path-per-tenant vendors (`jobs.lever.co/<slug>`) have no tenant hostname at all. |
 | **Guessing `www.<id>.com/careers`** | ADR 015. 3,335 of 4,962 hostnames never existed. |
 | **Widening TLD guesses** (`.se`, `.ca`, `.cn`…) | Matches unrelated organisations sharing a short name: `drdo.se`, `cpp.se`, `dehaat.cn` all "verified" by title match. |
 | **HTML-fingerprinting Indian IT careers pages** | Every one is a JS shell naming no ATS. |
@@ -124,8 +124,8 @@ flowchart TD
     TO -- yes --> Q["quality gate, per posting"]
     Q --> DESC{"scrape_method in<br/>BULK_VENDOR_METHODS?"}
     DESC -- no --> BF["backfill_descriptions()<br/>for postings NOT already in Postgres"]
-    DESC -- yes --> NOBF["skipped — handed to<br/>backfill_descriptions.py out of band"]
-    BF --> INS["insert_many() — upsert on fingerprint"]
+    DESC -- yes --> NOBF["skipped - handed to<br/>backfill_descriptions.py out of band"]
+    BF --> INS["insert_many() - upsert on fingerprint"]
     NOBF --> INS
     INS --> TS["touch_seen(seen_fps)<br/>last_seen_at = NOW(), is_active = TRUE"]
     TS --> P{"STALE_PURGE_ENABLED<br/>AND status ok<br/>AND jobs_kept > 0?"}
@@ -134,7 +134,7 @@ flowchart TD
     PG --> H["record_target_health()"]
 ```
 
-### 3.1 Backoff — a schedule, never a disable
+### 3.1 Backoff - a schedule, never a disable
 
 ```
 consecutive_failures < 3   → 0h    retry every run
@@ -149,24 +149,24 @@ back heals itself with no intervention. Keeping that reset is load-bearing.
 ### 3.2 Why the run is interleaved
 
 `targets.json` is in discovery order, so a bulk acquisition appends thousands of
-same-vendor targets contiguously — `discover_ats_tenants.py` added 7,073 JazzHR boards at
+same-vendor targets contiguously - `discover_ats_tenants.py` added 7,073 JazzHR boards at
 once, and later 4,575 HiringThing boards; the two are ~79% of a 14,737-target catalogue. Every concurrency slot would then hold the same vendor for
 that whole stretch, which is measured to cause timeouts (ABB, Accenture, BNY and Blizzard
 all completed interleaved and all timed out clustered). `interleave_by_method()` is a
-deterministic round-robin — no RNG, so two runs schedule identically and a failure stays
+deterministic round-robin - no RNG, so two runs schedule identically and a failure stays
 reproducible.
 
 ### 3.3 Politeness is per-vendor when one vendor backs thousands of targets
 
-`SCRAPE_CONCURRENCY` is **not** a rate limit — it bounds sockets and Chromium pages across
+`SCRAPE_CONCURRENCY` is **not** a rate limit - it bounds sockets and Chromium pages across
 *different* hosts. JazzHR is the first vendor where one ATS backs thousands of targets, so
 it has its own gate (`JAZZHR_CONCURRENCY`, `JAZZHR_DELAY=0.3s`). HiringThing has the same
-shape and the same gate (`HIRINGTHING_CONCURRENCY`, `HIRINGTHING_DELAY`) — its hundreds of
+shape and the same gate (`HIRINGTHING_CONCURRENCY`, `HIRINGTHING_DELAY`) - its hundreds of
 reseller hostnames are cosmetic, one origin serves them all.
 
 That gate deliberately defaults to *equal* `SCRAPE_CONCURRENCY`, not lower: the per-target
 task takes the global semaphore **first** and the vendor gate **second**, so a narrower
-gate does not slow the vendor down — it parks the difference *holding global slots* and
+gate does not slow the vendor down - it parks the difference *holding global slots* and
 throttles the entire run to gate width.
 
 ---
@@ -190,7 +190,7 @@ flowchart TD
     U -- "specific job URL" --> T{"_NOT_A_POSTING_RE?"}
     T -- "'talent community', 'register<br/>your interest', 'general application'" --> X5["DROP"]
     T -- no --> H{"_ATS_HOST_RE matches?"}
-    H -- "yes — greenhouse/lever/workday/…" --> K["KEEP<br/>a row on an ATS host is a<br/>posting by construction"]
+    H -- "yes - greenhouse/lever/workday/…" --> K["KEEP<br/>a row on an ATS host is a<br/>posting by construction"]
     H -- no --> N{"_ROLE_NOUN_RE or _CJK_ROLE_RE?"}
     N -- yes --> K
     N -- no --> X6["DROP<br/>scraped off a generic page and<br/>never names a role"]
@@ -199,7 +199,7 @@ flowchart TD
 ### 4.1 Why the two tiers are load-bearing
 
 Applying the role-noun bar to ATS rows "for consistency" rejects ~7% of structured-API
-rows — almost all legitimate Korean, Japanese, Portuguese and German postings. The
+rows - almost all legitimate Korean, Japanese, Portuguese and German postings. The
 untrusted tier keeps it because those rows came off a generic company page; the old
 exact-match blocklist is why 65.7% of the live feed was once "Overview", "Neck Creams" and
 "1-800-MY-APPLE".
@@ -208,17 +208,17 @@ exact-match blocklist is why 65.7% of the live feed was once "Overview", "Neck C
 
 * **Parked domains.** A lapsed domain gets squatted and the parking page scrapes as a
   careers page. One such row is titled *"How do I transfer to another registrar such as
-  GoDaddy?"* — which clears the role-noun bar **honestly**, because *registrar is a real
+  GoDaddy?"* - which clears the role-noun bar **honestly**, because *registrar is a real
   job* (university registrar, medical registrar). Tightening the title rules would reject
   genuine registrar postings; a domain marketplace never serves a posting under any title.
 * **Talent communities.** Employers publish those through their own ATS, so they arrive
   with a `myworkdayjobs.com` URL and the ATS shortcut waves them through.
-  `_NOT_A_POSTING_RE` applies to **both** tiers and is deliberately narrow — "Talent
+  `_NOT_A_POSTING_RE` applies to **both** tiers and is deliberately narrow - "Talent
   Acquisition Partner" and "Community Manager" are real jobs.
 
 ---
 
-## 5. Enrichment — what happens to a posting at ingest
+## 5. Enrichment - what happens to a posting at ingest
 
 Runs inside `JobPosting.__post_init__` → `enrich()`. It used to run *nowhere*: the tagger
 existed and its only caller was a manual script, so 12.4k rows went in 100% tech / 100%
@@ -244,13 +244,13 @@ flowchart TD
 |---|---|
 | **Longest-phrase-wins-and-consume**, not one big alternation | ~1,800 keywords in one regex is slow and gives no longest-match guarantee. This is what resolves "IT Support" vs "Customer Support", "Solution Architect" (software, despite the name), "Security Guard" vs security engineering. |
 | **Description credit per category is capped** (`_DESC_CAP`) | Without it a description saying "partner with marketing and sales" thirty times outvoted the title and "Senior Backend Engineer" classified as marketing. |
-| **Domain ties break on earliest match position in the *title*** | A title names the role first and its subject after — "Sr. Counsel, Datacenter Infrastructure" is a lawyer. Ties used to fall to dict order, which always handed them to `tech`. |
+| **Domain ties break on earliest match position in the *title*** | A title names the role first and its subject after - "Sr. Counsel, Datacenter Infrastructure" is a lawyer. Ties used to fall to dict order, which always handed them to `tech`. |
 | **`strip_non_rank_senses()` runs before any ladder match** | `partner` put 73 ordinary sales jobs at lead_exec; `staff` made "Staff Nurse" and "Kitchen Staff" senior. Not expressible as a lookbehind (variable width) or lookahead (unbounded words before the noun: "Staff Memory Circuit Design Engineer"). |
 | **An explicit level in the title beats a YOE phrase** | YOE is usually a nice-to-have lifted from a description ("2+ years preferred"); overriding on it demoted senior roles to junior. |
 | **Rank and leadership are separate passes** | One table forced an impossible precedence: generic "manager" above "senior" made "Senior Product Manager" mid; below it made "Engineering Manager" an IC. |
-| **`DOMAIN_SCAN_CHARS = 12000`, everything else reads the WHOLE description** | `PRIMARY_DOMAINS` was 170–210ms of a ~250ms total and the domain is decided by the title anyway. A blanket `[:8000]` cap is why `visa_supported` was NULL on 186,236 of 186,250 rows — sponsorship is closing boilerplate. Measured 353ms → 43ms with strictly more signal. |
+| **`DOMAIN_SCAN_CHARS = 12000`, everything else reads the WHOLE description** | `PRIMARY_DOMAINS` was 170–210ms of a ~250ms total and the domain is decided by the title anyway. A blanket `[:8000]` cap is why `visa_supported` was NULL on 186,236 of 186,250 rows - sponsorship is closing boilerplate. Measured 353ms → 43ms with strictly more signal. |
 
-### 5.2 Location scope — most-specific-signal-first
+### 5.2 Location scope - most-specific-signal-first
 
 ```mermaid
 flowchart TD
@@ -284,7 +284,7 @@ Three traps encoded here:
 * **`in` is India's alias and also an English preposition.** Step 1 escapes it by matching
   whole comma-separated segments. When the "country beside remote" rule was added at word
   level it lost that protection and immediately reclassified 13 `Remote in EMEA` rows as
-  **India** — `_NOT_A_COUNTRY_WORD` is the fix.
+  **India** - `_NOT_A_COUNTRY_WORD` is the fix.
 
 **Do not generalise this function further.** A previous attempt ("any country name before
 any US state token is a city") changed 646 rows and most were regressions: `FL 7` read as
@@ -292,7 +292,7 @@ Florida, `USA - New York - Malta` became Malta, `Brazil, PA, Juruti` became US.
 
 ---
 
-## 6. Fact versus deduction — the rule the whole product rests on
+## 6. Fact versus deduction - the rule the whole product rests on
 
 Most eligibility signals are simply **not stated**. `visa_supported` is explicit on 0.2%
 of the index. A feed gated on the literal statement showed a candidate **three roles**.
@@ -311,7 +311,7 @@ flowchart LR
 
 **Sponsorship is a country prior, not a keyword.** An Indian role advertised to Indians has
 no reason to mention a visa. A US posting usually mentions it only to *refuse* it, because
-the H-1B lottery makes it expensive — so silence there leans negative (prior 0.20).
+the H-1B lottery makes it expensive - so silence there leans negative (prior 0.20).
 Singapore/Hong Kong/UAE sit at 0.82–0.85 because an Employment Pass is the ordinary route.
 The EU mentions it most (0.55–0.70) because Blue Card routes are named processes.
 
@@ -321,16 +321,16 @@ outright**, not a low probability.
 
 **An inference must never *exclude*.** Got wrong once: 31k rows carry an inferred degree
 requirement against ~2,700 that state one, so hard-filtering on it lost a candidate ten
-times more roles to our guess than to any employer's rule — and landed on exactly the
+times more roles to our guess than to any employer's rule - and landed on exactly the
 people an education filter exists to serve.
 
-### 6.1 Compensation — why not levels.fyi
+### 6.1 Compensation - why not levels.fyi
 
 | | levels.fyi | employer-stated (what we do) |
 |---|---|---|
 | access | no public API; scraping against terms | already in the posting text |
 | keyed on | company + **internal level** ("L5", "IC3") | the posting itself |
-| can we map it? | no — a title does not give an internal level | n/a |
+| can we map it? | no - a title does not give an internal level | n/a |
 | status | **rejected** | ~26.4% of postings, 43% of US roles |
 
 `levels_fyi_benchmark.py` used to sit in the repo doing exactly the wrong thing: a
@@ -341,9 +341,9 @@ typo (`S$45k - £75k`), called from nowhere. Deleted, with a test keeping it del
 valuation), and refuses anything outside per-period, per-currency plausibility bounds.
 Three real errors it had to learn:
 
-1. **`$43,500 — $48,333 MXN` stored as USD** — 23× overstated. `$` is a family of
+1. **`$43,500 - $48,333 MXN` stored as USD** - 23× overstated. `$` is a family of
    currencies; a trailing ISO code overrides the symbol.
-2. **`$105,000 annually` stored as monthly** — "Monthly internet allowance" appeared
+2. **`$105,000 annually` stored as monthly** - "Monthly internet allowance" appeared
    earlier in the window and the period list was checked in fixed order. Period is now
    chosen by **proximity** to the amount.
 3. **`$75,000–$85,000` stored as monthly** from a "Monthly work-from-home stipend" 85
@@ -352,7 +352,7 @@ Three real errors it had to learn:
 
 ---
 
-## 7. Liveness — what keeps the index current
+## 7. Liveness - what keeps the index current
 
 ```mermaid
 flowchart TD
@@ -371,7 +371,7 @@ flowchart TD
 The ingest loop skips fingerprints already in Postgres, so a re-confirmed posting never
 reached the upsert that refreshes the column. A role a board had listed unchanged for
 months carried a months-old timestamp. **117,239 active rows appeared "unseen for 14
-days"** — and probing 220 of them found **92% still open**. A purge keyed on that column
+days"** - and probing 220 of them found **92% still open**. A purge keyed on that column
 would have deleted ~168,000 live jobs and reported it as cleanup. `touch_seen` fixes the
 column; only then does any purge built on it mean anything.
 
@@ -383,7 +383,7 @@ and immediately revived, churning `is_active` across the catalogue twice a day.
 ### 7.3 The purge is self-correcting by design
 
 `touch_seen` sets `is_active = TRUE`, so a row retired in error revives on the next scrape
-whose board lists it — at most one cron cycle of exposure, never permanent. That property
+whose board lists it - at most one cron cycle of exposure, never permanent. That property
 is what makes it safe to be wrong.
 
 Validated on a real target: of rows that actually left the feed, **82.9% were dead**
@@ -403,7 +403,7 @@ Validated on a real target: of rows that actually left the feed, **82.9% were de
 `build_scored_jobs()` builds one SQL statement: eligibility in `WHERE`, preferences as a rank
 expression (`feed_rank_sql`), `ORDER BY tier, rank DESC, scraped_at DESC` and
 `LIMIT page_size OFFSET page*page_size`. **Nothing is filtered in Python after the limit**:
-that was this codebase's most-repeated bug (ADR 010) — the newest-1500 window was all tech,
+that was this codebase's most-repeated bug (ADR 010) - the newest-1500 window was all tech,
 so every non-tech domain filter returned literally zero while ~19,500 matching rows sat in
 Postgres. The per-card match % is computed in Python on each page, with the chips folded in.
 
@@ -503,14 +503,14 @@ different questions under one label.
 
 ## 9. Scoring
 
-`suitability_scorer.score_job_match()` — zero-cost TF-IDF + cosine similarity, computed
+`suitability_scorer.score_job_match()` - zero-cost TF-IDF + cosine similarity, computed
 **per request** against the logged-in user's profile, never stored.
 
 Weighting is deliberately lopsided: `dashboard.py` passes `job_description=""`, so
 similarity is computed over a ~4-word title and is weak, noisy signal. Measured: "Machine
 Learning Engineer, Perception" scored 69 against a python/ML résumé while "Intern, AI
 Engineering" scored 14, purely on which title repeated résumé keywords. Seniority is
-explicitly stated by the user, reliably classified, and a hard eligibility fact — so
+explicitly stated by the user, reliably classified, and a hard eligibility fact - so
 `KIND_ROLE_MAP` is weighted to dominate. **Do not rebalance these down without first
 giving the scorer real description text.**
 
@@ -536,8 +536,8 @@ flowchart TD
 ```
 
 `status = ok` used to mean only "the scraper didn't throw". Microsoft's careers page
-migrated to a different ATS and the target kept reporting `ok` with exactly one row — a
-stray Bing search URL — for weeks.
+migrated to a different ATS and the target kept reporting `ok` with exactly one row - a
+stray Bing search URL - for weeks.
 
 **`degraded` targets are still scraped at full frequency.** Backoff keys off the
 *mechanical* status, because a degraded target is reachable and needs watching, not
@@ -565,13 +565,13 @@ Two operational facts that have each cost real time:
   02:30 died 2.5 minutes in and covered 219 of 9,937 targets.
 
 The deploy file list is derived by AST-walking both entrypoints' imports
-(`tests/test_deploy_manifest.py`), because it drifted three times — `db_schema.py` crashed
+(`tests/test_deploy_manifest.py`), because it drifted three times - `db_schema.py` crashed
 a deploy visibly, while `target_resolver.py` and `targets.json` were absent far longer and
 failed *invisibly*.
 
 ---
 
-## 12. Invariants — things that must not be broken
+## 12. Invariants - things that must not be broken
 
 | invariant | what breaks if you do |
 |---|---|
@@ -595,7 +595,7 @@ failed *invisibly*.
   their OAuth apps are approved. The `__clerk_handshake` churn came from the dev instance's
   third-party cookie and is gone with the first-party domain.
 * **`DODO_ENVIRONMENT` defaults to `live_mode`.** Local development must set `test_mode` on purpose.
-* **`brassring.com`** (IBM/Kenexa) — 2,164 jobs across 3 employers, no scraper.
+* **`brassring.com`** (IBM/Kenexa) - 2,164 jobs across 3 employers, no scraper.
 * **Taleo** has no scraper; Virtusa and others sit on it.
 * **Description coverage is the feed's real quality ceiling**, not the filters. Anything
   gated on a description-derived signal is limited by how many postings have been opened.

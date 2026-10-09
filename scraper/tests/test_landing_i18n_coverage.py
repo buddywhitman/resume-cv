@@ -1,24 +1,24 @@
 """Full-page i18n coverage for the landing page's consumer-facing content (hero, "what
 we do", "vs job boards", the filters teaser, the referral pitch, the final CTA, and the
-footer) — previously only the header nav/buttons had data-i18n, so switching language
+footer) - previously only the header nav/buttons had data-i18n, so switching language
 translated the header and left the entire body in English. Pins the coverage itself and
 three real bugs found while building and verifying it:
 
 1. t() used a truthy check (`d[key]`), so a deliberately EMPTY translation (some
    languages fold "The X for Y" into one phrase and leave the other slot blank) fell
-   through to the English fallback — printing English mid-sentence for Japanese/Korean.
+   through to the English fallback - printing English mid-sentence for Japanese/Korean.
 2. .skip-link used `left:-9999px` to hide it off-canvas. That's a physical offset, and
    in an RTL document (dir="rtl") "far to the left" is the genuine overflow direction,
    so the whole Arabic/Hebrew/Persian/Urdu landing page rendered with ~9999px of
-   horizontal overflow — a real, pre-existing (not introduced this batch) breakage this
+   horizontal overflow - a real, pre-existing (not introduced this batch) breakage this
    work surfaced while testing Arabic.
 3. The daily-count "N,NNN+ jobs" text is set once by a fetch callback outside the
    data-i18n system, so it stayed in whatever language was current the one time that
-   fetch resolved — the literal "translates the header, not the generated content" bug
+   fetch resolved - the literal "translates the header, not the generated content" bug
    this whole batch exists to fix, just hiding in a different call site.
 
 The Enterprise/B2B pricing section, the org hiring-intel shell, and the suspended-
-account screen are deliberately NOT covered — they're not consumer landing content a
+account screen are deliberately NOT covered - they're not consumer landing content a
 job-seeking visitor reads, and translating a hiring-intelligence sales pitch into 16
 consumer languages serves no one. The "vs job boards" comparison table's row-level
 copy is also left in English as a scope cut (headings/copy above it ARE translated).
@@ -84,7 +84,7 @@ class TestConsumerLandingSectionsAreFullyTagged(unittest.TestCase):
 
     def test_footer(self):
         # f98b8b5 rebuilt the footer as a 3-column nav and deliberately dropped the
-        # "Index updated continuously" line (footer_index_updated) — these are its keys now.
+        # "Index updated continuously" line (footer_index_updated) - these are its keys now.
         self.assertIn('data-i18n="footer_tagline"', LANDING)
         for key in ("footer_col_platform", "footer_col_company", "footer_col_connect",
                     "footer_tos", "footer_privacy", "footer_refund"):
@@ -107,7 +107,7 @@ class TestEveryUsedKeyResolvesInEveryLanguage(unittest.TestCase):
 
 class TestEmptyStringIsAValidTranslation(unittest.TestCase):
     """Bug #1: t() must return a real (possibly empty) translation over the English
-    fallback whenever the current language actually defines the key — even as ""."""
+    fallback whenever the current language actually defines the key - even as ""."""
 
     def test_t_checks_key_presence_not_truthiness(self):
         i = TPL.index("function t(key, fallback)")
@@ -117,7 +117,7 @@ class TestEmptyStringIsAValidTranslation(unittest.TestCase):
 
     def test_japanese_and_korean_hero_headline_has_no_leftover_english(self):
         """The regression this was caught by: ja/ko fold the whole headline into one
-        phrase and leave hero_h1_suffix "" — a truthy check on "" fell through to the
+        phrase and leave hero_h1_suffix "" - a truthy check on "" fell through to the
         English fallback text captured in the DOM, printing "...Google for finding
         jobs" instead of stopping at "...Google"."""
         ja_block = _lang_block("ja")
@@ -132,10 +132,10 @@ class TestEmptyStringIsAValidTranslation(unittest.TestCase):
 
 
 class TestSkipLinkSurvivesRTL(unittest.TestCase):
-    """Bug #2: found while testing Arabic — an off-canvas hide via a large physical
+    """Bug #2: found while testing Arabic - an off-canvas hide via a large physical
     `left` offset extends scrollWidth in an RTL document instead of just hiding the
     element, because "far left" is the genuine overflow direction in RTL. Pre-existing
-    (RTL support predates this batch), not introduced by it — found as a side effect of
+    (RTL support predates this batch), not introduced by it - found as a side effect of
     actually rendering the newly-translated Arabic page rather than just checking text."""
 
     def test_no_physical_large_offset_hides_the_skip_link(self):

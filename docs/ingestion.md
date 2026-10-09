@@ -2,20 +2,20 @@
 
 # Ingestion (`scraper.py`, `target_resolver.py`)
 - **`SCRAPE_ROLE_TYPE=all` is the default and means "ask upstream for everything"** (`role_search_terms()`,
-  shared by the Workday/Google/Microsoft/Eightfold/HN scrapers) — see ADR 011. Each of those used to build its
+  shared by the Workday/Google/Microsoft/Eightfold/HN scrapers) - see ADR 011. Each of those used to build its
   upstream query only from early-career keywords ("intern", "graduate", "sde 1", …), which is a coverage
   *ceiling*, not a filter: a senior SRE or a staff nurse at one of those employers could never enter the index
-  because nothing ever asked for them. There was no "everything" setting — even `both` only unioned intern +
+  because nothing ever asked for them. There was no "everything" setting - even `both` only unioned intern +
   new-grad terms, and Google additionally hardcoded "software" into every query. Narrow modes are kept for
-  targeted re-scrapes. If you pin `SCRAPE_ROLE_TYPE` in a deployment config, you re-introduce the ceiling —
+  targeted re-scrapes. If you pin `SCRAPE_ROLE_TYPE` in a deployment config, you re-introduce the ceiling -
   all of `deployment/` was flipped from `both` to `all` for exactly this reason.
 - `MAX_JOBS_PER_TARGET` (default 1200) bounds one target's share of a run; in "all" mode a single large
   Workday tenant would otherwise starve the other ~4,900 targets.
 - **A large share of `targets.json` was fabricated by the bulk generators** (ADR 015). 3,000 entries are
   literally `global-enterprise-1` … `global-enterprise-3000` with invented hostnames, and hundreds of real
-  companies had their URL guessed as `https://www.<id>.com/careers` — `www.eicher-motors.com`,
+  companies had their URL guessed as `https://www.<id>.com/careers` - `www.eicher-motors.com`,
   `www.10x-genomics.com`, neither of which exists. Measured: **3,335 of 4,962 hostnames do not resolve**. This
-  is why `playwright_html` reads as "6% of targets work" — the denominator is mostly fiction, and most of a
+  is why `playwright_html` reads as "6% of targets work" - the denominator is mostly fiction, and most of a
   scrape's wall clock is spent waiting for DNS to fail. Use `python prune_dead_targets.py` (dry-run by
   default) to repair/remove; it **repairs before removing** (de-hyphenating recovers ~40% of them as real
   companies) and never touches a target that has ever produced a job, whatever DNS says today.
@@ -27,47 +27,47 @@
   change detection (`page_hashes.json`).
 - `target_resolver.py` auto-discovers/backfills target entries by scanning the reference-vault folders
   (`ai/`, `hardware/`, `finance/`, ...) and formatting company names. **It runs at the start of every
-  scrape and writes `targets.json`** — which is why it, not the generators, was the real source of the
+  scrape and writes `targets.json`** - which is why it, not the generators, was the real source of the
   fabricated targets in ADR 015 (see ADR 022): every cleanup was undone by the next run. It now resolves
-  to `None` rather than guessing, and identity-checks anything that came from outside — a 200 is not proof
+  to `None` rather than guessing, and identity-checks anything that came from outside - a 200 is not proof
   (`next.com/careers` 200s by redirecting to `apple.com`), a slug existing is not proof (SmartRecruiters
   answers *every* slug with `200 {"content":[]}`), and a *populated* board found by search is still not
   proof (search corrects typos, so the folder `felxport` resolved to Flexport's real board). Keep
   `stems_match` containment-based, not fuzzy: a typo is one edit away, so edit-distance matching passes
-  exactly the cases this must reject. `--target X` skips the sync entirely — a debug run must not rewrite
+  exactly the cases this must reject. `--target X` skips the sync entirely - a debug run must not rewrite
   the file that decides what production scrapes.
 - `scraper/generators/*.py` are one-off scripts that bulk-generated large batches of `targets.json` entries
-  (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path — only re-run when
+  (10k/50k/global-2000 directories, non-tech expansion). Not part of the runtime path - only re-run when
   deliberately expanding target coverage.
 - `SCRAPE_ROLE_TYPE=all` paginates properly, so `TARGET_TIMEOUT_SECONDS` (default 90, was a literal 45) and
   `WORKDAY_PAGE_DELAY` (0.4s, was 2s) matter: Workday caps page size at 20, so a deep fetch is dozens of
-  sequential pages and the old budget spent 120s asleep against a 45s timeout — **every** large Workday target
+  sequential pages and the old budget spent 120s asleep against a 45s timeout - **every** large Workday target
   timed out with zero rows. Verified after the fix: boeing 705 roles, cadence_india 572, broadcom 360, all
   previously 0.
 - **Repeatedly-failing targets are backed off, never disabled** (`backoff_hours`, ADR 018): 0-2 consecutive
   failures retry every run, 3-5 wait 16h, 6-11 wait 48h, 12+ weekly. `target_health` used to record failures
   that nothing acted on, so a month-dead target was retried every 8h forever while healthy ones queued behind
   it. The never-disable property is load-bearing: a source that comes back heals itself, and
-  `record_target_health` resets the counter to 0 on any success — keep that `THEN 0` or recovery breaks
+  `record_target_health` resets the counter to 0 on any success - keep that `THEN 0` or recovery breaks
   silently (there's a test).
-- **`skill_syncer` runs at the end of every scrape.** It was dead code — nothing had ever called it — so the
+- **`skill_syncer` runs at the end of every scrape.** It was dead code - nothing had ever called it - so the
   "self-improving" half of matching never happened and `SKILL_DICTIONARY` only knew hardcoded terms. Wrapped
   so a failure logs and continues; a skill-dictionary problem must not fail an ingest.
 - **`prune_dead_targets.py` refuses to run against a database with <500 proven targets.** It decides removals
   partly on "has this target ever produced a job", so pointing it at a local dev DB would delete targets that
-  are working in production — unrecoverable coverage loss dressed up as cleanup. Run it inside the edge-node
+  are working in production - unrecoverable coverage loss dressed up as cleanup. Run it inside the edge-node
   container where `DATABASE_URL` is the real one.
 - **A DNS pre-check runs before each target** (ADR 016): if the hostname doesn't resolve, the target is
   skipped immediately and recorded as `error: hostname does not resolve`, rather than burning the 90s timeout.
   With two thirds of `targets.json` pointing at domains that never existed, this was the biggest remaining
-  time sink — measured 44.9s -> 24.6s on 80 `playwright_html` targets. It is deliberately non-destructive
+  time sink - measured 44.9s -> 24.6s on 80 `playwright_html` targets. It is deliberately non-destructive
   (nothing is deleted, a domain that starts resolving is picked up next pass) and treats *only* a definitive
   NXDOMAIN as failure, since a resolver timeout must not read as "this employer doesn't exist".
-- **Targets are scraped concurrently** (`SCRAPE_CONCURRENCY`, default 12) — see ADR 014. Sequentially a full
+- **Targets are scraped concurrently** (`SCRAPE_CONCURRENCY`, default 12) - see ADR 014. Sequentially a full
   pass over ~4,960 targets took **~7 hours** against an 8-hour cron, so runs routinely didn't finish and
   `last_seen_at` never advanced for whatever they didn't reach: 68% of the live catalogue had gone 15-18 days
   without a refresh. Measured on the same 60 targets: 4m08s sequential vs 53s at concurrency 12 (4.7x), with
-  identical results. Don't make this sequential again to "be polite" — different targets are different hosts;
+  identical results. Don't make this sequential again to "be polite" - different targets are different hosts;
   the cap exists to bound sockets and concurrent Chromium pages, not request rate to one site.
 - Because of that concurrency, **`ScrapeWarningCapture` routes through a ContextVar hung off the logger
   object**, so each task collects only its own warnings (misattributing a failure would make `target_health`
@@ -76,41 +76,41 @@
   otherwise attach its own handler and double-count every record.
 - **Two robustness rules apply to every source** (ADR 013). (1) The shared httpx client is built with
   `AsyncHTTPTransport(retries=3)`: every scraper here gives up on a target the moment a request raises, so one
-  flaky TCP/TLS handshake used to cost that employer's whole catalogue — measured against careers.cisco.com,
+  flaky TCP/TLS handshake used to cost that employer's whole catalogue - measured against careers.cisco.com,
   1 in 6 cold connections failed and dropped all ~1,175 Cisco roles. (2) A `scrape_method` with no registered
-  scraper falls back to the generic Playwright path instead of returning nothing for ever — `successfactors_api`
+  scraper falls back to the generic Playwright path instead of returning nothing for ever - `successfactors_api`
   was configured for 9 large employers (Wipro, HCLTech, Moody's…) with no implementation for a long time.
 - **Four ATS integrations were added after measuring which vendors the catalogue actually runs on**, rather
   than by picking well-known names. Each fixes a whole class of silent zeros:
-  - `successfactors_api` (SAP RMK) is the only source here with **no JSON API** — it renders the job list
+  - `successfactors_api` (SAP RMK) is the only source here with **no JSON API** - it renders the job list
     server-side, which is why watching a careers page for job-shaped JSON finds nothing for these tenants.
     Two layouts are both live: `tr.data-row` (Halliburton, Knorr-Bremse) and `li.job-tile` carrying `data-url`
     (Acer). Paging is `?startrow=N` with a per-tenant page size, so measure it from page one.
-  - `icims_api` — the classic `*.icims.com/jobs/search` portal serves an empty shell, but the Career Site in
+  - `icims_api` - the classic `*.icims.com/jobs/search` portal serves an empty shell, but the Career Site in
     front of it exposes clean JSON on the *company's own* host at `/api/jobs?page=N&limit=100` (`limit` caps
-    at 100; 200 is a 422). Each record wraps its fields in a `data` key — read the outer object and every
+    at 100; 200 is a 422). Each record wraps its fields in a `data` key - read the outer object and every
     field comes back empty.
-  - `darwinbox_api` — common across large Indian employers. Its WAF fingerprints the **client**, not the
+  - `darwinbox_api` - common across large Indian employers. Its WAF fingerprints the **client**, not the
     headers: byte-identical requests get 200 from urllib and 403 from httpx, so this one source deliberately
     uses the stdlib client on a worker thread. It also needs the careers site's `Origin`/`Referer`.
   - **Every `phenom_api` target must carry a `ref_num`** and point `scrape_url` at the `/widgets` endpoint.
-    Without either it bails to Playwright and silently yields nothing — 8 of 11 Phenom targets were in that
+    Without either it bails to Playwright and silently yields nothing - 8 of 11 Phenom targets were in that
     state while Cisco, which had one, returned 1,000 roles. The value is in the POST the careers page makes
     on load, so read it from there rather than guessing. Two tests pin both invariants.
 - **`repair_targets.py --workday-scan` finds a Workday board from the target id alone.** Workday needs
   tenant + datacentre + site and only the tenant is guessable, but the CXS endpoint distinguishes its failure
-  modes — **404 = right datacentre, wrong site; 422 = wrong datacentre or unknown tenant** — so one bogus-site
+  modes - **404 = right datacentre, wrong site; 422 = wrong datacentre or unknown tenant** - so one bogus-site
   probe per datacentre locates the datacentre in ~10 requests and a company not on Workday stops there. Found
   20 boards unattended. Expect a tail it cannot place: real site names are arbitrary strings
   (`External_Career_Site_Barclays`, `Careers_at_Quantiphi`, Flowserve's `applied`).
 - **`verify_targets.py` asks every configured endpoint whether it still exists**, which is the other half of
   `target_health`: health says a target produced nothing, this says whether the *URL* is the reason. It is the
-  only thing that deletes from `targets.json`, so its buckets are the safety property — `live` / `empty` /
+  only thing that deletes from `targets.json`, so its buckets are the safety property - `live` / `empty` /
   `malformed` / `mismethod` / `gone` / `error` / `unknown`, and **only `gone` AND never-produced is removable**
   (job counts unreadable ⇒ nothing is removed at all). Four rules it has already had to learn:
   - **Run it against production, or it deletes working employers.** `scraper/.env` sets
     `DATABASE_URL=postgresql://postgres@localhost/job_alerts`, so any of these tools run from `scraper/`
-    silently reads the *dev* database — 8,899 rows across 122 targets against production's 335,303 across
+    silently reads the *dev* database - 8,899 rows across 122 targets against production's 335,303 across
     ~1,900. "Has this target ever produced a job" then answers *no* for nearly everything, and every 404
     becomes a removal: one run marked **122 live employers removable** (Canon, Bose, DHL, Danaher,
     Deere, Asian Paints, CME Group…) and wrote it to `targets.json` before the DSN was checked.
@@ -118,16 +118,16 @@
     `prune_dead_targets.py` already had. Run it inside the edge-node container, and treat any tool that
     decides deletions on "has it ever produced" as production-only.
   - **Never truncate the response before parsing it.** A `read(cap)` on JSON made valid Greenhouse boards
-    unparseable and reported **402 healthy targets as errors** — the tool's own bug, one step from deleting
+    unparseable and reported **402 healthy targets as errors** - the tool's own bug, one step from deleting
     them. Cap HTML if you like; never JSON.
   - **A 403/429/5xx is not evidence.** Only 404/410 (and Workday's 422) mean the board is gone; everything
     else is throttling, and the run prints an error breakdown so a wall of 429s is visibly a bad probe rather
     than 200 broken employers. For `playwright_html` targets a page that loads but looks empty proves nothing
-    — they are JS-rendered, which is why they use Playwright.
+    - they are JS-rendered, which is why they use Playwright.
   - **Distinguish "gone" from "configured wrong".** 25 `workday_api` targets could never be read at all: 13
     pointed at the human-facing URL (`…/en-US/SiteName`) rather than the CXS API, and 12 were not Workday
     URLs at all after the employer migrated. Both reported clean runs forever. `cxs_url_from_human()` is an
-    exact transform, so applying it is a repair, not a guess — and if the derived endpoint 404s, the *board*
+    exact transform, so applying it is a repair, not a guess - and if the derived endpoint 404s, the *board*
     is gone (that used to be filed as `error`, which meant it was never removed). A non-Workday URL on
     `workday_api` is `mismethod`: reclassified to `playwright_html`, never deleted, because the page is
     usually still a real careers page.
@@ -136,15 +136,15 @@
   `targets.json` entirely; TCS, Infosys, Capgemini and LTIMindtree are configured but point at marketing
   pages. Together they hire graduates in the tens of thousands, which is most of the "there are only N
   new-grad roles in Hyderabad" gap. Three approaches were tried and **all failed, so don't repeat them**:
-  (1) HTML fingerprinting the careers page — every one is a JS shell that names no ATS; (2) the Phenom
-  `refNum`-in-page trick — no `refNum` on any of them; (3) probing each known ATS API endpoint
+  (1) HTML fingerprinting the careers page - every one is a JS shell that names no ATS; (2) the Phenom
+  `refNum`-in-page trick - no `refNum` on any of them; (3) probing each known ATS API endpoint
   (SuccessFactors `/search/`, iCIMS `/api/jobs`, Eightfold `/api/apply/v2/jobs`, SmartRecruiters, Oracle
-  CX) against their careers hosts — nothing answered. Only two were placeable at all: Mphasis is Phenom
+  CX) against their careers hosts - nothing answered. Only two were placeable at all: Mphasis is Phenom
   (careers.mphasis.com) and Virtusa is on Taleo (`virtusa.taleo.net/careersection/`, and there is no Taleo
-  scraper here). The rest run bespoke portals — TCS iBegin/NextStep, Infosys's own career portal,
-  Cognizant's — which need a per-site Playwright scraper each. That is real work, not a config fix.
+  scraper here). The rest run bespoke portals - TCS iBegin/NextStep, Infosys's own career portal,
+  Cognizant's - which need a per-site Playwright scraper each. That is real work, not a config fix.
 - **Do not widen ATS/domain guessing to more TLDs.** Tried and reverted: probing `.se/.ca/.cn/.co.in/...`
-  for a company stem matches unrelated organisations that share a short name — `drdo.se`, `dor.se`, `cpp.se`,
+  for a company stem matches unrelated organisations that share a short name - `drdo.se`, `dor.se`, `cpp.se`,
   `dehaat.cn`, `dribble.co.in` all "verified" by title match. Same class as the `felxport` -> Flexport and
   `splunk` -> Cisco traps: a live, populated, wrong-company board is the worst failure mode here.
 - **Never probe the bare first word of a target id as an ATS slug** (`probe_employer_boards.slug_candidates`).
@@ -155,7 +155,7 @@
   of them: `us-bancorp` -> greenhouse `us` (itel International), `galaxy_eye` -> `galaxy` (Galaxy Digital,
   Boston), `fi-money` -> lever `fi` (a New York company, not the Bengaluru neobank), `knight-swift` ->
   smartrecruiters `knight` (Knight Gayles, healthcare staffing). The suffix-trimming loop above it is the
-  correct mechanism and reaches every legitimate shortening *by rule* — a trailing token is droppable only
+  correct mechanism and reaches every legitimate shortening *by rule* - a trailing token is droppable only
   when it is a corporate form or a geography (`ai`, `ab`, `technologies`, `india`), never when it is the
   distinctive half of the name (`swift`, `bancorp`, `eye`, `money`). `tests/test_probe_slug_candidates.py`
   pins both directions. Note `stems_match` does **not** help here: it is containment both ways, so it passes
@@ -164,12 +164,12 @@
   SuccessFactors board at `careers.asianpaints.com` or a Workday tenant at `bridgestone.wd5...` proves
   identity by the hostname itself; a Greenhouse/Lever/Ashby/SmartRecruiters slug proves nothing on its own.
   When `verify_targets --apply` reports migrations, the shared-host ones are worth opening before trusting.
-- Scrapers disagree on how they signal failure — some return `None`, some log a warning and return `[]`. The
+- Scrapers disagree on how they signal failure - some return `None`, some log a warning and return `[]`. The
   Playwright fallback triggers on **either**: `None`, or zero rows with a warning logged during the scrape
   (via `ScrapeWarningCapture`). Only the `None` convention used to count, so Google's long-dead careers API
   silently produced nothing every run rather than falling back.
 - **`target_health` records how every target's last scrape actually went** (status
-  ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) — written by
+  ok/empty/error/timeout, jobs found/inserted, consecutive failures, last error) - written by
   `DB.record_target_health()` from the main scrape loop, read by `python target_health_report.py`
   (`--status error`, `--never-run`). It exists because ~3,100 of ~4,960 configured targets produce zero rows
   and nothing distinguished "this employer has no openings" from "this scraper has thrown for a month"; the
@@ -178,34 +178,34 @@
   that emitted a warning is recorded as `error`, not `empty`. That avoids threading an error channel through
   ~25 independent scraper classes and works for future ones for free.
 - **`status = 'degraded'` catches a source that runs clean but stopped meaning what it used to** (ADR 024).
-  `ok` used to mean only "the scraper didn't throw" — Microsoft's careers page migrated to a different ATS
+  `ok` used to mean only "the scraper didn't throw" - Microsoft's careers page migrated to a different ATS
   and the target kept reporting `ok` with exactly one row (a stray Bing search URL) for weeks.
   `classify_health_status()` reclassifies a mechanically-`ok` run as `degraded` on either of two independent
   signals: the dominant apply-link host (`dominant_apply_host()`, majority vote so one outlier URL can't
   trigger it) changed from last run, or jobs surviving the quality gate fell under 40% of the historical max.
-  `consecutive_failures`/backoff still key off the *mechanical* status — a degraded target is reachable and
+  `consecutive_failures`/backoff still key off the *mechanical* status - a degraded target is reachable and
   must keep being scraped at full frequency, not backed off like a dead host.
 - **`repair_targets.py`/`discover_targets.py` now feed on `degraded` too, and every applied repair is
   audited** (ADR 024). `--status` defaults to `degraded,empty,error`; `load_broken()` no longer filters
   degraded rows to zero jobs, since a degraded target by definition still returns some. Every `--apply`
   writes a `target_repairs` row (prev/new config, jobs before) before mutating `targets.json`, and
-  `--update-outcomes` later compares job counts and marks each `improved`/`no_change`/`reverted` — the same
+  `--update-outcomes` later compares job counts and marks each `improved`/`no_change`/`reverted` - the same
   "make it visible as data, not a WARNING nobody reads" principle `target_health` itself was built on. None
   of this runs unattended yet; a weekly cron entry is proposed in ADR 024 pending confirmation, since it's a
   standing change to production. Known gap: automated re-detection only covers
-  Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Workday — a drifted Eightfold/Oracle/Phenom/iCIMS/
+  Greenhouse/Lever/Ashby/SmartRecruiters/Workable/Workday - a drifted Eightfold/Oracle/Phenom/iCIMS/
   SuccessFactors/Darwinbox target still needs a manual browser probe like the one that found Microsoft's move.
-- **Dedup is by `fingerprint = sha1(url)` — the apply URL alone is a posting's identity** (ADR 020). It used
+- **Dedup is by `fingerprint = sha1(url)` - the apply URL alone is a posting's identity** (ADR 020). It used
   to include `target_id` and `title`, so the same URL re-scraped with a slightly different title became a
   second row (6,423 duplicates on the live index; one Toast error-page URL stored 23 times under 23 titles),
-  and two boards covering the same employer each kept their own copy of every shared role — which made
+  and two boards covering the same employer each kept their own copy of every shared role - which made
   acquiring a second board for an already-covered company unsafe. The query string is deliberately kept:
   `?gh_jid=` identifies the role on several ATSs. `dedupe_by_url.py` collapses pre-existing duplicates.
   (`deduplicate_regional_jobs()` was removed before v1: it kept only the Asia copy of any title posted in
-  several regions — 116/888 Databricks, 30/701 Stripe, 19/916 Veeva real roles dropped per run, then
+  several regions - 116/888 Databricks, 30/701 Stripe, 19/916 Veeva real roles dropped per run, then
   retired by the stale purge. The URL fingerprint above is the only dedup.)
 - **`discover_targets.py` acquires new company boards from job URLs already ingested** (ADR 019). Aggregator
-  postings link straight at the employer's ATS, and each slug is a whole board we weren't scraping — 321
+  postings link straight at the employer's ATS, and each slug is a whole board we weren't scraping - 321
   verified live on first run (Cisco, GE Aerospace, Logitech, Marvell, Postman, Renesas). Every board is
   verified to answer its API *and* return roles before being written; that check is the whole difference
   between this and the generators that invented `targets.json`. Self-improving: more scrapes -> more ATS URLs
@@ -216,12 +216,12 @@
   tenant regex checked against the real bytes, or we'd be reintroducing ADR 015 one level up.
   Four things it has already had to learn:
   - **Certificate Transparency does not work for this. Do not retry it.** The idea is sound
-    on paper — every ATS-hosted board has a TLS cert, so crt.sh should enumerate the tenant
-    universe — and it fails on both ATS shapes. Subdomain-per-tenant vendors (Workday,
+    on paper - every ATS-hosted board has a TLS cert, so crt.sh should enumerate the tenant
+    universe - and it fails on both ATS shapes. Subdomain-per-tenant vendors (Workday,
     iCIMS, Phenom) serve tenants off a **wildcard** cert, so `%.myworkdayjobs.com` returned
     124 names of which *every one* was infrastructure (`dr`, `cp2-wd10`, `aade-wd106`) and
     not one was an employer. Path-per-tenant vendors (Greenhouse, Lever, Ashby,
-    SmartRecruiters, Workable — `jobs.lever.co/<slug>`) have no tenant hostname for CT to
+    SmartRecruiters, Workable - `jobs.lever.co/<slug>`) have no tenant hostname for CT to
     have logged at all. crt.sh also 502s on the second heavy query, so a run that looks
     partially successful is mostly rate limiting.
   - **The directory inverts the identity trap, so use it that way.** The six recorded
@@ -229,34 +229,34 @@
     lever `oliverwyman`) all come from starting with a company name and guessing its slug. A
     directory starts from the other end: slug `foo` demonstrably exists, so ask *its own
     board* who it belongs to. Every target written carries the name from the board's
-    `Organization` JSON-LD — `1647` is "Engineer Up", `easeinc` is "Ease Inc" — never the
+    `Organization` JSON-LD - `1647` is "Engineer Up", `easeinc` is "Ease Inc" - never the
     slug and never our inference. Where the board states no name, the slug is used as-is
     rather than prettified into a guess.
   - **Verify on posting links, not on layout markup.** The first liveness probe keyed on
     JazzHR's row CSS class, which JazzHR inlines into *every* board's stylesheet whether or
-    not it has roles — that would have promoted empty boards. Counting links that match the
+    not it has roles - that would have promoted empty boards. Counting links that match the
     posting URL shape answers the actual question and survives a redesign.
   - **A connection error at this width is us, so `verify()` asks once more.** A pass over
-    HiringThing's 3,470 harvested hosts reported **2,955 unreachable** — and a sample of 30
+    HiringThing's 3,470 harvested hosts reported **2,955 unreachable** - and a sample of 30
     of those, probed one at a time, came back **30/30 live with roles**. Nothing was dead;
     the run had simply outrun its own sockets, and each of those employers was gone for
     that whole pass. `verify()` now retries a non-HTTP failure once after 1.5s. An HTTP
     status is *not* retried: the host answered, and re-asking doubles the load to re-learn
     a 404. The difference is worth stating because the counters are how you decide whether
-    a vendor is worth integrating at all — a throttled probe reported as "unreachable"
+    a vendor is worth integrating at all - a throttled probe reported as "unreachable"
     reads exactly like a vendor whose tenants have all lapsed.
 - **`jazzhr_api` reads a board in one request per employer, and is the first vendor where
   one ATS backs thousands of separate targets.** Two things follow from that and both are
   load-bearing:
   - **Politeness has to be per-vendor, across targets.** Every other scraper here throttles
     *within* one target (page N to page N+1) because one target is one host. `SCRAPE_CONCURRENCY`
-    is explicitly not a rate limit (ADR 014 — it bounds sockets and Chromium pages across
+    is explicitly not a rate limit (ADR 014 - it bounds sockets and Chromium pages across
     *different* hosts), so 7,600 same-vendor targets at 12-wide is ~23 sustained req/s at one
     vendor. `JazzHRScraper._vendor_gate()` is a module-level semaphore (`JAZZHR_CONCURRENCY`,
-    `JAZZHR_DELAY`) shared by every target in a run — the only place that limit can live.
+    `JAZZHR_DELAY`) shared by every target in a run - the only place that limit can live.
   - **Match `https?`, not `https`.** Boards differ in scheme: `easeinc` emits `http://` hrefs
     where `10pearls` emits `https://`. An https-only pattern returned **zero roles for a board
-    that visibly had one**, with no error and a clean `empty` health status — across 7,600
+    that visibly had one**, with no error and a clean `empty` health status - across 7,600
     tenants, an unknown but certainly non-zero slice of a whole vendor missing silently. The
     URL is normalised to https before fingerprinting, since dedup is sha1(url) (ADR 020) and
     the same posting under two schemes would otherwise store twice.
@@ -266,11 +266,11 @@
     row, merging two postings and dropping one.
   - A lapsed tenant serves a 200 page titled "Inactive Career Page" with no roles. That reads
     as a healthy-but-empty board to anything counting rows, so it is detected explicitly and
-    warned about — `ScrapeWarningCapture` then records `error`, not `empty`, which is exactly
+    warned about - `ScrapeWarningCapture` then records `error`, not `empty`, which is exactly
     the distinction `target_health` exists to draw.
 - **`hiringthing_html` is the white-label case, where the tenant is a whole host.** HiringThing's
-  customers are served from the *reseller's* domain — `weldwerks.opendoor-ats.com`,
-  `ovation-bistro-bar-llc.prismhr-hire.com`, `ca25.hiring-dutchbros.com` — and a 40-tenant sample of
+  customers are served from the *reseller's* domain - `weldwerks.opendoor-ats.com`,
+  `ovation-bistro-bar-llc.prismhr-hire.com`, `ca25.hiring-dutchbros.com` - and a 40-tenant sample of
   the vendor's sitemap index hit **18 registrable domains with exactly one board on
   hiringthing.com**; across the full pass it is 4,575 employers over **55 domains**, of which
   hiringthing.com is 246 and prismhr-hire.com is 1,463.
@@ -281,14 +281,14 @@
   details the reader depends on:
   - The employer's name comes from `og:title`, because the listing page carries **no ld+json at
     all**. It is character-for-character the `JobPosting.hiringOrganization.name` on that same
-    board's detail pages, so it is still the employer naming itself — one request earlier.
+    board's detail pages, so it is still the employer naming itself - one request earlier.
     `org_name()` falls back to it for the same reason.
   - `div.job-description` on the listing is a **stopword-stripped search blob**, not prose
     ("passively collecting applications packaging technician but may not currently opening"). It
     must never reach a card; descriptions come from `backfill_descriptions.py` via
     `BULK_VENDOR_METHODS`, as with JazzHR.
   - Pay is machine-readable per row (`data-react-props` on `HiringThing.Components.JobSalary`), and
-    all four salary fields travel together or none are written — 87 of 206 measured rows had a null
+    all four salary fields travel together or none are written - 87 of 206 measured rows had a null
     amount or currency, and a figure without its period is a number, not a salary.
   - Unlike JazzHR there is **no lapsed-tenant page** to key on: a never-existent tenant and a
     cancelled one both serve a 200 reseller placeholder with zero rows, so both land in `empty`.
@@ -298,7 +298,7 @@
   rather than postings (a 5,000-role tenant is not market share; 200 employers with 5 roles
   each is). This is what stops discovery being a one-off import: `discover_targets.py` can
   only ever verify vendors it already knows, so a vendor with no reader is invisible to it
-  however many employers sit on it. First run surfaced `brassring.com` (IBM/Kenexa — 2,164
+  however many employers sit on it. First run surfaced `brassring.com` (IBM/Kenexa - 2,164
   jobs, 3 employers, no scraper) and the parked-domain rows below. It also showed the
   catalogue is heavily concentrated: Workday alone is 601 employers and 251,782 jobs, ~65%
   of the index.

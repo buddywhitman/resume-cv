@@ -1,4 +1,4 @@
-"""POST /api/onboarding/import-resume — end to end against a real dashboard.py process.
+"""POST /api/onboarding/import-resume - end to end against a real dashboard.py process.
 The endpoint is a thin wrapper: resume_parser.py already has the unit-level coverage
 for extraction/parsing correctness, so this only pins the HTTP contract (accepts a
 base64 file, rejects a missing one, surfaces a parse error as 400 not a 500).

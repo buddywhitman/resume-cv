@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-It's an index, not the full context — each `## Architecture` entry below is a one-line summary with a
+It's an index, not the full context - each `## Architecture` entry below is a one-line summary with a
 link to the doc that has the real detail (measurements, gotchas, ADR pointers). Read the linked doc
 before touching that area; don't rely on the one-liner alone.
 
@@ -9,24 +9,24 @@ before touching that area; don't rely on the one-liner alone.
 
 Two unrelated things live side by side:
 
-1. **`scraper/`** — the only real codebase: **"Employed by Guaq AI"**, a commercial
+1. **`scraper/`** - the only real codebase: **"Employed by Guaq AI"**, a commercial
    multi-tenant SaaS (jobs.guaqai.me) built around a 24/7 off-campus job-ingestion engine (see below). It's
-   grown past "personal scraper with a UI" — Clerk-authenticated B2C accounts, referral payouts, a paid tier,
+   grown past "personal scraper with a UI" - Clerk-authenticated B2C accounts, referral payouts, a paid tier,
    and a B2B org-facing PE/hiring-intelligence portal all sit on top of the same ingestion pipeline. Everything
    else in this section is about `scraper/`.
-2. **Everything else** — a personal job-search reference vault, not code:
+2. **Everything else** - a personal job-search reference vault, not code:
    - `ai/`, `hardware/`, `embedded/`, `software/`, `finance/`, `research-govt/`, `bschools/`, `foss/`, `bounty/`,
-     `postgrad/` — one folder per target company/program, used to track applications. Mostly empty placeholder
+     `postgrad/` - one folder per target company/program, used to track applications. Mostly empty placeholder
      dirs; don't treat them as something to build out.
-   - `master/` — LaTeX résumé sources (`*.tex`) for different tracks (swe, embedded, hardware, data, devops, etc.),
+   - `master/` - LaTeX résumé sources (`*.tex`) for different tracks (swe, embedded, hardware, data, devops, etc.),
      compiled with `pdflatex <file>.tex`.
-   - `docs/adr/` — architecture decision records for the scraper platform; check these for *why* before changing
+   - `docs/adr/` - architecture decision records for the scraper platform; check these for *why* before changing
      ingestion, tagging, or dashboard auth/payment logic.
-   - `docs/ARCHITECTURE.md` — the whole pipeline end to end with mermaid diagrams: where
+   - `docs/ARCHITECTURE.md` - the whole pipeline end to end with mermaid diagrams: where
      targets come from, every decision gate in a scrape run, the exact regex the quality
      gate applies, the enrichment order, fact-vs-deduction, the feed query's filter chain,
      and a table of invariants. Start here before changing ingestion or the feed.
-   - `docs/deployment/edge_node.md` — details on the remote edge-node deployment target.
+   - `docs/deployment/edge_node.md` - details on the remote edge-node deployment target.
 
 ## Commands
 
@@ -46,7 +46,7 @@ python scraper.py                              # full run, writes to Postgres
 # Dashboard (serves UI + API)
 python dashboard.py --port 8050
 # Add ?e2e_bypass=1 to the URL to reach the authenticated app shell without a real Clerk
-# sign-in (dev_admin identity) — real Clerk sign-in isn't automatable without seeded test
+# sign-in (dev_admin identity) - real Clerk sign-in isn't automatable without seeded test
 # credentials, so this is how both local manual testing and the Playwright suites below
 # reach the feed/filters/tabs.
 
@@ -55,9 +55,9 @@ python scripts/maintenance/review.py --stats
 python scripts/maintenance/review.py --applied 42
 python scripts/maintenance/review.py --mark 37
 
-# Tests — run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
+# Tests - run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx"
 # (cwd=repo root) both work.
-# Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests — 0 DB dependency):
+# Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests - 0 DB dependency):
 python tests/run_fast_tests.py                    # runs all ~1,950 unit tests across 145 modules in ~25s
 python tests/run_fast_tests.py -v                 # verbose output
 python tests/run_fast_tests.py <name>             # filter by module name (e.g. tagger, scorer, auth)
@@ -69,7 +69,7 @@ python -m unittest tests.test_e2e_flow tests.test_suitability_scorer tests.test_
 python tests/run_integration_tests.py             # runs all 18 DB/server integration suites
 python tests/test_multi_domain_ingestion.py       # plain script, writes to CI Postgres service
 python -m unittest tests.test_e2e_all_personas     # spawns its own dashboard.py on a scratch port
-python -m unittest tests.test_auth_security        # spawns dashboard.py with ENABLE_DEV_BYPASS=false — the real prod posture
+python -m unittest tests.test_auth_security        # spawns dashboard.py with ENABLE_DEV_BYPASS=false - the real prod posture
 python -m unittest tests.test_risk_gate_e2e        # asserts the abuse-risk gate is actually wired, not just written
 python -m unittest tests.test_record_target_health_drift  # asserts drift classification is actually persisted
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
@@ -78,11 +78,11 @@ TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_
 python tests/run_browser_e2e.py                   # orchestrates all 14 Playwright browser E2E suites
 python tests/run_browser_e2e.py <pattern>         # run specific suite (e.g. mobile, filters, contrast)
 
-# Persona feed audit — builds the profile a real person would have after onboarding, asks
+# Persona feed audit - builds the profile a real person would have after onboarding, asks
 # /api/jobs for their feed, and checks EVERY returned row against what they are eligible
 # for. Needs a populated database, so run it against production, not CI:
 TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_persona_feeds_e2e
-# Feed integrity audit — junk listings, domain coverage, apply links, fabricated metadata.
+# Feed integrity audit - junk listings, domain coverage, apply links, fabricated metadata.
 # Spawns its own server; uses the DB as ground truth when reachable. Point it at prod to audit prod:
 python -m unittest tests.test_feed_integrity_e2e
 TEST_BASE_URL=https://jobs.guaqai.me python -m unittest tests.test_feed_integrity_e2e
@@ -95,14 +95,14 @@ See **[docs/deployment/deploy-and-ci.md](docs/deployment/deploy-and-ci.md)** for
 edge-node hot-swap mechanics, the config-precedence gotcha (`.env` vs `docker exec -e`), and the
 CI/CD pipeline (`.github/workflows/scraper-ci.yml`; see [ADR 027](docs/adr/027-test-suite-consolidation-and-ci-simplification.md) and [ADR 028](docs/adr/028-ci-cd-parallelism-caching-and-concurrency.md)).
 
-## The platform's actual mission — read this before "improve coverage" work
+## The platform's actual mission - read this before "improve coverage" work
 
 **The goal is completeness with accuracy, not volume.** Every person who could plausibly be
-job-hunting — any domain, any seniority, any geography, any visa situation — should find every live
+job-hunting - any domain, any seniority, any geography, any visa situation - should find every live
 role they're eligible for, and only roles they're eligible for. A bigger number in
 `/api/admin/observability` is not the win condition; a bigger number of *correctly tagged,
 currently-live, ingested-from-a-real-ATS* roles is. Fabricated metadata, a mis-resolved employer, or
-a stale posting counted as fresh are all worse than not having the row at all — they cost trust, not
+a stale posting counted as fresh are all worse than not having the row at all - they cost trust, not
 time.
 
 Coverage grows through four running mechanisms, not one: (0) seedless vendor-directory discovery
@@ -110,7 +110,7 @@ Coverage grows through four running mechanisms, not one: (0) seedless vendor-dir
 (`discover_targets.py`/`repair_targets.py`/`verify_targets.py`), (2) better deterministic tagging
 (`hierarchical_tagger.py`/`sector_adapters.py`/`taxonomy.py`/`skill_syncer.py`/`inference.py`), and
 (3) fixing what's already wrong (`target_health` + `classify_health_status`, ongoing not one-time).
-None of it is an LLM crawling the open web — it's a fixed, verified catalogue of ~5,000 known
+None of it is an LLM crawling the open web - it's a fixed, verified catalogue of ~5,000 known
 employer boards, each independently proven live before being kept. Niche/non-tech verticals
 (hardware, legal, medical, mechanical, hospitality, ...) are first-class targets, not an afterthought.
 
@@ -119,41 +119,41 @@ live in **[docs/mission.md](docs/mission.md)**.
 
 ## Handoff and procedures (read before shipping or handing off)
 
-- **[docs/handoff.md](docs/handoff.md)** — current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
-- **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** — before pushing to `main` (it auto-deploys): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
+- **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
+- **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before pushing to `main` (it auto-deploys): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 
 ## Architecture
 
-Each doc below is scoped to one area and self-contained — open only the one you need.
+Each doc below is scoped to one area and self-contained - open only the one you need.
 
-- **[docs/ingestion.md](docs/ingestion.md)** — `scraper.py`/`target_resolver.py`: `targets.json`
+- **[docs/ingestion.md](docs/ingestion.md)** - `scraper.py`/`target_resolver.py`: `targets.json`
   as source of truth (and how ADR 015's fabricated entries got there), per-ATS scrapers
   (Greenhouse/Lever/Workday/SuccessFactors/iCIMS/Darwinbox/Phenom/JazzHR/...), concurrency,
   DNS pre-check, backoff, `target_health`, discovery (`discover_targets.py`,
   `discover_ats_tenants.py`), `verify_targets.py`'s safety rules, dedup by URL fingerprint,
   and the known-gap list (India's unreadable graduate employers, TLD-guessing traps).
-- **[docs/classification.md](docs/classification.md)** — regex/keyword tagging, no LLMs:
+- **[docs/classification.md](docs/classification.md)** - regex/keyword tagging, no LLMs:
   `role_type` seniority ladder (`new_grad` vs `junior`, ADR 012), eligibility signals
   (`work_arrangement`/`visa_supported`/`education_req`), location scope classification
   (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py`'s 226-node category
   tree, `suitability_scorer.py`'s TF-IDF matching, `skill_syncer.py`, and `inference.py`'s
   probabilistic visa-sponsorship priors (a deduction must never pass for a fact).
-- **[docs/dashboard.md](docs/dashboard.md)** — `dashboard.py` + `dashboard_template.html`:
+- **[docs/dashboard.md](docs/dashboard.md)** - `dashboard.py` + `dashboard_template.html`:
   routing, Clerk auth (`resolve_clerk_id`, `ENABLE_DEV_BYPASS`), `risk_engine.py`'s abuse
   scoring (ADR 023), admin/webhook routes, B2B intel surfaces, CSS/filter-sidebar bugs
   already fixed once (don't reintroduce), the `FRESHMAX`/dead-`kinds` onboarding bugs, and
   profile-driven eligibility (every onboarding axis needs both a SQL pushdown and a scorer term).
-- **[docs/database.md](docs/database.md)** — Postgres schema rules: `db_schema.py` is the
+- **[docs/database.md](docs/database.md)** - Postgres schema rules: `db_schema.py` is the
   single source of truth for `jobs`, and every `user_preferences` column needs an explicit
   `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration, not just the `CREATE TABLE` block.
-- **[docs/data-quality.md](docs/data-quality.md)** — the `JobPosting.__post_init__` choke
+- **[docs/data-quality.md](docs/data-quality.md)** - the `JobPosting.__post_init__` choke
   point every scraper funnels through (title cleaning, URL validation, two-tier role-noun
   check), `purge_junk_listings.py` retro-apply, no fabricated per-job metadata, plus the
   running list of shipped data-quality traps (control-byte regexes, parked-domain hosts,
   stale `target_health` rows, chunked backfill runs).
-- **[docs/billing.md](docs/billing.md)** — `dodo_payments.py`: tier-name-only checkout,
+- **[docs/billing.md](docs/billing.md)** - `dodo_payments.py`: tier-name-only checkout,
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
-- **[docs/observability.md](docs/observability.md)** — Sentry/PostHog no-op-until-configured
+- **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
 ### Third party tools and integrations (relevant CLIs, MCPs, plugins authenticated and available)
@@ -166,33 +166,33 @@ Each doc below is scoped to one area and self-contained — open only the one yo
 
 ### Auxiliary scripts
 `referral_finder.py` (imported elsewhere, stays at `scraper/` root) / `scripts/referrals/referral_dorking.py` /
-`scripts/referrals/referral_autofill.py` — find and prefill employee-referral contacts per company/domain.
-`telegram_bot.py` — self-serve Telegram alert delivery (chat ID configured in the UI, not `.env`).
-`levels_fyi_benchmark.py` — pulls comp benchmarks. `scripts/audits/audit_targets_coverage.py` /
-`scripts/audits/verify_multi_domain_coverage.py` / `scripts/audits/classify_all_targets.py` — coverage/consistency
-checks over `targets.json`. `scripts/audits/score_resume_corpus.py` — scores resume_parser's real-world hit rate
+`scripts/referrals/referral_autofill.py` - find and prefill employee-referral contacts per company/domain.
+`telegram_bot.py` - self-serve Telegram alert delivery (chat ID configured in the UI, not `.env`).
+`levels_fyi_benchmark.py` - pulls comp benchmarks. `scripts/audits/audit_targets_coverage.py` /
+`scripts/audits/verify_multi_domain_coverage.py` / `scripts/audits/classify_all_targets.py` - coverage/consistency
+checks over `targets.json`. `scripts/audits/score_resume_corpus.py` - scores resume_parser's real-world hit rate
 across every .pdf/.tex in the personal vault (not synthetic fixtures) against a live
 `/api/onboarding/import-resume`; needs a checkout with the vault dirs, so it's a manual audit, not a CI test.
-`scripts/maintenance/adopt_deduped_targets.py` / `scripts/maintenance/clean_reddit_for_hire.py` — one-off manual
+`scripts/maintenance/adopt_deduped_targets.py` / `scripts/maintenance/clean_reddit_for_hire.py` - one-off manual
 maintenance utilities, not wired into cron or CI. These 9 scripts under `scripts/` are the only ones moved out of
-`scraper/`'s root so far — every other top-level file is either imported by `dashboard.py`/`scraper.py`, wired
+`scraper/`'s root so far - every other top-level file is either imported by `dashboard.py`/`scraper.py`, wired
 into `scripts/maintenance.sh`'s production cron, or hardcoded in `deploy.ps1`'s manifest, so moving those would
 mean rewriting all of that at once; not attempted in this pass.
 
-`guaq_client.py` / `guaq_cli.py` / `guaq_mcp.py` — the public `/v1` API's stdlib-only Python client, CLI and
+`guaq_client.py` / `guaq_cli.py` / `guaq_mcp.py` - the public `/v1` API's stdlib-only Python client, CLI and
 MCP server (downloadable straight from `/docs`). `scraper/npm/employed-mcp/` wraps them as an npm package (`npx
-employed-mcp`) — a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
+employed-mcp`) - a thin Node launcher only, never hand-edited; its `py/` is regenerated from these
 three files on every `npm pack`/`publish`. See that directory's `README.md` and `PUBLISHING.md` for the
 release process (a GitHub Release, not a push to `main`, triggers the npm publish).
 
 `scraper/content/blogs/*.md` / `scraper/scripts/maintenance/build_blogs.py` / `scraper/blog_data.py` /
-`scraper/scripts/maintenance/ping_indexnow.py` — zero-pip automated SEO/GEO blogging infrastructure ([ADR 029](docs/adr/029-automated-seo-geo-blog-infrastructure.md)).
+`scraper/scripts/maintenance/ping_indexnow.py` - zero-pip automated SEO/GEO blogging infrastructure ([ADR 029](docs/adr/029-automated-seo-geo-blog-infrastructure.md)).
 Pre-compiles Markdown articles into deterministic Python data structures (`blog_data.py`), serving
 `/blogs`, `/blogs/<slug>`, `/blogs/<slug>.md`, `/blogs/feed.xml`, `/blogs/index.json`, dynamic `/sitemap.xml`,
 `/llms.txt`, and `/llms-full.txt` with JSON-LD schemas (`BlogPosting`, `BreadcrumbList`, `FAQPage`). Recompile
 with `python scraper/scripts/maintenance/build_blogs.py` whenever adding or editing articles.
 
-`skills/employed-jobs/` & `scraper/skills/employed-jobs/` — Agent Skill teaching an LLM the `employed` CLI's
+`skills/employed-jobs/` & `scraper/skills/employed-jobs/` - Agent Skill teaching an LLM the `employed` CLI's
 filter vocabulary (installable via `npx skills add buddywhitman/resume-cv --skill employed-jobs`,
 or via Claude Code Plugin Marketplace `/plugin marketplace add buddywhitman/resume-cv`, or AGY via
-`.agents/plugins/employed/` — see `scraper/skills/employed-jobs/PUBLISHING.md`).
+`.agents/plugins/employed/` - see `scraper/skills/employed-jobs/PUBLISHING.md`).

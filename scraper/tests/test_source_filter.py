@@ -1,5 +1,5 @@
 """source_exclusion_conditions() backs the Source filter chips (Direct / LinkedIn /
-Unstop / Other job boards) — the one filter axis in this codebase that's inverted from
+Unstop / Other job boards) - the one filter axis in this codebase that's inverted from
 every sibling group: everything shows by default, and a deselected chip EXCLUDES that
 bucket rather than an empty selection meaning "show all". See the comment on its call
 site in build_scored_jobs() for why.
@@ -30,7 +30,7 @@ class TestSourceExclusionConditions(unittest.TestCase):
         self.assertNotIn("unstop", " ".join(params))
 
     def test_excluding_other_excludes_every_named_platforms_pattern_too(self):
-        """The "other" bucket is defined as NOT any named platform — the exclusion has
+        """The "other" bucket is defined as NOT any named platform - the exclusion has
         to use the exact same patterns _build_source_options() counts it with, or a
         platform added to SOURCE_PLATFORMS silently drifts out of sync between what's
         counted as "other" and what's excluded as "other"."""

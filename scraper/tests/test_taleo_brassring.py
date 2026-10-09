@@ -1,6 +1,6 @@
 """Taleo and BrassRing: two ATSs named in CLAUDE.md as measured gaps with no reader.
 
-Both looked unscrapeable, and both were unscrapeable in the same specific way — the
+Both looked unscrapeable, and both were unscrapeable in the same specific way - the
 career page is a JS shell that server-renders no job rows, and the endpoint behind it
 answers a cold client with something that looks like an honest empty result:
 
@@ -17,7 +17,7 @@ the BrassRing one from reading the vendor's own `search.min.js`, which contains 
 Verified live before shipping: ieee 43 roles, textron 718, tas-daimler 482, Home Depot
 23,981 (4,950 read at the configured page cap).
 
-These tests are offline — they pin the request contract and the parsing, because the part
+These tests are offline - they pin the request contract and the parsing, because the part
 that breaks is always a header or a field name, and a network test in CI would be flaky
 for reasons that have nothing to do with this code.
 """
@@ -41,7 +41,7 @@ def _code_only(src: str) -> str:
 
 class TestTheyAreRegistered(unittest.TestCase):
     """A scraper class with no dispatch entry falls through to generic Playwright and
-    yields nothing — which is how successfactors_api sat unimplemented for nine large
+    yields nothing - which is how successfactors_api sat unimplemented for nine large
     employers while reporting clean runs."""
 
     def test_classes_exist(self):
@@ -65,7 +65,7 @@ class TestTheyAreRegistered(unittest.TestCase):
 
 class TestTaleoRequestContract(unittest.TestCase):
     """Each of these three was the difference between 1,243 roles and zero, and none of
-    them announces itself — the endpoint answers 500 either way."""
+    them announces itself - the endpoint answers 500 either way."""
 
     def test_it_sends_a_referer(self):
         self.assertIn('"Referer": page_url', SRC)
@@ -86,7 +86,7 @@ class TestTaleoRequestContract(unittest.TestCase):
     def test_an_unavailable_section_warns_rather_than_returning_empty(self):
         """ScrapeWarningCapture turns a warning into health status `error`; returning []
         quietly would record `empty`, which is the distinction target_health exists for."""
-        # The code occurrence, not the docstring one that explains it — the class
+        # The code occurrence, not the docstring one that explains it - the class
         # docstring necessarily names the same symbol.
         i = SRC.index('data.get("careerSectionUnAvailable")')
         self.assertIn("log.warning", SRC[i:i + 500])
@@ -109,7 +109,7 @@ class TestTaleoRequestContract(unittest.TestCase):
 class TestBrassRingRequestContract(unittest.TestCase):
     def test_the_session_token_is_sent(self):
         """Without `encryptedSessionValue` the endpoint answers 200 with an empty job
-        list — a result that is indistinguishable from an employer with no openings."""
+        list - a result that is indistinguishable from an employer with no openings."""
         self.assertIn("encryptedSessionValue", SRC)
         self.assertIn("CookieValue", SRC)
 
@@ -120,7 +120,7 @@ class TestBrassRingRequestContract(unittest.TestCase):
         self.assertIn("return None", block)
 
     def test_tenant_ids_are_read_case_insensitively(self):
-        """`partnerid` on the home URL, `partnerId` elsewhere — both are in the wild."""
+        """`partnerid` on the home URL, `partnerId` elsewhere - both are in the wild."""
         ids = S.BrassRingScraper._ids
         self.assertEqual(
             ids({"scrape_url": "https://sjobs.brassring.com/TGnewUI/Search/Home/Home?partnerid=25526&siteid=5032"}),
@@ -139,7 +139,7 @@ class TestBrassRingRequestContract(unittest.TestCase):
 class TestSlashDatesAreNotGuessed(unittest.TestCase):
     """Both vendors emit "09/10/2026", which is Sep 10 in the US and 10 Sep almost
     everywhere else. Neither parsed at all before this, so both would have written NULL
-    for every posting date — the dateless-source problem, reintroduced by new sources."""
+    for every posting date - the dateless-source problem, reintroduced by new sources."""
 
     def test_unambiguous_dates_parse_whatever_the_flag_says(self):
         for flag in (False, True):
@@ -165,7 +165,7 @@ class TestSlashDatesAreNotGuessed(unittest.TestCase):
 
 
 class TestAggregatorDetectionIsSuffixMatched(unittest.TestCase):
-    """A substring test over these names matched six real employer boards —
+    """A substring test over these names matched six real employer boards -
     `rumbleboxinglivingstonnj.applytojob.com` and friends, because "bo-XING-" contains
     "xing", plus a genuine JazzHR tenant called `linkedin48`. Same trap the parked-domain
     pattern already documents, which is why that one is end-anchored too."""

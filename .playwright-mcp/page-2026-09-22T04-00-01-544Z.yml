@@ -27,22 +27,22 @@
           - searchbox "Search jobs" [ref=f43e23]
           - button "Switch theme" [ref=f43e24] [cursor=pointer]
           - combobox "Language" [ref=f43e28] [cursor=pointer]:
-            - option "EN — English" [selected]
-            - option "ID — Bahasa Indonesia"
-            - option "DE — Deutsch"
-            - option "ES — Español"
-            - option "FR — Français"
-            - option "IT — Italiano"
-            - option "NL — Nederlands"
-            - option "PL — Polski"
-            - option "PT — Português"
-            - option "VI — Tiếng Việt"
-            - option "TR — Türkçe"
-            - option "RU — Русский"
-            - option "AR — العربية"
-            - option "KO — 한국어"
-            - option "ZH — 中文"
-            - option "JA — 日本語"
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
     - generic [ref=f43e30]:
       - generic [ref=f43e31]: Your profile
       - paragraph [ref=f43e32]:
@@ -116,7 +116,7 @@
       - generic [ref=f43e89]:
         - text: Manage alerts
         - paragraph [ref=f43e90]:
-          - generic [ref=f43e91]: Message @userinfobot on Telegram to get your chat ID, then open our bot and press Start — Telegram only lets a bot message someone who has started it first. Paste the ID below.
+          - generic [ref=f43e91]: Message @userinfobot on Telegram to get your chat ID, then open our bot and press Start - Telegram only lets a bot message someone who has started it first. Paste the ID below.
         - generic [ref=f43e92]:
           - textbox "Telegram chat ID" [ref=f43e93]
           - button "Connect" [ref=f43e94] [cursor=pointer]
@@ -129,7 +129,7 @@
         - paragraph [ref=f43e99]:
           - generic [ref=f43e100]: Something wrong, or a question about your account?
           - generic [ref=f43e101]:
-            - text: Raise it here and track the reply — or email
+            - text: Raise it here and track the reply - or email
             - link "support@guaqai.me" [ref=f43e102] [cursor=pointer]:
               - /url: mailto:support@guaqai.me
             - text: directly.

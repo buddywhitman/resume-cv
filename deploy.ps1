@@ -11,7 +11,7 @@ $ErrorActionPreference = "Stop"
 # entrypoints' imports (including the ones inside functions) and fails if any repo module
 # is missing here or from the same list in .github/workflows/scraper-ci.yml. Hand-syncing
 # it has drifted three times: db_schema.py once crashed a deploy on import, and
-# target_resolver.py — imported at scraper.py's top level — was absent for far longer,
+# target_resolver.py - imported at scraper.py's top level - was absent for far longer,
 # so the container kept running a stale copy that re-fabricated targets every scrape.
 $Files = @(
     "dashboard.py",
@@ -42,12 +42,12 @@ $Files = @(
     "skill_syncer.py",
     "referral_finder.py",
     "telegram_bot.py",
-    # targets.json is the source of truth for *what gets scraped* — every repair, prune
+    # targets.json is the source of truth for *what gets scraped* - every repair, prune
     # and discovery run rewrites it. It was never deployed, so all of that work stayed on
     # the developer's laptop while production kept scraping the old, largely fabricated
     # list.
     "targets.json",
-    # Maintenance scripts — not imported by dashboard.py/scraper.py, but they have to be
+    # Maintenance scripts - not imported by dashboard.py/scraper.py, but they have to be
     # on the box to be runnable there (docker exec ... python purge_junk_listings.py).
     "purge_junk_listings.py",
     "retag_jobs.py",
@@ -96,17 +96,18 @@ $Files = @(
     "oauth_flow.py",
     "vendors.py",
     "resume_parser.py",
-    # Real product media the landing page embeds (see dashboard.py's /assets/ route) —
+    # Real product media the landing page embeds (see dashboard.py's /assets/ route) -
     # not imports, but without them the hero slot 404s on every request for its video
     # and poster/fallback image.
     "assets/hero-product.jpg",
     "assets/hero-demo.mp4",
     "assets/hero-poster.jpg",
-    # Served at /assets/brand/wordmark-light.png — the real email letterhead (digest.py's
+    # Served at /assets/brand/wordmark-light.png - the real email letterhead (digest.py's
     # header_html, shared by digest/campaign_email/data_export). Without it every email's
     # header is a broken image, not a fallback to the old recreated band.
     "assets/brand/wordmark-light.png",
-    # Not imported by anything — shipped because the image is built FROM it on the edge
+    "assets/brand/wordmark-dark.png",
+    # Not imported by anything - shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
     # once got installed, leaving error reporting a silent no-op in production.
@@ -130,7 +131,7 @@ Write-Host "Syncing files to Edge Node ($EdgeHost)..." -ForegroundColor Cyan
 ssh "buddywhitman@$EdgeHost" "mkdir -p ~/job-alerts/scraper"
 
 # A file's own subdirectory (assets/, or any future one) has to exist on the host
-# before scp can write into it — scp does not create parent directories itself. This
+# before scp can write into it - scp does not create parent directories itself. This
 # broke a real deploy: the assets/ entries below landed after `mkdir -p .../assets`
 # was added by hand for that one directory, but scraper-ci.yml's matching step had no
 # such line at all and failed outright on `cp: ... No such file or directory`, silently
@@ -152,7 +153,7 @@ foreach ($f in $Files) {
 Write-Host "Restarting container on Edge Node..." -ForegroundColor Cyan
 # The scp above is the entire deploy: the compose file mounts the whole scraper
 # directory at /app, so the container sees the new files immediately and only needs a
-# restart to re-import them. `docker cp` is gone — onto a mount it fails with "device
+# restart to re-import them. `docker cp` is gone - onto a mount it fails with "device
 # or resource busy", and writing into the container layer (what it used to do) was
 # itself the bug: `docker rm` discards that layer, so any recreate silently rolled
 # production back to the last built image.
@@ -160,7 +161,7 @@ ssh "buddywhitman@$EdgeHost" "docker restart job-scraper-dashboard"
 
 # A restart re-imports the new code; it installs nothing. A new pin in requirements.txt
 # is therefore on disk and missing from the interpreter, and because those imports are
-# lazy on purpose the symptom is one dead feature, not a crash — resume PDF/DOCX upload
+# lazy on purpose the symptom is one dead feature, not a crash - resume PDF/DOCX upload
 # was broken in production from launch this way. Say so instead of printing "complete".
 Start-Sleep -Seconds 5
 Get-Content "scraper/deployment/check_image_deps.py" |

@@ -2,7 +2,7 @@
  *
  * A breakpoint cannot answer this: the five nav labels are up to a third wider once
  * translated, so at 1000px the header measured three rows tall in 15 of the 16 offered
- * languages and one row in Chinese. fitLandingNav() asks the question directly — and got
+ * languages and one row in Chinese. fitLandingNav() asks the question directly - and got
  * it wrong twice while being written, both times in a way that looked plausible:
  *
  *   - comparing offsetTop between children called a 1600px header with room to spare
@@ -39,7 +39,7 @@ function child(left, right, top, height) {
 }
 
 /* kids in DOM order: logo, hamburger, links, and (except where a case leaves it out)
- * the language + sign-in pair. #landingLinks is the third, never the last — pointing it
+ * the language + sign-in pair. #landingLinks is the third, never the last - pointing it
  * at the last child is a stub bug that hides the 1100px case entirely, since there the
  * wrapped child IS the last one. */
 function build(kids, scrollWidth, clientWidth) {
@@ -83,7 +83,7 @@ check("overflow with everything on one row still collapses",
       { collapsed: true, menuOpen: true, expanded: undefined });
 
 /* The hamburger is display:none while expanded and reports an all-zero rect. That rect
- * is above the logo, not below it, so it reads as "same row" and needs no special case —
+ * is above the logo, not below it, so it reads as "same row" and needs no special case -
  * which is why the function does not have one. */
 check("a display:none child does not read as a second row",
       build([child(24, 226, 40, 24), HIDDEN_HAM, child(430, 861, 44, 21)], 1180, 1180),

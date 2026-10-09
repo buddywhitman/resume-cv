@@ -139,7 +139,7 @@ def run_sse_stream(handler: Any, session: McpSession, endpoint_prefix: str = "/m
     handler.send_header("X-Accel-Buffering", "no")
     handler.end_headers()
 
-    # Step 1: Initial handshake — advertise the message post URI
+    # Step 1: Initial handshake - advertise the message post URI
     post_uri = f"{endpoint_prefix}/messages?sessionId={session.session_id}"
     init_chunk = f"event: endpoint\ndata: {post_uri}\n\n".encode("utf-8")
     try:

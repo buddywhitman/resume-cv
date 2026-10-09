@@ -1,11 +1,11 @@
-"""Organisations, seats and roles — the B2B account model.
+"""Organisations, seats and roles - the B2B account model.
 
 WHY IT DID NOT EXIST
 --------------------
 Roles were per-user (`users.platform_role`) and nothing else. A fund with five analysts
 had no way to exist: no shared entitlement, no seat count, no way to add or remove an
 analyst, and no B2B tier to bill. The Clerk organisation switcher in the UI implied all
-of this and none of it was backed by anything — `/api/org/hiring-intel` even accepted an
+of this and none of it was backed by anything - `/api/org/hiring-intel` even accepted an
 `org_id` and ignored it.
 
 THE RULES
@@ -13,7 +13,7 @@ THE RULES
 1. ENTITLEMENT LIVES ON THE ORG, NOT THE PERSON. A seat grants access because the
    organisation pays; removing someone must remove their access immediately, and their
    personal `platform_role` must not silently keep it alive.
-2. SEATS ARE COUNTED, AND THE LIMIT IS ENFORCED WHERE THE SEAT IS GRANTED — not at read
+2. SEATS ARE COUNTED, AND THE LIMIT IS ENFORCED WHERE THE SEAT IS GRANTED - not at read
    time. A limit checked on every request is a limit you will eventually forget to check.
 3. REMOVING A SEAT IS REVERSIBLE, DELETING AN ORG IS NOT. Seats are deactivated, never
    hard-deleted, so an accidental removal is one click back and an audit trail survives.
@@ -197,7 +197,7 @@ def add_seat(conn, org_key: str, email: str, role: str = "analyst",
         existing = cur.fetchone()
 
         if (existing is None or not existing[1]) and limit is not None and used >= limit:
-            raise ValueError(f"seat limit reached ({used}/{limit}) — upgrade the tier or "
+            raise ValueError(f"seat limit reached ({used}/{limit}) - upgrade the tier or "
                              f"remove a seat first")
 
         token = secrets.token_urlsafe(16)
@@ -272,7 +272,7 @@ def remove_seat(conn, org_key: str, email: str) -> bool:
                 WHERE org_id=%s AND is_active AND role='org_admin';
             """, (org_id,))
             if (cur.fetchone()[0] or 0) <= 1:
-                raise ValueError("cannot remove the last admin — promote someone else first")
+                raise ValueError("cannot remove the last admin - promote someone else first")
 
         cur.execute("""
             UPDATE organization_members SET is_active = FALSE, clerk_membership_id = NULL,
@@ -314,7 +314,7 @@ def list_seats(conn, org_key: str) -> list[dict]:
 def membership_for(conn, clerk_id: str, verified_email: str = "") -> Optional[dict]:
     """The org entitlement this person has, if any.
 
-    Matched on clerk_id first, then email — a seat is usually granted before the person
+    Matched on clerk_id first, then email - a seat is usually granted before the person
     has ever signed in, so email is the only handle that exists at invite time. The
     clerk_id is bound on first match so later lookups are exact.
 

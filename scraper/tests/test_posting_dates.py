@@ -2,7 +2,7 @@
 
 `parse_posted_date` returned `str(date.today())` for a missing or unparseable value. That
 one default wrote a scrape-clock value into an employer-clock column on **234,628 live
-rows — 47% of the index** — and every one rendered as "POSTED today", because
+rows - 47% of the index** - and every one rendered as "POSTED today", because
 `posted_known` is true whenever the column is non-null.
 
 It is the same class of error as the fabricated `pay` and `cgpa` fields already stripped
@@ -34,7 +34,7 @@ class TestSilenceIsNotADate(unittest.TestCase):
             self.assertIsNone(S.parse_posted_date(v), repr(v))
 
     def test_a_posting_that_says_today_really_is_today(self):
-        """The one legitimate use of today's date in this function — it is a parse, not a
+        """The one legitimate use of today's date in this function - it is a parse, not a
         fallback, and removing it would lose real information."""
         for v in ("today", "Just now", "Posted today"):
             self.assertEqual(S.parse_posted_date(v), str(date.today()), repr(v))
@@ -101,7 +101,7 @@ class TestFabricatedDatesConvergeOnReScrape(unittest.TestCase):
 
     def test_it_is_not_coalesced(self):
         """Coalescing onto the existing value would preserve the old date whenever the new
-        one is NULL — precisely the fabricated case — so the bad dates would never clear.
+        one is NULL - precisely the fabricated case - so the bad dates would never clear.
         It looks safer and achieves nothing.
 
         Comment lines are stripped first: the SQL is documented with an explanation that

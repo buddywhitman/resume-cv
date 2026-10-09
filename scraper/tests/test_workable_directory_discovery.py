@@ -4,7 +4,7 @@ Every other vendor directory names the slug and we ask the board who owns it. Wo
 names the employer and never the slug, so `harvest_workable` guesses the slug and proves
 the identity from content. That inversion is exactly the shape of this codebase's six
 recorded mis-resolutions (us-bancorp -> greenhouse `us`, galaxy_eye -> greenhouse
-`galaxy`), all of which were live, populated, wrong boards — so the rejection cases below
+`galaxy`), all of which were live, populated, wrong boards - so the rejection cases below
 matter more than the acceptance one:
 
   * a board that exists but states a different employer's name is NOT that employer,
@@ -13,7 +13,7 @@ matter more than the acceptance one:
 
 Plus the two measured facts about the endpoint that a rewrite would silently lose: the
 cursor parameter is `pageToken` (passing back the response's own `nextPageToken` key name
-returns page one for ever, with an unchanged token — a crawl that looks like it works),
+returns page one for ever, with an unchanged token - a crawl that looks like it works),
 and `limit` is capped at 20 (50 and 100 both 400).
 
 No network: the two fetching functions are replaced, which is also what pins the URLs.
@@ -56,7 +56,7 @@ class TestTheDirectoryIsPagedTheWayTheEndpointActuallyPages(unittest.TestCase):
         """Answers page two only to the parameter the real endpoint honours; anything
         else gets page one again, with the same token, exactly as jobs.workable.com
         does. The cap is what turns that into a failed assertion instead of a hung
-        test — in production it is an endless crawl over the same twenty rows."""
+        test - in production it is an endless crawl over the same twenty rows."""
         self.urls.append(url)
         if len(self.urls) > 5:
             return _page([])
@@ -85,7 +85,7 @@ class TestTheDirectoryIsPagedTheWayTheEndpointActuallyPages(unittest.TestCase):
             with mock.patch.object(mod, "fetch", fails), \
                     mock.patch.object(builtins, "print") as said:
                 self.assertEqual(list(mod.directory_pages(SPEC["directory"], 0)), [])
-            # Counted from zero, a block on the very first request reported "page 0" —
+            # Counted from zero, a block on the very first request reported "page 0" -
             # the one line an operator reads to tell a block from an empty directory.
             said = " ".join(str(a) for c in said.call_args_list for a in c.args)
             self.assertIn("page 1", said, boom)
@@ -110,12 +110,12 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
         napping.start()
         self.addCleanup(napping.stop)
         # harvest_workable adaptively slows _PACE["gap"] on a real block, and that is
-        # process-wide state — reset it after every test so a throttled test here does
+        # process-wide state - reset it after every test so a throttled test here does
         # not leave the next test (or the pacing tests above) running at a slower rate.
         self.addCleanup(lambda: mod._PACE.update(gap=mod._PACE_BASE_GAP, last=0.0))
 
     def _harvest(self, jobs, boards, throttle_after=None):
-        """boards: {slug: (total, "Stated Name")} — everything else 404s, as Workable
+        """boards: {slug: (total, "Stated Name")} - everything else 404s, as Workable
         does. "" is a board that states no name, which is what the generic "Current
         Openings" page reduces to."""
         self.probed = []
@@ -171,7 +171,7 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
         self.assertEqual(asked, [], "a board with no roles was asked for its name")
 
     def test_a_block_mid_harvest_keeps_what_was_already_proven(self):
-        """A partial harvest is a smaller run, not a wrong one — and it must not be
+        """A partial harvest is a smaller run, not a wrong one - and it must not be
         mistaken for a complete one that found nothing."""
         got = self._harvest(
             [_job("Acme Robotics", "Cryostat Technician"),
@@ -223,7 +223,7 @@ class TestASlugIsOnlyAcceptedWhenTheBoardProvesTheEmployer(unittest.TestCase):
 
     def test_giving_up_after_the_cooldown_ceiling_still_names_the_block(self):
         """A block that never lifts inside this process must still exit cleanly with
-        whatever was proven, same as before — just after real cooldowns, not one."""
+        whatever was proven, same as before - just after real cooldowns, not one."""
         got = self._harvest(
             [_job("Acme Robotics", "Cryostat Technician"),
              _job("Beta Foods", "Brine Line Operator")],
@@ -414,7 +414,7 @@ class TestApplyWritesATargetTheScraperCanActuallyRun(unittest.TestCase):
             path.write_text("[]", encoding="utf-8")
             argv = ["discover_ats_tenants.py", "--vendor", "workable", "--apply"]
             # The generic pair is stubbed too, so a run that falls back to it writes a
-            # target with the wrong name instead of hitting the network or raising —
+            # target with the wrong name instead of hitting the network or raising -
             # "workable went through the sitemap path" has to fail an assertion.
             with mock.patch.object(mod, "TARGETS_FILE", path), \
                     mock.patch.object(mod, "harvest", lambda *a, **k: {"generic-path"}), \
@@ -441,7 +441,7 @@ class TestApplyWritesATargetTheScraperCanActuallyRun(unittest.TestCase):
 class TestABlockedPassDoesNotLookLikeAnUpToDatePass(unittest.TestCase):
     """Measured 2026-09-22: a --apply run 429'd on the *first* directory page, read no
     employers, and still printed "written: 14737 targets (+0)", took a backup and exited
-    0 — identical, from the outside, to a run that found nothing new."""
+    0 - identical, from the outside, to a run that found nothing new."""
 
     def _run(self, harvest_fn):
         with tempfile.TemporaryDirectory() as d:
@@ -465,7 +465,7 @@ class TestABlockedPassDoesNotLookLikeAnUpToDatePass(unittest.TestCase):
         self.assertEqual(files, ["targets.json"], "a blocked run left a backup behind")
 
     def test_a_pass_that_finds_nothing_new_succeeds_and_writes_nothing(self):
-        """Every candidate already configured is a real, healthy outcome — and still not
+        """Every candidate already configured is a real, healthy outcome - and still not
         worth a backup of a file about to be rewritten byte for byte."""
         rc, files = self._run(lambda *a, **k: {"already-here"})
         self.assertEqual(rc, 0)

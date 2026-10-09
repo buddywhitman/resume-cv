@@ -53,7 +53,7 @@ const eu = (c) => c.groupState(TREE[0]);
 let c = inst(TREE);
 check("nothing picked: region unticked", eu(c), "false");
 c.toggleGroup("region:eu");
-check("ticking a region picks its countries — and only them", c.selected, ["de", "fr"]);
+check("ticking a region picks its countries - and only them", c.selected, ["de", "fr"]);
 check("...a region key is never stored", c.selected.some(k => k.indexOf("region:") === 0), false);
 check("...all countries picked: region ticked", eu(c), "true");
 check("...and the change is reported once", c.changes, 1);

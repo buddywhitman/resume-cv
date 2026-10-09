@@ -1,6 +1,6 @@
 """The public /docs page: API reference and user guides.
 
-Unauthenticated on purpose, same reasoning as /v1's own index — gating documentation
+Unauthenticated on purpose, same reasoning as /v1's own index - gating documentation
 behind the credential a visitor is trying to decide whether to buy is a self-inflicted
 wound.
 
@@ -10,7 +10,7 @@ app shell: a CSS Grid item's default `min-width:auto` sized the whole content co
 fit a `<pre>` block's widest unbreakable line rather than shrinking to the actual track
 width, so the page scrolled sideways at 320–360px while looking fine at 390px+. Confirmed
 with a real headless-browser measurement (Playwright, scrollWidth vs clientWidth) at
-320/360/390/768px before and after the fix — 900px of overflow down to zero.
+320/360/390/768px before and after the fix - 900px of overflow down to zero.
 """
 import io
 import os
@@ -51,7 +51,7 @@ class TestDocsRouteIsPublic(unittest.TestCase):
 
 
 class TestDocsContentIsAccurate(unittest.TestCase):
-    """Every endpoint, filter and field named here must be real — this page is the one
+    """Every endpoint, filter and field named here must be real - this page is the one
     place an external builder trusts blindly, so an invented field name here is worse
     than an omission."""
 
@@ -61,8 +61,8 @@ class TestDocsContentIsAccurate(unittest.TestCase):
             self.assertIn(path, DOCS, f"endpoint {path} not documented")
 
     def test_every_job_field_documented_is_a_real_field(self):
-        """Cross-checked against public_api.JOB_FIELDS — the actual list the API
-        returns — so this can never silently drift into fiction."""
+        """Cross-checked against public_api.JOB_FIELDS - the actual list the API
+        returns - so this can never silently drift into fiction."""
         import public_api
         for field in public_api.JOB_FIELDS:
             self.assertIn(f'>{field}<', DOCS, f"field {field!r} missing from docs")
@@ -79,13 +79,13 @@ class TestDocsContentIsAccurate(unittest.TestCase):
         self.assertEqual(named, set(public_api.JOB_FIELDS))
 
     def test_the_visa_enum_values_match_the_real_filter(self):
-        """build_where() only accepts stated/likely/refused — documenting a fourth
+        """build_where() only accepts stated/likely/refused - documenting a fourth
         value, or a different spelling, would send a caller's filter into a 400."""
         for val in ("stated", "likely", "refused"):
             self.assertIn(val, DOCS)
 
     def test_plan_quotas_match_api_keys_CONSUMER_TIERS(self):
-        """The numbers on this page are copy, not code — nothing enforces that they
+        """The numbers on this page are copy, not code - nothing enforces that they
         match api_keys.CONSUMER_TIERS, so this is the guard against them drifting the
         next time a plan's quota changes there and nobody remembers this page exists."""
         import api_keys
@@ -116,7 +116,7 @@ class TestNavAnchorsResolve(unittest.TestCase):
 class TestMobileOverflowFix(unittest.TestCase):
     """Pins the three CSS properties that together fixed a real, measured 900px-wide
     page rendering inside a 360px viewport. Each one addresses a DIFFERENT overflow
-    source, and removing any single one reintroduces sideways scrolling — this was
+    source, and removing any single one reintroduces sideways scrolling - this was
     discovered by removing them one at a time during development, not by inspection."""
 
     def test_the_grid_item_can_shrink_below_its_content(self):
@@ -149,7 +149,7 @@ class TestTheWholePageCanLeaveAsMarkdown(unittest.TestCase):
     Clipboard API (a secure context and a permission), download needs neither."""
 
     def test_copy_falls_back_to_the_plain_url_without_the_clipboard_api(self):
-        """The <a href> is the fallback, not decoration — the handler only upgrades it,
+        """The <a href> is the fallback, not decoration - the handler only upgrades it,
         and rewriting it as a <button> would break the page over plain http."""
         a = re.search(r'<a[^>]*id="copymd"[^>]*>', DOCS).group(0)
         self.assertIn('href="/docs.md"', a)

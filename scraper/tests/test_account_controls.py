@@ -2,15 +2,15 @@
 
 Three reported problems, all of them real:
 
-  * "guaqai@gmail.com was supposed to be admin not B2B hiring intelligence" — the owner
+  * "guaqai@gmail.com was supposed to be admin not B2B hiring intelligence" - the owner
     was routed to the analyst workspace instead of the ops console they run the system
     from. Two different products for two different people, conflated.
-  * "there's no logout button in profile section anymore" — there was none anywhere. The
+  * "there's no logout button in profile section anymore" - there was none anywhere. The
     header avatar was repurposed to open our own profile screen, and Clerk's UserButton
     (which carries Manage account and Sign out) was left mounted inside a display:none
     div. The code comment claimed sign-out "stays reachable"; a hidden button is not
     clickable, so a signed-in user had no way out of their account.
-  * device visibility — see TestDeviceList for what is and is not true about the
+  * device visibility - see TestDeviceList for what is and is not true about the
     "2 device limit".
 """
 import sys
@@ -37,7 +37,7 @@ class TestAdminRouting(unittest.TestCase):
 
     def test_admin_reaches_the_console_without_a_second_password(self):
         """An owner who just signed in with Clerk should not then be asked for a separate
-        Basic-Auth password for their own console — two credentials for one identity."""
+        Basic-Auth password for their own console - two credentials for one identity."""
         i = DASH.index("def require_admin_auth")
         block = DASH[i:DASH.index("\n    def ", i + 10)]
         self.assertIn("Bearer ", block)
@@ -83,7 +83,7 @@ class TestSignOutExists(unittest.TestCase):
 class TestDeviceList(unittest.TestCase):
     def test_sessions_come_from_clerk_not_our_own_tracking_table(self):
         """active_sessions is our record of a device; Clerk is what actually authorises a
-        request. Revoking in Clerk ends the session — deleting one of our rows would only
+        request. Revoking in Clerk ends the session - deleting one of our rows would only
         lose our record while the browser stayed signed in."""
         i = TPL.index("function loadDevices(")
         self.assertIn("Clerk.user.getSessions()", TPL[i:i + 1200])
@@ -97,8 +97,8 @@ class TestDeviceList(unittest.TestCase):
     def test_no_hard_device_limit_is_enforced_anywhere(self):
         """IMPORTANT, and contrary to how the product is sometimes described: there is no
         2-device restriction in this codebase. `enforce_device_session_limit` was removed
-        deliberately (see risk_engine's module docstring) because it was both too harsh —
-        a third device permanently suspended a paying customer with no recourse — and too
+        deliberately (see risk_engine's module docstring) because it was both too harsh -
+        a third device permanently suspended a paying customer with no recourse - and too
         weak, since changing a User-Agent minted a brand-new fingerprint. risk_engine
         replaced that binary with a graded score.
 

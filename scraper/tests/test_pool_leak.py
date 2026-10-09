@@ -4,8 +4,8 @@ Nearly every handler in dashboard.py borrows with `conn = db_pool.getconn()` and
 it with a `putconn` placed *after* the work, inside the same `try`. Any exception in
 between skips the return. `maxconn` is 30 and psycopg2's ThreadedConnectionPool *raises*
 "connection pool exhausted" rather than queueing, so thirty such exceptions over the
-process lifetime permanently wedge the site. Low traffic hides it — production sits at
-four connections — and a launch spike is exactly when exceptions get common.
+process lifetime permanently wedge the site. Low traffic hides it - production sits at
+four connections - and a launch spike is exactly when exceptions get common.
 
 _LeakProofPool tracks what each request thread borrowed and hands it back at the end of
 the request. These tests pin that, without needing a real database.
@@ -75,7 +75,7 @@ class TestLeakProofPool(unittest.TestCase):
     def test_reclaimed_connection_is_rolled_back_first(self):
         """A connection abandoned mid-exception can be sitting in a failed transaction.
         Returning it dirty makes the *next* borrower fail with 'current transaction is
-        aborted' — turning one broken request into a cascade."""
+        aborted' - turning one broken request into a cascade."""
         p = _pool()
         conn = p.getconn()
         p.release_thread()
@@ -124,7 +124,7 @@ class TestLeakProofPool(unittest.TestCase):
 
     def test_tracking_is_per_thread(self):
         """One request's cleanup must never hand back a connection another thread is
-        still using — that would be far worse than the leak."""
+        still using - that would be far worse than the leak."""
         p = _pool()
         mine = p.getconn()
         seen = {}
@@ -148,7 +148,7 @@ class TestLeakProofPool(unittest.TestCase):
 
 class TestHandlersAreWrapped(unittest.TestCase):
     def test_do_get_and_do_post_release_in_a_finally(self):
-        """The wrapper is the whole mechanism — if a future edit renames the inner
+        """The wrapper is the whole mechanism - if a future edit renames the inner
         handlers back, the tracking above still runs but nothing ever calls it."""
         src = (Path(__file__).parent.parent / "dashboard.py").read_text(encoding="utf-8")
         for verb in ("GET", "POST"):

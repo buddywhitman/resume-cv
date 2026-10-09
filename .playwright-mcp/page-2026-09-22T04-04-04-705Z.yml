@@ -26,22 +26,22 @@
           - searchbox "Search jobs" [ref=f45e23]
           - button "Switch theme" [ref=f45e24] [cursor=pointer]
           - combobox "Language" [ref=f45e28] [cursor=pointer]:
-            - option "EN — English" [selected]
-            - option "ID — Bahasa Indonesia"
-            - option "DE — Deutsch"
-            - option "ES — Español"
-            - option "FR — Français"
-            - option "IT — Italiano"
-            - option "NL — Nederlands"
-            - option "PL — Polski"
-            - option "PT — Português"
-            - option "VI — Tiếng Việt"
-            - option "TR — Türkçe"
-            - option "RU — Русский"
-            - option "AR — العربية"
-            - option "KO — 한국어"
-            - option "ZH — 中文"
-            - option "JA — 日本語"
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
     - generic [ref=f45e30]:
       - generic [ref=f45e31]: Your profile
       - paragraph [ref=f45e32]:
@@ -120,7 +120,7 @@
       - generic [ref=f45e93]:
         - text: Manage alerts
         - paragraph [ref=f45e94]:
-          - generic [ref=f45e95]: Message @userinfobot on Telegram to get your chat ID, then open our bot and press Start — Telegram only lets a bot message someone who has started it first. Paste the ID below.
+          - generic [ref=f45e95]: Message @userinfobot on Telegram to get your chat ID, then open our bot and press Start - Telegram only lets a bot message someone who has started it first. Paste the ID below.
         - generic [ref=f45e96]:
           - textbox "Telegram chat ID" [ref=f45e97]
           - button "Connect" [ref=f45e98] [cursor=pointer]

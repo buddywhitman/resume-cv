@@ -8,7 +8,7 @@ from anything already in the index is unreachable by it, for ever. So is a whole
 none of our sources happen to link to. Measured on production: `applytojob.com` (JazzHR)
 appears in **0** of 386,014 active rows.
 
-This module removes the seed. It does not crawl the web — it reads the tenant directory the
+This module removes the seed. It does not crawl the web - it reads the tenant directory the
 vendor itself publishes so Google can index its customers' jobs, then verifies each tenant
 independently. Two approaches were measured first and rejected, recorded here so they are
 not retried:
@@ -16,14 +16,14 @@ not retried:
   * **Certificate Transparency.** The idea was that every ATS-hosted board has a TLS cert,
     so crt.sh enumerates the tenant universe. It does not. Workday serves tenants off a
     *wildcard* cert, so `%.myworkdayjobs.com` returned 124 names and every one was
-    infrastructure (`dr`, `cp2-wd10`, `aade-wd106`) — not one employer. And Greenhouse,
+    infrastructure (`dr`, `cp2-wd10`, `aade-wd106`) - not one employer. And Greenhouse,
     Lever, Ashby, SmartRecruiters and Workable are **path**-based
     (`jobs.lever.co/<slug>`), so there is no tenant hostname for CT to have logged at all.
     CT is blind to both shapes; it is not a matter of querying it better.
   * **Guessing slugs from company names.** Already documented as this codebase's worst
     failure mode (six recorded mis-resolutions: us-bancorp, galaxy_eye, fi-money,
     knight-swift, greenhouse `tcs`, lever `oliverwyman`). A vendor directory inverts the
-    question — we learn slug `foo` exists, then ask *its own board* who it belongs to —
+    question - we learn slug `foo` exists, then ask *its own board* who it belongs to -
     which is why every target written here carries a name the employer stated itself.
 
 THE PROMOTION RULE, UNRELAXED AT SCALE
@@ -42,7 +42,7 @@ real role, before a single entry is written.
 
 Workable is a long job, not a command you wait on: its directory is paged twenty rows at
 a time and its boards 429 on bursts, so a full pass is days of paced requests. Run it in
-slices — `--pages` bounds the slice, and a rerun starts from the newest postings again,
+slices - `--pages` bounds the slice, and a rerun starts from the newest postings again,
 which is where new employers appear.
 """
 import argparse
@@ -87,7 +87,7 @@ VENDOR_DIRECTORIES = {
         "inactive": re.compile(r"Inactive\s+Career\s+Page", re.I),
         # Counts real posting links, not layout markup. Two reasons: JazzHR's row class
         # also appears in every board's inline CSS (so a marker match would pass a board
-        # with zero roles), and boards differ in scheme — easeinc emits http:// hrefs
+        # with zero roles), and boards differ in scheme - easeinc emits http:// hrefs
         # where 10Pearls emits https://. Asking "does this board link to postings" is the
         # question, and it survives a layout change that a class-name probe would not.
         "row_marker": re.compile(
@@ -102,7 +102,7 @@ VENDOR_DIRECTORIES = {
         # opaque directory id, and neither the company page nor the job detail endpoint
         # mentions apply.workable.com at all. Checked, so it is not re-checked: a
         # sitemap (search facets only), `?companyId=` / `?company=` filters (both
-        # silently ignored — totalSize does not move), and `/api/v1/companies` (404).
+        # silently ignored - totalSize does not move), and `/api/v1/companies` (404).
         #
         # So this vendor resolves the other way round, and `harvest_workable` carries the
         # rule that makes that safe. See its docstring: the slug is guessed, the identity
@@ -122,7 +122,7 @@ VENDOR_DIRECTORIES = {
     },
     "hiringthing": {
         # HiringThing is white-labelled, so the "tenant" here is a whole HOST
-        # (`weldwerks.opendoor-ats.com`), not a slug under one vendor domain — see
+        # (`weldwerks.opendoor-ats.com`), not a slug under one vendor domain - see
         # harvest_hiringthing. Its sitemap index is on S3 and names 2,823 customers;
         # the hosts are one level down, inside each child.
         "index": ["https://s3.amazonaws.com/applicant-tracking-production-sitemap-"
@@ -196,7 +196,7 @@ def harvest_hiringthing(vendor, spec, pages=0):
 
     The host is read, never assembled. A white-labelled vendor is the one place where
     guessing would look most reasonable and be most wrong: there is no fixed domain to
-    append a slug to — a 40-child sample hit 18 registrable domains (prismhr-hire.com,
+    append a slug to - a 40-child sample hit 18 registrable domains (prismhr-hire.com,
     empeon-recruit.com, oasisrecruit.com, rippling-ats.com, apply-now.us, ...) and only
     one board on hiringthing.com itself.
 
@@ -255,22 +255,22 @@ class Throttled(Exception):
 # here except a faster 429. Lower --rate only against a measurement.
 # ponytail: 2s x up to 4 candidate slugs per employer puts a full pass in the days, so
 # this runs in slices (--pages) rather than as one command. If that ceiling starts to
-# matter, the lever is fewer probes per employer, not more requests per second —
+# matter, the lever is fewer probes per employer, not more requests per second -
 # Workable's block outlasted a minute of waiting when we asked 27 times in a few seconds.
 _PACE = {"gap": 2.0, "last": 0.0}
 _PACE_BASE_GAP = _PACE["gap"]
 _PACE_MAX_GAP = 20.0
-# A live 429 during a real slice (79 employers in, zero boards proven — reproduced
+# A live 429 during a real slice (79 employers in, zero boards proven - reproduced
 # 2026-09-29 with --pages 8) is not the same failure as one request landing mid-burst:
 # a single request already retries twice with its own backoff (workable_board) before
 # raising Throttled at all, so by the time harvest_workable sees one, the endpoint has
 # already ignored ~3 minutes of waiting. Giving up on the rest of the batch there is
-# what turned "throttled once" into "read no employers at all" — every employer after
+# what turned "throttled once" into "read no employers at all" - every employer after
 # the block was simply never tried, in every run, for ever. The fix is the same class
 # used elsewhere in this codebase for a real (not simulated) rate limit: back off
 # further than the single-request retry did, slow the sustained pace down for the rest
 # of the run (multiplicative, not a guessed constant), and resume the SAME employer
-# rather than discard it. Bounded, not infinite — after this many real blocks in one
+# rather than discard it. Bounded, not infinite - after this many real blocks in one
 # run, the endpoint is not coming back inside this process's lifetime and the honest
 # thing is to stop and say so, exactly as before.
 _MAX_WORKABLE_COOLDOWNS = 3
@@ -287,8 +287,8 @@ def _pace():
 def workable_board(tenant, timeout=25, retries=2):
     """(total, {titles}) for a Workable board, or (None, set()) if there isn't one.
 
-    Unknown slugs 404 here — unlike SmartRecruiters, which answers every slug with an
-    empty 200 — so a reply at all is the first piece of evidence, and the titles are the
+    Unknown slugs 404 here - unlike SmartRecruiters, which answers every slug with an
+    empty 200 - so a reply at all is the first piece of evidence, and the titles are the
     second. A 429 is neither: it is retried, and then raised.
     """
     req = urllib.request.Request(
@@ -316,13 +316,13 @@ def workable_board(tenant, timeout=25, retries=2):
 
 
 def directory_pages(url, pages, page_size=20):
-    """Walk Workable's directory. `pageToken`, not `nextPageToken` — the name the
+    """Walk Workable's directory. `pageToken`, not `nextPageToken` - the name the
     response uses is not the name the endpoint accepts, and passing the response's own
     key back returns the same twenty rows for ever with an unchanged token, which reads
     as a working crawl. 20 is the hard cap; 50 and 100 are both 400.
 
-    This endpoint throttles too, and the first measurement — page 150 came back 429 and
-    was still 429 four minutes later, 2026-09-22 — was us, not them: every board probe
+    This endpoint throttles too, and the first measurement - page 150 came back 429 and
+    was still 429 four minutes later, 2026-09-22 - was us, not them: every board probe
     was paced and this walk was not, so it went out as fast as the socket allowed. It is
     paced now like everything else. `pages=0` still means "until they stop answering"
     rather than "the whole 8,400-page index", which is survivable only because the proof
@@ -339,7 +339,7 @@ def directory_pages(url, pages, page_size=20):
             data = json.loads(fetch(u, timeout=40, cap=4_000_000))
         except urllib.error.HTTPError as e:
             what = "THROTTLED" if e.code == 429 else f"FAILED: {e}"
-            print(f"  [workable] directory stopped at page {seen + 1} — {what}. What "
+            print(f"  [workable] directory stopped at page {seen + 1} - {what}. What "
                   f"follows is the employers read so far, not the whole directory.")
             return
         except Exception as e:
@@ -356,7 +356,7 @@ def workable_org_name(tenant, timeout=25):
     """The name the board states about itself, or "" if it states none.
 
     `https://apply.workable.com/<slug>/` carries no ld+json, and its og:title is the
-    employer's own name — "Serenity Mental Health Centers", not the slug and not a page
+    employer's own name - "Serenity Mental Health Centers", not the slug and not a page
     title. A board whose og:title is the generic "Current Openings" states nothing, and
     "" is the honest answer for it; ens-solutions-llc is a real one.
     """
@@ -382,23 +382,23 @@ def workable_org_name(tenant, timeout=25):
 def harvest_workable(vendor, spec, pages=0):
     """Resolve employers named in the directory to the board slug that proves it is them.
 
-    The slug is guessed — every candidate comes from `probe_employer_boards`, whose rules
+    The slug is guessed - every candidate comes from `probe_employer_boards`, whose rules
     (trim corporate/geographic suffixes, never the bare first word) are the ones this
     codebase learned from six mis-resolutions. What is *not* guessed is the identity: a
     candidate is kept only when the board STATES the same employer the directory named.
     Workable's careers page carries that name in og:title, so this is the HiringThing
-    rule rather than an inference — the employer signing its own board.
+    rule rather than an inference - the employer signing its own board.
 
     That replaced an earlier proof by job-title overlap, and it is worth saying why,
     because the old one reads as more thorough. It asked whether the board advertised a
     title the directory attributed to this employer and to no other. "No other" could
     only mean "no other among the employers this run happened to read", so a smaller
-    slice found MORE titles unique and accepted MORE boards on weaker evidence — and
+    slice found MORE titles unique and accepted MORE boards on weaker evidence - and
     reading the whole directory to fix that is not available either, because the endpoint
     429s around page 150 of ~8,400 and stays blocked. A stated name needs no corpus: it
     is the same fact whether the run read twenty employers or twenty thousand.
 
-    A candidate that exists but states a different name, or no name, is dropped —
+    A candidate that exists but states a different name, or no name, is dropped -
     us-bancorp -> greenhouse `us` was exactly a live, populated, wrong board.
     """
     from probe_employer_boards import slug_candidates
@@ -438,15 +438,15 @@ def harvest_workable(vendor, spec, pages=0):
             cooldowns += 1
             if cooldowns > _MAX_WORKABLE_COOLDOWNS:
                 # Keep what was already proven and say so. A partial harvest is a
-                # smaller run, not a wrong one — every slug in it was matched before
+                # smaller run, not a wrong one - every slug in it was matched before
                 # the block.
-                print(f"  [{vendor}] throttled {cooldowns} times probing '{e}' — "
+                print(f"  [{vendor}] throttled {cooldowns} times probing '{e}' - "
                       f"giving up for this run. Rerun later or with a larger --rate; "
                       f"what is below was proven before the block.")
                 break
             wait = _THROTTLE_COOLDOWN_BASE * cooldowns
             _PACE["gap"] = min(_PACE["gap"] * 2, _PACE_MAX_GAP)
-            print(f"  [{vendor}] throttled probing '{e}' — cooling down {wait:.0f}s "
+            print(f"  [{vendor}] throttled probing '{e}' - cooling down {wait:.0f}s "
                   f"and slowing to {_PACE['gap']:.1f}s/request before resuming "
                   f"(block {cooldowns}/{_MAX_WORKABLE_COOLDOWNS}).")
             time.sleep(wait)
@@ -462,7 +462,7 @@ def harvest_workable(vendor, spec, pages=0):
 
 
 def verify_workable(spec, tenant):
-    """The board harvest fetched, and the titles it matched, ARE the verification — this
+    """The board harvest fetched, and the titles it matched, ARE the verification - this
     reads that evidence rather than asking again. Re-probing would double the request
     count against an endpoint that 429s on bursts, to re-learn what this run measured
     minutes ago. A slug with no evidence is one nothing proved, and is not written."""
@@ -480,7 +480,7 @@ _OG_TITLE_RE = re.compile(
 
 
 def org_name(html):
-    """The employer's own stated name — never a slug, never our guess.
+    """The employer's own stated name - never a slug, never our guess.
 
     `og:title` is the fallback, not a second guess: HiringThing's boards carry no ld+json
     at all, and their og:title is character-for-character the
@@ -520,7 +520,7 @@ def verify(spec, tenant):
             # A connection error at this width is us, not them, and one of them costs an
             # employer for the whole run. Measured on hiringthing: a pass that called
             # 2,955 of 3,470 hosts unreachable was probed again one at a time and 30 of
-            # 30 sampled answered with live roles. Retried once, not looped — a host
+            # 30 sampled answered with live roles. Retried once, not looped - a host
             # that is really gone should still cost one extra request, not five.
             if attempt:
                 return ("error", None)
@@ -545,7 +545,7 @@ def vendor_gaps():
     This is the half that makes discovery keep expanding rather than being a one-off
     import: a vendor we cannot read is invisible to `discover_targets.py` for ever,
     however many employers sit on it, because that tool can only verify vendors it
-    already knows. Counting DISTINCT EMPLOYERS rather than postings is deliberate — the
+    already knows. Counting DISTINCT EMPLOYERS rather than postings is deliberate - the
     same discipline vendors.py uses for adoption. One 5,000-role tenant is not a vendor
     worth an integration; 200 employers with 5 roles each is.
     """
@@ -555,7 +555,7 @@ def vendor_gaps():
 
     dsn = os.getenv("DATABASE_URL")
     if not dsn:
-        raise SystemExit("DATABASE_URL unset — run this inside the edge-node container, "
+        raise SystemExit("DATABASE_URL unset - run this inside the edge-node container, "
                          "where it points at production (see CLAUDE.md).")
     known = {}
     for t in json.loads(TARGETS_FILE.read_text(encoding="utf-8")):
@@ -600,7 +600,7 @@ def main():
                          "(workable 429s on bursts, and the block outlives the run)")
     ap.add_argument("--pages", type=int, default=0,
                     help="cap directory pages for paged vendors (workable: 20 employers "
-                         "a page, and the endpoint 429s around page 150 — a run is a "
+                         "a page, and the endpoint 429s around page 150 - a run is a "
                          "slice either way). A shorter read is a smaller pass, not a "
                          "weaker one; see harvest_workable.")
     ap.add_argument("--location", default="",
@@ -633,7 +633,7 @@ def main():
         tenants = spec.get("harvest_fn", harvest)(vendor, spec, args.pages)
         if not tenants:
             # Never a real answer: every vendor here lists thousands. Empty means the
-            # directory would not talk to us — measured 2026-09-22, Workable's 429 was
+            # directory would not talk to us - measured 2026-09-22, Workable's 429 was
             # still 429 on the first page of a run started hours later. Exiting 0 on
             # that makes a blocked pass indistinguishable from an up-to-date one.
             print(f"  [{vendor}] read no employers at all. That is a directory that "
@@ -691,7 +691,7 @@ def main():
         print(f"   {t['id']:34} {t['discovered_roles']:>4} roles  {t['name'][:38]}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to write targets.json)")
+        print("\n(dry run - pass --apply to write targets.json)")
     elif new_targets:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         backup = TARGETS_FILE.with_suffix(f".json.bak-tenants-{stamp}")
@@ -703,7 +703,7 @@ def main():
     else:
         # A byte-identical rewrite is not worth a backup file, and a run that leaves one
         # behind looks from the outside like a run that changed something.
-        print(f"\nnothing new — {len(targets)} targets left untouched")
+        print(f"\nnothing new - {len(targets)} targets left untouched")
 
     if blocked:
         print(f"\nFAILED: no directory read for {', '.join(blocked)}")

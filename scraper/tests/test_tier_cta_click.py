@@ -1,9 +1,9 @@
 """Clicking the header's tier CTA (#tierCta) does one of two things depending on plan:
 a paying subscriber gets a 2-second confetti burst in place; a free user gets the exact
-same upgrade sheet (#shPay) the Profile tab's own upgrade buttons open — not a second,
+same upgrade sheet (#shPay) the Profile tab's own upgrade buttons open - not a second,
 divergent checkout flow. The paid path is exercised live (real browser, real click,
 real DOM). The free path's own branch (`state.planTier` is closed over the app's IIFE
-and not reachable from outside it) is pinned as a static source assertion instead —
+and not reachable from outside it) is pinned as a static source assertion instead -
 together the two cover both halves of the "tierCta" case in dashboard_template.html's
 click switch.
 """

@@ -26,22 +26,22 @@
           - searchbox "Search jobs" [ref=f42e23]
           - button "Switch theme" [ref=f42e24] [cursor=pointer]
           - combobox "Language" [ref=f42e28] [cursor=pointer]:
-            - option "EN — English" [selected]
-            - option "ID — Bahasa Indonesia"
-            - option "DE — Deutsch"
-            - option "ES — Español"
-            - option "FR — Français"
-            - option "IT — Italiano"
-            - option "NL — Nederlands"
-            - option "PL — Polski"
-            - option "PT — Português"
-            - option "VI — Tiếng Việt"
-            - option "TR — Türkçe"
-            - option "RU — Русский"
-            - option "AR — العربية"
-            - option "KO — 한국어"
-            - option "ZH — 中文"
-            - option "JA — 日本語"
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
     - generic [ref=f42e30]:
       - complementary [ref=f42e31]:
         - generic [ref=f42e32]:
@@ -50,14 +50,14 @@
             - generic [ref=f42e34]: ›
           - generic [ref=f42e35]:
             - generic [ref=f42e36]:
-              - button "Where I can already work Office, hybrid or remote — in a country your profile says you are authorised in." [ref=f42e37] [cursor=pointer]:
+              - button "Where I can already work Office, hybrid or remote - in a country your profile says you are authorised in." [ref=f42e37] [cursor=pointer]:
                 - generic [ref=f42e38]: Where I can already work
-                - generic [ref=f42e39]: Office, hybrid or remote — in a country your profile says you are authorised in.
+                - generic [ref=f42e39]: Office, hybrid or remote - in a country your profile says you are authorised in.
               - button "Abroad, if they sponsor a visa Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded." [ref=f42e40] [cursor=pointer]:
                 - generic [ref=f42e41]: Abroad, if they sponsor a visa
                 - generic [ref=f42e42]: Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded.
-              - button "Remote for a company abroad — no visa They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so." [ref=f42e43] [cursor=pointer]:
-                - generic [ref=f42e44]: Remote for a company abroad — no visa
+              - button "Remote for a company abroad - no visa They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so." [ref=f42e43] [cursor=pointer]:
+                - generic [ref=f42e44]: Remote for a company abroad - no visa
                 - generic [ref=f42e45]: They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so.
             - generic [ref=f42e46]: Nothing selected shows every role, including ones you may not be eligible for.
         - generic [ref=f42e47]:

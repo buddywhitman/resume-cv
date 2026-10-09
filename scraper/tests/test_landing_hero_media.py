@@ -1,8 +1,8 @@
 """The landing hero's "browser mockup" used to be styled placeholder text on a
-grid-pattern background — not a screenshot of anything. It's now a real recording of
+grid-pattern background - not a screenshot of anything. It's now a real recording of
 the actual product (search -> open a role -> see its match breakdown) with a real
 screenshot as poster/fallback, served from scraper/assets/ via dashboard.py's /assets/
-route. Static checks only — tests/test_static_assets_e2e.py covers the route itself,
+route. Static checks only - tests/test_static_assets_e2e.py covers the route itself,
 tests/test_mobile_layout_e2e.py already re-runs and stays green with this change.
 """
 import os
@@ -23,7 +23,7 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
     def test_hero_video_element_points_at_the_real_assets_route(self):
         i = TPL.index('<div class="slot">')
         block = TPL[i:i + 1200]
-        # ?v= cache-bust, not a bare URL — see the comment on the preload <link> for why:
+        # ?v= cache-bust, not a bare URL - see the comment on the preload <link> for why:
         # a Cloudflare Custom Purge was measured not reaching every edge POP even hours
         # later, and a query-string version is what actually forces a fresh fetch
         # everywhere instead of depending on a purge to propagate.
@@ -39,7 +39,7 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
         """muted is what makes autoplay actually work on mobile Safari/Chrome; no
         controls attribute keeps a scrubber bar off what's meant to read as ambient
         product footage, not a video the visitor is expected to operate."""
-        # Anchored on the real tag's own opening attribute, not the bare "<video" —
+        # Anchored on the real tag's own opening attribute, not the bare "<video" -
         # this file's explanatory comment right above it necessarily also says
         # "<video>", which a bare search matches first.
         i = TPL.index("<video autoplay")
@@ -64,7 +64,7 @@ class TestHeroIsARealRecordingNotAMockup(unittest.TestCase):
             self.assertTrue((assets / name).is_file(), f"missing {name}")
 
     def test_asset_files_stay_web_sized(self):
-        """These are checked into git and shipped on every deploy — bloating them
+        """These are checked into git and shipped on every deploy - bloating them
         (an uncompressed screen recording, say) makes every clone and deploy heavier
         forever. Generous ceilings, not a tight budget: catches "committed the raw
         capture by mistake," not "made the JPEG one grade higher quality." """

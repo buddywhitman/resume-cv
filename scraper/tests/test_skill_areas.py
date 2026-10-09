@@ -1,7 +1,7 @@
 """Skills coverage across every top-level category, and the map that opens the right one.
 
 Before this, `SKILL_GROUPS` was 13 areas / 167 skills, all of them white-collar and
-software-leaning — a tester's complaint ("no skills related to mechanical engineering")
+software-leaning - a tester's complaint ("no skills related to mechanical engineering")
 was one symptom of a bigger gap: HR, teaching, government, every blue-collar trade and
 half of media had nowhere to live in it at all. `SKILL_AREAS` replaces it with a
 two-level tree meant to be walked as a cascade rather than scrolled as a chip wall.
@@ -22,7 +22,7 @@ class TestCoverage(unittest.TestCase):
 
     def test_every_top_level_category_has_a_reachable_skill_area(self):
         """Every one of the 15 top-level categories in the real tree must resolve to
-        some skill area — the whole point of this taxonomy existing."""
+        some skill area - the whole point of this taxonomy existing."""
         tree = taxonomy.ui_tree()
         tops = [n["path"] for n in tree]
         self.assertEqual(len(tops), 15, "the real category tree's shape changed; "
@@ -62,7 +62,7 @@ class TestCoverage(unittest.TestCase):
 
 class TestCategoryToAreaMapping(unittest.TestCase):
     """The longest-prefix-first matching rule, mirrored on the client
-    (skillAreaForCategories in dashboard_template.html) — pin the server side of it here
+    (skillAreaForCategories in dashboard_template.html) - pin the server side of it here
     so the two cannot silently drift into disagreement.
     """
 
@@ -92,7 +92,7 @@ class TestCategoryToAreaMapping(unittest.TestCase):
 
     def test_unknown_category_resolves_to_nothing(self):
         """No match is the honest answer for something outside the mapped set, not a
-        guess — the client leaves the cascade fully collapsed rather than defaulting."""
+        guess - the client leaves the cascade fully collapsed rather than defaulting."""
         self.assertIsNone(self.match("not/a/real/category"))
 
 

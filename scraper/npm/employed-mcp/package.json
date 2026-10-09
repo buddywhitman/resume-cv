@@ -1,7 +1,7 @@
 {
   "name": "employed-mcp",
   "version": "1.0.3",
-  "description": "MCP server + CLI for Employed by Guaq AI (jobs.guaqai.me) — thin Node launcher around the stdlib-only Python client, so `npx employed-mcp` works with no manual download.",
+  "description": "MCP server + CLI for Employed by Guaq AI (jobs.guaqai.me) - thin Node launcher around the stdlib-only Python client, so `npx employed-mcp` works with no manual download.",
   "license": "MIT",
   "homepage": "https://jobs.guaqai.me/docs",
   "repository": {

@@ -2,7 +2,7 @@
 
 Three channels: email, telegram, in_app. Two categories: digest (the scheduled job digest) and
 campaign (announcements like the v1.0 release). Nothing here touches account, billing, auth or
-security notices — those are not optional, and are not represented by a category here.
+security notices - those are not optional, and are not represented by a category here.
 
 Email is governed by email_unsubscribe (it must work from a public, unauthenticated link, for
 RFC 8058 and CAN-SPAM). Telegram and in-app are governed by the notification_prefs table below,

@@ -2,8 +2,8 @@
 
 Why the price band is advisory and Dodo decides the real one
 ------------------------------------------------------------
-The requirement is two price bands — ₹199/₹799 for India and other lower-income markets,
-$19/$79 for the US, EU and other higher-income ones — and for that split to survive people
+The requirement is two price bands - ₹199/₹799 for India and other lower-income markets,
+$19/$79 for the US, EU and other higher-income ones - and for that split to survive people
 trying to evade it. There is no way to make client-side or IP-based detection foolproof: a
 $3 VPN defeats IP geolocation, and a timezone or locale header is whatever the browser
 says it is. Anything decided from the browser is a suggestion.
@@ -15,7 +15,7 @@ another country.
 
 What this module does on our side:
   * Derives a *display* band server-side, from the request IP, never from anything the
-    client sends — and treats a hosting/VPN network as the high band, because a datacentre
+    client sends - and treats a hosting/VPN network as the high band, because a datacentre
     IP is not evidence of living anywhere. risk_engine already resolves that by reverse
     DNS on every request, so it costs nothing here.
   * Never lets the client choose its own price. The checkout session is created
@@ -36,7 +36,7 @@ Configuration (all via environment, nothing committed):
                             there is no way to derive one from the monthly id. Unset, the
                             interval simply never appears on the pricing page.
 
-UPI, GST and the RBI mandate floor (India) — measured 2026-09-23 in test mode
+UPI, GST and the RBI mandate floor (India) - measured 2026-09-23 in test mode
 ----------------------------------------------------------------------------
 INR **is** enabled as a billing currency: checkout renders "Pay in INR" and shows
 ₹199.00 natively, and the account has settled payments with `payment_method: upi`,
@@ -78,7 +78,7 @@ WEBHOOK_KEY = os.getenv("DODO_WEBHOOK_KEY", "")
 # fall through to the TEST host silently, so a live key 401'd on every checkout and the
 # only symptom was a generic "Could not start checkout". Named loudly instead.
 if ENVIRONMENT not in ("test_mode", "live_mode"):
-    log.error("DODO_ENVIRONMENT=%r is not test_mode or live_mode — using live_mode. "
+    log.error("DODO_ENVIRONMENT=%r is not test_mode or live_mode - using live_mode. "
               "Checkouts with a test key will fail.", ENVIRONMENT)
     ENVIRONMENT = "live_mode"
 API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
@@ -87,7 +87,7 @@ API_BASE = ("https://live.dodopayments.com" if ENVIRONMENT == "live_mode"
 PRODUCT_IDS = {
     "pro": os.getenv("DODO_PRODUCT_PRO", ""),
     "ultimate": os.getenv("DODO_PRODUCT_ULTIMATE", ""),
-    # Longer commitments are separate Dodo products with their own recurring interval —
+    # Longer commitments are separate Dodo products with their own recurring interval -
     # there is no "multiply the monthly one by 12" in the API, and inventing an ID here
     # would produce a checkout that 404s at the till. Empty until someone creates them in
     # the Dodo dashboard and sets these vars; `available_intervals()` below is what keeps
@@ -111,7 +111,7 @@ INTERVALS = {
 
 # RBI's e-mandate floor. Below it Dodo registers an on-demand mandate capped at the
 # floor; at or above it the mandate is for the exact amount, and a mandate registered
-# BELOW the amount fails on the first debit rather than at checkout — which is the worst
+# BELOW the amount fails on the first debit rather than at checkout - which is the worst
 # place for it to fail, because by then the customer believes they have subscribed.
 MANDATE_FLOOR_PAISE = 15_00_000          # ₹15,000
 # Headroom over the gross amount. A mandate exactly equal to the charge leaves nothing
@@ -168,7 +168,7 @@ def available_intervals() -> list:
             if all(product_id(t, k) for t in ("pro", "ultimate"))]
 
 # What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
-# list that no gate enforces — dashboard.tier_allows() is the enforcement side.
+# list that no gate enforces - dashboard.tier_allows() is the enforcement side.
 #
 # Every line here must be something a gate actually delivers today. "Instant Telegram
 # alerts" was sold under Pro while nothing ever sent one (telegram_bot's dispatcher had no
@@ -177,8 +177,8 @@ def available_intervals() -> list:
 PLAN_FEATURES = {
     "free": ["Your top 15 matches, ranked for you", "Eligibility filters",
              "Save and track applications"],
-    "pro": ["Every role you're eligible for — no 15-match cap",
-            "Alerts for any company, not just your list — notified the moment they post",
+    "pro": ["Every role you're eligible for - no 15-match cap",
+            "Alerts for any company, not just your list - notified the moment they post",
             "API access (500 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
                  "Outreach messages drafted for you", "API access (2,000 calls a day)"],
@@ -233,8 +233,8 @@ def is_configured() -> bool:
 
 
 # Dodo's API sits behind Cloudflare, which rejects urllib's default agent outright:
-# "Error 1010: Access denied — the site owner has blocked access based on your browser's
-# signature". Not rate limiting and not auth — the request never reaches Dodo. Same class
+# "Error 1010: Access denied - the site owner has blocked access based on your browser's
+# signature". Not rate limiting and not auth - the request never reaches Dodo. Same class
 # of trap as the Darwinbox WAF, which fingerprints the client rather than the headers.
 _UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
        "Chrome/126.0.0.0 Safari/537.36")
@@ -277,7 +277,7 @@ def resolve_price_band(country_code: str | None, is_datacenter: bool = False) ->
 
     A hosting/VPN network resolves to "high": a datacentre IP tells us where a server is,
     not where a person lives, and treating it as evidence of residence is precisely the
-    hole a VPN is bought to exploit. The customer is not blocked — if they genuinely live
+    hole a VPN is bought to exploit. The customer is not blocked - if they genuinely live
     in a low-band country, the billing country of their card gives them the low price at
     Dodo regardless of what this display band said.
     """
@@ -290,7 +290,7 @@ def resolve_price_band(country_code: str | None, is_datacenter: bool = False) ->
 def _major(minor_units: float, precision: int = 2):
     """Minor units -> a display number that never understates the charge.
 
-    Integer division used to floor ₹1,910.40 to "₹1,910" and $182.40 to "$182" — a page
+    Integer division used to floor ₹1,910.40 to "₹1,910" and $182.40 to "$182" - a page
     that shows less than the till asks for. Whole amounts stay whole; anything else keeps
     its two decimals. `precision` is the currency's minor-unit digits (0 for JPY)."""
     v = round(minor_units) / (10 ** precision)
@@ -298,7 +298,7 @@ def _major(minor_units: float, precision: int = 2):
 
 
 def pricing_table(band: str) -> dict:
-    """What the pricing UI should show. Display only — Dodo charges by billing country."""
+    """What the pricing UI should show. Display only - Dodo charges by billing country."""
     band = band if band in PRICE_BANDS else "high"
     b = PRICE_BANDS[band]
     p = b["precision"]
@@ -317,7 +317,7 @@ def pricing_table(band: str) -> dict:
              "display": f"{b['symbol']}{_major(b['ultimate'], p)}",
              "features": PLAN_FEATURES["ultimate"]},
         ],
-        # Only intervals that can actually be bought — see available_intervals(). The
+        # Only intervals that can actually be bought - see available_intervals(). The
         # per-month figure is what the page compares on, because "$182/yr" against
         # "$19/mo" is not a comparison anyone can do in their head.
         "intervals": [
@@ -349,16 +349,16 @@ def pricing_table(band: str) -> dict:
 # ---------------------------------------------------------------------------
 # Guards a double-click on Upgrade, or two tabs, from creating two live Dodo checkout
 # sessions for the same person and plan. A completed checkout creates a real
-# subscription — Dodo checkout links are single-use and non-reusable — so two sessions
+# subscription - Dodo checkout links are single-use and non-reusable - so two sessions
 # that BOTH get completed (two tabs, someone paying twice by accident) would otherwise
 # mean two live subscriptions and two charges. Keyed on (clerk_id, tier, interval): a
 # rapid repeat of the *same* request within the window gets back the *same* checkout_url
-# instead of a fresh Dodo API call, so at most one session — and therefore at most one
-# subscription — can result from a burst of identical requests.
+# instead of a fresh Dodo API call, so at most one session - and therefore at most one
+# subscription - can result from a burst of identical requests.
 #
 # ponytail: single-process in-memory dict, not a distributed lock. Correct for the
 # current single dashboard.py process; a multi-worker deployment needs a shared store
-# (Redis, or a DB row) instead — add that if/when this ever runs behind more than one
+# (Redis, or a DB row) instead - add that if/when this ever runs behind more than one
 # worker.
 _RECENT_CHECKOUTS: dict = {}
 _CHECKOUT_DEDUP_WINDOW_S = 20.0
@@ -376,7 +376,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     The caller passes a *tier name* and an *interval name*, never a product id or an
     amount. That is the whole point: if the browser could name either, it could name a
     cheaper one. An interval with no product configured is refused here rather than
-    silently billed monthly — being charged for a different commitment than the one you
+    silently billed monthly - being charged for a different commitment than the one you
     picked is the worst failure this file has.
     """
     tier = (tier or "").strip().lower()
@@ -399,7 +399,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     payload = {
         "product_cart": [{"product_id": pid, "quantity": 1}],
         # metadata is how the webhook knows which account paid. The email alone is not
-        # enough — a Clerk account can change its primary address.
+        # enough - a Clerk account can change its primary address.
         "metadata": {"clerk_id": clerk_id, "tier": tier, "interval": interval},
         "return_url": return_url or "",
         "feature_flags": {"allow_discount_code": True},
@@ -419,7 +419,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
         payload["customer"] = {"email": email, "name": name or email.split("@")[0]}
     # Deliberately NOT sending billing_currency. Doing so would let our IP guess override
     # the billing-country resolution, which is the one part of this that a VPN can't
-    # touch — see the module docstring.
+    # touch - see the module docstring.
     try:
         resp = _api("POST", "/checkouts", payload)
     except urllib.error.HTTPError as e:
@@ -455,7 +455,7 @@ RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
 
 
 def tier_for_product(product_id_: str) -> str:
-    """The tier a Dodo product id sells, from OUR config — or "" if it isn't ours."""
+    """The tier a Dodo product id sells, from OUR config - or "" if it isn't ours."""
     for key, pid in PRODUCT_IDS.items():
         if pid and pid == product_id_:
             return key.split("_")[0]
@@ -583,7 +583,7 @@ def startup_check() -> None:
         _api("GET", f"/products/{urllib.parse.quote(PRODUCT_IDS['pro'])}", timeout=8)
         log.info("Dodo: %s key OK, product %s reachable", ENVIRONMENT, PRODUCT_IDS["pro"])
     except urllib.error.HTTPError as e:
-        log.error("Dodo startup check FAILED (%s) — DODO_API_KEY / DODO_ENVIRONMENT=%s / "
+        log.error("Dodo startup check FAILED (%s) - DODO_API_KEY / DODO_ENVIRONMENT=%s / "
                   "DODO_PRODUCT_PRO do not match. Every checkout will fail.", e.code, ENVIRONMENT)
     except Exception as e:
         log.warning("Dodo startup check could not reach %s: %s", API_BASE, e)
@@ -619,13 +619,13 @@ def plan_change_from_event(event: dict) -> tuple[str, str] | None:
 # ---------------------------------------------------------------------------
 # How often each interval's product charges. The subscription PERIOD is always 20 years:
 # Dodo treats period == frequency as a single cycle that then goes `expired` (which cannot
-# be reactivated) instead of renewing — its own integration guide recommends 20 years.
+# be reactivated) instead of renewing - its own integration guide recommends 20 years.
 PAYMENT_FREQUENCY = {"monthly": (1, "Month"), "annual": (1, "Year"), "5y": (5, "Year")}
 SUBSCRIPTION_PERIOD = (20, "Year")
 
 
 def interval_amount(band: str, tier: str, interval: str) -> int:
-    """Pre-tax amount in minor units for one charge — the same arithmetic pricing_table()
+    """Pre-tax amount in minor units for one charge - the same arithmetic pricing_table()
     renders, so the product and the page cannot disagree."""
     iv = INTERVALS[interval]
     return int(round(PRICE_BANDS[band][tier] * iv["months"] * (1 - iv["discount"])))
@@ -649,7 +649,7 @@ def create_products(dry_run: bool = True) -> int:
     made = {}
     for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
         if product_id(tier, interval):
-            print(f"{_env_name(tier, interval)} already set — skipping")
+            print(f"{_env_name(tier, interval)} already set - skipping")
             continue
         freq_count, freq_unit = PAYMENT_FREQUENCY[interval]
         name = f"Guaq AI {tier.title()} ({INTERVALS[interval]['label']})"
@@ -667,7 +667,7 @@ def create_products(dry_run: bool = True) -> int:
                 "discount": 0,
                 # Dodo's own PPP is a business-wide percentage-off-base-price table
                 # (Settings -> Business -> Purchasing Power Parity) that also requires
-                # "Adaptive Currency" turned on for the whole account — turning PPP on
+                # "Adaptive Currency" turned on for the whole account - turning PPP on
                 # for these products would opt them into whatever percentages are set
                 # there, for every country Dodo has a percentage for, not just the ones
                 # we've verified. We want exact advertised prices (₹199, €19, ...), so
@@ -701,7 +701,7 @@ def create_products(dry_run: bool = True) -> int:
         for env, pid in made.items():
             print(f"  {env}={pid}")
     elif dry_run:
-        print("\ndry run — pass --apply to create")
+        print("\ndry run - pass --apply to create")
     return 0
 
 
@@ -726,7 +726,7 @@ def sync_products(dry_run: bool = True) -> int:
     for tier, interval in [(t, i) for t in ("pro", "ultimate") for i in INTERVALS]:
         pid = product_id(tier, interval)
         if not pid:
-            print(f"\n{_env_name(tier, interval)} not set — skipping")
+            print(f"\n{_env_name(tier, interval)} not set - skipping")
             continue
         print(f"\n{tier} {interval}  ({pid})")
         freq_count, freq_unit = PAYMENT_FREQUENCY[interval]
@@ -790,7 +790,7 @@ def sync_products(dry_run: bool = True) -> int:
                     print(f"  archive {cc}: {e.code}")
         print(f"  {len(wanted)} banded countries: {counts}" + ("  (dry run)" if dry_run else ""))
     if dry_run:
-        print("\ndry run — pass --apply to write")
+        print("\ndry run - pass --apply to write")
     return 1 if errors else 0
 
 

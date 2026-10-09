@@ -107,9 +107,9 @@ def render(rows: list[dict]) -> tuple[str, str, str]:
     html_items = []
     for r in rows:
         url = r["url"] or manage
-        text_lines.append(f"- {r['role']} — {r['company']}\n  {url}")
+        text_lines.append(f"- {r['role']} - {r['company']}\n  {url}")
         html_items.append(
-            f'<li style="margin:0 0 12px"><strong>{html.escape(r["role"])}</strong> — '
+            f'<li style="margin:0 0 12px"><strong>{html.escape(r["role"])}</strong> - '
             f'{html.escape(r["company"])}<br>'
             f'<a href="{html.escape(url, quote=True)}">View the role</a></li>')
     text_lines += ["", f"Change how often you hear from us: {manage}"]

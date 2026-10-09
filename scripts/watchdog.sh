@@ -2,7 +2,7 @@
 # Maintenance watchdog for the Employed by GuaqAI edge node.
 #
 # autoheal already restarts a container whose healthcheck fails. This covers the
-# failure modes that never trip a healthcheck — the silent ones, where the process
+# failure modes that never trip a healthcheck - the silent ones, where the process
 # is happily serving 200s while the product rots underneath it:
 #
 #   * the scraper cron dying, so the index quietly stops updating
@@ -39,7 +39,7 @@ FRESH=$(docker exec -e PGPASSWORD="$DB_PASS" "$PG_CONTAINER" \
 if [ -z "$FRESH" ]; then
   alert "cannot query Postgres (container $PG_CONTAINER)"
 elif [ "$FRESH" -eq 0 ]; then
-  alert "no jobs scraped in 26h — the 8-hourly scrape has stopped producing"
+  alert "no jobs scraped in 26h - the 8-hourly scrape has stopped producing"
 fi
 
 # 3. Backups actually happening. Nightly, so >48h stale means at least one silent miss.

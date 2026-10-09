@@ -41,7 +41,7 @@ DOMAIN_MATCHERS = {
     "consulting": re.compile(r"\b(management\s+consulting|strategy|corporate\s+strategy|advisory|engagement\s+manager|restructuring|consultant|consulting|transformation|business\s+analyst)\b", re.IGNORECASE),
     # Frontline/warehouse titles were the single biggest miscategorisation into tech
     # (~400 live rows: "Packer", "Material Handler", "Fleet Driver & Transportation").
-    # NB "driver" is deliberately only matched in multi-word transport senses — a bare
+    # NB "driver" is deliberately only matched in multi-word transport senses - a bare
     # \bdriver\b also matches "Linux Device Driver Engineer" (measured: 23% of titles
     # containing "driver" are the tech sense).
     "operations": re.compile(r"\b(supply\s+chain|logistics|procurement|inventory|fulfillment|manufacturing|plant\s+operations|qa/qc|facility|facilities|buyer|warehouse|operations|ops|ehs|quality\s+assurance|material\s+handler|forklift|picker|packer|palletiz\w*|loader|dispatcher|courier|(?:delivery|truck|cdl|fleet|bus|van|forklift|route)\s+driver|driver\s*&\s*transport\w*|millwright|assembler|fabricator|machinist|welder|maintenance\s+technician|janitor|custodian|housekeep\w*|groundskeep\w*|security\s+(?:guard|officer|patrol|screener|escort|agent|attendant))\b", re.IGNORECASE),
@@ -55,7 +55,7 @@ DOMAIN_MATCHERS = {
 # ---------------------------------------------------------------------------
 # TECH SUB-DOMAINS
 # ---------------------------------------------------------------------------
-# "tech" was one bucket holding 93,586 rows — half the entire index — so a user looking
+# "tech" was one bucket holding 93,586 rows - half the entire index - so a user looking
 # for security work, data work or AI work had exactly one chip ("Software") that returned
 # all of it. These split that bucket. They are declared *before* the generic matchers
 # below so that on an equal title-position tie they win over "tech"; the generic "tech"
@@ -74,7 +74,7 @@ _SUBDOMAIN_MATCHERS = {
         r"business\s+intelligence|etl|elt|big\s+data|dbt|databricks|snowflake|"
         r"database\s+administrator|dba|data\s+steward)\b", re.I),
     # The negative lookahead keeps physical-security roles ("Security Guard", "Security
-    # Officer") in operations where they belong — they share only the word.
+    # Officer") in operations where they belong - they share only the word.
     "security": re.compile(
         r"\b(cyber\s?security|infosec|information\s+security|appsec|application\s+security|"
         r"penetration\s+test\w*|pentest\w*|red\s+team|blue\s+team|soc\s+analyst|"
@@ -105,7 +105,7 @@ _SUBDOMAIN_MATCHERS = {
 # NON-ENGLISH VOCABULARY
 # ---------------------------------------------------------------------------
 # Measured on the live index: 9,966 titles are written in a non-English script or carry
-# diacritics, and 8,255 of them (83%) sat in "tech" — not because they were classified as
+# diacritics, and 8,255 of them (83%) sat in "tech" - not because they were classified as
 # tech, but because *nothing matched* and "tech" was the fallback. A Spanish nurse
 # ("Enfermero/a"), a Spanish lawyer ("Abogado Corporativo"), a French accountant
 # ("Comptable") and a German salesperson ("Vertriebsmitarbeiter") were all filed as
@@ -214,7 +214,7 @@ INTL_DOMAIN_TERMS = {
 # ---------------------------------------------------------------------------
 # Derived by measurement, not guesswork: after the sub-domain split, 53,442 live rows fell
 # to `unspecified`, and counting the most frequent tokens in those titles showed they were
-# overwhelmingly ordinary roles the patterns simply never named — "Full Stack Engineer"
+# overwhelmingly ordinary roles the patterns simply never named - "Full Stack Engineer"
 # (the pattern had `fullstack` but not `full stack`), "Network Engineer", "Pharmacy
 # Technician", "Customer Service Representative", "Design Verification Engineer".
 # Replacing "everything unknown is tech" with "everything unknown is unclassified" is only
@@ -234,7 +234,7 @@ SUPPLEMENTARY_EN_TERMS = {
     "devops_cloud": [
         r"\bcloud\b", r"platform\s+(?:architect\w*|ops|operations)",
     ],
-    # The lookahead keeps "Data Center Technician" out — that's a facilities role that
+    # The lookahead keeps "Data Center Technician" out - that's a facilities role that
     # shares only the word.
     "data": [r"\bdata\b(?!\s*(?:cent(?:er|re)|hall))"],
     "hardware_engineering": [
@@ -261,7 +261,7 @@ SUPPLEMENTARY_EN_TERMS = {
     ],
     "product": [r"product\s+(?:analyst|specialist|lead|director|designer)?", r"program\s+manager"],
     # No bare "scientist": it is ambiguous and, sitting at position 0, beat more specific
-    # matches later in the title — "Scientist, Data Science" classified as research rather
+    # matches later in the title - "Scientist, Data Science" classified as research rather
     # than data. The qualified forms (research/applied scientist) are in the base pattern.
     "research": [r"\bresearcher\w*"],
     "marketing": [r"marketeer\w*", r"\bmarketer\w*"],
@@ -271,9 +271,9 @@ SUPPLEMENTARY_EN_TERMS = {
 }
 
 # A second measured pass over what was still unclassified after the batch above. This is
-# where the additions stop: the remainder is a genuine long tail — requisition numbers
+# where the additions stop: the remainder is a genuine long tail - requisition numbers
 # ("COR034541 JR10009256"), domain-free titles ("Team Lead"), and rows that aren't jobs at
-# all ("Join our talent network") — and more patterns would start inventing signal rather
+# all ("Join our talent network") - and more patterns would start inventing signal rather
 # than reading it.
 SUPPLEMENTARY_EN_TERMS.setdefault("hardware_engineering", []).extend([
     r"\boptical\b", r"\bphotonic\w*", r"\belectronic\w*", r"\bthermal\b",
@@ -310,7 +310,7 @@ def _intl_alternation(terms) -> str:
     Latin terms get a leading `\\b` but a trailing `\\w*`, not a closing `\\b`. German
     compounds ("Vertriebsmitarbeiter" contains "vertrieb", "Krankenpflegerin" contains
     "krankenpfleger") and Romance languages inflect for gender and number, so a closing
-    boundary misses most real titles — measured, it matched none of Vertriebsmitarbeiter,
+    boundary misses most real titles - measured, it matched none of Vertriebsmitarbeiter,
     Krankenpflegerin, Buchhalterin, Personalreferent or "Diseñadores Gráficos". The
     leading boundary still stops a term firing inside an unrelated word.
     """
@@ -330,7 +330,7 @@ def _extend_with_intl(matchers: dict) -> dict:
 
     Appending to `.pattern` rather than rewriting the matchers by hand keeps the tuned
     English regexes (negative lookaheads, the deliberately narrow "driver" senses) exactly
-    as they are — there is no second copy of them to drift.
+    as they are - there is no second copy of them to drift.
     """
     out = {}
     for domain, pattern in matchers.items():
@@ -343,7 +343,7 @@ def _extend_with_intl(matchers: dict) -> dict:
 
 
 # The live matcher set. Sub-domains first so they win a same-position tie against the
-# generic buckets, then the originals — all extended with their non-English vocabulary.
+# generic buckets, then the originals - all extended with their non-English vocabulary.
 # hierarchical_tagger imports this, so the ingest classifier and sector_adapters can never
 # disagree about what a domain means.
 DOMAIN_MATCHERS = _extend_with_supplementary(
@@ -354,7 +354,7 @@ def classify_primary_domain(title: str, description: str = "") -> str:
     """Classify a job title into a single primary domain.
 
     Ties are broken by earliest match position, matching
-    `hierarchical_tagger.tag_job_hierarchical` — a title names the role first and its
+    `hierarchical_tagger.tag_job_hierarchical` - a title names the role first and its
     subject matter after, so the earlier match is the head noun ("Bioinformatics
     Scientist" is life sciences, not research).
 
@@ -475,7 +475,7 @@ TOP_100_COUNTRY_MATCHERS = {
 # unknown as remote is what made a third of the index look location-free.
 
 # US towns whose names are also country names, and which appear in real job feeds.
-# Deliberately a short explicit list rather than a general rule — see the comment in
+# Deliberately a short explicit list rather than a general rule - see the comment in
 # classify_market_location_scope() for the 646-row misfire the general version caused.
 # Only consulted when the very next token is a US state, so 'Mexico, DF' or
 # 'Peru, Lima' are untouched.
@@ -545,7 +545,7 @@ COUNTRY_ALIASES = {
     "senegal": "sn", "ivory coast": "ci", "algeria": "dz", "ecuador": "ec",
     "uruguay": "uy", "paraguay": "py", "bolivia": "bo", "costa rica": "cr",
     "panama": "pa", "guatemala": "gt", "dominican republic": "do", "puerto rico": "pr",
-    # "la country", not "la", was the stored market code here — the disambiguating
+    # "la country", not "la", was the stored market code here - the disambiguating
     # suffix that belongs on a *key* ("georgia country", above, keeps the US state out)
     # copied onto the value by mistake, so every Laotian posting would have been filed
     # under a scope no filter, country card or SQL pushdown knows. It never bit because
@@ -626,7 +626,7 @@ _extend_country_aliases()
 
 # Only genuinely unambiguous cities. Anything that also names a US/other town
 # (Cambridge, Birmingham, Manchester, Dublin, Sydney, Perth, Ontario) is deliberately
-# absent — those need a state/country qualifier to be safe, and guessing them wrong is
+# absent - those need a state/country qualifier to be safe, and guessing them wrong is
 # exactly the bug being fixed here.
 UNAMBIGUOUS_CITIES = {
     "bengaluru": "india", "bangalore": "india", "hyderabad": "india", "mumbai": "india",
@@ -721,7 +721,7 @@ for _name in list(UNAMBIGUOUS_CITIES):
 _UNAMBIGUOUS_CITY_RE = re.compile(
     r"\b(" + "|".join(re.escape(c) for c in sorted(UNAMBIGUOUS_CITIES, key=len, reverse=True)) + r")\b")
 
-# Multi-market regions. Not one country, but not "unknown" either — telling a user we
+# Multi-market regions. Not one country, but not "unknown" either - telling a user we
 # don't know where a job is when the posting said "EMEA" throws away real information.
 REGION_HINTS = re.compile(
     r"\b(emea|apac|apj|latam|anz|nordics?|benelux|dach|mena|"
@@ -760,7 +760,7 @@ def _norm_token(tok: str) -> str:
 # segment, are almost always ordinary English. `in` is the dangerous one: it is India's
 # alias, and step 1 only escapes it by matching whole comma-separated segments. The
 # word-level check for "<country> remote" strings lost that protection and immediately
-# reclassified 13 'Remote in EMEA' rows as India — Europe/Middle East/Africa read as
+# reclassified 13 'Remote in EMEA' rows as India - Europe/Middle East/Africa read as
 # India because of a preposition.
 _NOT_A_COUNTRY_WORD = frozenset({
     "in", "at", "or", "and", "the", "for", "from", "within", "on", "to", "of", "is",
@@ -793,11 +793,11 @@ def classify_market_location_scope(location_str: str) -> str:
         raw = re.sub(re.escape(official), short, raw, flags=re.I)
     low = raw.lower()
 
-    # Split on the separators ATS feeds actually use — including bare hyphens, which
+    # Split on the separators ATS feeds actually use - including bare hyphens, which
     # Workday-style feeds use as the *primary* separator
     # ('USA-Colorado-Fort Collins-4380 Ziegler Road', 'Singapore-Yishun').
     # Parentheses are separators too: "USA (home based)" is one token without them, so the
-    # country never matched and the string fell through to the remote check — a US-only
+    # country never matched and the string fell through to the remote check - a US-only
     # role was being published as location-independent.
     #
     # A two-letter piece INSIDE a hyphenated name is a word, not a code, unless written in
@@ -848,13 +848,13 @@ def classify_market_location_scope(location_str: str) -> str:
     #    after the city ('Hawthorne, CA'). Without this, every Californian job read as
     #    Canadian.
     #    A handful of US towns are named after countries ('Holland, MI', 'Jordan, MN',
-    #    'Mexico, MO', 'Chile, NY'), and those were classified as the country — measured
+    #    'Mexico, MO', 'Chile, NY'), and those were classified as the country - measured
     #    in production, 'Holland, MI, US, 49424' showed up under the EU location filter.
     #    Such a name is treated as a city only when the *immediately following* token is a
     #    US state qualifier.
     #
-    #    The obvious general rule — "any country name before any US state token is a city"
-    #    — was tried and reverted: measured against the live index it changed 646 rows and
+    #    The obvious general rule - "any country name before any US state token is a city"
+    #    - was tried and reverted: measured against the live index it changed 646 rows and
     #    most of the changes were wrong. 328 Indian offices became US because the address
     #    carried a floor number ('India, Hyderabad, ... SEZ-1 ... FL 7,8' -> 'FL' reads as
     #    Florida), 'USA - New York - Malta' became Malta, 'US, New Mexico, Albuquerque'
@@ -894,7 +894,7 @@ def classify_market_location_scope(location_str: str) -> str:
     #    This is what makes the huge on-site-US population classify correctly.
     #    US states are checked across *all* tokens before provinces, not interleaved:
     #    'Ontario, CA' is Ontario, California (a real city, and the standard US address
-    #    form) — Canada would be written 'Ontario, Canada'. Interleaving let the province
+    #    form) - Canada would be written 'Ontario, Canada'. Interleaving let the province
     #    name "ontario" win before the state code "ca" was ever seen.
     # A two-letter code that is the named city's own country code ("Bratislava, SK") is that
     # country, not a province. "London, ON" stays Ontario: ON is not the UK's code.
@@ -915,12 +915,12 @@ def classify_market_location_scope(location_str: str) -> str:
     if any(t in CA_PROVINCES for t in strong):
         return "ca"
 
-    # 3. Genuinely remote, stated as such — and only when nothing restricts *where* from.
+    # 3. Genuinely remote, stated as such - and only when nothing restricts *where* from.
     #    "Remote - EMEA" is not a job someone in San Francisco can take, but returning
     #    "remote" makes the feed treat it as location-independent and show it to everyone.
     #    Measured: 429 live rows state a remote role with a region attached, and the region
     #    was being discarded. `worldwide`/`global` are excluded from the restricting set
-    #    on purpose — they widen the role rather than narrow it.
+    #    on purpose - they widen the role rather than narrow it.
     if _REMOTE_RE.search(low):
         # A country named ALONGSIDE "remote" restricts it just as surely as a region does.
         # Step 1 misses these because its suffix widening only adds TRAILING words of a
@@ -932,7 +932,7 @@ def classify_market_location_scope(location_str: str) -> str:
         # Deliberately scoped to strings that already say "remote": this is the one shape
         # where a leading token is reliably a country rather than part of an address, so
         # widening stays narrow. A general leading-prefix rule would read 'Georgia Tech
-        # Research Institute' as the country Georgia — the class of over-generalisation
+        # Research Institute' as the country Georgia - the class of over-generalisation
         # this function has already had to revert once.
         for seg in seg_toks:
             words = seg.split()

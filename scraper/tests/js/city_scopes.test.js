@@ -1,7 +1,7 @@
 /* myCityScopes() decides which countries' cities the Location filter offers. It must
  * always include the countries the user is legally authorised to work in (authCountries,
  * from their work-auth answer), unioned with whatever they separately picked in the
- * abroad/relocation cascade (location_countries) — those are two different questions.
+ * abroad/relocation cascade (location_countries) - those are two different questions.
  *
  * Regression: an Indian citizen who selected "where I can work" plus remote/relocation but
  * never touched the abroad cascade with India specifically saw ZERO India cities in the
@@ -23,7 +23,7 @@ function cut(startsWith, endsBefore) {
   // Trailing "\n": without it, a cut that ends mid-way through a trailing `//` comment
   // (as one of these does) has no line terminator of its own, so concatenating it
   // directly with the next cut() swallows that next segment's opening line into the
-  // same comment — reproducible on a real V8 parse (caught this exact way in CI, not
+  // same comment - reproducible on a real V8 parse (caught this exact way in CI, not
   // locally: it happened to still parse "successfully" once by accident on one
   // machine/Node version and not another, which is precisely why this is a `cut()` fix
   // and not a one-off tweak to whichever boundary looked wrong first).

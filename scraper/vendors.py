@@ -2,7 +2,7 @@
 
 WHY
 ---
-The tagger knew 23 technologies — python, java, aws, kubernetes and friends. Fine for
+The tagger knew 23 technologies - python, java, aws, kubernetes and friends. Fine for
 matching a candidate to a job, useless for the question a fund actually asks: *is
 Snowflake winning accounts against Databricks, and who is switching?* None of the
 enterprise vendors whose share moves an earnings call were in the dictionary at all, so
@@ -25,7 +25,7 @@ hierarchical_tagger: bare \\bgo\\b made Go the #1 skill on the B2B dashboard by 
 So: `ray` only as "ray.io"/"ray serve"/"anyscale", never bare. `spark` only as "apache
 spark"/"pyspark"/"spark sql"/"spark streaming", never the English noun. `beam`, `flow`,
 `atlas`, `fusion`, `pega` and friends are either context-glued or omitted entirely. When
-in doubt the entry is left out — a missing vendor understates a number, a false positive
+in doubt the entry is left out - a missing vendor understates a number, a false positive
 discredits the whole dataset.
 """
 import re

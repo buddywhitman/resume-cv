@@ -1,7 +1,7 @@
 """Retro-applies the scraper's data-quality gate to rows already in Postgres.
 
 `scraper.py`'s `is_valid_job_url` / `is_probably_a_job_title` / `clean_job_title` only
-run at insert time, so every row scraped before a given fix stays in the feed forever —
+run at insert time, so every row scraped before a given fix stays in the feed forever -
 the fixes don't reach backwards, and `purge_stale_target_listings` only ages out rows a
 target stops returning (a career page that still links "Neck Creams" keeps re-serving
 it). This script closes that gap.
@@ -51,7 +51,7 @@ STALE_SQL = """
       -- MARGIN. `last_run_at` is stamped by record_target_health AFTER that run's rows
       -- are written, so a bare `last_seen_at < last_run_at` also matches rows
       -- re-confirmed seconds earlier in the very same pass. Without the margin this
-      -- query proposed retiring 304,298 rows — 60.8% of the index. 24h is generous
+      -- query proposed retiring 304,298 rows - 60.8% of the index. 24h is generous
       -- against the 8-hourly cron and the 90s per-target timeout: a row qualifies only
       -- after being absent across roughly three consecutive successful reads.
       AND j.last_seen_at < h.last_run_at - INTERVAL '24 hours'
@@ -68,14 +68,14 @@ STALE_SQL = """
       -- set only on first insert: the ingest loop skips fingerprints already in
       -- Postgres, so they never reached the upsert that refreshes it. Every row a board
       -- listed unchanged for months looked untouched-for-months. A live probe of 220
-      -- rows this query would have retired found **92% of them still open** — it was
+      -- rows this query would have retired found **92% of them still open** - it was
       -- about to delete ~168,000 live jobs and call it cleanup.
       --
       -- `DB.touch_seen` now stamps re-confirmed rows during the scrape, but only from
       -- the run in which it shipped. Rather than hardcode that date, require the target
       -- to prove it: at least one of its rows must carry a last_seen_at from its most
       -- recent run. If none does, the refresh has not reached this target yet (or has
-      -- regressed) and we cannot tell "closed" from "never re-stamped" — so we leave it
+      -- regressed) and we cannot tell "closed" from "never re-stamped" - so we leave it
       -- alone. A few stale rows cost a click; deleting live employers is unrecoverable.
       AND EXISTS (
             SELECT 1 FROM jobs f
@@ -94,7 +94,7 @@ def purge_stale(conn, apply):
     page behind a 200), which is the "clicked apply and got a 404" report.
 
     Read the guards in STALE_SQL before touching this. The first version of this query
-    looked obviously right and was measured to be catastrophically wrong — it would have
+    looked obviously right and was measured to be catastrophically wrong - it would have
     retired ~168,000 rows that a live probe showed were 92% still open, because
     `last_seen_at` was only ever written on first insert. The apparent "117,239 rows
     unseen for 14 days" was an artefact of that, not a backlog of dead jobs. Expect this
@@ -108,10 +108,10 @@ def purge_stale(conn, apply):
         total = cur.fetchone()[0]
 
     print(f"active rows: {total}")
-    print(f"retire     : {len(ids)} ({len(ids)/max(total,1):.1%}) — board read since, "
+    print(f"retire     : {len(ids)} ({len(ids)/max(total,1):.1%}) - board read since, "
           f"row not listed")
     if not apply:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -162,7 +162,7 @@ def main():
         # Clean BEFORE classifying, matching the scraper's own order (JobPosting
         # cleans in __post_init__, long before the ingest choke point validates).
         # Classifying the raw title instead lets a row survive whose *cleaned* title
-        # is junk — e.g. '“ ... 2 days ago' passes, then cleans down to a bare '“'
+        # is junk - e.g. '“ ... 2 days ago' passes, then cleans down to a bare '“'
         # that then sits in the feed as a job. Judge the value that will be stored.
         cleaned = clean_job_title(title)
         reason = classify(cleaned, url)
@@ -181,7 +181,7 @@ def main():
     print(f"  keep     {kept:7} ({kept/max(len(rows),1):.1%})")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to write)")
+        print("\n(dry run - pass --apply to write)")
         return
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

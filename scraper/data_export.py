@@ -2,7 +2,7 @@
 
 Replaces the old "Delete my data" button: nothing is removed here, the account and its
 data are untouched. Reuses account_deletion's table lists as the single source of truth
-for "what counts as personal data" — export and the account-deletion path must never
+for "what counts as personal data" - export and the account-deletion path must never
 drift apart on that list.
 
 Styled like digest.py's email (same platform palette/fonts). Follows the same "unset
@@ -53,7 +53,7 @@ def render() -> tuple[str, str, str]:
     subject = "Your data export is ready"
     text = ("Attached is a ZIP of the personal data on your Employed by Guaq AI account: "
             "preferences, applications, payout details, tracked companies, notices and more.\n\n"
-            "Nothing was deleted — your account is unchanged. If you'd rather remove your data "
+            "Nothing was deleted - your account is unchanged. If you'd rather remove your data "
             f"or close your account, use the buttons on your profile: {PUBLIC_BASE_URL}/profile")
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -72,7 +72,7 @@ def render() -> tuple[str, str, str]:
   </td></tr>
   <tr><td style="padding:4px 28px 24px">
     <p class="email-text-muted" style="margin:0;font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};line-height:1.6">
-      Nothing was deleted — your account is unchanged. If you'd rather remove your data or close
+      Nothing was deleted - your account is unchanged. If you'd rather remove your data or close
       your account, use the buttons on your profile.</p>
   </td></tr>
   <tr><td style="padding:0 28px 28px">

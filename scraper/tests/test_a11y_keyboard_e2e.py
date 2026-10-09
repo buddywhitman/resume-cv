@@ -2,7 +2,7 @@
 
 Reported: "tab buttons are overflowing", "dark mode toggle button height isn't the same
 as the search bar height", "by Guaq AI text can be hidden on smaller viewports", spacing
-between the E and mployed, and — the substantive one — "keyboard navigation (especially
+between the E and mployed, and - the substantive one - "keyboard navigation (especially
 onboarding with up down right left arrows enter etc used for easily switching between
 adjacent boxes easily without excessive resets)".
 

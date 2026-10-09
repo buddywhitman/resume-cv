@@ -2,8 +2,8 @@
 missing MCA/BCA field, the college/CGPA screens, and the slider that was "a pain in the
 ass to drag".
 
-Every one of these was reported directly by a user, and one of them — reopening the
-Experience question from the Profile screen — reproduces a genuine stack overflow that
+Every one of these was reported directly by a user, and one of them - reopening the
+Experience question from the Profile screen - reproduces a genuine stack overflow that
 crashes the tab. That is the highest-severity fix in this file, so it gets the most
 scrutiny.
 """
@@ -36,7 +36,7 @@ class TestExperienceSliderEditDoesNotStackOverflow(unittest.TestCase):
     (editProfileStep("exp")) crashed the tab with `RangeError: Maximum call stack size
     exceeded`. Root cause: wireRanges() fires its onChange once on setup with the value
     already on the slider (not just on a real drag), and the "exp" onChange
-    unconditionally called renderOnboard() — which rebuilds the same range element,
+    unconditionally called renderOnboard() - which rebuilds the same range element,
     whose setup-time onChange fires again, forever.
     """
 
@@ -60,7 +60,7 @@ class TestExperienceSliderEditDoesNotStackOverflow(unittest.TestCase):
 class TestRangeSliderIsActuallyDraggable(unittest.TestCase):
     """`pointer-events:none` sat on the whole <input type=range>, with pointer-events
     restored only on ::-webkit-slider-thumb. Firefox has no ::-moz-range-thumb rule at
-    all, so on Firefox nothing overrides pointer-events:none anywhere — the slider was
+    all, so on Firefox nothing overrides pointer-events:none anywhere - the slider was
     not draggable there, full stop. That is almost certainly the real "pain in the ass
     to drag" complaint for anyone not on a Chromium browser."""
 
@@ -74,7 +74,7 @@ class TestRangeSliderIsActuallyDraggable(unittest.TestCase):
     def test_the_track_can_be_tapped_not_only_the_handle(self):
         """The two overlapping range inputs are pointer-events:none by design (so a
         click near one handle can't drag the other), which had the side effect that the
-        track could never be clicked at all — only a ~20px handle. Restored as a
+        track could never be clicked at all - only a ~20px handle. Restored as a
         pointerdown handler on .rail that moves the nearer handle."""
         i = TPL.index("function wireRanges")
         block = TPL[i:i + 6000]
@@ -82,7 +82,7 @@ class TestRangeSliderIsActuallyDraggable(unittest.TestCase):
         self.assertIn("Math.abs(val - a) <= Math.abs(val - b)", block)
 
     def test_quick_pick_chips_exist_for_the_experience_slider(self):
-        """The fast path for the common case — a first-year picking "0-1 yrs" is one
+        """The fast path for the common case - a first-year picking "0-1 yrs" is one
         tap, not a precise two-handed drag to an exact spot."""
         i = TPL.index('name: "exp", min: 0, max: 25')
         self.assertIn("quickPicks:", TPL[i:i + 300])
@@ -99,7 +99,7 @@ class TestCascadeScrollDoesNotResetOnATick(unittest.TestCase):
     causes, both in Cascade.prototype.render(): (1) it always rebuilds every column's
     innerHTML, which wipes each column's own vertical scrollTop; (2) it unconditionally
     forced `el.scrollLeft = el.scrollWidth` on every single render, including a tick
-    that didn't open any new column — which could also shove the column being looked at
+    that didn't open any new column - which could also shove the column being looked at
     off-screen, read as the cascade appearing "cropped"."""
 
     def test_vertical_scroll_is_snapshotted_and_restored_across_a_rebuild(self):
@@ -114,13 +114,13 @@ class TestCascadeScrollDoesNotResetOnATick(unittest.TestCase):
         j = TPL.index("Cascade.prototype.click = function")
         block = TPL[i:j]
         self.assertIn("pathChanged", block)
-        # `&& this._advance` was added afterwards — a tick that only refines an answer
+        # `&& this._advance` was added afterwards - a tick that only refines an answer
         # (a second country in a region already open) must not jump either.
         self.assertIn("if (this.open.length && pathChanged && this._advance) el.scrollLeft", block)
 
     def test_toggle_and_drop_never_touch_open_so_they_cannot_trigger_the_jump(self):
         """toggle() (narrow-down chips) and drop() (removing a chosen chip) both call
-        render() without ever assigning to this.open — the exact case that used to
+        render() without ever assigning to this.open - the exact case that used to
         force the scroll jump on every click."""
         i = TPL.index("Cascade.prototype.toggle = function")
         block = TPL[i:i + 400]
@@ -133,7 +133,7 @@ class TestCascadeScrollDoesNotResetOnATick(unittest.TestCase):
 class TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn(unittest.TestCase):
     """Reported directly: "stop auto scrolling on selecting a country name since often
     one wants to select multiple countries before selecting a city." The generic
-    _advance/pathChanged mechanism above is necessary but not sufficient — it only
+    _advance/pathChanged mechanism above is necessary but not sufficient - it only
     withholds the scroll for nodes NOT flagged `nav: true`, so the actual guarantee
     lives in the data: placeNodes() must mark region nodes (pure navigation, no
     complete answer of their own) as `nav: true` and leave country nodes unmarked (a
@@ -146,7 +146,7 @@ class TestCountrySelectionDoesNotAutoScrollAwayFromTheCountryColumn(unittest.Tes
         block = TPL[i:j]
         self.assertIn('key: "region:" + r.id, label: r.name, nav: true', block,
                       "region nodes must be nav:true (they are pure navigation)")
-        # The country node literal, right after the cities are built — must NOT carry
+        # The country node literal, right after the cities are built - must NOT carry
         # nav:true, or clicking a country would auto-scroll into the city column.
         country_node = re.search(r'return \{ key: c\.code,[^}]*\};', block)
         self.assertIsNotNone(country_node, "could not find the country node literal")
@@ -193,7 +193,7 @@ class TestComputerApplicationsFieldOfStudy(unittest.TestCase):
         self.assertIn('("cs", "Computer Science & IT")', block)
 
     def test_it_is_available_at_every_education_level_not_just_bachelors(self):
-        """FIELDS_OF_STUDY is one tree reused at every level (masters, PhD, etc.) —
+        """FIELDS_OF_STUDY is one tree reused at every level (masters, PhD, etc.) -
         adding the option once must be enough for a postgrad to see it too."""
         import taxonomy
         eng = dict((k, (label, kids)) for k, label, kids in taxonomy.FIELDS_OF_STUDY)
@@ -222,7 +222,7 @@ class TestResumeImportSurvivesStepNavigation(unittest.TestCase):
     """Reported: "if I go back to the resume parsing screen from any other onboarding
     screen the resume upload is lost and I have to upload again." state.profile is one
     object that lives for the whole wizard run, so `_resumeImport` naturally survives
-    Back/Next/popstate navigation on its own — the only way it was ACTUALLY getting lost
+    Back/Next/popstate navigation on its own - the only way it was ACTUALLY getting lost
     was the resume step's own render re-drawing a blank upload picker every time instead
     of checking whether an import already happened. Guarded here as: exactly two writers
     (a real upload, and the explicit "Import a different file" button), and the resume
@@ -239,7 +239,7 @@ class TestResumeImportSurvivesStepNavigation(unittest.TestCase):
 
     def test_ordinary_navigation_never_clears_it(self):
         """obNext/obPrev advance state.ob.i and re-render; neither should touch the
-        profile object's _resumeImport at all — clearing belongs to one button, not to
+        profile object's _resumeImport at all - clearing belongs to one button, not to
         movement through the wizard."""
         for fn in ("function obNext(){", "function obPrev(){"):
             if fn not in TPL:
@@ -247,14 +247,14 @@ class TestResumeImportSurvivesStepNavigation(unittest.TestCase):
             i = TPL.index(fn)
             j = TPL.index("\n}", i)
             self.assertNotIn("_resumeImport", TPL[i:j],
-                             f"{fn} touches _resumeImport — navigation should not")
+                             f"{fn} touches _resumeImport - navigation should not")
 
     def test_the_resume_step_render_checks_for_an_existing_import_before_showing_the_picker(self):
         i = TPL.index('if (k === "resume") {')
         j = TPL.index('if (k === "stage") {', i)
         block = TPL[i:j]
         self.assertIn("state.profile._resumeImport", block)
-        # The ternary must branch on it — a blank file-picker markup rendered
+        # The ternary must branch on it - a blank file-picker markup rendered
         # unconditionally is exactly the reported bug.
         self.assertIn('ri ?', block)
 

@@ -1,4 +1,4 @@
-# 011 — Ingest-Time Classification and Full-Role Coverage
+# 011 - Ingest-Time Classification and Full-Role Coverage
 
 Date: 2026-08-22
 
@@ -6,7 +6,7 @@ Date: 2026-08-22
 
 The platform's stated goal is to index every live role and show each seeker exactly the
 roles they're eligible for. Two structural defects made both halves impossible, and
-neither was visible from the outside — the feed looked populated the whole time.
+neither was visible from the outside - the feed looked populated the whole time.
 
 ### 1. Nothing on the ingest path ever classified a posting
 
@@ -14,8 +14,8 @@ neither was visible from the outside — the feed looked populated the whole tim
 and tech stack. Nothing in `scraper.py` ever called it. The only caller was
 `patch_tagging.py`, a manual whole-table re-tagging script someone ran once by hand.
 
-So every row inserted after that run landed with the `JobPosting` dataclass defaults —
-`industry_domain='tech'`, `role_type='new_grad'`, `yoe_min=0`, `tech_stack=[]` — and
+So every row inserted after that run landed with the `JobPosting` dataclass defaults -
+`industry_domain='tech'`, `role_type='new_grad'`, `yoe_min=0`, `tech_stack=[]` - and
 stayed there. Measured against production before the fix:
 
 | scraped | rows | `tech` | `new_grad` | `yoe_min=0` | no tech_stack |
@@ -26,7 +26,7 @@ stayed there. Measured against production before the fix:
 The recent third of the catalogue was entirely unclassified; the older rows have real
 distributions only because of that one manual run. Since eligibility matching reads
 exactly these columns, a registered-nurse posting and a VP role were both being matched
-as entry-level software jobs — and the unclassified share grew with every scrape.
+as entry-level software jobs - and the unclassified share grew with every scrape.
 
 This is also the direct cause of the mislabelling noticed in ADR 010's follow-up
 ("Material Handler" and "Junior Clinical Fellow" showing as Software): those were recent
@@ -44,7 +44,7 @@ if role_type_env in ("new_grad",  "both"): queries.extend(["graduate", "grad", "
 
 This is a coverage *ceiling*, not a filter. A senior SRE, a staff nurse or a finance
 director at a Workday-hosted employer could never enter the index, because nothing ever
-requested them. There was no setting that meant "everything" — the widest option,
+requested them. There was no setting that meant "everything" - the widest option,
 `both`, still only unioned intern + new-grad terms. Google's queries additionally
 hardcoded the word `software`, so no non-engineering Google role was reachable at all.
 The HN scraper went further and explicitly dropped any listing mentioning 3+ years.
@@ -53,13 +53,13 @@ The HN scraper went further and explicitly dropped any listing mentioning 3+ yea
 
 **Enrichment moves onto the ingest path.** `JobPosting.enrich()` runs from
 `__post_init__`, next to the other data-quality rules, so every posting from every source
-is classified as it is created. It is pure regex over text already in hand — no I/O — so
+is classified as it is created. It is pure regex over text already in hand - no I/O - so
 there was never a reason for it to be a separate pass. A tagging exception is caught and
 logged rather than allowed to drop an otherwise-valid posting.
 
 `role_type` now carries the tagger's real seniority ladder
 (`internship`/`junior`/`mid`/`senior`/`lead_exec`) instead of "internship or new_grad".
-An explicit "intern"/"trainee"/"co-op" in the title always wins over the ladder —
+An explicit "intern"/"trainee"/"co-op" in the title always wins over the ladder -
 mis-filing an internship as mid-level costs a student the roles they are actually
 searching for. The level is derived from the title, **not** from
 `classified_role_type_ctx`: that contextvar defaults to `"internship"` and is only set
@@ -68,7 +68,7 @@ directly-constructed posting an internship.
 
 **`SCRAPE_ROLE_TYPE=all` exists and is the default**, implemented once in
 `role_search_terms()` and shared by every keyword-driven scraper. It sends a single empty
-query — which these APIs treat as "everything" — and lets the ingest-side classifiers
+query - which these APIs treat as "everything" - and lets the ingest-side classifiers
 decide what a role is, rather than deciding in advance what may enter the index. Narrow
 modes are retained for cheap targeted re-scrapes. All deployment configs
 (compose/Dockerfile/systemd/cron) were flipped from `both` to `all`; leaving them pinned
@@ -86,7 +86,7 @@ courier), and `hr_people` was missing payroll/total-rewards/sourcer. Fixed in
 `sector_adapters.DOMAIN_MATCHERS`, which `hierarchical_tagger` imports, so both benefit.
 
 `driver` is deliberately matched **only** in multi-word transport senses
-(`delivery/truck/cdl/fleet/bus/route driver`) — a bare `\bdriver\b` also matches "Linux
+(`delivery/truck/cdl/fleet/bus/route driver`) - a bare `\bdriver\b` also matches "Linux
 Device Driver Engineer", and 23% of live titles containing "driver" are the tech sense.
 
 Post-change distribution over 37,972 clean titles: life_sciences 174→281, hr_people
@@ -115,6 +115,6 @@ the ingest path and the backfill path were free to drift. A test asserts the two
   tenant, in a real browser too), so the "all" query could not be exercised against a
   live tenant. The change is small and shared, but the first post-maintenance run should
   be checked. Note this also means *nothing currently distinguishes "target is broken"
-  from "target has no jobs"* — ~3,100 of 4,962 configured targets produce zero rows and
+  from "target has no jobs"* - ~3,100 of 4,962 configured targets produce zero rows and
   there is no per-target health signal to say why. That observability gap is the next
   piece of work and is the main thing standing between this and honest coverage numbers.

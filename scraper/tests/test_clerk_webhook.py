@@ -1,4 +1,4 @@
-"""Verifies security_engine.verify_clerk_webhook — the signature check gating
+"""Verifies security_engine.verify_clerk_webhook - the signature check gating
 POST /api/webhooks/clerk, the only path that syncs Clerk Billing upgrades/downgrades
 into Postgres. A forged or unsigned request must never be accepted as a real billing
 event (that's a free-upgrade vector); a correctly-signed one must be.

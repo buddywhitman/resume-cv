@@ -5,8 +5,8 @@ Guards two structural coverage bugs, both of which were live:
 1. Nothing on the ingest path ever classified a posting. `hierarchical_tagger` existed
    but its only caller was a manual whole-table script, so every scraped row went in as
    `industry_domain='tech'`, `role_type='new_grad'`, `yoe_min=0`, `tech_stack=[]` and
-   stayed that way. Measured before the fix: 12.4k of 37.7k active rows — everything
-   scraped in the previous four days — were 100% tech / 100% yoe 0 / 100% no stack.
+   stayed that way. Measured before the fix: 12.4k of 37.7k active rows - everything
+   scraped in the previous four days - were 100% tech / 100% yoe 0 / 100% no stack.
    Since eligibility matching reads exactly those columns, a third of the catalogue was
    matched against the wrong profile.
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load scraper/scraper.py by explicit path. Run as "scraper.tests.test_ingest_enrichment"
 # (cwd=repo root) a plain `import scraper` resolves to the scraper/ *package*, not the
-# sibling module of the same name — see the same note in
+# sibling module of the same name - see the same note in
 # test_job_posting_title_sanitization.py.
 _spec = importlib.util.spec_from_file_location(
     "_scraper_module", Path(__file__).parent.parent / "scraper.py")
@@ -63,7 +63,7 @@ class TestIngestEnrichment(unittest.TestCase):
     def test_internship_in_title_always_wins(self):
         """Mis-filing an internship as mid-level costs a student the roles they are
         actually searching for, so an explicit "intern" beats the ladder."""
-        # NB "Graduate Trainee" is deliberately NOT here — see TestNewGradDetection.
+        # NB "Graduate Trainee" is deliberately NOT here - see TestNewGradDetection.
         # It is a full-time new-grad programme (especially in India), not an internship,
         # and filing it as one was the bug.
         for t in ["Software Engineering Intern", "Summer Intern - Data Science",
@@ -95,7 +95,7 @@ class TestIngestEnrichment(unittest.TestCase):
                 self.assertIsNotNone(j.industry_domain)
 
     def test_backfill_matches_ingest_exactly(self):
-        """retag_jobs.py must classify an existing row identically to a fresh scrape — it
+        """retag_jobs.py must classify an existing row identically to a fresh scrape - it
         builds a JobPosting rather than re-implementing the mapping, and this is the
         assertion that keeps it that way. Its predecessor (patch_tagging.py) had its own
         copy of the field mapping, which is how backfill and ingest drifted apart."""
@@ -111,7 +111,7 @@ class TestIngestEnrichment(unittest.TestCase):
         """`certifications` is jsonb while `tech_stack` is text[]; psycopg2 adapts a bare
         Python list to text[], which fails the whole batch with "column is of type jsonb
         but expression is of type text[]". Latent until ingest-time tagging started
-        producing non-empty values — it killed every insert for a target the first time
+        producing non-empty values - it killed every insert for a target the first time
         one appeared. Assert the insert path wraps it."""
         import inspect
         src = inspect.getsource(S.DB.insert_many)
@@ -131,7 +131,7 @@ class TestIngestEnrichment(unittest.TestCase):
 class TestNewGradDetection(unittest.TestCase):
     """New-grad is a distinct tier, and getting it wrong is this platform's worst failure
     mode: its core audience is graduating students. Before this, "New Grad Software
-    Engineer" classified as **mid with 2 YOE** — invisible to every user filtering for
+    Engineer" classified as **mid with 2 YOE** - invisible to every user filtering for
     new-grad roles. 152 live "New College Grad - ..." rows were filed as mid."""
 
     @staticmethod
@@ -175,7 +175,7 @@ class TestNewGradDetection(unittest.TestCase):
 
     def test_internship_still_beats_new_grad(self):
         """A posting that is both a graduate programme and an internship is an
-        internship — students filter on that distinction."""
+        internship - students filter on that distinction."""
         for t in ["Spring 2027 Graduate Engineer Internship/Co-op",
                   "Summer Analyst", "Software Engineering Intern", "Co-op Engineer"]:
             with self.subTest(title=t):
@@ -210,7 +210,7 @@ class TestNewGradDetection(unittest.TestCase):
 class TestEligibilitySignals(unittest.TestCase):
     """Signals that decide whether a seeker can actually take the job. All of these were
     extracted at ingest and then thrown away at read time, so nobody could filter on
-    them — and two of them reported a default as if it were a finding."""
+    them - and two of them reported a default as if it were a finding."""
 
     @staticmethod
     def mk(title="Backend Engineer", location="Berlin, Germany", desc=""):
@@ -220,7 +220,7 @@ class TestEligibilitySignals(unittest.TestCase):
     def test_module_loads_when_not_registered_in_sys_modules(self):
         """retag_jobs.py and several test modules load scraper.py by path. A *string*
         dataclass annotation ("bool | None") makes dataclasses resolve the type through
-        sys.modules[cls.__module__], which is None in that situation — and the whole
+        sys.modules[cls.__module__], which is None in that situation - and the whole
         module then fails to import with a bare AttributeError. CI caught this; a local
         run did not, because the local loader happened to register the module first."""
         import importlib.util
@@ -308,7 +308,7 @@ class TestScrapeWarningCapture(unittest.TestCase):
 class TestConcurrentWarningAttribution(unittest.TestCase):
     """Targets are scraped concurrently, so warning capture must be per-task. If one
     target's failure leaked into another's sink, `target_health` would name the wrong
-    broken source — worse than not tracking it, because it sends you debugging a healthy
+    broken source - worse than not tracking it, because it sends you debugging a healthy
     integration."""
 
     def test_sinks_are_isolated_across_concurrent_tasks(self):
@@ -363,7 +363,7 @@ class TestScrapeConcurrency(unittest.TestCase):
 
 class TestSelfHealingBackoff(unittest.TestCase):
     """target_health recorded failures but nothing acted on them, so a target broken for a
-    month was retried every 8 hours forever — spending the scrape budget on sources that
+    month was retried every 8 hours forever - spending the scrape budget on sources that
     cannot work while healthy ones queued behind them."""
 
     def test_transient_failures_are_retried_immediately(self):
@@ -385,7 +385,7 @@ class TestSelfHealingBackoff(unittest.TestCase):
         self.assertGreater(worst, 0)
 
     def test_success_resets_the_counter(self):
-        """Recovery has to be immediate, not decayed — otherwise a fixed source stays
+        """Recovery has to be immediate, not decayed - otherwise a fixed source stays
         throttled. Asserted on the SQL because that is where the reset lives."""
         import inspect
         src = inspect.getsource(S.DB.record_target_health)
@@ -395,7 +395,7 @@ class TestSelfHealingBackoff(unittest.TestCase):
 
 class TestPaginationBudget(unittest.TestCase):
     """"all" mode paginates properly, which the old 45s/2s-per-page budget could not
-    finish — every large Workday target timed out with zero rows."""
+    finish - every large Workday target timed out with zero rows."""
 
     def test_timeout_accommodates_a_deep_paginated_fetch(self):
         # Workday caps page size at 20 (50/100 return nothing - measured), so a full

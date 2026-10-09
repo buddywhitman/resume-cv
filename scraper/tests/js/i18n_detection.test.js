@@ -85,7 +85,7 @@ const keys = Object.keys(I18N.en).filter(k => k !== "_name");
 // keys may legitimately be "": ja/ko put the whole phrase before the brand name and
 // zh/ru/ar/id/vi/tr put all of it after. A plain truthiness test called those eight
 // correctly-translated dictionaries broken. Anywhere else "" is a blank label in the UI,
-// so it still counts as missing — and both halves empty means a headline with no words,
+// so it still counts as missing - and both halves empty means a headline with no words,
 // which the truthiness test did catch and this must keep catching.
 const MAY_BE_EMPTY = ["hero_h1_prefix", "hero_h1_suffix"];
 let missing = [];

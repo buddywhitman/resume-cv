@@ -3,7 +3,7 @@
 `discover_targets.py --dedupe --apply` removed 833 targets that scraped the exact same
 board as another target (see targets_dedupe_20260928.json: each entry names the removed
 target and `kept_as`, the one that stays). Rows in `jobs` belong to ONE target_id, and a
-re-seen posting does not change its owner — so rows still owned by a removed id would
+re-seen posting does not change its owner - so rows still owned by a removed id would
 never be refreshed or retired by the kept target's stale purge. This moves them.
 
 Dry run by default; prints what it would move. Idempotent: a second --apply moves 0.
@@ -58,7 +58,7 @@ def main(apply: bool) -> int:
         if not apply:
             conn.rollback()
     print(f"\n{'moved' if apply else 'would move'} {total} rows "
-          f"from {len(moves)} removed targets" + ("" if apply else "  (dry run — pass --apply)"))
+          f"from {len(moves)} removed targets" + ("" if apply else "  (dry run - pass --apply)"))
     return 0
 
 

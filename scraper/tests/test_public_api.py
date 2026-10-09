@@ -27,7 +27,7 @@ DASH = (ROOT / "dashboard.py").read_text(encoding="utf-8")
 
 class TestFilters(unittest.TestCase):
     def test_no_filters_still_scopes_to_live_rows(self):
-        """Absent must never exclude — except for closed postings, which is not what
+        """Absent must never exclude - except for closed postings, which is not what
         anyone means by 'jobs'."""
         where, args = public_api.build_where({})
         self.assertEqual(where, "j.is_active = %s")
@@ -133,7 +133,7 @@ class TestParquetExport(unittest.TestCase):
     def test_a_column_null_in_the_first_batch_does_not_break_the_second(self):
         """pyarrow infers `null` for a column that is all-None in the first 20k rows; the
         next batch with a value used to fail 'Table schema does not match schema used to
-        create file' — a 400 for a valid request."""
+        create file' - a 400 for a valid request."""
         try:
             import pyarrow.parquet as pq
         except ImportError:
@@ -339,7 +339,7 @@ class TestKeys(unittest.TestCase):
 class TestHttpSurface(unittest.TestCase):
     def test_v1_does_not_go_through_the_browser_risk_gate(self):
         """The gate scores device fingerprints and UI events, which a cron job has none
-        of — every legitimate machine caller looks maximally suspicious to it."""
+        of - every legitimate machine caller looks maximally suspicious to it."""
         i = DASH.index('if path == "/v1" or path.startswith("/v1/")')
         j = DASH.index("def _do_GET")
         gate = DASH.index('if path.startswith("/api/") and not self.risk_gate(path)')
@@ -373,7 +373,7 @@ class TestHttpSurface(unittest.TestCase):
 
     def test_an_export_fails_before_the_200_not_after(self):
         """A generator body does not run until it is iterated. Drained after the status
-        is sent, a failure gives the client a truncated file under a 200 — no error to
+        is sent, a failure gives the client a truncated file under a 200 - no error to
         notice and a dataset quietly missing rows."""
         block = DASH[DASH.index("def stream_export"):DASH.index("def send_quota_headers")]
         self.assertLess(block.index("next(chunks)"), block.index("send_response(200)"))
@@ -392,7 +392,7 @@ class TestHttpSurface(unittest.TestCase):
 
     def test_unlimited_is_not_read_as_no_access(self):
         """None means unlimited and 0 means no access, so neither gate may be written as
-        a truthiness check — as one, it locked out the enterprise tier alone."""
+        a truthiness check - as one, it locked out the enterprise tier alone."""
         for src_name in ("api_keys.py", "dashboard.py"):
             src = (ROOT / src_name).read_text(encoding="utf-8")
             self.assertNotIn('not ent.get("api_calls_per_day")', src)

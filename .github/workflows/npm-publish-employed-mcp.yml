@@ -1,11 +1,11 @@
 name: Publish employed-mcp to npm
 
-# Fires on a GitHub Release, not on push to main — this repo's own CI already deploys the
+# Fires on a GitHub Release, not on push to main - this repo's own CI already deploys the
 # web app on every push (see docs/deployment/edge_node.md); publishing a package on every
 # push too would mean an unrelated commit silently ships a new npm version. A release is
 # the deliberate, versioned act that should trigger this instead. Scoped to release tags
 # starting with `employed-mcp-v` so a future release of something else in this monorepo
-# doesn't also publish this package — see scraper/npm/employed-mcp/PUBLISHING.md for the full
+# doesn't also publish this package - see scraper/npm/employed-mcp/PUBLISHING.md for the full
 # release process (one-time NPM_TOKEN setup, then tag + release each time).
 on:
   release:

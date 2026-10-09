@@ -1,6 +1,6 @@
 """Google One Tap: offered once per tab to a signed-out visitor, never force-shown repeatedly,
 and wired to reload on a successful sign-in. Source-level checks, consistent with the other
-template behaviour tests (e.g. test_logo_nav.py) — there is no JS harness in this repo."""
+template behaviour tests (e.g. test_logo_nav.py) - there is no JS harness in this repo."""
 import pathlib
 import unittest
 

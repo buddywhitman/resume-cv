@@ -32,7 +32,7 @@ class Render(unittest.TestCase):
 
     def test_uses_the_platform_palette_and_fonts(self):
         # No #6C3BF4 (violet): the header is the real wordmark image now, not a hand-recreated
-        # band — see test_header_is_the_real_wordmark_image below.
+        # band - see test_header_is_the_real_wordmark_image below.
         for token in ("#CCFF33", "#14110F", "#FFF9EC", "Bricolage Grotesque", "Hanken Grotesk"):
             with self.subTest(token=token):
                 self.assertIn(token, self.html)

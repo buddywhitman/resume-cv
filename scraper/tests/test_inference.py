@@ -1,7 +1,7 @@
 """The probabilistic layer, and the rule that keeps it honest.
 
 `inference.py` exists because the explicit extractors answer "what does this posting say",
-and for sponsorship the answer is almost always "nothing" — measured, `visa_supported` was
+and for sponsorship the answer is almost always "nothing" - measured, `visa_supported` was
 non-null on 88 of 333,362 live rows. That is not an extraction bug; it is how postings are
 written. A feed gated on the literal statement showed a candidate three roles.
 
@@ -39,7 +39,7 @@ class TestSponsorshipReflectsRealMarkets(unittest.TestCase):
 
     def test_a_large_domestic_market_has_the_lowest_prior(self):
         """An Indian role advertised to Indian candidates has no reason to sponsor anyone
-        — the talent pool is local and deep. The question is usually moot."""
+        - the talent pool is local and deep. The question is usually moot."""
         self.assertLess(self.p("india"), self.p("us"))
         self.assertLess(self.p("india"), 0.2)
 
@@ -72,7 +72,7 @@ class TestSponsorshipReflectsRealMarkets(unittest.TestCase):
                         self.p("de", role_type="senior"))
 
     def test_an_unknown_country_gets_a_middling_prior_not_a_zero(self):
-        """A country we have no prior for is unknown, not hostile — returning 0 would
+        """A country we have no prior for is unknown, not hostile - returning 0 would
         silently delete a whole market from every international feed."""
         odds = self.p("zz")
         self.assertGreater(odds, 0.1)
@@ -96,7 +96,7 @@ class TestEducationInference(unittest.TestCase):
             ("masters", 1.0))
 
     def test_a_field_that_never_asks_is_left_open(self):
-        """"No degree required" roles are exactly who an education filter is for —
+        """"No degree required" roles are exactly who an education filter is for -
         inventing a requirement would hide them from the people who need them."""
         for cat in ("trades/cleaning", "hospitality/fnb",
                     "operations/supply_chain/warehouse"):
@@ -105,7 +105,7 @@ class TestEducationInference(unittest.TestCase):
 
     def test_trades_rank_on_a_vocational_floor_but_never_exclude(self):
         """A skilled trade wants ITI / trade school / Cert III; inferred to rank on, but
-        not the field gate — apprentices and helpers get in without it."""
+        not the field gate - apprentices and helpers get in without it."""
         lvl, _c, basis = inference.education_likelihood("unspecified", "trades/electrical_trade",
                                                         "Electrician")
         self.assertEqual((lvl, basis), ("diploma", "field_usually_requires_one"))
@@ -183,7 +183,7 @@ class TestFeedThreshold(unittest.TestCase):
                 f"{scope} should not clear it on the country prior alone")
 
     def test_a_us_role_can_still_clear_it_on_its_own_merits(self):
-        """The prior is a starting point, not a verdict — a quant role or one offering
+        """The prior is a starting point, not a verdict - a quant role or one offering
         relocation gets in regardless of country."""
         self.assertGreaterEqual(
             inference.sponsorship_likelihood(
@@ -234,14 +234,14 @@ class TestAnInferenceNeverExcludes(unittest.TestCase):
         clause, _params = dashboard.eligibility_route_sql(["sponsored"], ["india"], None)
         self.assertIn("visa_likelihood", clause,
                       "the sponsored feed must rank on likelihood, not just the "
-                      "stated value — that is set on under 2% of the index")
+                      "stated value - that is set on under 2% of the index")
         self.assertIn("visa_supported IS NOT FALSE", clause,
                       "a stated refusal must still be excluded")
 
     def test_the_scorer_is_told_sponsorship_is_wanted(self):
         """The SQL admits rows by likelihood; this hint is what then ranks the stated
         ones above them. It was keyed on the retired `auth_mode`, where it would have
-        silently stopped firing for every user of the new chip — the sponsored feed
+        silently stopped firing for every user of the new chip - the sponsored feed
         would have come back in arbitrary order with nothing to show it had broken."""
         import inspect
         import dashboard

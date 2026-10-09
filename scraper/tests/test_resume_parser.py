@@ -1,4 +1,4 @@
-"""resume_parser.py — regex/dictionary extraction only (no AI), per
+"""resume_parser.py - regex/dictionary extraction only (no AI), per
 docs/resume_import_feasibility.md. Pins the honest confidence split: skills/categories/
 education/stage are asserted; work_auth/location/pay are asserted ABSENT, because no
 resume reliably states them and a wrong guess on work_auth specifically gates a hard
@@ -72,7 +72,7 @@ class TestFieldExtraction(unittest.TestCase):
         self.assertIn("docker", fields["skills"])
 
     def test_education_date_range_is_not_double_counted_as_work_experience(self):
-        """The 2013-2017 degree range in PRO_RESUME must not inflate the YOE guess —
+        """The 2013-2017 degree range in PRO_RESUME must not inflate the YOE guess -
         only the two EXPERIENCE ranges (2017-2019, 2020-Present) should count."""
         fields = rp.parse_profile_fields(PRO_RESUME)
         # ~2017-2019 (2y) + 2020-now: comfortably under double-counting the degree too.
@@ -108,7 +108,7 @@ class TestFieldExtraction(unittest.TestCase):
         can actually take. Pay is a preference nobody states in a resume at all.
 
         `location_countries`/`cities` were once in this list and deliberately are not
-        any more — see the sibling test below."""
+        any more - see the sibling test below."""
         for sample in (STUDENT_RESUME, PRO_RESUME, MANAGER_RESUME):
             fields = rp.parse_profile_fields(sample)
             self.assertNotIn("work_auth", fields)
@@ -120,7 +120,7 @@ class TestFieldExtraction(unittest.TestCase):
 
         The tension this resolves: a resume says where someone HAS been, which is not
         the same claim as where they WANT to work. That is why it is allowed here and
-        work_auth is not — every field the importer returns pre-fills a wizard step the
+        work_auth is not - every field the importer returns pre-fills a wizard step the
         person then walks through and confirms, so a wrong city costs one correction,
         while a wrong work_auth silently filters roles away with nothing on screen to
         correct. If the importer ever starts writing straight to a profile without that
@@ -137,7 +137,7 @@ class TestADamagedUploadIsTheUploadersProblemNotAServerFault(unittest.TestCase):
     """A truncated file is bad input, and bad input must not reach the endpoint's bare
     `except Exception`. That handler logs at ERROR, so a real person in India uploading a
     half-transferred PDF on 2026-09-21 produced a Sentry alert (pypdf "Stream has ended
-    unexpectedly") that nobody can action — and got back "Could not read that resume",
+    unexpectedly") that nobody can action - and got back "Could not read that resume",
     which names neither the cause nor anything to do about it.
 
     Every extractor reaches this through extract_text(), so the guard belongs there
@@ -238,7 +238,7 @@ class TestTextExtraction(unittest.TestCase):
         """The actual production incident this pins: dashboard.py does `import
         resume_parser` at its own top level, so if resume_parser imports defusedxml at
         ITS top level, a deployment that hot-swapped code without also installing the
-        new pip dependency gets ModuleNotFoundError on startup — which crash-loops the
+        new pip dependency gets ModuleNotFoundError on startup - which crash-loops the
         entire app over one optional feature (DOCX upload), not just that feature. Every
         `defusedxml` line here must be indented (inside a function), never a bare
         top-of-file `import`/`from` statement."""
@@ -252,7 +252,7 @@ class TestTextExtraction(unittest.TestCase):
     def test_resume_parser_module_still_imports_without_defusedxml_installed(self):
         """Dynamic proof of the same invariant: a fresh interpreter where defusedxml is
         entirely unavailable (sys.modules[name] = None forces ImportError on any
-        `import defusedxml`) must still be able to `import resume_parser` cleanly —
+        `import defusedxml`) must still be able to `import resume_parser` cleanly -
         only actually calling extract_text_from_docx() may fail, and it must fail with
         an ordinary catchable exception, not crash the process."""
         code = (
@@ -274,7 +274,7 @@ class TestTextExtraction(unittest.TestCase):
     def test_capped_read_aborts_on_actual_bytes_not_declared_size(self):
         """The real defense against a cap-defeat: ZipInfo.file_size is metadata the
         archive itself declares, and zipfile.read() decompresses to EOF regardless of
-        what it claims — _read_entry_capped() must abort on bytes actually produced by
+        what it claims - _read_entry_capped() must abort on bytes actually produced by
         the decompressor, not trust that field. Exercised directly against an entry
         whose real, honestly-declared size is already larger than the cap, so this pins
         the enforcement mechanism (streaming + abort mid-read) independent of whether a
@@ -288,7 +288,7 @@ class TestTextExtraction(unittest.TestCase):
 
     def test_pdf_page_count_is_capped(self):
         """Bounded work on an over-long PDF. The pages are blank because pypdf can add a
-        blank page and cannot typeset text without a second dependency — so the parse
+        blank page and cannot typeset text without a second dependency - so the parse
         legitimately ends at the "no text in it" guard rather than returning a string.
         Asserting a str came back was asserting the guard does NOT fire, which is the
         opposite of what this file's other tests want from a scanned/image PDF."""

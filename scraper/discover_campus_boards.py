@@ -8,12 +8,12 @@ Several large employers do not list campus roles on the board we scrape at all. 
 Sachs runs higher.gs.com/campus; JPMorgan has /careers/students-and-graduates; Jane
 Street's internships live under /join-jane-street/internships. Their main search returns
 nothing for those roles, so no amount of title parsing or description fetching recovers
-them — the posting was never fetched. That is a coverage hole aimed squarely at this
+them - the posting was never fetched. That is a coverage hole aimed squarely at this
 platform's core audience.
 
 Method: for every configured target, probe a short list of campus paths on hosts we
 *already know are real* (the target's own careers host and its ATS slug), and keep only
-the ones that answer with actual roles. Verification is the whole point — `targets.json`
+the ones that answer with actual roles. Verification is the whole point - `targets.json`
 is full of invented entries precisely because nobody checked (ADR 015), and a campus board
 is exactly the kind of plausible-looking URL that is easy to guess and wrong.
 
@@ -69,7 +69,7 @@ MIN_ROLE_MENTIONS = 4
 
 
 def fetch(url: str, timeout: int = 20) -> tuple[int, str, str]:
-    """(status, final_url, body). Never raises — an unreachable probe is just a miss."""
+    """(status, final_url, body). Never raises - an unreachable probe is just a miss."""
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml,application/json",
@@ -111,7 +111,7 @@ def candidates_for(target: dict) -> list[str]:
     out = []
     for path in CAMPUS_PATHS:
         out.append(f"{scheme}://{host}{path}")
-    # Campus subdomains, on the registrable part of the same host — higher.gs.com from
+    # Campus subdomains, on the registrable part of the same host - higher.gs.com from
     # gs.com, not from some hostname we made up.
     bare = host[4:] if host.startswith("www.") else host
     root = ".".join(bare.split(".")[-2:]) if bare.count(".") >= 1 else bare
@@ -133,7 +133,7 @@ def probe_target(target: dict) -> dict | None:
         status, final_url, body = fetch(url)
         if status != 200:
             continue
-        # A redirect straight back to the generic careers page is not a campus board —
+        # A redirect straight back to the generic careers page is not a campus board -
         # this is the same "a 200 is not proof" rule target_resolver already enforces
         # (next.com/careers 200s by redirecting to apple.com).
         if not taxonomy.is_campus_url(final_url):
@@ -188,7 +188,7 @@ def main() -> int:
     if not found:
         return 0
     if not args.apply:
-        print("dry run — pass --apply to write them into targets.json")
+        print("dry run - pass --apply to write them into targets.json")
         return 0
 
     targets.extend(found)

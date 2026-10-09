@@ -1,4 +1,4 @@
-# Onboarding friction — diagnosis and proposal
+# Onboarding friction - diagnosis and proposal
 
 Written 2026-09-23 after reading the wizard's actual wiring (`steps()`, `obNext()`,
 `renderOnboard()`, `saveOnboardingDraft()`, `resume_parser.parse_profile_fields`) rather
@@ -8,7 +8,7 @@ yet act on.
 
 **Status (2026-09-29): all five stages shipped.** Stages 0/1/5 landed first; 2/3/4 were
 built directly from this doc's own proposal below without waiting for Stage 0's telemetry
-to accumulate real data (a deliberate call — see docs/sprint.txt's 2026-09-29 entry for
+to accumulate real data (a deliberate call - see docs/sprint.txt's 2026-09-29 entry for
 why, and for how Stage 2's step-key tension against `editProfileStep`/existing tests was
 resolved). Read this doc for the reasoning; read the code for what actually shipped.
 
@@ -17,9 +17,9 @@ resolved). Read this doc for the reasoning; read the code for what actually ship
 ## The one-paragraph version
 
 The wizard shows **9–11 screens**. Exactly **two** of them are mandatory. The code already
-knows this and says so out loud — `obNext()` validates `stage` and `grad` and nothing
+knows this and says so out loud - `obNext()` validates `stage` and `grad` and nothing
 else, with the comment *"the two answers everything downstream branches on. Everything
-else can be skipped — an absent preference widens the feed, never narrows it."* Meanwhile
+else can be skipped - an absent preference widens the feed, never narrows it."* Meanwhile
 the resume importer already fills **twelve** of the fields those screens ask for, and then
 the wizard walks the user through every one of them anyway. We are asking people to
 hand-confirm data we already extracted, to answer questions that do not gate anything, on
@@ -29,7 +29,7 @@ a path we label **"Step 1 of 11"** before they have seen a single job.
 
 ## What the code actually does
 
-### Step list — `steps()`, line ~6901
+### Step list - `steps()`, line ~6901
 
 ```
 resume → stage → education → [grad | exp (+leadership if exp≥3)]
@@ -43,7 +43,7 @@ everything below:
 
 | Step | Gate | Why it is right |
 |---|---|---|
-| `college` | **removed entirely** | Nothing in the index gates on CGPA or college name — "two extra taps bought no better matching" |
+| `college` | **removed entirely** | Nothing in the index gates on CGPA or college name - "two extra taps bought no better matching" |
 | `leadership` | only if `exp[1] ≥ 3` | "Asking a new grad to choose between IC and manager is asking them to guess" |
 | `routes` | only if `abroadIsAmbiguous()` | Only asked when work-auth and desired-location genuinely disagree |
 | `referral` | only if no code already on profile | A code arriving via `?r=` is not re-typed |
@@ -51,7 +51,7 @@ everything below:
 That is four steps already conditioned on whether the question is *real for this person*.
 The proposal below is the same instinct, applied to the six steps that escaped it.
 
-### Only two answers are required — `obNext()`, line ~7663
+### Only two answers are required - `obNext()`, line ~7663
 
 ```js
 if (k === "stage" && !p.stage) { toast("Pick one to continue."); return; }
@@ -60,11 +60,11 @@ if (k === "grad") { … if (!p.grad_year) { toast("Pick your graduation year…"
 
 Nothing else blocks. **9 of 11 screens are optional and the UI never says so.**
 
-### The resume importer already answers most of it — `parse_profile_fields`
+### The resume importer already answers most of it - `parse_profile_fields`
 
 It returns `stage`, `education`, `education_status`, `field_of_study`, `grad_month`,
 `grad_year`, `exp`, `leadership_track`, `categories`, `skills`, `cities`,
-`location_countries` — **twelve fields, which is every question in the wizard except
+`location_countries` - **twelve fields, which is every question in the wizard except
 `workauth`, `employment` and `referral`.**
 
 And then, at the import handler (line ~7461):
@@ -75,7 +75,7 @@ And then, at the import handler (line ~7461):
 ```
 
 That single design decision is, I think, the largest single source of drop-off. Someone
-who does the most generous thing available to them — hands us their whole CV — is
+who does the most generous thing available to them - hands us their whole CV - is
 **rewarded with the full 11-screen gauntlet**, now pre-filled. The effort they just saved
 us buys them nothing they can perceive.
 
@@ -91,18 +91,18 @@ result count to react to.
 
 The only onboarding analytics events in the entire template are `resume_import` and
 `onboarding_completed`. There is **no per-step event**. We know people leave; we cannot
-say from which screen. Every number below is therefore a hypothesis until instrumented —
+say from which screen. Every number below is therefore a hypothesis until instrumented -
 which is why that is step 0.
 
 ### What is already good and must not be regressed
 
-- **Autosave per step** (`saveOnboardingDraft()` on every advance) — so "finish later" is
+- **Autosave per step** (`saveOnboardingDraft()` on every advance) - so "finish later" is
   nearly free to build; the data is already being persisted mid-wizard.
-- **Per-step URLs + history** — Back works, deep links resume mid-wizard.
+- **Per-step URLs + history** - Back works, deep links resume mid-wizard.
 - **A skip control on every step after the first**, duplicated above the fold because the
   footer fell below it at 1280×800.
 - **Typeform-style auto-advance** on single-select steps.
-- **Work authorisation is deliberately a hard filter, not a preference** — a legal fact
+- **Work authorisation is deliberately a hard filter, not a preference** - a legal fact
   about which jobs a person can accept. A tester was shown roles in Israel he had no way
   to take. This one must stay, and stay accurate.
 
@@ -127,7 +127,7 @@ It exists, it is visible, and it still does not work, for three reasons:
 Staged so each stage ships independently and is measurable on its own. Effort is my
 estimate; risk is about what breaks if the idea is wrong.
 
-### Stage 0 — Instrument (do this first, always)
+### Stage 0 - Instrument (do this first, always)
 
 Add four events: `onboarding_step_viewed` (step key, index, total, whether pre-filled),
 `onboarding_step_advanced` (answered vs skipped, ms on step), `onboarding_step_skipped`,
@@ -137,41 +137,41 @@ wired; this is an afternoon.
 Without it, every change below is a guess, and we will not be able to tell a win from a
 seasonal wobble. **Effort: S. Risk: none.**
 
-### Stage 1 — The resume becomes the onboarding
+### Stage 1 - The resume becomes the onboarding
 
 If the import filled ≥N fields, do **not** re-walk them. Go straight to a single
 **confirmation screen**:
 
-> **Here's what we read from your CV.** Fix anything wrong — or go straight to your jobs.
+> **Here's what we read from your CV.** Fix anything wrong - or go straight to your jobs.
 > Studying · B.Tech EEE · graduating Jul 2027 · Bengaluru, Hyderabad · 9 skills
-> `[Looks right — show my jobs ↗]` `[Let me fix something]`
+> `[Looks right - show my jobs ↗]` `[Let me fix something]`
 
 Then ask only what the CV cannot contain: **work authorisation** (a legal fact, never on a
 CV) and, if ambiguous, `routes`. That is **3 screens instead of 11** for the highest-intent
 users we have.
 
-"Let me fix something" opens the existing per-field editors — `editProfileStep` already
+"Let me fix something" opens the existing per-field editors - `editProfileStep` already
 does exactly this from the profile screen, so the editing path is built.
 
-**Effort: M. Risk: low** — the data is already extracted and already written to
+**Effort: M. Risk: low** - the data is already extracted and already written to
 `state.profile`; this changes presentation, not parsing. **This is the highest-value
 change in the document.**
 
-### Stage 2 — Minimum viable profile: three questions
+### Stage 2 - Minimum viable profile: three questions
 
 For people without a CV, the mandatory set is `stage`, `grad`/`exp`, `workauth`. Ask those
 three, then **drop them into the feed**. Everything else becomes either a filter (it
 already is one) or a progressive nudge (Stage 4).
 
-Merge the three into **one screen** where possible — `stage` and `education` and `grad` are
+Merge the three into **one screen** where possible - `stage` and `education` and `grad` are
 three selects that fit together as a single sentence:
 
 > I'm **[still studying ▾]** for a **[Bachelor's ▾]**, graduating **[Jul ▾] [2027 ▾]**
 
 This is the "merge lightweight screens" idea, done as a sentence rather than a stack of
-cards — it reads as one question, not three. **Effort: M. Risk: low.**
+cards - it reads as one question, not three. **Effort: M. Risk: low.**
 
-### Stage 3 — Show the feed working while they answer
+### Stage 3 - Show the feed working while they answer
 
 Put a live count under the question, fed by the same `/api/jobs` call the feed uses:
 
@@ -179,13 +179,13 @@ Put a live count under the question, fed by the same `/api/jobs` call the feed u
 
 This converts every optional question from a tax into a visible lever, which is the
 "do, don't show" principle applied literally. It also makes skipping honest: the count
-goes **up**, demonstrating the thing the code comment already asserts — absent preference
+goes **up**, demonstrating the thing the code comment already asserts - absent preference
 widens the feed.
 
 **Effort: M–L** (needs a debounced count endpoint; `/api/jobs` already returns
-`total_count`). **Risk: medium** — a slow or wrong count is worse than no count.
+`total_count`). **Risk: medium** - a slow or wrong count is worse than no count.
 
-### Stage 4 — Progressive profiling in the feed
+### Stage 4 - Progressive profiling in the feed
 
 Everything cut above returns as **one contextual nudge at a time**, earned by behaviour:
 
@@ -195,18 +195,18 @@ Everything cut above returns as **one contextual nudge at a time**, earned by be
 - Clicked a visa-sponsored role → *"Want us to filter for sponsorship?"* → sets `routes`.
 
 Each nudge is one tap, dismissible, and asked at the moment the answer is obvious to the
-user — which is the opposite of asking it on screen 6 of 11 before they have seen a job.
+user - which is the opposite of asking it on screen 6 of 11 before they have seen a job.
 
 **Effort: L. Risk: low** (purely additive; each nudge ships alone).
 
-### Stage 5 — Replace "Skip" with "Later", and drop the denominator
+### Stage 5 - Replace "Skip" with "Later", and drop the denominator
 
 - **"Skip this" → "Do this later"**, and queue it onto a profile checklist. Skipping feels
   like forfeiting; deferring feels like managing. Same click, different meaning, and the
   checklist gives Stage 4 a home.
 - **Remove `of 11`.** Show a bar with no denominator, or better, the honest promise:
   *"About 40 seconds"* / *"2 questions left"* once the mandatory set is what remains.
-- Add **"Show me jobs now"** on every optional step — the single-press escape that
+- Add **"Show me jobs now"** on every optional step - the single-press escape that
   currently requires eight presses. It is exactly `finishOnboard()`, which already exists.
 
 **Effort: S. Risk: low.** This is the cheapest stage and probably the second-best
@@ -231,18 +231,18 @@ ratio after Stage 1.
 
 ## Suggested order, by value ÷ effort
 
-1. **Stage 0** — instrument. Nothing else is measurable without it.
-2. **Stage 1** — resume → confirm → feed. Biggest single cut (11 → 3) for our
+1. **Stage 0** - instrument. Nothing else is measurable without it.
+2. **Stage 1** - resume → confirm → feed. Biggest single cut (11 → 3) for our
    highest-intent users, and the parsing work is already done.
-3. **Stage 5** — "Later" + no denominator + "Show me jobs now". Cheap, same day.
-4. **Stage 2** — three-question minimum, merged into one sentence.
-5. **Stage 3** — live match count.
-6. **Stage 4** — progressive nudges.
+3. **Stage 5** - "Later" + no denominator + "Show me jobs now". Cheap, same day.
+4. **Stage 2** - three-question minimum, merged into one sentence.
+5. **Stage 3** - live match count.
+6. **Stage 4** - progressive nudges.
 
 ## What to measure
 
 Per-step drop-off (Stage 0 gives this), time-to-first-feed-view, and the one that actually
 matters: **activation = user views the feed AND opens or saves ≥1 role in the first
-session**. Onboarding completion is a vanity metric here — a user who answers three
+session**. Onboarding completion is a vanity metric here - a user who answers three
 questions and finds a job they apply to has activated; one who completes all eleven and
 leaves has not.

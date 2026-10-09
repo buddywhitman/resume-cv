@@ -7,8 +7,8 @@ index (2026-09-22) to one mechanism, not the seniority ladder people assume:
     exp_level is NEVER "unspecified" by the time scraper.py reads it. When the title
     carries no rank word the tagger falls back to `yoe_says or "mid"`, and
     `yoe_says` read `yoe_min == 0` as **new_grad**. So any title the rank patterns
-    don't recognise — "Engineering Manager, International", "Production Assembly
-    Supervisor", "Assistant Branch Manager" — became an entry-level opening the
+    don't recognise - "Engineering Manager, International", "Production Assembly
+    Supervisor", "Assistant Branch Manager" - became an entry-level opening the
     moment extract_yoe() found a zero anywhere in its description.
 
 Measured on production before the fix: 3,271 active `junior` + 105 active `new_grad`
@@ -19,11 +19,11 @@ the two classifiers disagreed and /api/jobs filters on the one that was wrong.
 Three separate guards, three separate ways to regress, so each is pinned here:
 
   1. `new_grad` is a claim about WHO a posting is for. A bare "0 years" does not make
-     it — but text that names the cohort still does, and that half is easy to delete by
+     it - but text that names the cohort still does, and that half is easy to delete by
      accident while fixing the first half.
   2. A recruiting role is not the cohort it recruits. This guard already existed and was
      silently undone by the YOE fallback re-deriving the level from scratch.
-  3. A title naming direct reports is not entry level — but ONLY when the level was
+  3. A title naming direct reports is not entry level - but ONLY when the level was
      inferred. "Store Manager Trainee" says trainee in the title and must stay new_grad.
 
 No network, no DB: the tagger is a pure function of (title, location, description).
@@ -76,7 +76,7 @@ class TestARoleWithDirectReportsIsNeverEntryLevel(unittest.TestCase):
 
     def test_the_floor_is_a_floor_and_not_a_ceiling(self):
         """It may only lift a level off the entry rungs. Written as an unconditional
-        "managers are mid" it would DEMOTE every senior manager the YOE agreed with —
+        "managers are mid" it would DEMOTE every senior manager the YOE agreed with -
         the same class of damage in the other direction."""
         self.assertEqual(
             level("Manager, Strategic Partnerships", "Requires 10 years of experience."),
@@ -85,7 +85,7 @@ class TestARoleWithDirectReportsIsNeverEntryLevel(unittest.TestCase):
     def test_the_ic_manager_titles_the_pattern_deliberately_excludes(self):
         """Every one of these is a real active row. Product / Program / Account Manager
         are individual contributors, which is why _TITLE_MANAGER lists qualifiers rather
-        than matching "manager" anywhere — and why the comma rule is anchored to the head
+        than matching "manager" anywhere - and why the comma rule is anchored to the head
         noun. Unanchored, all of these match and every PM gets filed as a people manager."""
         for title in ("Staff Product Manager, Manufacturing",
                       "Principal Product Manager, SNPL",
@@ -132,7 +132,7 @@ class TestTheFloorCountsAsTitleEvidenceNotAGuess(unittest.TestCase):
     left marked as a guess: retag_jobs.py will not overwrite a stored level with an
     inferred one (so the rows already wrong in Postgres never get repaired), and
     JobPosting.enrich() lists "seniority" in `inferred_signals`, which the card shows as
-    a deduction. The rank here was read off the title — that is the posting's own word."""
+    a deduction. The rank here was read off the title - that is the posting's own word."""
 
     def test_the_floor_marks_the_level_as_stated_not_inferred(self):
         for title in ("Operations Supervisor", "Campus Recruiter",
@@ -142,7 +142,7 @@ class TestTheFloorCountsAsTitleEvidenceNotAGuess(unittest.TestCase):
                     tag_job_hierarchical(title, "", ZERO_YOE)["exp_level_inferred"])
 
     def test_an_ordinary_title_is_still_an_inferred_level(self):
-        """The flag has to keep meaning something — if everything is "stated", the
+        """The flag has to keep meaning something - if everything is "stated", the
         overwrite guard in retag_jobs.py stops protecting anything."""
         self.assertTrue(
             tag_job_hierarchical("Software Engineer", "", "")["exp_level_inferred"])
@@ -171,7 +171,7 @@ class TestZeroYearsStillMeansNewGradForRolesThatAreNotManagement(unittest.TestCa
     eligible for never reaching them. "0-1 years experience" is aimed at them.
 
     The manager problem did not need it. The title guard above is narrower and leaves
-    what this tier means alone — which is the whole reason these cases are pinned here
+    what this tier means alone - which is the whole reason these cases are pinned here
     too, next to the guard that could quietly re-break them."""
 
     def test_an_ordinary_role_asking_zero_years_is_still_new_grad(self):

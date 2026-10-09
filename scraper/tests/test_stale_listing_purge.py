@@ -1,12 +1,12 @@
 """Retiring listings a board has stopped returning.
 
 `DB.purge_stale_target_listings` existed for a long time with **no caller anywhere in the
-repo** — the same shape of bug as `skill_syncer` (dead until wired) and the device-session
+repo** - the same shape of bug as `skill_syncer` (dead until wired) and the device-session
 limiter (never once ran). Nothing had ever deactivated a posting that vanished from its
 board, so closed roles stayed in the feed for ever.
 
 Measured on production: a stratified probe of 1,117 live apply links found **8.4%
-already dead** — a 404/410, or a "this position has been filled" page served at a 200.
+already dead** - a 404/410, or a "this position has been filled" page served at a 200.
 That is the "clicked apply and got a 404 / not accepting applications" report.
 
 There was a second, worse bug underneath, and the story matters because the obvious fix
@@ -14,7 +14,7 @@ was the dangerous one. `last_seen_at` looked like it identified stale rows: 117,
 active rows appeared "unseen for 14 days". It did not. The column was written on first
 insert and never again, because the ingest loop skips fingerprints already in Postgres
 so they never reach the upsert that refreshes it. Probing 220 of those supposedly-stale
-rows found **92% still open** — a purge keyed on that column would have deleted ~168,000
+rows found **92% still open** - a purge keyed on that column would have deleted ~168,000
 live jobs and reported it as cleanup. `DB.touch_seen` fixes the column; only then does
 any purge built on it mean anything.
 
@@ -68,7 +68,7 @@ def _db(cur):
 
 
 class TestThePurgeIsActuallyWired(unittest.TestCase):
-    """It was dead code. It now has a caller — behind a default-off flag, because when it
+    """It was dead code. It now has a caller - behind a default-off flag, because when it
     was switched on it was measured retiring live jobs (see TestThePurgeIsOffByDefault)."""
 
     def test_it_has_a_caller(self):
@@ -140,7 +140,7 @@ class TestThePurgeIsEnabledAndWasValidatedCarefully(unittest.TestCase):
     and how it was wrong is the part worth remembering.
 
     A real binance scrape retired 423 rows. A random sample of that target's inactive rows
-    probed 73% alive — damning, until you notice 287 of binance's URLs are held by TWO OR
+    probed 73% alive - damning, until you notice 287 of binance's URLs are held by TWO OR
     THREE rows each (legacy duplicates predating ADR 020's fingerprint = sha1(url)). The
     sample was mostly duplicates whose live twin was still active, so the probe was
     measuring the twin, not the retirement.
@@ -164,7 +164,7 @@ class TestThePurgeIsEnabledAndWasValidatedCarefully(unittest.TestCase):
         self.assertIn('os.getenv("ENABLE_STALE_PURGE"', SRC)
 
     def test_touch_seen_is_not_gated_by_the_flag(self):
-        """The valuable half — making last_seen_at mean last seen — must keep running,
+        """The valuable half - making last_seen_at mean last seen - must keep running,
         or staleness cannot even be measured."""
         i = SRC.index('db.touch_seen(target["id"], seen_fps)')
         window = SRC[max(0, i - 260):i]
@@ -203,7 +203,7 @@ class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
     unchanged for months therefore looked untouched for months.
 
     That is not an academic bug. A live probe of 220 rows that a "board read since, row
-    not listed" query proposed retiring found **92% of them still open** — the sweep was
+    not listed" query proposed retiring found **92% of them still open** - the sweep was
     about to delete ~168,000 live jobs and call it cleanup. The 8.4% dead rate among them
     was no better than the 8.4% baseline across the whole index, which is the tell.
     """
@@ -220,7 +220,7 @@ class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
                         SRC.index("db.purge_stale_target_listings("))
 
     def test_every_kept_row_is_recorded_as_seen(self):
-        """Including ones already in Postgres — those are the entire point, since they
+        """Including ones already in Postgres - those are the entire point, since they
         are exactly the rows the insert path skips."""
         i = SRC.index("jobs_kept_count += 1")
         self.assertIn("seen_fps.append(job.fingerprint)", SRC[i:i + 200])
@@ -248,7 +248,7 @@ class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
 
 class TestTheRetroSweepRefusesUntrustworthyData(unittest.TestCase):
     """The retro sweep cannot use a pre-scrape timestamp (it has none), so it infers one
-    — and every inference it makes needs a guard that was learned by measurement."""
+    - and every inference it makes needs a guard that was learned by measurement."""
 
     def _sql(self):
         import purge_junk_listings as P
@@ -267,7 +267,7 @@ class TestTheRetroSweepRefusesUntrustworthyData(unittest.TestCase):
 
     def test_it_requires_proof_that_the_target_gets_its_rows_re_stamped(self):
         """Without this the sweep silently resumes deleting live jobs the moment
-        touch_seen regresses — which is precisely how this bug existed unnoticed."""
+        touch_seen regresses - which is precisely how this bug existed unnoticed."""
         sql = self._sql()
         self.assertIn("EXISTS", sql)
         self.assertIn("f.last_seen_at >= h.last_run_at", sql)

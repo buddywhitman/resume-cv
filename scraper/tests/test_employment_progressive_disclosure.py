@@ -1,6 +1,6 @@
 """The "What kind of engagement?" onboarding step dumped all 8 professional-track
 employment types (Full time, Part time, Contract, Permanent, Fellowship, Postdoc,
-Freelance, Volunteer) into one undifferentiated row — reported as "not user friendly
+Freelance, Volunteer) into one undifferentiated row - reported as "not user friendly
 at all... forcing the user to think". The rare ones now sit behind a "More options"
 <details> disclosure, shown immediately only when the option count is actually long
 enough to warrant it (a 3-4 option student list must never get fragmented the same way).
@@ -28,7 +28,7 @@ class TestEmploymentSecondaryList(unittest.TestCase):
             self.assertNotIn(f'"{common}"', line, f"{common} should stay in the primary row")
 
 
-# Sliced to the next step's branch rather than a fixed byte count — a 2400-char window
+# Sliced to the next step's branch rather than a fixed byte count - a 2400-char window
 # silently fell short of the disclosure the moment the step's copy grew.
 EMPLOYMENT_BLOCK = TPL[TPL.index('if (k === "employment")'):TPL.index('if (k === "skills")')]
 
@@ -54,8 +54,8 @@ class TestProgressiveDisclosureRendering(unittest.TestCase):
         self.assertIn("secondaryHasPick ? ' open'", EMPLOYMENT_BLOCK)
 
     def test_every_chip_says_what_it_does_to_the_feed(self):
-        """The labels read as interchangeable synonyms on their own — "Full time" vs
-        "Permanent" vs "New grad" — so each chip carries a second line explaining what it
+        """The labels read as interchangeable synonyms on their own - "Full time" vs
+        "Permanent" vs "New grad" - so each chip carries a second line explaining what it
         means GIVEN the earlier answers (see empMeaning, which mirrors
         suitability_scorer.EMPLOYMENT_TYPE_ROLE_MAP)."""
         self.assertIn("empMeaning(t[0])", EMPLOYMENT_BLOCK)

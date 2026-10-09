@@ -2,11 +2,11 @@
 
 Two gaps this covers, both measured on the live index:
 
-1. `tech` was a single bucket of 93,586 rows — half the whole catalogue — so a user
+1. `tech` was a single bucket of 93,586 rows - half the whole catalogue - so a user
    looking for security, data, AI, embedded, DevOps, product or research work had exactly
    one chip ("Software") that returned all of it.
 2. 9,966 titles are written in a non-English script or carry diacritics, and 8,255 of
-   them (83%) sat in `tech` — not classified as tech, but *unmatched*, with `tech` as the
+   them (83%) sat in `tech` - not classified as tech, but *unmatched*, with `tech` as the
    silent fallback. A Spanish nurse and a French accountant were filed as software
    engineers. Same shape as the location classifier's old `remote` default.
 """
@@ -58,7 +58,7 @@ class TestTechSubDomains(unittest.TestCase):
 
     def test_physical_security_is_operations_not_cybersecurity(self):
         """They share only the word. A negative lookahead keeps them apart, and operations
-        has to actually claim them — excluding them from `security` without adding them
+        has to actually claim them - excluding them from `security` without adding them
         anywhere left 'Security Guard' matching nothing at all."""
         for title in ["Security Guard", "Security Officer - Night Shift"]:
             with self.subTest(title=title):
@@ -82,7 +82,7 @@ class TestTechSubDomains(unittest.TestCase):
 class TestEveryDomainIsReachable(unittest.TestCase):
     """A domain the classifier emits but the UI can't filter to is worse than a missing
     filter: the card shows a field label while that filter returns nothing. `unspecified`
-    hit exactly this — it fell through `DOMAIN_FIELD_MAP.get(d, "Software")`, so ~20% of
+    hit exactly this - it fell through `DOMAIN_FIELD_MAP.get(d, "Software")`, so ~20% of
     the index was labelled Software on the card and unreachable via the Software chip."""
 
     def test_every_emitted_domain_has_a_field_label(self):
@@ -116,7 +116,7 @@ class TestNonEnglishTitles(unittest.TestCase):
         ("Comptable", "finance"),
         ("Ingénieur Logiciel", "tech"),
         ("Mécanicien", "hardware_engineering"),
-        # German — compounds, which is why latin terms match with a \w* suffix
+        # German - compounds, which is why latin terms match with a \w* suffix
         ("Softwareentwickler", "tech"),
         ("Vertriebsmitarbeiter", "business"),
         ("Krankenpflegerin", "life_sciences"),
@@ -125,7 +125,7 @@ class TestNonEnglishTitles(unittest.TestCase):
         ("Elektroniker", "hardware_engineering"),
         ("Rechtsanwalt", "law_policy"),
         ("Lagerist", "operations"),
-        # CJK — no word boundaries, so these must match without \b
+        # CJK - no word boundaries, so these must match without \b
         ("ソフトウェアエンジニア", "tech"),
         ("软件工程师", "tech"),
         ("데이터 엔지니어", "data"),
@@ -140,7 +140,7 @@ class TestNonEnglishTitles(unittest.TestCase):
                 self.assertEqual(domain(title), want)
 
     def test_unmatched_is_unspecified_not_tech(self):
-        """The core fix. An unrecognised title means we learned nothing — saying 'tech' is
+        """The core fix. An unrecognised title means we learned nothing - saying 'tech' is
         a default wearing a classification's clothes, and it silently inflated the largest
         bucket in the index with every foreign-language posting."""
         for title in ["Zzzz Qqqq", "職種未定", "1234"]:
@@ -151,7 +151,7 @@ class TestNonEnglishTitles(unittest.TestCase):
 class TestClassifiersAgree(unittest.TestCase):
     """sector_adapters.classify_primary_domain and hierarchical_tagger's scoring path are
     two implementations of one rule. They silently disagreed whenever a title matched two
-    domains — the naive one returned whichever came first in dict order — and that only
+    domains - the naive one returned whichever came first in dict order - and that only
     stayed invisible because the dict was ordered favourably. Adding the sub-domains
     changed the order and "Bioinformatics Scientist" started differing."""
 
@@ -192,11 +192,11 @@ class TestNoEnglishRegressions(unittest.TestCase):
 class TestDomainHintGate(unittest.TestCase):
     """Domain matching is gated on literals extracted from each pattern's own source, so
     a domain whose vocabulary appears nowhere in the text skips its regex entirely. That
-    is what makes scanning the description affordable — PRIMARY_DOMAINS was 170-210ms of a
+    is what makes scanning the description affordable - PRIMARY_DOMAINS was 170-210ms of a
     ~250ms total.
 
     The gate is only correct if it is a strict superset of the regex. Proved here rather
-    than assumed: the first three attempts each silently lost matches — a greedy `(?:`
+    than assumed: the first three attempts each silently lost matches - a greedy `(?:`
     strip deleted every non-capturing group's contents, an ASCII-only character class
     dropped all CJK vocabulary, and a lost backslash left `\b` unstripped so literals came
     out as "bpcb". Against 160,182 checks on live rows the final version misses nothing.
@@ -225,7 +225,7 @@ class TestDomainHintGate(unittest.TestCase):
         """A domain with no extractable literals would be gated off permanently."""
         for domain_id, lits in DOMAIN_LITERALS.items():
             with self.subTest(domain=domain_id):
-                self.assertTrue(lits, f"{domain_id} has no literals — it can never match")
+                self.assertTrue(lits, f"{domain_id} has no literals - it can never match")
 
     def test_literals_include_non_english_vocabulary(self):
         self.assertIn("enfermero", DOMAIN_LITERALS["life_sciences"])

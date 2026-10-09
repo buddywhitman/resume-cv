@@ -3,14 +3,14 @@
 ## Why this exists
 
 The value here is an aggregated job index that costs real money to build. The abuse that
-actually hurts is not "someone guessed a password" — it is:
+actually hurts is not "someone guessed a password" - it is:
 
-  * **account sharing** — one subscription serving a team or a Telegram group;
-  * **scraping the aggregator** — a competitor pulling the whole index through a paid
+  * **account sharing** - one subscription serving a team or a Telegram group;
+  * **scraping the aggregator** - a competitor pulling the whole index through a paid
     account, which is the single most expensive failure mode for a data business;
-  * **serial free-tier / trial farming** — churning signups to stay inside free limits;
-  * **payment fraud** — stolen cards, and chargebacks after extracting the data;
-  * **PPP arbitrage** — a VPN to buy the India price from a high-income country.
+  * **serial free-tier / trial farming** - churning signups to stay inside free limits;
+  * **payment fraud** - stolen cards, and chargebacks after extracting the data;
+  * **PPP arbitrage** - a VPN to buy the India price from a high-income country.
 
 `security_engine.enforce_device_session_limit` addressed the first of those with a blunt
 rule: a third device permanently suspends the account. That is both too harsh (a new
@@ -41,7 +41,7 @@ expiry. The old code wrote `is_suspended = TRUE` with no path back.
 ## Fingerprinting
 
 `stable_device_id` hashes only components that survive a browser update or a font
-install — platform, GPU renderer, CPU cores, device memory, screen geometry, colour depth.
+install - platform, GPU renderer, CPU cores, device memory, screen geometry, colour depth.
 The volatile parts (full UA string, timezone, language, canvas noise) are kept separately
 and compared with a similarity ratio, so an evader has to change hardware, not a header.
 """
@@ -72,7 +72,7 @@ W = {
     "device_shared_accounts": 22,   # same hardware seen under several accounts
     "device_new_on_paid": 8,
     # 25 exactly, so a hosting IP on its own lands in MONITOR rather than ALLOW. Nothing
-    # changes for the user — MONITOR and ALLOW have identical limits — but the request
+    # changes for the user - MONITOR and ALLOW have identical limits - but the request
     # gets written to the risk log, and "API traffic from AWS" is precisely the thing
     # worth having a record of when a scrape is later discovered.
     "ip_datacenter": 25,
@@ -192,7 +192,7 @@ def classify_ip(ip: str, asn_org: str = "") -> Dict[str, Any]:
 
 
 def ip_subnet_key(ip: str) -> str:
-    """/24 for IPv4, /48 for IPv6 — the granularity abuse actually moves within.
+    """/24 for IPv4, /48 for IPv6 - the granularity abuse actually moves within.
 
     Keying the deny registry on a single address is useless against a rotating pool and
     unfair on CGNAT; the enclosing block is the useful unit.
@@ -272,7 +272,7 @@ def _tier_for(score: int) -> str:
     return ALLOW
 
 
-# Per-tier request budgets. RESTRICT deliberately keeps the product usable — a suspected
+# Per-tier request budgets. RESTRICT deliberately keeps the product usable - a suspected
 # account that is actually a real user must still be able to read their feed.
 TIER_LIMITS = {
     ALLOW:    {"requests_per_min": 120, "export": True,  "bulk_api": True},
@@ -369,13 +369,13 @@ def assess_signup(ctx: RiskContext, denied_identifiers: Dict[str, bool]) -> Risk
     """Decide whether a *new* account may be created.
 
     `denied_identifiers` is the caller's lookup of this device / subnet / payment hash /
-    email hash against the deny registry — the point at which a serial abuser is stopped
+    email hash against the deny registry - the point at which a serial abuser is stopped
     before they get another free tier rather than after.
     """
     a = assess(ctx)
     reasons = list(a.reasons)
     # A registry hit blocks outright rather than adding points. Unlike every other signal
-    # this one isn't an inference — it records a decision already taken about these exact
+    # this one isn't an inference - it records a decision already taken about these exact
     # identifiers, and letting it be diluted by a low base score would defeat the registry.
     hit_kinds = [k for k, hit in denied_identifiers.items() if hit]
     for kind in hit_kinds:
@@ -390,7 +390,7 @@ def assess_signup(ctx: RiskContext, denied_identifiers: Dict[str, bool]) -> Risk
 def identifier_hashes(ctx: RiskContext, card_fingerprint: str = "") -> Dict[str, str]:
     """The identifiers a ban should follow, hashed.
 
-    Raw card numbers, emails and addresses are never stored here — only salted digests, so
+    Raw card numbers, emails and addresses are never stored here - only salted digests, so
     the registry can recognise a returning abuser without holding the underlying data.
     """
     salt = os.getenv("RISK_HASH_SALT", "")
@@ -521,7 +521,7 @@ def load_counts(conn, clerk_id: str, device_id: str, ip: str) -> Dict[str, int]:
                 "WHERE clerk_id = %s AND seen_at > NOW() - INTERVAL '24 hours';", (clerk_id,))
             out["distinct_ips_24h"] = cur.fetchone()[0] or 1
             # A "violation" is a past request that actually scored into RESTRICT/BLOCK, not
-            # merely a flagged one — MONITOR and VERIFY exist precisely so ordinary
+            # merely a flagged one - MONITOR and VERIFY exist precisely so ordinary
             # anomalies don't accumulate into a ban.
             cur.execute(
                 "SELECT COUNT(*) FROM risk_events WHERE clerk_id = %s "
@@ -551,7 +551,7 @@ def add_denylist(conn, hashes: Dict[str, str], reason: str, score: int = 100,
                  days: Optional[int] = 90) -> int:
     """Register identifiers so the next signup from them is refused.
 
-    `days=None` makes it permanent — reserve that for an admin acting deliberately, and
+    `days=None` makes it permanent - reserve that for an admin acting deliberately, and
     never let automated scoring pass it.
     """
     added = 0
@@ -585,7 +585,7 @@ def clear_denylist(conn, kind: str, identifier: str) -> int:
 
 def log_event(conn, clerk_id: str, ip: str, device_id: str,
               a: RiskAssessment, path: str = "") -> None:
-    """Persist an assessment. Only called for VERIFY and above — writing a row per request
+    """Persist an assessment. Only called for VERIFY and above - writing a row per request
     would put the risk log on the hot path of every feed load for no benefit."""
     with conn.cursor() as cur:
         cur.execute(
@@ -600,7 +600,7 @@ def log_event(conn, clerk_id: str, ip: str, device_id: str,
 # --------------------------------------------------------------------------------------
 # Behavioural counters
 # --------------------------------------------------------------------------------------
-# ponytail: in-process, like the existing rate limiter — correct for the single-container
+# ponytail: in-process, like the existing rate limiter - correct for the single-container
 # deployment this runs in. Move to Redis if the dashboard is ever horizontally scaled,
 # otherwise each replica sees only its own share of a scraper's traffic.
 _BEHAVIOUR: Dict[str, Dict[str, Any]] = {}

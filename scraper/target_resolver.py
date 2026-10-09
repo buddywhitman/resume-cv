@@ -68,7 +68,7 @@ async def check_ats_api(client: httpx.AsyncClient, sem: asyncio.Semaphore, ats: 
 
     A 200 is not evidence the board exists. SmartRecruiters answers every slug with
     `200 {"totalFound":0,"content":[]}`, so a status-only check matched every company
-    ever probed — one run resolved all 35 new folders to SmartRecruiters, `felxport`
+    ever probed - one run resolved all 35 new folders to SmartRecruiters, `felxport`
     and `coackroach-labs` included. Only a non-empty posting list proves anything.
     """
     spec = ATS_ENDPOINTS.get(ats)
@@ -122,7 +122,7 @@ def stems_match(a: str, b: str) -> bool:
     `infineon-technologies` matches `infineon`. Deliberately *not* fuzzy: a search engine
     silently corrects a misspelt query, so `felxport` comes back as Flexport's real
     Greenhouse board and `golbalfoundries` as GlobalFoundries'. Both have genuine jobs, so
-    a content check passes them happily — and the roles get filed under the misspelling.
+    a content check passes them happily - and the roles get filed under the misspelling.
     Containment rejects a transposition; edit-distance matching would not.
     """
     sa = re.sub(r"[^a-z0-9]", "", (a or "").lower())
@@ -384,16 +384,16 @@ async def resolve_target(client: httpx.AsyncClient, sem: asyncio.Semaphore, comp
     # Two fallbacks used to live here and between them they invented most of
     # `targets.json` (ADR 015: 4,962 entries, only 2,143 real):
     #
-    #   * "first non-generic organic domain" off a Yahoo result — an arbitrary web page
+    #   * "first non-generic organic domain" off a Yahoo result - an arbitrary web page
     #     that nobody checked was a careers page, or even this company's site. The folder
     #     `New folder (4)` resolved to `https://www.yahoo.com`.
     #   * an unconditional `https://{company}.com`, emitted with no request at all, so
     #     every folder scanned became a target no matter what. `New folder (3)` became
-    #     `https://new folder (3).com` — a URL with literal spaces in the host.
+    #     `https://new folder (3).com` - a URL with literal spaces in the host.
     #
     # Returning None costs nothing: the company keeps its folder, and the next run
     # re-resolves it once it has a real ATS board or a careers page that verifies. An
-    # unverified guess is worse than no target — it burns a browser launch every scrape
+    # unverified guess is worse than no target - it burns a browser launch every scrape
     # and can attribute another employer's jobs to this one.
     log.debug("could not resolve %s to a verifiable board; skipping", company)
     return None
@@ -439,7 +439,7 @@ async def sync_targets():
     for name in subfolders:
         if name in targets_map:
             target = targets_map[name]
-            # `track` is a bare string on 8,085 of the ~10,100 targets — every entry
+            # `track` is a bare string on 8,085 of the ~10,100 targets - every entry
             # written by discover_targets.py / discover_ats_tenants.py uses "general".
             # set("general") is {'g','e','n','r','a','l'}, so merging would silently
             # replace the track with a bag of letters and every track-based lookup for

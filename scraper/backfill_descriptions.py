@@ -2,7 +2,7 @@
 
 `scraper.py` now fetches a description for every *new* posting whose source doesn't
 provide one, so the index heals itself going forward. This handles the rows that were
-already stored before that existed — 186k of them, tagged from their titles alone, which
+already stored before that existed - 186k of them, tagged from their titles alone, which
 is why sponsorship, clearance, degree and real years-of-experience were empty across most
 of the catalogue.
 
@@ -18,7 +18,7 @@ run repeatedly in modest chunks rather than as one enormous pass:
     python backfill_descriptions.py --limit 2000 --apply
     python backfill_descriptions.py --apply --method workday_api
 
-Descriptions themselves are never stored — only the signals derived from them. The `jobs`
+Descriptions themselves are never stored - only the signals derived from them. The `jobs`
 table has no description column and does not need one; re-deriving is cheap once the text
 has been read.
 """
@@ -44,11 +44,11 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 # A row this script can improve is simply one whose posting we have never opened.
 #
 # This used to ALSO require visa_supported IS NULL, education_req = 'unspecified' and an
-# empty tech_stack — "a row that has them was already enriched and is skipped". That
+# empty tech_stack - "a row that has them was already enriched and is skipped". That
 # reasoning was true when it was written and `inference.py` silently invalidated it: the
 # inference engine fills education_req probabilistically AT INGEST, so 52,497 rows read
 # "bachelors" having never had a single byte of their description fetched. Combined with
-# the other two, the intersection went to **exactly zero** — measured on production,
+# the other two, the intersection went to **exactly zero** - measured on production,
 # 97,243 rows were awaiting a description and this query returned 0 of them, every run,
 # reporting "postings not yet opened: 0" as though the work were done.
 #
@@ -57,7 +57,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 # we should go and read the posting, not evidence that we already have.
 #
 # `description_fetched_at IS NULL` is both the honest test ("we have never opened this
-# posting") and the resumability marker — it is stamped whether or not the fetch found
+# posting") and the resumability marker - it is stamped whether or not the fetch found
 # anything, so a row whose description states none of these signals is tried once and
 # never re-queued. That makes the extra conditions redundant as well as wrong.
 UNTAGGED_SQL = """
@@ -118,7 +118,7 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 stats["gained_yoe"] += 1
             # Collected, not written here. A psycopg2 connection is not safe to use from
             # several coroutines at once, and gather(return_exceptions=True) swallowed the
-            # resulting errors silently — the first run of this reported "updated: 0"
+            # resulting errors silently - the first run of this reported "updated: 0"
             # while claiming 1,540 successful fetches.
             pending.append((
                 posting.role_type, posting.industry_domain, posting.yoe_min,
@@ -144,7 +144,7 @@ async def process(rows, targets_by_id, concurrency, apply, conn):
                 posting.visa_likelihood, posting.visa_basis or None,
                 list(posting.inferred_signals or []),
                 # Employer-stated pay, from the description this pass just fetched
-                # — the only place it can come from.
+                # - the only place it can come from.
                 posting.salary_min, posting.salary_max,
                 posting.salary_currency or None, posting.salary_period or None,
                 job_id))
@@ -217,7 +217,7 @@ def main():
     stats = asyncio.run(process(rows, by_id, args.concurrency, args.apply, conn))
     if args.apply:
         # Mark every row we *attempted*, not just the ones that produced a signal. A page
-        # that 404s or states nothing is still answered — leaving it unmarked would make
+        # that 404s or states nothing is still answered - leaving it unmarked would make
         # it a candidate for ever and every later chunk would re-fetch it.
         attempted = [r[0] for r in rows]
         with conn.cursor() as cur:
@@ -234,7 +234,7 @@ def main():
     print(f"  gained a tech stack     : {stats['gained_stack']}")
     print(f"  gained a real yoe_min   : {stats['gained_yoe']}")
     print(f"rows updated              : {stats['updated']}"
-          f"{'' if args.apply else '   (dry run — pass --apply to write)'}")
+          f"{'' if args.apply else '   (dry run - pass --apply to write)'}")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-"""Sign-out kept bouncing back to /admin — a race, not a missing call.
+"""Sign-out kept bouncing back to /admin - a race, not a missing call.
 
 Reported twice: once when this session's earlier fix was believed complete ("verified
-working" via curl against the admin cookie alone), and again from real browser use —
+working" via curl against the admin cookie alone), and again from real browser use -
 "click sign out on the ops console or feed, still redirected to ops console after a
 reload". The curl-only verification could never have caught this, because the actual
 bug lives entirely in Clerk's client-side session state, which curl has no access to.
@@ -9,14 +9,14 @@ bug lives entirely in Clerk's client-side session state, which curl has no acces
 The bug: on `/?signed_out=1`, `Clerk.signOut()` was called with no `await` and no
 callback, so execution fell straight through to `Clerk.load()` on the very next lines
 while the sign-out request was still in flight at Clerk's servers. `Clerk.load()`
-rehydrated from whatever session state existed at that exact instant — still valid, not
-yet revoked — so `Clerk.isSignedIn` came back true, the role re-resolved as admin from a
+rehydrated from whatever session state existed at that exact instant - still valid, not
+yet revoked - so `Clerk.isSignedIn` came back true, the role re-resolved as admin from a
 session in the middle of being killed, and the page bounced straight back to /admin. The
 URL flashes to "/" for an instant, which is indistinguishable from "logout did nothing"
 to the person watching it happen.
 
 Two other call sites (`showSuspended` and the identity-downgrade screen's own sign-out
-buttons) called `Clerk.signOut()` with no callback and no options either — Clerk then
+buttons) called `Clerk.signOut()` with no callback and no options either - Clerk then
 performs its own navigation to an unspecified default post-signout URL, and this app
 configures no `afterSignOutUrl` anywhere. Given the sibling bug was exactly "Clerk's own
 navigation lands back somewhere it shouldn't", relying on an undocumented default here
@@ -35,7 +35,7 @@ TPL = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 def _code_only(src: str) -> str:
     """Strip `//` comment lines. Several assertions below forbid a construct that the
-    surrounding comment necessarily names in order to explain why it's forbidden —
+    surrounding comment necessarily names in order to explain why it's forbidden -
     matching the raw file makes a test fail on its own rationale, which has already
     happened more than once in this codebase's test suite."""
     return "\n".join(ln for ln in src.splitlines() if not ln.lstrip().startswith("//"))
@@ -78,7 +78,7 @@ class TestSignedOutRaceIsFixed(unittest.TestCase):
                          "if this now exists, the assertions below need updating "
                          "to account for a real configured default")
         # Captures whether "await " immediately precedes the call, since a bare
-        # `Clerk.signOut()` with no callback is only safe when its result is awaited —
+        # `Clerk.signOut()` with no callback is only safe when its result is awaited -
         # otherwise Clerk performs its own navigation to an unconfigured default.
         calls = re.findall(r"(await\s+)?Clerk\.signOut\(([^)]*)\)", _code_only(TPL))
         self.assertGreaterEqual(len(calls), 3, "expected to find every known call site")

@@ -1,6 +1,6 @@
 """Single source of truth for the `jobs` table shape, shared by scraper.py (writes) and
 dashboard.py (reads + the rest of the app's tables). These used to be two independently
-maintained copies that had already drifted — scraper.py's CREATE TABLE didn't know about
+maintained copies that had already drifted - scraper.py's CREATE TABLE didn't know about
 several columns dashboard.py added via ALTER TABLE, and dashboard.py's schema had no
 `notes` column that scraper.py's did. Import from here instead of hand-copying columns
 into a new SCHEMA_SQL string.
@@ -53,7 +53,7 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employment_type VARCHAR(50) DEFAULT 'f
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS certifications JSONB DEFAULT '[]'::jsonb;
 -- Market scope ('us', 'india', 'remote', 'unspecified', ...) persisted at ingest so the
 -- location filter can run in SQL. It used to be derived from the free-text location at
--- read time, which meant filtering happened in Python *after* the row LIMIT — the exact
+-- read time, which meant filtering happened in Python *after* the row LIMIT - the exact
 -- bug that made non-tech domains unreachable (ADR 010) applied to location too.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scope VARCHAR(24);
 -- Eligibility signals the tagger has always produced but nothing persisted, so no user
@@ -95,7 +95,7 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS grad_years INTEGER[];
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS description_fetched_at TIMESTAMPTZ;
 -- How likely it is that this posting would sponsor a foreign hire, 0..1, and why.
 -- `visa_supported` stays as the tri-state the posting actually stated; it is non-null on
--- well under 1% of rows, and that is not an extraction bug — an Indian role advertised to
+-- well under 1% of rows, and that is not an extraction bug - an Indian role advertised to
 -- Indians has no reason to mention a visa, and a Singapore role at a global firm does not
 -- either because an Employment Pass is the ordinary route there. Filtering only on the
 -- stated value showed candidates three roles when tens of thousands were open to them.
@@ -105,7 +105,7 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS visa_basis VARCHAR(24);
 -- Which signals on this row were inferred rather than read from the text. The feed ranks
 -- a stated fact above a deduced one, and this is what it reads to know the difference.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
--- The employer STATES it engages people wherever they live — an employer-of-record, a
+-- The employer STATES it engages people wherever they live - an employer-of-record, a
 -- contractor agreement, "work from anywhere". This is the whole basis of the BORDERLESS
 -- eligibility route (see dashboard.eligibility_route_sql): such a role is takeable from
 -- another country with no visa at all, because work authorisation in the employer's
@@ -113,7 +113,7 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS inferred_signals TEXT[];
 --
 -- A STATED fact, never inferred, and deliberately tri-state like visa_supported: NULL is
 -- "the posting did not say", which is not evidence either way. It is never written from
--- a guess about company size, remoteness or employment_type — "remote contract" is a W2
+-- a guess about company size, remoteness or employment_type - "remote contract" is a W2
 -- staffing contract in Ohio as often as it is a global one, and there are ~50k contract
 -- rows to get wrong.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS hires_globally BOOLEAN;
@@ -124,33 +124,33 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS hires_globally BOOLEAN;
 -- Deliberately NOT folded into visa_supported, which was the obvious move and is wrong:
 -- a residency requirement is perfectly ordinary for someone who already works there, so
 -- marking it as a sponsorship refusal would delete those roles from the AUTHORIZED
--- route too — the one route they belong in, and most of the index. It decides only the
+-- route too - the one route they belong in, and most of the index. It decides only the
 -- two routes that start from somewhere else: BORDERLESS ("I stay where I am") where it
 -- is an absolute no, and SPONSORED ("I move there") where an employer saying you must
 -- ALREADY reside there is saying it is not handling the move.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS requires_local_residence BOOLEAN;
 -- The apply link points at a job board (Unstop, LinkedIn, Naukri, WeWorkRemotely, HN)
--- rather than the employer's own ATS. Not junk — discover_targets.py mines exactly these
--- rows for the employer boards behind them — but a different kind of result: a second
+-- rather than the employer's own ATS. Not junk - discover_targets.py mines exactly these
+-- rows for the employer boards behind them - but a different kind of result: a second
 -- account to create, a listing that often outlives the original, and no guarantee the
 -- employer ever sees the application.
 --
 -- Persisted at ingest and filtered in SQL, like location_scope and for the same reason:
 -- deriving it at read time would put the filter after the row LIMIT, which is ADR 010's
--- starvation bug. Set from the HOST SUFFIX only (scraper.is_aggregator_url) — a
+-- starvation bug. Set from the HOST SUFFIX only (scraper.is_aggregator_url) - a
 -- substring test matches `rumbleboxing….applytojob.com` on "xing".
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS is_aggregator BOOLEAN DEFAULT FALSE;
 -- Pay the EMPLOYER STATED in the posting, parsed by compensation.py. Not an estimate and
 -- not a benchmark: pay-transparency law means ~26% of live postings (43% of US ones)
 -- publish a real range, and the tagger was already finding it and throwing it away.
--- All four columns move together or none of them is meaningful — a number without its
+-- All four columns move together or none of them is meaningful - a number without its
 -- currency and period is worse than no number, since "$25" reads as a salary.
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_min NUMERIC;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_max NUMERIC;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_currency TEXT;
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS salary_period TEXT;   -- year|month|week|day|hour
 -- The opposite fact to the four above, and the one the feed could not show: a posting
--- that STATES the role pays no salary. NULL means the posting did not say so — which is
+-- that STATES the role pays no salary. NULL means the posting did not say so - which is
 -- also what a silent posting gets, because silence is not "unpaid" and the two must
 -- never collapse into one badge. Set only from employer wording (compensation.detect_pay_kind),
 -- never deduced from salary_min being absent. 'unpaid'|'equity_only'|'commission_only'.
@@ -206,7 +206,7 @@ ALTER TABLE jobs SET (autovacuum_vacuum_scale_factor = 0.02, autovacuum_analyze_
 # /api/jobs?search= runs LOWER(col) LIKE '%term%' against company, title and location.
 # A leading wildcard can never use a btree index, so every search was a parallel seq
 # scan over the whole table: measured on 485k live rows, 542ms per search with three CPU
-# workers saturated — search cost scaled with catalogue size and collapsed under
+# workers saturated - search cost scaled with catalogue size and collapsed under
 # concurrency, exactly the wrong shape for a public launch. Trigram GIN turns each into a
 # bitmap index scan: the same query drops to 20ms, "google" to 3.5ms.
 #
@@ -246,7 +246,7 @@ CREATE TABLE IF NOT EXISTS target_health (
 );
 -- `status = ok` used to mean only "the scraper didn't throw", which is not the same as
 -- "this source still works". Microsoft moved its board to a different vendor and the
--- configured target went on returning exactly one row — a Bing search URL — and was
+-- configured target went on returning exactly one row - a Bing search URL - and was
 -- recorded ok on every run for weeks. These columns exist so that class of silent drift
 -- is detectable: what survived the quality gate, what this target used to be worth, and
 -- where its apply links actually point. See classify_health_status().
@@ -288,7 +288,7 @@ CREATE INDEX IF NOT EXISTS idx_target_repairs_outcome ON target_repairs (outcome
 """
 
 # ---------------------------------------------------------------------------
-# MARKET PANEL — the point-in-time record the investment-signal product is built on.
+# MARKET PANEL - the point-in-time record the investment-signal product is built on.
 # ---------------------------------------------------------------------------
 #
 # The `jobs` table cannot answer "how many roles was Nvidia advertising on 12 August".
@@ -312,7 +312,7 @@ CREATE INDEX IF NOT EXISTS idx_target_repairs_outcome ON target_repairs (outcome
 #
 #   1. APPEND-ONLY / POINT-IN-TIME. A row states what we believed on that date. It is
 #      never revised later, because a series that silently restates history cannot be
-#      backtested against — the backtest sees knowledge the trader could not have had.
+#      backtested against - the backtest sees knowledge the trader could not have had.
 #   2. ABSENCE IS EXPLICIT. `observed = FALSE` means "we did not look", which is a
 #      different fact from `open_roles = 0` ("we looked and they had none"). Collapsing
 #      the two manufactures fake hiring freezes, which is precisely the event a fund
@@ -326,7 +326,7 @@ CREATE TABLE IF NOT EXISTS company_daily (
     -- The headline series: postings we could see open on this date.
     open_roles      INTEGER NOT NULL DEFAULT 0,
     -- Flow, not just stock. Gross opens/closes are what separate "hiring 20 and losing
-    -- 20" from "static at 20" — the same net number, completely different companies.
+    -- 20" from "static at 20" - the same net number, completely different companies.
     opened          INTEGER NOT NULL DEFAULT 0,
     closed          INTEGER NOT NULL DEFAULT 0,
     -- Mix, for the shift signals: sales-led expansion vs engineering build-out vs a

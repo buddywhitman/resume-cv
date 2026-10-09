@@ -48,7 +48,7 @@ def _scrape_target(target, primary, pw):
 
 class TestRegionalDedupIsGone(unittest.TestCase):
     """deduplicate_regional_jobs kept only the Asia copy of any title posted in several
-    regions — measured 116/888 Databricks, 30/701 Stripe, 19/916 Veeva real roles dropped
+    regions - measured 116/888 Databricks, 30/701 Stripe, 19/916 Veeva real roles dropped
     per run, then retired by the stale purge. ADR 020's URL fingerprint is the dedup."""
 
     def test_same_title_in_two_regions_both_survive(self):

@@ -92,7 +92,7 @@ class TestDoApplyAutoTracks(unittest.TestCase):
     def test_apply_click_records_visited_not_applied(self):
         """An Apply click opens a career page in a new tab; that is the whole of what
         the app can observe. It used to record "applied", so the Saved tab filled up
-        with applications nobody had sent — and there is no way back from a claim the
+        with applications nobody had sent - and there is no way back from a claim the
         user never made. The click records "visited" and the card asks about it."""
         i = TPL.index("function doApply(id){")
         block = TPL[i:TPL.index("\nfunction ", i + 10)]
@@ -123,17 +123,17 @@ class TestVisitedRowAsksInsteadOfClaiming(unittest.TestCase):
         self.assertIn("openWhy(+b.dataset.appNotapplied)", block)
 
     def test_the_reason_is_written_as_the_status_remarks(self):
-        """The reason has to land somewhere the person can see again — history rows
+        """The reason has to land somewhere the person can see again - history rows
         already render remarks, so it rides along as the status change's remarks
         rather than becoming a second, invisible store."""
         i = TPL.index("function saveWhy(){")
         block = TPL[i:TPL.index("\n}", i)]
         self.assertIn('trackApplication(id, "not_applied"', block)
-        self.assertIn('reason + " — " + note', block)
+        self.assertIn('reason + " - " + note', block)
         self.assertIn('state.whyPick || "Not given"', block)  # answering is optional
 
     def test_visited_and_saved_still_have_labels_the_badge_can_render(self):
-        """Both are left out of the server's offered-status list (neither is chosen —
+        """Both are left out of the server's offered-status list (neither is chosen -
         one is a bookmark, the other an Apply click), so the lookup has to carry them
         itself or a badge reads "visited"."""
         i = TPL.index("function appStatusLabel(statusValue){")

@@ -35,7 +35,7 @@ async def test_full_ui_e2e():
             browser = await p.chromium.launch(headless=True)
             # No http_credentials any more. Playwright only sends those in ANSWER to a
             # `WWW-Authenticate` challenge, and /admin deliberately no longer issues one
-            # — that header is both what raises the browser's native password box and
+            # - that header is both what raises the browser's native password box and
             # what teaches it to cache a credential it can never be made to forget,
             # which is why "Log out" was impossible for as long as the console existed.
             #
@@ -53,12 +53,12 @@ async def test_full_ui_e2e():
             assert await page.locator(".logo .emp-box", has_text="E").count() > 0
             print("  [OK] Logo renders as the stylized E badge, not clipped/broken.")
 
-            # 2. Reach the app shell (via e2e_bypass — see module docstring)
+            # 2. Reach the app shell (via e2e_bypass - see module docstring)
             await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
             await page.wait_for_selector(".card[data-job]", timeout=15000)
             # `wait_for_selector` resolves the instant the *first* card attaches to the
             # DOM, which can be well before the render's innerHTML assignment (and any
-            # profile-driven refetch on top of it) finishes settling — counting
+            # profile-driven refetch on top of it) finishes settling - counting
             # immediately here printed a misleading "1 job cards rendered" that had
             # nothing to do with the actual result set (confirmed via direct API replay:
             # the same request returned 663 rows). A short settle avoids reporting a
@@ -68,7 +68,7 @@ async def test_full_ui_e2e():
             job_id = await first_card.get_attribute("data-job")
             print(f"  [OK] App shell reached, {await page.locator('.card[data-job]').count()} job cards rendered.")
 
-            # 3. Tab navigation — Feed / Saved / Referrals / Feedback / Profile all render
+            # 3. Tab navigation - Feed / Saved / Referrals / Feedback / Profile all render
             # their own screen without leaving cached/blank content from the previous tab.
             tabs = [("Tracker", "saved", "s-saved"), ("Referrals", "refer", "s-refer"),
                     ("Feedback", "feedback", "s-feedback"),
@@ -113,24 +113,24 @@ async def test_full_ui_e2e():
             await page.locator('#savedList [data-save]').click()
             await page.locator('.tab[data-go="feed"]').click()
 
-            # 6. "Apply" opens the job's real career-page URL in a new tab — never a dead
+            # 6. "Apply" opens the job's real career-page URL in a new tab - never a dead
             # link (the exact defect class fixed server-side in scraper.py's is_valid_job_url).
             async with page.expect_popup() as popup_info:
                 await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
             popup = await popup_info.value
-            # Don't wait for the real external site to finish loading — that's the target
+            # Don't wait for the real external site to finish loading - that's the target
             # company's problem, not ours. We only need to know the browser was told to
             # navigate somewhere real.
             assert popup.url.startswith("http"), f"Apply opened a non-http URL: {popup.url}"
             print(f"  [OK] Apply opens a real job URL in a new tab: {popup.url[:70]}...")
             await popup.close()
 
-            # 7. Ops console — real observability, not the old PE-modal/progress-bar UI.
+            # 7. Ops console - real observability, not the old PE-modal/progress-bar UI.
             # Panels are <details> and closed by default (progressive disclosure), so the
             # assertion is on the headline KPIs and the panel set, then on a panel's
             # contents once expanded.
             await page.goto(f"{BASE_URL}/admin", wait_until="networkidle")
-            # Unauthenticated, /admin serves the login form — a page, never a 401 with a
+            # Unauthenticated, /admin serves the login form - a page, never a 401 with a
             # challenge header.
             assert await page.locator('form[action="/admin/login"]').count() == 1,                 "/admin should serve a login form when signed out"
             await page.fill("#email", ADMIN_EMAIL)
@@ -149,7 +149,7 @@ async def test_full_ui_e2e():
             bars = await page.locator(".bar").count()
             assert bars > 0, "no distribution bars rendered"
             # A panel that renders zero rows *and* zero bars means the endpoint returned
-            # nothing useful — the failure mode this console exists to prevent.
+            # nothing useful - the failure mode this console exists to prevent.
             head_text = await page.locator("#kpis").inner_text()
             assert any(ch.isdigit() for ch in head_text), "KPI cards rendered without numbers"
             print(f"  [OK] Ops console loaded: '{admin_title}' "
@@ -160,7 +160,7 @@ async def test_full_ui_e2e():
             # HTTP Basic Auth has no session to end, and the button navigated to
             # `https://logout:<ts>@host/admin`, a trick browsers stopped honouring when
             # Chrome began stripping the userinfo component from top-level navigations.
-            # It landed straight back on the console, still signed in — reported exactly
+            # It landed straight back on the console, still signed in - reported exactly
             # that way. The test that existed asserted the broken trick was present.
             await page.locator("#adminLogout").click()
             await page.wait_for_load_state("networkidle")
@@ -184,13 +184,13 @@ async def test_full_ui_e2e():
             await page.click("#navHamburger")
             assert await page.locator("#tabs").is_visible(), "Hamburger click should reveal the nav tabs"
             print("  [OK] Mobile hamburger menu opens the nav tabs.")
-            # force=True: measured CI-only (not reproducible locally) — the panel's own
+            # force=True: measured CI-only (not reproducible locally) - the panel's own
             # open/close CSS transition briefly has Playwright's actionability check
             # treat the hamburger button as occluded/mid-animation and wait the full 30s
             # timeout for a click that a real user's tap resolves instantly. The prior
             # two asserts already prove this is genuinely the right element in the right
             # state; force bypasses only the occlusion/animation check, not correctness.
-            await page.click("#navHamburger", force=True)  # close it again — it overlaps content below while open
+            await page.click("#navHamburger", force=True)  # close it again - it overlaps content below while open
 
             assert not await page.locator("#appFilters").is_visible(), "Filters should be collapsed by default on mobile"
             filters_toggle = page.locator("#filtersToggleBtn")

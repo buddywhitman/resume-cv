@@ -20,7 +20,7 @@ RUN curl -LO https://dl.google.com/linux/direct/google-chrome-stable_current_amd
 # Set working directory
 WORKDIR /app
 
-# Install from requirements.txt directly instead of a hand-duplicated package list —
+# Install from requirements.txt directly instead of a hand-duplicated package list -
 # the two had already drifted (this list was missing rapidfuzz and PyJWT[crypto],
 # silently disabling real Clerk auth verification and skill_syncer in every deploy
 # built from this Dockerfile, since the image was never rebuilt after those were

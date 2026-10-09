@@ -1,9 +1,9 @@
-"""Organisations, seats and roles — the guards that stop an operator mistake.
+"""Organisations, seats and roles - the guards that stop an operator mistake.
 
 Roles were per-user before this, so a fund with five analysts had no way to exist: no
 shared entitlement, no seat count, no way to add or remove an analyst, no B2B tier to
 bill. The Clerk org switcher in the UI implied all of it and none of it was backed by
-anything — /api/org/hiring-intel even took an org_id and ignored it.
+anything - /api/org/hiring-intel even took an org_id and ignored it.
 
 The tests below are mostly about refusing things. Every one of them corresponds to a way
 an admin could otherwise strip access from people who are working.
@@ -148,7 +148,7 @@ class TestRemovalGuards(unittest.TestCase):
         self.assertEqual(len(st["members"]), 2, "the row must survive removal")
 
     def test_the_last_admin_cannot_remove_themselves(self):
-        """An org with no admin is one nobody can administer — a mistake that turns into
+        """An org with no admin is one nobody can administer - a mistake that turns into
         a support ticket."""
         st = store(5, [{"email": "a@f.com", "role": "org_admin", "is_active": True}])
         with self.assertRaises(ValueError) as e:

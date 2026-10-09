@@ -1,4 +1,4 @@
-# ADR 026 — Frictionless MCP and CLI packaging
+# ADR 026 - Frictionless MCP and CLI packaging
 
 Status: accepted
 Date: 2026-10-08

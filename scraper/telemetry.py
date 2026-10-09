@@ -4,7 +4,7 @@ One module rather than an init block copy-pasted into dashboard.py and scraper.p
 scrubbing rules below are a security control, and a second hand-maintained copy of a
 security control is how they drift apart.
 
-Unset `SENTRY_DSN` and every function here is a no-op — local dev, CI and the E2E suites
+Unset `SENTRY_DSN` and every function here is a no-op - local dev, CI and the E2E suites
 send nothing and pay nothing. That is deliberate: a test run that fills the error budget
 with its own deliberate failures is worse than no error tracking.
 """
@@ -21,13 +21,13 @@ ENVIRONMENT = os.getenv("SENTRY_ENVIRONMENT", "production")
 
 # Sampling. 10% by default: this process serves every feed request and scrapes ~5,000
 # targets, and at launch volume 100% tracing and profiling is a measurable CPU cost and a
-# large quota. Errors are not sampled — these only govern performance data. Raise them
+# large quota. Errors are not sampled - these only govern performance data. Raise them
 # per-environment rather than in code.
 TRACES_SAMPLE_RATE = float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "0.1"))
 PROFILE_SESSION_SAMPLE_RATE = float(os.getenv("SENTRY_PROFILE_SAMPLE_RATE", "0.1"))
 # send_default_pii attaches request headers, query strings, client IP and frame locals.
 # OFF by default: it is how an `?api_key=` query parameter reached Sentry. `_scrub` below
-# still removes credentials whatever this says — "personally identifying" and "lets
+# still removes credentials whatever this says - "personally identifying" and "lets
 # someone log in as them" are different categories and only the first is ever worth
 # having in a crash report.
 SEND_DEFAULT_PII = os.getenv("SENTRY_SEND_PII", "false").lower() in ("1", "true", "yes")
@@ -99,12 +99,12 @@ def _is_asyncio_orphan_future(event) -> bool:
 
     A scrape target that times out is cancelled by `asyncio.wait_for` in scraper.py, and
     Playwright's internal navigation future then completes with its own TimeoutError that
-    nobody retrieves — asyncio logs "Future exception was never retrieved" at ERROR. The
+    nobody retrieves - asyncio logs "Future exception was never retrieved" at ERROR. The
     scrape outcome is already recorded (target_health + classify_health_status); a slow
     careers page is that table's business, not an alert.
 
     Matched on the event's own message/exception text, not a blanket `ignore_logger`
-    on the whole `asyncio` logger — that would have also swallowed a real bug logged
+    on the whole `asyncio` logger - that would have also swallowed a real bug logged
     through asyncio (e.g. an unretrieved exception from a dashboard background task),
     which is exactly the class of failure this telemetry exists to catch.
     """
@@ -147,7 +147,7 @@ def _scrub(event, _hint):
     condition that isn't ours to begin with (see _is_asyncio_orphan_future).
 
     `resume_text` is in the list because it is the single most sensitive thing this
-    product stores — a whole CV — and it is a request parameter on the profile endpoint,
+    product stores - a whole CV - and it is a request parameter on the profile endpoint,
     so it would otherwise ride along on any exception raised there.
     """
     if _is_asyncio_orphan_future(event) or _is_client_disconnect(event, _hint):
@@ -164,7 +164,7 @@ def _scrub(event, _hint):
         _clean(event)
     except Exception:
         # A bug in scrubbing must not drop the event *and* must not let an unscrubbed one
-        # through — returning None drops it, which is the safe direction.
+        # through - returning None drops it, which is the safe direction.
         return None
     return event
 
@@ -202,7 +202,7 @@ def init_sentry(component: str) -> bool:
     try:
         import sentry_sdk
     except ImportError:
-        log.warning("SENTRY_DSN is set but sentry-sdk is not installed — skipping")
+        log.warning("SENTRY_DSN is set but sentry-sdk is not installed - skipping")
         return False
     opts = dict(
         dsn=SENTRY_DSN,
@@ -250,8 +250,8 @@ def init_sentry(component: str) -> bool:
 def capture(exc: BaseException, **tags) -> None:
     """Report an exception that was handled. No-op when Sentry isn't running.
 
-    Most failures in this codebase are deliberately swallowed — a broken scraper must not
-    stop the other 4,999 targets — which means the only record of them is a log line.
+    Most failures in this codebase are deliberately swallowed - a broken scraper must not
+    stop the other 4,999 targets - which means the only record of them is a log line.
     This is how a handled-but-real failure still becomes visible.
     """
     if not _initialised:

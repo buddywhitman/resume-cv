@@ -1,6 +1,6 @@
 """Referral coin accrual: the referrer earns coins, denominated as the INR-200-equivalent
 value in their own price band's currency, and ONLY on the referred person's first-ever
-paying conversion — not on signup, not on a renewal, not on a later plan change.
+paying conversion - not on signup, not on a renewal, not on a later plan change.
 
 Covers the bug this replaces: dashboard.py used to grant the referrer +500 coins
 unconditionally on the referred person's SIGNUP (wrong trigger, wrong amount). The fix
@@ -9,7 +9,7 @@ free/no-plan -> paid transition, and makes it idempotent via a UNIQUE constraint
 referral_rewards.referred_user_id rather than a read-then-write coins check (which races
 under a redelivered webhook).
 
-Uses the real Postgres the other DB-touching fast tests use (DATABASE_URL) — this is
+Uses the real Postgres the other DB-touching fast tests use (DATABASE_URL) - this is
 money-adjacent branching logic, worth testing against real INSERT/UNIQUE behavior rather
 than a mocked cursor that could quietly drift from the real schema.
 """
@@ -36,7 +36,7 @@ def _mk_user(cur, clerk_id, email, referral_code=None, referred_by_code=None, pr
     return cur.fetchone()[0]
 
 
-@unittest.skipUnless(D.db_pool, "no DATABASE_URL — skip DB-backed referral tests")
+@unittest.skipUnless(D.db_pool, "no DATABASE_URL - skip DB-backed referral tests")
 class TestReferralRewardAmount(unittest.TestCase):
     """Pure math: PRICE_BANDS' own low/high ratio for 'pro', not a hand-maintained FX
     table, is what converts the fixed ₹200 reference."""
@@ -59,7 +59,7 @@ class TestReferralRewardAmount(unittest.TestCase):
         self.assertEqual(r["band"], "high")
 
 
-@unittest.skipUnless(D.db_pool, "no DATABASE_URL — skip DB-backed referral tests")
+@unittest.skipUnless(D.db_pool, "no DATABASE_URL - skip DB-backed referral tests")
 class TestGrantReferralReward(unittest.TestCase):
     def setUp(self):
         self.conn = D.db_pool.getconn()
@@ -143,7 +143,7 @@ class TestGrantReferralReward(unittest.TestCase):
             self.assertIsNone(reward)
 
 
-@unittest.skipUnless(D.db_pool, "no DATABASE_URL — skip DB-backed referral tests")
+@unittest.skipUnless(D.db_pool, "no DATABASE_URL - skip DB-backed referral tests")
 class TestAdminDeleteDecrementsBalance(unittest.TestCase):
     """The admin CRUD path: exercised at the SQL level the manage-referral route uses,
     since that route needs a live HTTP server (out of scope for the fast/no-server list).

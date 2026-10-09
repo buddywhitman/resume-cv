@@ -1,17 +1,17 @@
 """HiringThing: the vendor where the tenant is a whole host, and nobody's host is ours.
 
-Every other vendor read here is `<slug>.applytojob.com` or `apply.workable.com/<slug>` —
+Every other vendor read here is `<slug>.applytojob.com` or `apply.workable.com/<slug>` -
 one domain, and the only unknown is the slug. HiringThing is white-labelled: a 40-child
 sample of its sitemap index hit 18 registrable domains (prismhr-hire.com,
 empeon-recruit.com, oasisrecruit.com, rippling-ats.com, apply-now.us, ...) with exactly
 one board on hiringthing.com. There is therefore no domain to append a slug to, which
-removes the temptation that produced this codebase's six recorded mis-resolutions — and
+removes the temptation that produced this codebase's six recorded mis-resolutions - and
 makes the sitemap the only honest source of a host. That is the property this file pins:
 a host that was not read out of the vendor's own sitemap must never appear.
 
 The rest is the shape of the board page, measured 2026-09-22 on live boards:
 
-  * the employer names itself in `og:title` and nowhere else — the listing page carries
+  * the employer names itself in `og:title` and nowhere else - the listing page carries
     no ld+json at all;
   * `job-description` on the listing is a stopword-stripped search blob, not prose, so it
     must not reach a card;
@@ -99,13 +99,13 @@ def scrape(page, host="weldwerks.opendoor-ats.com", name="WeldWerks", status=200
 
 class TestTheHostIsReadFromTheSitemapNotAssembled(unittest.TestCase):
     """The failure this vendor cannot have. With 18 reseller domains there is no pattern
-    to complete a host from, so the only safe source is the sitemap that names it — and a
+    to complete a host from, so the only safe source is the sitemap that names it - and a
     host that came from anywhere else is the us-bancorp mistake with more surface area."""
 
     INDEX = ("<sitemapindex><sitemap><loc>https://s3/cid_1_sitemap.xml.gz</loc></sitemap>"
              "<sitemap><loc>https://s3/cid_2_sitemap.xml.gz</loc></sitemap>"
              "<sitemap><loc>https://s3/cid_3_sitemap.xml.gz</loc></sitemap></sitemapindex>")
-    # One customer id, two hosts — real: cactusfeeders and cactus-varied-industries are
+    # One customer id, two hosts - real: cactusfeeders and cactus-varied-industries are
     # both primepay-recruit.com tenants under one cid.
     CHILD_1 = ("<urlset><url><loc>https://cactusfeeders.primepay-recruit.com/job/214757/a"
                "</loc></url><url><loc>https://cactus-varied-industries.primepay-recruit."
@@ -161,7 +161,7 @@ class TestTheHostIsReadFromTheSitemapNotAssembled(unittest.TestCase):
 
 
 class TestTheAlreadyConfiguredTestDoesNotMatchOtherVendors(unittest.TestCase):
-    """`tenant_re` here answers "is this host already in targets.json?" — and targets.json
+    """`tenant_re` here answers "is this host already in targets.json?" - and targets.json
     is mostly other vendors. A pattern that matched any host would still be correct (only
     an identical host collides) but would report a nonsense candidate count; one that
     matched too little would re-add every board on every run."""
@@ -184,7 +184,7 @@ class TestTheAlreadyConfiguredTestDoesNotMatchOtherVendors(unittest.TestCase):
 
 class TestOnlyABoardWithRolesIsWritten(unittest.TestCase):
     """ADR 015: nothing is written that was not checked. Here the check has to carry the
-    weight alone — this vendor has no "Inactive Career Page" text, so a subdomain that
+    weight alone - this vendor has no "Inactive Career Page" text, so a subdomain that
     was never a tenant and one whose customer left both serve a 200 placeholder."""
 
     def _verify(self, page):
@@ -202,7 +202,7 @@ class TestOnlyABoardWithRolesIsWritten(unittest.TestCase):
 
     def test_a_vendor_with_no_lapsed_page_does_not_need_an_inactive_pattern(self):
         """The generic verify used to index `spec["inactive"]` unconditionally, which is a
-        KeyError for this vendor — i.e. every candidate counted as an error."""
+        KeyError for this vendor - i.e. every candidate counted as an error."""
         self.assertNotIn("inactive", SPEC)
         self.assertEqual(self._verify(BOARD)[0], "ok")
 
@@ -213,7 +213,7 @@ class TestOnlyABoardWithRolesIsWritten(unittest.TestCase):
 
 class TestABlockedProbeIsRetriedRatherThanCountedAsGone(unittest.TestCase):
     """The first full pass called 2,955 of 3,470 harvested hosts unreachable. Probed
-    again one at a time, 30 of 30 sampled answered with live roles — the failure was our
+    again one at a time, 30 of 30 sampled answered with live roles - the failure was our
     own request rate, and every one of those employers was dropped for that whole run.
     `verify`'s own docstring says "the vendor lists a tenant that has lapsed" and "our
     probe was throttled" want opposite responses; before this they got the same one."""
@@ -284,7 +284,7 @@ class TestTheBoardIsParsedIntoPostings(unittest.TestCase):
 
     def test_the_stopword_blob_never_becomes_a_description(self):
         """Verbatim from a live board: "will regularly review incoming resumes reach out
-        openings arise". It is the employer's text with the grammar removed — real, and
+        openings arise". It is the employer's text with the grammar removed - real, and
         unreadable. Descriptions come from backfill_descriptions.py instead."""
         jobs, _ = scrape(BOARD)
         self.assertEqual(jobs[0].description, "")

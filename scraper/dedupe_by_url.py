@@ -1,8 +1,8 @@
 """Collapse rows that are the same posting stored more than once.
 
 `fingerprint` used to be `sha1(target_id:url:title)`, so the same apply URL re-scraped with
-a slightly different title — a card whose innerText shifted, a page rendering a different
-heading — became a new row. Measured on the live index: **6,423 duplicate rows across
+a slightly different title - a card whose innerText shifted, a page rendering a different
+heading - became a new row. Measured on the live index: **6,423 duplicate rows across
 5,850 URLs**, with one Toast error-page URL stored 23 times under 23 different titles.
 
 `compute_fingerprint` now keys on the URL alone so this stops happening going forward.
@@ -60,7 +60,7 @@ def main():
     print(f"rows after collapse:    {active - len(losers)}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to collapse)")
+        print("\n(dry run - pass --apply to collapse)")
         return
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

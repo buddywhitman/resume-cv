@@ -38,7 +38,7 @@ def main():
     with conn.cursor() as cur:
         cur.execute("SELECT to_regclass('target_health');")
         if cur.fetchone()[0] is None:
-            print("target_health table does not exist yet — run a scrape first "
+            print("target_health table does not exist yet - run a scrape first "
                   "(or import dashboard.py once to apply the schema).")
             return
         cur.execute("""
@@ -88,7 +88,7 @@ def main():
     label = args.status or "failing"
     if not args.status:
         # `degraded` targets deliberately never accumulate consecutive_failures (ADR 024
-        # — they're reachable and stay at full scrape frequency), so filtering on that
+        # - they're reachable and stay at full scrape frequency), so filtering on that
         # alone would make the exact case this report exists to surface disappear from
         # its own default view.
         shown = [r for r in shown if (r[6] or 0) > 0 or r[3] == "degraded"]

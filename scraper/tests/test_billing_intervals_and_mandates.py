@@ -3,10 +3,10 @@
 Everything asserted here was measured against the live Dodo test account on 2026-09-23,
 not inferred from the docs:
 
-  * checkout renders "Pay in INR" and ₹199.00 natively — INR is enabled, and the older
+  * checkout renders "Pay in INR" and ₹199.00 natively - INR is enabled, and the older
     comment claiming it was not is gone;
   * settled payments on the account carry `payment_method: upi`,
-    `payment_method_type: upi_intent`, so UPI works — but it only APPEARS when the
+    `payment_method_type: upi_intent`, so UPI works - but it only APPEARS when the
     session asks for it by name. A session without `allowed_payment_method_types`
     rendered cards only, twice, for an Indian billing address;
   * the products were then `tax_inclusive: false`, which made the checkout total larger
@@ -16,7 +16,7 @@ not inferred from the docs:
 The Ultimate 5-year figure is why MANDATE_FLOOR_PAISE exists. RBI e-mandates below ₹15,000 get an
 on-demand mandate capped at the floor; at or above it the mandate is for the exact
 amount. Ultimate 5-year is the only plan that crosses it, and a mandate registered below
-the amount does not fail at checkout — it fails on the first debit, after the customer
+the amount does not fail at checkout - it fails on the first debit, after the customer
 believes they have subscribed. That is the worst possible place for it, so the arithmetic
 that decides it is pinned here.
 
@@ -84,7 +84,7 @@ class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
         """The whole point: falling back to PRODUCT_IDS[tier] would charge a MONTHLY
         subscription to someone who picked a 5-year one and watched a 5-year total on
         screen. Asserting only "some error" passes vacuously on an unconfigured
-        deployment, which is every developer machine — so this pins the exact refusal
+        deployment, which is every developer machine - so this pins the exact refusal
         with the account stubbed as configured."""
         real_key, real_pid = D.API_KEY, D.PRODUCT_IDS["pro_annual"]
         D.API_KEY = "sk_test_stub"
@@ -117,7 +117,7 @@ class TestUpiHasToBeAskedForByName(unittest.TestCase):
 
         It must be `upi_intent`: Dodo's India payment-methods doc says checkout offers
         UPI only as upi_intent, and a list naming upi_collect without it shows no UPI at
-        all — every session created with the old upi_collect list stalled at
+        all - every session created with the old upi_collect list stalled at
         requires_payment_method, while every settled UPI payment was upi_intent."""
         self.assertIn("upi_intent", D.INDIA_PAYMENT_METHODS)
         self.assertNotIn("upi_collect", D.INDIA_PAYMENT_METHODS)
@@ -159,7 +159,7 @@ class TestMultiCurrencyBandResolution(unittest.TestCase):
                 self.assertEqual(D.PRICE_BANDS[D.resolve_price_band(cc)]["currency"], currency)
 
     def test_india_is_the_inr_199_799_anchor(self):
-        """The product sells India at exactly INR 199 / 799 — the anchor the PPP figures
+        """The product sells India at exactly INR 199 / 799 - the anchor the PPP figures
         for every other low-income market are measured from."""
         self.assertEqual(D.resolve_price_band("IN"), "in")
         self.assertEqual(D.PRICE_BANDS["in"]["currency"], "INR")
@@ -210,7 +210,7 @@ class TestCheckoutDeduplication(unittest.TestCase):
     """Double-click Upgrade, or two tabs open on Pricing: both fire create_checkout()
     within the same second. Without a guard, that's two live Dodo checkout sessions,
     and if a customer completes both, two live subscriptions and two charges. Mocks
-    Dodo's HTTP call — this must never hit the live test API."""
+    Dodo's HTTP call - this must never hit the live test API."""
 
     def setUp(self):
         D._RECENT_CHECKOUTS.clear()

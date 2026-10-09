@@ -34,7 +34,7 @@ async def card_count(page):
     These two used to be the same number and are not any more: the feed renders 25 cards
     at a time and extends on scroll, so counting `.card` elements caps every answer at
     25. Every "filter narrowed the feed" assertion below would then compare 25 against a
-    baseline of 25 and pass without testing anything — the suite would go quiet rather
+    baseline of 25 and pass without testing anything - the suite would go quiet rather
     than fail, which is the worse outcome.
 
     `#count` carries the server's own total for the current filter, which is the number
@@ -43,7 +43,7 @@ async def card_count(page):
     """
     try:
         txt = await page.locator("#count").inner_text()
-        # "1,234 jobs", or "25 of 1,234 jobs" when the client narrowed it further — the
+        # "1,234 jobs", or "25 of 1,234 jobs" when the client narrowed it further - the
         # last number is the total either way.
         nums = re.findall(r"[\d,]+", txt)
         if nums:
@@ -54,7 +54,7 @@ async def card_count(page):
 
 
 # The baseline is read once and the run takes a couple of minutes, during which the index
-# is live — a scrape can insert rows underneath it. Measured: baseline 656, then an
+# is live - a scrape can insert rows underneath it. Measured: baseline 656, then an
 # unfiltered route read 657 a minute later, which failed a strict `<=` while testing
 # nothing. The assertion is "this filter does not WIDEN the feed", and a handful of rows
 # arriving mid-run is not widening.
@@ -93,7 +93,7 @@ async def wait_for_stable_count(page, settle_ms=300, timeout_ms=25000):
     Counting rows and waiting for the number to stop moving is not enough: the refetch is
     debounced by 250ms and deliberately silent, so the previous filter's list is still on
     screen and perfectly stable while the real answer is in flight. A filter that returns
-    zero was the worst case — it settled instantly and looked final.
+    zero was the worst case - it settled instantly and looked final.
 
     `document.body[data-fetching]` is set for the whole round trip, so this waits on the
     thing that is actually happening rather than on a proxy for it.
@@ -134,13 +134,13 @@ async def test_ui_filter_combinations():
             await page.wait_for_selector(".card[data-job]", timeout=15000)
             # Settled, not merely painted. `#count` carries the server's total and is
             # written when the response lands, so reading it straight after the first
-            # card appears can catch the pre-refetch value — which then makes every
+            # card appears can catch the pre-refetch value - which then makes every
             # "n <= baseline" assertion below compare against a number that was too
             # small. Counting DOM cards happened to hide this.
             baseline = await wait_for_stable_count(page)
             assert baseline > 0, "Expected at least one job card on first load"
             _cnt_txt = await page.locator("#count").inner_text()
-            print(f"  [OK] App shell reachable via e2e_bypass — {baseline} jobs in baseline feed "
+            print(f"  [OK] App shell reachable via e2e_bypass - {baseline} jobs in baseline feed "
                   f"(#count reads {_cnt_txt!r}).")
 
             # 0. The removed filters must stay removed. Each one was either an eligibility
@@ -154,7 +154,7 @@ async def test_ui_filter_combinations():
             assert "routes" in groups, "eligibility-route filter missing"
 
             # 1. Type of role. Never more than the baseline, and every visible card must
-            # actually be of that type — "New grad" is its own kind, and collapsing it
+            # actually be of that type - "New grad" is its own kind, and collapsing it
             # into "Full time" left graduating students with no way to ask for the roles
             # aimed at them.
             kinds = await chip_values(page, "kinds")
@@ -188,7 +188,7 @@ async def test_ui_filter_combinations():
             # radio: "where I can already work", "abroad if they sponsor", and "remote
             # for a foreign employer, no visa". They replaced the radio because they are
             # three separate yes/no questions and most people answer yes to more than
-            # one — which is also why this loops rather than picking one at a time.
+            # one - which is also why this loops rather than picking one at a time.
             #
             # NB the e2e_bypass identity has no saved work_auth, so eligibility_route_sql
             # returns no restriction at all and every route correctly no-ops. An unknown
@@ -212,14 +212,14 @@ async def test_ui_filter_combinations():
                 # 250ms, so a fixed wait shorter than it can read the count while the
                 # previous action's request is still in flight and see it change under
                 # the assertion. Caught as an intermittent "sorting changed membership"
-                # failure that passed on a re-run — which is the shape of a test bug,
+                # failure that passed on a re-run - which is the shape of a test bug,
                 # not a product one.
                 n = await wait_for_stable_count(page)
                 print(f"  [OK] Sort by {label}: {n} jobs displayed.")
                 assert n == baseline, "Sorting must not change which jobs are shown, only their order"
 
             # 6. Search reaches the server. Filtering the loaded page for a company name
-            # finds nothing whenever that employer's rows sit outside the newest 1,500 —
+            # finds nothing whenever that employer's rows sit outside the newest 1,500 -
             # the same starvation the chips had.
             await page.fill("#q", "engineer")
             searched = await wait_for_stable_count(page)
@@ -236,7 +236,7 @@ async def test_ui_filter_combinations():
             assert restored > 0
 
             # 8. No fabricated metadata anywhere in a rendered card (pay/CGPA/"closing
-            # soon" were removed as invented metadata — they must not silently come back).
+            # soon" were removed as invented metadata - they must not silently come back).
             card_html = await page.locator(".card[data-job]").first.inner_html()
             for banned in ["Asks CGPA", "CLOSING SOON", "LPA"]:
                 assert banned not in card_html, f"Fabricated metadata '{banned}' found in a job card"

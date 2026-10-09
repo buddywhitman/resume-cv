@@ -3,7 +3,7 @@
 Reported: "I just signed in with guaqai@gmail.com but I was redirected to onboarding
 instead of rendering the admin view."
 
-Cause: ADMIN_EMAIL was consulted in exactly one place — HTTP Basic Auth on /admin — and
+Cause: ADMIN_EMAIL was consulted in exactly one place - HTTP Basic Auth on /admin - and
 nowhere in the Clerk-authenticated app. So the platform owner signing in got an ordinary
 free consumer account, and the onboarding wizard, because a brand-new account genuinely
 has no profile. The wizard was working correctly; nothing had ever connected the two
@@ -75,7 +75,7 @@ class TestRoleResolution(unittest.TestCase):
     def test_a_browser_supplied_email_never_grants_admin(self):
         """The exploit this closes: POST /api/user/profile {"email": ADMIN_EMAIL} wrote
         users.email, which platform_role then matched. Only the Clerk-verified address
-        counts now — an unverified claim of the owner's address is just a string."""
+        counts now - an unverified claim of the owner's address is just a string."""
         self.assertEqual(role_for("", claimed="owner@example.com")[0], "member")
         self.assertEqual(role_for("attacker@x.io", claimed="owner@example.com")[0], "member")
 
@@ -108,7 +108,7 @@ class TestRoleIsEnforcedServerSide(unittest.TestCase):
 
     def test_the_role_column_is_an_alter_not_only_a_create(self):
         """CREATE TABLE IF NOT EXISTS is a no-op on an existing table, so a column added
-        only there never lands on any database that already exists — the exact trap that
+        only there never lands on any database that already exists - the exact trap that
         left the telegram_* columns declared and absent everywhere."""
         self.assertIn("ALTER TABLE users ADD COLUMN IF NOT EXISTS platform_role", DASH)
 
@@ -121,7 +121,7 @@ class TestRoleIsEnforcedServerSide(unittest.TestCase):
 class TestStaffRoutingInTheClient(unittest.TestCase):
     def test_staff_skip_the_consumer_onboarding_wizard(self):
         """Staff have no consumer job-seeking profile and must never be asked to build
-        one. Admin and analyst go to different places — the ops console and the analyst
+        one. Admin and analyst go to different places - the ops console and the analyst
         workspace are different products for different people, and conflating them is
         what sent the platform owner to an empty hiring-intelligence dashboard."""
         self.assertIn('state.role === "admin"', TPL)
@@ -138,7 +138,7 @@ class TestStaffRoutingInTheClient(unittest.TestCase):
 
     def test_entitlements_are_applied_after_the_preferences_load(self):
         """Applied earlier, the preferences row overwrites onboarding_completed and the
-        owner lands back in the wizard — which is how the reported bug survived a first
+        owner lands back in the wizard - which is how the reported bug survived a first
         attempt at fixing it."""
         i = DASH.index('user_info.get("platform_role") in ("admin", "analyst")')
         # The preferences load now lives in load_profile_preferences and the route assigns its result.

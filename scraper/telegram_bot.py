@@ -43,7 +43,7 @@ async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[s
 
     None is not the same as False and both matter. Without a token this used to fall back
     to a `MOCK_TOKEN` branch that logged the message and **returned True**, so the UI told
-    the user their test had been sent and then nothing ever arrived — the exact failure the
+    the user their test had been sent and then nothing ever arrived - the exact failure the
     caller's own comment says this function exists to prevent ("a chat ID that silently
     doesn't work is worse than none, because the user stops checking"). A tester reported
     it as "telegram bot testing isn't working", and it had never worked in any deployment:
@@ -55,7 +55,7 @@ async def send_user_test_notification(chat_id: str, custom_bot_token: Optional[s
     token = custom_bot_token if custom_bot_token else SYSTEM_TELEGRAM_BOT_TOKEN
     if not token:
         log.warning(
-            "Telegram test requested but TELEGRAM_BOT_TOKEN is not set — nothing was "
+            "Telegram test requested but TELEGRAM_BOT_TOKEN is not set - nothing was "
             "sent. Set it in the deployment .env AND add it to the environment block in "
             "deployment/docker-compose.yml, which is an allowlist: a variable not named "
             "there never reaches the container."
@@ -106,7 +106,7 @@ def _account(cur, chat_id: str):
 
 
 def _help() -> str:
-    return "<b>Employed bot commands</b>\n\n" + "\n".join(f"/{c} — {d}" for c, d in COMMANDS)
+    return "<b>Employed bot commands</b>\n\n" + "\n".join(f"/{c} - {d}" for c, d in COMMANDS)
 
 
 def handle_command(cur, chat_id, text: str) -> str:

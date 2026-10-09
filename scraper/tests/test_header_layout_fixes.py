@@ -1,8 +1,8 @@
 """Four real, measured layout bugs, fixed together because they were found together.
 
 1. NO BOTTOM PADDING ON THE MOBILE HEADER. Two header instances (the app shell, the org
-   hiring-intel shell) carried an inline `style="padding:0 22px;"` — the highest-
-   specificity override short of `!important` — which silently discarded the
+   hiring-intel shell) carried an inline `style="padding:0 22px;"` - the highest-
+   specificity override short of `!important` - which silently discarded the
    `.nav{padding-top:8px;padding-bottom:8px}` rule the CSS already had for the wrapped
    mobile layout. Reported: "no bottom padding... just the header bottom border without
    padding". The class-based rule was correct the whole time; a hardcoded inline value
@@ -13,14 +13,14 @@
    nothing to the first row's flex layout while closed (display:none, and
    position:absolute even when open), so the row was just [logo, hamburger] with no
    third element to push the hamburger to the far edge. `margin-left:auto` on the
-   button fixes it — confirmed pixel-identical to the theme toggle's right edge with a
+   button fixes it - confirmed pixel-identical to the theme toggle's right edge with a
    real headless-browser measurement, not by eye.
 
 3. THE SORT TOGGLE SAT LEFT, NEXT TO THE COUNT. `.list-head` had no rule at all pushing
    it to the opposite end of the row from the job count and the filters-collapse button.
 
 4. THE SORT LABELS SHOWED THEIR OWN TRANSLATION KEYS. `I18N.en` was `{ _name: "English" }`
-   on the theory that English text already lived in the DOM — true for strings marked
+   on the theory that English text already lived in the DOM - true for strings marked
    with `data-i18n`, false for every string this file GENERATES in JS. `t("sort_fresh")`
    with no fallback argument fell through to returning the bare key "sort_fresh", which
    is exactly what rendered, visibly, on the feed's own sort control. Fixed at the root:
@@ -58,7 +58,7 @@ class TestNoHardcodedHeaderPadding(unittest.TestCase):
 class TestHamburgerAlignsWithThemeToggle(unittest.TestCase):
     def test_hamburger_sits_after_the_search_bar_in_dom_order(self):
         # Moved off margin-left:auto (which pinned it to .nav's row) into .searchwrap,
-        # after the search input and theme toggle — DOM order now does the alignment,
+        # after the search input and theme toggle - DOM order now does the alignment,
         # so this is a structural check, not a CSS-property one.
         i = TPL.index('class="searchwrap"')
         block = TPL[i:i + 800]
@@ -76,16 +76,16 @@ class TestSortControlIsRightAligned(unittest.TestCase):
 class TestEnglishDictionaryIsComplete(unittest.TestCase):
     """Every key that exists in another language's dictionary must exist in English
     too, or a JS-generated string with no explicit fallback silently prints its own
-    key — which is precisely how "sort_fresh" ended up on screen instead of a real
+    key - which is precisely how "sort_fresh" ended up on screen instead of a real
     word. Checked against `fr`, which is comprehensive."""
 
     def test_every_fr_key_has_an_english_counterpart(self):
-        """Anchored on `_name: "..."`, not the bare `xx: {` opener — "en: {" and "fr: {"
+        """Anchored on `_name: "..."`, not the bare `xx: {` opener - "en: {" and "fr: {"
         are common enough substrings to collide with unrelated object literals
         elsewhere in a file this size (e.g. a `state` object with its own `en:` key)."""
         import re
         # `_name: "English"` alone also matches this fix's own explanatory comment
-        # ("It used to be just { _name: \"English\" }") — anchored on the trailing
+        # ("It used to be just { _name: \"English\" }") - anchored on the trailing
         # comma that only the real object-literal entry has.
         en_start = TPL.index('_name: "English",')
         en_open = TPL.rindex("en: {", 0, en_start)
@@ -105,12 +105,12 @@ class TestEnglishDictionaryIsComplete(unittest.TestCase):
         self.assertIn('sort_match: "Best match"', TPL)
 
     def test_every_generated_string_ts_call_now_resolves_in_english(self):
-        """Belt and braces on the specific call sites that were actually broken —
+        """Belt and braces on the specific call sites that were actually broken -
         this is what a user with the default language would see, and it must never
         again print a snake_case key.
 
         The regex requires a non-identifier character (or start-of-string) right
-        before `t(`, or it matches the tail of any unrelated identifier ending in "t" —
+        before `t(`, or it matches the tail of any unrelated identifier ending in "t" -
         `getContext("webgl")` matched a bare `t\\("...")` the first time this was
         written, which is the same one-letter-function-name trap `t()` was always
         going to be exposed to."""

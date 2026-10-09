@@ -102,7 +102,7 @@ class RenderTests(unittest.TestCase):
                 {"id": 2, "company": "Beta", "role": "Analyst", "url": None}]
         subject, text, html = email_alerts.render(rows)
         self.assertEqual(subject, "2 new roles at Acme, Beta")
-        self.assertIn("Engineer — Acme", text)
+        self.assertIn("Engineer - Acme", text)
 
     def test_single_role_is_singular(self):
         subject, _, _ = email_alerts.render([{"id": 1, "company": "Acme", "role": "E", "url": None}])

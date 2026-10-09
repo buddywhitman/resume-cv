@@ -1,15 +1,15 @@
-"""Feed integrity audit — the questions a user actually cares about, asked against the
+"""Feed integrity audit - the questions a user actually cares about, asked against the
 live API for many profile combinations:
 
-  1. COVERAGE   — is every job in the DB that a filter matches actually reachable in the
+  1. COVERAGE   - is every job in the DB that a filter matches actually reachable in the
                   feed for that filter? (This is the one that was catastrophically broken:
                   domain/role filtering ran in Python *after* an `ORDER BY scraped_at DESC
                   LIMIT 1500`, so ~19.5k non-tech listings existed in Postgres and were
                   reachable by exactly nobody.)
-  2. CORRECTNESS— is every job returned for a filter actually of that domain/role/scope?
-  3. NO JUNK    — is anything in the feed obviously not a job listing?
-  4. REAL LINKS — does every apply link go to a specific role, not a company homepage?
-  5. NO PLACEHOLDERS — does the payload contain only fields we really scraped, with no
+  2. CORRECTNESS- is every job returned for a filter actually of that domain/role/scope?
+  3. NO JUNK    - is anything in the feed obviously not a job listing?
+  4. REAL LINKS - does every apply link go to a specific role, not a company homepage?
+  5. NO PLACEHOLDERS - does the payload contain only fields we really scraped, with no
                   fabricated pay/CGPA/deadline metadata and no "not specified" filler?
 
 Runs against TEST_BASE_URL if set (defaults to a dashboard.py this file spawns itself),
@@ -42,7 +42,7 @@ DOMAINS = ["tech", "finance", "life_sciences", "law_policy", "design_media",
 ROLE_TYPES = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
 FIELDS = ["Software", "Finance", "Data", "Design", "Marketing", "Business", "Product"]
 
-# Anything that is definitionally not a role. Kept deliberately small and unambiguous —
+# Anything that is definitionally not a role. Kept deliberately small and unambiguous -
 # this asserts on real production data, so a fuzzy rule here would make the suite flaky
 # rather than making the data better.
 JUNK_TITLE_RE = re.compile(
@@ -63,8 +63,8 @@ HOMEPAGE_URL_RE = re.compile(
 )
 # NB `salary` is deliberately NOT here any more: it now carries pay the employer
 # STATED in the posting (compensation.py), is NULL when the posting is silent, and
-# is guarded by TestStatedPayIsQuotedNotInvented below. The banned `pay` key — a
-# hardcoded lookup keyed on title keywords — stays banned.
+# is guarded by TestStatedPayIsQuotedNotInvented below. The banned `pay` key - a
+# hardcoded lookup keyed on title keywords - stays banned.
 FABRICATED_KEYS = {"pay", "cgpa", "need", "has", "closing", "deadline", "cutoff"}
 
 
@@ -77,7 +77,7 @@ def fetch(path, _attempts=4):
     )
     # The API rate-limits public endpoints to 120 req/min and this suite is request-heavy,
     # so a full run against a real deployment can trip it. Back off rather than reporting
-    # a rate-limited request as a data-quality failure — a flaky audit gets ignored, which
+    # a rate-limited request as a data-quality failure - a flaky audit gets ignored, which
     # is worse than no audit.
     for attempt in range(_attempts):
         try:
@@ -104,7 +104,7 @@ def db_domain_counts():
     """{industry_domain: active row count} straight from Postgres, or None when the DB
     isn't reachable from here (auditing a remote deployment). Used as ground truth so
     the coverage assertions mean "the feed shows what the DB has" rather than assuming
-    a fully-populated dataset — CI seeds only a handful of rows."""
+    a fully-populated dataset - CI seeds only a handful of rows."""
     global _DB_COUNTS
     if _DB_COUNTS != "unset":
         return _DB_COUNTS
@@ -148,7 +148,7 @@ class TestFeedCoverage(FeedIntegrityBase):
 
     def test_every_domain_with_rows_in_db_returns_rows_in_feed(self):
         """The regression that motivated this suite. Any domain that has active rows in
-        Postgres must be reachable in the feed — a domain that exists in the DB but
+        Postgres must be reachable in the feed - a domain that exists in the DB but
         yields an empty feed means those jobs are invisible to every user who filters
         for them. Ground truth comes from the DB when it's reachable (local/CI); when
         auditing a remote deployment it isn't, so the weaker "something is reachable"
@@ -157,7 +157,7 @@ class TestFeedCoverage(FeedIntegrityBase):
         empty = []
         for d in DOMAINS:
             if counts is not None and counts.get(d, 0) == 0:
-                continue  # nothing in the DB for this domain — an empty feed is correct
+                continue  # nothing in the DB for this domain - an empty feed is correct
             if jobs_for(domain=d)["total_count"] == 0:
                 empty.append(d)
         if counts is None and len(empty) == len(DOMAINS):
@@ -166,7 +166,7 @@ class TestFeedCoverage(FeedIntegrityBase):
             empty, [],
             f"domains with rows in Postgres but an empty feed: "
             f"{ {d: counts.get(d) for d in empty} if counts else empty }. "
-            "This is the 'filter after LIMIT' bug — check build_scored_jobs() pushes "
+            "This is the 'filter after LIMIT' bug - check build_scored_jobs() pushes "
             "the domain filter into SQL before the row limit."
         )
 
@@ -191,7 +191,7 @@ class TestFeedCoverage(FeedIntegrityBase):
 
     def test_new_grad_roles_are_reachable(self):
         """This platform's core audience is graduating students. new_grad used to not
-        exist as a level at all — "New Grad Software Engineer" classified as mid/2-YOE,
+        exist as a level at all - "New Grad Software Engineer" classified as mid/2-YOE,
         so filtering for new-grad roles returned senior openings or nothing."""
         n = jobs_for(role_type="new_grad")["total_count"]
         counts = db_domain_counts()  # None when auditing a remote deployment
@@ -225,7 +225,7 @@ class TestFeedCorrectness(FeedIntegrityBase):
     def test_domain_filter_returns_a_homogeneous_slice(self):
         """Asserts the invariant rather than duplicating dashboard.py's DOMAIN_FIELD_MAP
         here (a hardcoded copy just goes stale). One domain must yield exactly one field
-        label — if a slice comes back mixed, either the filter leaked or two domains
+        label - if a slice comes back mixed, either the filter leaked or two domains
         collapsed onto one label, which is how six domains silently became "Software"."""
         for d in DOMAINS:
             js = jobs_for(domain=d)["jobs"]
@@ -244,7 +244,7 @@ class TestFeedCorrectness(FeedIntegrityBase):
                 labels[d] = js[0].get("field")
         self.assertGreater(
             len(set(labels.values())), 1,
-            f"every domain maps to the same field label — taxonomy is collapsed: {labels}")
+            f"every domain maps to the same field label - taxonomy is collapsed: {labels}")
 
     def test_search_results_actually_contain_the_term(self):
         for term in ("engineer", "analyst", "designer", "manager"):
@@ -344,7 +344,7 @@ class TestNoFabricatedMetadata(FeedIntegrityBase):
         The field it replaces (`pay`) was a hardcoded table keyed on title keywords and
         shipped as if it were real. The properties below are what make this one different,
         and each would fail loudly if someone reintroduced an estimate here:
-          * no partial values — a figure without its currency and period is not a salary;
+          * no partial values - a figure without its currency and period is not a salary;
           * min <= max;
           * inside the same plausibility bounds the parser enforces, so a stray number
             cannot arrive via some other path;

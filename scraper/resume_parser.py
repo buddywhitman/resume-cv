@@ -1,13 +1,13 @@
-"""Resume → onboarding pre-fill. Regex + dictionary matching only, no AI/LLM — see
+"""Resume → onboarding pre-fill. Regex + dictionary matching only, no AI/LLM - see
 docs/resume_import_feasibility.md for the scoping this implements.
 
 Two stages, same split scraper.py/hierarchical_tagger.py already use for jobs:
-  1. extract_text_from_*()  — get flat text out of whatever the user handed us.
-  2. parse_profile_fields() — the regex/dictionary layer, reusing taxonomy.py's and
+  1. extract_text_from_*()  - get flat text out of whatever the user handed us.
+  2. parse_profile_fields() - the regex/dictionary layer, reusing taxonomy.py's and
      suitability_scorer.py's existing classifiers rather than reimplementing them.
 
 Confidence is deliberately uneven across fields (see the docstring on each field in
-parse_profile_fields) — the caller must treat every value here as a PRE-FILL, never as
+parse_profile_fields) - the caller must treat every value here as a PRE-FILL, never as
 a silent answer: the onboarding wizard still shows each step, just pre-answered, with
 an edit affordance. Same rule inference.py already follows for visa-sponsorship
 guesses: a deduction must never pass for a fact.
@@ -26,7 +26,7 @@ CURRENT_YEAR = datetime.now().year
 
 # A resume .docx/.zip is a handful of KB of real text; a zip bomb claims to hold much
 # more. `ZipInfo.file_size` is a fast first check, but it is metadata the archive itself
-# declares — an attacker can set it low while the entry's actual compressed stream
+# declares - an attacker can set it low while the entry's actual compressed stream
 # inflates to far more, and zipfile.read() decompresses to EOF regardless of what the
 # header claims. _read_entry_capped() below is the real enforcement: it counts ACTUAL
 # decompressed bytes as they stream out and aborts mid-read the moment the cap is
@@ -45,7 +45,7 @@ def _safe_zip(data: bytes) -> zipfile.ZipFile:
 def _read_entry_capped(z: zipfile.ZipFile, name: str,
                         max_bytes: int = _MAX_UNCOMPRESSED_BYTES) -> bytes:
     """Reads one zip entry in chunks, enforcing max_bytes against bytes actually
-    produced by the decompressor — not the entry's own (attacker-controlled) declared
+    produced by the decompressor - not the entry's own (attacker-controlled) declared
     size. This is the real zip-bomb defense; _safe_zip's upfront check is only a cheap
     fast path on top of it."""
     chunks, total = [], 0
@@ -62,11 +62,11 @@ def _read_entry_capped(z: zipfile.ZipFile, name: str,
 
 
 # ---------------------------------------------------------------------------
-# STAGE 1 — TEXT EXTRACTION
+# STAGE 1 - TEXT EXTRACTION
 # ---------------------------------------------------------------------------
 
 # A resume is practically never more than a handful of pages. Nothing bounded this
-# before — the 15MB upload cap bounds bytes on the wire, not pages or the CPU time
+# before - the 15MB upload cap bounds bytes on the wire, not pages or the CPU time
 # pypdf spends walking each page's content stream, so a crafted PDF well under that
 # byte limit could still carry an unreasonable page count and burn CPU on every one of
 # them. Capped at parse time, not the byte level, because that's the actual resource.
@@ -79,29 +79,29 @@ def extract_text_from_pdf(data: bytes) -> str:
     pages = reader.pages[:_MAX_PDF_PAGES]
     text = "\n".join(page.extract_text() or "" for page in pages)
     # A resume exported from Canva/Figma, photographed, or scanned has no text layer at
-    # all — pypdf returns a handful of stray characters and everything downstream then
+    # all - pypdf returns a handful of stray characters and everything downstream then
     # "finds nothing", which reads to the user as our parser being broken rather than
     # their file being an image. Say which it is. (Measured: one such file in the local
     # corpus yields 3 characters.)
     if len(re.sub(r"\s", "", text)) < 40:
         raise ValueError(
-            "That PDF has no text in it — it looks like a scan or an image export. "
+            "That PDF has no text in it - it looks like a scan or an image export. "
             "Try the original DOCX/LaTeX, or re-export the PDF with selectable text.")
     return text
 
 
 def extract_text_from_docx(data: bytes) -> str:
-    """A .docx is a zip of XML — stdlib zipfile + ElementTree, plus defusedxml for the
+    """A .docx is a zip of XML - stdlib zipfile + ElementTree, plus defusedxml for the
     XXE guard (see the import below). Imported here, not at module level, so a
     deployment that hot-swapped this file's code without also installing the new pip
-    dependency loses only the DOCX path, not the whole process — dashboard.py's
+    dependency loses only the DOCX path, not the whole process - dashboard.py's
     top-level `import resume_parser` must never be able to crash-loop the entire app
     over one optional feature's dependency. This is exactly what happened once already:
     a top-level `from defusedxml import ...` took the production container down
     entirely with ModuleNotFoundError until this was made lazy, same as pypdf already
     was for the PDF path below.
     """
-    from defusedxml import ElementTree as ET  # untrusted, user-uploaded XML — not stdlib's ET
+    from defusedxml import ElementTree as ET  # untrusted, user-uploaded XML - not stdlib's ET
     with _safe_zip(data) as z:
         xml_bytes = _read_entry_capped(z, "word/document.xml")
     ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
@@ -117,8 +117,8 @@ def extract_text_from_docx(data: bytes) -> str:
 
 
 # Strips LaTeX commands/comments/math to leave literal text behind. Brittle by
-# nature — resume LaTeX classes (moderncv, altacv, deedy, hand-rolled) format entries
-# very differently — but "good enough for keyword/skill matching" is the honest bar
+# nature - resume LaTeX classes (moderncv, altacv, deedy, hand-rolled) format entries
+# very differently - but "good enough for keyword/skill matching" is the honest bar
 # here, not "perfectly reconstructs sections". Prefer a compiled PDF of the same
 # resume when one is available (see docs/resume_import_feasibility.md).
 _TEX_COMMENT_RE = re.compile(r"(?<!\\)%.*")
@@ -136,7 +136,7 @@ def extract_text_from_tex(data: bytes) -> str:
         text = _TEX_CMD_WITH_ARG_RE.sub(r"\2", text)
     text = _TEX_BARE_CMD_RE.sub(" ", text)
     # Escaped literals survive both regexes above (they aren't \[a-zA-Z] commands).
-    # Leaving them escaped makes the text diverge from the compiled PDF's — "Electrical
+    # Leaving them escaped makes the text diverge from the compiled PDF's - "Electrical
     # \& Electronics" stopped matching the field-of-study pattern the PDF matched.
     text = _TEX_ESCAPE_RE.sub(r"\1", text)
     text = text.replace("{", " ").replace("}", " ")
@@ -144,7 +144,7 @@ def extract_text_from_tex(data: bytes) -> str:
 
 
 def extract_text_from_linkedin_zip(data: bytes) -> str:
-    """LinkedIn's own "Get a copy of your data" export — a zip of CSVs the member
+    """LinkedIn's own "Get a copy of your data" export - a zip of CSVs the member
     downloaded themselves. NOT a scrape of anyone's profile page (see
     docs/resume_import_feasibility.md for why that path is explicitly out of scope:
     ToS, fragility, no member consent to a byte we didn't have already).
@@ -155,7 +155,7 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
             base = name.rsplit("/", 1)[-1].lower()
             if base not in ("positions.csv", "education.csv", "skills.csv", "profile.csv"):
                 continue
-            # Capped read BEFORE csv parsing touches a single byte — csv.reader over a
+            # Capped read BEFORE csv parsing touches a single byte - csv.reader over a
             # live TextIOWrapper on the decompressor (the previous shape here) reads to
             # EOF with no size check at all, which is the exact cap this function name
             # promises and the zip's own declared file_size cannot be trusted to honor.
@@ -168,7 +168,7 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
             for row in rows[1:]:
                 cells = dict(zip(header, row))
                 # LinkedIn keeps the two ends of an engagement in separate columns, so
-                # flattening the row verbatim yields "Jan 2019 Jan 2024" — two bare years
+                # flattening the row verbatim yields "Jan 2019 Jan 2024" - two bare years
                 # with nothing between them, which _DATE_RANGE_RE rightly refuses to read
                 # as a range (any two adjacent years in prose would become one). Rejoin
                 # them with the separator the rest of the parser expects; this is the one
@@ -182,7 +182,7 @@ def extract_text_from_linkedin_zip(data: bytes) -> str:
 
 
 def fetch_google_doc_text(url: str) -> str:
-    """Only works for a doc shared as "Anyone with the link can view" — a private doc
+    """Only works for a doc shared as "Anyone with the link can view" - a private doc
     needs real OAuth, which is out of scope here (see docs/resume_import_feasibility.md).
     Raises ValueError with a message safe to show the user on any other outcome.
     """
@@ -198,7 +198,7 @@ def fetch_google_doc_text(url: str) -> str:
             return resp.read().decode("utf-8", errors="replace")
     except Exception:
         raise ValueError(
-            "Could not read that document — make sure it's shared as "
+            "Could not read that document - make sure it's shared as "
             '"Anyone with the link can view".')
 
 
@@ -215,7 +215,7 @@ _MAX_UPLOAD_BYTES = 15 * 1024 * 1024
 
 def extract_text(data: bytes, filename: str) -> str:
     if len(data) > _MAX_UPLOAD_BYTES:
-        raise ValueError("That file is too large — resumes should be under 15MB.")
+        raise ValueError("That file is too large - resumes should be under 15MB.")
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "").lower()
     if ext == "zip":
         fn = extract_text_from_linkedin_zip
@@ -230,19 +230,19 @@ def extract_text(data: bytes, filename: str) -> str:
         raise
     except Exception as e:
         # pypdf's PdfStreamError, zipfile.BadZipFile, a zlib error on a truncated deflate
-        # stream — every one of them means "this upload is damaged", which is the
+        # stream - every one of them means "this upload is damaged", which is the
         # uploader's problem to fix and not a server fault. Without this they reached
         # /api/onboarding/import-resume's bare `except Exception`, which logs at ERROR:
         # a real user in India hit pypdf "Stream has ended unexpectedly" on 2026-09-21
         # and got both a Sentry alert nobody can action and "Could not read that resume",
         # which does not say the file was the problem or what to do about it.
         raise ValueError(
-            "That file looks damaged — only part of it seems to have arrived. Upload it "
+            "That file looks damaged - only part of it seems to have arrived. Upload it "
             "again, or export a fresh copy as PDF or DOCX.") from e
 
 
 # ---------------------------------------------------------------------------
-# STAGE 2 — FIELD EXTRACTION (regex + the platform's existing dictionaries)
+# STAGE 2 - FIELD EXTRACTION (regex + the platform's existing dictionaries)
 # ---------------------------------------------------------------------------
 
 # Degree detection, highest level first.
@@ -250,14 +250,14 @@ def extract_text(data: bytes, filename: str) -> str:
 # Every pattern here is compiled WITHOUT re.I. Case-insensitivity is opted into per
 # alternative with `(?i:...)`, because the two-letter abbreviations are the whole reason
 # this needed rewriting: under a blanket re.I, `\bm\.?s\.?\b` matched the "ms" in
-# "reducing TTFB by 380 ms" and `\bm\.?e\.?\b` matched the ordinary word "me" — which
+# "reducing TTFB by 380 ms" and `\bm\.?e\.?\b` matched the ordinary word "me" - which
 # promoted a second-year B.Tech student to a master's degree holder, and with that to the
 # wrong graduation year, the wrong stage and a fabricated experience band. Measured
 # against the local resume corpus, six of nine files were misreported as "masters".
 #
 # So a bare two-letter abbreviation is only accepted in the two shapes that are actually
 # unambiguous, both case-sensitive: dotted ("M.S.", "B.E."), or uppercase sitting in
-# degree position — immediately followed by the "in"/","/"(" that a degree line always
+# degree position - immediately followed by the "in"/","/"(" that a degree line always
 # has ("MS in Data Science", "BE, Mechanical"). Everything longer and unambiguous
 # ("B.Tech", "MBA", "MBBS") stays case-insensitive.
 def _degree_re(ci: list[str], cs: list[str] = ()) -> re.Pattern:
@@ -265,7 +265,7 @@ def _degree_re(ci: list[str], cs: list[str] = ()) -> re.Pattern:
     return re.compile("|".join(alts), re.X)
 
 
-# "MS"/"BE"/"MA" etc. — uppercase only, and only where a degree line would put them.
+# "MS"/"BE"/"MA" etc. - uppercase only, and only where a degree line would put them.
 _IN_DEGREE_POSITION = r"(?= \s* (?: in\b | , | \( ) )"
 
 _DEGREE_RE = [
@@ -324,7 +324,7 @@ _DEGREE_RE = [
     ]), "bachelors"),
 
     (_degree_re([
-        # "High school diploma" is high_school, not a polytechnic diploma — and
+        # "High school diploma" is high_school, not a polytechnic diploma - and
         # "postgraduate diploma" already matched masters two rungs up.
         r"(?<! school \s) (?<! secondary \s) (?<! higher \s) \b diploma \b",
         r"\b associate ['’]? s? \s+ degree \b",
@@ -347,7 +347,7 @@ _DEGREE_RE = [
 ]
 
 # A degree's graduation year is read off the SAME LINE (or the one right after it, for
-# a layout that puts dates on their own line) — not a raw character window, which was
+# a layout that puts dates on their own line) - not a raw character window, which was
 # tried first and swallowed a whole separate EXPERIENCE section on a resume where the
 # EDUCATION entry happened to sit within a few dozen characters of it.
 _YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
@@ -356,14 +356,14 @@ _EXPECTED_RE = re.compile(r"\bexpected\b|\banticipated\b", re.I)
 # Work-experience date ranges: "Jan 2021 - Present", "2019-2023", "06/2020 – 08/2022",
 # "Jun 2017 - Dec 2019" (a month name before the end year is optional and ignored).
 _DATE_RANGE_RE = re.compile(
-    r"(?P<start>(?:19|20)\d{2})\s*(?:-|–|—|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?"
+    r"(?P<start>(?:19|20)\d{2})\s*(?:-|–|-|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?"
     r"(?P<end>(?:19|20)\d{2}|present|current)", re.I)
 
 
 def _line_and_next(text: str, pos: int, after: int = 2) -> str:
-    """The line containing `pos`, plus the following `after` lines — covers "degree, year"
+    """The line containing `pos`, plus the following `after` lines - covers "degree, year"
     on one line, a layout that puts the date range on its own line underneath, and (most
-    common in practice) institution name on one line and the date range on the next —
+    common in practice) institution name on one line and the date range on the next -
     two lines down from the degree itself. Kept small and bounded (not a raw character
     window) so it still can't swallow a whole separate EXPERIENCE section on a resume
     where that section happens to sit within a few dozen characters of it."""
@@ -383,13 +383,13 @@ _MONTH_BEFORE_YEAR_RE = re.compile(
     r"\b(" + "|".join(m[:3] for m in _MONTHS) + r")[a-z]*\.?,?\s+((?:19|20)\d{2})\b", re.I)
 _NUMERIC_MONTH_YEAR_RE = re.compile(r"\b(0?[1-9]|1[0-2])[/.-]((?:19|20)\d{2})\b")
 _RANGE_STARTS_HERE_RE = re.compile(
-    r"\s*(?:-|–|—|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?(?:(?:19|20)\d{2}|present|current)\b", re.I)
+    r"\s*(?:-|–|-|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?(?:(?:19|20)\d{2}|present|current)\b", re.I)
 
 
 def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
     """(level, grad_year, still_studying, window) from the highest degree mentioned.
 
-    _DEGREE_RE is ordered highest-first, so the first level that matches at all wins — a
+    _DEGREE_RE is ordered highest-first, so the first level that matches at all wins - a
     resume naming both a bachelor's and a master's should report the master's. The window
     is returned so the caller can read field-of-study and graduation month off the same
     few lines rather than re-finding the degree.
@@ -408,7 +408,7 @@ def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
 
 
 def _guess_grad_month(window: str, grad_year: int | None) -> int | None:
-    """The month sitting next to the graduation year — "July 2027", "05/2026". Only
+    """The month sitting next to the graduation year - "July 2027", "05/2026". Only
     accepted when it is that exact year's month, so a degree's *start* date can't be
     reported as the graduation date."""
     if not grad_year:
@@ -418,7 +418,7 @@ def _guess_grad_month(window: str, grad_year: int | None) -> int | None:
         for m in rx.finditer(window):
             if int(m.group(2)) != grad_year:
                 continue
-            # Skip a date that OPENS a range — "Jan 2022 - Present" on the line under a
+            # Skip a date that OPENS a range - "Jan 2022 - Present" on the line under a
             # 2022 degree is when the first job started, not when the degree finished.
             # A range's closing date ("… – July 2027 (Expected)") is exactly what we want.
             if _RANGE_STARTS_HERE_RE.match(window, m.end()):
@@ -521,7 +521,7 @@ assert {leaf for leaf, _ in _FOS_PATTERNS} <= _FOS_VALID, (
 
 
 def _guess_field_of_study(window: str) -> str:
-    """The FIELDS_OF_STUDY leaf named on the degree's own lines — and nowhere else.
+    """The FIELDS_OF_STUDY leaf named on the degree's own lines - and nowhere else.
 
     Deliberately scoped to the degree window rather than the whole resume: "computer
     vision" in a skills list or "finance" in a project title is not what someone
@@ -542,7 +542,7 @@ def _guess_field_of_study(window: str) -> str:
 #
 # Word-bounded, not substring: these alias lists were written for ILIKE against a short
 # scraped `location` field, and turned loose on a whole resume as substrings they fired
-# constantly — "ncr" inside an ordinary word put Delhi on nearly every file in the local
+# constantly - "ncr" inside an ordinary word put Delhi on nearly every file in the local
 # corpus. Aliases shorter than three characters ("la ", "dc") are dropped outright; no
 # word boundary saves those from prose.
 def _city_matchers() -> list[tuple[str, str, re.Pattern]]:
@@ -563,7 +563,7 @@ _CITY_MATCHERS = _city_matchers()
 
 
 def _guess_places(text: str) -> tuple[list[str], list[str]]:
-    """(cities, country_codes) — cities in the exact spelling the location cascade's
+    """(cities, country_codes) - cities in the exact spelling the location cascade's
     `city:` keys use, and the countries they imply, as the country CODES the onboarding
     payload is validated against ("in", not "india")."""
     cities, scopes = [], []
@@ -578,11 +578,11 @@ def _guess_places(text: str) -> tuple[list[str], list[str]]:
 
 def _guess_experience_years(text: str) -> tuple[float, bool]:
     """(years_of_experience, has_present_role) from date ranges, excluding ranges that
-    sit on a degree's own line (best-effort — see _line_and_next).
+    sit on a degree's own line (best-effort - see _line_and_next).
 
     Overlapping ranges are MERGED, not summed: two concurrent summer internships and a
     part-time role in the same year are one year of experience, and summing them handed
-    a second-year student a three-year band — which then moved them off entry-level
+    a second-year student a three-year band - which then moved them off entry-level
     roles entirely. Merging can only ever shrink the number, which is the safe direction
     for a value this becomes a hard-ish filter."""
     degree_lines = set()
@@ -614,18 +614,18 @@ def _guess_experience_years(text: str) -> tuple[float, bool]:
 
 def parse_profile_fields(text: str) -> dict:
     """Best-effort onboarding pre-fill from resume text. Every key is optional in the
-    result — a field this can't confidently answer is simply absent, and the caller
+    result - a field this can't confidently answer is simply absent, and the caller
     (the onboarding wizard) must keep asking for it rather than assume a default.
     """
     text = text or ""
     out: dict = {}
 
-    # skills — reuses the exact dictionary/matcher already scoring live job matches.
+    # skills - reuses the exact dictionary/matcher already scoring live job matches.
     skills = sorted(extract_resume_skills(text))
     if skills:
         out["skills"] = skills
 
-    # categories — reuses the same keyword-phrase classifier that tags every scraped
+    # categories - reuses the same keyword-phrase classifier that tags every scraped
     # job posting. classify_category expects (title, description); resume text has no
     # separate "title", so it all goes in as description.
     category = taxonomy.classify_category("", text)
@@ -636,7 +636,7 @@ def parse_profile_fields(text: str) -> dict:
         # list so it still ranks first (taxonomy.category_affinity).
         out["categories"] = taxonomy.widen_leaves([category])
 
-    # leadership_track — same IC-vs-manager signal used for job titles.
+    # leadership_track - same IC-vs-manager signal used for job titles.
     leadership = taxonomy.classify_leadership("", text)
     if leadership:
         out["leadership_track"] = leadership
@@ -695,7 +695,7 @@ def demo():
     assert "python" in fields.get("skills", []), fields
     assert fields.get("categories"), fields
     # "IIT Bombay" legitimately also surfaces Mumbai (taxonomy.CITY_ALIASES lists
-    # "bombay" under it) alongside the Bengaluru work location — both are real signal.
+    # "bombay" under it) alongside the Bengaluru work location - both are real signal.
     # Values are the cascade's own keys (lowercase), not display names.
     assert set(fields.get("cities", [])) == {"bengaluru", "mumbai"}, fields
     assert fields.get("location_countries") == ["in"], fields
@@ -703,7 +703,7 @@ def demo():
     # grad year is real; a month must not be lifted off the range that follows it.
     assert "grad_month" not in fields, fields
 
-    # Degree line, institution line, THEN the date range two lines down — the shape
+    # Degree line, institution line, THEN the date range two lines down - the shape
     # that motivated widening _line_and_next's window past "current line + 1".
     grad_sample = """
     Education
@@ -724,7 +724,7 @@ def demo():
     assert month_fields.get("grad_month") == 5, month_fields
 
     # Two-letter degree abbreviations under a blanket re.I used to fire on ordinary
-    # prose — "380 ms" read as an M.S., which then dragged grad_year/stage/exp with it.
+    # prose - "380 ms" read as an M.S., which then dragged grad_year/stage/exp with it.
     noise = parse_profile_fields(
         "Cut p99 latency from 380 ms to 90 ms in 2021. Let me be clear: we shipped it.")
     assert "education" not in noise, noise

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""guaq — command line access to the Guaq AI jobs index.
+"""guaq - command line access to the Guaq AI jobs index.
 
     export GUAQ_API_KEY=guaq_sk_...
     guaq jobs --city bengaluru --category engineering/software --limit 20
@@ -218,7 +218,7 @@ def main(argv=None) -> int:
     except GuaqError as e:
         print(f"error: {e}", file=sys.stderr)
         if e.payload.get("upgrade_required"):
-            print("This needs a higher plan — see https://jobs.guaqai.me/profile "
+            print("This needs a higher plan - see https://jobs.guaqai.me/profile "
                   "or contact hello@guaqai.me", file=sys.stderr)
         return 1
     return 0

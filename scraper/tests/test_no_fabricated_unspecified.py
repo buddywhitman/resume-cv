@@ -11,7 +11,7 @@ made-up "closing soon" flag: a field with no real value must render as absence, 
 a labelled fact reading "we checked and there is nothing". Whitespace is honest; the
 prior text was not.
 
-"Unspecified" itself is still a legitimate value elsewhere — the work-mode FILTER keeps
+"Unspecified" itself is still a legitimate value elsewhere - the work-mode FILTER keeps
 it selectable (a user may deliberately want the roles nothing is known about), and that
 must keep working. The fix only removes it from the display string a person reads on a
 card.
@@ -48,7 +48,7 @@ class TestServerNeverFabricatesTheseStrings(unittest.TestCase):
         self.assertIn("mode = None", block)
 
     def test_the_work_mode_FILTER_vocabulary_keeps_unspecified_selectable(self):
-        """The fix must not remove "unspecified" as a filterable value — only from the
+        """The fix must not remove "unspecified" as a filterable value - only from the
         card's own display text. A user may deliberately want the roles nothing is
         known about, and that option has to keep existing."""
         self.assertIn("unspecified", DASH.lower())

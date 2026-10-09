@@ -4,14 +4,14 @@
 fabricated: 3,000 entries are literally `global-enterprise-1` … `global-enterprise-3000`
 with invented URLs like `https://www.global-enterprise-2394.com/careers`, and hundreds
 more real-sounding companies had their URL guessed as `https://www.<id>.com/careers`
-(`www.eicher-motors.com`, `www.deere-company.com` — neither exists).
+(`www.eicher-motors.com`, `www.deere-company.com` - neither exists).
 
 This matters three ways:
 
 1. **Honesty.** The landing page advertises "4,962+ global company career pages". Most of
    them are not career pages. Same class of problem as the fabricated per-job metadata
    this codebase already removed, one level up.
-2. **Coverage numbers are meaningless** while the denominator is mostly fiction —
+2. **Coverage numbers are meaningless** while the denominator is mostly fiction -
    `playwright_html` reads as "6% of targets work" when most of its targets are invented.
 3. **Runtime.** Every scrape spends most of its wall clock waiting for DNS to fail on
    domains that have never existed. That is the bulk of a pass.
@@ -22,7 +22,7 @@ Removal requires *all* of:
     no rows found), and
   - the target has no rows at all in `jobs`.
 
-A target that ever worked is never removed, whatever DNS says today — transient DNS
+A target that ever worked is never removed, whatever DNS says today - transient DNS
 failures and geo-restricted lookups are real, and deleting a working source to tidy a
 list would be a far worse outcome than leaving a dead one in.
 
@@ -65,7 +65,7 @@ def repair_candidate(target):
 
     Only the fully de-hyphenated form is tried. The tempting "first token" variant
     (`commonwealth-bank-of-australia` -> `commonwealth.com`) resolves to an *unrelated
-    company* — pointing a target at the wrong employer's careers page is worse than
+    company* - pointing a target at the wrong employer's careers page is worse than
     dropping it, because the jobs it produces would be attributed to the wrong company.
     """
     if "-" not in target["id"] or target["id"].startswith("global-enterprise-"):
@@ -77,7 +77,7 @@ def repair_candidate(target):
 
 
 def host_is_live(host):
-    """DNS resolution only — deliberately *not* an HTTP check.
+    """DNS resolution only - deliberately *not* an HTTP check.
 
     Requiring HTTP < 400 was the first attempt, on the theory that parked domains resolve.
     It produced false negatives on exactly the targets that matter most: analogdevices.com
@@ -104,7 +104,7 @@ def resolves(host, attempts=2):
         except socket.gaierror:
             continue
         except Exception:
-            return True  # anything other than "no such host" is inconclusive — keep it
+            return True  # anything other than "no such host" is inconclusive - keep it
     return False
 
 
@@ -123,10 +123,10 @@ def load_proven_targets():
                     proven |= {r[0] for r in cur.fetchall()}
     except Exception as e:
         print(f"WARNING: could not read the database ({e}).")
-        print("Refusing to prune without it — a target that has produced jobs must never "
+        print("Refusing to prune without it - a target that has produced jobs must never "
               "be removed on DNS evidence alone.")
         sys.exit(1)
-    # A near-empty track record means we are pointed at the wrong database — almost
+    # A near-empty track record means we are pointed at the wrong database - almost
     # certainly a local dev DB rather than the deployment's. Pruning against that would
     # delete targets that are proven in production, which is unrecoverable coverage loss
     # dressed up as cleanup. Refuse rather than guess.
@@ -167,7 +167,7 @@ def main():
     print(f"\nhostnames that do not resolve: {len(dead_hosts)}")
 
     # Repair before removing. Most of these are *real companies* whose hostname the
-    # generator fabricated by hyphenating the name — deleting them would throw away real
+    # generator fabricated by hyphenating the name - deleting them would throw away real
     # employers to tidy a list, which is the opposite of the goal.
     by_id = {t["id"]: t for t in targets}
     repair_targets = [by_id[i] for i in sorted(dead_ids) if repair_candidate(by_id[i])]
@@ -195,7 +195,7 @@ def main():
         print(f"   {i:30} {hostname_of(by_id[i])}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to write targets.json)")
+        print("\n(dry run - pass --apply to write targets.json)")
         return
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

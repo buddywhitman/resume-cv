@@ -1,18 +1,18 @@
 """The resolver must never invent a target it could not verify.
 
 `targets.json` reached 4,962 entries of which only 2,143 were real (ADR 015), and the
-mechanism was never a bad list — it was this resolver, running on *every scrape*, so each
+mechanism was never a bad list - it was this resolver, running on *every scrape*, so each
 cleanup was undone by the next run. Four separate paths produced bad entries:
 
   * an unconditional `https://{company}.com` hard fallback that required no request;
   * a "first non-generic organic domain" pick off a Yahoo search result;
   * a bare 200 on `{name}.com/careers`, which `next.com` satisfies by redirecting to
-    `apple.com` — attributing Apple's entire site to Next plc;
+    `apple.com` - attributing Apple's entire site to Next plc;
   * an ATS slug lifted from a search result with no identity check, so a misspelt folder
     adopted the correctly-spelt company's real board.
 
 The last one is the nastiest of the four: it produces a target that is live, verified,
-and full of genuine jobs — belonging to somebody else. These tests pin all four shut.
+and full of genuine jobs - belonging to somebody else. These tests pin all four shut.
 """
 import asyncio
 import unittest
@@ -76,7 +76,7 @@ class TestSearchCannotAdoptAnotherCompanysBoard(unittest.TestCase):
     board is real.
 
     The vault folder `felxport` (a typo for Flexport) resolved, via Yahoo, to Greenhouse
-    slug `flexport` — Flexport's genuine board with genuine jobs. The content check that
+    slug `flexport` - Flexport's genuine board with genuine jobs. The content check that
     stops empty boards passes it happily, so Flexport's roles would have been ingested
     under the company name "Felxport". `golbalfoundries` and `coackroach-labs` are the
     same shape.
@@ -101,7 +101,7 @@ class TestSearchCannotAdoptAnotherCompanysBoard(unittest.TestCase):
         self.assertFalse(slug_matches_company("artie", "visajobs.xyz", "VisaJobs"))
 
     def test_every_search_discovered_slug_is_gated(self):
-        """All four ATS branches in the search fallback must check identity — one
+        """All four ATS branches in the search fallback must check identity - one
         ungated branch is enough to reintroduce the whole bug."""
         import inspect
         import target_resolver

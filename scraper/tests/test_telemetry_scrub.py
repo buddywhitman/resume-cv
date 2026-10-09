@@ -46,7 +46,7 @@ class TestScrubEvents(unittest.TestCase):
         self.assertEqual(out["request"]["data"]["name"], "A")
 
     def test_a_logged_password_in_a_breadcrumb_or_logentry_is_redacted(self):
-        msg = "ADMIN_PASSWORD not set — generated a one-time admin password for this run: %s"
+        msg = "ADMIN_PASSWORD not set - generated a one-time admin password for this run: %s"
         ev = {"logentry": {"message": msg, "params": ["Zq9-pw"]},
               "breadcrumbs": {"values": [{"message": msg % "Zq9-pw"}]}}
         self.assertNotIn("Zq9-pw", repr(telemetry._scrub(ev, None)))
@@ -66,10 +66,10 @@ class TestScrubLogs(unittest.TestCase):
     def test_the_generated_admin_password_log_line_is_redacted(self):
         """dashboard.py logs a generated admin password at WARNING, and enable_logs ships
         WARNING+ to Sentry Logs, which never passes through before_send."""
-        rec = {"body": "ADMIN_PASSWORD not set — generated a one-time admin password "
+        rec = {"body": "ADMIN_PASSWORD not set - generated a one-time admin password "
                        "for this run: Zq9-pw (set ADMIN_PASSWORD ...)",
                "attributes": {"sentry.message.template":
-                              "ADMIN_PASSWORD not set — generated a one-time admin "
+                              "ADMIN_PASSWORD not set - generated a one-time admin "
                               "password for this run: %s (set ...)",
                               "sentry.message.parameter.0": "Zq9-pw",
                               "logger.name": "job_scraper.dashboard"}}

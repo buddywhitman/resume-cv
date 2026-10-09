@@ -1,4 +1,4 @@
-# 018 — Closing the Self-Healing and Self-Improving Loops
+# 018 - Closing the Self-Healing and Self-Improving Loops
 
 Date: 2026-08-23
 
@@ -24,14 +24,14 @@ dictionary only ever knew the terms hardcoded into `suitability_scorer`.
 
 | consecutive failures | retry after |
 |---|---|
-| 0–2 | every run (transient noise — a blip, an ATS hiccup) |
+| 0–2 | every run (transient noise - a blip, an ATS hiccup) |
 | 3–5 | 16h (roughly every other run) |
 | 6–11 | 48h |
 | 12+ | 168h (weekly) |
 
 The important property is that **it is never a permanent disable**. Even the worst
-offender is retried weekly, so a source that comes back — an ATS outage ending, a careers
-page returning, a domain finally being registered — heals itself with no intervention.
+offender is retried weekly, so a source that comes back - an ATS outage ending, a careers
+page returning, a domain finally being registered - heals itself with no intervention.
 `record_target_health` already resets the counter to 0 on any success, so recovery is
 immediate and total rather than decayed.
 
@@ -44,7 +44,7 @@ target.
 
 ### The self-improving loop runs
 
-`sync_custom_skills` is now called at the end of every scrape — the process that already
+`sync_custom_skills` is now called at the end of every scrape - the process that already
 runs on a schedule and already holds a DB connection. It is wrapped so a failure logs and
 continues: a skill-dictionary problem must never fail an ingest. First live run clustered
 18 real user-typed skills.
@@ -56,7 +56,7 @@ continues: a skill-dictionary problem must never fail an ingest. First live run 
   run was being spent on guaranteed failures even after the DNS pre-check (ADR 016) made
   each one cheap.
 - `target_health.consecutive_failures` is now load-bearing, not just diagnostic. Anything
-  that writes it must keep the reset-on-success semantics or recovery breaks silently —
+  that writes it must keep the reset-on-success semantics or recovery breaks silently -
   there is a test asserting the SQL keeps `THEN 0`.
 - Deliberately not built: alerting. There is nowhere to send it yet, and a notification
   channel nobody reads would be the same mistake as the log. `target_health_report.py`

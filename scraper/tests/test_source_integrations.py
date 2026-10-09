@@ -32,7 +32,7 @@ class _FakeResponse:
 
 
 class _FakeClient:
-    """Minimal stand-in for httpx.AsyncClient — returns a canned payload."""
+    """Minimal stand-in for httpx.AsyncClient - returns a canned payload."""
 
     def __init__(self, payload):
         self.payload = payload
@@ -138,7 +138,7 @@ class TestAshbyResponseShape(unittest.TestCase):
 
 
 class TestDescriptionsReachTheTagger(unittest.TestCase):
-    """Descriptions are the input every text-derived signal depends on — tech_stack, visa
+    """Descriptions are the input every text-derived signal depends on - tech_stack, visa
     sponsorship, work arrangement, YOE, education. Ten scrapers had the description in a
     local variable and dropped it on the floor when constructing the JobPosting, so those
     signals were unknowable for every source except Greenhouse."""
@@ -180,7 +180,7 @@ class TestDescriptionsReachTheTagger(unittest.TestCase):
 
 class TestSmartRecruitersPagination(unittest.TestCase):
     """SmartRecruiters caps a page at 100 and the scraper never paginated, so every large
-    employer was silently truncated at exactly 100 roles — ServiceNow 539 -> 100, Arista
+    employer was silently truncated at exactly 100 roles - ServiceNow 539 -> 100, Arista
     225 -> 100, Sodexo 136 -> 100. The tell was that *every* SR target returned precisely
     100 while Greenhouse targets returned their true counts."""
 
@@ -209,7 +209,7 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
     stop.
 
     Two measured quirks combine badly. The real size is reported only on the *first*
-    page — every later response carries `total: 0` — and Workday keeps serving full
+    page - every later response carries `total: 0` - and Workday keeps serving full
     20-row pages past the end of the catalogue instead of a short one (CrowdStrike lists
     440 roles, yet `offset=440` still returns 20).
 
@@ -250,7 +250,7 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
     def test_remaining_pages_are_fetched_concurrently(self):
         """20 rows a page means 1,200 roles is 60 requests. Sequentially that is ~90s of
         round trips plus 24s of courtesy sleep, which does not fit the 90s per-target
-        budget — Citi and CVS Health still timed out with nothing after the termination
+        budget - Citi and CVS Health still timed out with nothing after the termination
         fix. The pages are independent offsets, so they parallelise."""
         import inspect
         src = inspect.getsource(S.WorkdayScraper)
@@ -265,8 +265,8 @@ class TestWorkdayPaginationTerminates(unittest.TestCase):
 
 class TestOraclePagination(unittest.TestCase):
     """Oracle Cloud HCM serves 100 requisitions a call and reports the true count in
-    `TotalJobsCount`. The scraper took only that first page, so JPMorgan Chase — 7,349
-    live roles, verified against the API — was contributing exactly 100. Paging goes
+    `TotalJobsCount`. The scraper took only that first page, so JPMorgan Chase - 7,349
+    live roles, verified against the API - was contributing exactly 100. Paging goes
     inside the `finder` parameter as `,limit=N,offset=N`, not as ordinary query args."""
 
     def test_scraper_pages_through_requisitions(self):
@@ -277,7 +277,7 @@ class TestOraclePagination(unittest.TestCase):
 
     def test_paging_uses_the_finder_parameter(self):
         """Appending `&limit=`/`&offset=` as normal query args is silently ignored by this
-        API — it returns page 1 every time, which looks like working pagination."""
+        API - it returns page 1 every time, which looks like working pagination."""
         import inspect
         src = inspect.getsource(S.OracleCloudHCMScraper)
         self.assertIn(",limit={page_size},offset={offset}", src)
@@ -295,7 +295,7 @@ class TestOraclePagination(unittest.TestCase):
 
 class TestAggregatorsAreNotRepaired(unittest.TestCase):
     """Aggregator targets feed jobs from many employers. "Repairing" one to its own
-    company board swaps thousands of jobs for that aggregator's own hiring — Remotive
+    company board swaps thousands of jobs for that aggregator's own hiring - Remotive
     probed to its own 2-opening SmartRecruiters page, AngelList to Wellfound's 23-job
     Lever board. The identity check cannot catch this: the company name genuinely matches,
     the target just isn't meant to be a company board."""
@@ -348,7 +348,7 @@ class TestTransientConnectionResilience(unittest.TestCase):
 
 class TestTargetSubsetSelection(unittest.TestCase):
     """`--methods` / `--sample` exist so one ATS integration can be re-checked after an
-    outage without a multi-hour full run — that is how the Ashby breakage was found."""
+    outage without a multi-hour full run - that is how the Ashby breakage was found."""
 
     def test_cli_exposes_subset_flags(self):
         import inspect
@@ -446,7 +446,7 @@ class TestBrowserConcurrencyIsBoundedSeparately(unittest.TestCase):
     the per-target deadline.
 
     Measured: Spotify's Lever board takes 3.2s standalone and was timing out at 90s inside
-    a full run — a 28x slowdown caused entirely by contention, not by anything wrong with
+    a full run - a 28x slowdown caused entirely by contention, not by anything wrong with
     Spotify. AMD (Jibe), Bell Labs (Oracle) and Spotify were all recorded as timeouts with
     zero rows. With browsers bounded separately: 0 timeouts, AMD 1,092 roles, Spotify 95,
     Bell Labs 17.
@@ -471,7 +471,7 @@ class TestBrowserConcurrencyIsBoundedSeparately(unittest.TestCase):
 class TestPhenomTargetsCarryARefNum(unittest.TestCase):
     """Phenom's API is a POST to `<careers-host>/widgets` whose payload carries a
     per-tenant `refNum`. Without one the scraper logs a warning and bails to Playwright,
-    so the target yields nothing — and 8 of the 11 configured Phenom targets were in that
+    so the target yields nothing - and 8 of the 11 configured Phenom targets were in that
     state while Cisco, which had one, returned 1,000 roles.
 
     The values were recoverable the whole time: the careers page sends them in its own
@@ -505,8 +505,8 @@ class TestSuccessFactorsScraper(unittest.TestCase):
     never implemented (ADR 013), so all nine fell through to the generic Playwright path
     and produced essentially nothing.
 
-    It is the one source here with no JSON API — RMK renders the list server-side, which
-    is why endpoint sniffing never found it — and it ships in two layouts that are both
+    It is the one source here with no JSON API - RMK renders the list server-side, which
+    is why endpoint sniffing never found it - and it ships in two layouts that are both
     live: table rows (Halliburton, Knorr-Bremse) and tiles (Acer).
     """
 
@@ -564,11 +564,11 @@ class TestSuccessFactorsScraper(unittest.TestCase):
 
 class TestDarwinboxScraper(unittest.TestCase):
     """Darwinbox is deployed across a large number of Indian employers, which matters
-    disproportionately here — much of this platform's audience is hunting in India.
+    disproportionately here - much of this platform's audience is hunting in India.
 
     It was found by watching Airtel's careers page fetch its own list, not by recognising
     the vendor: the page posts to `/ms/candidateapi/job/alljobs` and gets clean JSON. Two
-    things made it look unscrapeable — the endpoint 403s without the careers site's
+    things made it look unscrapeable - the endpoint 403s without the careers site's
     Origin/Referer, and its WAF fingerprints the client, answering 200 to urllib and 403
     to httpx with byte-identical headers. Airtel: 1 role via the Playwright fallback,
     77 via the API.
@@ -625,7 +625,7 @@ class TestPhenomSurvivesThrottling(unittest.TestCase):
 class TestPhenomPaginationIsBounded(unittest.TestCase):
     """Every other paginating source here stops at MAX_JOBS_PER_TARGET; Phenom did not.
     A very large tenant therefore ran until the 90s per-target timeout and lost everything
-    it had already fetched — DHL's DPDHGLOBAL returned 0 and now returns 1,200."""
+    it had already fetched - DHL's DPDHGLOBAL returned 0 and now returns 1,200."""
 
     def test_phenom_respects_the_per_target_cap(self):
         import inspect
@@ -645,7 +645,7 @@ class TestPhenomPaginationIsBounded(unittest.TestCase):
 
 class TestEightfoldPagination(unittest.TestCase):
     """Eightfold caps `/api/apply/v2/jobs` at 10 rows however large `num` is, and the
-    scraper treated a short page as the last page — so it stopped after one request.
+    scraper treated a short page as the last page - so it stopped after one request.
     Netflix reports count=511 and was contributing exactly 10, which reads like a small
     employer rather than a truncated response. 10 -> 508 after the fix.
 
@@ -702,7 +702,7 @@ class TestWorkdayBoardDiscovery(unittest.TestCase):
         self.assertIn('target["id"]', src)
 
     def test_a_hit_requires_real_postings(self):
-        """A site name is guessed, so it must be confirmed by a 200 carrying jobs —
+        """A site name is guessed, so it must be confirmed by a 200 carrying jobs -
         that way a wrong guess yields a missing target, never a wrong one."""
         import inspect
         src = inspect.getsource(self.R.find_workday_board)
@@ -720,7 +720,7 @@ class TestICIMSScraper(unittest.TestCase):
     The classic `*.icims.com/jobs/search` portal serves an empty shell to a plain fetch,
     which is why it looked unscrapeable. The Career Site in front of it exposes clean JSON
     on the *company's own* host at `/api/jobs`, carrying `totalCount` and a full record per
-    role. `limit` caps at 100 — 200 returns HTTP 422.
+    role. `limit` caps at 100 - 200 returns HTTP 422.
     """
 
     def test_api_base_is_derived_from_the_company_host(self):
@@ -760,7 +760,7 @@ class TestWorkdaySiteHostVariant(unittest.TestCase):
     On `<tenant>.wdN.myworkdayjobs.com` the site root is `/en-US/<site>`; on the shared
     `wdN.myworkdaysite.com` it is `/en-US/recruiting/<tenant>/<site>`, because the host no
     longer carries the tenant. `externalPath` is relative to that root, so using the first
-    form on the shared host builds apply links that 404 — and they look specific enough
+    form on the shared host builds apply links that 404 - and they look specific enough
     that `is_valid_job_url` passes them, so the breakage reaches the user rather than
     being caught at ingest. Fidelity (tenant `fmr`) is the case that found it.
     """
@@ -776,7 +776,7 @@ class TestWorkdaySiteHostVariant(unittest.TestCase):
 class TestTalentBrewPagination(unittest.TestCase):
     """TalentBrew (Radancy) serves 100 rows a page and pages with `CurrentPage`. Only the
     first page was ever fetched, so a large employer was truncated to whatever fitted in
-    it — Intuit and Comcast list thousands of roles and were contributing 81 and 33.
+    it - Intuit and Comcast list thousands of roles and were contributing 81 and 33.
     After paging: 361 and 307."""
 
     def test_pages_with_currentpage(self):
@@ -803,7 +803,7 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
 
     Two were found by sampling real dry-run rows and following them:
 
-      * iCIMS `apply_url` is `<tenant>.icims.com/jobs/<id>/login` — a login wall, not the
+      * iCIMS `apply_url` is `<tenant>.icims.com/jobs/<id>/login` - a login wall, not the
         posting. The company's own careers-site page carries the actual job.
       * every Microsoft URL this codebase can build 302s to
         `apply.careers.microsoft.com/careers`, a landing page, because Microsoft migrated
@@ -817,7 +817,7 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
         self.assertIn("apply_url", src)   # kept only as a last-resort fallback
 
     def test_icims_job_path_is_probed_not_assumed(self):
-        """The path differs per tenant — AMD uses /careers-home/jobs/, Booking /jobs/."""
+        """The path differs per tenant - AMD uses /careers-home/jobs/, Booking /jobs/."""
         self.assertIn("careers-home/jobs", S.ICIMSScraper.JOB_PATH_CANDIDATES)
         self.assertIn("jobs", S.ICIMSScraper.JOB_PATH_CANDIDATES)
 
@@ -827,9 +827,9 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
         onto `apply.careers.microsoft.com`.
 
         This test used to assert against a `_MS_DEAD_URL_RE` constant that does not
-        exist in scraper.py — the fix shipped as an unconditional rewrite in
+        exist in scraper.py - the fix shipped as an unconditional rewrite in
         MicrosoftScraper instead of a detection regex, and the test was never updated,
-        so it had been erroring (not failing — erroring on AttributeError) ever since.
+        so it had been erroring (not failing - erroring on AttributeError) ever since.
         Pin the behaviour that actually ships: whatever positionUrl the API returns,
         the emitted URL never carries the dead host.
         """
@@ -854,8 +854,8 @@ class TestApplyLinksAreRealPostings(unittest.TestCase):
 
 class TestMicrosoftPagination(unittest.TestCase):
     """Reported: "Microsoft scraper searches a keyword list instead of walking the
-    board (8 roles)." Not quite the actual bug — role_search_terms()'s "all" mode
-    already sends one empty query, not a list — but the endpoint hard-caps at 10 rows
+    board (8 roles)." Not quite the actual bug - role_search_terms()'s "all" mode
+    already sends one empty query, not a list - but the endpoint hard-caps at 10 rows
     per page NO MATTER what `num` asks for (confirmed live 2026-09-27: num=100 still
     returned exactly 10), and the old code made exactly one unpaginated request. `start`
     genuinely paginates (start=10 returned 10 different postings) and `count` is honest
@@ -891,7 +891,7 @@ class TestMicrosoftPagination(unittest.TestCase):
 
 
 class TestWorkdayRetriesOnceOnRateLimit(unittest.TestCase):
-    """A 429/403 used to give up on that page immediately — reasonable when a page has
+    """A 429/403 used to give up on that page immediately - reasonable when a page has
     never even been fetched, but wasteful for a large already-in-progress board:
     nvidia.wd5.myworkdayjobs.com (2,000+ roles) is walked at WORKDAY_PAGE_CONCURRENCY=8
     concurrent requests, which is exactly the shape of traffic a 429 exists to catch.
@@ -909,7 +909,7 @@ class TestWorkdayRetriesOnceOnRateLimit(unittest.TestCase):
         self.assertIn("wait = min(wait, 10.0)", src)
 
     def test_a_second_429_after_the_retry_gives_up_cleanly(self):
-        """Two consecutive 429s is a real block, not a blip — must not retry forever."""
+        """Two consecutive 429s is a real block, not a blip - must not retry forever."""
         src = inspect.getsource(S.WorkdayScraper.scrape)
         i = src.index("if not _retried:")
         after = src[src.index("return await fetch_page(offset, _retried=True)", i):]
@@ -924,7 +924,7 @@ class TestPlaywrightScrapersRetryOnceOnRateLimit(unittest.TestCase):
         src = inspect.getsource(S.__dict__["_goto_with_backoff"])
         self.assertIn("resp.status in (403, 429)", src)
         self.assertIn("await asyncio.sleep(wait)", src)
-        # A second call to page.goto after the sleep, not a loop — bounded to one retry.
+        # A second call to page.goto after the sleep, not a loop - bounded to one retry.
         self.assertEqual(src.count("await page.goto("), 2)
 
     def test_all_three_scrapers_use_the_shared_backoff_helper(self):

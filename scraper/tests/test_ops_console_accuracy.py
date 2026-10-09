@@ -1,7 +1,7 @@
 """Ops console accuracy, account moderation, and the feed diagnostic.
 
 The user's own complaint: unresolvable/ambiguous targets (an acronym shared by many real
-organisations — "iit" — or a domain that turned out to already be covered under a
+organisations - "iit" - or a domain that turned out to already be covered under a
 different target id) were showing up as "failing" in the ops console, muddying the one
 number an operator actually needs: is anything we're ACTUALLY attempting broken. And a
 support question ("why is samvidghosh@gmail.com's feed empty") used to mean reading
@@ -27,7 +27,7 @@ class TestUnresolvableTargetsAreExcludedFromHealthCounts(unittest.TestCase):
         i = DASH.index('out["target_status"]')
         j = DASH.index('out["unresolvable_count"]')
         block = DASH[i:j]
-        # Every one of the four aggregates must filter on the exclusion list — a count
+        # Every one of the four aggregates must filter on the exclusion list - a count
         # left out here would quietly keep counting a target we've stopped attempting.
         for label in ('out["target_status"]', 'out["by_method"]', 'out["worst_targets"]',
                      'out["degraded"]'):
@@ -86,8 +86,8 @@ class TestFeedDiagnostic(unittest.TestCase):
         block = DASH[i:j]
         # "work authorisation and preferred cities" is deliberately one stage. The city
         # preference now lives INSIDE the authorized eligibility arm rather than as a
-        # separate AND — that placement is what fixed "abroad · sponsors a visa returns
-        # 0 jobs" — so they are a single SQL condition and reporting them as two funnel
+        # separate AND - that placement is what fixed "abroad · sponsors a visa returns
+        # 0 jobs" - so they are a single SQL condition and reporting them as two funnel
         # steps would claim a precision the query no longer has. A funnel that invents a
         # stage boundary is worse than one with fewer stages: this panel exists to answer
         # "which filter emptied my feed", and a fabricated split points at the wrong one.
@@ -100,7 +100,7 @@ class TestFeedDiagnostic(unittest.TestCase):
 
     def test_the_funnel_replays_the_same_conditions_the_real_query_used(self):
         """Never a second, hand-written approximation that could drift from what the
-        query actually does — it slices the identical `conditions`/`params` lists."""
+        query actually does - it slices the identical `conditions`/`params` lists."""
         i = DASH.index("if diag_stages is not None:\n        funnel")
         block = DASH[i:i + 700]
         self.assertIn("conditions[:n_cond]", block)
@@ -142,7 +142,7 @@ def _jobs_suspension_block() -> str:
 
     Anchored on the gate itself, not on a byte offset from the start of the route. Four
     of these assertions failed at once when an unrelated comment was added forty lines
-    above — the code they check was untouched, it had merely slid past a fixed
+    above - the code they check was untouched, it had merely slid past a fixed
     `[i:i+4200]` window. A test that breaks on comment length is measuring the wrong
     thing.
     """
@@ -152,13 +152,13 @@ def _jobs_suspension_block() -> str:
 
 
 class TestSuspensionEnforcement(unittest.TestCase):
-    """A suspended account used to keep working normally — is_suspended was written by
+    """A suspended account used to keep working normally - is_suspended was written by
     the admin panel and read by nothing. Both the profile load and the feed itself must
     refuse a suspended account, with the reason and appeal path in the response."""
 
     def test_profile_endpoint_checks_suspension(self):
         """Anchored on the suspension read itself. Slicing a fixed 4,300 characters from
-        the start of the route broke the moment an unrelated comment was added above it —
+        the start of the route broke the moment an unrelated comment was added above it -
         the third time a byte-offset assertion in this file has failed on comment growth
         rather than on behaviour."""
         start = DASH.index('"COALESCE(is_suspended, FALSE), suspension_reason, suspended_until, "')
@@ -184,7 +184,7 @@ class TestSuspensionEnforcement(unittest.TestCase):
 
     def test_appeal_endpoint_is_not_behind_admin_auth(self):
         """The one control a suspended person can reach must not itself require the
-        admin login they don't have. Checked as an actual call, not a bare substring —
+        admin login they don't have. Checked as an actual call, not a bare substring -
         the surrounding comment legitimately contains the words "require_admin_auth"
         while explaining why it's absent."""
         i = DASH.index('elif path == "/api/user/appeal":')
@@ -205,7 +205,7 @@ class TestSuspendRequiresAReason(unittest.TestCase):
         self.assertIn('"A reason is required', block)
 
     def test_no_duration_means_a_ban_not_a_default_length(self):
-        """An admin who forgets to set a duration bans by default — the safer accident,
+        """An admin who forgets to set a duration bans by default - the safer accident,
         matching the deny-registry's own 'permanent only if a human chose it' rule."""
         i = SEC.index('if action == "suspend":')
         block = SEC[i:i + 1600]
@@ -226,7 +226,7 @@ class TestSuspendRequiresAReason(unittest.TestCase):
 class TestMaintenanceIsAdminTriggerable(unittest.TestCase):
     """'Apply the 6 pending repairs' used to mean shell access to the edge node that
     this session does not have. The dashboard already holds a pool onto the real
-    database — let the admin console trigger the same DB-only operation directly."""
+    database - let the admin console trigger the same DB-only operation directly."""
 
     def test_run_maintenance_endpoint_exists_and_is_gated(self):
         i = DASH.index('elif path == "/api/admin/run-maintenance":')
@@ -266,7 +266,7 @@ class TestAdminLogout(unittest.TestCase):
 
     def test_it_clears_a_real_session_rather_than_trying_to_trick_the_browser(self):
         """This assertion is the inverse of what it used to be, and the old one was
-        wrong — it pinned a technique that does not work as though it were the design.
+        wrong - it pinned a technique that does not work as though it were the design.
 
         The predecessor required the logout button to navigate to
         `https://logout:<ts>@host/admin`, the standard trick for making a browser discard
@@ -277,8 +277,8 @@ class TestAdminLogout(unittest.TestCase):
         with this test green the whole time.
 
         The real fix is that /admin no longer sends a `WWW-Authenticate` challenge at
-        all — that header is both what raises the native password box and what teaches
-        the browser to cache the credential — and uses a revocable signed cookie
+        all - that header is both what raises the native password box and what teaches
+        the browser to cache the credential - and uses a revocable signed cookie
         instead. See test_admin_session_and_suspension.py for the session mechanics.
         """
         block = DASH[DASH.index('getElementById("adminLogout")'):][:600]

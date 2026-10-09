@@ -105,7 +105,7 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Authorize Integration — Employed by Guaq AI</title>
+<title>Authorize Integration - Employed by Guaq AI</title>
 <style>
   :root {{
     --bg: #FFF9EC; --surface: #FFFFFF; --line: #14110F; --text: #14110F;

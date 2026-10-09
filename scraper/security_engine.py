@@ -22,7 +22,7 @@ FIRST_WORLD_COUNTRIES = {"US", "CA", "GB", "DE", "FR", "AU", "JP", "CH", "NL", "
 
 # LAUNCH WEEK PROMO PRICING CONSTANTS (1-Week Limited Time Offer)
 # Anchored to a fixed calendar date (LAUNCH_WEEK_START, default below), not "7 days from
-# whenever this process happened to start" — that used to make the promo silently reset
+# whenever this process happened to start" - that used to make the promo silently reset
 # to a fresh 7 days on every deploy restart, i.e. it never actually ended.
 _LAUNCH_WEEK_START_STR = os.getenv("LAUNCH_WEEK_START", "2026-08-21")
 try:
@@ -37,7 +37,7 @@ LAUNCH_PROMO_END_TIME = _launch_week_start.timestamp() + (7 * 86400)
 # CLERK SESSION TOKEN VERIFICATION
 # ---------------------------------------------------------------------------
 # Clerk session tokens are RS256-signed JWTs; the verification key is Clerk's *public*
-# JWKS (no secret key needed — this is standard JWT asymmetric verification, the same
+# JWKS (no secret key needed - this is standard JWT asymmetric verification, the same
 # thing every "verify this token server-side" integration does). The frontend API
 # domain below must match the publishable key the dashboard serves (pk_live_<base64>,
 # which decodes to "<this domain>$").
@@ -56,7 +56,7 @@ def _get_jwks_client():
 def verify_clerk_session_token(token: Optional[str]) -> Optional[Dict[str, Any]]:
     """Verifies a Clerk session JWT and returns its claims, or None if the token is
     missing, malformed, expired, or fails signature verification. claims['sub'] is the
-    real, unforgeable Clerk user id — callers must use that, never a client-supplied
+    real, unforgeable Clerk user id - callers must use that, never a client-supplied
     clerk_id, for anything that reads or writes a specific user's data."""
     if not token or _pyjwt is None:
         return None
@@ -85,13 +85,13 @@ def verify_standard_webhook(raw_body: bytes, headers: Dict[str, str], secret: st
     """Standard Webhooks signature check. Returns the parsed event, or None if invalid.
 
     Clerk (via Svix) and Dodo Payments both implement the same specification and differ
-    only in header prefix — `svix-id`/`svix-timestamp`/`svix-signature` versus
+    only in header prefix - `svix-id`/`svix-timestamp`/`svix-signature` versus
     `webhook-id`/`webhook-timestamp`/`webhook-signature`. One implementation rather than
     two: a second hand-copied HMAC routine is a security control that can drift.
 
     Signature is HMAC-SHA256 over "{id}.{timestamp}.{raw_body}" keyed with the base64
     portion of the whsec_ secret, compared against any of the space-separated "v1,<sig>"
-    values. No svix package needed — this is stdlib hmac/base64.
+    values. No svix package needed - this is stdlib hmac/base64.
 
     `raw_body` must be the exact bytes the sender signed. A round-tripped
     json.dumps(json.loads(...)) will not verify.
@@ -99,7 +99,7 @@ def verify_standard_webhook(raw_body: bytes, headers: Dict[str, str], secret: st
     import hmac
     import base64
     if not secret:
-        log.warning(f"{prefix} webhook secret not set — rejecting webhook")
+        log.warning(f"{prefix} webhook secret not set - rejecting webhook")
         return None
     msg_id = headers.get(f"{prefix}-id")
     msg_ts = headers.get(f"{prefix}-timestamp")
@@ -139,7 +139,7 @@ def verify_clerk_webhook(raw_body: bytes, headers: Dict[str, str]) -> Optional[D
     None if unset/missing/malformed/expired/forged. Svix spec: HMAC-SHA256 over
     "{svix-id}.{svix-timestamp}.{raw_body}" with the base64 portion of the whsec_
     secret, checked against any of the space-separated "v1,<sig>" values in
-    svix-signature. No svix package needed — this is ~15 lines of stdlib hmac/base64.
+    svix-signature. No svix package needed - this is ~15 lines of stdlib hmac/base64.
     Real webhook bodies must be verified against the exact raw bytes Clerk signed, not
     a round-tripped json.dumps(json.loads(...)) reserialization, so callers must pass
     the untouched request body.
@@ -211,8 +211,8 @@ def verify_ppp_eligibility(ip_country: str, client_timezone: str, client_languag
 
 
 # Device fingerprinting and the max-2-device rule that used to live here moved to
-# risk_engine.py. The old pair had never been called from anywhere — dashboard.py
-# imported both and invoked neither — so the feature had never actually run; see
+# risk_engine.py. The old pair had never been called from anywhere - dashboard.py
+# imported both and invoked neither - so the feature had never actually run; see
 # docs/adr/023 for why the replacement is a graded score rather than a binary limit.
 
 # ---------------------------------------------------------------------------
@@ -224,7 +224,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
     try:
         with conn.cursor() as cur:
             if action == "suspend":
-                # A reason is required, not defaulted — it is shown to the user verbatim
+                # A reason is required, not defaulted - it is shown to the user verbatim
                 # (see /api/user/profile) and an admin who cannot state one shouldn't be
                 # taking the action. `duration_days` unset or 0 means no end date: a ban,
                 # not a suspension. Anything positive lifts itself at read time, the same
@@ -232,7 +232,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 # deny-registry expiry.
                 reason = (extra_data.get("reason") or "").strip()
                 if not reason:
-                    return {"error": "A reason is required — it is shown to the user."}
+                    return {"error": "A reason is required - it is shown to the user."}
                 days = extra_data.get("duration_days")
                 try:
                     days = int(days) if days else 0
@@ -284,7 +284,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 cur.execute("UPDATE users SET password_hash = %s WHERE id = %s;", (p_hash, target_user_id))
             elif action == "submit_appeal":
                 # Called by the suspended user themselves (see /api/user/appeal in
-                # dashboard.py, which is NOT behind require_admin_auth — it verifies the
+                # dashboard.py, which is NOT behind require_admin_auth - it verifies the
                 # caller's own clerk session instead) as well as by an admin acting on
                 # their behalf. Kept in its own column rather than folded into
                 # suspension_reason as a prefixed string, so the admin queue can list and
@@ -302,7 +302,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                         "suspended_until = NULL, suspended_at = NULL, appeal_text = NULL, "
                         "appeal_submitted_at = NULL WHERE id = %s;", (target_user_id,))
                 else:
-                    # The appeal is cleared either way — a rejected appeal must not keep
+                    # The appeal is cleared either way - a rejected appeal must not keep
                     # showing as "pending review" to the user or in the admin queue.
                     cur.execute(
                         "UPDATE users SET appeal_text = NULL, appeal_submitted_at = NULL "
@@ -313,7 +313,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 ref_id = extra_data.get("referral_id")
                 cur.execute("UPDATE referrals SET converted_pro = TRUE WHERE id = %s;", (ref_id,))
             elif action == "issue_api_key":
-                # Support/ops needs a way to mint a key on someone's behalf — a trial for
+                # Support/ops needs a way to mint a key on someone's behalf - a trial for
                 # an enterprise prospect, a replacement when a user has locked themselves
                 # out of email, or (as built) standing up an internal integration under a
                 # real account rather than SSHing a raw INSERT into production. Before
@@ -321,7 +321,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 # every one of those cases needed direct database access.
                 #
                 # Deliberately a thin pass-through to the same issuer the profile page
-                # calls — api_keys.issue() — so there is exactly one code path that ever
+                # calls - api_keys.issue() - so there is exactly one code path that ever
                 # mints a key, not a second one that could drift (wrong prefix, no hash,
                 # etc). Requires a real clerk_id, not just the numeric row id: a key
                 # belongs to an identity api_keys.verify() can look up later, and
@@ -330,7 +330,7 @@ def admin_manage_user(conn, action: str, target_user_id: int, extra_data: Dict[s
                 cur.execute("SELECT clerk_id FROM users WHERE id = %s;", (target_user_id,))
                 row = cur.fetchone()
                 if not row or not row[0]:
-                    return {"error": "That user has no clerk_id on file — cannot issue "
+                    return {"error": "That user has no clerk_id on file - cannot issue "
                                      "a key for an identity api_keys.verify() would "
                                      "never resolve."}
                 key = _api_keys.issue(conn, clerk_id=row[0],

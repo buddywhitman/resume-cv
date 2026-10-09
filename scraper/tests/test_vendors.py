@@ -1,6 +1,6 @@
 """Vendor taxonomy: the ambiguous-token discipline, enforced.
 
-This dictionary exists to answer "is Snowflake winning accounts against Databricks" —
+This dictionary exists to answer "is Snowflake winning accounts against Databricks" -
 a share-of-wallet claim sold to funds. That makes a false positive far more expensive
 than a miss: an inflated vendor count is a wrong market-share number, and one visibly
 wrong number discredits the rest of the dataset.
@@ -91,7 +91,7 @@ class TestHeadlineVendorsAreDetected(unittest.TestCase):
 class TestTaxonomyShape(unittest.TestCase):
     def test_every_vendor_has_a_hint_that_can_actually_fire(self):
         """The hint is a cheap substring prefilter run BEFORE the regex. If it is not a
-        superset of what the regex matches, the skill silently never fires — a whole
+        superset of what the regex matches, the skill silently never fires - a whole
         vendor missing from the market-share table with nothing logged."""
         import re as _re
         for name, (_cat, hints, pattern) in VENDOR_DEFS.items():

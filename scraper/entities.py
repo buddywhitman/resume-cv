@@ -23,7 +23,7 @@ metric merges and a human never would:
     Applied Intuition      vs  Applied Materials        (different issuers)
     The Cigna Group        vs  The Bike Club            (29 unrelated "The X" companies)
 
-and — the subtle one that matters most for an investment product —
+and - the subtle one that matters most for an investment product -
 
     GE Aerospace (GE)  vs  GE HealthCare (GEHC)  vs  GE Vernova (GEV)
 
@@ -31,7 +31,7 @@ which share a name, a history and a stem, and are three separately listed issuer
 rollup that folded GEHC into GE would silently mis-attribute another company's hiring to
 your position. This is the same discipline `target_resolver.stems_match` already enforces
 for a different reason ("a typo is one edit away, so edit-distance matching passes exactly
-the cases this must reject") — here the cost of a wrong merge is a wrong trade.
+the cases this must reject") - here the cost of a wrong merge is a wrong trade.
 
 Unmapped is a first-class, honest outcome: `ticker` is None and `method` says why. An
 unresolved company is a coverage gap you can measure and fix. A wrongly-resolved one is
@@ -57,14 +57,14 @@ _SUFFIX_RE = re.compile(
 # Regional arms. "Bosch India" and "Bosch" are the same issuer; the geography is already
 # captured per-posting in `location`, so keeping it in the entity name only fragments it.
 # The negative lookbehind is load-bearing. Without it "Bank of Ireland" normalises to
-# "bank of" — the country is part of the NAME, not a regional arm. Same for "Bank of
+# "bank of" - the country is part of the NAME, not a regional arm. Same for "Bank of
 # America", "University of Texas", "Government of Singapore". A grammatical connector
 # before the country means the country is the subject, not a suffix.
 #
 # "of" and "the" are protected; "in" deliberately is NOT, and the difference is the whole
 # rule. "Bank of Ireland" and "University of Texas" put the place in the subject, so the
 # country is part of the name. "Accenture in India" puts it in a prepositional phrase,
-# which is how a regional arm is written — so the optional `\s+in` is consumed with it.
+# which is how a regional arm is written - so the optional `\s+in` is consumed with it.
 _REGION_RE = re.compile(
     r"(?<!\bof)(?<!\bthe)(?:\s+in)?\s+"
     r"(?:india|usa|uk|emea|apac|americas|europe|china|japan|korea|singapore|"
@@ -77,7 +77,7 @@ _PAREN_RE = re.compile(r"\s*\(([^)]*)\)\s*$")
 
 
 def business_unit(name: str) -> str:
-    """The parenthetical, kept rather than discarded — 'Cisco (Silicon One)' says which
+    """The parenthetical, kept rather than discarded - 'Cisco (Silicon One)' says which
     part of Cisco is hiring, which is exactly the granularity a sector analyst wants."""
     m = _PAREN_RE.search(name or "")
     return m.group(1).strip() if m else ""
@@ -107,7 +107,7 @@ def normalize(name: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Curated issuer registry. Hand-maintained on purpose — every row is a claim that
+# Curated issuer registry. Hand-maintained on purpose - every row is a claim that
 # somebody could be asked to defend, which is the standard a fund holds this to.
 #
 # canonical -> (ticker, exchange, country, parent_canonical or None)
@@ -170,7 +170,7 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "hewlett packard enterprise": ("HPE", "NYSE", "US", None),
     "dell":                    ("DELL", "NYSE", "US", None),
 
-    # The GE split. Three SEPARATELY LISTED issuers — deliberately NOT parented to one
+    # The GE split. Three SEPARATELY LISTED issuers - deliberately NOT parented to one
     # another. Folding GEHC or GEV into GE would attribute another company's hiring to a
     # GE position, which is precisely the error this module exists to prevent.
     "ge aerospace":            ("GE", "NYSE", "US", None),
@@ -214,7 +214,7 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "general dynamics":        ("GD", "NYSE", "US", None),
 
     # Curated from the resolver's own backlog, which ranks unresolved employers by
-    # postings — so the list is worked in order of how much coverage each row buys.
+    # postings - so the list is worked in order of how much coverage each row buys.
     "airbus":                  ("AIR", "EPA", "FR", None),
     "deutsche post dhl":       ("DHL", "XETRA", "DE", None),
     "northrop grumman":        ("NOC", "NYSE", "US", None),
@@ -320,7 +320,7 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     # --- Quant / HFT: the buyers' own talent market -------------------------------------
     # An Indian quant shop's most immediate question is who else is bidding for the same
     # engineers in Bengaluru, Mumbai and Gurugram. Almost all of these are private, so
-    # ticker is None — that is an identification, not a gap.
+    # ticker is None - that is an identification, not a gap.
     "jane street":             (None, "PRIVATE", "US", None),
     "optiver":                 (None, "PRIVATE", "NL", None),
     "imc trading":             (None, "PRIVATE", "NL", None),
@@ -555,7 +555,7 @@ CREATE INDEX IF NOT EXISTS idx_company_entities_canonical ON company_entities (c
 def refresh(conn, limit: int = 0) -> dict:
     """Resolve every distinct company in the corpus into company_entities.
 
-    A human correction (reviewed_by set) is never overwritten by the automatic pass —
+    A human correction (reviewed_by set) is never overwritten by the automatic pass -
     curation has to survive the next run or nobody will invest the effort.
     """
     with conn.cursor() as cur:

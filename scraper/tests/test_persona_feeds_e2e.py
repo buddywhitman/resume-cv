@@ -4,13 +4,13 @@ This is not a unit test of a classifier. It builds the profile a specific person
 have after onboarding, asks `/api/jobs` for their feed exactly as the browser would, and
 then checks **every single returned row** against what that person is eligible for. A
 single senior role in a first-year's internship feed, or one "Join our talent community"
-landing page rendered as a job, is a failure — those are precisely the things a user
+landing page rendered as a job, is a failure - those are precisely the things a user
 notices immediately and we would not.
 
 Two directions are checked, because only one of them is easy:
 
-  * **False positives** — a row that should not be there. Verified per row.
-  * **False negatives** — roles the index holds for this persona that the feed did not
+  * **False positives** - a row that should not be there. Verified per row.
+  * **False negatives** - roles the index holds for this persona that the feed did not
     return. Verified by counting the same constraint in SQL and comparing.
 
 Run against local (spawns its own server) or against production:
@@ -70,7 +70,7 @@ def tearDownModule():
 def _safe(v, width=None):
     """Printable on any console. Job titles and company names are scraped text and carry
     every script there is; a Windows cp1252 stdout raises on the first Devanagari or
-    macron, which crashed the audit *while it was reporting its findings* — the failures
+    macron, which crashed the audit *while it was reporting its findings* - the failures
     were real and invisible."""
     t = str(v)
     if width:
@@ -181,7 +181,7 @@ PERSONAS = [
                    "city_substr": ["hyderabad", "secunderabad", "hitec city"]},
     },
     {
-        "name": "First-year student — must NOT see new-grad roles",
+        "name": "First-year student - must NOT see new-grad roles",
         "profile": {
             "stage": "in_college", "status": "Student", "education": "bachelors",
             "categories": ["engineering"], "work_auth": {"in": ["citizen"]},
@@ -280,7 +280,7 @@ PERSONAS = [
         "expect": {"category_prefix": "data_ai/research"},
     },
     {
-        "name": "High-school leaver — must not be shown degree-gated roles",
+        "name": "High-school leaver - must not be shown degree-gated roles",
         "profile": {
             "stage": "professional", "status": "Already working", "education": "high_school",
             "categories": ["trades", "operations"], "exp": [0, 3],
@@ -336,7 +336,7 @@ class PersonaFeedAudit(unittest.TestCase):
             if exp.get("forbid_location_scope") and scope in exp["forbid_location_scope"]:
                 why.append(f"location_scope {scope!r} must not appear")
 
-            # "Sponsoring" is no longer "the posting contains the word sponsorship" —
+            # "Sponsoring" is no longer "the posting contains the word sponsorship" -
             # that is stated on under 1% of the index, and its absence is not a no. A row
             # qualifies if the employer said yes OR the odds clear the feed threshold; a
             # stated refusal never qualifies. See inference.py.
@@ -352,7 +352,7 @@ class PersonaFeedAudit(unittest.TestCase):
 
             edu = (j.get("education") or "unspecified").lower()
             # Only a *stated* requirement is a false positive. An inferred one is shown on
-            # purpose and ranked down — hiding a job because we guessed it needed a degree
+            # purpose and ranked down - hiding a job because we guessed it needed a degree
             # is a false negative we manufactured, and it lands on exactly the people an
             # education filter is meant to serve. See inference.education_likelihood.
             if (exp.get("forbid_education") and edu in exp["forbid_education"]
@@ -391,7 +391,7 @@ class PersonaFeedAudit(unittest.TestCase):
         if failures:
             print("\n" + "-" * 92)
             for name, problems in failures:
-                print(f"\n{name} — {len(problems)} bad rows:")
+                print(f"\n{name} - {len(problems)} bad rows:")
                 for pr in problems[:8]:
                     print("   %-46s @ %-18s [%s] %s %s"
                           % (_safe(pr["role"], 46), _safe(pr["co"], 18),
@@ -451,7 +451,7 @@ class PersonaFeedAudit(unittest.TestCase):
         # "freshest" the newest role wins by definition, and asserting on position there
         # would be demanding that recency stop working.
         jobs = feed(prof, auth="international", sort_by="match")["jobs"]
-        # A stated refusal must never appear — that is a closed door, not a long shot.
+        # A stated refusal must never appear - that is a closed door, not a long shot.
         refused = [j["role"] for j in jobs if j.get("visa") is False]
         self.assertEqual(refused[:10], [],
                          "roles that state they do not sponsor, in a sponsorship feed")
@@ -460,7 +460,7 @@ class PersonaFeedAudit(unittest.TestCase):
                 if j.get("visa") is not True
                 and (j.get("visa_odds") is None or j["visa_odds"] < SPONSOR_MIN)]
         self.assertEqual(weak[:10], [], "roles below the sponsorship threshold")
-        # And the certain ones must sort above the merely likely — by score, which is what
+        # And the certain ones must sort above the merely likely - by score, which is what
         # "best match" orders on. A stated yes is worth more than any estimate.
         explicit = [j["match"] for j in jobs if j.get("visa") is True]
         inferred = [j["match"] for j in jobs if j.get("visa") is not True]

@@ -27,22 +27,22 @@
           - searchbox "Search jobs" [ref=f25e23]
           - button "Switch theme" [ref=f25e24] [cursor=pointer]
           - combobox "Language" [ref=f25e28] [cursor=pointer]:
-            - option "EN — English" [selected]
-            - option "ID — Bahasa Indonesia"
-            - option "DE — Deutsch"
-            - option "ES — Español"
-            - option "FR — Français"
-            - option "IT — Italiano"
-            - option "NL — Nederlands"
-            - option "PL — Polski"
-            - option "PT — Português"
-            - option "VI — Tiếng Việt"
-            - option "TR — Türkçe"
-            - option "RU — Русский"
-            - option "AR — العربية"
-            - option "KO — 한국어"
-            - option "ZH — 中文"
-            - option "JA — 日本語"
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
     - generic [ref=f25e30]:
       - generic [ref=f25e31]: Feedback and feature requests
       - paragraph [ref=f25e32]:

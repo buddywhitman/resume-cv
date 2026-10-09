@@ -1,5 +1,5 @@
 """A `function foo(){` block landed inside dashboard_template.html's <style> tag once already
-(the payout/notification-prefs code, added in a prior turn) — the browser's CSS parser just
+(the payout/notification-prefs code, added in a prior turn) - the browser's CSS parser just
 silently drops anything it can't parse, so the functions never became real JavaScript. No
 source-level test caught it because the existing profile-card tests only grep the template
 text for strings like 'function renderPayoutCard(){', which matches whether or not that text
@@ -22,7 +22,7 @@ class NoJsInsideStyleTag(unittest.TestCase):
         start = TPL.index("<style>")
         end = TPL.index("</style>")
         hits = re.findall(r"function\s+\w+\s*\(", TPL[start:end])
-        self.assertEqual(hits, [], "JS function(s) found inside <style>...</style> — dead code, "
+        self.assertEqual(hits, [], "JS function(s) found inside <style>...</style> - dead code, "
                                    "never executes in a browser: " + ", ".join(hits))
 
 

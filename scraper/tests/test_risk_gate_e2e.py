@@ -95,7 +95,7 @@ class TestRiskGateWired(unittest.TestCase):
                 cls.proc.kill()
 
     def test_ordinary_request_is_not_blocked(self):
-        """The gate must be invisible to normal traffic — the whole product runs through it."""
+        """The gate must be invisible to normal traffic - the whole product runs through it."""
         status, _ = call(self.base + "/api/domains")
         self.assertEqual(status, 200)
 
@@ -160,7 +160,7 @@ class TestRiskGateWired(unittest.TestCase):
 
     def test_gate_runs_on_non_exempt_addresses(self):
         """The wiring test. Localhost is exempt so the suites don't throttle themselves,
-        so this presents a routable client address via X-Forwarded-For — the header
+        so this presents a routable client address via X-Forwarded-For - the header
         get_client_ip() already reads in production behind Cloudflare. The echoed tier
         comes from the assessment the gate stored, so receiving one proves the gate ran.
         """

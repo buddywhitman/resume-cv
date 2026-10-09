@@ -5,11 +5,11 @@ WHAT IS AND IS NOT MEASURABLE HERE
 Three different clocks live in this data and they support very different claims. Mixing
 them is the fastest way to ship a number a fund would trade on and be wrong:
 
-  * `scraped_at` / `last_seen_at` — OUR clock. When we saw a posting. Distorted by crawl
+  * `scraped_at` / `last_seen_at` - OUR clock. When we saw a posting. Distorted by crawl
     coverage; see market_panel.py for why a series built on it traces the crawler.
-  * `posted_at` — the EMPLOYER's clock, ~100% populated. Crawl-independent, so it gives a
+  * `posted_at` - the EMPLOYER's clock, ~100% populated. Crawl-independent, so it gives a
     genuine flow measure ("roles posted in week W")... but only over a recent window.
-  * `company_daily` — the written panel. Correct by construction, but only as deep as the
+  * `company_daily` - the written panel. Correct by construction, but only as deep as the
     day we started writing it.
 
 THE SURVIVORSHIP TRAP, MEASURED
@@ -21,7 +21,7 @@ THE SURVIVORSHIP TRAP, MEASURED
 
 Nothing collapsed. We can only see old postings that were STILL OPEN when we began
 crawling in late July, so the tail decays with age by construction. The true monthly
-volume for 2025-04 is unknowable from this corpus — we sampled the survivors, not the
+volume for 2025-04 is unknowable from this corpus - we sampled the survivors, not the
 population. Any series over this must therefore be:
 
   * restricted to a recent window where survivorship is small (SURVIVORSHIP_SAFE_DAYS),
@@ -30,7 +30,7 @@ population. Any series over this must therefore be:
 `flow_window_days` is capped for exactly this reason, and every flow result carries
 `survivorship_safe` so a consumer cannot silently plot the decaying tail.
 
-Everything else in this module is CROSS-SECTIONAL — a statement about the corpus as it
+Everything else in this module is CROSS-SECTIONAL - a statement about the corpus as it
 stands right now, which needs no history at all and is fully valid today.
 """
 from __future__ import annotations
@@ -66,7 +66,7 @@ def _jsonable(v):
 
     Caught by the workspace E2E, not by any unit test: every ROUND()/AVG()/PERCENTILE
     column in here comes back as Decimal, so /api/intel/company answered 500 for every
-    company — the flagship drill-down, broken for all inputs. Converted once, here, rather
+    company - the flagship drill-down, broken for all inputs. Converted once, here, rather
     than at each of the dozen call sites that would each have to remember.
     """
     if isinstance(v, Decimal):
@@ -83,13 +83,13 @@ def _rows(cur) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# 1. Vendor / technology adoption — share of wallet, revealed by hiring.
+# 1. Vendor / technology adoption - share of wallet, revealed by hiring.
 # ---------------------------------------------------------------------------
 def technology_adoption(conn, skills: Optional[list[str]] = None, limit: int = 25) -> list[dict]:
     """How many DISTINCT EMPLOYERS hire for each technology, not how many postings.
 
     Employer count is the honest denominator for an adoption question. Posting counts
-    just re-measure company size — one hyperscaler running 4,000 reqs would otherwise
+    just re-measure company size - one hyperscaler running 4,000 reqs would otherwise
     outweigh 400 genuine adopters, which inverts the answer to "is this product winning
     accounts".
     """
@@ -112,7 +112,7 @@ def technology_adoption(conn, skills: Optional[list[str]] = None, limit: int = 2
 
 
 def category_share(conn, category: str) -> dict:
-    """Share of wallet WITHIN a category — the actual market-share claim.
+    """Share of wallet WITHIN a category - the actual market-share claim.
 
     Denominator is employers who mention *any* vendor in the category, not all employers.
     "Snowflake is used by 4% of all employers" is a statement about how many companies run
@@ -170,7 +170,7 @@ def vendor_head_to_head(conn, vendors: list[str]) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# 2. Company profile — what a single employer's hiring says about them.
+# 2. Company profile - what a single employer's hiring says about them.
 # ---------------------------------------------------------------------------
 def company_profile(conn, company: str) -> dict:
     """Everything cross-sectional about one employer, from live postings only."""
@@ -215,7 +215,7 @@ def company_profile(conn, company: str) -> dict:
         prof["tech_stack"] = {r["skill"]: r["n"] for r in _rows(cur)}
 
         # Hardest-to-fill: longest-open postings. A req open far longer than the
-        # company's own median is a capability they cannot buy — a real bottleneck, and
+        # company's own median is a capability they cannot buy - a real bottleneck, and
         # often the most informative thing about where a business is stuck.
         cur.execute("""
             SELECT title, location,
@@ -228,13 +228,13 @@ def company_profile(conn, company: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 3. Talent competition — who is fishing in the same pond.
+# 3. Talent competition - who is fishing in the same pond.
 # ---------------------------------------------------------------------------
 def talent_competitors(conn, company: str, limit: int = 15) -> list[dict]:
     """Employers hiring for the same skills in the same cities.
 
     This is a competitor set derived from revealed behaviour rather than from an industry
-    label — it surfaces the bank competing with a fintech for the same engineers, which
+    label - it surfaces the bank competing with a fintech for the same engineers, which
     a SIC/GICS classification never will.
     """
     with conn.cursor() as cur:
@@ -260,13 +260,13 @@ def talent_competitors(conn, company: str, limit: int = 15) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# 4. Flow, on the employer's clock — survivorship-bounded.
+# 4. Flow, on the employer's clock - survivorship-bounded.
 # ---------------------------------------------------------------------------
 def posting_flow(conn, company: Optional[str] = None, weeks: int = 6) -> dict:
     """Roles posted per week, from posted_at.
 
     Bounded at SURVIVORSHIP_SAFE_DAYS and labelled, because beyond that the decline is
-    our sampling, not theirs — see the module docstring for the measured decay.
+    our sampling, not theirs - see the module docstring for the measured decay.
     """
     requested_days = weeks * 7
     capped = min(requested_days, SURVIVORSHIP_SAFE_DAYS)
@@ -404,14 +404,14 @@ def india_overview(conn) -> dict:
 
 
 def gcc_intensity(conn, limit: int = 30) -> list[dict]:
-    """India share of each employer's global hiring — the GCC expansion signal.
+    """India share of each employer's global hiring - the GCC expansion signal.
 
     A multinational scaling its India capability centre shows up here long before it
     shows up in a filing, and the SHARE matters more than the count: a company moving
     from 5% to 25% of its openings into India is relocating capability, which is a
     margin story. The absolute count alone just re-measures company size.
 
-    Only employers with enough global postings to make a share meaningful — a company
+    Only employers with enough global postings to make a share meaningful - a company
     with four openings, three of them in Pune, is not evidence of anything.
     """
     with conn.cursor() as cur:
@@ -438,7 +438,7 @@ def gcc_intensity(conn, limit: int = 30) -> list[dict]:
 
 
 # Firms that bid for the same engineers as a quant shop. Curated, because "is this a
-# trading firm" is not inferable from a job posting — and a peer list with a wrong member
+# trading firm" is not inferable from a job posting - and a peer list with a wrong member
 # is worse than a short one when it is used to benchmark comp and headcount.
 QUANT_PEERS = [
     "jane street", "optiver", "imc trading", "jump trading", "tower research capital",
@@ -518,7 +518,7 @@ def quant_talent_market(conn, city: str = "", peers: Optional[list] = None) -> d
 def it_services_headcount_proxy(conn) -> list[dict]:
     """Indian IT services, where posting volume is an unusually direct revenue proxy.
 
-    For TCS/Infosys/Wipro/HCL/LTIM headcount IS the product — revenue is billed people —
+    For TCS/Infosys/Wipro/HCL/LTIM headcount IS the product - revenue is billed people -
     so open positions track demand far more tightly than they do at a product company,
     where a role is an investment against a roadmap. Grouped by ticker so a firm's
     subsidiaries and regional arms count once.
@@ -540,7 +540,7 @@ def it_services_headcount_proxy(conn) -> list[dict]:
 
 # ---------------------------------------------------------------------------
 # 7. Desk-side aggregates. Positioned against AlphaSense/Bloomberg as a supplement:
-#    those carry filings, transcripts and sell-side notes — all of which are the
+#    those carry filings, transcripts and sell-side notes - all of which are the
 #    company TELLING you something, on the company's schedule. Hiring is observed
 #    behaviour, published continuously, and it moves first because a firm must recruit
 #    the capability a quarter or two before the revenue or the product ships.
@@ -583,7 +583,7 @@ def sector_index(conn, tickers: list[str], label: str = "") -> dict:
         "coverage_warning": (
             None if len(rows) >= max(3, len(tickers) // 2)
             else f"only {len(rows)} of {len(tickers)} constituents have any postings in "
-                 f"the index — treat this basket as unrepresentative, not as a decline"),
+                 f"the index - treat this basket as unrepresentative, not as a decline"),
     }
 
 
@@ -593,7 +593,7 @@ def function_mix_shift(conn, ticker: str) -> dict:
     The mix is the readable part. Sales-led hiring is a revenue push; engineering-led is
     a product cycle; a swing into operations usually means capacity or fulfilment. The
     headline count cannot separate any of those, and it is also the number most polluted
-    by our own crawl coverage — shares are far more robust to that.
+    by our own crawl coverage - shares are far more robust to that.
     """
     with conn.cursor() as cur:
         cur.execute("""
@@ -612,8 +612,8 @@ def function_mix_shift(conn, ticker: str) -> dict:
 
 
 # Supply-chain layers, for the semiconductor read specifically. The cycle shows up at
-# different layers at different times — EDA and equipment lead, fabs follow, and the
-# fabless designers sit in between — so the LAYER a firm sits in is the interesting axis,
+# different layers at different times - EDA and equipment lead, fabs follow, and the
+# fabless designers sit in between - so the LAYER a firm sits in is the interesting axis,
 # not its market cap.
 SEMI_LAYERS = {
     "eda_tools":    ["CDNS", "SNPS"],
@@ -661,7 +661,7 @@ def nse_baskets(conn) -> dict:
     """NSE sector baskets, each carrying its own coverage warning.
 
     The warning is not decoration. Indian IT services is the most obvious hiring trade on
-    the NSE and our coverage of it is currently poor — TCS, Infosys and HCLTech run
+    the NSE and our coverage of it is currently poor - TCS, Infosys and HCLTech run
     bespoke portals (iBegin/NextStep and their own career sites) that this pipeline cannot
     read, a gap CLAUDE.md already records as measured and unsolved. A desk must see that
     on the number, not discover it after trading on it.

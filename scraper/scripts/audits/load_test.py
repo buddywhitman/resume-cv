@@ -1,7 +1,7 @@
 """Stepped load test for the dashboard: throughput, latency percentiles and errors per
 endpoint mix, at increasing concurrency. Stdlib only, so it runs anywhere Python does.
 
-Point it at staging, not production — staging runs the same build against its own
+Point it at staging, not production - staging runs the same build against its own
 database, so a test that finds the ceiling doesn't find it for real users:
 
     python scripts/audits/load_test.py http://127.0.0.1:8051 --steps 5,10,25,50 --seconds 20

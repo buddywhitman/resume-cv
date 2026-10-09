@@ -5,7 +5,7 @@ did. The code is captured from the URL at parse time and the referral step is sk
 once it's on the profile.
 
 Static/structural checks on the template rather than a full node harness (see
-tests/js/i18n_detection.test.js for that pattern) — steps() pulls in enough surrounding
+tests/js/i18n_detection.test.js for that pattern) - steps() pulls in enough surrounding
 state (abroadIsAmbiguous, the whole profile shape) that stubbing it faithfully would test
 the stub more than the logic. What matters here is narrow enough to pin by shape:
 the capture runs before other query-string consumers, it only touches its own param, and
@@ -20,7 +20,7 @@ TPL = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 def _capture_block():
     """The whole ?r= IIFE. A fixed character window used to do this, and adding one
-    statement to the block pushed the last assertion out of it — the test failed on a
+    statement to the block pushed the last assertion out of it - the test failed on a
     change it was never meant to be sensitive to."""
     i = TPL.index('var params = new URLSearchParams(location.search)')
     return TPL[i:TPL.index("})();", i)]
@@ -34,10 +34,10 @@ class TestReferralCodeCapturedFromUrl(unittest.TestCase):
         self.assertIn("state.profile.referred_by_code = code", block)
 
     def test_capture_runs_before_the_load_handler(self):
-        """Must be at parse time, not inside `load` — steps()/onboarding can render
+        """Must be at parse time, not inside `load` - steps()/onboarding can render
         before `load`'s async work finishes, and a profile fetch that lands afterward
         must not stomp this (referred_by_code is never in the server's preferences
-        payload — see dashboard.py, COALESCE-protected and set-once)."""
+        payload - see dashboard.py, COALESCE-protected and set-once)."""
         capture_at = TPL.index('var params = new URLSearchParams(location.search)')
         # The bootstrap is bootApp() (run on DOMContentLoaded) since the `load` wait went.
         load_handler_at = TPL.index("async function bootApp(){")

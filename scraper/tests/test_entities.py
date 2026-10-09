@@ -2,8 +2,8 @@
 
 For an investment product a wrong merge is worse than no merge: it silently attributes
 another company's hiring to your position, and nobody can audit it after the fact. So
-this module is curated mappings plus mechanical, meaning-preserving normalisation — no
-fuzzy matching, no shared-prefix rollup, no edit distance — and these tests exist to keep
+this module is curated mappings plus mechanical, meaning-preserving normalisation - no
+fuzzy matching, no shared-prefix rollup, no edit distance - and these tests exist to keep
 it that way.
 """
 import sys
@@ -30,7 +30,7 @@ class TestVariantsCollapse(unittest.TestCase):
             self.assertEqual(resolved, {ticker}, variants)
 
     def test_business_unit_is_kept_not_discarded(self):
-        """'Cisco (Silicon One)' says which part of Cisco is hiring — that is exactly the
+        """'Cisco (Silicon One)' says which part of Cisco is hiring - that is exactly the
         granularity a sector analyst wants, so it is preserved rather than thrown away."""
         r = E.resolve("Cisco (Silicon One)")
         self.assertEqual(r["ticker"], "CSCO")
@@ -90,7 +90,7 @@ class TestNoFuzzyMatching(unittest.TestCase):
     def test_source_has_no_control_characters(self):
         """A \\b written through a shell heredoc becomes a literal 0x08: the file parses,
         the regex compiles, and the lookbehind silently never fires. That is exactly how
-        the region rule broke here — and CLAUDE.md records the same trap in scraper.py and
+        the region rule broke here - and CLAUDE.md records the same trap in scraper.py and
         hierarchical_tagger.py. tests/test_source_integrity.py enforces this repo-wide;
         this is a local guard on the file it actually bit."""
         raw = (ROOT / "entities.py").read_bytes()
@@ -120,7 +120,7 @@ class TestCuratedDataShape(unittest.TestCase):
 
     def test_private_companies_are_recorded_without_a_ticker(self):
         """Databricks, SpaceX and Anduril are major employers in this corpus. Recording
-        them with ticker=None is a real answer — it says 'identified, not listed' rather
+        them with ticker=None is a real answer - it says 'identified, not listed' rather
         than leaving them indistinguishable from an unresolved string."""
         for private in ("databricks", "spacex", "anduril"):
             self.assertIn(private, E.ENTITIES)

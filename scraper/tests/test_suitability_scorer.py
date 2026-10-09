@@ -2,7 +2,7 @@
 
 The scorer used to floor every match at 45% (and 40% inside the raw TF-IDF calc) and
 hand new/empty profiles a flat 80% on every job. That made every listing look like a
-plausible match regardless of actual fit — these tests pin the fix: real mismatches
+plausible match regardless of actual fit - these tests pin the fix: real mismatches
 score low, real matches score meaningfully higher, and an empty profile reads as
 neutral (50) rather than falsely confident (80).
 """

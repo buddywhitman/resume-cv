@@ -3,7 +3,7 @@
 The onboarding "Don't see it? Type it" box promises "we look for it on the next run and
 add it to the list if it keeps coming up". Until now the only route into the dictionary
 was five separate users typing the same term, which is neither what the copy says nor
-reachable for a term that is real but niche — the one person in a field we cover badly is
+reachable for a term that is real but niche - the one person in a field we cover badly is
 often the only one who will ever type it. The second route counts job descriptions: three
 employers advertising a term is the market saying it exists.
 
@@ -76,8 +76,8 @@ class TestWatchlist(SyncerCase):
 
 
 class TestCountingDescriptions(SyncerCase):
-    """Invented terms, because the shapes worth testing — a two-letter name, one ending
-    in punctuation — are all terms the dictionary already knows (go, c++, vhdl), and a
+    """Invented terms, because the shapes worth testing - a two-letter name, one ending
+    in punctuation - are all terms the dictionary already knows (go, c++, vhdl), and a
     known term is never watched. `zo` and `zorp++` stand in for `go` and `c++`."""
 
     def setUp(self):

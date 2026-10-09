@@ -1,7 +1,7 @@
 """Guards against a class of silent corruption that has now shipped four times.
 
 Writing a regex through a shell heredoc turns `\\b` into an actual backspace byte (0x08).
-The file still parses, the regex still compiles, and it matches nothing — a word boundary
+The file still parses, the regex still compiles, and it matches nothing - a word boundary
 becomes a control character no job title contains. Found in production code and in two
 test files, one of which was a live assertion in the feed-integrity audit: the branch that
 detects HTML fragments inside scraped job titles required a literal backspace and could
@@ -38,14 +38,14 @@ class TestNoControlCharactersInSource(unittest.TestCase):
             raw = path.read_bytes()
             for code in sorted(_FORBIDDEN):
                 if bytes([code]) in raw:
-                    # Report the line so the fix is obvious — the byte itself prints as
+                    # Report the line so the fix is obvious - the byte itself prints as
                     # nothing, so a bare filename would send someone hunting.
                     text = raw.decode("utf-8", "replace")
                     for i, line in enumerate(text.split("\n"), 1):
                         if chr(code) in line:
                             offenders.append(
                                 f"{path.name}:{i} contains "
-                                f"{_NAMES.get(code, hex(code))} — {line.strip()[:70]!r}")
+                                f"{_NAMES.get(code, hex(code))} - {line.strip()[:70]!r}")
                             break
         self.assertEqual(offenders, [], "control characters in source:\n  " +
                          "\n  ".join(offenders))
@@ -53,7 +53,7 @@ class TestNoControlCharactersInSource(unittest.TestCase):
 
 class TestRegexesActuallyCompileAndMatch(unittest.TestCase):
     """A corrupted pattern compiles fine and silently matches nothing, so compiling is not
-    enough — each of these has to be shown to still do its job."""
+    enough - each of these has to be shown to still do its job."""
 
     def test_the_not_a_posting_gate_still_fires(self):
         import importlib.util

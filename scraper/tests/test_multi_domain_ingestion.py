@@ -36,8 +36,8 @@ SAMPLE_MULTI_DOMAIN_JOBS = [
     # --- rows the persona suite needs to have anything to match -----------------------
     # The eight above are one per *domain*, which is what this script's own filter check
     # asserts. But `tests/test_comprehensive_e2e.py` runs against the same database and
-    # asks for whole *profiles* — a senior remote full-time software role, a quant
-    # research role, a Bangalore internship — and against eight rows spanning eight
+    # asks for whole *profiles* - a senior remote full-time software role, a quant
+    # research role, a Bangalore internship - and against eight rows spanning eight
     # unrelated domains, three of its personas matched nothing at all and asserted
     # `len(jobs) > 0` on an empty feed.
     #
@@ -69,14 +69,14 @@ def test_ingestion_and_filters():
                 fingerprint = f"test_{job['domain']}_{job['target_id']}"
 
                 # Classify these exactly the way an ingest would, by building a real
-                # JobPosting and reading the enriched fields back — the same discipline
+                # JobPosting and reading the enriched fields back - the same discipline
                 # retag_jobs.py follows, and for the same reason: a second hand-rolled
                 # copy of the mapping drifts from the real one and nobody notices.
                 #
                 # It had already drifted badly. This used to call
                 # sector_adapters.classify_role_level, which returns `new_grad` for
-                # *everything* — "Staff Software Engineer" and "Senior Software Engineer"
-                # included — and left category_path null. So CI's whole database was
+                # *everything* - "Staff Software Engineer" and "Senior Software Engineer"
+                # included - and left category_path null. So CI's whole database was
                 # mis-tagged, every seniority filter matched nothing, and three persona
                 # tests asserted `len(jobs) > 0` against a feed that could not contain a
                 # single senior role. It read as a product bug and was a seeding one.

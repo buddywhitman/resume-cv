@@ -1,7 +1,7 @@
 """Delete a user's account, tombstoning their row.
 
 delete_data (preferences, résumé text, applications, tracked companies, notices, alert
-settings, payout details, votes, sessions) is no longer exposed as its own button — the
+settings, payout details, votes, sessions) is no longer exposed as its own button - the
 profile's "Export my data" button emails that same data instead (see data_export.py).
 It still runs here as the first step of delete_account/tombstone, so the tombstoned row
 has nothing personal left attached to it.

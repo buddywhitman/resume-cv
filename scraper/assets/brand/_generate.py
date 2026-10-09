@@ -1,5 +1,5 @@
 """One-off generator for the brand asset exports in this directory. Run manually
-(`python _generate.py`) after `playwright install chromium` — not wired into CI or the
+(`python _generate.py`) after `playwright install chromium` - not wired into CI or the
 app; the exported files are the deliverable, not this script."""
 import asyncio
 from pathlib import Path

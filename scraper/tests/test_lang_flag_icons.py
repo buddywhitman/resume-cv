@@ -1,8 +1,8 @@
-"""Language dropdown flags — reported live: every flag showed as bare text ("US",
+"""Language dropdown flags - reported live: every flag showed as bare text ("US",
 "FR") instead of an actual flag, because a flag emoji is two regional-indicator
 characters and whether it renders as a flag glyph depends entirely on the OS/browser
 having a color-emoji font selected for that fallback (unreproducible in a headless
-test environment, which has none at all either — same failure shape as the reporter's
+test environment, which has none at all either - same failure shape as the reporter's
 real machine). Fixed by drawing real inline SVG flags with no font dependency.
 """
 import os
@@ -29,7 +29,7 @@ class TestNoEmojiFlagsRemain(unittest.TestCase):
         j = TPL.index("function langCode", i)
         block = TPL[i:j]
         # Regional indicator symbols (the building blocks of every flag emoji) sit in
-        # this Unicode range — none should appear anywhere in the replacement table.
+        # this Unicode range - none should appear anywhere in the replacement table.
         self.assertFalse(re.search(r"[\U0001F1E6-\U0001F1FF]", block),
                          "a flag emoji character survived in LANG_FLAG_SVG")
 
@@ -42,7 +42,7 @@ class TestEveryLanguageHasARealSvgFlag(unittest.TestCase):
         for lang in LANGS:
             self.assertIn(f"{lang}: ", block, f"missing SVG flag for {lang!r}")
         # Every entry is built via one of these SVG-string helpers (each embeds a real
-        # <svg viewBox=...> once in its own body) — a source-level `<svg` count would
+        # <svg viewBox=...> once in its own body) - a source-level `<svg` count would
         # only find those helper definitions, not one per call site, so this checks the
         # thing that actually matters: no entry is a bare/placeholder string.
         self.assertNotIn(': "",', block, "a language has an empty flag entry")
@@ -50,7 +50,7 @@ class TestEveryLanguageHasARealSvgFlag(unittest.TestCase):
 
 class TestFlagChipIsWiredNotJustDrawn(unittest.TestCase):
     """A flag that's drawn but never attached to the DOM is as invisible as one that
-    never renders — pins the actual wiring, not just that the SVGs exist."""
+    never renders - pins the actual wiring, not just that the SVGs exist."""
 
     def test_both_selects_are_wrapped_with_a_flag_chip(self):
         self.assertIn('id="langPickFlag"', TPL)

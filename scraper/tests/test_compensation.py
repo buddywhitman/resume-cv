@@ -1,7 +1,7 @@
 """Employer-stated pay: parsing it, and refusing to invent it.
 
 The request was to "integrate compensation data from levels.fyi ... make sure it's
-accurate and reliable". Levels.fyi is not a usable source here — no public API, scraping
+accurate and reliable". Levels.fyi is not a usable source here - no public API, scraping
 against its terms, and its data is keyed on a company's *internal level* ("L5", "IC3")
 which a job posting does not tell us. Anything derived from it would be an estimate
 wearing the costume of a salary.
@@ -12,7 +12,7 @@ table of invented ranges labelled "Levels.fyi Benchmarks", with a currency typo
 stop it coming back through a different door.
 
 The reliable source is the posting itself. Pay-transparency law means a real range is
-published in the text — measured on live rows, 26.4% overall and 43% of US roles. The
+published in the text - measured on live rows, 26.4% overall and 43% of US roles. The
 tagger was already finding a figure and discarding it into `comp_str`.
 
 PRECISION IS THE BAR, NOT RECALL. A missing salary renders nothing, which is the status
@@ -69,7 +69,7 @@ class TestTheSuffixMustBeAWholeToken(unittest.TestCase):
 
     `l` (lakh) matched the "L" of "Location" in "$163,000.00 - $224,000.00 Location",
     scaling $224,000 by 100,000 into 22.4 billion, which the plausibility check then
-    rejected — so a perfectly well-formed US range parsed as "no pay stated". The old
+    rejected - so a perfectly well-formed US range parsed as "no pay stated". The old
     SALARY_PATTERN had the same fault, visible as the literal capture
     '$163,000.00 - $224,000.00 L'."""
 
@@ -144,7 +144,7 @@ class TestFormattingNeverInventsAnything(unittest.TestCase):
 
 class TestTheFabricatedBenchmarkStaysDeleted(unittest.TestCase):
     """It was a table of invented ranges labelled as levels.fyi data, called from
-    nowhere — the same class of fabricated per-job metadata that was already stripped
+    nowhere - the same class of fabricated per-job metadata that was already stripped
     from the job cards once."""
 
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -153,7 +153,7 @@ class TestTheFabricatedBenchmarkStaysDeleted(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.ROOT, "levels_fyi_benchmark.py")))
 
     def test_nothing_imports_it(self):
-        """Checks for a real import, not a mention — compensation.py's own docstring
+        """Checks for a real import, not a mention - compensation.py's own docstring
         names the module while explaining why it was deleted."""
         import glob
         import re as _re
@@ -165,7 +165,7 @@ class TestTheFabricatedBenchmarkStaysDeleted(unittest.TestCase):
 
     def test_pay_is_never_marked_inferred(self):
         """Stated pay is a quote, not a deduction, so it must not be added to
-        `inferred_signals` — that list drives the "estimated" chip, and pay is the one
+        `inferred_signals` - that list drives the "estimated" chip, and pay is the one
         number that must never carry a hedge it doesn't need or lose one it does."""
         src = open(os.path.join(self.ROOT, "scraper.py"), encoding="utf-8").read()
         i = src.index("comp = compensation.parse_compensation(")
@@ -185,7 +185,7 @@ class TestTheTwoWrongNumbersItPutOnProduction(unittest.TestCase):
     """
 
     AIRBNB = ("The pay range shown below is monthly, is subject to change and may be "
-              "modified in the future. Mexico Monthly Pay Range $43,500 — $48,333 MXN "
+              "modified in the future. Mexico Monthly Pay Range $43,500 - $48,333 MXN "
               "Offices: Mexico City, Mexico")
 
     TRIO = ("Christmas Closure 2 weeks paid personal/sick time Health, Dental, Vision & "
@@ -194,7 +194,7 @@ class TestTheTwoWrongNumbersItPutOnProduction(unittest.TestCase):
             "$140,000.00 annually - Salary to be influenced by the education, experience")
 
     def test_a_trailing_iso_code_beats_the_dollar_sign(self):
-        """Stored as 43,500 USD/month — about 23x the truth. "$" is not a currency, it is
+        """Stored as 43,500 USD/month - about 23x the truth. "$" is not a currency, it is
         a family of them, and $43,500 MXN/month is roughly 2,500 USD, entirely normal for
         the role and country."""
         c = parse_compensation(self.AIRBNB)
@@ -233,7 +233,7 @@ class TestAQualifierMustBeNextToTheNumber(unittest.TestCase):
          off"
 
     "Monthly" is ~85 characters away and belongs to a benefits bullet, but it was the
-    only period word in the window — so proximity alone still chose it and stored an
+    only period word in the window - so proximity alone still chose it and stored an
     $85,000 ANNUAL salary as monthly. A word only qualifies a number it is next to.
     """
 
@@ -249,7 +249,7 @@ class TestAQualifierMustBeNextToTheNumber(unittest.TestCase):
 
     def test_an_adjacent_period_word_still_wins(self):
         """The guard must not break the phrasings that made it necessary."""
-        c = parse_compensation("Mexico Monthly Pay Range $43,500 — $48,333 MXN")
+        c = parse_compensation("Mexico Monthly Pay Range $43,500 - $48,333 MXN")
         self.assertEqual(c["period"], "month")
         self.assertEqual(c["currency"], "MXN")
 

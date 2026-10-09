@@ -1,5 +1,5 @@
 """Feed card: "Apply on career page" was its own full-width row below a separate
-full-width "verified live on X" row — reported as "taking full viewport width and
+full-width "verified live on X" row - reported as "taking full viewport width and
 looking awkwardly ugly". Renamed to "Apply" and moved into the same row as the
 verified badge; "Details" (already hidden on wide screens, since the side detail pane
 covers that case) is the only thing left in its own row now.
@@ -18,7 +18,7 @@ class TestApplySitsBesideVerifiedOnTheFeedCard(unittest.TestCase):
     def test_feed_card_apply_button_says_just_apply(self):
         i = TPL.index('function card(j)') if 'function card(j)' in TPL else TPL.index('"verified-row"')
         # Anchored on the feed card's own verified-row block, not the detail pane's
-        # separate "Apply on career page" (which keeps its fuller label — the detail
+        # separate "Apply on career page" (which keeps its fuller label - the detail
         # pane already isn't cramped for space the way the compact feed card is).
         block = TPL[TPL.index('"verified-row"'):TPL.index('"verified-row"') + 400]
         # Translated since the i18n pass: the label is t("apply") ("Apply" in English).
@@ -42,7 +42,7 @@ class TestApplySitsBesideVerifiedOnTheFeedCard(unittest.TestCase):
         self.assertNotIn("data-apply=", actions_block)
 
     def test_detail_pane_keeps_its_own_fuller_apply_label(self):
-        """The side detail pane (a different, roomier layout) is untouched — only the
+        """The side detail pane (a different, roomier layout) is untouched - only the
         compact feed card's button was shortened."""
         self.assertIn("Apply on career page", TPL)
 

@@ -1,4 +1,4 @@
-# ADR 023 — Composite risk scoring replaces the two-device rule
+# ADR 023 - Composite risk scoring replaces the two-device rule
 
 Date: 2026-08-25
 Status: Accepted
@@ -11,13 +11,13 @@ scraping the index through a paid login, trial farming, payment fraud, and PPP a
 via VPN.
 
 `security_engine.py` had one control for the first of these:
-`enforce_device_session_limit()` — a hard cap of two device fingerprints per account, and
+`enforce_device_session_limit()` - a hard cap of two device fingerprints per account, and
 **permanent suspension of the account on the third**. Two things were wrong with it.
 
 **It had never run.** `dashboard.py` imported both it and `generate_device_fingerprint`
 and called neither. The feature had existed, on paper, for months. This is the same class
 of bug as ADR 013's unwired referral/Telegram routes and the `skill_syncer` that nothing
-invoked — the cheap check is to diff what `dashboard.py` imports against what it calls.
+invoked - the cheap check is to diff what `dashboard.py` imports against what it calls.
 
 **The design would have been wrong if it had run.** The fingerprint was
 `sha256(user_agent | canvas_hash | screen_res | timezone)`, so:
@@ -29,7 +29,7 @@ invoked — the cheap check is to diff what `dashboard.py` imports against what 
 
 Combined with an instant, permanent, unappealable suspension on the third device, the
 realistic first victim was a paying customer who bought a laptop. Meanwhile the actual
-scraper — one account, one device, 9,000 requests an hour — never tripped it at all,
+scraper - one account, one device, 9,000 requests an hour - never tripped it at all,
 because request behaviour was not a signal.
 
 The other control was a flat rate limit: 600 requests/minute per IP for everything, 120
@@ -41,7 +41,7 @@ user, which makes it useless against a determined one.
 Replace the binary rule with a composite score in a new `risk_engine.py`.
 
 **Layered fingerprinting.** `stable_device_id()` hashes only components that survive a
-browser update — platform, GPU renderer, CPU cores, device memory, screen geometry, colour
+browser update - platform, GPU renderer, CPU cores, device memory, screen geometry, colour
 depth. Volatile components (full UA, timezone, language, canvas) are stored alongside and
 compared with `device_similarity()`, so "same person, updated browser" is distinguishable
 from "different person, identical hardware". An evader now has to change hardware.
@@ -70,14 +70,14 @@ mismatch, card count, card previously on a banned account, chargebacks), behavio
    asserts it over the whole weight table, so a future weight bump can't quietly break it.
 2. **Nothing is permanent without a human.** The deny registry stores an expiry, and only
    an admin acting deliberately (`days=0` on `/api/admin/risk-action`) can make an entry
-   permanent — automated scoring cannot. The E2E suite asserts a ban is reversible.
+   permanent - automated scoring cannot. The E2E suite asserts a ban is reversible.
 
 **RESTRICT keeps the product working.** A restricted account still reads its feed at 20
 req/min; it loses export and bulk access. A suspected user who is in fact a real user must
 not lose the thing they paid for while a human looks at it.
 
 **Signup is gated separately**, at a lower threshold (60, not 85) because there is no
-account history to weigh — and a deny-registry hit refuses outright rather than adding
+account history to weigh - and a deny-registry hit refuses outright rather than adding
 points, since the registry records a decision already taken about those exact identifiers.
 `/api/security/signup-check` answers before Clerk's form is shown; the `user.created`
 webhook branch is the non-bypassable backstop, since the pre-check runs on the client's
@@ -95,11 +95,11 @@ side of the wire.
   PTR records after themselves (`ec2-….compute.amazonaws.com`, `….hetzner.cloud`), which
   covers most of the cloud for free. It resolves on a background thread and is cached, so
   the first request from a new address just scores without it.
-- Behavioural counters are in-process, like the existing rate limiter — correct for the
+- Behavioural counters are in-process, like the existing rate limiter - correct for the
   single-container deployment, and marked in the code as needing Redis if the dashboard is
   ever horizontally scaled.
 - Identifiers in the deny registry are **salted hashes** (`RISK_HASH_SALT`); no raw email,
-  address or card token is stored. Set that variable in the deployment `.env` — changing
+  address or card token is stored. Set that variable in the deployment `.env` - changing
   it later invalidates every existing registry entry.
 - Assessments are cached 60s per (identity, device, IP) so the four corroborating COUNT
   queries don't run on every feed load, and `risk_events` rows are written only for VERIFY
@@ -109,7 +109,7 @@ side of the wire.
 
 - **Client-reported fingerprints can be faked.** They are collected in JS, so a determined
   caller can rotate them. But rotating means never accumulating device history, and
-  "hardware first seen today" is itself a signal — evasion costs score rather than saving
+  "hardware first seen today" is itself a signal - evasion costs score rather than saving
   it. Server-side TLS/JA3 fingerprinting would close this and is the upgrade path.
 - **Payment signals have no producer yet.** `card_country`, `distinct_cards`,
   `chargeback_count` and `card_seen_on_banned_account` are scored but nothing populates

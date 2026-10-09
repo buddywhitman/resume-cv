@@ -1,9 +1,9 @@
 """Mobile layout regression guard.
 
-Reported from a phone: the header read as misaligned — logo, search box and the live
+Reported from a phone: the header read as misaligned - logo, search box and the live
 strip all sitting wrong. The cause wasn't the header. Three separate faults compounded:
 
-1. `.shell{grid-template-columns:1fr}` — a grid item's min-width defaults to min-content,
+1. `.shell{grid-template-columns:1fr}` - a grid item's min-width defaults to min-content,
    so the single column grew to 491px inside a 360px viewport and took the whole document
    into horizontal scroll, shifting everything.
 2. `.filters-toggle-btn{width:calc(100% - 44px)}` lost the cascade to `.btn.wide{width:100%}`
@@ -11,7 +11,7 @@ strip all sitting wrong. The cause wasn't the header. Three separate faults comp
    wasn't.
 3. `.live-strip{top:var(--top-h)}` pinned at a hardcoded 64px while the nav wrapped to
    ~98px, so the strip stuck *inside* the header. (The strip itself has since been
-   removed — it spent a permanently-pinned row on one number — but the trap is a
+   removed - it spent a permanently-pinned row on one number - but the trap is a
    property of anything sticky at a hardcoded offset, so the check now watches the
    filters pane, which still pins itself that way.)
 
@@ -104,7 +104,7 @@ async def run():
                 # Without this the whole viewport passes vacuously: if the app shell
                 # hasn't rendered, every rect is 0 and nothing can overflow.
                 check(m["navH"] > 0,
-                      "app shell did not render — the layout assertions below would "
+                      "app shell did not render - the layout assertions below would "
                       "pass on an empty page")
                 check(m["scrollW"] <= m["vw"] + 1,
                       f"page scrolls horizontally: scrollWidth={m['scrollW']} vs {m['vw']}")
@@ -116,12 +116,12 @@ async def run():
                 # A wrapped nav must not leave the sticky strip pinned inside the header.
                 check(not (m["navH"] > 64 and m["filtersPos"] == "sticky"),
                       f"nav is {m['navH']}px tall but the filters pane is still "
-                      f"sticky at top:--top-h(64px) — it will overlap the header")
+                      f"sticky at top:--top-h(64px) - it will overlap the header")
 
                 await ctx.close()
 
                 # The landing page is the other half of this document and this file
-                # never looked at it, because ?e2e_bypass=1 hides it — so "no
+                # never looked at it, because ?e2e_bypass=1 hides it - so "no
                 # horizontal overflow" was only ever asserted about the app shell.
                 # An enterprise column carrying min-width:320px inside a .wrap(24px)
                 # + .card(36px) padding stack had 225px to live in at 360px and took
@@ -146,7 +146,7 @@ async def run():
                           heroH: hero ? Math.round(hero.getBoundingClientRect().height) : 0};
                 }""")
                 check(lm["heroH"] > 0,
-                      "landing page did not render — every rect would be 0 and the "
+                      "landing page did not render - every rect would be 0 and the "
                       "overflow assertions below would pass on an empty page")
                 check(lm["scrollW"] <= lm["vw"] + 1,
                       f"landing scrolls horizontally: scrollWidth={lm['scrollW']} "

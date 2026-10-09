@@ -1,8 +1,8 @@
 """Browser E2E for the hiring-intelligence workspace.
 
 This surface had NO automated coverage of any kind. It could only be opened by switching
-organisation inside Clerk, which no test can do, so the entire B2B product — the thing
-sold to funds — shipped unverified. `?e2e_bypass=1&view=intel` exists to close that, and
+organisation inside Clerk, which no test can do, so the entire B2B product - the thing
+sold to funds - shipped unverified. `?e2e_bypass=1&view=intel` exists to close that, and
 grants nothing: /api/intel/* re-checks the role server-side and answers 403 to anyone who
 is not staff, which this file also asserts.
 
@@ -50,7 +50,7 @@ async def main():
             # 13% reads every dip in a hiring series as a slowdown.
             await page.wait_for_timeout(2500)
             cov = (await page.locator("#intelCoverage").inner_text()).strip()
-            assert cov, "coverage banner rendered empty — gaps would read as real declines"
+            assert cov, "coverage banner rendered empty - gaps would read as real declines"
             print(f"  [OK] coverage stated to the reader: {cov[:80]}")
 
             # The endpoint must not 500. It did: every ROUND()/AVG() column comes back

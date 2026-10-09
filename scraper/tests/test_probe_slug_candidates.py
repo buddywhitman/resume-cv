@@ -4,7 +4,7 @@ On a shared ATS host (`boards-api.greenhouse.io/v1/boards/<slug>`,
 `api.lever.co/v0/postings/<slug>`, SmartRecruiters, Ashby) the slug is the *only*
 evidence about whose board this is. A wrong slug that happens to exist returns a
 live, populated board belonging to somebody else, and every role on it is then
-filed under our employer's name — the worst outcome this codebase has, and the
+filed under our employer's name - the worst outcome this codebase has, and the
 same trap as `felxport` resolving to Flexport's real board.
 
 `slug_candidates` used to offer the bare first word of a target id. That is a

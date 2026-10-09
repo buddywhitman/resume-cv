@@ -1349,7 +1349,7 @@ BLOG_INDEX_JSON = """{
 BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-    <title>Employed by Guaq AI — Engineering &amp; Labor Market Intelligence</title>
+    <title>Employed by Guaq AI - Engineering &amp; Labor Market Intelligence</title>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>

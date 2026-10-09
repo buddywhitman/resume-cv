@@ -17,14 +17,14 @@ from taxonomy import (strip_non_rank_senses, classify_employment_type,
 # HIERARCHICAL PROGRESSIVE TAGGING & PARAMETERIZATION ENGINE
 # ---------------------------------------------------------------------------
 
-# The 8 domains shared with sector_adapters.py's DOMAIN_MATCHERS come from there — this
+# The 8 domains shared with sector_adapters.py's DOMAIN_MATCHERS come from there - this
 # used to be an independent hand-copied set of the same 8 regexes that had already
 # drifted (sector_adapters' "tech" pattern recognized asic/rtl/digital-verification
 # roles that this file's copy didn't). This file additionally classifies two domains
-# sector_adapters deliberately doesn't (hardware_engineering, hr_people — the dashboard's
+# sector_adapters deliberately doesn't (hardware_engineering, hr_people - the dashboard's
 # domain filter UI only offers sector_adapters.SECTOR_DOMAINS' 8 buckets, so those two
 # would have nowhere to filter to there), layered on top of the shared ones.
-# The two domains defined here rather than in sector_adapters go through _add_intl too —
+# The two domains defined here rather than in sector_adapters go through _add_intl too -
 # without it they stayed English-only while every shared domain gained non-English
 # vocabulary, so "Personalreferent", "Elektroniker" and "人事担当" matched nothing and fell
 # through to the default.
@@ -43,7 +43,7 @@ PRIMARY_DOMAINS = {
 # Process Engineer" classified as **mid, 2 YOE** (152 such rows), "Fresher Software
 # Developer" as mid, "Software Engineer, Early Career" as mid.
 #
-# Ordering in this dict is the precedence order — the first match wins (see the loop
+# Ordering in this dict is the precedence order - the first match wins (see the loop
 # below), so the most specific/strongest signals must come first.
 EXP_LEVELS = {
     # Real internships. "trainee" deliberately does NOT live here on its own: in India
@@ -113,7 +113,7 @@ _HIRING_FUNCTION_RE = re.compile(
     r"\b(recruit\w*|talent\s+acquisition|sourcer|hr\s+|people\s+ops|"
     r"program(me)?\s+(manager|lead|coordinator)|talent\s+development)\b", re.I)
 
-# Order is precedence — the first match wins. Hybrid is checked before remote because
+# Order is precedence - the first match wins. Hybrid is checked before remote because
 # "Hybrid or Remote" and "San Francisco, CA (Hybrid) (Remote)" describe a hybrid role that
 # also allows remote days; reading them as fully remote overstates the flexibility.
 WORK_ARRANGEMENTS = {
@@ -121,7 +121,7 @@ WORK_ARRANGEMENTS = {
     "hybrid": re.compile(r"\b(hybrid|hybride|h[íi]brido|ibrido|partial(?:ly)?\s+remote|"
                          r"mobiles\s+arbeiten|deels\s+thuis)\b", re.I),
     # "home based"/"home office"/"telecommute" were missing, so 796 live rows that state
-    # remote working in their location string were tagged "unspecified" — the Work-mode
+    # remote working in their location string were tagged "unspecified" - the Work-mode
     # filter simply couldn't see them.
     "remote": re.compile(
         r"\b(remote|work\s+from\s+home|wfh|anywhere|virtual|home[\s-]?based|"
@@ -189,7 +189,7 @@ def classify_work_arrangement(title: str, location: str = "", description: str =
 
 
 # Cheap substring hints per skill, derived from each pattern's own literals. The gate
-# only has to be a superset of what the regex can match — the regex still decides.
+# only has to be a superset of what the regex can match - the regex still decides.
 TECH_KEYWORD_HINTS = {
     "python": ("python",), "pytorch": ("pytorch",), "cuda": ("cuda",), "rust": ("rust",),
     "cpp": ("c++", "cpp"), "java": ("java",), "go": ("go", "golang"), "swift": ("swift",),
@@ -220,14 +220,14 @@ TECH_KEYWORDS = {
     "java": re.compile(r"\bjava\b", re.I),
     # Bare \bgo\b matches the English verb, which is everywhere in job copy ("go-to-market",
     # "ready to go live", "go the extra mile"). It made Go the #1 skill on the B2B hiring-
-    # intelligence dashboard at 35,737 roles — ahead of Python — while tagging "Relief
+    # intelligence dashboard at 35,737 roles - ahead of Python - while tagging "Relief
     # Security Officer" and "Commercial Account Executive" as Go programmers. Measured:
     # only 37% of go-tagged rows had a technical title, against 71-80% for python/rust/js/ts.
     # An analyst spots that in one glance and stops trusting the whole dataset.
     #
     # Same discipline taxonomy.py already applies to "IB"/"AP": an ambiguous short token
     # has to stay glued to something that only occurs in the right context. Precision over
-    # recall here on purpose — "in Go, at scale" is not matched, because it is genuinely
+    # recall here on purpose - "in Go, at scale" is not matched, because it is genuinely
     # indistinguishable from "ready to go, then".
     "go": re.compile(
         r"\bgolang\b"
@@ -259,7 +259,7 @@ TECH_KEYWORDS = {
 }
 
 # Enterprise vendors, merged in from vendors.py. The 23 entries above are developer
-# languages and clouds — enough to match a candidate to a job, blind to the question the
+# languages and clouds - enough to match a candidate to a job, blind to the question the
 # B2B product is sold on ("is Snowflake winning accounts against Databricks"). Kept in a
 # separate module because that list is a market taxonomy that will churn with the market,
 # while the list above is stable.
@@ -273,13 +273,13 @@ TECH_KEYWORD_HINTS.update(_VENDOR_HINTS)
 # ---------------------------------------------------------------------------
 # The list above only knew software, so a nurse, an electrician, a sales rep or a chef
 # got an empty skills list and nothing to match a profile against. The vocabulary here is
-# taxonomy.SKILL_AREAS — the ~470 skills onboarding already offers across all 24 areas —
+# taxonomy.SKILL_AREAS - the ~470 skills onboarding already offers across all 24 areas -
 # so a skill a person picks and a skill a posting names are the same thing.
 #
 # Matchers are derived from each label ("Accounting (GAAP/IFRS)" -> accounting | GAAP |
 # IFRS; "PLC / SCADA" -> PLC | SCADA). Labels whose plain form is an ordinary word or a
 # letter ("C", "R", "Spring", "Sketch", "Unity", "Assembly") are left to `_SKILL_EXTRAS`,
-# which glues them to context — the same discipline as the `go` rule above. "Ways of
+# which glues them to context - the same discipline as the `go` rule above. "Ways of
 # working" (communication, time management...) is in every posting's boilerplate and
 # would tag everything, so it is skipped.
 from taxonomy import SKILL_AREAS as _SKILL_AREAS  # noqa: E402
@@ -414,7 +414,7 @@ def extract_skills(text_lower: str) -> list:
     return found
 
 
-# Sponsorship is stated in the job *description*, essentially never in the title — so
+# Sponsorship is stated in the job *description*, essentially never in the title - so
 # these only ever fire for sources that hand us description text (Greenhouse, Lever,
 # Ashby). Coverage is therefore partial by construction, which is exactly why
 # visa_supported is tri-state: True sponsors, False explicitly refuses, None never said.
@@ -440,14 +440,14 @@ VISA_KEYWORDS = re.compile(
 # Deliberately broad: refusing sponsorship is stated in many ways, and a false "sponsors"
 # is far more costly to an international applicant than a false "doesn't".
 NO_VISA_KEYWORDS = re.compile(
-    # "No OPT or Sponsorship Available" is a refusal whose words sit apart — a live row
+    # "No OPT or Sponsorship Available" is a refusal whose words sit apart - a live row
     # matched the positive "sponsorship available" and was published as sponsoring.
     r"\bno\s+(?:\w+\s+){0,3}sponsorship\b|"
     r"\b(no\s+sponsorship|not?\s+visa\s+sponsorship|without\s+sponsorship|"
     r"(?:un(?:able|willing)|not\s+able|cannot|can\s?not|do(?:es)?\s+not|will\s+not)"
     r"\s+(?:to\s+)?(?:offer|provide|support)?\s*(?:visa\s+)?sponsor\w*|"
     r"sponsorship\s+is\s+not\s+(?:available|offered|provided)|"
-    # "must be a US citizen" / "must be an Australian citizen" — the nationality sits
+    # "must be a US citizen" / "must be an Australian citizen" - the nationality sits
     # BETWEEN "a" and "citizen", so the old `must be a citizen` matched none of them.
     # Measured against eleven real refusal phrasings, this file caught one.
     r"must\s+be\s+(?:a|an)\s+(?:\w+\s+){0,3}citizen|"
@@ -464,7 +464,7 @@ NO_VISA_KEYWORDS = re.compile(
     r"c2c\s+not\s+allowed|no\s+visa|"
     # "Visa sponsorship: No", "not sponsoring", "not eligible for sponsorship", "must not
     # require sponsorship now or in the future", "U.S. person" (ITAR's citizen-or-green-
-    # card test) — all refusals that read as silence before.
+    # card test) - all refusals that read as silence before.
     r"(?:visa\s+|immigration\s+)?sponsorship\s*(?:available)?\s*[:\-]\s*(?:no|none|not\s+available)|"
     r"not\s+(?:currently\s+)?sponsoring|"
     r"(?:do(?:es)?\s+not|cannot|can't|unable\s+to|will\s+not)\s+(?:offer|provide)\s+(?:visa|immigration)\s+(?:support|assistance)|"
@@ -482,20 +482,20 @@ RELOCATION_KEYWORDS = re.compile(r"\b(relocation\s+assistance|relocation\s+packa
 # fact from "remote" and from "sponsors a visa", and it is the one the feed had no way to
 # express: a role hired through an employer-of-record or on a contractor agreement needs
 # no work authorisation in the employer's country at all, because the employment does not
-# happen there. Reported from real experience — "friends have full time jobs at US and
-# Singapore SaaS companies, no discussion of visa ever" — and under the old model those
+# happen there. Reported from real experience - "friends have full time jobs at US and
+# Singapore SaaS companies, no discussion of visa ever" - and under the old model those
 # roles were unreachable, since the international filter demanded evidence of visa
 # sponsorship that such an employer has no reason to ever mention.
 #
 # Two families, both STATED, never inferred:
-#   1. explicit geography language — "work from anywhere", "hire globally"
-#   2. the named mechanism — an EOR, or one of the EOR providers by name. A posting that
+#   1. explicit geography language - "work from anywhere", "hire globally"
+#   2. the named mechanism - an EOR, or one of the EOR providers by name. A posting that
 #      says "we employ through Deel" has told us the whole thing.
 #
 # What is deliberately NOT here, and must not be added: employment_type = contract or
 # freelance, "fully remote", "distributed team". A W2 staffing contract in Ohio is a
 # remote contract role that still requires US work authorisation, and there are ~50,000
-# contract rows in the index to get wrong. The BORDERLESS route is narrow on purpose —
+# contract rows in the index to get wrong. The BORDERLESS route is narrow on purpose -
 # a false positive here tells someone they can take a job they legally cannot.
 HIRES_GLOBALLY_KEYWORDS = re.compile(
     r"\b(work\s+from\s+anywhere|"
@@ -511,7 +511,7 @@ HIRES_GLOBALLY_KEYWORDS = re.compile(
 # A stated restriction beats the marketing line. Checked FIRST, same precedence rule as
 # NO_VISA_KEYWORDS above: "work from anywhere in the US" contains "work from anywhere",
 # and reading that as borderless is precisely the error that shows someone a role they
-# cannot legally take. Live examples of this exact shape: "Remote — work from anywhere in
+# cannot legally take. Live examples of this exact shape: "Remote - work from anywhere in
 # the United States", "anywhere in EMEA", "work from anywhere within Canada".
 NOT_ACTUALLY_GLOBAL = re.compile(
     r"anywhere\s+(?:in|within|across)\s+(?:the\s+)?"
@@ -525,8 +525,8 @@ NOT_ACTUALLY_GLOBAL = re.compile(
 # Collapsing it into visa_supported=False was the obvious move and would have been
 # wrong: "must be based in the New York metro area" is a perfectly ordinary requirement
 # that a person with US work authorisation meets without thinking about it. Marking it
-# as a sponsorship refusal would delete those roles from the AUTHORIZED route as well —
-# the one place they belong — and that route is most of the index.
+# as a sponsorship refusal would delete those roles from the AUTHORIZED route as well -
+# the one place they belong - and that route is most of the index.
 #
 # Where it does decide something is the two routes that start from somewhere else:
 #   * BORDERLESS is "I stay where I am". A residency requirement is an absolute no.
@@ -535,11 +535,11 @@ NOT_ACTUALLY_GLOBAL = re.compile(
 #
 # The modal is load-bearing in every branch. "Our team is based in Berlin" and "Resident
 # Physician" are not requirements on the candidate, and `resident`/`based in`/`located
-# in` are far too common in ordinary posting text to match bare — "Resident" is a real
+# in` are far too common in ordinary posting text to match bare - "Resident" is a real
 # job title in medicine, and "based in" appears in the company blurb of a large share of
 # postings. Every alternative below requires an explicit obligation word.
 _RESIDENCY_REQUIRED_RE = re.compile(
-    # The adverbs can sit on either side of "be" — "must physically be located" and
+    # The adverbs can sit on either side of "be" - "must physically be located" and
     # "must be physically located" are both common, and allowing only the first order
     # missed live postings.
     r"\b(?:must|should|need\s+to|required\s+to|expected\s+to|has\s+to|have\s+to)\s+"
@@ -560,7 +560,7 @@ _RESIDENCY_REQUIRED_RE = re.compile(
 def detect_requires_local_residence(text: str):
     """Tri-state, like visa_supported and hires_globally: True stated, None never said.
 
-    Never False — a posting that does not impose a residency requirement has not stated
+    Never False - a posting that does not impose a residency requirement has not stated
     that it has none, and there is nothing useful to do with the difference.
     """
     if not text:
@@ -571,7 +571,7 @@ def detect_requires_local_residence(text: str):
 def detect_hires_globally(text: str):
     """Tri-state, like visa_supported: True stated, None never said.
 
-    Never returns False — a posting not saying "we hire anywhere" is silence, not a
+    Never returns False - a posting not saying "we hire anywhere" is silence, not a
     statement that it does not, and there is no useful action to take on the difference.
     """
     if not text:
@@ -590,7 +590,7 @@ SALARY_PATTERN = re.compile(r"(\$|₹|£|€)\s*\d+[\d,.]*\s*(k|k\/year|l|lakhs?
 # 7 years", "5 yrs", "five years", "8 years in software development", "5 years'
 # experience", "Experience: 5 years", "3 to 5 years of relevant experience", and every
 # non-English form. That is why yoe_min had only three distinct values across the whole
-# index — it was almost never read from the text, just inferred from the seniority ladder.
+# index - it was almost never read from the text, just inferred from the seniority ladder.
 _YEARS_WORD = r"(?:years?|yrs?\.?|y\.?o\.?e\.?|an[o\u00f1]s?|ans|jahre?|anni|anos)"
 _NUMBER_WORDS = {
     "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
@@ -599,7 +599,7 @@ _NUMBER_WORDS = {
 }
 _YOE_CANDIDATE = re.compile(
     # "3-5 years", "3 to 5 years", "3 a 5 anos"
-    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–—/]|to|a|bis)\s*(?P<hi>\d{1,2})\s*\+?\s*"
+    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–-/]|to|a|bis)\s*(?P<hi>\d{1,2})\s*\+?\s*"
     + _YEARS_WORD
     # "5 years", "5+ yrs"
     + r"|(?P<n>\d{1,2})\s*(?:\+|plus)?\s*" + _YEARS_WORD
@@ -647,22 +647,22 @@ GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year
 # posting; this one is bounded because its value is front-loaded and its cost is not.
 #
 # Domain classification reads the *whole* description at 170-210ms per posting on a long
-# JD — measured, that alone is ~18 hours of CPU across the live index and it is where
+# JD - measured, that alone is ~18 hours of CPU across the live index and it is where
 # essentially all of the tagging cost lives (every other pattern group combined is ~50ms).
 # It also buys very little: the scorer below weights a title hit at 10 points and a
 # description hit at 1, so the domain is decided by the title in all but pathological
 # cases. Scanning the opening of the description captures the "about this role" paragraph,
 # which is where subject matter is actually named, and drops the cost ~13x.
 #
-# Everything that genuinely needs the full text — sponsorship, clearance, education,
-# salary, skills — reads it, gated on a cheap substring test first (0.16ms for six checks
+# Everything that genuinely needs the full text - sponsorship, clearance, education,
+# salary, skills - reads it, gated on a cheap substring test first (0.16ms for six checks
 # versus 8ms+ for the regexes, so a posting that never mentions sponsorship pays nothing).
 DOMAIN_SCAN_CHARS = 12000
 
 
 # Literal substrings pulled out of each domain's own regex source. Any text the pattern
 # can match must contain at least one of them, so testing them first is a sound
-# pre-filter — and it is derived from the pattern rather than hand-listed, so it cannot
+# pre-filter - and it is derived from the pattern rather than hand-listed, so it cannot
 # drift when a domain's vocabulary changes (the failure mode that hit sector_adapters and
 # hierarchical_tagger's domain lists once already).
 #
@@ -670,7 +670,7 @@ DOMAIN_SCAN_CHARS = 12000
 # and descriptions rather than trusting the extraction.
 # NB: strip only the *marker* of a non-capturing/lookaround group, never its body.
 # A first attempt used `\(\?[:!=<][^)]*`, which swallowed everything up to the
-# closing paren — deleting the entire alternation and, with it, every non-English
+# closing paren - deleting the entire alternation and, with it, every non-English
 # literal. The gate then rejected "Enfermero/a" and "Abogado Corporativo" outright.
 _REGEX_META = re.compile(r"\\[bswdWSDAZ]|\(\?<?[:!=]|[\\(){}\[\]|?*+^$.]")
 
@@ -723,7 +723,7 @@ _CLEARANCE_NEGATED = re.compile(
 
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text_title = title.lower()
-    # Domain scoring only — see DOMAIN_SCAN_CHARS.
+    # Domain scoring only - see DOMAIN_SCAN_CHARS.
     text_desc = description[:DOMAIN_SCAN_CHARS].lower()
     # Full text, for every signal that is stated anywhere in the posting (visa and
     # clearance are closing boilerplate; skills and salary can be anywhere).
@@ -735,8 +735,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     domain_scores = {d_id: 0 for d_id in PRIMARY_DOMAINS.keys()}
     # Where in the title each domain first matched. A job title names the role first and
     # its subject matter afterwards ("Sr. Counsel, Datacenter Development & Infrastructure"
-    # is a lawyer, not an infrastructure engineer), so on a tie the earlier match — the
-    # head noun — is the better answer. Without this, ties were broken by dict order,
+    # is a lawyer, not an infrastructure engineer), so on a tie the earlier match - the
+    # head noun - is the better answer. Without this, ties were broken by dict order,
     # which always handed them to "tech" and reclassified real legal/finance/clinical
     # roles as engineering whenever the subject matter happened to be technical.
     title_pos = {}
@@ -759,12 +759,12 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                 matched_signals += 1
 
     # `unspecified`, not `tech`. When nothing matches we have learned nothing about the
-    # role, and saying "tech" is a default wearing a classification's clothes — the same
+    # role, and saying "tech" is a default wearing a classification's clothes - the same
     # mistake as location's old `remote` fallback and work_arrangement's `on_site`.
     # Measured before this: 9,966 live rows had a non-English-script title and 8,255 of
     # them (83%) sat in `tech`, not because anything matched but because nothing did. A
     # Spanish nurse and a French accountant were both filed as software engineers, which
-    # is worse than admitting we don't know — a user filtering Software got them, and a
+    # is worse than admitting we don't know - a user filtering Software got them, and a
     # user filtering Life Sciences never did.
     p_domain = "unspecified"
     max_score = 0
@@ -787,7 +787,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # Both were measured on live rows, and both are cases where the *earlier* word in the
     # title is the misleading one, so the position tie-break above actively picks wrong.
     if p_domain == "design_media":
-        # "IC Designer Analog Mixed-Signal ASICs", "Analog Layout Designer" — chip design
+        # "IC Designer Analog Mixed-Signal ASICs", "Analog Layout Designer" - chip design
         # is hardware engineering, not visual design. "designer" sits earlier in the title
         # than "asic", so design_media won the tie.
         if _CHIP_DESIGN_RE.search(text_title):
@@ -801,14 +801,14 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     e_level = "unspecified"
     
     # Check title first for strong signals. EXP_LEVELS is ordered by precedence, so the
-    # first hit wins — that's what keeps "Sr. Data Engineer I" senior rather than junior,
+    # first hit wins - that's what keeps "Sr. Data Engineer I" senior rather than junior,
     # and "New Grad Software Engineer" out of the generic bucket.
     #
     # Matched against the *rank-sense* title: "staff" and "partner" each carry an ordinary
     # meaning that this ladder must not read as a rank. Measured on the live index, 73
-    # rows were classified lead_exec purely because the title contained "partner" —
+    # rows were classified lead_exec purely because the title contained "partner" -
     # "Partner Sales Manager", "Partner Account Manager, DACH", "Cloud Partner Enablement
-    # Lead" — and "Staff Nurse" (a base-grade RN) read as senior. taxonomy.py owns the
+    # Lead" - and "Staff Nurse" (a base-grade RN) read as senior. taxonomy.py owns the
     # rule so the two classifiers cannot disagree about it.
     rank_title = strip_non_rank_senses(text_title)
     # A grade suffix ("Engineer II", "Analyst III") is the employer's own ladder. It ranks
@@ -861,7 +861,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     yoe_stated = yoe_min is not None
     yoe_says = None
     if yoe_min is not None:
-        # Zero stated years means new_grad, deliberately — see
+        # Zero stated years means new_grad, deliberately - see
         # tests/test_ingest_enrichment.TestNewGradDetection. The platform's core audience
         # is graduating students and the worst failure mode is a role they are eligible
         # for not reaching them, so "0-1 years experience" is read as aimed at them. The
@@ -879,7 +879,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # junior. Title wins; YOE only fills in when the title says nothing.
     # Whether the level below is *evidence* or a *fallback*. Callers that only have a
     # title (retag_jobs.py) must not overwrite a level derived from a real description
-    # with this default — doing so silently reclassified 15,214 live rows to "mid".
+    # with this default - doing so silently reclassified 15,214 live rows to "mid".
     # A level read off stated years is the posting's own evidence, not a guess: only the
     # bare fallback below is. (145,575 live rows read "junior, 1 year stated" and were still
     # flagged as guessed, so the feed ranked them as unknowns.)
@@ -915,7 +915,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         if yoe_min is None:
             yoe_min = 1 if e_level == "junior" else 2
 
-    # No YOE found in the text — infer a representative floor from the level so the
+    # No YOE found in the text - infer a representative floor from the level so the
     # eligibility filter has something to compare against.
     if yoe_min is None:
         yoe_min = {"internship": 0, "new_grad": 0, "junior": 0,
@@ -944,7 +944,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # 3. Work Arrangement
     # "unspecified", not "on_site": most postings never state the arrangement, and
     # assuming on-site is what produced 99.3% "Onsite" with zero Hybrid across the live
-    # feed — a default masquerading as a classification, which made the Work-mode filter
+    # feed - a default masquerading as a classification, which made the Work-mode filter
     # useless (Onsite returned everything, Hybrid returned nothing).
     w_arr = classify_work_arrangement(title, location, description)
     if w_arr != "unspecified":
@@ -979,7 +979,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # The pre-filter decides which postings the regexes are even run against, so a
     # refusal phrased without any of these words is invisible however good the pattern
     # is. Three real refusals were reaching the feed as "sponsorship not mentioned" for
-    # exactly that reason — "permanent resident of the United States", "green card
+    # exactly that reason - "permanent resident of the United States", "green card
     # holders only" and "indefinite leave to remain" contain none of the original terms.
     if _has_any(text_all, ("sponsor", "citizen", "authoriz", "authoris", "right to work",
                            "h1b", "h-1b", "visa", "work permit", "opt",
@@ -997,7 +997,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         _has_any(text_all, ("reloc", "moving expense", "move to"))
         and RELOCATION_KEYWORDS.search(text_all))
 
-    # Behind a substring pre-filter like every other full-text regex here — six cheap
+    # Behind a substring pre-filter like every other full-text regex here - six cheap
     # `in` checks (0.16ms) rather than an alternation over the whole description (8ms+).
     # See the description-budget note in test_description_extraction.
     hires_globally = None
@@ -1005,7 +1005,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
                            "eor", "deel", "oyster", "multiplier", "regardless of where")):
         hires_globally = detect_hires_globally(text_all)
 
-    # "You must already live here" — see detect_requires_local_residence for why this is
+    # "You must already live here" - see detect_requires_local_residence for why this is
     # a separate signal from visa_supported rather than folded into it.
     requires_local_residence = None
     if _has_any(text_all, ("reside", "residing", "residency", "resident", "must live",
@@ -1026,7 +1026,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     #
     # Bare two-letter abbreviations (bs/ba/ms/md/do) are deliberately gone. They were
     # survivable while only titles were scanned; against a full description they collide
-    # constantly — "MD" is Managing Director, "MS" is Microsoft or milliseconds, "DO" is an
+    # constantly - "MD" is Managing Director, "MS" is Microsoft or milliseconds, "DO" is an
     # ordinary verb, "BA" is British Airways. Abbreviations are honoured only with degree
     # context around them.
     EDU_PATTERNS = {
@@ -1084,7 +1084,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     }
     # "unspecified", not "high_school": most postings state no education requirement at
     # all, and defaulting to the lowest rung invents a requirement the employer never set.
-    # (high_school is a *detected* value here — it is only set when the posting says so.)
+    # (high_school is a *detected* value here - it is only set when the posting says so.)
     #
     # The LOWEST level named wins, as with years of experience: "Bachelor's required,
     # Master's preferred" is reachable with a bachelor's. The old first-match-from-the-top
@@ -1128,7 +1128,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # The vocabulary lives in taxonomy.py, because the onboarding offers these as choices
     # and the feed filters on them. This used to know only internship / contract /
     # full-time, while the UI offered Part time, Apprenticeship, Fellowship, Trainee,
-    # Postdoc and Volunteer — six chips that could never match a single row.
+    # Postdoc and Volunteer - six chips that could never match a single row.
     emp_type = classify_employment_type(text_all, title=title)
 
     # 11. Certifications

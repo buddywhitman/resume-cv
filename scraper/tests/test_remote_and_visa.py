@@ -2,13 +2,13 @@
 
 Both were effectively unusable as filters before this:
 
-* `work_arrangement` was 90.4% "unspecified" — the pattern didn't know "home based",
+* `work_arrangement` was 90.4% "unspecified" - the pattern didn't know "home based",
   "home office" or "telecommute", which is how 796 live rows state remote working.
 * `location_scope` flattened region-restricted remote: "Remote - EMEA" and "USA (home
   based)" both returned "remote", so a role nobody outside EMEA (or outside the US) can
   take was published as location-independent. 429 live rows state a region.
 * `visa_supported` was NULL on 186,236 of 186,250 rows. Sponsorship is stated in the
-  description, and the tagger only saw `description[:8000]` — while "we are unable to
+  description, and the tagger only saw `description[:8000]` - while "we are unable to
   offer sponsorship" is closing boilerplate that sits past that cap.
 """
 import os
@@ -112,7 +112,7 @@ class TestVisaSponsorship(unittest.TestCase):
 
     def test_a_split_refusal_is_not_read_as_an_offer(self):
         """Live false positive: "Designer (AutoCAD) (No OPT or Sponsorship Available)"
-        matched the positive "sponsorship available" and was published as sponsoring — the
+        matched the positive "sponsorship available" and was published as sponsoring - the
         "no" and the "sponsorship" sit three words apart."""
         for d in ["Designer (AutoCAD) (No OPT or Sponsorship Available)",
                   "No visa or sponsorship provided",
@@ -121,7 +121,7 @@ class TestVisaSponsorship(unittest.TestCase):
                 self.assertIs(tag(title=d)["visa_supported"], False)
 
     def test_a_refusal_containing_the_positive_phrase_reads_as_refusal(self):
-        """"unable to offer visa sponsorship" contains "visa sponsorship" — the negative
+        """"unable to offer visa sponsorship" contains "visa sponsorship" - the negative
         list has to be checked first or every refusal reads as an offer."""
         self.assertIs(
             tag(desc="We are unable to offer visa sponsorship.")["visa_supported"], False)
@@ -129,7 +129,7 @@ class TestVisaSponsorship(unittest.TestCase):
 
 class TestDescriptionTailIsScanned(unittest.TestCase):
     """Sponsorship is closing boilerplate. A head-only cap cut off exactly the signal the
-    visa filter needs — which is why 186,236 rows had no value at all."""
+    visa filter needs - which is why 186,236 rows had no value at all."""
 
     def test_sponsorship_at_the_end_of_a_long_description_is_found(self):
         import scraper as S
@@ -155,7 +155,7 @@ class _RouteSQL(unittest.TestCase):
 
     The predecessors of these tests searched dashboard.py for `auth_mode == "national"`
     and sliced a fixed number of characters after it. That broke twice on comment growth
-    alone, and broke again the moment the clause moved into its own function — failing on
+    alone, and broke again the moment the clause moved into its own function - failing on
     the shape of the code while the behaviour they exist to protect was intact. Reading
     the emitted string tests the thing that actually reaches Postgres.
     """
@@ -172,7 +172,7 @@ class TestRemoteInclusiveOrDoesNotReadmitRestrictedRemote(_RouteSQL):
     """Every remote-inclusive OR in the feed must key on `location_scope`, never on
     `work_arrangement`. A region-restricted posting ("Remote - EMEA") keeps
     work_arrangement='remote' while scoping to 'multiple', so ORing on the arrangement
-    lets exactly the roles that restriction identifies straight back in — measured, 17
+    lets exactly the roles that restriction identifies straight back in - measured, 17
     EMEA-only rows reached a San Francisco profile."""
 
     def test_no_route_keys_on_work_arrangement(self):
@@ -192,11 +192,11 @@ class TestRemoteDoesNotBypassWorkAuthorisation(_RouteSQL):
 
     The gate included every remote/unspecified row unconditionally, reasoning that "a
     remote role is one this person can take from home". But "Remote" overwhelmingly means
-    *remote within this country* — measured, 4,434 remote/unspecified rows carry an
+    *remote within this country* - measured, 4,434 remote/unspecified rows carry an
     EXPLICIT sponsorship refusal, reading exactly like Webflow's "U.S. Remote" and "CA
     Remote (BC & ON only)".
 
-    The fix keys on `visa_supported IS FALSE` — a stated refusal — and never on absence.
+    The fix keys on `visa_supported IS FALSE` - a stated refusal - and never on absence.
     That distinction is the whole safety property: visa_supported is unknown on 409,298
     of 449,734 active rows, so excluding on silence would delete most of the index for
     exactly the people this gate protects."""
@@ -230,7 +230,7 @@ class TestTheThreeRoutesAreOredNotAnded(_RouteSQL):
 
     def test_no_stated_authorisation_means_no_restriction(self):
         """Nothing to compare against. Guessing a nationality would hide roles rather
-        than protect anyone — the same rule authorised_scopes already follows."""
+        than protect anyone - the same rule authorised_scopes already follows."""
         import dashboard as D
         self.assertEqual(D.eligibility_route_sql(["authorized"], [], None), (None, []))
 
@@ -290,12 +290,12 @@ class TestHiresGloballyIsStatedNeverInferred(unittest.TestCase):
 
 
 class TestAbroadIsNotNarrowedByHomeCities(_RouteSQL):
-    """Reported: "on choosing the abroad · sponsors a visa filter I get 0 jobs — are you
+    """Reported: "on choosing the abroad · sponsors a visa filter I get 0 jobs - are you
     telling me there are 0 jobs sponsoring visas abroad in tech".
 
     No: 8,462 active rows STATE sponsorship and 95,119 clear the likelihood threshold,
     across ca (13,974), de (11,106), uk (9,591), us (8,803), sg (8,236). The filter was
-    contradicting itself — the account's saved cities (Bangalore, Hyderabad) were ANDed
+    contradicting itself - the account's saved cities (Bangalore, Hyderabad) were ANDed
     with "NOT in India, and sponsors", and a role in Zurich is not in Bangalore.
 
     Fixed structurally rather than by special-casing one mode: the city preference lives
@@ -324,12 +324,12 @@ class TestAbroadIsNotNarrowedByHomeCities(_RouteSQL):
 
 class TestMissingWorkAuthIsSurfacedRatherThanGuessed(unittest.TestCase):
     """With no countries recorded, `authorised_scopes()` returns [] and the entire work
-    authorisation gate is skipped — the one onboarding answer whose absence disables a
+    authorisation gate is skipped - the one onboarding answer whose absence disables a
     legal safeguard rather than just weakening ranking. 14 of 42 onboarded accounts are in
     that state, including the account that filed the report above.
 
     We cannot guess a nationality, and defaulting to one would hide roles from the people
-    the filter exists to help. So the feed reports the gap and the UI asks — the same rule
+    the filter exists to help. So the feed reports the gap and the UI asks - the same rule
     this codebase already applies to "when it is not known whether someone has onboarded"."""
 
     def test_authorised_scopes_is_empty_without_work_auth(self):
@@ -361,7 +361,7 @@ class TestRemoteThatNamesACountryIsNotGlobal(unittest.TestCase):
 
     `location_scope='remote'` is treated by the work-authorisation gate as a role anyone
     can take from home. That is only true when "remote" really means remote-from-anywhere.
-    Measured on the live index, 2,239 rows said otherwise — they named a country or an
+    Measured on the live index, 2,239 rows said otherwise - they named a country or an
     unambiguous city right next to the word.
 
     Step 1 missed them because its suffix widening only adds TRAILING words of a segment,

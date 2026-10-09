@@ -37,7 +37,7 @@ class TestCategoryDisambiguation(unittest.TestCase):
     def test_design_engineer_is_hardware_not_ux(self):
         """Measured: 279 live rows landed in UX on a bare "design engineer".
 
-        Essentially all of them were silicon or mechanical — "Silicon Design Engineer",
+        Essentially all of them were silicon or mechanical - "Silicon Design Engineer",
         "Principal Design Engineer (Layout Design)", "Mechanical Control Systems Design
         Engineer". In a job title "design engineer" means a physical-product engineer far
         more often than a UX one.
@@ -101,7 +101,7 @@ class TestCategoryDisambiguation(unittest.TestCase):
 
 
 class TestCategoryAffinity(unittest.TestCase):
-    """Parent roles must stay visible, ranked below exact matches — never hidden."""
+    """Parent roles must stay visible, ranked below exact matches - never hidden."""
 
     def test_picking_a_parent_includes_every_child(self):
         self.assertEqual(
@@ -301,7 +301,7 @@ class TestVocabularyIntegrity(unittest.TestCase):
                     self.assertIn(v, tx.VISA_LABEL, f"{c['name']}:{v}")
 
     def test_india_maps_to_the_scope_the_index_actually_stores(self):
-        """`location_scope` spells India "india", not "in" — every other country is its
+        """`location_scope` spells India "india", not "in" - every other country is its
         ISO code. A country card that pushes down the wrong value returns zero rows."""
         self.assertEqual(tx.COUNTRY_TO_SCOPE["in"], "india")
         self.assertEqual(tx.COUNTRY_TO_SCOPE["us"], "us")
@@ -322,8 +322,8 @@ class TestPerformanceBudget(unittest.TestCase):
         """This runs on every posting at ingest, alongside the existing ~43ms tagger.
 
         Budget is deliberately generous (10x the measured value) so it fails on a
-        structural regression — someone replacing the n-gram lookup with a 1,700-branch
-        alternation regex — not on a slow CI runner.
+        structural regression - someone replacing the n-gram lookup with a 1,700-branch
+        alternation regex - not on a slow CI runner.
         """
         import time
         desc = "We are looking for an experienced engineer. " * 400

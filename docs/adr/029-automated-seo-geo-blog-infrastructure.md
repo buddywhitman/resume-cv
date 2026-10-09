@@ -1,11 +1,11 @@
-# ADR 029 — Automated SEO/GEO Blogging Infrastructure
+# ADR 029 - Automated SEO/GEO Blogging Infrastructure
 
 Status: accepted
 Date: 2026-10-09
 
 ## Context
 
-Organic search (SEO) and generative search engine optimization (GEO — ChatGPT Search, Perplexity, Claude, Google Gemini/AI Overviews) are critical growth engines for the **Employed by GuaqAI** platform (jobs.guaqai.me).
+Organic search (SEO) and generative search engine optimization (GEO - ChatGPT Search, Perplexity, Claude, Google Gemini/AI Overviews) are critical growth engines for the **Employed by GuaqAI** platform (jobs.guaqai.me).
 
 Previously, the platform had:
 1. No dedicated content or engineering blog publishing architecture.

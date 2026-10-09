@@ -7,18 +7,18 @@ so:
   1. "when you click details on any listed role in feed, you go to the absolute bottom of
      all the jobs on mobile view ... the only way out was scrolling up through all the
      roles in the feed, regardless of whether we clicked details on the first role or the
-     2nd" — the pane genuinely was below every card, and the code scrolled you to it.
+     2nd" - the pane genuinely was below every card, and the code scrolled you to it.
   2. "when you go back from the detailed role view on mobile you go to the landing page
      which then redirects you back to the top of the home page with a couple seconds lag"
-     — opening a detail pushed no history entry, so Back skipped the feed entirely and
+     - opening a detail pushed no history entry, so Back skipped the feed entirely and
      landed on the pre-sign-in page, which re-bootstrapped the app.
-  6. "there is no option to just exit the details tab" — there was no close control, and
+  6. "there is no option to just exit the details tab" - there was no close control, and
      "expand the list of roles to full viewport ... add a hide/show toggle to the filters
-     pane on pc" — the detail column was permanently in the grid holding a placeholder.
+     pane on pc" - the detail column was permanently in the grid holding a placeholder.
 
 The fix makes the pane an overlay sheet below 1300px and a conditional column above it.
-These assertions are about *behaviour a user can feel* — scroll position, what Back does,
-whether the sheet covers the list — because that is what was broken, and none of it is
+These assertions are about *behaviour a user can feel* - scroll position, what Back does,
+whether the sheet covers the list - because that is what was broken, and none of it is
 visible to a unit test.
 
     python tests/test_detail_pane_e2e.py
@@ -65,7 +65,7 @@ class Checks:
 async def seed_feed(page, base):
     """Reach the authenticated shell with cards on screen.
 
-    ?e2e_bypass=1 is the documented way in — real Clerk sign-in isn't automatable
+    ?e2e_bypass=1 is the documented way in - real Clerk sign-in isn't automatable
     without seeded credentials.
     """
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
@@ -240,10 +240,10 @@ async def run():
             c.ok("closing returns the list to full width",
                  len(cols_closed.split()) == 2, f"grid-template-columns: {cols_closed}")
 
-            # Filters hide/show — two one-way controls, not a single symmetric toggle:
+            # Filters hide/show - two one-way controls, not a single symmetric toggle:
             # #filtersHide (on the pane) hides; #filtersCollapse (in the list header) is
             # the only one that can still be clicked once the pane is gone, and brings it
-            # back. Which one is visible IS the state — neither relabels itself.
+            # back. Which one is visible IS the state - neither relabels itself.
             c.ok("desktop filters-hide control is visible", await page.evaluate(
                 "getComputedStyle(document.getElementById('filtersHide')).display "
                 "!== 'none'"))

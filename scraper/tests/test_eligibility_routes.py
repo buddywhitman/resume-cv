@@ -1,6 +1,6 @@
 """The remote/abroad model: three eligibility routes, asked rather than assumed.
 
-Onboarding collected two answers — where you may work, and where you want to work — and
+Onboarding collected two answers - where you may work, and where you want to work - and
 resolved the gap between them with a single assumption: *a location outside your work
 authorisation must mean you want visa sponsorship*. That assumption is wrong for a large
 share of real people, and it was wrong in both directions at once:
@@ -14,9 +14,9 @@ share of real people, and it was wrong in both directions at once:
     an employer hiring through a contractor agreement or an employer-of-record has no
     reason to ever mention a visa.
 
-The fix separates two questions that were being answered as one — where the work happens
+The fix separates two questions that were being answered as one - where the work happens
 (`work_arrangement`, which already existed) and what makes you allowed to take it (these
-routes) — and then asks the second one out loud instead of deriving it.
+routes) - and then asks the second one out loud instead of deriving it.
 
 The SQL that implements the routes is pinned in test_remote_and_visa.py. This file pins
 the parts around it: that the answer is asked, stored, validated, and reaches the query.
@@ -43,7 +43,7 @@ class TestTheRouteVocabularyIsServerOwned(unittest.TestCase):
 
     def test_an_unknown_route_is_dropped_not_passed_through(self):
         """This value reaches a SQL filter. An unrecognised route must not silently
-        widen the feed — nor reach the query builder at all."""
+        widen the feed - nor reach the query builder at all."""
         sql, params = D.eligibility_route_sql(
             ["authorized", "'; DROP TABLE jobs; --", "nonsense"], ["india"], None)
         self.assertNotIn("DROP", sql)
@@ -80,7 +80,7 @@ class TestItIsPersistedNotRederived(unittest.TestCase):
     original inference wearing a different hat. It is a column."""
 
     def test_the_column_is_migrated_not_only_declared(self):
-        """`CREATE TABLE IF NOT EXISTS` is a no-op on an existing table — this is how
+        """`CREATE TABLE IF NOT EXISTS` is a no-op on an existing table - this is how
         the telegram_* columns were declared for months and existed nowhere."""
         self.assertIn(
             "ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS eligibility_routes",
@@ -128,7 +128,7 @@ class TestTheUIStatesTheConsequence(unittest.TestCase):
     the person is not legally able to take. The label alone is not enough."""
 
     def test_each_route_carries_its_own_explanation(self):
-        """Not a tooltip and not a help link — the consequence sits under the label, in
+        """Not a tooltip and not a help link - the consequence sits under the label, in
         the same control, because this is where a wrong pick costs a real application."""
         self.assertIn("route-d", TEMPLATE)
         for phrase in ("sponsor a visa", "employer of record",
@@ -136,7 +136,7 @@ class TestTheUIStatesTheConsequence(unittest.TestCase):
             self.assertIn(phrase, TEMPLATE, f"missing explanation text: {phrase}")
 
     def test_the_filter_is_multi_select_not_a_radio(self):
-        """Three independent yes/no questions, not three points on a scale — most
+        """Three independent yes/no questions, not three points on a scale - most
         people answer yes to more than one, which a radio cannot express."""
         self.assertIn('data-multi="routes"', TEMPLATE)
         self.assertNotIn('data-radio="auth"', TEMPLATE)
@@ -150,7 +150,7 @@ class TestTheUIStatesTheConsequence(unittest.TestCase):
     def test_the_old_three_state_chip_is_gone(self):
         """Comment lines are stripped first. The comment explaining WHY the old chip was
         replaced necessarily names it, so matching the raw file fails this test on its
-        own rationale — the third time that trap has been hit in this codebase."""
+        own rationale - the third time that trap has been hit in this codebase."""
         code = "\n".join(ln for ln in TEMPLATE.splitlines()
                          if not ln.lstrip().startswith(("//", "*", "/*", "<!--")))
         for dead in ("f.auth", "defaultAuthMode", "Abroad · sponsors a visa"):
@@ -158,8 +158,8 @@ class TestTheUIStatesTheConsequence(unittest.TestCase):
 
 
 class TestFilterStateHasOneDefinition(unittest.TestCase):
-    """`state.f` was written as an object literal twice — the initial value and the
-    "Clear all" handler — and they drifted the first time a key changed. Clear all kept
+    """`state.f` was written as an object literal twice - the initial value and the
+    "Clear all" handler - and they drifted the first time a key changed. Clear all kept
     the retired `auth` and never got `routes`, so after clicking it `f.routes.length`
     threw inside renderFilters, the pane stopped re-rendering, and the feed read zero.
 
@@ -186,7 +186,7 @@ class TestFilterStateHasOneDefinition(unittest.TestCase):
         create, and the whole pane throws."""
         i = TEMPLATE.index("function blankFilters(")
         # Widened from 900: the sourcesExcl field's own explanatory comment (real
-        # documentation, not bloat — it flags that field as the one inverted-selection
+        # documentation, not bloat - it flags that field as the one inverted-selection
         # exception in this whole object) pushed the key itself past the old window.
         defined = set(re.findall(r"^\s*(\w+):", TEMPLATE[i:i + 1300], re.M))
         j = TEMPLATE.index("function filterQuery()")
@@ -218,7 +218,7 @@ class TestAllSevenRealCasesAreExpressible(unittest.TestCase):
                 self.assertIn(route, D.ELIGIBILITY_ROUTES)
 
     def test_the_axes_are_independent(self):
-        """Every arrangement appears with more than one route and vice versa — which is
+        """Every arrangement appears with more than one route and vice versa - which is
         the definition of two axes rather than one, and the thing the old single chip
         got wrong."""
         by_route = {}

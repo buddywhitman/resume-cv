@@ -3,9 +3,9 @@
 `security_engine.enforce_device_session_limit` did this once and was deleted because it
 failed in both directions at the same time (risk_engine's docstring records it):
 
-  * too harsh — a third device PERMANENTLY SUSPENDED the account, so buying a laptop cost
+  * too harsh - a third device PERMANENTLY SUSPENDED the account, so buying a laptop cost
     a paying customer their access, with no self-service way back;
-  * too weak — the fingerprint hashed the full User-Agent, so a Chrome auto-update minted
+  * too weak - the fingerprint hashed the full User-Agent, so a Chrome auto-update minted
     a brand-new device and a one-line header change evaded the limit outright.
 
 These tests exist so a reinstated limit cannot quietly drift back into either failure.
@@ -142,7 +142,7 @@ class TestSeatLimit(unittest.TestCase):
 class TestItNeverSuspendsTheAccount(unittest.TestCase):
     def test_nothing_here_suspends_or_disables_an_account(self):
         """THE point of this module. Exceeding the limit must cost the new device access
-        and nothing else — the previous implementation set is_suspended and cost paying
+        and nothing else - the previous implementation set is_suspended and cost paying
         customers their accounts for buying a laptop."""
         # AST, not a line filter: the module docstring legitimately DISCUSSES suspension
         # as the history it exists to avoid, and a naive grep flags its own explanation.
@@ -160,7 +160,7 @@ class TestItNeverSuspendsTheAccount(unittest.TestCase):
         for forbidden in ("is_suspended", "DELETE FROM users", "suspension_reason"):
             self.assertNotIn(
                 forbidden, surface,
-                f"device_manager must never touch {forbidden} — exceeding a device limit "
+                f"device_manager must never touch {forbidden} - exceeding a device limit "
                 f"may cost the NEW DEVICE access and nothing else")
 
     def test_identity_is_the_stable_fingerprint_not_the_user_agent(self):

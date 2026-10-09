@@ -6,7 +6,7 @@ The ask was "integrate compensation data from levels.fyi ... make sure it's accu
 reliable". Levels.fyi is the wrong source here, for three separate reasons:
 
   1. There is no public API, and scraping it is against its terms.
-  2. Its data is self-reported and keyed on (company, *internal level*) — "L5", "IC3",
+  2. Its data is self-reported and keyed on (company, *internal level*) - "L5", "IC3",
      "SDE II". We do not know a posting's internal level, and the mapping is not
      recoverable from a job title. Anything we produced would be an estimate wearing the
      costume of a salary.
@@ -21,7 +21,7 @@ There is a better source, and we were already throwing it away. Pay-transparency
 large and growing share of postings state a real range in the posting itself. Measured on
 live postings whose description we could fetch, **26.4% state a salary this module will
 accept, rising to 43% of US roles**. (The old pattern appeared to hit 36.2%, but a third
-of those were false positives — revenue figures, product prices, funding rounds — which
+of those were false positives - revenue figures, product prices, funding rounds - which
 is the difference between coverage and coverage you can print.) That is still an order of
 magnitude better than `visa_supported` ever had, and unlike a benchmark it is a fact the
 employer published.
@@ -32,7 +32,7 @@ WHY A NEW PARSER
 `comp_str`, which nothing reads. It also cannot be trusted to display: on the same sample
 it returned `'$1.3 '` (from "$1.3 billion in revenue"), `'€0.00 '` (a price in the body),
 `'$10k'` for a radiology technologist, and `'$163,000.00 - $224,000.00 L'` with the next
-word glued on. The failure is structural — it matches any currency symbol anywhere,
+word glued on. The failure is structural - it matches any currency symbol anywhere,
 rather than a figure that is *stated as pay*.
 
 So this module anchors on compensation context, returns a structured range, and refuses
@@ -77,14 +77,14 @@ _NUM = r"\d{1,3}(?:,\d{2,3})*(?:\.\d+)?|\d+(?:\.\d+)?"
 #
 # The magnitude suffix MUST be \b-terminated. Without it, `l` (lakh) matched the "L" of
 # "Location" in "…$163,000.00 - $224,000.00 Location", scaling $224,000 by 100,000 into
-# 22.4 billion, which the plausibility check then rejected — so a perfectly well-formed
+# 22.4 billion, which the plausibility check then rejected - so a perfectly well-formed
 # US pay range parsed as "no salary stated". That is the same failure the old
 # SALARY_PATTERN had (it returned the literal '$163,000.00 - $224,000.00 L'), reproduced
 # in the replacement while trying to fix it.
 _SUF = r"(?:(?P<%s>k|m|l|lakhs?|cr)\b)?"
 _RANGE_RE = re.compile(
     r"(?P<cur>US\$|C\$|A\$|S\$|[$₹£€])\s*(?P<lo>" + _NUM + r")\s*" + (_SUF % "lok") +
-    r"\s*(?:-|–|—|to|up to)\s*"
+    r"\s*(?:-|–|-|to|up to)\s*"
     r"(?:US\$|C\$|A\$|S\$|[$₹£€])?\s*(?P<hi>" + _NUM + r")\s*" + (_SUF % "hik"),
     re.I)
 _SINGLE_RE = re.compile(
@@ -128,7 +128,7 @@ _PERIOD_PATTERNS = (
 )
 _PERIOD_RES = [(p, re.compile(r, re.I)) for p, r in _PERIOD_PATTERNS]
 
-# Plausibility, per period, per currency-magnitude. A figure outside these is not pay —
+# Plausibility, per period, per currency-magnitude. A figure outside these is not pay -
 # it is a typo, a product price, or the parser having grabbed the wrong number. Rejecting
 # is always the right call: the card simply shows nothing, which is what it does today.
 _BOUNDS = {
@@ -154,7 +154,7 @@ def _scale(n: float, suffix: Optional[str], currency: str) -> float:
 
 
 def _period_near(text: str, start: int, end: int) -> Optional[str]:
-    """Which period the figure is quoted in — decided by PROXIMITY, not by list order.
+    """Which period the figure is quoted in - decided by PROXIMITY, not by list order.
 
     Returning the first pattern that matched anywhere in the window is wrong, and it put
     a real six-figure salary on a card as a monthly rate. The posting read:
@@ -164,7 +164,7 @@ def _period_near(text: str, start: int, end: int) -> Optional[str]:
 
     "annually" sits immediately after the figure; "Monthly" belongs to a benefits bullet
     further up. Because `month` precedes `year` in the pattern list, month won. Distance
-    to the figure is the signal — the word that qualifies a number is the one next to it.
+    to the figure is the signal - the word that qualifies a number is the one next to it.
     """
     lo = max(0, start - 120)
     window = text[lo:min(len(text), end + 120)]
@@ -215,7 +215,7 @@ def _plausible(lo: float, hi: float, period: str, currency: str) -> bool:
 def parse_compensation(text: str) -> Optional[dict]:
     """Return {min, max, currency, period, snippet} for pay the posting STATES, else None.
 
-    None is the honest and common answer — roughly two thirds of postings say nothing —
+    None is the honest and common answer - roughly two thirds of postings say nothing -
     and it must stay cheap to return, because this runs on every ingested row.
     """
     if not text:
@@ -248,8 +248,8 @@ def parse_compensation(text: str) -> Optional[dict]:
 
         # A trailing ISO code overrides the symbol, and getting this wrong is the worst
         # error this module can make. Airbnb's Mexico posting reads:
-        #     "Mexico Monthly Pay Range $43,500 — $48,333 MXN"
-        # A bare "$" made that 43,500 US dollars a month — about 23x the real figure,
+        #     "Mexico Monthly Pay Range $43,500 - $48,333 MXN"
+        # A bare "$" made that 43,500 US dollars a month - about 23x the real figure,
         # which is ~2,500 USD and entirely normal for the role and country. "$" is not a
         # currency; it is a family of them.
         after = text[seg_start + m.end():seg_start + m.end() + 12]
@@ -279,7 +279,7 @@ def parse_compensation(text: str) -> Optional[dict]:
         cand = {"min": round(lo, 2), "max": round(hi, 2), "currency": currency,
                 "period": period,
                 "snippet": re.sub(r"\s+", " ", m.group(0)).strip()[:60]}
-        # Prefer an explicit range over a lone figure — it is strictly more informative
+        # Prefer an explicit range over a lone figure - it is strictly more informative
         # and much less likely to be a stray number that happened to sit near the word.
         if best is None or (single is False and best.get("_single")):
             cand["_single"] = single
@@ -296,14 +296,14 @@ def parse_compensation(text: str) -> Optional[dict]:
 #
 # The opposite question to the one above, and a more urgent one. A posting that
 # states no figure is the ordinary case (~74% of them) and the card simply stays
-# blank. A posting that states it pays *nothing* — an unpaid internship, a founding
-# role offered in equity, a "commission only" sales job — is a different thing
+# blank. A posting that states it pays *nothing* - an unpaid internship, a founding
+# role offered in equity, a "commission only" sales job - is a different thing
 # entirely, and it looks exactly the same on a feed: no salary shown. Someone
 # spends an hour on an application to find that out on the offer call.
 #
 # The bar is the same as everywhere else here: a wrong flag is worse than no flag,
 # because it accuses an employer of not paying. So every pattern below has to match
-# a statement *about this role's pay*, and the exclusions do most of the work —
+# a statement *about this role's pay*, and the exclusions do most of the work -
 # "unpaid" appears far more often in a benefits section ("unpaid leave", "paid and
 # unpaid time off") than it ever does in a pay one, and "equity" appears in almost
 # every startup posting that also pays a salary.
@@ -322,7 +322,7 @@ _PAY_KIND_EXCLUDE = re.compile(
     re.I)
 
 # Each pattern must assert something about what this role pays. "equity" alone is not
-# here on purpose — a salaried job that also grants stock is the normal startup offer,
+# here on purpose - a salaried job that also grants stock is the normal startup offer,
 # and flagging it would make the badge meaningless within a week.
 _PAY_KIND_RES = (
     ("unpaid", re.compile(
@@ -362,7 +362,7 @@ _PAY_KIND_WINDOW = 90
 def detect_pay_kind(text: str) -> Optional[str]:
     """'unpaid' | 'equity_only' | 'commission_only' when the posting SAYS so, else None.
 
-    None is the answer for the overwhelming majority of postings and must stay cheap —
+    None is the answer for the overwhelming majority of postings and must stay cheap -
     this runs on every ingested row, next to parse_compensation.
 
     Only ever returns what the employer wrote. It is not deduced from an absent salary:
@@ -374,7 +374,7 @@ def detect_pay_kind(text: str) -> Optional[str]:
     # No keyword prefilter, unlike parse_compensation above. One was written and taken
     # out: keeping a word list in step with three alternations is how "No cash salary
     # until we raise" got skipped for not containing the literal "no salary". Three
-    # regex passes cost ~260µs on a 2.5KB description — 1.3s across a 5,000-row run,
+    # regex passes cost ~260µs on a 2.5KB description - 1.3s across a 5,000-row run,
     # against a scrape measured in minutes. A gate that silently drops a real match
     # is not worth buying that back.
     for kind, rx in _PAY_KIND_RES:

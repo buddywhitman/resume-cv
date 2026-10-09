@@ -1,7 +1,7 @@
 """A posting that is silent about pay is silent, not unpaid.
 
 `detect_pay_kind` exists because a blank salary and "this role is unpaid" look identical on
-a feed and are opposite facts — someone spends an evening on an application to find out on
+a feed and are opposite facts - someone spends an evening on an application to find out on
 the offer call. The flag accuses an employer of not paying, so the bar is the same as
 everywhere else here: a wrong flag is worse than no flag.
 
@@ -97,14 +97,14 @@ class TestSilenceIsNotUnpaid(unittest.TestCase):
     def test_a_job_about_unpaid_invoices_is_not_an_unpaid_job(self):
         for text in [
             "Accounts payable clerk. You will chase unpaid invoices and reconcile the ledger.",
-            "Collections agent — recovering unpaid debt for our clients.",
+            "Collections agent - recovering unpaid debt for our clients.",
         ]:
             self.assertIsNone(detect_pay_kind(text), text)
 
     def test_a_posting_that_exists_to_deny_it_is_not_flagged(self):
         # The single most common false positive: the sentence contains the exact phrase.
         self.assertIsNone(detect_pay_kind(
-            "This is not an unpaid internship — interns are paid £2,400 per month."))
+            "This is not an unpaid internship - interns are paid £2,400 per month."))
 
     def test_a_base_salary_plus_commission_is_not_commission_only(self):
         self.assertIsNone(detect_pay_kind(
@@ -118,7 +118,7 @@ class TestSilenceIsNotUnpaid(unittest.TestCase):
 class TestTheVocabularyIsClosed(unittest.TestCase):
     def test_every_kind_it_can_return_has_a_label(self):
         # The card renders PAY_KIND_LABEL[kind] and shows nothing for a miss, so a kind
-        # added without a label would be silently invisible — the exact failure this
+        # added without a label would be silently invisible - the exact failure this
         # whole feature exists to prevent.
         for kind in PAY_KINDS:
             self.assertIn(kind, PAY_KIND_LABEL)

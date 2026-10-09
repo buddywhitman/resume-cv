@@ -10,16 +10,16 @@ what cannot exist; this tries to rescue what can.
 
 Two detection routes, cheapest first:
 
-1. **Slug probing** — derive candidate slugs from the target id and ask each ATS API
+1. **Slug probing** - derive candidate slugs from the target id and ask each ATS API
    directly. No page load, no browser.
-2. **Rendered detection** (`--render`) — load the careers page in Chromium and watch the
+2. **Rendered detection** (`--render`) - load the careers page in Chromium and watch the
    network traffic for ATS endpoints. Modern careers pages load their ATS over XHR or in
    an iframe, so a *static* fetch finds nothing: an earlier attempt at static detection
    scored 0 for 45 targets, while rendering finds Greenhouse/BambooHR immediately.
 
 ## Why identity verification is not optional
 
-The obvious approach — take the first token of the id and try it — produces confident,
+The obvious approach - take the first token of the id and try it - produces confident,
 silent, wrong answers. Measured:
 
 | target | naive slug | what that board actually is |
@@ -33,7 +33,7 @@ Attributing another company's jobs to an MNC is data corruption, not a coverage 
 nothing downstream would ever flag it. So:
 
 * candidate slugs are only the id, the de-hyphenated id, or the id minus a *region/legal*
-  suffix (`abb-india` -> `abb`) — never a bare first token;
+  suffix (`abb-india` -> `abb`) - never a bare first token;
 * where the ATS exposes a company name (Greenhouse, SmartRecruiters) it must fuzzy-match
   the target's name;
 * where it does not (Ashby, Lever, Workable) only the id or de-hyphenated id is
@@ -85,7 +85,7 @@ def normalise(s):
 
 
 def candidate_slugs(target):
-    """(slug, is_exact) — is_exact marks slugs we can trust without a name check.
+    """(slug, is_exact) - is_exact marks slugs we can trust without a name check.
 
     The normalised NAME is a guess, never exact: "A|L MEDIA" -> `almedia` is a Berlin
     startup's Ashby board, which a38de92 wrote over a US media firm's HiringThing board
@@ -111,7 +111,7 @@ class RateLimited(Exception):
     """The ATS throttled us, so we learned nothing about this slug.
 
     This has to be distinct from a 404. A sweep over every playwright_html target fires
-    ~5 probes per candidate slug at 5 providers — tens of thousands of requests — and all
+    ~5 probes per candidate slug at 5 providers - tens of thousands of requests - and all
     of them start returning 429 partway through. Swallowed as a miss, that reads as "this
     company has no board" and the target gets written off, differently on every run.
     """
@@ -201,19 +201,19 @@ def find_board(target, min_name_score=80):
                 if fuzz.ratio(normalise(board_name), want) < min_name_score:
                     continue            # a real board, but not this company's
             elif not is_exact:
-                # No name to check and the slug was a guess — refuse rather than risk
+                # No name to check and the slug was a guess - refuse rather than risk
                 # attributing another employer's jobs to this one.
                 continue
             return {"scrape_method": method, "scrape_url": url,
                     "slug": slug, "board_name": board_name, "job_count": count}
-    # Inconclusive, not "no board" — say so rather than letting the caller write the
+    # Inconclusive, not "no board" - say so rather than letting the caller write the
     # target off on the strength of a throttled probe.
     return {"throttled": True} if throttled else None
 
 
 # Sources that are deliberately aggregators, not one company's board. Repairing these
 # would be actively destructive: `remotive` probed to Remotive's own SmartRecruiters page
-# (2 internal openings) and `angellist` to Wellfound's own Lever board (23) — applying
+# (2 internal openings) and `angellist` to Wellfound's own Lever board (23) - applying
 # either would swap a feed of thousands of jobs from many employers for that aggregator's
 # own hiring. The identity check can't catch this, because the company name genuinely does
 # match; the target simply isn't meant to be a company board.
@@ -242,13 +242,13 @@ def is_aggregator(target):
 # employers don't work that way: BP is Workday tenant `bpinternational` on site
 # `bpCareers`, J&J is `jj`/`JJ`, SoundCloud is Greenhouse `soundcloud71`. None of those
 # are derivable from the id, but every one of them is visible the moment the careers page
-# runs its own JavaScript — the page fetches its jobs from the ATS in front of us.
+# runs its own JavaScript - the page fetches its jobs from the ATS in front of us.
 #
 # Evidence is ranked, because not all of it means the same thing:
 #
 #   strong  network XHR + iframe src. The page itself is talking to this ATS, so the ATS
 #           is where its jobs live.
-#   weak    anchor hrefs. A single link to someone else's posting proves nothing — the
+#   weak    anchor hrefs. A single link to someone else's posting proves nothing - the
 #           sample hit `jobs.ashbyhq.com/artie/<uuid>` on an aggregator page and would
 #           have repointed that target at an unrelated company. Only a board *root* URL
 #           counts, and the slug still has to pass the same identity check as everywhere
@@ -380,7 +380,7 @@ def _board_from_url(url, target, strong):
             continue                      # a real board, but not this company's
         if not strong and not has_name:
             # Weak evidence with no name to check against: refuse. This is the
-            # aggregator case — a link to another employer's Ashby posting.
+            # aggregator case - a link to another employer's Ashby posting.
             continue
         return {"scrape_method": method, "scrape_url": board_url,
                 "slug": slug, "board_name": board_name, "job_count": count}
@@ -390,7 +390,7 @@ def _board_from_url(url, target, strong):
 # ---------------------------------------------------------------------------
 # Workday tenant/site discovery
 #
-# Workday needs three things — tenant, datacentre, site — and only the tenant is ever
+# Workday needs three things - tenant, datacentre, site - and only the tenant is ever
 # guessable from a company name. Brute-forcing all three is ~100 requests per company,
 # which does not scale to a whole catalogue.
 #
@@ -489,7 +489,7 @@ def _left_the_company(configured, landed):
 
     Comparing registrable domains literally is too strict: an employer routinely owns
     several spellings of its own name and redirects between them. `heidelberg-materials.com`
-    lands on `heidelbergmaterials.com` and `upm-kymmene.com` on `upm.com` — both the same
+    lands on `heidelbergmaterials.com` and `upm-kymmene.com` on `upm.com` - both the same
     company, both flagged as acquisitions by a plain string comparison. So compare the
     names with punctuation removed and accept either containing the other, which still
     separates `hopin.com` from `ringcentral.com`.
@@ -540,7 +540,7 @@ async def _sniff_one(browser, target, timeout_ms=22000):
         # company was acquired), so its page advertises RingCentral's Workday tenant and
         # the sweep would have filed RingCentral's 72 roles under the company name
         # "Hopin". Workday exposes no board name, so the fuzzy identity check used
-        # elsewhere in this file has nothing to compare against — the redirect is the
+        # elsewhere in this file has nothing to compare against - the redirect is the
         # only signal that the target no longer names a distinct employer.
         landed = page.url
 
@@ -593,7 +593,7 @@ async def _render_detect(targets, concurrency=5):
 def load_broken(statuses):
     """Target ids worth attempting a repair on.
 
-    `degraded` targets are excluded from the `jobs_found = 0` filter on purpose — that's
+    `degraded` targets are excluded from the `jobs_found = 0` filter on purpose - that's
     the whole point of the status: a target can be `degraded` while still returning rows
     (Microsoft's Eightfold migration kept returning exactly one, a stray Bing URL, for
     weeks). Filtering degraded rows down to zero-job ones would make this function blind
@@ -608,7 +608,7 @@ def load_broken(statuses):
 
 
 def load_health(target_ids):
-    """target_health rows for these ids, keyed by target_id — the pre-repair status,
+    """target_health rows for these ids, keyed by target_id - the pre-repair status,
     reason and job count that make an audit row mean something."""
     if not target_ids:
         return {}
@@ -652,8 +652,8 @@ def update_repair_outcomes_on(conn) -> list[dict]:
     """The DB half of `update_repair_outcomes`, taking an existing connection.
 
     Split out so the running dashboard (which already holds a pool onto the real
-    production database) can trigger this from an admin action — `POST
-    /api/admin/run-maintenance` — without needing a second DSN or shell access to the
+    production database) can trigger this from an admin action - `POST
+    /api/admin/run-maintenance` - without needing a second DSN or shell access to the
     edge node. Pure classification of data already in Postgres; touches no target
     outside `target_repairs`, so it is safe to expose as a one-click admin operation.
     """
@@ -683,7 +683,7 @@ def update_repair_outcomes_on(conn) -> list[dict]:
 
 
 def update_repair_outcomes():
-    """CLI entry point — opens its own connection and prints, then delegates."""
+    """CLI entry point - opens its own connection and prints, then delegates."""
     with psycopg2.connect(DB_DSN, connect_timeout=10) as conn:
         results = update_repair_outcomes_on(conn)
         for r in results:
@@ -726,7 +726,7 @@ def main():
                     help="skip repair entirely; instead close the loop on repairs from a "
                          "previous run by comparing their target's job count now against "
                          "before, and mark each pending target_repairs row improved/"
-                         "no_change/reverted. Run this before a repair pass, not after — "
+                         "no_change/reverted. Run this before a repair pass, not after - "
                          "the target needs a rescrape between the repair and the check.")
     args = ap.parse_args()
 
@@ -769,7 +769,7 @@ def main():
         results = wd
     elif args.render_only:
         # Slug probing already ran in an earlier pass, and re-running it across every
-        # playwright_html target means ~25 probes each against five providers — tens of
+        # playwright_html target means ~25 probes each against five providers - tens of
         # thousands of requests that throttle all of them and teach us nothing new.
         results = [(t, None) for t in broken]
     else:
@@ -784,10 +784,10 @@ def main():
                and r["scrape_url"] != t.get("scrape_url")]
     if throttled:
         print(f"inconclusive (ATS throttled the probe, NOT proof of no board): "
-              f"{len(throttled)} — re-run these later")
+              f"{len(throttled)} - re-run these later")
 
     if args.render or args.render_only:
-        # Only the ones slug probing could not place — rendering is ~5s a page.
+        # Only the ones slug probing could not place - rendering is ~5s a page.
         placed = {t["id"] for t, _ in repairs}
         todo = [t for t, r in results if not r or r.get("throttled")]
         print(f"\nrendering {len(todo)} targets slug probing could not place...", flush=True)
@@ -796,10 +796,10 @@ def main():
         if moved and not args.allow_redirected:
             # The careers page redirected off this employer's domain, so the board it
             # advertises belongs to whoever absorbed them. Writing it would file the
-            # acquirer's roles under the acquired company's name — a wrong-company
+            # acquirer's roles under the acquired company's name - a wrong-company
             # attribution nothing downstream would flag. Report, don't apply.
             print(f"\nheld back {len(moved)} target(s) whose careers page redirects to "
-                  f"another company (likely acquired — pass --allow-redirected to take "
+                  f"another company (likely acquired - pass --allow-redirected to take "
                   f"them anyway):")
             for i, r in moved.items():
                 print(f"   {i:26} -> {r['scrape_method']} slug={r['slug']} "
@@ -818,7 +818,7 @@ def main():
               f"slug={r['slug']}{nm} jobs={r['job_count']}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to rewrite targets.json)")
+        print("\n(dry run - pass --apply to rewrite targets.json)")
         return
 
     try:

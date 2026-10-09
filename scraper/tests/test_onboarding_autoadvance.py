@@ -1,10 +1,10 @@
 """Typeform-style auto-advance for onboarding screens where a single click IS the
-complete answer — reported live: "eg. currently working or currently studying - the
+complete answer - reported live: "eg. currently working or currently studying - the
 first onboarding screen should automatically move to the next onboarding screen
 without having to click the next button like make the ui ux supersmooth like
 typeform". Deliberately NOT applied to every single-pick screen: "education" shares
 the same generic data-pick handler as leadership_track, but a level pick there still
-leaves the field-of-study text input to answer on the same screen — auto-advancing
+leaves the field-of-study text input to answer on the same screen - auto-advancing
 would skip past it unanswered.
 """
 import os
@@ -36,7 +36,7 @@ class TestGenericPickAutoAdvanceIsAllowlisted(unittest.TestCase):
         self.assertIn('["leadership_track"].indexOf(b.dataset.pick)', block)
 
     def test_education_is_not_on_the_allowlist(self):
-        """A level pick alone is not the complete answer for the education screen —
+        """A level pick alone is not the complete answer for the education screen -
         field_of_study is a text input on the SAME screen that must still get filled
         in, so this one must never auto-advance."""
         i = TPL.index("if (b.dataset.pick) {")

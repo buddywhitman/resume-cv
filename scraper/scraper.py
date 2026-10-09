@@ -51,7 +51,7 @@ from hierarchical_tagger import tag_job_hierarchical
 from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
     from skill_syncer import note_description, watch_custom_skills
-except Exception:  # rapidfuzz missing, scorer import broken — never fail a scrape over it
+except Exception:  # rapidfuzz missing, scorer import broken - never fail a scrape over it
     def note_description(_text): pass
     def watch_custom_skills(_conn): return []
 import taxonomy
@@ -81,7 +81,7 @@ axiom_sink.install()
 log = logging.getLogger("job_scraper")
 
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and
-# logged so one broken source cannot stop the other ~4,900 — which also means a whole
+# logged so one broken source cannot stop the other ~4,900 - which also means a whole
 # class of real failure has never been visible anywhere but scraper.log.
 telemetry.init_sentry("scraper")
 analytics.init("scraper")
@@ -104,11 +104,11 @@ USAJOBS_USER_AGENT = os.getenv("USAJOBS_USER_AGENT", "")
 REQUEST_TIMEOUT = 20  # seconds
 
 # How many roles to pull from a single target before moving on. Only relevant to the
-# paginating API scrapers, and only really binding in "all" mode — a large Workday tenant
+# paginating API scrapers, and only really binding in "all" mode - a large Workday tenant
 # can list tens of thousands of roles, and one target must not be able to monopolise a
 # scrape run (or the 45s per-target timeout) at the expense of the other ~4,900.
 # The platform's goal is every live role, not a sample of each employer, so this bound
-# exists only to stop one enormous tenant monopolising a run — not to shape the index.
+# exists only to stop one enormous tenant monopolising a run - not to shape the index.
 # At 1200 it was doing the latter: ~20 of the largest employers sat exactly at the cap,
 # and CVS Health alone lists 18,605 roles, so the feed showed 6% of them. Raised to 5000
 # with the per-target timeout raised alongside it, because a cap the scraper cannot reach
@@ -118,7 +118,7 @@ MAX_JOBS_PER_TARGET = int(os.getenv("MAX_JOBS_PER_TARGET", "5000"))
 # Hard per-target wall clock. Was a literal 45s, which was fine when the API scrapers only
 # asked for a handful of early-career keywords and got one short page back. Under "all"
 # mode they paginate properly, and a paginating source cannot finish a deep fetch in 45s
-# — the entire Workday integration started timing out with zero rows. Raised, and made
+# - the entire Workday integration started timing out with zero rows. Raised, and made
 # configurable so a slow run can be tuned without a code change. It still bounds one
 # target's share of a run: with ~4,960 targets this is the difference between a scrape
 # that finishes and one that doesn't.
@@ -137,8 +137,8 @@ SCRAPE_CONCURRENCY = int(os.getenv("SCRAPE_CONCURRENCY", "12"))
 PLAYWRIGHT_CONCURRENCY = int(os.getenv("PLAYWRIGHT_CONCURRENCY", "4"))
 
 # Fetching the job description for sources whose list endpoint doesn't include one.
-# The description is where nearly every eligibility signal is actually stated — visa
-# sponsorship, clearance, degree, real years of experience, skills — so a source without
+# The description is where nearly every eligibility signal is actually stated - visa
+# sponsorship, clearance, degree, real years of experience, skills - so a source without
 # one can only ever be tagged from its title. That was 57% of the index, Workday alone
 # being 43%, and it capped how many of a seeker's filters could mean anything.
 #
@@ -152,7 +152,7 @@ MAX_DESCRIPTION_FETCHES_PER_TARGET = int(os.getenv("MAX_DESCRIPTION_FETCHES_PER_
 # descriptions come from `backfill_descriptions.py` out of band. See backfill_descriptions().
 BULK_VENDOR_METHODS = {"jazzhr_api", "hiringthing_html"}
 # Retiring a listing because a successful scrape stopped returning it. ON by default,
-# validated on production — but the flag stays as a kill switch, because this is the one
+# validated on production - but the flag stays as a kill switch, because this is the one
 # mechanism here that removes rows from the feed.
 STALE_PURGE_ENABLED = os.getenv("ENABLE_STALE_PURGE", "true").lower() in ("1", "true", "yes")
 DESCRIPTION_FETCH_CONCURRENCY = int(os.getenv("DESCRIPTION_FETCH_CONCURRENCY", "6"))
@@ -165,7 +165,7 @@ WORKDAY_PAGE_DELAY = float(os.getenv("WORKDAY_PAGE_DELAY", "0.4"))
 #
 # It defaults to SCRAPE_CONCURRENCY rather than something smaller, and that is deliberate:
 # the per-target task acquires the GLOBAL semaphore first and the vendor gate second, so a
-# gate narrower than the global limit does not slow the vendor down — it parks the
+# gate narrower than the global limit does not slow the vendor down - it parks the
 # difference *holding global slots*, starving every other target behind it. With ~70% of
 # the catalogue on this one vendor that would throttle the entire run to gate width. The
 # real rate limiter here is JAZZHR_DELAY (held across the gate), which puts the sustained
@@ -189,7 +189,7 @@ BRASSRING_DELAY = float(os.getenv("BRASSRING_DELAY", "0.25"))
 # Taleo tenants emit either a textual month or the same US numeric order.
 BRASSRING_DAYFIRST = os.getenv("BRASSRING_DAYFIRST", "false").lower() in ("1","true","yes")
 # How many pages of one Workday tenant to fetch at once. Workday caps a page at 20 rows,
-# so a 1,200-role tenant is 60 requests — sequentially that exceeds the per-target budget
+# so a 1,200-role tenant is 60 requests - sequentially that exceeds the per-target budget
 # on its own. Pages are independent offsets, so they parallelise; the bound stops a single
 # large tenant opening sixty sockets at once.
 WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
@@ -198,14 +198,14 @@ WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
 # Where warning lines go for the target currently being scraped. A ContextVar rather
 # than an attribute because targets are scraped concurrently: asyncio gives each task its
 # own copy of the context, so every target collects only its own warnings. Attributing a
-# neighbour's failure to the wrong target would be worse than not tracking it at all —
+# neighbour's failure to the wrong target would be worse than not tracking it at all -
 # `target_health` is meant to say which source is broken.
 def _sink_var(logger: logging.Logger) -> contextvars.ContextVar:
     """The sink ContextVar, stored on the logger rather than at module scope.
 
     scraper.py gets exec'd more than once in the same process (retag_jobs.py loads it by
     path, as do the tests), and each exec would otherwise create its own ContextVar *and*
-    attach its own handler to the same shared logger — so a single warning landed in every
+    attach its own handler to the same shared logger - so a single warning landed in every
     instance's sink and got counted repeatedly. Hanging the var off the logger object means
     every instance routes through one mechanism.
     """
@@ -236,7 +236,7 @@ class ScrapeWarningCapture:
 
     Most scrapers here catch their own HTTP/parse failures, log a warning and return an
     empty list, so from the caller's point of view a hard failure and a genuinely-empty
-    careers page are indistinguishable — both are `[]`. That's what made
+    careers page are indistinguishable - both are `[]`. That's what made
     `target_health.status` report broken sources as "empty", and what stopped the
     Playwright fallback firing for scrapers that don't use the `None` convention. Rather
     than thread an error channel through ~25 independent scraper classes (and rely on
@@ -272,7 +272,7 @@ def backoff_hours(consecutive_failures: int) -> float:
     """How long to leave a repeatedly-failing target alone before trying it again.
 
     `target_health` recorded failures but nothing ever acted on them, so a target that had
-    been broken for a month was retried every 8 hours forever — spending the scrape budget
+    been broken for a month was retried every 8 hours forever - spending the scrape budget
     on sources that cannot work while healthy targets wait behind them.
 
     This is a backoff, never a disable: even the worst offender is retried roughly daily,
@@ -281,7 +281,7 @@ def backoff_hours(consecutive_failures: int) -> float:
     counter to 0 on any success, so recovery is immediate and permanent.
     """
     if consecutive_failures < 3:
-        return 0.0        # transient — keep trying every run
+        return 0.0        # transient - keep trying every run
     if consecutive_failures < 6:
         return 16.0       # skip roughly every other run
     if consecutive_failures < 12:
@@ -291,12 +291,12 @@ def backoff_hours(consecutive_failures: int) -> float:
 
 # Below this, a target that once produced meaningfully more is treated as degraded, not
 # ok. 40% catches a vendor migration mid-cutover (Microsoft's Eightfold move dropped
-# ~2,050 real roles to a single stray URL — a 99.9% drop, but a target going from 800 to
+# ~2,050 real roles to a single stray URL - a 99.9% drop, but a target going from 800 to
 # 300 because a source paginates differently now is the same class of problem) while
 # not flagging the ordinary week-to-week noise of a hiring freeze or a slow news week.
 DEGRADED_JOB_COUNT_RATIO = 0.40
 # A target is degraded on host drift only past this floor. A target with 3 historical
-# jobs changing host isn't a vendor migration worth flagging — it's too little history
+# jobs changing host isn't a vendor migration worth flagging - it's too little history
 # to tell a migration from one job posted on a partner's board.
 DEGRADED_HOST_DRIFT_MIN_JOBS = 10
 
@@ -307,7 +307,7 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
     """Turn a scrape's raw outcome into a status that reflects whether the source still
     means what it used to, not just whether the scraper avoided throwing.
 
-    `status = ok` used to be "the scraper returned without an exception" — which is
+    `status = ok` used to be "the scraper returned without an exception" - which is
     exactly what a target still does after it starts feeding through a redirector, or
     starts returning a landing page it thinks is a job list. Two independent drift
     signals catch that: a job-count collapse relative to history, and the apply-link
@@ -333,12 +333,12 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
 # Failures that are a fact about the employer's server, not about our code.
 #
 # Chromium's net:: codes, TLS handshake rejections and DNS misses all mean the same
-# thing: we could not reach them. There is no stack worth reading — the traceback ends
-# in Playwright every time — and `target_health` plus classify_health_status already
+# thing: we could not reach them. There is no stack worth reading - the traceback ends
+# in Playwright every time - and `target_health` plus classify_health_status already
 # record which target failed and decide when a run of failures matters. Reporting them
 # filed one Sentry issue per broken careers page (ERR_CONNECTION_RESET at bhpgroup,
 # ERR_SSL_UNRECOGNIZED_NAME_ALERT at norsk-hydro, ERR_CERT_COMMON_NAME_INVALID at
-# sona-blw — one event each, none actionable), which buries the failures that are ours.
+# sona-blw - one event each, none actionable), which buries the failures that are ours.
 _REMOTE_UNREACHABLE_RE = re.compile(
     r"net::ERR_|ERR_SSL_|SSL: |CERTIFICATE_VERIFY_FAILED|certificate verify failed"
     r"|Name or service not known|Temporary failure in name resolution"
@@ -351,7 +351,7 @@ def is_remote_unreachable(err: BaseException) -> bool:
 
     Deliberately matched on the message rather than the exception type: Playwright wraps
     every one of these in its own generic Error, so the type says nothing. Anything not
-    matched here is still reported — a parser crash or an ATS changing its schema is
+    matched here is still reported - a parser crash or an ATS changing its schema is
     exactly the class this must not swallow.
     """
     return bool(_REMOTE_UNREACHABLE_RE.search(str(err)))
@@ -381,7 +381,7 @@ def workday_detail_url(job_url: str, scrape_url: str) -> str:
     The public job link is `https://<host>/en-US/<site>/job/<path>` and carries no tenant,
     so the CXS base has to come from the target's own configured endpoint
     (`https://<host>/wday/cxs/<tenant>/<site>/jobs`). Appending the job path to that base
-    returns `jobPostingInfo.jobDescription` — one request, no HTML parsing, for the single
+    returns `jobPostingInfo.jobDescription` - one request, no HTML parsing, for the single
     largest source in the index.
     """
     m = re.match(r"(https://[^/]+/wday/cxs/[^/]+/[^/]+)/jobs/?$", scrape_url or "")
@@ -461,7 +461,7 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     if not FETCH_DESCRIPTIONS:
         return 0
     # Bulk-acquired vendors are excluded from the *ingest-time* fetch and handed to
-    # `backfill_descriptions.py` instead. This is not a downgrade — it is the same
+    # `backfill_descriptions.py` instead. This is not a downgrade - it is the same
     # treatment Workday (43% of the index) already gets, and the reason is arithmetic:
     # `discover_ats_tenants.py` added 7,073 JazzHR boards holding ~110,000 postings, all
     # of them new to Postgres at once. The per-target cap (400) never binds at ~15 roles
@@ -470,7 +470,7 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
     # is both abusive to the vendor and self-defeating: the wait would push targets past
     # TARGET_TIMEOUT_SECONDS and record healthy employers as timeouts. The standalone
     # script is resumable, chunked and rate-controllable, which is what a one-time
-    # six-figure backfill actually needs — see CLAUDE.md.
+    # six-figure backfill actually needs - see CLAUDE.md.
     if target.get("scrape_method") in BULK_VENDOR_METHODS:
         return 0
     todo = [j for j in jobs
@@ -505,7 +505,7 @@ async def backfill_descriptions(client: httpx.AsyncClient, jobs: list,
 
 
 def dominant_apply_host(jobs: list) -> str:
-    """The registrable host apply links for this batch mostly point at — one strange
+    """The registrable host apply links for this batch mostly point at - one strange
     outlier URL must not read as "the whole target migrated"."""
     from collections import Counter
     hosts = []
@@ -530,7 +530,7 @@ async def host_resolves(target: dict) -> bool:
     """Whether the target's hostname resolves. Cached per run and executed off the event
     loop, since socket resolution is blocking.
 
-    Returns True on anything other than a definitive "no such host" — a resolver timeout
+    Returns True on anything other than a definitive "no such host" - a resolver timeout
     or a transient failure must not be read as "this employer does not exist". The cost of
     a false negative here is skipping a real company for a whole run; the cost of a false
     positive is one wasted timeout.
@@ -572,7 +572,7 @@ def role_search_terms(default: str = "all") -> list[str]:
     ever asked upstream for early-career terms ("intern", "graduate", "sde 1", …). That
     is a hard ceiling on coverage, not a filter: a Senior SRE, a staff nurse or a finance
     director at a Workday/Google-hosted employer could never enter the index at all,
-    because nothing ever requested them. There was also no setting that meant "all" —
+    because nothing ever requested them. There was also no setting that meant "all" -
     the widest option, "both", still only unioned intern + new-grad terms.
 
     "all" (now the default) sends a single empty query, which these APIs treat as
@@ -592,7 +592,7 @@ PLAYWRIGHT_TIMEOUT = 12_000  # ms
 
 
 # ---------------------------------------------------------------------------
-# REGEX FILTERS — tune these
+# REGEX FILTERS - tune these
 # ---------------------------------------------------------------------------
 
 # Role must match at least one of these for Internship (case-insensitive)
@@ -702,7 +702,7 @@ relax_location_ctx = contextvars.ContextVar("relax_location", default=False)
 classified_role_type_ctx = contextvars.ContextVar("classified_role_type", default="internship")
 
 # Why this target's read of its board is NOT the whole board, when it isn't. The stale
-# purge retires every row a scan did not see, so it is only safe after a *complete* read —
+# purge retires every row a scan did not see, so it is only safe after a *complete* read -
 # and "the scraper returned rows without throwing" is not that. Two measured ways it wasn't:
 #   * Postman's Greenhouse board 404'd, the generic Playwright fallback read
 #     postman.com/careers and returned nav links ("API designer", "Partner Program") as
@@ -733,7 +733,7 @@ def mark_read_incomplete(reason: str) -> None:
 # postings from ten live Greenhouse boards: 53 genuine roles rejected, 1.08%.
 #
 # They are now matched only as the nav phrases they were meant to catch. The bare labels
-# ("Media", "Navigation", "Privacy") are still dropped downstream — `is_probably_a_job_title`
+# ("Media", "Navigation", "Privacy") are still dropped downstream - `is_probably_a_job_title`
 # requires a role noun on any non-ATS source, and an ATS's own rows do not contain them.
 NOISE_NAV_RE = re.compile(
     r"\b(cookie|impressum|contact\s+us|about\s+us|rights\s+reserved|investors|"
@@ -783,7 +783,7 @@ _GENERIC_LANDING_PATH_RE = re.compile(
 #
 # This is how Greenhouse works whenever an employer serves its board from their own
 # domain, which most large ones do: the path is a plain landing page and the role lives
-# entirely in the query — `careers.withwaymo.com/jobs?gh_jid=8049315`,
+# entirely in the query - `careers.withwaymo.com/jobs?gh_jid=8049315`,
 # `pinterestcareers.com/jobs/?gh_jid=8103612`, `digicert.com/careers/?gh_jid=8235633002`.
 _JOB_ID_QUERY_PARAMS = {
     "gh_jid", "jobid", "job_id", "jid", "jvi", "req", "reqid", "req_id",
@@ -821,13 +821,13 @@ def interleave_by_method(targets: list[dict]) -> list[dict]:
     """Round-robin targets across `scrape_method` so no vendor is ever contiguous.
 
     Entries land in targets.json in discovery order, so a bulk acquisition appends
-    thousands of same-vendor targets in one block — `discover_ats_tenants.py` added 7,073
+    thousands of same-vendor targets in one block - `discover_ats_tenants.py` added 7,073
     JazzHR boards at once, ~70% of the catalogue, consecutively. Every concurrency slot
     would then hold the same vendor for that whole stretch, which is exactly the clustering
     measured to cause timeouts (see the comment beside the scrape loop: ABB, Accenture, BNY
     and Blizzard all completed interleaved and all timed out clustered).
 
-    Deterministic, no RNG — dict insertion order and stable per-method order mean two runs
+    Deterministic, no RNG - dict insertion order and stable per-method order mean two runs
     schedule identically, so a failure stays reproducible. Every input target appears
     exactly once.
     """
@@ -845,7 +845,7 @@ def interleave_by_method(targets: list[dict]) -> list[dict]:
 # A link off a generic company page is only a posting if its address says so. The
 # role-noun title test cannot decide this alone, because product and programme pages are
 # named with role nouns: Postman's careers page yielded "API designer", "Postman MCP
-# Server" and "Partner Program", a dealer site "Become Partner Dealer" (/cardealers) —
+# Server" and "Partner Program", a dealer site "Become Partner Dealer" (/cardealers) -
 # "designer", "server" and "partner" are all real job titles elsewhere. Read over the
 # whole URL (host included: jobs.apple.com, careers.x.com) and matched as a substring so
 # /karriere, /vacancies, /job-details, ?jobId= all count.
@@ -868,14 +868,14 @@ def is_valid_job_url(url: Optional[str]) -> bool:
     placeholder anchors (e.g. "javascript:;", "#") some playwright_html targets capture
     when a site binds "Apply" to a JS handler instead of a real href, and bare "landing
     page" links (site root, "/careers", "/jobs", ...) that some targets return for every
-    posting instead of a per-role URL — those redirect the user to a generic page with no
+    posting instead of a per-role URL - those redirect the user to a generic page with no
     way to find the specific role we claimed was open.
 
     The landing-page test reads the path *and* the query. Judging the path alone discarded
     every posting from an employer whose Greenhouse board is served from its own domain,
     because the path there is always a landing page and the role id is in the query:
-    measured, 167 targets found 6,153 roles and inserted none of them — Waymo 367,
-    Elastic 241, Pinterest 219 — while `target_health` cheerfully recorded status `ok`.
+    measured, 167 targets found 6,153 roles and inserted none of them - Waymo 367,
+    Elastic 241, Pinterest 219 - while `target_health` cheerfully recorded status `ok`.
     `compute_fingerprint` already keeps the query for exactly this reason (ADR 020).
     """
     if not url or not url.strip().lower().startswith(("http://", "https://")):
@@ -910,7 +910,7 @@ def is_valid_job_url(url: Optional[str]) -> bool:
 
 # Domain marketplaces / parking pages. Matched against the HOST, anchored to the end so a
 # real employer whose own domain merely contains one of these strings cannot be caught.
-# Kept to hosts whose entire business is selling domains — nothing here ever publishes a
+# Kept to hosts whose entire business is selling domains - nothing here ever publishes a
 # job, so this cannot cost a real posting.
 _PARKED_DOMAIN_HOST_RE = re.compile(
     r"(?:^|\.)(?:hugedomains|afternic|sedo|dan|buydomains|domainmarket|undeveloped|"
@@ -918,14 +918,14 @@ _PARKED_DOMAIN_HOST_RE = re.compile(
 
 
 # Job boards and aggregators: sites that RE-LIST somebody else's opening rather than
-# being the employer's own board. Not junk — `discover_targets.py` mines exactly these
+# being the employer's own board. Not junk - `discover_targets.py` mines exactly these
 # rows for the employer boards behind them, and WeWorkRemotely and Hacker News are
 # deliberately ingested sources. But they are a different KIND of result: a second
 # account to make, a listing that often outlives the original, and no guarantee the
 # employer ever sees the application. Reported as "my feed is flooded with unstop slop".
 #
 # Measured on the live index: 5,055 active rows, 1.3% of the catalogue, but heavily
-# concentrated — in.linkedin.com 2,293 across 1,415 employers and unstop.com 2,028
+# concentrated - in.linkedin.com 2,293 across 1,415 employers and unstop.com 2,028
 # across 1,175, which is most of what an India-focused feed sees.
 #
 # Anchored on `(^|\.)…$`, matching a HOST SUFFIX and never a substring. That is not
@@ -964,7 +964,7 @@ def is_aggregator_url(url: str) -> bool:
 
 
 # Matched against the URL *path* only. Each segment is anchored so "/contact" is rejected
-# while "/contact-center-agent" — a real role — is not.
+# while "/contact-center-agent" - a real role - is not.
 _NON_JOB_SECTION_RE = re.compile(
     r"/(?:newsroom|press|press-release|press-releases|privacy|cookies?|legal|terms|"
     r"contact|events|webinars?|blog|news-and-trends|investors?|"
@@ -973,9 +973,9 @@ _NON_JOB_SECTION_RE = re.compile(
 
 # "about"/"about-us" used to live in the alternation above, with the same "/|$" boundary
 # every other entry there uses. That is right for a segment no real job path is ever
-# nested under (nobody's careers page lives inside /press/ or /investors/) — but wrong
+# nested under (nobody's careers page lives inside /press/ or /investors/) - but wrong
 # for "about": Google's ENTIRE careers site is served from /about/careers/..., so a real,
-# specific job URL there — /about/careers/applications/jobs/results/<id>-<slug> — starts
+# specific job URL there - /about/careers/applications/jobs/results/<id>-<slug> - starts
 # with exactly the segment this was rejecting, and matched on the FIRST boundary long
 # before the job-specific part of the path is even reached. `.search()` doesn't care how
 # much real content follows a match, only that "/about/" occurs somewhere.
@@ -1016,7 +1016,7 @@ _GENERIC_TITLE_BLOCKLIST = {
     "skip to content", "skip to main content", "back to top", "learn more",
     "apply now", "view all jobs", "see all jobs",
     # Second wave, measured against 110k real production rows (see the two-tier note
-    # below) — every one of these was actually sitting in the live feed as a "job".
+    # below) - every one of these was actually sitting in the live feed as a "job".
     "see more", "view all", "read more", "overview", "solutions", "products",
     "services", "our brands", "vacancy", "vacancies", "more", "details", "apply",
     "register", "download", "share", "print", "next", "previous", "close", "accept",
@@ -1028,11 +1028,11 @@ _GENERIC_TITLE_BLOCKLIST = {
     "use cases", "read now", "find a dealer", "our team", "management team",
 }
 
-# Hosts that only ever serve a real, specific job posting — an applicant-tracking
+# Hosts that only ever serve a real, specific job posting - an applicant-tracking
 # system's own domain. A row on one of these is a genuine posting by construction, so
 # it does NOT need to clear the role-noun bar below (that bar is English-biased and
 # would otherwise silently delete every Japanese/Korean/German/Portuguese posting a
-# real ATS returns — measured: it rejected ~7% of structured-API rows, almost all of
+# real ATS returns - measured: it rejected ~7% of structured-API rows, almost all of
 # them non-English).
 _ATS_HOST_RE = re.compile(
     r"^https?://(?:[a-z0-9-]+\.)*("
@@ -1045,12 +1045,12 @@ _ATS_HOST_RE = re.compile(
     re.IGNORECASE,
 )
 
-# A real job title names a role. This is a positive signal, unlike the blocklist above —
+# A real job title names a role. This is a positive signal, unlike the blocklist above -
 # a blocklist can never enumerate the open-ended junk a generic company page yields
 # ("Overview", "Luxembourg", "Neck Creams", "ORA 16,11€ -0,22%", "Follow us on X" were
 # all live in the feed). Non-English role nouns are included for the languages actually
 # present in the corpus, so a career page in German or Portuguese still works.
-# A careers portal's own navigation is mostly *category* links — "Interns", "Students &
+# A careers portal's own navigation is mostly *category* links - "Interns", "Students &
 # Graduates", "Internship And Early Careers", "Summer Intern Programs". They sail through
 # the role-noun test because they literally contain "intern"/"graduate", but each leads to
 # a programme landing page, not a posting; all four were sitting in the live feed as jobs.
@@ -1068,8 +1068,8 @@ _PROGRAMME_WORD = (
 _PROGRAMME_ONLY_RE = re.compile(rf"^(?:(?:{_PROGRAMME_WORD})[\s,:/&+·|-]*)+$", re.I)
 
 # ...but only when a plural or explicitly-collective word marks it as a *category* rather
-# than one role. Without this, "Graduate Trainee" — a standard, singular, real job title
-# in India — is also built entirely from programme words and would be dropped.
+# than one role. Without this, "Graduate Trainee" - a standard, singular, real job title
+# in India - is also built entirely from programme words and would be dropped.
 _PROGRAMME_CATEGORY_RE = re.compile(
     r"(?<![a-z])(interns|internships?|graduates|grads|students|programs?|programmes?|"
     r"opportunities|careers?|jobs|roles|vacancies|positions|openings|hiring|recruitment|"
@@ -1079,7 +1079,7 @@ _PROGRAMME_CATEGORY_RE = re.compile(
 # Marketing calls to action that survive the role-noun test only because they happen to
 # contain one: "Partner With Us", "Get Matched with a Financial Advisor", "Search graduate
 # and intern roles". The trailing anchor keeps real titles ("Search Engineer", "Apply
-# Scientist") out of it — those have no call-to-action object.
+# Scientist") out of it - those have no call-to-action object.
 _CTA_RE = re.compile(
     r"^(?:search|browse|view|find|explore|discover|see|get|join|connect|work|partner|"
     r"meet|learn|start|register|sign|talk|speak)\b.*"
@@ -1094,7 +1094,7 @@ _ROLE_NOUN_RE = re.compile(
     # at the cost of ~3 junk ones.
     r"president|chief|head|lead|leader|principal|staff|intern|internship|trainee|apprentice|"
     # "student" covers "Working Student"/"PhD Student", standard English-language titles
-    # in the German and Nordic markets — only the German "werkstudent" was listed, so
+    # in the German and Nordic markets - only the German "werkstudent" was listed, so
     # they were dropped. The programme filter above catches the category forms
     # ("Students & Graduates"), which is what kept this out before.
     r"graduate|student|fellow|resident|associate|assistant|coordinator|administrator|specialist|"
@@ -1146,7 +1146,7 @@ _ROLE_NOUN_RE = re.compile(
     re.IGNORECASE,
 )
 
-# CJK role nouns can't use the (?<![a-z]) word-boundary trick — no spaces between tokens.
+# CJK role nouns can't use the (?<![a-z]) word-boundary trick - no spaces between tokens.
 _CJK_ROLE_RE = re.compile(
     "エンジニア|マネージャー|デザイナー|"
     "技術者|営業|開発|担当者|"
@@ -1177,7 +1177,7 @@ def clean_job_title(raw: Optional[str]) -> Optional[str]:
     India  1 day ago" and "2026-08-16   Tooling Engineer   K2 Space Corporation".
 
     Only ever shortens, and never below 3 chars (falls back to the whitespace-collapsed
-    original) — every one of those trailing fields already has its own column, so
+    original) - every one of those trailing fields already has its own column, so
     dropping it from the title loses nothing."""
     if not raw:
         return raw
@@ -1193,7 +1193,7 @@ def clean_job_title(raw: Optional[str]) -> Optional[str]:
     collapsed = " ".join(first_line.split())
     t = _TITLE_LEADING_DATE_RE.sub("", first_line)
     # A card's innerText separates fields by a tab or a run of spaces. Only treat those
-    # as a field boundary when the first segment actually names a role — otherwise a
+    # as a field boundary when the first segment actually names a role - otherwise a
     # legitimately-spaced title ("New College Grad   - HBM Analog Verification Engineer")
     # would lose the half that says what the job is.
     segments = [p.strip() for p in re.split(r"\t|   +", t) if p.strip()]
@@ -1206,7 +1206,7 @@ def clean_job_title(raw: Optional[str]) -> Optional[str]:
         if stripped == t:
             break
         t = stripped
-    t = t.strip(" -–—·|,")
+    t = t.strip(" -–-·|,")
     return (t if len(t) >= 3 else collapsed)[:180]
 
 
@@ -1214,7 +1214,7 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     """Rejects titles that are actually nav-menu/boilerplate/marketing text rather than a
     role. Two tiers, because the two kinds of source fail differently:
 
-    * A row whose URL is on an ATS's own host is a real posting by construction — only
+    * A row whose URL is on an ATS's own host is a real posting by construction - only
       the explicit boilerplate blocklist applies. (Requiring an English role noun here
       would delete legitimate non-English postings; measured at ~7% of structured-API
       rows.)
@@ -1222,7 +1222,7 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
       job list" is frequently a nav item, a product name, a press release, or a stock
       ticker. Those must positively name a role to count.
 
-    Tuned against all 110k live production rows: drops ~63% of them (verified junk —
+    Tuned against all 110k live production rows: drops ~63% of them (verified junk -
     "Neck Creams", "Skip to main content", "1-800-MY-APPLE", "Follow us on X"), while
     dropping only 335 of 22k ATS-hosted rows, every one of which was genuine nav text
     ("Learn More", "Apply now", "Vacancies")."""
@@ -1234,7 +1234,7 @@ def is_probably_a_job_title(title: Optional[str], url: Optional[str] = None) -> 
     if collapsed.lower().rstrip(".!:").strip() in _GENERIC_TITLE_BLOCKLIST:
         return False
     # Applies to BOTH tiers, unlike everything below it. The ATS shortcut exists because a
-    # row on an ATS host is a posting by construction — but these are the exception:
+    # row on an ATS host is a posting by construction - but these are the exception:
     # employers publish them *through* their ATS, so they arrive with a myworkdayjobs.com
     # URL and sail past every other check. Measured on the live index: 303 rows, almost
     # all "Join Our Talent Community" / "Talent Network" / "Future Opportunities". They
@@ -1257,20 +1257,20 @@ def parse_posted_date(posted_str: Optional[str], dayfirst: bool = False) -> Opti
 
     It used to return today's date for a missing or unparseable value, and that single
     default wrote a scrape-clock value into an employer-clock column on 234,628 live rows
-    — 47% of the index. Every one then rendered as "POSTED today", because `posted_known`
+    - 47% of the index. Every one then rendered as "POSTED today", because `posted_known`
     is true whenever the column is non-null. A fallback presented as a posting date is the
     same class of error as the fabricated pay and CGPA fields already stripped from the
     cards: nothing downstream could tell it was reporting when WE first saw the row rather
     than when the employer put it up.
 
     None is what the read path already expects. `dashboard.parse_posted_at` treats null as
-    unknown, `mins` falls back to `scraped_at`, and the badge says SEEN instead of POSTED —
+    unknown, `mins` falls back to `scraped_at`, and the badge says SEEN instead of POSTED -
     which is true, and is the distinction the age badge was rebuilt around.
 
     `dayfirst` resolves the one genuine ambiguity in date parsing: "09/10/2026" is Sep 10
     in the US and 10 Sep almost everywhere else, and the string carries no clue. It is a
     parameter rather than a global guess because the caller knows its vendor and this
-    function does not — see step 6. Callers that never see slash dates can ignore it.
+    function does not - see step 6. Callers that never see slash dates can ignore it.
     """
     from datetime import date, timedelta
     if not posted_str:
@@ -1328,7 +1328,7 @@ def parse_posted_date(posted_str: Optional[str], dayfirst: bool = False) -> Opti
     except Exception:
         pass
 
-    # 5. Textual month forms — "Sep 10, 2026", "10 Sep 2026", "September 10, 2026".
+    # 5. Textual month forms - "Sep 10, 2026", "10 Sep 2026", "September 10, 2026".
     # Unambiguous by construction, so these are always safe to read. Taleo emits this
     # shape and it was parsing as nothing at all.
     for fmt in ("%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%d %B %Y", "%b %d %Y"):
@@ -1337,21 +1337,21 @@ def parse_posted_date(posted_str: Optional[str], dayfirst: bool = False) -> Opti
         except ValueError:
             continue
 
-    # 6. Numeric slash dates — and the reason this needs a flag rather than a guess.
+    # 6. Numeric slash dates - and the reason this needs a flag rather than a guess.
     #
     # "09/10/2026" is Sep 10 in the US and 10 Sep in most of the rest of the world, and
     # nothing in the string says which. Both BrassRing and Taleo emit it, so the choice
     # decides real posting dates on tens of thousands of rows.
     #
     # Resolved in the only two ways that are honest:
-    #   * when one reading is impossible (a "month" above 12), take the other — this
+    #   * when one reading is impossible (a "month" above 12), take the other - this
     #     settles roughly 61% of dates outright, whatever the source's locale;
     #   * otherwise use `dayfirst`, which the CALLER sets because the caller knows its
     #     vendor. Guessing here, with no context, is how a date becomes fiction.
     #
     # A future date is refused outright rather than stored. It is a parsing artefact,
     # never a real posting date, and `dashboard.parse_posted_at` already discards them on
-    # the read side — better not to write one.
+    # the read side - better not to write one.
     m = re.match(r"^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$", posted_str)
     if m:
         a, b, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
@@ -1412,14 +1412,14 @@ class JobPosting:
     # silent, which is not a denial. Backs the feed's BORDERLESS eligibility route.
     hires_globally: Optional[bool] = None
     # Posting requires the candidate to already live somewhere specific. Separate
-    # from visa_supported on purpose — see db_schema.py.
+    # from visa_supported on purpose - see db_schema.py.
     requires_local_residence: Optional[bool] = None
     # Apply link points at a job board rather than the employer's own ATS.
     is_aggregator: bool = False
     relocation_supported: bool = False
     # The nested taxonomy path ("engineering/software/backend"), the employer's own
     # seniority word, IC-vs-manager, employer size and whether this came off a student
-    # board. See taxonomy.py — these are the axes the rebuilt onboarding asks about, and
+    # board. See taxonomy.py - these are the axes the rebuilt onboarding asks about, and
     # a preference nothing reads is worse than no preference at all.
     category_path: str = ""
     seniority_label: str = ""
@@ -1427,14 +1427,14 @@ class JobPosting:
     org_type: str = "unspecified"
     is_campus: bool = False
     grad_years: list[int] = field(default_factory=list)
-    # What is probably true where the posting says nothing. See inference.py — the index
+    # What is probably true where the posting says nothing. See inference.py - the index
     # states sponsorship on well under 1% of rows, so a feed built only on the stated
     # value shows a candidate three roles when tens of thousands are open to them.
     visa_likelihood: Optional[float] = None
     visa_basis: str = ""
     inferred_signals: list[str] = field(default_factory=list)
     # Pay the employer STATED in the posting (compensation.py). All four travel together
-    # — a figure without its currency and period is not a salary, it is a number.
+    # - a figure without its currency and period is not a salary, it is a number.
     salary_min: Optional[float] = None
     salary_max: Optional[float] = None
     salary_currency: str = ""
@@ -1443,7 +1443,7 @@ class JobPosting:
     # no salary. Separate from the four above because a blank salary and a stated
     # "this is unpaid" look identical on a feed and are opposite facts.
     pay_kind: str = ""
-    # Not persisted — only used to give the tagger more than a title to work with when a
+    # Not persisted - only used to give the tagger more than a title to work with when a
     # source happens to return a description. Most don't.
     description: str = ""
     # Not persisted either. True when `role_type` above is the tagger's "mid" fallback
@@ -1463,21 +1463,21 @@ class JobPosting:
 
         This used to happen nowhere. `hierarchical_tagger` existed and worked, but the
         only thing that ever called it was `patch_tagging.py`, a manual whole-table
-        re-tagging script someone ran once — so every row scraped after that run went in
+        re-tagging script someone ran once - so every row scraped after that run went in
         with the dataclass defaults and stayed there. Measured before this fix: of the
         37.7k active rows, the 12.4k scraped in the previous four days were **100%
-        `industry_domain='tech'`, 100% `yoe_min=0`, 100% empty `tech_stack`** — a
+        `industry_domain='tech'`, 100% `yoe_min=0`, 100% empty `tech_stack`** - a
         registered-nurse posting and a VP role both filed as entry-level software. Since
         eligibility matching reads exactly these columns, a third of the catalogue was
         being matched against the wrong profile, and the share grew with every scrape.
 
         Enrichment belongs on the ingest path, next to the other data-quality rules, not
-        in a script someone has to remember. It's pure regex over text already in hand —
-        no I/O, no network — so there's no reason for it to be a separate pass.
+        in a script someone has to remember. It's pure regex over text already in hand -
+        no I/O, no network - so there's no reason for it to be a separate pass.
         """
         try:
             # The whole description, uncapped. Extracting every signal a posting states is
-            # the product — a cap silently decides which of a user's filters can work, and
+            # the product - a cap silently decides which of a user's filters can work, and
             # it always chose wrongly for the ones stated as closing boilerplate
             # (sponsorship, clearance, equal-opportunity terms).
             #
@@ -1489,7 +1489,7 @@ class JobPosting:
             desc = self.description or ""
             # Count this posting against the terms users typed that the skill dictionary
             # does not know yet. No-op unless a run armed the watchlist, and this is the
-            # only place in the pipeline that holds description text — `jobs` never
+            # only place in the pipeline that holds description text - `jobs` never
             # stores it, so a term's employer-side evidence exists here or nowhere.
             note_description(f"{self.title or ''} {desc}")
             tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
@@ -1503,10 +1503,10 @@ class JobPosting:
         # The tagger's ladder (internship/junior/mid/senior/lead_exec) is a real seniority
         # signal; the old value was "internship" or a blanket "new_grad" for everything
         # else, which made the role-level filter meaningless above entry level. Keep an
-        # explicitly-detected internship even if the ladder disagrees — "intern" in the
+        # explicitly-detected internship even if the ladder disagrees - "intern" in the
         # title is the strongest signal there is, and mis-filing an internship as mid
         # costs a student the roles they're actually looking for.
-        # Derived from the title itself, not from `classified_role_type_ctx` — that
+        # Derived from the title itself, not from `classified_role_type_ctx` - that
         # contextvar defaults to "internship" and is only meaningfully set when the
         # source happened to route through is_eligible(), so reading it here labelled
         # every directly-constructed posting an internship.
@@ -1518,8 +1518,8 @@ class JobPosting:
             # Trust the tagger's ladder, including its internship/new_grad split. This
             # used to short-circuit on a local `\b(intern|...|trainee|...)\b` test that
             # ran *before* the ladder, which (a) duplicated the rule in two places and
-            # (b) filed "Graduate Engineer Trainee" and "Management Trainee" — full-time
-            # new-grad programmes, especially in India — as internships.
+            # (b) filed "Graduate Engineer Trainee" and "Management Trainee" - full-time
+            # new-grad programmes, especially in India - as internships.
             self.role_type = exp
         # else: leave the existing value rather than inventing a level
 
@@ -1535,7 +1535,7 @@ class JobPosting:
         if tags.get("certifications"):
             self.certifications = tags["certifications"]
         # Persisted so /api/jobs can filter location in SQL instead of in Python after the
-        # row LIMIT — see db_schema.py. Derived from the same classifier the dashboard used
+        # row LIMIT - see db_schema.py. Derived from the same classifier the dashboard used
         # to call at read time, so the value is identical, just computed once.
         try:
             self.location_scope = classify_market_location_scope(self.location or "")
@@ -1555,7 +1555,7 @@ class JobPosting:
         self.visa_supported = tags.get("visa_supported")
         self.hires_globally = tags.get("hires_globally")
         self.requires_local_residence = tags.get("requires_local_residence")
-        # From the URL, not the description — nothing in the posting text says who is
+        # From the URL, not the description - nothing in the posting text says who is
         # hosting it, and the host is the only reliable evidence.
         self.is_aggregator = is_aggregator_url(self.url)
         self.relocation_supported = bool(tags.get("relocation_supported"))
@@ -1570,7 +1570,7 @@ class JobPosting:
             self.leadership = lead or taxonomy.classify_leadership(self.title or "", desc)
             # The employer's own word only ever *fills a gap*. It never overrides the
             # tagger's ladder, which reads the description as well as the title and
-            # carries guards this one doesn't — notably that a campus *recruiting* role
+            # carries guards this one doesn't - notably that a campus *recruiting* role
             # is not a campus opening ("Campus Recruiter") and that an explicit seniority
             # word outranks a graduate-programme one ("Senior Graduate Program Manager").
             # An earlier version overrode on internship/new_grad and re-broke both.
@@ -1636,7 +1636,7 @@ class JobPosting:
         # Employer-stated pay. Deliberately OUTSIDE the inference block above and never
         # added to `inferred_signals`: this is not a deduction, it is a quote from the
         # posting. It only ever populates from text the employer wrote, and returns None
-        # for the ~74% of postings that say nothing — which stays blank on the card
+        # for the ~74% of postings that say nothing - which stays blank on the card
         # rather than being filled with a benchmark. See compensation.py for why
         # levels.fyi is not the source.
         try:
@@ -1647,7 +1647,7 @@ class JobPosting:
                 self.salary_currency = comp["currency"]
                 self.salary_period = comp["period"]
             # Also a quote, not a deduction: only set when the posting states the role
-            # pays nothing. Never derived from salary_min being absent — two thirds of
+            # pays nothing. Never derived from salary_min being absent - two thirds of
             # postings are simply silent, and silence is not "unpaid".
             self.pay_kind = compensation.detect_pay_kind(self.description or "") or ""
         except Exception as e:
@@ -1660,7 +1660,7 @@ class JobPosting:
 
         * The *same* URL re-scraped with a slightly different title (a card whose
           innerText shifted, a page that renders a different heading) became a second row.
-          Measured on the live index: **6,423 duplicate rows** — one Toast error-page URL
+          Measured on the live index: **6,423 duplicate rows** - one Toast error-page URL
           was stored 23 times under 23 different titles.
         * Two targets covering the same employer each got their own copy of every shared
           role, which made adding a second board for a company we already scrape unsafe.
@@ -1668,7 +1668,7 @@ class JobPosting:
           companies already covered by another ATS.
 
         Keying on the URL alone means a re-scrape upserts onto the same row and a job seen
-        from two sources collapses into one. The query string is preserved deliberately —
+        from two sources collapses into one. The query string is preserved deliberately -
         `?gh_jid=` and friends are part of the identity for several ATSs, not tracking.
         """
         raw = (self.url or "").strip().rstrip("/")
@@ -1721,17 +1721,17 @@ class DB:
         self.conn.autocommit = True
         with self.conn.cursor() as cur:
             # SCHEMA_SQL (db_schema.JOBS_FULL_SCHEMA_SQL) already includes every column
-            # migration below — this used to hand-roll a second, independently-drifted
+            # migration below - this used to hand-roll a second, independently-drifted
             # copy of them (different types/defaults than dashboard.py's, e.g.
             # education_req TEXT DEFAULT 'high_school' here vs VARCHAR(50) DEFAULT
             # 'bachelors' there), where whichever process happened to run first silently
             # won the actual column shape.
             cur.execute(SCHEMA_SQL)
-            # Own failure domain — see dashboard.py's copy and db_schema.JOBS_TRGM_SQL.
+            # Own failure domain - see dashboard.py's copy and db_schema.JOBS_TRGM_SQL.
             try:
                 cur.execute(JOBS_TRGM_SQL)
             except Exception as e:
-                log.warning(f"pg_trgm search indexes unavailable ({e}) — text search "
+                log.warning(f"pg_trgm search indexes unavailable ({e}) - text search "
                             "will fall back to sequential scans")
 
     def get_existing_fingerprints(self, target_id: str) -> set[str]:
@@ -1809,7 +1809,7 @@ class DB:
                         -- COALESCE would preserve the old value whenever the new one is
                         -- NULL, which is exactly the fabricated case, so the bad dates
                         -- would never clear. The cost is that a source which supplies a
-                        -- date once and then stops loses it — rare, and far less harmful
+                        -- date once and then stops loses it - rare, and far less harmful
                         -- than half the index misreporting when a job was posted.
                         posted_at = EXCLUDED.posted_at,
                         -- Refreshed on re-scrape like the other derived columns:
@@ -1843,7 +1843,7 @@ class DB:
                         j.clearance_req,
                         j.employment_type,
                         # `certifications` is a jsonb column (unlike tech_stack, which is
-                        # text[]), and psycopg2 adapts a bare Python list to text[] — so a
+                        # text[]), and psycopg2 adapts a bare Python list to text[] - so a
                         # non-empty value fails the whole batch with "column is of type
                         # jsonb but expression is of type text[]". This was latent until
                         # ingest-time tagging started producing non-empty values: every
@@ -1863,7 +1863,7 @@ class DB:
                         j.leadership or None,
                         j.org_type or None,
                         bool(j.is_campus),
-                        # grad_years is INTEGER[] — a bare list, never Json(). Same
+                        # grad_years is INTEGER[] - a bare list, never Json(). Same
                         # distinction as tech_stack (text[]) vs certifications (jsonb);
                         # getting it wrong fails the whole batch with "malformed array
                         # literal", which is how it has bitten twice before.
@@ -1872,7 +1872,7 @@ class DB:
                         j.visa_basis or None,
                         list(j.inferred_signals or []),
                         # Employer-stated pay. NULL for the ~74% of postings that say
-                        # nothing, which is the honest value — the column stays empty
+                        # nothing, which is the honest value - the column stays empty
                         # rather than being filled with a benchmark.
                         j.salary_min, j.salary_max,
                         j.salary_currency or None, j.salary_period or None,
@@ -1901,7 +1901,7 @@ class DB:
         That made every "stale" measurement meaningless and any purge built on it
         actively destructive. Measured before this existed: 117,239 active rows
         "unseen" for 14 days, and a live probe of a 220-row sample of exactly those rows
-        found **92% of them still open**. They were never stale — they were never
+        found **92% of them still open**. They were never stale - they were never
         re-stamped.
 
         `is_active = TRUE` is set here too, so a row wrongly retired earlier revives the
@@ -2018,12 +2018,12 @@ class DB:
         visible as data rather than as a WARNING in a log nobody reads.
 
         `status` here is the *mechanical* outcome (did the scraper run without throwing
-        and return rows) — the same ok/empty/error/timeout the caller always passed. What
+        and return rows) - the same ok/empty/error/timeout the caller always passed. What
         gets stored may be reclassified to `degraded` by `classify_health_status()`: a
         target can run clean and return jobs while quietly meaning something different
         than it used to (Microsoft's Eightfold migration ran clean and returned exactly
         one row, a Bing search URL, for weeks). `consecutive_failures`/`last_ok_at` track
-        the mechanical outcome, not the classification — a degraded target is still
+        the mechanical outcome, not the classification - a degraded target is still
         reachable and should keep being scraped at full frequency so a fix (ours or
         upstream's) is picked up next run, not backed off like a dead host.
 
@@ -2031,7 +2031,7 @@ class DB:
         computed in Python, so it survives partial runs and `--target` single-target runs.
         Never raises: health bookkeeping must not be able to fail a scrape."""
         jobs_kept = jobs_found if jobs_kept is None else jobs_kept
-        # A caller-declared `degraded` (a partial read — see mark_read_incomplete) reached
+        # A caller-declared `degraded` (a partial read - see mark_read_incomplete) reached
         # the board and got real rows, so mechanically it is a success: it must not count
         # toward backoff, which is for sources we cannot reach at all.
         mechanical = "ok" if status == "degraded" else status
@@ -2111,7 +2111,7 @@ class DB:
 
 class GreenhouseScraper:
     """
-    Greenhouse public API — no auth required.
+    Greenhouse public API - no auth required.
     GET https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true
     Returns: { jobs: [ { id, title, absolute_url, location: {name}, updated_at } ] }
     """
@@ -2152,7 +2152,7 @@ class GreenhouseScraper:
                 location=location,
                 posted_at=j.get("updated_at", ""),
                 job_id=str(j.get("id", "")),
-                # Already fetched (?content=true) and already used for eligibility — it
+                # Already fetched (?content=true) and already used for eligibility - it
                 # just was never handed to the tagger, so tech_stack came back empty for
                 # ~99% of rows even though the text naming those skills was right here.
                 description=description,
@@ -2262,7 +2262,7 @@ class AshbyScraper:
         jobs = []
         # Ashby renamed the collection `jobPostings` -> `jobs` and the field
         # `locationName` -> `location`. Reading only the old names meant every Ashby
-        # target returned zero rows — silently, and reported as "empty" rather than
+        # target returned zero rows - silently, and reported as "empty" rather than
         # broken, so the whole integration (0/8 targets, 68 live roles at Clay alone)
         # looked like a set of companies that simply weren't hiring. Accept both shapes:
         # the cost is one `or` and it survives the next rename in either direction.
@@ -2287,7 +2287,7 @@ class AshbyScraper:
                 location=location,
                 posted_at=j.get("publishedAt", ""),
                 job_id=str(j.get("id", "")),
-                # Real description text — drives tech_stack/YOE extraction at ingest.
+                # Real description text - drives tech_stack/YOE extraction at ingest.
                 description=description,
             )
             posting.compute_fingerprint()
@@ -2303,7 +2303,7 @@ class AmazonScraper:
                                   description, basic_qualifications, ... } ] }
 
     The target used to be scrape_method `playwright_html` against
-    `https://amazon.com/careers` — a marketing redirect with no postings on it, driven by
+    `https://amazon.com/careers` - a marketing redirect with no postings on it, driven by
     a headless browser that then timed out. It reported "degraded", not "wrong", because
     from the pipeline's point of view a page that loads and yields nothing is a quiet
     board. ADR 015's fabricated-entry problem in its exact shape: the URL was plausible
@@ -2314,7 +2314,7 @@ class AmazonScraper:
     read as the true total.
 
     MAX_PAGES exists because the whole board does not fit in TARGET_TIMEOUT_SECONDS (300s)
-    and a target that times out contributes NOTHING — that is exactly how `meta` and
+    and a target that times out contributes NOTHING - that is exactly how `meta` and
     `nvidia` came to sit at 0 rows with six consecutive failures each. Measured
     2026-09-22: the fetch is only ~4.7s per 100-row page, but a full pass was still going
     at offset 1,700 after 280s, because the real cost is per-job enrichment (~0.16s each,
@@ -2322,7 +2322,7 @@ class AmazonScraper:
 
     `sort=recent` is what makes that bound honest: it reads the newest 1,200 rather than
     an arbitrary 1,200, runs are every 8 hours, and the upsert accumulates across runs.
-    The trade-off is deliberate and worth writing down — roles already sitting deep in the
+    The trade-off is deliberate and worth writing down - roles already sitting deep in the
     board are not backfilled by this, so the number here buys freshness, not completeness.
     A smaller pass that lands beats a complete one that is thrown away.
     """
@@ -2398,7 +2398,7 @@ class AmazonScraper:
             if offset >= 10000:
                 break
             if offset >= self.MAX_PAGES * self.PAGE:
-                log.info(f"[amazon] stopping at {offset} of {hits} (newest first) — "
+                log.info(f"[amazon] stopping at {offset} of {hits} (newest first) - "
                          f"see MAX_PAGES")
                 break
         return jobs
@@ -2411,7 +2411,7 @@ class WorkdayScraper:
     Returns: { jobPostings: [ { title, locationsText, externalPath, postedOn } ] }
     
     NOTE: Workday rate-limits aggressively. Space requests 2s apart.
-    Some orgs have Workday configured to block external crawlers — 
+    Some orgs have Workday configured to block external crawlers - 
     fall back to Playwright for those.
     """
 
@@ -2426,7 +2426,7 @@ class WorkdayScraper:
         # Workday's CXS endpoint is  https://<host>/wday/cxs/<tenant>/<site>/jobs  and the
         # `externalPath` it returns ("/job/New-York/BDC-Finance-Associate_49973") is
         # relative to the *career-site* root, not the host. Joining it to the bare host
-        # yields a 404 on every posting — verified live:
+        # yields a 404 on every posting - verified live:
         #   https://blackstone.wd1.myworkdayjobs.com/job/New-York/...                -> 404
         #   https://blackstone.wd1.myworkdayjobs.com/en-US/Blackstone_Careers/job/... -> 200
         # so the <site> segment has to be carried through.
@@ -2440,7 +2440,7 @@ class WorkdayScraper:
                 # Workday serves career sites from two hosts with *different* roots.
                 # On `<tenant>.wdN.myworkdayjobs.com` the site root is `/en-US/<site>`,
                 # but on the shared `wdN.myworkdaysite.com` it is
-                # `/en-US/recruiting/<tenant>/<site>` — the tenant is in the path because
+                # `/en-US/recruiting/<tenant>/<site>` - the tenant is in the path because
                 # the host no longer carries it. Using the first form on the shared host
                 # produces apply links that 404, and they look specific enough that
                 # `is_valid_job_url` passes them, so the breakage reaches the user.
@@ -2490,11 +2490,11 @@ class WorkdayScraper:
                 r = await self.client.post(
                     api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
                 if r.status_code in (403, 429):
-                    # One retry, honouring Retry-After when the server names a wait —
+                    # One retry, honouring Retry-After when the server names a wait -
                     # nvidia.wd5.myworkdayjobs.com in particular is a 2,000+ role board
                     # walked at WORKDAY_PAGE_CONCURRENCY=8 concurrent requests, which is
                     # exactly the shape of traffic a 429 exists to catch. Giving up on
-                    # the FIRST 429 threw away real, already-fetched pages for nothing —
+                    # the FIRST 429 threw away real, already-fetched pages for nothing -
                     # a brief backoff is cheap against the 300s per-target budget, and a
                     # page that still fails after it is a real, not transient, block.
                     if not _retried:
@@ -2509,7 +2509,7 @@ class WorkdayScraper:
                         await asyncio.sleep(wait)
                         return await fetch_page(offset, _retried=True)
                     log.warning(f"[workday:{target['id']}] rate limited ({r.status_code}) "
-                                f"at offset {offset} again after backoff — giving up on this page")
+                                f"at offset {offset} again after backoff - giving up on this page")
                     mark_read_incomplete(f"workday page at offset {offset} rate limited")
                     return None
                 r.raise_for_status()
@@ -2547,7 +2547,7 @@ class WorkdayScraper:
             # Page one is fetched alone because it is the only one that tells us anything:
             # Workday reports the catalogue size *only* on the first page (every later
             # response carries `total: 0`) and it keeps serving full 20-row pages past the
-            # end of the catalogue rather than a short one — measured on CrowdStrike, 440
+            # end of the catalogue rather than a short one - measured on CrowdStrike, 440
             # roles, yet offset=440 still returns 20. So "short page" and "empty page"
             # never fire, and since the rows past the end are duplicates that the
             # fingerprint check discards, `len(jobs)` stops growing and
@@ -2577,10 +2577,10 @@ class WorkdayScraper:
             if not offsets:
                 continue
 
-            # Workday caps `limit` at 20 (50 and 100 return HTTP 400 — measured), so deep
+            # Workday caps `limit` at 20 (50 and 100 return HTTP 400 - measured), so deep
             # coverage is unavoidably many requests: 1,200 roles is 60 of them. Sequentially
             # that is ~90s of round trips plus 24s of courtesy sleep, which does not fit in
-            # the 90s per-target budget — Citi and CVS Health timed out with nothing even
+            # the 90s per-target budget - Citi and CVS Health timed out with nothing even
             # after the termination fix above. The pages are independent (pure offsets), so
             # they are fetched concurrently instead, bounded so one tenant cannot open
             # sixty sockets at once.
@@ -2700,7 +2700,7 @@ class SmartRecruitersScraper:
             except Exception as e:
                 log.warning(f"[smartrecruiters:{company_id}] fetch error: {e}")
                 if offset == 0:
-                    return None          # nothing fetched at all — a real failure
+                    return None          # nothing fetched at all - a real failure
                 break                    # partial page failed; keep what we already have
             batch = data.get("content") or []
             content.extend(batch)
@@ -2761,7 +2761,7 @@ class EightfoldScraper:
         # Build paths for each query.
         #
         # `domain` is required on BOTH endpoints, not just pcsx. Without it the v2/jobs
-        # endpoint ignores `num` and serves its default page of 10 — Netflix's board has
+        # endpoint ignores `num` and serves its default page of 10 - Netflix's board has
         # 511 roles and returned exactly 10, which reads like a tiny employer rather than
         # a truncated response.
         paths = []
@@ -3250,7 +3250,7 @@ class PhenomPeopleScraper:
             }
 
             # Phenom tenants share infrastructure, so several of our targets hitting it at
-            # once get throttled — STERIS returns 611 roles alone and 4 alongside its
+            # once get throttled - STERIS returns 611 roles alone and 4 alongside its
             # peers. Backing off recovers it; giving up on the first 429 does not.
             res_json = None
             for attempt in range(4):
@@ -3346,15 +3346,15 @@ class ICIMSScraper:
 
     The classic `*.icims.com/jobs/search` portal serves an empty shell to a plain fetch,
     which is why this looked unscrapeable. The modern Career Site in front of it exposes a
-    clean JSON API on the *company's own* host — `/api/jobs?page=N&limit=100` — carrying
+    clean JSON API on the *company's own* host - `/api/jobs?page=N&limit=100` - carrying
     `totalCount` and a full record per role. `limit` caps at 100 (200 returns HTTP 422).
     """
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
-    # Path prefix the tenant serves its job pages under. It varies — AMD, Garmin, Avalara
-    # and Brother use `/careers-home/jobs/<id>`, Booking uses `/jobs/<id>` — so it is
+    # Path prefix the tenant serves its job pages under. It varies - AMD, Garmin, Avalara
+    # and Brother use `/careers-home/jobs/<id>`, Booking uses `/jobs/<id>` - so it is
     # probed once per target rather than assumed.
     JOB_PATH_CANDIDATES = ("careers-home/jobs", "jobs", "careers/jobs")
 
@@ -3369,7 +3369,7 @@ class ICIMSScraper:
     async def _job_path(self, origin: str, sample_id: str, headers: dict) -> str:
         """Which public job-page path this tenant uses.
 
-        The API's own `apply_url` points at `<tenant>.icims.com/jobs/<id>/login` — a login
+        The API's own `apply_url` points at `<tenant>.icims.com/jobs/<id>/login` - a login
         wall, not the posting. Sending applicants there is a dead end that still looks
         like a valid per-role link, so the company's own careers-site page is used instead
         and its path is confirmed against a real job id before any URL is built from it.
@@ -3470,7 +3470,7 @@ class TaleoScraper:
     """Oracle Taleo Enterprise career sections (`<tenant>.taleo.net/careersection/...`).
 
     Taleo is one of the largest remaining ATSs among big employers and had no scraper
-    here at all — CLAUDE.md records it twice as a known gap, once for Virtusa and once
+    here at all - CLAUDE.md records it twice as a known gap, once for Virtusa and once
     generally. Every Taleo employer was therefore unreachable, not under-covered.
 
     It looked unscrapeable for a good reason: the career section is a JS shell that
@@ -3483,14 +3483,14 @@ class TaleoScraper:
       2. **Send a `Referer` pointing at that page.** Without it, 500.
       3. **Use the tenant's own portal id**, scraped out of that page rather than
          guessed. Portal ids are per-tenant (`101430233` for IEEE, `8140753014` for
-         Textron) and a wrong one answers `careerSectionUnAvailable: true` — a 200 with
+         Textron) and a wrong one answers `careerSectionUnAvailable: true` - a 200 with
          no jobs, which is the failure mode that looks like an empty employer.
 
     Verified live against three tenants before this was written: ieee 43 roles, textron
     718, tas-daimler 482.
 
     The response packs the visible fields into a positional `column` array whose contents
-    are configured per tenant — usually [title, locations, date] but not guaranteed — so
+    are configured per tenant - usually [title, locations, date] but not guaranteed - so
     the title is taken from the first entry and the location from the index the response
     itself names in `locationsColumns`, never from a fixed offset.
     """
@@ -3523,7 +3523,7 @@ class TaleoScraper:
         return "", ""
 
     async def _portal(self, tenant: str, section: str) -> tuple[str, str]:
-        """(portal_id, page_url). Reads the id out of the tenant's own page — never a
+        """(portal_id, page_url). Reads the id out of the tenant's own page - never a
         guess, for the same reason discover_ats_tenants reads a board's own JSON-LD
         rather than prettifying its slug."""
         page = f"https://{tenant}.taleo.net/careersection/{section}/jobsearch.ftl"
@@ -3557,7 +3557,7 @@ class TaleoScraper:
             "Accept": "application/json",
             # All three are load-bearing: the endpoint answers `500 An Error Occurred in
             # TEE` without them, which reads as a broken employer rather than a missing
-            # header. `tz` in particular is easy to lose — the exploratory request that
+            # header. `tz` in particular is easy to lose - the exploratory request that
             # first made this work happened to carry it, the first implementation did
             # not, and the only visible difference was three tenants going from 1,243
             # roles to zero.
@@ -3596,7 +3596,7 @@ class TaleoScraper:
 
             if data.get("careerSectionUnAvailable"):
                 # A 200 that means "wrong portal". Warned rather than returned as empty,
-                # so ScrapeWarningCapture records `error` and not `empty` — the exact
+                # so ScrapeWarningCapture records `error` and not `empty` - the exact
                 # distinction target_health exists to draw.
                 log.warning("[taleo:%s] career section unavailable for portal %s",
                             tenant, portal)
@@ -3629,7 +3629,7 @@ class TaleoScraper:
                 posted = cols[2] if len(cols) > 2 else None
 
                 # contestNo is the requisition number the detail page keys on; jobId is
-                # internal. Falling back matters — some tenants leave contestNo empty.
+                # internal. Falling back matters - some tenants leave contestNo empty.
                 ref = str(row.get("contestNo") or row.get("jobId") or "").strip()
                 if not ref or ref in seen_ids:
                     continue
@@ -3659,14 +3659,14 @@ class TaleoScraper:
 class BrassRingScraper:
     """IBM Kenexa BrassRing (`sjobs.brassring.com/TGnewUI/...`).
 
-    Named in CLAUDE.md as a measured gap — `discover_ats_tenants --vendor-gaps` found
-    2,164 live rows on brassring.com with no scraper — and the reason it stayed a gap is
+    Named in CLAUDE.md as a measured gap - `discover_ats_tenants --vendor-gaps` found
+    2,164 live rows on brassring.com with no scraper - and the reason it stayed a gap is
     that the search page is an AngularJS shell whose obvious XHR answers 200 with zero
     jobs to anything but the real page.
 
     The missing piece is `encryptedSessionValue`, which the app reads from a hidden
     `#CookieValue` input on the search page and posts back with every query. Without it
-    the endpoint returns a well-formed, empty, completely convincing result — which is
+    the endpoint returns a well-formed, empty, completely convincing result - which is
     why endpoint sniffing kept "working" and finding nothing. Found by reading the
     vendor's own `search.min.js` rather than by guessing payloads.
 
@@ -3675,7 +3675,7 @@ class BrassRingScraper:
     distinct requisition ids on page 2.
 
     Fields live in a per-tenant `Questions[]` array of {QuestionName, Value} rather than
-    fixed keys, so they are read by name with fallbacks — a tenant that calls its title
+    fixed keys, so they are read by name with fallbacks - a tenant that calls its title
     field something else degrades to skipping that row, never to storing a wrong one.
     """
 
@@ -3699,7 +3699,7 @@ class BrassRingScraper:
 
     @staticmethod
     def _hidden(html: str, field: str) -> str:
-        """Value of a hidden input, matched with the id on either side of the value —
+        """Value of a hidden input, matched with the id on either side of the value -
         BrassRing emits both orders in the same document."""
         quoted = r"""["']"""
         m = (re.search("id=" + quoted + field + quoted + r"[^>]*value=" + quoted
@@ -3737,7 +3737,7 @@ class BrassRingScraper:
         if not session_value:
             # Without this the endpoint answers 200 with an empty job list, which would
             # be recorded as a healthy-but-empty board. Refuse loudly instead.
-            log.warning("[brassring:%s] no #CookieValue on the search page — the job "
+            log.warning("[brassring:%s] no #CookieValue on the search page - the job "
                         "query would return an empty result that looks legitimate",
                         target.get("id"))
             return None
@@ -3790,7 +3790,7 @@ class BrassRingScraper:
             if not rows:
                 if page_no == 1:
                     # Distinguishes "this tenant has no openings" from "we were refused
-                    # in a way that looks like none" — the same reason JazzHR detects an
+                    # in a way that looks like none" - the same reason JazzHR detects an
                     # inactive career page explicitly.
                     log.warning("[brassring:%s] first page returned no jobs "
                                 "(JobsCount=%s)", target.get("id"), data.get("JobsCount"))
@@ -3837,7 +3837,7 @@ class BrassRingScraper:
 class DarwinboxScraper:
     """Darwinbox career sites (`<tenant>.darwinbox.in`).
 
-    Widely deployed across large Indian employers, which matters disproportionately here —
+    Widely deployed across large Indian employers, which matters disproportionately here -
     a big share of this platform's audience is job-hunting in India. Found by watching
     Airtel's careers page fetch its own job list rather than by recognising the vendor:
     the page posts to `/ms/candidateapi/job/alljobs` and gets clean JSON back.
@@ -3874,7 +3874,7 @@ class DarwinboxScraper:
                            "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"),
             "Content-Type": "application/json",
             "Accept": "application/json",
-            # Without these the API answers 403 — it checks the calling page.
+            # Without these the API answers 403 - it checks the calling page.
             "Origin": origin,
             "Referer": careers,
         }
@@ -3938,7 +3938,7 @@ class SuccessFactorsScraper:
     produced essentially nothing. They are not small: Halliburton lists 18,000+ roles and
     Knorr-Bremse 6,000+.
 
-    Unlike every other source here this one has no JSON API — RMK renders the job list
+    Unlike every other source here this one has no JSON API - RMK renders the job list
     server-side, which is why endpoint sniffing never found anything. It ships in two
     layouts and both are live in the wild, so both are handled:
 
@@ -3953,7 +3953,7 @@ class SuccessFactorsScraper:
     ----------------------
     Newer RMK tenants also expose `POST /services/recruiting/v1/jobs` with a body of
     `{"locale": "en_US"}`, which answers with structured records and a real `totalJobs`.
-    That is strictly better than scraping the rendered list — measured on the two tenants
+    That is strictly better than scraping the rendered list - measured on the two tenants
     that matter most here, HCLTech returns **12,520** roles and Wipro **5,011**, against
     the few hundred the HTML path reaches before the page structure defeats it.
 
@@ -3967,8 +3967,8 @@ class SuccessFactorsScraper:
 
     JSON_PATH = "/services/recruiting/v1/jobs"
 
-    # Tenants describe location with different fields — RMK lets each customer pick which
-    # ones to publish — so the city/state/country are each taken from the first key that
+    # Tenants describe location with different fields - RMK lets each customer pick which
+    # ones to publish - so the city/state/country are each taken from the first key that
     # is present rather than from one assumed schema.
     _CITY_KEYS = ("custprimecity", "jobLocationShort", "city", "sfstd_jobLocation_obj")
     _STATE_KEYS = ("jobLocationState", "state")
@@ -4014,7 +4014,7 @@ class SuccessFactorsScraper:
                 break
             if r.status_code != 200:
                 # 401/404 here is the ordinary "this tenant has it switched off" answer,
-                # not a broken target — say so quietly and let HTML handle it.
+                # not a broken target - say so quietly and let HTML handle it.
                 if page == 0:
                     log.debug(f"[successfactors:{target['id']}] json path HTTP "
                               f"{r.status_code}, falling back to HTML")
@@ -4160,7 +4160,7 @@ class SuccessFactorsScraper:
 
             # Count rows we had not already seen, NOT rows that survived is_eligible.
             # Those are different numbers, and conflating them ends pagination the first
-            # time a whole page is filtered out — which capped Halliburton at 438 of its
+            # time a whole page is filtered out - which capped Halliburton at 438 of its
             # 18,000 roles.
             unseen = 0
             for title, job_url, location in rows:
@@ -4195,17 +4195,17 @@ class SuccessFactorsScraper:
 
 
 class TcsIbeginScraper:
-    """TCS iBegin — India's single largest graduate and lateral employer.
+    """TCS iBegin - India's single largest graduate and lateral employer.
 
     TCS was absent from the index for as long as it has existed, and CLAUDE.md recorded
     the gap as unfixable-without-real-work: `ibegin.tcs.com` and `nextstep.tcs.com` do not
     resolve, and the marketing page at tcs.com/careers is an AEM shell with a video on it.
     Both facts are still true. What changed is that TCS moved iBegin to a different
-    domain — **ibegin.tcsapps.com** — and the new one runs a plain JSON API with no
+    domain - **ibegin.tcsapps.com** - and the new one runs a plain JSON API with no
     authentication at all. 3,607 live roles at the time of writing.
 
     THE PAYLOAD IS NOT OPTIONAL, AND NOT GUESSABLE. `POST api/v1/jobs/searchJ` answers 200
-    with an empty body to `{}`, and **500** to any subset of its fields — including the
+    with an empty body to `{}`, and **500** to any subset of its fields - including the
     obvious ones. Every field below has to be present, `userText` in particular, because
     the server splits it on commas before doing anything else. The shape was read out of
     the site's own `JobSearchController.js` rather than guessed; there is no combination
@@ -4213,15 +4213,15 @@ class TcsIbeginScraper:
 
     Ten results a page, `pageNumber` as a *string*.
 
-    VERIFIED, THEN THE SITE WENT DOWN. The endpoint above was confirmed live end to end —
-    3,607 roles, ten a page, page 5 returning different ids from page 1 — and then iBegin
+    VERIFIED, THEN THE SITE WENT DOWN. The endpoint above was confirmed live end to end -
+    3,607 roles, ten a page, page 5 returning different ids from page 1 - and then iBegin
     entered a maintenance window and began answering **404 with an HTML page** on every
     route, including ones that had just worked. Worth knowing for the next person who
     reads a 404 here: it is the app being down, not the endpoint being wrong. A real
     browser gets the same 404 and a page titled "App Maintenance", which is how the
     difference was established.
 
-    Nothing special is needed to handle that — `target_health` backs a failing target off
+    Nothing special is needed to handle that - `target_health` backs a failing target off
     and never disables it (ADR 018), so this heals itself when TCS comes back.
 
     It uses the stdlib client on a worker thread like `DarwinboxScraper`, because urllib
@@ -4333,20 +4333,20 @@ class TcsIbeginScraper:
 
 
 class InfosysScraper:
-    """Infosys's own career portal — the second of India's two biggest graduate employers.
+    """Infosys's own career portal - the second of India's two biggest graduate employers.
 
     Like TCS, recorded in CLAUDE.md as a bespoke portal needing per-site work: the page at
     career.infosys.com/jobs is an Angular shell that names no ATS and yields zero job
     links to any HTML pass. It does, however, ship its API base in
     `assets/environments/environment.json` and its endpoint in its own bundle.
 
-    The endpoint returns **the entire catalogue in one unauthenticated GET** — 1,639 roles
-    — and, unusually for anything here, each record carries the full posting text,
+    The endpoint returns **the entire catalogue in one unauthenticated GET** - 1,639 roles
+    - and, unusually for anything here, each record carries the full posting text,
     experience band, skills and education requirement. That matters beyond Infosys: most
     of this index's rows arrive title-only and need `backfill_descriptions.py` to learn
     anything about sponsorship, degree or real YOE. These arrive already knowing.
 
-    `sourceId` selects the hiring entity — 1 and 21 are Infosys Limited (lateral and
+    `sourceId` selects the hiring entity - 1 and 21 are Infosys Limited (lateral and
     fresher), 41 is Infosys BPM. Fresher requisitions are the ones this platform's core
     audience is looking for, so the default asks for both.
     """
@@ -4461,7 +4461,7 @@ class WorkableScraper:
         }
 
         # The board is paged at 10, and the vendor-directory discovery that feeds this
-        # method now brings boards far past that — measured on the day it started to
+        # method now brings boards far past that - measured on the day it started to
         # matter, serenity-mental-health-centers holds 227 roles over 23 pages. The
         # cursor comes back as `nextPage` and goes out as `token`; sending it back under
         # its own name is a 400, the same trick Workable's directory plays with
@@ -4496,7 +4496,7 @@ class WorkableScraper:
                 break
             if seen_pages > 200:
                 log.warning(f"[workable:{target['id']}] cursor still advancing after "
-                            f"{seen_pages} pages ({len(results)} roles) — stopping")
+                            f"{seen_pages} pages ({len(results)} roles) - stopping")
                 break
 
         if isinstance(total, int) and total > len(results):
@@ -4549,7 +4549,7 @@ class JazzHRScraper:
     JazzHR has no public JSON API (probed: /apply/feed and /apply/rss are 410, /jobs.json
     404s), but its board page carries everything ingest needs in ONE request per employer:
     each role's URL, title and location in a `list-group-item`, plus the employer's real
-    name in an `Organization` JSON-LD block. That last part matters more than it looks —
+    name in an `Organization` JSON-LD block. That last part matters more than it looks -
     the tenant subdomain is a slug (`easeinc`, `160drivingacademy`), and a feed row reading
     "easeinc" instead of "Ease Inc" is the same class of defect as fabricated metadata.
     Descriptions are deliberately NOT fetched here: that is one request per posting rather
@@ -4558,7 +4558,7 @@ class JazzHRScraper:
 
     A tenant whose subscription has lapsed keeps serving a page titled "JazzHR - Inactive
     Career Page" with zero roles. That reads as a healthy-but-empty board to anything that
-    only counts rows, so it is detected explicitly and warned about — `ScrapeWarningCapture`
+    only counts rows, so it is detected explicitly and warned about - `ScrapeWarningCapture`
     then records the run as `error` rather than `empty`, which is the distinction
     `target_health` exists to draw (an employer with no openings this week must not look
     the same as a board that is gone).
@@ -4566,7 +4566,7 @@ class JazzHRScraper:
 
     # Rows are found by SPLITTING on the row-start marker rather than matching a start..end
     # pair. A row's location sits in a nested <ul><li>…</li></ul>, so an end-anchored
-    # pattern has to stop at an inner </li> — and on a row whose location list is empty it
+    # pattern has to stop at an inner </li> - and on a row whose location list is empty it
     # would run into the *next* row instead, silently merging two postings into one and
     # dropping the other. Splitting cannot do that: a chunk ends where the next row begins.
     _ROW_SPLIT_RE = re.compile(r"<li\s+class=[\"']list-group-item[\"']", re.I)
@@ -4586,7 +4586,7 @@ class JazzHRScraper:
     # Every other scraper here throttles *within* one target (page N to page N+1), because
     # one target is one host. JazzHR inverts that: one request per target, but thousands of
     # targets all resolving to the same vendor. `SCRAPE_CONCURRENCY` is explicitly not a
-    # rate limit (ADR 014 — it bounds sockets and Chromium pages across *different* hosts),
+    # rate limit (ADR 014 - it bounds sockets and Chromium pages across *different* hosts),
     # so at 12-wide this vendor alone would see ~23 sustained requests/second. This gate is
     # per-vendor and shared by every target in a run, which is the only place the limit can
     # live. Created lazily so importing this module never touches an event loop.
@@ -4632,7 +4632,7 @@ class JazzHRScraper:
 
         html = r.text
         if self._INACTIVE_RE.search(html):
-            log.warning(f"[jazzhr:{target['id']}] board is an inactive career page — "
+            log.warning(f"[jazzhr:{target['id']}] board is an inactive career page - "
                         f"the tenant exists but no longer publishes roles")
             return []
 
@@ -4664,7 +4664,7 @@ class JazzHRScraper:
             # that now genuinely means the row carries no date: `parse_posted_date`
             # returns None rather than today. The card says SEEN instead of POSTED, which
             # is the true statement. (This comment used to flag the opposite as an
-            # outstanding platform-wide bug — it was fixed for all ~30 sources at once.)
+            # outstanding platform-wide bug - it was fixed for all ~30 sources at once.)
             posting = JobPosting(
                 target_id=target["id"],
                 company=company,
@@ -4807,11 +4807,11 @@ class HiringThingScraper:
     HiringThing boards, which are almost never served from hiringthing.com.
 
     HiringThing is white-labelled: its customers' boards live on the *reseller's* domain,
-    one subdomain per employer — `ovation-bistro-bar-llc.prismhr-hire.com`,
+    one subdomain per employer - `ovation-bistro-bar-llc.prismhr-hire.com`,
     `weldwerks.opendoor-ats.com`, `ca25.hiring-dutchbros.com`. A 40-tenant sample of the
     vendor's own sitemap index hit 18 distinct registrable domains and only ONE on
     hiringthing.com. So unlike JazzHR (`<slug>.applytojob.com`) the tenant here is the
-    whole host, and there is no domain to pattern-match on — which is exactly why the host
+    whole host, and there is no domain to pattern-match on - which is exactly why the host
     has to come from the vendor's sitemap and never from a guess. See
     discover_ats_tenants.harvest_hiringthing.
 
@@ -4819,7 +4819,7 @@ class HiringThingScraper:
     `job-container` div with the posting's href, title, location and machine-readable pay.
     Two things on that page are deliberately NOT used:
 
-      * the employer name is taken from `og:title`, not from JSON-LD — the listing page
+      * the employer name is taken from `og:title`, not from JSON-LD - the listing page
         has no ld+json at all. Measured on every board checked, `og:title` is character-
         for-character the `JobPosting.hiringOrganization.name` on that board's job detail
         pages ("O'Hara Corporation", "WeldWerks Brewing", "Dutch Bros Davis Area"), so it
@@ -4832,7 +4832,7 @@ class HiringThingScraper:
         descriptions come from `backfill_descriptions.py` like the other bulk vendors.
 
     ponytail: a tenant that never existed and one whose subscription lapsed are the same
-    page to us — the reseller serves a 200 placeholder with zero rows (measured:
+    page to us - the reseller serves a 200 placeholder with zero rows (measured:
     `…xyz123.prismhr-hire.com`, 2.3KB, titled "PrismHR Hiring"), and `*.hiringthing.com`
     403s. There is no "Inactive Career Page" string to key on as JazzHR has, so both read
     as `empty`. Telling them apart would need the reseller product names; do that if
@@ -4856,12 +4856,12 @@ class HiringThingScraper:
     # The vendor's own words for the pay period, mapped to the five the jobs table stores
     # (db_schema.py: year|month|week|day|hour). Measured across 10 boards: hourly 137,
     # annually 31, weekly 11. A period this does not recognise drops the whole salary
-    # rather than guessing one — see below, the four fields travel together.
+    # rather than guessing one - see below, the four fields travel together.
     _PERIOD = {"hourly": "hour", "daily": "day", "weekly": "week",
                "monthly": "month", "annually": "year", "yearly": "year"}
 
     # Per-vendor, for the reason JazzHR needs one: thousands of targets, one origin. The
-    # many reseller hostnames are cosmetic — they serve the same application and the job
+    # many reseller hostnames are cosmetic - they serve the same application and the job
     # ids are global across them, so a per-host limit would not be a limit at all.
     _gate: Optional[asyncio.Semaphore] = None
 
@@ -4879,7 +4879,7 @@ class HiringThingScraper:
 
         `minSalary` is null on a large share of the rows that carry the widget at all (87
         of 206 measured), and a figure without its currency and period is not a salary,
-        it is a number — so anything incomplete yields nothing rather than a partial row.
+        it is a number - so anything incomplete yields nothing rather than a partial row.
         """
         m = self._SALARY_RE.search(block)
         if not m:
@@ -4980,7 +4980,7 @@ class UsajobsScraper:
 
     async def scrape(self, target: dict) -> list[JobPosting]:
         if not USAJOBS_API_KEY or not USAJOBS_USER_AGENT:
-            log.warning("[usajobs] USAJOBS_API_KEY/USAJOBS_USER_AGENT not set — skipping")
+            log.warning("[usajobs] USAJOBS_API_KEY/USAJOBS_USER_AGENT not set - skipping")
             return []
 
         headers = {
@@ -5156,7 +5156,7 @@ class OracleCloudHCMScraper:
 
         # Oracle serves 100 requisitions per call and reports the real total in
         # `TotalJobsCount`. Without paging we kept only that first page: JPMorgan Chase
-        # publishes 7,349 roles and we were ingesting 100 of them — 98.6% of a top-tier
+        # publishes 7,349 roles and we were ingesting 100 of them - 98.6% of a top-tier
         # employer's openings missing. Paging goes inside the `finder` parameter as
         # `,limit=N,offset=N`, not as ordinary query args.
         reqs = []
@@ -5231,7 +5231,7 @@ class RedditScraper:
     """
     Scrapes public subreddits via old.reddit.com's unauthenticated JSON API.
 
-    old.reddit.com still serves JSON for public subreddits without any app registration —
+    old.reddit.com still serves JSON for public subreddits without any app registration -
     Reddit's API restriction only affects OAuth2 'script' apps. Public read-only JSON
     at old.reddit.com/r/{sub}/new.json works with a standard browser User-Agent.
 
@@ -5495,12 +5495,12 @@ class GitHubIssueScraper:
 
 
 # ---------------------------------------------------------------------------
-# AGGREGATOR PLATFORM SCRAPERS — Dedicated JSON/RSS APIs
+# AGGREGATOR PLATFORM SCRAPERS - Dedicated JSON/RSS APIs
 # ---------------------------------------------------------------------------
 
 class ArbeitnowScraper:
     """
-    Arbeitnow public JSON API — no auth required.
+    Arbeitnow public JSON API - no auth required.
     GET https://www.arbeitnow.com/api/job-board-api
     Returns: { data: [ { slug, company_name, title, description, jobTypes, location, tags, url, remote, visa_sponsorship } ] }
     Supports ?visa_sponsorship=true filter.
@@ -5575,7 +5575,7 @@ class ArbeitnowScraper:
 
 class RemoteOKScraper:
     """
-    RemoteOK public JSON API — no auth, 24h delay.
+    RemoteOK public JSON API - no auth, 24h delay.
     GET https://remoteok.com/api
     Returns: JSON array; first element is a {legal} object, rest are jobs.
     Fields: id, company, position, tags, description, url, date, salary_min/max
@@ -5607,7 +5607,7 @@ class RemoteOKScraper:
             tags = j.get("tags", []) or []
             description = j.get("description", "") or ""
 
-            # Check eligibility — RemoteOK is US-centric so relax_location
+            # Check eligibility - RemoteOK is US-centric so relax_location
             if not ROLE_INCLUDE.search(title):
                 # Also check tags for intern/junior
                 if not any("intern" in tg.lower() or "junior" in tg.lower() for tg in tags):
@@ -5637,7 +5637,7 @@ class RemoteOKScraper:
 
 class RemotiveScraper:
     """
-    Remotive public JSON API — no auth.
+    Remotive public JSON API - no auth.
     GET https://remotive.com/api/remote-jobs?category=software-dev
     Returns: { jobs: [ { id, url, title, company_name, category, job_type, publication_date, description, salary } ] }
     Rate limit: max 4 calls/day, 2/min.
@@ -5699,7 +5699,7 @@ class RemotiveScraper:
 
 class WeWorkRemotelyScraper:
     """
-    We Work Remotely RSS feed — public, no auth.
+    We Work Remotely RSS feed - public, no auth.
     RSS: https://weworkremotely.com/remote-jobs.rss
     Programming category: https://weworkremotely.com/categories/remote-programming-jobs.rss
     """
@@ -5768,7 +5768,7 @@ class HNHiringScraper:
 
     @property
     def hiring_keywords(self) -> list[str]:
-        """Empty in "all" mode, which means "keep every listing in the thread" — see
+        """Empty in "all" mode, which means "keep every listing in the thread" - see
         role_search_terms(). The early-career keyword list is a coverage ceiling, not a
         quality filter."""
         mode = os.getenv("SCRAPE_ROLE_TYPE", "all").lower()
@@ -5879,7 +5879,7 @@ class HNHiringScraper:
 
             # Senior roles are only excluded when a narrow mode is explicitly requested.
             # Dropping every listing that mentions 3+ years is the same coverage ceiling
-            # as the keyword lists — the YOE is captured by the tagger and matched against
+            # as the keyword lists - the YOE is captured by the tagger and matched against
             # the user's own experience at read time, so it doesn't need excluding here.
             if kws and re.search(r"\b([3-9]|\d{2,})\+?\s*(?:yr|year|yoe|exp)\b", text_lower):
                 continue
@@ -6064,7 +6064,7 @@ class NaukriScraper:
 async def _goto_with_backoff(page, url: str, timeout: int, label: str):
     """`page.goto()` that treats a 429/403 as worth one retry rather than an immediate
     give-up. Shared by the Apple/Google/Meta DOM-extraction scrapers (see
-    _scrape_apple/_scrape_google/_scrape_meta) — none of the three has ever actually
+    _scrape_apple/_scrape_google/_scrape_meta) - none of the three has ever actually
     been OBSERVED rate-limiting a real run here (checked directly: several dry runs at
     up to 35 concurrent targets, zero 429s/403s from any of the three), but the
     Playwright-based scrapers had no retry path at all before this, unlike
@@ -6072,7 +6072,7 @@ async def _goto_with_backoff(page, url: str, timeout: int, label: str):
     out the hard way in production.
 
     Returns the Playwright Response (may be None if the navigation itself raised,
-    which page.goto already logs by returning None on some drivers — callers should
+    which page.goto already logs by returning None on some drivers - callers should
     treat a None return the same as an empty page).
     """
     try:
@@ -6105,7 +6105,7 @@ def parse_metacareers_anchor_text(text: str) -> tuple[str, str, str]:
     so the parsing rule is unit-testable without a browser.
 
     metacareers.com's job cards put title, locations and team/org tags all inside the
-    same anchor with no class-based signal separating them — only line position and one
+    same anchor with no class-based signal separating them - only line position and one
     literal separator character tell them apart:
 
         Critical Facility Engineer          <- title, always line 0
@@ -6123,7 +6123,7 @@ def parse_metacareers_anchor_text(text: str) -> tuple[str, str, str]:
                                                 `description` for the tagger.
 
     A posting with only one location has no "⋅" at all (line 2 is a tag directly, e.g.
-    "Menlo Park, CA" \\n "Facebook" \\n "Instagram" \\n ...) — the loop below falls
+    "Menlo Park, CA" \\n "Facebook" \\n "Instagram" \\n ...) - the loop below falls
     straight out on the first iteration in that case, which is the correct answer, not
     a special case.
     """
@@ -6170,7 +6170,7 @@ def _jsonld_location(jp: dict) -> str:
 def jsonld_job_postings(blobs: list, target: dict, page_url: str) -> list["JobPosting"]:
     """Rows from schema.org JobPosting markup on a careers page (however nested: @graph,
     ItemList, a bare list). Employers publish this for Google's job search, so when it is
-    there it is the page's own statement of title, place, date and description — far
+    there it is the page's own statement of title, place, date and description - far
     better than guessing from link text, which carries no location at all. A posting
     without its own URL is skipped: the listing page is not an apply link."""
     stack, found = list(blobs), []
@@ -6235,8 +6235,8 @@ class PlaywrightScraper:
         return cls._page_sem
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        # Every route into Chromium goes through here — the `playwright_html` method and
-        # the generic fallback for a scraper that returned nothing — so this is the one
+        # Every route into Chromium goes through here - the `playwright_html` method and
+        # the generic fallback for a scraper that returned nothing - so this is the one
         # place that can bound how many browsers run at once.
         async with self._gate():
             jobs = await self._scrape_inner(target)
@@ -6252,7 +6252,7 @@ class PlaywrightScraper:
             return await self._scrape_citadel(target)
         # Apple/Google/Meta all render real job data client-side but expose no JSON XHR
         # to read it from (checked directly: Apple's only JSON call is the site-header
-        # flyout, Google and Meta issue none at all — do not go looking for one again).
+        # flyout, Google and Meta issue none at all - do not go looking for one again).
         # The generic anchor-text strategy above was still finding roles (Apple 117,
         # Google 54, Meta 5) but with location="" always and a title occasionally
         # mangled by whichever non-title link text an anchor happened to carry. Each of
@@ -6423,16 +6423,16 @@ class PlaywrightScraper:
         return jobs
 
     async def _scrape_apple(self, target: dict) -> list[JobPosting]:
-        """jobs.apple.com/en-in/search — a React SPA, no JSON API (confirmed: the only
+        """jobs.apple.com/en-in/search - a React SPA, no JSON API (confirmed: the only
         JSON XHR it issues is the site-header flyout, not the job list).
 
         Each job renders as `.job-title.job-list-item`, one per row, holding an <h3><a>
         for the title/link, `.team-name`, `.job-posted-date`, and a sibling
-        `.job-title-location .table--advanced-search__location-sub` for location — all
+        `.job-title-location .table--advanced-search__location-sub` for location - all
         four confirmed live against the rendered DOM (2026-09-27), not guessed from raw
         HTML. This replaces the generic `a[href*="/en-in/details/"]` anchor scan, which
         saw 3 anchors per job (title / "See full role description" / locationPicker) and
-        had no location at all — every row landed with `location=""`.
+        had no location at all - every row landed with `location=""`.
 
         `?page=N` walks pages cleanly; `location=india-INDC` is what `/en-in/search`
         itself redirects to, so it is pinned in the URL rather than relied on to persist
@@ -6498,7 +6498,7 @@ class PlaywrightScraper:
                         )
                         jobs.append(posting)
                     # Same page served twice (a redirect past the last real page loops
-                    # back rather than emptying out) reads as zero new ids — stop rather
+                    # back rather than emptying out) reads as zero new ids - stop rather
                     # than spin on it for the remaining budget.
                     if page_ids and page_ids <= seen_ids:
                         break
@@ -6512,7 +6512,7 @@ class PlaywrightScraper:
         return jobs
 
     async def _scrape_google(self, target: dict) -> list[JobPosting]:
-        """google.com/about/careers/applications/jobs/results — no JSON API (confirmed:
+        """google.com/about/careers/applications/jobs/results - no JSON API (confirmed:
         issues none at all for the results list).
 
         Each job renders as `li.lLd3Je`, one per row, holding an `h3` for the title and
@@ -6563,7 +6563,7 @@ class PlaywrightScraper:
                         title = (await h3.inner_text()).strip() if h3 else ""
                         if not title:
                             # Fall back to the aria-label the overlay anchor carries
-                            # ("Learn more about <Title>") rather than the URL slug —
+                            # ("Learn more about <Title>") rather than the URL slug -
                             # readable text over a dash-joined fragment.
                             label = await link.get_attribute("aria-label") or ""
                             title = re.sub(r"^Learn more about\s*", "", label).strip()
@@ -6604,19 +6604,19 @@ class PlaywrightScraper:
         return jobs
 
     async def _scrape_meta(self, target: dict) -> list[JobPosting]:
-        """metacareers.com/jobs (redirects to /jobsearch/) — no JSON API (confirmed:
+        """metacareers.com/jobs (redirects to /jobsearch/) - no JSON API (confirmed:
         issues none at all for the results list).
 
         Every job anchor is `a[href^="/profile/job_details/"]`, and unlike Apple/Google
         its own inner text already carries everything: title on the first line, then
         the locations (each preceded by a lone "⋅" separator line, the last one
         sometimes ending in a "+N more" overflow marker), then team/org tags with no
-        separator between them. That shape is what tells locations and tags apart —
+        separator between them. That shape is what tells locations and tags apart -
         there is no class-based signal to use instead. Confirmed live 2026-09-27.
 
         The page shows 10-15 roles unfiltered with no further pagination reachable
         (a "Show more" control exists but does not grow the list past what is already
-        rendered) — a real ceiling of this URL, not a scraping gap. That is still more
+        rendered) - a real ceiling of this URL, not a scraping gap. That is still more
         than the 5 the generic path was finding, and every row now carries a real
         location instead of "".
         """
@@ -6695,11 +6695,11 @@ def _set_page_hash(key: str, value: str) -> None:
 
 class MicrosoftScraper:
     """
-    Microsoft's current careers search API (an Eightfold deployment — see
+    Microsoft's current careers search API (an Eightfold deployment - see
     EightfoldScraper for the generic version of this same shape).
     GET https://apply.careers.microsoft.com/api/pcsx/search
 
-    Used to send `role_search_terms()` and stop after ONE unpaginated request per term —
+    Used to send `role_search_terms()` and stop after ONE unpaginated request per term -
     correct in spirit (that helper's "all" mode already sends a single empty query, not a
     keyword list, so the fix here is NOT "stop iterating keywords") but wrong in practice,
     because this endpoint hard-caps at 10 rows per page NO MATTER what `num` asks for
@@ -6707,7 +6707,7 @@ class MicrosoftScraper:
     the same first 10 roles, regardless of how many were actually open.
 
     Measured 2026-09-27: `count` in the response is real and honest (237 with
-    `location=India`, 2,341 with it dropped) and `start` genuinely paginates — `start=10`
+    `location=India`, 2,341 with it dropped) and `start` genuinely paginates - `start=10`
     returns 10 DIFFERENT postings, not a repeat. So the fix is the plain offset walk
     EightfoldScraper already uses elsewhere, sized to this specific board rather than
     switching the target onto EightfoldScraper wholesale: that class fires the query
@@ -6718,7 +6718,7 @@ class MicrosoftScraper:
     MAX_PAGES=60 (600 roles) is generous headroom over the real ~237/10=24 pages this
     board needs today; a target that stops mid-walk keeps what it already read rather
     than losing the whole scrape (same rule Amazon's docstring documents, and for the
-    same reason — a target that TIMES OUT contributes nothing at all).
+    same reason - a target that TIMES OUT contributes nothing at all).
     """
     BASE = "https://apply.careers.microsoft.com/api/pcsx/search"
     PAGE = 10   # what the endpoint actually returns, whatever `num` asks for
@@ -6770,7 +6770,7 @@ class MicrosoftScraper:
                 job_id = str(j.get("id", ""))
                 path = j.get("positionUrl", "")
                 # Microsoft moved its careers platform onto Eightfold and the postings
-                # now live on `apply.` — `jobs.careers.microsoft.com/...` 302s to a
+                # now live on `apply.` - `jobs.careers.microsoft.com/...` 302s to a
                 # landing page for every id. Verified: /careers/job/<id> on the new host
                 # returns "Principal Software Engineer | Microsoft Careers".
                 job_url = f"https://apply.careers.microsoft.com/careers/job/{job_id}"
@@ -6845,7 +6845,7 @@ class SpeedyApplyScraper:
                 posted_date = parts[4] if len(parts) > 4 else ""
                 
                 # Extract (text, href) from a cell. Upstream used to write Markdown links
-                # — [Google](https://google.com) — and now writes HTML anchors instead:
+                # - [Google](https://google.com) - and now writes HTML anchors instead:
                 #   <a href="..."><strong>Google</strong></a>
                 #   <a href="..."><img src="..." alt="Apply"/></a>
                 # Handling only the Markdown form meant every cell fell through to the
@@ -6913,7 +6913,7 @@ class UnstopScraper:
         seen_fingerprints = set()
         
         # Unstop is the largest campus/fresher platform in India and this was capped at
-        # 6 pages of 18 — 108 opportunities, against a catalogue in the tens of thousands.
+        # 6 pages of 18 - 108 opportunities, against a catalogue in the tens of thousands.
         # That cap is a large part of why the index held 10 new-grad roles for Hyderabad
         # while a person browsing by hand finds a hundred: the scraper worked perfectly and
         # simply stopped.
@@ -7004,7 +7004,7 @@ class LinkedInJobsIndiaScraper:
 
     async def scrape(self, target: dict) -> list[JobPosting]:
         # Keywords, location and depth all come from the target now. They were hardcoded
-        # to seven software/hardware terms, "India", and three pages — a ceiling of about
+        # to seven software/hardware terms, "India", and three pages - a ceiling of about
         # 200 roles that could never contain a finance, design, healthcare or operations
         # job, and could not be pointed at a city. One aggregator with one query is not a
         # source, it is a sample.
@@ -7160,7 +7160,7 @@ async def scrape_target(
     # `unresolvable`: an acronym too ambiguous to place (many organisations share it), or
     # a real domain that turned out to be an employer already covered under a different
     # target id. Skipped before any network call, so it writes no target_health row and
-    # cannot show up as "failing" in the ops console — the console is meant to answer
+    # cannot show up as "failing" in the ops console - the console is meant to answer
     # "is anything we're actually attempting broken", not "how many targets exist that we
     # already know we can't place". See target["unresolvable_reason"] for why.
     if target.get("unresolvable"):
@@ -7220,11 +7220,11 @@ async def scrape_target(
         # A scrape_method with no registered scraper (e.g. successfactors_api, declared in
         # targets.json for 9 large employers but never implemented) used to return nothing
         # for ever. Fall back to the generic HTML scraper instead of writing the target
-        # off — its scrape_url/careers_url is a real careers page, which is exactly what
+        # off - its scrape_url/careers_url is a real careers page, which is exactly what
         # that path is for. Also covers a typo'd method in a hand-edited target.
         fallback_url = target.get("careers_url") or target.get("scrape_url")
         if fallback_url:
-            log.warning(f"Unknown method '{method}' for {name} — falling back to Playwright on {fallback_url}")
+            log.warning(f"Unknown method '{method}' for {name} - falling back to Playwright on {fallback_url}")
             pw_target = dict(target)
             pw_target["scrape_url"] = fallback_url
             token = relax_location_ctx.set(target.get("relax_location", False))
@@ -7245,7 +7245,7 @@ async def scrape_target(
     token = relax_location_ctx.set(target.get("relax_location", False))
     # Scrapers disagree on how they report failure: some return None, some log a warning
     # and return []. Only the None convention set api_failed, so a scraper of the second
-    # kind never triggered the Playwright fallback — Google's careers API has been fully
+    # kind never triggered the Playwright fallback - Google's careers API has been fully
     # 404 for a while and the target just produced nothing, every run, in silence.
     # Treat "no rows *and* a warning was logged" as a failure too; that covers every
     # scraper regardless of which convention it follows.
@@ -7268,7 +7268,7 @@ async def scrape_target(
     # Fallback to Playwright if API failed and we have a careers_url
     if api_failed and method != "playwright_html" and (target.get("careers_url") or target.get("scrape_url")):
         log.info(f"  -> Falling back to Playwright for {name} on {target.get('careers_url') or target.get('scrape_url')}")
-        # Whatever the fallback returns is a generic page read, not this target's board —
+        # Whatever the fallback returns is a generic page read, not this target's board -
         # never a basis for retiring the rows the board itself produced.
         mark_read_incomplete(f"{method} failed; read via generic Playwright fallback")
         token = relax_location_ctx.set(target.get("relax_location", False))
@@ -7350,7 +7350,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                targets_file: Optional[str] = None):
     # Target auto-expansion is a whole-catalogue concern: it scans the vault, resolves
     # every unresolved folder over the network and rewrites targets.json. None of that
-    # belongs in `--target one-company`, which is the debugging path — it made a single
+    # belongs in `--target one-company`, which is the debugging path - it made a single
     # target's dry run take minutes, and, worse, let a read-only-looking debug command
     # mutate the file that decides what production scrapes.
     if only_target or targets_file:
@@ -7407,7 +7407,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     db = DB(DB_DSN) if not dry_run else None
 
     # Arm the skill watchlist before the first posting is tagged. The onboarding "type it"
-    # box promises "we look for it on the next run" — this is that run, and a term only
+    # box promises "we look for it on the next run" - this is that run, and a term only
     # gets counted against postings this side of the first scrape. Never fatal.
     if db:
         try:
@@ -7417,7 +7417,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
     # Health rows outlive the targets they describe. `prune_dead_targets.py` removes an
     # entry from targets.json but nothing ever removed its target_health row, so the table
-    # accumulated records for sources that no longer exist — measured, 5,482 rows for
+    # accumulated records for sources that no longer exist - measured, 5,482 rows for
     # 2,352 configured targets. Every one of those ghosts counted as a failure in the
     # health report and in the ops console, which made the numbers say 59% of targets were
     # erroring when the real figure among configured ones was a quarter of that. A report
@@ -7432,7 +7432,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             log.warning(f"could not prune stale target_health rows: {e}")
 
     # Retry transient connection failures at the transport layer. Every scraper in this
-    # file gives up on a target the moment a request raises — one flaky TCP/TLS handshake
+    # file gives up on a target the moment a request raises - one flaky TCP/TLS handshake
     # therefore costs that employer's entire catalogue for the run. Measured against
     # careers.cisco.com: 1 in 6 cold connections failed with an empty ConnectError, and
     # that single blip was enough to drop all 1,175 Cisco roles and record the target as
@@ -7491,7 +7491,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
-            # Both were named in CLAUDE.md as measured gaps with no reader at all —
+            # Both were named in CLAUDE.md as measured gaps with no reader at all -
             # BrassRing 2,164 live rows across 3 employers, Taleo the only placement
             # found for Virtusa.
             taleo = TaleoScraper(client)
@@ -7515,7 +7515,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 log.info(f"Resuming an interrupted run: skipping {skipped} targets it already scraped")
 
             # Self-healing: back off from targets that keep failing instead of retrying
-            # every one of them every run. Never a permanent disable — see backoff_hours.
+            # every one of them every run. Never a permanent disable - see backoff_hours.
             if not dry_run and not only_target and db:
                 health = db.load_target_backoff()
                 deferred = []
@@ -7537,7 +7537,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # targets.json itself rather than to a deliberate sort: entries land in the file
             # in the order they were discovered, so a bulk acquisition appends thousands of
             # same-vendor targets in one block. `discover_ats_tenants.py` added 7,073 JazzHR
-            # boards at once, which is ~70% of the catalogue sitting consecutively — every
+            # boards at once, which is ~70% of the catalogue sitting consecutively - every
             # concurrency slot would hold the same vendor for that whole stretch, which is
             # precisely the clustering measured below to cause timeouts. Deterministic (no
             # RNG): a stable interleave, so two runs schedule identically and a failure
@@ -7548,8 +7548,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 log.info(f"Interleaved {len(pending)} targets across {before} scrape "
                          f"methods so no vendor runs contiguously")
 
-            # Do NOT sort API targets ahead of browser targets. It looks obviously right —
-            # stop the cheap, productive targets competing with Chromium for CPU — and
+            # Do NOT sort API targets ahead of browser targets. It looks obviously right -
+            # stop the cheap, productive targets competing with Chromium for CPU - and
             # measurement says otherwise: it groups the large API targets together, and
             # each of those fans out its own sub-requests (Workday alone fetches 8 pages
             # at once), so twelve of them at a time means ~100 concurrent HTTP requests
@@ -7558,7 +7558,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             # clustered. Interleaving is what spaces the expensive ones out.
 
             # Targets are scraped concurrently. Sequentially, a full pass over ~4,960
-            # targets took **~7 hours** against an 8-hour cron — and the runs after that
+            # targets took **~7 hours** against an 8-hour cron - and the runs after that
             # stopped completing at all, so `last_seen_at` never advanced for whatever the
             # run didn't reach: 68% of the live catalogue had not been refreshed in 15-18
             # days. Nothing else in this file matters if the loop cannot finish.
@@ -7655,8 +7655,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         target_status, target_error = "timeout", f"exceeded {target_timeout(target)}s hard timeout"
                     except Exception as t_err:
                         log.warning(f"[ERROR] Target '{target['id']}' failed with error: {t_err}")
-                        # Deliberately swallowed — one broken source must not stop the
-                        # other ~4,900 — which is exactly why it needs reporting: a whole
+                        # Deliberately swallowed - one broken source must not stop the
+                        # other ~4,900 - which is exactly why it needs reporting: a whole
                         # class of real failure has only ever existed as a WARNING line.
                         # `target_health` already records *that* it failed; this records
                         # the stack, which is what tells you why. Unless there is no why
@@ -7672,7 +7672,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                 if target_status == "ok" and not jobs:
                     # Zero rows can mean two very different things. A scraper that caught
-                    # its own HTTP failure logged a warning and returned [] — that's a
+                    # its own HTTP failure logged a warning and returned [] - that's a
                     # broken source and must not be filed as "this employer has nothing
                     # open", which is what made ~3,100 silent zero-row targets
                     # indistinguishable from genuinely-empty ones.
@@ -7682,7 +7682,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     else:
                         target_status = "empty"
                 # Rows came back, but not from a complete read of the board (see
-                # mark_read_incomplete). `degraded` keeps them — they are real — while
+                # mark_read_incomplete). `degraded` keeps them - they are real - while
                 # the purge guard below, which admits only "ok", leaves every row this
                 # read did not see alone.
                 if target_status == "ok" and incomplete:
@@ -7705,7 +7705,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # How many live roles this employer's board returns is the best size
                     # proxy available, it is free (the scrape already counted them), and
                     # it beats anything a title can say: a board with 400 open roles is
-                    # not a startup whatever its copy claims. Only fills the gap — an
+                    # not a startup whatever its copy claims. Only fills the gap - an
                     # explicit "founding engineer" or "Fortune 500" already decided at
                     # enrich() time and is not overwritten here.
                     _board_size = len(jobs)
@@ -7716,7 +7716,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 else "startup" if _board_size <= taxonomy.STARTUP_ROLE_COUNT
                                 else "midsize")
                         # A target that *is* a campus board marks every row it returns,
-                        # not just the ones whose apply URL happens to say so — some
+                        # not just the ones whose apply URL happens to say so - some
                         # student boards hand out generic ATS links.
                         if target.get("is_campus_board"):
                             job.is_campus = True
@@ -7724,7 +7724,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     jobs_to_insert = []
                     jobs_kept_count = 0
                     # Every fingerprint this board returned that cleared the quality
-                    # gate — including the ones already in Postgres, which are the
+                    # gate - including the ones already in Postgres, which are the
                     # whole point. Those never reach insert_many, so nothing else
                     # would ever refresh their last_seen_at.
                     seen_fps = []
@@ -7734,7 +7734,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             job.compute_fingerprint()
 
                         # A dead/generic link or a nav-menu label mistaken for a job title
-                        # is worse than no listing at all — drop it here, once, for every
+                        # is worse than no listing at all - drop it here, once, for every
                         # source (see is_valid_job_url / is_probably_a_job_title).
                         if not is_valid_job_url(job.url) or not is_probably_a_job_title(job.title, job.url):
                             continue
@@ -7771,47 +7771,47 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # Order is load-bearing: the purge retires rows whose
                     # last_seen_at predates this scan, so if the refresh ran after
                     # it, every re-confirmed row would be retired and immediately
-                    # revived — churning is_active on the whole catalogue twice a day.
+                    # revived - churning is_active on the whole catalogue twice a day.
                     if not dry_run and seen_fps:
                         db.touch_seen(target["id"], seen_fps)
 
                     # Retire rows this board has stopped listing.
                     #
                     # `purge_stale_target_listings` has existed for a long time and had
-                    # NO CALLER — the same shape of bug as skill_syncer and the device
+                    # NO CALLER - the same shape of bug as skill_syncer and the device
                     # limiter before it. Nothing had ever deactivated a posting that
                     # disappeared from its board, so closed roles stayed in the feed
                     # indefinitely. Measured on production: 117,239 active rows had not
                     # been seen in 14 days and 9,929 not in 30, and a stratified probe of
                     # 1,117 live apply links found 8.4% already dead (404/410 or a
-                    # "position has been filled" page) — concentrated exactly where you
+                    # "position has been filled" page) - concentrated exactly where you
                     # would expect from an unrun purge: jibe 57.5%, lever 35%, icims 17.5%.
                     # That is the "clicked apply and got a 404" report.
                     #
                     # THE GUARD IS THE WHOLE FEATURE. Purging on a run that returned
                     # nothing would deactivate an employer's entire catalogue the first
-                    # time their board rate-limited us — turning a transient upstream
+                    # time their board rate-limited us - turning a transient upstream
                     # blip into silent, total coverage loss for that company. So it runs
                     # only when the scrape mechanically succeeded AND rows survived the
                     # quality gate, i.e. we demonstrably have a good read of this board.
                     # A target that legitimately has zero openings keeps its old rows for
                     # now; that is the safe direction of the trade, and those are left
                     # to the link checker. Likewise a `degraded` read (fallback page,
-                    # failed Workday page, capped board) — see mark_read_incomplete.
+                    # failed Workday page, capped board) - see mark_read_incomplete.
                     #
                     # VALIDATED ON PRODUCTION, and the way it was validated matters more
                     # than the result, because the first measurement said the opposite.
                     #
                     # A real `--target binance` scrape retired 423 rows. Probing a random
                     # sample of that target's inactive rows found 73% still serving a live
-                    # job page, which reads as "this purge deletes open roles" — and it
+                    # job page, which reads as "this purge deletes open roles" - and it
                     # was wrong. 287 of binance's URLs are held by TWO OR THREE rows each
                     # (legacy duplicates predating ADR 020's fingerprint = sha1(url)), so
                     # a random sample of inactive rows mostly drew duplicates whose live
                     # twin was still active. The probe was measuring the twin.
                     #
-                    # Restricted to the rows that actually left the feed — inactive with
-                    # no active twin on the same URL — the numbers invert:
+                    # Restricted to the rows that actually left the feed - inactive with
+                    # no active twin on the same URL - the numbers invert:
                     #     retired : 82.9% dead (58/70)
                     #     kept    :  0.0% dead (0/60)
                     # and afterwards the active set matched Lever's live board exactly
@@ -7823,7 +7823,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     #
                     # Errors here are self-correcting: `touch_seen` sets is_active = TRUE,
                     # so a row retired in error revives on the next scrape whose board
-                    # lists it — at most one cron cycle of exposure, never permanent.
+                    # lists it - at most one cron cycle of exposure, never permanent.
                     if (STALE_PURGE_ENABLED and not dry_run
                             and target_status == "ok" and jobs_kept_count > 0):
                         retired = db.purge_stale_target_listings(target["id"], scan_start_time)
@@ -7853,7 +7853,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         except Exception as e:
                             log.warning(f"Failed to save scraper state: {e}")
 
-            # return_exceptions so one unhandled failure cannot abandon the whole run —
+            # return_exceptions so one unhandled failure cannot abandon the whole run -
             # a partial pass is what left the catalogue stale in the first place.
             results = await asyncio.gather(*(process_target(t) for t in pending),
                                            return_exceptions=True)
@@ -7875,7 +7875,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
     # Self-improving step: promote skills real users typed during onboarding into the
     # matching dictionary. skill_syncer has existed since it was written and NOTHING ever
-    # called it, so the "self-improving" half of the pipeline was dead code — the
+    # called it, so the "self-improving" half of the pipeline was dead code - the
     # dictionary only ever knew the terms hardcoded into suitability_scorer. Runs at the
     # end of a scrape because that is the process that already runs on a schedule and
     # already holds a DB connection. Never fatal: a failure here must not fail a scrape.
@@ -7896,8 +7896,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # panel reconstructed after the fact traces our crawl schedule rather than the labour
     # market (measured: a 171k -> 18k "collapse" across four days that was purely
     # un-revisited postings). Every day this does not run is a day of history that can
-    # never be recovered, which is why it sits here — at the end of the job that already
-    # runs on a schedule — rather than in a separate cron somebody has to remember.
+    # never be recovered, which is why it sits here - at the end of the job that already
+    # runs on a schedule - rather than in a separate cron somebody has to remember.
     #
     # Only for full runs: a --target/--methods/--sample pass touches a slice of the
     # catalogue, and writing that as the day's panel would record a fake collapse for
@@ -7932,7 +7932,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     # order to be noticed on the day rather than a week later.
     #
     # flush() is not optional: this process exits immediately after, and the SDK batches
-    # on a background thread — without it the run-completed event, which by definition
+    # on a background thread - without it the run-completed event, which by definition
     # only ever fires at exit, would be the least reliable event in the system.
     try:
         analytics.capture(

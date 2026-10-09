@@ -1,11 +1,11 @@
-# 015 — Most of the Target List Was Fabricated
+# 015 - Most of the Target List Was Fabricated
 
 Date: 2026-08-22
 
 ## Context
 
 With concurrency fixed (ADR 014), a full pass finally produced coverage data at scale:
-3,020 targets with a `target_health` record. The headline number was alarming —
+3,020 targets with a `target_health` record. The headline number was alarming -
 `playwright_html`, which is **92% of the target list (4,562 of 4,962)**, reported
 **6% ok**: 183 working targets, ~2,800 producing nothing.
 
@@ -37,8 +37,8 @@ directories"), which fabricated both the companies and their URLs.
 So two thirds of the catalogue of "companies we index" points at domains that have never
 existed.
 
-This is the same class of problem this codebase has already fought twice — fabricated
-per-job metadata (ADR 010) and an overstated job count (ADR 013) — one level further up.
+This is the same class of problem this codebase has already fought twice - fabricated
+per-job metadata (ADR 010) and an overstated job count (ADR 013) - one level further up.
 It costs three ways:
 
 1. **Honesty.** The landing page advertises "4,962+ global company career pages". Most of
@@ -46,11 +46,11 @@ It costs three ways:
 2. **Every coverage number is meaningless** while the denominator is mostly fiction. "6%
    of playwright_html targets work" says nothing about the scraper.
 3. **Runtime.** Most of a scrape's wall clock is spent waiting for DNS to fail on domains
-   that do not exist — the single largest remaining cost after ADR 014's concurrency fix.
+   that do not exist - the single largest remaining cost after ADR 014's concurrency fix.
 
 ## Decisions
 
-`prune_dead_targets.py` — **repair first, remove second**, on hard evidence only.
+`prune_dead_targets.py` - **repair first, remove second**, on hard evidence only.
 
 **Repair.** Most non-resolving targets are *real companies* with a fabricated hostname;
 deleting them would throw away real employers to tidy a list, which is backwards. The
@@ -63,13 +63,13 @@ Only the **fully de-hyphenated** form is tried (`western-digital` →
 `commonwealth-bank-of-australia` → `commonwealth.com` and `digit-insurance` →
 `digit.com` both resolve, to **entirely unrelated companies**. Pointing a target at the
 wrong employer's careers page is worse than dropping it, because the jobs it yields get
-attributed to the wrong company — a silent data-corruption bug, not a coverage gap.
+attributed to the wrong company - a silent data-corruption bug, not a coverage gap.
 
 **Repairs are gated on DNS resolution only, deliberately not on HTTP.** The first version
 also required HTTP < 400, reasoning that parked domains resolve. It produced false
 negatives on exactly the targets that matter most: `analogdevices.com` and
 `ambujacements.com` resolve but answer `000` through bot protection/TLS quirks, and
-`10xgenomics.com` answered **429 because this very sweep had just rate-limited it** — so
+`10xgenomics.com` answered **429 because this very sweep had just rate-limited it** - so
 an HTTP gate would have deleted Analog Devices, Ambuja Cements and 10x Genomics as
 "dead".
 
@@ -81,7 +81,7 @@ pass.
 **Removal** requires *all* of: hostname does not resolve (checked twice), no successful
 scrape ever (`target_health.last_ok_at IS NULL` and `jobs_found = 0`), and no rows in
 `jobs`. **A target that has ever produced a job is never removed**, whatever DNS says
-today — transient and geo-restricted DNS failures are real, and deleting a working source
+today - transient and geo-restricted DNS failures are real, and deleting a working source
 is a far worse outcome than leaving a dead one in. The script refuses to run at all if it
 cannot reach the database, rather than pruning on DNS evidence alone.
 
@@ -100,4 +100,4 @@ removals are recoverable regardless).
 - The `generators/` scripts are what produced this. They are not on the runtime path, but
   **nothing should be re-run from them without a resolve-check on the URLs they invent.**
 - Not attempted: recovering the 3,000 `global-enterprise-N` entries. There is no company
-  behind them to recover — they are placeholder rows, not mis-typed employers.
+  behind them to recover - they are placeholder rows, not mis-typed employers.

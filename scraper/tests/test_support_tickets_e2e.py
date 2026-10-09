@@ -1,18 +1,18 @@
 """Support tickets, end to end against a running dashboard.py.
 
-Before this, the only route to support was the enterprise mailto in the footer — fine
+Before this, the only route to support was the enterprise mailto in the footer - fine
 for a sales enquiry, opaque for "my alerts stopped working": the person had no way to
 see whether anyone had read it, let alone what was said back.
 
 Every ownership check here matters because a ticket carries a phone number and a contact
-email that may not be the account's own — the whole point of those columns is that
+email that may not be the account's own - the whole point of those columns is that
 someone locked out, or writing on a colleague's behalf, still has somewhere to be
 reached. That makes ticket rows genuinely sensitive in a way a public feedback-board
 idea is not, so "can user A read user B's ticket by guessing an id" gets its own test,
 not an assumption.
 
 Spawns its own dashboard.py on a scratch port, with ENABLE_DEV_BYPASS on so
-resolve_clerk_id trusts the claimed clerk_id — exactly the same trust boundary every
+resolve_clerk_id trusts the claimed clerk_id - exactly the same trust boundary every
 other E2E-lite suite here already relies on (test_risk_gate_e2e, test_auth_security).
 Needs a reachable Postgres.
 """
@@ -85,12 +85,12 @@ class TestSupportTicketsE2E(unittest.TestCase):
         else:
             raise RuntimeError("dashboard did not come up")
 
-        # Admin cookie, via the real login form — the same path a person uses, and the
+        # Admin cookie, via the real login form - the same path a person uses, and the
         # same one test_full_ui_e2e.py exercises for the ops console.
         #
         # A PRIVATE opener, deliberately never passed to install_opener(). That call
-        # replaces urllib's process-wide default, so `call()`'s plain urlopen() below —
-        # meant to be an anonymous, unauthenticated request — would silently carry the
+        # replaces urllib's process-wide default, so `call()`'s plain urlopen() below -
+        # meant to be an anonymous, unauthenticated request - would silently carry the
         # admin session cookie too, and every "this needs admin auth" assertion would
         # pass for the wrong reason. Caught by test_admin_endpoints_require_admin_auth
         # itself returning 200 instead of 401 the first time this was written.
@@ -139,11 +139,11 @@ class TestSupportTicketsE2E(unittest.TestCase):
 
     def test_a_signed_out_visitor_cannot_create_one(self):
         """`clerk_id` absent resolves to the anonymous dev_admin identity in production
-        (ENABLE_DEV_BYPASS off) — this checks the refusal branch exists, mirroring
+        (ENABLE_DEV_BYPASS off) - this checks the refusal branch exists, mirroring
         /api/user/appeal's own rule.
 
-        `dashboard.py` has TWO `elif path == "/api/support/tickets":` blocks — one in
-        do_GET (list mine), one in do_POST (create) — so this anchors on the creation
+        `dashboard.py` has TWO `elif path == "/api/support/tickets":` blocks - one in
+        do_GET (list mine), one in do_POST (create) - so this anchors on the creation
         message specifically rather than the first occurrence of the shared path string.
         """
         with open(os.path.join(SCRAPER_DIR, "dashboard.py"), encoding="utf-8") as f:
@@ -176,7 +176,7 @@ class TestSupportTicketsE2E(unittest.TestCase):
 
         # Admin replies and resolves in one call.
         s, r = self.admin_call(f"/api/admin/tickets/{tid}/reply",
-                               {"message": "Fixed — should arrive tonight.", "status": "resolved"})
+                               {"message": "Fixed - should arrive tonight.", "status": "resolved"})
         self.assertEqual(s, 200)
         self.assertEqual(r["status"], "resolved")
 
@@ -188,7 +188,7 @@ class TestSupportTicketsE2E(unittest.TestCase):
         self.assertEqual(detail["replies"][0]["author"], "admin")
         self.assertIn("Fixed", detail["replies"][0]["message"])
 
-        # A follow-up from the user re-opens it — the fact that they had to write back
+        # A follow-up from the user re-opens it - the fact that they had to write back
         # means "resolved" was wrong or the issue came back.
         s, _ = call(self.base + f"/api/support/tickets/{tid}/reply",
                    {"clerk_id": cid, "message": "Still nothing this morning."})
@@ -198,7 +198,7 @@ class TestSupportTicketsE2E(unittest.TestCase):
         self.assertEqual(len(detail2["replies"]), 2)
 
     def test_admin_reply_with_no_status_marks_in_progress(self):
-        """Replying without an explicit status must not silently leave it 'open' — that
+        """Replying without an explicit status must not silently leave it 'open' - that
         reads as nobody has looked at it yet, which would no longer be true."""
         cid = "test_ticket_status_default"
         s, created = call(self.base + "/api/support/tickets", {
@@ -213,7 +213,7 @@ class TestSupportTicketsE2E(unittest.TestCase):
     # --- ownership scoping -------------------------------------------------------------
 
     def test_a_user_cannot_read_another_users_ticket_by_guessing_the_id(self):
-        """The row carries a phone number and a possibly-different contact email — the
+        """The row carries a phone number and a possibly-different contact email - the
         exact reason this needs its own test rather than an assumption borrowed from a
         less sensitive feature."""
         s, created = call(self.base + "/api/support/tickets", {

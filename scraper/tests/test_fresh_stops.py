@@ -3,7 +3,7 @@
 Linear, the rail is ~250px wide and one pixel was 35 hours: "today" and "this week" were
 four pixels apart, and two thirds of the travel was spent choosing between eight and
 twelve months. The handle now carries an index into FRESH_STOPS while state.f.fresh stays
-in hours, and the cases in tests/js/fresh_stops.test.js guard that translation — run
+in hours, and the cases in tests/js/fresh_stops.test.js guard that translation - run
 against the function cut out of the live template.
 """
 import unittest

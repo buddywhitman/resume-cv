@@ -7,13 +7,13 @@ the feed can rank a stated fact above an inferred one.
 Why this has to exist
 ---------------------
 Sponsorship is the clearest case. Measured on the live index, `visa_supported` is non-null
-on well under 1% of rows — and that is not a extraction bug, it is how job postings are
+on well under 1% of rows - and that is not a extraction bug, it is how job postings are
 written:
 
   * An Indian role advertised to Indian candidates has no reason to mention a visa. The
     question is moot for the people it is aimed at.
   * A US posting usually only mentions sponsorship to *refuse* it, because the H-1B
-    lottery makes it expensive — so silence there leans negative.
+    lottery makes it expensive - so silence there leans negative.
   * A Singapore or Hong Kong role at a global firm almost never mentions it, because an
     Employment Pass is the ordinary route for a large share of professional hires there.
     Jane Street and Citadel run their entire APAC business out of those two cities and
@@ -54,7 +54,7 @@ COUNTRY_SPONSOR_PRIOR = {
     # Ireland's Critical Skills permit, Canada's Express Entry and Global Talent Stream,
     # Australia's Skills in Demand visa, New Zealand's Green List, the Nordics' and
     # Baltics' fast-track permits, Japan's Specified Skilled Worker expansion. Silence in
-    # these markets reads as "sponsorship available" — the default the person asked for.
+    # these markets reads as "sponsorship available" - the default the person asked for.
     "de": 0.75, "nl": 0.75, "ie": 0.75, "ca": 0.70, "au": 0.70, "nz": 0.70,
     "se": 0.65, "dk": 0.65, "fi": 0.65, "no": 0.65, "is": 0.60, "at": 0.65,
     "ee": 0.65, "lt": 0.60, "lv": 0.55, "mt": 0.65, "cy": 0.55,
@@ -62,10 +62,10 @@ COUNTRY_SPONSOR_PRIOR = {
     "si": 0.55, "sk": 0.50, "hu": 0.50, "ro": 0.50,
     "jp": 0.65, "kr": 0.50, "tw": 0.50,
     "es": 0.45, "it": 0.45, "fr": 0.50, "gr": 0.40,
-    # UK — Skilled Worker is routine, but the 2025 changes raised the salary and skill
+    # UK - Skilled Worker is routine, but the 2025 changes raised the salary and skill
     # floors and the employer needs a sponsor licence: a real filter, middling.
     "uk": 0.50,
-    # US — the H-1B lottery makes sponsorship a genuine cost decision, so an ordinary
+    # US - the H-1B lottery makes sponsorship a genuine cost decision, so an ordinary
     # role there is NOT sponsored unless the posting says so. Specialised roles and
     # startups hiring remotely on contract are the exceptions, handled below.
     "us": 0.10,
@@ -128,7 +128,7 @@ _LOCAL_ONLY_RE = re.compile(
     r"|\blocal candidates only\b|\bonly local applicants\b",
     re.I)
 
-# Where the explanation shown to a user comes from. Kept short — it goes on a card.
+# Where the explanation shown to a user comes from. Kept short - it goes on a card.
 BASIS_LABELS = {
     "explicit_yes": "the posting says it sponsors",
     "explicit_no": "the posting says it does not sponsor",
@@ -150,7 +150,7 @@ HARD_VISA_SCOPES = {"us"}
 # Multinationals running global capability centres (GCCs / captive delivery centres) in
 # India, Poland, the Philippines, Mexico, Malaysia, Costa Rica and the like. For a generic
 # role in a country where a visa costs them money, they hire from the centre in the
-# candidate's own country instead — so they do not sponsor it, unless the role is
+# candidate's own country instead - so they do not sponsor it, unless the role is
 # specialised. Matched on the employer name; `org_type` alone (board size) cannot tell a
 # GCC operator from a large regional hospital.
 _GCC_EMPLOYER_RE = re.compile(
@@ -189,7 +189,7 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
     """(probability 0..1, basis key) that a foreign candidate could be sponsored.
 
     `explicit` is the tri-state the extractor produced: True/False when the posting says
-    so, None when it is silent — which is the overwhelming majority. A stated answer is
+    so, None when it is silent - which is the overwhelming majority. A stated answer is
     never overridden; the rest of this only fills the silence, and only ever with a
     default the feed labels as estimated.
 
@@ -199,7 +199,7 @@ def sponsorship_likelihood(explicit, location_scope, text="", role_type="",
         it remotely / on contract (where no visa is needed at all).
       * a skilled-shortage market (Germany, Canada, Australia, the Gulf...): yes.
       * a multinational with offices in the candidate's own country: no for a generic
-        role anywhere — it staffs those from its own centre there — yes if specialised.
+        role anywhere - it staffs those from its own centre there - yes if specialised.
       * startups lean towards yes, more so in easy-visa markets and specialised roles.
       * junior and generic roles lean towards no everywhere.
     """
@@ -272,7 +272,7 @@ SPONSOR_FEED_THRESHOLD = 0.45
 # ---------------------------------------------------------------------------
 # EDUCATION PRIORS
 # ---------------------------------------------------------------------------
-# Most postings never state a degree. Leaving them `unspecified` is correct — and it is
+# Most postings never state a degree. Leaving them `unspecified` is correct - and it is
 # also why an education filter can only ever narrow to the 1% that said something. These
 # infer the ordinary requirement so a filter has something to rank on, always marked as
 # inferred so a stated requirement outranks it.
@@ -304,7 +304,7 @@ _NURSE_TITLE_RE = re.compile(r"\b(?:nurse|nursing|rn|lpn|lvn|rgn|midwi\w*|"
 # Fields where the qualification is a gate, not a preference: nobody is hired as a
 # mechanical, civil or software engineer, a nurse, a lawyer or an accountant straight
 # from school. Inferred from the field when the posting is silent and, unlike every
-# other inference, allowed to EXCLUDE — a college dropout looking for sales jobs was
+# other inference, allowed to EXCLUDE - a college dropout looking for sales jobs was
 # being shown engineering roles because "the posting didn't say". Longest prefix wins.
 _FIELD_REQUIRES = {
     "engineering": "bachelors",
@@ -357,7 +357,7 @@ def education_likelihood(explicit_req, category_path="", text="", role_type="",
 
     basis "field_requires_a_degree" is the one inference the feed lets exclude (see
     FIELD_GATE_BASIS); every other inferred level only ranks. Returns ('unspecified', 0.0,
-    ...) rather than guessing when there is no basis — an invented requirement would hide
+    ...) rather than guessing when there is no basis - an invented requirement would hide
     roles from exactly the people a "no degree needed" filter is for.
     """
     if explicit_req and explicit_req != "unspecified":
@@ -399,8 +399,8 @@ FIELD_GATE_BASIS = "field_requires_a_degree"
 # ---------------------------------------------------------------------------
 # WORK ARRANGEMENT DEFAULT
 # ---------------------------------------------------------------------------
-# Most postings never say. For work that physically happens somewhere — a ward, a
-# kitchen, a building site, a warehouse floor, a classroom — the answer is not in
+# Most postings never say. For work that physically happens somewhere - a ward, a
+# kitchen, a building site, a warehouse floor, a classroom - the answer is not in
 # doubt, and leaving it `unspecified` is what kept work-arrangement coverage near 30%.
 _ON_SITE_FIELDS = (
     "trades", "hospitality/hotel_ops", "hospitality/fnb", "hospitality/retail_ops",
@@ -417,7 +417,7 @@ _REMOTE_CAPABLE_RE = re.compile(
 
 
 def work_arrangement_default(stated, category_path="", text=""):
-    """(arrangement, inferred?) — the stated value when there is one, else on_site for
+    """(arrangement, inferred?) - the stated value when there is one, else on_site for
     physically-bound fields, else unspecified."""
     if stated in ("remote", "hybrid", "on_site"):
         return stated, False
@@ -433,7 +433,7 @@ def demo() -> None:
     assert sponsorship_likelihood(True, "us") == (1.0, "explicit_yes")
     assert sponsorship_likelihood(False, "sg") == (0.0, "explicit_no")
 
-    # Silence in Singapore/HK is not a "no" — it is how those markets work.
+    # Silence in Singapore/HK is not a "no" - it is how those markets work.
     sg, _ = sponsorship_likelihood(None, "sg")
     hk, _ = sponsorship_likelihood(None, "hk")
     us, _ = sponsorship_likelihood(None, "us")
@@ -503,7 +503,7 @@ def demo() -> None:
     assert work_arrangement_default("remote", "healthcare/nursing", "x") == ("remote", False)
     assert work_arrangement_default("unspecified", "healthcare/nursing", "Telehealth Nurse")[0] == "unspecified"
 
-    print("inference self-check ok — %d country priors" % len(COUNTRY_SPONSOR_PRIOR))
+    print("inference self-check ok - %d country priors" % len(COUNTRY_SPONSOR_PRIOR))
 
 
 if __name__ == "__main__":

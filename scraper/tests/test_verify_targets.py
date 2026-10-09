@@ -3,10 +3,10 @@
 `verify_targets` is the only thing that removes entries from targets.json, so the two
 pieces of logic that feed that decision are worth pinning:
 
-  * `cxs_url_from_human` — the Workday human-URL -> API-URL mapping. It is exact, which
+  * `cxs_url_from_human` - the Workday human-URL -> API-URL mapping. It is exact, which
     is what makes acting on its result a repair rather than a guess. If it starts
     producing a wrong-but-plausible URL, a live board reads as `gone` and is removed.
-  * the bucket split — `gone` (removable), `mismethod` (reclassified, never removed) and
+  * the bucket split - `gone` (removable), `mismethod` (reclassified, never removed) and
     `error` (nothing happens). These were wrong once already: a Workday board whose site
     no longer exists was reported as `error`, so it stayed configured, kept reporting
     clean runs and produced nothing, which is exactly the silent zero this tool exists
@@ -53,13 +53,13 @@ class TestWorkdayUrlTransform(unittest.TestCase):
 
 class TestBuckets(unittest.TestCase):
     def test_a_non_workday_url_on_workday_method_is_mismethod_not_gone(self):
-        """A migrated employer keeps a real careers page — reclassify, never delete."""
+        """A migrated employer keeps a real careers page - reclassify, never delete."""
         state, _ = vt.check_workday({"id": "x", "scrape_method": "workday_api",
                                      "scrape_url": "https://careers.example.com/jobs"})
         self.assertEqual(state, "mismethod")
 
     def test_only_hard_404_is_evidence_for_html_targets(self):
-        """A page that loads but shows nothing is not proof — these targets are
+        """A page that loads but shows nothing is not proof - these targets are
         JS-rendered, which is the whole reason they use Playwright."""
         src = open(vt.__file__, encoding="utf-8").read()
         body = src[src.index("def check_html"):src.index("def check(")]

@@ -25,7 +25,7 @@ def template_src():
 
 
 class TestBackendContract(unittest.TestCase):
-    """A toggle-only request — {enabled: false}, no chat_id — must not wipe the stored
+    """A toggle-only request - {enabled: false}, no chat_id - must not wipe the stored
     chat ID. That was the actual bug in the old single chat-ID-field contract: disabling
     meant re-entering your ID to turn alerts back on."""
 

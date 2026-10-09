@@ -78,7 +78,7 @@ def calculate_tf_idf_similarity(resume_text: str, job_text: str) -> float:
     job_tokens = extract_tokens(job_text)
 
     if not resume_tokens or not job_tokens:
-        return 0.0 # No signal on either side — don't pretend otherwise
+        return 0.0 # No signal on either side - don't pretend otherwise
 
     return _cosine(_term_freqs(resume_tokens), _term_freqs(job_tokens))
 
@@ -109,7 +109,7 @@ def _cosine(tf_resume, tf_job) -> float:
     similarity = dot_product / (math.sqrt(norm_resume) * math.sqrt(norm_job))
     # Rescale: raw cosine similarity over sparse TF-IDF vectors is typically small (0.1-0.3)
     # even for a genuinely good match, so scale it up to read like an intuitive percentage.
-    # No artificial floor — a real zero-overlap job should score as a real zero, not a
+    # No artificial floor - a real zero-overlap job should score as a real zero, not a
     # disguised 40%, or every job looks like a plausible match and the score stops meaning
     # anything.
     return min(similarity * 2.8, 0.99)
@@ -146,10 +146,10 @@ KIND_ROLE_MAP = {
 # onboarding wizard's "engagement" step (which writes `employment_types`, not `kinds`).
 #
 # The onboarding rewrite that introduced `employment_types` never updated this scorer,
-# which still only read `user_prefs['kinds']` — and nothing in the current wizard ever
+# which still only read `user_prefs['kinds']` - and nothing in the current wizard ever
 # sets `p.kinds` (it is declared, initialised to [], and never assigned again). So the
-# entire seniority-matching block below — documented as deliberately dominating the
-# TF-IDF term, built to stop exactly "an internship-seeker being shown senior roles" —
+# entire seniority-matching block below - documented as deliberately dominating the
+# TF-IDF term, built to stop exactly "an internship-seeker being shown senior roles" -
 # has been silently inert for every account created since that rewrite: `wanted_roles`
 # was always empty, so a Business/Transport role with zero category overlap could still
 # score in the 90s purely because nothing was checking seniority at all.
@@ -157,13 +157,13 @@ KIND_ROLE_MAP = {
 # Only the entries that genuinely name a seniority rung are mapped. Part-time, contract,
 # permanent, freelance, fellowship and postdoc are schedule/appointment concepts, not
 # positions on ROLE_LADDER, and forcing one would be a guess this file's own conventions
-# argue against (see the "no artificial floor" and "absent must never exclude" rules) —
+# argue against (see the "no artificial floor" and "absent must never exclude" rules) -
 # left unmapped, they contribute no seniority signal, same as an unanswered kind chip.
 EMPLOYMENT_TYPE_ROLE_MAP = {
     "internship": ["internship"],
     "apprenticeship": ["internship"],
     # Bare "trainee" is a full-time new-grad programme in Indian hiring (Graduate
-    # Engineer Trainee, Management Trainee), not an internship — see taxonomy.py's
+    # Engineer Trainee, Management Trainee), not an internship - see taxonomy.py's
     # EMPLOYMENT_TYPE_PATTERNS, which classifies it the same way.
     "trainee": ["new_grad"],
     "new_grad_program": ["new_grad"],
@@ -181,7 +181,7 @@ EMPLOYMENT_TYPE_ROLE_MAP = {
 # Education outranks the chip. Still studying (or 0-1 YoE) means full-time work tops out
 # at junior; "New grad" alongside it is the narrower, explicit ask for campus/graduate
 # programmes, and the union of the two is exactly "fresher roles plus the ones that say
-# new grad on the tin" — which is what the chips are for.
+# new grad on the tin" - which is what the chips are for.
 _SCHEDULE_ONLY_ROLE_KEYS = {"full time", "full_time"}
 _FULL_TIME_ROLES = ["new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer"]
 _FULL_TIME_ROLES_FRESHER = ["new_grad", "junior"]
@@ -190,7 +190,7 @@ _FULL_TIME_ROLES_FRESHER = ["new_grad", "junior"]
 def is_fresher(user_prefs) -> bool:
     """Whether this profile is pre-first-job: still studying, or 0-1 years in.
 
-    Any one signal is enough — the onboarding axes disagree in older rows (`status` is
+    Any one signal is enough - the onboarding axes disagree in older rows (`status` is
     the original field, `stage` the rewrite's, `education_status` newer still) and an
     absent one must never be read as "experienced".
     """
@@ -212,7 +212,7 @@ def is_fresher(user_prefs) -> bool:
 def wanted_role_types(pref_kinds, pref_employment_types, user_prefs=None) -> set:
     """The role_types a user's kind/employment_type chips actually ask for.
 
-    Chips are not mutually exclusive, so the result is their plain union — ticking both
+    Chips are not mutually exclusive, so the result is their plain union - ticking both
     Internship and Full time asks for both. The only chip whose meaning isn't fixed is
     "Full time", which expands against `user_prefs` (see _FULL_TIME_ROLES_FRESHER).
     Shared by dashboard.py's SQL row-budget pushdown and score_job_match below so the two
@@ -230,7 +230,7 @@ def wanted_role_types(pref_kinds, pref_employment_types, user_prefs=None) -> set
 def _ladder_gap(job_role: str, wanted: set) -> int:
     """How many rungs the job sits from the nearest role the user asked for.
 
-    Anything off the ladder (founding_engineer, an unknown value) returns 1 — a mild
+    Anything off the ladder (founding_engineer, an unknown value) returns 1 - a mild
     mismatch rather than a maximal one, since we can't place it to judge.
     """
     if job_role not in ROLE_LADDER:
@@ -284,9 +284,9 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     job_tokens = extract_tokens(job_full_text)
 
     if not candidate_text.strip():
-        # No résumé, no skills, no fields — we have zero signal on this user, so every
+        # No résumé, no skills, no fields - we have zero signal on this user, so every
         # job is equally (un)matched. 50 reads as "unknown", not a false "you're a great
-        # fit" — inflating this just made every listing look equally appealing pre-onboarding.
+        # fit" - inflating this just made every listing look equally appealing pre-onboarding.
         base_score = 50.0
     else:
         # Same as calculate_tf_idf_similarity(candidate_text, job_full_text), with the
@@ -316,7 +316,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         elif len(pref_fields) > 0:
             final_score -= 12.0
 
-    # Seniority alignment, from the classified role_type — the field that actually answers
+    # Seniority alignment, from the classified role_type - the field that actually answers
     # the question. This used to run off `yoe_min` alone, with a dead zone that made the
     # bug it was meant to prevent: a mid role at yoe_min=3 was neither `<= 1` (bonus) nor
     # `> 3` (penalty), so it scored *no* seniority signal at all and a "Machine Learning
@@ -325,9 +325,9 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # matching on the title too, so "International ..." read as an internship.
     # Two vocabularies feed this, because two different UIs have written user_prefs over
     # this product's life: the filter panel's coarse `kinds` chips (Internship/New grad/
-    # Full time — still real, still read here) and the onboarding wizard's richer
+    # Full time - still real, still read here) and the onboarding wizard's richer
     # `employment_types` (Trainee/Campus placement/Apprenticeship/...), which replaced an
-    # earlier onboarding step that also wrote `kinds` — a write this scorer kept expecting
+    # earlier onboarding step that also wrote `kinds` - a write this scorer kept expecting
     # after the wizard stopped producing it. Reading both and taking the union means either
     # source lights this up; neither can shadow the other since the two chip sets do not
     # overlap.
@@ -348,8 +348,8 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
             # so similarity is computed over a ~4-word title and is weak, noisy signal:
             # measured, "Machine Learning Engineer, Perception" scored 69 against a
             # python/ML résumé while "Intern, AI Engineering" scored 14, purely on which
-            # title happened to repeat the résumé's keywords. Seniority is the opposite —
-            # explicitly stated by the user and reliably classified — and it is a hard
+            # title happened to repeat the résumé's keywords. Seniority is the opposite -
+            # explicitly stated by the user and reliably classified - and it is a hard
             # eligibility fact: no amount of topical overlap makes a student hireable
             # into a senior role. Eligibility must be able to outrank similarity.
             final_score -= 20.0 * min(_ladder_gap(job_role, wanted_roles), 3)
@@ -399,7 +399,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
 
     # Location is a two-tier preference, not a boolean. Someone who named Bengaluru wants
     # Bengaluru roles first, but a role elsewhere in India is still worth showing above an
-    # unrelated country — the product requirement is "parent country roles still visible,
+    # unrelated country - the product requirement is "parent country roles still visible,
     # ranked lower". Matching city and country with the same weight collapses that.
     city_hit = False
     if pref_cities:
@@ -419,7 +419,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
 
     # --- taxonomy axes -----------------------------------------------------------------
     # Category. Exact leaf beats "somewhere inside a category you picked" beats "the
-    # generic parent of what you picked" beats a sibling — see taxonomy.category_affinity.
+    # generic parent of what you picked" beats a sibling - see taxonomy.category_affinity.
     # This is the strongest content signal available, because unlike TF-IDF over a
     # four-word title it is a classification, not a keyword coincidence.
     wanted_cats = user_prefs.get('categories') or []
@@ -431,7 +431,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         final_score += (affinity * 22.0) if affinity else -10.0
 
     # Graduation cohort. A posting that names the user's own batch is aimed at them
-    # specifically, which outranks any generic early-career listing — that is the whole
+    # specifically, which outranks any generic early-career listing - that is the whole
     # point of a student asking us to find "2026 batch" roles.
     job_batches = job_meta.get('grad_years') or []
     user_grad = user_prefs.get('grad_year')
@@ -452,7 +452,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     if job_meta.get('is_campus') and str(user_prefs.get('stage', '')) == 'in_college':
         final_score += 8.0
 
-    # IC vs people management. Only scored when the posting actually says which it is —
+    # IC vs people management. Only scored when the posting actually says which it is -
     # 'unknown' is the common case and must not be read as a mismatch.
     track = user_prefs.get('leadership_track') or ''
     job_lead = job_meta.get('leadership') or ''
@@ -468,7 +468,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # --- stated facts outrank deductions ------------------------------------------------
     # Most of the index states almost nothing, so `inference.py` fills the silence with a
     # probability. That makes a feed possible where an exact-match-only rule returned three
-    # rows — but a deduced match must never sit level with one the employer wrote down.
+    # rows - but a deduced match must never sit level with one the employer wrote down.
     #
     # This is the whole of "show vague/implicit roles, ranked below explicit ones": the
     # rows still appear, they just sort underneath.
@@ -477,7 +477,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # Sponsorship, when the user is looking somewhere they need it. A stated yes is worth
     # the full bonus; a likelihood is worth a fraction of it, scaled by the odds, so
     # Singapore-at-a-global-firm ranks above Germany ranks above a US role that never
-    # mentioned it — which is the real ordering of a candidate's chances.
+    # mentioned it - which is the real ordering of a candidate's chances.
     if user_prefs.get('needs_sponsorship'):
         # The ordering this has to produce, strictly, top to bottom:
         #
@@ -488,7 +488,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         #   -30    it states it will not sponsor
         #
         # The gap between a statement and the best possible inference is deliberately
-        # wide — 20 against 10 — because they are different KINDS of thing, not two
+        # wide - 20 against 10 - because they are different KINDS of thing, not two
         # points on one scale. Someone filtering for sponsorship is making an
         # application decision, and a posting that says the words is worth more than any
         # deduction about one that stayed silent. The previous shape ran the inferred
@@ -497,7 +497,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         if job_meta.get('visa_supported') is True:
             final_score += 20.0
         elif job_meta.get('visa_supported') is False:
-            # A stated refusal is not a low probability, it is a closed door — this person
+            # A stated refusal is not a low probability, it is a closed door - this person
             # cannot take the job at all. The feed's SQL already excludes these, but the
             # scorer has to agree on its own or a caller that skips the filter ranks a
             # refusal above a genuine long shot.
@@ -512,12 +512,12 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
             odds = job_meta.get('visa_likelihood')
             if odds is not None:
                 # Stays non-negative so a weakly-likely role still ranks above one we
-                # know nothing about at all — a low estimate is more information than
+                # know nothing about at all - a low estimate is more information than
                 # no estimate, and pushing it below zero would inverted that.
                 final_score += 10.0 * max(0.0, min(1.0, float(odds)))
 
     # Every other axis the user actually filtered on: if the value that matched was a
-    # deduction, discount it. Small per signal on purpose — the point is to break ties in
+    # deduction, discount it. Small per signal on purpose - the point is to break ties in
     # favour of certainty, not to bury a good inferred match beneath a bad explicit one.
     _MATCHED_BY = (
         ('education', bool(user_prefs.get('education'))),
@@ -535,7 +535,7 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
         if (job_meta.get('education_req') or 'unspecified') != 'unspecified':
             final_score += 4.0
 
-    # Floor is 5, not the old 45 — a genuinely wrong-domain, wrong-seniority job should
+    # Floor is 5, not the old 45 - a genuinely wrong-domain, wrong-seniority job should
     # read as a near-zero match, not get propped up to look plausible. 5 (not 0) just
     # avoids a nonsensical negative percentage after stacked penalties.
     return int(min(max(final_score, 5), 98))

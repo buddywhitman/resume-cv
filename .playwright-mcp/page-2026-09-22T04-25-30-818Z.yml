@@ -12,22 +12,22 @@
         - generic [ref=f46e12]:
           - generic [ref=f46e13]: Language
           - combobox "Language" [ref=f46e15] [cursor=pointer]:
-            - option "EN — English" [selected]
-            - option "ID — Bahasa Indonesia"
-            - option "DE — Deutsch"
-            - option "ES — Español"
-            - option "FR — Français"
-            - option "IT — Italiano"
-            - option "NL — Nederlands"
-            - option "PL — Polski"
-            - option "PT — Português"
-            - option "VI — Tiếng Việt"
-            - option "TR — Türkçe"
-            - option "RU — Русский"
-            - option "AR — العربية"
-            - option "KO — 한국어"
-            - option "ZH — 中文"
-            - option "JA — 日本語"
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
           - button "Sign in" [ref=f46e16] [cursor=pointer]
     - generic [ref=f46e18]:
       - generic [ref=f46e19]: 40,000+ new listings indexed every day
@@ -43,7 +43,7 @@
       - generic [ref=f46e28]:
         - generic [ref=f46e29]: jobs.guaqai.me
         - 'generic "A recording of the real product: searching, then opening a role to see why it matched" [ref=f46e35]'
-        - paragraph [ref=f46e36]: Indexing 42,000+ open positions across 4,000+ global company career pages in real time — Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK
+        - paragraph [ref=f46e36]: Indexing 42,000+ open positions across 4,000+ global company career pages in real time - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK
     - generic [ref=f46e38]:
       - generic [ref=f46e39]: 4,962+ career pages
       - generic [ref=f46e40]: Greenhouse
@@ -208,11 +208,11 @@
       - generic [ref=f46e212]:
         - text: FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY
         - heading "Hiring intelligence, priced per seat" [level=2] [ref=f46e213]
-        - paragraph [ref=f46e214]: Filings and transcripts tell you what a company chose to say, on its own schedule. Hiring is observed behaviour, published continuously — and it moves first, because capability has to be recruited before the revenue arrives. We index roles across employers worldwide, resolve them to issuers and tickers, and record a point-in-time panel you can measure against.
+        - paragraph [ref=f46e214]: Filings and transcripts tell you what a company chose to say, on its own schedule. Hiring is observed behaviour, published continuously - and it moves first, because capability has to be recruited before the revenue arrives. We index roles across employers worldwide, resolve them to issuers and tickers, and record a point-in-time panel you can measure against.
         - generic [ref=f46e215]:
           - generic [ref=f46e216]:
             - text: Issuer-level series
-            - generic [ref=f46e217]: Openings, gross opens and closes, and posting age — rolled up to a ticker, not an employer string.
+            - generic [ref=f46e217]: Openings, gross opens and closes, and posting age - rolled up to a ticker, not an employer string.
           - generic [ref=f46e218]:
             - text: Function & seniority mix
             - generic [ref=f46e219]: Sales-led expansion, an engineering build-out and a backfill quarter look identical in a headcount total.
@@ -221,7 +221,7 @@
             - generic [ref=f46e221]: Which technologies employers are actually staffing for, measured in distinct employers rather than postings.
           - generic [ref=f46e222]:
             - text: GCC intensity
-            - generic [ref=f46e223]: India's share of an employer's global hiring — a capability-relocation signal, not a headcount one.
+            - generic [ref=f46e223]: India's share of an employer's global hiring - a capability-relocation signal, not a headcount one.
           - generic [ref=f46e224]:
             - text: Supply-chain layers
             - generic [ref=f46e225]: Semiconductor hiring split by EDA, equipment, foundry and fabless, because the layers turn at different times.
@@ -234,7 +234,7 @@
             - generic [ref=f46e231]: Per-analyst, with admin, analyst and read-only roles.
           - generic [ref=f46e232]:
             - text: Delivery
-            - generic [ref=f46e233]: Web workspace, REST API and bulk export — a desk pulls files, it does not click dashboards.
+            - generic [ref=f46e233]: Web workspace, REST API and bulk export - a desk pulls files, it does not click dashboards.
           - generic [ref=f46e234]:
             - text: Onboarding
             - generic [ref=f46e235]: Coverage review against your universe before you commit.
@@ -242,11 +242,11 @@
         - text: TALK TO US
         - generic [ref=f46e238]: Enterprise & per-seat pricing
         - paragraph [ref=f46e239]: Tell us the universe you cover and how many analysts need access. We will come back with a coverage read on your names and a per-seat quote.
-        - link "Contact sales — hello@guaqai.me" [ref=f46e240]:
+        - link "Contact sales - hello@guaqai.me" [ref=f46e240]:
           - /url: mailto:hello@guaqai.me?subject=Enterprise%20hiring%20intelligence%20enquiry&body=Firm%3A%20%0AUniverse%20/%20sectors%20covered%3A%20%0ANumber%20of%20seats%3A%20%0AWhat%20you%20would%20want%20to%20measure%3A%20%0A
         - link "+91 99451 17488" [ref=f46e241]:
           - /url: tel:+919945117488
-        - paragraph [ref=f46e242]: Prefer a written brief? Email is faster — it reaches the people who built the pipeline, not a queue.
+        - paragraph [ref=f46e242]: Prefer a written brief? Email is faster - it reaches the people who built the pipeline, not a queue.
     - contentinfo [ref=f46e243]:
       - generic [ref=f46e244]:
         - generic [ref=f46e245]:

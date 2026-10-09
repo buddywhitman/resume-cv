@@ -1,4 +1,4 @@
-# ADR 025 — A tree, not a list; and a profile that is actually read
+# ADR 025 - A tree, not a list; and a profile that is actually read
 
 Status: accepted
 Date: 2026-08-30
@@ -18,7 +18,7 @@ express what employers actually organise around: Anthropic lists ~10 distinct te
 game teams. All of those collapsed into `tech`, `finance`, `life_sciences`, `design_media`.
 A seeker looking for perception engineering, or paediatric nursing, or air freight
 coordination, had one chip that returned everything and no way to narrow it. Flattening the
-alternative — 300 sibling chips — is not a UI anyone can scan.
+alternative - 300 sibling chips - is not a UI anyone can scan.
 
 **Preferences were collected and then ignored.** This has now happened three times in this
 codebase, each time in a new place: `industry_domain` was extracted at ingest and thrown
@@ -33,8 +33,8 @@ than never having asked.
 threshold (`match >= 65`) wearing an eligibility label, and once the scorer stopped
 inflating scores it silently emptied the feed. "Where it came from" asked users to reason
 about scraper internals. "Match score" asked them to interpret a number they cannot
-calibrate. Meanwhile the things that genuinely decide eligibility — can you legally work
-there, do you hold the degree, is your cohort the one this posting names — were either not
+calibrate. Meanwhile the things that genuinely decide eligibility - can you legally work
+there, do you hold the degree, is your cohort the one this posting names - were either not
 asked or not applied.
 
 And the paywall was not a paywall: `/api/jobs` returned every matching row and the browser
@@ -47,7 +47,7 @@ hid the tail with `list.slice(0, 8)`.
 `taxonomy.py` holds a 226-node category tree, three levels deep, stored per posting as
 `jobs.category_path` ("engineering/software/backend"). A parent filter is a SQL prefix
 match, so choosing "Engineering" reaches every child **and** the postings that only matched
-the parent — the misc roles no subcategory names. Dropping those is how a category filter
+the parent - the misc roles no subcategory names. Dropping those is how a category filter
 quietly loses real jobs, which is the lesson this codebase keeps re-learning.
 
 Matching is n-gram lookup against a dict, not one compiled alternation of ~1,800 keywords.
@@ -92,7 +92,7 @@ Two rules govern absence, and they are not the same rule:
 
 One Miller-column component renders all three deep pickers. Opening a card reveals its
 children to the right; selection is multi and allowed at any level; a chip row summarises
-what is chosen three columns deep. Region cards navigate without being selectable — a
+what is chosen three columns deep. Region cards navigate without being selectable - a
 continent is not somewhere you are authorised to work.
 
 The flow branches on stage. A student is asked for a graduation month and year and never
@@ -102,7 +102,7 @@ question only past three years, because below that it is asking them to guess.
 ### The band is advisory; Dodo charges by billing country
 
 Two price bands, ₹199/₹799 and $19/$79. Client-side or IP-based detection cannot be made
-foolproof — a $3 VPN defeats it — so the split is enforced by Dodo's localized pricing with
+foolproof - a $3 VPN defeats it - so the split is enforced by Dodo's localized pricing with
 `pricing_mode = by_country`, resolved from the billing country of the payment method.
 Changing that means holding a card issued in another country.
 
@@ -115,25 +115,25 @@ by typing `?country=IN`.
 ## Consequences
 
 Three production bugs were found by measuring against live rows while building this, each
-the same shape — a rank word used as a modifier:
+the same shape - a rank word used as a modifier:
 
 - **`partner`** put 73 rows at `lead_exec` that are ordinary sales jobs ("Partner Sales
   Manager", "Partner Account Manager, DACH", "Cloud Partner Enablement Lead"), and every
   "HR Business Partner" with them.
 - **`staff`** made "Staff Nurse" (a base-grade RN) and "Kitchen Staff" senior.
 - **`part_time`** was offered as a filter that could never match: the tagger emitted only
-  internship / contract / full-time, so six chips — Part time, Apprenticeship, Trainee,
-  Fellowship, Postdoc, Volunteer — matched nothing at all.
+  internship / contract / full-time, so six chips - Part time, Apprenticeship, Trainee,
+  Fellowship, Postdoc, Volunteer - matched nothing at all.
 
 The first two lived in `hierarchical_tagger.EXP_LEVELS` as well as the new ladder, so the
 rule (`strip_non_rank_senses`) has one home and both classifiers call it. Neither is
 expressible as a lookbehind (variable width in Python) or as a lookahead qualifier (the
-rank sense puts unbounded words before the role noun — "Staff Memory Circuit Design
+rank sense puts unbounded words before the role noun - "Staff Memory Circuit Design
 Engineer"), which is why the non-rank sense is *removed* before matching rather than
 excluded during it. Measured: 85 of 8,884 rows change `role_type`, 69 of them these
 corrections.
 
-Rank and leadership are now separate passes. One table forced an impossible precedence —
+Rank and leadership are now separate passes. One table forced an impossible precedence -
 the generic "manager" rule above "senior" made "Senior Product Manager" mid, below it made
 "Engineering Manager" an IC. `leadership` deliberately stays *unknown* for Product /
 Program / Project / Account Manager: those are normally individual contributors, and
@@ -143,8 +143,8 @@ Known limits, stated rather than hidden:
 
 - `category_path` is NULL on rows ingested before this. `retag_jobs.py --apply` fills it
   from the title; description-derived placement arrives as each target is re-scraped.
-- `org_type` resolves to `unspecified` on backfilled rows — the board-size proxy is only
-  available at scrape time — so the Company filter is thin until the next full pass.
+- `org_type` resolves to `unspecified` on backfilled rows - the board-size proxy is only
+  available at scrape time - so the Company filter is thin until the next full pass.
 - The category tree is Latin-script for now. `industry_domain` keeps its non-English
   vocabulary (ADR 016 era), so a Korean or Portuguese posting still classifies at the
   coarse level; it just may not reach a leaf.

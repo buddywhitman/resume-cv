@@ -1,20 +1,20 @@
-"""Onboarding progress persistence and per-step URLs — three requests bundled
+"""Onboarding progress persistence and per-step URLs - three requests bundled
 together, all reported live:
 
 1. "clicking the browser back button on any screen in onboarding leads to losing
-   onboarding progress, which should be saved after every next button click" — fixed
+   onboarding progress, which should be saved after every next button click" - fixed
    with saveOnboardingDraft(), called from obNext()'s advance branch (never for a
    single-question edit via editProfileStep, which already saves the full profile via
    finishOnboard() directly).
 2. "ideally each onboarding screen should have its own url slug so clicking the
-   browser back button doesnt redirect to first onboarding screen via homepage" —
+   browser back button doesnt redirect to first onboarding screen via homepage" -
    fixed with pushOnboardingStepUrl() (one history entry per step, mirroring how the
    app's own screens already do this) and a matching /onboarding/<key> route set
    server-side so a reload doesn't 404.
 
 A real regression found and fixed while building this: /api/user/onboarding
 unconditionally set onboarding_completed=TRUE on every write. Naively calling that
-same endpoint after every step (needed so a partial save can't erase whole columns —
+same endpoint after every step (needed so a partial save can't erase whole columns -
 see the "editing one answer erased everything" bug this app already fixed once) would
 have marked someone "done" after answering their first question. Fixed with an
 explicit `completed` flag the client controls, defaulting True for any old caller.
@@ -47,7 +47,7 @@ class TestServerCompletedFlagIsRespected(unittest.TestCase):
         i = DASH.index('onboarding_completed = bool(body.get("completed"')
         self.assertGreaterEqual(i, 0)
         line = DASH[i:DASH.index("\n", i)]
-        self.assertIn("True", line)  # default True — an old caller sending no flag keeps old behavior
+        self.assertIn("True", line)  # default True - an old caller sending no flag keeps old behavior
 
 
 class TestClientAutosavesAfterEveryStep(unittest.TestCase):
@@ -59,7 +59,7 @@ class TestClientAutosavesAfterEveryStep(unittest.TestCase):
     def test_draft_save_is_skipped_for_single_question_edits(self):
         """editProfileStep's flow already saves the FULL profile via finishOnboard()
         directly (obNext's `if (state.ob.editOnly) { finishOnboard(); return; }` runs
-        before the advance branch) — the draft save must not also fire for that path,
+        before the advance branch) - the draft save must not also fire for that path,
         which would send a stray completed:false right after a completed:true."""
         i = TPL.index("function saveOnboardingDraft()")
         block = TPL[i:TPL.index("\n}", i)]

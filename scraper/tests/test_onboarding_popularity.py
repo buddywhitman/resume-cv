@@ -36,7 +36,7 @@ class TestBackend(unittest.TestCase):
         self.assertIn("clicks = onboarding_option_clicks.clicks + 1", block)
 
     def test_click_endpoint_never_lets_a_tracking_failure_surface(self):
-        """This is instrumentation, not a feature — a DB hiccup here must not be visible
+        """This is instrumentation, not a feature - a DB hiccup here must not be visible
         to the onboarding flow it is watching."""
         i = self.src.index('elif path == "/api/onboarding/click"')
         block = self.src[i:self.src.index("\n        elif path", i + 10)]
@@ -49,7 +49,7 @@ class TestBackend(unittest.TestCase):
         self.assertIn("cached.setdefault(step, {})[option_key] = clicks", block)
 
     def test_popularity_read_failure_yields_empty_not_an_error(self):
-        """An empty {} is a valid, common answer (cold start) — sortByPopularity's own
+        """An empty {} is a valid, common answer (cold start) - sortByPopularity's own
         tie-break already handles it by leaving order alone. A 500 here would not."""
         i = self.src.index('elif path == "/api/onboarding/popularity"')
         block = self.src[i:i + 900]
@@ -75,7 +75,7 @@ class TestFrontend(unittest.TestCase):
     def test_tracking_is_gated_on_the_wizard_being_open(self):
         """Filter-panel clicks reuse the same data-multi/data-pick delegation with
         different key names, but the gate must be on visibility, not on `state.ob`
-        existing — state.ob is always a plain object, wizard open or not."""
+        existing - state.ob is always a plain object, wizard open or not."""
         i = self.tpl.index("function trackOnboardingClick")
         block = self.tpl[i:i + 400]
         self.assertIn('classList.contains("on")', block)
@@ -109,7 +109,7 @@ class TestFrontend(unittest.TestCase):
 
     def test_flat_onboarding_lists_are_sorted(self):
         """Stage, leadership, education, employment type and work mode are all plain
-        button lists, not cascades — each needs its own sortByPopularity call rather than
+        button lists, not cascades - each needs its own sortByPopularity call rather than
         inheriting the cascade's. Employment type is sorted twice (primary and secondary
         halves separately) since the progressive-disclosure split divides `emp` in two."""
         for needle in ('sortByPopularity([\n      ["in_college"',
@@ -123,7 +123,7 @@ class TestFrontend(unittest.TestCase):
     def test_skills_step_is_a_cascade_not_a_chip_wall(self):
         """Skills moved from four (then thirteen) flat chip-row groups to a two-level
         Area -> Skill cascade, the same drill-down component categories/work-auth/
-        location already use — a flat wall does not scale to covering all fifteen
+        location already use - a flat wall does not scale to covering all fifteen
         top-level categories in one screen."""
         i = self.tpl.index('if (stepKey === "skills" && $("skillCascade"))')
         block = self.tpl[i:i + 1100]

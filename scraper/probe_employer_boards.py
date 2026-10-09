@@ -5,7 +5,7 @@ Why this exists
 ---------------
 The index skews senior in India, badly: Hyderabad holds 2,828 roles of which 10 are
 classified new-grad, while a person browsing by hand finds a hundred. The cause is not
-classification — it is *which employers we scrape*. The configured targets are global
+classification - it is *which employers we scrape*. The configured targets are global
 corporates' Workday boards, which post experienced roles; the companies that hire Indian
 graduates in volume (the IT services majors, and the domestic product companies) were
 either absent or pointed at a marketing page.
@@ -38,7 +38,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "Chrome/126.0.0.0 Safari/537.36")
 
 # Employers that hire Indian graduates at scale, and the domestic product companies whose
-# early-career roles never appear on a global ATS. Names only — every slug below is
+# early-career roles never appear on a global ATS. Names only - every slug below is
 # derived and then verified, never assumed.
 INDIA_MASS_RECRUITERS = [
     "cognizant", "mphasis", "coforge", "hexaware", "virtusa", "zensar", "cyient",
@@ -58,7 +58,7 @@ INDIA_MASS_RECRUITERS = [
 
 # slug candidates are derived from the name: exact, de-hyphenated, and first-word.
 # Suffixes a target id carries that an ATS slug will not. `uber_india` is Uber's board,
-# `temporaltechnologies` is Temporal's — deriving only the literal id meant the migration
+# `temporaltechnologies` is Temporal's - deriving only the literal id meant the migration
 # search never tried the name the employer actually registered under.
 _ID_SUFFIXES = (
     "india", "us", "usa", "uk", "emea", "apac", "global", "careers", "career",
@@ -95,7 +95,7 @@ def slug_candidates(name: str):
     #     galaxy_eye  -> greenhouse `galaxy` -> Galaxy Digital, Boston
     #     fi-money    -> lever `fi`          -> a New York company
     #     knight-swift-> smartrecruiters `knight` -> Knight Gayles, healthcare staffing
-    # All four were live, populated boards, so a content check passes them happily —
+    # All four were live, populated boards, so a content check passes them happily -
     # the same trap as `felxport` -> Flexport. The suffix loop above already reaches
     # every legitimate shortening by rule; this line only added the illegitimate ones.
     # A single run-together id ("temporaltechnologies") hides the same suffix.
@@ -165,8 +165,8 @@ def board_roles(kind, slug):
 
 
 # Workday needs tenant + datacentre + site, and only the tenant is guessable. The CXS
-# endpoint distinguishes its failure modes — 404 means right datacentre/wrong site, 422
-# means wrong datacentre or unknown tenant — so a few probes locate it or rule it out.
+# endpoint distinguishes its failure modes - 404 means right datacentre/wrong site, 422
+# means wrong datacentre or unknown tenant - so a few probes locate it or rule it out.
 # Newer tenants live on wd10x/wd50x; the old five-item list could never place them.
 WD_DCS = ["wd1", "wd2", "wd3", "wd5", "wd10", "wd12", "wd101", "wd102", "wd103", "wd105",
           "wd108", "wd501", "wd502", "wd505"]
@@ -213,8 +213,8 @@ def probe_workday(tenant):
 def darwinbox_roles(slug, timeout=20):
     """Darwinbox tenants live at <slug>.darwinbox.in.
 
-    Its WAF fingerprints the *client*, not the headers — byte-identical requests get 200
-    from urllib and 403 from httpx — which is why the scraper uses the stdlib client for
+    Its WAF fingerprints the *client*, not the headers - byte-identical requests get 200
+    from urllib and 403 from httpx - which is why the scraper uses the stdlib client for
     this one source, and why this probe does too.
     """
     host = f"https://{slug}.darwinbox.in"
@@ -232,7 +232,7 @@ def darwinbox_roles(slug, timeout=20):
 
 
 def successfactors_roles(host, timeout=20):
-    """SAP RMK renders server-side — there is no JSON API, which is why watching for
+    """SAP RMK renders server-side - there is no JSON API, which is why watching for
     job-shaped JSON finds nothing on these tenants. Two layouts are both live."""
     req = urllib.request.Request(host.rstrip("/") + "/search/?startrow=0", headers={
         "User-Agent": UA, "Accept": "text/html"})
@@ -267,7 +267,7 @@ def probe(name):
             return {"kind": "darwinbox_api", "slug": tenant, "roles": n,
                     "scrape": f"https://{tenant}.darwinbox.in/"}
     # SuccessFactors and the rest sit on the employer's own host, so this needs a real
-    # careers hostname rather than a slug. Only the obvious forms are tried — guessing
+    # careers hostname rather than a slug. Only the obvious forms are tried - guessing
     # hostnames is how targets.json acquired 3,335 that never existed.
     for host in (f"https://careers.{name.replace('-', '')}.com",
                  f"https://jobs.{name.replace('-', '')}.com"):
@@ -284,7 +284,7 @@ def main() -> int:
     ap.add_argument("--names", default="", help="comma-separated employers to probe")
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--include-configured", action="store_true",
-                    help="probe names that already exist as targets — the case where an "
+                    help="probe names that already exist as targets - the case where an "
                          "employer's configured board is dead and we want the new one")
     args = ap.parse_args()
 
@@ -309,11 +309,11 @@ def main() -> int:
         # Replacement mode reports; wiring the result into an existing target is a
         # separate, deliberate step (verify_targets --apply), because overwriting a
         # configured board is not something to do as a side effect of a search.
-        print("(replacement mode — apply these with verify_targets.py or by hand)")
+        print("(replacement mode - apply these with verify_targets.py or by hand)")
         return 0
     if not found or not args.apply:
         if found:
-            print("dry run — pass --apply to write them into targets.json")
+            print("dry run - pass --apply to write them into targets.json")
         return 0
 
     for name, res in found:

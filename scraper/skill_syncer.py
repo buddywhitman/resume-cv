@@ -15,8 +15,8 @@ SCRAPER_DIR = Path(__file__).parent
 DYNAMIC_SKILLS_FILE = SCRAPER_DIR / "dynamic_skills.json"
 
 # A term needs either enough people asking for it or enough employers using it. Five
-# users is a slow route for a term that is real but niche — one person in a field we
-# cover badly can be the only one who types it — and the onboarding copy promises the
+# users is a slow route for a term that is real but niche - one person in a field we
+# cover badly can be the only one who types it - and the onboarding copy promises the
 # other route in so many words: "we look for it on the next run and add it to the list
 # if it keeps coming up".
 MIN_USERS = 5
@@ -139,7 +139,7 @@ def sync_custom_skills(conn, min_occurrences: int = MIN_USERS, similarity_thresh
        existing SKILL_DICTIONARY, and against each other (e.g. tensorrt / tensor-rt /
        tensoRT all collapse to one canonical form).
     3. Persists newly-promoted canonical skills to dynamic_skills.json, which
-       suitability_scorer.py loads at import time to extend SKILL_DICTIONARY — so a
+       suitability_scorer.py loads at import time to extend SKILL_DICTIONARY - so a
        skill promoted here actually improves matching for every user from then on,
        not just a print statement.
 

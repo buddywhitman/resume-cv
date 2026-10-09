@@ -27,7 +27,7 @@ class TestClassifyHealthStatus(unittest.TestCase):
             self.assertEqual(reason, "")
 
     def test_first_ever_run_is_never_degraded(self):
-        """No history yet (jobs_found_max == 0) — nothing to compare against."""
+        """No history yet (jobs_found_max == 0) - nothing to compare against."""
         status, _ = classify_health_status("ok", 5, 5, 0, "boards.greenhouse.io", "")
         self.assertEqual(status, "ok")
 
@@ -47,7 +47,7 @@ class TestClassifyHealthStatus(unittest.TestCase):
         self.assertEqual(status, "ok")
 
     def test_job_count_collapse_flags_even_with_the_same_host(self):
-        """A source can degrade without migrating anywhere — pagination silently breaking
+        """A source can degrade without migrating anywhere - pagination silently breaking
         on the same board is exactly this shape."""
         status, reason = classify_health_status(
             "ok", jobs_found=50, jobs_kept=50, jobs_found_max=800,
@@ -73,7 +73,7 @@ class TestClassifyHealthStatus(unittest.TestCase):
 
     def test_no_apply_host_recorded_yet_does_not_flag_drift(self):
         """A target's first classification after this feature shipped has no prior host
-        to compare against — must not read as drift."""
+        to compare against - must not read as drift."""
         status, _ = classify_health_status(
             "ok", jobs_found=500, jobs_kept=500, jobs_found_max=500,
             apply_host="boards.greenhouse.io", prev_apply_host="")

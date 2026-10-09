@@ -1,12 +1,12 @@
 """Each screen has a real URL, and Back moves between screens instead of leaving.
 
 The app shell is one document with five screens. Without history entries it was also one
-history entry, so Back from any tab left the site — a tester reported landing on Google
-from the Profile tab — and no screen could be linked, bookmarked or reloaded in place.
+history entry, so Back from any tab left the site - a tester reported landing on Google
+from the Profile tab - and no screen could be linked, bookmarked or reloaded in place.
 
 Three things have to hold together, and each fails differently:
   * pushState on navigation, or Back leaves the site.
-  * the server serving the shell on those paths, or a reload 404s — worse than the
+  * the server serving the shell on those paths, or a reload 404s - worse than the
     original bug, because it breaks a URL the user was invited to keep.
   * the client reading the path on load, or every deep link opens the feed.
 """
@@ -37,7 +37,7 @@ class ServerCase(unittest.TestCase):
     to show ("networkidle never arrives", HTTP checks stalling after a browser run) were
     that pipe: every request writes an access-log line, nothing read them, and once the
     ~64KB pipe buffer filled each request thread blocked in write(). Whichever test ran
-    after enough traffic hung — it looked like a Chromium interaction, it was the harness.
+    after enough traffic hung - it looked like a Chromium interaction, it was the harness.
     Separate servers per class are kept only for isolation, not as the fix.
     """
 
@@ -73,7 +73,7 @@ class TestServedPaths(ServerCase):
         """A reload of a pushed URL must return the shell. If this fails, routing has
         made the product worse than it was.
 
-        `Connection: close` is belt-and-braces — these checks have their own server
+        `Connection: close` is belt-and-braces - these checks have their own server
         now (see ServerCase), so nothing else is holding a socket against it.
         """
         import urllib.request

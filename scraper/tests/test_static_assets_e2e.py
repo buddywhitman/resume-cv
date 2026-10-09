@@ -1,4 +1,4 @@
-"""GET /assets/<file> — the static route serving the landing page's real product
+"""GET /assets/<file> - the static route serving the landing page's real product
 screenshots/demo clips. Not a general file server: send_asset() only serves a fixed
 content-type allowlist from scraper/assets/, keyed off Path(filename).name so a
 directory component in the URL can never escape that folder.

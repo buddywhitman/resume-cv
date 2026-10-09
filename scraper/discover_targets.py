@@ -9,12 +9,12 @@ us individual postings, and those postings link straight at the employer's ATS:
 
 Each of those slugs is a *whole company board*. We were storing the one job the aggregator
 happened to surface and throwing away the address of every other role that employer has
-open. Measured on the live index: **399 boards we could scrape and don't** — Canonical,
+open. Measured on the live index: **399 boards we could scrape and don't** - Canonical,
 Snowflake, Supabase, CrowdStrike, Logitech, Airbus, Capgemini, H&M, Renesas among them.
 
 This is the self-improving half of coverage: every scrape surfaces more ATS URLs, which
 yields more boards, which yields more jobs and more URLs. It needs no external list and no
-guessing — unlike the bulk generators that invented `targets.json` in the first place
+guessing - unlike the bulk generators that invented `targets.json` in the first place
 (ADR 015), every target added here is proven to exist before it is written.
 
     python discover_targets.py              # report what would be added
@@ -94,7 +94,7 @@ def board_has_jobs(kind, slug):
 
     `targets.json` is full of invented entries precisely because nobody checked (ADR 015).
     An unverified guess here would repeat that, so a board that 404s or returns an empty
-    list is not added — it costs nothing to rediscover it later from a fresh URL.
+    list is not added - it costs nothing to rediscover it later from a fresh URL.
     """
     spec = ATS[kind]
     try:
@@ -332,7 +332,7 @@ def main():
         print(f"   {t['id']:34} {t['scrape_method']:22} {t['scrape_url'][:60]}")
 
     if not args.apply:
-        print("\n(dry run — pass --apply to write targets.json)")
+        print("\n(dry run - pass --apply to write targets.json)")
         return
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")

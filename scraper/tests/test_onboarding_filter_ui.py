@@ -78,7 +78,7 @@ class TestResumeReviewEditButtons(unittest.TestCase):
             self.assertIn('"%s"' % k, steps)
 
     def test_experience_row_has_no_edit_for_students(self):
-        """steps() has no "exp" screen on the student track — a button that cannot
+        """steps() has no "exp" screen on the student track - a button that cannot
         land anywhere is worse than none."""
         self.assertIn('inCollege ? "" : "exp"', _fn_body("resumeSummaryRows"))
         self.assertIn("(r[2] ? '<button", TPL)

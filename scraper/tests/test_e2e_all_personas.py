@@ -20,7 +20,7 @@ ADMIN_AUTH_HEADER = "Basic " + base64.b64encode(f"{ADMIN_EMAIL}:{ADMIN_PASSWORD}
 class TestE2EAllUserPersonas(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        # Absolute path, not "scraper/dashboard.py" — this test is meant to be runnable
+        # Absolute path, not "scraper/dashboard.py" - this test is meant to be runnable
         # from either the repo root or scraper/ (see the two invocation styles documented
         # in CLAUDE.md), and a relative path silently resolves wrong from the latter,
         # leaving every test in this file failing with a bare "connection refused" that
@@ -47,7 +47,7 @@ class TestE2EAllUserPersonas(unittest.TestCase):
         # 2. Purchasing-power pricing, and the direction it fails in.
         #
         # This used to assert the low band unconditionally, from a time when
-        # /api/pricing/ppp read `country` straight off the query string — so anyone
+        # /api/pricing/ppp read `country` straight off the query string - so anyone
         # could ask for Indian pricing by typing ?country=IN. The band is now derived
         # server-side from Cloudflare's CF-IPCountry, which our own edge adds after the
         # connection and a client therefore cannot set.
@@ -107,7 +107,7 @@ class TestE2EAllUserPersonas(unittest.TestCase):
 
     def test_persona_4_admin_system_operator(self):
         """User Story 4: Admin Operator managing users, warnings, tier upgrades, appeals, & deletions."""
-        # 1. Fetch Users List (requires HTTP Basic Auth — /admin and /api/admin/* verify
+        # 1. Fetch Users List (requires HTTP Basic Auth - /admin and /api/admin/* verify
         # against ADMIN_EMAIL/ADMIN_PASSWORD now, not left wide open to anyone who finds
         # the URL)
         u_req = urllib.request.Request(f"{BASE_URL}/api/admin/users", headers={"Authorization": ADMIN_AUTH_HEADER})

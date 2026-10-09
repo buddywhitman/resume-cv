@@ -3,7 +3,7 @@
 // Shared launcher for both bins: this package is a thin wrapper, not a rewrite.
 // guaq_mcp.py / guaq_cli.py / guaq_client.py are deliberately stdlib-only Python (see
 // their own docstrings) so anyone can `curl` them onto a locked-down machine with zero
-// installs — this npm package exists ONLY to make `npx employed-mcp` / `npx employed` fetch and
+// installs - this npm package exists ONLY to make `npx employed-mcp` / `npx employed` fetch and
 // run that same code without the user finding and copying the raw files themselves.
 // Requires a Python 3 interpreter on PATH; it does not, and cannot, ship one.
 const { spawnSync } = require("child_process");
@@ -26,7 +26,7 @@ function run(scriptName) {
   if (!python) {
     process.stderr.write(
       "employed-mcp: no Python 3 interpreter found on PATH.\n" +
-      "This package wraps a Python client (see the README) — install Python 3.8+ " +
+      "This package wraps a Python client (see the README) - install Python 3.8+ " +
       "from https://python.org and make sure `python3` (or `python` on Windows) " +
       "resolves, then try again.\n"
     );
@@ -39,7 +39,7 @@ function run(scriptName) {
       scriptPath = monoPath;
     } else {
       process.stderr.write(`employed-mcp: bundled script missing: ${scriptPath}\n` +
-        "This is a packaging bug, not a config problem — please open an issue.\n");
+        "This is a packaging bug, not a config problem - please open an issue.\n");
       process.exit(1);
     }
   }
