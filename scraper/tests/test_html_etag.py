@@ -53,5 +53,24 @@ class HtmlRevalidation(unittest.TestCase):
         self.assertNotIn("etag", headers)
 
 
+class AppScriptIsExternal(unittest.TestCase):
+    def test_big_inline_script_becomes_an_immutable_file(self):
+        body = "var x = 1;" + " " * 60000
+        html = dashboard._externalize_app_script(f"<html><script>{body}</script><script>tiny()</script></html>")
+        name = dashboard._APP_JS["current"]
+        self.assertIn(f'<script src="/static/{name}"></script>', html)
+        self.assertIn("<script>tiny()</script>", html)
+        self.assertEqual(dashboard._APP_JS[name][0], body.encode())
+
+    def test_small_pages_are_left_alone(self):
+        html = "<html><script>tiny()</script></html>"
+        self.assertEqual(dashboard._externalize_app_script(html), html)
+
+    def test_the_real_shell_externalizes_and_still_parses_as_one_script(self):
+        html = dashboard._externalize_app_script(dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8"))
+        self.assertLess(len(html), 300_000)
+        self.assertIn('<script src="/static/app.', html)
+
+
 if __name__ == "__main__":
     unittest.main()

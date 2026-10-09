@@ -255,6 +255,33 @@ def set_cached_response(key: str, val, ttl_seconds: int = 30):
             while len(RESPONSE_CACHE) > RESPONSE_CACHE_MAX:
                 RESPONSE_CACHE.popitem(last=False)
 
+# The shell's one big inline <script> (~560KB of its ~740KB), served as its own file.
+# Inline, every visit re-downloaded it inside the HTML (~150KB brotli), and the HTML can't
+# be revalidated: Cloudflare drops ETags from uncached HTML on this zone. As a
+# content-hashed file it is `immutable`: Cloudflare caches it at the edge and a browser
+# keeps it until a deploy changes the hash. It stays a plain synchronous <script src> in
+# the same position, so execution order is unchanged.
+_APP_JS: dict = {}            # "app.<hash>.js" -> (raw bytes, gzip bytes)
+APP_JS_MIN_BYTES = 50_000
+_INLINE_SCRIPT_RE = re.compile(r"<script>(.*?)</script>", re.S)
+
+
+def _externalize_app_script(html: str) -> str:
+    big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
+    if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
+        return html
+    body = big.group(1).encode("utf-8")
+    name = f"app.{hashlib.sha1(body).hexdigest()[:16]}.js"
+    if name not in _APP_JS:
+        _APP_JS[name] = (body, gzip.compress(body, compresslevel=9))
+        # A long-lived process sees a few versions at most; keep the last handful so a
+        # page loaded just before a template change can still fetch its script.
+        for old in list(_APP_JS)[:-4]:
+            _APP_JS.pop(old, None)
+    _APP_JS["current"] = name
+    return html[:big.start()] + f'<script src="/static/{name}"></script>' + html[big.end():]
+
+
 def get_dashboard_html() -> str:
     cached = get_cached_response("dashboard_html", ttl_seconds=60)
     if cached:
@@ -271,6 +298,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
+        html = _externalize_app_script(html)
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -4318,6 +4346,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # the page becomes eligible for the back/forward cache, which no-store forbids.
             self.send_header("Cache-Control", "no-cache")
             self.send_header("ETag", etag)
+            preload = getattr(self, "_preload", None)
+            if preload:
+                self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
@@ -4550,7 +4581,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # screen — the standard history-API arrangement, and the only server-side part of
         # it is not 404ing on a deep link.
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
-            self.send_html(get_dashboard_html())
+            html = get_dashboard_html()
+            # Start the app script's fetch with the HTML (and let Cloudflare send it as a
+            # 103 Early Hint) instead of when the parser reaches it ~180KB in.
+            self._preload = _APP_JS.get("current")
+            self.send_html(html)
+            return
+
+        elif path.startswith("/static/app.") and path.endswith(".js"):
+            entry = _APP_JS.get(path[len("/static/"):])
+            if entry is None:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            raw, gz = entry
+            payload = gz if self.supports_gzip() else raw
+            self.send_response(200)
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            if payload is gz:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            try:
+                self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
             return
 
         # 2. Admin Market Intelligence Portal UI
