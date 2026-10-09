@@ -3651,6 +3651,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "duration_ms": (round((time.perf_counter() - started) * 1000, 1)
                                 if started is not None else None),
                 "country": (self.headers.get("CF-IPCountry", "") if self.headers else ""),
+                # Which crawler or AI agent this is ("" for a person). How AEO/GEO is
+                # measured: are GPTBot, ClaudeBot, PerplexityBot... reaching /jobs, and
+                # are the ChatGPT/Claude/Perplexity *user* fetchers (a live answer citing
+                # us) growing.
+                "agent": telemetry.agent_class(self.headers.get("User-Agent", "") if self.headers else ""),
                 "client_ip": self.client_address[0] if self.client_address else "",
             })
 
@@ -4381,7 +4386,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         else:
             # no-cache, not no-store: the browser keeps it but asks first (ETag above), and
             # the page becomes eligible for the back/forward cache, which no-store forbids.
-            self.send_header("Cache-Control", "no-cache")
+            # Public pages that are the same for everyone (job hubs) may be cached outright.
+            public = getattr(self, "_cache_public", 0)
+            self.send_header("Cache-Control", f"public, max-age={public}" if public and status == 200
+                             else "no-cache")
             self.send_header("ETag", etag)
             preload = getattr(self, "_preload", None)
             if preload:
@@ -4459,17 +4467,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
     _ASSETS_DIR = Path(__file__).parent / "assets"
 
     def send_asset(self, filename: str):
-        # Path.name strips any directory component a caller puts in the URL
-        # (../../etc/passwd -> "passwd"), so this can only ever resolve to a file
-        # directly inside _ASSETS_DIR — the same trust boundary as every other
-        # user-suppliable path in this file.
-        safe_name = Path(filename).name
-        ext = Path(safe_name).suffix.lower()
-        content_type = self._ASSET_CONTENT_TYPES.get(ext)
-        path = self._ASSETS_DIR / safe_name
-        if not content_type or not path.is_file():
+        # Resolve safely inside _ASSETS_DIR to support subdirectories (like brand/)
+        # while preventing path traversal (../../etc/passwd)
+        try:
+            clean_rel = Path(filename).as_posix().lstrip("/").replace("\\", "/")
+            if ".." in clean_rel.split("/"):
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            target_path = (self._ASSETS_DIR / clean_rel).resolve()
+            if not target_path.is_relative_to(self._ASSETS_DIR.resolve()) or not target_path.is_file():
+                fallback_name = Path(filename).name
+                if (self._ASSETS_DIR / fallback_name).is_file():
+                    target_path = self._ASSETS_DIR / fallback_name
+                elif (self._ASSETS_DIR / "brand" / fallback_name).is_file():
+                    target_path = self._ASSETS_DIR / "brand" / fallback_name
+                else:
+                    self.send_json({"error": "Not found"}, status=404)
+                    return
+        except Exception:
             self.send_json({"error": "Not found"}, status=404)
             return
+
+        ext = target_path.suffix.lower()
+        content_type = self._ASSET_CONTENT_TYPES.get(ext)
+        if not content_type:
+            self.send_json({"error": "Not found"}, status=404)
+            return
+        path = target_path
         try:
             stat = path.stat()
             etag = f'"{int(stat.st_mtime):x}-{stat.st_size:x}"'
@@ -4874,7 +4898,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/sitemap.xml":
-            self.send_text(SITEMAP_XML, "application/xml; charset=utf-8", max_age=86400)
+            self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
+            return
+
+        elif path == "/jobs" or path.startswith("/jobs/"):
+            page = render_job_hub(path.rstrip("/") or "/jobs")
+            if page is None:
+                self.send_html(render_hub_404(), status=404)
+                return
+            self._cache_public = 600
+            self.send_html(page)
             return
 
         elif path == "/llms.txt":
@@ -5355,7 +5388,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         tracked = []
                         if user_clerk_id and user_clerk_id != "dev_admin" and db_pool:
                             try:
-                                tracked = sorted(set(company_alerts.list_tracked(conn, user_clerk_id)))
+                                raw_tracked = company_alerts.list_tracked(conn, user_clerk_id)
+                                exp_tracked = []
+                                for t in raw_tracked:
+                                    exp_tracked.extend(company_alerts.company_variants(t))
+                                tracked = sorted(set(exp_tracked))
                             except Exception:
                                 tracked = []
                         scored_jobs = None
@@ -7453,6 +7490,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     grad_year = None
             except (TypeError, ValueError):
                 grad_year = None
+            ref_info = {"submitted": bool((body.get("referred_by_code") or "").strip())}
 
             try:
                 if db_pool:
@@ -7464,30 +7502,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         existing = cur.fetchone()
                         ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
 
-                        # The account row usually already exists by now (created at sign-in), so
-                        # the referral is attached whenever this account has no referrer yet, not
-                        # only on first insert. The old `not existing` test dropped every referral
-                        # from a real signup, which is why referrers never saw their friends.
-                        referred_by = (body.get("referred_by_code") or "").strip().lower()
+                        raw_referred_by = (body.get("referred_by_code") or "").strip()
+                        ref_info = {"submitted": bool(raw_referred_by)}
+                        referred_by = raw_referred_by.lower() if raw_referred_by else None
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
-                        # Attribution is for the signup that just happened, not for an old or paid account:
-                        # a referral added later would inflate someone's friend count retroactively.
-                        fresh_free_account = (not existing) or bool(existing[3] and existing[4])
-                        if referred_by and not already_referred and fresh_free_account:
-                            # Verify if referral code is valid. Signup only counts
-                            # "friends joined" and tags the relationship — coins are
-                            # earned later, and only if this person becomes a PAYING
-                            # customer (see grant_referral_reward, hooked into the Dodo
-                            # webhook). A self-referral can't reach here: this new row's
-                            # own referral_code doesn't exist in the DB yet, so looking
-                            # it up under referred_by would just fail to match.
-                            cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
+                        fresh_account = bool((not existing) or existing[3])
+                        is_free = bool((not existing) or existing[4])
+
+                        if raw_referred_by:
+                            cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
                             referrer = cur.fetchone()
-                            # Signup only tags the relationship. The referrer's count and coins move
-                            # when this person actually pays (grant_referral_reward, from the webhook).
-                            if not referrer or referrer[0] == own_id:
+                            if not referrer:
+                                ref_info.update({
+                                    "status": "invalid_code",
+                                    "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
+                                })
                                 referred_by = None
+                            elif own_id and referrer[0] == own_id:
+                                ref_info.update({
+                                    "status": "self_referral",
+                                    "message": "You cannot use your own referral code."
+                                })
+                                referred_by = None
+                            elif already_referred:
+                                ref_info.update({
+                                    "status": "already_used",
+                                    "message": "A referral code has already been applied to your account."
+                                })
+                                referred_by = None
+                            elif not fresh_account or not is_free:
+                                ref_info.update({
+                                    "status": "account_too_old",
+                                    "message": "Referral codes can only be applied to newly created accounts (within 24 hours of signup)."
+                                })
+                                referred_by = None
+                            else:
+                                ref_info.update({
+                                    "status": "accepted",
+                                    "message": "Referral code accepted! Thank you for joining through your friend."
+                                })
                         else:
                             referred_by = None
 
@@ -7585,7 +7639,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     user_notify.deliver(signup_notice[1][0], signup_notice[1][1],
                                         "A friend signed up with your link",
                                         "They have joined. You'll be paid when they subscribe to Pro or Ultimate.")
-                self.send_json({"success": True, "message": "Onboarding completed successfully"})
+                self.send_json({"success": True, "message": "Onboarding completed successfully", "referral": ref_info})
             except Exception as e:
                 log.error(f"Error in /api/user/onboarding: {e}")
                 self.send_json({"error": str(e)}, 500)
@@ -9620,6 +9674,17 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [Full API reference as Markdown]({PUBLIC_BASE_URL}/llms-full.txt): same content, one file
 - [Public API (v1)]({PUBLIC_BASE_URL}/v1): requires an API key; read-only job search
 
+## Live job market, by country and field
+Server-rendered pages computed from the live index (refreshed hourly). Each lists the newest
+roles with a direct link to the employer's own application page, plus counts: open roles,
+employers, how many postings state visa sponsorship (stated, never estimated), remote,
+entry-level, and how many show pay.
+- [All countries and fields]({PUBLIC_BASE_URL}/jobs)
+- Country: {PUBLIC_BASE_URL}/jobs/<country>, e.g. [India]({PUBLIC_BASE_URL}/jobs/india), [United Kingdom]({PUBLIC_BASE_URL}/jobs/united-kingdom), [Remote]({PUBLIC_BASE_URL}/jobs/remote)
+- Country and field: {PUBLIC_BASE_URL}/jobs/<country>/<field>, e.g. [Software engineering in India]({PUBLIC_BASE_URL}/jobs/india/software-engineering)
+- Roles that state visa sponsorship: {PUBLIC_BASE_URL}/jobs/visa-sponsorship/<country>
+- Internships and entry-level: {PUBLIC_BASE_URL}/jobs/entry-level/<country>
+
 ## Research & Blog Reports
 - [Blog Index]({PUBLIC_BASE_URL}/blogs): Labor market analysis, ATS engineering audits, and hiring trends
 - [Blog Manifest (JSON)]({PUBLIC_BASE_URL}/blogs/index.json): Machine-readable index of all articles
@@ -9679,6 +9744,100 @@ def generate_sitemap_xml() -> str:
             "\n</urlset>\n")
 
 SITEMAP_XML = generate_sitemap_xml()
+
+
+# --- public job-market hubs (job_hubs.py) -------------------------------------------------
+import job_hubs  # noqa: E402
+
+
+def sitemap_xml() -> str:
+    """The static sitemap plus every job hub that currently has enough live roles, with the
+    hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
+    index = job_hubs.get_index(db_pool) if db_pool else None
+    if not index:
+        return SITEMAP_XML
+    extra = "".join(
+        f"  <url><loc>{PUBLIC_BASE_URL}{u}</loc>"
+        + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
+        + "<changefreq>daily</changefreq></url>\n"
+        for u, m in job_hubs.all_urls(index))
+    return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
+
+
+def _hub_shell(page: dict) -> str:
+    fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+{_GTM_HEAD}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(page["title"])} | Employed</title>
+<meta name="description" content="{_esc(page["description"])}">
+<link rel="canonical" href="{page["canonical"]}">
+<meta property="og:title" content="{_esc(page["title"])}">
+<meta property="og:description" content="{_esc(page["description"])}">
+<meta property="og:url" content="{page["canonical"]}">
+<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta name="theme-color" content="#FFF9EC">
+{_LEGAL_THEME_HEAD}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{fonts}
+<style>{_SITE_CSS}</style>
+<style>{job_hubs.HUB_CSS}</style>
+{job_hubs.jsonld_tags(page["jsonld"])}
+</head>
+<body>
+{_GTM_BODY}
+{_SITE_HEADER}
+<main class="hub-doc">
+{page["body"]}
+</main>
+{_SITE_FOOTER}
+<script>{_LEGAL_THEME_JS}</script>
+</body>
+</html>"""
+
+
+def render_job_hub(path: str):
+    """Full HTML for a /jobs hub, or None when it doesn't exist (or is too thin today).
+    Cached per hub: the numbers move only when a scrape or refresh lands."""
+    if not db_pool:
+        return None
+    index = job_hubs.get_index(db_pool)
+    if not index:
+        return None
+    spec = job_hubs.resolve(path, index)
+    if spec is None:
+        return None
+    key = "hub:" + job_hubs.url_for(spec)
+    cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
+    if cached is not None:
+        return cached
+    if spec["kind"] == "root":
+        page = job_hubs.render_root(index, PUBLIC_BASE_URL)
+    else:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                data = job_hubs.page_data(cur, spec)
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+        if not data["n"]:
+            return None
+        page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
+    out = _hub_shell(page)
+    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    return out
+
+
+def render_hub_404() -> str:
+    return _hub_shell({"title": "No live roles here right now", "canonical": f"{PUBLIC_BASE_URL}/jobs",
+                       "description": "This page has no live roles today.", "jsonld": [],
+                       "body": '<h1>No live roles here right now</h1><p class="hub-lede">'
+                               'Browse <a href="/jobs">jobs by country and field</a> instead.</p>'})
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """

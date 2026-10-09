@@ -74,6 +74,17 @@ class TestStaticAssetsE2E(unittest.TestCase):
         finally:
             evil.unlink(missing_ok=True)
 
+    def test_brand_subfolder_wordmarks_are_served(self):
+        status, headers, body = get("/assets/brand/wordmark-light.png")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("Content-Type"), "image/png")
+        self.assertGreater(len(body), 1000)
+
+        status_dark, headers_dark, body_dark = get("/assets/brand/wordmark-dark.png")
+        self.assertEqual(status_dark, 200)
+        self.assertEqual(headers_dark.get("Content-Type"), "image/png")
+        self.assertGreater(len(body_dark), 1000)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

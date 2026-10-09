@@ -70,6 +70,10 @@ case "$PROFILE" in
     # Retro-applies the data-quality gate to rows already in Postgres. Converges at 0,
     # and every run writes a purge_undo_*.json that --restore reverses.
     run purge_junk          20 purge_junk_listings.py --apply
+    # Tell Bing/Yandex/Seznam (IndexNow) about every public URL in the live sitemap: the
+    # job hubs' contents change daily, and Bing's index is what ChatGPT search and
+    # Copilot answer from. One POST per 10k URLs.
+    run indexnow            5 scripts/maintenance/ping_indexnow.py --sitemap https://jobs.guaqai.me/sitemap.xml
     # Panel backstop. The scrape writes company_daily itself, but the panel is the one
     # artefact that CANNOT be backfilled — a day with no row is a permanent hole in every
     # series built on it. If all three of today's scrapes failed, this still records the

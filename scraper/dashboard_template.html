@@ -17,13 +17,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      on the next reload. Inline and synchronous, first thing in <head>, is the standard
      way to avoid the flash — anything async runs after first paint. -->
 <script>(function(){try{
-  var t = localStorage.getItem("guaq.theme");
+  var t = localStorage.getItem("guaq.dashboard_theme") || localStorage.getItem("guaq.theme");
   if (!t) return;
-  document.documentElement.setAttribute("data-theme", t);
-  document.addEventListener("DOMContentLoaded", function(){
-    var meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute("content", t === "dark" ? "#14110F" : "#FFF9EC");
-  });
+  var isApp = (location.pathname !== "/" && location.pathname !== "" && !location.pathname.startsWith("/docs")) ||
+              (location.search && (location.search.indexOf("e2e_bypass=1") > -1 || location.search.indexOf("signed_in=1") > -1));
+  if (isApp) {
+    document.documentElement.setAttribute("data-theme", t);
+    document.addEventListener("DOMContentLoaded", function(){
+      var meta = document.querySelector('meta[name=theme-color]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#14110F" : "#FFF9EC");
+    });
+  }
 }catch(e){}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,6 +63,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      fix for "the hero video didn't update" — it changes the cache key everywhere at once,
      rather than depending on a purge to propagate. BUMP THIS whenever either file changes. -->
 <link rel="preload" as="image" href="/assets/hero-poster.jpg?v=3" fetchpriority="high">
+<!-- Entity data for search and answer engines: who publishes this site and what it is. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai"]},
+{"@type":"WebSite","@id":"__PUBLIC_BASE_URL__/#site","name":"Employed by Guaq AI","alternateName":"Employed","url":"__PUBLIC_BASE_URL__/","publisher":{"@id":"__PUBLIC_BASE_URL__/#org"},"description":"Job search that lists live roles straight from employers' own career sites and applicant-tracking systems, filtered to the roles a person is eligible for by work authorisation, location, seniority and field."}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Not render-blocking: a cross-origin stylesheet held first paint on every visit, worst
@@ -139,6 +147,39 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 :root[data-theme="dark"] .opt {
   box-shadow:1.5px 1.5px 0 var(--line);
 }
+/* Landing page never supports dark mode and strictly stays in light mode */
+#view-landing,
+:root[data-theme="dark"] #view-landing {
+  color-scheme: light !important;
+  --bg: #FFF9EC !important;
+  --surface: #FFFFFF !important;
+  --surface-2: #F4EEDF !important;
+  --surface-3: #ECE4D3 !important;
+  --surface-hover: #F8F2E4 !important;
+  --line: rgba(20,17,15,.16) !important;
+  --text: #14110F !important;
+  --muted: #6E685E !important;
+  --ink: #14110F !important;
+  --cream: #FFF9EC !important;
+  --turq: #2EE59D !important;
+  --lime: #CCFF33 !important;
+  --line-soft: rgba(20,17,15,.12) !important;
+  --sh: 3px 3px 0 rgba(20,17,15,.16) !important;
+  --sh-lg: 5px 5px 0 rgba(20,17,15,.16) !important;
+  --bd: 1.5px solid rgba(20,17,15,.12) !important;
+  --lime-soft: #EDF7C8 !important;
+  background-color: #FFF9EC !important;
+  color: #14110F !important;
+}
+:root[data-theme="dark"] #view-landing .btn{background:#FFFFFF;color:#14110F;border:1.5px solid rgba(20,17,15,.12);box-shadow:3px 3px 0 rgba(20,17,15,.16)}
+:root[data-theme="dark"] #view-landing .btn:hover{box-shadow:2px 2px 0 rgba(20,17,15,.16)}
+:root[data-theme="dark"] #view-landing .btn.primary{background:#CCFF33;color:#14110F;border-color:#14110F;box-shadow:3px 3px 0 #14110F}
+:root[data-theme="dark"] #view-landing .btn.primary-outline{background:#FFF9EC;color:#14110F;border-color:#14110F;box-shadow:3px 3px 0 #14110F}
+:root[data-theme="dark"] #view-landing .card,
+:root[data-theme="dark"] #view-landing .opt,
+:root[data-theme="dark"] #view-landing .b,
+:root[data-theme="dark"] #view-landing .fact{border-width:2px;border-color:#14110F}
+:root[data-theme="dark"] #view-landing .lang-pick{background:#FFF9EC;color:#14110F;border-color:#14110F}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
@@ -366,7 +407,6 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
 .nav.collapsed .links.open .menu-lang + .menu-cta{margin-top:0;padding-top:12px}
 .menu-lang .lang-pick-wrap{display:flex;flex:1;min-width:0}
 .menu-lang .lang-pick{width:100%;max-width:none;height:52px;font-size:16px}
-.menu-lang #landingThemeBtn{width:52px;height:52px;flex:none;border-radius:9px;display:grid;place-items:center;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
 /* Sign-in stays out of the menu — see the markup comment. Left to wrap on its own
    terms: on a phone there is no room beside the logo so it takes the second row, but a
    tablet-width header that collapsed only because a long language ran the links out of
@@ -655,11 +695,15 @@ body.detail-open{overflow:hidden}
 /* The sheet's own dismiss control. NOT sticky — a sticky close row sat on top of and
    overlapped the scrolled description text, which is worse than the "have to scroll up
    to exit" problem it was meant to fix. Scrolls away with the rest of the sheet. */
-.detail-close{position:static;display:flex;justify-content:flex-end;align-items:stretch;gap:6px;
+.detail-close{position:static;display:grid;grid-auto-flow:column;justify-content:end;align-items:stretch;gap:6px;
   padding:10px 0 6px;background:var(--bg)}
 @media (min-width:1301px){.detail-close{padding-top:0}}
 .detail-close .report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:auto;height:auto}
 .detail-close .report-btn svg{width:15px;height:15px;display:block}
+.visit-report-grp{display:inline-grid;grid-auto-flow:column;grid-auto-columns:max-content;gap:8px;align-items:stretch}
+.visit-report-grp .report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:auto;height:auto;min-width:38px;min-height:38px}
+.visit-report-grp .report-btn svg{width:15px;height:15px;display:block}
+.report-btn svg{width:15px;height:15px;display:block}
 
 /* Above that width the detail pane is a permanently visible side column, so the card's
    "Details" button repeats what clicking the card already does. It stays below 1300px,
@@ -875,6 +919,22 @@ body.detail-open{overflow:hidden}
 .kvrow.has-edit{align-items:center}
 .kvrow.has-edit .kvv{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .kvrow.has-edit .btn{flex:none}
+
+/* ── In-app Notifications ────────────────────────────── */
+.notif-card{background:var(--surface);border:var(--bd);box-shadow:2px 2px 0 var(--line);margin-bottom:12px;padding:14px 16px;position:relative;transition:transform .1s ease,box-shadow .1s ease}
+.notif-card.unread{border-left:5px solid var(--lime);background:var(--surface)}
+:root[data-theme="dark"] .notif-card.unread{border-left:5px solid var(--lime)}
+.notif-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.notif-meta{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
+.notif-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif-date{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500}
+.notif-badge{background:var(--lime);color:var(--ink);font-size:10px;font-weight:800;padding:2px 6px;border:1px solid var(--ink);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.notif-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.notif-preview{margin-top:6px;font-size:13.5px;color:var(--muted);line-height:1.45;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notif-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.55;color:var(--text);word-break:break-word}
+.notif-card.expanded .notif-body{display:block}
+.notif-card.expanded .notif-preview{display:none}
+.notif-body-foot{display:flex;gap:10px;margin-top:12px;align-items:center;justify-content:flex-end}
 
 .fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
 /* The opposite chip to the one above, and it has to read as the opposite. A stated
@@ -1574,15 +1634,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
            behind a menu on the one device where it matters most is a conversion bug
            dressed as tidiness. They stay on the first row at every width. -->
       <div class="nav-actions">
-        <!-- A real <select>, not a custom dropdown: it is keyboard- and
-             screen-reader-operable for free, and it is the control people
-             already know how to find. Placed before "For enterprise" per explicit
-             request — not wedged between the two buttons, which is where an earlier
-             draft of this put it and made both buttons read as a pair with a
-             control interrupting them. -->
-        <button class="icon-btn" id="landingThemeBtn" aria-label="Switch theme" title="Switch theme">
-          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-        </button>
         <label class="sr-only" for="langPick">Language</label>
         <span class="lang-pick-wrap">
           <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
@@ -1920,6 +1971,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
           <a href="#pricing" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
           <a href="/docs" data-i18n="docs_link">Docs</a>
+          <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
+               with the docs, legal and blog pages, so every public page links in. -->
+          <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
           <a href="#enterprise" data-i18n="for_enterprise">Hiring intel</a>
         </div>
         <div class="f-col">
@@ -1937,11 +1991,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="f-col">
           <h4 data-i18n="footer_col_connect">Connect</h4>
           <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
-          <!-- Icon links only to destinations that exist. Twitter/LinkedIn/GitHub
-               handles for Guaq AI are not something this repo has ever recorded, and a
-               footer icon that 404s or lands on someone else's account is worse than no
-               icon — so this stays email + the parent site until real handles are
-               supplied (see docs/sprint.txt follow-up). -->
+          <!-- Real handles, supplied Oct 2026; the same three are the Organization's
+               sameAs in the JSON-LD in <head>. -->
+          <a href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank">LinkedIn</a>
+          <a href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank">Instagram</a>
+          <a href="https://guaqai.me" rel="noopener" target="_blank">guaqai.me</a>
         </div>
       </div>
       </div>
@@ -2430,6 +2484,39 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="sec-h" id="shNotifH" style="font-size:20px">Notification preferences</div>
     <div class="pf" id="notifPrefsCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
     <button class="btn" data-close="shNotif" style="margin-top:14px">Close</button>
+  </div>
+</div>
+
+<div class="sheet" id="shNotifDetail" role="dialog" aria-modal="true" aria-labelledby="shNotifDetailH">
+  <div class="panel" style="position:relative;max-width:540px;width:100%">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h" id="shNotifDetailH" style="font-size:20px;margin:0">Notification</div>
+        <div class="sub" id="shNotifDetailDate" style="margin-top:3px;font-size:12.5px"><span class="s"></span></div>
+      </div>
+      <button class="btn sm" data-close="shNotifDetail" aria-label="Close" style="padding:4px 9px;font-size:14px">✕</button>
+    </div>
+    <div id="shNotifDetailBody" style="font-size:14px;line-height:1.55;color:var(--text);margin-bottom:18px;white-space:pre-wrap;word-break:break-word"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center" id="shNotifDetailFoot">
+      <button class="btn" data-close="shNotifDetail">Close</button>
+      <button class="btn primary sm" id="shNotifDetailMarkRead">Mark read</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shReferralConfirm" role="dialog" aria-modal="true" aria-labelledby="shRefConfH">
+  <div class="panel" style="position:relative;max-width:440px">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h" id="shRefConfH" style="font-size:20px;margin:0">Referral Code Status</div>
+        <div class="sub" id="shRefConfSub" style="margin-top:2px;font-size:13px"><span class="s"></span></div>
+      </div>
+      <button class="btn sm" id="shRefConfCloseBtn" data-close="shReferralConfirm" aria-label="Close" style="padding:4px 9px;font-size:14px">✕</button>
+    </div>
+    <div id="shRefConfMsg" style="font-size:14.5px;line-height:1.6;margin-bottom:18px;color:var(--text);white-space:pre-wrap"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn primary" id="shRefConfBtn">Continue</button>
+    </div>
   </div>
 </div>
 
@@ -3816,6 +3903,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Company",
     footer_col_connect: "Connect",
+    footer_jobs_by_country: "Jobs by country",
     footer_tos: "Terms of Service",
     footer_privacy: "Privacy Policy",
     footer_refund: "Refund Policy",
@@ -3959,6 +4047,7 @@ var I18N = {
     footer_col_platform: "Plateforme",
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
+    footer_jobs_by_country: "Emplois par pays",
     footer_tos: "Conditions d’utilisation",
     footer_privacy: "Politique de confidentialité",
     footer_refund: "Politique de remboursement",
@@ -4102,6 +4191,7 @@ var I18N = {
     footer_col_platform: "Plattform",
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
+    footer_jobs_by_country: "Jobs nach Land",
     footer_tos: "Nutzungsbedingungen",
     footer_privacy: "Datenschutzerklärung",
     footer_refund: "Rückerstattungsrichtlinie",
@@ -4245,6 +4335,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
+    footer_jobs_by_country: "Empleos por país",
     footer_tos: "Términos de servicio",
     footer_privacy: "Política de privacidad",
     footer_refund: "Política de reembolso",
@@ -4388,6 +4479,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
+    footer_jobs_by_country: "Vagas por país",
     footer_tos: "Termos de serviço",
     footer_privacy: "Política de privacidade",
     footer_refund: "Política de reembolso",
@@ -4531,6 +4623,7 @@ var I18N = {
     footer_col_platform: "Piattaforma",
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
+    footer_jobs_by_country: "Lavori per paese",
     footer_tos: "Termini di servizio",
     footer_privacy: "Informativa sulla privacy",
     footer_refund: "Politica di rimborso",
@@ -4674,6 +4767,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
+    footer_jobs_by_country: "Vacatures per land",
     footer_tos: "Servicevoorwaarden",
     footer_privacy: "Privacybeleid",
     footer_refund: "Terugbetalingsbeleid",
@@ -4817,6 +4911,7 @@ var I18N = {
     footer_col_platform: "プラットフォーム",
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
+    footer_jobs_by_country: "国別の求人",
     footer_tos: "利用規約",
     footer_privacy: "プライバシーポリシー",
     footer_refund: "返金ポリシー",
@@ -4960,6 +5055,7 @@ var I18N = {
     footer_col_platform: "平台",
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
+    footer_jobs_by_country: "按国家/地区浏览职位",
     footer_tos: "服务条款",
     footer_privacy: "隐私政策",
     footer_refund: "退款政策",
@@ -5103,6 +5199,7 @@ var I18N = {
     footer_col_platform: "플랫폼",
     footer_col_company: "회사",
     footer_col_connect: "연락처",
+    footer_jobs_by_country: "국가별 채용",
     footer_tos: "이용약관",
     footer_privacy: "개인정보 처리방침",
     footer_refund: "환불 정책",
@@ -5246,6 +5343,7 @@ var I18N = {
     footer_col_platform: "Платформа",
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
+    footer_jobs_by_country: "Вакансии по странам",
     footer_tos: "Условия использования",
     footer_privacy: "Политика конфиденциальности",
     footer_refund: "Политика возврата",
@@ -5389,6 +5487,7 @@ var I18N = {
     footer_col_platform: "المنصة",
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
+    footer_jobs_by_country: "وظائف حسب البلد",
     footer_tos: "شروط الخدمة",
     footer_privacy: "سياسة الخصوصية",
     footer_refund: "سياسة الاسترداد",
@@ -5532,6 +5631,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
+    footer_jobs_by_country: "Lowongan per negara",
     footer_tos: "Ketentuan Layanan",
     footer_privacy: "Kebijakan Privasi",
     footer_refund: "Kebijakan Pengembalian Dana",
@@ -5675,6 +5775,7 @@ var I18N = {
     footer_col_platform: "Nền tảng",
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
+    footer_jobs_by_country: "Việc làm theo quốc gia",
     footer_tos: "Điều khoản dịch vụ",
     footer_privacy: "Chính sách bảo mật",
     footer_refund: "Chính sách hoàn tiền",
@@ -5818,6 +5919,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
+    footer_jobs_by_country: "Ülkeye göre işler",
     footer_tos: "Hizmet Şartları",
     footer_privacy: "Gizlilik Politikası",
     footer_refund: "İade Politikası",
@@ -5961,6 +6063,7 @@ var I18N = {
     footer_col_platform: "Platforma",
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
+    footer_jobs_by_country: "Oferty według kraju",
     footer_tos: "Warunki korzystania z usługi",
     footer_privacy: "Polityka prywatności",
     footer_refund: "Polityka zwrotów",
@@ -6289,16 +6392,11 @@ function fitLandingNav(){
 // handler and the current value cannot drift apart between a visible and a hidden copy.
 function positionLandingLang(collapsed){
   var wrap = document.querySelector("#view-landing .lang-pick-wrap");
-  var themeBtn = $("landingThemeBtn");
   var menu = $("menuLang"), actions = document.querySelector("#view-landing .nav-actions");
   if (!menu || !actions) return;
   if (collapsed) {
     if (wrap && wrap.parentElement !== menu) menu.appendChild(wrap);
-    if (themeBtn && themeBtn.parentElement !== menu) menu.appendChild(themeBtn);
   } else {
-    if (themeBtn && themeBtn.parentElement !== actions) {
-      actions.insertBefore(themeBtn, actions.firstElementChild);
-    }
     if (wrap && wrap.parentElement !== actions) {
       var signInBtn = actions.querySelector("button[onclick*='sign-in']");
       actions.insertBefore(wrap, signInBtn || actions.lastElementChild);
@@ -7719,13 +7817,19 @@ function appCard(a){
   // ladder: the interview stages below are meaningless until the answer is yes, and a
   // dropdown pre-set to "Applied" is how this tab used to end up full of applications
   // nobody had sent.
+  var repBtn = '<button class="btn sm report-btn" data-report-job="' + a.job_id + '" aria-label="Report role" title="Report role">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
+  '</button>';
+  var visitReport = a.url
+    ? '<div class="visit-report-grp"><a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' + repBtn + '</div>'
+    : '<div class="visit-report-grp">' + repBtn + '</div>';
   var body = a.status === "visited"
     ? '<div class="block app-status-update">' +
         '<p class="hint" style="margin:0 0 9px">You opened this one. Did you actually apply?</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn primary sm" data-app-applied="' + a.job_id + '">Yes, I applied</button>' +
           '<button class="btn sm" data-app-notapplied="' + a.job_id + '">No, I didn\'t</button>' +
-          (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' : '') +
+          visitReport +
           '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
         '</div>' +
       '</div>'
@@ -7736,7 +7840,7 @@ function appCard(a){
       '<textarea id="appRemarks' + a.job_id + '" class="app-remarks" rows="2" placeholder="Interview questions, focus areas, comp offered, anything worth remembering…"></textarea>' +
       '<div style="display:flex;gap:8px;margin-top:8px">' +
         '<button class="btn primary sm" data-app-update="' + a.job_id + '">Update</button>' +
-        (a.url ? '<a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' : '') +
+        visitReport +
         '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
       '</div>' +
     '</div>';
@@ -8685,34 +8789,108 @@ function loadNotifications(){
 }
 
 var SUPPORT_CONTACT = "support@guaqai.me";
+function toggleNotif(id){
+  var card = document.querySelector('.notif-card[data-notif="' + id + '"]');
+  if (!card) return;
+  var exp = card.classList.toggle("expanded");
+  var b = card.querySelector(".notif-expand-btn");
+  if (b) b.textContent = exp ? "Collapse ▴" : "Expand ▾";
+}
+
+function openNotifModal(id){
+  var notifs = state.currentNotifications || [];
+  var n = notifs.filter(function(x){ return String(x.id) === String(id); })[0];
+  if (!n) return;
+  var title = n.kind === "company_alert"
+    ? (n.company + " — " + n.role)
+    : (n.title || "Notification");
+  var body = n.body || (n.kind === "company_alert" ? (n.role + " is now open at " + n.company + ".") : "");
+  var dateStr = n.created_at ? String(n.created_at).slice(0, 10) : "";
+  $("shNotifDetailH").textContent = title;
+  $("shNotifDetailDate").innerHTML = '<span class="s">' + esc(dateStr) + '</span>';
+  $("shNotifDetailBody").textContent = body;
+  var mr = $("shNotifDetailMarkRead");
+  if (mr) {
+    if (n.read_at) {
+      mr.style.display = "none";
+    } else {
+      mr.style.display = "inline-block";
+      mr.onclick = function(){
+        notifAction({ mark_read: n.id });
+        $("shNotifDetail").classList.remove("on");
+      };
+    }
+  }
+  $("shNotifDetail").classList.add("on");
+}
+
 function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
   var badge = $("notifN");
   if (badge) badge.textContent = d.unread || 0;
   var notifs = d.notifications || [];
+  state.currentNotifications = notifs;
   if (!notifs.length) {
     box.innerHTML = '<div class="empty"><div class="big" style="font-size:18px;margin-bottom:6px">Nothing here yet</div>' +
       '<p class="sub" style="margin:0"><span class="s">Track companies from Profile → Interested in to receive alerts when new roles open.</span></p></div>';
     return;
   }
   box.innerHTML = notifs.map(function(n){
-    // Company alerts keep their company/role line. Account notices show a title and body.
-    // An "appeal" notice links straight to the appeal address, because a suspended account
-    // cannot reach the app to file one.
-    var head = n.kind === "company_alert"
-      ? '<span class="kvk">' + esc(n.company) + '<span class="s"> — ' + esc(n.role) + '</span></span>'
-      : '<span class="kvk">' + esc(n.title) + '</span>';
-    var sub = n.kind === "company_alert" ? "" : '<div class="s">' + esc(n.body) + '</div>';
+    var title = n.kind === "company_alert"
+      ? (n.company + ' — ' + n.role)
+      : (n.title || "Notification");
+    var body = n.body || (n.kind === "company_alert" ? (n.role + ' is now open at ' + n.company + '.') : "");
+    var dateStr = n.created_at ? String(n.created_at).slice(0, 10) : "";
+    var isUnread = !n.read_at;
     var appeal = n.action === "appeal"
-      ? ' <a class="btn sm" href="mailto:' + esc(SUPPORT_CONTACT) + '?subject=Appeal">Appeal</a>' : "";
-    return '<div class="kvrow' + (n.read_at ? '' : ' unread') + '" data-notif="' + esc(n.id) + '">' +
-      head + '<span class="kvv">' + esc(String(n.created_at).slice(0, 10)) + appeal +
-      (n.read_at ? '' : ' <button class="btn sm" data-markread="' + esc(n.id) + '">Mark read</button>') +
-      '</span>' + sub + '</div>';
+      ? '<a class="btn sm" href="mailto:' + esc(SUPPORT_CONTACT) + '?subject=Appeal">Appeal</a>' : "";
+    var markReadBtn = isUnread
+      ? '<button class="btn sm" data-markread="' + esc(n.id) + '">Mark read</button>' : '';
+
+    return '<div class="notif-card' + (isUnread ? ' unread' : '') + '" data-notif="' + esc(n.id) + '">' +
+      '<div class="notif-head">' +
+        '<div class="notif-meta">' +
+          (isUnread ? '<span class="notif-badge">New</span>' : '') +
+          '<div class="notif-title" title="' + esc(title) + '">' + esc(title) + '</div>' +
+          '<span class="notif-date">' + esc(dateStr) + '</span>' +
+        '</div>' +
+        '<div class="notif-actions">' +
+          '<button class="btn sm notif-expand-btn" data-toggle-notif="' + esc(n.id) + '">Expand ▾</button>' +
+          '<button class="btn sm notif-modal-btn" data-modal-notif="' + esc(n.id) + '" title="View in modal" aria-label="View in modal">↗</button>' +
+          appeal +
+          markReadBtn +
+        '</div>' +
+      '</div>' +
+      (body ? '<div class="notif-preview" data-toggle-notif="' + esc(n.id) + '" title="Click to expand">' + esc(body) + '</div>' : '') +
+      '<div class="notif-body">' +
+        '<div class="notif-content">' + esc(body) + '</div>' +
+        '<div class="notif-body-foot">' +
+          '<button class="btn sm" data-modal-notif="' + esc(n.id) + '">View in modal ↗</button>' +
+          '<button class="btn sm" data-toggle-notif="' + esc(n.id) + '">Collapse ▴</button>' +
+          markReadBtn +
+        '</div>' +
+      '</div>' +
+    '</div>';
   }).join("");
+
   box.querySelectorAll("[data-markread]").forEach(function(b){
-    b.onclick = function(){ notifAction({ mark_read: b.dataset.markread }); };
+    b.onclick = function(e){
+      e.stopPropagation();
+      notifAction({ mark_read: b.dataset.markread });
+    };
+  });
+  box.querySelectorAll("[data-toggle-notif]").forEach(function(el){
+    el.onclick = function(e){
+      e.stopPropagation();
+      toggleNotif(el.dataset.toggleNotif);
+    };
+  });
+  box.querySelectorAll("[data-modal-notif]").forEach(function(el){
+    el.onclick = function(e){
+      e.stopPropagation();
+      openNotifModal(el.dataset.modalNotif);
+    };
   });
 }
 
@@ -9272,6 +9450,10 @@ function saveWhy(){
 var reportingJob = null;
 function openReportRole(jobId){
   var j = RAW_JOBS.filter(function(x){ return x.id === jobId; })[0];
+  if (!j && state.applications && state.applications[jobId]) {
+    var a = state.applications[jobId];
+    j = { id: a.job_id || jobId, role: a.title || "Role", co: a.company || "", url: a.url || "" };
+  }
   if (!j) return;
   reportingJob = j;
   $("repRoleSub").innerHTML = '<span class="s">' + esc(j.role) + ' @ ' + esc(j.co) + '</span>';
@@ -9313,6 +9495,24 @@ function submitRoleReport(){
     if (d.error) { toast(d.error); return; }
     $("shReportRole").classList.remove("on"); toast("Thank you! Report submitted for review.");
   }).catch(function(){ btn.disabled = false; btn.textContent = "Submit report"; toast("Failed to submit report."); });
+}
+
+function showReferralDialog(opts){
+  var sh = $("shReferralConfirm");
+  if (!sh) return;
+  $("shRefConfH").textContent = opts.title || "Referral Code Status";
+  $("shRefConfSub").innerHTML = '<span class="s">' + esc(opts.subtitle || "") + '</span>';
+  $("shRefConfMsg").textContent = opts.message || "";
+  var btn = $("shRefConfBtn");
+  btn.textContent = opts.buttonText || "Continue";
+
+  function dismiss(){
+    sh.classList.remove("on");
+    if (opts.onClose) opts.onClose();
+  }
+  btn.onclick = dismiss;
+  $("shRefConfCloseBtn").onclick = dismiss;
+  sh.classList.add("on");
 }
 
 var reportingFeedback = null;
@@ -10826,8 +11026,6 @@ function finishOnboard(){
   if (!wasEditing || ["routes", "workauth", "location"].indexOf(wasEditing) > -1) {
     state.f.routes = defaultRoutes();
   }
-  $("obWrap").classList.remove("on");
-
   var payload = buildOnboardingPayload();
   payload.completed = true;
 
@@ -10845,7 +11043,38 @@ function finishOnboard(){
       });
     }
     return r.json().catch(function(){ return {}; });
-  }).then(function(){
+  }).then(function(d){
+    d = d || {};
+    var ref = d.referral || {};
+    var isRefValidityError = ref.submitted && (ref.status === "invalid_code" || ref.status === "self_referral" || ref.status === "already_used");
+    if (isRefValidityError) {
+      // 1. Clear referral input and state so they can try again or skip
+      state.profile.referred_by_code = "";
+      var inp = $("obReferral"); if (inp) inp.value = "";
+      // 2. Keep the onboarding wizard on the referral step
+      var S = steps(), refIdx = -1;
+      for (var rn = 0; rn < S.length; rn++) if (S[rn].k === "referral") { refIdx = rn; break; }
+      if (refIdx > -1) state.ob.i = refIdx;
+      $("obWrap").classList.add("on");
+      renderOnboard();
+      // 3. Show rejection dialog explaining the reason
+      var rejMsg = (ref.message || "That referral code could not be verified.") +
+                   "\n\nPlease check the code and try again, or skip this step to explore your matched jobs.";
+      showReferralDialog({
+        title: "Referral code not accepted",
+        subtitle: ref.status === "self_referral" ? "Self-referral" : ref.status === "already_used" ? "Already applied" : "Invalid code",
+        message: rejMsg,
+        buttonText: "Try again",
+        onClose: function(){
+          var rInp = $("obReferral"); if (rInp) { rInp.value = ""; rInp.focus(); }
+        }
+      });
+      return;
+    }
+
+    // Success or account_too_old: close onboarding and proceed
+    $("obWrap").classList.remove("on");
+
     if (wasEditing) {
       toast("Saved.");
       renderProfile(); renderFilters(); fetchBackendJobs({ silent: true });
@@ -10853,13 +11082,6 @@ function finishOnboard(){
       return;
     }
     state.onboarded = true;
-    // pushOnboardingStepUrl() left the last step's path (/onboarding/skills, say) in the
-    // address bar — the wizard is an overlay, not a screen, so nothing else ever swaps it
-    // back. Reported as an onboarding/referral slug sitting in the URL bar after finishing:
-    // it stayed there until the NEXT full load, when enterApp()'s screenForPath() silently
-    // fell through to "feed" and replaced it — so the stale path was only ever visible,
-    // never actually broken, but a visible bug is still a bug. Reset it the moment the
-    // wizard closes rather than waiting for a reload to paper over it.
     if (window.history && window.history.replaceState) {
       try { window.history.replaceState({ screen: state.screen }, "", SCREEN_PATHS[state.screen] || "/feed"); } catch (e) {}
     }
@@ -10868,9 +11090,27 @@ function finishOnboard(){
       countries: (p.location_countries || []).length, cities: (p.cities || []).length,
       grad_year: p.grad_year, leadership: p.leadership_track
     });
-    toast("Profile saved. Here are your personalized matches.");
     renderFilters();
     fetchBackendJobs();
+
+    if (ref.submitted && ref.status === "accepted") {
+      showReferralDialog({
+        title: "🎉 Referral code accepted!",
+        subtitle: "Bonus linked",
+        message: ref.message || "Your referral code was successfully verified and linked to your account. Your personalized matches are ready!",
+        buttonText: "Show me jobs ↗"
+      });
+    } else if (ref.submitted && ref.status === "account_too_old") {
+      showReferralDialog({
+        title: "Referral not applied",
+        subtitle: "Account age limit",
+        message: (ref.message || "Referral codes can only be applied within 24 hours of account creation.") +
+                 "\n\nBecause your account was created more than 24 hours ago, this code was not applied. Your personalized job feed is ready!",
+        buttonText: "Show me jobs ↗"
+      });
+    } else {
+      toast("Profile saved. Here are your personalized matches.");
+    }
   }).catch(function(err){
     console.error("Error saving onboarding:", err);
     if (err && (err.auth || err.shown)) {
@@ -11489,6 +11729,7 @@ window.enterIntel = function(){
 };
 
 function enterApp(){
+  applyAppTheme();
   if (document.body.dataset.appReady === "1") return;
   document.body.dataset.appReady = "1";
   restoreFiltersPref();
@@ -11542,7 +11783,7 @@ document.addEventListener("keydown", function(e){
 // is inert — no tabbing out into a page you cannot see — and focus goes into the dialog;
 // when it closes, focus goes back to whatever opened it.
 (function(){
-  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback"], opener = {};
+  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"], opener = {};
   function anyOpen(){
     return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
   }
@@ -12166,7 +12407,11 @@ document.addEventListener("click", function(e){
         var S = steps();
         obTrackLeave(S[Math.min(state.ob.i, S.length - 1)].k, "skip");
         if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); }
-        else finishOnboard();
+        else {
+          state.profile.referred_by_code = "";
+          var refInp = $("obReferral"); if (refInp) refInp.value = "";
+          finishOnboard();
+        }
         break;
       case "expand":
         // "Let me fix something" on the confirm screen. Not a skip and not a back:
@@ -12230,7 +12475,6 @@ document.addEventListener("click", function(e){
       toast("Refreshed live from all ATS sources.");
       break;
     case "themeBtn":
-    case "landingThemeBtn":
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
@@ -12365,7 +12609,7 @@ $("q").addEventListener("input", function(){
 $("q").addEventListener("keydown", function(e){
   if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
 });
-["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback"].forEach(function(id){
+["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"].forEach(function(id){
   var el = $(id);
   if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });
@@ -12374,16 +12618,34 @@ if (repReason) repReason.addEventListener("change", updateRoleReportFields);
 
 function toggleTheme(){
   var attr = document.documentElement.getAttribute("data-theme");
-  // The attribute can be *absent* — no saved choice, following prefers-color-scheme —
-  // while the page is actually rendering dark. Reading only the attribute in that case
-  // would think it's starting from "light" and flip to a dark theme the reader is
-  // already looking at, so an unset attribute falls back to the media query.
-  var curDark = attr ? attr === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  var curDark = attr ? attr === "dark" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   var next = curDark ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", next);
-  try { localStorage.setItem("guaq.theme", next); } catch (e) {}
+  try {
+    localStorage.setItem("guaq.dashboard_theme", next);
+    localStorage.setItem("guaq.theme", next);
+  } catch (e) {}
   var meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute("content", next === "dark" ? "#14110F" : "#FFF9EC");
+}
+function applyAppTheme(){
+  var t = localStorage.getItem("guaq.dashboard_theme") || localStorage.getItem("guaq.theme");
+  var sysDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = t ? t : (sysDark ? "dark" : "light");
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute("content", "#14110F");
+  } else {
+    document.documentElement.setAttribute("data-theme", "light");
+    var meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.setAttribute("content", "#FFF9EC");
+  }
+}
+function ensureLandingLight(){
+  document.documentElement.setAttribute("data-theme", "light");
+  var meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute("content", "#FFF9EC");
 }
 
 /* ── Live Marquee Ticker Setup ───────────────────────── */
@@ -12467,6 +12729,7 @@ function clerkUnavailable(why){
     // A new visitor: keep the landing page, say what is happening, offer a retry.
     $("view-landing").style.display = "block";
     $("view-app").style.display = "none";
+    ensureLandingLight();
     var note = $("authSlow");
     if (note) note.style.display = "";
     schedulePostHog();
@@ -12893,6 +13156,7 @@ async function bootApp(){
         // Unauthenticated -> Show Landing Page Only
         $("view-landing").style.display = "block";
         $("view-app").style.display = "none";
+        ensureLandingLight();
         $("obWrap").classList.remove("on");
         // Clerk answered and nobody is signed in: not a returning session any more.
         setHadSession(false);

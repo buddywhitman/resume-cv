@@ -94,22 +94,24 @@ def email_parts(roles: list, to_email: str) -> tuple:
         text_lines.append(f"- {r['role']} — {r['company']}" + (f" ({r['location']})" if r["location"] else "")
                           + f"\n  {r['url']}")
         cards.append(
-            f'<tr><td style="padding:12px 28px;border-bottom:1px dashed {st["ink"]}33">'
-            f'<a href="{html.escape(r["url"], quote=True)}" style="font-family:{st["font_body"]};font-size:16px;'
+            f'<tr class="email-card-row"><td style="padding:12px 28px;border-bottom:1px dashed {st["ink"]}33">'
+            f'<a href="{html.escape(r["url"], quote=True)}" class="email-text-main" style="font-family:{st["font_body"]};font-size:16px;'
             f'font-weight:700;color:{st["ink"]};text-decoration:none">{html.escape(r["role"])}</a>'
-            f'<div style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
+            f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
             f'{html.escape(r["company"])}{" · " + html.escape(r["location"]) if r["location"] else ""}</div></td></tr>')
     text_lines += ["", f"Open your feed: {PUBLIC_BASE_URL}/feed", f"Turn off these emails: {unsub}"]
-    body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light">'
-            f'<title>{html.escape(subject(roles))}</title></head><body style="margin:0;background:{st["cream"]}">'
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px">'
+    body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            f'<meta name="color-scheme" content="light dark">'
+            f'<meta name="supported-color-schemes" content="light dark">{digest.EMAIL_DARK_MODE_CSS}'
+            f'<title>{html.escape(subject(roles))}</title></head><body class="email-bg" style="margin:0;background:{st["cream"]}">'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-bg" style="padding:24px 12px">'
             f'<tr><td align="center"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-            f'style="max-width:600px;border:{st["border"]};box-shadow:{st["shadow"]}">{digest.header_html(st)}'
-            f'<tr><td style="padding:22px 28px 8px"><h1 style="margin:0;font-family:{st["font_display"]};'
+            f'class="email-card" style="max-width:600px;border:{st["border"]};box-shadow:{st["shadow"]}">{digest.header_html(st)}'
+            f'<tr><td style="padding:22px 28px 8px"><h1 class="email-title" style="margin:0;font-family:{st["font_display"]};'
             f'font-size:22px;color:{st["ink"]}">{html.escape(subject(roles))}</h1></td></tr>{"".join(cards)}'
-            f'<tr><td style="padding:16px 28px 26px"><a href="{PUBLIC_BASE_URL}/feed" style="font-family:{st["font_body"]};'
+            f'<tr><td style="padding:16px 28px 26px"><a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="font-family:{st["font_body"]};'
             f'font-weight:700;color:{st["ink"]};background:{st["lime"]};padding:10px 16px;border:{st["border"]};'
-            f'text-decoration:none">Open your feed</a></td></tr><tr><td style="padding:12px 28px;background:{st["ink"]};'
+            f'text-decoration:none">Open your feed</a></td></tr><tr><td class="email-footer-band" style="padding:12px 28px;background:{st["ink"]};'
             f'font-family:{st["font_body"]};font-size:12px;color:{st["cream"]}">You follow these companies on '
             f'Employed. <a href="{html.escape(unsub, quote=True)}" style="color:{st["cream"]}">Turn off these emails</a>'
             f'</td></tr></table></td></tr></table></body></html>')

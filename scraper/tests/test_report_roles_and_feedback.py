@@ -69,6 +69,8 @@ class TestReportTemplateElements(unittest.TestCase):
             self.html = f.read()
 
     def test_role_report_button_and_styles(self):
+        self.assertIn(".detail-close", self.html)
+        self.assertIn("grid-auto-flow:column", self.html)
         self.assertIn(".detail-close .report-btn", self.html)
         self.assertIn("aspect-ratio:1/1", self.html)
         self.assertIn("data-report-job", self.html)

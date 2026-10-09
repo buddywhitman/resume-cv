@@ -102,6 +102,7 @@ def normalize(name: str) -> str:
         if new == s:
             break
         s = new
+    s = re.sub(r"[\s,&]+$", "", s).strip()
     return s.lower().strip()
 
 
@@ -372,7 +373,10 @@ ALIASES: dict[str, str] = {
     "general electric": "ge aerospace",
     "jpmc": "jpmorgan chase",
     "jpmorgan": "jpmorgan chase",
+    "jpmorganchase": "jpmorgan chase",
+    "jp morgan chase": "jpmorgan chase",
     "j p morgan": "jpmorgan chase",
+    "jpm": "jpmorgan chase",
     "micron technology": "micron",
     "cadence": "cadence design systems",
     "arm holdings": "arm",
@@ -455,6 +459,74 @@ def rollup_key(name: str) -> str:
     canonical string. Never the raw string, which fragments an issuer across variants."""
     r = resolve(name)
     return r["ticker"] or r["canonical"] or (name or "").strip().lower()
+
+
+CANONICAL_DISPLAY: dict[str, str] = {
+    "tata consultancy services": "Tata Consultancy Services",
+    "jpmorgan chase": "JPMorgan Chase",
+    "bank of america": "Bank of America",
+    "goldman sachs": "Goldman Sachs",
+    "morgan stanley": "Morgan Stanley",
+    "amazon web services": "Amazon Web Services",
+    "hewlett packard enterprise": "Hewlett Packard Enterprise",
+    "hindustan aeronautics": "Hindustan Aeronautics",
+    "bharat electronics": "Bharat Electronics",
+    "bharat heavy electricals": "Bharat Heavy Electricals",
+    "steel authority of india": "Steel Authority of India",
+    "oil and natural gas": "Oil and Natural Gas",
+    "indian oil": "Indian Oil",
+    "l&t": "L&T",
+    "hcltech": "HCLTech",
+    "infosys": "Infosys",
+    "wipro": "Wipro",
+    "accenture": "Accenture",
+    "microsoft": "Microsoft",
+    "google": "Google",
+    "meta": "Meta",
+    "apple": "Apple",
+    "nvidia": "NVIDIA",
+    "intel": "Intel",
+    "advanced micro devices": "AMD",
+    "cisco": "Cisco",
+    "oracle": "Oracle",
+    "salesforce": "Salesforce",
+    "ibm": "IBM",
+    "sap": "SAP",
+    "netflix": "Netflix",
+    "qualcomm": "Qualcomm",
+    "broadcom": "Broadcom",
+    "micron": "Micron",
+    "texas instruments": "Texas Instruments",
+    "analog devices": "Analog Devices",
+    "marvell": "Marvell",
+    "nxp semiconductors": "NXP Semiconductors",
+    "infineon": "Infineon",
+    "arm": "Arm",
+    "cadence design systems": "Cadence Design Systems",
+    "synopsys": "Synopsys",
+    "applied materials": "Applied Materials",
+    "kla": "KLA",
+    "asml": "ASML",
+    "tsmc": "TSMC",
+    "snowflake": "Snowflake",
+}
+
+
+def canonical_display_name(name: str) -> str:
+    """Return the human-facing canonical display name for an entity or raw company string.
+    Maps acronyms and raw variants ('tcs', 'jpmc', 'jpmorganchase') to their canonical
+    proper-case display name ('Tata Consultancy Services', 'JPMorgan Chase').
+    """
+    raw = (name or "").strip()
+    if not raw:
+        return ""
+    res = resolve(raw)
+    canon = (res.get("canonical") or "").strip()
+    if canon in CANONICAL_DISPLAY:
+        return CANONICAL_DISPLAY[canon]
+    if raw.lower() == canon:
+        return raw
+    return canon.title() if canon else raw
 
 
 SCHEMA_SQL = """

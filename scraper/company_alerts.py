@@ -30,6 +30,16 @@ from __future__ import annotations
 
 import logging
 
+try:
+    import entities
+except ImportError:
+    from scraper import entities
+
+try:
+    import taxonomy
+except ImportError:
+    from scraper import taxonomy
+
 log = logging.getLogger("job_scraper.company_alerts")
 
 MAX_TRACKED = 25  # generous but bounded — unbounded tracking turns "roles from
@@ -173,6 +183,29 @@ def matches_fields(fields: list, category_path: str, domain: str = "", title: st
     return False
 
 
+def company_variants(comp: str) -> list[str]:
+    """Return all known variants of a company name (e.g. ['JPMorgan Chase', 'Jpmc', 'JPMorganChase'])."""
+    comp = (comp or "").strip()
+    if not comp:
+        return []
+    variants = {comp, comp.lower(), comp.title()}
+    try:
+        res = entities.resolve(comp)
+        canon = res.get("canonical") or ""
+        if canon:
+            variants.add(canon)
+            for alias, c_target in entities.ALIASES.items():
+                if c_target == canon:
+                    variants.add(alias)
+                    variants.add(alias.title())
+            disp = entities.CANONICAL_DISPLAY.get(canon)
+            if disp:
+                variants.add(disp)
+    except Exception:
+        pass
+    return list(variants)
+
+
 def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
     """Company names from the live index matching `q` — the autocomplete source, so a
     tracked company can only ever be a real, exact string already in jobs.company.
@@ -181,7 +214,12 @@ def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
 
     Names people actually type match too ("jpmc", "jp morgan", "tcs", "bofa"): `index` is
     the feed search's CompanyIndex (acronyms, squashed names, one employer under several
-    names). Names starting with what was typed come first, then the rest, busiest first."""
+    names). Names starting with what was typed come first, then the rest, busiest first.
+
+    Normalizes and dedupes suggestions to canonical company representations so search queries
+    like 'TCS' and 'Tata Consultancy Services' or 'Jpmc' and 'JPMorganChase' return the
+    single canonical suggestion card instead of separate redundant variants.
+    """
     q = (q or "").strip()
     if not q:
         return []
@@ -192,7 +230,21 @@ def search_companies(conn, q: str, limit: int = 15, index=None) -> list[str]:
             "GROUP BY company ORDER BY (company ILIKE %s) DESC, COUNT(*) DESC LIMIT %s;",
             (f"%{q}%", f"{q}%", limit))
         found += [r[0] for r in cur.fetchall() if r[0] not in found]
-    return found[:limit]
+
+    deduped = []
+    seen = set()
+    for c in found:
+        if not c:
+            continue
+        canon_disp = entities.canonical_display_name(c)
+        canon_key = entities.rollup_key(c)
+        if canon_key in seen:
+            continue
+        seen.add(canon_key)
+        deduped.append(canon_disp)
+        if len(deduped) >= limit:
+            break
+    return deduped
 
 
 def list_tracked(conn, clerk_id: str) -> list[str]:
@@ -206,7 +258,6 @@ def list_tracked(conn, clerk_id: str) -> list[str]:
 def list_tracked_details(conn, clerk_id: str) -> list[dict]:
     """Each tracked company, the fields chosen for it ([] = all), and the fields it actually
     has live roles in (the chips the card offers), busiest first."""
-    import taxonomy
     with conn.cursor() as cur:
         cur.execute(
             "SELECT company, COALESCE(fields, '{}') FROM tracked_companies WHERE clerk_id = %s ORDER BY created_at;",
@@ -214,16 +265,25 @@ def list_tracked_details(conn, clerk_id: str) -> list[dict]:
         rows = cur.fetchall()
         available = {}
         if rows:
+            variant_map = {}
+            all_variants = []
+            for r in rows:
+                c_variants = company_variants(r[0])
+                variant_map[r[0]] = [v.lower() for v in c_variants]
+                all_variants.extend(c_variants)
             cur.execute(
                 "SELECT company, CASE WHEN position('/' in category_path) > 0"
                 "  THEN split_part(category_path, '/', 1) || '/' || split_part(category_path, '/', 2)"
                 "  ELSE category_path END AS field, COUNT(*) "
-                "FROM jobs WHERE is_active AND company = ANY(%s) AND COALESCE(category_path, '') <> '' "
-                "GROUP BY 1, 2 ORDER BY 3 DESC;", ([r[0] for r in rows],))
+                "FROM jobs WHERE is_active AND (company = ANY(%s) OR LOWER(company) = ANY(%s)) AND COALESCE(category_path, '') <> '' "
+                "GROUP BY 1, 2 ORDER BY 3 DESC;", (all_variants, [v.lower() for v in all_variants]))
             for comp, path, n in cur.fetchall():
                 node = taxonomy.CATEGORY_INDEX.get(path)
                 if node:
-                    available.setdefault(comp, []).append({"path": path, "label": node["name"], "count": n})
+                    comp_low = comp.lower()
+                    for parent_comp, v_lows in variant_map.items():
+                        if comp_low in v_lows:
+                            available.setdefault(parent_comp, []).append({"path": path, "label": node["name"], "count": n})
     return [{"company": r[0], "fields": list(r[1]) if r[1] else [], "available": available.get(r[0], [])[:12]}
             for r in rows]
 
@@ -298,7 +358,20 @@ def sync_notifications(conn, clerk_id: str) -> None:
     if not details:
         return
     tracked_names = [d["company"] for d in details]
-    fields_map = {d["company"].lower(): d["fields"] for d in details if d.get("fields")}
+    fields_map = {}
+    expanded_tracked = []
+    parent_map = {}
+    for d in details:
+        comp_name = d["company"]
+        f = d.get("fields")
+        v_list = company_variants(comp_name)
+        expanded_tracked.extend(v_list)
+        for v in v_list:
+            parent_map[v.lower()] = comp_name
+            if f:
+                fields_map[v.lower()] = f
+    expanded_low = [v.lower() for v in expanded_tracked]
+
     with conn.cursor() as cur:
         cur.execute(
             "SELECT last_synced_job_id FROM company_alert_sync_state WHERE clerk_id = %s;",
@@ -308,8 +381,8 @@ def sync_notifications(conn, clerk_id: str) -> None:
 
         cur.execute(
             "SELECT id, company, title, industry_domain, category_path FROM jobs "
-            "WHERE is_active AND company = ANY(%s) AND id > %s ORDER BY id;",
-            (tracked_names, last_id))
+            "WHERE is_active AND (company = ANY(%s) OR LOWER(company) = ANY(%s)) AND id > %s ORDER BY id;",
+            (expanded_tracked, expanded_low, last_id))
         new_rows = cur.fetchall()
 
         if new_rows:
@@ -317,7 +390,8 @@ def sync_notifications(conn, clerk_id: str) -> None:
             for jid, comp, title, domain, cat in new_rows:
                 if not matches_fields(fields_map.get(comp.lower()), cat, domain, title):
                     continue
-                matching_rows.append((clerk_id, jid, comp, title))
+                display_comp = parent_map.get(comp.lower(), comp)
+                matching_rows.append((clerk_id, jid, display_comp, title))
             if matching_rows:
                 cur.executemany(
                     "INSERT INTO company_alert_notifications (clerk_id, job_id, company, role) "
@@ -361,7 +435,10 @@ def list_notifications(conn, clerk_id: str, unread_only: bool = False, limit: in
             "FROM user_notices WHERE clerk_id = %s" + read_filter +
             " ORDER BY created_at DESC LIMIT %s;",
             (clerk_id, clerk_id, limit))
-        return [{"id": r[0], "kind": r[1], "title": r[2], "body": r[3], "action": r[4],
+        return [{"id": r[0], "kind": r[1],
+                 "title": r[2] or (f"New role at {r[5]}" if r[1] == "company_alert" else "Notification"),
+                 "body": r[3] or (f"{r[5]} posted an opening for {r[6]}." if r[1] == "company_alert" else ""),
+                 "action": r[4],
                  "company": r[5], "role": r[6], "created_at": r[7], "read_at": r[8]}
                 for r in cur.fetchall()]
 
