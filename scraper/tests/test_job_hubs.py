@@ -1,0 +1,77 @@
+"""Public job-market hubs: routing, thresholds, honest numbers, valid JSON-LD. No DB."""
+import datetime
+import json
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import job_hubs as H  # noqa: E402
+
+NOW = datetime.datetime(2026, 10, 9, tzinfo=datetime.timezone.utc)
+INDEX = {
+    "place": {"india": 500, "uk": 120},
+    "cell": {("india", "engineering"): 300, ("india", "engineering/software"): 200,
+             ("uk", "healthcare"): 40},
+    "visa": {"uk": 12}, "entry": {"india": 30},
+    "fresh": {"india": NOW, "uk": NOW}, "built_at": NOW,
+}
+DATA = {"n": 200, "companies": 80, "visa_yes": 0, "visa_no": 3, "remote": 5, "hybrid": 9,
+        "entry": 21, "paid": 4, "seen": NOW, "top": [("Acme", 12), ("Globex", 7)],
+        "rows": [("Backend Engineer", "Acme", "Pune, India", "https://acme.example/jobs/1", NOW,
+                  "hybrid", None, None, None, None, None, "mid")]}
+
+
+class Routing(unittest.TestCase):
+    def test_paths_resolve_only_when_the_hub_has_enough_roles(self):
+        sw = H.FIELDS["engineering/software"][0]
+        self.assertEqual(H.resolve("/jobs", INDEX), {"kind": "root"})
+        self.assertEqual(H.resolve("/jobs/india", INDEX)["kind"], "place")
+        self.assertEqual(H.resolve(f"/jobs/india/{sw}", INDEX)["field"], "engineering/software")
+        self.assertEqual(H.resolve("/jobs/visa-sponsorship/united-kingdom", INDEX)["kind"], "visa")
+        self.assertIsNone(H.resolve("/jobs/visa-sponsorship/india", INDEX))   # under threshold
+        self.assertIsNone(H.resolve("/jobs/germany", INDEX))                  # no hub
+        self.assertIsNone(H.resolve("/jobs/india/not-a-field", INDEX))
+
+    def test_url_for_round_trips(self):
+        for spec in ({"kind": "place", "scope": "india"},
+                     {"kind": "cell", "scope": "india", "field": "engineering/software"},
+                     {"kind": "entry", "scope": "india"}):
+            self.assertEqual(H.resolve(H.url_for(spec), INDEX), spec)
+
+    def test_field_and_place_slugs_never_collide(self):
+        self.assertFalse(set(H.FIELD_BY_SLUG) & set(H.PLACE_BY_SLUG))
+        self.assertFalse(set(H.SPECIAL) & set(H.PLACE_BY_SLUG))
+
+    def test_sitemap_lists_every_hub(self):
+        urls = [u for u, _m in H.all_urls(INDEX)]
+        self.assertIn("/jobs/india", urls)
+        self.assertIn("/jobs/visa-sponsorship/united-kingdom", urls)
+        self.assertEqual(len(urls), len(set(urls)))
+
+
+class Rendering(unittest.TestCase):
+    def test_numbers_on_the_page_are_the_data(self):
+        page = H.render({"kind": "cell", "scope": "india", "field": "engineering/software"}, DATA, INDEX,
+                        "https://jobs.guaqai.me")
+        self.assertIn("200 open roles", page["title"])
+        self.assertIn("80 employers", page["description"])
+        self.assertIn('rel="nofollow noopener"', page["body"])
+        self.assertIn("never presents an estimate as a stated fact", page["body"])
+
+    def test_jsonld_is_valid_json_with_the_faq_and_list(self):
+        page = H.render({"kind": "place", "scope": "india"}, DATA, INDEX, "https://jobs.guaqai.me")
+        blocks = [json.loads(b) for b in re.findall(r">(.*?)</script>", H.jsonld_tags(page["jsonld"]))]
+        self.assertEqual({b["@type"] for b in blocks}, {"BreadcrumbList", "FAQPage", "ItemList"})
+
+    def test_untrusted_text_is_escaped(self):
+        data = dict(DATA, rows=[("<script>x</script>", "A&B", "x", "https://e.example/?a=1&b=2", NOW,
+                                 None, None, None, None, None, None, "mid")])
+        body = H.render({"kind": "place", "scope": "india"}, data, INDEX, "https://jobs.guaqai.me")["body"]
+        self.assertNotIn("<script>x", body)
+        self.assertIn("A&amp;B", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

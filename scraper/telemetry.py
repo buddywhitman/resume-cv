@@ -313,3 +313,29 @@ class transaction:
             except Exception:
                 pass
         return False
+
+
+# Crawlers and AI agents, most specific first. "*-user" entries are fetches made live on
+# behalf of a person asking an assistant: the strongest signal that an answer cites us.
+_AGENTS = [
+    ("chatgpt-user", "ChatGPT-User"), ("oai-searchbot", "OAI-SearchBot"), ("gptbot", "GPTBot"),
+    ("claude-user", "Claude-User"), ("claude-searchbot", "Claude-SearchBot"), ("claudebot", "ClaudeBot"),
+    ("anthropic-ai", "anthropic-ai"), ("perplexity-user", "Perplexity-User"),
+    ("perplexitybot", "PerplexityBot"), ("google-extended", "Google-Extended"),
+    ("googleother", "GoogleOther"), ("googlebot", "Googlebot"), ("bingbot", "bingbot"),
+    ("applebot", "Applebot"), ("meta-externalagent", "meta-externalagent"),
+    ("bytespider", "Bytespider"), ("amazonbot", "Amazonbot"), ("duckassistbot", "DuckAssistBot"),
+    ("youbot", "YouBot"), ("mistralai-user", "MistralAI-User"), ("ccbot", "CCBot"),
+    ("yandexbot", "YandexBot"), ("ahrefsbot", "AhrefsBot"), ("semrushbot", "SemrushBot"),
+]
+
+
+def agent_class(user_agent: str) -> str:
+    """Name of a known crawler/AI agent in a User-Agent, "bot" for other bots, "" for people."""
+    ua = (user_agent or "").lower()
+    for needle, name in _AGENTS:
+        if needle in ua:
+            return name
+    if any(w in ua for w in ("bot", "crawler", "spider", "python-requests", "curl/", "httpx")):
+        return "bot"
+    return ""
