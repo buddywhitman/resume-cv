@@ -42,10 +42,14 @@ esac
 docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down, skipping"; exit 0; }
 
 # Rule 2: yield to the scrape rather than compete with it for the uplink.
-# The scrape runs in the worker container, not the dashboard one.
+# The scrape runs in the worker container, not the dashboard one. Yield only to a scrape
+# younger than YIELD_H hours: scrapes have run 7.5-10h+, and yielding to those forever
+# would mean maintenance never runs at all.
 W=job-scraper-worker
-if docker exec "$W" sh -c 'ps aux | grep -q "[s]craper.py"' 2>/dev/null; then
-  log "scrape in progress - skipping this tick"; exit 0
+YIELD_H=6
+SCRAPE_AGE=$(docker exec "$W" sh -c 'ps -eo etimes,args | awk "/[s]craper.py/ {print \$1; exit}"' 2>/dev/null)
+if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
+  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"; exit 0
 fi
 
 # Rule 1 + a per-job timeout so one wedged tool can't hold the lock all day.
