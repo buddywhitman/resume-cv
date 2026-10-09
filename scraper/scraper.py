@@ -7858,6 +7858,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 scan_start_time = datetime.now()
                 incomplete: list[str] = []
                 incomplete_token = read_incomplete_ctx.set(incomplete)
+                target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
                         jobs = await asyncio.wait_for(
@@ -7898,6 +7899,10 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         jobs = []
                         target_status, target_error = "error", str(t_err)
                 read_incomplete_ctx.reset(incomplete_token)
+                # One greppable line per target so the slow tail of an 8-hourly run can be ranked
+                # (grep '[TIMING]' scraper.log) instead of guessed at.
+                log.info(f"[TIMING] id={target['id']} method={target.get('scrape_method')} "
+                         f"secs={time.monotonic() - target_t0:.1f} status={target_status} jobs={len(jobs)}")
 
                 if target_status == "ok" and not jobs:
                     # Zero rows can mean two very different things. A scraper that caught
