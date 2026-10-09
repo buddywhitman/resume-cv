@@ -15449,10 +15449,10 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
+    "ats": "peoplestrong",
     "careers_url": "https://www.max-healthcare.com/careers",
-    "scrape_url": "https://www.max-healthcare.com/careers",
-    "scrape_method": "playwright_html",
+    "scrape_url": "https://maxhealthcarecareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
     "market": "india"
   },
   {
@@ -25957,7 +25957,7 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.urbancompany.com/about-us/careers",
-    "scrape_url": "https://www.urbancompany.com/about-us/careers",
+    "scrape_url": "https://careers.urbancompany.com/",
     "scrape_method": "playwright_html",
     "category": "series_b_plus_and_global_mnc"
   },
@@ -170857,5 +170857,624 @@
     "linkedin_depth": 40,
     "timeout_seconds": 1800,
     "discovered_from": "linkedin-slice"
+  },
+  {
+    "id": "belkins",
+    "name": "Belkins",
+    "tier": 2,
+    "track": [
+      "gtm_sales_outsourcing"
+    ],
+    "ats": "custom",
+    "careers_url": "https://belkins.io/careers",
+    "scrape_url": "https://api.lever.co/v0/postings/belkins?mode=json",
+    "scrape_method": "lever_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "6sense",
+    "name": "6sense",
+    "tier": 2,
+    "track": [
+      "gtm_sales_outsourcing"
+    ],
+    "ats": "custom",
+    "careers_url": "https://6sense.com/company/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/6sense/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "demandbase",
+    "name": "Demandbase",
+    "tier": 2,
+    "track": [
+      "gtm_sales_outsourcing"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.demandbase.com/company/careers/",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/demandbase",
+    "scrape_method": "ashby_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "skydance",
+    "name": "Skydance Media",
+    "tier": 2,
+    "track": [
+      "studios_streaming"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.skydance.com/careers/",
+    "scrape_url": "https://api.lever.co/v0/postings/skydance?mode=json",
+    "scrape_method": "lever_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "tubi",
+    "name": "Tubi",
+    "tier": 2,
+    "track": [
+      "studios_streaming"
+    ],
+    "ats": "custom",
+    "careers_url": "https://corporate.tubitv.com/company/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/tubitv/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "pixar",
+    "name": "Pixar Animation Studios",
+    "tier": 2,
+    "track": [
+      "studios_streaming"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.pixar.com/careers",
+    "scrape_url": "https://pixar.wd501.myworkdayjobs.com/wday/cxs/pixar/Pixar_External_Career_Site/jobs",
+    "scrape_method": "workday_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "laika",
+    "name": "LAIKA",
+    "tier": 2,
+    "track": [
+      "studios_streaming"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.laika.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/laika/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "dude-perfect",
+    "name": "Dude Perfect",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dudeperfect.com/pages/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/dudeperfect/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "spotter",
+    "name": "Spotter",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://spotter.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/spotter/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "select-management",
+    "name": "Select Management Group",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.selectmgmt.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/selectmanagementgroup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "whalar",
+    "name": "Whalar",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.whalar.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/whalar/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "viral-nation",
+    "name": "Viral Nation",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.viralnation.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/viralnation/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "linqia",
+    "name": "Linqia",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.linqia.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/linqia/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "grapevine",
+    "name": "Grapevine",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://grapevinelogic.com/careers/",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/grapevine",
+    "scrape_method": "ashby_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "creator-iq",
+    "name": "CreatorIQ",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.creatoriq.com/careers",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/creatoriq",
+    "scrape_method": "ashby_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "patreon",
+    "name": "Patreon",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.patreon.com/careers",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/patreon",
+    "scrape_method": "ashby_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "substack",
+    "name": "Substack",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://substack.com/jobs",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/substack",
+    "scrape_method": "ashby_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "axios",
+    "name": "Axios",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.axios.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/axios/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "morning-brew",
+    "name": "Morning Brew",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.morningbrew.com/careers",
+    "scrape_url": "https://api.lever.co/v0/postings/morningbrew?mode=json",
+    "scrape_method": "lever_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "khan-academy-india",
+    "name": "Khan Academy",
+    "tier": 2,
+    "track": [
+      "creators_media"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.khanacademy.org/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/khanacademy/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "global",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "housing-com",
+    "name": "Housing.com",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.housing.com/join-us/",
+    "scrape_url": "https://careers.housing.com/join-us/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "indian-express",
+    "name": "The Indian Express",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://indianexpress.com/careers/",
+    "scrape_url": "https://indianexpress.com/careers/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "sarvodaya-hospital",
+    "name": "Sarvodaya Hospital",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.sarvodayahospital.com/careers",
+    "scrape_url": "https://www.sarvodayahospital.com/careers",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "gozoop",
+    "name": "Gozoop Group",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gozoop.com/culture",
+    "scrape_url": "https://www.gozoop.com/culture",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "medi-assist",
+    "name": "Medi Assist",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.mediassist.in/careers/",
+    "scrape_url": "https://www.mediassist.in/careers/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "medicover-hospitals",
+    "name": "Medicover Hospitals India",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.medicoverhospitals.in/careers/",
+    "scrape_url": "https://www.medicoverhospitals.in/careers/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "innovaccer",
+    "name": "Innovaccer",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "custom",
+    "careers_url": "https://innovaccer.com/careers/jobs",
+    "scrape_url": "https://innovaccer.com/careers/jobs",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "upl",
+    "name": "UPL",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.upl-ltd.com/search/",
+    "scrape_url": "https://careers.upl-ltd.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "tata-aig",
+    "name": "Tata AIG General Insurance",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.tataaig.com/search/",
+    "scrape_url": "https://careers.tataaig.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "cult-fit",
+    "name": "cult.fit",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "zwayam",
+    "careers_url": "https://careers.cult.fit/cult/jobslist",
+    "scrape_url": "https://careers.cult.fit/cult/jobslist",
+    "scrape_method": "zwayam_api",
+    "discovered_from": "careers_page_probe",
+    "zwayam": {
+      "domain": "careers.cult.fit",
+      "company_id": "MTU0NzA=",
+      "base": "https://careers.cult.fit/cult/"
+    }
+  },
+  {
+    "id": "motherhood-hospitals",
+    "name": "Motherhood Hospitals",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "zwayam",
+    "careers_url": "https://jobs.motherhoodindia.com/motherhoodindia/jobslist",
+    "scrape_url": "https://jobs.motherhoodindia.com/motherhoodindia/jobslist",
+    "scrape_method": "zwayam_api",
+    "discovered_from": "careers_page_probe",
+    "zwayam": {
+      "domain": "jobs.motherhoodindia.com",
+      "company_id": "MTYxNTk=",
+      "base": "https://jobs.motherhoodindia.com/motherhoodindia/"
+    }
+  },
+  {
+    "id": "nova-ivf",
+    "name": "Nova IVF Fertility",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "zwayam",
+    "careers_url": "https://jobs.novaivffertility.com/novaivffertility/jobslist",
+    "scrape_url": "https://jobs.novaivffertility.com/novaivffertility/jobslist",
+    "scrape_method": "zwayam_api",
+    "discovered_from": "careers_page_probe",
+    "zwayam": {
+      "domain": "jobs.novaivffertility.com",
+      "company_id": "MTYxNTk=",
+      "base": "https://jobs.novaivffertility.com/novaivffertility/"
+    }
+  },
+  {
+    "id": "hinduja-hospital",
+    "name": "P. D. Hinduja Hospital",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "zwayam",
+    "careers_url": "https://careers.hindujahospital.com/hindujahospital/jobslist",
+    "scrape_url": "https://careers.hindujahospital.com/hindujahospital/jobslist",
+    "scrape_method": "zwayam_api",
+    "discovered_from": "careers_page_probe",
+    "zwayam": {
+      "domain": "careers.hindujahospital.com",
+      "company_id": "MTU5NTM=",
+      "base": "https://careers.hindujahospital.com/hindujahospital/"
+    }
+  },
+  {
+    "id": "inc42",
+    "name": "Inc42",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "keka",
+    "careers_url": "https://inc42.keka.com/careers/",
+    "scrape_url": "https://inc42.keka.com/careers/api/embedjobs/default/active/5d6ccd68-aea2-4816-988e-e739d1fa1906",
+    "scrape_method": "keka_api",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "anarock",
+    "name": "ANAROCK",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "keka",
+    "careers_url": "https://anarock.keka.com/careers/",
+    "scrape_url": "https://anarock.keka.com/careers/api/embedjobs/default/active/5a20396c-0c9b-403a-8f83-c5df9d982bd6",
+    "scrape_method": "keka_api",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "framestore",
+    "name": "Framestore",
+    "tier": 2,
+    "track": [
+      "india_creative"
+    ],
+    "ats": "recruitee",
+    "careers_url": "https://framestore.recruitee.com",
+    "scrape_url": "https://framestore.recruitee.com",
+    "scrape_method": "recruitee_api",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "narayana-nethralaya",
+    "name": "Narayana Nethralaya",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://careers.narayananethralaya.org/",
+    "scrape_url": "https://careers.narayananethralaya.org/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "access-healthcare",
+    "name": "Access Healthcare",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://www.accesshealthcare.com/careers/jobs-india/",
+    "scrape_url": "https://www.accesshealthcare.com/careers/jobs-india/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "birla-fertility",
+    "name": "Birla Fertility & IVF",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://career.birlafertility.com/",
+    "scrape_url": "https://career.birlafertility.com/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "aravind-eye",
+    "name": "Aravind Eye Care System",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://aravind.org/careers/",
+    "scrape_url": "https://aravind.org/careers/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "rx-placement",
+    "name": "RX Placement (doctor recruitment)",
+    "tier": 2,
+    "track": [
+      "india_healthcare"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://rxplacement.com/job-openings/",
+    "scrape_url": "https://rxplacement.com/job-openings/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "fabhotels",
+    "name": "FabHotels",
+    "tier": 2,
+    "track": [
+      "india_hospitality"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://www.fabhotels.com/careers",
+    "scrape_url": "https://www.fabhotels.com/careers",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "randstad-india",
+    "name": "Randstad India",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "playwright",
+    "careers_url": "https://www.randstad.in/jobs/",
+    "scrape_url": "https://www.randstad.in/jobs/",
+    "scrape_method": "playwright_html",
+    "discovered_from": "careers_page_probe"
   }
 ]
