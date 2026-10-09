@@ -170831,5 +170831,18 @@
     "scrape_url": "https://www.sakraworldhospital.com/career",
     "scrape_method": "playwright_html",
     "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "berger-paints",
+    "name": "Berger Paints India",
+    "tier": 2,
+    "track": [
+      "india_sales"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://iabiiz.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://iabiiz.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "careers_page_probe"
   }
 ]
