@@ -595,7 +595,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    one row. As a sibling below it, `.f-top` stretched to full width with only the logo in
    it and the grid then started a fresh row 40px lower — the empty band on the left of
    docs/footer.png, with the columns floating well under the tagline. */
-.f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;max-width:560px}
+.f-cols{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:28px;max-width:760px}
 .f-col{display:flex;flex-direction:column;gap:11px}
 .f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
 .f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
@@ -1983,13 +1983,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="https://guaqai.me">guaqai.me ↗</a>
         </div>
         <div class="f-col">
+          <!-- Crawlable links into the public job hubs (job_hubs.py). The footer is shared
+               with the docs, legal and blog pages, so every public page links into them. -->
+          <h4>Browse jobs</h4>
+          <a href="/jobs">By country &amp; field</a>
+          <a href="/jobs/remote">Remote jobs</a>
+          <a href="/jobs/united-states">Jobs in the US</a>
+          <a href="/jobs/india">Jobs in India</a>
+          <a href="/jobs/united-kingdom">Jobs in the UK</a>
+        </div>
+        <div class="f-col">
           <h4 data-i18n="footer_col_connect">Connect</h4>
           <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
-          <!-- Icon links only to destinations that exist. Twitter/LinkedIn/GitHub
-               handles for Guaq AI are not something this repo has ever recorded, and a
-               footer icon that 404s or lands on someone else's account is worse than no
-               icon — so this stays email + the parent site until real handles are
-               supplied (see docs/sprint.txt follow-up). -->
+          <!-- Real handles, supplied Oct 2026; the same three are the Organization's
+               sameAs in the JSON-LD in <head>. -->
+          <a href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank">LinkedIn</a>
+          <a href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank">Instagram</a>
+          <a href="https://guaqai.me" rel="noopener" target="_blank">guaqai.me</a>
         </div>
       </div>
       </div>
