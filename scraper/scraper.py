@@ -7367,7 +7367,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     if only_target:
         targets = [t for t in targets if t["id"] == only_target]
         if not targets:
-            log.error(f"Target '{only_target}' not found")
+            # A usage miss (probing a candidate that isn't in targets.json), not an
+            # application error: at ERROR every probe became its own Sentry issue.
+            log.warning(f"Target '{only_target}' not found")
             sys.exit(1)
 
     # Subset selection. Useful operationally (re-scrape just the Workday targets after an
