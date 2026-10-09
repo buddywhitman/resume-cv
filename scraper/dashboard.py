@@ -9748,6 +9748,7 @@ SITEMAP_XML = generate_sitemap_xml()
 
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
 import job_hubs  # noqa: E402
+job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
 def sitemap_xml() -> str:

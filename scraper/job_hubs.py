@@ -122,6 +122,48 @@ def build_index(cur) -> dict:
     }
 
 
+# --- IndexNow (Bing, Yandex, Seznam) ------------------------------------------------------
+# Bing's index is what ChatGPT search and Copilot answer from, and IndexNow is how a site
+# tells it what changed instead of waiting to be recrawled. Hubs change every rebuild, so
+# they are submitted at most once a day, from the dashboard itself (no extra cron, no
+# extra deployed script). Only the production database submits: staging, CI and local
+# runs build the same URLs from different data and must stay quiet.
+INDEXNOW_EVERY_S = 23 * 3600
+_indexnow = {"at": 0.0}
+
+
+def _indexnow_enabled() -> bool:
+    import os
+    dsn = os.getenv("DATABASE_URL", "")
+    return (dsn.rstrip("/").endswith("/job_alerts") and os.path.exists("/.dockerenv")
+            and not os.getenv("TESTING") and os.getenv("INDEXNOW_DISABLED", "") == "")
+
+
+def submit_indexnow(index: dict, base: str, key: str, post=None) -> int:
+    """POST every hub URL (10k per request). Returns how many were submitted."""
+    import urllib.request
+    if time.time() - _indexnow["at"] < INDEXNOW_EVERY_S:
+        return 0
+    _indexnow["at"] = time.time()
+    host = base.split("://", 1)[-1].split("/", 1)[0]
+    urls = [base + u for u, _m in all_urls(index)]
+    sent = 0
+    for i in range(0, len(urls), 10000):
+        body = json.dumps({"host": host, "key": key, "keyLocation": f"{base}/{key}.txt",
+                           "urlList": urls[i:i + 10000]}).encode("utf-8")
+        req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                                     headers={"Content-Type": "application/json; charset=utf-8"})
+        try:
+            (post or urllib.request.urlopen)(req, timeout=30)
+            sent += len(urls[i:i + 10000])
+        except Exception:
+            pass
+    return sent
+
+
+INDEXNOW_TARGET: dict = {}   # {"base": ..., "key": ...}, set by dashboard.py
+
+
 def get_index(pool) -> dict | None:
     """The cached index. A stale one is served while a refresh runs in the background, so
     no request (and no crawler) ever waits on the full aggregation."""
@@ -138,6 +180,8 @@ def get_index(pool) -> dict | None:
                     conn.rollback()
                 finally:
                     pool.putconn(conn)
+                if INDEXNOW_TARGET and _indexnow_enabled():
+                    submit_indexnow(_INDEX["data"], INDEXNOW_TARGET["base"], INDEXNOW_TARGET["key"])
             except Exception:
                 pass
             finally:
