@@ -442,12 +442,45 @@ if not SKIP_DB_POOL:
     init_pool()
 
 # Initialize DB Schema & High-Scale Indexes
+def _schema_fingerprint() -> str:
+    """Hash of everything init_db_schema() would apply. Unchanged since the last
+    successful run means there is nothing to apply."""
+    import inspect
+    import entities as _entities
+    parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
+             risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
+             orgs.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
+             company_alerts.NOTICES_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+    return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
 def init_db_schema():
     if not db_pool:
         return
     conn = None
     try:
         conn = db_pool.getconn()
+        # Skip it all when nothing changed. Every statement below is IF NOT EXISTS, but
+        # ALTER TABLE ... ADD COLUMN IF NOT EXISTS takes ACCESS EXCLUSIVE on the table
+        # before it checks, so on every boot the dashboard queued behind the scrape's open
+        # transactions on `jobs` while holding up every read behind it: measured 89s of
+        # schema init, i.e. 89s of 502s on every deploy. The fingerprint covers the SQL
+        # and this function's own source, so any schema change still applies.
+        fingerprint = None
+        try:
+            fingerprint = _schema_fingerprint()
+            with conn.cursor() as cur:
+                cur.execute("CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT,"
+                            " updated_at TIMESTAMPTZ DEFAULT NOW())")
+                cur.execute("SELECT value FROM schema_meta WHERE key = 'dashboard_schema'")
+                row = cur.fetchone()
+            conn.commit()
+            if row and row[0] == fingerprint and not os.getenv("FORCE_SCHEMA_INIT"):
+                log.info("Database schema unchanged since last boot; skipped DDL.")
+                return
+        except Exception as e:
+            conn.rollback()
+            log.warning("schema fingerprint check failed (%s); applying schema", e)
         with conn.cursor() as cur:
             # jobs table shape is shared with scraper.py via db_schema.py — see that
             # file's docstring for why (this and scraper.py's copy had already drifted:
@@ -940,6 +973,10 @@ def init_db_schema():
                                   'Filter out roles that secretly want experience');
             """, (ADMIN_EMAIL, ADMIN_PASSWORD_HASH))
             cur.execute(risk_engine.RISK_TABLES_SQL)
+            if fingerprint:
+                cur.execute("INSERT INTO schema_meta (key, value) VALUES ('dashboard_schema', %s)"
+                            " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()",
+                            (fingerprint,))
             conn.commit()
         log.info("Database schema, performance indexes & admin credentials initialized successfully.")
     except Exception as e:
