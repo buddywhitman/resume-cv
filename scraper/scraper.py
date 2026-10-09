@@ -83,7 +83,9 @@ log = logging.getLogger("job_scraper")
 # A scrape runs unattended on a cron for hours. Every per-target failure is caught and
 # logged so one broken source cannot stop the other ~4,900 - which also means a whole
 # class of real failure has never been visible anywhere but scraper.log.
-telemetry.init_sentry("scraper")
+# Dry runs are probes (CI, local checks); they must not report to Sentry.
+if "--dry-run" not in sys.argv:
+    telemetry.init_sentry("scraper")
 analytics.init("scraper")
 
 
@@ -7587,7 +7589,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
     if only_target:
         targets = [t for t in targets if t["id"] == only_target]
         if not targets:
-            log.error(f"Target '{only_target}' not found")
+            # A usage miss (probing a candidate that isn't in targets.json), not an
+            # application error: at ERROR every probe became its own Sentry issue.
+            log.warning(f"Target '{only_target}' not found")
             sys.exit(1)
 
     # Subset selection. Useful operationally (re-scrape just the Workday targets after an
