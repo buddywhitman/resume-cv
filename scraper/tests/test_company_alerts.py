@@ -125,6 +125,48 @@ class TestCompanyAlerts(unittest.TestCase):
         results = ca.search_companies(self.conn, self.company[:4])
         self.assertIn(self.company, results)
 
+    def test_company_variants_expansion_contains_aliases(self):
+        jpm_variants = {v.lower() for v in ca.company_variants("JPMorgan Chase")}
+        self.assertIn("jpmc", jpm_variants)
+        self.assertIn("jpmorganchase", jpm_variants)
+        self.assertIn("jpmorgan chase", jpm_variants)
+
+        tcs_variants = {v.lower() for v in ca.company_variants("Tata Consultancy Services")}
+        self.assertIn("tcs", tcs_variants)
+        self.assertIn("tata consultancy services", tcs_variants)
+
+    def test_search_companies_deduplication_and_canonicalization(self):
+        from unittest.mock import MagicMock
+        mock_idx = MagicMock()
+        mock_idx.find.return_value = ["Jpmc", "JPMorganChase", "JPMorgan Chase", "Tata Consultancy Services", "TCS"]
+        res = ca.search_companies(self.conn, "jp", index=mock_idx)
+        # Should dedupe to canonical names without duplicate cards
+        self.assertEqual(res.count("JPMorgan Chase"), 1)
+        self.assertEqual(res.count("Tata Consultancy Services"), 1)
+        self.assertNotIn("Jpmc", res)
+        self.assertNotIn("TCS", res)
+
+    def test_tracking_matches_company_variants_in_sync_notifications(self):
+        # Tracking canonical name "JPMorgan Chase" should notify on variant "jpmc"
+        ca.track(self.conn, self.clerk_id, "JPMorgan Chase")
+        ca.sync_notifications(self.conn, self.clerk_id)
+        fp = f"test-ca-fp-{self.clerk_id}-variant"
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT COALESCE(MAX(id), 0) + 1 FROM jobs;")
+            new_id = cur.fetchone()[0]
+            cur.execute(
+                "INSERT INTO jobs (id, fingerprint, target_id, company, title, url, "
+                "is_active, scraped_at, last_seen_at) "
+                "VALUES (%s, %s, 'test-target', 'jpmc', 'Software Engineer', "
+                "'https://example.com/jpmc', TRUE, NOW(), NOW());",
+                (new_id, fp))
+        self.conn.commit()
+
+        ca.sync_notifications(self.conn, self.clerk_id)
+        notifs = ca.list_notifications(self.conn, self.clerk_id)
+        self.assertEqual(len(notifs), 1)
+        self.assertEqual(notifs[0]["company"], "JPMorgan Chase")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

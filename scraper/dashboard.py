@@ -4430,17 +4430,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
     _ASSETS_DIR = Path(__file__).parent / "assets"
 
     def send_asset(self, filename: str):
-        # Path.name strips any directory component a caller puts in the URL
-        # (../../etc/passwd -> "passwd"), so this can only ever resolve to a file
-        # directly inside _ASSETS_DIR — the same trust boundary as every other
-        # user-suppliable path in this file.
-        safe_name = Path(filename).name
-        ext = Path(safe_name).suffix.lower()
-        content_type = self._ASSET_CONTENT_TYPES.get(ext)
-        path = self._ASSETS_DIR / safe_name
-        if not content_type or not path.is_file():
+        # Resolve safely inside _ASSETS_DIR to support subdirectories (like brand/)
+        # while preventing path traversal (../../etc/passwd)
+        try:
+            clean_rel = Path(filename).as_posix().lstrip("/").replace("\\", "/")
+            if ".." in clean_rel.split("/"):
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            target_path = (self._ASSETS_DIR / clean_rel).resolve()
+            if not target_path.is_relative_to(self._ASSETS_DIR.resolve()) or not target_path.is_file():
+                fallback_name = Path(filename).name
+                if (self._ASSETS_DIR / fallback_name).is_file():
+                    target_path = self._ASSETS_DIR / fallback_name
+                elif (self._ASSETS_DIR / "brand" / fallback_name).is_file():
+                    target_path = self._ASSETS_DIR / "brand" / fallback_name
+                else:
+                    self.send_json({"error": "Not found"}, status=404)
+                    return
+        except Exception:
             self.send_json({"error": "Not found"}, status=404)
             return
+
+        ext = target_path.suffix.lower()
+        content_type = self._ASSET_CONTENT_TYPES.get(ext)
+        if not content_type:
+            self.send_json({"error": "Not found"}, status=404)
+            return
+        path = target_path
         try:
             stat = path.stat()
             etag = f'"{int(stat.st_mtime):x}-{stat.st_size:x}"'
@@ -5335,7 +5351,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         tracked = []
                         if user_clerk_id and user_clerk_id != "dev_admin" and db_pool:
                             try:
-                                tracked = sorted(set(company_alerts.list_tracked(conn, user_clerk_id)))
+                                raw_tracked = company_alerts.list_tracked(conn, user_clerk_id)
+                                exp_tracked = []
+                                for t in raw_tracked:
+                                    exp_tracked.extend(company_alerts.company_variants(t))
+                                tracked = sorted(set(exp_tracked))
                             except Exception:
                                 tracked = []
                         scored_jobs = None
@@ -7433,6 +7453,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     grad_year = None
             except (TypeError, ValueError):
                 grad_year = None
+            ref_info = {"submitted": bool((body.get("referred_by_code") or "").strip())}
 
             try:
                 if db_pool:
@@ -7444,30 +7465,47 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         existing = cur.fetchone()
                         ref_code = existing[1] if existing and existing[1] else f"ref_{uuid.uuid4().hex[:8]}"
 
-                        # The account row usually already exists by now (created at sign-in), so
-                        # the referral is attached whenever this account has no referrer yet, not
-                        # only on first insert. The old `not existing` test dropped every referral
-                        # from a real signup, which is why referrers never saw their friends.
-                        referred_by = (body.get("referred_by_code") or "").strip().lower()
+                        raw_referred_by = (body.get("referred_by_code") or "").strip()
+                        ref_info = {"submitted": bool(raw_referred_by)}
+                        referred_by = raw_referred_by.lower() if raw_referred_by else None
                         own_id = existing[0] if existing else None
                         already_referred = bool(existing and existing[2])
-                        # Attribution is for the signup that just happened, not for an old or paid account:
-                        # a referral added later would inflate someone's friend count retroactively.
-                        fresh_free_account = (not existing) or bool(existing[3] and existing[4])
-                        if referred_by and not already_referred and fresh_free_account:
-                            # Verify if referral code is valid. Signup only counts
-                            # "friends joined" and tags the relationship — coins are
-                            # earned later, and only if this person becomes a PAYING
-                            # customer (see grant_referral_reward, hooked into the Dodo
-                            # webhook). A self-referral can't reach here: this new row's
-                            # own referral_code doesn't exist in the DB yet, so looking
-                            # it up under referred_by would just fail to match.
-                            cur.execute("SELECT id FROM users WHERE referral_code = %s", (referred_by,))
-                            referrer = cur.fetchone()
-                            # Signup only tags the relationship. The referrer's count and coins move
-                            # when this person actually pays (grant_referral_reward, from the webhook).
-                            if not referrer or referrer[0] == own_id:
+                        fresh_account = bool((not existing) or existing[3])
+                        is_free = bool((not existing) or existing[4])
+
+                        if raw_referred_by:
+                            if already_referred:
+                                ref_info.update({
+                                    "status": "already_used",
+                                    "message": "A referral code has already been applied to your account."
+                                })
                                 referred_by = None
+                            elif not fresh_account or not is_free:
+                                ref_info.update({
+                                    "status": "account_too_old",
+                                    "message": "Referral codes can only be applied to newly created accounts (within 24 hours of signup)."
+                                })
+                                referred_by = None
+                            else:
+                                cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
+                                referrer = cur.fetchone()
+                                if not referrer:
+                                    ref_info.update({
+                                        "status": "invalid_code",
+                                        "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
+                                    })
+                                    referred_by = None
+                                elif own_id and referrer[0] == own_id:
+                                    ref_info.update({
+                                        "status": "self_referral",
+                                        "message": "You cannot use your own referral code."
+                                    })
+                                    referred_by = None
+                                else:
+                                    ref_info.update({
+                                        "status": "accepted",
+                                        "message": "Referral code accepted! Thank you for joining through your friend."
+                                    })
                         else:
                             referred_by = None
 
@@ -7565,7 +7603,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     user_notify.deliver(signup_notice[1][0], signup_notice[1][1],
                                         "A friend signed up with your link",
                                         "They have joined. You'll be paid when they subscribe to Pro or Ultimate.")
-                self.send_json({"success": True, "message": "Onboarding completed successfully"})
+                self.send_json({"success": True, "message": "Onboarding completed successfully", "referral": ref_info})
             except Exception as e:
                 log.error(f"Error in /api/user/onboarding: {e}")
                 self.send_json({"error": str(e)}, 500)

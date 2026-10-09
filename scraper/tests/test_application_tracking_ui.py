@@ -40,6 +40,38 @@ class TestAppCardStructure(unittest.TestCase):
         block = TPL[i:i + 300]
         self.assertIn("state.applicationStatuses", block)
 
+    def test_app_card_has_visit_report_group_and_report_button(self):
+        i = TPL.index("function appCard(a){")
+        block = TPL[i:TPL.index("\nfunction renderSaved", i)]
+        self.assertIn('class="visit-report-grp"', block)
+        self.assertIn('report-btn', block)
+        self.assertIn('data-report-job="', block)
+        self.assertIn("Visit ↗</a>' + repBtn", block)
+
+
+class TestNotificationsAndModalUI(unittest.TestCase):
+    def test_notification_card_structure_and_expand_controls(self):
+        i = TPL.index("function renderNotifications(d){")
+        block = TPL[i:TPL.index("\nfunction notifAction", i)]
+        self.assertIn('notif-card', block)
+        self.assertIn('notif-head', block)
+        self.assertIn('notif-meta', block)
+        self.assertIn('notif-actions', block)
+        self.assertIn('notif-expand-btn', block)
+        self.assertIn('data-toggle-notif="', block)
+        self.assertIn('data-modal-notif="', block)
+        self.assertIn('data-markread="', block)
+
+    def test_notification_modal_dialog_markup_and_handlers(self):
+        self.assertIn('id="shNotifDetail"', TPL)
+        self.assertIn('id="shNotifDetailH"', TPL)
+        self.assertIn('id="shNotifDetailDate"', TPL)
+        self.assertIn('id="shNotifDetailBody"', TPL)
+        self.assertIn('id="shNotifDetailMarkRead"', TPL)
+        self.assertIn('function openNotifModal(', TPL)
+        self.assertIn('function toggleNotif(', TPL)
+        self.assertIn('"shNotifDetail"', TPL)
+
 
 class TestRenderSavedDualSections(unittest.TestCase):
     def test_tracked_applications_excluded_from_bookmark_only_list(self):

@@ -7,7 +7,7 @@ import os
 
 import email_unsubscribe
 import notification_prefs
-from digest import header_html
+from digest import header_html, EMAIL_DARK_MODE_CSS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAMPAIGN_DIR = os.path.join(HERE, "email_campaigns")
@@ -32,34 +32,34 @@ def render(c: dict, to_email: str = "") -> tuple[str, str, str]:
     st = c["style"]
     unsub_url = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "campaign") if to_email else "#"
     points_html = "".join(
-        f'<tr><td style="padding:10px 0;border-bottom:1px dashed {st["ink"]}33;font-family:{st["font_body"]};'
+        f'<tr class="email-card-row"><td style="padding:10px 0;border-bottom:1px dashed {st["ink"]}33;font-family:{st["font_body"]};'
         f'font-size:15px;line-height:1.5;color:{st["ink"]}">'
         f'<span style="display:inline-block;width:10px;height:10px;background:{st["lime"]};'
-        f'border:2px solid {st["ink"]};margin-right:10px"></span>{_e(p)}</td></tr>'
+        f'border:2px solid {st["ink"]};margin-right:10px"></span><span class="email-text-main">{_e(p)}</span></td></tr>'
         for p in c["points"])
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light"><title>{_e(c["subject"])}</title></head>
-<body style="margin:0;padding:0;background:{st["cream"]}">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">{EMAIL_DARK_MODE_CSS}<title>{_e(c["subject"])}</title></head>
+<body class="email-bg" style="margin:0;padding:0;background:{st["cream"]}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{_e(c["preheader"])}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-bg" style="background:{st["cream"]};padding:24px 12px">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-card" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
   {header_html(st)}
   <tr><td style="padding:30px 28px 8px">
     <div style="display:inline-block;font-family:{st["font_body"]};font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:{st["turq"]};color:{st["ink"]};padding:5px 10px;border:2px solid {st["ink"]}">{_e(c["eyebrow"])}</div>
-    <h1 style="margin:16px 0 12px;font-family:{st["font_display"]};font-size:34px;line-height:1.1;color:{st["ink"]};font-weight:800">{_e(c["headline"])}</h1>
-    <p style="margin:0 0 18px;font-family:{st["font_body"]};font-size:16px;line-height:1.6;color:{st["muted"]}">{_e(c["intro"])}</p>
+    <h1 class="email-title" style="margin:16px 0 12px;font-family:{st["font_display"]};font-size:34px;line-height:1.1;color:{st["ink"]};font-weight:800">{_e(c["headline"])}</h1>
+    <p class="email-text-muted" style="margin:0 0 18px;font-family:{st["font_body"]};font-size:16px;line-height:1.6;color:{st["muted"]}">{_e(c["intro"])}</p>
   </td></tr>
   <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{points_html}</table></td></tr>
   <tr><td style="padding:26px 28px 8px" align="left">
     <!-- Each button is a block so a narrow viewport stacks them instead of crowding one under the other. -->
-    <a href="{_e(c["cta_url"])}" style="display:block;max-width:260px;box-sizing:border-box;margin:0 0 14px;font-family:{st["font_body"]};font-size:16px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:13px 22px;border:{st["border"]};box-shadow:{st["shadow"]}">{_e(c["cta_label"])}</a>
-    <a href="{_e(c["secondary_url"])}" style="display:block;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};text-decoration:underline">{_e(c["secondary_label"])}</a>
+    <a href="{_e(c["cta_url"])}" class="email-btn-primary" style="display:block;max-width:260px;box-sizing:border-box;margin:0 0 14px;font-family:{st["font_body"]};font-size:16px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:13px 22px;border:{st["border"]};box-shadow:{st["shadow"]}">{_e(c["cta_label"])}</a>
+    <a href="{_e(c["secondary_url"])}" class="email-text-muted" style="display:block;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};text-decoration:underline">{_e(c["secondary_label"])}</a>
   </td></tr>
-  <tr><td style="padding:22px 28px 30px;font-family:{st["font_body"]};font-size:15px;line-height:1.6;color:{st["ink"]}">{_e(c["signoff"])}</td></tr>
-  <tr><td style="padding:16px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
+  <tr><td class="email-text-main" style="padding:22px 28px 30px;font-family:{st["font_body"]};font-size:15px;line-height:1.6;color:{st["ink"]}">{_e(c["signoff"])}</td></tr>
+  <tr><td class="email-footer-band" style="padding:16px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
     {_e(c["footer"])}<br>{_e(c["address"])}<br>
     <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Unsubscribe from emails like this</a>
   </td></tr>

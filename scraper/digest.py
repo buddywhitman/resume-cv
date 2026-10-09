@@ -33,19 +33,51 @@ STYLE = {"ink": "#14110F", "cream": "#FFF9EC", "violet": "#6C3BF4", "lime": "#CC
         "border": "2px solid #14110F", "shadow": "5px 5px 0 rgba(20,17,15,.16)"}
 
 # The actual wordmark, exported pixel-exact from the live site (see assets/brand/README.md) —
-# not a hand-rewritten approximation in a mail client's limited CSS. Every email here is locked
-# to light mode (the `color-scheme: light` meta each render() sets), so this is always the
-# cream-background variant; wordmark-dark.png has no email use while that holds.
-WORDMARK_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-light.png"
+# available in both light and dark background variants.
+WORDMARK_LIGHT_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-light.png"
+WORDMARK_DARK_URL = f"{PUBLIC_BASE_URL}/assets/brand/wordmark-dark.png"
+WORDMARK_URL = WORDMARK_LIGHT_URL
+
+EMAIL_DARK_MODE_CSS = """<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    body, .email-bg { background-color: #14110F !important; }
+    .email-card { background-color: #211D19 !important; border-color: rgba(255,249,236,0.25) !important; box-shadow: 4px 4px 0 rgba(255,249,236,0.12) !important; }
+    .email-header-band { background-color: #211D19 !important; border-bottom: 2px solid rgba(255,249,236,0.25) !important; }
+    .wordmark-light-img { display: none !important; }
+    .wordmark-dark-img { display: block !important; }
+    .email-title, .email-text-main, h1, h2, h3 { color: #FFF9EC !important; }
+    .email-text-muted, p, .email-company { color: #BDB4A6 !important; }
+    .email-card-row { border-bottom-color: rgba(255,249,236,0.18) !important; }
+    .email-btn-primary { background-color: #CCFF33 !important; color: #14110F !important; border-color: #14110F !important; }
+    .email-footer-band { background-color: #14110F !important; border-top: 2px solid rgba(255,249,236,0.25) !important; color: #BDB4A6 !important; }
+    .email-footer-band a { color: #FFF9EC !important; }
+  }
+  [data-ogsc] body, [data-ogsb] body, [data-ogsc] .email-bg, [data-ogsb] .email-bg { background-color: #14110F !important; }
+  [data-ogsc] .email-card, [data-ogsb] .email-card { background-color: #211D19 !important; border-color: rgba(255,249,236,0.25) !important; }
+  [data-ogsc] .email-header-band, [data-ogsb] .email-header-band { background-color: #211D19 !important; }
+  [data-ogsc] .wordmark-light-img { display: none !important; }
+  [data-ogsc] .wordmark-dark-img { display: block !important; }
+  [data-ogsc] h1, [data-ogsc] .email-title { color: #FFF9EC !important; }
+  [data-ogsc] p, [data-ogsc] .email-text-muted { color: #BDB4A6 !important; }
+</style>"""
 
 
 def header_html(st: dict | None = None) -> str:
-    """The shared email header: the real wordmark on its own cream band. Used by digest,
-    campaign_email and data_export so there is one letterhead to get right, not three."""
+    """The shared email header: the real wordmark on its own band, supporting both light and
+    dark mode email clients seamlessly. Used by digest, campaign_email, data_export and role_alerts."""
     st = st or STYLE
-    return (f'<tr><td style="background:{st["cream"]};padding:20px 28px;border-bottom:{st["border"]}">'
-            f'<img src="{WORDMARK_URL}" width="190" height="42" alt="Employed by Guaq AI" '
-            f'style="display:block;border:0;outline:0"></td></tr>')
+    return (
+        f'<tr><td class="email-header-band" style="background:{st["cream"]};padding:20px 28px;border-bottom:{st["border"]}">'
+        f'<a href="{PUBLIC_BASE_URL}" style="text-decoration:none;display:inline-block;border:0;outline:0">'
+        f'<img class="wordmark-light-img" src="{WORDMARK_LIGHT_URL}" width="190" height="42" alt="Employed by Guaq AI" '
+        f'style="display:block;border:0;outline:0;max-width:190px;height:auto;font-family:\'Bricolage Grotesque\',Arial,sans-serif;font-size:20px;font-weight:800;color:{st["ink"]};">'
+        f'<!--[if !mso]><!-->'
+        f'<img class="wordmark-dark-img" src="{WORDMARK_DARK_URL}" width="190" height="42" alt="Employed by Guaq AI" '
+        f'style="display:none;border:0;outline:0;max-width:190px;height:auto;font-family:\'Bricolage Grotesque\',Arial,sans-serif;font-size:20px;font-weight:800;color:#FFF9EC;">'
+        f'<!--<![endif]-->'
+        f'</a></td></tr>'
+    )
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS digest_sends (
@@ -108,30 +140,30 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
                      f'background:{st["turq"]};color:{st["ink"]};border:1.5px solid {st["ink"]};'
                      f'padding:2px 6px;vertical-align:middle">{_e(tag)}</span>') if tag else ""
             cards.append(
-                f'<tr><td style="padding:14px 28px;border-bottom:1px dashed {st["ink"]}33">'
-                f'<a href="{_e(url)}" style="font-family:{st["font_body"]};font-size:16px;font-weight:700;'
+                f'<tr class="email-card-row"><td style="padding:14px 28px;border-bottom:1px dashed {st["ink"]}33">'
+                f'<a href="{_e(url)}" class="email-text-main" style="font-family:{st["font_body"]};font-size:16px;font-weight:700;'
                 f'color:{st["ink"]};text-decoration:none">{_e(title)}</a>{badge}'
-                f'<div style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
+                f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
                 f'{_e(company)}</div></td></tr>')
         cards_html = "".join(cards)
 
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<meta name="supported-color-schemes" content="light"><title>{_e(label)}</title></head>
-<body style="margin:0;padding:0;background:{st["cream"]}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{st["cream"]};padding:24px 12px">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">{EMAIL_DARK_MODE_CSS}<title>{_e(label)}</title></head>
+<body class="email-bg" style="margin:0;padding:0;background:{st["cream"]}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-bg" style="background:{st["cream"]};padding:24px 12px">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="email-card" style="max-width:600px;background:{st["cream"]};border:{st["border"]};box-shadow:{st["shadow"]}">
   {header_html(st)}
   <tr><td style="padding:24px 28px 10px">
-    <h1 style="margin:0 0 10px;font-family:{st["font_display"]};font-size:24px;color:{st["ink"]};font-weight:800">{_e(label)}</h1>
+    <h1 class="email-title" style="margin:0 0 10px;font-family:{st["font_display"]};font-size:24px;color:{st["ink"]};font-weight:800">{_e(label)}</h1>
   </td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{cards_html}</table></td></tr>
   <tr><td style="padding:18px 28px 28px">
-    <a href="{PUBLIC_BASE_URL}/feed" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
+    <a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
   </td></tr>
-  <tr><td style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
+  <tr><td class="email-footer-band" style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
     You get this because digests are on for your account.
     <a href="{unsub_url}" style="color:{st["cream"]};text-decoration:underline">Turn off this email</a>
   </td></tr>

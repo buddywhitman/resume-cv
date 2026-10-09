@@ -57,10 +57,16 @@ class ReferralAndPlanChange(unittest.TestCase):
         self.assertIn('localStorage.setItem("guaq.ref", code)', TPL)
         self.assertNotIn('"ref_" + state.user.id.slice(0, 8)', TPL)
 
-    def test_landing_header_has_theme_toggle_left_of_language(self):
-        nav = TPL[TPL.index('<div class="nav-actions">'):]
-        self.assertLess(nav.index('id="landingThemeBtn"'), nav.index('id="langPick"'))
-        self.assertIn('case "landingThemeBtn":', TPL)
+    def test_landing_header_has_no_theme_toggle_and_dashboard_has_theme_toggle(self):
+        self.assertNotIn('id="landingThemeBtn"', TPL)
+        self.assertNotIn('case "landingThemeBtn":', TPL)
+        self.assertIn('id="themeBtn"', TPL)
+        self.assertIn('case "themeBtn":', TPL)
+
+    def test_referral_confirmation_dialog_and_response_exist(self):
+        self.assertIn('id="shReferralConfirm"', TPL)
+        self.assertIn('function showReferralDialog', TPL)
+        self.assertIn('"referral": ref_info', DASH)
 
 
 if __name__ == "__main__":
