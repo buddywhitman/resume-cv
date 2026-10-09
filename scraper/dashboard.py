@@ -20,6 +20,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import psycopg2
 import psycopg2.extras          # Json() for the jsonb columns; not pulled in by `import psycopg2`
+import psycopg2.errors          # QueryCanceled, for superseded feed builds
 from psycopg2 import pool
 from dotenv import load_dotenv
 
@@ -280,6 +281,79 @@ def _externalize_app_script(html: str) -> str:
             _APP_JS.pop(old, None)
     _APP_JS["current"] = name
     return html[:big.start()] + f'<script src="/static/{name}"></script>' + html[big.end():]
+
+
+# --- feed build admission ------------------------------------------------------------------
+# A client aborting a fetch does not stop the server. Onboarding asks for a fresh match
+# count after every answer (debounced 400ms, the stale fetch aborted client-side), so a
+# person answering at a normal pace left the server running every abandoned build to
+# completion: measured on prod, 29 /api/jobs in two minutes from one onboarding session,
+# 18 running at once, each slowed to 15-45s by the others (p95 38.6s). Two rules:
+#   * latest wins per person: a newer build from the same owner cancels the older one's
+#     running query (psycopg2 conn.cancel(), safe from another thread), and an older
+#     build still queued never starts;
+#   * at most FEED_BUILD_CONCURRENCY uncached builds at once. They are CPU-bound under one
+#     GIL, so 18 at once all finish late; three at once finish in order.
+FEED_BUILD_CONCURRENCY = int(os.getenv("FEED_BUILD_CONCURRENCY", "3"))
+FEED_BUILD_WAIT_S = float(os.getenv("FEED_BUILD_WAIT_S", "45"))
+_feed_slots = threading.BoundedSemaphore(FEED_BUILD_CONCURRENCY)
+_feed_lock = threading.Lock()
+_feed_gen: dict = {}       # owner -> newest generation
+_feed_conn: dict = {}      # owner -> (generation, connection) currently building
+
+
+class FeedSuperseded(Exception):
+    """A newer feed request from the same owner replaced this one."""
+
+
+class FeedBusy(Exception):
+    """No build slot freed up in time."""
+
+
+class _feed_build:
+    def __init__(self, owner, conn):
+        self.owner, self.conn, self.gen, self.slot = owner, conn, 0, False
+
+    def _stale(self):
+        return self.owner and _feed_gen.get(self.owner) != self.gen
+
+    def __enter__(self):
+        if self.owner:
+            with _feed_lock:
+                self.gen = _feed_gen.get(self.owner, 0) + 1
+                _feed_gen[self.owner] = self.gen
+                running = _feed_conn.get(self.owner)
+                # Keep the map bounded: owners with nothing running are just counters.
+                if len(_feed_gen) > 20000:
+                    for k in [k for k in _feed_gen if k not in _feed_conn][:10000]:
+                        _feed_gen.pop(k, None)
+                    _feed_gen[self.owner] = self.gen
+            if running:
+                try:
+                    running[1].cancel()
+                except Exception:
+                    pass
+        if not _feed_slots.acquire(timeout=FEED_BUILD_WAIT_S):
+            raise FeedBusy()
+        self.slot = True
+        if self._stale():
+            raise FeedSuperseded()
+        if self.owner:
+            with _feed_lock:
+                _feed_conn[self.owner] = (self.gen, self.conn)
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if self.owner:
+            with _feed_lock:
+                if _feed_conn.get(self.owner, (None,))[0] == self.gen:
+                    _feed_conn.pop(self.owner, None)
+        if self.slot:
+            _feed_slots.release()
+        # A query cancelled because a newer request superseded it is not an error.
+        if exc_type is not None and isinstance(exc, psycopg2.errors.QueryCanceled) and self._stale():
+            raise FeedSuperseded() from exc
+        return False
 
 
 def get_dashboard_html() -> str:
@@ -3659,6 +3733,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "client_ip": self.client_address[0] if self.client_address else "",
             })
 
+    def _feed_owner(self, clerk_id: str) -> str:
+        """Who a feed build belongs to, for latest-wins. A signed-in user is their clerk id;
+        anyone else is their address plus browser, so two anonymous visitors behind one
+        NAT don't cancel each other unless their browsers are identical too."""
+        if clerk_id and clerk_id.startswith("user_"):
+            return clerk_id
+        ua = self.headers.get("User-Agent", "") if self.headers else ""
+        return "anon:" + hashlib.sha1(f"{self.get_client_ip()}|{ua}".encode("utf-8")).hexdigest()[:20]
+
     def get_client_ip(self):
         peer = self.client_address[0]
         # Forwarding headers are only believed from something that can be our proxy: the
@@ -5408,48 +5491,62 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
 
                         if scored_jobs is None:
-                            _args = dict(
-                                search_query=search_query, resume_text=resume_text,
-                                user_prefs_str=user_prefs_str, domain_filter=domain_filter,
-                                role_type_filter=role_type_filter, location_scope=location_scope,
-                                work_mode=work_mode, visa_required=visa_required,
-                                domains=sel_domains, role_types=sel_role_types,
-                                location_scopes=sel_scopes, cities=sel_cities,
-                                categories=sel_categories, org_types=sel_org_types,
-                                work_modes=sel_work_modes,
-                                employment_kinds=sel_employment, auth_mode=auth_mode,
-                                exclude_aggregators=exclude_aggregators,
-                                exclude_unpaid=exclude_unpaid,
-                                excluded_sources=sources_excluded, routes=sel_routes,
-                                page=page_no, page_size=page_size, sort_by=sort_by, tracked=tracked)
-                            # Same feed, any page: the count (and whether work authorisation had
-                            # to be loosened) is shared, so only page 0 pays for the COUNT.
-                            count_key = ("jobs_count:" + hashlib.sha1(_feed_id.encode("utf-8")).hexdigest()
-                                         if cache_key else None)
-                            known = get_cached_response(count_key, ttl_seconds=300) if (count_key and page_no) else None
-                            if known:
-                                scored_jobs = build_scored_jobs(cur, **_args, match_total=known[0],
-                                                                routes_as_rank=bool(known[1]),
-                                                                exact_total=known[2] if len(known) > 2 else None)
-                                scored_jobs.relaxed = list(known[1])
-                            else:
-                                scored_jobs = build_feed_relaxed(
-                                    cur, _args, exact=query.get("exact", ["0"])[0] == "1",
-                                    searching=bool(search_query))
-                                if count_key:
-                                    set_cached_response(count_key, (scored_jobs.match_total,
-                                                                    list(scored_jobs.relaxed),
-                                                                    scored_jobs.exact_total), ttl_seconds=300)
-                            if cache_key:
-                                # A signed-out feed with no profile is the same for every
-                                # visitor and only changes when a scrape or refresh lands, so
-                                # it can live far longer than a personal one (whose applied/
-                                # hidden state moves under it). At 60s every landing visitor
-                                # after each minute paid the ~0.6s rebuild.
-                                anonymous = (user_clerk_id in ("", "dev_admin")
-                                             and not resume_text and not user_prefs_str)
-                                set_cached_response(cache_key, scored_jobs,
-                                                    ttl_seconds=600 if anonymous else 60)
+                            try:
+                                # Latest wins per person, and a bounded number of builds at once. See _feed_build.
+                                with _feed_build(self._feed_owner(user_clerk_id), conn):
+                                    _args = dict(
+                                        search_query=search_query, resume_text=resume_text,
+                                        user_prefs_str=user_prefs_str, domain_filter=domain_filter,
+                                        role_type_filter=role_type_filter, location_scope=location_scope,
+                                        work_mode=work_mode, visa_required=visa_required,
+                                        domains=sel_domains, role_types=sel_role_types,
+                                        location_scopes=sel_scopes, cities=sel_cities,
+                                        categories=sel_categories, org_types=sel_org_types,
+                                        work_modes=sel_work_modes,
+                                        employment_kinds=sel_employment, auth_mode=auth_mode,
+                                        exclude_aggregators=exclude_aggregators,
+                                        exclude_unpaid=exclude_unpaid,
+                                        excluded_sources=sources_excluded, routes=sel_routes,
+                                        page=page_no, page_size=page_size, sort_by=sort_by, tracked=tracked)
+                                    # Same feed, any page: the count (and whether work authorisation had
+                                    # to be loosened) is shared, so only page 0 pays for the COUNT.
+                                    count_key = ("jobs_count:" + hashlib.sha1(_feed_id.encode("utf-8")).hexdigest()
+                                                 if cache_key else None)
+                                    known = get_cached_response(count_key, ttl_seconds=300) if (count_key and page_no) else None
+                                    if known:
+                                        scored_jobs = build_scored_jobs(cur, **_args, match_total=known[0],
+                                                                        routes_as_rank=bool(known[1]),
+                                                                        exact_total=known[2] if len(known) > 2 else None)
+                                        scored_jobs.relaxed = list(known[1])
+                                    else:
+                                        scored_jobs = build_feed_relaxed(
+                                            cur, _args, exact=query.get("exact", ["0"])[0] == "1",
+                                            searching=bool(search_query))
+                                        if count_key:
+                                            set_cached_response(count_key, (scored_jobs.match_total,
+                                                                            list(scored_jobs.relaxed),
+                                                                            scored_jobs.exact_total), ttl_seconds=300)
+                                    if cache_key:
+                                        # A signed-out feed with no profile is the same for every
+                                        # visitor and only changes when a scrape or refresh lands, so
+                                        # it can live far longer than a personal one (whose applied/
+                                        # hidden state moves under it). At 60s every landing visitor
+                                        # after each minute paid the ~0.6s rebuild.
+                                        anonymous = (user_clerk_id in ("", "dev_admin")
+                                                     and not resume_text and not user_prefs_str)
+                                        set_cached_response(cache_key, scored_jobs,
+                                                            ttl_seconds=600 if anonymous else 60)
+                            except FeedSuperseded:
+                                conn.rollback()
+                                db_pool.putconn(conn)
+                                self.send_json({"superseded": True,
+                                                "error": "A newer request from you replaced this one."}, 409)
+                                return
+                            except FeedBusy:
+                                conn.rollback()
+                                db_pool.putconn(conn)
+                                self.send_json({"error": "Busy", "message": "Busy building feeds; retry in a few seconds."}, 503)
+                                return
 
                         jobs = []
                         for j in scored_jobs:
