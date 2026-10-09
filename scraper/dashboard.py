@@ -305,6 +305,20 @@ class _LeakProofPool:
         while True:
             try:
                 conn = self._pool.getconn(*a, **kw)
+                # A Postgres restart leaves every pooled connection dead while `closed`
+                # still reads 0, and each one then failed a user's request before being
+                # discarded (measured: ~2 minutes of /api/jobs errors after one restart).
+                # The server sends a termination notice before closing, so poll() — a
+                # local read, no round trip — raises on exactly those.
+                poll = getattr(conn, "poll", None)
+                if poll and getattr(conn, "closed", 0) == 0:
+                    try:
+                        poll()
+                    except Exception:
+                        try:
+                            conn.close()
+                        except Exception:
+                            pass
                 if getattr(conn, "closed", 0) != 0:
                     try:
                         self._pool.putconn(conn, close=True)
@@ -3229,19 +3243,34 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
              "lucky": "tier ASC, offbeat ASC, md5(id::text || %s), id"}.get(
                  sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
     order_params = [seed] if sort_by == "lucky" else []
+    # The same order over the ranked page below, qualified so it reads the CTE's columns.
+    order_outer = ", ".join(
+        part.replace("md5(id", "md5(t.id") if part.startswith("md5(") else "t." + part
+        for part in order.split(", "))
     page = max(0, int(page or 0))
+    # Two phases. Ranking every eligible row while carrying all ~40 columns (arrays and
+    # jsonb among them) into the top-N sort made the sort project and detoast ~480k wide
+    # tuples to keep 20; measured on prod the default feed took 676ms that way and 385ms
+    # ranking only id + sort keys, then reading the 20 winners by primary key. Same rows,
+    # same order (verified id-for-id).
     cur.execute(
         f"""
-        SELECT id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, clearance_req, employment_type, certifications, location_scope, work_arrangement, visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally,
-               {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
-               {offbeat_sql} AS offbeat
-        FROM jobs
-        {where_clause}
-        ORDER BY {order}
-        LIMIT %s OFFSET %s
+        WITH t AS (
+            SELECT id, scraped_at,
+                   {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
+                   {offbeat_sql} AS offbeat
+            FROM jobs
+            {where_clause}
+            ORDER BY {order}
+            LIMIT %s OFFSET %s
+        )
+        SELECT j.id, j.target_id, j.company, j.title, j.url, j.location, j.job_id, j.posted_at, j.scraped_at, j.reviewed, j.applied, j.role_type, j.industry_domain, j.yoe_min, j.grad_year, j.tech_stack, j.education_req, j.clearance_req, j.employment_type, j.certifications, j.location_scope, j.work_arrangement, j.visa_supported, j.relocation_supported, j.category_path, j.seniority_label, j.leadership, j.org_type, j.is_campus, j.grad_years, j.visa_likelihood, j.visa_basis, j.inferred_signals, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.pay_kind, j.requires_local_residence, j.hires_globally,
+               t.rank, t.tier, t.is_exact, t.offbeat
+        FROM t JOIN jobs j ON j.id = t.id
+        ORDER BY {order_outer}
         """,
         rank_params + tier_params + exact_params + tier_params + offbeat_params + params
-        + order_params + [page_size, page * page_size]
+        + order_params + [page_size, page * page_size] + order_params
     )
     rows = cur.fetchall()
 
@@ -3531,11 +3560,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # queried by status and path, not only read as text.
         if len(args) >= 2 and str(args[1]).isdigit():
             import axiom_sink
+            status = int(args[1])
+            started = getattr(self, "_req_start_time", None)
+            tx = getattr(self, "_tx", None)
+            if tx is not None:
+                tx.set_status(status)
             axiom_sink.send_event("http", {
                 "method": self.command or "",
                 "path": re.sub(r"(api_key|token|key|clerk_id|email)=[^&\s]+", r"\1=[redacted]",
                                self.path or ""),
-                "status": int(args[1]),
+                # Route groups /x/42 with /x/43; duration is admission to the response
+                # status line (send_response), i.e. server time. Unsampled, so Axiom has
+                # exact p50/p95/p99 per route; Sentry only sees a sampled fraction.
+                "route": telemetry.route_name(self.path or ""),
+                "status": status,
+                "duration_ms": (round((time.perf_counter() - started) * 1000, 1)
+                                if started is not None else None),
+                "country": (self.headers.get("CF-IPCountry", "") if self.headers else ""),
                 "client_ip": self.client_address[0] if self.client_address else "",
             })
 
@@ -4222,8 +4263,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def send_html(self, html: str, status=200):
         body_bytes = html.encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
+        key = hashlib.sha1(body_bytes).digest()
+        # The page is the same for everyone until it changes, so its hash is its version.
+        # A repeat visit revalidates and gets a 304 instead of ~240KB, and a deploy changes
+        # the hash, so nobody is served a stale shell. Cloudflare weakens the tag when it
+        # re-compresses, so a W/ prefix on the way back still matches.
+        etag = '"' + key.hex()[:20] + '"'
+        private = (self.path or "").startswith("/admin")
+        if status == 200 and not private:
+            sent = [t.strip().removeprefix("W/") for t in
+                    (self.headers.get("If-None-Match", "") if self.headers else "").split(",")]
+            if etag in sent:
+                self.send_response(304)
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.close_connection = True
+                self.end_headers()
+                return
         if use_gzip:
-            key = hashlib.sha1(body_bytes).digest()
             gz = DashboardHandler._gzip_cache.get(key)
             if gz is None:
                 gz = gzip.compress(body_bytes, compresslevel=6)
@@ -4234,9 +4293,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
+        if private:
+            self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
+        else:
+            # no-cache, not no-store: the browser keeps it but asks first (ETag above), and
+            # the page becomes eligible for the back/forward cache, which no-store forbids.
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("ETag", etag)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
@@ -4418,7 +4483,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._admit_request():
             return
         try:
-            self._do_GET()
+            with telemetry.transaction("GET", self.path) as self._tx:
+                self._do_GET()
         finally:
             self._release_pool()
             _request_slots.release()
@@ -4427,7 +4493,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if not self._admit_request():
             return
         try:
-            self._do_POST()
+            with telemetry.transaction("POST", self.path) as self._tx:
+                self._do_POST()
         finally:
             self._release_pool()
             _request_slots.release()
@@ -4572,7 +4639,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Social profile retrieval via Clerk OAuth access token (getUserOauthAccessToken)
         elif path in ("/api/user/social-profile", "/v1/user/social-profile"):
             import clerk_oauth
-            clerk_id = self.resolve_clerk_id()
+            # resolve_clerk_id needs the claimed id (it crashed every call without one) and
+            # answers "dev_admin" for anonymous, which is nobody's social profile.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", [""])[0])
+            if clerk_id == "dev_admin":
+                clerk_id = ""
             if not clerk_id:
                 token = self.api_key_from_request(query)
                 if token and token.startswith("guaq_oauth_"):
@@ -5159,7 +5230,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                                                     list(scored_jobs.relaxed),
                                                                     scored_jobs.exact_total), ttl_seconds=300)
                             if cache_key:
-                                set_cached_response(cache_key, scored_jobs, ttl_seconds=60)
+                                # A signed-out feed with no profile is the same for every
+                                # visitor and only changes when a scrape or refresh lands, so
+                                # it can live far longer than a personal one (whose applied/
+                                # hidden state moves under it). At 60s every landing visitor
+                                # after each minute paid the ~0.6s rebuild.
+                                anonymous = (user_clerk_id in ("", "dev_admin")
+                                             and not resume_text and not user_prefs_str)
+                                set_cached_response(cache_key, scored_jobs,
+                                                    ttl_seconds=600 if anonymous else 60)
 
                         jobs = []
                         for j in scored_jobs:
@@ -5609,14 +5688,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
-        elif path == "/api/user/social-profile":
-            # The signed-in user's own name and avatar from the provider they connected. The
-            # provider token is read server-side and never returned.
-            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
-            if clerk_id == "dev_admin" or not clerk_id.startswith("user_"):
-                self.send_json({"error": "Sign in required."}, 401)
-                return
-            self.send_json({"profile": clerk_oauth.fetch_social_profile(clerk_id)})
         elif path == "/api/user/notifications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" or not db_pool:
@@ -6208,12 +6279,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             break
             if not job_info and rep_info:
                 job_info = {"id": rep_info.get("job_id"), "company": rep_info.get("company"), "title": rep_info.get("role_title"), "url": rep_info.get("url")}
-            telemetry = ops_integrations.diagnose_role_telemetry(job_info or rep_info)
+            # Not named `telemetry`: assigning that name anywhere in _do_GET makes it local
+            # to the whole method, and every `telemetry.capture()` error path in GET then
+            # crashed with UnboundLocalError instead of answering (seen live: /api/jobs
+            # gave 502s instead of 500s after a Postgres restart).
+            role_telemetry = ops_integrations.diagnose_role_telemetry(job_info or rep_info)
             debug_trace = {
                 "diagnosis_timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                "report": rep_info, "role": job_info, "telemetry": telemetry
+                "report": rep_info, "role": job_info, "telemetry": role_telemetry
             }
-            self.send_json({"report": rep_info, "role": job_info, "telemetry": telemetry, "debug_trace": json.dumps(debug_trace, indent=2)})
+            self.send_json({"report": rep_info, "role": job_info, "telemetry": role_telemetry, "debug_trace": json.dumps(debug_trace, indent=2)})
             return
 
 

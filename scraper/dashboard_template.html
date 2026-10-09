@@ -3458,6 +3458,9 @@ function initPostHog(){
     persistence: "localStorage+cookie",
     capture_pageview: true,
     capture_pageleave: true,
+    // $web_vitals (LCP, INP, CLS, FCP per page, reported on page hide). A hand-rolled
+    // collector used to sit alongside it, measured "INP" from first-input (that is FID)
+    // and never once reached PostHog; this is the one source of real-user vitals.
     capture_performance: true,
     enable_recording_console_log: true,
     mask_all_text: false,
@@ -3467,63 +3470,10 @@ function initPostHog(){
       PH_READY = true;
       var q = PH_PENDING; PH_PENDING = [];
       q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
-      initPerformanceMetrics();
     }
   });
 }
 
-function initPerformanceMetrics(){
-  if (!window.PerformanceObserver) return;
-  var lcp = 0, cls = 0, inp = 0, fcp = 0, sent = false;
-  try {
-    var pObs = new PerformanceObserver(function(list){
-      list.getEntries().forEach(function(e){
-        if (e.name === "first-contentful-paint") fcp = Math.round(e.startTime);
-      });
-    });
-    pObs.observe({ type: "paint", buffered: true });
-  } catch (e) {}
-  try {
-    var lObs = new PerformanceObserver(function(list){
-      var entries = list.getEntries();
-      if (entries.length) lcp = Math.round(entries[entries.length - 1].startTime);
-    });
-    lObs.observe({ type: "largest-contentful-paint", buffered: true });
-  } catch (e) {}
-  try {
-    var cObs = new PerformanceObserver(function(list){
-      list.getEntries().forEach(function(e){ if (!e.hadRecentInput) cls += e.value; });
-    });
-    cObs.observe({ type: "layout-shift", buffered: true });
-  } catch (e) {}
-  try {
-    var iObs = new PerformanceObserver(function(list){
-      list.getEntries().forEach(function(e){ if (e.duration > inp) inp = Math.round(e.duration); });
-    });
-    iObs.observe({ type: "first-input", buffered: true });
-  } catch (e) {}
-  function reportVitals(){
-    if (sent) return;
-    sent = true;
-    var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
-    var ttfb = nav.responseStart ? Math.round(nav.responseStart - (nav.requestStart || 0)) : 0;
-    var domDone = nav.domInteractive ? Math.round(nav.domInteractive) : 0;
-    track("web_vitals_summary", {
-      ttfb_ms: ttfb,
-      fcp_ms: fcp,
-      lcp_ms: lcp,
-      cls: Number(cls.toFixed(4)),
-      inp_ms: inp,
-      dom_interactive_ms: domDone,
-      connection: (navigator.connection && navigator.connection.effectiveType) || "unknown"
-    });
-  }
-  window.addEventListener("visibilitychange", function(){
-    if (document.visibilityState === "hidden") reportVitals();
-  });
-  window.addEventListener("pagehide", reportVitals);
-  setTimeout(reportVitals, 8000);
-}
 // Attaches the real Clerk session token (when signed in) so the server can verify who's
 // actually asking instead of trusting whatever clerk_id a request claims — use this for
 // every fetch that reads or writes data tied to a specific user (jobs feed, profile,

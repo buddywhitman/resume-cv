@@ -95,6 +95,33 @@ class TestLeakProofPool(unittest.TestCase):
         self.assertEqual(len(p._pool.out), 0)
         p.getconn()                  # still serviceable
 
+    def test_a_connection_killed_by_a_server_restart_is_never_handed_out(self):
+        """After a Postgres restart every pooled connection is dead but still reads
+        closed == 0; poll() raising is the tell. getconn must discard it and hand out
+        a live one instead of failing the caller's request."""
+        class Dead(_FakeConn):
+            def poll(self):
+                raise RuntimeError("server closed the connection unexpectedly")
+
+            def close(self):
+                self.closed = 2
+
+        fake = _FakePool()
+        made = []
+
+        def getconn():
+            c = Dead() if not made else _FakeConn()
+            made.append(c)
+            fake.out.add(c)
+            return c
+        fake.getconn = getconn
+        import dashboard
+        p = dashboard._LeakProofPool(fake)
+        c = p.getconn()
+        self.assertIsNot(c, made[0])
+        self.assertIn(made[0], fake.closed_conns)
+        self.assertNotIn(made[0], fake.out)
+
     def test_tracking_is_per_thread(self):
         """One request's cleanup must never hand back a connection another thread is
         still using — that would be far worse than the leak."""

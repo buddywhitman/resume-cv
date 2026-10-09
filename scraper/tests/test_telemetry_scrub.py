@@ -91,5 +91,20 @@ class TestDefaults(unittest.TestCase):
         self.assertIn("before_send_log=_scrub_log", src)
 
 
+class TestRouteNamesAndTransactions(unittest.TestCase):
+    def test_ids_collapse_to_one_route(self):
+        import telemetry
+        self.assertEqual(telemetry.route_name("/api/support/tickets/42/reply"),
+                         "/api/support/tickets/{id}/reply")
+        self.assertEqual(telemetry.route_name("/api/jobs?limit=20&clerk_id=user_x"), "/api/jobs")
+        self.assertEqual(telemetry.route_name("/api/user/user_3Id2EHD/profile"),
+                         "/api/user/{id}/profile")
+
+    def test_transaction_is_a_no_op_without_sentry(self):
+        import telemetry
+        with telemetry.transaction("GET", "/api/jobs") as tx:
+            tx.set_status(200)
+
+
 if __name__ == "__main__":
     unittest.main()

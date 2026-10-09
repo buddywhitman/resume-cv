@@ -68,8 +68,11 @@ class FakeHandler:
         self.status_code = status
         self.wfile.write(html.encode("utf-8"))
 
-    def resolve_clerk_id(self):
-        return self.headers.get("X-Test-Clerk-Id", "")
+    def resolve_clerk_id(self, claimed_id=""):
+        # Same contract as DashboardHandler.resolve_clerk_id: it takes the claimed id and
+        # answers "dev_admin" for an anonymous caller. A no-argument fake is how a call
+        # that crashed every request in production passed this test.
+        return self.headers.get("X-Test-Clerk-Id", "") or "dev_admin"
 
     def api_key_from_request(self, query):
         auth = self.headers.get("Authorization", "")
