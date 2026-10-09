@@ -28,3 +28,35 @@
   the low band as its USD equivalent ($2.09) — the amount is right, the symbol is not, and
   `pricing_table()`'s note says so rather than letting the page overstate it.
 
+
+## Performance telemetry (Oct 2026)
+Where each latency question is answered, so nobody has to add a fourth tool:
+- **Server time per route: Axiom**, `kind == 'http'` events carry `route` (ids collapsed to
+  `{id}`), `duration_ms` (admission to status line) and `country`, unsampled, so p50/p95/p99 are
+  exact. Dashboard **"Employed: latency & capacity"**; monitor **"/api/jobs p95 over 3s"**.
+- **Traces: Sentry**, one `http.server` transaction per request (`telemetry.transaction`), 10%
+  sampled. Before this, zero transactions were recorded: `BaseHTTPRequestHandler` isn't wrapped
+  by any Sentry integration.
+- **Real-user vitals: PostHog**, `$web_vitals` from posthog-js `capture_performance` (LCP, INP,
+  CLS, FCP per page). It is the only collector; a hand-rolled one was removed (its "INP" was FID
+  and its event never arrived). Query with `query-web-vitals` or HogQL on `$web_vitals`.
+- **Database: `pg_stat_statements`** is loaded on the shared Postgres (`shared_preload_libraries`),
+  with `track_io_timing` on and `log_min_duration_statement = 2s`.
+- **Worker:** `job-scraper-worker` ships to Axiom as `service = employed-worker`. On the edge,
+  `scraper/deployment/.env` is a symlink to `../.env`; without it a bare `docker compose up`
+  gives the container empty secrets.
+- httpx/httpcore INFO lines are silenced in `axiom_sink.install()`. They were 72% of all events.
+
+GA/GTM are not needed for performance: PostHog covers real-user vitals and funnels, Axiom covers
+server latency, Sentry covers traces and errors. Cloudflare Web Analytics (RUM) is on as well.
+
+Edge facts that shaped the frontend:
+- Cloudflare drops ETags from uncached HTML on this zone (weak or strong, with every
+  body-rewriting feature off), so the shell can't be revalidated. Instead its 560KB script is served
+  as `/static/app.<hash>.js` (immutable, edge-cached) and the HTML preloads it. HTML: 240KB to
+  57KB brotli.
+- Email Obfuscation, Server-Side Excludes and Automatic HTTPS Rewrites are **off** (each rewrote
+  every HTML body; there are no http:// subresources). WebP conversion is not available on the
+  Free plan.
+- Boot skips the schema DDL when its fingerprint (`schema_meta`) is unchanged. Before this, every
+  deploy queued ACCESS EXCLUSIVE behind the scrape for ~90s of 502s. `FORCE_SCHEMA_INIT=1` forces it.
