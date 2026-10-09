@@ -595,7 +595,7 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
    one row. As a sibling below it, `.f-top` stretched to full width with only the logo in
    it and the grid then started a fresh row 40px lower — the empty band on the left of
    docs/footer.png, with the columns floating well under the tagline. */
-.f-cols{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:28px;max-width:760px}
+.f-cols{display:grid;grid-template-columns:repeat(3,minmax(140px,1fr));gap:28px;max-width:560px}
 .f-col{display:flex;flex-direction:column;gap:11px}
 .f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
 .f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
@@ -1968,6 +1968,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#refer" data-i18n="nav_get_paid">Get paid</a>
           <a href="#pricing" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
           <a href="/docs" data-i18n="docs_link">Docs</a>
+          <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
+               with the docs, legal and blog pages, so every public page links in. -->
+          <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
           <a href="#enterprise" data-i18n="for_enterprise">Hiring intel</a>
         </div>
         <div class="f-col">
@@ -1981,16 +1984,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="/acceptable-use-policy" data-i18n="footer_aup">Acceptable Use</a>
           <a href="/accessibility-statement" data-i18n="footer_a11y">Accessibility</a>
           <a href="https://guaqai.me">guaqai.me ↗</a>
-        </div>
-        <div class="f-col">
-          <!-- Crawlable links into the public job hubs (job_hubs.py). The footer is shared
-               with the docs, legal and blog pages, so every public page links into them. -->
-          <h4>Browse jobs</h4>
-          <a href="/jobs">By country &amp; field</a>
-          <a href="/jobs/remote">Remote jobs</a>
-          <a href="/jobs/united-states">Jobs in the US</a>
-          <a href="/jobs/india">Jobs in India</a>
-          <a href="/jobs/united-kingdom">Jobs in the UK</a>
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_connect">Connect</h4>
@@ -3907,6 +3900,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Company",
     footer_col_connect: "Connect",
+    footer_jobs_by_country: "Jobs by country",
     footer_tos: "Terms of Service",
     footer_privacy: "Privacy Policy",
     footer_refund: "Refund Policy",
@@ -4050,6 +4044,7 @@ var I18N = {
     footer_col_platform: "Plateforme",
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
+    footer_jobs_by_country: "Emplois par pays",
     footer_tos: "Conditions d’utilisation",
     footer_privacy: "Politique de confidentialité",
     footer_refund: "Politique de remboursement",
@@ -4193,6 +4188,7 @@ var I18N = {
     footer_col_platform: "Plattform",
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
+    footer_jobs_by_country: "Jobs nach Land",
     footer_tos: "Nutzungsbedingungen",
     footer_privacy: "Datenschutzerklärung",
     footer_refund: "Rückerstattungsrichtlinie",
@@ -4336,6 +4332,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
+    footer_jobs_by_country: "Empleos por país",
     footer_tos: "Términos de servicio",
     footer_privacy: "Política de privacidad",
     footer_refund: "Política de reembolso",
@@ -4479,6 +4476,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
+    footer_jobs_by_country: "Vagas por país",
     footer_tos: "Termos de serviço",
     footer_privacy: "Política de privacidade",
     footer_refund: "Política de reembolso",
@@ -4622,6 +4620,7 @@ var I18N = {
     footer_col_platform: "Piattaforma",
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
+    footer_jobs_by_country: "Lavori per paese",
     footer_tos: "Termini di servizio",
     footer_privacy: "Informativa sulla privacy",
     footer_refund: "Politica di rimborso",
@@ -4765,6 +4764,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
+    footer_jobs_by_country: "Vacatures per land",
     footer_tos: "Servicevoorwaarden",
     footer_privacy: "Privacybeleid",
     footer_refund: "Terugbetalingsbeleid",
@@ -4908,6 +4908,7 @@ var I18N = {
     footer_col_platform: "プラットフォーム",
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
+    footer_jobs_by_country: "国別の求人",
     footer_tos: "利用規約",
     footer_privacy: "プライバシーポリシー",
     footer_refund: "返金ポリシー",
@@ -5051,6 +5052,7 @@ var I18N = {
     footer_col_platform: "平台",
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
+    footer_jobs_by_country: "按国家/地区浏览职位",
     footer_tos: "服务条款",
     footer_privacy: "隐私政策",
     footer_refund: "退款政策",
@@ -5194,6 +5196,7 @@ var I18N = {
     footer_col_platform: "플랫폼",
     footer_col_company: "회사",
     footer_col_connect: "연락처",
+    footer_jobs_by_country: "국가별 채용",
     footer_tos: "이용약관",
     footer_privacy: "개인정보 처리방침",
     footer_refund: "환불 정책",
@@ -5337,6 +5340,7 @@ var I18N = {
     footer_col_platform: "Платформа",
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
+    footer_jobs_by_country: "Вакансии по странам",
     footer_tos: "Условия использования",
     footer_privacy: "Политика конфиденциальности",
     footer_refund: "Политика возврата",
@@ -5480,6 +5484,7 @@ var I18N = {
     footer_col_platform: "المنصة",
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
+    footer_jobs_by_country: "وظائف حسب البلد",
     footer_tos: "شروط الخدمة",
     footer_privacy: "سياسة الخصوصية",
     footer_refund: "سياسة الاسترداد",
@@ -5623,6 +5628,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
+    footer_jobs_by_country: "Lowongan per negara",
     footer_tos: "Ketentuan Layanan",
     footer_privacy: "Kebijakan Privasi",
     footer_refund: "Kebijakan Pengembalian Dana",
@@ -5766,6 +5772,7 @@ var I18N = {
     footer_col_platform: "Nền tảng",
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
+    footer_jobs_by_country: "Việc làm theo quốc gia",
     footer_tos: "Điều khoản dịch vụ",
     footer_privacy: "Chính sách bảo mật",
     footer_refund: "Chính sách hoàn tiền",
@@ -5909,6 +5916,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
+    footer_jobs_by_country: "Ülkeye göre işler",
     footer_tos: "Hizmet Şartları",
     footer_privacy: "Gizlilik Politikası",
     footer_refund: "İade Politikası",
@@ -6052,6 +6060,7 @@ var I18N = {
     footer_col_platform: "Platforma",
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
+    footer_jobs_by_country: "Oferty według kraju",
     footer_tos: "Warunki korzystania z usługi",
     footer_privacy: "Polityka prywatności",
     footer_refund: "Polityka zwrotów",

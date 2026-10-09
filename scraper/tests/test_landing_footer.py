@@ -92,7 +92,9 @@ class TestEveryFooterLabelIsAlreadyTranslated(unittest.TestCase):
         other link label must be a key. This is the check that catches a link added
         later without wiring its translation."""
         for href, label in re.findall(r'<a href="([^"]+)"([^>]*)>', _COLS):
-            if href.startswith("mailto:") or "guaqai.me" in href:
+            # Brand profile names (LinkedIn, Instagram) read the same in every language too.
+            if href.startswith("mailto:") or "guaqai.me" in href or href.startswith(
+                    ("https://www.linkedin.com/company/guaq-ai", "https://www.instagram.com/guaq.ai")):
                 continue
             self.assertIn("data-i18n=", label, "%s has an untranslated label" % href)
 
