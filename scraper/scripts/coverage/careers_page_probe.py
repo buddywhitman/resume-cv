@@ -106,58 +106,69 @@ def careers_links(page_data, page_url):
     return out[:4]
 
 
-async def probe(browser, cand, sem):
+async def probe(get_browser, cand, sem):
     tid, name, url, sector = cand
     res = {"id": tid, "name": name, "sector": sector, "start": url, "status": "none"}
+    ats, feeds, visited = set(), [], []
     async with sem:
-        ctx = await browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 900},
-                                        locale="en-IN")
-        ats, feeds = set(), []
-        ctx.on("request", lambda r: ats.add(urllib.parse.urlparse(r.url).netloc)
-               if _ATS_HOST_RE.match(r.url) else None)
-
-        # The page's own job feed, when it loads one: a JSON request whose URL names jobs.
-        # Across many employers these show which job systems are worth a reader (Acko's
-        # jobs come from careers.kula.ai, which nothing here reads yet).
-        def on_response(r):
-            if r.request.resource_type in ("xhr", "fetch") and r.status == 200 \
-                    and FEED_URL_RE.search(r.url) and not ANALYTICS_RE.search(r.url):
-                feeds.append(r.url[:300])
-        ctx.on("response", on_response)
-        page = await ctx.new_page()
         try:
-            queue, visited = [url], []
-            while queue and len(visited) < 4:
-                u = queue.pop(0)
-                if u in visited:
-                    continue
-                visited.append(u)
-                try:
-                    await page.goto(u, wait_until="domcontentloaded", timeout=45000)
-                    await page.wait_for_timeout(5000)
-                    data = await page.evaluate(READ_PAGE)
-                except Exception as e:
-                    res["error"] = str(e)[:120]
-                    continue
-                if BLOCK_RE.search(data.get("text", "")):
-                    res["status"] = "blocked"
-                    break
-                titles, kind = read_jobs(data, page.url)
-                if len(titles) >= MIN_JOBS:
-                    res.update(status="ok", page=page.url, kind=kind, jobs=len(titles),
-                               sample=list(titles.values())[:6])
-                    break
-                for f in data.get("frames") or []:
-                    if _ATS_HOST_RE.match(f):
-                        ats.add(urllib.parse.urlparse(f).netloc)
-                if len(visited) < 3:
-                    queue.extend(c for c in careers_links(data, page.url) if c not in visited)
-        finally:
-            await ctx.close()
+            await _probe(await get_browser(), url, res, ats, feeds, visited)
+        except Exception as e:
+            # A crashed page or browser is this candidate's failure, not the run's.
+            res.update(status="error", error=str(e)[:120])
     res["ats_hosts"] = sorted(ats)[:5]
     res["feeds"] = list(dict.fromkeys(feeds))[:6]
     res["visited"] = visited
     return res
+
+
+async def _probe(browser, url, res, ats, feeds, visited):
+    ctx = await browser.new_context(user_agent=UA, viewport={"width": 1280, "height": 900},
+                                    locale="en-IN")
+    ctx.on("request", lambda r: ats.add(urllib.parse.urlparse(r.url).netloc)
+           if _ATS_HOST_RE.match(r.url) else None)
+
+    # The page's own job feed, when it loads one: a JSON request whose URL names jobs.
+    # Across many employers these show which job systems are worth a reader (Acko's
+    # jobs come from careers.kula.ai, which nothing here reads yet).
+    def on_response(r):
+        if r.request.resource_type in ("xhr", "fetch") and r.status == 200 \
+                and FEED_URL_RE.search(r.url) and not ANALYTICS_RE.search(r.url):
+            feeds.append(r.url[:300])
+    ctx.on("response", on_response)
+    page = await ctx.new_page()
+    try:
+        queue = [url]
+        while queue and len(visited) < 4:
+            u = queue.pop(0)
+            if u in visited:
+                continue
+            visited.append(u)
+            try:
+                await page.goto(u, wait_until="domcontentloaded", timeout=45000)
+                await page.wait_for_timeout(5000)
+                data = await page.evaluate(READ_PAGE)
+            except Exception as e:
+                res["error"] = str(e)[:120]
+                continue
+            if BLOCK_RE.search(data.get("text", "")):
+                res["status"] = "blocked"
+                break
+            titles, kind = read_jobs(data, page.url)
+            if len(titles) >= MIN_JOBS:
+                res.update(status="ok", page=page.url, kind=kind, jobs=len(titles),
+                           sample=list(titles.values())[:6])
+                break
+            for f in data.get("frames") or []:
+                if _ATS_HOST_RE.match(f):
+                    ats.add(urllib.parse.urlparse(f).netloc)
+            if len(visited) < 3:
+                queue.extend(c for c in careers_links(data, page.url) if c not in visited)
+    finally:
+        try:
+            await ctx.close()
+        except Exception:
+            pass
 
 
 async def main():
@@ -174,18 +185,25 @@ async def main():
             for tid, name, url, _ in rs if tid not in done]
     from playwright.async_api import async_playwright
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        holder, lock = [await p.chromium.launch(headless=True)], asyncio.Lock()
+
+        async def get_browser():
+            async with lock:
+                if not holder[0].is_connected():
+                    holder[0] = await p.chromium.launch(headless=True)
+                return holder[0]
+
         sem = asyncio.Semaphore(workers)
-        for coro in asyncio.as_completed([probe(browser, c, sem) for c in rows]):
+        for coro in asyncio.as_completed([probe(get_browser, c, sem) for c in rows]):
             r = await coro
             results.append(r)
             with progress.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             print(f"{r['status']:8} {r['id']:36} {r.get('jobs', 0):4} {r.get('kind', '')} "
                   f"{r.get('page', '')[:80]} {','.join(r['ats_hosts'])}", flush=True)
-        await browser.close()
+        await holder[0].close()
     Path(out_path).write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
-    n = {s: sum(r["status"] == s for r in results) for s in ("ok", "blocked", "none")}
+    n = {s: sum(r["status"] == s for r in results) for s in ("ok", "blocked", "none", "error")}
     print(f"{len(results)} candidates: {n}")
 
 
