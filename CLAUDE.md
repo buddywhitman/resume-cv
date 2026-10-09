@@ -185,6 +185,13 @@ employed-mcp`) — a thin Node launcher only, never hand-edited; its `py/` is re
 three files on every `npm pack`/`publish`. See that directory's `README.md` and `PUBLISHING.md` for the
 release process (a GitHub Release, not a push to `main`, triggers the npm publish).
 
+`scraper/content/blogs/*.md` / `scraper/scripts/maintenance/build_blogs.py` / `scraper/blog_data.py` /
+`scraper/scripts/maintenance/ping_indexnow.py` — zero-pip automated SEO/GEO blogging infrastructure ([ADR 029](docs/adr/029-automated-seo-geo-blog-infrastructure.md)).
+Pre-compiles Markdown articles into deterministic Python data structures (`blog_data.py`), serving
+`/blogs`, `/blogs/<slug>`, `/blogs/<slug>.md`, `/blogs/feed.xml`, `/blogs/index.json`, dynamic `/sitemap.xml`,
+`/llms.txt`, and `/llms-full.txt` with JSON-LD schemas (`BlogPosting`, `BreadcrumbList`, `FAQPage`). Recompile
+with `python scraper/scripts/maintenance/build_blogs.py` whenever adding or editing articles.
+
 `skills/employed-jobs/` & `scraper/skills/employed-jobs/` — Agent Skill teaching an LLM the `employed` CLI's
 filter vocabulary (installable via `npx skills add buddywhitman/resume-cv --skill employed-jobs`,
 or via Claude Code Plugin Marketplace `/plugin marketplace add buddywhitman/resume-cv`, or AGY via

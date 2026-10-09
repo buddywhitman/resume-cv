@@ -1401,8 +1401,8 @@ body.detail-open{overflow:hidden}
 .po-sel{position:relative;display:block}
 .po-sel select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:34px;cursor:pointer}
 .po-sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-.po-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
-.plan.is-current{opacity:.6}
+.plan.is-current{border:2px solid var(--text);box-shadow:0 0 0 1px var(--text);position:relative}
+.plan.is-current .current-plan-badge{display:inline-block;margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:0.04em;background:var(--lime,#CCFF33);color:#14110F;padding:2px 8px;border-radius:4px;border:1px solid #14110F}
 .lang-pick-wrap{position:relative;display:inline-flex;align-items:center}
 /* z-index is load-bearing, not decoration. The chip is painted BEFORE the <select> in
    document order, so with both at auto the select wins any overlap. That was invisible
@@ -7515,27 +7515,43 @@ function confettiRain(){
 
 function renderPricing(){
   var box = $("pricingBox");
-  if (!box || !PRICING) return;
-  // The plan is known only once /api/user/profile has answered, which can be after the
-  // pricing request. renderPricing runs again from that handler, so no user gate here.
-  var current = state.planTier || "free";
+  if (!box) return;
+  if (!PRICING || !PRICING.plans) {
+    box.innerHTML = '<div style="padding:24px;text-align:center;font-size:14px;color:var(--dim)">Loading pricing plans…</div>';
+    return;
+  }
+  // The plan is known once /api/user/profile or /api/jobs has answered.
+  // Pro or Ultimate accounts must never resolve to "free" just because state.planTier wasn't populated yet.
+  var current = (state.planTier || (state.paid ? "pro" : "free")).toLowerCase();
   box.innerHTML = PRICING.plans.map(function(pl){
     var isCurrent = pl.tier === current;
+    var badge = isCurrent ? '<div class="current-plan-badge">CURRENT PLAN</div>' : '';
     return '<div class="plan' + (isCurrent ? ' is-current' : '') + '">' +
+      badge +
       '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
       (pl.tier === "free" || isCurrent
-        ? '<button class="btn wide" disabled style="margin-top:14px;opacity:.55">' +
+        ? '<button class="btn wide" disabled style="margin-top:14px;opacity:' + (isCurrent ? '.95;font-weight:700' : '.55') + '">' +
           (isCurrent ? "Active" : "Included") + '</button>'
         : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
-          'Get ' + esc(tierName(pl.tier)) + ' ↗</button>') +
+          (current === "pro" && pl.tier === "ultimate" ? "Upgrade to Ultimate ↗" : ('Get ' + esc(tierName(pl.tier)) + ' ↗')) + '</button>') +
       '</div>';
   }).join("");
   var note = $("pricingNote");
-  if (note) note.textContent = PRICING.configured ? (PRICING.note || "")
-    : "Checkout is not configured on this deployment yet.";
+  if (note) {
+    var noteText = PRICING.configured
+      ? (current !== "free" ? "You are on " + tierName(current) + ". Manage subscription & billing in Profile." : (PRICING.note || ""))
+      : "Checkout is not configured on this deployment yet.";
+    note.textContent = noteText;
+  }
+}
+
+function openPaywall(){
+  renderPricing();
+  var sheet = $("shPay");
+  if (sheet) sheet.classList.add("on");
 }
 
 function startCheckout(tier, interval){
@@ -11901,7 +11917,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.apply) return doApply(+b.dataset.apply);
   if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
-  if (b.dataset.pay) { renderPricing(); $("shPay").classList.add("on");
+  if (b.dataset.pay) { openPaywall();
                        track("paywall_shown", { total: RAW_JOBS.length }); return; }
   if (b.dataset.pfmore) {
     // Expand-in-place. The hidden span already holds the text, so nothing re-renders and
@@ -12220,10 +12236,10 @@ document.addEventListener("click", function(e){
     case "fgateUpgrade-cats":
     case "fgateUpgrade-fresh":
     case "fgateUpgrade":
-      $("shPay").classList.add("on"); break;
+      renderPricing(); $("shPay").classList.add("on"); break;
     case "tierCta":
       if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
-      else $("shPay").classList.add("on");
+      else { renderPricing(); $("shPay").classList.add("on"); }
       break;
     case "notifMarkAllRead":
       // No mark_read key at all -> the server's "falsy = mark everything" branch.
@@ -12634,7 +12650,7 @@ async function bootApp(){
           state.f.routes = defaultRoutes();
         }
         state.paid = !!prof.is_pro;
-        state.planTier = prof.plan_tier || "free";
+        state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
         renderPricing();
         handleUpgradeReturn();
       })

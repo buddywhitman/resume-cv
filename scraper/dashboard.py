@@ -40,6 +40,15 @@ import risk_engine
 import device_manager
 import organizations as orgs
 from legal_pages import LEGAL_PAGES
+from blog_data import (
+    BLOG_POSTS,
+    BLOG_SLUGS,
+    BLOG_TAGS,
+    BLOG_CATEGORIES,
+    BLOG_RAW_MARKDOWN,
+    BLOG_INDEX_JSON,
+    BLOG_FEED_XML,
+)
 from html import escape as _esc
 import api_keys
 import company_alerts
@@ -4344,8 +4353,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
                                                "payment=(), usb=()")
 
-    def send_text(self, text: str, content_type: str, max_age: int = 0):
-        """Small public text resources (robots.txt, sitemap.xml, favicon). Cacheable,
+    def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
+        """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
         unlike send_html's deliberately uncached app shell — none of these change
         between deploys often enough to be worth a round trip on every page view."""
         body = text.encode("utf-8")
@@ -4353,6 +4362,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", f"public, max-age={max_age}" if max_age else "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if allow_cors:
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -4577,6 +4588,64 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(render_legal_page(path.lstrip("/")))
             return
 
+        # 2c-ii. Blog routes: Hub, tags, articles, raw markdown, RSS feed, JSON index
+        elif path in ("/blogs", "/blogs/"):
+            self.send_html(render_blog_hub())
+            return
+
+        elif path.startswith("/blogs/tag/"):
+            tag = path[len("/blogs/tag/"):].strip("/")
+            self.send_html(render_blog_hub(active_tag=tag))
+            return
+
+        elif path == "/blogs/feed.xml":
+            self.send_text(BLOG_FEED_XML, "application/rss+xml; charset=utf-8", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/blogs/index.json":
+            self.send_text(BLOG_INDEX_JSON, "application/json; charset=utf-8", max_age=3600, allow_cors=True)
+            return
+
+        elif path.startswith("/blogs/"):
+            subpath = path[len("/blogs/"):]
+            if subpath.endswith(".md"):
+                slug = subpath[:-3]
+                if slug in BLOG_POSTS:
+                    raw_md = BLOG_RAW_MARKDOWN.get(slug, "").encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/markdown; charset=utf-8")
+                    self.send_header("Content-Length", str(len(raw_md)))
+                    self.send_header("Access-Control-Allow-Origin", "*")
+                    self.send_header("Link", f'<{PUBLIC_BASE_URL}/blogs/{slug}>; rel="canonical"')
+                    self.send_header("Cache-Control", "public, max-age=3600")
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.end_headers()
+                    self.wfile.write(raw_md)
+                    return
+                self.send_json({"error": "Blog post not found"}, status=404)
+                return
+            else:
+                slug = subpath.strip("/")
+                if slug in BLOG_POSTS:
+                    # Content negotiation: if Accept has text/markdown and not text/html, serve raw markdown
+                    accept = self.headers.get("Accept", "")
+                    if "text/markdown" in accept and "text/html" not in accept:
+                        raw_md = BLOG_RAW_MARKDOWN.get(slug, "").encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/markdown; charset=utf-8")
+                        self.send_header("Content-Length", str(len(raw_md)))
+                        self.send_header("Access-Control-Allow-Origin", "*")
+                        self.send_header("Link", f'<{PUBLIC_BASE_URL}/blogs/{slug}>; rel="canonical"')
+                        self.send_header("Cache-Control", "public, max-age=3600")
+                        self.send_header("X-Content-Type-Options", "nosniff")
+                        self.end_headers()
+                        self.wfile.write(raw_md)
+                        return
+                    self.send_html(render_blog_post(slug))
+                    return
+                self.send_html(NOT_FOUND_HTML, status=404)
+                return
+
         # The same page for a reader that is not a browser — an assistant being asked to
         # write the request, or an agent that would rather fetch one file than pick the
         # content out of 43KB of markup. Same URL shape as the page so it is guessable.
@@ -4712,7 +4781,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/llms-full.txt":
-            self.send_text(docs_markdown(), "text/markdown; charset=utf-8", max_age=3600)
+            self.send_text(llms_full_markdown(), "text/markdown; charset=utf-8", max_age=3600)
+            return
+
+        elif path == f"/{INDEXNOW_KEY}.txt":
+            self.send_text(INDEXNOW_KEY, "text/plain; charset=utf-8", max_age=86400)
             return
 
         elif path in ("/favicon.svg", "/favicon.ico"):
@@ -9405,11 +9478,15 @@ def render_legal_page(slug):
 # spoofed Host cannot put somebody else's domain into a cached crawler response.
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 
+# IndexNow Instant Indexing key (indexnow.org)
+INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed_indexnow_4a8b792c68f1418e9508bf0304d44549")
+
 # /api, /v1 and /admin are machine or operator surfaces with nothing to index; the app
 # screens and onboarding steps are the same signed-in shell under many URLs, which a
 # crawler would only see as duplicate copies of the landing page.
 ROBOTS_TXT = f"""User-agent: *
 Allow: /
+Allow: /blogs/
 Disallow: /api/
 Disallow: /v1/
 Disallow: /admin
@@ -9442,6 +9519,12 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [Full API reference as Markdown]({PUBLIC_BASE_URL}/llms-full.txt): same content, one file
 - [Public API (v1)]({PUBLIC_BASE_URL}/v1): requires an API key; read-only job search
 
+## Research & Blog Reports
+- [Blog Index]({PUBLIC_BASE_URL}/blogs): Labor market analysis, ATS engineering audits, and hiring trends
+- [Blog Manifest (JSON)]({PUBLIC_BASE_URL}/blogs/index.json): Machine-readable index of all articles
+- [State of ATS Ingestion]({PUBLIC_BASE_URL}/blogs/state-of-ats-ingestion-460k-jobs.md): Audit across 14,800 employer ATS endpoints
+- [Early Career Tech Hiring 2026]({PUBLIC_BASE_URL}/blogs/early-career-tech-hiring-trends-2026.md): Entry-level software roles and trends
+
 ## Plans
 - Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications
 - Pro: every role the profile is eligible for, alerts for any company, weekly email digests
@@ -9462,11 +9545,493 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [Robots]({PUBLIC_BASE_URL}/robots.txt)
 """
 
-SITEMAP_XML = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-               "".join(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc></url>\n"
-                       for p in ("/", "/docs", *("/" + _s for _s in LEGAL_SLUGS))) +
-               "</urlset>\n")
+
+def llms_full_markdown() -> str:
+    """Concatenate API docs and all published blog posts for agent ingestion."""
+    parts = [docs_markdown()]
+    if BLOG_SLUGS:
+        parts.append("\n\n---\n\n# Research & Blog Reports\n")
+        for slug in BLOG_SLUGS:
+            raw_md = BLOG_RAW_MARKDOWN.get(slug, "")
+            if raw_md:
+                parts.append(f"\n\n---\n\n{raw_md}\n")
+    return "".join(parts)
+
+
+def generate_sitemap_xml() -> str:
+    """Dynamic XML sitemap including landing page, docs, legal pages, blog hub, and articles."""
+    urls = [
+        f"  <url><loc>{PUBLIC_BASE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/docs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
+    ]
+    for slug in LEGAL_SLUGS:
+        urls.append(f"  <url><loc>{PUBLIC_BASE_URL}/{slug}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>")
+    for slug in BLOG_SLUGS:
+        p = BLOG_POSTS.get(slug, {})
+        lastmod = (p.get("updated_at") or p.get("published_at") or "")[:10]
+        lastmod_tag = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
+        urls.append(f"  <url><loc>{PUBLIC_BASE_URL}/blogs/{slug}</loc>{lastmod_tag}<changefreq>monthly</changefreq><priority>0.8</priority></url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(urls) +
+            "\n</urlset>\n")
+
+SITEMAP_XML = generate_sitemap_xml()
+
+# Blog styling and SSR rendering
+_BLOG_CSS = """
+:root{--blog-max-w:1120px;--prose-max-w:740px}
+.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
+.blog-hero{text-align:center;margin-bottom:36px}
+.blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
+.blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}
+.blog-tags-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 36px}
+.blog-tag-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface-2,#F3EFE3);color:var(--text,#14110F);border:1px solid var(--border,#E0DACB);transition:all 0.15s ease}
+.blog-tag-pill:hover,.blog-tag-pill.active{background:var(--lime,#CCFF33);color:#14110F;border-color:#14110F}
+.blog-posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;min-width:0;width:100%}
+.blog-card{display:flex;flex-direction:column;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:transform 0.15s ease,box-shadow 0.15s ease;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+.blog-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06)}
+.blog-card-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted,#544F47);margin-bottom:12px}
+.blog-card-category{font-weight:700;text-transform:uppercase;color:var(--violet,#6C3BF4);letter-spacing:0.5px}
+.blog-card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;line-height:1.3;margin:0 0 10px}
+.blog-card p{color:var(--muted,#544F47);font-size:14px;line-height:1.5;margin:0 0 16px;flex-grow:1}
+.blog-card-footer{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:12px;color:var(--text,#14110F)}
+.blog-hub-syndication{text-align:center;margin-top:48px;font-size:14px;color:var(--muted,#544F47)}
+.blog-hub-syndication a{color:var(--link,#4A2FB8);text-decoration:none;margin:0 8px}
+.blog-hub-syndication a:hover{text-decoration:underline}
+
+/* Single Post */
+.blog-post-header{margin-bottom:32px;min-width:0}
+.breadcrumbs{font-size:13px;color:var(--muted,#544F47);margin-bottom:16px}
+.breadcrumbs a{color:inherit;text-decoration:none}
+.breadcrumbs a:hover{text-decoration:underline}
+.breadcrumbs span{margin:0 6px;opacity:0.6}
+.blog-post-header h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.2;margin:0 0 16px}
+.blog-post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:14px;color:var(--muted,#544F47);padding-bottom:16px;border-bottom:1px solid var(--border,#E0DACB)}
+.blog-actions-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn-blog-action{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;background:var(--surface-2,#F3EFE3);color:var(--text,#14110F);border:1px solid var(--border,#E0DACB);text-decoration:none;transition:all 0.15s ease}
+.btn-blog-action:hover{background:var(--lime,#CCFF33);color:#14110F;border-color:#14110F}
+.blog-content-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;align-items:start;min-width:0}
+.blog-sidebar{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto;min-width:0}
+.blog-toc{background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:10px;padding:20px;min-width:0}
+.blog-toc h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:0 0 12px;color:var(--text,#14110F)}
+.blog-toc ul{list-style:none;padding:0;margin:0}
+.blog-toc li{margin-bottom:8px;line-height:1.4}
+.blog-toc li.toc-level-3{padding-left:14px;font-size:13px}
+.blog-toc a{color:var(--muted,#544F47);text-decoration:none;font-size:13px}
+.blog-toc a:hover{color:var(--violet,#6C3BF4);text-decoration:underline}
+.blog-prose{max-width:var(--prose-max-w);min-width:0;line-height:1.75;font-size:16px;overflow-wrap:anywhere}
+.blog-prose h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;margin:40px 0 16px;line-height:1.25}
+.blog-prose h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:19px;margin:32px 0 12px;line-height:1.3}
+.heading-anchor{color:var(--muted,#999);text-decoration:none;font-size:0.85em;opacity:0.35;margin-right:4px}
+.blog-heading:hover .heading-anchor{opacity:1}
+.blog-prose p{margin:0 0 20px;color:var(--text,#14110F)}
+.blog-prose a{color:var(--link,#4A2FB8)}
+.blog-prose hr{border:0;border-top:1px solid var(--border,#E0DACB);margin:36px 0}
+.blog-prose ul,.blog-prose ol{padding-left:24px;margin:16px 0 24px}
+.blog-prose li{margin-bottom:8px}
+.table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;border:1px solid var(--border,#E0DACB);min-width:0}
+.reftable{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.reftable th,.reftable td{padding:10px 14px;border-bottom:1px solid var(--border,#E0DACB)}
+.reftable th{background:var(--surface-2,#F3EFE3);font-weight:700}
+.callout{border-left:4px solid var(--violet,#6C3BF4);background:var(--surface-2,#F3EFE3);border-radius:0 8px 8px 0;padding:16px 20px;margin:24px 0}
+.callout-header{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-bottom:8px}
+.callout-tip{border-left-color:#10B981}
+.callout-warning{border-left-color:#F59E0B}
+.callout-important{border-left-color:#EF4444}
+.callout-content p{margin:0;font-size:14px}
+.code-block{background:#14110F;color:#F8F9FA;border-radius:8px;margin:24px 0;overflow:hidden;min-width:0}
+.code-header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#23201D;font-size:12px;font-family:'JetBrains Mono',monospace;color:#AAA}
+.copy-code-btn{background:transparent;border:1px solid #555;color:#DDD;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer}
+.copy-code-btn:hover{background:#333}
+.code-block pre{margin:0;padding:16px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.5}
+.author-card{display:flex;gap:16px;align-items:center;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:10px;padding:20px;margin:40px 0}
+.author-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border,#E0DACB);background:var(--surface-2,#F3EFE3)}
+.author-info h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.author-role{margin:0 0 4px;font-size:13px;color:var(--violet,#6C3BF4);font-weight:600}
+.author-desc{margin:0;font-size:13px;color:var(--muted,#544F47)}
+.blog-live-callout{background:var(--surface,#FFF);border:2px solid var(--lime,#CCFF33);border-radius:10px;padding:24px;margin:40px 0;text-align:center}
+.blog-live-callout h3{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;margin:0 0 8px}
+.blog-live-callout p{color:var(--muted,#544F47);font-size:14px;margin:0 0 16px}
+.blog-live-callout-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.blog-toast{position:fixed;bottom:24px;right:24px;background:#14110F;color:#FFF;padding:10px 18px;border-radius:6px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,0.2);opacity:0;transform:translateY(10px);transition:all 0.2s ease;pointer-events:none;z-index:9999}
+.blog-toast.show{opacity:1;transform:translateY(0)}
+.blog-mobile-toc{display:none;margin-bottom:24px}
+.blog-mobile-toc details{background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:8px;padding:14px}
+.blog-mobile-toc summary{font-weight:700;cursor:pointer;font-size:14px}
+.blog-mobile-toc ul{list-style:none;padding:12px 0 0;margin:0}
+.blog-mobile-toc li{margin-bottom:8px}
+.blog-mobile-toc a{color:var(--muted,#544F47);text-decoration:none;font-size:13px}
+
+@media(max-width:900px){
+  body,html{overflow-x:hidden}
+  .site-header .links{display:none !important}
+  .site-header .wrap.nav{padding:0 12px;overflow:hidden}
+  .site-header .logo-by{display:none}
+  .site-header .btn.primary{padding:8px 12px;font-size:13px}
+  .blog-posts-grid{grid-template-columns:1fr}
+  .blog-content-grid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .blog-sidebar{display:none}
+  .blog-mobile-toc{display:block}
+}
+"""
+
+_BLOG_JS = """
+(function(){
+  var copyMdBtn=document.getElementById("btnCopyMd");
+  var toast=document.getElementById("blogToast");
+  function showToast(msg){
+    if(!toast)return;
+    toast.textContent=msg;
+    toast.classList.add("show");
+    setTimeout(function(){toast.classList.remove("show");},2500);
+  }
+  if(copyMdBtn){
+    copyMdBtn.addEventListener("click",function(){
+      var raw=document.getElementById("rawMarkdownHolder");
+      if(raw&&navigator.clipboard){
+        navigator.clipboard.writeText(raw.value).then(function(){
+          showToast("Copied full Markdown to clipboard!");
+        });
+      }
+    });
+  }
+  document.querySelectorAll(".copy-code-btn").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var code=btn.closest(".code-block").querySelector("code");
+      if(code&&navigator.clipboard){
+        navigator.clipboard.writeText(code.innerText).then(function(){
+          var old=btn.textContent;
+          btn.textContent="Copied!";
+          setTimeout(function(){btn.textContent=old;},2000);
+        });
+      }
+    });
+  });
+})();
+"""
+
+
+def render_blog_hub(active_tag=None) -> str:
+    fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
+    title = f"Posts tagged #{active_tag} — Employed Blog" if active_tag else "Engineering & Labor Market Intelligence Blog — Employed by Guaq AI"
+    desc = f"Technical reports and labor market intelligence tagged #{active_tag} from Employed by Guaq AI." if active_tag else "Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI."
+    canonical_url = f"{PUBLIC_BASE_URL}/blogs/tag/{active_tag}" if active_tag else f"{PUBLIC_BASE_URL}/blogs"
+
+    # Filter posts if active_tag
+    matching_slugs = []
+    for slug in BLOG_SLUGS:
+        p = BLOG_POSTS.get(slug, {})
+        if not active_tag or active_tag in p.get("tags", []):
+            matching_slugs.append(slug)
+
+    # Tags nav
+    tag_pills = []
+    all_class = "blog-tag-pill active" if not active_tag else "blog-tag-pill"
+    tag_pills.append(f'<a href="/blogs" class="{all_class}">All ({len(BLOG_SLUGS)})</a>')
+    for tag, slugs in sorted(BLOG_TAGS.items()):
+        cls = "blog-tag-pill active" if active_tag == tag else "blog-tag-pill"
+        tag_pills.append(f'<a href="/blogs/tag/{_esc(tag)}" class="{cls}">#{_esc(tag)} ({len(slugs)})</a>')
+    tags_html = "\n".join(tag_pills)
+
+    # Cards
+    cards = []
+    for slug in matching_slugs:
+        p = BLOG_POSTS.get(slug, {})
+        cat = _esc(p.get("category", "General"))
+        p_title = _esc(p.get("title", ""))
+        p_desc = _esc(p.get("description", ""))
+        p_date = _esc(p.get("published_at", "")[:10])
+        p_read = p.get("reading_time_minutes", 5)
+        p_author = _esc(p.get("author", {}).get("name", "Guaq AI"))
+        card_tags = "".join(f'<span class="blog-tag-pill" style="font-size:11px;padding:2px 8px;">#{_esc(t)}</span>' for t in p.get("tags", [])[:3])
+
+        cards.append(f"""<a href="/blogs/{slug}" class="blog-card">
+  <div class="blog-card-meta">
+    <span class="blog-card-category">{cat}</span>
+    <span>•</span>
+    <span>{p_date}</span>
+    <span>•</span>
+    <span>{p_read} min read</span>
+  </div>
+  <h2>{p_title}</h2>
+  <p>{p_desc}</p>
+  <div class="blog-card-footer">
+    <span>By {p_author}</span>
+    <div style="display:flex;gap:6px;">{card_tags}</div>
+  </div>
+</a>""")
+    cards_html = "\n".join(cards) if cards else "<p style='text-align:center;grid-column:1/-1;'>No posts found for this tag.</p>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+{_GTM_HEAD}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(title)}</title>
+<meta name="description" content="{_esc(desc)}">
+<link rel="canonical" href="{canonical_url}">
+<link rel="alternate" type="application/rss+xml" title="Employed Blog RSS Feed" href="{PUBLIC_BASE_URL}/blogs/feed.xml">
+<link rel="describedby" href="{PUBLIC_BASE_URL}/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{_esc(title)}">
+<meta property="og:description" content="{_esc(desc)}">
+<meta property="og:url" content="{canonical_url}">
+<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{_esc(title)}">
+<meta name="twitter:description" content="{_esc(desc)}">
+<meta name="twitter:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta name="theme-color" content="#FFF9EC">
+{_LEGAL_THEME_HEAD}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{fonts}
+<style>{_SITE_CSS}</style>
+<style>{_BLOG_CSS}</style>
+</head>
+<body>
+{_GTM_BODY}
+{_SITE_HEADER}
+<main class="blog-hub">
+  <section class="blog-hero">
+    <h1>Engineering &amp; Labor Market Intelligence</h1>
+    <p>Empirical analyses of 460k+ live jobs, 17 ATS platforms, and global tech hiring dynamics.</p>
+  </section>
+  <nav class="blog-tags-nav" aria-label="Topic filter">
+    {tags_html}
+  </nav>
+  <section class="blog-posts-grid">
+    {cards_html}
+  </section>
+  <div class="blog-hub-syndication">
+    <a href="/blogs/feed.xml" target="_blank" rel="noopener">RSS Feed</a> •
+    <a href="/blogs/index.json" target="_blank" rel="noopener">JSON Manifest</a> •
+    <a href="/llms.txt" target="_blank" rel="noopener">LLMs.txt Roadmap</a>
+  </div>
+</main>
+{_SITE_FOOTER}
+<script>{_LEGAL_THEME_JS}</script>
+</body>
+</html>"""
+
+
+def render_blog_post(slug: str) -> str:
+    post = BLOG_POSTS.get(slug)
+    if not post:
+        return NOT_FOUND_HTML
+
+    fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
+    title = post["title"]
+    desc = post["description"]
+    author = post["author"]
+    category = post["category"]
+    tags = post.get("tags", [])
+    word_count = post.get("word_count", 0)
+    reading_time = post.get("reading_time_minutes", 5)
+    published_at = post["published_at"]
+    updated_at = post.get("updated_at") or published_at
+    date_display = published_at[:10]
+    canonical_url = f"{PUBLIC_BASE_URL}/blogs/{slug}"
+    markdown_url = f"{PUBLIC_BASE_URL}/blogs/{slug}.md"
+    raw_md = BLOG_RAW_MARKDOWN.get(slug, "")
+
+    # Prompts for AI buttons
+    ai_prompt = f"Please read and analyze this technical research report from Employed by Guaq AI: {markdown_url}\\n\\nProvide key takeaways, statistical highlights, and strategic implications for software engineering candidates and hiring teams."
+    chatgpt_url = f"https://chatgpt.com/?q={urllib.parse.quote_plus(ai_prompt)}"
+    claude_url = f"https://claude.ai/new?q={urllib.parse.quote_plus(ai_prompt)}"
+
+    # Schema.org JSON-LD
+    schema_graph = [
+        {
+            "@type": "BlogPosting",
+            "@id": f"{canonical_url}#article",
+            "headline": title,
+            "description": desc,
+            "datePublished": published_at,
+            "dateModified": updated_at,
+            "url": canonical_url,
+            "mainEntityOfPage": canonical_url,
+            "author": {
+                "@type": "Person",
+                "name": author.get("name", "Guaq AI"),
+                "jobTitle": author.get("role", "Systems Architect"),
+                "worksFor": {
+                    "@type": "Organization",
+                    "name": "Guaq AI Private Limited"
+                }
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Employed by Guaq AI",
+                "url": PUBLIC_BASE_URL,
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": f"{PUBLIC_BASE_URL}/assets/brand/wordmark-light.png"
+                }
+            },
+            "image": post.get("og_image") or f"{PUBLIC_BASE_URL}/assets/hero-product.jpg",
+            "keywords": tags,
+            "articleSection": category,
+            "wordCount": word_count,
+            "inLanguage": "en"
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": PUBLIC_BASE_URL},
+                {"@type": "ListItem", "position": 2, "name": "Blogs", "item": f"{PUBLIC_BASE_URL}/blogs"},
+                {"@type": "ListItem", "position": 3, "name": category, "item": f"{PUBLIC_BASE_URL}/blogs"},
+                {"@type": "ListItem", "position": 4, "name": title, "item": canonical_url}
+            ]
+        }
+    ]
+
+    # FAQ Schema if present
+    if post.get("faqs"):
+        faq_items = []
+        for f in post["faqs"]:
+            faq_items.append({
+                "@type": "Question",
+                "name": f.get("question", ""),
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": f.get("answer", "")
+                }
+            })
+        schema_graph.append({
+            "@type": "FAQPage",
+            "mainEntity": faq_items
+        })
+
+    json_ld = json.dumps({"@context": "https://schema.org", "@graph": schema_graph}, ensure_ascii=False)
+
+    # ToC HTML
+    toc_items = []
+    for h in post.get("toc", []):
+        toc_items.append(f'<li class="toc-level-{h["level"]}"><a href="#{h["id"]}">{_esc(h["text"])}</a></li>')
+    toc_html = "\n".join(toc_items) if toc_items else "<li><a href=\"#\">Overview</a></li>"
+
+    # Cross links
+    cross_links_html = ""
+    if post.get("cross_links"):
+        links_list = []
+        for cl in post["cross_links"]:
+            links_list.append(f'<a href="{_esc(cl["url"])}" class="btn-blog-action">{_esc(cl["label"])} &rarr;</a>')
+        cross_links_html = f"""<div style="margin:32px 0 24px;">
+  <h3 style="font-size:16px;font-weight:700;margin-bottom:12px;">Related Employed Resources</h3>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">{"".join(links_list)}</div>
+</div>"""
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+{_GTM_HEAD}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(title)} — Employed by Guaq AI</title>
+<meta name="description" content="{_esc(desc)}">
+<link rel="canonical" href="{canonical_url}">
+<link rel="alternate" type="text/markdown" href="{markdown_url}">
+<link rel="describedby" href="{PUBLIC_BASE_URL}/llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{_esc(title)}">
+<meta property="og:description" content="{_esc(desc)}">
+<meta property="og:url" content="{canonical_url}">
+<meta property="og:image" content="{post.get('og_image') or f'{PUBLIC_BASE_URL}/assets/hero-product.jpg'}">
+<meta property="article:published_time" content="{published_at}">
+<meta property="article:section" content="{_esc(category)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{_esc(title)}">
+<meta name="twitter:description" content="{_esc(desc)}">
+<meta name="twitter:image" content="{post.get('og_image') or f'{PUBLIC_BASE_URL}/assets/hero-product.jpg'}">
+<meta name="theme-color" content="#FFF9EC">
+{_LEGAL_THEME_HEAD}
+<script type="application/ld+json">
+{json_ld}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+{fonts}
+<style>{_SITE_CSS}</style>
+<style>{_BLOG_CSS}</style>
+</head>
+<body>
+{_GTM_BODY}
+{_SITE_HEADER}
+<main class="blog-layout">
+  <article class="blog-post-wrap">
+    <header class="blog-post-header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span>/</span> <a href="/blogs">Blogs</a> <span>/</span> <span>{_esc(category)}</span>
+      </nav>
+      <h1>{_esc(title)}</h1>
+      <div class="blog-post-meta">
+        <span>Published {date_display}</span>
+        <span>•</span>
+        <span>{reading_time} min read</span>
+        <span>•</span>
+        <span>By {_esc(author.get('name', 'Guaq AI'))} ({_esc(author.get('role', 'Systems Architect'))})</span>
+      </div>
+      <div class="blog-actions-bar">
+        <button type="button" id="btnCopyMd" class="btn-blog-action">📄 Copy as Markdown</button>
+        <a href="{markdown_url}" download="{slug}.md" class="btn-blog-action">⬇️ Download .md</a>
+        <a href="{chatgpt_url}" target="_blank" rel="noopener noreferrer" class="btn-blog-action">🤖 Open in ChatGPT &rarr;</a>
+        <a href="{claude_url}" target="_blank" rel="noopener noreferrer" class="btn-blog-action">🧠 Open in Claude &rarr;</a>
+      </div>
+    </header>
+
+    <div class="blog-mobile-toc">
+      <details>
+        <summary>Table of Contents</summary>
+        <ul>{toc_html}</ul>
+      </details>
+    </div>
+
+    <div class="blog-content-grid">
+      <aside class="blog-sidebar">
+        <nav class="blog-toc" aria-label="Table of Contents">
+          <h3>Table of Contents</h3>
+          <ul>{toc_html}</ul>
+        </nav>
+      </aside>
+
+      <section class="blog-prose">
+        {post["html"]}
+
+        {cross_links_html}
+
+        <div class="author-card">
+          <img class="author-avatar" src="{author.get('avatar_url') or '/assets/brand/wordmark-light.png'}" alt="{_esc(author.get('name', 'Author'))}">
+          <div class="author-info">
+            <h4>{_esc(author.get('name', 'Author'))}</h4>
+            <p class="author-role">{_esc(author.get('role', 'Author'))}</p>
+            <p class="author-desc">Published by Guaq AI Research &amp; Engineering. Monitoring 14,800+ global employer ATS endpoints in real time.</p>
+          </div>
+        </div>
+
+        <div class="blog-live-callout">
+          <h3>Explore Live Roles Matching This Analysis</h3>
+          <p>Employed indexes 460,000+ live verified tech postings with zero candidate application fees.</p>
+          <div class="blog-live-callout-btns">
+            <a href="/feed" class="btn-blog-action" style="background:var(--lime,#CCFF33);color:#14110F;">Browse Live Feed &rarr;</a>
+            <a href="/docs" class="btn-blog-action">Read Public API Docs &rarr;</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </article>
+</main>
+<textarea id="rawMarkdownHolder" style="display:none;" readonly aria-hidden="true">{_esc(raw_md)}</textarea>
+<div id="blogToast" class="blog-toast" role="status" aria-live="polite"></div>
+{_SITE_FOOTER}
+<script>{_LEGAL_THEME_JS}</script>
+<script>{_BLOG_JS}</script>
+</body>
+</html>"""
+
 
 # The wordmark's tilted E — the same mark the template inlines as a data: URI.
 FAVICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"

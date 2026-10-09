@@ -27,6 +27,7 @@ $Files = @(
     "dodo_payments.py",
     "localized_prices.json",
     "legal_pages.py",
+    "blog_data.py",
     "email_alerts.py",
     "webhook_handlers.py",
     "reconcile_subscriptions.py",

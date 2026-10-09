@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BlogPostFrontmatter",
+  "type": "object",
+  "required": [
+    "title",
+    "slug",
+    "description",
+    "published_at",
+    "author",
+    "tags",
+    "category"
+  ],
+  "properties": {
+    "title": { "type": "string", "maxLength": 90 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "description": { "type": "string", "minLength": 50, "maxLength": 200 },
+    "published_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "author": {
+      "type": "object",
+      "required": ["name", "role"],
+      "properties": {
+        "name": { "type": "string" },
+        "role": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "avatar_url": { "type": "string" }
+      }
+    },
+    "category": {
+      "type": "string",
+      "enum": ["Engineering & ATS", "Market Intelligence", "Career & Hiring", "Data Reports"]
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+      "minItems": 1
+    },
+    "reading_time_minutes": { "type": "integer", "minimum": 1 },
+    "featured": { "type": "boolean" },
+    "og_image": { "type": "string" },
+    "faqs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "answer"],
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string" }
+        }
+      }
+    },
+    "cross_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "data_sources": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

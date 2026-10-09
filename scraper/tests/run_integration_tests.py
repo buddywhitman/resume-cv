@@ -37,6 +37,7 @@ INTEGRATION_MODULES = [
     "test_resume_import_e2e",
     "test_resume_import_formats_e2e",
     "test_static_assets_e2e",
+    "test_blog_routes_e2e",
     "test_support_tickets_e2e",
     "test_referral_e2e",
     "test_user_notices",

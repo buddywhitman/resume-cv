@@ -57,7 +57,12 @@ python scraper/tests/run_integration_tests.py
 # Browser E2E suites (Playwright):
 python scraper/tests/run_browser_e2e.py
 ```
-*(Automated via GitHub Actions in a 3-lane parallel DAG with Chromium caching and PR concurrency cancellation; see [ADR 027](docs/adr/027-test-suite-consolidation-and-ci-simplification.md) and [ADR 028](docs/adr/028-ci-cd-parallelism-caching-and-concurrency.md)).*
+*(Automated via GitHub Actions in a 3-lane parallel DAG with Chromium caching and PR concurrency cancellation; see [ADR 027](docs/adr/027-test-suite-consolidation-and-ci-simplification.md), [ADR 028](docs/adr/028-ci-cd-parallelism-caching-and-concurrency.md), and [ADR 029](docs/adr/029-automated-seo-geo-blog-infrastructure.md)).*
+
+### Automated Blogging & GEO Engine
+* Pre-compiled zero-pip Markdown engine: `python scraper/scripts/maintenance/build_blogs.py`
+* Direct search engine notification: `python scraper/scripts/maintenance/ping_indexnow.py`
+* Serves `/blogs`, `/blogs/<slug>`, `/blogs/<slug>.md`, `/blogs/feed.xml`, `/blogs/index.json`, `/llms.txt`, and `/llms-full.txt`.
 
 ## Agent Connectors & Marketplace Plugins
 
