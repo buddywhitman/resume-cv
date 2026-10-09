@@ -28,13 +28,19 @@ def serve(path="/", if_none_match=None, html="<html>" + "x" * 2000 + "</html>"):
 
 
 class HtmlRevalidation(unittest.TestCase):
+    def test_send_error_json_exists(self):
+        """Six handlers call it; it was missing, so each of their error paths was a 502."""
+        self.assertTrue(callable(getattr(dashboard.DashboardHandler, "send_error_json", None)))
+
     def test_unchanged_page_answers_304_to_its_etag(self):
         status, headers = serve()
         self.assertEqual(status, 200)
         self.assertEqual(headers["cache-control"], "no-cache")
         tag = headers["etag"]
+        # Weak, or Cloudflare strips it from the compressed response.
+        self.assertTrue(tag.startswith('W/"'), tag)
         self.assertEqual(serve(if_none_match=tag)[0], 304)
-        self.assertEqual(serve(if_none_match="W/" + tag)[0], 304)
+        self.assertEqual(serve(if_none_match=tag.removeprefix("W/"))[0], 304)
 
     def test_a_changed_page_is_sent_again(self):
         _, headers = serve(html="<html>old" + "x" * 2000 + "</html>")
