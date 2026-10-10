@@ -106,6 +106,7 @@ $Files = @(
     # header is a broken image, not a fallback to the old recreated band.
     "assets/brand/wordmark-light.png",
     "assets/brand/wordmark-dark.png",
+    "assets/brand/apple-touch-icon-180.png",
     # Not imported by anything - shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never
