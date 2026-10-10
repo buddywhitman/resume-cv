@@ -488,8 +488,32 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
     return feed_xml
 
 
-def compile_all_blogs(blogs_dir: Path = BLOGS_DIR) -> str:
-    """Compile all blog posts in blogs_dir and return the Python source code string."""
+def _live_slugs(output_file: Path) -> set:
+    """Slugs already published in the committed blog_data.py. A post that is live stays live
+    even if its published_at is later than the build clock (it was published by hand)."""
+    try:
+        m = re.search(r"^BLOG_SLUGS = (\(.*?\))$", output_file.read_text(encoding="utf-8"), re.M)
+        return set(eval(m.group(1), {"__builtins__": {}})) if m else set()
+    except Exception:
+        return set()
+
+
+def compile_all_blogs(blogs_dir: Path = BLOGS_DIR, as_of: "str | None" = None,
+                      live_slugs: "set | None" = None) -> str:
+    """Compile all blog posts in blogs_dir and return the Python source code string.
+
+    Scheduling: a post whose published_at is later than `as_of` (default: now, UTC) is
+    withheld from the output - routes, sitemap, feed and index all read this module, so a
+    withheld post does not exist publicly. The scheduled-publish workflow rebuilds daily and
+    a post appears on the first build after its published_at. `as_of` is recorded as
+    BLOG_AS_OF so the committed file recompiles verbatim.
+    """
+    if as_of is None:
+        as_of = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    as_of_dt = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    if live_slugs is None:
+        live_slugs = _live_slugs(OUTPUT_FILE)
+    scheduled = []
     if not blogs_dir.exists():
         raise FileNotFoundError(f"Blogs directory not found: {blogs_dir}")
 
@@ -507,6 +531,10 @@ def compile_all_blogs(blogs_dir: Path = BLOGS_DIR) -> str:
         validate_frontmatter(meta, path.name)
 
         slug = meta["slug"]
+        pub_dt = datetime.fromisoformat(str(meta["published_at"]).replace("Z", "+00:00"))
+        if pub_dt > as_of_dt and slug not in live_slugs:
+            scheduled.append((slug, meta["published_at"]))
+            continue
         if slug in posts_by_slug:
             raise ValueError(f"Duplicate slug '{slug}' in {path.name}")
 
@@ -598,6 +626,10 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
+BLOG_AS_OF = {as_of!r}
+
+BLOG_SCHEDULED = {repr(tuple(sorted(scheduled)))}
+
 BLOG_SLUGS = {repr(ordered_slugs)}
 
 BLOG_POSTS = {posts_repr}
@@ -614,12 +646,21 @@ BLOG_FEED_XML = """{feed_xml}"""
 '''
 
 
-def build():
-    """Main build process."""
+def _without_clock(code: str) -> str:
+    return re.sub(r"^BLOG_AS_OF = .*$", "", code, flags=re.M)
+
+
+def build(force: bool = False):
+    """Main build process. Without --force, a rebuild that changes nothing but the clock
+    leaves the file alone, so the daily publish workflow only commits when a post is due."""
     code_content = compile_all_blogs(BLOGS_DIR)
+    if (not force and OUTPUT_FILE.exists()
+            and _without_clock(OUTPUT_FILE.read_text(encoding="utf-8")) == _without_clock(code_content)):
+        print("No post is due; blog_data.py unchanged")
+        return
     OUTPUT_FILE.write_text(code_content, encoding="utf-8")
     print(f"Successfully compiled blog posts to {OUTPUT_FILE}")
 
 
 if __name__ == "__main__":
-    build()
+    build(force="--force" in sys.argv)

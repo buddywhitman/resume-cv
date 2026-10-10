@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -38,12 +39,31 @@ class TestBlogEngine(unittest.TestCase):
         must match in-memory recompile verbatim.
         """
         disk_content = OUTPUT_FILE.read_text(encoding="utf-8")
-        memory_content = compile_all_blogs(BLOGS_DIR)
+        memory_content = compile_all_blogs(BLOGS_DIR, as_of=blog_data.BLOG_AS_OF)
         self.assertEqual(
             disk_content,
             memory_content,
             "blog_data.py on disk is out of date or non-deterministic! Run 'python scraper/scripts/maintenance/build_blogs.py'."
         )
+
+    def test_future_dated_post_is_withheld_until_due_but_live_posts_stay(self):
+        import tempfile
+        from pathlib import Path
+        src = sorted(BLOGS_DIR.glob("*.md"))[0].read_text(encoding="utf-8")
+        def post(slug, when):
+            body = re.sub(r"^slug: .*$", f"slug: {slug}", src, count=1, flags=re.M)
+            return re.sub(r'^published_at: .*$', f'published_at: "{when}"', body, count=1, flags=re.M)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.md").write_text(post("past-post", "2026-01-01T00:00:00Z"), encoding="utf-8")
+            (Path(d) / "b.md").write_text(post("future-post", "2026-12-01T00:00:00Z"), encoding="utf-8")
+            early = compile_all_blogs(Path(d), as_of="2026-06-01T00:00:00Z", live_slugs=set())
+            self.assertIn("'past-post'", early)
+            self.assertNotIn("future-post'", early.split("BLOG_POSTS")[0].split("BLOG_SLUGS")[1])
+            self.assertIn("future-post", early.split("BLOG_SLUGS")[0])  # listed in BLOG_SCHEDULED
+            due = compile_all_blogs(Path(d), as_of="2026-12-02T00:00:00Z", live_slugs=set())
+            self.assertIn("'future-post'", due.split("BLOG_POSTS")[0])
+            kept = compile_all_blogs(Path(d), as_of="2026-06-01T00:00:00Z", live_slugs={"future-post"})
+            self.assertIn("'future-post'", kept.split("BLOG_POSTS")[0])
 
     def test_heading_slugification_and_anchor_generation(self):
         self.assertEqual(slugify("Hello World! 123"), "hello-world-123")
