@@ -172092,5 +172092,435 @@
     "market": "uk",
     "notes": "Official GOV.UK feed, no key, Open Government Licence: every live school vacancy in England. company is each posting's own school/trust -- see TeachingVacanciesScraper.",
     "timeout_seconds": 900
+  },
+  {
+    "id": "propublica",
+    "name": "Propublica",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/propublica/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/propublica/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "relativity",
+    "name": "Relativity",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/relativity/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/relativity/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "everlaw",
+    "name": "Everlaw",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/everlaw/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/everlaw/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "filevine",
+    "name": "Filevine",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "lever",
+    "careers_url": "https://api.lever.co/v0/postings/filevine?mode=json",
+    "scrape_url": "https://api.lever.co/v0/postings/filevine?mode=json",
+    "scrape_method": "lever_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "instructure",
+    "name": "Instructure",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/instructure",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/instructure",
+    "scrape_method": "ashby_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "amplify",
+    "name": "Amplify",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/amplify",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/amplify",
+    "scrape_method": "ashby_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "newsela",
+    "name": "Newsela",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/newsela/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/newsela/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "classdojo",
+    "name": "Classdojo",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/classdojo",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/classdojo",
+    "scrape_method": "ashby_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "outschool",
+    "name": "Outschool",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/outschool",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/outschool",
+    "scrape_method": "ashby_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "guild",
+    "name": "Guild",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/guild/jobs?content=true",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/guild/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "probe_employer_boards"
+  },
+  {
+    "id": "harvard-university",
+    "name": "Harvard University",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://hr.harvard.edu/jobs",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/harvarduniversity/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "notre-dame",
+    "name": "University of Notre Dame",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://jobs.nd.edu/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/universityofnotredame/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "ubc-careers",
+    "name": "University of British Columbia",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.hr.ubc.ca/careers",
+    "scrape_url": "https://ubc.wd10.myworkdayjobs.com/wday/cxs/ubc/ubcstaffjobs/jobs",
+    "scrape_method": "workday_api",
+    "market": "ca",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "university-of-melbourne",
+    "name": "University of Melbourne",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://about.unimelb.edu.au/careers",
+    "scrape_url": "https://unimelb.wd105.myworkdayjobs.com/wday/cxs/unimelb/UoM_External_Career/jobs",
+    "scrape_method": "workday_api",
+    "market": "au",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "uncommon-schools",
+    "name": "Uncommon Schools",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://uncommonschools.org/careers/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/uncommonschools/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "instructure-careers",
+    "name": "Instructure",
+    "tier": 2,
+    "track": [
+      "education"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.instructure.com/about/careers",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/instructure/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "ashurst",
+    "name": "Ashurst",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.ashurst.com/en/careers/",
+    "scrape_url": "https://perkinscoie.wd115.myworkdayjobs.com/wday/cxs/perkinscoie/perkinscoieexternal/jobs",
+    "scrape_method": "workday_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "gibson-dunn",
+    "name": "Gibson Dunn",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.gibsondunn.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/gibsondunn/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "goodwin-procter",
+    "name": "Goodwin",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.goodwinlaw.com/en/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/goodwin/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "epiq-global",
+    "name": "Epiq",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.epiqglobal.com/en-us/careers",
+    "scrape_url": "https://epiqsystems.wd503.myworkdayjobs.com/wday/cxs/epiqsystems/Epiq_Careers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "clyde-and-co",
+    "name": "Clyde & Co",
+    "tier": 2,
+    "track": [
+      "legal"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.clydeco.com/en/careers",
+    "scrape_url": "https://clydeco.wd103.myworkdayjobs.com/wday/cxs/clydeco/clydecocareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "the-economist",
+    "name": "The Economist Group",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.economistgroup.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/theeconomistgroup/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "politico-careers",
+    "name": "POLITICO",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.politico.com/careers",
+    "scrape_url": "https://politico.wd108.myworkdayjobs.com/wday/cxs/politico/politico/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "conde-nast",
+    "name": "Conde Nast",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.condenast.com/careers",
+    "scrape_url": "https://condenast.wd115.myworkdayjobs.com/wday/cxs/condenast/CondeCareers/jobs",
+    "scrape_method": "workday_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "dmg-media",
+    "name": "DMG Media",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.dmgmedia.co.uk/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/dmgmedia/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "future-plc",
+    "name": "Future plc",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.futureplc.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/future/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "springer-nature-careers",
+    "name": "Springer Nature",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://careers.springernature.com/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/springernature/postings",
+    "scrape_method": "smartrecruiters_api",
+    "market": "uk",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "newsweek",
+    "name": "Newsweek",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.newsweek.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/newsweek/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "forbes-careers",
+    "name": "Forbes",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.forbes.com/careers/",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/forbes/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
+  },
+  {
+    "id": "semafor",
+    "name": "Semafor",
+    "tier": 2,
+    "track": [
+      "journalism"
+    ],
+    "ats": "custom",
+    "careers_url": "https://www.semafor.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/semafor/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "market": "us",
+    "discovered_from": "sector_expand",
+    "repaired_from": "playwright_html"
   }
 ]

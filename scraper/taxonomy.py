@@ -1235,7 +1235,7 @@ for _path, _extra in {
         "school director", "superintendent of schools"],
     "education/higher_ed": [
         "senior lecturer", "assistant lecturer", "principal lecturer", "professor of", "clinical professor",
-        "teaching fellow", "teaching associate", "graduate teaching assistant", "course director",
+        "teaching associate", "graduate teaching assistant", "course director",
         "programme leader", "program director academic", "reader in", "faculty member",
         "tenure track", "tenured", "visiting lecturer", "visiting professor", "research professor",
         "professor of practice", "lecturer in", "chair in", "department chair", "faculty position",
@@ -1253,7 +1253,7 @@ for _path, _extra in {
         "legal secretary", "litigation paralegal", "legal administrative assistant", "legal clerk",
         "law clerk", "legal analyst", "ediscovery", "e discovery", "litigation support", "legal support",
         "document reviewer", "contract attorney", "legal intern", "law student", "legal executive",
-        "conveyancing", "legal cashier", "legal receptionist", "case handler", "claims handler legal"],
+        "conveyancing", "legal cashier", "legal receptionist"],
     "legal/counsel/corp_law": ["corporate attorney", "corporate lawyer", "mergers and acquisitions attorney",
                                "corporate solicitor", "banking lawyer", "finance lawyer", "capital markets lawyer"],
     "legal/counsel/employment_law": ["employment attorney", "employment solicitor", "employment lawyer",
