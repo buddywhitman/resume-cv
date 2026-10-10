@@ -670,6 +670,9 @@ class FeedIndex:
                 words = _TOKEN_RE.findall(term)
                 if not words:
                     continue
+                # Sorted numpy postings intersected in C: a common word ("engineer") has tens
+                # of thousands of titles, and Python sets of them made a new profile's first
+                # feed take seconds on the edge.
                 cand = None
                 for w in words:
                     post = self.title_tokens.get(w)
@@ -677,16 +680,19 @@ class FeedIndex:
                     if post is None and not extra:
                         cand = None
                         break
-                    here = set(post.tolist()) if post is not None else set()
+                    here = post if post is not None else np.zeros(0, np.int32)
                     if extra:
-                        here.update(extra)
-                    cand = here if cand is None else cand & here
-                if not cand:
+                        here = np.union1d(here, np.asarray(extra, dtype=np.int32))
+                    cand = here if cand is None else np.intersect1d(cand, here, assume_unique=True)
+                    if not len(cand):
+                        break
+                if cand is None or not len(cand):
                     continue
+                cand = cand[cand < len(titles)]
                 if len(words) > 1:
                     rx = re.compile(r"(^|[^a-z0-9])" + re.escape(" ".join(words)) + r"($|[^a-z0-9])")
-                    cand = [c for c in cand if c < len(titles) and rx.search(titles[c])]
-                idx = np.fromiter((c for c in cand if c < len(titles)), dtype=np.int64)
+                    cand = np.array([c for c in cand.tolist() if rx.search(titles[c])], dtype=np.int64)
+                idx = cand.astype(np.int64)
                 counts[idx] = np.minimum(counts[idx] + 1, 100)
             return counts
         return self._cached(("titletok", terms_), build)
