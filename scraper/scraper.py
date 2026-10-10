@@ -7303,10 +7303,38 @@ class LinkedInJobsIndiaScraper:
     Bypasses logins and automated browser requirements by querying guest seeMoreJobPostings.
     """
 
+    # One IP serves every LinkedIn target. Run concurrently (the scrape semaphore lets
+    # several through at once) they trip the guest endpoint's 429 within seconds, and the
+    # losers recorded `empty` run after run (linkedin-early-bengaluru/gurugram/mumbai/pune:
+    # 9 consecutive empties while their siblings were fine). So they take turns.
+    _turn: Optional[asyncio.Lock] = None
+    RETRY_429_SECONDS = (20, 60, 120)
+
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
     async def scrape(self, target: dict) -> list[JobPosting]:
+        if LinkedInJobsIndiaScraper._turn is None:
+            LinkedInJobsIndiaScraper._turn = asyncio.Lock()
+        async with LinkedInJobsIndiaScraper._turn:
+            return await self._scrape(target)
+
+    async def _get(self, url: str, headers: dict, kw: str):
+        """GET with backoff on 429; None means still limited after the retries."""
+        for wait in (*self.RETRY_429_SECONDS, None):
+            r = await self.client.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
+            if r.status_code != 429:
+                return r
+            if wait is None:
+                break
+            retry_after = r.headers.get("Retry-After", "")
+            wait = max(wait, min(int(retry_after), 300)) if retry_after.isdigit() else wait
+            log.warning(f"[linkedin] rate limited (429) for keyword '{kw}', waiting {wait}s")
+            await asyncio.sleep(wait)
+        log.warning(f"[linkedin] still rate limited for '{kw}' after retries, ending this target")
+        return None
+
+    async def _scrape(self, target: dict) -> list[JobPosting]:
         # Keywords, location and depth all come from the target now. They were hardcoded
         # to seven software/hardware terms, "India", and three pages - a ceiling of about
         # 200 roles that could never contain a finance, design, healthcare or operations
@@ -7338,7 +7366,10 @@ class LinkedInJobsIndiaScraper:
         }
         
         escaped_loc = urllib.parse.quote(location)
+        limited = False
         for kw in keywords_list:
+            if limited:
+                break
             escaped_kw = urllib.parse.quote(kw)
             for start in range(0, max_start + 1, 10):
                 if len(jobs) >= MAX_JOBS_PER_TARGET:
@@ -7346,9 +7377,9 @@ class LinkedInJobsIndiaScraper:
                 url = (f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/"
                        f"search?keywords={escaped_kw}&location={escaped_loc}&start={start}")
                 try:
-                    r = await self.client.get(url, headers=headers, timeout=REQUEST_TIMEOUT)
-                    if r.status_code == 429:
-                        log.warning(f"[linkedin] rate limited (429) for keyword '{kw}'")
+                    r = await self._get(url, headers, kw)
+                    if r is None:
+                        limited = True
                         break
                     r.raise_for_status()
                     html_content = r.text
@@ -7636,6 +7667,10 @@ def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
 def target_timeout(target: dict) -> float:
     """The hard per-target limit. A whole-sector feed (NHS Jobs: 12,500 postings to enrich)
     can set `timeout_seconds` in targets.json; single employers keep the global limit."""
+    if target.get("scrape_method") == "linkedin_jobs_api":
+        # LinkedIn targets take turns on one IP (LinkedInJobsIndiaScraper), so the limit
+        # has to cover the wait in the queue as well as the target's own pages.
+        return float(target.get("timeout_seconds") or 3600)
     try:
         return float(target.get("timeout_seconds") or TARGET_TIMEOUT_SECONDS)
     except (TypeError, ValueError):
