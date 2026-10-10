@@ -171662,5 +171662,70 @@
     "scrape_url": "https://careers.zohocorp.com/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
     "scrape_method": "zoho_recruit_api",
     "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "zr-sq1",
+    "name": "SQ1 Security Technology",
+    "tier": 3,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://sq1.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://sq1.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "zr-zevo360",
+    "name": "Zevo360 Technologies",
+    "tier": 3,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://zevo360.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://zevo360.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "zr-growfin1",
+    "name": "Growfin",
+    "tier": 3,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://growfin1.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://growfin1.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "zr-futureacad",
+    "name": "Futureacad",
+    "tier": 3,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://futureacad.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://futureacad.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
+  },
+  {
+    "id": "zr-madhifoundation",
+    "name": "Madhi Foundation",
+    "tier": 3,
+    "track": [
+      "software"
+    ],
+    "ats": "zoho_recruit",
+    "careers_url": "https://madhifoundation.zohorecruit.in/jobs/Careers",
+    "scrape_url": "https://madhifoundation.zohorecruit.in/recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite&extra_fields=%5B%22Job_Description%22%5D",
+    "scrape_method": "zoho_recruit_api",
+    "discovered_from": "web_search"
   }
 ]
