@@ -3856,9 +3856,11 @@ _feed_index_slots = threading.BoundedSemaphore(int(os.getenv("FEED_INDEX_CONCURR
 _index_companies = {"key": None, "index": None}
 
 
-def _index_company_index():
-    """feed_search.CompanyIndex over the index's employer names, rebuilt with each full build."""
-    ix = FEED_INDEX.current if FEED_INDEX else None
+def _index_company_index(ix=None):
+    """feed_search.CompanyIndex over the index's employer names, rebuilt with each full build.
+    The warm-up passes the snapshot it is warming, so the first search after a build is warm."""
+    if ix is None:
+        ix = FEED_INDEX.current if FEED_INDEX else None
     # Rebuilt per full build, not per delta: rebuilding ~18k employer names every minute added
     # ~0.8 s to the next search. Employers first seen in a delta are found by name from the
     # next full build (FEED_INDEX_FULL_S) and by plain text matching before that.
@@ -3901,8 +3903,8 @@ def _warm_feed_index(ix):
                  "location_countries": ["in", "us"], "work_auth": {"in": ["citizen"]},
                  "routes": ["sponsored", "borderless"], "employment_types": ["internship", "full_time"],
                  "stage": "in_college", "exp": [0, 2], "skills": ["python", "sql"], "field_of_study": "cs"}
-        eng = feed_index.Engine(_CITY_VARIANTS, lambda: feed_search.CompanyIndex(ix.v_company.values[:]),
-                                field_domains=_field_domains)
+        _index_company_index(ix)
+        eng = feed_index.Engine(_CITY_VARIANTS, lambda: _index_company_index(ix), field_domains=_field_domains)
         eng.run(ix, probe, {"facet_options": {"categories": ["engineering/software"], "cities": ["bengaluru"],
                                               "places": ["india"]}})
         eng.run(ix, probe, {"search": "data analyst"})
