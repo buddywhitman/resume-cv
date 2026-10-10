@@ -673,7 +673,13 @@ class FeedIndex:
             # The codes, not a bool per location: a city matches a few hundred of ~90k location
             # strings, and the warm-up caches over a thousand cities.
             return np.flatnonzero(self._pa_match("v_loc", long, rx)).astype(np.int32)
-        codes = self._cached(("city", pats), build)
+        # Kept in their own store, outside the byte-budgeted table cache: a city is a few hundred
+        # location codes, the warm-up builds ~1,100 of them, and in the shared cache the bigger
+        # search tables evicted them (prod: 2.2 s rebuilding 111 city tables on a first feed).
+        store = self.__dict__.setdefault("_cities", {})
+        codes = store.get(pats)
+        if codes is None:
+            codes = store[pats] = build()
         t = np.zeros(len(self.v_loc.values) + 1, dtype=bool)
         t[codes[codes < len(t)]] = True
         return t
@@ -728,10 +734,15 @@ class FeedIndex:
         return self._cached(("titletok", terms_), build)
 
     def text_table(self, vocab_name: str, variant: str) -> np.ndarray:
-        """feed_search._text_match over one column's vocabulary."""
+        """feed_search._text_match over one column's vocabulary. Cached as the matching codes
+        (a bool per title is ~330 KB; most words match a few hundred titles)."""
         def build():
-            return _text_match_arr(self._pa_values(vocab_name), variant)
-        return self._cached(("text", vocab_name, variant), build)
+            arr = self._pa_values(vocab_name)
+            return (len(arr), np.flatnonzero(_text_match_arr(arr, variant)[:len(arr)]).astype(np.int32))
+        n, codes = self._cached(("text", vocab_name, variant), build)
+        t = np.zeros(len(getattr(self, vocab_name).values) + 1, dtype=bool)
+        t[codes[codes < len(t)]] = True
+        return t
 
     def company_scope_table(self, scopes) -> np.ndarray:
         """Over company codes: has any live row whose location_scope is one of `scopes`."""
@@ -1996,10 +2007,11 @@ class LiveIndex:
         # (a new category, country, title, skill): carrying those over made every request fail
         # with "index out of bounds" a minute after the first prod build. They rebuild on use.
         grown = {v for v in FeedIndex._VOCABS if ix._vlens.get(v) != base._vlens.get(v)}
+        ix.__dict__["_cities"] = dict(base.__dict__.get("_cities", {}))
         for k, v in list(base._cache.items()):
             kind = k[0] if k else None
             vocab = FeedIndex._TABLE_VOCAB.get(kind)
-            if kind == "city" or (vocab and vocab not in grown):
+            if vocab and vocab not in grown:
                 ix._cached(k, lambda v=v: v)
         # The search columns: extend the base's arrays with the strings this delta added rather
         # than rebuilding ~35 MB every minute. (A new location string reaches the cached city
@@ -2021,10 +2033,11 @@ class LiveIndex:
                     continue
                 _, name, variant = k
                 pa_now = ix._pa_values(name)
-                n_old = len(v) - 1
+                n_old, codes = v
                 if len(pa_now) > n_old:
-                    tail = _text_match_arr(pa_now.slice(n_old), variant)
-                    v = np.concatenate((v[:n_old], tail))
+                    tail = np.flatnonzero(_text_match_arr(pa_now.slice(n_old), variant)[:len(pa_now) - n_old])
+                    codes = np.concatenate((codes, (tail + n_old).astype(np.int32)))
+                v = (len(pa_now), codes)
                 ix._cached(k, lambda v=v: v)
         except Exception as e:
             log.warning("[feed_index] could not carry search columns over: %s", e)
