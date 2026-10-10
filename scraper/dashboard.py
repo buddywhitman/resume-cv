@@ -3891,6 +3891,8 @@ def _warm_feed_index(ix):
         ix.cat_table([path])
     feed_index.prewarm_search(ix)
     _warm_rows(ix)
+    log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
+             f"common search words, busiest countries in {time.time() - t0:.1f}s")
 
 
 def _warm_rows(ix):
@@ -3905,8 +3907,6 @@ def _warm_rows(ix):
                 feed_index._scopes_any_full(ix, ix.scope_table([sc]))
                 ix.company_scope_table([sc])
     feed_index.search_vocab(ix)
-    log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
-             f"common search words in {time.time() - t0:.1f}s")
 
 
 def start_feed_index():

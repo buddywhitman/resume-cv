@@ -373,6 +373,23 @@ class FieldOfStudyGates(unittest.TestCase):
         self.assertIn(201, {int(self.ix.id[p]) for p in r.order})
 
 
+class WarmUpRuns(unittest.TestCase):
+    """The dashboard's warm-up hooks must run to the end: a failure there is only a logged
+    warning in production (it once aborted on a NameError, leaving every first feed cold)."""
+
+    def test_build_and_delta_warm_ups_complete(self):
+        import dashboard
+        ix = _index()
+        saved = dashboard._CITY_OPTIONS.get("data")
+        dashboard._CITY_OPTIONS["data"] = {"india": [{"value": "bengaluru", "label": "Bengaluru", "count": 9}]}
+        try:
+            dashboard._warm_feed_index(ix)
+            dashboard._warm_rows(ix)
+        finally:
+            dashboard._CITY_OPTIONS["data"] = saved
+        self.assertIn("_sv", ix.__dict__)
+
+
 class Search(EngineCase):
     def test_search_is_a_hard_filter(self):
         _, ids, _, _ = self.run_feed(STUDENT, search="patent")
