@@ -172077,5 +172077,20 @@
     "careers_url": "https://www.linkedin.com/jobs/",
     "scrape_url": "https://www.linkedin.com/jobs/",
     "scrape_method": "linkedin_jobs_api"
+  },
+  {
+    "id": "teaching-vacancies",
+    "name": "Teaching Vacancies (GOV.UK, England schools)",
+    "tier": 1,
+    "track": [
+      "education"
+    ],
+    "ats": "teaching_vacancies",
+    "careers_url": "https://teaching-vacancies.service.gov.uk/",
+    "scrape_url": "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json",
+    "scrape_method": "teaching_vacancies_api",
+    "market": "uk",
+    "notes": "Official GOV.UK feed, no key, Open Government Licence: every live school vacancy in England. company is each posting's own school/trust -- see TeachingVacanciesScraper.",
+    "timeout_seconds": 900
   }
 ]

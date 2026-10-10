@@ -1209,6 +1209,73 @@ for _path, _extra in {
                                 "documentary researcher", "post producer"],
 }.items():
     _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
+# Education, legal and journalism title vocabulary (measured on the live index: UK school
+# titles - head of year, SENCo, cover supervisor, learning support assistant - carried no
+# field at all, and attorney / solicitor / reporter titles fell back to the root). Phrases
+# only, never a bare word that is ordinary English elsewhere.
+for _path, _extra in {
+    "education/school_teaching": [
+        "headteacher", "head teacher", "deputy headteacher", "assistant headteacher", "deputy head",
+        "head of year", "head of house", "head of sixth form", "head of key stage", "senco", "assistant senco",
+        "higher level teaching assistant", "hlta", "learning support assistant", "cover supervisor",
+        "early years practitioner", "early years educator", "nursery practitioner", "nursery nurse",
+        "form tutor", "supply teacher", "newly qualified teacher", "teacher of", "teaching and learning",
+        "special educational needs", "sen teaching assistant", "classroom assistant", "school counsellor",
+        "school counselor", "substitute teacher", "elementary teacher", "high school teacher",
+        "middle school teacher", "preschool teacher", "pre k teacher", "paraprofessional", "instructional aide",
+        "teachers aide", "teacher s aide", "lead teacher", "reading specialist", "literacy coach",
+        "school psychologist", "school librarian", "school social worker"],
+    "education/edu_admin": [
+        "school business manager", "school business leader", "exams officer", "examinations officer",
+        "attendance officer", "school secretary", "school receptionist", "school office manager",
+        "pastoral manager", "pastoral support", "midday supervisor", "lunchtime supervisor",
+        "school caretaker", "school administrator", "academic registrar", "student services",
+        "student support officer", "registrar s office", "financial aid", "enrollment services",
+        "admissions coordinator", "assistant principal", "head of school", "school principal",
+        "school director", "superintendent of schools"],
+    "education/higher_ed": [
+        "senior lecturer", "assistant lecturer", "principal lecturer", "professor of", "clinical professor",
+        "teaching fellow", "teaching associate", "graduate teaching assistant", "course director",
+        "programme leader", "program director academic", "reader in", "faculty member",
+        "tenure track", "tenured", "visiting lecturer", "visiting professor", "research professor",
+        "professor of practice", "lecturer in", "chair in", "department chair", "faculty position",
+        "instructor of", "adjunct instructor", "adjunct professor", "sessional lecturer"],
+    "legal/litigation": [
+        "trial lawyer", "criminal defense", "criminal defence", "district attorney", "assistant district attorney",
+        "assistant attorney general", "deputy attorney general", "county counsel", "city attorney",
+        "public prosecutor", "crown prosecutor", "judicial clerk", "judge", "magistrate", "immigration attorney",
+        "immigration lawyer", "immigration solicitor", "family law", "personal injury", "claims attorney",
+        "malpractice", "estate planning", "probate", "mediator", "staff attorney", "associate attorney",
+        "senior attorney", "managing attorney", "attorney advisor", "litigation associate", "legal advocate",
+        "civil litigation", "defense attorney", "defence lawyer", "court officer", "court reporter legal",
+        "tribunal", "legal officer", "legal advisor", "legal adviser", "law officer", "legal director"],
+    "legal/paralegal": [
+        "legal secretary", "litigation paralegal", "legal administrative assistant", "legal clerk",
+        "law clerk", "legal analyst", "ediscovery", "e discovery", "litigation support", "legal support",
+        "document reviewer", "contract attorney", "legal intern", "law student", "legal executive",
+        "conveyancing", "legal cashier", "legal receptionist", "case handler", "claims handler legal"],
+    "legal/counsel/corp_law": ["corporate attorney", "corporate lawyer", "mergers and acquisitions attorney",
+                               "corporate solicitor", "banking lawyer", "finance lawyer", "capital markets lawyer"],
+    "legal/counsel/employment_law": ["employment attorney", "employment solicitor", "employment lawyer",
+                                     "labor attorney", "labour lawyer"],
+    "legal/counsel/ip": ["ip attorney", "patent counsel", "patent lawyer", "trademark attorney",
+                         "ip solicitor", "patent examiner"],
+    "legal/counsel/privacy_law": ["privacy attorney", "privacy lawyer", "data protection lawyer",
+                                  "privacy solicitor"],
+    "media/journalism": [
+        "news reporter", "staff reporter", "senior reporter", "investigative reporter", "sports reporter",
+        "sports journalist", "data journalist", "political reporter", "business reporter", "health reporter",
+        "news anchor", "newsroom", "foreign correspondent", "bureau chief", "editorial assistant",
+        "features editor", "commissioning editor", "production journalist", "audience editor",
+        "social media editor", "fact checker", "news desk", "night editor", "assignment editor",
+        "broadcast journalist", "multimedia journalist", "investigations editor", "photo editor",
+        "sub editor", "deputy editor", "news director", "opinion editor", "section editor", "weather presenter",
+        "trainee reporter", "junior reporter", "court reporter", "political correspondent",
+        "news correspondent", "cub reporter", "reporter intern", "newsletter editor", "editorial director",
+        "executive editor", "columnist",
+        "copy chief", "news presenter", "radio presenter", "radio producer", "broadcast producer"],
+}.items():
+    _SECTOR_KEYWORDS.setdefault(_path, []).extend(_extra)
 for _extra_set in (_EXTRA_KEYWORDS, _MORE_KEYWORDS, _SECTOR_KEYWORDS):
     for _path, _extra in _extra_set.items():
         if _path in CATEGORY_INDEX:

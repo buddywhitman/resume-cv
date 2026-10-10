@@ -5427,6 +5427,83 @@ class NhsJobsScraper:
         return jobs[:self.CAP]
 
 
+class TeachingVacanciesScraper:
+    """GOV.UK Teaching Vacancies (teaching-vacancies.service.gov.uk/api/v1/jobs.json): every
+    live school vacancy in England, ~7,000 at a time, schema.org JobPosting rows under an Open
+    Government Licence. No key. `company` is the posting's own school or trust; candidates
+    apply on the service itself, which is the schools' recruitment system, not a reposting board.
+
+    Teachers, heads, teaching assistants, SENCos and school support staff, a field the index
+    held a few hundred rows of before this."""
+
+    URL = "https://teaching-vacancies.service.gov.uk/api/v1/jobs.json"
+    CAP = 12000
+    CONTRACT_KINDS = {"FULL_TIME": "permanent", "PART_TIME": "part_time", "CONTRACTOR": "contract",
+                      "TEMPORARY": "contract", "INTERN": "internship", "VOLUNTEER": "volunteer"}
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @classmethod
+    def parse(cls, payload: dict, target: dict) -> tuple[list[JobPosting], int]:
+        jobs = []
+        for row in payload.get("data") or []:
+            title, url = (row.get("title") or "").strip(), (row.get("url") or "").strip()
+            if not title or not url:
+                continue
+            addr = ((row.get("jobLocation") or {}).get("address")) or {}
+            place = ", ".join(x for x in (addr.get("addressLocality"), addr.get("addressRegion")) if x)
+            location = f"{place}, United Kingdom" if place else "United Kingdom"
+            org = (row.get("hiringOrganization") or {}).get("name") or "School"
+            kinds = row.get("employmentType") or []
+            kinds = [kinds] if isinstance(kinds, str) else kinds
+            body = html_to_text(row.get("description") or "")
+            desc = "\n".join(x for x in (body, kinds and f"Employment: {', '.join(kinds)}",
+                                         row.get("occupationalCategory") and
+                                         f"Category: {row['occupationalCategory']}") if x)
+            if not is_eligible(title, location, desc):
+                continue
+            posting = JobPosting(target_id=target["id"], company=org, title=title, url=url,
+                                 location=location, posted_at=parse_posted_date(row.get("datePosted") or ""),
+                                 job_id=url.rsplit("/", 1)[-1], description=desc)
+            kind = cls.CONTRACT_KINDS.get(kinds[0]) if len(kinds) == 1 else None
+            if kind and posting.employment_type != "volunteer":
+                posting.employment_type = kind
+            # The feed is schools only: a title the classifier left empty is school staff, and
+            # "Teaching Assistant" there is a classroom role, not a university one.
+            if not posting.category_path:
+                posting.category_path = "education"
+            elif posting.category_path == "education/higher_ed" and "lecturer" not in title.lower():
+                posting.category_path = "education/school_teaching"
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs, int((payload.get("meta") or {}).get("totalPages") or 0)
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        page, pages = 1, 1
+        while page <= pages and len(jobs) < self.CAP:
+            r = None
+            for attempt in range(3):
+                try:
+                    r = await self.client.get(self.URL, params={"page": page},
+                                              headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                    if r.status_code == 200:
+                        break
+                    log.warning(f"[teaching_vacancies] {r.status_code} on page {page}")
+                except httpx.HTTPError as e:
+                    log.warning(f"[teaching_vacancies] {e!r} on page {page}")
+                    r = None
+                await asyncio.sleep(2 * 2 ** attempt)
+            if r is None or r.status_code != 200:
+                break
+            batch, pages = self.parse(r.json(), target)
+            jobs.extend(batch)
+            page += 1
+            await asyncio.sleep(0.3)
+        return jobs[:self.CAP]
+
+
 class OracleCloudHCMScraper:
     """
     Oracle Cloud HCM Careers JSON API.
@@ -7488,6 +7565,7 @@ async def scrape_target(
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
     usajobs_scraper: Optional[UsajobsScraper] = None,
     nhs_jobs_scraper: Optional["NhsJobsScraper"] = None,
+    teaching_vacancies_scraper: Optional["TeachingVacanciesScraper"] = None,
     tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
     infosys_scraper: Optional["InfosysScraper"] = None,
     jazzhr_scraper: Optional["JazzHRScraper"] = None,
@@ -7552,6 +7630,7 @@ async def scrape_target(
         "greyorange_api": greyorange_scraper,
         "usajobs_api": usajobs_scraper,
         "nhs_jobs_api": nhs_jobs_scraper,
+        "teaching_vacancies_api": teaching_vacancies_scraper,
         "tcs_ibegin_api": tcs_ibegin_scraper,
         "infosys_api": infosys_scraper,
         "jazzhr_api": jazzhr_scraper,
@@ -7867,6 +7946,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             greyorange = GreyOrangeScraper(client)
             usajobs = UsajobsScraper(client)
             nhs_jobs = NhsJobsScraper(client)
+            teaching_vacancies = TeachingVacanciesScraper(client)
 
             # Resume state: only a full run resumes, and only its own unfinished pass.
             # See load_resume_state for why it is no longer keyed by date.
@@ -8009,6 +8089,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
+                                teaching_vacancies_scraper=teaching_vacancies,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
                                 json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
