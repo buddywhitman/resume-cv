@@ -3859,7 +3859,10 @@ _index_companies = {"key": None, "index": None}
 def _index_company_index():
     """feed_search.CompanyIndex over the index's employer names, rebuilt with each full build."""
     ix = FEED_INDEX.current if FEED_INDEX else None
-    key = (id(ix.v_company), len(ix.v_company.values)) if ix else None
+    # Rebuilt per full build, not per delta: rebuilding ~18k employer names every minute added
+    # ~0.8 s to the next search. Employers first seen in a delta are found by name from the
+    # next full build (FEED_INDEX_FULL_S) and by plain text matching before that.
+    key = (id(ix.v_company), ix.built_at) if ix else None
     if _index_companies["key"] != key:
         _index_companies["index"] = feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
         _index_companies["key"] = key
@@ -3891,6 +3894,22 @@ def _warm_feed_index(ix):
         ix.cat_table([path])
     feed_index.prewarm_search(ix)
     _warm_rows(ix)
+    # One throwaway feed and search through the engine, so the one-time first-use costs of the
+    # libraries and code paths (seconds, measured on prod after each restart) are paid here.
+    try:
+        probe = {"categories": ["engineering/software", "data_ai"], "cities": ["bengaluru"],
+                 "location_countries": ["in", "us"], "work_auth": {"in": ["citizen"]},
+                 "routes": ["sponsored", "borderless"], "employment_types": ["internship", "full_time"],
+                 "stage": "in_college", "exp": [0, 2], "skills": ["python", "sql"], "field_of_study": "cs"}
+        eng = feed_index.Engine(_CITY_VARIANTS, lambda: feed_search.CompanyIndex(ix.v_company.values[:]),
+                                field_domains=_field_domains)
+        eng.run(ix, probe, {"facet_options": {"categories": ["engineering/software"], "cities": ["bengaluru"],
+                                              "places": ["india"]}})
+        eng.run(ix, probe, {"search": "data analyst"})
+        feed_index.correct_query(ix, "enginer")
+        feed_index.suggest(ix, "data")
+    except Exception as e:
+        log.warning(f"[feed_index] warm-up probe failed: {e}")
     log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
              f"common search words, busiest countries in {time.time() - t0:.1f}s")
 
