@@ -1681,6 +1681,7 @@ class JobPosting:
 # DATABASE
 # ---------------------------------------------------------------------------
 
+import ops_progress
 from db_schema import JOBS_FULL_SCHEMA_SQL as SCHEMA_SQL, JOBS_TRGM_SQL
 
 def normalize_company(name: str) -> str:
@@ -8090,8 +8091,15 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             state_lock = asyncio.Lock()
             run_id = uuid.uuid4().hex
             log.info(f"Scraping {len(pending)} targets with concurrency={SCRAPE_CONCURRENCY}")
+            # Live progress for the ops console (ops_progress.py). Off for dry runs, which
+            # have no database to report into.
+            tracker = None
+            if db is not None and not dry_run:
+                tracker = ops_progress.RunTracker(db.conn, "scrape", "full scrape", len(pending),
+                                                  run_id, SCRAPE_CONCURRENCY)
+                tracker.flush(force=True)
 
-            async def process_target(target):
+            async def _process_target(target):
                 nonlocal target_count, browser
                 async with sem:
                     target_count += 1
@@ -8197,6 +8205,9 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 # (grep '[TIMING]' scraper.log) instead of guessed at.
                 log.info(f"[TIMING] id={target['id']} method={target.get('scrape_method')} "
                          f"secs={time.monotonic() - target_t0:.1f} status={target_status} jobs={len(jobs)}")
+                if tracker:
+                    tracker.note(target["id"], target.get("scrape_method"), target_status,
+                                 time.monotonic() - target_t0, len(jobs))
 
                 if target_status == "ok" and not jobs:
                     # Zero rows can mean two very different things. A scraper that caught
@@ -8292,6 +8303,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     inserted_count = 0
                     if not dry_run and jobs_to_insert:
                         inserted_count = db.insert_many(jobs_to_insert)
+                        if tracker:
+                            tracker.add_inserted(inserted_count)
                         all_new.extend(jobs_to_insert)
                         log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
 
@@ -8381,10 +8394,23 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         except Exception as e:
                             log.warning(f"Failed to save scraper state: {e}")
 
+            async def process_target(target):
+                # Wraps every exit of _process_target (it has several early returns), so
+                # `done` counts targets finished however they finished.
+                if tracker:
+                    tracker.begin(target["id"], target.get("scrape_method"))
+                try:
+                    return await _process_target(target)
+                finally:
+                    if tracker:
+                        tracker.end(target["id"])
+
             # return_exceptions so one unhandled failure cannot abandon the whole run -
             # a partial pass is what left the catalogue stale in the first place.
             results = await asyncio.gather(*(process_target(t) for t in pending),
                                            return_exceptions=True)
+            if tracker:
+                tracker.finish()
             for t, r in zip(pending, results):
                 if isinstance(r, Exception):
                     log.warning(f"Target '{t['id']}' raised out of its own handler: {r!r}")
