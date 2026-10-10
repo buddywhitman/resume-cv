@@ -49,8 +49,13 @@ from suitability_scorer import wanted_role_types, is_fresher
 
 log = logging.getLogger("job_scraper.feed_index")
 
-INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8}
+INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16}
 _GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
+# dashboard.SENIOR_TITLE_SQL for Python (\m/\M are \b here): a title stating it is above entry.
+SENIOR_TITLE_RE = re.compile(
+    r"\b(senior|sr|principal|director|vp|chief)\b|\bvice president\b|\bhead of\b|\blead\b(?!\s*gen)"
+    r"|\bstaff\s+(software|data|machine|ml|research|product|security|site|platform|backend|frontend|full"
+    r"|mobile|systems|hardware|cloud|devops|engineer|scientist|designer|architect)", re.I)
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#.&\-]*")
 NULL = "~null~"                # a NULL text column, kept apart from '' and 'unspecified'
 
@@ -142,6 +147,21 @@ def _nbytes(v) -> int:
         return 1024
 
 
+def _text_match_arr(arr, variant: str) -> np.ndarray:
+    """Bool table (+1 trailing slot) over a pyarrow string array: feed_search._text_match's rule
+    (short or non-alphanumeric variants match whole words, longer ones anywhere)."""
+    import pyarrow.compute as pc
+    t = np.zeros(len(arr) + 1, dtype=bool)
+    if not len(arr):
+        return t
+    if len(variant) <= 3 or not re.fullmatch(r"[a-z0-9 ]+", variant):
+        m = pc.match_substring_regex(arr, "(^|[^a-z0-9])" + re.escape(variant) + "($|[^a-z0-9])")
+    else:
+        m = pc.match_substring(arr, variant)
+    t[:len(arr)] = m.to_numpy(zero_copy_only=False)
+    return t
+
+
 def _csr_any(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarray:
     """Per row: does any of its array values hit `table`? (`location_scopes && arr`)."""
     if not len(codes):
@@ -206,7 +226,8 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        ('education' = ANY(COALESCE(inferred_signals, '{}')))::int
          + 2 * ('experience' = ANY(COALESCE(inferred_signals, '{}')))::int
          + 4 * ('seniority' = ANY(COALESCE(inferred_signals, '{}')))::int
-         + 8 * ('work_arrangement' = ANY(COALESCE(inferred_signals, '{}')))::int,
+         + 8 * ('work_arrangement' = ANY(COALESCE(inferred_signals, '{}')))::int
+         + 16 * ('education_field' = ANY(COALESCE(inferred_signals, '{}')))::int,
        COALESCE(LOWER(location_scope), '~null~'), LOWER(COALESCE(array_to_string(location_scopes, '|'), '')),
        LOWER(COALESCE(work_arrangement, '')),
        CASE WHEN visa_supported IS TRUE THEN 1 WHEN visa_supported IS FALSE THEN 0 ELSE -1 END,
@@ -216,8 +237,15 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        COALESCE(category_path, '~null~'), LOWER(COALESCE(org_type, '')), (pay_kind IS NOT NULL)::int,
        LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
+         + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
 FROM jobs WHERE is_active
 """
+# dashboard.SENIOR_TITLE_SQL, repeated here so this module never imports the dashboard (a test pins
+# the two together).
+SENIOR_TITLE_SQL_FALLBACK = (r"\m(senior|sr|principal|director|vp|chief)\M|\mvice president\M|\mhead of\M"
+                             r"|\mlead\M(?!\s*gen)|\mstaff\s+(software|data|machine|ml|research|product|security"
+                             r"|site|platform|backend|frontend|full|mobile|systems|hardware|cloud|devops|engineer"
+                             r"|scientist|designer|architect)")
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
               "org", "unpaid", "skills", "dom", "grade")
@@ -314,7 +342,8 @@ class FeedIndex:
                 cols["org"].append(self.v_org.code(org or ""))
                 cols["unpaid"].append(1 if unpaid else 0)
                 cols["dom"].append(self.v_dom.code(dom or ""))
-                cols["grade"].append(1 if _GRADE_RE.search(title) else 0)
+                cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
+                                     | (2 if SENIOR_TITLE_RE.search(title) else 0))
                 for s in skills or ():
                     s = str(s).strip().lower()
                     if s:
@@ -380,8 +409,9 @@ class FeedIndex:
         fd, path = tempfile.mkstemp(prefix="feed_index_", suffix=".csv", dir=tmp_dir)
         os.close(fd)
         try:
+            sql = FAST_SQL.strip().replace("__SENIOR__", SENIOR_TITLE_SQL_FALLBACK)
             with open(path, "wb") as f, conn.cursor() as cur:
-                cur.copy_expert("COPY (" + FAST_SQL.strip() + ") TO STDOUT WITH (FORMAT csv)", f)
+                cur.copy_expert("COPY (" + sql + ") TO STDOUT WITH (FORMAT csv)", f)
             types = {k: pa.string() for k in _FAST_COLS}
             for k in _FAST_NUM:
                 types[k] = pa.float32() if k == "vlik" else pa.int64()
@@ -664,10 +694,7 @@ class FeedIndex:
     def text_table(self, vocab_name: str, variant: str) -> np.ndarray:
         """feed_search._text_match over one column's vocabulary."""
         def build():
-            if len(variant) <= 3 or not re.fullmatch(r"[a-z0-9 ]+", variant):
-                return self._pa_match(vocab_name, (),
-                                      "(^|[^a-z0-9])" + re.escape(variant) + "($|[^a-z0-9])")
-            return self._pa_match(vocab_name, (variant,))
+            return _text_match_arr(self._pa_values(vocab_name), variant)
         return self._cached(("text", vocab_name, variant), build)
 
     def company_scope_table(self, scopes) -> np.ndarray:
@@ -864,20 +891,269 @@ _RANK_SPAN = 1 << 18
 _EPOCH_HI = 4102444800          # 2100-01-01
 
 
+# --- who can realistically be considered: field-of-study gates ------------------------------
+# A degree level is not the whole story. An engineer is considered for design, sales, media or
+# operations roles all the time (open fields), and for software at a startup with no CS degree
+# if their skills show it, but never for a physician, pharmacist or advocate role: those need
+# the qualification itself. One direction, too: a literature graduate is not considered for a
+# backend role on the degree alone, though their skills can get them there.
+#
+#   strict  the study field is required; nothing substitutes for it.
+#   soft    the study field, OR proof of work (two or more of their skills in the posting or
+#           its title), OR a startup that lists one of their skills.
+#   open    everything else: no field gate at all.
+#
+# A gate applies only to rows whose requirement is real: the classifier filed the row's
+# education as field-gated (inferred_signals 'education_field', see inference._FIELD_REQUIRES)
+# or the posting states an education level. A receptionist filed under healthcare/physician
+# carries neither. Never applied to a category the person picked themselves (their call), nor
+# when the profile has no field of study (an unknown must widen, never narrow).
+STUDY_TOPS = {top for top, _name, _kids in taxonomy.FIELDS_OF_STUDY}
+STUDY_SUBS = {sub: top for top, _name, kids in taxonomy.FIELDS_OF_STUDY for sub, _n in kids}
+STUDY_NAMES = {name.lower(): top for top, name, _kids in taxonomy.FIELDS_OF_STUDY}
+STUDY_NAMES.update({n.lower(): sub for top, _name, kids in taxonomy.FIELDS_OF_STUDY for sub, n in kids})
+_LAW = {"law"}
+STRICT_GATES = {
+    "healthcare/physician": {"mbbs"},
+    "healthcare/nursing": {"nursing", "mbbs"},
+    "healthcare/pharma": {"pharmacy", "chemistry", "biology", "biotech_eng", "chem_eng", "mbbs"},
+    "healthcare/biotech": {"biology", "biotech_eng", "chemistry", "chem_eng", "pharmacy", "mbbs"},
+    "healthcare/veterinary": {"veterinary"},
+    "legal/counsel": _LAW, "legal/litigation": _LAW,
+}
+_QUANT = {"engineering", "maths", "statistics", "physics", "economics", "business", "finance", "commerce"}
+SOFT_GATES = {
+    "engineering": {"engineering", "sciences"},
+    "data_ai": {"engineering", "sciences", "economics", "finance", "commerce", "management"},
+    "finance/ib": _QUANT, "finance/markets": _QUANT, "finance/research_fin": _QUANT,
+    "finance/am": _QUANT, "finance/pe_vc": _QUANT, "finance/corpfin": _QUANT,
+    "finance/credit_risk": _QUANT,
+    "finance/accounting": {"finance", "commerce", "economics", "management", "business"},
+    "finance/tax": {"finance", "commerce", "economics", "management", "business", "law"},
+}
+OPEN_INSIDE = ("engineering/it_support",)   # certifications and experience, not a degree
+
+
+def study_field(p: dict):
+    """(family, sub) for the profile's field of study, or (None, None) when unknown."""
+    raw = str((p or {}).get("field_of_study") or "").strip().lower()
+    if not raw:
+        return None, None
+    if raw in STUDY_SUBS:
+        return STUDY_SUBS[raw], raw
+    if raw in STUDY_TOPS:
+        return raw, None
+    hit = STUDY_NAMES.get(raw)
+    if hit:
+        return (STUDY_SUBS[hit], hit) if hit in STUDY_SUBS else (hit, None)
+    for name, code in STUDY_NAMES.items():
+        if raw in name or name in raw:
+            return (STUDY_SUBS[code], code) if code in STUDY_SUBS else (code, None)
+    return None, None
+
+
+def _allowed(study, allowed) -> bool:
+    family, sub = study
+    return bool(allowed & {family, sub})
+
+
+# --- search helpers: vocabulary, typo correction, suggestions ------------------------------
+def search_vocab(ix: "FeedIndex") -> dict:
+    """Per snapshot: title-word frequencies (by live rows), the most common titles and
+    companies, for typo correction and suggestions. Built once, on first use."""
+    sv = ix.__dict__.get("_sv")
+    if sv is not None:
+        return sv
+    import pyarrow as pa
+    alive = ix.alive
+    n_t = len(ix.v_title.values)
+    per_title = np.bincount(ix.title[alive], minlength=n_t).astype(np.int64)
+    freq = {}
+    for w, post in ix.title_tokens.items():
+        post = post[post < n_t]
+        c = int(per_title[post].sum())
+        if c:
+            freq[w] = c
+    for w, extra in ix.title_pending.items():
+        freq[w] = freq.get(w, 0) + len(extra)
+    common = sorted(freq, key=freq.get, reverse=True)[:60000]
+    top = np.argsort(-per_title)[:60000]
+    top = top[per_title[top] > 0]
+    titles = [ix.v_title.values[i] for i in top]
+    per_co = np.bincount(ix.company[alive], minlength=len(ix.v_company.values))
+    top_co = np.argsort(-per_co)[:20000]
+    top_co = top_co[per_co[top_co] > 0]
+    sv = {
+        "freq": freq, "common": common,
+        "titles": pa.array(titles, type=pa.string()), "title_rows": per_title[top],
+        "companies": [ix.v_company.values[i] for i in top_co], "company_rows": per_co[top_co],
+    }
+    sv["companies_lower"] = pa.array([c.lower() for c in sv["companies"]], type=pa.string())
+    ix.__dict__["_sv"] = sv
+    return sv
+
+
+_WORD_RE = re.compile(r"[a-z0-9][a-z0-9+#&.\-]*")
+_COMMON_MIN = 20          # a word seen in fewer live roles than this may be a typo itself
+
+
+def _common_sorted(sv):
+    cs = sv.get("common_sorted")
+    if cs is None:
+        cs = sv["common_sorted"] = sorted(w for w in sv["common"] if sv["freq"][w] >= _COMMON_MIN)
+    return cs
+
+
+def _is_prefix_of_common(sv, w) -> bool:
+    import bisect
+    cs = _common_sorted(sv)
+    i = bisect.bisect_left(cs, w)
+    return i < len(cs) and cs[i].startswith(w)
+
+
+def correct_query(ix: "FeedIndex", query: str, known=()) -> tuple:
+    """(query, corrected?) with misspelt words replaced by the closest common title word
+    ("enginer" -> "engineer", "marketng" -> "marketing"). A word is left alone when it is common
+    (in at least _COMMON_MIN live roles), the start of a common word ("nurs" finds nurse and
+    nursing as it is), a synonym, stop word, company or city (`known`), or under four letters."""
+    try:
+        from rapidfuzz import fuzz, process
+    except Exception:
+        return query, False
+    sv = search_vocab(ix)
+    words = _WORD_RE.findall(feed_search.fold(query))
+    if not words:
+        return query, False
+    known = set(known) | feed_search.STOP | set(feed_search._PHRASES) | feed_search.REMOTE \
+        | set(feed_search.LEVEL) | set(feed_search.EMPLOYMENT)
+    skills = ix.v_skill.codes or {}
+    out, changed = [], False
+    for w in words:
+        f = sv["freq"].get(w, 0)
+        if len(w) < 4 or w.isdigit() or w in known or w in skills:
+            out.append(w)
+            continue
+        if f < _COMMON_MIN:
+            if _is_prefix_of_common(sv, w):          # still typing: "nurs" finds nurse/nursing
+                out.append(w)
+                continue
+            hit = process.extractOne(w, _common_sorted(sv), scorer=fuzz.ratio, score_cutoff=80)
+        elif len(w) >= 6:
+            # A real but rare word next to a far more common one ("analist" in 42 Spanish and
+            # Dutch roles, "analyst" in thousands): the common one, as search engines do.
+            hit = process.extractOne(w, [c for c in _common_sorted(sv) if not c.startswith(w)],
+                                     scorer=fuzz.ratio, score_cutoff=85)
+            if hit and sv["freq"].get(hit[0], 0) < 100 * f:
+                hit = None
+        else:
+            hit = None
+        if hit and hit[0] != w:
+            out.append(hit[0])
+            changed = True
+        else:
+            out.append(w)
+    return (" ".join(out), True) if changed else (query, False)
+
+
+def _field_rows(ix: "FeedIndex") -> dict:
+    fr = ix.__dict__.get("_field_rows")
+    if fr is None:
+        b = np.bincount(ix.cat[ix.alive], minlength=len(ix.v_cat.values) + 1)
+        fr = {path: int(b[ix.cat_table([path])[:len(b)]].sum()) for path in taxonomy.CATEGORY_INDEX}
+        ix.__dict__["_field_rows"] = fr
+    return fr
+
+
+def suggest(ix: "FeedIndex", query: str, cities=(), limit: int = 8) -> list:
+    """Completions for the search box, the way a search engine ranks them: every candidate
+    (live titles, employers, fields, cities, and the spellings a synonym stands for) scored by
+    how many live roles carry it, doubled when it starts with what was typed; at most five
+    titles, three employers, two fields and two cities. Nothing matches: a corrected spelling."""
+    import pyarrow.compute as pc
+    q = " ".join(feed_search.fold(query).split())
+    if len(q) < 2:
+        return []
+    sv = search_vocab(ix)
+    rx = "(^|[^a-z0-9])" + re.escape(q)
+    cand = []                       # (score, text, kind, count)
+    m = pc.match_substring_regex(sv["titles"], rx).to_numpy(zero_copy_only=False)
+    idx = np.flatnonzero(m)
+    if len(idx):
+        st = pc.starts_with(sv["titles"], q).to_numpy(zero_copy_only=False)
+        rows = sv["title_rows"][idx]
+        top = idx[np.argsort(-(rows * (1 + st[idx])), kind="stable")[:15]]
+        for i in top:
+            n = int(sv["title_rows"][int(i)])
+            cand.append((n * (2 if st[int(i)] else 1), sv["titles"][int(i)].as_py().title(), "title", n))
+    cm = pc.match_substring_regex(sv["companies_lower"], rx).to_numpy(zero_copy_only=False)
+    cst = pc.starts_with(sv["companies_lower"], q).to_numpy(zero_copy_only=False)
+    for i in np.flatnonzero(cm)[:30]:
+        n = int(sv["company_rows"][int(i)])
+        cand.append((n * (3 if cst[int(i)] else 1), sv["companies"][int(i)], "company", n))
+    fr = _field_rows(ix)
+    for path, node in taxonomy.CATEGORY_INDEX.items():
+        name = node.get("name", "")
+        if re.search(rx, feed_search.fold(name)):
+            n = fr.get(path, 0)
+            cand.append((n * (2 if feed_search.fold(name).startswith(q) else 1), name, "field", n))
+    for label, count in cities:
+        if feed_search.fold(label).startswith(q):
+            cand.append((int(count) * 2, label, "city", int(count)))
+    # A synonym typed in full ("blr", "swe", "bpo") suggests what it stands for.
+    for alt in sorted(feed_search._PHRASES.get(q, ()), key=len, reverse=True):
+        if alt != q:
+            for label, count in cities:
+                if feed_search.fold(label) == alt:
+                    cand.append((10 ** 9 + int(count), label, "city", int(count)))
+            # The abbreviation typed in full: what it stands for leads (longest spelling first).
+            cand.append((10 ** 8 + len(alt), alt, "synonym", 0))
+    caps = {"title": 5, "company": 3, "field": 2, "city": 2, "synonym": 2}
+    used, out, seen = {}, [], set()
+    for score, text, kind, n in sorted(cand, key=lambda c: -c[0]):
+        key = text.lower()
+        if key in seen or used.get(kind, 0) >= caps[kind]:
+            continue
+        seen.add(key)
+        used[kind] = used.get(kind, 0) + 1
+        out.append({"text": text, "kind": kind, "count": n})
+        if len(out) >= limit:
+            break
+    if not out or all(o["kind"] == "title" and o["count"] < 3 for o in out):
+        fixed, changed = correct_query(ix, q)
+        if changed:
+            better = suggest(ix, fixed, cities, limit)
+            return [dict(o, did_you_mean=True) for o in better] or \
+                [{"text": fixed, "kind": "did_you_mean", "count": 0, "did_you_mean": True}]
+    return out
+
+
+def prewarm_search(ix: "FeedIndex", n: int = 200):
+    """Builds the search tables for the most common title words, so common searches never
+    start cold after a build."""
+    sv = search_vocab(ix)
+    for w in sv["common"][:n]:
+        if len(w) >= 3:
+            ix.text_table("v_title", w)
+
+
 class Result:
     __slots__ = ("total", "exact_total", "order", "exact", "band", "why", "rank", "tier",
-                 "skill_hits", "relaxed", "facets", "option_totals", "sections", "ms")
+                 "skill_hits", "relaxed", "facets", "option_totals", "sections", "ms", "gated")
 
 
 class Engine:
     """Answers feed requests from a FeedIndex. Stateless apart from a small result LRU."""
 
-    def __init__(self, city_variants: dict, companies_fn, min_rows: int = 20, field_domains=None):
+    def __init__(self, city_variants: dict, companies_fn, min_rows: int = 20, field_domains=None,
+                 field_gates: bool = True):
         self.city_variants = city_variants or {}
         self.companies_fn = companies_fn          # -> feed_search.CompanyIndex
         # prefs -> industry domains, for profiles from the older onboarding that saved broad
         # fields ("Sales") rather than categories (dashboard._field_domains).
         self.field_domains = field_domains
+        # Field-of-study gates (study_gate). Off only for the parity audit against the SQL
+        # feed, which has no notion of them.
+        self.field_gates = field_gates
         # Under this many roles the person may take, work authorisation ranks instead of
         # excluding (the never-empty floor dashboard.build_feed_relaxed also applies).
         self.min_rows = min_rows
@@ -913,9 +1189,10 @@ class Engine:
             is_ng = rt == code("new_grad", -9)
             is_jr = rt == code("junior", -9)
             yoe0 = np.where(ix.yoe < 0, 0, ix.yoe)
-            entry = is_intern | ((is_ng | (is_jr & (yoe0 <= 1))) & (ix.grade == 0))
+            plain = ix.grade == 0          # no roman grade, no senior title (bits 1 and 2)
+            entry = is_intern | ((is_ng | (is_jr & (yoe0 <= 1))) & plain)
             unstated = ((is_jr | is_mid) & seniority & (experience | (is_mid & (ix.yoe == 2)))
-                        & (ix.grade == 0))
+                        & plain)
             ok = entry | unstated
             gigs = sorted({str(k).strip().lower() for k in
                            (req.get("employment_kinds") or p.get("employment_types") or [])}
@@ -928,7 +1205,7 @@ class Engine:
         mt = _months_until(p.get("grad_year"), p.get("grad_month"))
         if not (mt is None or mt <= NEW_GRAD_HORIZON_MONTHS) and "new_grad" not in asked:
             m &= rt != ix.v_rt.codes.get("new_grad", -9)
-        if "internship" not in asked and str(p.get("stage") or "") == "professional":
+        if "internship" not in asked and not still_studying(p):
             lo = exp[0] if isinstance(exp, list) and exp else 0
             if isinstance(lo, (int, float)) and lo >= 1:
                 m &= rt != ix.v_rt.codes.get("internship", -9)
@@ -946,6 +1223,36 @@ class Engine:
             m &= self.search_mask(ix, req["search"])
         route = self.route_mask(ix, p, req.get("routes") or profile_routes(p))
         return m, route
+
+    def study_gate(self, ix: FeedIndex, p: dict, sub: np.ndarray, skill_hits: np.ndarray) -> np.ndarray:
+        """Over `sub`: True where this person can realistically be considered (see STRICT_GATES)."""
+        ok = np.ones(len(sub), dtype=bool)
+        study = study_field(p)
+        if not self.field_gates or study == (None, None):
+            return ok
+        picks = field_picks(p)
+        cat = ix.cat[sub]
+        real = (((ix.inf[sub] & INF_BITS["education_field"]) > 0)
+                | (~ix.v_edu.mask(["unspecified", NULL])[ix.edu[sub]]
+                   & ((ix.inf[sub] & INF_BITS["education"]) == 0)))
+        picked = ix.cat_table(picks)[cat] if picks else np.zeros(len(sub), dtype=bool)
+        if picks:
+            # A pick also covers rows filed at its ancestors: someone who picked Surgery is
+            # not gated out of rows filed at Physician itself.
+            picked |= ix.cat_table(sorted({a for pk in picks for a in taxonomy.category_ancestors(pk)}),
+                                   prefix=False)[cat]
+        startup = ix.org[sub] == ix.v_org.codes.get("startup", -9)
+        proof = (skill_hits >= 2) | (startup & (skill_hits >= 1))
+        open_inside = ix.cat_table(OPEN_INSIDE)[cat]
+        for path, allowed in STRICT_GATES.items():
+            if _allowed(study, allowed):
+                continue
+            ok &= ~(ix.cat_table([path])[cat] & real & ~picked)
+        for path, allowed in SOFT_GATES.items():
+            if _allowed(study, allowed):
+                continue
+            ok &= ~(ix.cat_table([path])[cat] & real & ~picked & ~proof & ~open_inside)
+        return ok
 
     def route_mask(self, ix: FeedIndex, p: dict, routes) -> np.ndarray | None:
         """dashboard.eligibility_route_sql over the columns; None for no restriction."""
@@ -1132,7 +1439,20 @@ class Engine:
                 else:
                     elig = strict
         sub = np.flatnonzero(elig)
+        # Skills: the person's skills found in the row's tags or title (proof of work for the
+        # field gates, and the order of the far rows below the card).
+        skills = sorted({str(s).strip().lower() for s in (p.get("skills") or []) if str(s).strip()})
+        skill_hits = np.zeros(len(sub), dtype=np.int16)
+        if skills:
+            st = ix.v_skill.mask(skills)
+            skill_hits = _csr_count_sub(ix, sub, st).astype(np.int16)
+            tt = ix.title_table_for(tuple(s for s in skills if len(s) >= 3))
+            skill_hits = skill_hits + tt[ix.title[sub]].astype(np.int16)
+        gate = self.study_gate(ix, p, sub, skill_hits)
         r = Result()
+        r.gated = int(len(sub) - np.count_nonzero(gate))
+        if r.gated:
+            sub, skill_hits = sub[gate], skill_hits[gate]
         r.relaxed = relaxed
         r.total = len(sub)
         sec = section_values(p, req, self.field_domains)
@@ -1251,14 +1571,6 @@ class Engine:
         fresh_ok = np.ones(len(sub), dtype=bool)
         if sec["fresh"]:
             fresh_ok = age_s <= float(sec["fresh"]) * 3600
-        # Skills: the person's skills found in the row's tags or title.
-        skills = sorted({str(s).strip().lower() for s in (p.get("skills") or []) if str(s).strip()})
-        skill_hits = np.zeros(len(sub), dtype=np.int16)
-        if skills:
-            st = ix.v_skill.mask(skills)
-            skill_hits = _csr_count_sub(ix, sub, st).astype(np.int16)
-            tt = ix.title_table_for(tuple(s for s in skills if len(s) >= 3))
-            skill_hits = skill_hits + tt[ix.title[sub]].astype(np.int16)
         # Exact matches and the loosening ladder.
         others = [("level", kind_ok), ("mode", mode_ok), ("org", org_ok), ("pay", pay_ok),
                   ("fresh", fresh_ok)]
@@ -1416,10 +1728,26 @@ class Engine:
         cities = opts.get("cities", [])
         places = opts.get("places", [])
         if cities or places:
+            # The count on a place chip is what clicking it gives: rows in that place, plus remote
+            # roles open there (no country named, or that country among theirs), unless the
+            # work-mode answer is "office".
             rm = rest("place")
             out["cities"], out["places"], totals["cities"], totals["places"] = {}, {}, {}, {}
             nloc = len(ix.v_loc.values) + 1
             loc = ix.loc[sub]
+            allow_remote = sec["mode"] != ["office"]
+            is_remote = ((ix.scope[sub] == ix.v_scope.codes.get("remote", -9))
+                         | (ix.arr[sub] == ix.v_arr.codes.get("remote", -9)))
+            no_country = (ix.scopes_ptr[sub + 1] - ix.scopes_ptr[sub]) == 0
+
+            def remote_in(sc):
+                if not allow_remote:
+                    return np.zeros(len(sub), dtype=bool)
+                if not sc:
+                    return is_remote & no_country
+                st = ix.scope_table([sc])
+                return is_remote & (no_country | st[ix.scope[sub]] | _csr_any_sub(ix, sub, st))
+
             by_scope = {}
             for c in cities[:200]:
                 by_scope.setdefault(_city_scope(c), []).append(c)
@@ -1429,15 +1757,17 @@ class Engine:
                     ok = st[ix.scope[sub]] | _csr_any_sub(ix, sub, ix.scope_table([sc]))
                 else:
                     ok = np.ones(len(sub), dtype=bool)
-                b_all = np.bincount(loc[ok], minlength=nloc)
-                b_rest = np.bincount(loc[ok & rm], minlength=nloc)
+                rem = remote_in(sc)
+                b_all = np.bincount(loc[ok & ~rem], minlength=nloc)
+                b_rest = np.bincount(loc[ok & rm & ~rem], minlength=nloc)
+                n_rem_all, n_rem_rest = int(np.count_nonzero(rem)), int(np.count_nonzero(rem & rm))
                 for c in cs:
                     t = ix.loc_city_table([c], self.city_variants)[:nloc]
-                    out["cities"][c] = int(b_rest[t].sum())
-                    totals["cities"][c] = int(b_all[t].sum())
+                    out["cities"][c] = int(b_rest[t].sum()) + n_rem_rest
+                    totals["cities"][c] = int(b_all[t].sum()) + n_rem_all
             for sc in places[:80]:
                 st = ix.scope_table([sc])
-                sh = st[ix.scope[sub]] | _csr_any_sub(ix, sub, st)
+                sh = (st[ix.scope[sub]] | _csr_any_sub(ix, sub, st)) | remote_in(sc)
                 out["places"][sc] = int(np.count_nonzero(rm & sh))
                 totals["places"][sc] = int(np.count_nonzero(sh))
         # Level and hours
@@ -1639,6 +1969,18 @@ class LiveIndex:
                         new = [v.lower() for v in new]
                     arr = pa.concat_arrays([arr, pa.array(new, type=pa.string())])
                 ix.__dict__.setdefault("_pa", {})[name] = (len(vals), arr)
+            # Search text tables: the old answer for the old strings, the new strings matched
+            # now. Without this every search after a delta (each minute) started cold.
+            for k, v in list(base._cache.items()):
+                if not (k and k[0] == "text"):
+                    continue
+                _, name, variant = k
+                pa_now = ix._pa_values(name)
+                n_old = len(v) - 1
+                if len(pa_now) > n_old:
+                    tail = _text_match_arr(pa_now.slice(n_old), variant)
+                    v = np.concatenate((v[:n_old], tail))
+                ix._cached(k, lambda v=v: v)
         except Exception as e:
             log.warning("[feed_index] could not carry search columns over: %s", e)
         self.current = ix

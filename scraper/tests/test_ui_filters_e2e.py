@@ -157,8 +157,14 @@ async def test_ui_filter_combinations():
             # actually be of that type - "New grad" is its own kind, and collapsing it
             # into "Full time" left graduating students with no way to ask for the roles
             # aimed at them.
+            # Since #129 the pane offers only what narrows the profile: a section with a single
+            # option (a professional with no hours answer: "Full time, permanent") is a line of
+            # text, not a chip. Either chips or that line must be there.
             kinds = await chip_values(page, "kinds")
-            assert kinds, "no role-type chips rendered"
+            if not kinds:
+                info = await page.locator('#appFilters .finfo').count()
+                assert info, "Type of role shows neither chips nor the profile's answer"
+                print("  [OK] Type of role: single answer from the profile, shown as text.")
             print(f"  • Role-type chips offered: {kinds}")
             for kind in kinds:
                 n = await toggle_chip(page, "kinds", kind) or await card_count(page)

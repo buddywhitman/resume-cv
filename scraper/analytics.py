@@ -89,6 +89,14 @@ def init(component: str) -> bool:
         return False
 
 
+# Per-request telemetry goes to Axiom only. One feed_served per feed request (and a
+# filter_applied per pane click) is volume PostHog bills for and its realtime destinations
+# run on, for questions Axiom answers better; product events (signups, checkout, plan
+# changes) still go to both. Override with ANALYTICS_AXIOM_ONLY="a,b" ("" sends all to both).
+AXIOM_ONLY_EVENTS = {e.strip() for e in os.getenv(
+    "ANALYTICS_AXIOM_ONLY", "feed_served,filter_applied").split(",") if e.strip()}
+
+
 def capture(event: str, distinct_id: str, **properties) -> None:
     """Record one server-side event. Silent no-op when PostHog isn't configured. Also
     mirrored to Axiom as a structured event when that is on."""
@@ -98,7 +106,7 @@ def capture(event: str, distinct_id: str, **properties) -> None:
                                         **(properties or {})})
     except Exception:
         pass
-    if not _initialised or not _client:
+    if not _initialised or not _client or event in AXIOM_ONLY_EVENTS:
         return
     try:
         _client.capture(event, distinct_id=str(distinct_id or "anonymous"),
