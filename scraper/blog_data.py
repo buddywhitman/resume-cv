@@ -5,9 +5,9 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-10T02:13:46Z'
+BLOG_AS_OF = '2026-10-10T03:11:32Z'
 
-BLOG_SCHEDULED = ()
+BLOG_SCHEDULED = (('are-remote-jobs-really-remote', '2026-11-21T08:00:00Z'), ('degree-requirements-in-job-postings', '2026-12-05T08:00:00Z'), ('how-to-spot-a-ghost-job-listing', '2026-10-24T08:00:00Z'), ('job-board-vs-ats-reader-how-employed-finds-jobs', '2026-10-17T08:00:00Z'), ('new-grad-vs-junior-vs-internship-roles', '2026-11-07T08:00:00Z'), ('visa-sponsorship-silent-job-postings', '2026-10-31T08:00:00Z'), ('what-is-an-ats-greenhouse-lever-workday', '2026-11-28T08:00:00Z'), ('which-countries-have-the-most-open-roles', '2026-11-14T08:00:00Z'))
 
 BLOG_SLUGS = ('early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
