@@ -64,6 +64,16 @@ class TestLinkedInRateLimit(unittest.TestCase):
         self.assertGreaterEqual(S.target_timeout({"scrape_method": "linkedin_jobs_api"}), 3600)
         self.assertEqual(S.target_timeout({"scrape_method": "greenhouse_api"}), S.TARGET_TIMEOUT_SECONDS)
 
+    def test_filters_are_whitelisted_into_the_url(self):
+        c = FakeClient([Resp(200, "")])
+        t = dict(T, linkedin_keywords="Nurse", linkedin_filters={"f_E": "2", "f_WT": 2, "evil": "x"})
+
+        async def go():
+            return await S.LinkedInJobsIndiaScraper(c).scrape(t)
+        asyncio.run(go())
+        self.assertIn("&f_E=2&f_WT=2", c.urls[0])
+        self.assertNotIn("evil", c.urls[0])
+
 
 if __name__ == "__main__":
     unittest.main()

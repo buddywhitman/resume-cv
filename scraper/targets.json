@@ -171967,5 +171967,115 @@
     "careers_url": "https://apply.workable.com/eriez/",
     "discovered_from": "workable_vendor_directory",
     "discovered_roles": 15
+  },
+  {
+    "id": "linkedin-level-internship-india",
+    "name": "LinkedIn internship (India)",
+    "track": [
+      "business"
+    ],
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef,Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 20,
+    "linkedin_filters": {
+      "f_E": "1"
+    },
+    "discovered_from": "linkedin-slice",
+    "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "rate_window": "linkedin",
+    "tier": 1,
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api"
+  },
+  {
+    "id": "linkedin-level-entry-india",
+    "name": "LinkedIn entry (India)",
+    "track": [
+      "business"
+    ],
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef,Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 20,
+    "linkedin_filters": {
+      "f_E": "2"
+    },
+    "discovered_from": "linkedin-slice",
+    "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "rate_window": "linkedin",
+    "tier": 1,
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api"
+  },
+  {
+    "id": "linkedin-level-associate-india",
+    "name": "LinkedIn associate (India)",
+    "track": [
+      "business"
+    ],
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef,Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 20,
+    "linkedin_filters": {
+      "f_E": "3"
+    },
+    "discovered_from": "linkedin-slice",
+    "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "rate_window": "linkedin",
+    "tier": 1,
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api"
+  },
+  {
+    "id": "linkedin-level-midsenior-india",
+    "name": "LinkedIn midsenior (India)",
+    "track": [
+      "business"
+    ],
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef,Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 20,
+    "linkedin_filters": {
+      "f_E": "4"
+    },
+    "discovered_from": "linkedin-slice",
+    "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "rate_window": "linkedin",
+    "tier": 1,
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api"
+  },
+  {
+    "id": "linkedin-level-remote-india",
+    "name": "LinkedIn remote (India)",
+    "track": [
+      "business"
+    ],
+    "linkedin_keywords": "Staff Nurse,Medical Officer,Pharmacist,Physiotherapist,Medical Representative,Area Sales Manager,Business Development Executive,Inside Sales,Relationship Manager,Video Editor,Motion Graphics Designer,Art Director,Copywriter,Social Media Manager,Content Creator,Hotel Operations,Chef,Financial Analyst,Accountant,Marketing Executive,HR Executive,Operations Executive,Supply Chain Analyst,Graphic Designer,Content Writer,Registered Nurse,Legal Associate,Sales Executive",
+    "linkedin_location": "India",
+    "linkedin_depth": 20,
+    "linkedin_filters": {
+      "f_WT": "2"
+    },
+    "discovered_from": "linkedin-slice",
+    "min_interval_hours": 8,
+    "access_basis": "B2B agreement by email (2026-10): permitted with at least 8 hours between scraping attempts",
+    "rate_window": "linkedin",
+    "tier": 1,
+    "ats": "custom",
+    "careers_url": "https://www.linkedin.com/jobs/",
+    "scrape_url": "https://www.linkedin.com/jobs/",
+    "scrape_method": "linkedin_jobs_api"
   }
 ]

@@ -158,7 +158,7 @@ def _dedupe_key(t):
 # Keyed by method because a stale key the scraper never reads (a Workday target still
 # carrying the `eightfold_domain` of its pre-repair config) is not a difference.
 _QUERY_KEYS = {
-    "linkedin_jobs_api": ("linkedin_keywords", "linkedin_location", "linkedin_depth"),
+    "linkedin_jobs_api": ("linkedin_keywords", "linkedin_location", "linkedin_depth", "linkedin_filters"),
     "phenom_api": ("ref_num",),
     "eightfold_api": ("eightfold_domain",),
     "reddit_api": ("subreddit",),
