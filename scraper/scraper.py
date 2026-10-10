@@ -1042,7 +1042,7 @@ _ATS_HOST_RE = re.compile(
     r"smartrecruiters\.com|icims\.com|taleo\.net|oraclecloud\.com|successfactors\.(?:com|eu)|"
     r"workable\.com|jobvite\.com|bamboohr\.com|breezy\.hr|recruitee\.com|teamtailor\.com|"
     r"personio\.de|join\.com|phenompeople\.com|eightfold\.ai|avature\.net|brassring\.com|"
-    r"silkroad\.com|kula\.ai|peoplestrong\.com|keka\.com|zwayam\.com|[a-z0-9-]+\.jobs"
+    r"silkroad\.com|kula\.ai|peoplestrong\.com|keka\.com|zwayam\.com|zappyhire\.com|zohorecruit\.(?:in|com)|[a-z0-9-]+\.jobs"
     r")(/|$)",
     re.IGNORECASE,
 )
@@ -5016,6 +5016,96 @@ class ZwayamScraper:
         return self.parse(hits, target)
 
 
+class ZappyhireScraper:
+    """Zappyhire multi-tenant careers (HDB Financial at careers.hdbfs.com).
+
+    The SPA calls `GET <api>/api/jobs/jobsearch/?page=N&page_size=100`, an Elasticsearch-shaped
+    JSON (`results.hits[]._source`: job id, title, location, department, job_type). The
+    listing carries no description or date, so none is invented. A posting opens at
+    `<base>/apply?job=<id>`.
+
+    target: scrape_method `zappyhire_api`, `zappyhire`: {"api": "https://hdbfs.zappyhire-multitenant-be-prod.zappyhire.com",
+    "base": "https://careers.hdbfs.com"}"""
+    PAGE = 100
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(hits: list, target: dict) -> list[JobPosting]:
+        base = target["zappyhire"]["base"].rstrip("/")
+        jobs = []
+        for h in hits:
+            s = h.get("_source") or {}
+            title = " ".join(str(s.get("title") or "").split())
+            jid = s.get("job")
+            location = str(s.get("location") or "").strip()
+            if not title or not jid or not is_eligible(title, location):
+                continue
+            posting = JobPosting(target_id=target["id"], company=target["name"], title=title,
+                                 url=f"{base}/apply?job={jid}", location=location, job_id=str(jid))
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        api = target["zappyhire"]["api"].rstrip("/")
+        hits, page = [], 1
+        while len(hits) < MAX_JOBS_PER_TARGET:
+            r = await self.client.get(f"{api}/api/jobs/jobsearch/?page={page}&page_size={self.PAGE}",
+                                      headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            batch = ((r.json() or {}).get("results") or {}).get("hits") or []
+            hits.extend(batch)
+            if len(batch) < self.PAGE:
+                break
+            page += 1
+            await asyncio.sleep(0.5)
+        return self.parse(hits, target)
+
+
+class ZohoRecruitScraper:
+    """Zoho Recruit career sites (`<org>.zohorecruit.in`, or a custom domain such as
+    careers.zohocorp.com). `GET /recruit/v2/public/Job_Openings?pagename=Careers&source=CareerSite`
+    returns every published opening as JSON (no paging: page/per_page are rejected). With
+    `extra_fields` the description is included.
+
+    target: scrape_url the full feed URL, scrape_method `zoho_recruit_api`; the posting
+    host is taken from the URL."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(data: dict, target: dict, base: str) -> list[JobPosting]:
+        jobs = []
+        for j in (data or {}).get("data") or []:
+            if j.get("Publish") is False or j.get("Is_Locked"):
+                continue
+            title = " ".join(str(j.get("Posting_Title") or j.get("Job_Opening_Name") or "").split())
+            place = ", ".join(dict.fromkeys(str(x).strip() for x in (
+                j.get("City"), j.get("State"), j.get("Country") or j.get("Country1")) if x))
+            url = j.get("$url") or (f"{base}/jobs/Careers/{j['id']}" if j.get("id") else "")
+            if not title or not url or not is_eligible(title, place):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title, url=url, location=place,
+                description=html_to_text(str(j.get("Job_Description") or "")),
+                posted_at=str(j.get("Date_Opened") or "")[:10], job_id=str(j.get("id") or ""))
+            m = re.match(r"\s*(\d+)", str(j.get("Work_Experience") or ""))
+            if m:
+                posting.yoe_min = int(m.group(1))
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        url = target["scrape_url"]
+        r = await self.client.get(url, headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
+        r.raise_for_status()
+        return self.parse(r.json(), target, re.match(r"https?://[^/]+", url).group(0))
+
+
 class HiringThingScraper:
     """
     HiringThing boards, which are almost never served from hiringthing.com.
@@ -7369,6 +7459,8 @@ async def scrape_target(
     recruitee_scraper: Optional["RecruiteeScraper"] = None,
     keka_scraper: Optional["KekaScraper"] = None,
     zwayam_scraper: Optional["ZwayamScraper"] = None,
+    zappyhire_scraper: Optional["ZappyhireScraper"] = None,
+    zoho_recruit_scraper: Optional["ZohoRecruitScraper"] = None,
     amazon_scraper: Optional["AmazonScraper"] = None,
 ) -> list[JobPosting]:
     method = target.get("scrape_method", "playwright_html")
@@ -7431,6 +7523,8 @@ async def scrape_target(
         "recruitee_api": recruitee_scraper,
         "keka_api": keka_scraper,
         "zwayam_api": zwayam_scraper,
+        "zappyhire_api": zappyhire_scraper,
+        "zoho_recruit_api": zoho_recruit_scraper,
         "amazon_api": amazon_scraper,
     }
 
@@ -7716,6 +7810,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             recruitee = RecruiteeScraper(client)
             keka = KekaScraper(client)
             zwayam = ZwayamScraper(client)
+            zappyhire = ZappyhireScraper(client)
+            zoho_recruit = ZohoRecruitScraper(client)
             amazon = AmazonScraper(client)
             darwinbox = DarwinboxScraper(client)
             icims = ICIMSScraper(client)
@@ -7874,6 +7970,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
                                 json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
                                 recruitee_scraper=recruitee, keka_scraper=keka, zwayam_scraper=zwayam,
+                                zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit,
                                 amazon_scraper=amazon
                             ),
                             timeout=target_timeout(target)
