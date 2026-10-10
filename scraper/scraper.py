@@ -7366,6 +7366,14 @@ class LinkedInJobsIndiaScraper:
         }
         
         escaped_loc = urllib.parse.quote(location)
+        # Optional guest-search filters from the target: f_E experience level (1 internship,
+        # 2 entry, 3 associate, 4 mid-senior, 5 director, 6 executive), f_WT work mode (1 on-site,
+        # 2 remote, 3 hybrid), f_JT job type (F, P, C, T, I), f_TPR recency. Whitelisted so a
+        # typo in targets.json cannot send arbitrary parameters.
+        extra = "".join(
+            f"&{k}={urllib.parse.quote(str(v))}"
+            for k, v in (target.get("linkedin_filters") or {}).items()
+            if k in ("f_E", "f_WT", "f_JT", "f_TPR"))
         limited = False
         for kw in keywords_list:
             if limited:
@@ -7375,7 +7383,7 @@ class LinkedInJobsIndiaScraper:
                 if len(jobs) >= MAX_JOBS_PER_TARGET:
                     break
                 url = (f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/"
-                       f"search?keywords={escaped_kw}&location={escaped_loc}&start={start}")
+                       f"search?keywords={escaped_kw}&location={escaped_loc}&start={start}{extra}")
                 try:
                     r = await self._get(url, headers, kw)
                     if r is None:
