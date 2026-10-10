@@ -172912,5 +172912,335 @@
     "market": "us",
     "location": "Colorado, United States",
     "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sandiego",
+    "name": "City of San Diego",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sandiego",
+    "scrape_url": "https://www.governmentjobs.com/careers/sandiego",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "San Diego, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-kernco",
+    "name": "County of Kern",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/kernco",
+    "scrape_url": "https://www.governmentjobs.com/careers/kernco",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Kern County, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sanmateo",
+    "name": "County of San Mateo",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sanmateo",
+    "scrape_url": "https://www.governmentjobs.com/careers/sanmateo",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "San Mateo County, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-marincounty",
+    "name": "County of Marin",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/marincounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/marincounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Marin County, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-clarkcounty",
+    "name": "Clark County, Nevada",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/clarkcounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/clarkcounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Clark County, NV, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-reno",
+    "name": "City of Reno",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/reno",
+    "scrape_url": "https://www.governmentjobs.com/careers/reno",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Reno, NV, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-washoecounty",
+    "name": "Washoe County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/washoecounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/washoecounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Washoe County, NV, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-kingcounty",
+    "name": "King County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/kingcounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/kingcounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "King County, WA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-tacoma",
+    "name": "City of Tacoma",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/tacoma",
+    "scrape_url": "https://www.governmentjobs.com/careers/tacoma",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Tacoma, WA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-boulder",
+    "name": "Boulder County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/boulder",
+    "scrape_url": "https://www.governmentjobs.com/careers/boulder",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Boulder County, CO, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-gwinnett",
+    "name": "Gwinnett County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/gwinnett",
+    "scrape_url": "https://www.governmentjobs.com/careers/gwinnett",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Gwinnett County, GA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-durhamnc",
+    "name": "City of Durham",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/durhamnc",
+    "scrape_url": "https://www.governmentjobs.com/careers/durhamnc",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Durham, NC, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-cincinnati",
+    "name": "City of Cincinnati",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/cincinnati",
+    "scrape_url": "https://www.governmentjobs.com/careers/cincinnati",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Cincinnati, OH, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-detroit",
+    "name": "City of Detroit",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/detroit",
+    "scrape_url": "https://www.governmentjobs.com/careers/detroit",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Detroit, MI, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-michigan",
+    "name": "State of Michigan",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/michigan",
+    "scrape_url": "https://www.governmentjobs.com/careers/michigan",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Michigan, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-loudoun",
+    "name": "Loudoun County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/loudoun",
+    "scrape_url": "https://www.governmentjobs.com/careers/loudoun",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Loudoun County, VA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-norfolk",
+    "name": "City of Norfolk",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/norfolk",
+    "scrape_url": "https://www.governmentjobs.com/careers/norfolk",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Norfolk, VA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-baltimorecounty",
+    "name": "Baltimore County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/baltimorecounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/baltimorecounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Baltimore County, MD, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-dc",
+    "name": "District of Columbia Government",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/dc",
+    "scrape_url": "https://www.governmentjobs.com/careers/dc",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Washington, DC, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-phila",
+    "name": "City of Philadelphia",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/phila",
+    "scrape_url": "https://www.governmentjobs.com/careers/phila",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Philadelphia, PA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-pittsburgh",
+    "name": "City of Pittsburgh",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/pittsburgh",
+    "scrape_url": "https://www.governmentjobs.com/careers/pittsburgh",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Pittsburgh, PA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-rochester",
+    "name": "City of Rochester",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/rochester",
+    "scrape_url": "https://www.governmentjobs.com/careers/rochester",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Rochester, NY, United States",
+    "discovered_from": "neogov_probe"
   }
 ]
