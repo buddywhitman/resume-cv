@@ -5504,6 +5504,75 @@ class TeachingVacanciesScraper:
         return jobs[:self.CAP]
 
 
+class NeogovScraper:
+    """NEOGOV / governmentjobs.com agency boards: city, county, state, court, prosecutor and
+    school-district hiring in the US (teachers, attorneys, public defenders, clerks, analysts).
+    `scrape_url` is `https://www.governmentjobs.com/careers/<agency>`; the listing is server
+    rendered HTML, ten rows a page, and carries no location, so the target states the agency's
+    own `location` ("Los Angeles County, CA, United States") rather than anything guessed."""
+
+    PAGE_CAP = 80
+    ITEM_RE = re.compile(r'<li class="list-item" data-job-id="(\d+)">(.*?)</li>\s*(?=<li class="list-item"|</ul>)', re.S)
+    LINK_RE = re.compile(r'<a [^>]*class="item-details-link"[^>]*data-department-name="([^"]*)"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @classmethod
+    def parse(cls, html_text: str, target: dict) -> list[JobPosting]:
+        base = target["scrape_url"].split("/careers/")[0] or "https://www.governmentjobs.com"
+        location = target.get("location") or "United States"
+        jobs = []
+        for job_id, block in cls.ITEM_RE.findall(html_text):
+            m = cls.LINK_RE.search(block)
+            if not m:
+                continue
+            dept, href, title = html.unescape(m.group(1)).strip(), m.group(2), html_to_text(m.group(3)).strip()
+            if not title:
+                continue
+            meta = html_to_text(block.split('class="list-meta"')[-1].split('class="list-entry"')[0])
+            entry = re.search(r'<div class="list-entry">(.*?)</div>', block, re.S)
+            desc = "\n".join(x for x in (html_to_text(entry.group(1)) if entry else "", dept and f"Department: {dept}",
+                                         " ".join(meta.split())) if x)
+            if not is_eligible(title, location, desc):
+                continue
+            posting = JobPosting(target_id=target["id"], company=target.get("name") or "Government agency",
+                                 title=title, url=base + href, location=location, posted_at=None,
+                                 job_id=job_id, description=desc)
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        jobs: list[JobPosting] = []
+        seen: set = set()
+        for page in range(1, self.PAGE_CAP + 1):
+            r = None
+            for attempt in range(3):
+                try:
+                    r = await self.client.get(target["scrape_url"], params={"page": page, "pagetype": "jobOpportunitiesJobs"},
+                                              headers={"User-Agent": "Mozilla/5.0", "X-Requested-With": "XMLHttpRequest"},
+                                              timeout=30)
+                    if r.status_code == 200:
+                        break
+                except httpx.HTTPError as e:
+                    log.warning(f"[neogov] {e!r} on {target['id']} page {page}")
+                    r = None
+                await asyncio.sleep(2 * 2 ** attempt)
+            if r is None or r.status_code != 200:
+                break
+            batch = self.parse(r.text, target)
+            fresh = [j for j in batch if j.job_id not in seen]
+            if not r.text.count('class="list-item"') or (not fresh and not batch):
+                break
+            seen.update(j.job_id for j in fresh)
+            jobs.extend(fresh)
+            if not fresh:
+                break
+            await asyncio.sleep(0.3)
+        return jobs
+
+
 class OracleCloudHCMScraper:
     """
     Oracle Cloud HCM Careers JSON API.
@@ -7565,6 +7634,7 @@ async def scrape_target(
     greyorange_scraper: Optional[GreyOrangeScraper] = None,
     usajobs_scraper: Optional[UsajobsScraper] = None,
     nhs_jobs_scraper: Optional["NhsJobsScraper"] = None,
+    neogov_scraper: Optional["NeogovScraper"] = None,
     teaching_vacancies_scraper: Optional["TeachingVacanciesScraper"] = None,
     tcs_ibegin_scraper: Optional["TcsIbeginScraper"] = None,
     infosys_scraper: Optional["InfosysScraper"] = None,
@@ -7630,6 +7700,7 @@ async def scrape_target(
         "greyorange_api": greyorange_scraper,
         "usajobs_api": usajobs_scraper,
         "nhs_jobs_api": nhs_jobs_scraper,
+        "neogov_html": neogov_scraper,
         "teaching_vacancies_api": teaching_vacancies_scraper,
         "tcs_ibegin_api": tcs_ibegin_scraper,
         "infosys_api": infosys_scraper,
@@ -7946,6 +8017,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             greyorange = GreyOrangeScraper(client)
             usajobs = UsajobsScraper(client)
             nhs_jobs = NhsJobsScraper(client)
+            neogov = NeogovScraper(client)
             teaching_vacancies = TeachingVacanciesScraper(client)
 
             # Resume state: only a full run resumes, and only its own unfinished pass.
@@ -8089,6 +8161,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 successfactors_scraper=successfactors, darwinbox_scraper=darwinbox, icims_scraper=icims,
                                 taleo_scraper=taleo, brassring_scraper=brassring,
                                 greyorange_scraper=greyorange, usajobs_scraper=usajobs, nhs_jobs_scraper=nhs_jobs,
+                                neogov_scraper=neogov,
                                 teaching_vacancies_scraper=teaching_vacancies,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,

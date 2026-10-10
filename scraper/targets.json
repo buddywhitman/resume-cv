@@ -172522,5 +172522,395 @@
     "market": "us",
     "discovered_from": "sector_expand",
     "repaired_from": "playwright_html"
+  },
+  {
+    "id": "neogov-lacounty",
+    "name": "County of Los Angeles",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/lacounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/lacounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Los Angeles County, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sanjoseca",
+    "name": "City of San Jose",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sanjoseca",
+    "scrape_url": "https://www.governmentjobs.com/careers/sanjoseca",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "San Jose, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-oaklandca",
+    "name": "City of Oakland",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/oaklandca",
+    "scrape_url": "https://www.governmentjobs.com/careers/oaklandca",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Oakland, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sacramento",
+    "name": "City of Sacramento",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sacramento",
+    "scrape_url": "https://www.governmentjobs.com/careers/sacramento",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Sacramento, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sbcounty",
+    "name": "County of San Bernardino",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sbcounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/sbcounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "San Bernardino, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-contracosta",
+    "name": "Contra Costa County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/contracosta",
+    "scrape_url": "https://www.governmentjobs.com/careers/contracosta",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Contra Costa County, CA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-seattle",
+    "name": "City of Seattle",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/seattle",
+    "scrape_url": "https://www.governmentjobs.com/careers/seattle",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Seattle, WA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-harriscountytx",
+    "name": "Harris County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/harriscountytx",
+    "scrape_url": "https://www.governmentjobs.com/careers/harriscountytx",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Houston, TX, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-lasvegas",
+    "name": "City of Las Vegas",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/lasvegas",
+    "scrape_url": "https://www.governmentjobs.com/careers/lasvegas",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Las Vegas, NV, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-minneapolismn",
+    "name": "City of Minneapolis",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/minneapolismn",
+    "scrape_url": "https://www.governmentjobs.com/careers/minneapolismn",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Minneapolis, MN, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-stpaul",
+    "name": "City of Saint Paul",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/stpaul",
+    "scrape_url": "https://www.governmentjobs.com/careers/stpaul",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Saint Paul, MN, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-hennepin",
+    "name": "Hennepin County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/hennepin",
+    "scrape_url": "https://www.governmentjobs.com/careers/hennepin",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Minneapolis, MN, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-louisvilleky",
+    "name": "Louisville Metro Government",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/louisvilleky",
+    "scrape_url": "https://www.governmentjobs.com/careers/louisvilleky",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Louisville, KY, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-nashville",
+    "name": "Metro Nashville",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/nashville",
+    "scrape_url": "https://www.governmentjobs.com/careers/nashville",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Nashville, TN, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-raleighnc",
+    "name": "City of Raleigh",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/raleighnc",
+    "scrape_url": "https://www.governmentjobs.com/careers/raleighnc",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Raleigh, NC, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-broward",
+    "name": "Broward County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/broward",
+    "scrape_url": "https://www.governmentjobs.com/careers/broward",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Fort Lauderdale, FL, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-jacksonvillefl",
+    "name": "City of Jacksonville",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/jacksonvillefl",
+    "scrape_url": "https://www.governmentjobs.com/careers/jacksonvillefl",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Jacksonville, FL, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-montgomerycountymd",
+    "name": "Montgomery County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/montgomerycountymd",
+    "scrape_url": "https://www.governmentjobs.com/careers/montgomerycountymd",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Rockville, MD, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-fairfaxcounty",
+    "name": "Fairfax County",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/fairfaxcounty",
+    "scrape_url": "https://www.governmentjobs.com/careers/fairfaxcounty",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Fairfax, VA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-boston",
+    "name": "City of Boston",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/boston",
+    "scrape_url": "https://www.governmentjobs.com/careers/boston",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Boston, MA, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-washington",
+    "name": "State of Washington",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/washington",
+    "scrape_url": "https://www.governmentjobs.com/careers/washington",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Washington State, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-louisiana",
+    "name": "State of Louisiana",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/louisiana",
+    "scrape_url": "https://www.governmentjobs.com/careers/louisiana",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Louisiana, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-mississippi",
+    "name": "State of Mississippi",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/mississippi",
+    "scrape_url": "https://www.governmentjobs.com/careers/mississippi",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Mississippi, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-sc",
+    "name": "State of South Carolina",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/sc",
+    "scrape_url": "https://www.governmentjobs.com/careers/sc",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "South Carolina, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-iowa",
+    "name": "State of Iowa",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/iowa",
+    "scrape_url": "https://www.governmentjobs.com/careers/iowa",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Iowa, United States",
+    "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "neogov-colorado",
+    "name": "State of Colorado",
+    "tier": 2,
+    "track": [
+      "government"
+    ],
+    "ats": "neogov",
+    "careers_url": "https://www.governmentjobs.com/careers/colorado",
+    "scrape_url": "https://www.governmentjobs.com/careers/colorado",
+    "scrape_method": "neogov_html",
+    "market": "us",
+    "location": "Colorado, United States",
+    "discovered_from": "neogov_probe"
   }
 ]
