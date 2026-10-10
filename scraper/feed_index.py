@@ -1618,10 +1618,13 @@ class LiveIndex:
                 pass
             self.pool.putconn(conn)
         dropped = ix.sync_alive(active)
-        # The delta shares the base's vocabularies; carry the base's warmed tables over too,
-        # dropping the ones that depend on which rows are alive.
+        # Carry over only what stays valid when the vocabularies grow: the city entries (code
+        # lists, bounds-checked when expanded). Every other cached table is a lookup sized to
+        # the vocabulary it was built against, and this delta may have appended codes past it
+        # (a new category, country, title, skill): carrying those over made every request fail
+        # with "index out of bounds" a minute after the first prod build. They rebuild on use.
         for k, v in list(base._cache.items()):
-            if k and k[0] not in ("search", "scopes_any", "coscope"):
+            if k and k[0] == "city":
                 ix._cached(k, lambda v=v: v)
         # The search columns: extend the base's arrays with the strings this delta added rather
         # than rebuilding ~35 MB every minute. (A new location string reaches the cached city
