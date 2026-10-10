@@ -72,11 +72,42 @@ class TestRecruitee(unittest.TestCase):
         self.assertEqual(jobs[0].posted_at, "2026-10-07")
 
 
+class TestZappyhire(unittest.TestCase):
+    T = {"id": "hdb-financial", "name": "HDB Financial Services",
+         "zappyhire": {"api": "https://x", "base": "https://careers.hdbfs.com"}}
+
+    def test_parse(self):
+        hits = [{"_source": {"client": "hdbfs", "job": 12126, "title": "Hub Credit Relationship Manager",
+                             "location": "Kanchipuram", "department": "Credit Hub"}},
+                {"_source": {"title": "No id"}}]
+        jobs = S.ZappyhireScraper.parse(hits, self.T)
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual((jobs[0].url, jobs[0].location, jobs[0].job_id),
+                         ("https://careers.hdbfs.com/apply?job=12126", "Kanchipuram", "12126"))
+
+
+class TestZohoRecruit(unittest.TestCase):
+    T = {"id": "zoho-corp-recruit", "name": "Zoho Corporation"}
+
+    def test_parse(self):
+        data = {"code": "success", "data": [
+            {"Posting_Title": "Technical Support Engineers", "Country1": "India", "City": "Chennai",
+             "$url": "https://careers.zohocorp.com/jobs/Careers/1/Technical-Support-Engineers",
+             "id": "1", "Job_Description": "<p>Voice support</p>", "Work_Experience": "2 years", "Publish": True},
+            {"Posting_Title": "Locked", "id": "2", "Is_Locked": True}]}
+        jobs = S.ZohoRecruitScraper.parse(data, self.T, "https://careers.zohocorp.com")
+        self.assertEqual(len(jobs), 1)
+        j = jobs[0]
+        self.assertEqual((j.location, j.yoe_min, j.description), ("Chennai, India", 2, "Voice support"))
+        self.assertTrue(j.url.endswith("/Technical-Support-Engineers"))
+
+
 class TestDispatch(unittest.TestCase):
     def test_methods_are_dispatched(self):
         import inspect
         src = inspect.getsource(S.scrape_target)
-        for m in ("peoplestrong_api", "zwayam_api", "keka_api", "recruitee_api"):
+        for m in ("peoplestrong_api", "zwayam_api", "keka_api", "recruitee_api",
+                  "zappyhire_api", "zoho_recruit_api"):
             self.assertIn(f'"{m}":', src)
 
 
