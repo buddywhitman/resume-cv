@@ -110,31 +110,22 @@ async def run():
                     if not await pane.is_visible():          # narrow screens: behind the Filters toggle
                         await page.locator("#filtersToggleBtn").click()
 
-                    async def route(name, want):
-                        btn = pane.locator(f'[data-multi="routes"][data-val="{name}"]')
-                        if (await btn.get_attribute("aria-pressed") == "true") != want:
-                            await btn.click()
-
+                    # Since #129 the pane offers only what the profile answered, to narrow it. The
+                    # e2e_bypass identity has no work authorisation and no places, so: the routes
+                    # group asks for work authorisation, Location asks where they want to work,
+                    # and nothing filters by country until a country chip exists and is ticked.
+                    assert await pane.locator('[data-multi="routes"]').count() == 0
+                    assert await pane.locator('[data-editstep="workauth"]').count() == 1, \
+                        "no work authorisation: the routes group must ask for it"
                     places = pane.locator('[data-multi="places"]')
-                    cities = pane.locator('[data-multi="cities"]')
-                    await route("authorized", False); await route("sponsored", False); await route("borderless", False)
-                    assert await places.count() == 0
-                    await route("authorized", True); await route("sponsored", True)
-                    assert await places.count() > 1, "abroad route on, but no countries offered"
-                    heads = await pane.locator(".fhead").all_inner_texts()
-                    assert any(h.startswith("Country") for h in heads), heads
-                    assert await places.first.is_visible(), "the Country group opens by itself"
+                    if await places.count() == 0:
+                        assert await pane.locator('[data-editstep="location"]').count() == 1, \
+                            "no places in the profile: Location must ask for them"
                     jobs_urls.clear()
                     await page.wait_for_timeout(800)
                     assert not any("location_scopes" in u for u in jobs_urls), \
                         "countries must not filter until one is ticked (keeps remote roles worldwide)"
-                    await route("authorized", False)
-                    assert await places.count() > 1 and await cities.count() == 0
-                    await route("sponsored", False); await route("borderless", True)
-                    assert await places.count() > 1, "remote-abroad card must show countries too"
-                    await route("borderless", False)
-                    assert await places.count() == 0
-                    print("  [OK] 1. Abroad / remote cards show countries beside the home cities; no filter until ticked.")
+                    print("  [OK] 1. Routes and Location ask for the missing profile answers; no country filter until ticked.")
 
                     # ---- 2. resume review Edit buttons --------------------------------
                     keys = await open_confirm(page, tmpdir)

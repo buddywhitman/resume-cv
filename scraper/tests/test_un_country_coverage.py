@@ -163,15 +163,18 @@ class TestTheFeedSurvivesTheBiggerTable(unittest.TestCase):
 
     def test_the_feed_offers_live_countries_not_the_whole_table(self):
         """197 chips, nearly all matching zero rows, is the dead end the City chips were.
-        LOCATIONS is what /api/domains offers: scopes with at least 25 live jobs."""
+        The Location group offers only the countries the profile names (the server's
+        place_options, else myCityScopes), never the whole country table."""
         import os
         here = os.path.dirname(os.path.abspath(__file__))
         tpl = open(os.path.join(here, "..", "dashboard_template.html"),
                    encoding="utf-8").read()
-        chunk = tpl[tpl.index('group("places", "Country"') - 900:
-                    tpl.index('group("places", "Country"')]
-        self.assertIn("LOCATIONS.length", chunk,
-                      "the Country filter no longer prefers the live location list")
+        body = tpl[tpl.index("function placeOptionList(){"):]
+        body = body[:body.index("\n}\n")]
+        self.assertIn("state.placeOptions", body)
+        self.assertIn("myCityScopes()", body)
+        self.assertNotIn("TAX.regions", body,
+                         "the Location filter must not fall back to every country on earth")
 
     def test_the_browser_never_refilters_by_country(self):
         """/api/domains can offer "eu", which is not any row's own scope, and the server may

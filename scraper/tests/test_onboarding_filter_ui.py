@@ -113,11 +113,18 @@ class TestResumeReviewEditButtons(unittest.TestCase):
 
 
 class TestFilterPaneOffersCountriesWithAbroadRoutes(unittest.TestCase):
-    def test_places_shown_for_sponsored_or_borderless_cities_kept_for_authorized(self):
+    def test_route_cards_are_only_the_profiles_routes(self):
+        """The pane offers the routes the profile chose (narrowing only); with fewer than
+        two there is nothing to narrow, and the group invites them to choose abroad instead."""
         body = _fn_body("renderFilters")
-        self.assertIn('f.routes.indexOf("sponsored") > -1 || f.routes.indexOf("borderless") > -1', body)
-        self.assertIn('!showPlaces || f.routes.indexOf("authorized") > -1', body)
+        self.assertIn("profileRouteList()", body)
+        self.assertIn('data-abroadflow="1"', body)
+        self.assertIn('data-editstep="workauth"', body)
         self.assertNotIn("routesAreAbroadOnly", TPL)
+
+    def test_location_is_countries_with_nested_cities(self):
+        body = _fn_body("renderFilters")
+        self.assertIn("placeTreeHTML(places)", body)
 
     def test_countries_are_not_sent_until_one_is_ticked(self):
         """Remote roles from anywhere stay in the feed: the server ANDs location_scopes,
@@ -125,7 +132,7 @@ class TestFilterPaneOffersCountriesWithAbroadRoutes(unittest.TestCase):
         self.assertIn('if (f.places.length)   p.push("location_scopes="', TPL)
 
     def test_home_countries_lead_the_list(self):
-        self.assertIn("authCountries().map(countryCodeToScope)", _fn_body("renderFilters"))
+        self.assertIn("authCountries().map(countryCodeToScope)", _fn_body("placeOptionList"))
 
 
 if __name__ == "__main__":

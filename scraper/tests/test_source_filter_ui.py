@@ -57,6 +57,7 @@ async def test_source_filter_ui():
                 assert pressed == "true", "every source chip must start selected"
             print("  [OK] All 4 source chips start selected (nothing excluded by default).")
 
+            first_count = await page.locator("#count").inner_text()
             # Click LinkedIn off, capture the resulting /api/jobs request.
             linkedin_chip = page.locator('[data-multi="sourcesExcl"][data-val="linkedin"]')
             async with page.expect_request(lambda r: "/api/jobs" in r.url and "sources_excluded=" in r.url) as req_info:
@@ -73,13 +74,20 @@ async def test_source_filter_ui():
             # Wait briefly for the first response to settle before re-toggling
             await page.wait_for_timeout(300)
 
-            # Click it back on - the exclusion should disappear from the next request.
-            async with page.expect_request(lambda r: "/api/jobs" in r.url and "sources_excluded" not in r.url) as req_info2:
-                await linkedin_chip.click()
-            req2 = await req_info2.value
-            assert "sources_excluded" not in req2.url, req2.url
+            # Click it back on. That is the combination the page first loaded, so the answer
+            # may come from the per-visit response cache with no request at all (issue #129:
+            # going back to a combination already seen is instant). Either way the exclusion
+            # must be gone: no request carrying it, the chip on, and the first count back.
+            seen = []
+            page.on("request", lambda r: seen.append(r.url) if "/api/jobs" in r.url else None)
+            await linkedin_chip.click()
+            await page.wait_for_timeout(700)
+            await page.wait_for_function("() => !document.body.dataset.fetching", timeout=15000)
+            assert not any("sources_excluded" in u for u in seen), seen
             assert await linkedin_chip.get_attribute("aria-pressed") == "true"
-            print("  [OK] Re-selecting LinkedIn dropped sources_excluded from the request.")
+            assert (await page.locator("#count").inner_text()) == first_count, \
+                "re-selecting LinkedIn must restore the first feed"
+            print("  [OK] Re-selecting LinkedIn dropped the exclusion and restored the first feed.")
 
             await page.close()
             await browser.close()

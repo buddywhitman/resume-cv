@@ -194,8 +194,14 @@ async def test_ui_filter_combinations():
             # returns no restriction at all and every route correctly no-ops. An unknown
             # must widen, never narrow. This asserts the controls work and stay bounded,
             # not that they filter for *this* profile.
+            # Since #129 the group offers only the routes the profile chose; with no work
+            # authorisation saved it is an overlay asking for it, with no route chips at all.
             routes = await chip_values(page, "routes")
-            assert set(routes) == {"authorized", "sponsored", "borderless"}, routes
+            if not routes:
+                assert await page.locator('#appFilters [data-editstep="workauth"]').count() == 1, \
+                    "no work authorisation: the routes group must ask for it"
+                print("  [OK] Routes: no work authorisation saved, so the group asks for it.")
+            assert set(routes) <= {"authorized", "sponsored", "borderless"}, routes
             for route in routes:
                 await toggle_chip(page, "routes", route)
                 n = await wait_for_stable_count(page)

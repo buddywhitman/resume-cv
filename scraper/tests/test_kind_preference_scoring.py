@@ -163,7 +163,7 @@ class TestKindIsDerivedFromRoleTypeOnly(unittest.TestCase):
         boundaries."""
         import inspect
         import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
+        src = inspect.getsource(dashboard._card)
         self.assertNotIn('"intern" in (title', src)
         self.assertIn("ROLE_TYPE_KIND.get(r_level", src)
 

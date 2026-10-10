@@ -1,0 +1,1623 @@
+"""The feed's in-memory index: every active job as numpy columns, queried without SQL.
+
+Why this exists. Until October 2026 every filter-pane click rebuilt the feed in Postgres: a
+COUNT and a ranked page over ~540k rows with a long CASE expression per row. Measured on prod
+(Axiom, 3 days): p50 2.9 s, p95 44 s for an uncached build, 16 s for a search, against a
+browser that gives up at 15 s. People clicked a chip, saw nothing change for several seconds,
+clicked more chips (each one queueing another build), and concluded the filters did nothing.
+
+Here the active rows are loaded once into dictionary-encoded numpy columns (about 60 MB for
+540k rows), refreshed in the background, and every request is a handful of vectorised masks
+over them: eligibility, the exact set, the loosening ladder, the order and the facet counts
+all come from memory in tens of milliseconds. Postgres is touched only to read the ~200 cards
+on the page, by primary key.
+
+The feed model this implements (issue #129):
+
+  * Eligibility excludes, and only eligibility: a stated degree above the person's, stated
+    years or level above their range, entry level only while studying, work-authorisation
+    routes, sources they turned off, and the search box. Same rules as
+    dashboard.build_scored_jobs, which stays as the fallback and the reference.
+  * Exact matches: every section of the profile AND-ed (field, place, level and hours, work
+    mode, company type, pay, posted within). A filter-pane chip replaces the profile's answer
+    for its own section only, so chips narrow and everything not touched in the pane keeps
+    the profile's answer. A section the profile never answered uses a sensible default
+    (full time or permanent for anyone past study, paid roles) or no constraint.
+  * Everything else the person is eligible for follows the exact matches, closest first:
+    their other picks, related fields and nearby places, then skill matches in unrelated
+    fields, then the rest. Nothing eligible is ever hidden.
+"""
+from __future__ import annotations
+
+import array
+import datetime
+import os
+import hashlib
+import logging
+import re
+import threading
+import time
+from collections import OrderedDict
+
+import numpy as np
+
+import feed_relax
+import feed_search
+import inference
+import taxonomy
+from suitability_scorer import wanted_role_types, is_fresher
+
+log = logging.getLogger("job_scraper.feed_index")
+
+INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8}
+_GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
+_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#.&\-]*")
+NULL = "~null~"                # a NULL text column, kept apart from '' and 'unspecified'
+
+# Hours & contract (employment_type) chips. Everything else onboarding offers in the same list
+# (internship, new grad programme, campus hire, trainee, apprenticeship) is a level, read by
+# suitability_scorer.wanted_role_types.
+HOURS_KINDS = ("full_time", "part_time", "permanent", "contract", "freelance", "volunteer")
+NOT_FULL_TIME = ("part_time", "part-time", "parttime", "volunteer", "freelance")
+NOT_PERMANENT = ("contract", "freelance", "volunteer", "fellowship", "postdoc",
+                 "apprenticeship", "internship", "trainee")
+EDUCATION_LADDER = ("high_school", "diploma", "bachelors", "masters", "phd")
+EDUCATION_ALIASES = {"md": "phd", "jd": "phd"}
+NEW_GRAD_HORIZON_MONTHS = 18
+STALE_AGGREGATOR_S = 7 * 86400
+SOURCE_PLATFORMS = (("linkedin", "linkedin.com"), ("unstop", "unstop.com"))
+ROUTES = ("authorized", "sponsored", "borderless")
+
+# Why a row sits under the similar-roles card, most important first.
+WHY = {
+    "field_profile": "Your other fields", "field_root": "Same field, broader role",
+    "field_adjacent": "Related field", "field_skills": "Matches your skills",
+    "field_far": "Different field", "place_profile": "Your other places",
+    "place_country": "Elsewhere in the country", "place_unknown": "Location not stated",
+    "place_near": "Nearby country", "place_region": "Nearby region", "place_far": "Farther away",
+    "level": "Different level", "hours": "Different hours or contract", "mode": "Different work mode",
+    "org": "Different company type", "pay": "Says it is unpaid", "fresh": "Posted earlier",
+}
+
+
+WHY_KEYS = [""] + list(WHY)
+WHY_CODE = {k: i for i, k in enumerate(WHY_KEYS)}
+WHY_LABEL = [""] + [WHY[k] for k in WHY]
+
+
+class _Vocab:
+    """String -> small int, in first-seen order."""
+    __slots__ = ("codes", "values")
+
+    def __init__(self, first=()):
+        self.codes, self.values = {}, []
+        for v in first:
+            self.code(v)
+
+    def code(self, v):
+        if self.codes is None:            # append-only: duplicates are harmless here
+            self.values.append(v)
+            return len(self.values) - 1
+        c = self.codes.get(v)
+        if c is None:
+            c = self.codes[v] = len(self.values)
+            self.values.append(v)
+        return c
+
+    def append_only(self):
+        """Drop the lookup dict (titles: 325k entries, ~40 MB). Matching on these columns goes
+        through pyarrow over `values`, never by code lookup, so only new rows need a code."""
+        self.codes = None
+
+    def has(self, v):
+        return self.codes is not None and v in self.codes
+
+    def mask(self, wanted) -> np.ndarray:
+        """Boolean table over the vocabulary: True for the codes of `wanted`."""
+        t = np.zeros(len(self.values) + 1, dtype=bool)
+        if self.codes is None:
+            want = set(wanted)
+            for i, v in enumerate(self.values[:]):
+                if v in want:
+                    t[i] = True
+            return t
+        for v in wanted:
+            c = self.codes.get(v)
+            if c is not None:
+                t[c] = True
+        return t
+
+
+_TABLE_BUDGET = int(os.environ.get("FEED_INDEX_TABLE_MB", "48")) << 20
+
+
+def _nbytes(v) -> int:
+    if isinstance(v, np.ndarray):
+        return int(v.nbytes)
+    if isinstance(v, tuple):
+        return sum(_nbytes(x) for x in v)
+    try:
+        return int(v.nbytes)            # pyarrow arrays
+    except Exception:
+        return 1024
+
+
+def _csr_any(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarray:
+    """Per row: does any of its array values hit `table`? (`location_scopes && arr`)."""
+    if not len(codes):
+        return np.zeros(len(ptr) - 1, dtype=bool)
+    hit = table[codes].astype(np.int32)
+    csum = np.concatenate(([0], np.cumsum(hit)))
+    return (csum[ptr[1:]] - csum[ptr[:-1]]) > 0
+
+
+def _csr_permute(ptr: np.ndarray, codes: np.ndarray, order: np.ndarray):
+    """(ptr, codes) with the rows taken in `order` (tests compare snapshots row by row)."""
+    lens = (ptr[1:] - ptr[:-1])[order]
+    new_ptr = np.concatenate(([0], np.cumsum(lens))).astype(ptr.dtype)
+    if not len(codes):
+        return new_ptr, codes
+    pieces = [codes[ptr[i]:ptr[i + 1]] for i in order]
+    return new_ptr, (np.concatenate(pieces).astype(codes.dtype) if pieces else codes[:0])
+
+
+def _csr_count(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarray:
+    if not len(codes):
+        return np.zeros(len(ptr) - 1, dtype=np.int32)
+    hit = table[codes].astype(np.int32)
+    csum = np.concatenate(([0], np.cumsum(hit)))
+    return (csum[ptr[1:]] - csum[ptr[:-1]]).astype(np.int32)
+
+
+# --- loading -------------------------------------------------------------------------------
+
+LOAD_SQL = """
+SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
+       COALESCE(is_aggregator, FALSE),
+       COALESCE(EXTRACT(EPOCH FROM COALESCE(last_seen_at, scraped_at)), 0)::bigint,
+       COALESCE(EXTRACT(EPOCH FROM scraped_at), 0)::bigint,
+       posted_at, LOWER(role_type), LOWER(employment_type), LOWER(education_req), yoe_min,
+       inferred_signals, LOWER(location_scope), location_scopes, LOWER(COALESCE(work_arrangement, '')),
+       visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
+       LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
+       LOWER(COALESCE(industry_domain, ''))
+FROM jobs WHERE is_active AND id > %s ORDER BY id
+"""
+
+
+# The full build: Postgres computes every numeric and derived column and streams them out with
+# COPY ... CSV into a temp file, pyarrow parses that in C++ (0.5 s for 540k rows) and
+# dictionary-encodes the strings, and Python only ever touches distinct values. Almost none of
+# it is CPU in this process, which matters: the dashboard container has half a core. The
+# per-row Python path (`FeedIndex.load`, LOAD_SQL) stays for the small minute-by-minute deltas.
+# No ORDER BY: nothing needs the rows sorted, and sorting by id forced an index scan.
+FAST_SQL = r"""
+SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(location, '')),
+       CASE WHEN is_aggregator IS TRUE THEN
+            CASE WHEN LOWER(url) LIKE '%linkedin.com%' THEN 1 WHEN LOWER(url) LIKE '%unstop.com%' THEN 2 ELSE 3 END
+            ELSE 0 END,
+       CASE WHEN is_aggregator IS TRUE THEN 1 ELSE 0 END,
+       COALESCE(EXTRACT(EPOCH FROM COALESCE(last_seen_at, scraped_at)), 0)::bigint,
+       COALESCE(EXTRACT(EPOCH FROM scraped_at), 0)::bigint,
+       COALESCE(posted_at, ''),
+       COALESCE(LOWER(role_type), '~null~'), COALESCE(LOWER(employment_type), '~null~'),
+       COALESCE(LOWER(education_req), '~null~'), COALESCE(LEAST(GREATEST(yoe_min, -1), 32000), -1),
+       ('education' = ANY(COALESCE(inferred_signals, '{}')))::int
+         + 2 * ('experience' = ANY(COALESCE(inferred_signals, '{}')))::int
+         + 4 * ('seniority' = ANY(COALESCE(inferred_signals, '{}')))::int
+         + 8 * ('work_arrangement' = ANY(COALESCE(inferred_signals, '{}')))::int,
+       COALESCE(LOWER(location_scope), '~null~'), LOWER(COALESCE(array_to_string(location_scopes, '|'), '')),
+       LOWER(COALESCE(work_arrangement, '')),
+       CASE WHEN visa_supported IS TRUE THEN 1 WHEN visa_supported IS FALSE THEN 0 ELSE -1 END,
+       COALESCE(visa_likelihood, 'NaN'::real),
+       CASE WHEN requires_local_residence IS TRUE THEN 1 WHEN requires_local_residence IS FALSE THEN 0 ELSE -1 END,
+       CASE WHEN hires_globally IS TRUE THEN 1 WHEN hires_globally IS FALSE THEN 0 ELSE -1 END,
+       COALESCE(category_path, '~null~'), LOWER(COALESCE(org_type, '')), (pay_kind IS NOT NULL)::int,
+       LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
+       (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
+FROM jobs WHERE is_active
+"""
+_FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
+              "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
+              "org", "unpaid", "skills", "dom", "grade")
+_FAST_NUM = {"id": np.int32, "host": np.int8, "agg": np.int8, "seen": np.int32, "scraped": np.int32,
+             "yoe": np.int16, "inf": np.int8, "visa": np.int8, "vlik": np.float32, "rloc": np.int8,
+             "hglob": np.int8, "unpaid": np.int8, "grade": np.int8}
+_FAST_STR = {"company": "v_company", "title": "v_title", "loc": "v_loc", "rt": "v_rt", "emp": "v_emp",
+             "edu": "v_edu", "scope": "v_scope", "arr": "v_arr", "cat": "v_cat", "org": "v_org",
+             "dom": "v_dom"}
+_FAST_DTYPE = {"company": np.int32, "title": np.int32, "loc": np.int32, "rt": np.int16, "emp": np.int16,
+               "edu": np.int16, "scope": np.int16, "arr": np.int16, "cat": np.int16, "org": np.int16,
+               "dom": np.int16, "posted": np.int32}
+
+
+class FeedIndex:
+    """A read-only snapshot. Built by `load()`; replaced, never mutated, by refreshes (except
+    `alive`, which the deactivation sync flips in place)."""
+
+    def __init__(self):
+        self.n = 0
+        self.built_at = 0.0
+        self.max_id = 0
+
+    # ---- building ----
+    @classmethod
+    def load(cls, conn, parse_posted, base: "FeedIndex" = None, chunk: int = 20000,
+             yield_s: float = 0.002) -> "FeedIndex":
+        """A full snapshot, or `base` plus the rows added since it (id > base.max_id)."""
+        self = cls()
+        if base is not None:
+            # Share the vocabularies: codes already in base columns stay valid.
+            for k in ("v_company", "v_title", "v_loc", "v_rt", "v_emp", "v_edu", "v_scope",
+                      "v_arr", "v_cat", "v_org", "v_skill", "v_dom"):
+                setattr(self, k, getattr(base, k))
+        else:
+            self.v_company, self.v_title, self.v_loc = _Vocab(), _Vocab(), _Vocab()
+            self.v_rt, self.v_emp, self.v_edu = _Vocab([NULL]), _Vocab([NULL]), _Vocab([NULL])
+            self.v_scope, self.v_arr, self.v_cat = _Vocab([NULL]), _Vocab(), _Vocab([NULL])
+            self.v_org, self.v_skill, self.v_dom = _Vocab(), _Vocab(), _Vocab()
+        cols = {k: array.array(t) for k, t in (
+            ("id", "i"), ("company", "i"), ("title", "i"), ("loc", "i"), ("host", "b"),
+            ("agg", "b"), ("seen", "i"), ("scraped", "i"), ("posted", "i"), ("rt", "h"),
+            ("emp", "h"), ("edu", "h"), ("yoe", "h"), ("inf", "b"), ("scope", "h"),
+            ("arr", "h"), ("visa", "b"), ("vlik", "f"), ("rloc", "b"), ("hglob", "b"),
+            ("cat", "h"), ("org", "h"), ("unpaid", "b"), ("dom", "h"), ("grade", "b"))}
+        scopes_ptr, scopes_codes = array.array("i", [0]), array.array("h")
+        skills_ptr, skills_codes = array.array("i", [0]), array.array("i")
+        tri = {None: -1, False: 0, True: 1}
+        since = base.max_id if base is not None else 0
+        with conn.cursor(name=f"feed_index_{int(time.time() * 1000)}") as cur:
+            cur.itersize = chunk
+            cur.execute(LOAD_SQL, (since,))
+            n = 0
+            for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
+                 inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
+                 dom) in cur:
+                cols["id"].append(jid)
+                cols["company"].append(self.v_company.code(company or ""))
+                title = title or ""
+                cols["title"].append(self.v_title.code(title))
+                cols["loc"].append(self.v_loc.code(loc or ""))
+                host = 0
+                if agg:
+                    host = 3
+                    u = url or ""
+                    for i, (_, dom_pat) in enumerate(SOURCE_PLATFORMS, 1):
+                        if dom_pat in u:
+                            host = i
+                            break
+                cols["host"].append(host)
+                cols["agg"].append(1 if agg else 0)
+                cols["seen"].append(int(seen or 0))
+                cols["scraped"].append(int(scraped or 0))
+                pdt = parse_posted(posted_at)
+                cols["posted"].append(int(pdt.timestamp()) if pdt else -1)
+                cols["rt"].append(self.v_rt.code(rt if rt is not None else NULL))
+                cols["emp"].append(self.v_emp.code(emp if emp is not None else NULL))
+                cols["edu"].append(self.v_edu.code(edu if edu is not None else NULL))
+                cols["yoe"].append(-1 if yoe is None else max(-1, min(int(yoe), 32000)))
+                bits = 0
+                for s in inferred or ():
+                    bits |= INF_BITS.get(s, 0)
+                cols["inf"].append(bits)
+                cols["scope"].append(self.v_scope.code(scope if scope is not None else NULL))
+                for s in scopes or ():
+                    scopes_codes.append(self.v_scope.code(str(s).lower()))
+                scopes_ptr.append(len(scopes_codes))
+                cols["arr"].append(self.v_arr.code(arr or ""))
+                cols["visa"].append(tri.get(visa, -1))
+                cols["vlik"].append(float(vlik) if vlik is not None else float("nan"))
+                cols["rloc"].append(tri.get(rloc, -1))
+                cols["hglob"].append(tri.get(hglob, -1))
+                cols["cat"].append(self.v_cat.code(cat if cat is not None else NULL))
+                cols["org"].append(self.v_org.code(org or ""))
+                cols["unpaid"].append(1 if unpaid else 0)
+                cols["dom"].append(self.v_dom.code(dom or ""))
+                cols["grade"].append(1 if _GRADE_RE.search(title) else 0)
+                for s in skills or ():
+                    s = str(s).strip().lower()
+                    if s:
+                        skills_codes.append(self.v_skill.code(s))
+                skills_ptr.append(len(skills_codes))
+                n += 1
+                if yield_s and n % chunk == 0:
+                    time.sleep(yield_s)      # let request threads have the GIL
+        np_cols = {k: np.frombuffer(v, dtype=v.typecode).copy() if len(v) else
+                   np.zeros(0, dtype=v.typecode) for k, v in cols.items()}
+        sp = np.frombuffer(scopes_ptr, dtype=np.int32).copy()
+        sc = np.frombuffer(scopes_codes, dtype=np.int16).copy() if len(scopes_codes) else np.zeros(0, np.int16)
+        kp = np.frombuffer(skills_ptr, dtype=np.int32).copy()
+        kc = np.frombuffer(skills_codes, dtype=np.int32).copy() if len(skills_codes) else np.zeros(0, np.int32)
+        if base is not None:
+            for k, v in np_cols.items():
+                np_cols[k] = np.concatenate((getattr(base, k), v))
+            sp = np.concatenate((base.scopes_ptr, sp[1:] + base.scopes_ptr[-1]))
+            sc = np.concatenate((base.scopes_codes, sc))
+            kp = np.concatenate((base.skills_ptr, kp[1:] + base.skills_ptr[-1]))
+            kc = np.concatenate((base.skills_codes, kc))
+        for k, v in np_cols.items():
+            setattr(self, k, v)
+        self.scopes_ptr, self.scopes_codes = sp, sc
+        self.skills_ptr, self.skills_codes = kp, kc
+        self.n = len(self.id)
+        self.alive = np.ones(self.n, dtype=bool)
+        if base is not None:
+            self.alive[:base.n] = base.alive
+        self.max_id = int(self.id.max()) if self.n else since
+        self.built_at = base.built_at if base is not None else time.time()
+        self.loaded_at = time.time()
+        self._derive(base)
+        return self
+
+    @classmethod
+    def load_fast(cls, conn, parse_posted, tmp_dir: str = None, block: int = 8 << 20,
+                  yield_s: float = 0.005) -> "FeedIndex":
+        """A full snapshot through COPY + pyarrow. Same columns and codes as `load`."""
+        import os
+        import tempfile
+        import pyarrow as pa
+        import pyarrow.compute as pc
+        import pyarrow.csv as pcsv
+        self = cls()
+        self.v_company, self.v_title, self.v_loc = _Vocab(), _Vocab(), _Vocab()
+        self.v_rt, self.v_emp, self.v_edu = _Vocab([NULL]), _Vocab([NULL]), _Vocab([NULL])
+        self.v_scope, self.v_arr, self.v_cat = _Vocab([NULL]), _Vocab(), _Vocab([NULL])
+        self.v_org, self.v_skill, self.v_dom = _Vocab(), _Vocab(), _Vocab()
+        parts = {k: [] for k in _FAST_COLS if k not in ("scopes", "skills")}
+        csr = {"scopes": ([np.zeros(1, np.int64)], [], self.v_scope),
+               "skills": ([np.zeros(1, np.int64)], [], self.v_skill)}
+        csr_end = {"scopes": 0, "skills": 0}
+        posted_cache = {}
+
+        def encode(arr, vocab):
+            arr = arr.dictionary_encode()
+            mapping = np.fromiter((vocab.code(v) for v in arr.dictionary.to_pylist()),
+                                  dtype=np.int64, count=len(arr.dictionary))
+            idx = arr.indices.to_numpy(zero_copy_only=False)
+            return mapping[idx] if len(mapping) else np.zeros(len(idx), np.int64)
+
+        fd, path = tempfile.mkstemp(prefix="feed_index_", suffix=".csv", dir=tmp_dir)
+        os.close(fd)
+        try:
+            with open(path, "wb") as f, conn.cursor() as cur:
+                cur.copy_expert("COPY (" + FAST_SQL.strip() + ") TO STDOUT WITH (FORMAT csv)", f)
+            types = {k: pa.string() for k in _FAST_COLS}
+            for k in _FAST_NUM:
+                types[k] = pa.float32() if k == "vlik" else pa.int64()
+            reader = pcsv.open_csv(
+                path, read_options=pcsv.ReadOptions(column_names=list(_FAST_COLS), block_size=block),
+                convert_options=pcsv.ConvertOptions(column_types=types, strings_can_be_null=False,
+                                                    quoted_strings_can_be_null=False))
+            for batch in reader:
+                col = {k: batch.column(i) for i, k in enumerate(_FAST_COLS)}
+                for k, dt in _FAST_NUM.items():
+                    parts[k].append(col[k].to_numpy(zero_copy_only=False).astype(dt))
+                for k, vname in _FAST_STR.items():
+                    parts[k].append(encode(col[k], getattr(self, vname)).astype(_FAST_DTYPE[k]))
+                # posted_at: parse each distinct string once.
+                parr = col["posted"].dictionary_encode()
+                ep = []
+                for v in parr.dictionary.to_pylist():
+                    e = posted_cache.get(v)
+                    if e is None:
+                        dt_ = parse_posted(v) if v else None
+                        e = posted_cache[v] = int(dt_.timestamp()) if dt_ else -1
+                    ep.append(e)
+                ep = np.array(ep, dtype=np.int64)
+                parts["posted"].append(ep[parr.indices.to_numpy(zero_copy_only=False)] if len(ep)
+                                       else np.full(len(parr), -1, np.int64))
+                # "a|b" arrays -> CSR (ptr, codes).
+                for k in ("scopes", "skills"):
+                    ptrs, codes, vocab = csr[k]
+                    a = col[k]
+                    a = pc.if_else(pc.equal(a, ""), pa.scalar(None, pa.string()), a)
+                    lst = pc.split_pattern(a, "|")
+                    lens = pc.fill_null(pc.list_value_length(lst), 0).to_numpy(zero_copy_only=False)
+                    flat = pc.list_flatten(lst)
+                    if len(flat):
+                        codes.append(encode(pc.utf8_trim_whitespace(flat), vocab))
+                    ptrs.append(csr_end[k] + np.cumsum(lens, dtype=np.int64))
+                    csr_end[k] += int(lens.sum())
+                if yield_s:
+                    time.sleep(yield_s)     # let request threads have the GIL
+            del reader
+        finally:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        for k, v in parts.items():
+            dt = _FAST_NUM.get(k) or _FAST_DTYPE.get(k) or np.int64
+            setattr(self, k, np.concatenate(v).astype(dt) if v else np.zeros(0, dt))
+        self.scopes_ptr = np.concatenate(csr["scopes"][0]).astype(np.int32)
+        self.scopes_codes = (np.concatenate(csr["scopes"][1]).astype(np.int16) if csr["scopes"][1]
+                             else np.zeros(0, np.int16))
+        self.skills_ptr = np.concatenate(csr["skills"][0]).astype(np.int32)
+        self.skills_codes = (np.concatenate(csr["skills"][1]).astype(np.int32) if csr["skills"][1]
+                             else np.zeros(0, np.int32))
+        self.n = len(self.id)
+        self.alive = np.ones(self.n, dtype=bool)
+        self.max_id = int(self.id.max()) if self.n else 0
+        self.built_at = self.loaded_at = time.time()
+        self._derive(None)
+        return self
+
+    def _derive(self, base):
+        """Lookup tables that depend only on the vocabularies."""
+        self._cache = OrderedDict()
+        self._cache_bytes = 0
+        self._lock = threading.Lock()
+        # Top-level field per category code, as small ints (root names in self.roots).
+        cats = self.v_cat.values[:]
+        self.roots = sorted({c.split("/", 1)[0] for c in cats if c not in (NULL, "")})
+        rcode = {r: i for i, r in enumerate(self.roots)}
+        self.cat_root = np.array([rcode.get(c.split("/", 1)[0], -1) if c not in (NULL, "") else -1
+                                  for c in cats] + [-1], dtype=np.int16)
+        # Title tokens -> title codes, for skill matches in the title ("Patent Engineer"). A full
+        # build packs them into numpy arrays (~1.6M postings: Python int lists cost ~60 MB, these
+        # ~7 MB); a delta keeps the base's arrays and puts its own titles in a small dict.
+        titles = self.v_title.values[:]
+        if base is not None and hasattr(base, "title_tokens"):
+            self.title_tokens = base.title_tokens
+            pend = {k: list(v) for k, v in base.title_pending.items()}
+            for code in range(base._tok_titles, len(titles)):
+                for w in set(_TOKEN_RE.findall(titles[code])):
+                    pend.setdefault(w, []).append(code)
+            self.title_pending = pend
+        else:
+            tok = {}
+            for code, t in enumerate(titles):
+                for w in set(_TOKEN_RE.findall(t)):
+                    tok.setdefault(w, []).append(code)
+            self.title_tokens = {w: np.array(v, dtype=np.int32) for w, v in tok.items()}
+            del tok
+            self.title_pending = {}
+            self.v_title.append_only()
+            self.v_loc.append_only()
+        self._tok_titles = len(titles)
+
+    def sync_alive(self, active_ids: np.ndarray):
+        """Flip rows that are no longer active (the stale sweep, a deactivation)."""
+        if not self.n:
+            return 0
+        active_ids = np.sort(active_ids)
+        pos = np.searchsorted(active_ids, self.id)
+        pos[pos >= len(active_ids)] = 0
+        alive = active_ids[pos] == self.id if len(active_ids) else np.zeros(self.n, dtype=bool)
+        dropped = int(np.count_nonzero(self.alive & ~alive))
+        self.alive = alive
+        with self._lock:
+            self._cache.clear()
+        return dropped
+
+    # ---- vocabulary-level masks, cached ----
+    def _cached(self, key, fn):
+        """Memoised per snapshot, within a byte budget (FEED_INDEX_TABLE_MB, oldest out first):
+        a search mask or a per-scope overlap is a bool per row, 0.5 MB each."""
+        with self._lock:
+            hit = self._cache.get(key)
+            if hit is not None:
+                self._cache.move_to_end(key)
+        if hit is None:
+            hit = fn()
+            size = _nbytes(hit)
+            with self._lock:
+                if key not in self._cache:
+                    self._cache[key] = hit
+                    self._cache_bytes += size
+                    while self._cache_bytes > _TABLE_BUDGET and len(self._cache) > 1:
+                        _, old = self._cache.popitem(last=False)
+                        self._cache_bytes -= _nbytes(old)
+        return hit
+
+    def cat_table(self, paths, prefix=True) -> np.ndarray:
+        """Over category codes: path in `paths` or (prefix) under one of them."""
+        paths = tuple(sorted(set(paths)))
+
+        def build():
+            vals = self.v_cat.values[:]
+            t = np.zeros(len(vals) + 1, dtype=bool)
+            for code, c in enumerate(vals):
+                if c == NULL:
+                    continue
+                for p in paths:
+                    if c == p or (prefix and c.startswith(p + "/")):
+                        t[code] = True
+                        break
+            return t
+        return self._cached(("cat", paths, prefix), build)
+
+    def cat_depth_table(self, paths) -> np.ndarray:
+        """Over category codes: depth (1..3) of the deepest of `paths` the category falls under."""
+        paths = tuple(sorted(set(paths)))
+
+        def build():
+            vals = self.v_cat.values[:]
+            t = np.zeros(len(vals) + 1, dtype=np.int8)
+            for code, c in enumerate(vals):
+                if c == NULL:
+                    continue
+                best = 0
+                for p in paths:
+                    if c == p or c.startswith(p + "/"):
+                        best = max(best, p.count("/") + 1)
+                t[code] = best
+            return t
+        return self._cached(("catdepth", paths), build)
+
+    def root_table(self, roots) -> np.ndarray:
+        """Over root codes (+1 slot for -1 = none): the root is one of `roots`."""
+        t = np.zeros(len(self.roots) + 1, dtype=bool)
+        for i, r in enumerate(self.roots):
+            if r in roots:
+                t[i] = True
+        return t
+
+    def _pa_values(self, vocab_name: str):
+        """The vocabulary as a pyarrow string array (C++ substring/regex matching), cached per
+        vocabulary size. Company names are matched lowercased, as the search SQL does."""
+        import pyarrow as pa
+        vocab = getattr(self, vocab_name)
+        n = len(vocab.values)
+        key = ("pa", vocab_name, n)
+
+        def build():
+            vals = vocab.values[:n]
+            if vocab_name == "v_company":
+                vals = [v.lower() for v in vals]
+            return pa.array(vals, type=pa.string())
+        return self._cached(key, build)
+
+    def _pa_match(self, vocab_name: str, substrings=(), regex: str = None) -> np.ndarray:
+        """Boolean table over a vocabulary: contains any of `substrings`, or matches `regex`."""
+        import pyarrow.compute as pc
+        arr = self._pa_values(vocab_name)
+        t = np.zeros(len(arr) + 1, dtype=bool)
+        for sub in substrings:
+            t[:len(arr)] |= pc.match_substring(arr, sub).to_numpy(zero_copy_only=False)
+        if regex:
+            t[:len(arr)] |= pc.match_substring_regex(arr, regex).to_numpy(zero_copy_only=False)
+        return t
+
+    def loc_city_table(self, cities, variants: dict) -> np.ndarray:
+        """Over location codes: names one of these cities (dashboard._city_text_sql rules)."""
+        pats = set()
+        for c in cities:
+            key = str(c).replace("\x00", "").strip().lower()
+            if not key:
+                continue
+            for v in variants.get(key, [key]):
+                pats.add(v.lower())
+                pats.add(feed_search.fold(v))
+        pats = tuple(sorted(pats))
+
+        def build():
+            long = [p for p in pats if len(p) > 4]
+            short = [p for p in pats if len(p) <= 4]
+            rx = ("(^|[^a-z])(" + "|".join(re.escape(x) for x in short) + ")($|[^a-z])") if short else None
+            return self._pa_match("v_loc", long, rx)
+        return self._cached(("city", pats), build)
+
+    def scope_table(self, scopes, null_as=None) -> np.ndarray:
+        """Over scope codes: value in `scopes`; a NULL scope counts as `null_as` if given."""
+        scopes = tuple(sorted({str(s).lower() for s in scopes}))
+
+        def build():
+            t = self.v_scope.mask(scopes)
+            if null_as is not None and null_as in scopes:
+                t[self.v_scope.codes[NULL]] = True
+            return t
+        return self._cached(("scope", scopes, null_as), build)
+
+    def title_table_for(self, terms_) -> np.ndarray:
+        """Over title codes: how many of `terms_` the title contains as whole words/phrases."""
+        terms_ = tuple(sorted({t for t in terms_ if t}))
+
+        def build():
+            titles = self.v_title.values[:]
+            counts = np.zeros(len(titles) + 1, dtype=np.int8)
+            for term in terms_:
+                words = _TOKEN_RE.findall(term)
+                if not words:
+                    continue
+                cand = None
+                for w in words:
+                    post = self.title_tokens.get(w)
+                    extra = self.title_pending.get(w)
+                    if post is None and not extra:
+                        cand = None
+                        break
+                    here = set(post.tolist()) if post is not None else set()
+                    if extra:
+                        here.update(extra)
+                    cand = here if cand is None else cand & here
+                if not cand:
+                    continue
+                if len(words) > 1:
+                    rx = re.compile(r"(^|[^a-z0-9])" + re.escape(" ".join(words)) + r"($|[^a-z0-9])")
+                    cand = [c for c in cand if c < len(titles) and rx.search(titles[c])]
+                idx = np.fromiter((c for c in cand if c < len(titles)), dtype=np.int64)
+                counts[idx] = np.minimum(counts[idx] + 1, 100)
+            return counts
+        return self._cached(("titletok", terms_), build)
+
+    def text_table(self, vocab_name: str, variant: str) -> np.ndarray:
+        """feed_search._text_match over one column's vocabulary."""
+        def build():
+            if len(variant) <= 3 or not re.fullmatch(r"[a-z0-9 ]+", variant):
+                return self._pa_match(vocab_name, (),
+                                      "(^|[^a-z0-9])" + re.escape(variant) + "($|[^a-z0-9])")
+            return self._pa_match(vocab_name, (variant,))
+        return self._cached(("text", vocab_name, variant), build)
+
+    def company_scope_table(self, scopes) -> np.ndarray:
+        """Over company codes: has any live row whose location_scope is one of `scopes`."""
+        scopes = tuple(sorted(scopes))
+
+        def build():
+            st = self.scope_table(scopes)
+            rows = self.alive & st[self.scope]
+            t = np.zeros(len(self.v_company.values) + 1, dtype=bool)
+            t[np.unique(self.company[rows])] = True
+            return t
+        return self._cached(("coscope", scopes), build)
+
+
+# --- the request ---------------------------------------------------------------------------
+
+def _months_until(grad_year, grad_month):
+    try:
+        y = int(grad_year)
+    except (TypeError, ValueError):
+        return None
+    try:
+        m = int(grad_month)
+    except (TypeError, ValueError):
+        m = 6
+    if not (1 <= m <= 12) or not (2000 <= y <= 2100):
+        return None
+    today = datetime.date.today()
+    return (y - today.year) * 12 + (m - today.month)
+
+
+def still_studying(p: dict) -> bool:
+    """Mirror of dashboard.still_studying."""
+    p = p or {}
+    studying = (str(p.get("stage") or "") == "in_college"
+                or str(p.get("status") or "").strip().lower() == "student"
+                or str(p.get("education_status") or "") == "pursuing")
+    if not studying:
+        m = _months_until(p.get("grad_year"), p.get("grad_month"))
+        studying = m is not None and m > 0
+    exp = p.get("exp") or []
+    try:
+        lo = float(exp[0]) if exp else 0.0
+    except (TypeError, ValueError):
+        lo = 0.0
+    return studying and lo < 2
+
+
+def authorised_countries(p: dict) -> list:
+    auth = p.get("work_auth") or {}
+    if not isinstance(auth, dict):
+        return []
+    return sorted({str(c).strip().lower() for c, st in auth.items()
+                   if st and any(s != "need_sponsorship" for s in st)})
+
+
+def authorised_scopes(p: dict) -> list:
+    return sorted({taxonomy.COUNTRY_TO_SCOPE[c] for c in authorised_countries(p)
+                   if c in taxonomy.COUNTRY_TO_SCOPE})
+
+
+def needs_sponsorship_everywhere(p: dict) -> bool:
+    auth = p.get("work_auth") or {}
+    if not isinstance(auth, dict) or authorised_scopes(p):
+        return False
+    return any("need_sponsorship" in (st or []) for st in auth.values())
+
+
+def profile_routes(p: dict) -> list:
+    """The routes the profile asked for (the browser's defaultRoutes, server-side): always
+    "where I can already work" once a country is named, plus what they chose for abroad."""
+    authed = authorised_countries(p)
+    if not authed:
+        return list(ROUTES)
+    stated = [r for r in (p.get("routes") or p.get("eligibility_routes") or []) if r in ROUTES]
+    if stated:
+        return stated if "authorized" in stated else ["authorized"] + stated
+    out = ["authorized"]
+    if any(str(c).lower() not in authed for c in (p.get("location_countries") or [])):
+        out.append("sponsored")
+    wants_remote = ("remote" in feed_relax.normalize_work_modes(p.get("modes") or [])
+                    or any(str(c).lower() == "remote" for c in (p.get("cities") or [])))
+    if wants_remote:
+        out.append("borderless")
+    return out
+
+
+def education_allowed(level: str) -> list:
+    level = EDUCATION_ALIASES.get((level or "").strip().lower(), (level or "").strip().lower())
+    if level not in EDUCATION_LADDER:
+        return []
+    allowed = ["unspecified"] + list(EDUCATION_LADDER[:EDUCATION_LADDER.index(level) + 1])
+    allowed += [a for a, canon in EDUCATION_ALIASES.items() if canon in allowed]
+    return allowed
+
+
+def field_picks(p: dict) -> list:
+    picks = [c for c in (p.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+    return picks or taxonomy.categories_for_fields(p.get("fields"))
+
+
+def profile_hours(p: dict) -> list:
+    return [k for k in (str(x) for x in (p.get("employment_types") or [])) if k in HOURS_KINDS]
+
+
+# The default for anyone past study who never answered hours: full time AND permanent (not
+# stated as part time or as a contract). Chips the person picks are OR-ed within the group;
+# this default is both at once, because "full time, permanent" is one answer.
+FT_AND_PERMANENT = "_full_time_and_permanent"
+
+
+def default_hours(p: dict) -> list:
+    """No hours answer: full time and permanent for anyone past study; a student takes any
+    engagement that fits around a degree, so nothing is assumed for them."""
+    return [] if still_studying(p) else ["full_time", "permanent"]
+
+
+def section_values(p: dict, chips: dict, field_domains=None) -> dict:
+    """The effective answer per section: the chip if the pane set one, else the profile's,
+    else the default. {"source": "chip"|"profile"|"default"|None} per section too."""
+    out, src = {}, {}
+    picks = field_picks(p)
+    if chips.get("categories"):
+        out["field"], src["field"] = ("paths", sorted(set(chips["categories"]))), "chip"
+    elif picks:
+        leaves = [c for c in picks if not any(o.startswith(c + "/") for o in picks)]
+        implied = sorted(set(taxonomy.widen_leaves(leaves)) - set(picks))
+        out["field"], src["field"] = ("profile", sorted(set(picks)), implied), "profile"
+    else:
+        doms = sorted(field_domains(p)) if field_domains else []
+        out["field"], src["field"] = (("domains", doms), "profile") if doms else (None, None)
+    cities = [c for c in chips.get("cities") or [] if str(c).strip()]
+    places = [c for c in chips.get("location_scopes") or [] if str(c).strip()]
+    if cities or places:
+        out["place"], src["place"] = (cities, places), "chip"
+    else:
+        pc = [c for c in p.get("cities") or [] if str(c).strip() and str(c).lower() != "remote"]
+        pl = [taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+              for c in p.get("location_countries") or [] if str(c).strip()]
+        if pc or pl:
+            out["place"], src["place"] = (pc, pl), "profile"
+        elif authorised_scopes(p):
+            out["place"], src["place"] = ([], authorised_scopes(p)), "default"
+        else:
+            out["place"], src["place"] = None, None
+    levels = sorted(set(chips.get("role_types") or []))
+    if levels:
+        src["level"] = "chip"
+    else:
+        levels = sorted(wanted_role_types(p.get("kinds"), p.get("employment_types"), p))
+        if levels:
+            src["level"] = "profile"
+        elif still_studying(p):
+            levels, src["level"] = ["internship", "junior", "new_grad"], "default"
+        else:
+            src["level"] = None
+    hours = sorted(set(chips.get("employment_kinds") or []))
+    if hours:
+        src["hours"] = "chip"
+    else:
+        hours = profile_hours(p)
+        src["hours"] = "profile" if hours else None
+        if not hours:
+            hours = [FT_AND_PERMANENT] if default_hours(p) else []
+            src["hours"] = "default" if hours else None
+    out["kind"] = (levels, hours)
+    modes = feed_relax.normalize_work_modes(chips.get("work_modes") or [])
+    src["mode"] = "chip" if modes else None
+    if not modes:
+        modes = feed_relax.normalize_work_modes(p.get("modes") or [])
+        src["mode"] = "profile" if modes else None
+    out["mode"] = modes if len(set(modes)) == 1 else []
+    org = {str(o).strip().lower() for o in (chips.get("org_types") or [])} & {"startup", "mnc"}
+    src["org"] = "chip" if org else None
+    if not org:
+        org = {str(o).strip().lower() for o in (p.get("org_types") or [])} & {"startup", "mnc"}
+        src["org"] = "profile" if org else None
+    out["org"] = sorted(org) if len(org) == 1 else []
+    wants_unpaid = bool({"volunteer"} & set(p.get("employment_types") or []) |
+                        {"volunteer"} & set(chips.get("employment_kinds") or []))
+    out["pay"] = not wants_unpaid
+    src["pay"] = "default"
+    out["fresh"] = chips.get("posted_within_hours")
+    src["fresh"] = "chip" if out["fresh"] else None
+    out["_src"] = src
+    return out
+
+
+# Sort-key packing (Engine.run): rank is offset into 18 bits, age is seconds before a fixed
+# far-future epoch so newer rows sort first.
+_RANK_OFFSET = 1000
+_RANK_SPAN = 1 << 18
+_EPOCH_HI = 4102444800          # 2100-01-01
+
+
+class Result:
+    __slots__ = ("total", "exact_total", "order", "exact", "band", "why", "rank", "tier",
+                 "skill_hits", "relaxed", "facets", "option_totals", "sections", "ms")
+
+
+class Engine:
+    """Answers feed requests from a FeedIndex. Stateless apart from a small result LRU."""
+
+    def __init__(self, city_variants: dict, companies_fn, min_rows: int = 20, field_domains=None):
+        self.city_variants = city_variants or {}
+        self.companies_fn = companies_fn          # -> feed_search.CompanyIndex
+        # prefs -> industry domains, for profiles from the older onboarding that saved broad
+        # fields ("Sales") rather than categories (dashboard._field_domains).
+        self.field_domains = field_domains
+        # Under this many roles the person may take, work authorisation ranks instead of
+        # excluding (the never-empty floor dashboard.build_feed_relaxed also applies).
+        self.min_rows = min_rows
+        self._lru: OrderedDict = OrderedDict()
+        self._lru_lock = threading.Lock()
+        self._lru_bytes = 0
+        self.cache_bytes = int(os.environ.get("FEED_INDEX_CACHE_MB", "32")) << 20
+
+    # ---- pieces ----
+    def eligibility(self, ix: FeedIndex, p: dict, req: dict, now: float):
+        """(mask, tier) over all rows: the rows this person may apply to, and for the
+        never-empty fallback the tier (0 can take it, 1 only by loosened routes)."""
+        m = ix.alive.copy()
+        m &= ~((ix.agg == 1) & (ix.seen < now - STALE_AGGREGATOR_S))
+        allowed = education_allowed(p.get("education") or "")
+        if allowed:
+            edu_t = ix.v_edu.mask(allowed)
+            if "unspecified" in allowed:
+                edu_t[ix.v_edu.codes[NULL]] = True
+            m &= edu_t[ix.edu] | ((ix.inf & INF_BITS["education"]) > 0)
+        exp = p.get("exp") or []
+        rt = ix.rt
+        seniority = (ix.inf & INF_BITS["seniority"]) > 0
+        experience = (ix.inf & INF_BITS["experience"]) > 0
+        is_mid = rt == ix.v_rt.codes.get("mid", -9)
+        if isinstance(exp, list) and len(exp) > 1 and isinstance(exp[1], (int, float)):
+            hi = int(exp[1])
+            m &= ((ix.yoe < 0) | (ix.yoe <= hi) | (experience & seniority)
+                  | (is_mid & (ix.yoe == 2) & seniority))
+        if still_studying(p):
+            code = ix.v_rt.codes.get
+            is_intern = rt == code("internship", -9)
+            is_ng = rt == code("new_grad", -9)
+            is_jr = rt == code("junior", -9)
+            yoe0 = np.where(ix.yoe < 0, 0, ix.yoe)
+            entry = is_intern | ((is_ng | (is_jr & (yoe0 <= 1))) & (ix.grade == 0))
+            unstated = ((is_jr | is_mid) & seniority & (experience | (is_mid & (ix.yoe == 2)))
+                        & (ix.grade == 0))
+            ok = entry | unstated
+            gigs = sorted({str(k).strip().lower() for k in
+                           (req.get("employment_kinds") or p.get("employment_types") or [])}
+                          & {"freelance", "volunteer"})
+            if gigs:
+                senior = ix.v_rt.mask(["senior", "lead_exec", "founding_engineer"])[rt]
+                ok |= ix.v_emp.mask(gigs)[ix.emp] & ~senior & (~is_mid | seniority)
+            m &= ok
+        asked = {str(r).strip().lower() for r in (req.get("role_types") or [])}
+        mt = _months_until(p.get("grad_year"), p.get("grad_month"))
+        if not (mt is None or mt <= NEW_GRAD_HORIZON_MONTHS) and "new_grad" not in asked:
+            m &= rt != ix.v_rt.codes.get("new_grad", -9)
+        if "internship" not in asked and str(p.get("stage") or "") == "professional":
+            lo = exp[0] if isinstance(exp, list) and exp else 0
+            if isinstance(lo, (int, float)) and lo >= 1:
+                m &= rt != ix.v_rt.codes.get("internship", -9)
+        if req.get("exclude_aggregators"):
+            m &= ix.agg == 0
+        excl = set(req.get("excluded_sources") or [])
+        if "direct" in excl:
+            m &= ix.agg == 1
+        for i, (slug, _) in enumerate(SOURCE_PLATFORMS, 1):
+            if slug in excl:
+                m &= ~((ix.agg == 1) & (ix.host == i))
+        if "other" in excl:
+            m &= ~((ix.agg == 1) & (ix.host == 3))
+        if req.get("search"):
+            m &= self.search_mask(ix, req["search"])
+        route = self.route_mask(ix, p, req.get("routes") or profile_routes(p))
+        return m, route
+
+    def route_mask(self, ix: FeedIndex, p: dict, routes) -> np.ndarray | None:
+        """dashboard.eligibility_route_sql over the columns; None for no restriction."""
+        auth = authorised_scopes(p)
+        if not auth and not needs_sponsorship_everywhere(p):
+            return None
+        routes = [r for r in routes if r in ROUTES] or list(ROUTES)
+        visa_not_false = ix.visa != 0
+        rloc_not_true = ix.rloc != 1
+        null_scope = ix.v_scope.codes[NULL]
+        out = np.zeros(ix.n, dtype=bool)
+        auth_t = ix.scope_table(auth)
+        in_auth_u = auth_t[ix.scope] | ((ix.scope == null_scope) & ("unspecified" in auth))
+        overlap = _scopes_any_full(ix, auth_t)
+        remote_or_unspec = ix.scope_table(("remote", "unspecified"))[ix.scope]
+        if "authorized" in routes:
+            out |= in_auth_u | overlap | (remote_or_unspec & visa_not_false)
+        if "sponsored" in routes:
+            # A NULL scope reads as '' here, neither remote nor unspecified, so it passes the
+            # scope tests exactly as in SQL.
+            # float64, as Postgres does: visa_likelihood is a 4-byte REAL, and REAL 0.45 is
+            # 0.4499999881 against the NUMERIC threshold, so rows stored at exactly 0.45 fail it
+            # in SQL. numpy 2 would cast the threshold down to float32 and let them through.
+            lik = np.nan_to_num(ix.vlik.astype(np.float64), nan=0.0)
+            out |= (~in_auth_u & ~remote_or_unspec & visa_not_false & rloc_not_true
+                    & ((ix.visa == 1) | (lik >= inference.SPONSOR_FEED_THRESHOLD)))
+        if "borderless" in routes:
+            out |= visa_not_false & rloc_not_true & ((ix.scope == ix.v_scope.codes.get("remote", -9))
+                                                     | (ix.hglob == 1))
+        return out
+
+    def search_mask(self, ix: FeedIndex, query: str) -> np.ndarray:
+        """feed_search.search_sql over the columns: every term matches somewhere."""
+        q = " ".join(str(query).lower().split())
+
+        def build():
+            companies = self.companies_fn()
+            m = np.ones(ix.n, dtype=bool)
+            for term in feed_search.terms(q, companies):
+                variants = ({term} | feed_search._PHRASES.get(term, set())
+                            | set(self.city_variants.get(term, [])))
+                t = np.zeros(ix.n, dtype=bool)
+                for v in sorted(variants):
+                    t |= ix.text_table("v_title", v)[ix.title]
+                    t |= ix.text_table("v_company", v)[ix.company]
+                    t |= ix.text_table("v_loc", v)[ix.loc]
+                paths = sorted({pp for v in variants for pp in feed_search._category_paths(v)})
+                if paths:
+                    t |= ix.cat_table(paths)[ix.cat]
+                if term in feed_search.COUNTRY_ALIASES and term not in feed_search.STOP:
+                    code = feed_search.COUNTRY_ALIASES[term]
+                    st = ix.scope_table([code])
+                    t |= st[ix.scope] | _csr_any(ix.scopes_ptr, ix.scopes_codes, st)
+                if term in feed_search.REMOTE:
+                    t |= (ix.scope == ix.v_scope.codes.get("remote", -9)) | (ix.arr == ix.v_arr.codes.get("remote", -9))
+                if term in feed_search.LEVEL:
+                    t |= ix.v_rt.mask(feed_search.LEVEL[term])[ix.rt]
+                if term in feed_search.EMPLOYMENT:
+                    t |= ix.v_emp.mask(feed_search.EMPLOYMENT[term])[ix.emp]
+                hits = companies.find(term)
+                if hits:
+                    t |= ix.v_company.mask(hits)[ix.company]
+                t |= _csr_any(ix.skills_ptr, ix.skills_codes, ix.v_skill.mask(sorted(variants)))
+                m &= t
+            return m
+        return ix._cached(("search", q), build)
+
+    def role_type_mask(self, ix, sub, want):
+        """dashboard.role_type_condition (not broad) over the subset `sub`."""
+        want = {str(r).strip().lower() for r in want}
+        rt = ix.rt[sub]
+        t = ix.v_rt.mask(want)
+        if "internship" in want:
+            t[ix.v_rt.codes[NULL]] = True          # COALESCE(role_type, 'internship')
+        m = t[rt]
+        if "new_grad" in want:
+            yoe0 = np.where(ix.yoe[sub] < 0, 0, ix.yoe[sub])
+            m |= (rt == ix.v_rt.codes.get("junior", -9)) & (yoe0 <= 1)
+        return m
+
+    def employment_mask(self, ix, sub, kinds):
+        """dashboard.employment_condition over `sub`; None when nothing was asked."""
+        wanted = [str(k).strip().lower() for k in kinds or [] if str(k).strip()]
+        if not wanted:
+            return None
+        emp_ft = ix.emp[sub]
+        null_emp = ix.v_emp.codes[NULL]
+        not_intern = ix.rt[sub] != ix.v_rt.codes.get("internship", -9)
+        if wanted == [FT_AND_PERMANENT]:
+            # Neither stated as part time / freelance nor as a contract or other fixed term.
+            ex = ix.v_emp.mask(tuple(NOT_FULL_TIME) + tuple(NOT_PERMANENT))
+            return not_intern & ~ex[emp_ft]
+        out = np.zeros(len(emp_ft), dtype=bool)
+        for chip, excluded in (("full_time", NOT_FULL_TIME), ("permanent", NOT_PERMANENT)):
+            if chip in wanted:
+                ex = ix.v_emp.mask(excluded)
+                if "full_time" in excluded:
+                    ex[null_emp] = True
+                out |= not_intern & ~ex[emp_ft]      # NULL employment reads as full_time: kept
+        rest = [k for k in wanted if k not in ("full_time", "permanent")]
+        if rest:
+            vals = taxonomy.employment_type_values(rest)
+            t = ix.v_emp.mask(vals)
+            if "full_time" in vals:
+                t[null_emp] = True
+            out |= t[emp_ft]
+        return out
+
+    def kind_mask(self, ix, sub, levels, hours):
+        """Level and hours as one condition: internships, OR (the other levels AND the hours).
+
+        Once levels are given, only those levels count: "Internship" alone is internships, even
+        when the profile saved "full time" (hours describe the job levels, not a level of their
+        own). With no level at all, the hours alone decide. None: nothing to apply."""
+        levels = sorted({str(r).strip().lower() for r in levels or [] if str(r).strip()})
+        jobs = [r for r in levels if r != "internship"]
+        emp = self.employment_mask(ix, sub, hours)
+        if not levels:
+            return emp
+        out = self.role_type_mask(ix, sub, ["internship"]) if "internship" in levels else None
+        if jobs:
+            job = self.role_type_mask(ix, sub, jobs)
+            if emp is not None:
+                job &= emp
+            out = job if out is None else (out | job)
+        return out
+
+    def place_masks(self, ix, sub, cities, scopes):
+        """(city_hit, country_hit, remote_hit) over `sub` for a place answer."""
+        city_hit = np.zeros(len(sub), dtype=bool)
+        covered = set()
+        if cities:
+            by_scope = {}
+            for c in cities:
+                by_scope.setdefault(_city_scope(c), []).append(c)
+            loc = ix.loc[sub]
+            for sc, cs in by_scope.items():
+                hit = ix.loc_city_table(cs, self.city_variants)[loc]
+                if sc:
+                    covered.add(sc)
+                    st = ix.scope_table([sc, "unspecified", "multiple"], null_as=None)
+                    ok = st[ix.scope[sub]] | _csr_any_sub(ix, sub, ix.scope_table([sc]))
+                    hit &= ok
+                city_hit |= hit
+        scopes = sorted({str(s).lower() for s in scopes if str(s).lower() != "remote"})
+        country_hit = np.zeros(len(sub), dtype=bool)
+        if scopes:
+            st = ix.scope_table(scopes)
+            country_hit = st[ix.scope[sub]] | _csr_any_sub(ix, sub, st)
+        chosen = sorted(set(scopes) | covered)
+        in_chosen = country_hit
+        if covered - set(scopes):
+            ct = ix.scope_table(chosen)
+            in_chosen = ct[ix.scope[sub]] | _csr_any_sub(ix, sub, ct)
+        remote_code = ix.v_scope.codes.get("remote", -9)
+        is_remote = (ix.scope[sub] == remote_code) | (ix.arr[sub] == ix.v_arr.codes.get("remote", -9))
+        no_country = (ix.scopes_ptr[sub + 1] - ix.scopes_ptr[sub]) == 0
+        remote_hit = is_remote & (no_country | in_chosen)
+        return city_hit, country_hit, remote_hit
+
+    # ---- the request ----
+    def run(self, ix: FeedIndex, p: dict, req: dict) -> Result:
+        t0 = time.perf_counter()
+        key = None
+        if req.get("cache_key"):
+            key = (req["cache_key"], ix.loaded_at, id(ix.alive))
+            with self._lru_lock:
+                hit = self._lru.get(key)
+                if hit is not None:
+                    self._lru.move_to_end(key)
+                    return hit[0]
+        now = time.time()
+        elig, route = self.eligibility(ix, p, req, now)
+        tier_all = np.zeros(ix.n, dtype=np.int8)
+        relaxed = []
+        if route is not None:
+            strict = elig & route
+            if req.get("search") or int(np.count_nonzero(strict)) >= self.min_rows:
+                elig = strict
+            else:
+                tier_all = np.where(route, 0, 1).astype(np.int8)
+                if int(np.count_nonzero(elig)) > int(np.count_nonzero(strict)):
+                    relaxed = ["where you can work (roles you can take first)"]
+                else:
+                    elig = strict
+        sub = np.flatnonzero(elig)
+        r = Result()
+        r.relaxed = relaxed
+        r.total = len(sub)
+        sec = section_values(p, req, self.field_domains)
+        r.sections = sec["_src"]
+        tier = tier_all[sub]
+        cat = ix.cat[sub]
+        # Field
+        field_ok = np.ones(len(sub), dtype=bool)
+        field_pts = np.zeros(len(sub), dtype=np.int16)
+        fd = np.zeros(len(sub), dtype=np.int8)
+        f = sec["field"]
+        active_paths, profile_paths = [], field_picks(p)
+        if f is not None:
+            if f[0] == "paths":
+                active_paths = f[1]
+                field_ok = ix.cat_table(active_paths)[cat]
+                field_pts = ix.cat_depth_table(active_paths)[cat].astype(np.int16) * 12
+            elif f[0] == "profile":
+                active_paths = f[1] + f[2]
+                field_ok = ix.cat_table(active_paths)[cat]
+                field_pts = np.maximum(ix.cat_depth_table(f[1])[cat].astype(np.int16) * 12,
+                                       ix.cat_depth_table(f[2])[cat].astype(np.int16) * 12 - 6)
+            else:
+                doms = f[1]
+                field_ok = ix.v_dom.mask(doms)[ix.dom[sub]]
+            if f[0] in ("paths", "profile"):
+                fd = np.where(field_ok, 0, 6).astype(np.int8)
+                if f[0] == "paths" and profile_paths:
+                    prof_all = profile_paths + sorted(set(taxonomy.widen_leaves(profile_paths)))
+                    fd = np.where(~field_ok & ix.cat_table(prof_all)[cat], 1, fd).astype(np.int8)
+                dist = taxonomy.root_distances(active_paths + (profile_paths or []))
+                roots = ix.cat_root[cat]
+                for hops, d in ((0, 2), (1, 3), (2, 4), (3, 5)):
+                    rs = {k for k, h in dist.items() if h == hops}
+                    if rs:
+                        hit = ix.root_table(rs)[roots]
+                        fd = np.where((fd > d) & hit, d, fd).astype(np.int8)
+            else:
+                fd = np.where(field_ok, 0, 4).astype(np.int8)
+        # Place
+        place_ok = np.ones(len(sub), dtype=bool)
+        place_pts = np.zeros(len(sub), dtype=np.int16)
+        pd = np.zeros(len(sub), dtype=np.int8)
+        pl = sec["place"]
+        mode_allows_remote = sec["mode"] != ["office"]
+        if pl is not None:
+            cities, scopes = pl
+            city_hit, country_hit, remote_hit = self.place_masks(ix, sub, cities, scopes)
+            if not mode_allows_remote:
+                remote_hit = np.zeros(len(sub), dtype=bool)
+            # Any of the places named: a city, a whole country, or a remote role open to them.
+            place_ok = city_hit | country_hit | remote_hit
+            place_pts = np.where(city_hit, 60, np.where(country_hit, 45, np.where(remote_hit, 35, 0))).astype(np.int16)
+            # Loosening distance
+            pd = np.where(place_ok, 0, 5).astype(np.int8)
+            if sec["_src"].get("place") == "chip":
+                pc = [c for c in p.get("cities") or [] if str(c).strip()]
+                pls = [taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                       for c in p.get("location_countries") or []] or authorised_scopes(p)
+                if pc or pls:
+                    a, b, c_ = self.place_masks(ix, sub, pc, pls)
+                    pd = np.where(~place_ok & (a | b | c_), 1, pd).astype(np.int8)
+            chosen = sorted({_city_scope(c) for c in cities} - {None} | set(scopes))
+            if chosen:
+                same = ix.scope_table(chosen)
+                pd = np.where((pd > 2) & (same[ix.scope[sub]] | _csr_any_sub(ix, sub, same)), 2, pd).astype(np.int8)
+            unk = ix.scope_table(("unspecified", "multiple"), null_as="unspecified")
+            pd = np.where((pd > 2) & unk[ix.scope[sub]], 2, pd).astype(np.int8)
+            dist = taxonomy.scope_distances(chosen)
+            for level, d in ((1, 3), (2, 4)):
+                ss = sorted(k for k, v in dist.items() if v == level)
+                if ss:
+                    st = ix.scope_table(ss)
+                    pd = np.where((pd > d) & (st[ix.scope[sub]] | _csr_any_sub(ix, sub, st)), d, pd).astype(np.int8)
+        home = authorised_scopes(p)
+        if home:
+            ht = ix.scope_table(home)
+            place_pts = place_pts + np.where(ht[ix.scope[sub]] | _csr_any_sub(ix, sub, ht), 3, 0).astype(np.int16)
+        # Level and hours
+        levels, hours = sec["kind"]
+        kind_ok = self.kind_mask(ix, sub, levels, hours)
+        if kind_ok is None:
+            kind_ok = np.ones(len(sub), dtype=bool)
+        guessed = (ix.inf[sub] & INF_BITS["seniority"]) > 0
+        level_pts = np.zeros(len(sub), dtype=np.int16)
+        if levels:
+            lv = self.role_type_mask(ix, sub, levels)
+            level_pts = np.where(lv & ~guessed, 30, np.where(lv, 10, 0)).astype(np.int16)
+        # Work mode
+        modes = sec["mode"]
+        remote_row = ((ix.arr[sub] == ix.v_arr.codes.get("remote", -9))
+                      | (ix.scope[sub] == ix.v_scope.codes.get("remote", -9)))
+        mode_ok = np.ones(len(sub), dtype=bool)
+        mode_pts = np.zeros(len(sub), dtype=np.int16)
+        if modes == ["remote"]:
+            mode_ok = remote_row
+            mode_pts = np.where(remote_row, 20, 0).astype(np.int16)
+        elif modes == ["office"]:
+            mode_ok = ~remote_row
+            stated = ix.v_arr.mask(["on_site", "hybrid"])[ix.arr[sub]]
+            mode_pts = np.where(stated, 20, np.where(remote_row, 0, 10)).astype(np.int16)
+        # Company type
+        org_ok = np.ones(len(sub), dtype=bool)
+        org_pts = np.zeros(len(sub), dtype=np.int16)
+        if sec["org"]:
+            want = sec["org"][0]
+            org_ok = ix.org[sub] == ix.v_org.codes.get(want, -9)
+            other = ix.org[sub] == ix.v_org.codes.get("mnc" if want == "startup" else "startup", -9)
+            org_pts = np.where(org_ok, 20, np.where(other, 0, 10)).astype(np.int16)
+        # Pay
+        pay_ok = (ix.unpaid[sub] == 0) if sec["pay"] else np.ones(len(sub), dtype=bool)
+        # Posted within
+        posted = ix.posted[sub]
+        valid_post = (posted > 0) & (now - posted >= 0) & (now - posted <= 400 * 86400)
+        age_s = np.where(valid_post, now - posted, now - ix.scraped[sub])
+        fresh_ok = np.ones(len(sub), dtype=bool)
+        if sec["fresh"]:
+            fresh_ok = age_s <= float(sec["fresh"]) * 3600
+        # Skills: the person's skills found in the row's tags or title.
+        skills = sorted({str(s).strip().lower() for s in (p.get("skills") or []) if str(s).strip()})
+        skill_hits = np.zeros(len(sub), dtype=np.int16)
+        if skills:
+            st = ix.v_skill.mask(skills)
+            skill_hits = _csr_count_sub(ix, sub, st).astype(np.int16)
+            tt = ix.title_table_for(tuple(s for s in skills if len(s) >= 3))
+            skill_hits = skill_hits + tt[ix.title[sub]].astype(np.int16)
+        # Exact matches and the loosening ladder.
+        others = [("level", kind_ok), ("mode", mode_ok), ("org", org_ok), ("pay", pay_ok),
+                  ("fresh", fresh_ok)]
+        exact = field_ok & place_ok
+        for _, mk in others:
+            exact &= mk
+        # With nothing answered and nothing picked (a signed-out visitor) there is no line to
+        # draw: every row is as good a match as any other, so no card and no "Y of X".
+        has_exact_sections = any(v in ("chip", "profile") for v in sec["_src"].values()) or             sec["_src"].get("place") == "default"
+        exact &= tier == 0
+        # How far a row sits from the exact set, as one score (lower is closer): field and place
+        # distance plus a weight for each other section it misses. A different level weighs
+        # more than "elsewhere in the country" (a five-year engineer should see senior roles in
+        # another city before internships in their own); hours, work mode, company type and
+        # posting date weigh least.
+        f_w = np.array([0, 1, 2, 4, 6, 8, 10], dtype=np.int16)[np.minimum(fd, 6)]
+        p_w = np.array([0, 1, 2, 4, 6, 8], dtype=np.int16)[np.minimum(pd, 5)]
+        weights = {"level": 3, "mode": 1, "org": 1, "pay": 2, "fresh": 1}
+        closeness = (f_w + p_w).astype(np.int16)
+        for name, mk in others:
+            closeness += np.where(mk, 0, weights[name]).astype(np.int16)
+        mismatch = np.zeros(len(sub), dtype=np.int8)
+        for _, mk in others:
+            mismatch += (~mk).astype(np.int8)
+        # Band: 0 exact, 1 close (their other picks, a related field, a nearby place, or only
+        # a level/hours/mode/company/pay/date difference), 2 further out.
+        far = (fd >= 4) | (pd >= 4)
+        band = np.where(exact, 0, np.where(far, 2, 1)).astype(np.int8)
+        sk_bucket = np.minimum(skill_hits, 3)
+        # Skills reorder only the far band: among unrelated fields and far-off places, the
+        # roles that use what the person can do come first. Closer rows keep their distance
+        # order (their other picks before related fields before nearby places).
+        sk_key = np.where(band == 2, -sk_bucket, 0)
+        # Rank inside a group (higher first).
+        rank = (field_pts + place_pts + level_pts + mode_pts + org_pts
+                + np.minimum(skill_hits, 3) * 8).astype(np.int32)
+        exp = p.get("exp") or []
+        if isinstance(exp, list) and len(exp) > 1 and all(isinstance(x, (int, float)) for x in exp[:2]):
+            ys = ix.yoe[sub]
+            rank += np.where((ys >= int(exp[0])) & (ys <= int(exp[1]))
+                             & ((ix.inf[sub] & INF_BITS["experience"]) == 0), 5, 0).astype(np.int32)
+        routes = req.get("routes") or profile_routes(p)
+        if home and "sponsored" in routes:
+            ht = ix.scope_table(home)
+            abroad = (~ht[ix.scope[sub]] & ~_csr_any_sub(ix, sub, ht)
+                      & ~ix.scope_table(("remote", "unspecified"))[ix.scope[sub]]
+                      & (ix.scope[sub] != ix.v_scope.codes[NULL]))
+            local_co = ix.company_scope_table(home)[ix.company[sub]]
+            rank += np.where(abroad & (ix.visa[sub] == 1), 8,
+                             np.where(abroad & local_co, -300, 0)).astype(np.int32)
+        if sec["pay"]:
+            rank += np.where(ix.unpaid[sub] == 1, -200, 0).astype(np.int32)
+        tracked = req.get("tracked") or []
+        if tracked:
+            rank += np.where(ix.v_company.mask(tracked)[ix.company[sub]], 5000, 0).astype(np.int32)
+        scraped = ix.scraped[sub]
+        ids = ix.id[sub]
+        sort = req.get("sort") or "match"
+        if sort == "lucky":
+            groups = [g for g in (active_paths or profile_paths)]
+            if groups:
+                own_roots = sorted({g.split("/", 1)[0] for g in groups})
+                adj = [a for a in taxonomy.adjacent_roots(groups) if a not in own_roots]
+                roots = ix.cat_root[cat]
+                offbeat = np.where(ix.root_table(set(own_roots))[roots], 2,
+                                   np.where(ix.root_table(set(adj))[roots], 1, 0))
+            else:
+                offbeat = np.zeros(len(sub), dtype=np.int8)
+            offbeat = np.where(cat == ix.v_cat.codes[NULL], 3, offbeat)
+            seed = int(hashlib.sha1(f"{req.get('seed', '')}:{datetime.date.today()}".encode()).hexdigest()[:8], 16)
+            h = (ids.astype(np.uint64) * np.uint64(2654435761) + np.uint64(seed)) & np.uint64(0xFFFFFFFF)
+            h = (h ^ (h >> np.uint64(13))) * np.uint64(0x5bd1e995) & np.uint64(0xFFFFFFFF)
+            order = np.lexsort((ids, h, offbeat, tier))
+        elif sort == "fresh":
+            age = np.clip(_EPOCH_HI - scraped.astype(np.int64), 0, (1 << 32) - 1).astype(np.int64)
+            skey = (tier.astype(np.int64) << 40) | ((~exact).astype(np.int64) << 39) | age
+            order = np.argsort(skey, kind="stable")
+        else:
+            # One packed int64 key, one stable argsort (a lexsort over eight keys cost several
+            # times more on the widest feeds). Most significant first:
+            #   tier 1 bit | band 2 | skills 2 | closeness 10 | rank 18 (descending) | age 30
+            # Exact rows carry zeros in the loosening fields, so they order by rank then age.
+            loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 1023))
+            k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
+            k_rank = (_RANK_SPAN - 1 - np.clip(rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
+            age = np.clip(_EPOCH_HI - scraped.astype(np.int64), 0, (1 << 30) - 1).astype(np.int64)
+            skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (k_sk << 58)
+                   | (loose << 48) | (k_rank << 30) | age)
+            order = np.argsort(skey, kind="stable")
+        # Compact dtypes: a result is cached per feed, and the widest feeds run to 500k rows.
+        r.order = sub[order].astype(np.int32)
+        r.exact = exact[order]
+        r.band = band[order].astype(np.int8)
+        r.rank = rank[order].astype(np.int32)
+        r.tier = tier[order].astype(np.int8)
+        r.skill_hits = np.minimum(skill_hits[order], 127).astype(np.int8)
+        r.exact_total = int(np.count_nonzero(exact)) if has_exact_sections else None
+        # Why each non-exact row is there (only computed for the order; cheap enough).
+        why = np.zeros(len(sub), dtype=np.int8)
+        sk_far = (band == 2) & (fd >= 4) & (skill_hits > 0)
+        reasons = [
+            ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("org", ~org_ok), ("mode", ~mode_ok),
+            ("level", ~kind_ok),
+            ("place_far", pd == 5), ("place_region", pd == 4), ("place_near", pd == 3),
+            ("place_unknown", (pd == 2) & ix.scope_table(("unspecified", "multiple"), null_as="unspecified")[ix.scope[sub]]),
+            ("place_country", pd == 2), ("place_profile", pd == 1),
+            ("field_far", fd >= 4), ("field_adjacent", fd == 3), ("field_root", fd == 2),
+            ("field_profile", fd == 1), ("field_skills", sk_far),
+        ]
+        for name, mk in reasons:          # later entries win: field before place before chips
+            why = np.where(mk & ~exact, WHY_CODE[name], why).astype(np.int8)
+        r.why = why[order]
+        # Facets: how many exact matches each pane option would give, other sections as they are.
+        r.facets, r.option_totals = self.facets(ix, p, req, sub, sec, {
+            "field": field_ok, "place": place_ok, "level": kind_ok, "mode": mode_ok,
+            "org": org_ok, "pay": pay_ok, "fresh": fresh_ok}, tier, cat)
+        r.ms = round((time.perf_counter() - t0) * 1000, 1)
+        if key is not None:
+            size = sum(getattr(r, a).nbytes for a in ("order", "exact", "band", "rank", "tier", "skill_hits", "why"))
+            with self._lru_lock:
+                self._lru[key] = (r, size)
+                self._lru_bytes += size
+                # Bounded by bytes, not entries: one widest feed is ~6 MB, a typical one under 1.
+                while self._lru and (self._lru_bytes > self.cache_bytes or len(self._lru) > 256):
+                    _, (_, old) = self._lru.popitem(last=False)
+                    self._lru_bytes -= old
+        return r
+
+    def facets(self, ix, p, req, sub, sec, oks, tier, cat):
+        """{section: {option: exact count if this option were picked}} and the eligible count
+        per option (so the pane can drop chips with almost nothing behind them)."""
+        out, totals = {}, {}
+        base0 = tier == 0
+
+        def rest(skip):
+            m = base0.copy()
+            for k, v in oks.items():
+                if k != skip:
+                    m &= v
+            return m
+        opts = req.get("facet_options") or {}
+        # Field
+        paths = [x for x in opts.get("categories", []) if x in taxonomy.CATEGORY_INDEX]
+        if paths:
+            rm = rest("field")
+            out["categories"], totals["categories"] = {}, {}
+            ncat = len(ix.v_cat.values) + 1
+            b_all = np.bincount(cat, minlength=ncat)
+            b_rest = np.bincount(cat[rm], minlength=ncat)
+            for path in paths:
+                t = ix.cat_table([path])[:ncat]
+                out["categories"][path] = int(b_rest[t].sum())
+                totals["categories"][path] = int(b_all[t].sum())
+        # Place
+        cities = opts.get("cities", [])
+        places = opts.get("places", [])
+        if cities or places:
+            rm = rest("place")
+            out["cities"], out["places"], totals["cities"], totals["places"] = {}, {}, {}, {}
+            nloc = len(ix.v_loc.values) + 1
+            loc = ix.loc[sub]
+            by_scope = {}
+            for c in cities[:200]:
+                by_scope.setdefault(_city_scope(c), []).append(c)
+            for sc, cs in by_scope.items():
+                if sc:
+                    st = ix.scope_table([sc, "unspecified", "multiple"])
+                    ok = st[ix.scope[sub]] | _csr_any_sub(ix, sub, ix.scope_table([sc]))
+                else:
+                    ok = np.ones(len(sub), dtype=bool)
+                b_all = np.bincount(loc[ok], minlength=nloc)
+                b_rest = np.bincount(loc[ok & rm], minlength=nloc)
+                for c in cs:
+                    t = ix.loc_city_table([c], self.city_variants)[:nloc]
+                    out["cities"][c] = int(b_rest[t].sum())
+                    totals["cities"][c] = int(b_all[t].sum())
+            for sc in places[:80]:
+                st = ix.scope_table([sc])
+                sh = st[ix.scope[sub]] | _csr_any_sub(ix, sub, st)
+                out["places"][sc] = int(np.count_nonzero(rm & sh))
+                totals["places"][sc] = int(np.count_nonzero(sh))
+        # Level and hours
+        levels, hours = sec["kind"]
+        rsub = sub[rest("level")]
+        lv_opts = {"internship": ["internship"], "new_grad": ["new_grad"],
+                   "experienced": ["junior", "mid", "senior", "lead_exec", "founding_engineer"]}
+        out["levels"], totals["levels"] = {}, {}
+        nrt = len(ix.v_rt.values) + 1
+        b_rt = np.bincount(ix.rt[sub], minlength=nrt)
+        for k, want in lv_opts.items():
+            km = self.kind_mask(ix, rsub, want, hours if k != "internship" else [])
+            out["levels"][k] = int(np.count_nonzero(km)) if km is not None else 0
+            t = ix.v_rt.mask(want)[:nrt]
+            if "internship" in want:
+                t[ix.v_rt.codes[NULL]] = True
+            totals["levels"][k] = int(b_rt[t].sum())
+        out["hours"], totals["hours"] = {}, {}
+        nemp = len(ix.v_emp.values) + 1
+        b_emp = np.bincount(ix.emp[sub], minlength=nemp)
+        for k in ("full_time", "part_time", "permanent", "contract", "freelance"):
+            km = self.kind_mask(ix, rsub, levels, [k])
+            out["hours"][k] = int(np.count_nonzero(km)) if km is not None else 0
+            # Rows that state this engagement. "Full time" and "permanent" keep every row that
+            # does not state the opposite, so their totals are the rest of the set.
+            if k in ("full_time", "permanent"):
+                ex = ix.v_emp.mask(NOT_FULL_TIME if k == "full_time" else NOT_PERMANENT)[:nemp]
+                totals["hours"][k] = int(b_emp[~ex].sum())
+            else:
+                totals["hours"][k] = int(b_emp[ix.v_emp.mask(taxonomy.employment_type_values([k]))[:nemp]].sum())
+        # Work mode / company
+        rm = rest("mode")
+        remote_row = ((ix.arr[sub] == ix.v_arr.codes.get("remote", -9))
+                      | (ix.scope[sub] == ix.v_scope.codes.get("remote", -9)))
+        out["modes"] = {"remote": int(np.count_nonzero(rm & remote_row)), "office": int(np.count_nonzero(rm & ~remote_row))}
+        totals["modes"] = {"remote": int(np.count_nonzero(remote_row)), "office": int(np.count_nonzero(~remote_row))}
+        rm = rest("org")
+        out["org"], totals["org"] = {}, {}
+        for k in ("startup", "mnc"):
+            hit = ix.org[sub] == ix.v_org.codes.get(k, -9)
+            out["org"][k] = int(np.count_nonzero(rm & hit))
+            totals["org"][k] = int(np.count_nonzero(hit))
+        return out, totals
+
+
+def _csr_any_sub(ix, sub, table):
+    """Per row of `sub`: does its location_scopes array hit `table`? The full-index answer is
+    computed once per table (tables come from FeedIndex.scope_table's cache, so the same object
+    recurs) and indexed by `sub` after that."""
+    if not len(ix.scopes_codes):
+        return np.zeros(len(sub), dtype=bool)
+    return _scopes_any_full(ix, table)[sub]
+
+
+def _scopes_any_full(ix, table):
+    """Full-index "location_scopes overlaps `table`", memoised by table identity (the tables
+    themselves come from FeedIndex.scope_table's cache, so the same object recurs)."""
+    key = ("scopes_any", id(table))
+    full = ix._cached(key, lambda: (table, _csr_any(ix.scopes_ptr, ix.scopes_codes, table)))
+    if full[0] is not table:          # an id reused after eviction: recompute
+        full = (table, _csr_any(ix.scopes_ptr, ix.scopes_codes, table))
+    return full[1]
+
+
+def _csr_count_sub(ix, sub, table):
+    if not len(ix.skills_codes):
+        return np.zeros(len(sub), dtype=np.int32)
+    hit_all = table[ix.skills_codes].astype(np.int32)
+    csum = np.concatenate(([0], np.cumsum(hit_all)))
+    return csum[ix.skills_ptr[sub + 1]] - csum[ix.skills_ptr[sub]]
+
+
+_CITY_SCOPE_MEMO: dict = {}
+_CITY_VARIANTS_FALLBACK: dict = {}
+
+
+def _city_variants():
+    """city spelling -> every spelling of it (dashboard._CITY_VARIANTS, built the same way)."""
+    if not _CITY_VARIANTS_FALLBACK:
+        out = {}
+        for canonical, variants in (getattr(taxonomy, "CITY_ALIASES", {}) or {}).items():
+            group = sorted({str(canonical).lower(), *(str(v).lower() for v in variants)})
+            for v in group:
+                out.setdefault(v, set()).update(group)
+        _CITY_VARIANTS_FALLBACK.update({k: sorted(v) for k, v in out.items()})
+    return _CITY_VARIANTS_FALLBACK
+
+
+def _city_scope(city):
+    """The country a picked city is in (dashboard._city_scope's rules), memoised."""
+    key = str(city).strip().lower()
+    if key in _CITY_SCOPE_MEMO:
+        return _CITY_SCOPE_MEMO[key]
+    hit = None
+    for v in [key] + _city_variants().get(key, []):
+        if v in taxonomy.CITY_TO_SCOPE:
+            hit = taxonomy.CITY_TO_SCOPE[v]
+            break
+    if hit is None:
+        import sector_adapters
+        w = sector_adapters.world_city(key)
+        hit = w[0] if w else None
+    _CITY_SCOPE_MEMO[key] = hit
+    return hit
+
+
+# --- the live index ------------------------------------------------------------------------
+
+class LiveIndex:
+    """Owns the current FeedIndex: a full rebuild at start and every FULL_S, the rows added
+    since every DELTA_S, and a deactivation sync with each delta. Readers take `.current`
+    (an immutable snapshot) and never wait on a refresh."""
+
+    def __init__(self, pool, parse_posted, full_s: float = 1800, delta_s: float = 60, on_build=None):
+        self.pool, self.parse_posted = pool, parse_posted
+        # Called with each new full snapshot, off the request path (cache warming).
+        self.on_build = on_build
+        self.full_s, self.delta_s = full_s, delta_s
+        self.current: FeedIndex | None = None
+        self.last_error = ""
+        self.stats = {}
+        self._stop = threading.Event()
+        self._thread = None
+
+    def start(self):
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._loop, name="feed-index", daemon=True)
+            self._thread.start()
+
+    def stop(self):
+        self._stop.set()
+
+    def ready(self) -> bool:
+        return self.current is not None
+
+    def _conn(self):
+        return self.pool.getconn()
+
+    def rebuild(self):
+        t0 = time.time()
+        conn = self._conn()
+        try:
+            conn.set_session(readonly=True)
+            ix = FeedIndex.load_fast(conn, self.parse_posted)
+            conn.rollback()
+        finally:
+            try:
+                conn.set_session(readonly=False)
+            except Exception:
+                pass
+            self.pool.putconn(conn)
+        if self.on_build:
+            try:
+                self.on_build(ix)          # warm before readers see it: no cold first click
+            except Exception as e:
+                log.warning("[feed_index] warm-up failed: %s", e)
+        self.current = ix
+        self.stats.update(full_s=round(time.time() - t0, 1), rows=ix.n, at=time.time())
+        log.info("[feed_index] full build: %d rows in %.1fs", ix.n, time.time() - t0)
+
+    def delta(self):
+        base = self.current
+        if base is None:
+            return
+        t0 = time.time()
+        conn = self._conn()
+        try:
+            conn.set_session(readonly=True)
+            ix = FeedIndex.load(conn, self.parse_posted, base=base)
+            with conn.cursor() as cur:
+                cur.execute("SELECT id FROM jobs WHERE is_active")
+                active = np.fromiter((r[0] for r in cur), dtype=np.int64)
+            conn.rollback()
+        finally:
+            try:
+                conn.set_session(readonly=False)
+            except Exception:
+                pass
+            self.pool.putconn(conn)
+        dropped = ix.sync_alive(active)
+        # The delta shares the base's vocabularies; carry the base's warmed tables over too,
+        # dropping the ones that depend on which rows are alive.
+        for k, v in list(base._cache.items()):
+            if k and k[0] not in ("search", "scopes_any", "coscope", "pa"):
+                ix._cached(k, lambda v=v: v)
+        self.current = ix
+        self.stats.update(delta_s=round(time.time() - t0, 2), added=ix.n - base.n,
+                          dropped=dropped, rows=ix.n, at=time.time())
+
+    def _loop(self):
+        last_full = 0.0
+        while not self._stop.is_set():
+            try:
+                if self.current is None or time.time() - last_full > self.full_s:
+                    self.rebuild()
+                    last_full = time.time()
+                else:
+                    self.delta()
+                self.last_error = ""
+            except Exception as e:      # never take the dashboard down; the SQL path remains
+                self.last_error = f"{type(e).__name__}: {e}"
+                log.warning("[feed_index] refresh failed: %s", self.last_error)
+            self._stop.wait(self.delta_s if self.current is not None else 30)

@@ -245,6 +245,7 @@ class TestAnInferenceNeverExcludes(unittest.TestCase):
         would have come back in arbitrary order with nothing to show it had broken."""
         import inspect
         import dashboard
-        src = inspect.getsource(dashboard.build_scored_jobs)
+        # The card builder is shared by the SQL feed and the in-memory index (_card).
+        src = inspect.getsource(dashboard._card)
         i = src.index("needs_sponsorship=True")
-        self.assertIn('"sponsored" in _routes', src[max(0, i - 900):i])
+        self.assertIn('"sponsored" in routes', src[max(0, i - 900):i])
