@@ -40,6 +40,9 @@ class _Cur:
         self.rows, self.itersize = rows, 0
 
     def execute(self, sql, params=()):
+        if sql.strip().startswith("SELECT id FROM jobs WHERE is_active"):
+            self._it = [(r[0],) for r in self.rows]          # LiveIndex.delta's active-id sync
+            return
         since = params[0] if params else 0
         self._it = [r for r in self.rows if r[0] > since]
 
@@ -59,6 +62,23 @@ class _Conn:
 
     def cursor(self, name=None):
         return _Cur(self.rows)
+
+    def set_session(self, **kw):
+        pass
+
+    def rollback(self):
+        pass
+
+
+class _Pool:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def getconn(self):
+        return self.conn
+
+    def putconn(self, c):
+        pass
 
 
 def _parse(v):
@@ -294,6 +314,38 @@ class Deltas(unittest.TestCase):
         eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
         r = eng.run(ix, STUDENT, {})
         self.assertNotIn(2, [int(ix.id[p]) for p in r.order])
+
+
+class LiveDeltaKeepsServing(unittest.TestCase):
+    """Prod, 2026-10-10: a minute after the first build, every index request failed with
+    "index ... out of bounds" and fell back to SQL. The delta carried the base snapshot's
+    cached lookup tables (sized to the old vocabularies) into the new snapshot, whose rows
+    use codes the delta had just appended (a new category, country, title, skill)."""
+
+    def test_requests_work_after_a_delta_that_adds_new_vocabulary(self):
+        rows = list(ROWS)
+        conn = _Conn(rows)
+        live = fi.LiveIndex(_Pool(conn), _parse)
+        live.current = fi.FeedIndex.load(conn, _parse, yield_s=0)
+        eng = fi.Engine({"bengaluru": ["bengaluru"]}, lambda: _Companies(), min_rows=1)
+        req = {"facet_options": {"categories": ["data_ai/data", "data_ai/ai_ml"], "cities": ["bengaluru"],
+                                 "places": ["india"]}}
+        eng.run(live.current, STUDENT, dict(req))                 # warms the base's tables
+        eng.run(live.current, STUDENT, {"search": "data"})
+        rows += [
+            _row(101, "Research Scientist, Speech", "data_ai/research/speech", "Singapore", "sg",
+                 rt="new_grad", skills=["kaldi", "python"], visa=True, vlik=0.9),
+            _row(102, "Quantum Software Intern", "engineering/quantum", "Zurich", "ch",
+                 rt="internship", emp="internship", scopes=["ch", "de"], visa=True, vlik=0.9),
+        ]
+        live.delta()
+        ix = live.current
+        self.assertEqual(ix.n, len(rows))
+        r = eng.run(ix, dict(STUDENT, location_countries=["in", "sg", "ch"]), dict(req))
+        ids = [int(ix.id[p]) for p in r.order]
+        self.assertIn(101, ids)
+        r2 = eng.run(ix, dict(STUDENT, location_countries=["in", "ch"]), {"search": "quantum"})
+        self.assertEqual([int(ix.id[p]) for p in r2.order], [102])
 
 
 if __name__ == "__main__":
