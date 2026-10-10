@@ -40,12 +40,13 @@ def run(base, mix, concurrency, seconds):
 
     def worker(n):
         nonlocal errors
-        # The server keys a feed build on address + User-Agent (latest wins per owner), so
-        # identical workers look like ONE visitor superseding themselves: 409/503, not load.
-        # Give each worker its own identity. X-Forwarded-For is only honoured from loopback/LAN.
-        ident = {"Accept-Encoding": "gzip", "User-Agent": f"loadtest/{n}",
-                 "X-Forwarded-For": f"10.{(n >> 8) & 255}.{n & 255}.{random.randint(1, 254)}"}
+        # Every request is a different visitor: the server keys a feed build on address +
+        # User-Agent (latest wins per owner) and rate-limits per address, so a worker that
+        # reuses one identity measures its own supersession and the limiter, not capacity.
+        # X-Forwarded-For is only honoured from loopback/LAN, which is where this runs.
         while time.time() < stop:
+            ident = {"Accept-Encoding": "gzip", "User-Agent": f"loadtest/{n}/{random.getrandbits(32)}",
+                     "X-Forwarded-For": f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"}
             req = urllib.request.Request(url_for(mix, base), headers=ident)
             t = time.perf_counter()
             try:
