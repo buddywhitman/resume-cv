@@ -141,11 +141,14 @@ services:
       resources:
         limits:
           # Sized for the web server alone now that the scraper has its own container
-          # (see `scraper:` below) - a stdlib HTTP server + a psycopg2 pool needs
-          # nowhere near what an 11k-target Playwright crawl does. Revisit with real
-          # traffic data.
-          cpus: '0.5'
-          memory: 768M
+          # (see `scraper:` below). Since Oct 2026 it also holds the feed's in-memory index
+          # (feed_index.py: ~150 MB steady for 540k rows, a second snapshot briefly during
+          # the 30-minute rebuild) and answers every feed request with numpy instead of a
+          # Postgres scan, so it gets the room and the core that work moved out of Postgres.
+          # A deploy only restarts this container: apply a change here to the running one
+          # with `docker update --cpus 1 --memory 1280m --memory-swap 1792m job-scraper-dashboard`.
+          cpus: '1.0'
+          memory: 1280M
 
   scraper:
     init: true

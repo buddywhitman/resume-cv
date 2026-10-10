@@ -138,7 +138,8 @@ class TestRefreshSitsBesideFiltersOnMobile(unittest.TestCase):
         self.assertIn('case "refreshFeedBtn":', TPL)
         block = TPL[TPL.index('case "refreshBtn":'):]
         block = block[:block.index("break;")]
-        self.assertIn("fetchBackendJobs()", block)
+        # force: Refresh skips the per-visit answer cache and asks the server again.
+        self.assertIn("fetchBackendJobs({ force: true })", block)
 
 
 if __name__ == "__main__":

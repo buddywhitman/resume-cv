@@ -640,7 +640,32 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .fgate{position:relative}
 .fgate-body{opacity:.35;filter:grayscale(.6);pointer-events:none;user-select:none}
 .fgate-cta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;background:rgba(255,255,255,.55);backdrop-filter:blur(1.5px)}
-.fgate-cta p{margin:0;font-weight:700;font-size:14px}
+.fgate-cta p{margin:0;font-weight:700;font-size:14px;color:var(--text);overflow-wrap:anywhere}
+:root[data-theme="dark"] .fgate-cta{background:rgba(20,17,15,.62)}
+/* Filter pane: counts on chips, the tree rows and toggles, info lines and the cleared banner. */
+.fpanel-lead{margin:0 0 10px;font-size:12.5px}
+.opt .fcnt{margin-left:6px;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.opt[aria-pressed="true"] .fcnt{color:inherit;opacity:.85}
+.trow{display:flex;align-items:center;gap:4px;max-width:100%;flex-wrap:nowrap}
+.trow .catopt{min-width:0}
+.tkids{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 6px 14px}
+.thead{font-size:12.5px;font-weight:800;color:var(--text);padding:4px 2px;overflow-wrap:anywhere}
+.ttoggle{flex:none;min-width:30px;min-height:30px;border:var(--bd);background:var(--surface);color:var(--text);
+  font-weight:800;cursor:pointer;line-height:1}
+.ttoggle:hover{background:var(--surface-hover,var(--surface-2))}
+.ttoggle.tmore{padding:0 10px;font-size:12px;font-weight:700}
+.opt.zero{opacity:.55}
+.finfo{font-size:13px;color:var(--text);margin:4px 0 8px;overflow-wrap:anywhere}
+.fall-banner{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:8px 10px;border:var(--bd);
+  border-left:4px solid var(--violet);background:var(--lime-soft);color:var(--text);font-size:12.5px;overflow-wrap:anywhere}
+.fall-banner span{flex:1;min-width:0}
+.fall-x{flex:none;border:0;background:transparent;color:var(--text);font-weight:800;cursor:pointer;min-width:28px;min-height:28px}
+.ob-banner{margin-bottom:12px}
+/* The list while a filter change is on its way: dimmed, with a working strip on top. */
+#list.updating{opacity:.55;transition:opacity .12s ease;pointer-events:none;position:relative}
+#list.updating::before{content:"Updating your matches…";position:sticky;top:calc(var(--top-h) + 6px);z-index:3;
+  display:block;grid-column:1/-1;margin:0 auto 10px;width:max-content;max-width:100%;padding:6px 14px;
+  background:var(--violet);color:#fff;font-weight:800;font-size:13px;opacity:1}
 /* min-width:0 for the same reason the grid columns use minmax(0,...): without it a grid
    item refuses to shrink below its min-content width and pushes the whole page wider
    than the viewport. */
@@ -787,9 +812,8 @@ body.detail-open{overflow:hidden}
 /* Progressive-profiling nudges (Stage 4). A banner, never a modal - it sits above the
    feed and never covers or blocks a card, per docs/onboarding-friction.md. */
 .feed-nudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 22px 0;
-  padding:10px 14px;border-radius:10px;background:var(--card,#151a23);
-  border:1px solid var(--border,#2a3140)}
-.feed-nudge .txt{flex:1;min-width:180px;font-size:14px}
+  padding:12px 16px;background:var(--lime-soft);color:var(--text);border:var(--bd)}
+.feed-nudge .txt{flex:1;min-width:180px;font-size:14px;font-weight:600;color:var(--text)}
 .btn.wide.filters-toggle-btn{display:none}
 /* The row is as mobile-only as the button inside it - above 900px the sidebar is always
    there to be filtered in, and Refresh lives in the filter panel's own footer. */
@@ -1493,10 +1517,24 @@ body.detail-open{overflow:hidden}
   padding:18px 2px 6px;justify-content:center}
 .feed-more-note{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Where the exact matches end and similar roles begin: full width, between two cards. */
-.feed-similar{grid-column:1/-1;width:100%;margin:18px 0;padding:16px 20px;border:var(--bd);
-  background:var(--lime-soft);color:var(--text)}
-.feed-similar .big{font-size:15px;font-weight:700;margin-bottom:4px}
-.feed-similar .s{font-size:13.5px}
+.feed-similar{grid-column:1/-1;width:100%;margin:28px 0 22px;padding:20px 22px 20px 26px;
+  border:2px solid var(--violet);border-left-width:8px;background:var(--lime-soft);color:var(--text);
+  box-shadow:var(--sh-lg);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;
+  scroll-margin-top:calc(var(--top-h) + 12px)}
+.feed-similar .fs-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;
+  background:var(--violet);color:#fff;font-size:20px;font-weight:800;border-radius:50%}
+.feed-similar .fs-body{flex:1;min-width:220px}
+.feed-similar .big{font-size:18px;font-weight:800;margin-bottom:6px;overflow-wrap:anywhere}
+.feed-similar .s{display:block;font-size:14px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.feed-similar .fs-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.feed-similar .fs-steps span{font-size:12px;font-weight:700;padding:3px 9px;border:var(--bd);
+  background:var(--surface);color:var(--text)}
+.feed-band{grid-column:1/-1;width:100%;margin:22px 0 14px;padding:10px 14px;border:var(--bd);
+  border-left:5px solid var(--muted);background:var(--surface-2);color:var(--text);font-size:13.5px;
+  overflow-wrap:anywhere}
+.feed-band b{font-weight:800}
+.b.why{border-style:dashed;background:transparent;color:var(--text)}
+.count .exactn{font-weight:800}
 
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
@@ -3175,7 +3213,9 @@ var state = {
   refreshedAt: new Date(),
   // Which filter groups start expanded. The three that answer "can I even take this job"
   // are open; the rest are one click away rather than a wall of chips on first paint.
-  open: { routes: true, cities: true, kinds: true },
+  open: { routes: true, place: true, kinds: true },
+  // Field-tree rows opened or closed by hand (path -> bool); unset rows use the default.
+  catOpen: {},
   refLink: "",
   coins: 0,
   joined: 0,
@@ -3469,33 +3509,13 @@ var UPGRADE_RETURN = (function(){
   return { failed: ["failed", "expired", "cancelled", "canceled"].indexOf(st) > -1 };  // Dodo appends active|failed|expired|processing|requires_*
 })();
 
-// Filter selections (city/kind/mode/org/category/routes/sort/fresh) used to reset to
-// blank on every visit - pick "Remote" and "Full Time" today, they're gone tomorrow.
-// Restored here, merged key-by-key over the blank defaults rather than replacing
-// state.f outright, so a filter added in a later release that an old saved blob
-// predates falls back to its default instead of coming back `undefined`. Saved by
-// renderFilters() itself (called after every filter change already), not each
-// individual mutation site - one place that can't miss a new filter type.
-//
-// `routes` is the one exception in practice, not in code here: it gets recomputed from
-// the profile's eligibility on every load (see the profile-fetch handler below) once
-// that finishes, so whatever restores here is a placeholder until then, by design -
-// eligibility is a fact, not a taste, and must never lag a stale save.
+// Filter-pane chips last for the visit only: a reload starts again from the profile, which
+// is the permanent answer (edited on the Profile tab). They used to be saved to localStorage
+// indefinitely and shared by every account on the browser, so chips picked once kept
+// narrowing (or, under the old rank-only feed, silently not narrowing) weeks later, and the
+// pane no longer said what the feed was doing. The old saved blob is removed here.
 (function(){
-  try {
-    var saved = JSON.parse(localStorage.getItem("guaq.filters") || "null");
-    // hasOwnProperty, not `k in saved`: a malformed save (or a future refactor that
-    // stores something other than a plain object) could otherwise resolve a key like
-    // "sort" through the prototype chain to Array.prototype.sort - a function, which
-    // then silently vanishes the moment this gets JSON.stringify'd back out.
-    if (saved && typeof saved === "object") {
-      Object.keys(state.f).forEach(function(k){
-        if (Object.prototype.hasOwnProperty.call(saved, k)) state.f[k] = saved[k];
-      });
-      // "on_site" / "hybrid" from the three-chip days are one chip now.
-      state.f.mode = normModes(state.f.mode);
-    }
-  } catch (e) {}
+  try { localStorage.removeItem("guaq.filters"); } catch (e) {}
 })();
 
 var $ = function(id){ return document.getElementById(id); };
@@ -6734,31 +6754,24 @@ function srcType(src){
   if (s.indexOf("careers") > -1 || s.indexOf("jobs") === -1) return "Career page";
   return "Job board";
 }
-// The rows to show, from what the server sent. Every chip (type, mode, company, pay, city,
-// country, field) is applied in SQL, so it is NOT applied again here. It used to be, and that
-// second pass is how feeds went empty: when the exact chips matched too little the server
-// loosened them and sent roles outside them, and this pass threw every one of those away
-// again - "In office" kept only rows stating on_site, which two thirds never do.
-//
-// Only two things are local: the search box (narrows instantly while typing; the server
-// search follows) and "Posted within", which the server does not know about. Neither may
-// empty a feed that has roles: a window nothing fits is set aside and the hint says so.
+// The rows to show, from what the server sent. Every chip, "Posted within" included, is
+// applied on the server (feed_index.py): it decides the exact matches and the order, so
+// nothing is filtered again here. The one local step is the search box, which narrows the
+// loaded rows instantly while typing until the server's answer to that query arrives.
 function visible(){
-  var f = state.f, q = state.q.toLowerCase().trim();
+  var q = state.q.toLowerCase().trim();
   // Once the server has answered this query its matches stand as sent: it knows the
   // spellings ("swe" finds "Software Engineer", "jpmc" finds JPMorgan Chase) that a plain
   // substring check here would throw away. The local check only bridges the typing gap.
   if (q === (state.serverQ || "")) q = "";
-  var out = RAW_JOBS.filter(function(j){
-    return !q || (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
-                  (j.category_name || "")).toLowerCase().indexOf(q) > -1;
-  });
-  var fresh = out.filter(function(j){ return j.mins <= f.fresh * 60; });
-  state.freshIgnored = !fresh.length && out.length > 0 && f.fresh < FRESHMAX;
-  if (!state.freshIgnored) out = fresh;
+  state.freshIgnored = false;
+  if (!q) return RAW_JOBS;
   // No re-sort: the server ranks the whole eligible set and sends it in pages, and the
   // order across pages only holds if every page keeps the order it arrived in.
-  return out;
+  return RAW_JOBS.filter(function(j){
+    return (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
+            (j.category_name || "")).toLowerCase().indexOf(q) > -1;
+  });
 }
 // Mirrors compensation.PAY_KIND_LABEL. Anything not in here renders nothing at all,
 // which is the right answer for the ~99% of rows where pay_kind is empty.
@@ -6847,7 +6860,7 @@ function group(id, label, count, inner){
 //
 // What remains is the set of things that genuinely change between one search and the next.
 function renderFilters(){
-  var f = state.f, p = state.profile;
+  var f = state.f;
   var el = $("appFilters");   // NOT "filters" - that id belongs to a hidden landing-page
   if (!el) return;            // section, and writing there made this panel invisible.
   // Replacing innerHTML below resets this element's scrollTop to zero, and the window
@@ -6856,140 +6869,113 @@ function renderFilters(){
   // logic, everything to do with rebuilding the DOM under the scroller. Captured here,
   // restored at the end.
   var keepPane = el.scrollTop, keepWin = window.scrollY;
+  state._offered = {};
 
-  // Eligibility routes, first, because they decide what the location group can even
-  // mean. Three checkboxes, OR-ed, replacing a three-state radio ("Anywhere" / "Where I
-  // can work" / "Abroad · sponsors a visa") that could not express what people actually
-  // want. Two reports drove this: remote US roles shown to someone with no US work
-  // authorisation, and no way at all to reach the remote-for-a-foreign-employer roles
-  // that need no visa because they are contractor or employer-of-record engagements.
-  //
-  // The reason a radio could not work is that these are not three points on one scale -
-  // they are three independent yes/no questions, and most people answer yes to more than
-  // one. They are also deliberately NOT the same axis as "How you work" below: where the
-  // work happens and what makes you allowed to take it are orthogonal, and collapsing
-  // them is the original mistake. Remote × authorized, remote × sponsored and
-  // remote × borderless are three genuinely different kinds of job.
-  //
-  // Each carries its own one-line explanation. This is the one filter where a wrong
-  // guess wastes an application on a role the person legally cannot take, so it says
-  // exactly what it does rather than relying on the label.
-  var routeOpts = [
-    ["authorized", "Where I can already work",
-     "Office, hybrid or remote - in a country your profile says you are authorised in."],
-    ["sponsored", "Abroad, if they sponsor a visa",
-     "Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded."],
-    ["borderless", "Remote for a company abroad - no visa",
-     "They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so."]
-  ];
-  // The collapse control belongs TO the pane, at its top right, and renders whenever the
-  // pane itself renders as a sidebar. It used to live in the results header and only
-  // appear above 1301px, so between 901 and 1300 the sidebar was permanently on screen
-  // with nothing anywhere to close it - reported as "can't see the hide filters toggle on
-  // viewports where the filter pane is still visible". Its counterpart in .list-head is
-  // now only the way back IN (see .filters-collapse): a control inside the pane cannot
-  // reopen a pane that is display:none.
   var html = '<div class="fpanel-head">' +
     '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
     '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
-    esc(t("hide_filters")) + '</button></div>';
-  html += group("routes", t("routes_head"),
-    (f.routes.length && f.routes.length < 3) ? f.routes.length : 0,
-    '<div class="opts col" data-kbd-group="opts">' + routeOpts.map(function(o){
-      var on = f.routes.indexOf(o[0]) >= 0;
-      return '<button class="opt route" data-multi="routes" data-val="' + o[0] + '" ' +
-             'aria-pressed="' + on + '">' +
-             '<span class="route-l">' + esc(o[1]) + '</span>' +
-             '<span class="route-d">' + esc(o[2]) + '</span></button>';
-    }).join("") + '</div>' +
-    (f.routes.length ? '' :
-      '<div class="hint">Nothing selected shows every role, including ones you may not be eligible for.</div>'));
+    esc(t("hide_filters")) + '</button></div>' +
+    '<p class="hint fpanel-lead">Your profile decides your exact matches. Pick chips here to narrow them for ' +
+    'this visit; everything else you can apply to stays below the similar-jobs card. Reloading the page ' +
+    'starts again from your profile.</p>';
 
-  // Geography: cities for where you can already work, countries as soon as an abroad or
-  // remote card is on. Both show when "Where I can already work" is on too, so the home
-  // country sits in the same list as the others instead of vanishing the moment you
-  // look abroad. Countries never filter anything until one is ticked: with none picked,
-  // remote roles from anywhere in the world stay in the feed.
-  var showPlaces = f.routes.indexOf("sponsored") > -1 || f.routes.indexOf("borderless") > -1;
-  if (showPlaces) {
-    // Open the first time it appears: the point of turning an abroad card on is to choose
-    // where, and a collapsed group hides exactly that.
-    if (state.open.places === undefined) state.open.places = true;
-    // LOCATIONS, not the country table: the picker offers every country on earth so that
-    // anyone can state where they may work, but the feed should only offer countries the
-    // index actually holds jobs in - 197 chips, most of them matching nothing, is the
-    // same dead end the City chips used to be. Falls back to the full table only if
-    // /api/domains has not answered yet.
-    var places = LOCATIONS.length
-      ? LOCATIONS.map(function(o){ return [o.value, o.label]; })
-      : (TAX.regions || []).reduce(function(acc, r){
-          (r.countries || []).forEach(function(c){
-            acc.push([countryCodeToScope(c.code), c.name]); });
-          return acc;
-        }, []);
-    // The countries the profile is authorised in come first, then everywhere else.
-    var home = authCountries().map(countryCodeToScope);
-    places = places.filter(function(o){ return home.indexOf(o[0]) > -1; })
-      .concat(places.filter(function(o){ return home.indexOf(o[0]) < 0; }));
-    html += group("places", "Country", f.places.length, chips2("places", places, f.places, true) +
-      '<div class="hint">Puts roles in these countries first. Every country you are eligible for still follows.</div>');
-  }
-  if (!showPlaces || f.routes.indexOf("authorized") > -1) {
-    html += group("cities", t("city"), f.cities.length, cityFilterHTML());
+  // How you could take the job: only the routes the profile chose. Eligibility, so these are
+  // the one group that removes roles rather than moving them below the card.
+  var routeText = {
+    authorized: ["Where I can already work", "Office, hybrid or remote, in a country your profile says you are authorised in."],
+    sponsored: ["Abroad, if they sponsor a visa", "Roles outside those countries, ranked by how likely the employer is to sponsor. A posting that says it will not sponsor is always excluded."],
+    borderless: ["Remote for a company abroad, no visa", "They hire wherever you live, as a contractor or through an employer of record. Only where the posting actually says so."]
+  };
+  var myRoutes = profileRouteList();
+  var routeInner = '<div class="opts col" data-kbd-group="opts">' + myRoutes.map(function(r){
+      var on = f.routes.indexOf(r) >= 0;
+      return '<button class="opt route" data-multi="routes" data-val="' + r + '" aria-pressed="' + on + '">' +
+             '<span class="route-l">' + esc(routeText[r][0]) + '</span>' +
+             '<span class="route-d">' + esc(routeText[r][1]) + '</span></button>';
+    }).join("") + '</div>' + allClearedBanner("routes") +
+    '<div class="hint">' + (f.routes.length ? 'Showing only roles you could take this way.'
+                                            : 'All the ways your profile says you could take a role.') + '</div>';
+  state._offered.routes = myRoutes.slice();
+  if (!authCountries().length) {
+    html += overlayGroup("routes", t("routes_head"), routeInner,
+      "Tell us where you can already work, so the feed only shows roles you can take.",
+      "Add where I can work", 'data-editstep="workauth"');
+  } else if (myRoutes.length < 2) {
+    html += overlayGroup("routes", t("routes_head"), routeInner,
+      "Want to work abroad, or remotely for a company in another country?",
+      "Choose where", 'data-abroadflow="1"');
+  } else {
+    html += group("routes", t("routes_head"), f.routes.length, routeInner);
   }
 
-  // Two questions people run together, kept visibly apart. Level is the stage the role is
-  // for; Hours & contract describes the job. "Full time" is hours, not "permanent", and
-  // not a level: a student's full-time roles are still entry-level ones.
-  var levelOpts = [["internship", "Internship"]];
-  // "New grad" is only offered to someone close enough to graduation for it to be real.
-  if (newGradRelevant()) levelOpts.push(["new_grad", "New grad / entry level"]);
-  if (!stillStudyingProfile()) levelOpts.push(["experienced", "Experienced"]);
-  html += group("kinds", "Type of role", f.kinds.length,
-    '<div class="fsub"><b>Level</b><span>what stage the role is for</span></div>' +
-    chips2("kinds", levelOpts, f.kinds) +
-    '<div class="fsub"><b>Hours &amp; contract</b><span>what the job is like</span></div>' +
-    chips2("kinds", TERM_OPTS, f.kinds, true) +
-    EMP_GLOSSARY +
+  // Location: the countries and cities the profile names, each country opening to its cities.
+  var places = placeOptionList();
+  if (!places.countries.length && !places.loose.length) {
+    html += overlayGroup("place", t("city"), '<div class="hint">Countries and cities you pick in your profile show here.</div>',
+      "Complete your profile to filter by location.", "Where do you want to work?", 'data-editstep="location"');
+  } else {
+    html += group("place", t("city"), f.places.length + f.cities.length, placeTreeHTML(places));
+  }
+
+  // Type of role: the levels and hours the profile asked for (or the defaults), and only the
+  // options with roles behind them.
+  var lv = levelOptionList(), hr = hoursOptionList();
+  state._offered.levels = lv.map(function(o){ return o[0]; });
+  state._offered.hours = hr.map(function(o){ return o[0]; });
+  var levelSel = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) > -1; });
+  var hoursSel = f.kinds.filter(function(k){ return ROLE_KINDS.indexOf(k) === -1; });
+  var kindInner = (lv.length > 1
+      ? '<div class="fsub"><b>Level</b><span>what stage the role is for</span></div>' +
+        chipsCounted("kinds", lv, levelSel, "levels", false)
+      : (lv.length ? '<div class="finfo">Level: <b>' + esc(lv[0][1]) + '</b>, from your profile.</div>' : '')) +
+    (hr.length > 1
+      ? '<div class="fsub"><b>Hours &amp; contract</b><span>what the job is like</span></div>' +
+        chipsCounted("kinds", hr, hoursSel, "hours", true)
+      : (hr.length ? '<div class="finfo">Hours: <b>' + esc(hr[0][1]) + '</b>' +
+                     (state.profile.employment_types && state.profile.employment_types.length ? ', from your profile.' : ', the default.') + '</div>' : '')) +
+    allClearedBanner("kinds") + EMP_GLOSSARY +
     '<div class="hint">' + (stillStudyingProfile()
-      ? 'Puts these first. While you are still studying, roles stated above entry level never show.'
-      : 'Puts these first; everything else you can apply to follows below.' +
-        (f.kinds.length || (state.profile.employment_types || []).length ? ''
-          : ' With nothing picked here or in your profile, full-time roles come first.')) +
-    '</div>');
+      ? 'While you are still studying, roles stated above entry level never show.'
+      : (state.profile.employment_types || []).length ? 'Narrow to some of what your profile asked for.'
+        : 'Your profile has no hours answer, so full time and permanent roles are your exact matches.') + '</div>';
+  html += group("kinds", "Type of role", f.kinds.length, kindInner);
 
-  html += group("mode", "How you work", f.mode.length,
-    chips2("mode", modeOpts(), f.mode) +
-    '<div class="hint">Puts these first. Most postings never say, so the rest follow.</div>');
+  // How you work: two chips, unless the profile already answered with one of them.
+  var pm = normModes(state.profile.modes || []);
+  if (pm.length === 1) {
+    html += group("mode", "How you work", 0, '<div class="finfo">' + esc(pm[0] === "remote" ? "Remote" : "In office or hybrid") +
+      ', from your profile. Change it in Profile.</div>');
+    state._offered.mode = [];
+  } else {
+    state._offered.mode = modeOpts().map(function(o){ return o[0]; });
+    html += group("mode", "How you work", f.mode.length,
+      chipsCounted("mode", modeOpts(), f.mode, "modes", false) + allClearedBanner("mode") +
+      '<div class="hint">Most postings never say; picking one keeps only roles that state it as exact matches.</div>');
+  }
 
-  html += group("pay", "Pay", f.pay.length,
-    chips2("pay", [["paid", "Paid roles only"]], f.pay, true) +
-    '<div class="hint">Every role counts as paid unless its posting says otherwise. This moves the ones that state they are unpaid, equity-only or commission-only to the end.</div>');
-
+  var orgOpts = (TAX.org_types || [["startup", "Startup / early stage"], ["mnc", "Large company / MNC"]]);
+  state._offered.org = orgOpts.map(function(o){ return o[0]; });
   html += gatedGroup("org", "Company", f.org.length,
-    chips2("org", (TAX.org_types || [["startup","Startup / early stage"],["mnc","Large company / MNC"]]), f.org, true) +
-    '<div class="hint">Puts these first and the other kind last. Roles where we cannot tell sit in between.</div>');
+    chipsCounted("org", orgOpts, f.org, "org", true) + allClearedBanner("org") +
+    '<div class="hint">Keeps the roles that say which kind of company they are as your exact matches.</div>');
 
   html += gatedGroup("sourcesExcl", "Source", f.sourcesExcl.length, sourceFilterHTML());
 
-  // Field. Rooted in what the user chose at onboarding, but it drills: picking a broad
-  // area reveals its subsets right there in the sidebar, so narrowing from "Engineering"
-  // to "Embedded" mid-browse costs one click and never sends anyone back to the profile
-  // tab. Same progressive disclosure as the onboarding cascade, in a 290px column.
+  // Field: the profile's picks as a tree. Each speciality row opens to its focus areas.
+  var tree = fieldTreeData();
+  state._offered.cats = tree.selectable.slice();
   html += gatedGroup("cats", "Field", f.cats.length,
-    catRoots().length ? catFilterHTML()
-                      : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
+    tree.selectable.length ? catTreeHTML(tree) + allClearedBanner("cats")
+      : '<div class="hint">Pick your fields in Profile to filter by them here.</div>');
 
   html += gatedGroup("fresh", "Posted within", f.fresh < FRESHMAX ? 1 : 0,
     singleHTML({ name: "fresh", min: 0, max: FRESH_STOPS.length - 1, step: 1,
-                 value: freshIdx(f.fresh), fmt: "freshStop", label: "Posted within" }));
-  // Filters already refetch themselves, debounced and silently, so the top-right Refresh
-  // was never actually required after changing one. But a tester reached for it every
-  // time and found it inconvenient, which says the panel gave no sign the change had
-  // registered. So: the controls live where the filtering happens, and the panel says
-  // when a refetch is in flight rather than leaving the list looking stale.
+                 value: freshIdx(f.fresh), fmt: "freshStop", label: "Posted within" }) +
+    '<div class="hint">Older roles move below the similar-jobs card; nothing is hidden.</div>');
+  // Filters refetch themselves (debounced); the footer says what the feed now holds, and
+  // how that changed, so a click never looks like it did nothing.
   html += '<div class="filter-foot">' +
-    '<span class="filter-state" id="filterState" aria-live="polite"></span>' +
+    '<span class="filter-state" id="filterState" aria-live="polite">' + filterStateText() + '</span>' +
     '<div class="filter-acts">' +
       '<button class="btn sm" id="clearF">Clear all</button>' +
       '<button class="btn sm" id="refreshFilters">Refresh</button>' +
@@ -7003,13 +6989,18 @@ function renderFilters(){
   ensureFilterResizer();
   wireRanges(el, function(n, v, committed){
     // "fresh" hands back a stop index; everything downstream wants hours.
-    state.f[n] = n === "fresh" ? FRESH_STOPS[v] : v;
-    renderList();
-    // Gated on `committed`: this callback also fires on every live tick of a rail
-    // drag (see wireRanges above), and a slider is exactly the interaction a
-    // localStorage write on every pixel would make feel sluggish.
-    if (committed) saveFilters();
-    if (committed && n === "fresh") scheduleFilterRefetch();
+    var next = n === "fresh" ? FRESH_STOPS[v] : v;
+    // Only a real change refetches. wireRanges paints once on setup and reports that as a
+    // committed change, so refetching unconditionally sent a second, identical feed request
+    // after every chip click (every click re-renders this pane): the duplicate requests in
+    // the production logs, and a refetch loop now that a response re-renders the pane too.
+    var changed = String(state.f[n]) !== String(next);
+    state.f[n] = next;
+    if (committed && changed && n === "fresh") {
+      state._pendingChange = { group: "fresh", value: String(state.f.fresh), on: state.f.fresh < FRESHMAX,
+                               exact_before: state.exactTotal };
+      scheduleFilterRefetch();
+    }
   });
   // Put the reader back exactly where they were. Assigning scrollTop past the new
   // content height is clamped by the browser, so a group collapsing to something
@@ -7019,16 +7010,215 @@ function renderFilters(){
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
-  // Every other filter change (chip toggles, sort, category cascade, flags) already
-  // routes through a renderFilters() call, so this one line covers all of them without
-  // a save hook at each individual mutation site.
-  saveFilters();
 }
 
-// See the restore IIFE near state.f's definition for why this exists and what it's
-// paired with.
-function saveFilters(){
-  try { localStorage.setItem("guaq.filters", JSON.stringify(state.f)); } catch (e) {}
+// Kept as a no-op so older call sites stay valid: chips are not saved any more (see above).
+function saveFilters(){}
+
+// A group whose controls cannot work until the profile answers something: the controls show
+// dimmed under a message and one button to the answer. Same look as the paid-filter gate.
+function overlayGroup(id, label, inner, msg, btnLabel, btnAttr){
+  return group(id, label, 0,
+    '<div class="fgate fgate-profile">' +
+      '<div class="fgate-body" aria-hidden="true">' + inner + '</div>' +
+      '<div class="fgate-cta"><p>' + esc(msg) + '</p>' +
+        '<button class="btn primary sm" ' + btnAttr + '>' + esc(btnLabel) + '</button></div>' +
+    '</div>');
+}
+// Shown in a section right after its chips were all picked and therefore cleared.
+function allClearedBanner(key){
+  if (state.allCleared !== key) return "";
+  return '<div class="fall-banner" role="status"><span>Every option here was picked, which is the same as ' +
+    'your profile, so this section is back to everything you chose.</span>' +
+    '<button class="fall-x" data-allclose="1" aria-label="Dismiss">✕</button></div>';
+}
+// The server's count of exact matches each chip would leave (facets) and of eligible roles
+// carrying it at all (option_totals). null until the first index-built response.
+function facetN(sec, key){
+  var f = state.facets && state.facets[sec];
+  return f && typeof f[key] === "number" ? f[key] : null;
+}
+function optionTotal(sec, key){
+  var f = state.optionTotals && state.optionTotals[sec];
+  return f && typeof f[key] === "number" ? f[key] : null;
+}
+function cntHTML(n){ return n == null ? "" : '<span class="fcnt">' + n.toLocaleString() + '</span>'; }
+// chips2 with a count on each option. `minTotal` drops options with almost nothing behind
+// them (fewer than ten eligible roles), unless one is already selected.
+function chipsCounted(name, pairs, sel, facetSec, small, minTotal){
+  // Fewer than ten roles behind an option is "not a real option" on a feed of thousands; on
+  // a small feed (a thin market, the CI seed) only options with nothing behind them go.
+  if (minTotal == null) minTotal = (state.totalCount || 0) >= 500 ? 10 : 1;
+  return '<div class="opts" data-kbd-group="opts">' + pairs.filter(function(p){
+    var tot = optionTotal(facetSec, p[0]);
+    return sel.indexOf(p[0]) > -1 || tot == null || tot >= minTotal;
+  }).map(function(p){
+    return '<button class="opt' + (small ? " sm" : "") + '" data-multi="' + name + '" data-val="' + esc(p[0]) +
+      '" aria-pressed="' + (sel.indexOf(p[0]) > -1 ? "true" : "false") + '">' + esc(p[1]) +
+      cntHTML(facetN(facetSec, p[0])) + '</button>';
+  }).join("") + '</div>';
+}
+// The routes the profile chose, in a fixed order: the server's answer when it has sent one,
+// else the same rule computed here.
+function profileRouteList(){
+  var r = (state.profileRoutes && state.profileRoutes.length) ? state.profileRoutes : defaultRoutes();
+  return ["authorized", "sponsored", "borderless"].filter(function(k){ return r.indexOf(k) > -1; });
+}
+// Levels the profile asked for (or a student's default), as [value, label] pairs.
+function levelOptionList(){
+  var et = state.profile.employment_types || [], any = et.length > 0, studying = stillStudyingProfile();
+  var has = function(k){ return et.indexOf(k) > -1; };
+  var out = [];
+  if (has("internship") || has("apprenticeship") || (!any && studying)) out.push(["internship", "Internship"]);
+  if (newGradRelevant() && (has("new_grad_program") || has("campus_hire") || has("trainee") ||
+      (studying && (has("full_time") || !any)))) out.push(["new_grad", "New grad / entry level"]);
+  if (!studying && (has("full_time") || has("permanent") || has("contract") || has("part_time") || !any))
+    out.push(["experienced", "Experienced"]);
+  return out;
+}
+// Hours & contract options: the profile's, else full time and permanent (past study) or every
+// engagement that fits around a degree (still studying).
+function hoursOptionList(){
+  var et = state.profile.employment_types || [];
+  var mine = TERM_OPTS.filter(function(o){ return et.indexOf(o[0]) > -1; });
+  if (mine.length) return mine;
+  if (stillStudyingProfile()) return TERM_OPTS.slice();
+  return TERM_OPTS.filter(function(o){ return o[0] === "full_time" || o[0] === "permanent"; });
+}
+// {countries: [scopes], cities: {scope: [values]}, loose: [cities outside those countries]}.
+function placeOptionList(){
+  var po = state.placeOptions;
+  // The countries the profile may already work in lead, then the rest it named.
+  var home = authCountries().map(countryCodeToScope);
+  var homeFirst = function(list){
+    return list.filter(function(c){ return home.indexOf(c) > -1; })
+      .concat(list.filter(function(c){ return home.indexOf(c) < 0; }));
+  };
+  if (po && po.countries) {
+    return { countries: homeFirst(po.countries.filter(function(c){ return c !== "other" && c !== "remote"; })),
+             cities: po.cities || {}, loose: (po.cities && po.cities.other) || [] };
+  }
+  var countries = homeFirst(myCityScopes().filter(function(s){ return s !== "remote"; })), cities = {};
+  countries.forEach(function(sc){ cities[sc] = (TAX.cities[sc] || []).slice(0, 40).map(function(c){ return c.value; }); });
+  return { countries: countries, cities: cities, loose: [] };
+}
+function cityLabel(v){ return String(v).replace(/\b\w/g, function(m){ return m.toUpperCase(); }); }
+// Country rows, each opening to its cities. Picking a city narrows inside a picked country
+// (the country chip drops), picking a country drops its cities: one line at a time.
+function placeTreeHTML(po){
+  var f = state.f;
+  state._offered.places = po.countries.slice();
+  var out = '<div class="cattree">';
+  po.countries.forEach(function(sc){
+    var on = f.places.indexOf(sc) > -1, open = !!state.open["pl:" + sc] ||
+      (po.cities[sc] || []).some(function(c){ return f.cities.indexOf(c) > -1; });
+    // Cities with exact matches first (most first), the rest after; twelve until asked for more.
+    var kids = (po.cities[sc] || []).filter(function(c){
+      var tot = optionTotal("cities", c);
+      return f.cities.indexOf(c) > -1 || tot == null || tot > 0;
+    }).map(function(c, i){ return [c, facetN("cities", c), i]; })
+      .sort(function(a, b){ return ((b[1] || 0) - (a[1] || 0)) || (a[2] - b[2]); })
+      .map(function(x){ return x[0]; });
+    var allKids = kids.length, showAll = !!state.open["plmore:" + sc];
+    if (!showAll && kids.length > 12) {
+      kids = kids.slice(0, 12).concat(f.cities.filter(function(c){ return kids.indexOf(c) > 11; }));
+    }
+    out += '<div class="trow">' +
+      '<button class="opt sm catopt" data-multi="places" data-val="' + esc(sc) + '" aria-pressed="' + on + '">' +
+        esc(countryName(scopeToCountryCode(sc))) + cntHTML(facetN("places", sc)) + '</button>' +
+      (kids.length ? '<button class="ttoggle" data-ptoggle="' + esc(sc) + '" aria-expanded="' + open + '" aria-label="' +
+        (open ? "Hide" : "Show") + ' cities in ' + esc(countryName(scopeToCountryCode(sc))) + '">' + (open ? "▾" : "›") + '</button>' : '') +
+      '</div>';
+    if (open && kids.length) {
+      out += '<div class="tkids">' + kids.map(function(c){
+        var n = facetN("cities", c), on = f.cities.indexOf(c) > -1;
+        return '<button class="opt sm catopt' + (n === 0 && !on ? ' zero' : '') + '" data-multi="cities" data-val="' + esc(c) +
+          '" data-scope="' + esc(sc) + '" aria-pressed="' + on + '">' + esc(cityLabel(c)) + cntHTML(n) + '</button>';
+      }).join("") +
+      (allKids > 12 ? '<button class="ttoggle tmore" data-pmore="' + esc(sc) + '" aria-expanded="' + showAll + '">' +
+        (showAll ? "Fewer cities" : "Show " + (allKids - 12) + " more") + '</button>' : '') + '</div>';
+    }
+  });
+  if (po.loose.length) {
+    out += '<div class="tkids">' + po.loose.map(function(c){
+      return '<button class="opt sm catopt" data-multi="cities" data-val="' + esc(c) + '" aria-pressed="' +
+        (f.cities.indexOf(c) > -1) + '">' + esc(cityLabel(c)) + cntHTML(facetN("cities", c)) + '</button>';
+    }).join("") + '</div>';
+  }
+  return out + '</div>' + allClearedBanner("place") +
+    '<div class="hint">' + (f.places.length || f.cities.length ? 'Exact matches are only in the places picked here.'
+      : 'Every place in your profile counts as an exact match; a city ranks above the rest of its country.') + '</div>';
+}
+// The Field tree: from the server (dashboard.feed_tree_paths), else the profile's own picks.
+function fieldTreeData(){
+  if (state.fieldTree && state.fieldTree.selectable) return state.fieldTree;
+  var sel = [], heads = [];
+  catRoots().forEach(function(r){
+    if (sel.indexOf(r) < 0) sel.push(r);
+    (CAT_KIDS[r] || []).forEach(function(k){ if (sel.indexOf(k) < 0) sel.push(k); });
+  });
+  return { selectable: sel, headers: heads };
+}
+// Rows nest by path. A row with children has its own toggle; clicking the chip selects it.
+function catTreeHTML(tree){
+  var sel = tree.selectable || [], heads = tree.headers || [], all = sel.concat(heads);
+  var parentOf = function(pth){ return pth.indexOf("/") > -1 ? pth.slice(0, pth.lastIndexOf("/")) : null; };
+  var kidsOf = function(pth){ return all.filter(function(c){ return parentOf(c) === pth; }); };
+  var roots = all.filter(function(c){ return all.indexOf(parentOf(c)) < 0; });
+  function row(pth, depth){
+    var kids = kidsOf(pth), selectable = sel.indexOf(pth) > -1, on = state.f.cats.indexOf(pth) > -1;
+    var open = state.catOpen[pth] !== undefined ? state.catOpen[pth]
+             : (depth === 0 || state.f.cats.some(function(c){ return c.indexOf(pth + "/") === 0; }));
+    var tot = optionTotal("categories", pth);
+    if (selectable && !on && tot === 0 && !kids.length) return "";
+    var label = esc(CAT_LABEL[pth] || pth);
+    var out = '<div class="trow" style="margin-left:' + (depth * 12) + 'px">' +
+      (selectable
+        ? '<button class="opt sm catopt" data-cat="' + esc(pth) + '" aria-pressed="' + on + '">' + label +
+            cntHTML(facetN("categories", pth)) + '</button>'
+        : '<span class="thead">' + label + '</span>') +
+      (kids.length ? '<button class="ttoggle" data-cattoggle="' + esc(pth) + '" aria-expanded="' + open + '" aria-label="' +
+        (open ? "Hide" : "Show") + ' ' + label + ' focus areas">' + (open ? "▾" : "›") + '</button>' : '') + '</div>';
+    if (open) out += kids.map(function(k){ return row(k, depth + 1); }).join("");
+    return out;
+  }
+  return '<div class="cattree">' + roots.map(function(r){ return row(r, 0); }).join("") + '</div>' +
+    '<div class="hint">' + (state.f.cats.length ? 'Exact matches are only in the fields picked here; your other fields come next.'
+      : 'Every field in your profile counts as an exact match; focus areas rank above the wider speciality.') + '</div>';
+}
+// After a chip toggle in the pane: picking every option of a section means the same as the
+// profile, so the section clears and says so. Returns true when it cleared.
+function clearIfAllPicked(key){
+  var f = state.f, offered = [];
+  if (key === "kinds") {
+    var lv = state._offered.levels || [], hr = state._offered.hours || [];
+    var lsel = f.kinds.filter(function(k){ return lv.indexOf(k) > -1; });
+    var hsel = f.kinds.filter(function(k){ return hr.indexOf(k) > -1; });
+    var cleared = false;
+    if (lv.length > 1 && lsel.length === lv.length) { f.kinds = f.kinds.filter(function(k){ return lv.indexOf(k) < 0; }); cleared = true; }
+    if (hr.length > 1 && hsel.length === hr.length) { f.kinds = f.kinds.filter(function(k){ return hr.indexOf(k) < 0; }); cleared = true; }
+    if (cleared) state.allCleared = "kinds";
+    return cleared;
+  }
+  var map = { routes: "routes", mode: "mode", org: "org", cats: "cats", places: "places", cities: "places" };
+  var sec = map[key];
+  if (!sec) return false;
+  offered = state._offered[sec] || [];
+  var arr = sec === "places" ? f.places : f[sec];
+  if (offered.length > 1 && offered.every(function(o){ return arr.indexOf(o) > -1; })) {
+    if (sec === "places") { f.places = []; f.cities = []; state.allCleared = "place"; }
+    else { f[sec] = []; state.allCleared = sec; }
+    return true;
+  }
+  return false;
+}
+// "Showing 41 exact matches (was 312) · 79,587 you can apply to".
+function filterStateText(){
+  if (state.loading || document.body.dataset.fetching) return "Updating…";
+  var x = state.totalCount || 0, y = state.exactTotal;
+  if (y == null) return x ? x.toLocaleString() + " roles you can apply to" : "";
+  var was = (state.prevExact != null && state.prevExact !== y) ? ' (was ' + state.prevExact.toLocaleString() + ')' : "";
+  return y.toLocaleString() + ' exact match' + (y === 1 ? '' : 'es') + was + ' · ' + x.toLocaleString() + ' you can apply to';
 }
 
 // The Feed layout card on the Profile tab: the last card in the grid, which puts it beside
@@ -7068,49 +7258,8 @@ function normModes(list){
   return out;
 }
 
-// A branch of the field filter: the chip itself, plus its children once it is selected.
-// Children appear on selection rather than always, because a user with five broad areas
-// picked would otherwise face thirty chips before touching anything.
-// A branch is *open* when the selection lies on or below it - not when it is itself
-// selected. The two differ the moment someone narrows: choosing "Embedded" deselects
-// "Engineering", and if expansion tracked selection the branch would collapse under the
-// click that just opened it.
-function catIsOpen(path){
-  return state.f.cats.some(function(c){
-    return c === path || c.indexOf(path + "/") === 0;
-  });
-}
-function catBranchHTML(path, depth, forceOpen){
-  var on = state.f.cats.indexOf(path) > -1;
-  var open = forceOpen || catIsOpen(path);
-  var kids = CAT_KIDS[path] || [];
-  var out = '<button class="opt sm catopt" data-cat="' + esc(path) + '"' +
-    ' style="margin-left:' + (depth * 12) + 'px" aria-pressed="' + on + '">' +
-    (depth ? '<span class="catdash" aria-hidden="true">└</span>' : '') +
-    esc(CAT_LABEL[path] || path) +
-    (kids.length ? '<span class="catmore" aria-hidden="true">' + (open ? "▾" : "›") + '</span>' : '') +
-    '</button>';
-  if (open && kids.length) {
-    out += kids.map(function(k){ return catBranchHTML(k, depth + 1); }).join("");
-  }
-  return out;
-}
-// Your fields, each shown as the family it sits in with every subfield one click away, then
-// the top-level fields next to them. With nothing picked here the feed already uses those
-// families (dashboard.py widens a saved subfield the same way), so the list says so.
-function catFilterHTML(){
-  var roots = catRoots(), rel = catRelated(roots);
-  return '<div class="cattree">' +
-    roots.map(function(r){ return catBranchHTML(r, 0, true); }).join("") + '</div>' +
-    (rel.length ? '<div class="hint" style="margin:10px 0 4px">Related fields</div><div class="cattree">' +
-      rel.map(function(r){ return catBranchHTML(r, 0, false); }).join("") + '</div>' : '') +
-    '<div class="hint">' + (state.f.cats.length
-      ? 'Ticked fields first, then the fields around them, then everything else you can apply to.'
-      : 'Your fields first, then the subfields and fields around them, then everything else you can apply to.') + '</div>';
-}
-
-// Cities worth offering: those in the countries this user actually cares about. Offering
-// every city we know would put chips in front of people that can only ever return zero.
+// Countries whose cities the Location group offers before the server has sent its own list
+// (placeOptionList's fallback): the countries this user cares about.
 //
 // Always includes authCountries() (the countries they are legally authorised to work in),
 // unioned with whatever they separately picked in the relocation/abroad cascade. Those are
@@ -7125,20 +7274,6 @@ function myCityScopes(){
   var uniq = [];
   scopes.forEach(function(s){ if (uniq.indexOf(s) === -1) uniq.push(s); });
   return uniq.length ? uniq : Object.keys(TAX.cities || {});
-}
-// Grouped by country, like the Field tree: each country is its own collapsible
-// sub-group (reusing group()/state.open exactly as the top-level filter groups do, just
-// with a "loc:" - prefixed id) whose cities appear once it is expanded.
-function cityFilterHTML(){
-  var groups = myCityScopes().map(function(s){ return { scope: s, cities: TAX.cities[s] || [] }; })
-    .filter(function(g){ return g.cities.length; });
-  if (!groups.length) return '<div class="hint">Pick countries in your profile to see their cities here.</div>';
-  return groups.map(function(g){
-    var name = countryName(scopeToCountryCode(g.scope));
-    var selN = g.cities.filter(function(c){ return state.f.cities.indexOf(c.value) > -1; }).length;
-    var pairs = g.cities.map(function(c){ return [c.value, c.label + " (" + c.count + ")"]; });
-    return group("loc:" + g.scope, name, selN, chips2("cities", pairs, state.f.cities, true));
-  }).join("");
 }
 
 // Direct vs. each live aggregator platform (TAX.sources, from _live_source_options() -
@@ -7256,6 +7391,7 @@ function card(j){
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
     '<div class="badges">' +
+      (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
              : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
       '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
@@ -7306,10 +7442,19 @@ function renderList(){
   // "N of M" only when the rest is genuinely out of reach (free tier, a search narrowing it).
   // While more pages wait on the server, or on another page of the pager, all M are reachable.
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
-  $("count").textContent = shownDiffers
+  // With something picked to match exactly, the figure that matters is how many of the
+  // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
+  var exactMode = state.exactTotal != null && (state.f.sort || "match") === "match" &&
+                  !state.lucky && state.exactTotal < total;
+  $("count").textContent = exactMode
+    ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
+    : shownDiffers
     ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
     : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
-  $("count").title = state.windowSaturated
+  $("count").title = exactMode
+    ? state.exactTotal.toLocaleString() + " exact matches for your profile and filters, " +
+      total.toLocaleString() + " roles you can apply to in all"
+    : state.windowSaturated
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
@@ -7403,11 +7548,24 @@ function pagedLayout(){ return state.layout === "pages"; }
 // order only: newest-first and Feeling lucky are not split that way.
 function similarCardHTML(){
   var none = !state.exactTotal;
-  return '<div class="feed-similar" role="note">' +
-    '<div class="big">' + (none ? "No exact matches for your field and places yet."
-                                : "That’s all the exact matches we could find.") + '</div>' +
-    '<span class="s">Now showing similar roles you might be interested in: related fields and ' +
-    'other places you can work, closest first.</span></div>';
+  var more = Math.max(0, (state.totalCount || 0) - (state.exactTotal || 0));
+  return '<div class="feed-similar" id="feedSimilar" role="note" aria-live="polite">' +
+    '<div class="fs-ico" aria-hidden="true">≈</div><div class="fs-body">' +
+    '<div class="big">Now showing similar jobs you might be interested in</div>' +
+    '<span class="s">' + (none ? "Nothing matches everything you picked exactly. "
+        : (state.exactTotal || 0).toLocaleString() + " " + ((state.exactTotal || 0) === 1 ? "job above matches" : "jobs above match") +
+          " your profile and every filter you switched on. ") +
+    (more ? more.toLocaleString() + " more below are looser matches you can still apply to. " : "") +
+    'Each one is tagged with what is different, and they run from closest to furthest.</span>' +
+    '<div class="fs-steps" aria-hidden="true"><span>1 · Off by one filter, your other picks</span>' +
+    '<span>2 · Related fields, nearby places</span><span>3 · Your skills in other fields</span>' +
+    '<span>4 · Everything else you can apply to</span></div></div></div>';
+}
+// Where the loosening takes a bigger step (a different field, or a far-off place), a thin
+// divider says so. Never shown right under the similar-roles card, which already explains it.
+function bandHTML(){
+  return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
+    'from your picks, the ones that use your skills first. You are still eligible for all of these.</div>';
 }
 // Cards for `rows`, with the similar-roles card before the first that is not an exact match.
 // `prev` is the row just above them; with none, `offset` is rows[0]'s place in the whole feed.
@@ -7416,7 +7574,9 @@ function cardsHTML(rows, prev, offset){
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
-    return (edge ? similarCardHTML() : "") + card(j);
+    var step = on && !edge && j.exact === false && above && above.exact === false &&
+               (j.band || 0) > (above.band || 0);
+    return (edge ? similarCardHTML() : step ? bandHTML() : "") + card(j);
   }).join("");
 }
 function setLayout(v){
@@ -9895,8 +10055,13 @@ function renderOnboard(){
     var label = left === 0 ? "Last one"
               : left <= 2 ? left + " to go"
               : "Step " + (i + 1);
-    return '<div class="step">' + label + '</div>' +
-      '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div><h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
+    // Editing one answer from Profile (or the filter pane) is one screen, not a step in a
+    // sequence, so no step label or meter.
+    var editing1 = !!state.ob.editOnly;
+    return (editing1 ? '' : '<div class="step">' + label + '</div>' +
+      '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div>') +
+      (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
+      '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
       // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
@@ -10813,7 +10978,18 @@ function obNext(){
     if (!p.grad_year) { toast("Pick your graduation year - it decides which roles are open to you."); return; }
   }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
-  if (state.ob.editOnly) { finishOnboard(); return; }
+  if (state.ob.editOnly) {
+    // A chained edit (the filter pane's "Want to work abroad?"): after the location answer,
+    // ask how they would take a role there, but only when that answer created the question.
+    var nextStep = (state.ob.chain || []).shift();
+    if (nextStep === "routes" && abroadIsAmbiguous()) {
+      state.ob.banner = "";
+      editProfileStep("routes");
+      return;
+    }
+    finishOnboard();
+    return;
+  }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
   // Only for someone who arrived on this screen from a resume-review row's Edit button:
   // once it is done, skip the screens in between and ask the one thing a CV cannot say.
@@ -11010,6 +11186,8 @@ function finishOnboard(){
   var wasEditing = state.ob.editOnly || "";
   state.ob.editOnly = null;
   state.ob.fastFwd = "";
+  state.ob.chain = [];
+  state.ob.banner = "";
   // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
   // match score, not the feed filters - auto-applying them here as hard AND-ed
   // filters used to silently hide roles a user was genuinely eligible for just
@@ -11023,8 +11201,9 @@ function finishOnboard(){
   // Without that, editing "Working abroad" from the Profile screen saved the new answer
   // and left the feed running on the old one until the next full page load - the change
   // appearing to do nothing is exactly how a filter loses a user's trust.
+  // No chip carries over a profile change: the new answers are the new exact set.
   if (!wasEditing || ["routes", "workauth", "location"].indexOf(wasEditing) > -1) {
-    state.f.routes = defaultRoutes();
+    state.f.routes = [];
   }
   var payload = buildOnboardingPayload();
   payload.completed = true;
@@ -11144,7 +11323,6 @@ function filterQuery(){
   if (f.places.length)   p.push("location_scopes=" + encodeURIComponent(f.places.join(",")));
   if (f.mode.length)     p.push("work_modes=" + encodeURIComponent(f.mode.join(",")));
   if (f.org.length)      p.push("org_types=" + encodeURIComponent(f.org.join(",")));
-  if (f.pay.length)      p.push("paid_only=1");
   if (f.sourcesExcl.length) p.push("sources_excluded=" + encodeURIComponent(f.sourcesExcl.join(",")));
   if (f.fresh !== undefined && f.fresh < FRESHMAX) {
     p.push("posted_within=" + encodeURIComponent(f.fresh));
@@ -11211,14 +11389,30 @@ var _filterTimer = null;
 // why a tester kept reaching for the Refresh button in the far corner.
 function setFilterState(msg){
   var el = $("filterState");
-  if (el) el.textContent = msg || "";
+  if (el) el.textContent = msg || filterStateText();
 }
 function scheduleFilterRefetch(){
-  // Debounced: picking three chips in a row should cost one query, not three.
+  // Debounced: picking three chips in a row should cost one request, not three. The list
+  // dims at once so the click visibly registered while the answer is on its way.
   clearTimeout(_filterTimer);
   setFilterState("Updating…");
-  _filterTimer = setTimeout(function(){ fetchBackendJobs({ silent: true }); }, 250);
+  var lst = $("list");
+  if (lst) lst.classList.add("updating");
+  _filterTimer = setTimeout(function(){ fetchBackendJobs({ silent: true }); }, 150);
 }
+// Answers by URL for this visit: going back to a combination already seen is instant, and a
+// second identical request while one is in flight is never sent.
+var _feedCache = {}, _feedCacheKeys = [], FEED_CACHE_MS = 60000, FEED_CACHE_MAX = 40;
+function feedCacheGet(url){
+  var hit = _feedCache[url];
+  return hit && (Date.now() - hit.at) < FEED_CACHE_MS ? hit.d : null;
+}
+function feedCachePut(url, d){
+  if (!_feedCache[url]) _feedCacheKeys.push(url);
+  _feedCache[url] = { d: d, at: Date.now() };
+  while (_feedCacheKeys.length > FEED_CACHE_MAX) delete _feedCache[_feedCacheKeys.shift()];
+}
+var _feedCtl = null, _feedUrlInFlight = "";
 
 var _fetchSeq = 0;
 // The one place the feed request is spelled, so page N asks for exactly the feed page 0 did.
@@ -11236,7 +11430,9 @@ function feedUrl(page, size){
 var _pageLoading = null;
 function fetchNextPage(){
   if (_pageLoading) return _pageLoading;
-  if (!state.hasMore) return Promise.resolve(0);
+  // Never while the first page of a new filter combination is on its way: a next page asked
+  // for now would belong to the new feed and land on top of the old one.
+  if (!state.hasMore || document.body.dataset.fetching) return Promise.resolve(0);
   var seq = _fetchSeq, next = (state.page || 0) + 1;
   _pageLoading = authFetch(feedUrl(next)).then(function(r){ return r.json(); }).then(function(d){
     if (seq !== _fetchSeq || !d || !Array.isArray(d.jobs)) return 0;
@@ -11255,26 +11451,40 @@ function fetchNextPage(){
 // click) and hid the fact that the client-side pass has already narrowed the visible rows
 // correctly - the server round trip only *widens* the pool beyond the current page.
 function fetchBackendJobs(opts){
-  var silent = !!(opts && opts.silent);
-  if (!silent) { state.loading = true; renderList(); }
-  // A refetch is deliberately silent - the current list stays on screen while it flies -
-  // which means "the row count stopped changing" does not mean "the result has arrived".
-  // Every browser test that measured a count was really racing the debounce, and a filter
-  // returning zero settled instantly and looked final. This is the honest signal.
-  document.body.dataset.fetching = "1";
-  // Guards against an older, slower response landing after a newer one and repopulating
-  // the list with the previous filter's rows.
-  var seq = ++_fetchSeq;
-  var askedQ = (state.q || "").toLowerCase().trim();
-
-  // A request that never answers must not leave the skeleton up forever: 15s, then it is
-  // a failure like any other.
-  var ctl = window.AbortController ? new AbortController() : null;
-  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 15000) : null;
+  var silent = !!(opts && opts.silent), force = !!(opts && opts.force);
   // A filter change starts again at page one; only the pager keeps its page.
   if (!(opts && opts.keepPage)) state.pageNo = 0;
-  authFetch(pagedLayout() ? feedUrl(state.pageNo, state.pageSize) : feedUrl(0),
-            ctl ? { signal: ctl.signal } : {})
+  var url = pagedLayout() ? feedUrl(state.pageNo, state.pageSize) : feedUrl(0);
+  var askedQ = (state.q || "").toLowerCase().trim();
+  var t0 = Date.now();
+  // Same request already on its way: let it answer.
+  if (!force && url === _feedUrlInFlight && document.body.dataset.fetching) return;
+  var cached = force ? null : feedCacheGet(url);
+  // A newer request replaces the older one outright: the older is aborted, so the server
+  // stops spending on an answer nobody will see and it cannot land late.
+  if (_feedCtl) { try { _feedCtl.abort(); } catch (e) {} _feedCtl = null; }
+  var seq = ++_fetchSeq;
+  if (cached) {
+    _feedUrlInFlight = "";
+    delete document.body.dataset.fetching;
+    applyFeedResponse(cached, askedQ, t0, true);
+    return;
+  }
+  if (!silent) { state.loading = true; renderList(); }
+  // A refetch is deliberately silent - the current list stays on screen (dimmed) while it
+  // flies - so "the row count stopped changing" does not mean "the result has arrived".
+  // Every browser test that measured a count was really racing the debounce. This is the
+  // honest signal.
+  document.body.dataset.fetching = "1";
+  _feedUrlInFlight = url;
+  var lst = $("list");
+  if (lst) lst.classList.add("updating");
+  // A request that never answers must not leave the list dimmed forever: 20s, then it is a
+  // failure like any other.
+  var ctl = window.AbortController ? new AbortController() : null;
+  _feedCtl = ctl;
+  var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : null;
+  authFetch(url, ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
     })
@@ -11297,54 +11507,82 @@ function fetchBackendJobs(opts){
       if (!res.r.ok || !Array.isArray(data.jobs)) {
         throw { shown: serverError(data, t("load_failed_sub")) };
       }
-      state.loadError = null;
-      state.serverQ = askedQ;
-      RAW_JOBS = data.jobs;
-      state.page = 0;
-      // Pages mode moves with the pager, never by appending.
-      state.hasMore = !pagedLayout() && !!data.has_more;
-      state.paid = !!data.is_pro;
-      state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
-      renderTierCta();
-      // The server sends only what this plan may see, so the count of what exists has to
-      // come from the response rather than from RAW_JOBS.length.
-      state.totalCount = data.total_count || RAW_JOBS.length;
-      // How many exact matches lead the feed (null: nothing picked to match exactly).
-      state.exactTotal = typeof data.exact_total === "number" ? data.exact_total : null;
-      // How many the server was able to rank, and whether there were more matches than
-      // it could look at. Shown as a tooltip on the count so "1,500 of 12,669" never
-      // implies we weighed all 12,669.
-      state.scoredCount = data.scored_count || RAW_JOBS.length;
-      state.windowSaturated = !!data.window_saturated;
-      // The exact filters matched too little, so the server loosened category/city. Say so
-      // once per session rather than silently showing roles outside what was picked.
-      if (data.widened && !state.widenedTold) {
-        state.widenedTold = true;
-        toast("Few exact matches, so the closest ones come first and we widened: " +
-              (data.relaxed || []).slice(-3).join(", ") + ".");
-      }
-      state.freeRows = data.free_tier_rows || 15;
-      state.loading = false;
-      state.refreshedAt = new Date();
-      renderList();
-      renderDetail();
-      setFilterState("Showing " + (state.totalCount || 0).toLocaleString() + " matching roles");
-      schedulePostHog();
+      feedCachePut(url, data);
+      _feedUrlInFlight = "";
+      _feedCtl = null;
+      delete document.body.dataset.fetching;
+      applyFeedResponse(data, askedQ, t0, false);
     })
-    .then(function(){ if (seq === _fetchSeq) delete document.body.dataset.fetching; })
     .catch(function(err){
       clearTimeout(timer);
-      if (seq !== _fetchSeq) return;
+      if (seq !== _fetchSeq) return;     // replaced by a newer request (aborted on purpose)
+      _feedUrlInFlight = "";
+      _feedCtl = null;
       console.error("Error fetching jobs:", err);
       // Previous results (if any) stay on screen; renderList() adds the error + Retry.
       state.loadError = (err && err.shown) ||
         (err && err.name === "AbortError" ? "The server took too long to answer." : t("load_failed_sub"));
       state.loading = false;
       delete document.body.dataset.fetching;
+      if ($("list")) $("list").classList.remove("updating");
       setFilterState("");
       renderList();
       schedulePostHog();
     });
+}
+// Puts a feed response on screen: rows, counts, the pane's options and facet counts, and the
+// analytics for the chip change that asked for it.
+function applyFeedResponse(data, askedQ, t0, fromCache){
+  state.loadError = null;
+  state.serverQ = askedQ;
+  RAW_JOBS = data.jobs;
+  state.page = 0;
+  // Pages mode moves with the pager, never by appending.
+  state.hasMore = !pagedLayout() && !!data.has_more;
+  state.paid = !!data.is_pro;
+  state.planTier = data.plan_tier || (data.is_pro ? "pro" : "free");
+  renderTierCta();
+  // The server sends only what this plan may see, so the count of what exists has to
+  // come from the response rather than from RAW_JOBS.length.
+  state.totalCount = data.total_count || RAW_JOBS.length;
+  var before = state.exactTotal;
+  // How many exact matches lead the feed (null: nothing to match, e.g. signed out).
+  state.exactTotal = typeof data.exact_total === "number" ? data.exact_total : null;
+  if (before != null && state.exactTotal != null && before !== state.exactTotal) state.prevExact = before;
+  else if (state.exactTotal == null) state.prevExact = null;
+  state.scoredCount = data.scored_count || RAW_JOBS.length;
+  state.windowSaturated = !!data.window_saturated;
+  // The pane's options and counts for this profile (index-built responses only; the SQL
+  // fallback leaves the previous ones in place).
+  if (data.facets) state.facets = data.facets;
+  if (data.option_totals) state.optionTotals = data.option_totals;
+  if (data.field_tree) state.fieldTree = data.field_tree;
+  if (data.place_options) state.placeOptions = data.place_options;
+  if (data.profile_routes) state.profileRoutes = data.profile_routes;
+  state.sections = data.sections || null;
+  state.engine = data.engine || "";
+  // Work authorisation had to be loosened to find enough roles. Said once per visit.
+  if (data.widened && !state.widenedTold) {
+    state.widenedTold = true;
+    toast("Few roles you can take where you said you can work, so we added others below them: " +
+          (data.relaxed || []).slice(-3).join(", ") + ".");
+  }
+  state.freeRows = data.free_tier_rows || 15;
+  state.loading = false;
+  state.refreshedAt = new Date();
+  if ($("list")) $("list").classList.remove("updating");
+  var pc = state._pendingChange;
+  if (pc) {
+    state._pendingChange = null;
+    track("filter_changed", { group: pc.group, value: pc.value, on: !!pc.on,
+      exact_before: pc.exact_before, exact_after: state.exactTotal, total: state.totalCount,
+      engine: data.engine || "", engine_ms: data.engine_ms, client_ms: Date.now() - t0,
+      cached: !!fromCache });
+  }
+  renderFilters();
+  renderList();
+  renderDetail();
+  schedulePostHog();
 }
 
 function fetchFeedbackIdeas(){
@@ -12226,6 +12464,8 @@ document.addEventListener("click", function(e){
   if (b.dataset.nudgeDismiss) { dismissActiveNudge(b.dataset.nudgeDismiss); return; }
   if (b.dataset.cat) {
     var path = b.dataset.cat, cats = state.f.cats, at = cats.indexOf(path);
+    state._pendingChange = { group: "field", value: path, on: at < 0, exact_before: state.exactTotal };
+    state.allCleared = null;
     if (at > -1) {
       cats.splice(at, 1);
     } else {
@@ -12233,8 +12473,36 @@ document.addEventListener("click", function(e){
         return c.indexOf(path + "/") !== 0 && path.indexOf(c + "/") !== 0;
       });
       state.f.cats.push(path);
+      clearIfAllPicked("cats");
     }
     renderFilters(); renderList(); scheduleFilterRefetch();
+    return;
+  }
+  // Open or close a Field-tree row or a country's cities without selecting anything.
+  if (b.dataset.cattoggle) {
+    var ct = b.dataset.cattoggle;
+    state.catOpen[ct] = b.getAttribute("aria-expanded") !== "true";
+    renderFilters();
+    return;
+  }
+  if (b.dataset.ptoggle) {
+    var pk = "pl:" + b.dataset.ptoggle;
+    state.open[pk] = b.getAttribute("aria-expanded") !== "true";
+    renderFilters();
+    return;
+  }
+  if (b.dataset.allclose) { state.allCleared = null; renderFilters(); return; }
+  if (b.dataset.pmore) {
+    state.open["plmore:" + b.dataset.pmore] = b.getAttribute("aria-expanded") !== "true";
+    renderFilters();
+    return;
+  }
+  // "Want to work abroad?": the location question, then (only if the new answer needs it)
+  // how they would take a role there, then back to the feed with the new routes.
+  if (b.dataset.abroadflow) {
+    state.ob.chain = ["routes"];
+    state.ob.banner = "Pick countries outside the ones you can already work in to see remote and visa-sponsoring jobs there.";
+    editProfileStep("location");
     return;
   }
   if (b.dataset.casc) {
@@ -12296,10 +12564,21 @@ document.addEventListener("click", function(e){
     if (ix > -1) arr.splice(ix, 1); else arr.push(val);
     if (inOb) { renderOnboard(); }
     else {
+      state._pendingChange = { group: key, value: val, on: ix === -1, exact_before: state.exactTotal };
+      state.allCleared = null;
+      // Place narrows along one line, like the Field tree: a city inside a picked country
+      // replaces the country, and picking a country drops its own cities.
+      if (ix === -1 && key === "cities" && b.dataset.scope) {
+        state.f.places = state.f.places.filter(function(sc){ return sc !== b.dataset.scope; });
+      }
+      if (ix === -1 && key === "places") {
+        var po = state.placeOptions && state.placeOptions.cities;
+        var mine = (po && po[val]) || [];
+        state.f.cities = state.f.cities.filter(function(c){ return mine.indexOf(c) < 0; });
+      }
+      if (ix === -1) clearIfAllPicked(key);
       renderFilters(); renderList();
-      // field/loc/city/mode are applied in SQL ahead of the row LIMIT, so changing one
-      // needs a refetch - filtering the current page client-side is what starved these
-      // filters in the first place.
+      // Every chip is applied on the server (feed_index.py), so a change refetches.
       if (SERVER_FILTER_KEYS.indexOf(key) > -1) scheduleFilterRefetch();
     }
     return;
@@ -12449,7 +12728,8 @@ document.addEventListener("click", function(e){
       // work authorisation is not one. It is a legal fact the user stated, and the same
       // reason it seeds a filter at all is the reason clearing the filters must not
       // start showing roles they cannot take.
-      state.f = blankFilters(defaultRoutes(), state.f.sort);
+      state.f = blankFilters([], state.f.sort);
+      state.allCleared = null;
       state.lucky = false;  // Reset also leaves "I'm feeling lucky" mode
       // Search is part of "all filters" as far as anyone reading the button is
       // concerned; leaving the box populated while everything around it resets is the
@@ -12471,7 +12751,7 @@ document.addEventListener("click", function(e){
     case "refreshBtn":
     case "refreshFilters":
     case "refreshFeedBtn":
-      fetchBackendJobs();
+      fetchBackendJobs({ force: true });
       toast("Refreshed live from all ATS sources.");
       break;
     case "themeBtn":
@@ -12913,7 +13193,7 @@ async function bootApp(){
           // onboarding. Without this a returning user's feed silently reverted to "no
           // eligibility restriction" on every page load - the default the wizard exists
           // to move them off - and they were shown roles they cannot legally take.
-          state.f.routes = defaultRoutes();
+          state.f.routes = [];
         }
         state.paid = !!prof.is_pro;
         state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
@@ -13096,7 +13376,7 @@ async function bootApp(){
               state.profile._authPicks = authPicksFromMap(state.profile.work_auth);
               state.profile._placePicks = (state.profile.location_countries || [])
                 .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
-              state.f.routes = defaultRoutes();
+              state.f.routes = [];
             }
 
             // Before any routing decision. A suspended account gets one screen and no

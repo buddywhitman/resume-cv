@@ -16,6 +16,9 @@ posthog==3.7.4
 # they do not click a dashboard. public_api degrades to a clear 503 pointing at jsonl/csv
 # if this is ever absent, so a deployment that cannot install it still serves the API.
 pyarrow==17.0.0
+# feed_index.py: the feed's in-memory columnar index (every filter click is numpy masks, not
+# a Postgres query). Already installed with pyarrow; pinned so an upgrade is deliberate.
+numpy==2.2.6
 # resume_parser.py: reads PDF/DOCX resume uploads to pre-fill onboarding (regex/dictionary
 # extraction only, no AI - see docs/resume_import_feasibility.md). defusedxml guards the
 # DOCX path's XML parse against XXE/billion-laughs since that XML comes from an untrusted

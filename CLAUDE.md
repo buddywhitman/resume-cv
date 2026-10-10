@@ -138,7 +138,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   (ADR 016), `sector_adapters.py`/`hierarchical_tagger.py`/`taxonomy.py`'s 226-node category
   tree, `suitability_scorer.py`'s TF-IDF matching, `skill_syncer.py`, and `inference.py`'s
   probabilistic visa-sponsorship priors (a deduction must never pass for a fact).
-- **[docs/dashboard.md](docs/dashboard.md)** - `dashboard.py` + `dashboard_template.html`:
+- **[docs/dashboard.md](docs/dashboard.md)** - the feed model (profile = exact set, filter-pane chips narrow their own section for one visit) and `feed_index.py`, the in-memory engine that answers every feed request without a per-click SQL query; `dashboard.py` + `dashboard_template.html`:
   routing, Clerk auth (`resolve_clerk_id`, `ENABLE_DEV_BYPASS`), `risk_engine.py`'s abuse
   scoring (ADR 023), admin/webhook routes, B2B intel surfaces, CSS/filter-sidebar bugs
   already fixed once (don't reintroduce), the `FRESHMAX`/dead-`kinds` onboarding bugs, and

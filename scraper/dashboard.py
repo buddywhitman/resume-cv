@@ -58,6 +58,7 @@ import referral_payouts
 import ops_integrations
 import feed_relax
 import feed_search
+import feed_index
 import user_notify
 import account_deletion
 import data_export
@@ -3003,11 +3004,17 @@ def _place_match(prefs: dict, cities=None, location_scopes=None) -> tuple[str, l
     return "(" + " OR ".join(parts) + ")", ps
 
 
-def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=None) -> tuple[str, list]:
-    """(SQL, params) true for an exact match: within the parent of the field picked and in a
-    place named (city, country, or remote). The feed lists these first; the rest sit under a
-    "similar roles" card, so a feed that runs past what was asked for never looks like the
-    filters stopped working. ("", []) when the person picked neither field nor place."""
+def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=None,
+                   role_types=None, work_modes=None, org_types=None,
+                   employment_kinds=None) -> tuple[str, list]:
+    """(SQL, params) true for an exact match: within the parent of the field picked, in a
+    place named (city, country, or remote), and answering every other chip switched on. The
+    feed lists these first; the rest sit under a "similar roles" card, so a feed that runs past
+    what was asked for never looks like the filters stopped working.
+
+    Profile answers and filter-pane chips stack, and where both answer the same question the
+    chip wins (the same precedence feed_rank_sql uses). Each chip added shrinks the exact set,
+    so the card rises up the feed. ("", []) when the person picked nothing to match."""
     parts, ps = [], []
     near = [g for g, step in _field_groups(prefs, categories) if step in ("leaf", "family", "parent")]
     if near:
@@ -3023,9 +3030,127 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     if place_sql:
         parts.append(place_sql)
         ps.extend(place_ps)
+    # Level, hours, work mode and company type: only what was actually asked for (a chip, or a
+    # saved answer), never the full-time default feed_rank_sql assumes.
+    # Level and hours as one condition, the same rule as feed_index.Engine.kind_mask:
+    # internships, OR (the other levels AND the hours). Once levels are given only they count
+    # (saved hours never re-admit other levels); with no level the hours alone decide. AND-ing
+    # the two separately dropped internships for anyone who saved Internship + Full time.
+    wanted = sorted(set(role_types or [])) or sorted(
+        wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    saved = [str(k) for k in (prefs.get("employment_types") or [])]
+    kinds = employment_kinds or [k for k in saved if k in feed_index.HOURS_KINDS]
+    emp_sql, emp_params = employment_condition(kinds) if kinds else ("", [])
+    jobs = [r for r in wanted if r != "internship"]
+    if wanted:
+        arms, arm_ps = [], []
+        if "internship" in wanted:
+            arms.append(role_type_condition(["internship"]))
+            arm_ps.append(["internship"])
+        if jobs:
+            job_sql, job_ps = role_type_condition(jobs), [jobs]
+            if emp_sql:
+                job_sql, job_ps = f"({job_sql} AND {emp_sql})", job_ps + emp_params
+            arms.append(job_sql)
+            arm_ps.extend(job_ps)
+        parts.append("(" + " OR ".join(arms) + ")")
+        ps.extend(arm_ps)
+    elif emp_sql:
+        parts.append(emp_sql)
+        ps.extend(emp_params)
+    modes = set(feed_relax.normalize_work_modes(work_modes or prefs.get("modes") or []))
+    if modes == {"remote"}:
+        parts.append("(LOWER(COALESCE(work_arrangement,'')) = 'remote'"
+                     " OR LOWER(COALESCE(location_scope,'')) = 'remote')")
+    elif modes == {"office"}:
+        parts.append("LOWER(COALESCE(work_arrangement,'')) IN ('on_site','hybrid')")
+    picked = {str(o).strip().lower() for o in (org_types or prefs.get("org_types") or [])} & {"startup", "mnc"}
+    if len(picked) == 1:
+        parts.append("LOWER(COALESCE(org_type,'')) = %s")
+        ps.append(picked.pop())
     if not parts:
         return "", []
     return "COALESCE(" + " AND ".join(parts) + ", FALSE)", ps
+
+
+def feed_loosen_sql(prefs: dict, categories=None, cities=None, location_scopes=None) -> tuple[str, list, str, list]:
+    """(field SQL, params, place SQL, params): how far a row sits from what was picked, as
+    integers, 0 being on target. These order everything after the exact matches, so the feed
+    loosens a step at a time instead of falling into an arbitrary order:
+
+      field  0 inside the parent of the pick, 1 same top-level field, 2 an adjacent field,
+             3/4 an unrelated field two / three hops away, 5 farther or unclassified
+      place  0 the place named (or remote), 1 another city in a chosen city's country,
+             2 a neighbouring country, 3 a neighbouring region, 4 anywhere else
+
+    Profile answers and chips stack exactly as in feed_exact_sql. "0" when nothing was picked."""
+    f_sql, f_ps = "0", []
+    groups = _field_groups(prefs, categories)
+    if groups:
+        near = sorted({p for g, step in groups if step in ("leaf", "family", "parent") for p in g})
+        picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+        picks = picks or taxonomy.categories_for_fields(prefs.get("fields"))
+        dist = taxonomy.root_distances(picks)
+        root = "split_part(COALESCE(category_path,''), '/', 1)"
+        cases = []
+        if near:
+            cases.append("WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s) THEN 0")
+            f_ps.extend([near, [x + "/%" for x in near]])
+        for hops, d in ((0, 1), (1, 2), (2, 3), (3, 4)):
+            roots = sorted(r for r, h in dist.items() if h == hops)
+            if roots:
+                cases.append(f"WHEN {root} = ANY(%s) THEN {d}")
+                f_ps.append(roots)
+        f_sql = "(CASE " + " ".join(cases) + " ELSE 5 END)"
+    else:
+        doms = _field_domains(prefs)
+        if doms:
+            f_sql = "(CASE WHEN LOWER(COALESCE(industry_domain,'')) = ANY(%s) THEN 0 ELSE 3 END)"
+            f_ps = [doms]
+
+    p_sql, p_ps = "0", []
+    place_sql, place_ps = _place_match(prefs, cities, location_scopes)
+    if place_sql:
+        city_scopes = sorted({sc for sc in (_city_scope(c) for c in (cities or prefs.get("cities") or [])
+                                            if str(c).strip()) if sc})
+        chosen = {taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                  for c in (location_scopes or prefs.get("location_countries") or [])} | set(city_scopes)
+        dist = taxonomy.scope_distances(chosen)
+
+        def _in(scopes):
+            return ("(LOWER(COALESCE(location_scope,'')) = ANY(%s) OR location_scopes && %s::text[])",
+                    [scopes, scopes])
+        cases, ps = [f"WHEN {place_sql} THEN 0"], list(place_ps)
+        if city_scopes:
+            sql, more = _in(city_scopes)
+            cases.append(f"WHEN {sql} THEN 1")
+            ps.extend(more)
+        for level in (1, 2):
+            scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(k, k) for k, v in dist.items() if v == level})
+            if scopes:
+                sql, more = _in(scopes)
+                cases.append(f"WHEN {sql} THEN {level + 1}")
+                ps.extend(more)
+        p_sql, p_ps = "(CASE " + " ".join(cases) + " ELSE 4 END)", ps
+    return f_sql, f_ps, p_sql, p_ps
+
+
+LOOSEN_BAND_SQL = ("(GREATEST(CASE WHEN fd = 0 THEN 0 WHEN fd <= 2 THEN 1 ELSE 2 END,"
+                   " CASE WHEN pd = 0 THEN 0 WHEN pd <= 2 THEN 1 ELSE 2 END) * 100 + fd * 10 + pd)")
+_FIELD_WHY = {1: "Same field, broader role", 2: "Related field", 3: "Different field",
+              4: "Different field", 5: "Different field"}
+_PLACE_WHY = {1: "Elsewhere in the country", 2: "Nearby country", 3: "Nearby region", 4: "Farther away"}
+
+
+def loosen_band(fd: int, pd: int) -> tuple[int, str]:
+    """(band, reason) for a row outside the exact matches. Band 1 is close (a related field or
+    a nearby place), band 2 is further out (an unrelated field or far-off place); the reason
+    names what loosened, so the card says why it is there."""
+    band = max(0 if fd == 0 else 1 if fd <= 2 else 2, 0 if pd == 0 else 1 if pd <= 2 else 2, 1)
+    why = [_FIELD_WHY[fd]] if fd else []
+    if pd:
+        why.append(_PLACE_WHY.get(pd, "Farther away"))
+    return band, " · ".join(why) or "Outside some filters"
 
 
 def feed_offbeat_sql(prefs: dict, categories=None) -> tuple[str, list]:
@@ -3356,7 +3481,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     # Exact matches (field within its parent, a place named) lead; the rest follow under the
     # feed's "similar roles" card, which sits at row exact_total. "TRUE" when nothing was picked.
-    exact_sql, exact_params = feed_exact_sql(_p, categories, cities, location_scopes)
+    exact_sql, exact_params = feed_exact_sql(_p, categories, cities, location_scopes, role_types,
+                                             work_modes, org_types, employment_kinds)
     if not exact_sql:
         exact_sql = "TRUE"
     # The count is a full pass over the eligible set (~0.85s on prod); page 2 onwards reuses
@@ -3387,9 +3513,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if sort_by == "lucky":
         offbeat_sql, offbeat_params = feed_offbeat_sql(_p, categories)
         seed = hashlib.sha1(f"{user_prefs_str}:{datetime.date.today()}".encode()).hexdigest()[:12]
+    fd_sql, fd_params, pd_sql, pd_params = feed_loosen_sql(_p, categories, cities, location_scopes)
     order = {"fresh": "tier ASC, scraped_at DESC, id DESC",
              "lucky": "tier ASC, offbeat ASC, md5(id::text || %s), id"}.get(
-                 sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
+                 sort_by, "tier ASC, is_exact DESC, loose ASC, rank DESC, scraped_at DESC, id DESC")
     order_params = [seed] if sort_by == "lucky" else []
     # The same order over the ranked page below, qualified so it reads the CTE's columns.
     order_outer = ", ".join(
@@ -3403,21 +3530,24 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # same order (verified id-for-id).
     cur.execute(
         f"""
-        WITH t AS (
+        WITH u AS (
             SELECT id, scraped_at,
                    {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
-                   {offbeat_sql} AS offbeat
+                   {offbeat_sql} AS offbeat, {fd_sql} AS fd, {pd_sql} AS pd
             FROM jobs
             {where_clause}
+        ), t AS (
+            SELECT * FROM (SELECT u.*, {LOOSEN_BAND_SQL} AS loose FROM u) w
             ORDER BY {order}
             LIMIT %s OFFSET %s
         )
-        SELECT j.id, j.target_id, j.company, j.title, j.url, j.location, j.job_id, j.posted_at, j.scraped_at, j.reviewed, j.applied, j.role_type, j.industry_domain, j.yoe_min, j.grad_year, j.tech_stack, j.education_req, j.clearance_req, j.employment_type, j.certifications, j.location_scope, j.work_arrangement, j.visa_supported, j.relocation_supported, j.category_path, j.seniority_label, j.leadership, j.org_type, j.is_campus, j.grad_years, j.visa_likelihood, j.visa_basis, j.inferred_signals, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.pay_kind, j.requires_local_residence, j.hires_globally,
-               t.rank, t.tier, t.is_exact, t.offbeat
+        SELECT {', '.join('j.' + c for c in CARD_COLUMNS)},
+               t.rank, t.tier, t.is_exact, t.offbeat, t.fd, t.pd
         FROM t JOIN jobs j ON j.id = t.id
         ORDER BY {order_outer}
         """,
-        rank_params + tier_params + exact_params + tier_params + offbeat_params + params
+        rank_params + tier_params + exact_params + tier_params + offbeat_params
+        + fd_params + pd_params + params
         + order_params + [page_size, page * page_size] + order_params
     )
     rows = cur.fetchall()
@@ -3434,236 +3564,436 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     jobs.exact_total = exact_total if exact_sql != "TRUE" else None
     jobs.window_saturated = False
 
+    ex = exact_sql != "TRUE"
     for row in rows:
-        (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
-         reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack,
-         education_req, clearance_req, employment_type, certifications, loc_scope_col,
-         work_arrangement, visa_supported, relocation_supported,
-         category_path, seniority_label, leadership, org_type, is_campus, grad_years,
-         visa_likelihood, visa_basis, inferred_signals,
-         salary_min, salary_max, salary_currency, salary_period, pay_kind,
-         # Appended to the SELECT rather than inserted mid-list, and unpacked in the
-         # same place: this is positional, so a column added in the middle of one and
-         # the end of the other silently shifts every field after it.
-         requires_local_residence, hires_globally, rank, tier, is_exact, _offbeat) = row
+        rank, tier, is_exact, _offbeat, fd, pd = row[len(CARD_COLUMNS):]
+        jobs.append(_card(row, {
+            "rank": int(rank or 0), "tier": int(tier or 0),
+            "exact": bool(is_exact) if ex else None,
+            # How far outside the exact matches (loosen_band): 0 exact, 1 close, 2 further out.
+            "band": (0 if is_exact else loosen_band(int(fd or 0), int(pd or 0))[0]) if ex else None,
+            "why": ("" if is_exact else loosen_band(int(fd or 0), int(pd or 0))[1]) if ex else "",
+        }, user_prefs, _routes, resume_text, now_ts))
 
-        p_domain = industry_domain or "tech"
-        r_level = rtype_raw or "internship"
-        # Prefer the column written at ingest; fall back to classifying on the fly for
-        # rows that predate it. Recomputing for every row of every request was pure waste
-        # once the value became stable enough to store.
-        m_loc = loc_scope_col or classify_market_location_scope(location or "")
+    return jobs
 
-        tracks = get_job_tracks(target_id)
-        job_meta = {
-            "yoe_min": yoe_min or 0,
-            "grad_year": grad_year,
-            "tech_stack": tech_stack or [],
-            "education_req": education_req or "bachelors",
-            "clearance_req": clearance_req or "none",
-            "employment_type": employment_type or "full-time",
-            "certifications": certifications or [],
-            # Both of these were missing, and the scorer reads both. Without role_type it
-            # fell back to a yoe_min proxy with a dead zone that scored mid-level roles as
-            # a neutral match for internship-seekers; without location, the city and
-            # work-mode preference bonuses read an absent key and could never fire at all.
-            "role_type": r_level,
-            "location": location or "",
-            "work_arrangement": work_arrangement or "",
-            # taxonomy axes. The scorer reads all of these; without them a user's
-            # category, cohort and IC/manager answers would once again be preferences
-            # that nothing acts on - the exact failure `kinds` had.
-            "category_path": category_path or "",
-            "leadership": leadership or "",
-            "org_type": org_type or "unspecified",
-            "grad_years": list(grad_years or []),
-            "is_campus": bool(is_campus),
-            "location_scope": m_loc,
-            # How much of this row's matching is a stated fact versus a deduction. The
-            # scorer discounts the latter so an explicit match always outranks a likely
-            # one, rather than the two being indistinguishable in the list.
-            "visa_likelihood": visa_likelihood,
-            # "You must already live here" is a refusal for anyone asking for
-            # sponsorship, and the scorer has to see it to rank it as one.
-            "requires_local_residence": requires_local_residence,
-            "visa_supported": visa_supported,
-            "inferred_signals": list(inferred_signals or []),
-        }
-        if "sponsored" in _routes:
-            # Derived from the request, not stored: "needs sponsorship" is not a property
-            # of the person, it is what they are asking for right now.
-            #
-            # Keyed on the route rather than the retired `auth_mode`, and this is not a
-            # rename - it is what keeps the ranking working at all. The SQL admits rows
-            # by likelihood because sponsorship is stated on under 2% of the index; this
-            # hint is what then puts the stated ones on top. Left on `auth_mode` it would
-            # have stopped firing for everyone using the new chip, and the sponsored feed
-            # would have come back in arbitrary order with no visible error.
-            user_prefs = dict(user_prefs, needs_sponsorship=True)
-        suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
-        # Age is the employer's clock when we know it, ours only when we don't.
+CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at, scraped_at, reviewed, "
+                "applied, role_type, industry_domain, yoe_min, grad_year, tech_stack, education_req, "
+                "clearance_req, employment_type, certifications, location_scope, work_arrangement, "
+                "visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, "
+                "is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, "
+                "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally").split(", ")
+
+
+def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
+    """One feed card from a jobs row (CARD_COLUMNS, in that order) and its place in the feed
+    (`meta`: rank, tier, exact, band, why). Shared by the SQL feed and the in-memory index, so a
+    card reads the same whichever built the order."""
+    (job_id, target_id, company, title, url, location, ats_job_id, posted_at, scraped_at,
+     reviewed, applied, rtype_raw, industry_domain, yoe_min, grad_year, tech_stack,
+     education_req, clearance_req, employment_type, certifications, loc_scope_col,
+     work_arrangement, visa_supported, relocation_supported,
+     category_path, seniority_label, leadership, org_type, is_campus, grad_years,
+     visa_likelihood, visa_basis, inferred_signals,
+     salary_min, salary_max, salary_currency, salary_period, pay_kind,
+     # Appended to the SELECT rather than inserted mid-list, and unpacked in the
+     # same place: this is positional, so a column added in the middle of one and
+     # the end of the other silently shifts every field after it.
+     requires_local_residence, hires_globally) = row[:len(CARD_COLUMNS)]
+
+    p_domain = industry_domain or "tech"
+    r_level = rtype_raw or "internship"
+    # Prefer the column written at ingest; fall back to classifying on the fly for
+    # rows that predate it. Recomputing for every row of every request was pure waste
+    # once the value became stable enough to store.
+    m_loc = loc_scope_col or classify_market_location_scope(location or "")
+
+    tracks = get_job_tracks(target_id)
+    job_meta = {
+        "yoe_min": yoe_min or 0,
+        "grad_year": grad_year,
+        "tech_stack": tech_stack or [],
+        "education_req": education_req or "bachelors",
+        "clearance_req": clearance_req or "none",
+        "employment_type": employment_type or "full-time",
+        "certifications": certifications or [],
+        # Both of these were missing, and the scorer reads both. Without role_type it
+        # fell back to a yoe_min proxy with a dead zone that scored mid-level roles as
+        # a neutral match for internship-seekers; without location, the city and
+        # work-mode preference bonuses read an absent key and could never fire at all.
+        "role_type": r_level,
+        "location": location or "",
+        "work_arrangement": work_arrangement or "",
+        # taxonomy axes. The scorer reads all of these; without them a user's
+        # category, cohort and IC/manager answers would once again be preferences
+        # that nothing acts on - the exact failure `kinds` had.
+        "category_path": category_path or "",
+        "leadership": leadership or "",
+        "org_type": org_type or "unspecified",
+        "grad_years": list(grad_years or []),
+        "is_campus": bool(is_campus),
+        "location_scope": m_loc,
+        # How much of this row's matching is a stated fact versus a deduction. The
+        # scorer discounts the latter so an explicit match always outranks a likely
+        # one, rather than the two being indistinguishable in the list.
+        "visa_likelihood": visa_likelihood,
+        # "You must already live here" is a refusal for anyone asking for
+        # sponsorship, and the scorer has to see it to rank it as one.
+        "requires_local_residence": requires_local_residence,
+        "visa_supported": visa_supported,
+        "inferred_signals": list(inferred_signals or []),
+    }
+    if "sponsored" in routes:
+        # Derived from the request, not stored: "needs sponsorship" is not a property
+        # of the person, it is what they are asking for right now.
         #
-        # This used to be `scraped_at` unconditionally, which answers a different
-        # question than the one the card asks: "7d ago" meant "we crawled this row a
-        # week ago", not "posted a week ago". Three separate symptoms came out of that
-        # one substitution - the badge was meaningless, "fresh" (mins <= 240) read zero
-        # against a feed full of jobs because it was measuring time since the last
-        # crawl, and two rows of the same role showed different ages purely because
-        # they were picked up in different scrape batches. `posted_at` was already
-        # being selected and then thrown away.
-        #
-        # `posted_known` travels with it because the two are not interchangeable and
-        # the UI must not imply otherwise: a real posting date is labelled "posted",
-        # a fallback is labelled "first seen". Claiming a scrape time as a posting
-        # date is the same class of mistake as the fabricated per-job metadata that
-        # was already cut from this response.
-        scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
-        checked_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+        # Keyed on the route rather than the retired `auth_mode`, and this is not a
+        # rename - it is what keeps the ranking working at all. The SQL admits rows
+        # by likelihood because sponsorship is stated on under 2% of the index; this
+        # hint is what then puts the stated ones on top. Left on `auth_mode` it would
+        # have stopped firing for everyone using the new chip, and the sponsored feed
+        # would have come back in arbitrary order with no visible error.
+        user_prefs = dict(user_prefs, needs_sponsorship=True)
+    suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
 
-        posted_dt = parse_posted_at(posted_at)
-        posted_known = posted_dt is not None
-        mins_ago = checked_mins
-        if posted_known:
-            delta = (now_ts - posted_dt).total_seconds()
-            # A posting dated in the future, or absurdly far back, is a parsing artefact
-            # rather than a fact about the role; fall back rather than show "-3d ago".
-            if 0 <= delta <= 400 * 86400:
-                mins_ago = max(1, int(delta / 60))
-            else:
-                posted_known = False
+    # Age is the employer's clock when we know it, ours only when we don't.
+    #
+    # This used to be `scraped_at` unconditionally, which answers a different
+    # question than the one the card asks: "7d ago" meant "we crawled this row a
+    # week ago", not "posted a week ago". Three separate symptoms came out of that
+    # one substitution - the badge was meaningless, "fresh" (mins <= 240) read zero
+    # against a feed full of jobs because it was measuring time since the last
+    # crawl, and two rows of the same role showed different ages purely because
+    # they were picked up in different scrape batches. `posted_at` was already
+    # being selected and then thrown away.
+    #
+    # `posted_known` travels with it because the two are not interchangeable and
+    # the UI must not imply otherwise: a real posting date is labelled "posted",
+    # a fallback is labelled "first seen". Claiming a scrape time as a posting
+    # date is the same class of mistake as the fabricated per-job metadata that
+    # was already cut from this response.
+    scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
+    checked_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
 
-        # Work mode from the stored tagger signal, which reads the description, not from
-        # a substring check on the location string. That check produced 99.3% "Onsite" and
-        # zero Hybrid across the live feed - it was a default wearing a classification's
-        # clothes, and it made the Work-mode filter useless. "Unspecified" is a real answer
-        # here for the same reason it is for location: most postings simply don't say.
-        mode = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "Onsite"}.get(
-            work_arrangement or "", "")
-        # Deduced from the field (a ward, a kitchen, a site), not stated: say so.
-        if mode and "work_arrangement" in (inferred_signals or []):
-            mode += " (likely)"
-        if not mode:
-            loc_lower = (location or "").lower()
-            if "remote" in loc_lower:
-                mode = "Remote"
-            elif "hybrid" in loc_lower:
-                mode = "Hybrid"
-            else:
-                # None, not the string "Unspecified". "Unspecified" is a real answer for
-                # the FILTER (see the comment above - it must stay selectable and must
-                # not be OR'd away), but a job CARD is prose read by a person, and
-                # rendering a field's own absence as a labelled fact reads as data that
-                # isn't there. Reported: "not specified" showing on cards where nothing
-                # was actually known. Whitespace is honest here; a fabricated label is not.
-                mode = None
+    posted_dt = parse_posted_at(posted_at)
+    posted_known = posted_dt is not None
+    mins_ago = checked_mins
+    if posted_known:
+        delta = (now_ts - posted_dt).total_seconds()
+        # A posting dated in the future, or absurdly far back, is a parsing artefact
+        # rather than a fact about the role; fall back rather than show "-3d ago".
+        if 0 <= delta <= 400 * 86400:
+            mins_ago = max(1, int(delta / 60))
+        else:
+            posted_known = False
 
-        # "New grad" is its own kind, not a flavour of full-time. It is the single most
-        # requested filter for this platform's core audience, and collapsing it into
-        # "Full Time" meant a graduating student had no way to ask for the roles aimed at
-        # them - they were mixed in with senior openings.
-        # Derived from role_type alone. There used to be an override here -
-        # `if "intern" in title.lower(): kind = "Internship"` - a bare substring test that
-        # relabelled 969 live rows, among them 233 senior and 151 lead/exec roles:
-        # "Internal Audit Manager", "Staff Product Manager, Tax International", "Search
-        # International Jobs". It overrode a correctly-classified role_type with a
-        # false positive, so the card said Internship while the level said Senior, and the
-        # client-side kind filter believed the card.
-        #
-        # role_type is the single source of truth; EXP_LEVELS already matches intern forms
-        # on word boundaries, which is exactly what this override failed to do.
-        kind = ROLE_TYPE_KIND.get(r_level, "Full Time")
-        level = ROLE_TYPE_LABEL.get(r_level, "Mid")
-        field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
+    # Work mode from the stored tagger signal, which reads the description, not from
+    # a substring check on the location string. That check produced 99.3% "Onsite" and
+    # zero Hybrid across the live feed - it was a default wearing a classification's
+    # clothes, and it made the Work-mode filter useless. "Unspecified" is a real answer
+    # here for the same reason it is for location: most postings simply don't say.
+    mode = {"remote": "Remote", "hybrid": "Hybrid", "on_site": "Onsite"}.get(
+        work_arrangement or "", "")
+    # Deduced from the field (a ward, a kitchen, a site), not stated: say so.
+    if mode and "work_arrangement" in (inferred_signals or []):
+        mode += " (likely)"
+    if not mode:
+        loc_lower = (location or "").lower()
+        if "remote" in loc_lower:
+            mode = "Remote"
+        elif "hybrid" in loc_lower:
+            mode = "Hybrid"
+        else:
+            # None, not the string "Unspecified". "Unspecified" is a real answer for
+            # the FILTER (see the comment above - it must stay selectable and must
+            # not be OR'd away), but a job CARD is prose read by a person, and
+            # rendering a field's own absence as a labelled fact reads as data that
+            # isn't there. Reported: "not specified" showing on cards where nothing
+            # was actually known. Whitespace is honest here; a fabricated label is not.
+            mode = None
 
-        # Only ship fields we actually scraped or reliably derived from the scraped
-        # title/location. No fabricated pay, CGPA cutoff, requirement checklist, or
-        # "closing soon" urgency - we don't have real data for any of those and guessing
-        # them read as bullshit metadata to users.
-        jobs.append({
-            "id": job_id,
-            "role": title,
-            "co": company,
-            "brand": get_company_brand_color(company),
-            "logo_domain": guess_logo_domain(company, extract_domain_host(url)),
-            # None when the source gave no location, not the fabricated string "Location
-            # not specified" - that string was itself fabricated metadata of the exact
-            # kind this codebase's own cards already refuse to show (see the "no
-            # fields we didn't scrape" note just above). The client omits the segment
-            # entirely rather than render an absence as a labelled fact.
-            "city": location or None,
-            "mode": mode,
-            "match": suitability,
-            "mins": mins_ago,
-            # True when `mins` is measured from the employer's own posting date. False
-            # means we only know when we first saw it, and the card says so.
-            "posted_known": posted_known,
-            # When we last confirmed the row, which is a different fact from when the
-            # employer posted it. "verified live · checked 2h ago" needs this one; using
-            # `mins` there would claim we re-checked it the day it was posted.
-            "checked_mins": checked_mins,
-            "src": extract_domain_host(url),
-            "url": url,
-            "kind": kind,
-            "level": level,
-            # Hard eligibility gates. All of these were already being extracted at ingest
-            # and thrown away at read time, so a seeker could not filter on the things
-            # that actually decide whether they can take the job.
-            # Tri-state: True sponsors, False explicitly doesn't, None never said.
-            "visa": visa_supported,
-            "relocation": bool(relocation_supported),
-            "education": education_req or "unspecified",
-            "clearance": clearance_req or "none",
-            "employment": employment_type or "full-time",
-            "grad_year": grad_year,
-            "yoe_min": yoe_min or 0,
-            # Real skills parsed out of the posting text. Already selected for the scorer
-            # and then dropped before the response, so the detail pane had nothing
-            # concrete to show and padded itself with a paragraph restating the company,
-            # role, city and source already printed directly above it.
-            "tech_stack": list(tech_stack or [])[:14],
-            # Pay the employer STATED in the posting - never an estimate, never a
-            # benchmark. Null on the ~74% of rows that say nothing, and the card shows
-            # nothing for those rather than guessing (see compensation.py for why
-            # levels.fyi is not a usable source). All four fields ship together: a
-            # figure without its currency and period is not a salary.
-            "salary": ({"min": float(salary_min), "max": float(salary_max),
-                        "currency": salary_currency or "",
-                        "period": salary_period or ""}
-                       if salary_min is not None and salary_currency else None),
-            # The fact a blank "salary" above cannot carry: this posting SAYS the role
-            # pays nothing. Silence and "unpaid" both show no figure, and only one of
-            # them is a reason not to spend an evening on the application.
-            "pay_kind": pay_kind or "",
-            "field": field,
-            # The finer axis. `category` is the stored path; `category_name` is what the
-            # card shows, resolved server-side so the browser never needs its own copy of
-            # the 226-node tree just to label a chip.
-            "category": category_path or "",
-            "category_name": (taxonomy.CATEGORY_INDEX[category_path]["name"]
-                              if category_path in taxonomy.CATEGORY_INDEX else ""),
-            "seniority": seniority_label or "",
-            "leadership": leadership or "",
-            "org_type": org_type or "unspecified",
-            "campus": bool(is_campus),
-            "grad_years": list(grad_years or []),
-            # Tri-state stays as-is for the "SPONSORS VISA" badge; the likelihood drives a
-            # separate, visibly weaker "LIKELY SPONSORS" one. Conflating them would present
-            # a deduction as a promise, which for a visa is the worst kind of wrong.
-            "visa_odds": round(visa_likelihood, 2) if visa_likelihood is not None else None,
-            "visa_basis": visa_basis or "",
-            "inferred": list(inferred_signals or []),
-            "loc_scope": m_loc,
-            # Position in the feed's order (feed_rank_sql) and whether the row only made it
-            # in because the routes were loosened (build_feed_relaxed).
-            "rank": int(rank or 0),
-            "tier": int(tier or 0),
-            "exact": bool(is_exact) if exact_sql != "TRUE" else None,
-            "_domain": p_domain,
-            "_role_level": r_level,
-            "_loc_scope": m_loc,
-        })
+    # "New grad" is its own kind, not a flavour of full-time. It is the single most
+    # requested filter for this platform's core audience, and collapsing it into
+    # "Full Time" meant a graduating student had no way to ask for the roles aimed at
+    # them - they were mixed in with senior openings.
+    # Derived from role_type alone. There used to be an override here -
+    # `if "intern" in title.lower(): kind = "Internship"` - a bare substring test that
+    # relabelled 969 live rows, among them 233 senior and 151 lead/exec roles:
+    # "Internal Audit Manager", "Staff Product Manager, Tax International", "Search
+    # International Jobs". It overrode a correctly-classified role_type with a
+    # false positive, so the card said Internship while the level said Senior, and the
+    # client-side kind filter believed the card.
+    #
+    # role_type is the single source of truth; EXP_LEVELS already matches intern forms
+    # on word boundaries, which is exactly what this override failed to do.
+    kind = ROLE_TYPE_KIND.get(r_level, "Full Time")
+    level = ROLE_TYPE_LABEL.get(r_level, "Mid")
+    field = DOMAIN_FIELD_MAP.get(p_domain.lower(), "Software")
 
+    # Only ship fields we actually scraped or reliably derived from the scraped
+    # title/location. No fabricated pay, CGPA cutoff, requirement checklist, or
+    # "closing soon" urgency - we don't have real data for any of those and guessing
+    # them read as bullshit metadata to users.
+    return {
+        "id": job_id,
+        "role": title,
+        "co": company,
+        "brand": get_company_brand_color(company),
+        "logo_domain": guess_logo_domain(company, extract_domain_host(url)),
+        # None when the source gave no location, not the fabricated string "Location
+        # not specified" - that string was itself fabricated metadata of the exact
+        # kind this codebase's own cards already refuse to show (see the "no
+        # fields we didn't scrape" note just above). The client omits the segment
+        # entirely rather than render an absence as a labelled fact.
+        "city": location or None,
+        "mode": mode,
+        "match": suitability,
+        "mins": mins_ago,
+        # True when `mins` is measured from the employer's own posting date. False
+        # means we only know when we first saw it, and the card says so.
+        "posted_known": posted_known,
+        # When we last confirmed the row, which is a different fact from when the
+        # employer posted it. "verified live · checked 2h ago" needs this one; using
+        # `mins` there would claim we re-checked it the day it was posted.
+        "checked_mins": checked_mins,
+        "src": extract_domain_host(url),
+        "url": url,
+        "kind": kind,
+        "level": level,
+        # Hard eligibility gates. All of these were already being extracted at ingest
+        # and thrown away at read time, so a seeker could not filter on the things
+        # that actually decide whether they can take the job.
+        # Tri-state: True sponsors, False explicitly doesn't, None never said.
+        "visa": visa_supported,
+        "relocation": bool(relocation_supported),
+        "education": education_req or "unspecified",
+        "clearance": clearance_req or "none",
+        "employment": employment_type or "full-time",
+        "grad_year": grad_year,
+        "yoe_min": yoe_min or 0,
+        # Real skills parsed out of the posting text. Already selected for the scorer
+        # and then dropped before the response, so the detail pane had nothing
+        # concrete to show and padded itself with a paragraph restating the company,
+        # role, city and source already printed directly above it.
+        "tech_stack": list(tech_stack or [])[:14],
+        # Pay the employer STATED in the posting - never an estimate, never a
+        # benchmark. Null on the ~74% of rows that say nothing, and the card shows
+        # nothing for those rather than guessing (see compensation.py for why
+        # levels.fyi is not a usable source). All four fields ship together: a
+        # figure without its currency and period is not a salary.
+        "salary": ({"min": float(salary_min), "max": float(salary_max),
+                    "currency": salary_currency or "",
+                    "period": salary_period or ""}
+                   if salary_min is not None and salary_currency else None),
+        # The fact a blank "salary" above cannot carry: this posting SAYS the role
+        # pays nothing. Silence and "unpaid" both show no figure, and only one of
+        # them is a reason not to spend an evening on the application.
+        "pay_kind": pay_kind or "",
+        "field": field,
+        # The finer axis. `category` is the stored path; `category_name` is what the
+        # card shows, resolved server-side so the browser never needs its own copy of
+        # the 226-node tree just to label a chip.
+        "category": category_path or "",
+        "category_name": (taxonomy.CATEGORY_INDEX[category_path]["name"]
+                          if category_path in taxonomy.CATEGORY_INDEX else ""),
+        "seniority": seniority_label or "",
+        "leadership": leadership or "",
+        "org_type": org_type or "unspecified",
+        "campus": bool(is_campus),
+        "grad_years": list(grad_years or []),
+        # Tri-state stays as-is for the "SPONSORS VISA" badge; the likelihood drives a
+        # separate, visibly weaker "LIKELY SPONSORS" one. Conflating them would present
+        # a deduction as a promise, which for a visa is the worst kind of wrong.
+        "visa_odds": round(visa_likelihood, 2) if visa_likelihood is not None else None,
+        "visa_basis": visa_basis or "",
+        "inferred": list(inferred_signals or []),
+        "loc_scope": m_loc,
+        # Position in the feed's order, whether the row is an exact match, and how far outside
+        # the exact matches it sits (band 0 exact, 1 close, 2 further out) with the reason.
+        "rank": meta.get("rank", 0),
+        "tier": meta.get("tier", 0),
+        "exact": meta.get("exact"),
+        "band": meta.get("band"),
+        "why": meta.get("why", ""),
+        "_domain": p_domain,
+        "_role_level": r_level,
+        "_loc_scope": m_loc,
+    }
+
+
+# --- the in-memory feed index (feed_index.py) -------------------------------------------------
+# The feed's order, its exact matches and its counts come from numpy columns held in this
+# process, so a filter-pane click costs tens of milliseconds and no feed query in Postgres.
+# Postgres is read once for the visible cards, by primary key. Until the first build finishes
+# (a few seconds after start), and for the legacy single-value parameters only the public API
+# still sends, the SQL feed above answers instead.
+FEED_INDEX_ON = os.getenv("FEED_INDEX", "1").strip().lower() not in ("0", "false", "no", "off")
+FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", "1800"))
+FEED_INDEX_DELTA_S = float(os.getenv("FEED_INDEX_DELTA_S", "60"))
+FEED_INDEX = None
+FEED_ENGINE = None
+# A run allocates a few dozen arrays the size of the person's eligible set (tens of MB at the
+# widest); three at once keeps the container's memory flat under a burst.
+_feed_index_slots = threading.BoundedSemaphore(int(os.getenv("FEED_INDEX_CONCURRENCY", "3")))
+_index_companies = {"key": None, "index": None}
+
+
+def _index_company_index():
+    """feed_search.CompanyIndex over the index's employer names, rebuilt with each full build."""
+    ix = FEED_INDEX.current if FEED_INDEX else None
+    key = (id(ix.v_company), len(ix.v_company.values)) if ix else None
+    if _index_companies["key"] != key:
+        _index_companies["index"] = feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
+        _index_companies["key"] = key
+    return _index_companies["index"]
+
+
+def _warm_feed_index(ix):
+    """Builds the per-city location tables and the category tables a first click would
+    otherwise build (pyarrow over ~90k location strings, ~2 ms a city), on the refresh thread."""
+    t0 = time.time()
+    cities = _CITY_OPTIONS.get("data") or {}
+    n = 0
+    for sc, rows in cities.items():
+        for c in rows[:60]:
+            ix.loc_city_table([c["value"]], _CITY_VARIANTS)
+            n += 1
+            if n % 50 == 0:
+                time.sleep(0.01)
+    for path in taxonomy.CATEGORY_INDEX:
+        ix.cat_table([path])
+    log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories in {time.time() - t0:.1f}s")
+
+
+def start_feed_index():
+    """Start the background build (idempotent). No pool, no index: the SQL feed serves."""
+    global FEED_INDEX, FEED_ENGINE
+    if not FEED_INDEX_ON or not db_pool or FEED_INDEX is not None:
+        return
+    FEED_INDEX = feed_index.LiveIndex(db_pool, parse_posted_at, full_s=FEED_INDEX_FULL_S,
+                                      delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index)
+    FEED_ENGINE = feed_index.Engine(_CITY_VARIANTS, _index_company_index, field_domains=_field_domains)
+    FEED_INDEX.start()
+
+
+def feed_tree_paths(prefs: dict) -> dict:
+    """The filter pane's Field tree for this profile: {"selectable": [paths], "headers": [paths]}.
+
+    A broad field or a speciality the person picked shows with everything under it; a focus
+    picked on its own shows alone, under its speciality as a plain header (not a chip: picking
+    it would be the same as picking the focus areas already chosen, so it narrows nothing)."""
+    picks = [c for c in (prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+    if not picks:
+        picks = taxonomy.categories_for_fields(prefs.get("fields"))
+    sel, headers = [], []
+
+    def add(path):
+        if path not in sel:
+            sel.append(path)
+    for c in sorted(picks, key=lambda x: (x.count("/"), x)):
+        if any(c.startswith(o + "/") for o in picks):
+            # Covered by a broader pick: it shows as part of that branch.
+            add(c)
+            continue
+        add(c)
+        for kid in taxonomy.CATEGORY_INDEX[c]["children"]:
+            kpath = kid if "/" in str(kid) else c + "/" + str(kid)
+            if kpath in taxonomy.CATEGORY_INDEX:
+                add(kpath)
+                for gk in taxonomy.CATEGORY_INDEX[kpath]["children"]:
+                    gpath = gk if "/" in str(gk) else kpath + "/" + str(gk)
+                    if gpath in taxonomy.CATEGORY_INDEX:
+                        add(gpath)
+    for c in picks:
+        parent = c.rsplit("/", 1)[0] if "/" in c else None
+        if parent and parent not in sel and parent not in headers:
+            headers.append(parent)
+    return {"selectable": sel, "headers": headers}
+
+
+def feed_place_options(prefs: dict) -> dict:
+    """{"countries": [scopes], "cities": {scope: [city values]}} the Location group offers: the
+    countries the profile names (else where they may work), each with its live cities, plus
+    any city they picked in a country they did not name."""
+    countries = [taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                 for c in (prefs.get("location_countries") or []) if str(c).strip()]
+    countries = [c for c in countries if c != "remote"] or feed_index.authorised_scopes(prefs)
+    live = _CITY_OPTIONS.get("data") or {}
+    cities = {}
+    for sc in countries:
+        cities[sc] = [c["value"] for c in live.get(sc, [])[:40]]
+    for c in prefs.get("cities") or []:
+        v = str(c).strip().lower()
+        if not v or v == "remote":
+            continue
+        sc = _city_scope(v)
+        if sc in cities:
+            if v not in cities[sc]:
+                cities[sc].insert(0, v)
+        else:
+            cities.setdefault(sc or "other", []).append(v)
+    return {"countries": countries, "cities": cities}
+
+
+def feed_from_index(cur, *, prefs_str: str, resume_text: str, req: dict, page_no: int,
+                    page_size: int) -> "ScoredJobs":
+    """The feed page from the in-memory index, as the same ScoredJobs the SQL feed returns."""
+    p = _safe_prefs(prefs_str)
+    ix = FEED_INDEX.current
+    tree = feed_tree_paths(p)
+    places = feed_place_options(p)
+    req = dict(req)
+    req["facet_options"] = {
+        "categories": tree["selectable"],
+        "places": places["countries"],
+        "cities": [c for cs in places["cities"].values() for c in cs][:120],
+    }
+    if not _feed_index_slots.acquire(timeout=FEED_BUILD_WAIT_S):
+        raise FeedBusy()
+    try:
+        r = FEED_ENGINE.run(ix, p, req)
+    finally:
+        _feed_index_slots.release()
+    start = page_no * page_size
+    positions = r.order[start:start + page_size]
+    ids = [int(x) for x in ix.id[positions]]
+    by_id = {}
+    if ids:
+        cur.execute(f"SELECT {', '.join(CARD_COLUMNS)} FROM jobs WHERE id = ANY(%s) AND is_active",
+                    (ids,))
+        by_id = {row[0]: row for row in cur.fetchall()}
+    user_prefs = scoring_prefs(prefs_str, req.get("categories"), req.get("org_types"),
+                               req.get("work_modes"), req.get("cities"), req.get("location_scopes"))
+    routes = req.get("routes") or feed_index.profile_routes(p)
+    now_ts = datetime.datetime.now(datetime.timezone.utc)
+    jobs = ScoredJobs()
+    has_exact = r.exact_total is not None
+    for k, jid in enumerate(ids):
+        row = by_id.get(jid)
+        if row is None:          # deactivated since the last index refresh
+            continue
+        i = start + k
+        exact = bool(r.exact[i])
+        jobs.append(_card(row, {
+            "rank": int(r.rank[i]), "tier": int(r.tier[i]),
+            "exact": exact if has_exact else None,
+            "band": int(r.band[i]) if has_exact else None,
+            "why": (feed_index.WHY_LABEL[int(r.why[i])] if has_exact and not exact else ""),
+        }, user_prefs, routes, resume_text, now_ts))
+    jobs.match_total = r.total
+    jobs.exact_total = r.exact_total
+    jobs.page = page_no
+    jobs.has_more = start + len(positions) < r.total
+    jobs.window_saturated = False
+    jobs.relaxed = list(r.relaxed)
+    jobs.facets = r.facets
+    jobs.option_totals = r.option_totals
+    jobs.sections = r.sections
+    jobs.tree = tree
+    jobs.places = places
+    jobs.engine = "index"
+    jobs.engine_ms = r.ms
     return jobs
 
 
@@ -5327,6 +5657,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         # 7. Jobs Feed API
         elif path == "/api/jobs":
+            _t_req = time.perf_counter()
             search_query = query.get("search", [""])[0].lower()
             role_type_filter = query.get("role_type", ["all"])[0].lower()
             location_scope = query.get("location_scope", ["all"])[0].lower()
@@ -5492,10 +5823,46 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # Everything that changes the SQL or the order is part of the key.
                         # The feed's identity (everything that changes which rows and in what
                         # rank) and, for the cached page, its sort and page on top.
-                        _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{posted_within_hours}:{' '.join(search_query.split())}"
+                        _feed_id = f"{user_clerk_id}:{resume_text}:{user_prefs_str}:{domain_filter}:{role_type_filter}:{location_scope}:{work_mode}:{visa_required}:{sorted(set(sel_domains))}:{sorted(set(sel_role_types))}:{sorted(set(sel_scopes))}:{sorted(set(sel_cities))}:{sorted(set(sel_categories))}:{sorted(set(sel_org_types))}:{sorted(set(sel_work_modes))}:{sorted(set(sel_employment))}:{auth_mode}:{sorted(set(sel_routes))}:{exclude_aggregators}:{exclude_unpaid}:{sorted(set(sources_excluded))}:{tracked}:{query.get('exact')}:{query.get('engine')}:{posted_within_hours}:{' '.join(search_query.split())}"
                         cache_key = "jobs_scored:" + hashlib.sha1(
                             f"{_feed_id}:{sort_by}:{page_no}:{page_size}".encode("utf-8")).hexdigest()
                         scored_jobs = get_cached_response(cache_key, ttl_seconds=20)
+                        anonymous = (user_clerk_id in ("", "dev_admin")
+                                     and not resume_text and not user_prefs_str)
+
+                        # The in-memory index answers whenever it is built and the request is the
+                        # app's own (the legacy single-value parameters still go to SQL).
+                        use_index = (FEED_INDEX is not None and FEED_INDEX.ready()
+                                     and (query.get("engine", [""])[0] or "") != "sql"
+                                     and domain_filter == "all" and role_type_filter == "all"
+                                     and location_scope == "all" and work_mode == "all"
+                                     and not visa_required and not sel_domains and auth_mode == "all"
+                                     and (query.get("exact", ["0"])[0] or "0") != "1")
+                        if scored_jobs is None and use_index:
+                            try:
+                                scored_jobs = feed_from_index(cur, prefs_str=user_prefs_str, resume_text=resume_text,
+                                    page_no=page_no, page_size=page_size, req={
+                                        "categories": [c for c in sel_categories if c in taxonomy.CATEGORY_INDEX],
+                                        "cities": sel_cities, "location_scopes": sel_scopes,
+                                        "role_types": sel_role_types, "employment_kinds": sel_employment,
+                                        "work_modes": sel_work_modes, "org_types": sel_org_types,
+                                        "posted_within_hours": posted_within_hours, "routes": sel_routes,
+                                        "exclude_aggregators": exclude_aggregators,
+                                        "excluded_sources": sources_excluded, "search": search_query,
+                                        "sort": sort_by, "seed": user_prefs_str, "tracked": tracked,
+                                        "cache_key": f"{_feed_id}:{sort_by}"})
+                                set_cached_response(cache_key, scored_jobs, ttl_seconds=600 if anonymous else 60)
+                            except FeedBusy:
+                                conn.rollback()
+                                db_pool.putconn(conn)
+                                self.send_json({"error": "Busy", "message": "Busy building feeds; retry in a few seconds."}, 503)
+                                return
+                            except Exception as e:
+                                # Never a broken feed because of the index: say so and use SQL.
+                                log.warning(f"[feed_index] request failed, falling back to SQL: {e}")
+                                telemetry.capture(e, route="/api/jobs:index", clerk_id=user_clerk_id)
+                                conn.rollback()
+                                scored_jobs = None
 
                         if scored_jobs is None:
                             try:
@@ -5539,8 +5906,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         # it can live far longer than a personal one (whose applied/
                                         # hidden state moves under it). At 60s every landing visitor
                                         # after each minute paid the ~0.6s rebuild.
-                                        anonymous = (user_clerk_id in ("", "dev_admin")
-                                                     and not resume_text and not user_prefs_str)
                                         set_cached_response(cache_key, scored_jobs,
                                                             ttl_seconds=600 if anonymous else 60)
                             except FeedSuperseded:
@@ -5569,17 +5934,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # scrape does not take every slot, then let the card score break ties.
                             company_seen = {}
                             ranked = []
-                            for j in jobs:
-                                # Exact matches stay above the "similar roles" card.
-                                ex = 1 if j.get("exact") is False else 0
-                                key = (j.get("tier", 0), ex, -j.get("rank", 0))
+                            rung, last = 0, None
+                            for i, j in enumerate(jobs):
+                                # Exact matches stay above the "similar roles" card, best match
+                                # score first (the figure on the card), companies interleaved where
+                                # the score ties. Under the card the server's loosening ladder
+                                # stands (closest first); only inside one rung (a run of rows with
+                                # the same band and reason) does the match score decide.
+                                if j.get("exact") is False:
+                                    here = (j.get("band"), j.get("why"))
+                                    if here != last:
+                                        rung, last = rung + 1, here
+                                    ranked.append(((j.get("tier", 0), 1, rung), 0, -j["match"], i, j))
+                                    continue
+                                key = (j.get("tier", 0), 0, -j["match"])
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
-                                ranked.append((key, n, -j["match"], j["checked_mins"], j))
+                                ranked.append((key, n, -j.get("rank", 0), j["checked_mins"], j))
                             ranked.sort(key=lambda t: t[:4])
                             jobs = [t[4] for t in ranked]
 
-                        if posted_within_hours is not None:
+                        # The index counts "Posted within" into the exact matches itself; only
+                        # the SQL feed still needs the page-level pass.
+                        if posted_within_hours is not None and getattr(scored_jobs, "engine", "") != "index":
                             max_mins = posted_within_hours * 60
                             strictly_fresh = [j for j in jobs if (j.get("mins") is not None and j.get("mins", 0) <= max_mins)]
                             if len(strictly_fresh) >= FREE_TIER_ROWS or is_pro_access:
@@ -5645,6 +6022,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "work_auth_missing": not authorised_scopes(
                                 _safe_prefs(user_prefs_str))
                                 and not needs_sponsorship_everywhere(_safe_prefs(user_prefs_str)),
+                            # The filter pane's options and counts, from the same pass that built
+                            # the order: how many exact matches each chip would leave
+                            # (facets), how many eligible roles carry it at all (option_totals),
+                            # which answer each section is using (chip / profile / default), and
+                            # the profile's Field tree and places to offer.
+                            "facets": getattr(scored_jobs, "facets", None),
+                            "option_totals": getattr(scored_jobs, "option_totals", None),
+                            "sections": getattr(scored_jobs, "sections", None),
+                            "field_tree": getattr(scored_jobs, "tree", None),
+                            "place_options": getattr(scored_jobs, "places", None),
+                            "profile_routes": feed_index.profile_routes(_safe_prefs(user_prefs_str))
+                                if authorised_scopes(_safe_prefs(user_prefs_str)) else [],
+                            "engine": getattr(scored_jobs, "engine", "sql"),
+                            "engine_ms": getattr(scored_jobs, "engine_ms", None),
                         })
 
                         # How big a real person's feed actually is, recorded where the
@@ -5667,7 +6058,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             has_work_auth=bool(authorised_scopes(
                                 _safe_prefs(user_prefs_str))),
                             filtered=bool(sel_categories or sel_cities or sel_scopes
-                                          or sel_work_modes or sel_employment),
+                                          or sel_work_modes or sel_employment or sel_role_types
+                                          or sel_org_types or sel_routes or sources_excluded
+                                          or posted_within_hours or exclude_aggregators),
+                            # Which pane groups were narrowing this request (no values: shape only).
+                            chips=",".join(k for k, v in (
+                                ("field", sel_categories), ("city", sel_cities), ("country", sel_scopes),
+                                ("level", sel_role_types), ("hours", sel_employment), ("mode", sel_work_modes),
+                                ("org", sel_org_types), ("routes", sel_routes), ("sources", sources_excluded),
+                                ("fresh", posted_within_hours)) if v) or "none",
+                            exact_total=getattr(scored_jobs, "exact_total", None),
+                            engine=getattr(scored_jobs, "engine", "sql"),
+                            engine_ms=getattr(scored_jobs, "engine_ms", None),
+                            duration_ms=round((time.perf_counter() - _t_req) * 1000, 1),
                             searched=bool(search_query),
                             plan_tier=plan_tier,
                             paywall_triggered=paywall_triggered,
@@ -11715,6 +12118,7 @@ def run_server(port=8050):
     # does not pay for them.
     threading.Thread(target=_live_city_options, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
+    start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")
     try:
         httpd.serve_forever()

@@ -149,7 +149,7 @@ async def run():
             print("\n=== arrow keys in an option group ===")
             moved = await page.evaluate("""(() => {
               const g=[...document.querySelectorAll('[data-kbd-group="opts"]')]
-                .find(g=>g.querySelectorAll('button').length>2);
+                .find(g=>g.querySelectorAll('button').length>1);   // two options suffice (#129: the pane offers only what narrows the profile)
               if(!g) return null;
               const items=[...g.querySelectorAll('button')];
               items.forEach(b=>b.tabIndex=-1); items[0].tabIndex=0; items[0].focus();
@@ -173,7 +173,7 @@ async def run():
             print("\n=== focus survives the re-render a pick causes ===")
             res = await page.evaluate("""(() => {
               const g=[...document.querySelectorAll('[data-kbd-group="opts"]')]
-                .find(g=>g.querySelectorAll('button[data-multi]').length>2);
+                .find(g=>g.querySelectorAll('button[data-multi]').length>1);
               if(!g) return null;
               const items=[...g.querySelectorAll('button[data-multi]')];
               const target=items[1];
