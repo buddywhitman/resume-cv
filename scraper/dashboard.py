@@ -60,6 +60,7 @@ import ops_progress
 import feed_relax
 import feed_search
 import feed_index
+import numpy as np
 import user_notify
 import account_deletion
 import data_export
@@ -3889,6 +3890,15 @@ def _warm_feed_index(ix):
     for path in taxonomy.CATEGORY_INDEX:
         ix.cat_table([path])
     feed_index.prewarm_search(ix)
+    # The per-country tables every feed in that country needs (where you may work, the
+    # local-office rule for sponsored roles), for the countries with the most live roles.
+    counts = np.bincount(ix.scope[ix.alive], minlength=len(ix.v_scope.values) + 1)
+    for code in np.argsort(-counts)[:25]:
+        if code < len(ix.v_scope.values) and counts[code]:
+            sc = ix.v_scope.values[int(code)]
+            if sc not in (feed_index.NULL, "remote", "unspecified", "multiple"):
+                feed_index._scopes_any_full(ix, ix.scope_table([sc]))
+                ix.company_scope_table([sc])
     log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
              f"common search words in {time.time() - t0:.1f}s")
 
