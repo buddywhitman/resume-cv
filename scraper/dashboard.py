@@ -3890,8 +3890,13 @@ def _warm_feed_index(ix):
     for path in taxonomy.CATEGORY_INDEX:
         ix.cat_table([path])
     feed_index.prewarm_search(ix)
-    # The per-country tables every feed in that country needs (where you may work, the
-    # local-office rule for sponsored roles), for the countries with the most live roles.
+    _warm_rows(ix)
+
+
+def _warm_rows(ix):
+    """The tables that depend on which rows exist (rebuilt for every snapshot, full or delta):
+    the per-country overlap and local-office tables for the 25 busiest countries, and the
+    search-suggestion vocabulary."""
     counts = np.bincount(ix.scope[ix.alive], minlength=len(ix.v_scope.values) + 1)
     for code in np.argsort(-counts)[:25]:
         if code < len(ix.v_scope.values) and counts[code]:
@@ -3899,6 +3904,7 @@ def _warm_feed_index(ix):
             if sc not in (feed_index.NULL, "remote", "unspecified", "multiple"):
                 feed_index._scopes_any_full(ix, ix.scope_table([sc]))
                 ix.company_scope_table([sc])
+    feed_index.search_vocab(ix)
     log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
              f"common search words in {time.time() - t0:.1f}s")
 
@@ -3909,7 +3915,8 @@ def start_feed_index():
     if not FEED_INDEX_ON or not db_pool or FEED_INDEX is not None:
         return
     FEED_INDEX = feed_index.LiveIndex(db_pool, parse_posted_at, full_s=FEED_INDEX_FULL_S,
-                                      delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index)
+                                      delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index,
+                                      on_delta=_warm_rows)
     FEED_ENGINE = feed_index.Engine(_CITY_VARIANTS, _index_company_index, field_domains=_field_domains)
     FEED_INDEX.start()
 
