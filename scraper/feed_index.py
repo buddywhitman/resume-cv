@@ -162,6 +162,27 @@ def _text_match_arr(arr, variant: str) -> np.ndarray:
     return t
 
 
+def _active_ids(conn) -> np.ndarray:
+    """Every active job id, through COPY into numpy: iterating ~550k rows as Python tuples
+    every minute held the GIL long enough to stall requests on the edge's one core."""
+    import io
+    buf = io.BytesIO()
+    with conn.cursor() as cur:
+        if hasattr(cur, "copy_expert"):
+            cur.copy_expert("COPY (SELECT id FROM jobs WHERE is_active) TO STDOUT", buf)
+        else:                                    # test doubles
+            cur.execute("SELECT id FROM jobs WHERE is_active")
+            return np.fromiter((r[0] for r in cur), dtype=np.int64)
+    if not buf.getbuffer().nbytes:
+        return np.zeros(0, dtype=np.int64)
+    import pyarrow as pa
+    import pyarrow.csv as pcsv
+    buf.seek(0)
+    tbl = pcsv.read_csv(buf, read_options=pcsv.ReadOptions(column_names=["id"]),
+                        convert_options=pcsv.ConvertOptions(column_types={"id": pa.int64()}))
+    return tbl.column(0).to_numpy()
+
+
 def _csr_any(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarray:
     """Per row: does any of its array values hit `table`? (`location_scopes && arr`)."""
     if not len(codes):
@@ -1955,9 +1976,7 @@ class LiveIndex:
         try:
             conn.set_session(readonly=True)
             ix = FeedIndex.load(conn, self.parse_posted, base=base)
-            with conn.cursor() as cur:
-                cur.execute("SELECT id FROM jobs WHERE is_active")
-                active = np.fromiter((r[0] for r in cur), dtype=np.int64)
+            active = _active_ids(conn)
             conn.rollback()
         finally:
             try:
@@ -1966,6 +1985,11 @@ class LiveIndex:
                 pass
             self.pool.putconn(conn)
         dropped = ix.sync_alive(active)
+        # The suggestion vocabulary holds strings and counts, not codes, so the base's stays
+        # valid; rebuilding it every minute held the GIL for a second or more on the edge and
+        # stalled requests. It is rebuilt with each full build.
+        if "_sv" in base.__dict__:
+            ix.__dict__["_sv"] = base.__dict__["_sv"]
         # Carry over only what stays valid when the vocabularies grow: the city entries (code
         # lists, bounds-checked when expanded). Every other cached table is a lookup sized to
         # the vocabulary it was built against, and this delta may have appended codes past it

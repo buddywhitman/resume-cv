@@ -3906,7 +3906,8 @@ def _warm_rows(ix):
             if sc not in (feed_index.NULL, "remote", "unspecified", "multiple"):
                 feed_index._scopes_any_full(ix, ix.scope_table([sc]))
                 ix.company_scope_table([sc])
-    feed_index.search_vocab(ix)
+                time.sleep(0.002)          # let request threads in between countries
+    feed_index.search_vocab(ix)            # carried over by a delta, so only a full build pays
 
 
 def start_feed_index():
