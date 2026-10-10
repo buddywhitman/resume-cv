@@ -3850,9 +3850,18 @@ def _index_company_index():
 
 
 def _warm_feed_index(ix):
-    """Builds the per-city location tables and the category tables a first click would
-    otherwise build (pyarrow over ~90k location strings, ~2 ms a city), on the refresh thread."""
+    """Builds what a first click would otherwise pay for, on the refresh thread, before the
+    snapshot goes live: the search columns as pyarrow arrays (the first search after a build
+    took 1.8 s on prod), the per-city location tables (~2 ms a city) and the category tables.
+
+    The city list is built by its own thread at start-up; on the first build it is usually not
+    there yet (prod logged "warmed 0 cities" and a 2.9 s first feed), so wait for it, bounded."""
     t0 = time.time()
+    for vocab in ("v_title", "v_company", "v_loc"):
+        ix._pa_values(vocab)
+    deadline = time.time() + 90
+    while _CITY_OPTIONS.get("data") is None and time.time() < deadline:
+        time.sleep(1)
     cities = _CITY_OPTIONS.get("data") or {}
     n = 0
     for sc, rows in cities.items():

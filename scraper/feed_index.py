@@ -152,13 +152,14 @@ def _csr_any(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarra
 
 
 def _csr_permute(ptr: np.ndarray, codes: np.ndarray, order: np.ndarray):
-    """(ptr, codes) with the rows taken in `order` (tests compare snapshots row by row)."""
-    lens = (ptr[1:] - ptr[:-1])[order]
+    """(ptr, codes) with the rows taken in `order`, vectorised."""
+    lens = (ptr[1:] - ptr[:-1])[order].astype(np.int64)
     new_ptr = np.concatenate(([0], np.cumsum(lens))).astype(ptr.dtype)
-    if not len(codes):
-        return new_ptr, codes
-    pieces = [codes[ptr[i]:ptr[i + 1]] for i in order]
-    return new_ptr, (np.concatenate(pieces).astype(codes.dtype) if pieces else codes[:0])
+    if not len(codes) or not lens.sum():
+        return new_ptr, codes[:0] if not len(codes) else codes[:0].copy()
+    starts = ptr[:-1][order].astype(np.int64)
+    within = np.arange(int(lens.sum()), dtype=np.int64) - np.repeat(new_ptr[:-1].astype(np.int64), lens)
+    return new_ptr, codes[np.repeat(starts, lens) + within]
 
 
 def _csr_count(ptr: np.ndarray, codes: np.ndarray, table: np.ndarray) -> np.ndarray:
@@ -435,6 +436,16 @@ class FeedIndex:
         self.skills_ptr = np.concatenate(csr["skills"][0]).astype(np.int32)
         self.skills_codes = (np.concatenate(csr["skills"][1]).astype(np.int32) if csr["skills"][1]
                              else np.zeros(0, np.int32))
+        # Rows in id order. COPY returns them in heap order, which differs between builds, and
+        # rows that tie on every sort key fall back to row position: in id order they break
+        # the same way in every snapshot (a delta appends higher ids), so a rebuild landing
+        # between two pages of someone's feed does not reshuffle the ties across pages.
+        order = np.argsort(self.id, kind="stable")
+        if len(order) and not np.all(order[:-1] < order[1:]):
+            for k in parts:
+                setattr(self, k, getattr(self, k)[order])
+            self.scopes_ptr, self.scopes_codes = _csr_permute(self.scopes_ptr, self.scopes_codes, order)
+            self.skills_ptr, self.skills_codes = _csr_permute(self.skills_ptr, self.skills_codes, order)
         self.n = len(self.id)
         self.alive = np.ones(self.n, dtype=bool)
         self.max_id = int(self.id.max()) if self.n else 0
@@ -559,14 +570,18 @@ class FeedIndex:
         import pyarrow as pa
         vocab = getattr(self, vocab_name)
         n = len(vocab.values)
-        key = ("pa", vocab_name, n)
-
-        def build():
-            vals = vocab.values[:n]
-            if vocab_name == "v_company":
-                vals = [v.lower() for v in vals]
-            return pa.array(vals, type=pa.string())
-        return self._cached(key, build)
+        # Held on the snapshot, not in the budgeted table cache: three arrays (~35 MB together)
+        # that every search needs; evicting them made the next search rebuild them.
+        store = self.__dict__.setdefault("_pa", {})
+        hit = store.get(vocab_name)
+        if hit is not None and hit[0] == n:
+            return hit[1]
+        vals = vocab.values[:n]
+        if vocab_name == "v_company":
+            vals = [v.lower() for v in vals]
+        arr = pa.array(vals, type=pa.string())
+        store[vocab_name] = (n, arr)
+        return arr
 
     def _pa_match(self, vocab_name: str, substrings=(), regex: str = None) -> np.ndarray:
         """Boolean table over a vocabulary: contains any of `substrings`, or matches `regex`."""
@@ -595,8 +610,13 @@ class FeedIndex:
             long = [p for p in pats if len(p) > 4]
             short = [p for p in pats if len(p) <= 4]
             rx = ("(^|[^a-z])(" + "|".join(re.escape(x) for x in short) + ")($|[^a-z])") if short else None
-            return self._pa_match("v_loc", long, rx)
-        return self._cached(("city", pats), build)
+            # The codes, not a bool per location: a city matches a few hundred of ~90k location
+            # strings, and the warm-up caches over a thousand cities.
+            return np.flatnonzero(self._pa_match("v_loc", long, rx)).astype(np.int32)
+        codes = self._cached(("city", pats), build)
+        t = np.zeros(len(self.v_loc.values) + 1, dtype=bool)
+        t[codes[codes < len(t)]] = True
+        return t
 
     def scope_table(self, scopes, null_as=None) -> np.ndarray:
         """Over scope codes: value in `scopes`; a NULL scope counts as `null_as` if given."""
@@ -1601,8 +1621,23 @@ class LiveIndex:
         # The delta shares the base's vocabularies; carry the base's warmed tables over too,
         # dropping the ones that depend on which rows are alive.
         for k, v in list(base._cache.items()):
-            if k and k[0] not in ("search", "scopes_any", "coscope", "pa"):
+            if k and k[0] not in ("search", "scopes_any", "coscope"):
                 ix._cached(k, lambda v=v: v)
+        # The search columns: extend the base's arrays with the strings this delta added rather
+        # than rebuilding ~35 MB every minute. (A new location string reaches the cached city
+        # tables at the next full rebuild, within FEED_INDEX_FULL_S.)
+        try:
+            import pyarrow as pa
+            for name, (n_old, arr) in list(base.__dict__.get("_pa", {}).items()):
+                vals = getattr(ix, name).values
+                if len(vals) > n_old:
+                    new = vals[n_old:]
+                    if name == "v_company":
+                        new = [v.lower() for v in new]
+                    arr = pa.concat_arrays([arr, pa.array(new, type=pa.string())])
+                ix.__dict__.setdefault("_pa", {})[name] = (len(vals), arr)
+        except Exception as e:
+            log.warning("[feed_index] could not carry search columns over: %s", e)
         self.current = ix
         self.stats.update(delta_s=round(time.time() - t0, 2), added=ix.n - base.n,
                           dropped=dropped, rows=ix.n, at=time.time())
