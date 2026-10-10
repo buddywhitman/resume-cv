@@ -483,11 +483,20 @@ class FeedIndex:
         self._derive(None)
         return self
 
+    _VOCABS = ("v_company", "v_title", "v_loc", "v_rt", "v_emp", "v_edu", "v_scope", "v_arr",
+               "v_cat", "v_org", "v_skill", "v_dom")
+    # Which vocabulary each kind of cached table is sized to. A delta carries a table over when
+    # that vocabulary did not grow (almost always: new categories or countries are rare).
+    _TABLE_VOCAB = {"cat": "v_cat", "catdepth": "v_cat", "scope": "v_scope", "titletok": "v_title"}
+
     def _derive(self, base):
         """Lookup tables that depend only on the vocabularies."""
         self._cache = OrderedDict()
         self._cache_bytes = 0
         self._lock = threading.Lock()
+        # The vocabularies are shared with the snapshot a delta grew from and keep growing, so
+        # their sizes at build time are recorded here.
+        self._vlens = {v: len(getattr(self, v).values) for v in self._VOCABS}
         # Top-level field per category code, as small ints (root names in self.roots).
         cats = self.v_cat.values[:]
         self.roots = sorted({c.split("/", 1)[0] for c in cats if c not in (NULL, "")})
@@ -1887,10 +1896,13 @@ class LiveIndex:
     since every DELTA_S, and a deactivation sync with each delta. Readers take `.current`
     (an immutable snapshot) and never wait on a refresh."""
 
-    def __init__(self, pool, parse_posted, full_s: float = 1800, delta_s: float = 60, on_build=None):
+    def __init__(self, pool, parse_posted, full_s: float = 1800, delta_s: float = 60, on_build=None,
+                 on_delta=None):
         self.pool, self.parse_posted = pool, parse_posted
-        # Called with each new full snapshot, off the request path (cache warming).
+        # Called with each new full snapshot / delta snapshot, off the request path, before it
+        # goes live (cache warming).
         self.on_build = on_build
+        self.on_delta = on_delta
         self.full_s, self.delta_s = full_s, delta_s
         self.current: FeedIndex | None = None
         self.last_error = ""
@@ -1959,8 +1971,11 @@ class LiveIndex:
         # the vocabulary it was built against, and this delta may have appended codes past it
         # (a new category, country, title, skill): carrying those over made every request fail
         # with "index out of bounds" a minute after the first prod build. They rebuild on use.
+        grown = {v for v in FeedIndex._VOCABS if ix._vlens.get(v) != base._vlens.get(v)}
         for k, v in list(base._cache.items()):
-            if k and k[0] == "city":
+            kind = k[0] if k else None
+            vocab = FeedIndex._TABLE_VOCAB.get(kind)
+            if kind == "city" or (vocab and vocab not in grown):
                 ix._cached(k, lambda v=v: v)
         # The search columns: extend the base's arrays with the strings this delta added rather
         # than rebuilding ~35 MB every minute. (A new location string reaches the cached city
@@ -1989,6 +2004,11 @@ class LiveIndex:
                 ix._cached(k, lambda v=v: v)
         except Exception as e:
             log.warning("[feed_index] could not carry search columns over: %s", e)
+        if self.on_delta:
+            try:
+                self.on_delta(ix)          # rebuild row-dependent tables before readers see it
+            except Exception as e:
+                log.warning("[feed_index] delta warm-up failed: %s", e)
         self.current = ix
         self.stats.update(delta_s=round(time.time() - t0, 2), added=ix.n - base.n,
                           dropped=dropped, rows=ix.n, at=time.time())
