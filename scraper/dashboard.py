@@ -5005,6 +5005,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(INDEXNOW_KEY, "text/plain; charset=utf-8", max_age=86400)
             return
 
+        elif path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png",
+                      "/apple-touch-icon-120x120.png", "/apple-touch-icon-120x120-precomposed.png"):
+            # iOS and several crawlers request these at the root without being told where the
+            # icon lives; they were a steady 404 in the error log. One 180px brand PNG serves all.
+            self.send_asset("brand/apple-touch-icon-180.png")
+            return
+
         elif path in ("/favicon.svg", "/favicon.ico"):
             # Same mark as the inline tab icon. Served as SVG at both names: every
             # browser that requests /favicon.ico on its own accepts an SVG body there.

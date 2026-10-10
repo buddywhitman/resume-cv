@@ -5,6 +5,10 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
+BLOG_AS_OF = '2026-10-10T02:13:46Z'
+
+BLOG_SCHEDULED = ()
+
 BLOG_SLUGS = ('early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',

@@ -1,0 +1,44 @@
+name: Publish scheduled blog posts
+
+# Posts are compiled into scraper/blog_data.py ahead of time, and a post dated in the future
+# is withheld from that build (see build_blogs.py). This job rebuilds every few hours; when a
+# post has come due the file changes, the change is committed to main and the full CI +
+# deploy is dispatched. When nothing is due it does nothing.
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: blog-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Rebuild blog_data.py
+        run: python scraper/scripts/maintenance/build_blogs.py
+      - name: Commit and deploy if a post is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- scraper/blog_data.py; then
+            echo "Nothing due"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scraper/blog_data.py
+          git commit -m "content(blog): publish scheduled post(s)"
+          git push origin HEAD:main
+          gh workflow run scraper-ci.yml --ref main

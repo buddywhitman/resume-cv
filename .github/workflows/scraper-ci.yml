@@ -15,6 +15,9 @@ on:
       - "scraper/**"
       - "deploy.ps1"
       - ".github/workflows/scraper-ci.yml"
+  # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
+  # workflows; it dispatches this one instead, and the deploy job accepts that event.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -193,7 +196,7 @@ jobs:
     # If it ever needs to go back off (runner deregistered, box offline for a while):
     #   gh variable set EDGE_RUNNER_ONLINE --body false
     if: >-
-      github.ref == 'refs/heads/main' && github.event_name == 'push'
+      github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
       && vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     # A runner that goes offline mid-run must not hold the job open indefinitely.
