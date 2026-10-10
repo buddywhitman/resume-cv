@@ -56,6 +56,7 @@ import company_alerts
 import clerk_oauth
 import referral_payouts
 import ops_integrations
+import ops_progress
 import feed_relax
 import feed_search
 import feed_index
@@ -7426,6 +7427,65 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        # 12a. Admin: live operations - running scrape progress, retag/backfill status and
+        # container resource use. Deliberately NOT behind the 15s observability cache: the
+        # console polls this every few seconds to animate a progress bar. Everything it
+        # reads is a handful of single-row lookups, except the backfill coverage counts,
+        # which scan `jobs` and are cached for a minute.
+        elif path == "/api/admin/ops/live":
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "no database"}, 503)
+                    return
+                out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+                with conn.cursor() as cur:
+                    cur.execute("SELECT run_id, kind, label, status, started_at, updated_at, finished_at,"
+                                " total, done, detail, EXTRACT(EPOCH FROM (NOW() - updated_at))"
+                                " FROM ops_runs ORDER BY started_at DESC LIMIT 12")
+                    runs = []
+                    for r in cur.fetchall():
+                        status, age = r[3], float(r[10] or 0)
+                        # A run that stopped reporting without finishing was killed (a
+                        # restart, an OOM), not slow: say so instead of animating forever.
+                        if status == "running" and age > 600:
+                            status = "stalled"
+                        end = r[6] or (r[5] if status == "stalled" else datetime.datetime.now(datetime.timezone.utc))
+                        elapsed = max(0.0, (end - r[4]).total_seconds())
+                        runs.append({
+                            "run_id": r[0], "kind": r[1], "label": r[2], "status": status,
+                            "started_at": r[4].isoformat(), "updated_at": r[5].isoformat(),
+                            "finished_at": r[6].isoformat() if r[6] else None,
+                            "total": r[7] or 0, "done": r[8] or 0, "elapsed_secs": round(elapsed),
+                            "eta_secs": (round(e) if (e := ops_progress.eta_seconds(r[8] or 0, r[7] or 0, elapsed))
+                                         is not None and status == "running" else None),
+                            "detail": r[9] or {}, "age_secs": round(age)})
+                    out["runs"] = runs
+                    cur.execute("SELECT source, data, EXTRACT(EPOCH FROM (NOW() - updated_at))"
+                                " FROM ops_resources")
+                    out["resources"] = {r[0]: {"data": r[1], "age_secs": round(float(r[2] or 0))}
+                                        for r in cur.fetchall()}
+                cached = get_cached_response("ops_live_backfill", ttl_seconds=60)
+                if cached is None:
+                    with conn.cursor() as cur:
+                        cur.execute("SELECT COUNT(*), COUNT(refreshed_at), COUNT(description_fetched_at)"
+                                    " FROM jobs WHERE is_active = TRUE")
+                        a, b, c = cur.fetchone()
+                    cached = {"active": a, "reread": b, "with_description": c}
+                    set_cached_response("ops_live_backfill", cached, ttl_seconds=60)
+                out["backfill"] = cached
+                self.send_json(out)
+            except Exception as e:
+                log.error(f"Database error in GET /api/admin/ops/live: {e}")
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         # 12. Admin: Risk review queue - what the scoring actually flagged, and the
         # current deny registry. Nothing here bans anyone by itself; a human reads this
         # and calls /api/admin/risk-action.
@@ -10923,6 +10983,15 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     .bar .fill.ok{background:var(--ok)} .bar .fill.warn{background:var(--warn)}
     .bar .fill.bad{background:var(--bad)} .bar .fill.info{background:var(--info)}
     .bar .n{min-width:64px;text-align:right;color:var(--ink)}
+    .track.big{background:var(--panel-2);border-radius:6px;height:18px;overflow:hidden;margin:8px 0 4px}
+    .track.big .fill{height:100%;border-radius:6px;background:var(--accent);transition:width .8s ease}
+    .track.big .fill.ok{background:var(--ok)} .track.big .fill.warn{background:var(--warn)}
+    .track.big .fill.bad{background:var(--bad)} .track.big .fill.info{background:var(--info)}
+    .livecard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;
+      background:var(--panel);min-width:0}
+    .livecard h3{margin:0 0 4px;font-size:14px}
+    .livecard .meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+    .livegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 
     .tblwrap{overflow-x:auto;margin-top:10px}
     table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -11000,6 +11069,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
   <nav class="views" id="views" aria-label="Console views">
     <a href="#overview">Overview</a>
+    <a href="#live">Live ops</a>
     <a href="#ingestion">Ingestion &amp; coverage</a>
     <a href="#users">Users &amp; accounts</a>
     <a href="#support">Support &amp; moderation</a>
@@ -11009,6 +11079,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
   <div class="kpis" id="kpis"></div>
   <div id="panels"></div>
+  <div id="livePane" hidden></div>
 
   <script>
   var D = null;
@@ -11037,6 +11108,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       else a.removeAttribute("aria-current");
     });
     document.getElementById("kpis").hidden = v !== "overview";
+    document.getElementById("livePane").hidden = v !== "live";
+    setLivePolling(v === "live");
     document.querySelectorAll("details.panel").forEach(function(d){
       d.hidden = d.dataset.view !== v;
       // An already-open panel never fires `toggle` when its view appears, so its
@@ -11045,6 +11118,116 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
   }
   window.addEventListener("hashchange", showView);
+
+  // ---- Live ops: polled while its view is open, stopped otherwise ----
+  var liveTimer = null;
+  function setLivePolling(on){
+    if (on && !liveTimer){ loadLive(); liveTimer = setInterval(loadLive, 4000); }
+    else if (!on && liveTimer){ clearInterval(liveTimer); liveTimer = null; }
+  }
+  function fmtDur(s){
+    if (s == null) return "-";
+    s = Math.round(s);
+    var h = Math.floor(s/3600), m = Math.floor(s%3600/60);
+    return h ? h+"h "+m+"m" : m ? m+"m "+(s%60)+"s" : s+"s";
+  }
+  function bigBar(done, total, tone){
+    var p = total ? Math.min(100, done/total*100) : 0;
+    return '<div class="track big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      p.toFixed(0) + '"><div class="fill ' + (tone||"") + '" style="width:' + p.toFixed(1) + '%"></div></div>';
+  }
+  function pctBar(label, pct, text){
+    var tone = pct >= 90 ? "bad" : pct >= 70 ? "warn" : "ok";
+    return '<div class="bar"><div class="k" title="'+esc(label)+'">'+esc(label)+'</div>' +
+      '<div class="track"><div class="fill '+tone+'" style="width:'+Math.max(1,Math.min(100,pct))+'%"></div></div>' +
+      '<div class="n tnum mono">'+esc(text)+'</div></div>';
+  }
+  function renderScrape(r){
+    var d = r.detail || {}, pct = r.total ? r.done/r.total*100 : 0;
+    var running = r.status === "running";
+    var tone = r.status === "stalled" ? "bad" : running ? "info" : "ok";
+    var rate = r.elapsed_secs ? (r.done / r.elapsed_secs * 60) : 0;
+    var eta = running && r.eta_secs != null
+      ? "ETA " + fmtDur(r.eta_secs) + " (about " + new Date(Date.now() + r.eta_secs*1000)
+          .toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) + ")" : "";
+    var st = Object.keys(d.statuses||{}).map(function(k){ return {key:k, n:d.statuses[k]}; })
+                   .sort(function(a,b){ return b.n-a.n; });
+    var meth = Object.keys(d.methods||{}).map(function(k){ var m=d.methods[k];
+      return {method:k, n:m.n, avg:m.avg_secs, jobs:m.jobs, bad:m.bad}; })
+      .sort(function(a,b){ return b.n-a.n; }).slice(0, 14);
+    return '<div class="livecard"><h3>' + esc(r.label||r.kind) + ' <span class="pill ' +
+      (r.status==="stalled"?"bad":running?"warn":"ok") + '">' + esc(r.status) + '</span></h3>' +
+      '<div class="meta">started ' + esc(r.started_at.replace("T"," ").slice(0,16)) + ' UTC &middot; elapsed ' +
+      fmtDur(r.elapsed_secs) + ' &middot; ' + num(r.done) + ' / ' + num(r.total) + ' targets (' + pct.toFixed(1) +
+      '%) &middot; ' + rate.toFixed(0) + ' targets/min' + (eta ? ' &middot; <b>' + esc(eta) + '</b>' : '') +
+      (r.status==="stalled" ? ' &middot; no update for ' + fmtDur(r.age_secs) + ' (process likely killed)' : '') + '</div>' +
+      bigBar(r.done, r.total, tone) +
+      '<div class="meta">' + num(d.jobs_found) + ' postings read &middot; ' + num(d.inserted) + ' new &middot; concurrency ' +
+      num(d.concurrency) + '</div>' +
+      '<div class="livegrid" style="margin-top:12px"><div><div class="meta">Outcomes</div>' + bars(st) + '</div>' +
+      (running ? '<div><div class="meta">In flight now</div>' + table(["Target","Method","Running"], d.in_flight||[], function(x){
+        return ['<td class="mono">'+esc(x.id)+'</td>','<td>'+esc(x.method)+'</td>','<td class="num tnum">'+fmtDur(x.secs)+'</td>'];
+      }) + '</div>' : '') +
+      '<div><div class="meta">Slowest so far</div>' + table(["Target","Method","Took","Status"], d.slowest||[], function(x){
+        return ['<td class="mono">'+esc(x.id)+'</td>','<td>'+esc(x.method)+'</td>',
+                '<td class="num tnum">'+fmtDur(x.secs)+'</td>','<td><span class="pill '+toneFor(x.status)+'">'+esc(x.status)+'</span></td>'];
+      }) + '</div></div>' +
+      '<div class="meta" style="margin-top:12px">By scrape method</div>' + table(["Method","Targets","Avg secs","Postings","Failed"], meth, function(m){
+        return ['<td>'+esc(m.method)+'</td>','<td class="num tnum">'+num(m.n)+'</td>','<td class="num tnum">'+m.avg+'</td>',
+                '<td class="num tnum">'+num(m.jobs)+'</td>','<td class="num tnum">'+num(m.bad)+'</td>'];
+      }) + '</div>';
+  }
+  function renderLive(L){
+    var pane = document.getElementById("livePane"), html = "";
+    var runs = L.runs || [], active = runs.filter(function(r){ return r.status === "running" || r.status === "stalled"; });
+    var done = runs.filter(function(r){ return r.status === "finished" || r.status === "failed"; });
+    html += active.length ? active.map(renderScrape).join("") :
+      '<div class="livecard"><h3>No scrape running</h3><div class="meta">' +
+      (done[0] ? 'Last run finished ' + esc(String(done[0].finished_at).replace("T"," ").slice(0,16)) + ' UTC after ' +
+        fmtDur(done[0].elapsed_secs) + ' (' + num(done[0].done) + ' targets).' : 'No run recorded yet.') +
+      ' The 8-hourly cron starts the next one.</div></div>';
+
+    var B = L.backfill || {}, procs = ((L.resources||{}).processes||{}).data || [];
+    var bf = '<div class="livecard"><h3>Backfills &amp; retags</h3>';
+    bf += bigBar(B.reread||0, B.active||0, "ok") + '<div class="meta">Re-read postings: ' + num(B.reread) + ' / ' +
+      num(B.active) + ' live (' + (B.active ? (B.reread/B.active*100).toFixed(1) : 0) + '%)</div>';
+    bf += bigBar(B.with_description||0, B.active||0, "info") + '<div class="meta">With full description: ' +
+      num(B.with_description) + ' / ' + num(B.active) + ' live (' +
+      (B.active ? (B.with_description/B.active*100).toFixed(1) : 0) + '%)</div>';
+    bf += '<div class="meta" style="margin-top:10px">Running jobs in the worker' +
+      ((L.resources||{}).processes ? ' (sampled ' + fmtDur(L.resources.processes.age_secs) + ' ago)' : '') + '</div>' +
+      table(["Job","Running for","Command"], procs, function(p){
+        return ['<td><span class="pill info">'+esc(p.kind)+'</span></td>','<td class="num tnum">'+fmtDur(p.secs)+'</td>',
+                '<td class="mono" style="overflow-wrap:anywhere">'+esc(p.cmd)+'</td>'];
+      }) + '</div>';
+
+    var cs = ((L.resources||{}).containers||{}).data || [];
+    var rs = '<div class="livecard"><h3>Containers</h3><div class="meta">' + (L.resources && L.resources.containers
+      ? 'sampled ' + fmtDur(L.resources.containers.age_secs) + ' ago' +
+        (L.resources.containers.age_secs > 120 ? ' (host tick not running?)' : '') : 'no samples yet - install scripts/ops_stats_tick.sh on the host') +
+      '</div><div class="bars">' + cs.map(function(c){
+        return pctBar(c.name + " CPU", c.cpu_pct, c.cpu_pct.toFixed(0) + "%") +
+               pctBar(c.name + " mem", c.mem_pct, c.mem_used + " / " + c.mem_limit);
+      }).join("") + '</div></div>';
+    html += '<div class="livegrid">' + bf + rs + '</div>';
+
+    html += '<div class="livecard"><h3>Recent runs</h3>' + table(["Started (UTC)","Kind","Status","Targets","Took","New postings"], runs, function(r){
+      return ['<td>'+esc(r.started_at.replace("T"," ").slice(0,16))+'</td>','<td>'+esc(r.kind)+'</td>',
+              '<td><span class="pill '+(r.status==="finished"?"ok":r.status==="running"?"warn":"bad")+'">'+esc(r.status)+'</span></td>',
+              '<td class="num tnum">'+num(r.done)+' / '+num(r.total)+'</td>','<td class="num tnum">'+fmtDur(r.elapsed_secs)+'</td>',
+              '<td class="num tnum">'+num((r.detail||{}).inserted)+'</td>'];
+    }) + '</div>';
+    pane.innerHTML = html;
+  }
+  async function loadLive(){
+    try{
+      var L = await (await fetch("/api/admin/ops/live")).json();
+      if (L.error){ document.getElementById("livePane").innerHTML = '<div class="empty">Error: ' + esc(L.error) + '</div>'; return; }
+      renderLive(L);
+    }catch(e){
+      document.getElementById("livePane").innerHTML = '<div class="empty">Could not load live data.</div>';
+    }
+  }
 
   function esc(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }

@@ -71,6 +71,7 @@ $Files = @(
     "clerk_oauth.py",
     "axiom_sink.py",
     "ops_integrations.py",
+    "ops_progress.py",
     "feed_relax.py",
     "feed_search.py",
     "feed_index.py",

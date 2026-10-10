@@ -365,9 +365,35 @@ CREATE TABLE IF NOT EXISTS panel_coverage (
 );
 """
 
+# Live progress for the ops console. One row per long-running job (a scrape run today),
+# updated by the job itself every few seconds, so the console can draw a progress bar
+# without parsing logs. `ops_resources` holds one row per source (a container, the host
+# process list), refreshed by a host-side tick because the dashboard container cannot see
+# its siblings.
+OPS_PROGRESS_SQL = """
+CREATE TABLE IF NOT EXISTS ops_runs (
+    run_id      TEXT PRIMARY KEY,
+    kind        TEXT NOT NULL,
+    label       TEXT,
+    status      TEXT NOT NULL DEFAULT 'running',   -- running | finished | failed
+    started_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    finished_at TIMESTAMPTZ,
+    total       INTEGER DEFAULT 0,
+    done        INTEGER DEFAULT 0,
+    detail      JSONB
+);
+CREATE INDEX IF NOT EXISTS idx_ops_runs_kind_started ON ops_runs (kind, started_at DESC);
+CREATE TABLE IF NOT EXISTS ops_resources (
+    source      TEXT PRIMARY KEY,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    data        JSONB
+);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL
+    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL
 )
