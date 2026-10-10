@@ -436,6 +436,16 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    widen it rather than the language picker (see .lang-pick, which goes the other way). */
 .searchwrap{flex:1;margin-left:auto;display:flex;gap:8px;min-width:0}
 .searchwrap input{flex:1;height:var(--ctl-h);border:var(--bd);background:var(--surface);padding:0 12px;font-weight:600;min-width:0}
+.qwrap{position:relative;flex:1;display:flex;min-width:0}
+.qwrap input{width:100%}
+.qsuggest{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:60;background:var(--surface);color:var(--text);
+  border:var(--bd);box-shadow:var(--sh-lg);max-height:min(60vh,420px);overflow-y:auto}
+.qs-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;
+  background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit;font-size:14px}
+.qs-item:hover,.qs-item.on{background:var(--surface-2)}
+.qs-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.qs-kind{flex:none;font-size:12px;color:var(--muted)}
+.qs-dym{padding:8px 12px 2px;font-size:12px;font-weight:800;color:var(--muted)}
 /* --ctl-h is the single source of truth for header control height. The theme
    toggle was a hardcoded 38px square next to a padding-sized input that
    computes to ~44px, so it sat visibly short - reported as 'dark mode toggle
@@ -2263,8 +2273,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <span class="tier-confetti" id="tierCtaConfetti" aria-hidden="true" hidden>🎉</span>
       </button>
       <div class="searchwrap">
-        <input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
-               data-i18n-ph="search_ph" data-i18n-aria="search_label">
+        <span class="qwrap"><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
+               data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
+          <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
@@ -3564,6 +3575,18 @@ function initPostHog(){
     o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
   posthog.init(PH_KEY, {
     api_host: PH_HOST,
+    // Exceptions that are not ours and carry nothing to act on: Android in-app browsers'
+    // JS bridge going away ("Java object is gone") and cross-origin "Script error.". They were
+    // a third of all captured exceptions and only spent quota.
+    before_send: function(ev){
+      try {
+        if (ev && ev.event === "$exception") {
+          var v = JSON.stringify((ev.properties || {}).$exception_values || "");
+          if (/Java object is gone|^\["Script error\.?"\]$/.test(v)) return null;
+        }
+      } catch (e) {}
+      return ev;
+    },
     defaults: "2026-05-30",
     persistence: "localStorage+cookie",
     capture_pageview: true,
@@ -6869,6 +6892,13 @@ function renderFilters(){
   // logic, everything to do with rebuilding the DOM under the scroller. Captured here,
   // restored at the end.
   var keepPane = el.scrollTop, keepWin = window.scrollY;
+  // The pane now also re-renders when a feed response lands (new counts), not only after a
+  // click, so whatever control has focus here is kept focused across the rebuild.
+  var focusKey = null;
+  try {
+    var ae = document.activeElement;
+    if (ae && el.contains(ae)) focusKey = kbdKey(ae);
+  } catch (e) {}
   state._offered = {};
 
   var html = '<div class="fpanel-head">' +
@@ -7010,6 +7040,12 @@ function renderFilters(){
   // Rebuilding these panels destroys the focused option; put the tab
   // stop and the caret back where the user left them.
   applyRovingTabindex(); restoreKbdFocus();
+  if (focusKey && (!document.activeElement || document.activeElement === document.body)) {
+    try {
+      var back = el.querySelector(focusKey);
+      if (back && back.focus) { back.focus({ preventScroll: true }); applyRovingTabindex(); }
+    } catch (e) {}
+  }
 }
 
 // Kept as a no-op so older call sites stay valid: chips are not saved any more (see above).
@@ -7083,7 +7119,10 @@ function hoursOptionList(){
   var mine = TERM_OPTS.filter(function(o){ return et.indexOf(o[0]) > -1; });
   if (mine.length) return mine;
   if (stillStudyingProfile()) return TERM_OPTS.slice();
-  return TERM_OPTS.filter(function(o){ return o[0] === "full_time" || o[0] === "permanent"; });
+  // No answer, past study: the default is full time AND permanent, one condition. Offering the
+  // two as separate chips would let a click widen it (Permanent alone admits permanent part-time
+  // roles), and the pane only ever narrows, so it is a single line instead.
+  return [["full_time_permanent", "Full time, permanent"]];
 }
 // {countries: [scopes], cities: {scope: [values]}, loose: [cities outside those countries]}.
 function placeOptionList(){
@@ -7516,6 +7555,10 @@ function renderList(){
       '<span class="feed-more-note">' + esc(fmt(t("showing_x_of_y"),
           {a: state.shown.toLocaleString(), b: feedTotal(list).toLocaleString()})) + '</span>' +
     '</div>';
+  }
+  if (state.searchCorrected && state.q) {
+    html = '<div class="notice-bar" role="status" style="margin-bottom:16px"><span>Showing results for <b>' +
+      esc(state.searchCorrected) + '</b>, not ' + esc(state.q) + '.</span></div>' + html;
   }
   if (state.freshIgnored) {
     html = '<div class="notice-bar" role="status" style="margin-bottom:16px"><span>None of these ' +
@@ -9377,6 +9420,7 @@ function markNudgeDone(id){
 // not a UI-only flip, it is the same write path as answering the question in onboarding.
 function applyNudgePreference(mutate, successMsg){
   mutate(state.profile);
+  feedCacheClear();
   var payload = buildOnboardingPayload();
   payload.completed = true;
   authFetch("/api/user/onboarding", {
@@ -11181,6 +11225,7 @@ function onboardingStepIndexFromUrl(){
 
 function finishOnboard(){
   var p = state.profile;
+  feedCacheClear();          // new answers, new feed: nothing cached for the old profile stands
   // The step key, not a boolean - which answer was edited decides whether the feed's
   // eligibility routes have to be recomputed below.
   var wasEditing = state.ob.editOnly || "";
@@ -11402,15 +11447,49 @@ function scheduleFilterRefetch(){
 }
 // Answers by URL for this visit: going back to a combination already seen is instant, and a
 // second identical request while one is in flight is never sent.
-var _feedCache = {}, _feedCacheKeys = [], FEED_CACHE_MS = 60000, FEED_CACHE_MAX = 40;
+//
+// Roles only change when the index does (a new scrape or refresh lands, or a posting closes),
+// so an answer stays good for this whole visit until the server reports a new index build
+// (`index_version`), the profile changes (feedCacheClear), or ten minutes pass.
+var _feedCache = {}, _feedCacheKeys = [], FEED_CACHE_MS = 600000, FEED_CACHE_MAX = 60, _feedIndexVersion = null;
 function feedCacheGet(url){
   var hit = _feedCache[url];
   return hit && (Date.now() - hit.at) < FEED_CACHE_MS ? hit.d : null;
 }
 function feedCachePut(url, d){
+  if (d && d.index_version != null && d.index_version !== _feedIndexVersion) {
+    if (_feedIndexVersion != null) { _feedCache = {}; _feedCacheKeys = []; }
+    _feedIndexVersion = d.index_version;
+  }
   if (!_feedCache[url]) _feedCacheKeys.push(url);
   _feedCache[url] = { d: d, at: Date.now() };
   while (_feedCacheKeys.length > FEED_CACHE_MAX) delete _feedCache[_feedCacheKeys.shift()];
+}
+// The first page of the feed, kept across visits so the next load paints at once (then the
+// live answer replaces it). Only the default feed (no chips, no search), keyed by the request,
+// at most 6 hours old, and dropped whenever the profile changes.
+var FEED_SNAP_KEY = "guaq.feedSnap", FEED_SNAP_MS = 6 * 3600 * 1000;
+function feedSnapGet(url){
+  try {
+    var s = JSON.parse(localStorage.getItem(FEED_SNAP_KEY) || "null");
+    return s && s.url === url && (Date.now() - s.at) < FEED_SNAP_MS ? s.d : null;
+  } catch (e) { return null; }
+}
+function feedSnapPut(url, d){
+  try {
+    var slim = Object.assign({}, d, { jobs: (d.jobs || []).slice(0, 50), has_more: false });
+    localStorage.setItem(FEED_SNAP_KEY, JSON.stringify({ url: url, at: Date.now(), d: slim }));
+  } catch (e) {}
+}
+function feedCacheClear(){
+  _feedCache = {}; _feedCacheKeys = [];
+  try { localStorage.removeItem(FEED_SNAP_KEY); } catch (e) {}
+}
+function isDefaultFeed(){
+  var f = state.f;
+  return !state.q && !state.lucky && !f.cats.length && !f.cities.length && !f.places.length &&
+    !f.kinds.length && !f.mode.length && !f.org.length && !f.routes.length && !f.sourcesExcl.length &&
+    f.fresh >= FRESHMAX && (f.sort || "match") === "match";
 }
 var _feedCtl = null, _feedUrlInFlight = "";
 
@@ -11470,7 +11549,21 @@ function fetchBackendJobs(opts){
     applyFeedResponse(cached, askedQ, t0, true);
     return;
   }
+  var defaultFeed = isDefaultFeed() && !state.pageNo;
+  var snap = (!silent && defaultFeed && !force) ? feedSnapGet(url) : null;
+  if (snap) {
+    // Last visit's first page, at once; the live answer below replaces it.
+    applyFeedResponse(snap, askedQ, t0, true, true);
+    silent = true;
+  }
   if (!silent) { state.loading = true; renderList(); }
+  // Which pane change caused this request, for analytics (filter_applied). Only on the wire:
+  // the cache key above is the request without it.
+  var pcx = state._pendingChange, netUrl = url;
+  if (pcx) {
+    netUrl += "&x_chg=" + encodeURIComponent(pcx.group) + "&x_val=" + encodeURIComponent(String(pcx.value || "").slice(0, 80)) +
+      "&x_on=" + (pcx.on ? "1" : "0") + (pcx.exact_before != null ? "&x_prev=" + pcx.exact_before : "");
+  }
   // A refetch is deliberately silent - the current list stays on screen (dimmed) while it
   // flies - so "the row count stopped changing" does not mean "the result has arrived".
   // Every browser test that measured a count was really racing the debounce. This is the
@@ -11484,7 +11577,7 @@ function fetchBackendJobs(opts){
   var ctl = window.AbortController ? new AbortController() : null;
   _feedCtl = ctl;
   var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : null;
-  authFetch(url, ctl ? { signal: ctl.signal } : {})
+  authFetch(netUrl, ctl ? { signal: ctl.signal } : {})
     .then(function(r){
       return r.json().catch(function(){ return null; }).then(function(d){ return { r: r, d: d }; });
     })
@@ -11508,6 +11601,7 @@ function fetchBackendJobs(opts){
         throw { shown: serverError(data, t("load_failed_sub")) };
       }
       feedCachePut(url, data);
+      if (defaultFeed) feedSnapPut(url, data);
       _feedUrlInFlight = "";
       _feedCtl = null;
       delete document.body.dataset.fetching;
@@ -11532,8 +11626,9 @@ function fetchBackendJobs(opts){
 }
 // Puts a feed response on screen: rows, counts, the pane's options and facet counts, and the
 // analytics for the chip change that asked for it.
-function applyFeedResponse(data, askedQ, t0, fromCache){
+function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   state.loadError = null;
+  state.searchCorrected = data.search_corrected || null;
   state.serverQ = askedQ;
   RAW_JOBS = data.jobs;
   state.page = 0;
@@ -11571,7 +11666,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache){
   state.loading = false;
   state.refreshedAt = new Date();
   if ($("list")) $("list").classList.remove("updating");
-  var pc = state._pendingChange;
+  var pc = fromSnapshot ? null : state._pendingChange;
   if (pc) {
     state._pendingChange = null;
     track("filter_changed", { group: pc.group, value: pc.value, on: !!pc.on,
@@ -12140,6 +12235,10 @@ function kbdKey(el){
   if (d.casc)      return '[data-casc="' + cssEsc(d.casc) + '"]';
   if (d.pick)      return '[data-pick="' + cssEsc(d.pick) + '"]';
   if (d.group)     return '[data-group="' + cssEsc(d.group) + '"]';
+  if (d.cat)       return '[data-cat="' + cssEsc(d.cat) + '"]';
+  if (d.cattoggle) return '[data-cattoggle="' + cssEsc(d.cattoggle) + '"]';
+  if (d.ptoggle)   return '[data-ptoggle="' + cssEsc(d.ptoggle) + '"]';
+  if (d.pmore)     return '[data-pmore="' + cssEsc(d.pmore) + '"]';
   if (el.id)       return '#' + cssEsc(el.id);
   return null;
 }
@@ -12880,14 +12979,86 @@ document.addEventListener("click", function(e){
 // the 1,500 rows that happen to be loaded. Without the second half, searching for a
 // company outside the current page returned "Nothing matches that yet" while the index
 // held hundreds of its roles.
+// Typing narrows what is loaded at once and shows suggestions; the server search runs when the
+// typing pauses (350 ms) or on Enter, so "a", "ai", "ai i", "ai in" are not four searches.
+var _searchTimer = null, _suggestTimer = null, _suggestSeq = 0, _suggestIdx = -1, _suggestItems = [];
+function runSearchNow(keepSuggest){
+  clearTimeout(_searchTimer);
+  if (!keepSuggest) { clearTimeout(_suggestTimer); _suggestSeq++; hideSuggest(); }   // the pause-triggered search keeps the list open
+  state._pendingChange = { group: "search", value: "", on: !!state.q, exact_before: state.exactTotal };
+  scheduleFilterRefetch();
+}
+function hideSuggest(){
+  var box = $("qSuggest");
+  if (box) { box.hidden = true; box.innerHTML = ""; }
+  _suggestIdx = -1; _suggestItems = [];
+  $("q").setAttribute("aria-expanded", "false");
+}
+var SUGGEST_KIND = { title: "Role", company: "Company", field: "Field", city: "City", synonym: "Also", did_you_mean: "Did you mean" };
+function renderSuggest(items, typed){
+  var box = $("qSuggest");
+  if (!box) return;
+  _suggestItems = items; _suggestIdx = -1;
+  if (!items.length || ($("q").value || "").trim() !== typed) { hideSuggest(); return; }
+  var dym = items[0] && items[0].did_you_mean;
+  box.innerHTML = (dym ? '<div class="qs-dym">Did you mean</div>' : '') + items.map(function(it, i){
+    return '<button type="button" class="qs-item" role="option" id="qs-' + i + '" data-qs="' + i + '">' +
+      '<span class="qs-text">' + esc(it.text) + '</span>' +
+      '<span class="qs-kind">' + esc(SUGGEST_KIND[it.kind] || "") + (it.count ? ' · ' + Number(it.count).toLocaleString() : '') + '</span></button>';
+  }).join("");
+  box.hidden = false;
+  $("q").setAttribute("aria-expanded", "true");
+}
+function fetchSuggest(){
+  var typed = ($("q").value || "").trim();
+  if (typed.length < 2) { hideSuggest(); return; }
+  var seq = ++_suggestSeq;
+  fetch("/api/search/suggest?q=" + encodeURIComponent(typed))
+    .then(function(r){ return r.ok ? r.json() : { suggestions: [] }; })
+    .then(function(d){ if (seq === _suggestSeq) renderSuggest(d.suggestions || [], typed); })
+    .catch(function(){});
+}
+function pickSuggest(i){
+  var it = _suggestItems[i];
+  if (!it) return;
+  $("q").value = it.text; state.q = it.text;
+  renderList();
+  runSearchNow();
+}
+$("q").setAttribute("role", "combobox");
+$("q").setAttribute("aria-autocomplete", "list");
+$("q").setAttribute("aria-controls", "qSuggest");
+$("q").setAttribute("aria-expanded", "false");
 $("q").addEventListener("input", function(){
   state.q = this.value;
   if (state.screen !== "feed") go("feed");
   renderList();
-  scheduleFilterRefetch();
+  clearTimeout(_suggestTimer); _suggestTimer = setTimeout(fetchSuggest, 120);
+  clearTimeout(_searchTimer); _searchTimer = setTimeout(function(){ runSearchNow(true); }, 350);
 });
 $("q").addEventListener("keydown", function(e){
-  if (e.key === "Escape") { this.value = ""; state.q = ""; renderList(); scheduleFilterRefetch(); }
+  if (e.key === "Escape") {
+    if (_suggestItems.length) { hideSuggest(); return; }
+    this.value = ""; state.q = ""; renderList(); runSearchNow(); return;
+  }
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && _suggestItems.length) {
+    e.preventDefault();
+    _suggestIdx = (_suggestIdx + (e.key === "ArrowDown" ? 1 : -1) + _suggestItems.length) % _suggestItems.length;
+    Array.prototype.forEach.call(document.querySelectorAll("#qSuggest .qs-item"), function(b, i){
+      b.classList.toggle("on", i === _suggestIdx);
+    });
+    this.setAttribute("aria-activedescendant", "qs-" + _suggestIdx);
+    return;
+  }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (_suggestIdx > -1) pickSuggest(_suggestIdx); else runSearchNow();
+  }
+});
+$("q").addEventListener("blur", function(){ setTimeout(hideSuggest, 150); });
+document.addEventListener("mousedown", function(e){
+  var b = e.target.closest && e.target.closest("[data-qs]");
+  if (b) { e.preventDefault(); pickSuggest(+b.dataset.qs); }
 });
 ["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"].forEach(function(id){
   var el = $(id);

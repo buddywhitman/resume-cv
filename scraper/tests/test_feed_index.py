@@ -298,6 +298,81 @@ class Facets(EngineCase):
         self.assertEqual(r.facets["levels"]["internship"], 4)
 
 
+class TitlesAboveEntryLevel(unittest.TestCase):
+    def test_sql_and_python_patterns_agree(self):
+        import dashboard
+        self.assertEqual(fi.SENIOR_TITLE_SQL_FALLBACK, dashboard.SENIOR_TITLE_SQL)
+
+    def test_entry_level_names_are_not_senior(self):
+        for title, senior in (("Senior Data Engineer", True), ("Sr. Analyst", True), ("Team Lead - Ops", True),
+                              ("Head of Growth", True), ("Staff Software Engineer", True),
+                              ("Principal Consultant", True), ("Lead Generation Executive", False),
+                              ("Lead Gen Associate", False), ("Staff Nurse", False),
+                              ("Staff Accountant", False), ("Data Analyst", False)):
+            self.assertEqual(bool(fi.SENIOR_TITLE_RE.search(title)), senior, title)
+
+
+class FieldOfStudyGates(unittest.TestCase):
+    """Who can realistically be considered (feed_index.STRICT_GATES / SOFT_GATES)."""
+
+    @classmethod
+    def setUpClass(cls):
+        gated = ("education", "education_field")
+        rows = [
+            _row(201, "Resident Physician", "healthcare/physician", "Bengaluru, India", "india", inferred=gated, edu="bachelors"),
+            _row(202, "Medical Receptionist", "healthcare/physician", "Bengaluru, India", "india"),
+            _row(203, "Backend Engineer", "engineering/software/backend", "Bengaluru, India", "india", inferred=gated,
+                 edu="bachelors", skills=["python", "django"]),
+            _row(204, "Frontend Engineer", "engineering/software/frontend", "Bengaluru, India", "india", inferred=gated,
+                 edu="bachelors", skills=["react"], org="startup"),
+            _row(205, "Graphic Designer", "design/graphic", "Bengaluru, India", "india"),
+            _row(206, "IT Support Technician", "engineering/it_support", "Bengaluru, India", "india", inferred=gated, edu="diploma"),
+            _row(207, "Associate Advocate", "legal/litigation", "Bengaluru, India", "india", inferred=gated, edu="bachelors"),
+        ]
+        cls.ix = fi.FeedIndex.load(_Conn(rows), _parse, yield_s=0)
+        cls.eng = fi.Engine({}, lambda: _Companies(), min_rows=1)
+        cls.base = {"location_countries": ["in"], "work_auth": {"in": ["citizen"]}, "education": "bachelors",
+                    "stage": "professional", "exp": [0, 3], "categories": ["design"]}
+
+    def ids(self, **extra):
+        r = self.eng.run(self.ix, dict(self.base, **extra), {})
+        return {int(self.ix.id[p]) for p in r.order}
+
+    def test_an_engineer_is_open_to_design_but_never_physician_or_advocate(self):
+        got = self.ids(field_of_study="cs")
+        self.assertTrue({203, 204, 205, 206} <= got)
+        self.assertNotIn(201, got)
+        self.assertNotIn(207, got)
+
+    def test_support_roles_filed_under_a_gated_field_stay_open(self):
+        self.assertIn(202, self.ids(field_of_study="cs"))
+
+    def test_a_humanities_graduate_needs_proof_of_work_for_engineering(self):
+        got = self.ids(field_of_study="literature")
+        self.assertNotIn(203, got)
+        self.assertNotIn(204, got)
+        self.assertIn(205, got)
+        self.assertIn(206, got, "IT support is hired on certifications, not a degree")
+
+    def test_two_skills_or_a_startup_skill_count_as_proof_of_work(self):
+        got = self.ids(field_of_study="literature", skills=["python", "django"])
+        self.assertIn(203, got)
+        got = self.ids(field_of_study="literature", skills=["react"])
+        self.assertIn(204, got, "a startup listing one of their skills considers them")
+        self.assertNotIn(203, got)
+
+    def test_a_picked_field_is_never_gated(self):
+        self.assertIn(201, self.ids(field_of_study="cs", categories=["healthcare/physician"]))
+
+    def test_unknown_field_of_study_widens(self):
+        self.assertTrue({201, 203, 207} <= self.ids())
+
+    def test_gates_are_off_for_the_parity_audit(self):
+        eng = fi.Engine({}, lambda: _Companies(), min_rows=1, field_gates=False)
+        r = eng.run(self.ix, dict(self.base, field_of_study="cs"), {})
+        self.assertIn(201, {int(self.ix.id[p]) for p in r.order})
+
+
 class Search(EngineCase):
     def test_search_is_a_hard_filter(self):
         _, ids, _, _ = self.run_feed(STUDENT, search="patent")

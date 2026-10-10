@@ -32,8 +32,14 @@ async def send_telegram_message(bot_token: str, chat_id: str, text: str) -> bool
             else:
                 log.warning(f"Telegram API response error: {r.status_code} - {r.text}")
                 return False
+    except httpx.TransportError as e:
+        # Timeouts and dropped connections to api.telegram.org: transient, retried by the next
+        # alert run, so a warning. str() of these is often empty (Sentry PYTHON-2G read
+        # "Error sending Telegram notification: " with nothing after it), hence the type name.
+        log.warning(f"Telegram unreachable ({type(e).__name__}) sending to chat {chat_id}: {e!r}")
+        return False
     except Exception as e:
-        log.error(f"Error sending Telegram notification: {e}")
+        log.error(f"Error sending Telegram notification ({type(e).__name__}): {e!r}")
         return False
 
 

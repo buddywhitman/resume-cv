@@ -454,7 +454,9 @@ class TestExperiencedPeopleDoNotSeeInternships(unittest.TestCase):
         i = src.find("<> 'internship'")
         self.assertGreater(i, -1, "nothing excludes internships from an experienced feed")
         clause = src[max(0, i - 700):i]
-        self.assertIn('stage") or "") == "professional"', clause)
+        # Anyone past study, however they described themselves (it once keyed on stage ==
+        # "professional" alone, so "Already working" with five years still saw internships).
+        self.assertIn("not still_studying(_p)", clause)
         self.assertIn("_exp_lo >= 1", clause)
 
     def test_a_career_switcher_still_sees_them(self):

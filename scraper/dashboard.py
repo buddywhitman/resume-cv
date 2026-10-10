@@ -2467,10 +2467,21 @@ def still_studying(prefs: dict) -> bool:
 # A roman grade in the title ("Engineer II", "SDET-III") is never entry level, whatever level
 # the row was stored with: checked here too, so a row classified before the grade rule
 # existed cannot reach a student. Internships are exempt ("Software Engineering Intern III").
+# A title that says it is above entry level, whatever role_type the row was stored with
+# (Oct 2026: "Senior ..." roles still reached students because the row read junior/mid).
+# Careful with the words that are also entry-level job names: "Lead Generation Executive" is
+# an entry sales role and "Staff Nurse" / "Staff Accountant" are entry roles, so "lead" must
+# not be followed by "gen..." and "staff" counts only before an engineering-ladder noun.
+# feed_index.SENIOR_TITLE_RE is the same pattern for Python; keep the two in step.
+SENIOR_TITLE_SQL = ("\\m(senior|sr|principal|director|vp|chief)\\M|\\mvice president\\M|\\mhead of\\M"
+                    "|\\mlead\\M(?!\\s*gen)|\\mstaff\\s+(software|data|machine|ml|research|product|security"
+                    "|site|platform|backend|frontend|full|mobile|systems|hardware|cloud|devops|engineer"
+                    "|scientist|designer|architect)")
 ENTRY_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) = 'internship'"
                    " OR ((LOWER(COALESCE(role_type,'')) = 'new_grad'"
                    "      OR (LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min,0) <= 1))"
-                   "     AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'))")
+                   "     AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
+                   f"     AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'))")
 # Gig work a student asked for (freelance, volunteer) at any level the posting does not
 # state as above entry.
 STUDENT_GIG_SQL = ("(LOWER(COALESCE(employment_type,'')) = ANY(%s)"
@@ -2484,7 +2495,8 @@ UNSTATED_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) IN ('junior','mid')"
                       " AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))"
                       " AND ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
                       "      OR (role_type = 'mid' AND yoe_min = 2))"
-                      " AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M')")
+                      " AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
+                      f" AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}')")
 
 
 def new_grad_is_plausible(prefs: dict) -> bool:
@@ -3449,7 +3461,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if not new_grad_is_plausible(_p) and "new_grad" not in asked:
         conditions.append("COALESCE(role_type,'') <> 'new_grad'")
     _mark("new-grad roles hidden until close to graduation")
-    if "internship" not in asked and str(_p.get("stage") or "") == "professional":
+    # Anyone past study with a year or more behind them, however they described themselves:
+    # this keyed on stage == "professional" alone, so a profile saying "Already working" with
+    # five years (and no stage) was still shown internships.
+    if "internship" not in asked and not still_studying(_p):
         _exp_lo = _exp[0] if isinstance(_exp, list) and _exp else 0
         if isinstance(_exp_lo, (int, float)) and _exp_lo >= 1:
             conditions.append("COALESCE(role_type,'') <> 'internship'")
@@ -3873,7 +3888,9 @@ def _warm_feed_index(ix):
                 time.sleep(0.01)
     for path in taxonomy.CATEGORY_INDEX:
         ix.cat_table([path])
-    log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories in {time.time() - t0:.1f}s")
+    feed_index.prewarm_search(ix)
+    log.info(f"[feed_index] warmed {n} cities, {len(taxonomy.CATEGORY_INDEX)} categories, "
+             f"common search words in {time.time() - t0:.1f}s")
 
 
 def start_feed_index():
@@ -3946,6 +3963,39 @@ def feed_place_options(prefs: dict) -> dict:
     return {"countries": countries, "cities": cities}
 
 
+def _profile_shape(prefs_str: str) -> dict:
+    """The shape of a profile for analytics, never its content: how many fields, countries,
+    cities and skills, the stage, the field-of-study family, the routes. Lets a dashboard read
+    a chip click against what the person had asked for, with nothing identifying in it."""
+    try:
+        p = _safe_prefs(prefs_str)
+        fam, _sub = feed_index.study_field(p)
+        return {
+            "p_fields": len(p.get("categories") or p.get("fields") or []),
+            "p_countries": len(p.get("location_countries") or []),
+            "p_cities": len(p.get("cities") or []),
+            "p_skills": len(p.get("skills") or []),
+            "p_stage": str(p.get("stage") or p.get("status") or "")[:20],
+            "p_study": fam or "",
+            "p_levels": ",".join(sorted({str(k) for k in (p.get("employment_types") or [])}))[:120],
+            "p_routes": ",".join(feed_index.profile_routes(p)) if authorised_scopes(p) else "none",
+            "p_work_auth": bool(authorised_scopes(p)),
+        }
+    except Exception:
+        return {}
+
+
+def search_suggestions(q: str) -> dict:
+    """/api/search/suggest: completions and a corrected spelling, from the in-memory index."""
+    if not (FEED_INDEX and FEED_INDEX.ready()):
+        return {"q": q, "suggestions": []}
+    ix = FEED_INDEX.current
+    cities = []
+    for rows in (_CITY_OPTIONS.get("data") or {}).values():
+        cities.extend((r["label"], r["count"]) for r in rows[:60])
+    return {"q": q, "suggestions": feed_index.suggest(ix, q, cities)}
+
+
 def feed_from_index(cur, *, prefs_str: str, resume_text: str, req: dict, page_no: int,
                     page_size: int) -> "ScoredJobs":
     """The feed page from the in-memory index, as the same ScoredJobs the SQL feed returns."""
@@ -4004,6 +4054,8 @@ def feed_from_index(cur, *, prefs_str: str, resume_text: str, req: dict, page_no
     jobs.places = places
     jobs.engine = "index"
     jobs.engine_ms = r.ms
+    jobs.gated = getattr(r, "gated", 0) or 0
+    jobs.index_version = int(ix.built_at)
     return jobs
 
 
@@ -5666,6 +5718,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # 7. Jobs Feed API
+        elif path == "/api/search/suggest":
+            q = (query.get("q", [""])[0] or "")[:80]
+            try:
+                self.send_json(search_suggestions(q))
+            except Exception as e:
+                log.warning(f"[feed_index] suggest failed: {e}")
+                self.send_json({"q": q, "suggestions": []})
+            return
+
         elif path == "/api/jobs":
             _t_req = time.perf_counter()
             search_query = query.get("search", [""])[0].lower()
@@ -5848,6 +5909,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                      and location_scope == "all" and work_mode == "all"
                                      and not visa_required and not sel_domains and auth_mode == "all"
                                      and (query.get("exact", ["0"])[0] or "0") != "1")
+                        # Misspelt words in the search box get the closest common word ("enginer",
+                        # "analist"); the response says so and the box offers the original.
+                        search_for, search_corrected = search_query, None
+                        if scored_jobs is None and use_index and search_query:
+                            try:
+                                _ci = _index_company_index()
+                                _known = {w for w in feed_search.terms(search_query, _ci) if _ci.find(w)}
+                                _known |= set(_CITY_VARIANTS)
+                                _fixed, _changed = feed_index.correct_query(FEED_INDEX.current, search_query, _known)
+                                if _changed:
+                                    search_for, search_corrected = _fixed, _fixed
+                            except Exception as e:
+                                log.warning(f"[feed_index] query correction failed: {e}")
                         if scored_jobs is None and use_index:
                             try:
                                 scored_jobs = feed_from_index(cur, prefs_str=user_prefs_str, resume_text=resume_text,
@@ -5858,9 +5932,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         "work_modes": sel_work_modes, "org_types": sel_org_types,
                                         "posted_within_hours": posted_within_hours, "routes": sel_routes,
                                         "exclude_aggregators": exclude_aggregators,
-                                        "excluded_sources": sources_excluded, "search": search_query,
+                                        "excluded_sources": sources_excluded, "search": search_for,
                                         "sort": sort_by, "seed": user_prefs_str, "tracked": tracked,
                                         "cache_key": f"{_feed_id}:{sort_by}"})
+                                scored_jobs.search_corrected = search_corrected
                                 set_cached_response(cache_key, scored_jobs, ttl_seconds=600 if anonymous else 60)
                             except FeedBusy:
                                 conn.rollback()
@@ -6046,6 +6121,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 if authorised_scopes(_safe_prefs(user_prefs_str)) else [],
                             "engine": getattr(scored_jobs, "engine", "sql"),
                             "engine_ms": getattr(scored_jobs, "engine_ms", None),
+                            # The query the feed actually searched, when it corrected a misspelling.
+                            "search_corrected": getattr(scored_jobs, "search_corrected", None),
+                            # Roles left out because their field needs a qualification this profile
+                            # does not show (feed_index.STRICT_GATES / SOFT_GATES).
+                            "gated": getattr(scored_jobs, "gated", 0),
+                            # Which full build answered: the browser drops its cached answers when
+                            # this changes (a new index means new and closed roles).
+                            "index_version": getattr(scored_jobs, "index_version", None),
                         })
 
                         # How big a real person's feed actually is, recorded where the
@@ -6082,9 +6165,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             engine_ms=getattr(scored_jobs, "engine_ms", None),
                             duration_ms=round((time.perf_counter() - _t_req) * 1000, 1),
                             searched=bool(search_query),
+                            search_corrected=bool(getattr(scored_jobs, "search_corrected", None)),
+                            gated=getattr(scored_jobs, "gated", 0),
                             plan_tier=plan_tier,
                             paywall_triggered=paywall_triggered,
+                            **_profile_shape(user_prefs_str),
                         )
+                        # One event per filter-pane change (the browser marks the request that a
+                        # change caused): what was picked and how far the exact matches moved,
+                        # against the shape of the profile. Feeds the Axiom "filters" dashboard.
+                        _chg = (query.get("x_chg", [""])[0] or "")[:24]
+                        if _chg:
+                            try:
+                                _prev = int(query.get("x_prev", [""])[0])
+                            except ValueError:
+                                _prev = None
+                            _after = getattr(scored_jobs, "exact_total", None)
+                            analytics.capture(
+                                "filter_applied", user_clerk_id,
+                                change=_chg, change_value=(query.get("x_val", [""])[0] or "")[:80],
+                                change_on=(query.get("x_on", ["1"])[0] == "1"),
+                                exact_before=_prev, exact_after=_after,
+                                exact_delta=(_after - _prev) if (_after is not None and _prev is not None) else None,
+                                total=total_eligible, engine=getattr(scored_jobs, "engine", "sql"),
+                                engine_ms=getattr(scored_jobs, "engine_ms", None),
+                                duration_ms=round((time.perf_counter() - _t_req) * 1000, 1),
+                                chip_fields=",".join(sorted(set(sel_categories)))[:300],
+                                chip_cities=",".join(sorted(set(sel_cities)))[:200],
+                                chip_countries=",".join(sorted(set(sel_scopes)))[:120],
+                                chip_levels=",".join(sorted(set(sel_role_types)))[:120],
+                                chip_hours=",".join(sorted(set(sel_employment)))[:120],
+                                chip_modes=",".join(sorted(set(sel_work_modes))),
+                                chip_org=",".join(sorted(set(sel_org_types))),
+                                chip_routes=",".join(sorted(set(sel_routes))),
+                                posted_within_hours=posted_within_hours, plan_tier=plan_tier,
+                                **_profile_shape(user_prefs_str),
+                            )
                     db_pool.putconn(conn)
                 else:
                     self.send_json({"jobs": [], "total_count": 0, "is_pro": is_pro_access, "paywall_triggered": False})

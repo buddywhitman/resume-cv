@@ -93,7 +93,8 @@ def main(dsn):
     conn.rollback()
     print(f"index: {ix.n} rows in {time.time() - t0:.1f}s")
     companies = d.feed_search.CompanyIndex(ix.v_company.values)
-    eng = fi.Engine(d._CITY_VARIANTS, lambda: companies, field_domains=d._field_domains)
+    # Field-of-study gates are the index's own realism layer; the SQL feed has none, so off here.
+    eng = fi.Engine(d._CITY_VARIANTS, lambda: companies, field_domains=d._field_domains, field_gates=False)
     bad = 0
     for name, prefs, req in CASES:
         r = eng.run(ix, prefs, dict(req))
