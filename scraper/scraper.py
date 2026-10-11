@@ -5053,10 +5053,27 @@ class ZappyhireScraper:
         api = target["zappyhire"]["api"].rstrip("/")
         hits, page = [], 1
         while len(hits) < MAX_JOBS_PER_TARGET:
-            r = await self.client.get(f"{api}/api/jobs/jobsearch/?page={page}&page_size={self.PAGE}",
-                                      headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
-            r.raise_for_status()
-            batch = ((r.json() or {}).get("results") or {}).get("hits") or []
+            # 40 pages in a row under a loaded worker: one dropped connection (an exception
+            # whose str() is empty) used to discard the whole board and fall back to a
+            # Playwright read of the SPA shell, which returns nothing. Retry the page; if it
+            # still fails after rows were read, keep them as a partial read.
+            batch = None
+            for attempt in range(3):
+                try:
+                    r = await self.client.get(f"{api}/api/jobs/jobsearch/?page={page}&page_size={self.PAGE}",
+                                              headers={"Accept": "application/json"},
+                                              timeout=max(REQUEST_TIMEOUT, 45))
+                    r.raise_for_status()
+                    batch = ((r.json() or {}).get("results") or {}).get("hits") or []
+                    break
+                except (httpx.HTTPError, ValueError) as e:
+                    log.warning(f"[zappyhire] {e!r} on page {page} (attempt {attempt + 1})")
+                    await asyncio.sleep(2 * 2 ** attempt)
+            if batch is None:
+                if not hits:
+                    raise RuntimeError(f"zappyhire page {page} unreadable")
+                mark_read_incomplete(f"zappyhire: stopped at page {page}")
+                break
             hits.extend(batch)
             if len(batch) < self.PAGE:
                 break
