@@ -154,6 +154,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/billing.md](docs/billing.md)** - `dodo_payments.py`: tier-name-only checkout,
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
+- **[docs/plugins.md](docs/plugins.md)** - `plugins/`: the one source tree for every agent marketplace (Claude, OpenAI, Copilot, Cursor, Kiro, Microsoft 365, MiniMax, MCP Registry, ...), generated manifests, validation, and the mirror to the public `Guaq-AI/employed-plugins` repo.
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
 ### Third party tools and integrations (relevant CLIs, MCPs, plugins authenticated and available)
