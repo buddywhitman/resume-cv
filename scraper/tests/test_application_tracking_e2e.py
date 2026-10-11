@@ -129,6 +129,85 @@ class TestApplicationTrackingE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(resp["removed"])
 
+    # ---- where a status came from, and the apply-click record (apply_tracking.py) ----
+
+    def test_history_records_which_control_wrote_each_status(self):
+        call("/api/user/applications", {"clerk_id": "dev_admin", "job_id": self.job_id,
+                                         "status": "visited", "source": "apply_click"}, method="POST")
+        status, resp = call("/api/user/applications", {
+            "clerk_id": "dev_admin", "job_id": self.job_id, "status": "phone_screen",
+            "source": "tracker_dropdown"}, method="POST")
+        self.assertEqual(status, 200, resp)
+        self.assertEqual([h.get("source") for h in resp["history"]][-2:], ["apply_click", "tracker_dropdown"])
+
+    def test_unknown_source_is_stored_as_other(self):
+        status, resp = call("/api/user/applications", {"clerk_id": "dev_admin", "job_id": self.job_id,
+                                                        "status": "applied", "source": "<b>x</b>"}, method="POST")
+        self.assertEqual(status, 200, resp)
+        self.assertEqual(resp["history"][-1]["source"], "other")
+
+    def test_apply_click_is_recorded(self):
+        status, resp = call("/api/events/apply", {
+            "clerk_id": "dev_admin", "job_id": self.job_id, "surface": "feed_similar", "band": 2,
+            "rank": 40, "exact_total": 12, "feed_total": 900, "tz_offset_min": 330}, method="POST")
+        self.assertEqual(status, 200, resp)
+        self.assertTrue(resp["recorded"])
+
+    def test_apply_click_without_a_job_is_rejected(self):
+        status, _ = call("/api/events/apply", {"clerk_id": "dev_admin", "surface": "feed_exact"}, method="POST")
+        self.assertEqual(status, 400)
+
+    def test_go_link_redirects_only_to_the_jobs_own_url(self):
+        import apply_tracking
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        opener = urllib.request.build_opener(NoRedirect)
+        link = apply_tracking.go_url(BASE, "dev_admin", self.__class__.job_id, "digest_email", 1)
+        try:
+            opener.open(link + "&url=https%3A%2F%2Fevil.example", timeout=10)
+            self.fail("expected a redirect")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 302)
+            loc = e.headers.get("Location", "")
+            self.assertNotIn("evil.example", loc)
+            self.assertTrue(loc.startswith("http") or loc == "/feed", loc)
+        # A job that does not exist goes to the feed, not anywhere else.
+        try:
+            opener.open(BASE + "/go/999999999?s=digest_email", timeout=10)
+            self.fail("expected a redirect")
+        except urllib.error.HTTPError as e:
+            self.assertEqual(e.code, 302)
+            self.assertEqual(e.headers.get("Location"), "/feed")
+
+    def test_usefulness_report_is_admin_only(self):
+        req = urllib.request.Request(BASE + "/api/admin/usefulness", headers={"Accept": "application/json"})
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req, timeout=10)
+        self.assertIn(ctx.exception.code, (401, 403))
+
+    def test_usefulness_report_runs_against_the_real_schema(self):
+        import psycopg2
+        sys.path.insert(0, str(DASHBOARD_PY.parent))
+        import apply_tracking
+        dsn = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+        call("/api/events/apply", {"clerk_id": "dev_admin", "job_id": self.job_id,
+                                   "surface": "feed_exact", "rank": 3}, method="POST")
+        conn = psycopg2.connect(dsn)
+        try:
+            with conn.cursor() as cur:
+                out = apply_tracking.report(cur, 30, [])
+            self.assertGreaterEqual(out["totals"]["apply_clicks"], 1)
+            self.assertEqual(len(out["by_hour"]), 24)
+            self.assertEqual(len(out["by_weekday"]), 7)
+            self.assertTrue(any(p["clerk_id"] == "dev_admin" for p in out["people"]))
+            with conn.cursor() as cur:
+                out = apply_tracking.report(cur, 30, ["dev_admin"])
+            self.assertFalse(any(p["clerk_id"] == "dev_admin" for p in out["people"]))
+        finally:
+            conn.close()
+
     def test_response_includes_the_status_vocabulary_for_the_ui_to_render(self):
         _status, resp = call("/api/user/applications?clerk_id=dev_admin")
         values = [s["value"] for s in resp["statuses"]]

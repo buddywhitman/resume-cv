@@ -49,14 +49,22 @@ def accounts(cur) -> list:
 
 def pending(cur, clerk_id: str, now: datetime) -> list:
     cur.execute("""
-        SELECT n.id, n.company, n.role, j.url, j.location
+        SELECT n.id, n.company, n.role, j.url, j.location, j.id
         FROM company_alert_notifications n LEFT JOIN jobs j ON j.id = n.job_id
         WHERE n.clerk_id = %s AND n.delivered_at IS NULL AND n.created_at > %s
           AND COALESCE(j.is_active, TRUE)
         ORDER BY n.id
     """, (clerk_id, now - FRESH_FOR))
     return [{"id": r[0], "company": r[1], "role": r[2], "url": r[3] or f"{PUBLIC_BASE_URL}/feed",
-             "location": r[4] or ""} for r in cur.fetchall()]
+             "location": r[4] or "", "job_id": r[5]} for r in cur.fetchall()]
+
+
+def _link(r: dict, clerk_id: str, surface: str, rank: int) -> str:
+    """The role's link through /go/<job id>, so the click is recorded (apply_tracking.py)."""
+    if not clerk_id or not r.get("job_id") or not r.get("url", "").startswith("http"):
+        return r["url"]
+    import apply_tracking
+    return apply_tracking.go_url(PUBLIC_BASE_URL, clerk_id, r["job_id"], surface, rank) or r["url"]
 
 
 def subject(roles: list) -> str:
@@ -65,17 +73,18 @@ def subject(roles: list) -> str:
     return f"{len(roles)} new role{'s' if len(roles) != 1 else ''} at {who}"
 
 
-def telegram_text(roles: list) -> str:
+def telegram_text(roles: list, clerk_id: str = "") -> str:
     """Telegram HTML: grouped by company, each role a link with its place."""
     lines = [f"<b>{html.escape(subject(roles))}</b>"]
     by_company = {}
-    for r in roles[:MAX_ROLES]:
-        by_company.setdefault(r["company"], []).append(r)
+    for i, r in enumerate(roles[:MAX_ROLES], 1):
+        by_company.setdefault(r["company"], []).append((i, r))
     for company, rs in by_company.items():
         lines += ["", f"🏢 <b>{html.escape(company)}</b>"]
-        for r in rs:
+        for i, r in rs:
             where = f" · {html.escape(r['location'])}" if r["location"] else ""
-            lines.append(f"• <a href=\"{html.escape(r['url'], quote=True)}\">{html.escape(r['role'])}</a>{where}")
+            url = _link(r, clerk_id, "role_alert_telegram", i)
+            lines.append(f"• <a href=\"{html.escape(url, quote=True)}\">{html.escape(r['role'])}</a>{where}")
     if len(roles) > MAX_ROLES:
         lines.append(f"\n…and {len(roles) - MAX_ROLES} more in your Notifications tab.")
     lines += ["", f"<a href=\"{PUBLIC_BASE_URL}/feed\">Open your feed</a> · /help for settings"]
@@ -83,19 +92,20 @@ def telegram_text(roles: list) -> str:
     return text if len(text) <= 4000 else text[:3990].rsplit("\n", 1)[0] + "\n…"
 
 
-def email_parts(roles: list, to_email: str) -> tuple:
+def email_parts(roles: list, to_email: str, clerk_id: str = "") -> tuple:
     """(plain text, styled html, headers) for the alert email, in the digest's letterhead."""
     import digest
     import email_unsubscribe
     st = digest.STYLE
     unsub = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "role_alerts")
     text_lines, cards = [subject(roles), ""], []
-    for r in roles[:MAX_ROLES]:
+    for i, r in enumerate(roles[:MAX_ROLES], 1):
+        url = _link(r, clerk_id, "role_alert_email", i)
         text_lines.append(f"- {r['role']} - {r['company']}" + (f" ({r['location']})" if r["location"] else "")
-                          + f"\n  {r['url']}")
+                          + f"\n  {url}")
         cards.append(
             f'<tr class="email-card-row"><td style="padding:12px 28px;border-bottom:1px dashed {st["ink"]}33">'
-            f'<a href="{html.escape(r["url"], quote=True)}" class="email-text-main" style="font-family:{st["font_body"]};font-size:16px;'
+            f'<a href="{html.escape(url, quote=True)}" class="email-text-main" style="font-family:{st["font_body"]};font-size:16px;'
             f'font-weight:700;color:{st["ink"]};text-decoration:none">{html.escape(r["role"])}</a>'
             f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
             f'{html.escape(r["company"])}{" · " + html.escape(r["location"]) if r["location"] else ""}</div></td></tr>')
@@ -149,7 +159,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
             attempted = sent = 0
             if to_email:
                 attempted += 1
-                text, body, headers = email_parts(roles, to_email)
+                text, body, headers = email_parts(roles, to_email, clerk_id)
                 try:
                     send_email(to_email, subject(roles), text, body, headers)
                     sent += 1
@@ -158,7 +168,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
             if to_chat:
                 attempted += 1
                 try:
-                    if send_telegram(own_token, to_chat, telegram_text(roles)):
+                    if send_telegram(own_token, to_chat, telegram_text(roles, clerk_id)):
                         sent += 1
                 except Exception as e:
                     log.warning("role alert telegram failed for %s: %s", clerk_id, e)
