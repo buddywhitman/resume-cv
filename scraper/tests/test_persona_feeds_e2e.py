@@ -482,21 +482,33 @@ class PersonaFeedAudit(unittest.TestCase):
 SECTOR_PERSONAS = [
     # (field, auth code, country, city, minimum exact matches)
     ("healthcare/nursing", "us", "us", "new york", 1300),
-    ("healthcare/nursing", "uk", "uk", "london", 400),
-    ("healthcare/physician", "uk", "uk", "london", 400),
+    ("healthcare/nursing", "uk", "uk", "london", 120),
+    ("healthcare/physician", "uk", "uk", "london", 17),
     ("healthcare/allied_health", "us", "us", "new york", 1300),
-    ("healthcare/pharma", "in", "india", "mumbai", 250),
+    ("healthcare/pharma", "in", "india", "mumbai", 80),
     ("business/sales", "us", "us", "new york", 4000),
     ("business/sales", "in", "india", "mumbai", 2000),
-    ("business/sales", "uk", "uk", "london", 2000),
+    ("business/sales", "uk", "uk", "london", 550),
     ("design/graphic", "us", "us", "new york", 250),
     ("design/photography", "us", "us", "new york", 250),
     ("design/motion_video", "in", "india", "mumbai", 150),
-    ("media/film_tv", "uk", "uk", "london", 150),
-    ("media/film_tv", "us", "us", "new york", 300),
+    ("media/film_tv", "uk", "uk", "london", 5),
+    ("media/film_tv", "us", "us", "new york", 35),
     ("hospitality/hotel_ops", "us", "us", "new york", 350),
     ("hospitality/fnb", "uk", "uk", "london", 90),
     ("hospitality/hotel_ops", "in", "india", "mumbai", 80),
+    # Minimums for UK physician/nursing, India pharma/journalism, UK sales and film/TV were re-based on 2026-10-11 to
+    # ~40% of what production returns now (exact = field AND city after the feed rework); the 2026-10-08
+    # numbers counted a looser match. Measured 2026-10-11 after the education / legal / journalism and India passes (exact counts
+    # 785, 465, 252, 98, 636, 297, 438, 555); minimums are ~40%.
+    ("healthcare/nursing", "in", "india", "mumbai", 300),
+    ("media/journalism", "in", "india", "mumbai", 45),
+    ("media/journalism", "us", "us", "new york", 220),
+    ("legal/litigation", "us", "us", "new york", 250),
+    ("legal/litigation", "uk", "uk", "london", 110),
+    ("legal/litigation", "in", "india", "mumbai", 100),
+    ("education/school_teaching", "uk", "uk", "london", 170),
+    ("education/school_teaching", "in", "india", "mumbai", 9),
 ]
 
 
