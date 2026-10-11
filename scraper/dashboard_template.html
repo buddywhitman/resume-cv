@@ -953,6 +953,13 @@ body.detail-open{overflow:hidden}
 .kvrow.has-edit{align-items:center}
 .kvrow.has-edit .kvv{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .kvrow.has-edit .btn{flex:none}
+/* A CV row nothing was read for: muted, and its button says Add rather than Edit. */
+.kvrow.kv-blank .kvv{color:var(--muted);font-weight:500;font-style:italic}
+.kv-guess{font-style:normal;font-weight:500;color:var(--muted);font-size:12px}
+.ob-fixrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px}
+.ob-fixrow .skip{margin:0}
+.ob-fixrow .hint{flex:1 1 220px;margin:0}
+.ob-select-hint{margin:6px 0 0}
 
 /* ── In-app Notifications ────────────────────────────── */
 .notif-card{background:var(--surface);border:var(--bd);box-shadow:2px 2px 0 var(--line);margin-bottom:12px;padding:14px 16px;position:relative;transition:transform .1s ease,box-shadow .1s ease}
@@ -1487,6 +1494,12 @@ body.detail-open{overflow:hidden}
 .danger-zone p{margin:8px 0 0;color:#b42318}
 .btn.danger{background:#b42318;color:#fff;border-color:#b42318;font-weight:700}
 :root[data-theme="dark"] .danger-zone p{color:#ff8a80}
+/* Save sits in its own row with room to tap, and neither it nor Close ever wraps its label onto
+   a second line: the sheet's buttons keep their natural width and the row wraps instead. */
+.po-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:18px;padding:4px 0}
+.po-actions .btn{min-height:46px;padding:12px 24px;white-space:nowrap}
+.po-actions .s{flex:1 1 140px;min-width:0}
+#shPayout .panel>.btn[data-close],#shNotif .panel>.btn[data-close]{display:inline-block;white-space:nowrap;min-width:96px;min-height:44px;margin-top:18px}
 .po-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:6px}
 .po-form .wide{grid-column:1/-1}
 @media (max-width:560px){.po-form{grid-template-columns:1fr}}
@@ -2801,6 +2814,15 @@ function Cascade(mountId, opts){
   this.popStep = opts.popStep || mountId;
   // Whether the next render may scroll a newly-opened column into view. See render().
   this._advance = true;
+  // From this level down, clicking anywhere on a row selects it (and opens its children);
+  // above it a row click only opens. Only the checkbox ever deselects. Default: never.
+  this.rowSelectFrom = opts.rowSelectFrom == null ? 99 : opts.rowSelectFrom;
+  // Choosing a child also chooses its parent(s): "Embedded" is a kind of "Engineering", and
+  // a speciality with its area unticked read as two answers that contradict each other.
+  this.parentSelect = !!opts.parentSelect;
+  // The "Narrow down" block under the columns. Off for places: the City column is the way
+  // to pick a city, and listing every city of every chosen country again was a wall of chips.
+  this.showNarrow = opts.narrow !== false;
 }
 Cascade.prototype.nodesAt = function(level){
   if (level === 0) return this.roots;
@@ -2871,7 +2893,7 @@ Cascade.prototype.render = function(){
   // Product Design. Selecting a parent is still a complete answer on its own; this is
   // the optional narrowing, and it is laid out per parent so it is obvious which
   // speciality belongs to which area.
-  var narrow = this.selected.map(function(k){
+  var narrow = !this.showNarrow ? "" : this.selected.map(function(k){
     var hit = self.findNode(k);
     if (!hit || !(hit.node.children || []).length) return "";
     var kids = sortByPopularity(hit.node.children, self.popStep, function(n){ return n.key; });
@@ -2976,7 +2998,7 @@ Cascade.prototype.click = function(level, key){
   if (!node.nav) {
     var at = this.selected.indexOf(key);
     if (at > -1) this.selected.splice(at, 1);
-    else { this.selected.push(key); trackOnboardingClick(this.popStep, key); }
+    else { this.selected.push(key); trackOnboardingClick(this.popStep, key); this.selectAncestors(key); }
   }
   // Carry them into the new column only if that is all this node does. See render().
   this._advance = !!node.nav;
@@ -2990,6 +3012,38 @@ Cascade.prototype.click = function(level, key){
   }
   this.render();
   this.onChange(this.selected);
+};
+// Adds the ancestors of `key` to the selection (never a navigation-only node, a region
+// group, or a node flagged noParent such as "I would need sponsorship", which must not
+// turn its country into one the person can already work in).
+Cascade.prototype.selectAncestors = function(key){
+  if (!this.parentSelect) return;
+  var hit = this.findNode(key);
+  if (!hit || (hit.node && hit.node.noParent)) return;
+  for (var i = 0; i < hit.path.length; i++) {
+    var a = hit.path[i];
+    if (a.nav || a.group || this.selected.indexOf(a.key) > -1) continue;
+    this.selected.push(a.key);
+    trackOnboardingClick(this.popStep, a.key);
+  }
+};
+// A click on the body of a row. From `rowSelectFrom` down it selects the row if it is not
+// already selected (a second click never deselects: that is the checkbox's job) and opens
+// its children; above that level it only opens.
+Cascade.prototype.rowClick = function(level, key){
+  var lvl = parseInt(level, 10);
+  var nodes = this.nodesAt(lvl) || [];
+  var node = null;
+  for (var i = 0; i < nodes.length; i++) if (nodes[i].key === key) { node = nodes[i]; break; }
+  var picks = !!node && lvl >= this.rowSelectFrom && !node.nav && !node.group &&
+              this.selected.indexOf(key) < 0;
+  if (picks) {
+    this.selected.push(key);
+    trackOnboardingClick(this.popStep, key);
+    this.selectAncestors(key);
+  }
+  this.navigate(level, key);
+  if (picks) this.onChange(this.selected);
 };
 // Open a row's children without changing the selection. The row body does this; only the
 // checkbox square (toggle) selects or deselects.
@@ -3025,7 +3079,7 @@ Cascade.prototype.drop = function(key){
 Cascade.prototype.toggle = function(key){
   var at = this.selected.indexOf(key);
   if (at > -1) this.selected.splice(at, 1);
-  else { this.selected.push(key); trackOnboardingClick(this.popStep, key); }
+  else { this.selected.push(key); trackOnboardingClick(this.popStep, key); this.selectAncestors(key); }
   this.render();
   this.onChange(this.selected);
 };
@@ -3123,7 +3177,8 @@ function authNodes(){
   return (TAX.regions || []).map(function(r){
     return { key: "region:" + r.id, label: r.name, nav: true, children: (r.countries || []).map(function(c){
       return { key: c.code, label: c.name, children: (c.visas || []).map(function(v){
-        return { key: c.code + ":" + v, label: TAX.visa_labels[v] || v, children: [] };
+        return { key: c.code + ":" + v, label: TAX.visa_labels[v] || v, children: [],
+                 noParent: v === "need_sponsorship" };
       })};
     })};
   });
@@ -3471,6 +3526,8 @@ function savePayout(){
     $("poStatus").textContent = "Saved.";
     renderPayoutState();
     renderPayoutCard();
+    // The Profile card behind this sheet read "Not added yet" until the next page load.
+    if (state.screen === "profile") renderProfile();
   }).catch(function(){
     $("poStatus").textContent = "Could not save. Check your connection.";
   });
@@ -8358,6 +8415,18 @@ window.editProfileStep = function(stepKey) {
   // live by loadPayout()/loadNotificationPrefs() on sign-in, so there's nothing to render here.
   if (stepKey === "payout") { $("shPayout").classList.add("on"); return; }
   if (stepKey === "notifications") { $("shNotif").classList.add("on"); return; }
+  // Re-upload a CV: the wizard's own CV flow (read it, show the summary, ask only what it
+  // left blank), then back to the profile. Not an edit of one answer, and never asks for a
+  // referral code (state.onboarded is true by now).
+  if (stepKey === "resume") {
+    state.ob.editOnly = null; state.ob.detour = null; state.ob.expand = false;
+    state.ob.reupload = true;
+    delete state.profile._resumeImport;
+    state.ob.i = 0;
+    $("obWrap").classList.add("on");
+    renderOnboard();
+    return;
+  }
   // editOnly first, then steps(): steps() itself drops the resume step while editOnly is
   // set, so an index measured before this line is one too high for the list renderOnboard
   // will build, and every Edit button opened the question *after* the one it named.
@@ -9294,6 +9363,7 @@ function pfValue(label, value){
 function renderProfile(){
   renderAccountPanel();
   var p = state.profile;
+  normalizeProfileSkills();
   var inCollege = p.stage === "in_college";
   var edu = eduLabelFor(p.education), fos = fieldOfStudyLabel(p.field_of_study);
 
@@ -9332,6 +9402,12 @@ function renderProfile(){
         return hit ? hit[1] : t;
       }).concat(p.modes || []).join(", ") || "Not set"],
     ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
+    // Every onboarding screen has a card here. The résumé is the one that is not a single
+    // answer: reading a new CV refreshes several of the ones above, so it has its own
+    // button, and the referral screen has none (it is only asked on a first onboarding).
+    ["resume", "Résumé", p.skills && state.profile._resumeImport
+        ? "Read from " + state.profile._resumeImport.filename
+        : "Upload a CV to refresh the answers above", "Re-upload"],
     ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"],
     ["notifications", "Notifications", notifSummaryShort()]
   );
@@ -9341,7 +9417,7 @@ function renderProfile(){
     // proper editor there - the cascading pickers, the graduation selects, the experience
     // slider - and the prompt() dialogs this replaces posted a *partial* payload that
     // silently wiped categories, work auth, locations and graduation on every save.
-    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">Edit</button>' : "";
+    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">' + esc(r[3] || "Edit") + '</button>' : "";
     // Edit has to be a CHILD of .pf, not a sibling, for the top-right-corner CSS above
     // (#s-profile .grid2>.pf .btn[data-editstep]) to ever match at all - an extra
     // closing </div> here used to close .pf right after the label/value block, so Edit
@@ -9779,29 +9855,43 @@ function resumeShortcutActive(){
 // same label helpers (titleCase, placeLabel) the profile page uses, so the two screens
 // can never describe the same answer two different ways.
 function resumeSummaryRows(){
-  var p = state.profile, out = [];
-  var stageLabel = p.stage === "in_college" ? "Still studying"
-                  : p.stage === "professional" ? "Working" : "";
-  // Third element: the onboarding step key the row's Edit button jumps to.
-  if (stageLabel) out.push(["You", stageLabel, "stage"]);
-  var edu = [], inCollege = p.stage === "in_college";
+  var p = state.profile, ri = p._resumeImport || {}, inf = ri.inferred || [], out = [];
+  var inCollege = p.stage === "in_college";
+  var fresh = p.stage === "professional" && p.exp && Number(p.exp[1]) <= 1;
+  var blank = resumeBlankSteps(), done = ri.done || {};
+  function isBlank(k){ return blank.indexOf(k) > -1 && !done[k]; }
+  // [label, value, the step key the row's Edit button jumps to, blank, guessed]. Every row
+  // is listed whether or not the CV answered it: a blank one says so, and is exactly the
+  // set of screens that follow.
+  var stageLabel = inCollege ? "Still studying"
+                 : fresh ? "Graduated, looking for my first job"
+                 : p.stage === "professional" ? "Working" : "";
+  out.push(["You", stageLabel, "stage", isBlank("stage"), inf.indexOf("stage") > -1]);
+  var edu = [];
   if (p.education) edu.push(titleCase(String(p.education).replace(/_/g, " ")));
-  if (p.field_of_study) edu.push(titleCase(p.field_of_study));
+  if (p.field_of_study) edu.push(fieldOfStudyLabel(p.field_of_study) || titleCase(p.field_of_study));
   // A student's graduation date is its own screen ("grad"); for someone working there is
   // no such screen, so the date stays on the Education row.
   var gradTxt = p.grad_year ? (p.grad_month ? MONTHS[p.grad_month - 1] + " " : "") + p.grad_year : "";
   if (gradTxt && !inCollege) edu.push(gradTxt);
-  if (edu.length) out.push(["Education", edu.join(" · "), "education"]);
-  if (gradTxt && inCollege) out.push(["Graduation", gradTxt, "grad"]);
-  // The experience screen only exists on the working track.
-  if (p.exp && (p.exp[1] || 0) > 0) out.push(["Experience", p.exp[0] + "–" + p.exp[1] + " years", inCollege ? "" : "exp"]);
-  var places = (p.location_countries || []).map(placeLabel)
-                 .concat((p.cities || []).map(titleCase));
-  if (places.length) out.push(["Places", places.slice(0, 5).join(", "), "location"]);
-  if ((p.categories || []).length) out.push(["Field", (p.categories || []).map(function(c){
-    return titleCase(String(c).split("/").pop().replace(/_/g, " ")); }).slice(0, 3).join(", "), "categories"]);
-  if ((p.skills || []).length) out.push(["Skills", p.skills.slice(0, 8).join(", ") +
-    (p.skills.length > 8 ? " +" + (p.skills.length - 8) + " more" : ""), "skills"]);
+  out.push(["Education", edu.join(" · "), "education", isBlank("education"),
+            inf.indexOf("field_of_study") > -1]);
+  if (inCollege) {
+    out.push(["Graduation", gradTxt, "grad", isBlank("grad"), inf.indexOf("grad_month") > -1]);
+  } else if (p.stage) {
+    // Experience is for people who work. A student has none to state, so the row is not
+    // there; for everyone else it is always editable, because it is a calculation (dated
+    // roles merged, study and gaps left out) the person knows better than the parser.
+    out.push(["Experience", p.exp ? p.exp[0] + "–" + p.exp[1] + " years" : "", "exp", isBlank("exp"), false]);
+  }
+  out.push(["Field", (p.categories || []).map(function(c){
+    return titleCase(String(c).split("/").pop().replace(/_/g, " ")); }).slice(0, 3).join(", "),
+    "categories", isBlank("categories"), false]);
+  out.push(["Skills", (p.skills || []).slice(0, 8).join(", ") +
+    ((p.skills || []).length > 8 ? " +" + (p.skills.length - 8) + " more" : ""), "skills", isBlank("skills"), false]);
+  var places = (p.location_countries || []).map(placeLabel).concat((p.cities || []).map(titleCase));
+  out.push(["Places", places.slice(0, 5).join(", "), "location", isBlank("location"), false]);
+  out.push(["Work authorisation", authSummary().join(" · "), "workauth", isBlank("workauth"), !!ri.authGuess]);
   return out;
 }
 // True only for the FIRST time a fresh wizard run lands on "stage" - never while
@@ -9815,14 +9905,66 @@ function resumeSummaryRows(){
 // depend on (docs/onboarding-friction.md, Stage 2). The merge only shortens the
 // forward path.
 function mergedStageActive(){
-  if (state.ob.editOnly || state.ob._stageSeparated) return false;
+  // Never while detouring to fix one confirm row, and never on a phone: the merged screen
+  // stacks the stage cards, the degree, its subject and the graduation date into one very
+  // tall page there, so on a narrow viewport "What are you studying?" is a screen of its own.
+  if (state.ob.editOnly || state.ob.detour || state.ob._stageSeparated || isMobileWizard()) return false;
   var S = steps(), i = Math.min(state.ob.i, S.length - 1);
   return !!(S[i] && S[i].k === "stage");
+}
+// A phone-sized screen. The wizard asks fewer questions per screen there.
+function isMobileWizard(){
+  return !!(window.matchMedia && window.matchMedia("(max-width: 700px)").matches);
+}
+// The referral question is only worth asking once: on a brand-new account's first onboarding.
+// The server credits a code only within 24 hours of sign-up (status "account_too_old"
+// otherwise), so asking someone who is redoing the wizard, or re-uploading a CV months
+// later, is asking for something that can no longer be applied.
+function referralStillUseful(){
+  if (state.onboarded) return false;
+  var made = state.user && state.user.createdAt ? new Date(state.user.createdAt).getTime() : 0;
+  return !made || (Date.now() - made) < 24 * 3600 * 1000;
+}
+// The screens still to show after the confirm screen: the answers the CV left blank, and
+// nothing else. Snapshotted when the CV was read (see submitResumeImport) so the list does
+// not shrink under the person as they answer, and minus the rows they already fixed from the
+// confirm screen. Asking for stage also asks for its follow-up, which depends on the answer.
+function resumeQueue(){
+  var ri = state.profile._resumeImport;
+  if (!ri || !ri.blank) return [];
+  var done = ri.done || {}, out = [];
+  ri.blank.forEach(function(k){
+    if (done[k] || out.indexOf(k) > -1) return;
+    out.push(k);
+    if (k === "stage") {
+      ["education", state.profile.stage === "in_college" ? "grad" : "exp"].forEach(function(f){
+        if (out.indexOf(f) < 0 && !done[f]) out.push(f);
+      });
+    }
+  });
+  return out;
+}
+// Which answers the CV did not give us, in question order. Content-based rather than "which
+// keys the parser returned", so a profile that already held an answer (a re-upload) is not
+// asked for it again.
+function resumeBlankSteps(){
+  var p = state.profile, ri = p._resumeImport || {}, got = ri.fields || [], out = [];
+  if (!p.stage) out.push("stage");
+  if (!p.education) out.push("education");
+  if (p.stage === "in_college") { if (!p.grad_year) out.push("grad"); }
+  else if (p.stage && got.indexOf("exp") < 0 && !state.onboarded) out.push("exp");
+  if (!(p.categories || []).length) out.push("categories");
+  if (!authCountries().length) out.push("workauth");
+  if (!((p.cities || []).length || (p.location_countries || []).length)) out.push("location");
+  if (!(p.skills || []).length) out.push("skills");
+  return out;
 }
 function steps(){
   var p = state.profile;
   var inCollege = p.stage === "in_college";
   var st = [];
+  // Fixing one row of the CV summary: a one-screen detour, then back to the summary.
+  if (state.ob.detour) return [{ k: state.ob.detour }];
   // Only on a fresh wizard run, never when reopened to edit one answer (editProfileStep
   // sets editOnly and jumps straight to that question - showing a re-upload prompt in
   // front of it would make "edit my experience" require re-answering resume import
@@ -9834,9 +9976,14 @@ function steps(){
   // can correct, ask the one thing a CV cannot contain, and let them into the feed -
   // 3 screens instead of 9-11 for the highest-intent users the product has.
   if (resumeShortcutActive()) {
-    st.push({ k: "confirm" }, { k: "workauth" });
-    if (abroadIsAmbiguous()) st.push({ k: "routes" });
-    if (!p.referred_by_code) st.push({ k: "referral" });
+    // The summary, then only the questions the CV left blank (work authorisation included
+    // unless the CV made it clear), then the referral code on a first onboarding. Several
+    // countries on the CV mean the remote-or-relocate question has no single answer to ask
+    // about, so it is not asked.
+    st.push({ k: "confirm" });
+    resumeQueue().forEach(function(k){ st.push({ k: k }); });
+    if (abroadIsAmbiguous() && (p.location_countries || []).length <= 1) st.push({ k: "routes" });
+    if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });
     return st;
   }
   st.push({ k: "stage" }, { k: "education" });
@@ -9871,7 +10018,7 @@ function steps(){
   // at parse time above) or a previous save. There is nothing left to ask; showing an
   // empty box for a code they already supplied just to have them re-type it is the
   // referral flow's own friction, not the product's.
-  if (!p.referred_by_code) st.push({ k: "referral" });
+  if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });
   return st;
 }
 
@@ -9928,6 +10075,51 @@ function employmentOptions(){
   return (TAX.employment_types || []).filter(function(t){
     return groups.indexOf(t[2]) > -1 || extra.indexOf(t[0]) > -1;
   });
+}
+// Hours (how much you work) as opposed to contract (how long the job lasts). A full-time
+// contract is both Full time and Contract; a permanent part-time role both Permanent and
+// Part time, so the two are separate questions.
+var EMP_HOURS = ["full_time", "part_time"];
+// A chip is offered only when enough live roles carry it. The counts come from the taxonomy
+// payload (dashboard._live_employment_counts); before they arrive, or for a chip that has no
+// count (full time, permanent), everything is offered, and an answer already held always is.
+function empChipVisible(id, chosen){
+  if ((chosen || []).indexOf(id) > -1) return true;
+  var counts = TAX.employment_counts || {};
+  if (counts[id] == null) return true;
+  // A thin index (a fresh or test database) says nothing about what exists: offer everything.
+  var total = 0;
+  Object.keys(counts).forEach(function(k){ total += counts[k] || 0; });
+  if (total < 1000) return true;
+  return counts[id] >= (TAX.employment_min_roles || 10);
+}
+// What starts ticked on the engagement step. Someone working: full time and permanent, the
+// shape most people look for. A student: every engagement that fits alongside a degree
+// (internships, apprenticeships, part-time and freelance work, temporary contracts), and in
+// the final year the first-job shapes too. Unpaid volunteering is never preselected: it is
+// the one engagement that shows roles with no pay, so it stays a deliberate tick.
+function employmentDefaults(offered){
+  var months = monthsToGraduation();
+  var want;
+  if (stillStudyingProfile()) {
+    want = ["internship", "apprenticeship", "part_time", "freelance", "contract"];
+    if (!(months !== null && months > 14)) {
+      want = want.concat(["trainee", "new_grad_program", "campus_hire", "full_time", "permanent"]);
+    }
+  } else {
+    want = ["full_time", "permanent"];
+  }
+  return want.filter(function(id){
+    return offered.some(function(t){ return t[0] === id; });
+  });
+}
+// Applied once per wizard run, and only to an empty answer: someone who unticks everything
+// means "no preference", which the feed treats as full time and permanent anyway.
+function ensureEmploymentDefaults(offered){
+  var p = state.profile;
+  if (state.ob._empDefaulted || (p.employment_types || []).length) return;
+  state.ob._empDefaulted = true;
+  p.employment_types = employmentDefaults(offered);
 }
 // Mirrors suitability_scorer.is_fresher() - pre-first-job, so "Full Time" means the
 // full-time roles they can actually get rather than the whole seniority ladder.
@@ -9990,6 +10182,41 @@ function monthsToGraduation(){
 function newGradRelevant(){
   var m = monthsToGraduation();
   return m === null || (m <= 14 && m >= -14);
+}
+// A skill as the picker spells it: "java" -> "Java", "postgres" -> "PostgreSQL". The picker
+// matches by exact text, so a saved or imported "java" sat unticked beside a "Java" of its
+// own. Mirrors taxonomy.skill_label (the CV reader returns the same spelling).
+function skillKey(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9+#]/g, ""); }
+var _skillIndex = null, _skillIndexFor = null;
+function canonSkill(s){
+  var t = String(s || "").replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  if (_skillIndexFor !== TAX.skill_areas) {
+    _skillIndexFor = TAX.skill_areas; _skillIndex = {};
+    (TAX.skill_areas || []).forEach(function(a){
+      (a[2] || []).forEach(function(x){ _skillIndex[skillKey(x)] = x; });
+    });
+  }
+  var k = skillKey(t);
+  if (_skillIndex[k]) return _skillIndex[k];
+  if ((TAX.skill_aliases || {})[k]) return TAX.skill_aliases[k];
+  // Unknown to the list: tidy it rather than reject it, a typed skill is still an answer.
+  return t === t.toLowerCase()
+    ? t.replace(/(^|\s)([a-z])/g, function(m, sp, c){ return sp + c.toUpperCase(); }) : t;
+}
+// In place, because the skills cascade holds a reference to the very array it edits.
+function normalizeProfileSkills(){
+  var p = state.profile;
+  [p.skills, p.other && p.other.skills].forEach(function(list){
+    if (!Array.isArray(list)) return;
+    var seen = {}, out = [];
+    list.forEach(function(s){
+      var c = canonSkill(s), key = c.toLowerCase();
+      if (c && !seen[key]) { seen[key] = true; out.push(c); }
+    });
+    list.length = 0;
+    Array.prototype.push.apply(list, out);
+  });
 }
 // Which skill area's branch to open first in the skills cascade, from the category paths
 // the user already picked. Longest-prefix-first against the taxonomy's map, so
@@ -10085,6 +10312,9 @@ window.addEventListener("resize", function(){
   var wrap = $("obWrap");
   if (wrap && wrap.classList.contains("on")) refreshFootTopVisibility();
 });
+// Said on every question screen (and beside "Let me fix something"): the profile is the
+// permanent, broad answer and the feed filters are where it gets narrowed for a while.
+var OB_SELECT_HINT = "Select everything you are remotely interested in; you can narrow it in the feed filters later.";
 function renderOnboard(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k, p = state.profile;
   obTrackStep(k, i, S.length);
@@ -10101,12 +10331,14 @@ function renderOnboard(){
               : "Step " + (i + 1);
     // Editing one answer from Profile (or the filter pane) is one screen, not a step in a
     // sequence, so no step label or meter.
-    var editing1 = !!state.ob.editOnly;
+    var editing1 = !!state.ob.editOnly || !!state.ob.detour;
     return (editing1 ? '' : '<div class="step">' + label + '</div>' +
       '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div>') +
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '') +
+      (["resume", "referral", "confirm"].indexOf(k) === -1
+        ? '<div class="ob-select-hint hint">' + OB_SELECT_HINT + '</div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
       // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
       // flight fetch (scheduleObMatchCount(), below), so a fast typer never sees a
@@ -10123,18 +10355,23 @@ function renderOnboard(){
     // the whole point: the reward for handing over a CV should be arriving sooner, not
     // confirming twelve fields one screen at a time.
     var rows = resumeSummaryRows();
+    var left = resumeQueue().length;
     body = head("Here's what we read from your CV.",
-        "Change anything that's wrong - or go straight to your jobs and fix it later " +
-        "from your profile. Nothing here is locked in.") +
+        "Change anything that's wrong, or go straight to your jobs and fix it later " +
+        "from your profile. Nothing here is locked in." +
+        (left ? " " + left + " thing" + (left === 1 ? "" : "s") + " the CV did not say " +
+                (left === 1 ? "is" : "are") + " next." : "")) +
       '<div class="block">' +
       rows.map(function(r){
-        return '<div class="kvrow has-edit"><span class="kvk">' + esc(r[0]) + '</span>' +
-               '<span class="kvv">' + esc(r[1]) + '</span>' +
-               (r[2] ? '<button class="btn sm" data-obedit="' + r[2] + '" aria-label="Edit ' +
-                 esc(r[0]) + '">Edit</button>' : '') + '</div>';
+        // r = [label, value, step key, blank, guessed]
+        return '<div class="kvrow has-edit' + (r[3] ? ' kv-blank' : '') + '"><span class="kvk">' + esc(r[0]) + '</span>' +
+               '<span class="kvv">' + (r[3] ? 'Not found, we will ask' : esc(r[1]) +
+                 (r[4] ? ' <em class="kv-guess">(our best guess)</em>' : '')) + '</span>' +
+               (r[2] ? '<button class="btn sm" data-obedit="' + r[2] + '" aria-label="' +
+                 (r[3] ? 'Add ' : 'Edit ') + esc(r[0]) + '">' + (r[3] ? 'Add' : 'Edit') + '</button>' : '') + '</div>';
       }).join("") +
-      '<button class="skip" data-obact="expand" style="margin-top:14px">' +
-      'Let me fix something</button></div>';
+      '<div class="ob-fixrow"><button class="skip" data-obact="expand">Let me fix something</button>' +
+      '<span class="hint">' + OB_SELECT_HINT + '</span></div></div>';
   }
   if (k === "resume") {
     // state.profile._resumeImport survives step navigation (it's part of the same
@@ -10267,7 +10504,7 @@ function renderOnboard(){
           "One screen answers the two things everything else depends on - the rest is optional and can wait.") +
         stagePickerBody() +
         (p.stage ? '<div class="block" style="margin-top:16px"><span class="k">' +
-          (p.stage === "in_college" ? "What are you studying, and in what?" : "What is your highest education, and in what?") +
+          (p.stage === "in_college" ? "What are you studying?" : "What is your highest education, and in what?") +
           '</span>' + eduPickerBody() + '</div>' : '') +
         (p.stage ? (p.stage === "in_college"
           ? '<div class="block"><span class="k">When do you graduate?</span>' + gradPickerBody() + '</div>'
@@ -10279,7 +10516,7 @@ function renderOnboard(){
   }
   if (k === "education") {
     var studying = p.stage === "in_college";
-    body = head(studying ? "What are you studying, and in what?"
+    body = head(studying ? "What are you studying?"
                          : "What is your highest education, and in what?",
                 "Roles asking for more than this are hidden. Roles that state no education requirement are always shown - most postings don’t ask for one, and a job that never set a bar is open to you.") +
       eduPickerBody();
@@ -10378,28 +10615,32 @@ function renderOnboard(){
   }
   if (k === "employment") {
     var emp = employmentOptions();
+    // Chips nothing is tagged with are not offered (a "Postdoc" card that returns zero reads
+    // as "there are no postdoc jobs"), unless the person already holds that answer.
+    emp = emp.filter(function(t){ return empChipVisible(t[0], p.employment_types); });
+    ensureEmploymentDefaults(emp);
     // A student track never has more than 3-4 options, all mainstream for that group,
     // and showing all of them at once was never the complaint. "Pro" is the one that
-    // dumped 8 similarly-worded choices in a single row - Contract, Permanent,
-    // Fellowship, Postdoc and Freelance side by side forced a full read of all eight
-    // before picking one. EMPLOYMENT_SECONDARY names the ones that are genuinely rare
-    // for most people asked this question (fewer than 3% of onboarded profiles pick
-    // any of them, going by onboarding_option_clicks); the rest render immediately,
-    // these sit behind one click. A plain <details> - no JS state to wire, and it
-    // opens itself if editing a profile that already picked one of these, so a
-    // returning user never loses sight of their own answer.
-    // Only worth splitting once the list is actually long enough to overwhelm - the
-    // student track's own list (internship/apprenticeship/trainee, 3 options) must
-    // never lose a third of itself into a "More options" toggle just because
-    // apprenticeship happens to be on the rare-picks list for the much longer
-    // professional one.
-    // Two sections, never one row: the level a role is pitched at (internship, graduate
-    // programme) and what the job is like (hours, how long it lasts). "Full time" sat next
-    // to "Internship" as if they were alternatives and was read as "permanent job".
+    // dumped 8 similarly-worded choices in a single row. EMPLOYMENT_SECONDARY names the
+    // ones that are genuinely rare for most people asked this question (fewer than 3% of
+    // onboarded profiles pick any of them, going by onboarding_option_clicks); the rest
+    // render immediately, these sit behind one click. A plain <details> - no JS state to
+    // wire, and it opens itself if editing a profile that already picked one of these, so
+    // a returning user never loses sight of their own answer.
+    //
+    // Three sections, never one row: the level a role is pitched at (internship, graduate
+    // programme), the hours (full or part time) and the contract (how long it lasts).
+    // "Full time" sat next to "Internship" as if they were alternatives and was read as
+    // "permanent job"; "Permanent" sat next to "Part time" as if one excluded the other.
     var empStage = emp.filter(function(t){ return t[2] === "student" || t[2] === "grad"; });
     var empTerms = emp.filter(function(t){ return t[2] !== "student" && t[2] !== "grad"; });
-    var empPrimary = empTerms.length > 5 ? empTerms.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) === -1; }) : empTerms;
-    var empSecondary = empTerms.length > 5 ? empTerms.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) > -1; }) : [];
+    var empHours = empTerms.filter(function(t){ return EMP_HOURS.indexOf(t[0]) > -1; });
+    var empRest = empTerms.filter(function(t){ return EMP_HOURS.indexOf(t[0]) === -1; });
+    // Only worth splitting once the list is actually long enough to overwhelm - the
+    // student track's own list must never lose a third of itself into a "More options"
+    // toggle just because apprenticeship happens to be on the rare-picks list.
+    var empPrimary = empTerms.length > 5 ? empRest.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) === -1; }) : empRest;
+    var empSecondary = empTerms.length > 5 ? empRest.filter(function(t){ return EMPLOYMENT_SECONDARY.indexOf(t[0]) > -1; }) : [];
     var secondaryHasPick = empSecondary.some(function(t){ return p.employment_types.indexOf(t[0]) > -1; });
     function empChip(t){
       var on = p.employment_types.indexOf(t[0]) > -1;
@@ -10414,19 +10655,25 @@ function renderOnboard(){
     p.modes = normModes(p.modes).map(function(m){
       return m === "remote" ? "Remote" : "In office or hybrid"; });
     body = head("What kind of role?",
-                "Pick the ones you would actually take." + (stillStudyingProfile() ? "" :
-                " Full time is ticked to start with, since it is what most people look for: untick it or add others.") +
+                "Pick the ones you would actually take." +
+                (stillStudyingProfile()
+                  ? " Everything a student can do alongside a degree is ticked to start with: untick what you would not take."
+                  : " Full time and permanent are ticked to start with, since that is what most people look for: untick them or add others.") +
                 " Leave a section empty and we show every kind in it.") +
       '<div class="block">' +
       (empStage.length ? '<div class="fsub"><b>Level</b><span>who the role is for</span></div>' +
         '<div class="opts col" data-kbd-group="opts">' +
         sortByPopularity(empStage, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
         '</div>' : '') +
-      (empTerms.length ? '<div class="fsub"><b>Hours &amp; contract</b><span>what the job is like' +
-        (stillStudyingProfile() ? ' - always entry level while you study' : '') + '</span></div>' : '') +
-      '<div class="opts col" data-kbd-group="opts">' +
-      sortByPopularity(empPrimary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
-      '</div>' +
+      (empHours.length ? '<div class="fsub"><b>Hours</b><span>how much you work' +
+        (stillStudyingProfile() ? ' - always entry level while you study' : '') + '</span></div>' +
+        '<div class="opts col" data-kbd-group="opts">' +
+        sortByPopularity(empHours, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
+        '</div>' : '') +
+      (empRest.length ? '<div class="fsub"><b>Contract</b><span>how long it lasts</span></div>' +
+        '<div class="opts col" data-kbd-group="opts">' +
+        sortByPopularity(empPrimary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
+        '</div>' : '') +
       (empSecondary.length ? '<details class="more-opts"' + (secondaryHasPick ? ' open' : '') + '>' +
         '<summary>More options</summary><div class="opts col" data-kbd-group="opts">' +
         sortByPopularity(empSecondary, "employment_types", function(t){ return t[0]; }).map(empChip).join("") +
@@ -10465,14 +10712,19 @@ function renderOnboard(){
   // Editing one answer from the profile is not a wizard run: there is nothing to go back
   // to and nothing to skip, and the button must say what it does.
   var editing = !!state.ob.editOnly;
-  var backLabel = editing ? "Cancel" : "Back";
+  var detour = !!state.ob.detour;
+  // Re-uploading a CV from the profile: its first screen has nothing to go back to, so Back
+  // is a Cancel that leaves the profile as it was.
+  var leaving = editing || detour || (!!state.ob.reupload && i === 0);
+  var backLabel = leaving ? "Cancel" : "Back";
   // "Skip this question", not "Do this later": beside "Show me jobs now" the old label
-  // read as "quit setup", when all it does is move on one screen.
-  var skipLabel = editing ? "" : "Skip this question";
-  var nextLabel = editing ? "Save" : k === "resume" ? "Skip - I'll answer the questions"
-                : (i === S.length - 1 ? "Show my matched jobs ↗" : "Next");
-  var showBack = editing || i > 0;
-  var showSkip = !editing && i > 0;
+  // read as "quit setup", when all it does is move on one screen. Not on the CV summary:
+  // there is nothing to skip, only to accept or to fix.
+  var skipLabel = editing || detour ? "" : "Skip this question";
+  var nextLabel = editing ? "Save" : detour ? "Done" : k === "resume" ? "Skip - I'll answer the questions"
+                : (i === S.length - 1 ? "Show my matched jobs ↗" : k === "confirm" ? "Looks right" : "Next");
+  var showBack = leaving || i > 0;
+  var showSkip = !editing && !detour && i > 0 && k !== "confirm";
   // The single-press escape "currently requires eight presses" (docs/onboarding-
   // friction.md, Stage 5) - Skip only moves one step at a time, so reaching the feed
   // from screen 2 of 11 meant clicking Skip eight times. This is exactly
@@ -10482,7 +10734,7 @@ function renderOnboard(){
   // feed ranking depends on. Also held back on resume/confirm, which already have their
   // own equivalent single-press ("Skip - I'll answer the questions" / "Looks right").
   var mandatoryAnswered = !!p.stage && (p.stage !== "in_college" || !!p.grad_year);
-  var showJobsNow = !editing && mandatoryAnswered && i < S.length - 1 &&
+  var showJobsNow = !editing && !detour && mandatoryAnswered && i < S.length - 1 &&
                      ["resume", "confirm", "stage", "grad"].indexOf(k) === -1;
   function footRow(cls, idSuffix){
     return '<div class="' + cls + '">' +
@@ -10770,10 +11022,19 @@ function submitResumeImport(payload, displayName){
         return;
       }
       var fields = res.body.fields || {};
-      // Every key resume_parser.py returns already matches a real state.profile key
+      // Two keys are about the read, not the profile: which answers were inferred rather than
+      // stated, and a guess at work authorisation (a legal fact, so never copied straight onto
+      // the profile as an answer: it is shown as its own row to confirm).
+      var inferred = fields.inferred || [], authGuess = fields.work_auth_guess || null;
+      delete fields.inferred; delete fields.work_auth_guess;
+      // Every other key resume_parser.py returns already matches a real state.profile key
       // (see resume_parser.parse_profile_fields) - this is a PRE-FILL, not a locked
-      // answer, so the wizard still walks through and shows each of these steps.
+      // answer, so the wizard still shows each of these answers to confirm.
       Object.keys(fields).forEach(function(key){ state.profile[key] = fields[key]; });
+      normalizeProfileSkills();
+      // Never over someone's own stated authorisation; only fills a blank one.
+      var usedGuess = !!authGuess && !authCountries().length;
+      if (usedGuess) state.profile._authPicks = authPicksFromMap(authGuess);
       // The location cascade keeps its own scratch selection; without rebuilding it the
       // cities/countries the parser found are in state.profile but invisible in the tree,
       // and the "seed from work auth" branch below then overwrites them. Same rebuild as
@@ -10786,7 +11047,10 @@ function submitResumeImport(payload, displayName){
       // Recorded on state.profile so it survives navigating away from this step and
       // back - see renderOnboard's "resume" step, which reads this to show a
       // confirmation instead of a blank picker.
-      state.profile._resumeImport = { filename: displayName || "your resume", count: n };
+      state.profile._resumeImport = { filename: displayName || "your resume", count: n,
+        fields: Object.keys(fields), inferred: inferred, authGuess: usedGuess, done: {}, blank: [] };
+      // The screens the CV leaves owed, fixed now so the list does not shrink as they answer.
+      state.profile._resumeImport.blank = resumeBlankSteps();
       track("resume_import", { fields: Object.keys(fields) });
       if (statusEl) {
         statusEl.textContent = n
@@ -10817,10 +11081,12 @@ function levelLabelForYears(y){
 function mountCascades(stepKey){
   if (!TAX_READY) return;
   var p = state.profile;
+  if (stepKey === "skills") normalizeProfileSkills();
   if (stepKey === "categories" && $("catCascade")) {
     CASCADES.catCascade = new Cascade("catCascade", {
       popStep: "categories",
       selectAll: true,
+      rowSelectFrom: 1, parentSelect: true,
       roots: catNodes(TAX.categories), selected: p.categories,
       headings: ["Area of work", "Speciality", "Focus"],
       labelFor: function(k){ return CAT_LABEL[k] || k; }
@@ -10830,6 +11096,7 @@ function mountCascades(stepKey){
   if (stepKey === "workauth" && $("authCascade")) {
     CASCADES.authCascade = new Cascade("authCascade", {
       popStep: "workauth",
+      rowSelectFrom: 1, parentSelect: true,
       roots: authNodes(), selected: p._authPicks,
       headings: ["Region", "Country", "Your status there"],
       labelFor: authLabel
@@ -10845,6 +11112,7 @@ function mountCascades(stepKey){
     }
     CASCADES.placeCascade = new Cascade("placeCascade", {
       popStep: "location",
+      rowSelectFrom: 1, parentSelect: true, narrow: false,
       roots: placeNodes(), selected: p._placePicks,
       headings: ["Region", "Country", "City"],
       labelFor: placeLabel,
@@ -10859,6 +11127,7 @@ function mountCascades(stepKey){
   if (stepKey === "education" && $("fosCascade")) {
     CASCADES.fosCascade = new Cascade("fosCascade", {
       popStep: "field_of_study",
+      rowSelectFrom: 0,
       roots: (TAX.fields_of_study || []).map(function(g){
         return { key: g[0], label: g[1], children: (g[2] || []).map(function(c){
           return { key: c[0], label: c[1], children: [] }; }) };
@@ -10985,6 +11254,23 @@ function workAuthMap(){
   return map;
 }
 
+// A fixed row is no longer owed as a screen of its own; back to the CV summary.
+function finishDetour(k){
+  var ri = state.profile._resumeImport;
+  if (ri) { ri.done = ri.done || {}; ri.done[k] = true; }
+  obTrackLeave(k, "next");
+  saveOnboardingDraft();      // the fixed answer is kept even if they leave from the summary
+  returnToConfirm();
+}
+// Leaves a one-row detour and lands on the CV summary again.
+function returnToConfirm(){
+  state.ob.detour = null;
+  var S = steps();
+  state.ob.i = 0;
+  for (var n = 0; n < S.length; n++) if (S[n].k === "confirm") { state.ob.i = n; break; }
+  renderOnboard();
+}
+
 function obNext(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k;
   var p = state.profile;
@@ -11022,6 +11308,7 @@ function obNext(){
     if (!p.grad_year) { toast("Pick your graduation year - it decides which roles are open to you."); return; }
   }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
+  if (state.ob.detour) { finishDetour(k); return; }
   if (state.ob.editOnly) {
     // A chained edit (the filter pane's "Want to work abroad?"): after the location answer,
     // ask how they would take a role there, but only when that answer created the question.
@@ -11035,20 +11322,6 @@ function obNext(){
     return;
   }
   if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
-  // Only for someone who arrived on this screen from a resume-review row's Edit button:
-  // once it is done, skip the screens in between and ask the one thing a CV cannot say.
-  // Consumed here, so Back / Next from workauth on walk the list exactly as before.
-  if (state.ob.fastFwd === k) {
-    state.ob.fastFwd = "";
-    for (var ff = 0; ff < S.length; ff++) if (S[ff].k === "workauth") {
-      obTrackLeave(k, "next");
-      state.ob.i = ff;
-      saveOnboardingDraft();
-      pushOnboardingStepUrl();
-      renderOnboard();
-      return;
-    }
-  }
   if (state.ob.i < S.length - 1) {
     obTrackLeave(k, "next");
     state.ob.i++;
@@ -11124,6 +11397,7 @@ function defaultRoutes(){
 // never drift into sending different fields for the same profile.
 function buildOnboardingPayload(){
   var p = state.profile;
+  normalizeProfileSkills();
   var clerkId = state.user ? state.user.id : "dev_admin";
   return {
     clerk_id: clerkId,
@@ -11173,7 +11447,9 @@ function buildOnboardingPayload(){
 function saveOnboardingDraft(){
   if (state.ob.editOnly) return;   // editing one answer always goes through finishOnboard() instead
   var payload = buildOnboardingPayload();
-  payload.completed = false;
+  // Someone redoing the wizard (or re-reading a CV) is already onboarded: a half-finished
+  // run must not send them back through it on the next visit.
+  payload.completed = !!state.onboarded;
   authFetch("/api/user/onboarding", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -11230,7 +11506,10 @@ function finishOnboard(){
   // eligibility routes have to be recomputed below.
   var wasEditing = state.ob.editOnly || "";
   state.ob.editOnly = null;
-  state.ob.fastFwd = "";
+  var wasReupload = !!state.ob.reupload;
+  state.ob.reupload = false;
+  state.ob.detour = null;
+  state.ob._empDefaulted = false;
   state.ob.chain = [];
   state.ob.banner = "";
   // Note: onboarding preferences (fields/cities/modes/kinds) feed the server-side
@@ -11299,7 +11578,7 @@ function finishOnboard(){
     // Success or account_too_old: close onboarding and proceed
     $("obWrap").classList.remove("on");
 
-    if (wasEditing) {
+    if (wasEditing || wasReupload) {
       toast("Saved.");
       renderProfile(); renderFilters(); fetchBackendJobs({ silent: true });
       go("profile");
@@ -12082,7 +12361,7 @@ window.addEventListener("popstate", function(e){
   if (e.state && e.state.onboardingStep && $("obWrap").classList.contains("on")) {
     var S = steps(), idx = -1;
     for (var n = 0; n < S.length; n++) if (S[n].k === e.state.onboardingStep) { idx = n; break; }
-    if (idx > -1) { state.ob.i = idx; state.ob.fastFwd = ""; renderOnboard(); return; }
+    if (idx > -1) { state.ob.i = idx; renderOnboard(); return; }
   }
   // A detail sheet is a layer on top of the feed, not a separate screen. If one is open
   // and the entry we are moving to is not itself a job, Back means "close this" - the
@@ -12532,12 +12811,13 @@ document.addEventListener("click", function(e){
     if (b.dataset.fresh) state.profile.exp = [0, 1];
     else if (b.dataset.stage === "professional" && Number((state.profile.exp || [])[1]) <= 1) state.profile.exp = [0, 3];
     state.profile.status = b.dataset.stage === "in_college" ? "Student" : "Already working";
-    // Full time ticked, nothing else. Every option used to arrive ticked, which a tester read
-    // as the app deciding for them; then nothing was ticked. Most people are looking for
-    // full-time work, so that one answer starts ticked, the step says so, and it is one
-    // click to undo. It only orders the feed: nothing is hidden for not being full time.
-    // Students start with nothing ticked: internships are their main road.
-    state.profile.employment_types = b.dataset.stage === "in_college" ? [] : ["full_time"];
+    // Full time and permanent ticked, nothing else. Every option used to arrive ticked,
+    // which a tester read as the app deciding for them; then nothing was ticked. Most people
+    // are looking for full-time permanent work, so those start ticked, the step says so,
+    // and it is one click to undo. Students start empty here: the engagement step ticks
+    // what fits alongside a degree once it knows how far from graduating they are.
+    state.profile.employment_types = b.dataset.stage === "in_college" ? [] : ["full_time", "permanent"];
+    state.ob._empDefaulted = false;
     renderOnboard();
     // Typeform-style auto-advance, per explicit request ("eg. currently working or
     // currently studying - the first onboarding screen should automatically move to
@@ -12613,8 +12893,10 @@ document.addEventListener("click", function(e){
     // A leaf row (no children, so nothing to open) toggles from anywhere on the row; the
     // tick and the row are one branch, so a click on the checkbox cannot toggle twice.
     if (cs && e.target.closest(".casc-tick") && b.dataset.cgroup) cs.toggleGroup(b.dataset.key);
+    // A leaf row in a list where the row selects (a city, a status): the row only ever selects.
+    else if (cs && b.dataset.leaf && !e.target.closest(".casc-tick") && Number(b.dataset.level) >= cs.rowSelectFrom) cs.rowClick(b.dataset.level, b.dataset.key);
     else if (cs && (b.dataset.leaf || e.target.closest(".casc-tick"))) cs.toggle(b.dataset.key);
-    else if (cs) cs.navigate(b.dataset.level, b.dataset.key);
+    else if (cs) cs.rowClick(b.dataset.level, b.dataset.key);
     return;
   }
   if (b.dataset.cascall) {
@@ -12751,26 +13033,23 @@ document.addEventListener("click", function(e){
   // A resume-review row's Edit button: straight to that one screen, and after it
   // (obNext) on to work authorisation. Same step-list switch as "Let me fix something".
   if (b.dataset.obedit) {
+    // One screen, then back to the summary: the list of what is still owed is untouched.
     obTrackLeave("confirm", "edit_row");
-    state.ob.expand = true;
-    state.ob._stageSeparated = true;   // "You" edits the one stage question, not the merged screen
-    var editS = steps(), editAt = -1;
-    for (var en = 0; en < editS.length; en++) if (editS[en].k === b.dataset.obedit) { editAt = en; break; }
-    state.ob.i = editAt > -1 ? editAt : 1;
-    state.ob.fastFwd = editAt > -1 ? b.dataset.obedit : "";
-    pushOnboardingStepUrl();
+    state.ob.detour = b.dataset.obedit;
+    state.ob.i = 0;
     renderOnboard();
     return;
   }
-  // Anything but Next leaves the single-edit detour (Back, Skip, Let me fix, jobs now).
-  if (b.dataset.obact && b.dataset.obact !== "next") state.ob.fastFwd = "";
   if (b.dataset.obact) {
     switch (b.dataset.obact) {
       case "next": obNext(); break;
       case "back":
         obTrackLeave(steps()[Math.min(state.ob.i, steps().length - 1)].k, "back");
-        if (state.ob.editOnly) {
+        if (state.ob.detour) {
+          returnToConfirm();
+        } else if (state.ob.editOnly || (state.ob.reupload && state.ob.i === 0)) {
           state.ob.editOnly = null;
+          state.ob.reupload = false;
           $("obWrap").classList.remove("on");
           go("profile");
         } else {

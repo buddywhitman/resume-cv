@@ -576,40 +576,163 @@ def _guess_places(text: str) -> tuple[list[str], list[str]]:
     return cities, [c for c in codes if c in taxonomy.COUNTRY_TO_SCOPE]
 
 
+# A dated range with optional months on either end: "Jan 2021 - Present", "06/2020 - 08/2022",
+# "2019-2023". Where a month is missing, mid-year is assumed on both ends so that "2019-2021"
+# still reads as two years rather than three (Jan-to-Dec) or one (Dec-to-Jan).
+_MON_NAME = "|".join(_MONTHS + [m[:3] for m in _MONTHS] + ["sept"])
+_SPAN_RE = re.compile(
+    r"(?:(?P<sm>" + _MON_NAME + r")\.?,?\s+|(?P<sn>0?[1-9]|1[0-2])[/.](?=(?:19|20)\d{2}))?"
+    r"(?P<sy>(?:19|20)\d{2})\s*(?:-|–|—|to|until)\s*"
+    r"(?:(?P<em>" + _MON_NAME + r")\.?,?\s+|(?P<en>0?[1-9]|1[0-2])[/.](?=(?:19|20)\d{2}))?"
+    r"(?P<ey>(?:19|20)\d{2}|present|current|now|ongoing|till\s+date)", re.I)
+
+
+def _month_of(name, num, default: int) -> int:
+    if name:
+        return _MONTH_NUM.get(name.lower()[:3], default)
+    if num:
+        return int(num)
+    return default
+
+
+def _dated_spans(text: str) -> tuple[list[tuple[int, int, bool]], bool]:
+    """([(start_month_index, end_month_index, is_open_ended)], has_present) for every dated
+    range that is not a degree's own date line. A month index is year*12 + month-1."""
+    degree_lines = set()
+    for pattern, _level in _DEGREE_RE:
+        for m in pattern.finditer(text):
+            degree_lines.add(_line_and_next(text, m.start()))
+    now = CURRENT_YEAR * 12 + datetime.now().month - 1
+    spans, has_present = [], False
+    for m in _SPAN_RE.finditer(text):
+        if _line_and_next(text, m.start()) in degree_lines:
+            continue
+        start = int(m.group("sy")) * 12 + _month_of(m.group("sm"), m.group("sn"), 6) - 1
+        end_raw = m.group("ey").lower()
+        open_ended = not end_raw[0].isdigit()
+        if open_ended:
+            has_present = True
+            end = now
+        else:
+            end = int(end_raw) * 12 + _month_of(m.group("em"), m.group("en"), 6) - 1
+        if 0 <= end - start <= 40 * 12:
+            spans.append((start, end, open_ended))
+    return spans, has_present
+
+
 def _guess_experience_years(text: str) -> tuple[float, bool]:
-    """(years_of_experience, has_present_role) from date ranges, excluding ranges that
+    """(years_of_experience, has_present_role) from dated ranges, excluding ranges that
     sit on a degree's own line (best-effort - see _line_and_next).
 
     Overlapping ranges are MERGED, not summed: two concurrent summer internships and a
     part-time role in the same year are one year of experience, and summing them handed
     a second-year student a three-year band - which then moved them off entry-level
     roles entirely. Merging can only ever shrink the number, which is the safe direction
-    for a value this becomes a hard-ish filter."""
-    degree_lines = set()
-    for pattern, _level in _DEGREE_RE:
-        for m in pattern.finditer(text):
-            degree_lines.add(_line_and_next(text, m.start()))
-
-    spans, has_present = [], False
-    for m in _DATE_RANGE_RE.finditer(text):
-        line = _line_and_next(text, m.start())
-        if line in degree_lines:
-            continue
-        start = int(m.group("start"))
-        end_raw = m.group("end").lower()
-        end = CURRENT_YEAR if end_raw in ("present", "current") else int(end_raw)
-        if end_raw in ("present", "current"):
-            has_present = True
-        if 0 <= end - start <= 40:
-            spans.append((start, end))
-
-    total, cursor = 0.0, None
-    for start, end in sorted(spans):
+    for a value this becomes a hard-ish filter. Only dated work is added up, so years
+    spent on a postgraduate degree, a gap year, or time between jobs never count (a
+    master's after four years of work is four years of experience, not six). Months are
+    used when the resume gives them, so "Nov 2019 - Feb 2021" is 15 months rather than the
+    two years a bare year subtraction reports."""
+    spans, has_present = _dated_spans(text)
+    total, cursor = 0, None
+    for start, end, _open in sorted(spans):
         start = max(start, cursor) if cursor is not None else start
         if end > start:
             total += end - start
-        cursor = max(cursor or end, end)
-    return total, has_present
+        cursor = max(cursor if cursor is not None else end, end)
+    return total / 12.0, has_present
+
+
+# When a degree usually ends, by the country it is studied in (the academic calendar, not
+# a guess about the person): Indian and American degrees end in May-June, British and
+# most European ones in June-July, Australian and southern-hemisphere ones in November-
+# December. Used only to fill a month the resume leaves out, and always editable.
+_GRAD_MONTH_BY_COUNTRY = {
+    "in": 5, "us": 5, "ca": 4, "uk": 7, "gb": 7, "ie": 6, "de": 7, "fr": 6, "nl": 7,
+    "es": 6, "it": 7, "se": 6, "ch": 7, "sg": 5, "ae": 6, "au": 11, "nz": 11, "za": 12,
+    "br": 12, "ar": 12, "cl": 12, "jp": 3, "kr": 2, "cn": 6, "hk": 6,
+}
+
+
+def _infer_grad_month(grad_year: int, countries: list[str], text: str) -> int:
+    """A graduation month when the resume names only the year. The country's academic
+    calendar sets it; an internship or job that starts inside the graduation year can only
+    start after the degree is over, so a start before the calendar month pulls it earlier
+    (a May graduate with an April start is read as April)."""
+    month = _GRAD_MONTH_BY_COUNTRY.get(countries[0], 6) if countries else 6
+    spans, _ = _dated_spans(text)
+    for start, _end, _open in spans:
+        if start // 12 == grad_year and (start % 12) + 1 < month:
+            month = (start % 12) + 1
+    return month
+
+
+# Work authorisation is a legal fact, so it is only ever GUESSED, from the two kinds of
+# evidence a CV honestly gives: an explicit statement ("authorised to work in the UK",
+# "US citizen"), or a whole career spent in one country with nothing suggesting a move.
+# It is returned as `work_auth_guess`, never as `work_auth`, and the confirm screen shows
+# it as a row the person can change. A need for sponsorship cancels the guess outright.
+_NEEDS_SPONSORSHIP_RE = re.compile(
+    r"\b(?:require[sd]?|need[s]?|seeking|looking\s+for)\s+(?:a\s+)?(?:visa\s+)?sponsorship\b"
+    r"|\b(?:open|willing)\s+to\s+relocat\w*\b|\bwork\s+(?:permit|visa)\s+(?:required|needed)\b", re.I)
+_AUTH_STATEMENT_RE = re.compile(
+    r"\b(?i:(?:authori[sz]ed|eligible|entitled|permitted|right)\s+to\s+work\s+(?:in|within)\s+"
+    r"(?:the\s+)?)(?P<c1>[A-Za-z][A-Za-z .]{1,30}?)(?=\s*(?:[.,;)\n]|without|with|and\b|$))"
+    r"|\b(?P<c2>[A-Z][A-Za-z.]{1,20}(?:\s[A-Z][a-z]+)?)\s+(?i:citizen(?:ship)?|passport\s+holder)\b"
+    r"|\b(?i:citizen(?:ship)?\s+(?:of|:)\s*(?:the\s+)?)(?P<c3>[A-Z][A-Za-z.]{1,20}(?:\s[A-Z][a-z]+)?)")
+_COUNTRY_WORDS = {"usa": "us", "u.s.": "us", "u.s": "us", "us": "us", "united states": "us",
+                  "america": "us", "american": "us", "uk": "uk", "u.k.": "uk",
+                  "united kingdom": "uk", "britain": "uk", "british": "uk", "indian": "in",
+                  "canadian": "ca", "australian": "au", "german": "de", "french": "fr",
+                  "singaporean": "sg", "irish": "ie", "emirati": "ae", "uae": "ae"}
+
+
+def _country_code(word: str):
+    w = re.sub(r"\s+", " ", word.strip().lower()).strip(".")
+    if w in _COUNTRY_WORDS:
+        return _COUNTRY_WORDS[w]
+    for code, name in taxonomy.COUNTRY_NAME.items():
+        if name.lower() == w:
+            return code if code in taxonomy.COUNTRY_TO_SCOPE else None
+    return None
+
+
+def _guess_work_auth(text: str, countries: list[str], has_dated_work: bool) -> dict:
+    """{country_code: ["authorised"]} when the CV supports it, else {}."""
+    if _NEEDS_SPONSORSHIP_RE.search(text):
+        return {}
+    said = []
+    for m in _AUTH_STATEMENT_RE.finditer(text):
+        code = _country_code(m.group("c1") or m.group("c2") or m.group("c3") or "")
+        if code and code not in said:
+            said.append(code)
+    if said:
+        return {c: ["authorised"] for c in said}
+    # Everything the CV places is in one country, and there is dated work or study there.
+    if len(countries) == 1 and has_dated_work:
+        return {countries[0]: ["authorised"]}
+    return {}
+
+
+# What a person's work says about what they studied, for the CV that names no degree field.
+# Only fields where the work itself is the usual proof; the licence-gated ones (medicine,
+# law, nursing, pharmacy) are never inferred, because a wrong one here is a false claim of
+# a qualification, and those gates are strict.
+_FOS_FROM_CATEGORY = [
+    ("engineering/software", "cs"), ("engineering/infra", "cs"), ("engineering/security", "cs"),
+    ("engineering/it_support", "cs"), ("data_ai", "cs"), ("engineering/hardware", "ece"),
+    ("engineering/core_eng/mechanical", "mech"), ("engineering/core_eng/civil", "civil"),
+    ("finance", "finance"), ("business/marketing", "marketing"), ("people", "hr"),
+    ("operations/supply_chain", "operations"),
+]
+
+
+def _infer_field_from_work(categories: list[str]) -> str:
+    for cat in categories or []:
+        for prefix, leaf in _FOS_FROM_CATEGORY:
+            if cat == prefix or cat.startswith(prefix + "/"):
+                return leaf
+    return ""
 
 
 def parse_profile_fields(text: str) -> dict:
@@ -620,8 +743,12 @@ def parse_profile_fields(text: str) -> dict:
     text = text or ""
     out: dict = {}
 
-    # skills - reuses the exact dictionary/matcher already scoring live job matches.
-    skills = sorted(extract_resume_skills(text))
+    # skills - reuses the exact dictionary/matcher already scoring live job matches. The
+    # dictionary is lowercase; the picker matches by exact text, so each skill is returned in
+    # the onboarding list's own spelling ("java" -> "Java") or the answer sat unticked next
+    # to a "Java" of its own.
+    skills = sorted({taxonomy.skill_label(s) for s in extract_resume_skills(text)} - {""},
+                    key=str.lower)
     if skills:
         out["skills"] = skills
 
@@ -655,27 +782,58 @@ def parse_profile_fields(text: str) -> dict:
         field = _guess_field_of_study(window)
         if field:
             out["field_of_study"] = field
+    cities, countries = _guess_places(text)
+    inferred = []
     if grad_year:
         out["grad_year"] = grad_year
         month = _guess_grad_month(window, grad_year)
+        if not month and still_studying:
+            # A student's month is worth having (it decides when new-grad roles open up),
+            # and the year alone leaves it blank: fall back to the academic calendar.
+            month = _infer_grad_month(grad_year, countries, text)
+            inferred.append("grad_month")
         if month:
             out["grad_month"] = month
 
     exp_years, has_present = _guess_experience_years(text)
     if still_studying:
+        # No experience band for a student: it is hidden in the wizard, and a summer
+        # internship must not move anyone off entry-level roles.
         out["stage"] = "in_college"
-    elif has_present or exp_years >= 1:
+    elif has_present or exp_years >= 1.5:
         out["stage"] = "professional"
         out["exp"] = [max(0, round(exp_years) - 1), round(exp_years) + 1]
+    elif level in ("bachelors", "masters", "phd", "diploma") and grad_year and \
+            CURRENT_YEAR - 2 <= grad_year <= CURRENT_YEAR:
+        # Finished a degree in the last couple of years and has at most some internships
+        # behind them: "graduated, looking for my first job", the third stage card.
+        out["stage"] = "professional"
+        out["exp"] = [0, 1]
+        inferred.append("stage")
 
-    # cities + the countries they imply. No work_auth is inferred from either: which
-    # countries someone may legally work in is a legal fact that becomes a hard filter,
-    # and "they listed a London employer" is not evidence of a UK work permit.
-    cities, countries = _guess_places(text)
+    # A degree that names no subject: the work usually says what it was.
+    if level and "field_of_study" not in out:
+        guess = _infer_field_from_work(out.get("categories", []))
+        if guess:
+            out["field_of_study"] = guess
+            inferred.append("field_of_study")
+
+    # cities + the countries they imply. A resume says where someone HAS been, not where
+    # they want to work, so these only pre-fill the location step.
     if cities:
         out["cities"] = cities
     if countries:
         out["location_countries"] = countries
+
+    # Work authorisation is a legal fact, so it is never written as `work_auth`: it comes
+    # back as a guess the confirm screen shows as its own editable row (see
+    # _guess_work_auth for the only evidence it accepts).
+    spans, _ = _dated_spans(text)
+    auth = _guess_work_auth(text, countries, bool(spans) or bool(level))
+    if auth:
+        out["work_auth_guess"] = auth
+    if inferred:
+        out["inferred"] = inferred
 
     return out
 
@@ -692,7 +850,7 @@ def demo():
     assert fields.get("education_status") == "completed", fields
     assert fields.get("field_of_study") == "cs", fields
     assert fields.get("stage") == "professional", fields
-    assert "python" in fields.get("skills", []), fields
+    assert "Python" in fields.get("skills", []), fields
     assert fields.get("categories"), fields
     # "IIT Bombay" legitimately also surfaces Mumbai (taxonomy.CITY_ALIASES lists
     # "bombay" under it) alongside the Bengaluru work location - both are real signal.

@@ -76,7 +76,7 @@ class TestReferralStepSkippedWhenCodeIsKnown(unittest.TestCase):
     def test_referral_step_is_conditional_on_referred_by_code(self):
         i = TPL.index('function steps(){')
         steps_body = TPL[i:TPL.index("\nfunction ", i + 10)]
-        self.assertIn('if (!p.referred_by_code) st.push({ k: "referral" });', steps_body)
+        self.assertIn('if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });', steps_body)
 
 
 if __name__ == "__main__":

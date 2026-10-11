@@ -98,6 +98,20 @@
   maintenance script like `audit_targets_coverage.py`, invoked via `python skill_syncer.py`.
   `dynamic_skills.json` is mounted as a docker volume (`scraper/deployment/docker-compose.yml`) so promoted
   skills survive redeploys instead of resetting to `[]` every time.
+- **The skills list also grows from job descriptions** (issue #132). `skill_syncer.note_description` (already
+  called per posting during a scrape) now also mines skill-shaped phrases after stock lead-ins ("experience
+  with X, Y and Z", "proficiency in", "knowledge of"...), normalised and counted once per posting and once per
+  employer; `sync_custom_skills` flushes the best single run per phrase to the `skill_candidates` table
+  (`postings`, `employers`, `area`, `runs`; best-run not a sum, because every scrape re-reads the same open
+  postings). `scripts/maintenance/build_skill_catalogue.py` (offline, read-only, reviewed) turns phrases with
+  enough postings, enough different employers and more than one run into `scraper/skill_catalogue.json`
+  (`{area id: [skill, ...]}`, committed, in the deploy manifest). `taxonomy.SKILL_AREAS` and
+  `suitability_scorer.SKILL_DICTIONARY` read it once at import, so there is no per-request cost and the
+  hierarchical tagger picks the new skills up too. `taxonomy.skill_label` is the one spelling function
+  ("java" -> "Java", "postgres" -> "PostgreSQL") used by the CV reader and the client's `canonSkill`, so an
+  imported or saved skill ticks the chip the picker offers. A skill name that means two things must not be
+  two chips: clinical GCP is "Good Clinical Practice (GCP)" and the bare acronym only ever means Google Cloud
+  (`hierarchical_tagger._SKILL_SKIP_ACRONYMS`).
 
 
 ## Job taxonomy, seniority and profile matching (`taxonomy.py`)

@@ -67,7 +67,6 @@ async def edit_row(page, step):
     await page.locator(f'#obBody [data-obedit="{step}"]').first.click()
     await page.wait_for_function(
         "!/Here's what we read/.test(document.getElementById('obTitle').innerText)", timeout=10000)
-    assert page.url.endswith("/onboarding/" + step), page.url
 
 
 async def title(page):
@@ -91,6 +90,15 @@ async def run():
                 for width in (1280, 360):
                     print(f"\n--- viewport {width}px ---")
                     page = await browser.new_page(viewport={"width": width, "height": 900})
+                    # Each viewport starts from a profile with no work authorisation or places:
+                    # the CV flow pre-fills (and drafts save) both, which the next pass must not inherit.
+                    await page.goto(BASE_URL, wait_until="networkidle")
+                    await page.evaluate("""fetch('/api/user/onboarding', {method: 'POST',
+                        headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+                        clerk_id: 'dev_admin', email: 'user@local', name: 'User', completed: false,
+                        stage: 'professional', exp: [0, 3], skills: [], fields: [], cities: [], modes: [],
+                        kinds: [], categories: [], work_auth: {}, location_countries: [],
+                        employment_types: [], routes: [], education: '', field_of_study: ''})})""")
                     js_errors, jobs_urls, drafts = [], [], []
                     page.on("pageerror", lambda e: js_errors.append(str(e)))
 
@@ -140,25 +148,23 @@ async def run():
                     print("  [OK] 2a. 'Let me fix something' then Skip: one screen at a time, as before.")
 
                     await open_confirm(page, tmpdir)
+                    assert await page.locator("#obSkip").count() == 0, "the CV summary has nothing to skip"
                     await edit_row(page, "education")
-                    await page.locator("#obNext").click()
-                    await page.wait_for_selector(f'#obTitle:has-text("{WORKAUTH}")', timeout=10000)
-                    assert page.url.endswith("/onboarding/workauth"), page.url
-                    await page.locator("#obBack").click()
-                    await page.wait_for_timeout(300)
-                    assert WORKAUTH not in await title(page)
-                    await page.locator("#obNext").click()      # Back/Next now walk the list normally
-                    await page.wait_for_timeout(300)
-                    assert WORKAUTH in await title(page), "after Back, Next returns one screen, not a fast-forward"
-                    print("  [OK] 2b. Edit -> that screen -> Next lands on workauth; Back is not forced forward.")
+                    assert await page.locator("#obSkip").count() == 0
+                    await page.locator("#obCancel").click()        # Cancel: back to the summary untouched
+                    await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
+                    await edit_row(page, "education")
+                    await page.locator("#obNext").click()          # Done: back to the summary too
+                    await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
+                    print("  [OK] 2b. Edit is a one-screen detour: Cancel and Done both return to the summary.")
 
                     for step in ("skills", "location", "categories"):
                         if step in keys:
                             await open_confirm(page, tmpdir)
                             await edit_row(page, step)
                             await page.locator("#obNext").click()
-                            await page.wait_for_selector(f'#obTitle:has-text("{WORKAUTH}")', timeout=10000)
-                    print("  [OK] 2c. Skills / Places / Field rows each fast-forward to workauth.")
+                            await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
+                    print("  [OK] 2c. Skills / Places / Field rows each detour and come back to the summary.")
 
                     # ---- 3. Select all / Clear all ------------------------------------
                     keys = await open_confirm(page, tmpdir)
@@ -178,7 +184,7 @@ async def run():
                     await btn.click()
                     drafts.clear()
                     await page.locator("#obNext").click()
-                    await page.wait_for_selector(f'#obTitle:has-text("{WORKAUTH}")', timeout=10000)
+                    await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
                     assert drafts and len(drafts[-1]["categories"]) == total, "autosave must carry every category"
                     print(f"  [OK] 3. Select all picked all {total} fields/sub-categories, Clear all emptied them, autosave agrees.")
 
@@ -216,7 +222,7 @@ async def run():
                     want = sorted(await countries.evaluate_all("els => els.map(e => e.dataset.key)"))
                     drafts.clear()
                     await page.locator("#obNext").click()
-                    await page.wait_for_selector(f'#obTitle:has-text("{WORKAUTH}")', timeout=10000)
+                    await page.wait_for_selector("#obBody h2:has-text(\"Here's what we read\")", timeout=10000)
                     d = drafts[-1]
                     assert sorted(d["location_countries"]) == want, (d["location_countries"], want)
                     assert not any(c.startswith("region:") for c in d["location_countries"] + d["cities"])
@@ -225,9 +231,12 @@ async def run():
 
                     # ---- 5. leaf rows toggle from anywhere on the row -----------------
                     await open_confirm(page, tmpdir)
-                    await edit_row(page, "education")
-                    await page.locator("#obNext").click()
-                    await page.wait_for_selector(f'#obTitle:has-text("{WORKAUTH}")', timeout=10000)
+                    await page.locator('[data-obact="expand"]').click()      # the full list, to reach work auth
+                    for _ in range(12):
+                        if WORKAUTH in await title(page):
+                            break
+                        await page.locator("#obSkip").click()
+                        await page.wait_for_timeout(250)
                     await page.wait_for_selector("#authCascade .casc-item")
                     chips = page.locator("#authCascadePicked .casc-chip")
                     while await chips.count():
@@ -235,22 +244,35 @@ async def run():
                     await page.locator('#authCascade .casc-col[data-level="0"] .casc-item').first.click()
                     ctry = page.locator('#authCascade .casc-col[data-level="1"] .casc-item:not([data-leaf])').first
                     ckey = await ctry.get_attribute("data-key")
-                    await ctry.click(position={"x": 70, "y": 10})          # expandable: opens, never toggles
-                    assert await chips.count() == 0
+                    await ctry.click(position={"x": 70, "y": 10})          # a country row selects and opens
+                    assert await chips.count() == 1
+                    await ctry.click(position={"x": 70, "y": 10})          # ...and a second click never deselects
+                    assert await chips.count() == 1
+                    await page.locator(f'#authCascade .casc-item[data-key="{ckey}"] .casc-tick').click()
+                    assert await chips.count() == 0                        # only the checkbox does
                     leaf = page.locator('#authCascade .casc-col[data-level="2"] .casc-item[data-leaf="1"]').first
                     lkey = await leaf.get_attribute("data-key")
                     leaf = page.locator(f'#authCascade .casc-item[data-key="{lkey}"]')
                     await leaf.click(position={"x": 150, "y": 10})         # empty space on the row
+                    # choosing a status also chooses its country (never for "would need sponsorship")
+                    assert await leaf.get_attribute("aria-pressed") == "true"
+                    assert await chips.count() == (1 if lkey.endswith(":need_sponsorship") else 2)
+                    if not lkey.endswith(":need_sponsorship"):
+                        await page.locator(f'#authCascade .casc-item[data-key="{ckey}"] .casc-tick').click()
+                        assert await chips.count() == 1
+                    await leaf.locator("span").nth(1).click()              # the label: never deselects
                     assert await leaf.get_attribute("aria-pressed") == "true" and await chips.count() == 1
-                    await leaf.locator("span").nth(1).click()              # the label
+                    await leaf.locator(".casc-tick").click()               # only the checkbox does, once
                     assert await leaf.get_attribute("aria-pressed") == "false" and await chips.count() == 0
-                    await leaf.locator(".casc-tick").click()               # the checkbox: once, not twice
-                    assert await leaf.get_attribute("aria-pressed") == "true" and await chips.count() == 1
-                    await leaf.click(position={"x": 150, "y": 10})
-                    assert await chips.count() == 0
+                    await leaf.locator(".casc-tick").click()
+                    assert await leaf.get_attribute("aria-pressed") == "true" and await chips.count() >= 1
+                    await leaf.locator(".casc-tick").click()
+                    assert await leaf.get_attribute("aria-pressed") == "false"
+                    while await chips.count():
+                        await chips.first.locator("button").click()
                     await page.locator(f'#authCascade .casc-item[data-key="{ckey}"]').click(position={"x": 70, "y": 10})
                     assert await page.locator('#authCascade .casc-col[data-level="2"]').count() == 1, "parent still expands"
-                    print("  [OK] 5. Leaf rows toggle from the row, the label or the checkbox (once); parents only expand.")
+                    print("  [OK] 5. A row click selects, never deselects; only the checkbox deselects (once); parents only expand.")
 
                     assert not js_errors, f"uncaught JS errors: {js_errors[:3]}"
                     await page.close()

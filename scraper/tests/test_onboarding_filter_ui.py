@@ -63,7 +63,7 @@ class TestRegionsAndSelectAllWiring(unittest.TestCase):
         # One if / else-if chain: a tick on a leaf row is a single toggle, never two.
         self.assertEqual(block.count("cs.toggle(b.dataset.key)"), 1)
         self.assertIn("b.dataset.leaf", block)
-        self.assertIn("cs.navigate(", block)
+        self.assertIn("cs.rowClick(", block)
 
     def test_leaf_marker_is_only_on_rows_with_nothing_to_open(self):
         self.assertIn("(!kids && !n.nav ? ' data-leaf=\"1\"' : '')", TPL)
@@ -80,30 +80,30 @@ class TestResumeReviewEditButtons(unittest.TestCase):
     def test_experience_row_has_no_edit_for_students(self):
         """steps() has no "exp" screen on the student track - a button that cannot
         land anywhere is worse than none."""
-        self.assertIn('inCollege ? "" : "exp"', _fn_body("resumeSummaryRows"))
+        body = _fn_body("resumeSummaryRows")
+        self.assertIn("} else if (p.stage) {", body)    # the Experience row is for people who work
         self.assertIn("(r[2] ? '<button", TPL)
 
-    def test_edit_expands_the_list_and_arms_the_fast_forward_for_that_step_only(self):
+    def test_edit_is_a_one_screen_detour_that_leaves_the_owed_list_alone(self):
         i = TPL.index("if (b.dataset.obedit) {")
         block = TPL[i:TPL.index("if (b.dataset.obact) {", i)]
-        self.assertIn("state.ob.expand = true", block)
-        self.assertIn("state.ob.fastFwd = editAt > -1 ? b.dataset.obedit", block)
-        self.assertIn("pushOnboardingStepUrl()", block)
+        self.assertIn("state.ob.detour = b.dataset.obedit", block)
+        self.assertNotIn("state.ob.expand", block)
+        self.assertIn("return [{ k: state.ob.detour }];", _fn_body("steps"))
 
-    def test_next_consumes_the_fast_forward_once_and_goes_to_workauth(self):
-        body = _fn_body("obNext")
-        i = body.index("state.ob.fastFwd === k")
-        block = body[i:i + 600]
-        self.assertIn('state.ob.fastFwd = ""', block)
-        self.assertIn('S[ff].k === "workauth"', block)
-        self.assertIn("saveOnboardingDraft()", block)   # autosave kept
-        self.assertIn("pushOnboardingStepUrl()", block)  # history kept
+    def test_next_on_a_detour_marks_the_row_done_and_returns_to_the_summary(self):
+        self.assertIn("if (state.ob.detour) { finishDetour(k); return; }", _fn_body("obNext"))
+        fin = _fn_body("finishDetour")
+        self.assertIn("ri.done[k] = true", fin)
+        self.assertIn("returnToConfirm()", fin)
+        self.assertNotIn("fastFwd", TPL)
 
-    def test_every_other_wizard_button_popstate_and_finish_drop_the_fast_forward(self):
-        i = TPL.index('if (b.dataset.obact && b.dataset.obact !== "next")')
-        self.assertIn('state.ob.fastFwd = ""', TPL[i:i + 120])
-        self.assertIn('state.ob.fastFwd = ""; renderOnboard(); return;', TPL)
-        self.assertIn('state.ob.fastFwd = "";', _fn_body("finishOnboard"))
+    def test_the_queue_after_the_summary_is_only_the_blank_screens(self):
+        q = _fn_body("resumeQueue")
+        self.assertIn("ri.blank", q)
+        self.assertIn("done[k]", q)
+        shortcut = _fn_body("steps")
+        self.assertIn("resumeQueue().forEach", shortcut)
 
     def test_let_me_fix_something_is_untouched(self):
         i = TPL.index('case "expand":')

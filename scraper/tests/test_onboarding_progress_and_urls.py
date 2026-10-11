@@ -54,7 +54,7 @@ class TestClientAutosavesAfterEveryStep(unittest.TestCase):
     def test_save_draft_function_exists_and_sends_completed_false(self):
         i = TPL.index("function saveOnboardingDraft()")
         block = TPL[i:TPL.index("\n}", i)]
-        self.assertIn("payload.completed = false", block)
+        self.assertIn("payload.completed = !!state.onboarded", block)
 
     def test_draft_save_is_skipped_for_single_question_edits(self):
         """editProfileStep's flow already saves the FULL profile via finishOnboard()

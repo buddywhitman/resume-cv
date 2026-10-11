@@ -29,6 +29,16 @@ if _DYNAMIC_SKILLS_FILE.exists():
     except Exception:
         pass
 
+# Skills the market advertises that the hand-written lists lack: taxonomy reads the same file
+# (built offline by scripts/maintenance/build_skill_catalogue.py), so a resume can name them.
+_CATALOGUE_FILE = Path(__file__).parent / "skill_catalogue.json"
+if _CATALOGUE_FILE.exists():
+    try:
+        _extra = json.loads(_CATALOGUE_FILE.read_text(encoding="utf-8"))
+        SKILL_DICTIONARY["catalogue"] = sorted({str(s).lower() for v in _extra.values() for s in v})
+    except Exception:
+        pass
+
 STOP_WORDS = {"and", "the", "for", "with", "from", "that", "this", "are", "can", "was", "has", "have", "you", "too", "once", "will", "our", "all"}
 
 # Every skill in one set, for the per-word "is this a skill" weight check below. That

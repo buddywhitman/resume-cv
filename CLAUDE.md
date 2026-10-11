@@ -75,7 +75,7 @@ python -m unittest tests.test_record_target_health_drift  # asserts drift classi
 TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e  # needs dashboard.py already running
 
 # Browser E2E suites (Playwright):
-python tests/run_browser_e2e.py                   # orchestrates all 14 Playwright browser E2E suites
+python tests/run_browser_e2e.py                   # orchestrates all 15 Playwright browser E2E suites
 python tests/run_browser_e2e.py <pattern>         # run specific suite (e.g. mobile, filters, contrast)
 
 # Persona feed audit - builds the profile a real person would have after onboarding, asks
