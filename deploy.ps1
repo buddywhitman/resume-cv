@@ -95,6 +95,8 @@ $Files = @(
     "guaq_mcp.py",
     "mcp_transport.py",
     "oauth_flow.py",
+    "mcp_widget.py",
+    "connector_pages.py",
     "vendors.py",
     "resume_parser.py",
     # Real product media the landing page embeds (see dashboard.py's /assets/ route) -
@@ -109,6 +111,13 @@ $Files = @(
     "assets/brand/wordmark-light.png",
     "assets/brand/wordmark-dark.png",
     "assets/brand/apple-touch-icon-180.png",
+    # Public brand marks for marketplace listings (ChatGPT, Claude, Cursor): served at /assets/brand/<name>.
+    "assets/brand/icon.svg",
+    "assets/brand/icon-512.png",
+    "assets/brand/icon-192.png",
+    "assets/brand/logo-square.svg",
+    "assets/brand/logo-square-512.png",
+    "assets/brand/logo-square-1024.png",
     # Not imported by anything - shipped because the image is built FROM it on the edge
     # node. The host copy had drifted behind the repo, so a rebuild installed the old
     # dependency set: sentry-sdk was in the repo's requirements.txt for months and never

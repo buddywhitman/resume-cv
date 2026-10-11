@@ -41,6 +41,7 @@ import risk_engine
 import device_manager
 import organizations as orgs
 from legal_pages import LEGAL_PAGES
+import connector_pages
 from blog_data import (
     BLOG_POSTS,
     BLOG_SLUGS,
@@ -4231,6 +4232,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return (self.headers.get("X-API-Key")
                 or (query.get("api_key", [""])[0] if query else "")).strip()
 
+    def send_mcp_challenge(self, path: str, error: str = "", description: str = ""):
+        """401 for /mcp as the MCP authorization spec requires: a WWW-Authenticate header that
+        points at the protected-resource metadata, which is how a client discovers it must run
+        the OAuth flow at all (RFC 9728)."""
+        suffix = "/v1/mcp" if path.startswith("/v1/") else "/mcp"
+        challenge = f'Bearer resource_metadata="{PUBLIC_BASE_URL}/.well-known/oauth-protected-resource{suffix}"'
+        if error:
+            challenge += f', error="{error}"'
+        body = json.dumps({"error": error or "unauthorized",
+                           "error_description": description or "Authentication required. Sign in "
+                           "through OAuth or send 'Authorization: Bearer <api key>'."}).encode("utf-8")
+        self.send_response(401)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("WWW-Authenticate", challenge)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Expose-Headers", "WWW-Authenticate")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def mcp_bearer(self, path: str, query) -> str:
+        """The caller's credential for /mcp, or "" after sending the 401 challenge. A stale or
+        revoked OAuth token is refused here (not as a tool error) so the client refreshes it."""
+        token = self.api_key_from_request(query)
+        if not token:
+            self.send_mcp_challenge(path)
+            return ""
+        if token.startswith("guaq_oauth_"):
+            import oauth_flow
+            if not oauth_flow.validate_oauth_token(token):
+                self.send_mcp_challenge(path, "invalid_token", "The access token is expired or revoked.")
+                return ""
+        return token
+
     def handle_v1(self, path: str, query: dict):
         if not db_pool:
             self.send_json({"error": "database unavailable"}, status=503)
@@ -5032,8 +5068,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        # Browser-based MCP clients (the MCP Inspector, web connectors) send the protocol
+        # version and session headers and read the OAuth challenge back.
+        self.send_header("Access-Control-Allow-Headers",
+                         "Content-Type, Authorization, Accept, Mcp-Protocol-Version, "
+                         "Mcp-Session-Id, Last-Event-ID, X-API-Key")
+        self.send_header("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
@@ -5323,25 +5364,113 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Remote MCP SSE endpoint (Model Context Protocol streaming transport)
         elif path in ("/mcp/sse", "/v1/mcp/sse"):
             import mcp_transport
-            token = self.api_key_from_request(query)
+            token = self.mcp_bearer(path, query)
             if not token:
-                self.send_error_json(401, "Authentication required. Provide 'Authorization: Bearer <key_or_token>' or ?api_key=")
                 return
             port = getattr(self.server, "server_port", 8050)
             sess = mcp_transport.create_session(api_key=token, api_base=f"http://127.0.0.1:{port}")
             mcp_transport.run_sse_stream(self, sess, endpoint_prefix=path.rpartition('/')[0] or "/mcp")
             return
 
-        # Public OAuth 2.0 Authorization Endpoint
+        # Streamable HTTP: a GET would open a server-to-client stream. This server has no
+        # server-initiated messages, which the spec allows it to say with 405 (clients that
+        # probe for the stream carry on with POST). Unauthenticated callers get the OAuth
+        # challenge first, so a probe also discovers how to sign in.
+        elif path == "/mcp":
+            if not self.mcp_bearer(path, query):
+                return
+            self.send_response(405)
+            self.send_header("Allow", "POST, OPTIONS")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            body = b'{"error":"This MCP endpoint accepts POST (Streamable HTTP, JSON responses). See /connectors."}'
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # OAuth / MCP discovery (RFC 9728 protected resource, RFC 8414 authorization server).
+        # Path-suffixed forms are what clients derive from the MCP URL; bare forms are the
+        # fallback. All unauthenticated and CORS-open on purpose: browser clients read them.
+        elif path.startswith("/.well-known/oauth-protected-resource"):
+            import oauth_flow
+            rest = path[len("/.well-known/oauth-protected-resource"):]
+            self.send_text(json.dumps(oauth_flow.protected_resource_metadata(
+                PUBLIC_BASE_URL, "/v1/mcp" if rest.startswith("/v1") else "/mcp")),
+                "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path.startswith("/.well-known/oauth-authorization-server") or \
+                path.startswith("/.well-known/openid-configuration"):
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.authorization_server_metadata(PUBLIC_BASE_URL)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        # Domain-ownership proofs for the marketplaces. Values come from the environment so
+        # the token can be pasted into the edge .env without a deploy; unset means 404.
+        elif path == "/.well-known/microsoft-identity-association.json":
+            self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/openai-apps-challenge":
+            token = os.getenv("OPENAI_APPS_CHALLENGE", "").strip()
+            if not token:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            self.send_text(token, "text/plain; charset=utf-8", max_age=300)
+            return
+
+        elif path == "/.well-known/mcp-registry-auth":
+            proof = os.getenv("MCP_REGISTRY_AUTH", "").strip()
+            if not proof:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            if not proof.startswith("v=MCPv1"):
+                proof = f"v=MCPv1; k=ed25519; p={proof}"
+            self.send_text(proof, "text/plain; charset=utf-8", max_age=300)
+            return
+
+        elif path in ("/.well-known/security.txt", "/security.txt"):
+            self.send_text(security_txt(), "text/plain; charset=utf-8", max_age=86400)
+            return
+
+        # Marketplace-facing pages: connector documentation and support. Public, like /docs.
+        elif path in ("/connectors", "/connectors/", "/docs/mcp", "/docs/mcp/"):
+            if path.startswith("/docs/"):
+                self.send_response(301)
+                self.send_header("Location", "/connectors")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self.send_html(render_connector_page("connectors"))
+            return
+
+        elif path in ("/support", "/support/"):
+            self.send_html(render_connector_page("support"))
+            return
+
+        # Public OAuth 2.0 Authorization Endpoint (consent page)
         elif path in ("/oauth/authorize", "/v1/oauth/authorize"):
             import oauth_flow
-            client_id = query.get("client_id", [""])[0] if query else ""
-            redirect_uri = query.get("redirect_uri", [""])[0] if query else ""
-            state = query.get("state", [""])[0] if query else ""
-            scope = query.get("scope", ["read:jobs"])[0] if query else "read:jobs"
-            clerk_id = self.resolve_clerk_id()
-            html = oauth_flow.render_authorize_html(client_id, redirect_uri, state, scope, clerk_id or "Signed-In User")
-            self.send_html(html)
+            q = lambda k, d="": (query.get(k, [d])[0] if query else d)   # noqa: E731
+            client_id, redirect_uri = q("client_id"), q("redirect_uri")
+            # Never redirect on a bad client or redirect_uri: that is the open-redirect hole.
+            if q("response_type", "code") != "code":
+                self.send_html(oauth_flow.render_error_html("Unsupported response_type."), status=400)
+                return
+            if not client_id or not oauth_flow.check_redirect_uri(client_id, redirect_uri):
+                self.send_html(oauth_flow.render_error_html(
+                    "This application is not registered for that return address."), status=400)
+                return
+            challenge, method = q("code_challenge"), q("code_challenge_method", "S256")
+            if oauth_flow.pkce_required(client_id, redirect_uri) and (not challenge or method != "S256"):
+                self.send_html(oauth_flow.render_error_html(
+                    "The application did not send a PKCE S256 code challenge."), status=400)
+                return
+            self.send_html(oauth_flow.render_authorize_html(
+                client_id, redirect_uri, q("state"), q("scope", oauth_flow.DEFAULT_SCOPE),
+                "", challenge, method, q("resource"),
+                clerk_frontend_api=CLERK_FRONTEND_API, clerk_publishable_key=CLERK_PUBLISHABLE_KEY))
             return
 
         # Social profile retrieval via Clerk OAuth access token (getUserOauthAccessToken)
@@ -7741,18 +7870,45 @@ class DashboardHandler(BaseHTTPRequestHandler):
             import mcp_transport
             from guaq_client import Guaq
             query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
-            auth_key = self.api_key_from_request(query)
+            auth_key = self.mcp_bearer(path, query)
             if not auth_key:
-                self.send_error_json(401, "Authentication required. Provide 'Authorization: Bearer <key_or_token>' or ?api_key=")
                 return
             msg = self.parse_body_json()
             port = getattr(self.server, "server_port", 8050)
             client = Guaq(auth_key, f"http://127.0.0.1:{port}")
             res = mcp_transport.handle_direct_http_mcp(client, msg)
+            if res is None:
+                # Only notifications or responses in the body: 202 Accepted, no body.
+                self.send_response(202)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.send_json(res)
             return
 
-        # Public OAuth 2.0 Token Exchange: POST /oauth/token or POST /v1/oauth/token
+        # Public OAuth 2.0 endpoints: dynamic client registration, token, revoke, consent.
+        if path in ("/oauth/register", "/v1/oauth/register"):
+            import oauth_flow
+            body = self.parse_body_json()
+            try:
+                out = oauth_flow.register_client(body if isinstance(body, dict) else {})
+            except ValueError as e:
+                self.send_json({"error": "invalid_redirect_uri", "error_description": str(e)}, status=400)
+                return
+            self.send_json(out, status=201)
+            return
+
+        if path in ("/oauth/revoke", "/v1/oauth/revoke"):
+            import oauth_flow
+            body = self.parse_body_json()
+            if not body:
+                raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
+                body = {k: v[0] for k, v in urllib.parse.parse_qs(raw).items()}
+            oauth_flow.revoke_oauth_token((body.get("token") or "").strip())
+            self.send_json({})     # RFC 7009: 200 whether or not the token was live
+            return
+
         if path in ("/oauth/token", "/v1/oauth/token"):
             import oauth_flow
             body = self.parse_body_json()
@@ -7760,17 +7916,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
                 form = urllib.parse.parse_qs(raw)
                 body = {k: v[0] for k, v in form.items()}
-            code = (body.get("code") or "").strip()
             client_id = (body.get("client_id") or "").strip()
-            redirect_uri = (body.get("redirect_uri") or "").strip()
             try:
-                tokens = oauth_flow.exchange_auth_code(code, client_id, redirect_uri)
+                if (body.get("grant_type") or "") == "refresh_token":
+                    tokens = oauth_flow.refresh_access_token((body.get("refresh_token") or "").strip(), client_id)
+                else:
+                    tokens = oauth_flow.exchange_auth_code(
+                        (body.get("code") or "").strip(), client_id,
+                        (body.get("redirect_uri") or "").strip(),
+                        (body.get("code_verifier") or "").strip())
                 self.send_json(tokens)
             except ValueError as e:
                 self.send_json({"error": "invalid_grant", "error_description": str(e)}, status=400)
             return
 
-        # Public OAuth 2.0 User Consent Form: POST /oauth/authorize
+        # Public OAuth 2.0 User Consent: POST /oauth/authorize. Called by the consent page's
+        # script with the signed-in user's Clerk session token; answers JSON {redirect}.
         if path in ("/oauth/authorize", "/v1/oauth/authorize"):
             import oauth_flow
             body = self.parse_body_json()
@@ -7778,28 +7939,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
                 form = urllib.parse.parse_qs(raw)
                 body = {k: v[0] for k, v in form.items()}
-            client_id = (body.get("client_id") or "").strip()
-            redirect_uri = (body.get("redirect_uri") or "").strip()
-            state = (body.get("state") or "").strip()
-            scope = (body.get("scope") or "read:jobs").strip()
-            authorized = body.get("authorized") in ("1", "true", True)
-            if authorized and redirect_uri:
-                clerk_id = self.resolve_clerk_id() or "user_oauth_authorized"
-                code = oauth_flow.issue_auth_code(clerk_id, client_id, redirect_uri, scope)
-                sep = "&" if "?" in redirect_uri else "?"
+            g = lambda k, d="": str(body.get(k) or d).strip()   # noqa: E731
+            client_id, redirect_uri, state = g("client_id"), g("redirect_uri"), g("state")
+            scope = g("scope", oauth_flow.DEFAULT_SCOPE)
+            if not client_id or not oauth_flow.check_redirect_uri(client_id, redirect_uri):
+                self.send_json({"error": "invalid_request",
+                                "error_description": "Unknown client or return address."}, status=400)
+                return
+            challenge, method = g("code_challenge"), g("code_challenge_method", "S256")
+            if oauth_flow.pkce_required(client_id, redirect_uri) and (not challenge or method != "S256"):
+                self.send_json({"error": "invalid_request",
+                                "error_description": "PKCE S256 code_challenge is required."}, status=400)
+                return
+            # Only a verified identity may approve. resolve_clerk_id answers the anonymous
+            # "dev_admin" for a caller with no verifiable session; outside local dev that is
+            # nobody, and issuing it a token would be handing out a real account's access.
+            clerk_id = self.resolve_clerk_id("")
+            if not clerk_id or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
+                self.send_json({"error": "login_required",
+                                "error_description": "Sign in to Employed to authorize this application."},
+                               status=401)
+                return
+            sep = "&" if "?" in redirect_uri else "?"
+            if body.get("authorized") in ("1", "true", True):
+                code = oauth_flow.issue_auth_code(clerk_id, client_id, redirect_uri, scope,
+                                                  challenge, method, g("resource"))
                 loc = f"{redirect_uri}{sep}code={urllib.parse.quote(code)}&state={urllib.parse.quote(state)}"
-                self.send_response(302)
-                self.send_header("Location", loc)
-                self.end_headers()
-                return
-            elif redirect_uri:
-                sep = "&" if "?" in redirect_uri else "?"
+            else:
                 loc = f"{redirect_uri}{sep}error=access_denied&state={urllib.parse.quote(state)}"
-                self.send_response(302)
-                self.send_header("Location", loc)
-                self.end_headers()
+            if "application/json" in (self.headers.get("Accept") or ""):
+                self.send_json({"redirect": loc})
                 return
-            self.send_error_json(400, "Missing redirect_uri")
+            self.send_response(302)
+            self.send_header("Location", loc)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
 
         # Every webhook we receive is signed, arrives from the vendor's own
@@ -10326,7 +10500,13 @@ def render_legal_page(slug):
         parts.append(f"<{tag}>{_esc(text)}</{tag}>")
     if in_list:
         parts.append("</ul>")
-    body = "\n".join(parts)
+    body = f"<h1>{_esc(title_text)}</h1>\n" + "\n".join(parts)
+    return _render_site_page(slug, title_text, f"{title_text} for jobs.guaqai.me, operated by Guaq AI.", body)
+
+
+def _render_site_page(slug, title_text, description, body):
+    """A static page in the site's own header, footer, fonts and theme. `body` is trusted
+    HTML built by the caller (legal text is escaped line by line before it gets here)."""
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -10335,7 +10515,7 @@ def render_legal_page(slug):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_esc(title_text)} - Employed by Guaq AI</title>
-<meta name="description" content="{_esc(title_text)} for jobs.guaqai.me, operated by Guaq AI.">
+<meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
@@ -10350,7 +10530,6 @@ def render_legal_page(slug):
 <a class="legal-skip" href="#legal-main">Skip to content</a>
 {_SITE_HEADER}
 <article class="legal-doc" id="legal-main">
-<h1>{_esc(title_text)}</h1>
 {body}
 </article>
 {_SITE_FOOTER}
@@ -10358,6 +10537,25 @@ def render_legal_page(slug):
 <script>{_LEGAL_LANG_JS}</script>
 </body>
 </html>"""
+
+
+def render_connector_page(which):
+    """/connectors (connector documentation) and /support, in the site shell."""
+    build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
+    title, description, body = build(PUBLIC_BASE_URL)
+    return _render_site_page(which, title, description, body)
+
+
+# Exact body Microsoft's publisher-domain verification expects (Entra app registration).
+MICROSOFT_IDENTITY_ASSOCIATION = json.dumps(
+    {"associatedApplications": [{"applicationId": "2629f47c-80a3-461a-a113-9a4dbe0f9dc1"}]},
+    separators=(",", ":"))
+
+
+def security_txt():
+    exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (f"Contact: mailto:support@guaqai.me\nExpires: {exp}\nPreferred-Languages: en\n"
+            f"Canonical: {PUBLIC_BASE_URL}/.well-known/security.txt\nPolicy: {PUBLIC_BASE_URL}/terms-of-service\n")
 
 # Absolute origin for anything that must name the site in full (sitemap URLs, the Open
 # Graph tags in the template). A constant rather than the request's Host header, so a
@@ -10404,6 +10602,8 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [API and user guide]({PUBLIC_BASE_URL}/docs): endpoints, filters, fields, client libraries
 - [Full API reference as Markdown]({PUBLIC_BASE_URL}/llms-full.txt): same content, one file
 - [Public API (v1)]({PUBLIC_BASE_URL}/v1): requires an API key; read-only job search
+- [Connector documentation]({PUBLIC_BASE_URL}/connectors): the remote MCP server at {PUBLIC_BASE_URL}/mcp for Claude, ChatGPT and other assistants
+- [Support]({PUBLIC_BASE_URL}/support): contact and common questions
 
 ## Live job market, by country and field
 Server-rendered pages computed from the live index (refreshed hourly). Each lists the newest

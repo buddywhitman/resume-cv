@@ -19,6 +19,7 @@ import uuid
 from typing import Any, Optional
 
 import guaq_mcp
+import mcp_widget
 from guaq_client import Guaq
 
 log = logging.getLogger("job_scraper.mcp_transport")
@@ -78,12 +79,59 @@ def remove_session(session_id: str):
             sess.close()
 
 
+# Tools the HOSTED connector does not offer. export_jobs writes a file to a path the caller
+# names; on the stdio server that is the user's own machine, but here it would be OUR server's
+# disk, so it is removed from tools/list and refused in tools/call.
+REMOTE_HIDDEN_TOOLS = frozenset({"export_jobs"})
+
+
+def remote_tools() -> list[dict[str, Any]]:
+    """tools/list for the hosted connector: the shared tool definitions plus the `_meta`
+    that attaches the result widget in MCP Apps hosts (Claude) and ChatGPT."""
+    out = []
+    for t in guaq_mcp.TOOLS:
+        if t["name"] in REMOTE_HIDDEN_TOOLS:
+            continue
+        d = dict(t)
+        meta = mcp_widget.tool_ui_meta(t["name"])
+        if meta:
+            d["_meta"] = meta
+        out.append(d)
+    return out
+
+
+def handle_remote(client: Guaq, msg: dict[str, Any]):
+    """The hosted connector's method table: guaq_mcp's tools, plus resources (the widget)."""
+    method = msg.get("method")
+    params = msg.get("params") or {}
+    if method == "initialize":
+        res = guaq_mcp.handle(client, msg)
+        res["capabilities"] = {"tools": {"listChanged": False}, "resources": {"listChanged": False}}
+        return res
+    if method == "tools/list":
+        return {"tools": remote_tools()}
+    if method == "tools/call":
+        if params.get("name") in REMOTE_HIDDEN_TOOLS:
+            return guaq_mcp._error(f"Unknown tool: {params.get('name')}")
+        return guaq_mcp.handle(client, msg)
+    if method == "resources/list":
+        return {"resources": mcp_widget.list_resources()}
+    if method == "resources/templates/list":
+        return {"resourceTemplates": []}
+    if method == "resources/read":
+        res = mcp_widget.read_resource(params.get("uri", ""))
+        if res is None:
+            raise guaq_mcp.RpcError(-32002, f"Resource not found: {params.get('uri', '')}")
+        return res
+    return guaq_mcp.handle(client, msg)
+
+
 def dispatch_jsonrpc(client: Guaq, msg: dict[str, Any]) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
     """Execute one JSON-RPC message against the MCP handler.
     Returns (result, error_dict).
     """
     try:
-        res = guaq_mcp.handle(client, msg)
+        res = handle_remote(client, msg)
         return res, None
     except guaq_mcp.RpcError as e:
         return None, {"code": e.code, "message": str(e)}
@@ -92,13 +140,23 @@ def dispatch_jsonrpc(client: Guaq, msg: dict[str, Any]) -> tuple[Optional[dict[s
         return None, {"code": -32603, "message": f"Internal server error: {e}"}
 
 
-def handle_direct_http_mcp(client: Guaq, msg: dict[str, Any]) -> dict[str, Any]:
-    """Handle stateless Streamable HTTP POST /mcp."""
-    if not isinstance(msg, dict):
-        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+def handle_direct_http_mcp(client: Guaq, msg: Any):
+    """Handle stateless Streamable HTTP POST /mcp.
 
+    Returns the JSON-RPC response (a dict, or a list for a batch), or None when the body was
+    only notifications/responses: the transport answers those with 202 and no body.
+    """
+    if isinstance(msg, list) and msg:
+        outs = [o for o in (handle_direct_http_mcp(client, m) for m in msg) if o is not None]
+        return outs or None
+    if not isinstance(msg, dict) or not msg:
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+    if "method" not in msg:
+        return None   # a client's response to a server request: nothing to answer
     msg_id = msg.get("id")
     result, error = dispatch_jsonrpc(client, msg)
+    if msg_id is None:
+        return None   # a notification gets no JSON-RPC reply, whatever it was
     out: dict[str, Any] = {"jsonrpc": "2.0", "id": msg_id}
     if error:
         out["error"] = error

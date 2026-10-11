@@ -153,6 +153,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   stale `target_health` rows, chunked backfill runs).
 - **[docs/billing.md](docs/billing.md)** - `dodo_payments.py`: tier-name-only checkout,
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
+- **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, marketplace submission checklist and the env vars it needs.
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
