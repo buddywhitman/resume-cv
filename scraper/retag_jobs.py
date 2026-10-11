@@ -200,6 +200,58 @@ def seniority_floor(conn, apply_changes):
     print("done")
 
 
+_SIDE = {"internship": "entry", "new_grad": "entry", "junior": "entry", "mid": "mid",
+         "senior": "senior", "lead_exec": "senior", "founding_engineer": "senior"}
+TITLE_LEVEL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = CASE WHEN %s = 'entry' THEN LEAST(COALESCE(yoe_min, 0), 1) ELSE yoe_min END WHERE id = %s"
+
+
+def title_levels(conn, apply_changes):
+    """Re-read the level from the TITLE for every active row and move the ones that cross a
+    side of the line the feed cares about (entry / mid / senior).
+
+    Only title evidence counts (exp_level_inferred False): "Junior Art Director" filed
+    lead_exec, "Entry Level Marketing Lead" filed senior, "Engineering Manager" filed mid,
+    "Senior Living Specialist" filed senior. A row whose stored level came from a description
+    keeps it unless the title now says otherwise on the other side of the line. Writes an
+    undo file first; dry run by default.
+    """
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, role_type, title FROM jobs WHERE is_active AND title IS NOT NULL;")
+        rows = cur.fetchall()
+    moves, changes = Counter(), []
+    for jid, old, title in rows:
+        t = tag_job_hierarchical(title, "", "")
+        new = t["exp_level"]
+        if t["exp_level_inferred"] or not old or new == old:
+            continue
+        if _SIDE.get(new) == _SIDE.get(old):
+            continue
+        moves[f"{old} -> {new}"] += 1
+        changes.append((jid, old, new, title))
+    print(f"scanned {len(rows)} active rows")
+    for k, n in moves.most_common(25):
+        print(f"    {k:28} {n}")
+    print(f"  would move {len(changes)} rows across a side of the entry/mid/senior line")
+    for jid, old, new, title in changes[:: max(1, len(changes) // 15)][:15]:
+        print(f"      {old:>10} -> {new:<10} {title[:70].encode('ascii', 'replace').decode()}")
+    if not apply_changes:
+        print("\n(dry run - pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"title_levels_undo_{stamp}.json"
+    undo_path.write_text(json.dumps([{"id": j, "role_type": o, "title": t} for j, o, _, t in changes],
+                                    indent=1), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for n, (jid, _old, new, _t) in enumerate(changes, 1):
+            cur.execute(TITLE_LEVEL_SQL, (new, _SIDE[new], jid))
+            if n % 5000 == 0:
+                conn.commit()
+                print(f"  wrote {n}/{len(changes)}")
+    conn.commit()
+    print("done")
+
+
 _LADDER = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
 _GRADE_YOE = {"mid": 2, "senior": 3}
 NUMERAL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = GREATEST(COALESCE(yoe_min, 0), %s) WHERE id = %s"
@@ -500,6 +552,9 @@ def main():
     ap.add_argument("--locations", action="store_true",
                     help="only re-derive location_scope/location_scopes from the stored "
                          "location text (see locations)")
+    ap.add_argument("--title-levels", action="store_true",
+                    help="only re-read the level from the title and move rows that cross the "
+                         "entry/mid/senior line (see title_levels)")
     ap.add_argument("--levels", action="store_true",
                     help="only repair levels flagged as guessed that the posting did state (see levels)")
     ap.add_argument("--categories", action="store_true",
@@ -513,6 +568,9 @@ def main():
 
     if args.inference:
         inference_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.title_levels:
+        title_levels(psycopg2.connect(args.dsn), args.apply)
         return
     if args.levels:
         levels(psycopg2.connect(args.dsn), args.apply)

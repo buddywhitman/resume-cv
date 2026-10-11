@@ -2474,10 +2474,7 @@ def still_studying(prefs: dict) -> bool:
 # an entry sales role and "Staff Nurse" / "Staff Accountant" are entry roles, so "lead" must
 # not be followed by "gen..." and "staff" counts only before an engineering-ladder noun.
 # feed_index.SENIOR_TITLE_RE is the same pattern for Python; keep the two in step.
-SENIOR_TITLE_SQL = ("\\m(senior|sr|principal|director|vp|chief)\\M|\\mvice president\\M|\\mhead of\\M"
-                    "|\\mlead\\M(?!\\s*gen)|\\mstaff\\s+(software|data|machine|ml|research|product|security"
-                    "|site|platform|backend|frontend|full|mobile|systems|hardware|cloud|devops|engineer"
-                    "|scientist|designer|architect)")
+SENIOR_TITLE_SQL = feed_index.SENIOR_TITLE_SQL_FALLBACK
 ENTRY_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) = 'internship'"
                    " OR ((LOWER(COALESCE(role_type,'')) = 'new_grad'"
                    "      OR (LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min,0) <= 1))"

@@ -1751,6 +1751,26 @@ _STAFF_NOUN_RE = re.compile(
     r"\b(?:kitchen|ground|cabin|support|office|catering|hotel|cruise|nursing|"
     r"housekeeping|cleaning|waiting)\s+staff\b"
     r"|\bstaff\s+(?:nurse|accountant|attendant|assistant|augmentation)\b", re.I)
+# More ordinary senses of rank words, each measured on live rows:
+#   senior   - "Senior Living Specialist", "Senior Care Aide": care OF seniors, not a rank.
+#   principal- "Principal's Office Assistant", "Assistant to the Principal" (a school head).
+#   lead     - "Lead Generation Associate": a sales lead, not the person who leads.
+#   staff    - "Camp Staff Coordinator": the workforce again.
+#   junior   - "Junior High School Teacher": a school stage, not a rank.
+_SENIOR_NOUN_RE = re.compile(
+    r"\bsenior\s+(?:living|care|citizens?|center|centre|housing|services?|community|lifestyle|"
+    r"companion|home|adults?|wellness|nutrition|fitness)\b", re.I)
+_PRINCIPAL_NOUN_RE = re.compile(
+    r"\bprincipal(?:'s|\u2019s|s'?)\s+(?:office|assistant|secretary)\b"
+    r"|\b(?:assistant|secretary|pa|ea|executive\s+assistant)\s+to\s+(?:the\s+)?principal\b", re.I)
+_LEAD_NOUN_RE = re.compile(
+    r"\blead\s+(?:generation|gen|qualification|nurturing|sourcing|research|response|routing|"
+    r"management\s+(?:specialist|associate|analyst|executive))\b|\blead[\s-]?gen\b", re.I)
+_JUNIOR_NOUN_RE = re.compile(
+    r"\bjunior\s+(?:high|school|college|secondary|cycle|varsity|kindergarten|achievement|league|"
+    r"ranger|doctor)\b", re.I)
+_CAMP_STAFF_RE = re.compile(
+    r"\b(?:camp|park|event|restaurant|retail|store|field|clinic|hospital)\s+staff\b", re.I)
 _PARTNER_RANK_RE = re.compile(
     r"\b(?:managing|senior|equity|general|founding|named)\s+partner\s*(?:[,\-(]|$)"
     r"|^partner\s*(?:[,\-(]|$)", re.I)
@@ -1766,6 +1786,11 @@ def strip_non_rank_senses(title: str) -> str:
     """
     t = title or ""
     t = _STAFF_NOUN_RE.sub(" ", t)
+    t = _CAMP_STAFF_RE.sub(" ", t)
+    t = _SENIOR_NOUN_RE.sub(" ", t)
+    t = _PRINCIPAL_NOUN_RE.sub(" ", t)
+    t = _LEAD_NOUN_RE.sub(" ", t)
+    t = _JUNIOR_NOUN_RE.sub(" ", t)
     if not _PARTNER_RANK_RE.search(t):
         t = _PARTNER_ANY_RE.sub(" ", t)
     return t
@@ -1776,7 +1801,9 @@ def strip_non_rank_senses(title: str) -> str:
 # When neither table matches, leadership stays unknown rather than being guessed.
 _TITLE_MANAGER = re.compile(
     r"\b(engineering|people|plant|floor|shift|store|branch|restaurant|hotel|nurse|"
-    r"nursing|warehouse|site|production|team|dept|department)\s+manager\b|"
+    r"nursing|warehouse|site|production|team|dept|department|district|area|regional|kitchen|"
+    r"call\s+cent(?:er|re)|contact\s+cent(?:er|re)|facilit(?:y|ies)|maintenance|operations|"
+    r"fleet|bar|catering|front\s+office|housekeeping|distribution|logistics)\s+manager\b|"
     r"\bpeople manager\b|\bsenior manager\b|\bgroup manager\b|\bsupervisor\b|"
     r"\bteam lead(er)?\b|\bforeman\b|\bward in-?charge\b|\bshift in-?charge\b|"
     r"\bhead of\b|\bglobal head\b|\bdirector\b|\bvice president\b|\b[se]vp\b|\bvp\b|"
@@ -1790,6 +1817,9 @@ _TITLE_MANAGER = re.compile(
     re.I)
 
 
+_ENTRY_MARK_RE = re.compile(r"\b(junior|jr\.?|entry[\s-]?level|trainee|intern|fresher)\b", re.I)
+
+
 def names_people_management(title: str) -> bool:
     """Does this TITLE (not its description) name a role with direct reports?
 
@@ -1800,7 +1830,12 @@ def names_people_management(title: str) -> bool:
     is used to *reject* an entry-level classification, so a false positive costs a real
     junior role its audience.
     """
-    return bool(_TITLE_MANAGER.search(strip_non_rank_senses(title or "")))
+    t = strip_non_rank_senses(title or "")
+    # "Junior Art Director", "Entry Level Sales Manager": the entry marker is the level, the
+    # noun after it names the field (an art director is a design discipline, not a boss).
+    if _ENTRY_MARK_RE.search(t):
+        return False
+    return bool(_TITLE_MANAGER.search(t))
 # The cohort a programme is FOR (interns, graduates, campus, early careers) versus the
 # person who RUNS or RECRUITS for it. "Director, Internship Programs", "Research Intern
 # Supervisor", "Intern Program Coordinator", "Graduate Recruitment Manager" and

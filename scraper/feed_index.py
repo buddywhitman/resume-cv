@@ -51,11 +51,29 @@ log = logging.getLogger("job_scraper.feed_index")
 
 INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16}
 _GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
-# dashboard.SENIOR_TITLE_SQL for Python (\m/\M are \b here): a title stating it is above entry.
-SENIOR_TITLE_RE = re.compile(
-    r"\b(senior|sr|principal|director|vp|chief)\b|\bvice president\b|\bhead of\b|\blead\b(?!\s*gen)"
-    r"|\bstaff\s+(software|data|machine|ml|research|product|security|site|platform|backend|frontend|full"
-    r"|mobile|systems|hardware|cloud|devops|engineer|scientist|designer|architect)", re.I)
+# A title stating it is above entry, written once for Postgres (\m/\M) and read by Python as \b.
+# dashboard.SENIOR_TITLE_SQL is this same string (a test pins them together).
+#  * an entry marker anywhere in the title wins over the rank words around it ("Junior Art
+#    Director", "Entry Level Marketing Lead", "Jr/Sr Engineer"), except ranks that are never
+#    entry (vp, vice president, chief, head of);
+#  * ordinary senses of rank words do not count: "Senior Living Specialist", "Principal's
+#    Office Assistant", "Lead Generation Associate", "Staff Nurse", "Staff Accountant".
+_ENTRY_WORDS_SQL = (r"(?:junior|jr|entry[\s-]?level|trainee|fresher|new\s+grad(?:uate)?|recent\s+grad(?:uate)?"
+                    r"|graduate\s+(?:engineer|analyst|program\w*|scheme)|early[\s-]?career|intern|beginner)")
+SENIOR_TITLE_SQL_FALLBACK = (
+    r"\m(?:vp|chief)\M|\mvice president\M|\mhead of\M|\mmanaging director\M"
+    r"|^(?!.*\m" + _ENTRY_WORDS_SQL + r"\M).*(?:"
+    r"\m(?:senior(?!\s+(?:living|care|citizens?|center|centre|housing|services?|community|lifestyle"
+    r"|companion|home|adults?|wellness|nutrition|fitness)\M)|sr|principal(?![\u2019\x27]s)|director|architect"
+    r"|distinguished|lead(?!\s*gen))\M"
+    r"|\mgeneral manager\M|\mengineering manager\M|\mgroup (?:product )?manager\M"
+    r"|\mstaff\s+(?:software|data|machine|ml|research|product|security|site|platform|backend|frontend|full"
+    r"|mobile|systems|hardware|cloud|devops|engineer|scientist|designer|architect))")
+SENIOR_TITLE_RE = re.compile(SENIOR_TITLE_SQL_FALLBACK.replace(r"\m", r"\b").replace(r"\M", r"\b"),
+                             re.I | re.S)
+# Titles naming a role with direct reports (taxonomy._TITLE_MANAGER) for Postgres: \b is a
+# backspace in its regex dialect, \y the word boundary. Bit 4 of `grade`.
+MANAGER_TITLE_SQL = taxonomy._TITLE_MANAGER.pattern.replace(r"\b", r"\y").replace("'", "''")
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#.&\-]*")
 NULL = "~null~"                # a NULL text column, kept apart from '' and 'unspecified'
 
@@ -259,14 +277,9 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
+         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
 FROM jobs WHERE is_active
 """
-# dashboard.SENIOR_TITLE_SQL, repeated here so this module never imports the dashboard (a test pins
-# the two together).
-SENIOR_TITLE_SQL_FALLBACK = (r"\m(senior|sr|principal|director|vp|chief)\M|\mvice president\M|\mhead of\M"
-                             r"|\mlead\M(?!\s*gen)|\mstaff\s+(software|data|machine|ml|research|product|security"
-                             r"|site|platform|backend|frontend|full|mobile|systems|hardware|cloud|devops|engineer"
-                             r"|scientist|designer|architect)")
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
               "org", "unpaid", "skills", "dom", "grade")
@@ -364,7 +377,8 @@ class FeedIndex:
                 cols["unpaid"].append(1 if unpaid else 0)
                 cols["dom"].append(self.v_dom.code(dom or ""))
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
-                                     | (2 if SENIOR_TITLE_RE.search(title) else 0))
+                                     | (2 if SENIOR_TITLE_RE.search(title) else 0)
+                                     | (4 if taxonomy.names_people_management(title) else 0))
                 for s in skills or ():
                     s = str(s).strip().lower()
                     if s:
@@ -430,7 +444,8 @@ class FeedIndex:
         fd, path = tempfile.mkstemp(prefix="feed_index_", suffix=".csv", dir=tmp_dir)
         os.close(fd)
         try:
-            sql = FAST_SQL.strip().replace("__SENIOR__", SENIOR_TITLE_SQL_FALLBACK)
+            sql = (FAST_SQL.strip().replace("__SENIOR__", SENIOR_TITLE_SQL_FALLBACK)
+                   .replace("__MANAGER__", MANAGER_TITLE_SQL))
             with open(path, "wb") as f, conn.cursor() as cur:
                 cur.copy_expert("COPY (" + sql + ") TO STDOUT WITH (FORMAT csv)", f)
             types = {k: pa.string() for k in _FAST_COLS}
@@ -1228,8 +1243,15 @@ class Engine:
         is_mid = rt == ix.v_rt.codes.get("mid", -9)
         if isinstance(exp, list) and len(exp) > 1 and isinstance(exp[1], (int, float)):
             hi = int(exp[1])
-            m &= ((ix.yoe < 0) | (ix.yoe <= hi) | (experience & seniority)
+            # One year over the stated ceiling still gets considered ("2+ years" for someone
+            # with one): applying to a stretch role is the person's call.
+            m &= ((ix.yoe < 0) | (ix.yoe <= hi + 1) | (experience & seniority)
                   | (is_mid & (ix.yoe == 2) & seniority))
+            if hi <= 2 and not still_studying(p):
+                # A title above entry (senior, lead, a manager with reports) is not a stretch
+                # for someone with a year or two, whatever placeholder years the row carries.
+                top = ix.v_rt.mask(["senior", "lead_exec", "founding_engineer"])[rt]
+                m &= ~(((ix.grade & 6) > 0) | top) | (rt == ix.v_rt.codes.get("internship", -9))
         if still_studying(p):
             code = ix.v_rt.codes.get
             is_intern = rt == code("internship", -9)
@@ -1250,7 +1272,9 @@ class Engine:
             m &= ok
         asked = {str(r).strip().lower() for r in (req.get("role_types") or [])}
         mt = _months_until(p.get("grad_year"), p.get("grad_month"))
-        if not (mt is None or mt <= NEW_GRAD_HORIZON_MONTHS) and "new_grad" not in asked:
+        lo_ = exp[0] if isinstance(exp, list) and exp else 0
+        experienced = isinstance(lo_, (int, float)) and lo_ >= 2 and not still_studying(p)
+        if (experienced or not (mt is None or mt <= NEW_GRAD_HORIZON_MONTHS)) and "new_grad" not in asked:
             m &= rt != ix.v_rt.codes.get("new_grad", -9)
         if "internship" not in asked and not still_studying(p):
             lo = exp[0] if isinstance(exp, list) and exp else 0
@@ -1645,8 +1669,22 @@ class Engine:
         # Band: 0 exact, 1 close (their other picks, a related field, a nearby place, or only
         # a level/hours/mode/company/pay/date difference), 2 further out.
         far = (fd >= 4) | (pd >= 4)
-        band = np.where(exact, 0, np.where(far, 2, 1)).astype(np.int8)
-        sk_bucket = np.minimum(skill_hits, 3)
+        # Someone early in their career (studying, or at most two years in): a role that only
+        # carries the classifier's placeholder "mid" is a guess at their level, so it sits
+        # with the far rows, and roles that state an entry level (graduate, trainee, junior,
+        # intern) come first among those. The real user this was built for was shown managers
+        # and sales leads ahead of graduate trainee posts in fields he had not picked.
+        exp_ = p.get("exp") or []
+        early = still_studying(p) or (isinstance(exp_, list) and len(exp_) > 1
+                                      and isinstance(exp_[1], (int, float)) and exp_[1] <= 2)
+        rt_sub = ix.rt[sub]
+        entry_stated = np.zeros(len(sub), dtype=bool)
+        mid_guess = np.zeros(len(sub), dtype=bool)
+        if early:
+            entry_stated = ix.v_rt.mask(["new_grad", "junior", "internship"])[rt_sub]
+            mid_guess = (rt_sub == ix.v_rt.codes.get("mid", -9)) & ((ix.inf[sub] & INF_BITS["seniority"]) > 0)
+        band = np.where(exact, 0, np.where(far | mid_guess, 2, 1)).astype(np.int8)
+        sk_bucket = np.minimum(skill_hits + 2 * entry_stated, 3)
         # Skills reorder only the far band: among unrelated fields and far-off places, the
         # roles that use what the person can do come first. Closer rows keep their distance
         # order (their other picks before related fields before nearby places).
@@ -1719,6 +1757,7 @@ class Engine:
         why = np.zeros(len(sub), dtype=np.int8)
         sk_far = (band == 2) & (fd >= 4) & (skill_hits > 0)
         reasons = [
+            ("level", mid_guess),
             ("fresh", ~fresh_ok), ("pay", ~pay_ok), ("org", ~org_ok), ("mode", ~mode_ok),
             ("level", ~kind_ok),
             ("place_far", pd == 5), ("place_region", pd == 4), ("place_near", pd == 3),

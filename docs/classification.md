@@ -203,3 +203,12 @@ statement showed a candidate **three roles**; the same feed on inferred likeliho
   from their columns (no descriptions are stored), never touching a stated value, and
   writes `inference_undo_<stamp>.json`.
 
+## Level rules and who sees what (feed-eligibility accuracy audit, Oct 2026)
+
+- Title rank words: an explicit entry marker (junior, jr, entry level, trainee, new grad, fresher) beats the rank words around it ("Junior Art Director", "Entry Level Marketing Lead", "Jr/Sr Engineer" are entry), except vp/chief/head of. "Senior Graduate Program Manager" stays senior. Ordinary senses are stripped first (`taxonomy.strip_non_rank_senses`): Senior Living, Principal's Office, Lead Generation, Camp Staff, Junior High.
+- Engineering/General/Group manager and distinguished/technical fellow are senior. Managers with reports (district, area, kitchen, call centre, operations...) never read as entry from a stray "0-2 years" (`taxonomy._TITLE_MANAGER`).
+- Apprenticeship and first-job words in German/French/Spanish/Japanese (Ausbildung, Azubi, duales Studium, alternance, apprenti, Berufseinsteiger, jeune diplome, 新卒, インターン) map to internship/new_grad. "No experience required" / "freshers welcome" with no years reads junior.
+- `feed_index.SENIOR_TITLE_SQL_FALLBACK` is the one title regex (Postgres `\m`/`\M`, Python ``); `dashboard.SENIOR_TITLE_SQL` is the same string. `grade` bit 4 = manager title (`MANAGER_TITLE_SQL`).
+- Engine: a person with at most 2 years (not studying) no longer sees senior-typed, senior-titled or people-manager rows; the years ceiling is one year soft (`yoe <= hi + 1`); new-grad roles are hidden from 2+ YOE; for early-career profiles placeholder "mid" rows move to the far band and stated entry rows (graduate/trainee/junior/intern) lead it. The SQL fallback (`?engine=sql`) shares the title regex but not these engine-only rules.
+- Tests: `tests/test_level_rules.py` (table in `tests/level_cases.py`), `tests/test_feed_eligibility_accuracy.py` (real-user mechanical-graduate regression, student/senior personas; SQL regression runs with `FEED_SQL_REGRESSION_DSN`). Audit: `scripts/audits/persona_level_audit.py <dsn>`. Backfill: `python retag_jobs.py --title-levels [--apply]` (dry run on the prod snapshot moves about 5,200 rows across the entry/mid/senior line).
+
