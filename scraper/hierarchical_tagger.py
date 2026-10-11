@@ -633,6 +633,8 @@ _YOE_WINDOW = 70
 _STRONG_ENTRY_RE = re.compile(
     r"\b(junior|jr\.?|entry[\s-]?level|beginner|trainee|new\s+grad(uate)?|recent\s+grad(uate)?|"
     r"fresher|early[\s-]?career|werkstudent|graduate\s+(engineer|analyst|program\w*|scheme))\b", re.I)
+_SEGMENT_SPLIT_RE = re.compile(r"\s+/\s+|\s+to\s+|\s+or\s+|\s+[-\u2013\u2014]\s+(?=\S+\s+(?:and|or|to)\s)", re.I)
+_RANK_WORD_RE = re.compile(r"\b(senior|sr\.?|lead|principal|director|head|manager|architect|staff|vp)\b", re.I)
 _RANGE_ENTRY_RE = re.compile(r"\b(junior|jr\.?|entry[\s-]?level|beginner)\b", re.I)
 _HARD_RANK_RE = re.compile(
     r"\b(vp|vice\s+president|chief|managing\s+director|head\s+of|general\s+counsel)\b", re.I)
@@ -859,6 +861,12 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # adjective-style markers (junior, entry level) make a "Jr/Sr" range.
     if entry_marked and _SENIOR_WORD_RE.search(rank_title) and not _RANGE_ENTRY_RE.search(rank_title):
         entry_marked = False
+    # Two roles in one title ("Principal Engineer / Junior Program Manager", "Trainee to Team
+    # Lead"): the entry marker only overrides rank words in its own segment.
+    if entry_marked:
+        segs = _SEGMENT_SPLIT_RE.split(rank_title)
+        if len(segs) > 1 and any(not _STRONG_ENTRY_RE.search(s) and _RANK_WORD_RE.search(s) for s in segs):
+            entry_marked = False
     for e_id, pat in EXP_LEVELS.items():
         if entry_marked and e_id in ("lead_exec", "senior"):
             continue

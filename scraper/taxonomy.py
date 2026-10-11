@@ -119,7 +119,9 @@ _T = [
       "security risk", []),
     ]),
    ("hardware", "Hardware Engineering",
-    "hardware|hardware engineer|electronics|electrical engineer",
+    "hardware|hardware engineer|electronics|electrical engineer|electrical engineering|"
+    "electronics engineer|electrical design engineer|electrical technician|instrumentation engineer|"
+    "controls engineer electrical|power systems engineer",
     [
      ("silicon", "Silicon, ASIC & VLSI", "asic|vlsi|rtl design|physical design|"
       "design verification|dv engineer|soc design|chip design|silicon engineer|"
@@ -150,11 +152,20 @@ _T = [
     "systems design engineer|design and analysis engineer|design validation",
     [
      ("mechanical", "Mechanical", "mechanical engineer|mechanical design|cad engineer|"
-      "solidworks|thermal engineer|hvac engineer|tooling engineer|cae|fea engineer", []),
-     ("civil", "Civil & Structural", "civil engineer|structural engineer|"
+      "solidworks|thermal engineer|hvac engineer|tooling engineer|cae|fea engineer|"
+      "mechanical engineering|mechanical technician|mechanical technologist|mechanical designer|"
+      "mechanical draftsperson|mechanical maintenance|mechanical install|mechanical project|"
+      "optomechanical|hydromechanical|thermomechanical|thermal mechanical|product design engineer mechanical|"
+      "design engineer mechanical|piping engineer|piping designer|hvac design|mep engineer|"
+      "plant engineer|maintenance engineer|reliability engineer|cad designer|cad draftsman|cad drafter", []),
+     ("civil", "Civil & Structural", "civil engineering|structural engineering|civil design|civil draft|"
+      "draftsperson|drafter|draftsman|bim modeler|bim modelling|bim coordinator|resident engineer|"
+      "project engineer civil|highway design|land development engineer|water engineer|"
+      "wastewater engineer|stormwater|civil engineer|structural engineer|"
       "construction engineer|site engineer|geotechnical|surveyor|quantity surveyor|"
       "bridge engineer|highway engineer", []),
-     ("chemical", "Chemical & Process", "chemical engineer|process engineer|"
+     ("chemical", "Chemical & Process", "chemical engineering|process engineering|process technologist|"
+      "chemical engineer|process engineer|"
       "petrochemical|refinery|polymer engineer|process safety", []),
      ("aerospace", "Aerospace & Defence Engineering", "aerospace|aeronautical|avionics|"
       "flight software|propulsion|spacecraft|satellite engineer|aerodynamics", []),
@@ -1758,8 +1769,7 @@ _STAFF_NOUN_RE = re.compile(
 #   staff    - "Camp Staff Coordinator": the workforce again.
 #   junior   - "Junior High School Teacher": a school stage, not a rank.
 _SENIOR_NOUN_RE = re.compile(
-    r"\bsenior\s+(?:living|care|citizens?|center|centre|housing|services?|community|lifestyle|"
-    r"companion|home|adults?|wellness|nutrition|fitness)\b", re.I)
+    r"\bsenior\s+(?:living|care|citizens?|center|centre|housing|lifestyle|companion|adults?)\b", re.I)
 _PRINCIPAL_NOUN_RE = re.compile(
     r"\bprincipal(?:'s|\u2019s|s'?)\s+(?:office|assistant|secretary)\b"
     r"|\b(?:assistant|secretary|pa|ea|executive\s+assistant)\s+to\s+(?:the\s+)?principal\b", re.I)

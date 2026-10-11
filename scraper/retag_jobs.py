@@ -252,6 +252,55 @@ def title_levels(conn, apply_changes):
     print("done")
 
 
+def infer_locations(conn, apply_changes):
+    """Place rows the text classifier leaves 'unspecified' (see place_resolver.py).
+
+    Feed prefixes ("IND-BLR-...", "US FL JAX 347") are facts. A bare ambiguous name
+    ("Manchester") or no usable text at all is settled by the employer's other postings when
+    >= 90% of >= 5 of them sit in one country; those are DEDUCTIONS and get 'location_scope'
+    added to inferred_signals so the feed ranks them as "same country", never as an exact
+    place match. Dry run by default; writes an undo file first."""
+    import place_resolver as pr
+    with conn.cursor() as cur:
+        cur.execute("SELECT company, location_scope FROM jobs WHERE is_active "
+                    "AND location_scope IS NOT NULL AND location_scope NOT IN ('unspecified','multiple','remote');")
+        prior = pr.company_scopes(cur.fetchall())
+        cur.execute("SELECT id, company, location, inferred_signals FROM jobs WHERE is_active "
+                    "AND (location_scope IS NULL OR location_scope = 'unspecified');")
+        rows = cur.fetchall()
+    basis_n, scope_n, todo, undo = Counter(), Counter(), [], []
+    for jid, company, loc, inf in rows:
+        scope, basis = pr.infer_scope(loc or "", prior.get(company))
+        if not scope:
+            continue
+        basis_n[basis] += 1
+        scope_n[scope] += 1
+        signals = list(inf or [])
+        if basis != "prefix" and "location_scope" not in signals:
+            signals.append("location_scope")
+        todo.append((scope, [scope], signals, jid))
+        undo.append({"id": jid, "location_scope": "unspecified", "inferred_signals": list(inf or [])})
+    print(f"scanned {len(rows)} unplaced active rows; {len(todo)} would be placed "
+          f"({100.0 * len(todo) / max(1, len(rows)):.1f}%)")
+    print("  by basis:", dict(basis_n))
+    print("  top countries:", dict(scope_n.most_common(8)))
+    if not apply_changes:
+        print("\n(dry run - pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"infer_locations_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(
+                cur, "UPDATE jobs SET location_scope = %s, location_scopes = %s, inferred_signals = %s WHERE id = %s",
+                todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 _LADDER = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
 _GRADE_YOE = {"mid": 2, "senior": 3}
 NUMERAL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = GREATEST(COALESCE(yoe_min, 0), %s) WHERE id = %s"
@@ -555,6 +604,9 @@ def main():
     ap.add_argument("--title-levels", action="store_true",
                     help="only re-read the level from the title and move rows that cross the "
                          "entry/mid/senior line (see title_levels)")
+    ap.add_argument("--infer-locations", action="store_true",
+                    help="only place 'unspecified' rows from feed prefixes and the employer's country "
+                         "(see infer_locations)")
     ap.add_argument("--levels", action="store_true",
                     help="only repair levels flagged as guessed that the posting did state (see levels)")
     ap.add_argument("--categories", action="store_true",
@@ -568,6 +620,9 @@ def main():
 
     if args.inference:
         inference_pass(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.infer_locations:
+        infer_locations(psycopg2.connect(args.dsn), args.apply)
         return
     if args.title_levels:
         title_levels(psycopg2.connect(args.dsn), args.apply)

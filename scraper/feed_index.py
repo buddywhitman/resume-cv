@@ -49,7 +49,8 @@ from suitability_scorer import wanted_role_types, is_fresher
 
 log = logging.getLogger("job_scraper.feed_index")
 
-INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16}
+INF_BITS = {"education": 1, "experience": 2, "seniority": 4, "work_arrangement": 8, "education_field": 16,
+            "location_scope": 32}
 _GRADE_RE = re.compile(r"\b(ii|iii|iv)\b", re.I)
 # A title stating it is above entry, written once for Postgres (\m/\M) and read by Python as \b.
 # dashboard.SENIOR_TITLE_SQL is this same string (a test pins them together).
@@ -63,8 +64,7 @@ _ENTRY_WORDS_SQL = (r"(?:junior|jr|entry[\s-]?level|trainee|fresher|new\s+grad(?
 SENIOR_TITLE_SQL_FALLBACK = (
     r"\m(?:vp|chief)\M|\mvice president\M|\mhead of\M|\mmanaging director\M"
     r"|^(?!.*\m" + _ENTRY_WORDS_SQL + r"\M).*(?:"
-    r"\m(?:senior(?!\s+(?:living|care|citizens?|center|centre|housing|services?|community|lifestyle"
-    r"|companion|home|adults?|wellness|nutrition|fitness)\M)|sr|principal(?![\u2019\x27]s)|director|architect"
+    r"\m(?:senior(?!\s+(?:living|care|citizens?|center|centre|housing|lifestyle|companion|adults?)\M)|sr|principal(?![\u2019\x27]s)|director|architect"
     r"|distinguished|lead(?!\s*gen))\M"
     r"|\mgeneral manager\M|\mengineering manager\M|\mgroup (?:product )?manager\M"
     r"|\mstaff\s+(?:software|data|machine|ml|research|product|security|site|platform|backend|frontend|full"
@@ -266,7 +266,8 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
          + 2 * ('experience' = ANY(COALESCE(inferred_signals, '{}')))::int
          + 4 * ('seniority' = ANY(COALESCE(inferred_signals, '{}')))::int
          + 8 * ('work_arrangement' = ANY(COALESCE(inferred_signals, '{}')))::int
-         + 16 * ('education_field' = ANY(COALESCE(inferred_signals, '{}')))::int,
+         + 16 * ('education_field' = ANY(COALESCE(inferred_signals, '{}')))::int
+         + 32 * ('location_scope' = ANY(COALESCE(inferred_signals, '{}')))::int,
        COALESCE(LOWER(location_scope), '~null~'), LOWER(COALESCE(array_to_string(location_scopes, '|'), '')),
        LOWER(COALESCE(work_arrangement, '')),
        CASE WHEN visa_supported IS TRUE THEN 1 WHEN visa_supported IS FALSE THEN 0 ELSE -1 END,
@@ -1554,6 +1555,14 @@ class Engine:
                 if f[0] == "paths" and profile_paths:
                     prof_all = profile_paths + sorted(set(taxonomy.widen_leaves(profile_paths)))
                     fd = np.where(~field_ok & ix.cat_table(prof_all)[cat], 1, fd).astype(np.int8)
+                # Rows filed at an ANCESTOR of what was picked ("Project Engineer" filed at
+                # engineering for someone who picked mechanical) are the parent category: as
+                # close as a sibling of a pick, ahead of the rest of the same field.
+                parents = sorted({a for pk in (active_paths + (profile_paths or []))
+                                  for a in taxonomy.category_ancestors(pk) if a != pk})
+                if parents:
+                    at_parent = ix.cat_table(parents, prefix=False)[cat]
+                    fd = np.where(~field_ok & at_parent & (fd > 1), 1, fd).astype(np.int8)
                 dist = taxonomy.root_distances(active_paths + (profile_paths or []))
                 roots = ix.cat_root[cat]
                 for hops, d in ((0, 2), (1, 3), (2, 4), (3, 5)):
@@ -1572,6 +1581,11 @@ class Engine:
         if pl is not None:
             cities, scopes = pl
             city_hit, country_hit, remote_hit = self.place_masks(ix, sub, cities, scopes)
+            # A country the employer's other postings suggest (not the posting) is "same
+            # country", never an exact place match.
+            loc_guess = (ix.inf[sub] & INF_BITS["location_scope"]) > 0
+            city_hit &= ~loc_guess
+            country_hit &= ~loc_guess
             if not mode_allows_remote:
                 remote_hit = np.zeros(len(sub), dtype=bool)
             # Any of the places named: a city, a whole country, or a remote role open to them.

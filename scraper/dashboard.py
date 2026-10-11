@@ -2479,7 +2479,8 @@ ENTRY_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) = 'internship'"
                    " OR ((LOWER(COALESCE(role_type,'')) = 'new_grad'"
                    "      OR (LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min,0) <= 1))"
                    "     AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
-                   f"     AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'))")
+                   f"     AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                   f"     AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}'))")
 # Gig work a student asked for (freelance, volunteer) at any level the posting does not
 # state as above entry.
 STUDENT_GIG_SQL = ("(LOWER(COALESCE(employment_type,'')) = ANY(%s)"
@@ -2494,7 +2495,8 @@ UNSTATED_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) IN ('junior','mid')"
                       " AND ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
                       "      OR (role_type = 'mid' AND yoe_min = 2))"
                       " AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
-                      f" AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}')")
+                      f" AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                      f" AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}')")
 
 
 def new_grad_is_plausible(prefs: dict) -> bool:
@@ -3432,12 +3434,20 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     _exp = _p.get("exp") or []
     if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
         conditions.append(
-            "(yoe_min IS NULL OR yoe_min <= %s"
+            "(yoe_min IS NULL OR yoe_min <= %s + 1"
             " OR ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}')))"
             " OR (role_type = 'mid' AND yoe_min = 2"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
         params.append(int(_exp[1]))
+        # At most two years in (and not studying): a title above entry is not a stretch,
+        # whatever placeholder years the row carries (feed_index.Engine.eligibility).
+        if int(_exp[1]) <= 2 and not still_studying(_p):
+            conditions.append(
+                "(LOWER(COALESCE(role_type,'')) = 'internship' OR"
+                " (LOWER(COALESCE(role_type,'')) NOT IN ('senior','lead_exec','founding_engineer')"
+                f"  AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                f"  AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}'))")
     _mark("your years-of-experience range")
 
     # Still studying: no role whose posting states it is above entry level.
@@ -3456,7 +3466,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # New-grad programmes require having graduated by the start date; internships are for
     # students. Each rule lifts when the person ticks that level themselves.
     asked = {str(r).strip().lower() for r in (role_types or [])}
-    if not new_grad_is_plausible(_p) and "new_grad" not in asked:
+    _lo_exp = _exp[0] if isinstance(_exp, list) and _exp else 0
+    _experienced = isinstance(_lo_exp, (int, float)) and _lo_exp >= 2 and not still_studying(_p)
+    if (_experienced or not new_grad_is_plausible(_p)) and "new_grad" not in asked:
         conditions.append("COALESCE(role_type,'') <> 'new_grad'")
     _mark("new-grad roles hidden until close to graduation")
     # Anyone past study with a year or more behind them, however they described themselves:

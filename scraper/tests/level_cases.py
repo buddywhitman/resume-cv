@@ -110,6 +110,10 @@ CASES = [
     ("District Manager", "0-2 years of experience", "NE"),
     ("Call Center Manager", "1+ years of experience", "NE"),
     ("Kitchen Manager", "1 year of experience", "NE"),
+    ("Trainee to Team Lead", "", "NE"), ("Principal Engineer / Junior Program Manager", "", "S"),
+    ("Cybersecurity / VAPT Professionals - Trainee to Team Lead", "", "NE"),
+    ("Senior Service Representative (New or Recent Graduate)", "", "S"),
+    ("Senior Services Coordinator", "", "S"),
     # --- JD snippets: years state the bar
     ("Software Engineer", "Requires 5+ years of experience in backend development.", "NE"),
     ("Software Engineer", "Minimum of 3 yrs of experience with Java.", "NE"),
