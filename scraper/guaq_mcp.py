@@ -42,8 +42,18 @@ import traceback
 
 from guaq_client import Guaq, GuaqError
 
-PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "guaq-jobs", "version": "1.0.3"}
+# Newest first. initialize echoes the client's version when we know it, else our newest, as
+# the MCP lifecycle spec requires; the stdio server and the remote /mcp endpoint share this.
+SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
+PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
+SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.1.0"}
+INSTRUCTIONS = (
+    "Employed searches live job postings read straight from employers' own applicant-"
+    "tracking systems (about 5,000 employers). Call api_meta once if you are unsure which "
+    "filter values exist. Use count_jobs for 'how many' questions, search_jobs for specific "
+    "roles, company_profile for one employer. Visa sponsorship 'likely' is an inference, "
+    "not a guarantee: say so. Always give the user the posting's url so they can apply on "
+    "the employer's site.")
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
@@ -92,10 +102,14 @@ _FILTER_SCHEMA = {k: dict({"type": "string", "description": v},
 TOOLS = [
     {
         "name": "search_jobs",
-        "description": "Search live job postings across ~5,000 employers. Returns at most "
-                       "50 rows plus has_more/next_cursor - narrow with filters rather "
-                       "than paging far, and call count_jobs if you need the size of "
-                       "the match.",
+        "title": "Search live jobs",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to find specific open roles. Searches live job postings "
+                       "read from ~5,000 employers' own application systems and returns "
+                       "at most 50 rows (title, employer, location, seniority, posted "
+                       "date, visa signal, apply url) plus has_more/next_cursor. Narrow "
+                       "with filters rather than paging far, and call count_jobs if you "
+                       "need the size of the match.",
         "inputSchema": {
             "type": "object",
             "properties": dict(_FILTER_SCHEMA,
@@ -109,23 +123,32 @@ TOOLS = [
     },
     {
         "name": "count_jobs",
-        "description": "How many postings match a set of filters. Cheap, and the right "
-                       "first call when the question is about volume or share rather "
-                       "than about specific roles.",
+        "title": "Count matching jobs",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this when the question is 'how many' or 'what share' rather "
+                       "than about specific roles. Returns the number of live postings "
+                       "matching a set of filters. Cheap, and the right first call "
+                       "before searching a broad filter.",
         "inputSchema": {"type": "object", "properties": dict(_FILTER_SCHEMA)},
     },
     {
         "name": "get_job",
-        "description": "One posting in full, by id.",
+        "title": "Get one job posting",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to read one posting in full by its numeric id (the id "
+                       "field of a search_jobs row).",
         "inputSchema": {"type": "object",
                         "properties": {"id": {"type": "integer"}},
                         "required": ["id"]},
     },
     {
         "name": "list_companies",
-        "description": "Employers in the index with their live role counts. Accepts the "
-                       "same filters as search_jobs, so it answers 'who is hiring "
-                       "quant developers in Bengaluru' directly.",
+        "title": "List hiring employers",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to see which employers are hiring. Returns employers "
+                       "with their live role counts, most roles first. Accepts the same "
+                       "filters as search_jobs, so it answers 'who is hiring quant "
+                       "developers in Bengaluru' directly.",
         "inputSchema": {
             "type": "object",
             "properties": dict(_FILTER_SCHEMA,
@@ -134,19 +157,25 @@ TOOLS = [
     },
     {
         "name": "company_profile",
-        "description": "One employer's hiring profile: role mix, seniority mix, "
-                       "geographies, technologies, and the flow of postings over recent "
-                       "weeks.",
+        "title": "Employer hiring profile",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to research one employer. Returns its hiring profile: "
+                       "open roles, seniority mix, function mix, top cities, "
+                       "technologies, longest-open roles, and the flow of postings over "
+                       "recent weeks.",
         "inputSchema": {"type": "object",
                         "properties": {"name": {"type": "string"}},
                         "required": ["name"]},
     },
     {
         "name": "market_signal",
-        "description": "Aggregate market intelligence derived from the whole index. "
-                       "Requires an organisation seat. Signals: overview, technologies, "
-                       "vendors, flow, india, gcc, quant, it_services, semis, baskets, "
-                       "sector, function_mix.",
+        "title": "Hiring market signals",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Aggregate hiring-market intelligence derived from the whole "
+                       "index, for analysts. Only available to organisation accounts; "
+                       "other accounts get an explanatory message. Signals: overview, "
+                       "technologies, vendors, flow, india, gcc, quant, it_services, "
+                       "semis, baskets, sector, function_mix.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -161,10 +190,13 @@ TOOLS = [
     },
     {
         "name": "export_jobs",
-        "description": "Write every matching posting to a local file (jsonl, csv or "
-                       "parquet) for analysis. Use this instead of paging search_jobs "
-                       "when the answer needs the whole dataset. Requires Ultimate or an "
-                       "organisation seat.",
+        "title": "Export jobs to a file",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
+        "description": "Local stdio server only (not offered by the hosted connector). "
+                       "Write every matching posting to a file on this machine (jsonl, "
+                       "csv or parquet) for analysis. Use this instead of paging "
+                       "search_jobs when the answer needs the whole dataset. Requires an "
+                       "eligible plan.",
         "inputSchema": {
             "type": "object",
             "properties": dict(
@@ -176,17 +208,59 @@ TOOLS = [
     },
     {
         "name": "api_meta",
-        "description": "The caller's plan, remaining quota, and the exact vocabularies "
-                       "the filters accept (domains, role types, cities). Worth calling "
-                       "once before guessing a filter value.",
+        "title": "Account, quota and filter values",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Returns the caller's plan, remaining daily quota, and the exact "
+                       "vocabularies the filters accept (domains, role types, cities). "
+                       "Worth calling once before guessing a filter value.",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
 
+# Output schemas. Deliberately loose (additionalProperties stays open): they tell a host
+# which keys to expect and render, without turning a harmless new field into a validation
+# failure for every connected client. Each tool result carries a matching structuredContent.
+_JOB_ROW_SCHEMA = {"type": "object", "properties": {
+    "id": {"type": "integer"}, "company": {"type": "string"}, "title": {"type": "string"},
+    "location": {"type": "string"}, "location_scope": {"type": "string"},
+    "role_type": {"type": "string"}, "seniority_label": {"type": "string"},
+    "employment_type": {"type": "string"}, "yoe_min": {"type": "number"},
+    "work_arrangement": {"type": "string"}, "category_path": {"type": "string"},
+    "tech_stack": {"type": "array", "items": {"type": "string"}},
+    "posted_at": {"type": "string"}, "url": {"type": "string"},
+    "visa_supported": {"type": "boolean"}, "visa_likelihood": {"type": "number"}}}
+_OUTPUT_SCHEMAS = {
+    "search_jobs": {"type": "object", "properties": {
+        "showing": {"type": "integer"}, "has_more": {"type": "boolean"},
+        "next_cursor": {"type": ["integer", "string", "null"]},
+        "jobs": {"type": "array", "items": _JOB_ROW_SCHEMA}, "note": {"type": ["string", "null"]}},
+        "required": ["showing", "jobs"]},
+    "count_jobs": {"type": "object", "properties": {"count": {"type": "integer"}},
+                   "required": ["count"]},
+    "get_job": _JOB_ROW_SCHEMA,
+    "list_companies": {"type": "object", "properties": {"companies": {"type": "array", "items": {
+        "type": "object", "properties": {"company": {"type": "string"},
+                                         "open_roles": {"type": "integer"}}}}},
+        "required": ["companies"]},
+    "company_profile": {"type": "object", "properties": {
+        "company": {"type": "string"}, "open_roles": {"type": "integer"},
+        "seniority_mix": {"type": "object"}, "function_mix": {"type": "object"},
+        "top_cities": {"type": "object"}, "tech_stack": {"type": "object"},
+        "longest_open_roles": {"type": "array"}, "posting_flow": {"type": "object"}},
+        "required": ["company"]},
+    "market_signal": {"type": "object"},
+    "api_meta": {"type": "object"},
+    "export_jobs": {"type": "object", "properties": {"written": {"type": "string"},
+                                                     "bytes": {"type": "integer"}}},
+}
+for _t in TOOLS:
+    _t["outputSchema"] = _OUTPUT_SCHEMAS[_t["name"]]
+
 # Field sets kept deliberately narrow - see note 1 in the module docstring.
 _ROW_FIELDS = ("id", "company", "title", "location", "location_scope", "role_type",
                "seniority_label", "employment_type", "yoe_min", "work_arrangement",
-               "category_path", "tech_stack", "posted_at", "url")
+               "category_path", "tech_stack", "posted_at", "visa_supported",
+               "visa_likelihood", "url")
 
 
 def _trim(row: dict) -> dict:
@@ -240,9 +314,20 @@ def call_tool(g: Guaq, name: str, args: dict):
     raise GuaqError(f"Unknown tool: {name}", 404)
 
 
+# A tool result larger than this is cut for the text block (the model's context); the
+# structured copy is capped separately by the tools themselves (50 rows, trimmed fields).
+MAX_TEXT_CHARS = 60_000
+
+
 def _result(payload) -> dict:
-    return {"content": [{"type": "text",
-                         "text": json.dumps(payload, indent=2, default=str)}]}
+    text = json.dumps(payload, indent=2, default=str)
+    if len(text) > MAX_TEXT_CHARS:
+        text = text[:MAX_TEXT_CHARS] + "\n... [truncated; narrow the filters for the rest]"
+    out = {"content": [{"type": "text", "text": text}]}
+    if isinstance(payload, dict):
+        # json round trip: structuredContent must be plain JSON (dates, Decimals -> text).
+        out["structuredContent"] = json.loads(json.dumps(payload, default=str))
+    return out
 
 
 def _error(text: str) -> dict:
@@ -262,15 +347,24 @@ def handle(g: Guaq, msg: dict):
     if not isinstance(method, str):
         raise RpcError(-32600, "Invalid Request: no method")
     if method == "initialize":
-        return {"protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {}},
-                "serverInfo": SERVER_INFO}
+        wanted = (msg.get("params") or {}).get("protocolVersion")
+        return {"protocolVersion": wanted if wanted in SUPPORTED_PROTOCOL_VERSIONS
+                else PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}},
+                "serverInfo": SERVER_INFO,
+                "instructions": INSTRUCTIONS}
     if method == "tools/list":
         return {"tools": TOOLS}
     if method == "tools/call":
         params = msg.get("params") or {}
         name = params.get("name", "")
         args = params.get("arguments") or {}
+        spec = next((t for t in TOOLS if t["name"] == name), None)
+        if spec is None:
+            return _error(f"Unknown tool: {name}")
+        missing = [k for k in spec["inputSchema"].get("required", []) if args.get(k) in (None, "")]
+        if missing:
+            return _error("Missing required argument: " + ", ".join(missing))
         try:
             return _result(call_tool(g, name, args))
         except GuaqError as e:
