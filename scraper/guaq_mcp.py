@@ -369,7 +369,9 @@ def handle(g: Guaq, msg: dict):
             return _result(call_tool(g, name, args))
         except GuaqError as e:
             hint = ""
-            if e.payload.get("upgrade_required"):
+            if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
+                hint = " Plans and prices: https://jobs.guaqai.me/ (Upgrade on the Profile tab)."
+            elif e.payload.get("upgrade_required"):
                 hint = (" This needs a higher plan - Ultimate for bulk export, an "
                         "organisation seat for market signals. Contact hello@guaqai.me.")
             elif e.status == 429:

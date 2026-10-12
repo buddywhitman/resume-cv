@@ -120,6 +120,47 @@ class CrawlerFiles(unittest.TestCase):
             self.assertIn(f"Disallow: {path}", self.dashboard.ROBOTS_TXT)
         self.assertIn("Sitemap:", self.dashboard.ROBOTS_TXT)
 
+    def test_every_robots_group_carries_the_full_rule_set(self):
+        """A named User-agent group replaces `*` for that bot: a group that only says
+        Allow would open /api/ and /admin to it."""
+        groups = [g + "\n" for g in self.dashboard.ROBOTS_TXT.split("\n\n") if "User-agent" in g]
+        self.assertGreaterEqual(len(groups), 2)
+        for g in groups:
+            for path in ("/api/", "/admin", "/go/", "/mcp", "/oauth/", "/profile"):
+                self.assertIn(f"Disallow: {path}\n", g)
+            for path in ("/blogs/", "/jobs/", "/connectors", "/support", "/llms.txt"):
+                self.assertIn(f"Allow: {path}\n", g)
+
+    def test_ai_search_crawlers_are_welcomed_by_name(self):
+        for ua in ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+                   "Claude-User", "PerplexityBot", "Google-Extended"):
+            self.assertIn(f"User-agent: {ua}\n", self.dashboard.ROBOTS_TXT)
+
+    def test_sitemap_and_llms_list_the_connector_pages_and_every_blog_post(self):
+        llms = self.dashboard.llms_txt()
+        for path in ("/connectors", "/support"):
+            self.assertIn(f"{path}</loc>", self.dashboard.SITEMAP_XML)
+            self.assertIn(path, llms)
+        for slug in self.dashboard.BLOG_SLUGS:
+            self.assertIn(f"/blogs/{slug}.md", llms)
+            self.assertIn(f"/blogs/{slug}</loc>", self.dashboard.SITEMAP_XML)
+        self.assertNotIn("{BLOG_LINES}", llms)
+        self.assertNotIn("{TRIAL_LINE}", llms)
+
+    def test_connector_pages_carry_structured_data(self):
+        import json
+        import re
+        for which, kind in (("connectors", "SoftwareApplication"), ("support", "FAQPage")):
+            page = self.dashboard.render_connector_page(which)
+            blocks = [json.loads(b) for b in re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
+            self.assertIn(kind, [b["@type"] for b in blocks])
+            self.assertIn('property="og:title"', page)
+        faq = next(b for b in blocks if b["@type"] == "FAQPage")
+        self.assertGreaterEqual(len(faq["mainEntity"]), 4)
+        for q in faq["mainEntity"]:
+            self.assertTrue(q["name"] and q["acceptedAnswer"]["text"])
+
 
 class TestLegalLanguagePicker(unittest.TestCase):
     """The legal header's picker used to render empty and do nothing. It now lists the

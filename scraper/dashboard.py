@@ -5703,7 +5703,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/llms.txt":
-            self.send_text(LLMS_TXT, "text/plain; charset=utf-8", max_age=3600)
+            self.send_text(llms_txt(), "text/plain; charset=utf-8", max_age=3600)
             return
 
         elif path == "/llms-full.txt":
@@ -6707,7 +6707,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 m = org_membership(conn, clerk_id)
                 org_key = m["org_key"] if m else ""
                 ent = api_keys.entitlements_for(conn, clerk_id, org_key)
-                calls_today = api_keys.calls_today_for(conn, clerk_id, org_key)
+                calls_today = api_keys.usage_for(conn, clerk_id, org_key, ent)
                 quota = (ent or {}).get("api_calls_per_day")
                 self.send_json({
                     "keys": api_keys.list_keys(conn, clerk_id, org_key),
@@ -9801,7 +9801,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if body.get("revoke"):
                     ok = api_keys.revoke(conn, int(body["revoke"]), clerk_id, org_key)
                     ent = api_keys.entitlements_for(conn, clerk_id, org_key)
-                    calls_today = api_keys.calls_today_for(conn, clerk_id, org_key)
+                    calls_today = api_keys.usage_for(conn, clerk_id, org_key, ent)
                     self.send_json({"revoked": ok,
                                     "keys": api_keys.list_keys(conn, clerk_id, org_key),
                                     "calls_today": calls_today,
@@ -10750,10 +10750,12 @@ def render_legal_page(slug):
     return _render_site_page(slug, title_text, f"{title_text} for jobs.guaqai.me, operated by Guaq AI.", body)
 
 
-def _render_site_page(slug, title_text, description, body):
+def _render_site_page(slug, title_text, description, body, jsonld=None):
     """A static page in the site's own header, footer, fonts and theme. `body` is trusted
-    HTML built by the caller (legal text is escaped line by line before it gets here)."""
+    HTML built by the caller (legal text is escaped line by line before it gets here).
+    `jsonld`: optional list of schema.org blocks for answer engines."""
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
+    ld = job_hubs.jsonld_tags(jsonld) if jsonld else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10763,6 +10765,14 @@ def _render_site_page(slug, title_text, description, body):
 <title>{_esc(title_text)} - Employed by Guaq AI</title>
 <meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Employed by Guaq AI">
+<meta property="og:title" content="{_esc(title_text)}">
+<meta property="og:description" content="{_esc(description)}">
+<meta property="og:url" content="{PUBLIC_BASE_URL}/{slug}">
+<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta name="twitter:card" content="summary_large_image">
+{ld}
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10789,7 +10799,8 @@ def render_connector_page(which):
     """/connectors (connector documentation) and /support, in the site shell."""
     build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
     title, description, body = build(PUBLIC_BASE_URL)
-    return _render_site_page(which, title, description, body)
+    return _render_site_page(which, title, description, body,
+                             jsonld=connector_pages.jsonld(which, PUBLIC_BASE_URL, body))
 
 
 # Exact body Microsoft's publisher-domain verification expects (Entra app registration).
@@ -10813,24 +10824,36 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed_indexnow_4a8b792c68f1418e9508
 
 # /api, /v1 and /admin are machine or operator surfaces with nothing to index; the app
 # screens and onboarding steps are the same signed-in shell under many URLs, which a
-# crawler would only see as duplicate copies of the landing page.
-ROBOTS_TXT = f"""User-agent: *
-Allow: /
-Allow: /blogs/
-Disallow: /api/
-Disallow: /v1/
-Disallow: /admin
-Disallow: /onboarding/
-Disallow: /feed
-Disallow: /saved
-Disallow: /referrals
-Disallow: /feedback
-Disallow: /profile
-Disallow: /webhook/
-Disallow: /api/webhooks/
+# crawler would only see as duplicate copies of the landing page. /go/ is the tracked
+# apply redirect, /mcp and /oauth/ the connector's machine endpoints.
+#
+# AI search and answer engines are named one by one with the same rules, so a reader (and
+# the bot's own parser) sees an explicit welcome rather than inferring it from `*`. A
+# named group REPLACES `*` for that bot, so every group must carry the full rule set;
+# that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
+# still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
+# docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
+_ROBOTS_ALLOW = ("/", "/blogs/", "/jobs/", "/connectors", "/support", "/docs",
+                 "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
+_ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
+                    "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
+                    "/go/", "/mcp", "/oauth/")
+AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
+               "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
+               "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
+               "MistralAI-User", "CCBot", "Amazonbot")
 
-Sitemap: {PUBLIC_BASE_URL}/sitemap.xml
-"""
+
+def _robots_txt() -> str:
+    rules = ("".join(f"Allow: {p}\n" for p in _ROBOTS_ALLOW)
+             + "".join(f"Disallow: {p}\n" for p in _ROBOTS_DISALLOW))
+    groups = ["User-agent: *\n" + rules]
+    groups.append("# AI search and answer engines: welcome on every public page.\n"
+                  + "".join(f"User-agent: {ua}\n" for ua in AI_CRAWLERS) + rules)
+    return "\n".join(groups) + f"\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n"
+
+
+ROBOTS_TXT = _robots_txt()
 
 # llms.txt: a short, accurate index for LLM tools. Describes what the site is and where its
 # public docs and legal pages are; the full API reference is /llms-full.txt (= /docs.md).
@@ -10865,14 +10888,18 @@ entry-level, and how many show pay.
 ## Research & Blog Reports
 - [Blog Index]({PUBLIC_BASE_URL}/blogs): Labor market analysis, ATS engineering audits, and hiring trends
 - [Blog Manifest (JSON)]({PUBLIC_BASE_URL}/blogs/index.json): Machine-readable index of all articles
-- [State of ATS Ingestion]({PUBLIC_BASE_URL}/blogs/state-of-ats-ingestion-460k-jobs.md): Audit across 14,800 employer ATS endpoints
-- [Early Career Tech Hiring 2026]({PUBLIC_BASE_URL}/blogs/early-career-tech-hiring-trends-2026.md): Entry-level software roles and trends
+- [Blog RSS feed]({PUBLIC_BASE_URL}/blogs/feed.xml)
+{{BLOG_LINES}}
+
+## Use it from an AI assistant
+- Remote MCP server: {PUBLIC_BASE_URL}/mcp (Streamable HTTP, OAuth sign-in). Add it as a custom connector in Claude or ChatGPT; setup, tools and limits at [{PUBLIC_BASE_URL}/connectors]({PUBLIC_BASE_URL}/connectors)
+- Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
 - Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications
-- Pro: every role the profile is eligible for, alerts for any company, weekly email digests
-- Ultimate: everything in Pro, daily email digests, referral contacts for individual roles
-
+- Pro: every role the profile is eligible for, alerts for any company, weekly email digests, API / CLI / connector access
+- Ultimate: everything in Pro, daily email digests, referral contacts for individual roles, bulk export
+{{TRIAL_LINE}}
 ## Legal
 - [Terms of Service]({PUBLIC_BASE_URL}/terms-of-service)
 - [Privacy Policy]({PUBLIC_BASE_URL}/privacy-policy)
@@ -10887,6 +10914,20 @@ entry-level, and how many show pay.
 - [Sitemap]({PUBLIC_BASE_URL}/sitemap.xml)
 - [Robots]({PUBLIC_BASE_URL}/robots.txt)
 """
+
+
+def llms_txt() -> str:
+    """LLMS_TXT with the parts that change without a deploy: one line per published blog
+    post (title and description from blog_data), and the free API trial while it runs."""
+    blog_lines = "\n".join(
+        f"- [{BLOG_POSTS[s]['title']}]({PUBLIC_BASE_URL}/blogs/{s}.md): {BLOG_POSTS[s].get('description', '')}"
+        for s in BLOG_SLUGS if s in BLOG_POSTS)
+    trial = ""
+    if api_keys.free_trial_active():
+        last = datetime.date.fromisoformat(api_keys.FREE_TRIAL_ENDS) - datetime.timedelta(days=1)
+        trial = (f"- Free API trial until {last.day} {last:%B %Y}: free accounts get "
+                 f"{api_keys.FREE_TRIAL_CALLS} API / connector calls in total\n")
+    return LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
 
 
 def llms_full_markdown() -> str:
@@ -10907,6 +10948,8 @@ def generate_sitemap_xml() -> str:
         f"  <url><loc>{PUBLIC_BASE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/docs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
     for slug in LEGAL_SLUGS:
         urls.append(f"  <url><loc>{PUBLIC_BASE_URL}/{slug}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>")

@@ -32,6 +32,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import logging
+import os
 import secrets
 from typing import Optional
 
@@ -65,6 +66,37 @@ CONSUMER_TIERS = {
 # Org tiers get the market-signal endpoints; that is what the seat is for.
 ORG_EXTRAS = {"signals": True, "max_page_size": 5_000}
 
+# A temporary trial for the free plan, so someone can try the connector in Claude or
+# ChatGPT before paying (and a marketplace reviewer on a free account sees real results).
+# A fixed number of calls IN TOTAL per person, not per day and not per key: counted on
+# the account (`api_trial_usage`), so a new key or a refreshed OAuth token does not
+# reset it. The whole trial switches off at FREE_API_TRIAL_ENDS (UTC date, exclusive),
+# after which free is back to "no API access". FREE_API_TRIAL_CALLS=0 turns it off now.
+FREE_TRIAL_CALLS = int(os.environ.get("FREE_API_TRIAL_CALLS", "50") or 0)
+FREE_TRIAL_ENDS = os.environ.get("FREE_API_TRIAL_ENDS", "2026-11-12")
+FREE_TRIAL_PAGE_SIZE = 50
+
+
+def free_trial_active(now: Optional[datetime.datetime] = None) -> bool:
+    if FREE_TRIAL_CALLS <= 0:
+        return False
+    try:
+        ends = datetime.date.fromisoformat(FREE_TRIAL_ENDS)
+    except ValueError:
+        return False
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return now.date() < ends
+
+
+def _free_entitlement(tier: str) -> dict:
+    if free_trial_active():
+        return {"tier": tier, "scope": "user", "api_calls_per_day": FREE_TRIAL_CALLS,
+                "max_page_size": FREE_TRIAL_PAGE_SIZE, "bulk_export": False,
+                "signals": False, "trial": True, "trial_calls": FREE_TRIAL_CALLS,
+                "trial_ends": FREE_TRIAL_ENDS}
+    return {"tier": tier, "scope": "user", "api_calls_per_day": 0,
+            "max_page_size": 0, "bulk_export": False, "signals": False}
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS api_keys (
     id          SERIAL PRIMARY KEY,
@@ -86,6 +118,14 @@ CREATE TABLE IF NOT EXISTS api_usage (
     day       DATE NOT NULL,
     calls     INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (key_hash, day)
+);
+
+-- Free-plan trial calls, per person for the life of the trial (see FREE_TRIAL_CALLS).
+CREATE TABLE IF NOT EXISTS api_trial_usage (
+    clerk_id      TEXT PRIMARY KEY,
+    calls         INTEGER NOT NULL DEFAULT 0,
+    first_call_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    last_call_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 """
 
@@ -166,8 +206,7 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
             tier = "pro"                      # is_pro predates plan_tier on older rows
     ent = CONSUMER_TIERS.get(tier)
     if not ent:
-        return {"tier": tier, "scope": "user", "api_calls_per_day": 0,
-                "max_page_size": 0, "bulk_export": False, "signals": False}
+        return _free_entitlement(tier)
     ent = dict(ent)
     ent["tier"] = tier
     ent["scope"] = "user"
@@ -216,13 +255,7 @@ def verify(conn, raw_key: str) -> dict:
                 "The API is available on the Pro and Ultimate plans, and on every "
                 "organisation seat. Your current plan does not include it.",
                 403, upgrade_required=True, tier=(ent or {}).get("tier", "free"))
-        kh = hash_key(raw_key)
-        used = _record_call(conn, kh)
-        limit = ent.get("api_calls_per_day")
-        if limit is not None and used > limit:
-            raise AuthError(f"Daily API quota exhausted ({used - 1}/{limit} calls used). "
-                            "The quota resets at 00:00 UTC.", 429,
-                            quota=limit, used=used - 1)
+        used, limit = _charge(conn, hash_key(raw_key), clerk_id, ent)
         return {
             "key_id": 0,
             "clerk_id": clerk_id,
@@ -271,15 +304,68 @@ def verify(conn, raw_key: str) -> dict:
             "organisation seat. Your current plan does not include it.",
             403, upgrade_required=True, tier=(ent or {}).get("tier", "free"))
 
-    used = _record_call(conn, kh)
+    used, limit = _charge(conn, kh, clerk_id or "", ent)
+    return {"key_id": key_id, "key_name": name, "clerk_id": clerk_id or "",
+            "org_key": org_key or "", "entitlements": ent,
+            "calls_today": used, "quota": limit}
+
+
+def _charge(conn, key_hash: str, clerk_id: str, ent: dict) -> tuple[int, Optional[int]]:
+    """Count the call and refuse it when over the limit. Returns (used, limit).
+
+    A trial is charged against the person's lifetime trial count; everyone else against
+    the key's count for today. The key's daily row is written either way, so usage
+    history and `last_used_at` stay complete.
+    """
+    used = _record_call(conn, key_hash)
     limit = ent.get("api_calls_per_day")
+    if ent.get("trial"):
+        used = _record_trial_call(conn, clerk_id)
+        if used > limit:
+            raise AuthError(
+                f"Your free trial of {limit} API calls is used up. The API, the CLI and "
+                "the Claude / ChatGPT connector continue on the Pro and Ultimate plans.",
+                403, upgrade_required=True, trial_exhausted=True, tier=ent.get("tier"),
+                quota=limit, used=limit)
+        return used, limit
     if limit is not None and used > limit:
         raise AuthError(f"Daily API quota exhausted ({used - 1}/{limit} calls used). "
                         "The quota resets at 00:00 UTC.", 429,
                         quota=limit, used=used - 1)
-    return {"key_id": key_id, "key_name": name, "clerk_id": clerk_id or "",
-            "org_key": org_key or "", "entitlements": ent,
-            "calls_today": used, "quota": limit}
+    return used, limit
+
+
+def _record_trial_call(conn, clerk_id: str) -> int:
+    if not clerk_id:
+        # A trial is a person's; a key with no person behind it has nothing to count on.
+        raise AuthError("The free trial needs a signed-in account.", 403,
+                        upgrade_required=True)
+    with conn.cursor() as cur:
+        cur.execute("""
+            INSERT INTO api_trial_usage (clerk_id, calls) VALUES (%s, 1)
+            ON CONFLICT (clerk_id) DO UPDATE
+              SET calls = api_trial_usage.calls + 1, last_call_at = NOW()
+            RETURNING calls;
+        """, (clerk_id,))
+        n = cur.fetchone()[0]
+    conn.commit()
+    return n
+
+
+def trial_calls_used(conn, clerk_id: str) -> int:
+    if not clerk_id:
+        return 0
+    with conn.cursor() as cur:
+        cur.execute("SELECT calls FROM api_trial_usage WHERE clerk_id = %s;", (clerk_id,))
+        row = cur.fetchone()
+    return int(row[0]) if row else 0
+
+
+def usage_for(conn, clerk_id: str, org_key: str, ent: Optional[dict]) -> int:
+    """What the usage meter shows: trial calls so far on a trial, else calls today."""
+    if ent and ent.get("trial"):
+        return min(trial_calls_used(conn, clerk_id), ent.get("api_calls_per_day") or 0)
+    return calls_today_for(conn, clerk_id, org_key)
 
 
 def _record_call(conn, key_hash: str) -> int:
