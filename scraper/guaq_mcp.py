@@ -46,7 +46,15 @@ from guaq_client import Guaq, GuaqError
 # the MCP lifecycle spec requires; the stdio server and the remote /mcp endpoint share this.
 SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
-SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.1.0"}
+# icons/websiteUrl (MCP Implementation fields): without them a client falls back to a favicon
+# lookup, and Claude looks up the registrable domain guaqai.me, which is the Guaq AI company
+# mark rather than Employed's.
+SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.1.0",
+               "websiteUrl": "https://jobs.guaqai.me",
+               "icons": [{"src": "https://jobs.guaqai.me/assets/brand/logo-square-512.png",
+                          "mimeType": "image/png", "sizes": ["512x512"]},
+                         {"src": "https://jobs.guaqai.me/assets/brand/logo-square.svg",
+                          "mimeType": "image/svg+xml", "sizes": ["any"]}]}
 INSTRUCTIONS = (
     "Employed searches live job postings read straight from employers' own applicant-"
     "tracking systems (about 5,000 employers). Call api_meta once if you are unsure which "
