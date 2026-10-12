@@ -20,6 +20,7 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
     python retag_jobs.py --inference [--apply]     # education/work/visa defaults + title skills
     python retag_jobs.py --rejoin-levels [--apply] # entry-level rows whose years a retag split
+    python retag_jobs.py --student-types [--apply] # senior roles a description typed as internships
 """
 import argparse
 import json
@@ -650,6 +651,56 @@ def inference_pass(conn, apply_changes):
     print("done")
 
 
+STUDENT_TYPE_SQL = "UPDATE jobs SET employment_type = %s WHERE id = %s"
+
+
+def student_type_change(role_type, employment_type, title):
+    """The employment type a non-entry row should hold when a description made it a student
+    engagement (see taxonomy.classify_employment_type's entry_level), or None to keep it."""
+    from taxonomy import _STUDENT_EMP_TYPES, classify_employment_type
+    if role_type in ("internship", "new_grad") or employment_type not in _STUDENT_EMP_TYPES:
+        return None
+    # The title is still trusted ("Senior Summer Analyst" stays an internship); only the
+    # description's student words are dropped, and descriptions are not stored, so whatever
+    # else it said is unknown and the documented default (full_time) applies.
+    new = classify_employment_type("", title=title or "", entry_level=False)
+    return None if new == employment_type else new
+
+
+def student_types(conn, apply_changes):
+    """Repair rows typed internship/apprenticeship/trainee off a description although their
+    level is mid or above (25,647 live rows on 2026-10-12)."""
+    from taxonomy import _STUDENT_EMP_TYPES
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, role_type, employment_type, title FROM jobs WHERE is_active "
+                    "AND employment_type = ANY(%s) AND role_type NOT IN ('internship', 'new_grad')",
+                    (sorted(_STUDENT_EMP_TYPES),))
+        rows = cur.fetchall()
+    todo, undo, moves = [], [], Counter()
+    for jid, role_type, emp, title in rows:
+        new = student_type_change(role_type, emp, title)
+        if new is None:
+            continue
+        todo.append((new, jid))
+        undo.append((jid, emp))
+        moves[f"{emp} -> {new}"] += 1
+    print(f"scanned {len(rows)} non-entry rows with a student employment type; {len(todo)} change")
+    for k, n in moves.most_common():
+        print(f"    {k:34} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"student_types_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo ([id, previous employment_type]): {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, STUDENT_TYPE_SQL, todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 REJOIN_SQL = "UPDATE jobs SET yoe_min = 0 WHERE id = ANY(%s)"
 
 
@@ -701,6 +752,8 @@ def main():
                          "entry/mid/senior line (see title_levels)")
     ap.add_argument("--title-years", action="store_true",
                     help="raise yoe_min / lift internship+new_grad where the title states years (#158)")
+    ap.add_argument("--student-types", action="store_true",
+                    help="non-entry rows a description typed as internship/apprenticeship/trainee (see student_types)")
     ap.add_argument("--rejoin-levels", action="store_true",
                     help="restore yoe_min 0 on internship/new_grad rows a title-only retag split (see rejoin_levels)")
     ap.add_argument("--infer-locations", action="store_true",
@@ -722,6 +775,9 @@ def main():
         return
     if args.infer_locations:
         infer_locations(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.student_types:
+        student_types(psycopg2.connect(args.dsn), args.apply)
         return
     if args.rejoin_levels:
         rejoin_levels(psycopg2.connect(args.dsn), args.apply)

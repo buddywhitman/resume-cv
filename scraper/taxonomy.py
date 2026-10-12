@@ -3030,7 +3030,7 @@ def employment_type_values(chosen) -> list[str]:
     return out
 
 
-def classify_employment_type(text: str, title: str = "") -> str:
+def classify_employment_type(text: str, title: str = "", entry_level: bool = True) -> str:
     """The posting's engagement shape, defaulting to full_time when it says nothing.
 
     Full time is the honest default here, unlike everywhere else in this codebase where an
@@ -3044,6 +3044,12 @@ def classify_employment_type(text: str, title: str = "") -> str:
     boilerplate - scanning the whole blob flipped real full-time senior roles (Boeing) to
     employment_type=volunteer on that one word. The description still decides when the
     title names nothing, which is the case this fallback exists for.
+
+    entry_level=False (the caller's seniority says the role is not an internship or new-grad
+    opening) stops a description from making it a student engagement. Descriptions mention
+    interns constantly ("you will mentor our interns", a LinkedIn page's similar-jobs list),
+    and first-match-wins put "internship" ahead of "full-time": 25,647 live mid, senior and
+    principal roles (Datadog, Mastercard, Microsoft) were typed as internships.
     """
     # "Director, Internship Programs" is a full-time job running an internship
     # programme; neither its title nor its description (which will talk about interns
@@ -3056,7 +3062,7 @@ def classify_employment_type(text: str, title: str = "") -> str:
             return value
     t = text or ""
     for value, pat in _EMP_COMPILED:
-        if value in _TITLE_ONLY_EMP_TYPES or (staff and value in _STUDENT_EMP_TYPES):
+        if value in _TITLE_ONLY_EMP_TYPES or ((staff or not entry_level) and value in _STUDENT_EMP_TYPES):
             continue
         if pat.search(t):
             return value

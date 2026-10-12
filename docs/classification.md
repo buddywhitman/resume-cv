@@ -33,6 +33,11 @@
   `relocation_supported` as columns, plus `education_req` / `clearance_req` / `employment_type` /
   `grad_year` / `yoe_min` in the `/api/jobs` payload. The tagger produced all of these from day one and the
   API threw them away, so a seeker could not filter on the things that decide whether they can take the job.
+- `employment_type` (taxonomy.classify_employment_type): the title decides first; the description only
+  when the title names nothing, first match wins. A description may only make a role a student engagement
+  (internship/apprenticeship/trainee) when its level is internship or new_grad (`entry_level`):
+  descriptions mention interns constantly, and 25,647 live mid/senior/principal roles were typed
+  internship. Repair: `retag_jobs.py --student-types [--apply]` (title-derived type, else full_time).
   `work_mode=` and `visa=1` filter in SQL like domain/location.
 - **Three defaults were masquerading as findings**, all the same mistake as location's old `remote` fallback:
   `mode` was a substring check on the location string alone (99.3% "Onsite", zero Hybrid across the entire
