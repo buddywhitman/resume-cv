@@ -438,7 +438,10 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
             add_file(z, f"{arc_prefix}{p.relative_to(src).as_posix()}", p.read_bytes())
 
 
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules"}
+# chatgpt/ is the superseded first ChatGPT package (its own manifest, an internal
+# SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
+# the public tree would confuse directory validators.
+PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt"}
 PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
 
 
