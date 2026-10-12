@@ -676,6 +676,28 @@ def extract_yoe(text: str):
         if value is not None and 0 <= value <= 40:
             found.append(value)
     return min(found) if found else None
+
+
+# Years stated in the title itself: "| 2 to 4 years |", "(5+ yrs)", "3-5 Years Exp". Only
+# the range and N+ shapes, or a number followed by an experience word: a bare "2 year" in
+# a title is usually a term ("2 Year Fixed Term Contract", "2-year Graduate Programme").
+_TITLE_YOE_RE = re.compile(
+    r"(?P<lo>\d{1,2})\s*\+?\s*(?:[-–—/]|to)\s*\d{1,2}\s*\+?\s*" + _YEARS_WORD
+    + r"(?!\s*(?:fixed|term|contract|programme|program|apprentice))"
+    + r"|(?P<n>\d{1,2})\s*(?:\+|plus)\s*" + _YEARS_WORD
+    + r"|(?P<x>\d{1,2})\s*" + _YEARS_WORD + r"\s*(?:of\s+)?(?:exp\w*|work\s+exp\w*)",
+    re.I)
+
+
+def extract_title_yoe(title: str):
+    """Years of experience the title states, or None. Stronger evidence than the
+    description: a description's minimum is often boilerplate ("0-2 years for associate
+    roles") that once typed a "2 to 4 years" Cisco role as new_grad (issue #158)."""
+    m = _TITLE_YOE_RE.search(title or "")
+    if not m:
+        return None
+    value = int(m.group("lo") or m.group("n") or m.group("x"))
+    return value if 0 <= value <= 40 else None
 # E.g. "Class of 2024", "2025 grad"
 GRAD_YEAR_PATTERN = re.compile(r"\b(class\s*of|graduating\s*in|graduation\s*year|grad)\s*(202[3-8])\b|\b(202[3-8])\s*(grad|graduates?|class)\b", re.I)
 
@@ -907,7 +929,11 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # pattern across a long description is not free.
     yoe_min = None
     if _has_any(text_all, ("year", "yr", "ano", "año", "jahr", "anni", "yoe")):
-        yoe_min = extract_yoe(text_all)
+        # Years in the title are the role's own statement and beat whatever minimum the
+        # description yields (often boilerplate covering several roles).
+        yoe_min = extract_title_yoe(title)
+        if yoe_min is None:
+            yoe_min = extract_yoe(text_all)
 
     # Whether the posting stated a number of years at all. Every floor filled in below is a
     # placeholder, and the feed must never exclude anyone on a placeholder.
