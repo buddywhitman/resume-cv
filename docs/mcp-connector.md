@@ -24,6 +24,15 @@ Authorization code + PKCE S256, RFC 7591 registration (`/oauth/register`), refre
 `/.well-known/oauth-authorization-server`. Tokens and client ids are HMAC-signed (stateless), so a
 deploy does not disconnect users; only 5-minute auth codes and the revocation list are in memory.
 Secret: `OAUTH_SIGNING_SECRET` (falls back to `ADMIN_PASSWORD`; changing it revokes everything).
+OpenID: `/.well-known/openid-configuration` is its own document (`oauth_flow.openid_configuration`:
+userinfo endpoint, `openid`/`email` scopes, subject types, `id_token_signing_alg_values_supported: [none]`
+because no ID token is issued). `GET|POST /oauth/userinfo` answers `sub`, `email`, `email_verified` for a
+Bearer access token. ChatGPT needs this (workspace domain restrictions); when the openid-configuration URL
+served the plain OAuth document, ChatGPT's "Add custom MCP server" failed with "Some app settings were
+rejected" after fetching discovery. Granted scopes are `normalize_scope`d: supported ones only, always
+plus `read:jobs`. Registration accepts `token_endpoint_auth_method` `none` (default, PKCE public client),
+`client_secret_post` or `client_secret_basic`; the latter two get `client_secret = HMAC(client_id)`
+(`client_secret_for`, no storage), checked at `/oauth/token` from the body or a Basic header.
 The consent page signs the user in with Clerk in the browser and POSTs the Clerk session token;
 the server never trusts a cookie or claimed id (the old flow called `resolve_clerk_id()` without
 its argument and issued tokens to a fake user). Registered clients may only redirect to their own

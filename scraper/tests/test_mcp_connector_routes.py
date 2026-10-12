@@ -169,6 +169,49 @@ class TestConnectorRoutes(unittest.TestCase):
         call("/oauth/revoke", "POST", {"token": tokens["access_token"]})
         self.assertEqual(call("/mcp", "POST", {"jsonrpc": "2.0", "id": 2, "method": "ping"}, auth)[0], 401)
 
+    def test_openid_configuration_and_userinfo(self):
+        status, _h, body = call("/.well-known/openid-configuration")
+        self.assertEqual(status, 200)
+        doc = json.loads(body)
+        self.assertTrue(doc["userinfo_endpoint"].endswith("/oauth/userinfo"))
+        self.assertIn("openid", doc["scopes_supported"])
+        status, h, _b = call("/oauth/userinfo")
+        self.assertEqual(status, 401)
+        self.assertIn("invalid_token", h["WWW-Authenticate"])
+        self.assertEqual(call("/oauth/userinfo", "GET", None, {"Authorization": "Bearer guaq_oauth_bogus"})[0], 401)
+
+    def test_confidential_client_flow_with_basic_auth_then_userinfo(self):
+        """ChatGPT registers as a confidential client and authenticates at the token
+        endpoint; then it reads the email from userinfo."""
+        status, _h, body = call("/oauth/register", "POST", {
+            "client_name": "ChatGPT", "redirect_uris": [REDIRECT], "token_endpoint_auth_method": "client_secret_basic"})
+        self.assertEqual(status, 201)
+        reg = json.loads(body)
+        cid, secret = reg["client_id"], reg["client_secret"]
+        verifier = "w" * 60
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+
+        def code():
+            st, _h2, b = call("/oauth/authorize", "POST", {
+                "client_id": cid, "redirect_uri": REDIRECT, "state": "s", "scope": "openid email read:jobs",
+                "code_challenge": challenge, "authorized": "1"}, {"Accept": "application/json"})
+            self.assertEqual(st, 200)
+            return urllib.parse.parse_qs(urllib.parse.urlparse(json.loads(b)["redirect"]).query)["code"][0]
+
+        form = lambda c: urllib.parse.urlencode({"grant_type": "authorization_code", "code": c,  # noqa: E731
+                                                 "redirect_uri": REDIRECT, "code_verifier": verifier}).encode()
+        ctype = {"Content-Type": "application/x-www-form-urlencoded"}
+        wrong = base64.b64encode(f"{cid}:nope".encode()).decode()
+        self.assertEqual(call("/oauth/token", "POST", form(code()), dict(ctype, Authorization="Basic " + wrong))[0], 401)
+        good = base64.b64encode(f"{cid}:{secret}".encode()).decode()
+        status, _h, body = call("/oauth/token", "POST", form(code()), dict(ctype, Authorization="Basic " + good))
+        self.assertEqual(status, 200)
+        tokens = json.loads(body)
+        self.assertEqual(tokens["scope"], "read:jobs openid email")
+        status, _h, body = call("/oauth/userinfo", "GET", None, {"Authorization": "Bearer " + tokens["access_token"]})
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["sub"], "dev_admin")
+
     def test_registration_refuses_unsafe_redirects(self):
         status, _h, body = call("/oauth/register", "POST", {"redirect_uris": ["javascript:alert(1)"]})
         self.assertEqual(status, 400)

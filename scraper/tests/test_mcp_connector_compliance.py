@@ -149,6 +149,16 @@ class TestWidgetResource(unittest.TestCase):
         return mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
             "jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": {"uri": uri}})
 
+    def test_metadata_describes_and_never_instructs_the_model(self):
+        """Claude flagged "do not repeat the list" in our widget metadata as a prompt
+        injection and told the user so. Metadata the host shows the model must describe,
+        not command."""
+        import re
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
+        blob = json.dumps(out["result"]) + mcp_widget.WIDGET_DESCRIPTION
+        for phrase in (r"\bdo not\b", r"\bdon't\b", r"\bnever\b", r"\bignore\b", r"\bmust\b", r"\binstead of\b"):
+            self.assertIsNone(re.search(phrase, blob, re.I), phrase)
+
     def test_listed_for_both_hosts_with_right_mime_types(self):
         out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
         mimes = {r["uri"]: r["mimeType"] for r in out["result"]["resources"]}
@@ -274,6 +284,64 @@ class TestOAuthServer(unittest.TestCase):
         for k in ("authorization_endpoint", "token_endpoint", "registration_endpoint"):
             self.assertTrue(asm[k].startswith(base + "/oauth/"))
         self.assertEqual(asm["code_challenge_methods_supported"], ["S256"])
+        self.assertEqual(asm["userinfo_endpoint"], base + "/oauth/userinfo")
+        self.assertIn("none", asm["token_endpoint_auth_methods_supported"])
+        self.assertIn("client_secret_post", asm["token_endpoint_auth_methods_supported"])
+        self.assertEqual(pr["scopes_supported"], ["read:jobs"])
+
+    def test_openid_configuration_is_complete_for_an_oidc_client(self):
+        """ChatGPT reads the signed-in email through OIDC (workspace domain restrictions).
+        Serving the plain OAuth document here, without a userinfo endpoint or the openid
+        scope, made ChatGPT refuse to create the connector."""
+        oidc = oauth_flow.openid_configuration("https://jobs.guaqai.me")
+        for k in ("issuer", "authorization_endpoint", "token_endpoint", "userinfo_endpoint",
+                  "subject_types_supported", "id_token_signing_alg_values_supported",
+                  "response_types_supported"):
+            self.assertIn(k, oidc)
+        self.assertIn("openid", oidc["scopes_supported"])
+        self.assertIn("email", oidc["scopes_supported"])
+        self.assertIn("email", oidc["claims_supported"])
+        self.assertEqual(oauth_flow.userinfo("user_9", "a@b.co"),
+                         {"sub": "user_9", "email": "a@b.co", "email_verified": True})
+        self.assertEqual(oauth_flow.userinfo("user_9", ""), {"sub": "user_9"})
+
+    def test_granted_scopes_drop_unknown_ones_and_always_carry_read_jobs(self):
+        n = oauth_flow.normalize_scope
+        self.assertEqual(n(""), "read:jobs")
+        self.assertEqual(n("openid email"), "read:jobs openid email")
+        self.assertEqual(n("admin read:jobs write:everything"), "read:jobs")
+        code = oauth_flow.issue_auth_code("u", "cid", "https://x.example/cb", "openid admin")
+        self.assertEqual(oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")["scope"],
+                         "read:jobs openid")
+
+    def test_confidential_registration_gets_a_secret_that_is_checked(self):
+        reg = oauth_flow.register_client({"client_name": "ChatGPT", "token_endpoint_auth_method": "client_secret_post",
+                                          "redirect_uris": ["https://chatgpt.com/connector_platform_oauth_redirect"]})
+        cid, secret = reg["client_id"], reg["client_secret"]
+        self.assertEqual(reg["token_endpoint_auth_method"], "client_secret_post")
+        self.assertTrue(oauth_flow.check_client_secret(cid, secret))
+        self.assertFalse(oauth_flow.check_client_secret(cid, ""))
+        self.assertFalse(oauth_flow.check_client_secret(cid, secret[:-2] + "xx"))
+        # the secret is bound to this client id, not reusable for another registration
+        other = oauth_flow.register_client({"token_endpoint_auth_method": "client_secret_basic",
+                                            "redirect_uris": ["https://chatgpt.com/cb"]})
+        self.assertFalse(oauth_flow.check_client_secret(other["client_id"], secret))
+
+    def test_public_clients_need_no_secret_and_cannot_pick_an_unknown_method(self):
+        reg = oauth_flow.register_client({"redirect_uris": ["https://claude.ai/api/mcp/auth_callback"]})
+        self.assertNotIn("client_secret", reg)
+        self.assertTrue(oauth_flow.check_client_secret(reg["client_id"], ""))
+        self.assertFalse(oauth_flow.check_client_secret(reg["client_id"], "guess"))
+        self.assertTrue(oauth_flow.check_client_secret("employed-agent", ""))
+        with self.assertRaises(ValueError):
+            oauth_flow.register_client({"token_endpoint_auth_method": "private_key_jwt",
+                                        "redirect_uris": ["https://chatgpt.com/cb"]})
+
+    def test_consent_page_says_when_the_email_is_shared(self):
+        self.assertIn("email address", oauth_flow.render_authorize_html("c", "https://chatgpt.com/cb", "s",
+                                                                       "read:jobs openid email", ""))
+        self.assertNotIn("email address", oauth_flow.render_authorize_html("c", "https://claude.ai/cb", "s",
+                                                                          "read:jobs", ""))
 
     def test_consent_page_escapes_everything_it_echoes(self):
         html = oauth_flow.render_authorize_html('x"><script>alert(1)</script>', "https://claude.ai/cb?a=</script>",
