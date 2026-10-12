@@ -253,6 +253,10 @@ def title_levels(conn, apply_changes):
 
 
 _ENTRY_LEVELS = ("internship", "new_grad")
+# Rungs a title's stated years may lift a row off, in ladder order. Only ever upwards and
+# only from the entry rungs: mid/senior/lead rows keep the level their title or
+# description gave them and just get the higher floor.
+_LADDER = ["internship", "new_grad", "junior", "mid", "senior", "lead_exec"]
 TITLE_YEARS_SQL = "UPDATE jobs SET yoe_min = %s, role_type = %s WHERE id = %s"
 
 
@@ -266,8 +270,10 @@ def title_change(role_type, yoe_min, title):
     if years is None or (yoe_min is not None and yoe_min >= years):
         return None
     new_rt = role_type
-    if role_type in _ENTRY_LEVELS and years >= 1:
-        new_rt = tag_job_hierarchical(title, "", "")["exp_level"] or "junior"
+    if role_type in (*_ENTRY_LEVELS, "junior") and years >= 1:
+        from_title = tag_job_hierarchical(title, "", "")["exp_level"] or "junior"
+        if from_title in _LADDER and _LADDER.index(from_title) > _LADDER.index(role_type):
+            new_rt = from_title
     return new_rt, years
 
 

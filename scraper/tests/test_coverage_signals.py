@@ -146,6 +146,14 @@ class TestTitleYearsBackfill(unittest.TestCase):
         self.assertEqual(title_change("mid", 2, "Data Analyst (5+ yrs)"), ("mid", 5))
         self.assertEqual(title_change("junior", None, "Backend Engineer | 0-1 years"), ("junior", 0))
 
+    def test_a_junior_row_asking_seven_years_is_lifted_but_never_lowered(self):
+        from retag_jobs import title_change
+        rt, yoe = title_change("junior", 1, "Software Engineer: Python, Automation | 7+ Yrs | BLR")
+        self.assertEqual(yoe, 7)
+        self.assertIn(rt, ("mid", "senior"))
+        # a senior row stays senior even if the title's years alone would read lower
+        self.assertEqual(title_change("senior", 1, "Senior Engineer | 3+ years")[0], "senior")
+
 
 if __name__ == "__main__":
     unittest.main()
