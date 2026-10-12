@@ -5591,14 +5591,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._oauth_userinfo()
             return
 
-        # Domain-ownership proofs for the marketplaces. Values come from the environment so
-        # the token can be pasted into the edge .env without a deploy; unset means 404.
+        # Domain-ownership proofs for the marketplaces: the env var, else the constant next to
+        # MICROSOFT_IDENTITY_ASSOCIATION; neither set means 404.
         elif path == "/.well-known/microsoft-identity-association.json":
             self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
             return
 
         elif path == "/.well-known/openai-apps-challenge":
-            token = os.getenv("OPENAI_APPS_CHALLENGE", "").strip()
+            token = (os.getenv("OPENAI_APPS_CHALLENGE", "") or OPENAI_APPS_CHALLENGE_TOKEN).strip()
             if not token:
                 self.send_json({"error": "Not found"}, status=404)
                 return
@@ -5606,7 +5606,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/.well-known/mcp-registry-auth":
-            proof = os.getenv("MCP_REGISTRY_AUTH", "").strip()
+            proof = (os.getenv("MCP_REGISTRY_AUTH", "") or MCP_REGISTRY_AUTH_PROOF).strip()
             if not proof:
                 self.send_json({"error": "Not found"}, status=404)
                 return
@@ -10866,6 +10866,14 @@ def render_connector_page(which):
 
 
 # Exact body Microsoft's publisher-domain verification expects (Entra app registration).
+# Public domain-ownership proofs. Both are published to anyone who asks, so they live in
+# the code (a deploy ships them; no container recreate). The env var still wins when set.
+# OpenAI: the token shown under the plugin's MCP domain verification on platform.openai.com.
+OPENAI_APPS_CHALLENGE_TOKEN = ""
+# MCP Registry: public half of the ed25519 key mcp-publisher logs in with (private key kept
+# off the repo, see plugins/docs/SUBMISSIONS.md).
+MCP_REGISTRY_AUTH_PROOF = "v=MCPv1; k=ed25519; p=SkKYG6NIWReNFlHWskMKSEUKHksAOoktSq90cKV95l8="
+
 MICROSOFT_IDENTITY_ASSOCIATION = json.dumps(
     {"associatedApplications": [{"applicationId": "2629f47c-80a3-461a-a113-9a4dbe0f9dc1"}]},
     separators=(",", ":"))

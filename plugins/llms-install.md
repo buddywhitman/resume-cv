@@ -40,4 +40,4 @@ Call `api_meta`. It returns the user's plan, remaining quota and the exact filte
 - Dependencies: none. No Node.js or Python is needed for the remote server.
 - The tools are read-only. `export_jobs` writes a file and needs a higher plan; leave it out of `autoApprove`.
 - Optional stdio fallback for hosts without remote support: `npx -y employed-mcp@1.0.3` with the environment variable `GUAQ_API_KEY` set (needs Node.js 16+ and Python 3.8+).
-- Privacy: https://jobs.guaqai.me/privacy. Support: https://jobs.guaqai.me/support.
+- Privacy: https://jobs.guaqai.me/privacy-policy. Support: https://jobs.guaqai.me/support.
