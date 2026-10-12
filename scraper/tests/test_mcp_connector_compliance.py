@@ -1,0 +1,288 @@
+"""Marketplace compliance of the hosted MCP connector (Claude directory, ChatGPT app review).
+
+Pure-function tests, no server and no database: tool metadata (title + the four annotation
+hints + schemas on every tool), the result widget resource for both hosts, protocol
+negotiation, notification handling, and the OAuth server (PKCE, dynamic client registration,
+redirect validation, stateless tokens). Route-level checks live in
+test_mcp_connector_routes.py.
+"""
+import base64
+import hashlib
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import guaq_mcp
+import mcp_transport
+import mcp_widget
+import oauth_flow
+from guaq_client import Guaq
+
+
+class FakeGuaq(Guaq):
+    def __init__(self):
+        super().__init__("guaq_sk_fake", "http://127.0.0.1:1")
+
+    def jobs(self, **kw):
+        return {"data": [{"id": 7, "company": "Acme", "title": "Engineer", "url": "https://acme.example/jobs/7",
+                          "posted_at": "2026-10-01T00:00:00+00:00", "visa_supported": True}],
+                "has_more": False}
+
+    def company(self, name):
+        return {"company": name, "open_roles": 3, "seniority_mix": {"junior": 3}}
+
+
+class TestToolMetadata(unittest.TestCase):
+    def test_every_tool_has_title_annotations_and_schemas(self):
+        for t in guaq_mcp.TOOLS + mcp_transport.remote_tools():
+            with self.subTest(tool=t["name"]):
+                self.assertTrue(t.get("title"))
+                self.assertTrue(t.get("description"))
+                self.assertEqual(t["inputSchema"]["type"], "object")
+                self.assertEqual(t["outputSchema"]["type"], "object")
+                ann = t["annotations"]
+                for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                    self.assertIsInstance(ann.get(hint), bool, f"{t['name']}.{hint} must be an explicit boolean")
+
+    def test_read_only_tools_say_so(self):
+        for t in mcp_transport.remote_tools():
+            with self.subTest(tool=t["name"]):
+                self.assertIs(t["annotations"]["readOnlyHint"], True)
+                self.assertIs(t["annotations"]["destructiveHint"], False)
+
+    def test_hosted_connector_does_not_offer_file_export(self):
+        names = [t["name"] for t in mcp_transport.remote_tools()]
+        self.assertNotIn("export_jobs", names)
+        self.assertIn("export_jobs", [t["name"] for t in guaq_mcp.TOOLS])   # stdio keeps it
+        reply = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "export_jobs", "arguments": {"path": "/tmp/x"}}})
+        self.assertTrue(reply["result"]["isError"])
+
+    def test_widget_tools_point_at_the_widget_for_both_hosts(self):
+        by_name = {t["name"]: t for t in mcp_transport.remote_tools()}
+        for name in ("search_jobs", "get_job", "company_profile", "list_companies", "count_jobs"):
+            meta = by_name[name]["_meta"]
+            self.assertEqual(meta["ui"]["resourceUri"], mcp_widget.WIDGET_URI)
+            self.assertEqual(meta["openai/outputTemplate"], mcp_widget.WIDGET_URI_SKYBRIDGE)
+            self.assertTrue(meta["openai/toolInvocation/invoking"])
+            self.assertTrue(meta["openai/toolInvocation/invoked"])
+        self.assertNotIn("_meta", by_name["api_meta"])
+
+    def test_every_tool_description_says_when_to_use_it(self):
+        for t in mcp_transport.remote_tools():
+            self.assertGreater(len(t["description"]), 40, t["name"])
+
+    def test_no_em_dashes_in_user_facing_tool_text(self):
+        for t in guaq_mcp.TOOLS:
+            self.assertNotIn("—", json.dumps(t, ensure_ascii=False))
+
+
+class TestToolResults(unittest.TestCase):
+    def test_result_has_text_and_structured_content(self):
+        reply = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+            "params": {"name": "search_jobs", "arguments": {"q": "engineer"}}})
+        res = reply["result"]
+        self.assertFalse(res.get("isError"))
+        self.assertEqual(res["structuredContent"]["jobs"][0]["id"], 7)
+        self.assertIn("Acme", res["content"][0]["text"])
+        self.assertIs(res["structuredContent"]["jobs"][0]["visa_supported"], True)
+
+    def test_missing_required_argument_is_a_readable_tool_error(self):
+        reply = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+            "params": {"name": "company_profile", "arguments": {}}})
+        self.assertTrue(reply["result"]["isError"])
+        self.assertIn("name", reply["result"]["content"][0]["text"])
+
+    def test_oversized_text_is_truncated(self):
+        res = guaq_mcp._result({"blob": "x" * (guaq_mcp.MAX_TEXT_CHARS * 2)})
+        self.assertLess(len(res["content"][0]["text"]), guaq_mcp.MAX_TEXT_CHARS + 200)
+        self.assertIn("truncated", res["content"][0]["text"])
+
+
+class TestProtocol(unittest.TestCase):
+    def init(self, version):
+        return mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": version, "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}})["result"]
+
+    def test_supported_version_is_echoed(self):
+        for v in ("2025-06-18", "2025-03-26", "2024-11-05"):
+            self.assertEqual(self.init(v)["protocolVersion"], v)
+
+    def test_unknown_version_gets_our_newest(self):
+        self.assertEqual(self.init("1999-01-01")["protocolVersion"], guaq_mcp.PROTOCOL_VERSION)
+
+    def test_capabilities_and_instructions(self):
+        res = self.init("2025-06-18")
+        self.assertIn("tools", res["capabilities"])
+        self.assertIn("resources", res["capabilities"])
+        self.assertTrue(res["instructions"])
+        self.assertTrue(res["serverInfo"]["title"])
+
+    def test_notification_gets_no_body(self):
+        self.assertIsNone(mcp_transport.handle_direct_http_mcp(
+            FakeGuaq(), {"jsonrpc": "2.0", "method": "notifications/initialized"}))
+
+    def test_batch(self):
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), [
+            {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"}])
+        self.assertEqual([o["id"] for o in out], [1])
+
+    def test_unknown_method_is_32601(self):
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 9, "method": "nope/nope"})
+        self.assertEqual(out["error"]["code"], -32601)
+
+    def test_garbage_body_is_32600(self):
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {})
+        self.assertEqual(out["error"]["code"], -32600)
+
+
+class TestWidgetResource(unittest.TestCase):
+    def read(self, uri):
+        return mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": {"uri": uri}})
+
+    def test_listed_for_both_hosts_with_right_mime_types(self):
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
+        mimes = {r["uri"]: r["mimeType"] for r in out["result"]["resources"]}
+        self.assertEqual(mimes[mcp_widget.WIDGET_URI], "text/html;profile=mcp-app")
+        self.assertEqual(mimes[mcp_widget.WIDGET_URI_SKYBRIDGE], "text/html+skybridge")
+        self.assertTrue(all(u.startswith("ui://") for u in mimes))
+
+    def test_read_returns_html_with_matching_mime_and_empty_csp(self):
+        for uri, mime in ((mcp_widget.WIDGET_URI, "text/html;profile=mcp-app"),
+                          (mcp_widget.WIDGET_URI_SKYBRIDGE, "text/html+skybridge")):
+            c = self.read(uri)["result"]["contents"][0]
+            self.assertEqual(c["mimeType"], mime)
+            self.assertTrue(c["text"].lstrip().startswith("<!DOCTYPE html>"))
+            self.assertEqual(c["_meta"]["ui"]["csp"], {"connectDomains": [], "resourceDomains": []})
+        sky = self.read(mcp_widget.WIDGET_URI_SKYBRIDGE)["result"]["contents"][0]["_meta"]
+        self.assertEqual(sky["openai/widgetCSP"], {"connect_domains": [], "resource_domains": []})
+        self.assertTrue(sky["openai/widgetDescription"])
+
+    def test_unknown_resource_is_an_error(self):
+        out = self.read("ui://employed/nope")
+        self.assertEqual(out["error"]["code"], -32002)
+
+    def test_widget_is_safe_and_dependency_free(self):
+        html = mcp_widget.WIDGET_HTML
+        self.assertNotIn("innerHTML", html)           # results are rendered as text only
+        self.assertNotIn("fetch(", html)              # no network at all
+        self.assertNotIn("XMLHttpRequest", html)
+        self.assertNotRegex(html, r"<script[^>]+src=")   # no external scripts
+        self.assertNotRegex(html, r"@import|<link[^>]+href")
+        for needle in ("ui/initialize", "ui/notifications/tool-result", "toolOutput", "openai:set_globals",
+                       "prefers-color-scheme", "data-theme", "max-width:420px", "ui/open-link", "openExternal"):
+            self.assertIn(needle, html)
+
+    def test_widget_domain_is_opt_in(self):
+        os.environ.pop("MCP_WIDGET_DOMAIN", None)
+        self.assertNotIn("domain", mcp_widget.resource_meta(True)["ui"])
+        os.environ["MCP_WIDGET_DOMAIN"] = "https://jobs.guaqai.me"
+        try:
+            self.assertEqual(mcp_widget.resource_meta(True)["openai/widgetDomain"], "https://jobs.guaqai.me")
+        finally:
+            del os.environ["MCP_WIDGET_DOMAIN"]
+
+
+def _s256(verifier):
+    return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+
+
+class TestOAuthServer(unittest.TestCase):
+    def test_pkce_round_trip_and_refresh(self):
+        verifier = "v" * 50
+        code = oauth_flow.issue_auth_code("user_1", "cid", "https://claude.ai/api/mcp/auth_callback",
+                                          "read:jobs", _s256(verifier))
+        with self.assertRaises(ValueError):   # wrong verifier burns the code
+            oauth_flow.exchange_auth_code(code, "cid", "https://claude.ai/api/mcp/auth_callback", "wrong")
+        with self.assertRaises(ValueError):
+            oauth_flow.exchange_auth_code(code, "cid", "https://claude.ai/api/mcp/auth_callback", verifier)
+        code = oauth_flow.issue_auth_code("user_1", "cid", "https://claude.ai/api/mcp/auth_callback",
+                                          "read:jobs", _s256(verifier))
+        tok = oauth_flow.exchange_auth_code(code, "cid", "https://claude.ai/api/mcp/auth_callback", verifier)
+        self.assertEqual(oauth_flow.validate_oauth_token(tok["access_token"])["clerk_id"], "user_1")
+        new = oauth_flow.refresh_access_token(tok["refresh_token"], "cid")
+        self.assertEqual(oauth_flow.validate_oauth_token(new["access_token"])["clerk_id"], "user_1")
+        self.assertIsNone(oauth_flow.validate_oauth_token(tok["refresh_token"]))   # not an access token
+
+    def test_missing_verifier_is_refused(self):
+        code = oauth_flow.issue_auth_code("u", "cid", "https://x.example/cb", "read:jobs", _s256("a" * 50))
+        with self.assertRaises(ValueError):
+            oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb", "")
+
+    def test_tokens_survive_a_restart(self):
+        code = oauth_flow.issue_auth_code("user_2", "cid", "https://x.example/cb")
+        tok = oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")
+        oauth_flow._AUTH_CODES.clear()
+        oauth_flow._REVOKED.clear()    # everything in memory is gone, as after a deploy
+        self.assertIsNotNone(oauth_flow.validate_oauth_token(tok["access_token"]))
+
+    def test_tampered_token_is_rejected(self):
+        code = oauth_flow.issue_auth_code("user_3", "cid", "https://x.example/cb")
+        tok = oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")["access_token"]
+        self.assertIsNone(oauth_flow.validate_oauth_token(tok[:-3] + "AAA"))
+
+    def test_revocation_covers_refresh_tokens(self):
+        code = oauth_flow.issue_auth_code("user_4", "cid", "https://x.example/cb")
+        tok = oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")
+        self.assertTrue(oauth_flow.revoke_oauth_token(tok["refresh_token"]))
+        with self.assertRaises(ValueError):
+            oauth_flow.refresh_access_token(tok["refresh_token"])
+
+    def test_dynamic_registration_pins_redirect_uris(self):
+        reg = oauth_flow.register_client({"client_name": "Claude", "redirect_uris": ["https://claude.ai/api/mcp/auth_callback"]})
+        self.assertEqual(reg["token_endpoint_auth_method"], "none")
+        cid = reg["client_id"]
+        self.assertTrue(oauth_flow.check_redirect_uri(cid, "https://claude.ai/api/mcp/auth_callback"))
+        self.assertFalse(oauth_flow.check_redirect_uri(cid, "https://evil.example/cb"))
+        self.assertFalse(oauth_flow.check_redirect_uri(cid[:-2] + "xx", "https://claude.ai/api/mcp/auth_callback"))
+        self.assertEqual(oauth_flow.client_display_name(cid), "Claude")
+
+    def test_registration_rejects_unsafe_uris(self):
+        for bad in (["javascript:alert(1)"], ["http://evil.example/cb"], [], "https://x.example", ["https://x.example/cb#f"]):
+            with self.assertRaises(ValueError):
+                oauth_flow.register_client({"redirect_uris": bad})
+
+    def test_unregistered_clients_only_get_known_hosts_or_loopback(self):
+        ok = oauth_flow.check_redirect_uri
+        self.assertTrue(ok("employed-agent", "http://127.0.0.1:5555/callback"))
+        self.assertTrue(ok("any", "https://claude.com/api/mcp/auth_callback"))
+        self.assertTrue(ok("any", "https://chatgpt.com/connector_platform_oauth_redirect"))
+        self.assertTrue(ok("any", "https://platform.openai.com/apps-manage/oauth"))
+        self.assertFalse(ok("any", "https://attacker.example/cb"))
+        self.assertFalse(ok("any", "http://claude.ai/cb"))
+
+    def test_pkce_is_required_except_for_the_cli_loopback_flow(self):
+        self.assertFalse(oauth_flow.pkce_required("employed-agent", "http://127.0.0.1:1/callback"))
+        self.assertTrue(oauth_flow.pkce_required("employed-agent", "https://claude.ai/cb"))
+        self.assertTrue(oauth_flow.pkce_required("other", "http://127.0.0.1:1/callback"))
+
+    def test_metadata_documents(self):
+        base = "https://jobs.guaqai.me"
+        pr = oauth_flow.protected_resource_metadata(base)
+        self.assertEqual(pr["resource"], base + "/mcp")
+        self.assertEqual(pr["authorization_servers"], [base])
+        asm = oauth_flow.authorization_server_metadata(base)
+        for k in ("authorization_endpoint", "token_endpoint", "registration_endpoint"):
+            self.assertTrue(asm[k].startswith(base + "/oauth/"))
+        self.assertEqual(asm["code_challenge_methods_supported"], ["S256"])
+
+    def test_consent_page_escapes_everything_it_echoes(self):
+        html = oauth_flow.render_authorize_html('x"><script>alert(1)</script>', "https://claude.ai/cb?a=</script>",
+                                                '"><img src=x onerror=1>', "read:jobs", "<b>me</b>")
+        self.assertNotIn("<script>alert(1)</script>", html)
+        self.assertNotIn("<img src=x", html)
+        self.assertNotIn("</script>\",", html)
+        self.assertEqual(html.count("<script>"), 1)     # only our own block
+
+
+if __name__ == "__main__":
+    unittest.main()

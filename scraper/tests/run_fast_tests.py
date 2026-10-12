@@ -70,6 +70,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_referral_e2e",
     "test_user_notices",
     "test_remote_mcp_and_oauth_e2e",
+    "test_mcp_connector_routes",
     "test_comprehensive_e2e",
     "test_feed_integrity_e2e",
     "test_report_roles_and_feedback",

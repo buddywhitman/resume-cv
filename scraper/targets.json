@@ -173242,5 +173242,27 @@
     "market": "us",
     "location": "Rochester, NY, United States",
     "discovered_from": "neogov_probe"
+  },
+  {
+    "id": "ohio-state-university",
+    "name": "The Ohio State University",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://osu.wd1.myworkdayjobs.com/wday/cxs/osu/OSUCareers/jobs",
+    "careers_url": "https://osu.wd1.myworkdayjobs.com/en-US/OSUCareers",
+    "tier": 2,
+    "track": "education",
+    "market": "us",
+    "discovered_from": "careers_page_probe"
+  },
+  {
+    "id": "northeastern-university",
+    "name": "Northeastern University",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://northeastern.wd1.myworkdayjobs.com/wday/cxs/northeastern/careers/jobs",
+    "careers_url": "https://northeastern.wd1.myworkdayjobs.com/en-US/careers",
+    "tier": 2,
+    "track": "education",
+    "market": "us",
+    "discovered_from": "careers_page_probe"
   }
 ]

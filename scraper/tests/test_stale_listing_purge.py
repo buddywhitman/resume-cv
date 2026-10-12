@@ -77,7 +77,7 @@ class TestThePurgeIsActuallyWired(unittest.TestCase):
 
     def test_the_caller_passes_a_scan_start_stamped_before_the_scrape(self):
         i = SRC.index("async def _scrape_one(target):")
-        j = SRC.index("jobs = await asyncio.wait_for(", i)
+        j = SRC.index("jobs = await wait_for_hard(", i)
         self.assertIn("scan_start_time = datetime.now()", SRC[i:j],
                       "the timestamp must be taken BEFORE the first request, or rows "
                       "re-confirmed during the scrape sort before it and get retired")

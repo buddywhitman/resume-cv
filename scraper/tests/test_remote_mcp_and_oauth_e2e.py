@@ -1,4 +1,6 @@
 """End-to-end test suite for Remote MCP (SSE & Streamable HTTP) and OAuth 2.0 flow."""
+import base64
+import hashlib
 import io
 import json
 import os
@@ -74,6 +76,10 @@ class FakeHandler:
         # that crashed every request in production passed this test.
         return self.headers.get("X-Test-Clerk-Id", "") or "dev_admin"
 
+    # The real handler's MCP auth helpers, bound to this fake (they only use the methods above).
+    mcp_bearer = dashboard.DashboardHandler.mcp_bearer
+    send_mcp_challenge = dashboard.DashboardHandler.send_mcp_challenge
+
     def api_key_from_request(self, query):
         auth = self.headers.get("Authorization", "")
         if auth.startswith("Bearer "):
@@ -94,6 +100,7 @@ class TestRemoteMcpAndOAuth(unittest.TestCase):
         h = FakeHandler("/mcp/sse")
         self.d._do_GET(h)
         self.assertEqual(h.status_code, 401)
+        self.assertIn("resource_metadata", h.response_headers["WWW-Authenticate"])
 
     def test_mcp_direct_http_post(self):
         req_msg = {"jsonrpc": "2.0", "id": 10, "method": "initialize", "params": {}}
@@ -123,11 +130,14 @@ class TestRemoteMcpAndOAuth(unittest.TestCase):
 
     def test_oauth_authorize_and_token_exchange(self):
         # 1. Authorize consent POST
+        verifier = "v" * 50
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
         auth_body = json.dumps({
             "client_id": "claude_desktop",
             "redirect_uri": "https://claude.ai/callback",
             "state": "state_123",
             "scope": "read:jobs",
+            "code_challenge": challenge,
             "authorized": "1"
         }).encode("utf-8")
 
@@ -146,7 +156,8 @@ class TestRemoteMcpAndOAuth(unittest.TestCase):
             "grant_type": "authorization_code",
             "code": code,
             "client_id": "claude_desktop",
-            "redirect_uri": "https://claude.ai/callback"
+            "redirect_uri": "https://claude.ai/callback",
+            "code_verifier": verifier
         }).encode("utf-8")
 
         h_tok = FakeHandler("/oauth/token", body=tok_body)

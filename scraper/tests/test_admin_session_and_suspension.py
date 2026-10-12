@@ -82,9 +82,17 @@ class TestTheBasicAuthChallengeIsGone(unittest.TestCase):
     """The regression that matters: re-adding this header silently makes logout
     impossible again, and it would look like a harmless one-line hardening."""
 
-    def test_no_www_authenticate_anywhere(self):
-        self.assertNotIn("WWW-Authenticate", _code_only(DASH_SRC),
-                         "a Basic challenge re-caches the credential and un-fixes logout")
+    def test_no_basic_challenge_anywhere(self):
+        """No Basic challenge: it re-caches the credential and un-fixes logout. The one
+        WWW-Authenticate left is the MCP connector's Bearer challenge (RFC 9728, required by
+        the MCP authorization spec), which a browser never turns into a password prompt."""
+        code = _code_only(DASH_SRC)
+        self.assertNotRegex(code, r"WWW-Authenticate['\"]\s*,\s*f?['\"]Basic",
+                            "a Basic challenge re-caches the credential and un-fixes logout")
+        self.assertNotIn("realm=", code)
+        sent = re.findall(r'send_header\("WWW-Authenticate",\s*(\w+)\)', code)
+        self.assertEqual(set(sent), {"challenge"})
+        self.assertIn("challenge = f'Bearer resource_metadata=", code)
 
     def test_the_userinfo_logout_trick_is_gone(self):
         self.assertNotIn("location.host +", _code_only(DASH_SRC))

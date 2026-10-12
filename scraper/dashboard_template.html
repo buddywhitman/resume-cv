@@ -947,6 +947,19 @@ body.detail-open{overflow:hidden}
 .kvlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
 .kvrow.unread{background:var(--lime-soft)}
+/* API card: "Use Employed inside your AI assistant" */
+.mcp-guide{margin:12px 0 4px;border:var(--bd);border-radius:8px;background:var(--surface-2);padding:10px 12px}
+.mcp-guide summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
+.mcp-guide summary::-webkit-details-marker{display:none}
+.mcp-guide summary::before{content:"";width:7px;height:7px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.mcp-guide[open] summary::before{transform:rotate(45deg)}
+.mcp-guide .sub{margin:8px 0;font-size:13.5px;line-height:1.5}
+.mcp-steps{margin:6px 0 0;padding-left:20px;display:grid;gap:12px;font-size:13.5px;line-height:1.5}
+.mcp-steps > li{padding-left:2px}
+.mcp-copy{display:flex;gap:8px;align-items:flex-start;margin-top:6px;flex-wrap:wrap}
+.mcp-copy code{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;
+  font-size:12.5px;background:var(--surface);border:var(--bd);border-radius:6px;padding:7px 9px}
+.mcp-tries{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 .kvk{color:var(--muted);font-size:13px}
 .kvv{text-align:right;font-size:14px;font-weight:600}
 /* Resume-review rows carry an Edit button: the value wraps rather than pushing it off a 360px screen. */
@@ -8081,7 +8094,7 @@ function appCard(a){
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
   '</button>';
   var visitReport = a.url
-    ? '<div class="visit-report-grp"><a class="btn sm" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' + repBtn + '</div>'
+    ? '<div class="visit-report-grp"><a class="btn sm" data-visit-job="' + a.job_id + '" href="' + esc(a.url) + '" target="_blank" rel="noopener">Visit ↗</a>' + repBtn + '</div>'
     : '<div class="visit-report-grp">' + repBtn + '</div>';
   var body = a.status === "visited"
     ? '<div class="block app-status-update">' +
@@ -8850,6 +8863,10 @@ function renderApiKeys(d, justCreated){
       }).join("")
     : '<p class="sub"><span class="s">No keys yet.</span></p>';
 
+  // Open until a key has actually been used: that is the person who still needs the how-to.
+  var keyUsed = keys.some(function(k){ return !!k.last_used_at && !k.revoked_at; });
+  html += mcpGuideHTML(justCreated ? justCreated.key : "", !keyUsed || !!justCreated);
+
   html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
     '<input id="apiKeyName" placeholder="What is this key for?" ' +
     'style="flex:1;min-width:170px;border:var(--bd);background:var(--surface);' +
@@ -8864,6 +8881,16 @@ function renderApiKeys(d, justCreated){
       toast("API key copied.");
     });
   };
+  box.querySelectorAll("[data-copy-src]").forEach(function(b){
+    b.onclick = function(){
+      var src = $(b.dataset.copySrc);
+      if (!src) return;
+      navigator.clipboard.writeText(src.textContent).then(function(){
+        toast(b.dataset.copyMsg || "Copied.");
+        track("mcp_guide_copied", { what: b.dataset.copySrc });
+      });
+    };
+  });
   var create = $("apiCreate");
   if (create) create.onclick = function(){
     apiKeyAction({ name: ($("apiKeyName").value || "").trim() || "default" });
@@ -8871,6 +8898,50 @@ function renderApiKeys(d, justCreated){
   box.querySelectorAll("[data-revokekey]").forEach(function(b){
     b.onclick = function(){ apiKeyAction({ revoke: Number(b.dataset.revokekey) }); };
   });
+}
+
+// "What is an API key for?", answered for someone who has never heard of MCP: Employed
+// inside their AI assistant. Two routes, simplest first: apps with a connectors screen
+// (Claude, ChatGPT) need only the address and a sign-in, no key at all; coding agents get
+// one prompt to paste, with the key already in it when one was just created. Then three
+// things to ask once it is connected.
+var MCP_URL = "https://jobs.guaqai.me/mcp";
+function mcpGuideHTML(key, open){
+  var k = key || "PASTE_YOUR_KEY_HERE";
+  var setup = "Connect the Employed job search MCP server for me. Its address is " + MCP_URL +
+    " (Streamable HTTP) and it needs the header \"Authorization: Bearer " + k + "\". " +
+    "If you are Claude Code, run: claude mcp add --transport http --scope user employed " +
+    MCP_URL + " --header \"Authorization: Bearer " + k + "\". " +
+    "If you are another agent, add it to your MCP server settings under the name employed. " +
+    "Then use it to find 5 entry-level roles that match me, to check it works.";
+  var tries = [
+    "Find new-grad software jobs in Bengaluru posted this week, with apply links.",
+    "Which companies are hiring the most data analysts in India right now?",
+    "Show me remote product design roles that sponsor visas, newest first."
+  ];
+  return '<details class="mcp-guide"' + (open ? " open" : "") + '>' +
+    '<summary>Use Employed inside your AI assistant</summary>' +
+    '<p class="sub"><span class="s">Your assistant can search every live role here, read employer ' +
+    'profiles and hiring trends, and hand you apply links, in plain conversation.</span></p>' +
+    '<ol class="mcp-steps">' +
+      '<li><b>Claude or ChatGPT (no key needed).</b> <span class="s">In Settings, open Connectors ' +
+      '(ChatGPT: Apps), add a custom connector named <b>Employed</b> with this address, then sign in ' +
+      'when asked.</span>' +
+      '<div class="mcp-copy"><code id="mcpUrl">' + esc(MCP_URL) + '</code>' +
+      '<button class="btn sm" data-copy-src="mcpUrl" data-copy-msg="Address copied.">Copy</button></div></li>' +
+      '<li><b>Coding agents</b> <span class="s">(Claude Code, Cursor, Codex, Gemini CLI and others): ' +
+      (key ? 'your new key is already in this prompt. Paste it into the agent.'
+           : 'create a key below, then paste this prompt into the agent with your key in place of ' +
+             'PASTE_YOUR_KEY_HERE.') + '</span>' +
+      '<div class="mcp-copy"><code id="mcpPrompt">' + esc(setup) + '</code>' +
+      '<button class="btn sm" data-copy-src="mcpPrompt" data-copy-msg="Setup prompt copied.">Copy prompt</button></div></li>' +
+      '<li><b>Then just ask.</b> <span class="s">For example:</span><ul class="mcp-tries">' +
+        tries.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul></li>' +
+    '</ol>' +
+    '<p class="sub"><span class="s">Keep the key private: it works like a password for your ' +
+    'account\'s search quota. Step-by-step guide and every tool: <a href="/connectors" target="_blank" ' +
+    'rel="noopener">jobs.guaqai.me/connectors</a>.</span></p>' +
+  '</details>';
 }
 
 function apiKeyAction(payload){
@@ -9608,23 +9679,76 @@ function checkVisaNudge(j){
     });
 }
 
+// Where an Apply click happened, for apply_tracking.py: which section of the feed (exact
+// matches or the similar jobs below them), the card's place in the feed, how far out the
+// similar band was, and how big the feed was at that moment (exact / total, and how many of
+// each had actually been put on screen). The feed's own surfaces only: other callers
+// (the tracker's Visit link) pass their surface explicitly.
+function applyContext(j){
+  var idx = RAW_JOBS.indexOf(j);
+  var similar = j.exact === false;
+  var renderedExact = 0, renderedSimilar = 0;
+  RAW_JOBS.forEach(function(r){ if (r.exact === false) renderedSimilar++; else renderedExact++; });
+  var surface = state.lucky ? "feed_lucky"
+              : (state.f && state.f.sort === "newest") ? "feed_newest"
+              : similar ? "feed_similar"
+              : (state.q || "").trim() ? "feed_search" : "feed_exact";
+  return {
+    surface: surface, section: similar ? "similar" : (state.exactTotal != null ? "exact" : null),
+    band: similar ? (j.band || 0) : null, rank: idx > -1 ? idx + 1 : null, match: j.match,
+    exact_total: state.exactTotal, feed_total: state.totalCount,
+    rendered_exact: renderedExact, rendered_similar: renderedSimilar,
+    searched: !!(state.q || "").trim(), filtered: !isDefaultFeed()
+  };
+}
+function tzOffsetMin(){
+  try { return -new Date().getTimezoneOffset(); } catch (e) { return null; }
+}
+// First-party record of the click (apply_events). keepalive so it survives the tab switch
+// the click causes; never awaited, never allowed to stand between someone and the job.
+function recordApply(jobId, ctx){
+  var body = Object.assign({ clerk_id: state.user ? state.user.id : "dev_admin", job_id: jobId,
+                             tz_offset_min: tzOffsetMin() }, ctx || {});
+  try {
+    authFetch("/api/events/apply", { method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .catch(function(){});
+  } catch (e) {}
+}
+
+// The tracker's Visit link is a plain <a>, so its click is recorded here rather than in the
+// button handler. Capture phase: it runs before the browser follows the link.
+document.addEventListener("click", function(e){
+  var a = e.target && e.target.closest ? e.target.closest("a[data-visit-job]") : null;
+  if (!a) return;
+  var id = +a.getAttribute("data-visit-job");
+  if (!id) return;
+  recordApply(id, { surface: "tracker" });
+  track("apply_clicked", { surface: "tracker" });
+}, true);
+
 function doApply(id){
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
   window.open(j.url, "_blank", "noopener");
   toast("Opened " + j.co + " career page in a new tab.");
+  var ctx = applyContext(j);
+  recordApply(id, ctx);
   // The event this whole product exists to produce. Company and role are the two
-  // properties that make it answerable ("which sources actually convert to applications").
+  // properties that make it answerable ("which sources actually convert to applications");
+  // section / band / rank say whether it came from an exact match or a similar job.
   track("apply_clicked", {
     company: j.co, category: j.category, level: j.level, match: j.match,
-    source: j.src, campus: !!j.campus, org_type: j.org_type
+    source: j.src, campus: !!j.campus, org_type: j.org_type,
+    surface: ctx.surface, section: ctx.section, band: ctx.band, rank: ctx.rank,
+    exact_total: ctx.exact_total, feed_total: ctx.feed_total, local_hour: new Date().getHours()
   });
   // Reported live: "track each apply button click to automatically save in saved tab".
   // Recorded as "visited", not "applied": a click opens a tab, and plenty of those tabs
   // get closed at the first "create an account to continue". The Saved tab asks which it
   // was. Fire-and-forget - a failed tracking call must never stand between someone and
   // the career page tab that already opened.
-  trackApplication(id, "visited");
+  trackApplication(id, "visited", "", "apply_click");
   state.seen++;
   if (!state.paid && state.seen >= 3) {
     setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
@@ -9636,15 +9760,21 @@ function doApply(id){
 // and a manual status change (with optional remarks) from the Saved tab's own UI. `state.applications[id]` is kept in sync locally so the
 // Saved tab and the feed's own Save button reflect a change immediately, without
 // waiting on a re-fetch.
-function trackApplication(jobId, status, remarks){
+function trackApplication(jobId, status, remarks, source){
+  var prev = (state.applications[jobId] || {}).status || null;
   return authFetch("/api/user/applications", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       clerk_id: state.user ? state.user.id : "dev_admin",
-      job_id: jobId, status: status, remarks: remarks || ""
+      job_id: jobId, status: status, remarks: remarks || "", source: source || "other"
     })
   }).then(function(r){ return r.json(); }).then(function(res){
+    if (res && res.success && source && source !== "apply_click") {
+      // A person telling us what happened after the click: the tracker's whole point.
+      track("tracker_status_changed", { from: prev, to: status, source: source,
+                                        has_remarks: !!remarks });
+    }
     if (res && res.success) {
       state.applications[jobId] = Object.assign({}, state.applications[jobId], {
         job_id: jobId, status: res.status, history: res.history, updated_at: res.updated_at
@@ -9716,7 +9846,7 @@ function saveWhy(){
   var reason = state.whyPick || "Not given";
   // The reason rides along as the history entry's remarks, which is where every other
   // status change already puts what the person said about it.
-  trackApplication(id, "not_applied", note ? reason + " - " + note : reason).then(function(){
+  trackApplication(id, "not_applied", note ? reason + " - " + note : reason, "why_dialog").then(function(){
     $("shWhy").classList.remove("on");
     toast("Noted. We will keep that in mind.");
     renderSaved();
@@ -11843,6 +11973,9 @@ function fetchBackendJobs(opts){
     netUrl += "&x_chg=" + encodeURIComponent(pcx.group) + "&x_val=" + encodeURIComponent(String(pcx.value || "").slice(0, 80)) +
       "&x_on=" + (pcx.on ? "1" : "0") + (pcx.exact_before != null ? "&x_prev=" + pcx.exact_before : "");
   }
+  // The person's UTC offset, so feeds-per-day (apply_tracking.FeedDaily) count in their own day.
+  var tzo = tzOffsetMin();
+  if (tzo != null) netUrl += "&tz=" + tzo;
   // A refetch is deliberately silent - the current list stays on screen (dimmed) while it
   // flies - so "the row count stopped changing" does not mean "the result has arrived".
   // Every browser test that measured a count was really racing the debounce. This is the
@@ -12724,7 +12857,7 @@ document.addEventListener("click", function(e){
     var sel = $("appStatus" + aid), remarksEl = $("appRemarks" + aid);
     var newStatus = sel ? sel.value : "applied";
     var remarksText = remarksEl ? remarksEl.value.trim() : "";
-    trackApplication(aid, newStatus, remarksText).then(function(){
+    trackApplication(aid, newStatus, remarksText, "tracker_dropdown").then(function(){
       toast("Status updated.");
       renderSaved();
     });
@@ -12732,7 +12865,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appApplied) {
     var yid = +b.dataset.appApplied;
-    trackApplication(yid, "applied").then(function(){
+    trackApplication(yid, "applied", "", "apply_prompt").then(function(){
       toast("Marked as applied.");
       renderSaved();
     });

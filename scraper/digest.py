@@ -115,9 +115,21 @@ def _e(v) -> str:
     return html.escape(str(v or ""), quote=True)
 
 
-def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, str, str]:
+def tracked_url(role: dict, clerk_id: str, surface: str, rank: int) -> str:
+    """The role's link through /go/<id> (apply_tracking.go_url), so a click from an email or a
+    Telegram message is recorded like a click in the feed. The raw URL when there is no job id
+    or no account to attribute it to."""
+    raw = str(role.get("url") or "")
+    if not clerk_id or not role.get("id"):
+        return raw
+    import apply_tracking
+    return apply_tracking.go_url(PUBLIC_BASE_URL, clerk_id, role["id"], surface, rank) or raw
+
+
+def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str = "") -> tuple[str, str, str]:
     """(subject, plain text, html) for one digest. Roles are already ranked by the caller.
-    `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render."""
+    `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render.
+    `clerk_id` signs each role link so its click is recorded (tracked_url)."""
     st = STYLE
     label = LABEL[cadence_for(plan_tier)]
     unsub_url = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, to_email, "digest") if to_email else "#"
@@ -133,7 +145,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
             title = str(r.get("title") or "Role")
             company = str(r.get("company") or "")
             match = r.get("match")
-            url = str(r.get("url") or "")
+            url = tracked_url(r, clerk_id, "digest_email", i)
             tag = f"{match}% match" if match is not None else ""
             lines.append(f"{i}. {title} - {company}" + (f" ({tag})" if tag else "") + f"\n   {url}")
             badge = (f'<span style="display:inline-block;margin-left:8px;font-size:11px;font-weight:700;'
@@ -175,7 +187,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "") -> tuple[str, 
     return label, text, html_body
 
 
-def render_telegram(roles: list[dict], plan_tier: str) -> str:
+def render_telegram(roles: list[dict], plan_tier: str, clerk_id: str = "") -> str:
     """The digest as a Telegram message (HTML parse mode): a bold heading, then each role as a
     linked title with its company and match, then the feed. Under Telegram's 4,096 limit."""
     label = LABEL[cadence_for(plan_tier)]
@@ -187,7 +199,7 @@ def render_telegram(roles: list[dict], plan_tier: str) -> str:
     for i, r in enumerate(roles, 1):
         title, company = str(r.get("title") or "Role"), str(r.get("company") or "")
         match = r.get("match")
-        url = str(r.get("url") or f"{PUBLIC_BASE_URL}/feed")
+        url = tracked_url(r, clerk_id, "digest_telegram", i) or f"{PUBLIC_BASE_URL}/feed"
         line = f'{i}. <a href="{_e(url)}">{_e(title)}</a>\n    {_e(company)}'
         if match is not None:
             line += f" · {int(match)}% match"
@@ -226,12 +238,13 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             telegram_chat = acct.get("telegram_chat")
             if telegram_chat and not notification_prefs.is_enabled(cur, acct["clerk_id"], "telegram", "digest"):
                 telegram_chat = None
-            subject, text, body = render(roles, plan, to_email=acct.get("email") or "")
+            subject, text, body = render(roles, plan, to_email=acct.get("email") or "",
+                                         clerk_id=acct["clerk_id"])
             headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
             result = user_notify.deliver(email, telegram_chat, subject, text,
                                          send_email=send_email or _email_sender(headers, body),
                                          send_telegram=send_telegram,
-                                         telegram_text=render_telegram(roles, plan))
+                                         telegram_text=render_telegram(roles, plan, acct["clerk_id"]))
             if result["email"] == "sent" or result["telegram"] == "sent":
                 report["sent"] += 1
                 for channel in ("email", "telegram"):

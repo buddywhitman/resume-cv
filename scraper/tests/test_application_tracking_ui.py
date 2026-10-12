@@ -96,7 +96,7 @@ class TestDoApplyAutoTracks(unittest.TestCase):
         user never made. The click records "visited" and the card asks about it."""
         i = TPL.index("function doApply(id){")
         block = TPL[i:TPL.index("\nfunction ", i + 10)]
-        self.assertIn('trackApplication(id, "visited")', block)
+        self.assertIn('trackApplication(id, "visited", "", "apply_click")', block)
         self.assertNotIn('trackApplication(id, "applied")', block)
 
 
@@ -119,7 +119,7 @@ class TestVisitedRowAsksInsteadOfClaiming(unittest.TestCase):
     def test_yes_records_applied_and_no_opens_the_why_sheet(self):
         i = TPL.index("if (b.dataset.appApplied) {")
         block = TPL[i:TPL.index("if (b.dataset.appRemove) {", i)]
-        self.assertIn('trackApplication(yid, "applied")', block)
+        self.assertIn('trackApplication(yid, "applied"', block)
         self.assertIn("openWhy(+b.dataset.appNotapplied)", block)
 
     def test_the_reason_is_written_as_the_status_remarks(self):

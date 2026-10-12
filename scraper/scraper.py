@@ -5053,10 +5053,27 @@ class ZappyhireScraper:
         api = target["zappyhire"]["api"].rstrip("/")
         hits, page = [], 1
         while len(hits) < MAX_JOBS_PER_TARGET:
-            r = await self.client.get(f"{api}/api/jobs/jobsearch/?page={page}&page_size={self.PAGE}",
-                                      headers={"Accept": "application/json"}, timeout=REQUEST_TIMEOUT)
-            r.raise_for_status()
-            batch = ((r.json() or {}).get("results") or {}).get("hits") or []
+            # 40 pages in a row under a loaded worker: one dropped connection (an exception
+            # whose str() is empty) used to discard the whole board and fall back to a
+            # Playwright read of the SPA shell, which returns nothing. Retry the page; if it
+            # still fails after rows were read, keep them as a partial read.
+            batch = None
+            for attempt in range(3):
+                try:
+                    r = await self.client.get(f"{api}/api/jobs/jobsearch/?page={page}&page_size={self.PAGE}",
+                                              headers={"Accept": "application/json"},
+                                              timeout=max(REQUEST_TIMEOUT, 45))
+                    r.raise_for_status()
+                    batch = ((r.json() or {}).get("results") or {}).get("hits") or []
+                    break
+                except (httpx.HTTPError, ValueError) as e:
+                    log.warning(f"[zappyhire] {e!r} on page {page} (attempt {attempt + 1})")
+                    await asyncio.sleep(2 * 2 ** attempt)
+            if batch is None:
+                if not hits:
+                    raise RuntimeError(f"zappyhire page {page} unreadable")
+                mark_read_incomplete(f"zappyhire: stopped at page {page}")
+                break
             hits.extend(batch)
             if len(batch) < self.PAGE:
                 break
@@ -5480,28 +5497,47 @@ class TeachingVacanciesScraper:
             jobs.append(posting)
         return jobs, int((payload.get("meta") or {}).get("totalPages") or 0)
 
+    PAGE_CONCURRENCY = 4
+    # Stop starting pages after this long, so a slow feed ends as a partial read the run
+    # keeps (degraded) instead of as the 900s hard timeout, which discards every row.
+    DEADLINE_SECS = 600
+
+    async def _page(self, page: int):
+        for attempt in range(3):
+            try:
+                r = await self.client.get(self.URL, params={"page": page},
+                                          headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
+                if r.status_code == 200:
+                    return r.json()
+                log.warning(f"[teaching_vacancies] {r.status_code} on page {page}")
+            except (httpx.HTTPError, ValueError) as e:
+                log.warning(f"[teaching_vacancies] {e!r} on page {page}")
+            await asyncio.sleep(2 * 2 ** attempt)
+        return None
+
     async def scrape(self, target: dict) -> list[JobPosting]:
-        jobs: list[JobPosting] = []
-        page, pages = 1, 1
-        while page <= pages and len(jobs) < self.CAP:
-            r = None
-            for attempt in range(3):
-                try:
-                    r = await self.client.get(self.URL, params={"page": page},
-                                              headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
-                    if r.status_code == 200:
-                        break
-                    log.warning(f"[teaching_vacancies] {r.status_code} on page {page}")
-                except httpx.HTTPError as e:
-                    log.warning(f"[teaching_vacancies] {e!r} on page {page}")
-                    r = None
-                await asyncio.sleep(2 * 2 ** attempt)
-            if r is None or r.status_code != 200:
+        t0 = time.monotonic()
+        first = await self._page(1)
+        if first is None:
+            return []
+        jobs, pages = self.parse(first, target)
+        rest = list(range(2, pages + 1))
+        failed = 0
+        for i in range(0, len(rest), self.PAGE_CONCURRENCY):
+            if len(jobs) >= self.CAP:
                 break
-            batch, pages = self.parse(r.json(), target)
-            jobs.extend(batch)
-            page += 1
+            if time.monotonic() - t0 > self.DEADLINE_SECS:
+                failed += len(rest) - i
+                break
+            chunk = rest[i:i + self.PAGE_CONCURRENCY]
+            for payload in await asyncio.gather(*(self._page(n) for n in chunk)):
+                if payload is None:
+                    failed += 1
+                else:
+                    jobs.extend(self.parse(payload, target)[0])
             await asyncio.sleep(0.3)
+        if failed:
+            mark_read_incomplete(f"teaching vacancies: {failed} of {pages} pages not read")
         return jobs[:self.CAP]
 
 
@@ -5547,7 +5583,12 @@ class NeogovScraper:
     async def scrape(self, target: dict) -> list[JobPosting]:
         jobs: list[JobPosting] = []
         seen: set = set()
+        t0 = time.monotonic()
         for page in range(1, self.PAGE_CAP + 1):
+            # Under the 300s target timeout, which would discard every row: end as a partial read.
+            if time.monotonic() - t0 > 240:
+                mark_read_incomplete(f"neogov: stopped at page {page} after 240s")
+                break
             r = None
             for attempt in range(3):
                 try:
@@ -5561,6 +5602,8 @@ class NeogovScraper:
                     r = None
                 await asyncio.sleep(2 * 2 ** attempt)
             if r is None or r.status_code != 200:
+                if jobs:
+                    mark_read_incomplete(f"neogov: page {page} unreadable")
                 break
             batch = self.parse(r.text, target)
             fresh = [j for j in batch if j.job_id not in seen]
@@ -7823,6 +7866,23 @@ def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
     return {"started_at": now.isoformat(timespec="seconds"), "finished": False, "completed": []}
 
 
+async def wait_for_hard(aw, timeout: float):
+    """asyncio.wait_for, except the caller is released AT the deadline.
+
+    wait_for awaits the cancelled task before raising, so a scraper stuck in a slow cleanup
+    (a Playwright context close, a hung socket) kept its concurrency slot far past the limit:
+    measured 2026-10-11, targets with a 300s limit reported 850-900s (archer-aviation 851s,
+    kuka 866s, micron 655s), each pinning one of six slots. Here the task is cancelled in
+    the background and its outcome ignored."""
+    task = asyncio.ensure_future(aw)
+    done, _ = await asyncio.wait({task}, timeout=timeout)
+    if task in done:
+        return task.result()
+    task.cancel()
+    task.add_done_callback(lambda t: t.cancelled() or t.exception())
+    raise asyncio.TimeoutError()
+
+
 def target_timeout(target: dict) -> float:
     """The hard per-target limit. A whole-sector feed (NHS Jobs: 12,500 postings to enrich)
     can set `timeout_seconds` in targets.json; single employers keep the global limit."""
@@ -8160,7 +8220,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
-                        jobs = await asyncio.wait_for(
+                        jobs = await wait_for_hard(
                             scrape_target(
                                 target, gh, lever, ashby, workday, google, github, ms, sr, ef, workable, oracle,
                                 reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,

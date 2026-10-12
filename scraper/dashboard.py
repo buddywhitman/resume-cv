@@ -41,6 +41,7 @@ import risk_engine
 import device_manager
 import organizations as orgs
 from legal_pages import LEGAL_PAGES
+import connector_pages
 from blog_data import (
     BLOG_POSTS,
     BLOG_SLUGS,
@@ -52,6 +53,7 @@ from blog_data import (
 )
 from html import escape as _esc
 import api_keys
+import apply_tracking
 import company_alerts
 import clerk_oauth
 import referral_payouts
@@ -527,7 +529,7 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+             company_alerts.NOTICES_SQL, apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -588,6 +590,13 @@ def init_db_schema():
             except Exception as e:
                 conn.rollback()
                 log.warning("device/risk schema not applied (%s)", e)
+            # Apply clicks and per-day feed sizes (apply_tracking.py). Own failure domain:
+            # losing these costs analytics, never the feed.
+            try:
+                cur.execute(apply_tracking.SCHEMA_SQL)
+            except Exception as e:
+                conn.rollback()
+                log.warning("apply tracking schema not applied (%s)", e)
 
             try:
                 cur.execute(JOBS_TRGM_SQL)
@@ -1563,8 +1572,9 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
     # related role above an exact one.
     out = []
     for j in list(scored)[:n]:
-        out.append({"title": j.get("role", ""), "company": j.get("co", ""),
-                    "url": j.get("url", ""), "match": j.get("match")})
+        out.append({"id": j.get("id"), "title": j.get("role", ""), "company": j.get("co", ""),
+                    "url": j.get("url", ""), "match": j.get("match"),
+                    "exact": j.get("exact")})
     return out
 
 def canonical_user(cur, clerk_id: str):
@@ -2148,6 +2158,11 @@ APPLICATION_STATUS_LABEL = {
     "offer": "Offer", "rejected": "Rejected", "withdrawn": "Withdrawn",
     "ghosted": "Ghosted (no response)",
 }
+# Where a tracker status change came from (stored on each history entry, see
+# apply_tracking.py): the row an Apply click creates, the tracker's own status dropdown,
+# the "why didn't you apply" dialog, the feed's Save button, the "did you apply?" prompt.
+APPLICATION_SOURCES = ("apply_click", "tracker_dropdown", "why_dialog", "save_button",
+                       "apply_prompt", "other")
 # The legacy `?auth=` values, which still arrive from saved links and the E2E suites.
 LEGACY_AUTH_MODES = {
     "all": ("authorized", "sponsored", "borderless"),
@@ -2474,15 +2489,13 @@ def still_studying(prefs: dict) -> bool:
 # an entry sales role and "Staff Nurse" / "Staff Accountant" are entry roles, so "lead" must
 # not be followed by "gen..." and "staff" counts only before an engineering-ladder noun.
 # feed_index.SENIOR_TITLE_RE is the same pattern for Python; keep the two in step.
-SENIOR_TITLE_SQL = ("\\m(senior|sr|principal|director|vp|chief)\\M|\\mvice president\\M|\\mhead of\\M"
-                    "|\\mlead\\M(?!\\s*gen)|\\mstaff\\s+(software|data|machine|ml|research|product|security"
-                    "|site|platform|backend|frontend|full|mobile|systems|hardware|cloud|devops|engineer"
-                    "|scientist|designer|architect)")
+SENIOR_TITLE_SQL = feed_index.SENIOR_TITLE_SQL_FALLBACK
 ENTRY_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) = 'internship'"
                    " OR ((LOWER(COALESCE(role_type,'')) = 'new_grad'"
                    "      OR (LOWER(COALESCE(role_type,'')) = 'junior' AND COALESCE(yoe_min,0) <= 1))"
                    "     AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
-                   f"     AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'))")
+                   f"     AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                   f"     AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}'))")
 # Gig work a student asked for (freelance, volunteer) at any level the posting does not
 # state as above entry.
 STUDENT_GIG_SQL = ("(LOWER(COALESCE(employment_type,'')) = ANY(%s)"
@@ -2497,7 +2510,8 @@ UNSTATED_LEVEL_SQL = ("(LOWER(COALESCE(role_type,'')) IN ('junior','mid')"
                       " AND ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
                       "      OR (role_type = 'mid' AND yoe_min = 2))"
                       " AND COALESCE(title,'') !~* '\\m(ii|iii|iv)\\M'"
-                      f" AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}')")
+                      f" AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                      f" AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}')")
 
 
 def new_grad_is_plausible(prefs: dict) -> bool:
@@ -3506,12 +3520,20 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     _exp = _p.get("exp") or []
     if isinstance(_exp, list) and len(_exp) > 1 and isinstance(_exp[1], (int, float)):
         conditions.append(
-            "(yoe_min IS NULL OR yoe_min <= %s"
+            "(yoe_min IS NULL OR yoe_min <= %s + 1"
             " OR ('experience' = ANY(COALESCE(inferred_signals,'{}'))"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}')))"
             " OR (role_type = 'mid' AND yoe_min = 2"
             "     AND 'seniority' = ANY(COALESCE(inferred_signals,'{}'))))")
         params.append(int(_exp[1]))
+        # At most two years in (and not studying): a title above entry is not a stretch,
+        # whatever placeholder years the row carries (feed_index.Engine.eligibility).
+        if int(_exp[1]) <= 2 and not still_studying(_p):
+            conditions.append(
+                "(LOWER(COALESCE(role_type,'')) = 'internship' OR"
+                " (LOWER(COALESCE(role_type,'')) NOT IN ('senior','lead_exec','founding_engineer')"
+                f"  AND COALESCE(title,'') !~* '{SENIOR_TITLE_SQL}'"
+                f"  AND COALESCE(title,'') !~* '{feed_index.MANAGER_TITLE_SQL}'))")
     _mark("your years-of-experience range")
 
     # Still studying: no role whose posting states it is above entry level.
@@ -3530,7 +3552,9 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # New-grad programmes require having graduated by the start date; internships are for
     # students. Each rule lifts when the person ticks that level themselves.
     asked = {str(r).strip().lower() for r in (role_types or [])}
-    if not new_grad_is_plausible(_p) and "new_grad" not in asked:
+    _lo_exp = _exp[0] if isinstance(_exp, list) and _exp else 0
+    _experienced = isinstance(_lo_exp, (int, float)) and _lo_exp >= 2 and not still_studying(_p)
+    if (_experienced or not new_grad_is_plausible(_p)) and "new_grad" not in asked:
         conditions.append("COALESCE(role_type,'') <> 'new_grad'")
     _mark("new-grad roles hidden until close to graduation")
     # Anyone past study with a year or more behind them, however they described themselves:
@@ -4302,6 +4326,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return (self.headers.get("X-API-Key")
                 or (query.get("api_key", [""])[0] if query else "")).strip()
 
+    def send_mcp_challenge(self, path: str, error: str = "", description: str = ""):
+        """401 for /mcp as the MCP authorization spec requires: a WWW-Authenticate header that
+        points at the protected-resource metadata, which is how a client discovers it must run
+        the OAuth flow at all (RFC 9728)."""
+        suffix = "/v1/mcp" if path.startswith("/v1/") else "/mcp"
+        challenge = f'Bearer resource_metadata="{PUBLIC_BASE_URL}/.well-known/oauth-protected-resource{suffix}"'
+        if error:
+            challenge += f', error="{error}"'
+        body = json.dumps({"error": error or "unauthorized",
+                           "error_description": description or "Authentication required. Sign in "
+                           "through OAuth or send 'Authorization: Bearer <api key>'."}).encode("utf-8")
+        self.send_response(401)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("WWW-Authenticate", challenge)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Expose-Headers", "WWW-Authenticate")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def mcp_bearer(self, path: str, query) -> str:
+        """The caller's credential for /mcp, or "" after sending the 401 challenge. A stale or
+        revoked OAuth token is refused here (not as a tool error) so the client refreshes it."""
+        token = self.api_key_from_request(query)
+        if not token:
+            self.send_mcp_challenge(path)
+            return ""
+        if token.startswith("guaq_oauth_"):
+            import oauth_flow
+            if not oauth_flow.validate_oauth_token(token):
+                self.send_mcp_challenge(path, "invalid_token", "The access token is expired or revoked.")
+                return ""
+        return token
+
     def handle_v1(self, path: str, query: dict):
         if not db_pool:
             self.send_json({"error": "database unavailable"}, status=503)
@@ -4651,6 +4710,56 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
+
+    def _handle_go(self, job_part: str, query) -> None:
+        """Public redirect for role links in emails and Telegram. The link's signature
+        (person + job + surface) decides whether the click is recorded against that person;
+        an unsigned or tampered link still redirects (it is someone's way to the job) but is
+        recorded as anonymous. The destination is always the job's stored URL, never one
+        from the query string, so this cannot be used as an open redirect."""
+        try:
+            job_id = int(job_part.strip("/").split("/")[0])
+        except (TypeError, ValueError):
+            job_id = None
+        surface = (query.get("s", [""])[0] or "other")[:32]
+        clerk = (query.get("c", [""])[0] or "")[:64]
+        signed = bool(job_id) and apply_tracking.verify(clerk, job_id, surface, query.get("t", [""])[0])
+        dest = None
+        conn = None
+        try:
+            conn = db_pool.getconn() if (db_pool and job_id) else None
+            if conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT url FROM jobs WHERE id = %s;", (job_id,))
+                    row = cur.fetchone()
+                    dest = row[0] if row and row[0] else None
+                    if dest:
+                        ev = apply_tracking.normalise({"job_id": job_id, "surface": surface,
+                                                       "rank": query.get("r", [None])[0]})
+                        apply_tracking.record(cur, clerk if signed else None, ev)
+                conn.commit()
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            log.warning(f"/go click not recorded for job {job_id}: {e}")
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+        if dest and urllib.parse.urlparse(dest).scheme in ("http", "https"):
+            if signed:
+                analytics.capture("apply_recorded", clerk, job_id=job_id, surface=surface,
+                                  section=None, rank=query.get("r", [None])[0])
+            self.send_response(302)
+            self.send_header("Location", dest)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("X-Robots-Tag", "noindex")
+            self.end_headers()
+            return
+        self.send_response(302)
+        self.send_header("Location", "/feed")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
 
     def refuse_anonymous_write(self, clerk_id: str) -> bool:
         """True (and a 401 already sent) when this write has no verified owner.
@@ -5103,8 +5212,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        # Browser-based MCP clients (the MCP Inspector, web connectors) send the protocol
+        # version and session headers and read the OAuth challenge back.
+        self.send_header("Access-Control-Allow-Headers",
+                         "Content-Type, Authorization, Accept, Mcp-Protocol-Version, "
+                         "Mcp-Session-Id, Last-Event-ID, X-API-Key")
+        self.send_header("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id")
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
@@ -5394,25 +5508,113 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # Remote MCP SSE endpoint (Model Context Protocol streaming transport)
         elif path in ("/mcp/sse", "/v1/mcp/sse"):
             import mcp_transport
-            token = self.api_key_from_request(query)
+            token = self.mcp_bearer(path, query)
             if not token:
-                self.send_error_json(401, "Authentication required. Provide 'Authorization: Bearer <key_or_token>' or ?api_key=")
                 return
             port = getattr(self.server, "server_port", 8050)
             sess = mcp_transport.create_session(api_key=token, api_base=f"http://127.0.0.1:{port}")
             mcp_transport.run_sse_stream(self, sess, endpoint_prefix=path.rpartition('/')[0] or "/mcp")
             return
 
-        # Public OAuth 2.0 Authorization Endpoint
+        # Streamable HTTP: a GET would open a server-to-client stream. This server has no
+        # server-initiated messages, which the spec allows it to say with 405 (clients that
+        # probe for the stream carry on with POST). Unauthenticated callers get the OAuth
+        # challenge first, so a probe also discovers how to sign in.
+        elif path == "/mcp":
+            if not self.mcp_bearer(path, query):
+                return
+            self.send_response(405)
+            self.send_header("Allow", "POST, OPTIONS")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            body = b'{"error":"This MCP endpoint accepts POST (Streamable HTTP, JSON responses). See /connectors."}'
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
+        # OAuth / MCP discovery (RFC 9728 protected resource, RFC 8414 authorization server).
+        # Path-suffixed forms are what clients derive from the MCP URL; bare forms are the
+        # fallback. All unauthenticated and CORS-open on purpose: browser clients read them.
+        elif path.startswith("/.well-known/oauth-protected-resource"):
+            import oauth_flow
+            rest = path[len("/.well-known/oauth-protected-resource"):]
+            self.send_text(json.dumps(oauth_flow.protected_resource_metadata(
+                PUBLIC_BASE_URL, "/v1/mcp" if rest.startswith("/v1") else "/mcp")),
+                "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path.startswith("/.well-known/oauth-authorization-server") or \
+                path.startswith("/.well-known/openid-configuration"):
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.authorization_server_metadata(PUBLIC_BASE_URL)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        # Domain-ownership proofs for the marketplaces. Values come from the environment so
+        # the token can be pasted into the edge .env without a deploy; unset means 404.
+        elif path == "/.well-known/microsoft-identity-association.json":
+            self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/openai-apps-challenge":
+            token = os.getenv("OPENAI_APPS_CHALLENGE", "").strip()
+            if not token:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            self.send_text(token, "text/plain; charset=utf-8", max_age=300)
+            return
+
+        elif path == "/.well-known/mcp-registry-auth":
+            proof = os.getenv("MCP_REGISTRY_AUTH", "").strip()
+            if not proof:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            if not proof.startswith("v=MCPv1"):
+                proof = f"v=MCPv1; k=ed25519; p={proof}"
+            self.send_text(proof, "text/plain; charset=utf-8", max_age=300)
+            return
+
+        elif path in ("/.well-known/security.txt", "/security.txt"):
+            self.send_text(security_txt(), "text/plain; charset=utf-8", max_age=86400)
+            return
+
+        # Marketplace-facing pages: connector documentation and support. Public, like /docs.
+        elif path in ("/connectors", "/connectors/", "/docs/mcp", "/docs/mcp/"):
+            if path.startswith("/docs/"):
+                self.send_response(301)
+                self.send_header("Location", "/connectors")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self.send_html(render_connector_page("connectors"))
+            return
+
+        elif path in ("/support", "/support/"):
+            self.send_html(render_connector_page("support"))
+            return
+
+        # Public OAuth 2.0 Authorization Endpoint (consent page)
         elif path in ("/oauth/authorize", "/v1/oauth/authorize"):
             import oauth_flow
-            client_id = query.get("client_id", [""])[0] if query else ""
-            redirect_uri = query.get("redirect_uri", [""])[0] if query else ""
-            state = query.get("state", [""])[0] if query else ""
-            scope = query.get("scope", ["read:jobs"])[0] if query else "read:jobs"
-            clerk_id = self.resolve_clerk_id()
-            html = oauth_flow.render_authorize_html(client_id, redirect_uri, state, scope, clerk_id or "Signed-In User")
-            self.send_html(html)
+            q = lambda k, d="": (query.get(k, [d])[0] if query else d)   # noqa: E731
+            client_id, redirect_uri = q("client_id"), q("redirect_uri")
+            # Never redirect on a bad client or redirect_uri: that is the open-redirect hole.
+            if q("response_type", "code") != "code":
+                self.send_html(oauth_flow.render_error_html("Unsupported response_type."), status=400)
+                return
+            if not client_id or not oauth_flow.check_redirect_uri(client_id, redirect_uri):
+                self.send_html(oauth_flow.render_error_html(
+                    "This application is not registered for that return address."), status=400)
+                return
+            challenge, method = q("code_challenge"), q("code_challenge_method", "S256")
+            if oauth_flow.pkce_required(client_id, redirect_uri) and (not challenge or method != "S256"):
+                self.send_html(oauth_flow.render_error_html(
+                    "The application did not send a PKCE S256 code challenge."), status=400)
+                return
+            self.send_html(oauth_flow.render_authorize_html(
+                client_id, redirect_uri, q("state"), q("scope", oauth_flow.DEFAULT_SCOPE),
+                "", challenge, method, q("resource"),
+                clerk_frontend_api=CLERK_FRONTEND_API, clerk_publishable_key=CLERK_PUBLISHABLE_KEY))
             return
 
         # Social profile retrieval via Clerk OAuth access token (getUserOauthAccessToken)
@@ -5477,6 +5679,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # lands here with the same query string, so one handler covers both reads.
             self._handle_unsubscribe(query.get("email", [""])[0], query.get("scope", [""])[0],
                                      query.get("token", [""])[0])
+            return
+        elif path.startswith("/go/"):
+            # A role link in a digest / alert email or Telegram message (apply_tracking.go_url):
+            # record the click, then redirect to the job's own stored URL.
+            self._handle_go(path[len("/go/"):], query)
             return
         elif path == "/robots.txt":
             self.send_text(ROBOTS_TXT, "text/plain; charset=utf-8", max_age=86400)
@@ -6288,6 +6495,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             paywall_triggered=paywall_triggered,
                             **_profile_shape(user_prefs_str),
                         )
+                        # Feeds served per person per day and the largest exact / total
+                        # counts they saw: the denominator for "applied to N of M exact
+                        # matches" in the admin's usefulness panel. In memory only here;
+                        # _flush_feed_daily_forever writes it once a minute.
+                        if not search_query and (query.get("page", ["0"])[0] or "0") == "0":
+                            apply_tracking.FEED_DAILY.note(
+                                user_clerk_id, getattr(scored_jobs, "exact_total", None),
+                                total_eligible, (query.get("tz", [""])[0] or None))
                         # One event per filter-pane change (the browser marks the request that a
                         # change caused): what was picked and how far the exact matches moved,
                         # against the shape of the profile. Feeds the Axiom "filters" dashboard.
@@ -7418,6 +7633,40 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(ops_integrations.collect(force=query.get("refresh", ["0"])[0] == "1"))
             return
 
+        elif path == "/api/admin/usefulness":
+            # Is the core loop working: apply clicks by surface / section / hour, the tracker
+            # funnel, and per person (apply_tracking.report). Admin accounts are left out by
+            # default so testing does not read as usage; ?include_admins=1 keeps them.
+            if not self.require_admin_auth():
+                return
+            try:
+                days = int(query.get("days", ["30"])[0] or 30)
+            except ValueError:
+                days = 30
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"error": "no database"}, 503)
+                    return
+                with conn.cursor() as cur:
+                    excl = ["dev_admin"]
+                    if query.get("include_admins", ["0"])[0] != "1":
+                        cur.execute("SELECT clerk_id FROM users WHERE platform_role = 'admin';")
+                        excl += [r[0] for r in cur.fetchall()]
+                    out = apply_tracking.report(cur, days, excl)
+                conn.commit()
+                self.send_json(out)
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning(f"usefulness report failed: {e}")
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/admin/observability":
             if not self.require_admin_auth():
                 return
@@ -7819,18 +8068,45 @@ class DashboardHandler(BaseHTTPRequestHandler):
             import mcp_transport
             from guaq_client import Guaq
             query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
-            auth_key = self.api_key_from_request(query)
+            auth_key = self.mcp_bearer(path, query)
             if not auth_key:
-                self.send_error_json(401, "Authentication required. Provide 'Authorization: Bearer <key_or_token>' or ?api_key=")
                 return
             msg = self.parse_body_json()
             port = getattr(self.server, "server_port", 8050)
             client = Guaq(auth_key, f"http://127.0.0.1:{port}")
             res = mcp_transport.handle_direct_http_mcp(client, msg)
+            if res is None:
+                # Only notifications or responses in the body: 202 Accepted, no body.
+                self.send_response(202)
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.send_json(res)
             return
 
-        # Public OAuth 2.0 Token Exchange: POST /oauth/token or POST /v1/oauth/token
+        # Public OAuth 2.0 endpoints: dynamic client registration, token, revoke, consent.
+        if path in ("/oauth/register", "/v1/oauth/register"):
+            import oauth_flow
+            body = self.parse_body_json()
+            try:
+                out = oauth_flow.register_client(body if isinstance(body, dict) else {})
+            except ValueError as e:
+                self.send_json({"error": "invalid_redirect_uri", "error_description": str(e)}, status=400)
+                return
+            self.send_json(out, status=201)
+            return
+
+        if path in ("/oauth/revoke", "/v1/oauth/revoke"):
+            import oauth_flow
+            body = self.parse_body_json()
+            if not body:
+                raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
+                body = {k: v[0] for k, v in urllib.parse.parse_qs(raw).items()}
+            oauth_flow.revoke_oauth_token((body.get("token") or "").strip())
+            self.send_json({})     # RFC 7009: 200 whether or not the token was live
+            return
+
         if path in ("/oauth/token", "/v1/oauth/token"):
             import oauth_flow
             body = self.parse_body_json()
@@ -7838,17 +8114,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
                 form = urllib.parse.parse_qs(raw)
                 body = {k: v[0] for k, v in form.items()}
-            code = (body.get("code") or "").strip()
             client_id = (body.get("client_id") or "").strip()
-            redirect_uri = (body.get("redirect_uri") or "").strip()
             try:
-                tokens = oauth_flow.exchange_auth_code(code, client_id, redirect_uri)
+                if (body.get("grant_type") or "") == "refresh_token":
+                    tokens = oauth_flow.refresh_access_token((body.get("refresh_token") or "").strip(), client_id)
+                else:
+                    tokens = oauth_flow.exchange_auth_code(
+                        (body.get("code") or "").strip(), client_id,
+                        (body.get("redirect_uri") or "").strip(),
+                        (body.get("code_verifier") or "").strip())
                 self.send_json(tokens)
             except ValueError as e:
                 self.send_json({"error": "invalid_grant", "error_description": str(e)}, status=400)
             return
 
-        # Public OAuth 2.0 User Consent Form: POST /oauth/authorize
+        # Public OAuth 2.0 User Consent: POST /oauth/authorize. Called by the consent page's
+        # script with the signed-in user's Clerk session token; answers JSON {redirect}.
         if path in ("/oauth/authorize", "/v1/oauth/authorize"):
             import oauth_flow
             body = self.parse_body_json()
@@ -7856,28 +8137,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw = (getattr(self, "_raw_body", b"") or b"").decode("utf-8", "replace")
                 form = urllib.parse.parse_qs(raw)
                 body = {k: v[0] for k, v in form.items()}
-            client_id = (body.get("client_id") or "").strip()
-            redirect_uri = (body.get("redirect_uri") or "").strip()
-            state = (body.get("state") or "").strip()
-            scope = (body.get("scope") or "read:jobs").strip()
-            authorized = body.get("authorized") in ("1", "true", True)
-            if authorized and redirect_uri:
-                clerk_id = self.resolve_clerk_id() or "user_oauth_authorized"
-                code = oauth_flow.issue_auth_code(clerk_id, client_id, redirect_uri, scope)
-                sep = "&" if "?" in redirect_uri else "?"
+            g = lambda k, d="": str(body.get(k) or d).strip()   # noqa: E731
+            client_id, redirect_uri, state = g("client_id"), g("redirect_uri"), g("state")
+            scope = g("scope", oauth_flow.DEFAULT_SCOPE)
+            if not client_id or not oauth_flow.check_redirect_uri(client_id, redirect_uri):
+                self.send_json({"error": "invalid_request",
+                                "error_description": "Unknown client or return address."}, status=400)
+                return
+            challenge, method = g("code_challenge"), g("code_challenge_method", "S256")
+            if oauth_flow.pkce_required(client_id, redirect_uri) and (not challenge or method != "S256"):
+                self.send_json({"error": "invalid_request",
+                                "error_description": "PKCE S256 code_challenge is required."}, status=400)
+                return
+            # Only a verified identity may approve. resolve_clerk_id answers the anonymous
+            # "dev_admin" for a caller with no verifiable session; outside local dev that is
+            # nobody, and issuing it a token would be handing out a real account's access.
+            clerk_id = self.resolve_clerk_id("")
+            if not clerk_id or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
+                self.send_json({"error": "login_required",
+                                "error_description": "Sign in to Employed to authorize this application."},
+                               status=401)
+                return
+            sep = "&" if "?" in redirect_uri else "?"
+            if body.get("authorized") in ("1", "true", True):
+                code = oauth_flow.issue_auth_code(clerk_id, client_id, redirect_uri, scope,
+                                                  challenge, method, g("resource"))
                 loc = f"{redirect_uri}{sep}code={urllib.parse.quote(code)}&state={urllib.parse.quote(state)}"
-                self.send_response(302)
-                self.send_header("Location", loc)
-                self.end_headers()
-                return
-            elif redirect_uri:
-                sep = "&" if "?" in redirect_uri else "?"
+            else:
                 loc = f"{redirect_uri}{sep}error=access_denied&state={urllib.parse.quote(state)}"
-                self.send_response(302)
-                self.send_header("Location", loc)
-                self.end_headers()
+            if "application/json" in (self.headers.get("Accept") or ""):
+                self.send_json({"redirect": loc})
                 return
-            self.send_error_json(400, "Missing redirect_uri")
+            self.send_response(302)
+            self.send_header("Location", loc)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
 
         # Every webhook we receive is signed, arrives from the vendor's own
@@ -8556,6 +8850,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/events/apply":
+            # One Apply click, with where it happened (apply_tracking.py). Sent with
+            # fetch keepalive from doApply(), so it survives the tab switch the click
+            # causes. Never fails the click: every error is a 204 with a log line.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"recorded": False}, 200)
+                return
+            ev = apply_tracking.normalise(body)
+            if not ev["job_id"]:
+                self.send_json({"error": "job_id is required."}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if not conn:
+                    self.send_json({"recorded": False}, 200)
+                    return
+                with conn.cursor() as cur:
+                    apply_tracking.record(cur, clerk_id, ev)
+                conn.commit()
+                analytics.capture("apply_recorded", clerk_id, job_id=ev["job_id"], surface=ev["surface"],
+                                  section=ev["section"], band=ev["band"], rank=ev["rank"],
+                                  exact_total=ev["exact_total"], feed_total=ev["feed_total"])
+                self.send_json({"recorded": True})
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning(f"apply event not recorded for {clerk_id}: {e}")
+                self.send_json({"recorded": False}, 200)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/user/applications":
             # Upserts the tracked status for one job - used both for the automatic
             # "Apply -> mark as Applied" on every real apply-click, and for a manual
@@ -8575,6 +8904,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Unknown status."}, 400)
                 return
             remarks = (body.get("remarks") or "").strip()[:4000] or None
+            # Which control wrote this status (APPLICATION_SOURCES): the automatic row an
+            # Apply click creates, the tracker's dropdown, the "why not" dialog, a Save
+            # button. Kept on each history entry so "did they update the tracker after
+            # applying" is answerable; unknown values are stored as "other".
+            source = (body.get("source") or "other").strip().lower()[:24]
+            if source not in APPLICATION_SOURCES:
+                source = "other"
             try:
                 conn = db_pool.getconn() if db_pool else None
                 if not conn:
@@ -8588,8 +8924,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         self.send_json({"error": "Profile not found - reload and try again."}, 400)
                         return
                     user_id = row[0]
+                    cur.execute("SELECT status FROM user_job_applications WHERE user_id = %s AND job_id = %s;",
+                                (user_id, job_id))
+                    prev = cur.fetchone()
+                    from_status = prev[0] if prev else None
                     entry = psycopg2.extras.Json([{
-                        "status": status, "remarks": remarks,
+                        "status": status, "remarks": remarks, "source": source,
                         "at": datetime.datetime.utcnow().isoformat() + "Z",
                     }])
                     cur.execute("""
@@ -8604,7 +8944,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     history, updated = cur.fetchone()
                 conn.commit()
                 db_pool.putconn(conn)
-                analytics.capture("application_status_updated", clerk_id, job_id=job_id, status=status)
+                analytics.capture("application_status_updated", clerk_id, job_id=job_id, status=status,
+                                  from_status=from_status, source=source,
+                                  manual=source not in ("apply_click",))
                 self.send_json({"success": True, "status": status, "history": history,
                                "updated_at": updated.isoformat() if updated else None})
             except Exception as e:
@@ -10404,7 +10746,13 @@ def render_legal_page(slug):
         parts.append(f"<{tag}>{_esc(text)}</{tag}>")
     if in_list:
         parts.append("</ul>")
-    body = "\n".join(parts)
+    body = f"<h1>{_esc(title_text)}</h1>\n" + "\n".join(parts)
+    return _render_site_page(slug, title_text, f"{title_text} for jobs.guaqai.me, operated by Guaq AI.", body)
+
+
+def _render_site_page(slug, title_text, description, body):
+    """A static page in the site's own header, footer, fonts and theme. `body` is trusted
+    HTML built by the caller (legal text is escaped line by line before it gets here)."""
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -10413,7 +10761,7 @@ def render_legal_page(slug):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{_esc(title_text)} - Employed by Guaq AI</title>
-<meta name="description" content="{_esc(title_text)} for jobs.guaqai.me, operated by Guaq AI.">
+<meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
@@ -10428,7 +10776,6 @@ def render_legal_page(slug):
 <a class="legal-skip" href="#legal-main">Skip to content</a>
 {_SITE_HEADER}
 <article class="legal-doc" id="legal-main">
-<h1>{_esc(title_text)}</h1>
 {body}
 </article>
 {_SITE_FOOTER}
@@ -10436,6 +10783,25 @@ def render_legal_page(slug):
 <script>{_LEGAL_LANG_JS}</script>
 </body>
 </html>"""
+
+
+def render_connector_page(which):
+    """/connectors (connector documentation) and /support, in the site shell."""
+    build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
+    title, description, body = build(PUBLIC_BASE_URL)
+    return _render_site_page(which, title, description, body)
+
+
+# Exact body Microsoft's publisher-domain verification expects (Entra app registration).
+MICROSOFT_IDENTITY_ASSOCIATION = json.dumps(
+    {"associatedApplications": [{"applicationId": "2629f47c-80a3-461a-a113-9a4dbe0f9dc1"}]},
+    separators=(",", ":"))
+
+
+def security_txt():
+    exp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=365)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (f"Contact: mailto:support@guaqai.me\nExpires: {exp}\nPreferred-Languages: en\n"
+            f"Canonical: {PUBLIC_BASE_URL}/.well-known/security.txt\nPolicy: {PUBLIC_BASE_URL}/terms-of-service\n")
 
 # Absolute origin for anything that must name the site in full (sitemap URLs, the Open
 # Graph tags in the template). A constant rather than the request's Host header, so a
@@ -10482,6 +10848,8 @@ LLMS_TXT = f"""# Employed by Guaq AI
 - [API and user guide]({PUBLIC_BASE_URL}/docs): endpoints, filters, fields, client libraries
 - [Full API reference as Markdown]({PUBLIC_BASE_URL}/llms-full.txt): same content, one file
 - [Public API (v1)]({PUBLIC_BASE_URL}/v1): requires an API key; read-only job search
+- [Connector documentation]({PUBLIC_BASE_URL}/connectors): the remote MCP server at {PUBLIC_BASE_URL}/mcp for Claude, ChatGPT and other assistants
+- [Support]({PUBLIC_BASE_URL}/support): contact and common questions
 
 ## Live job market, by country and field
 Server-rendered pages computed from the live index (refreshed hourly). Each lists the newest
@@ -11333,7 +11701,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     degraded: "ingestion", failing: "ingestion", methods: "ingestion", composition: "ingestion",
     accounts: "users", orgs: "users", risk: "users",
     tickets: "support", role_reports: "support", feedback_reports: "support", feedback: "support",
-    product: "growth", referrals: "growth",
+    product: "growth", usefulness: "growth", referrals: "growth",
     live_signals: "integrations"
   };
   var maybeLoadPanel = null;   // set by render(); lazy-loads a panel's on-demand content
@@ -11712,6 +12080,17 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     html += panel("live_signals", "Live signals",
       "Axiom errors and traffic, Sentry issues, PostHog events - read here so nobody opens them", null,
       '<div id="signalsBox" class="empty">Loading…</div>');
+
+    // Usefulness: do people actually apply from what the feed shows them, from which
+    // section, at what time of day, and do they tell the tracker what happened next.
+    html += panel("usefulness", "Applications & usefulness",
+      "apply clicks by surface, exact vs similar, time of day, tracker funnel, per person", null,
+      '<div class="orgform"><div class="field"><label for="usefulDays">Window</label>' +
+        '<select id="usefulDays"><option value="7">7 days</option><option value="30" selected>30 days</option>' +
+        '<option value="90">90 days</option><option value="365">1 year</option></select></div>' +
+        '<label class="note" style="display:flex;gap:6px;align-items:center">' +
+        '<input type="checkbox" id="usefulAdmins"> include admin accounts</label></div>' +
+      '<div id="usefulBox" class="empty">Loading…</div>');
 
     // Product metrics. Deliberately first-party - PostHog and Sentry both need their own
     // API credentials to query and neither is available to this process, so nothing here
@@ -12095,6 +12474,11 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       else if (d.querySelector("#reportedRolesBox")) { d.dataset.loaded="1"; loadReportedRoles(); }
       else if (d.querySelector("#reportedFeedbackBox")) { d.dataset.loaded="1"; loadReportedFeedback(); }
       else if (d.querySelector("#signalsBox")) { d.dataset.loaded="1"; loadSignals(); }
+      else if (d.querySelector("#usefulBox")) {
+        d.dataset.loaded="1"; loadUsefulness();
+        document.getElementById("usefulDays").addEventListener("change", loadUsefulness);
+        document.getElementById("usefulAdmins").addEventListener("change", loadUsefulness);
+      }
 
       else if (d.querySelector("#referralsGrantedBox")) { d.dataset.loaded="1"; loadReferrals(); }
       else if (d.querySelector("#ticketsBox")) {
@@ -12429,6 +12813,61 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     }
   }
 
+  async function loadUsefulness(){
+    var box = document.getElementById("usefulBox");
+    if (!box) return;
+    box.className = "empty"; box.textContent = "Loading…";
+    var days = document.getElementById("usefulDays").value;
+    var adm = document.getElementById("usefulAdmins").checked ? "&include_admins=1" : "";
+    try{
+      var d = await (await fetch("/api/admin/usefulness?days=" + encodeURIComponent(days) + adm)).json();
+      if (d.error) { box.textContent = "Error: " + d.error; return; }
+      var t = d.totals || {}, tr = d.tracker || {}, rk = d.rank || {};
+      var share = function(a, b){ return b ? Math.round(a / b * 100) + "%" : "-"; };
+      box.className = "";
+      box.innerHTML =
+        '<div class="kpis" style="margin:4px 0 12px">' +
+          kpi("Apply clicks", num(t.apply_clicks), num(t.clickers) + " people") +
+          kpi("From exact matches", num(t.exact_clicks), share(t.exact_clicks, t.apply_clicks) + " of clicks") +
+          kpi("From similar jobs", num(t.similar_clicks), share(t.similar_clicks, t.apply_clicks) + " of clicks") +
+          kpi("From emails / Telegram", num(t.message_clicks), "digest and alert links") +
+          kpi("Tracker updates", num(tr.manual_updates), num(tr.people_updating) + " people updated a status") +
+        '</div>' +
+        '<p class="note">Rank of the clicked card in its feed: median ' + (rk.p50 == null ? "-" : Math.round(rk.p50)) +
+        ', 90th percentile ' + (rk.p90 == null ? "-" : Math.round(rk.p90)) + '. Hours are in each person&rsquo;s own local time ' +
+        '(browser offset; email clicks use their last known offset, else IST).</p>' +
+        '<div class="grid2"><div>' +
+          '<div class="sect">By surface</div>' + bars(d.by_surface, {tone:false}) +
+          '<div class="sect">Similar-job clicks by distance band</div>' +
+            ((d.by_band||[]).length ? bars(d.by_band, {tone:false}) : '<div class="empty">None yet.</div>') +
+          '<div class="sect">Tracker funnel</div>' + bars(d.funnel, {tone:false}) +
+        '</div><div>' +
+          '<div class="sect">By local hour</div>' + bars(d.by_hour, {tone:false}) +
+          '<div class="sect">By weekday</div>' + bars(d.by_weekday, {tone:false}) +
+        '</div></div>' +
+        '<div class="sect">Per person</div>' +
+        ((d.people||[]).length
+          ? table(["Account","Plan","Clicks","Exact","Similar","Email/TG","Max exact shown","Max feed","Feeds","Tracker updates","Furthest","Last click"],
+              d.people, function(p){
+                return ['<td class="mono" style="white-space:normal">' + esc(p.email || p.clerk_id) + '</td>',
+                        '<td>' + esc(p.plan) + '</td>',
+                        '<td class="num tnum">' + num(p.clicks) + '</td>',
+                        '<td class="num tnum">' + num(p.exact) + '</td>',
+                        '<td class="num tnum">' + num(p.similar) + '</td>',
+                        '<td class="num tnum">' + num(p.messages) + '</td>',
+                        '<td class="num tnum">' + (p.max_exact == null ? "-" : num(p.max_exact)) + '</td>',
+                        '<td class="num tnum">' + (p.max_total == null ? "-" : num(p.max_total)) + '</td>',
+                        '<td class="num tnum">' + num(p.feeds) + '</td>',
+                        '<td class="num tnum">' + num(p.updates) + '</td>',
+                        '<td>' + esc(p.furthest) + '</td>',
+                        '<td class="mono">' + esc((p.last_click || "-").replace("T", " ").slice(0, 16)) + '</td>'];
+              })
+          : '<div class="empty">No apply clicks or tracker updates in this window yet.</div>');
+    }catch(e){
+      box.className = "empty"; box.textContent = "Could not load the usefulness report.";
+    }
+  }
+
   async function loadSignals(){
     var box = document.getElementById("signalsBox");
     if (!box) return;
@@ -12536,9 +12975,36 @@ class _Server(ThreadingHTTPServer):
     request_queue_size = 128
 
 
+def _flush_feed_daily_forever():
+    """Writes apply_tracking.FEED_DAILY (feeds served per person per day) once a minute, off
+    the request path: the feed answers from memory and never waits on this write."""
+    while True:
+        time.sleep(apply_tracking.FEED_DAILY.interval)
+        if not db_pool or not apply_tracking.FEED_DAILY.due():
+            continue
+        rows = apply_tracking.FEED_DAILY.take()
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                pending = apply_tracking.FeedDaily()
+                pending._pending = rows
+                pending.flush(cur)
+            conn.commit()
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            apply_tracking.FEED_DAILY.restore(rows)
+            log.warning("feed_daily flush failed (%s); kept for the next try", e)
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+
+
 def run_server(port=8050):
     server_address = ("", port)
     httpd = _Server(server_address, DashboardHandler)
+    threading.Thread(target=_flush_feed_daily_forever, daemon=True).start()
     # Warm the slow caches off the request path, so the first visitor after a deploy
     # does not pay for them.
     threading.Thread(target=_live_city_options, daemon=True).start()

@@ -39,6 +39,15 @@ services:
       # Both must name the same Clerk instance (production: clerk.guaqai.me).
       - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_live_Y2xlcmsuZ3VhcWFpLm1lJA}
       - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-clerk.guaqai.me}
+      # Hosted MCP connector (docs/mcp-connector.md). All optional, all silently ignored if
+      # missing from this list: OAUTH_SIGNING_SECRET signs OAuth tokens (falls back to
+      # ADMIN_PASSWORD); the next two are domain-verification values pasted from the
+      # OpenAI / MCP-registry consoles, served under /.well-known/ (404 while unset).
+      - OAUTH_SIGNING_SECRET=${OAUTH_SIGNING_SECRET:-}
+      - OPENAI_APPS_CHALLENGE=${OPENAI_APPS_CHALLENGE:-}
+      - MCP_REGISTRY_AUTH=${MCP_REGISTRY_AUTH:-}
+      - MCP_WIDGET_DOMAIN=${MCP_WIDGET_DOMAIN:-}
+      - OAUTH_EXTRA_REDIRECT_HOSTS=${OAUTH_EXTRA_REDIRECT_HOSTS:-}
       # Required for POST /api/webhooks/clerk to accept anything - set in the host's
       # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
       - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}

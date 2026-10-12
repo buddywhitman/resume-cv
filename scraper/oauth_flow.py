@@ -1,111 +1,370 @@
-"""Public OAuth 2.0 Authorization Code Flow for Employed by Guaq AI.
+"""Public OAuth 2.1 authorization server for the hosted Employed connector.
 
-Enables remote MCP clients (e.g. Claude Desktop, Claude.ai, ChatGPT Custom Actions)
-to authorize users via OAuth 2.0 alongside the direct API key dialog.
+Remote MCP clients (Claude, ChatGPT, Cursor, the `employed` CLI) authorize a user here and
+then call /mcp with the access token. Implements what the MCP authorization spec asks of a
+server: authorization-code flow with PKCE (S256), RFC 7591 dynamic client registration,
+RFC 8414 / RFC 9728 discovery documents, refresh tokens and revocation.
+
+STATELESS ON PURPOSE
+--------------------
+Access tokens, refresh tokens and registered client ids are HMAC-signed blobs, not rows in a
+dict. The dashboard restarts on every deploy, and an in-memory token store disconnected every
+connected Claude/ChatGPT user at each one. Only the short-lived authorization codes (5 minutes,
+single use, they carry the PKCE challenge) and the revocation list stay in memory; losing those
+costs a user one retry of the consent screen, never a connected session.
+
+The signing secret is OAUTH_SIGNING_SECRET, falling back to ADMIN_PASSWORD like the unsubscribe
+links do. Changing it revokes every token and registration at once.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import html as _html
+import json
 import logging
+import os
 import secrets
 import threading
 import time
+import urllib.parse
 from typing import Any, Optional
 
 log = logging.getLogger("job_scraper.oauth_flow")
 
-# In-memory stores with thread-safe locking
+# In-memory, short-lived by design (see module docstring).
 _AUTH_CODES: dict[str, dict[str, Any]] = {}
-_OAUTH_TOKENS: dict[str, dict[str, Any]] = {}
+_REVOKED: dict[str, float] = {}      # token -> its expiry, so the set prunes itself
 _LOCK = threading.Lock()
 
-AUTH_CODE_TTL_SECONDS = 300       # 5 minutes
-TOKEN_TTL_SECONDS = 2_592_000      # 30 days
+AUTH_CODE_TTL_SECONDS = 300            # 5 minutes
+TOKEN_TTL_SECONDS = 2_592_000          # 30 days
+REFRESH_TTL_SECONDS = 15_552_000       # 180 days
+DEFAULT_SCOPE = "read:jobs"
+SUPPORTED_SCOPES = ["read:jobs"]
+ACCESS_PREFIX = "guaq_oauth_"
+REFRESH_PREFIX = "guaq_rt_"
+CLIENT_PREFIX = "guaq_cl_"
+
+# Clients that predate registration. The CLI's loopback flow (guaq_client.run_oauth_flow) uses
+# this id without PKCE; it is only honoured with a loopback redirect.
+LEGACY_CLIENT_IDS = {"employed-agent"}
+
+# Hosts whose callback URLs an unregistered client may use (hosted connectors that supply a
+# fixed client id by hand rather than registering dynamically).
+KNOWN_REDIRECT_HOSTS = {"claude.ai", "claude.com", "chatgpt.com", "platform.openai.com"}
 
 
-def issue_auth_code(clerk_id: str, client_id: str, redirect_uri: str, scope: str = "read:jobs") -> str:
+# --------------------------------------------------------------------------------------
+# Signing
+# --------------------------------------------------------------------------------------
+
+def _secret() -> bytes:
+    return (os.getenv("OAUTH_SIGNING_SECRET") or os.getenv("ADMIN_PASSWORD") or "").encode("utf-8") \
+        or b"dev-only-oauth-secret"
+
+
+def _b64(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+def _unb64(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def _sign(payload: dict[str, Any]) -> str:
+    body = _b64(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    mac = hmac.new(_secret(), body.encode("ascii"), hashlib.sha256).digest()
+    return f"{body}.{_b64(mac)}"
+
+
+def _unsign(blob: str) -> Optional[dict[str, Any]]:
+    try:
+        body, mac = blob.split(".", 1)
+        want = hmac.new(_secret(), body.encode("ascii"), hashlib.sha256).digest()
+        if not hmac.compare_digest(want, _unb64(mac)):
+            return None
+        data = json.loads(_unb64(body).decode("utf-8"))
+        return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+# --------------------------------------------------------------------------------------
+# Redirect URIs and clients
+# --------------------------------------------------------------------------------------
+
+def is_loopback(uri: str) -> bool:
+    try:
+        u = urllib.parse.urlparse(uri)
+        host = u.hostname or ""
+    except ValueError:
+        return False
+    return u.scheme == "http" and host in ("127.0.0.1", "localhost", "::1")
+
+
+def valid_redirect_uri_shape(uri: str) -> bool:
+    """Absolute, no fragment, and not a scheme that runs code in the browser."""
+    try:
+        u = urllib.parse.urlparse(uri)
+        host = u.hostname
+    except ValueError:
+        return False
+    if not u.scheme or u.fragment:
+        return False
+    if u.scheme in ("javascript", "data", "file", "vbscript", "blob", "about"):
+        return False
+    if u.scheme == "https":
+        return bool(host)
+    if u.scheme == "http":
+        return is_loopback(uri)
+    return True   # custom app schemes (cursor://, vscode://) used by desktop clients
+
+
+def register_client(meta: dict[str, Any]) -> dict[str, Any]:
+    """RFC 7591 dynamic client registration. Public clients only (PKCE, no secret).
+
+    The client id embeds the registered redirect URIs under our signature, so it needs no
+    storage and a later authorize request can only ever redirect to one of them.
+    """
+    uris = meta.get("redirect_uris")
+    if not isinstance(uris, list) or not uris or len(uris) > 10 or \
+            not all(isinstance(u, str) and valid_redirect_uri_shape(u) for u in uris):
+        raise ValueError("redirect_uris must be 1-10 absolute URIs (https, loopback http or an app scheme)")
+    name = str(meta.get("client_name") or "MCP client")[:80]
+    now = int(time.time())
+    client_id = CLIENT_PREFIX + _sign({"n": name, "r": uris, "iat": now})
+    return {
+        "client_id": client_id,
+        "client_id_issued_at": now,
+        "client_name": name,
+        "redirect_uris": uris,
+        "grant_types": ["authorization_code", "refresh_token"],
+        "response_types": ["code"],
+        "token_endpoint_auth_method": "none",
+        "scope": DEFAULT_SCOPE,
+    }
+
+
+def registered_client(client_id: str) -> Optional[dict[str, Any]]:
+    if not client_id or not client_id.startswith(CLIENT_PREFIX):
+        return None
+    return _unsign(client_id[len(CLIENT_PREFIX):])
+
+
+def client_display_name(client_id: str) -> str:
+    rec = registered_client(client_id)
+    if rec:
+        return str(rec.get("n") or "MCP client")
+    return client_id or "MCP client"
+
+
+def check_redirect_uri(client_id: str, redirect_uri: str) -> bool:
+    """May this client be sent back to this URI? Registered clients: only their own URIs.
+    Everyone else: loopback, or a callback on a known hosted-connector host."""
+    if not redirect_uri or not valid_redirect_uri_shape(redirect_uri):
+        return False
+    rec = registered_client(client_id)
+    if rec:
+        return redirect_uri in (rec.get("r") or [])
+    if client_id.startswith(CLIENT_PREFIX):
+        return False          # a forged or corrupted registration
+    if is_loopback(redirect_uri):
+        return True
+    u = urllib.parse.urlparse(redirect_uri)
+    extra = {h.strip().lower() for h in os.getenv("OAUTH_EXTRA_REDIRECT_HOSTS", "").split(",") if h.strip()}
+    return u.scheme == "https" and (u.hostname or "").lower() in (KNOWN_REDIRECT_HOSTS | extra)
+
+
+def pkce_required(client_id: str, redirect_uri: str) -> bool:
+    return not (client_id in LEGACY_CLIENT_IDS and is_loopback(redirect_uri))
+
+
+# --------------------------------------------------------------------------------------
+# Codes and tokens
+# --------------------------------------------------------------------------------------
+
+def issue_auth_code(clerk_id: str, client_id: str, redirect_uri: str, scope: str = DEFAULT_SCOPE,
+                    code_challenge: str = "", code_challenge_method: str = "S256",
+                    resource: str = "") -> str:
     """Generate a single-use authorization code with a 5-minute expiry."""
     code = f"guaq_ac_{secrets.token_urlsafe(24)}"
     now = time.time()
     with _LOCK:
-        # Prune expired codes
-        expired = [k for k, v in _AUTH_CODES.items() if v.get("expires_at", 0) <= now]
-        for k in expired:
+        for k in [k for k, v in _AUTH_CODES.items() if v.get("expires_at", 0) <= now]:
             _AUTH_CODES.pop(k, None)
-
         _AUTH_CODES[code] = {
-            "clerk_id": clerk_id,
-            "client_id": client_id,
-            "redirect_uri": redirect_uri,
-            "scope": scope,
-            "expires_at": now + AUTH_CODE_TTL_SECONDS,
+            "clerk_id": clerk_id, "client_id": client_id, "redirect_uri": redirect_uri,
+            "scope": scope, "code_challenge": code_challenge,
+            "code_challenge_method": code_challenge_method or "S256",
+            "resource": resource, "expires_at": now + AUTH_CODE_TTL_SECONDS,
         }
     return code
 
 
-def exchange_auth_code(code: str, client_id: str = "", redirect_uri: str = "") -> dict[str, Any]:
-    """Exchange an authorization code for an OAuth 2.0 Bearer access token."""
+def _mint(kind: str, clerk_id: str, client_id: str, scope: str, ttl: int) -> tuple[str, dict[str, Any]]:
+    now = int(time.time())
+    rec = {"t": kind, "sub": clerk_id, "cid": client_id, "scope": scope,
+           "iat": now, "exp": now + ttl, "jti": secrets.token_hex(6)}
+    prefix = ACCESS_PREFIX if kind == "a" else REFRESH_PREFIX
+    return prefix + _sign(rec), rec
+
+
+def _token_response(clerk_id: str, client_id: str, scope: str) -> dict[str, Any]:
+    access, rec = _mint("a", clerk_id, client_id, scope, TOKEN_TTL_SECONDS)
+    refresh, _ = _mint("r", clerk_id, client_id, scope, REFRESH_TTL_SECONDS)
+    return {"access_token": access, "token_type": "Bearer", "expires_in": TOKEN_TTL_SECONDS,
+            "refresh_token": refresh, "scope": rec["scope"], "user_id": clerk_id}
+
+
+def exchange_auth_code(code: str, client_id: str = "", redirect_uri: str = "",
+                       code_verifier: str = "") -> dict[str, Any]:
+    """Exchange an authorization code for an OAuth 2.0 Bearer access token (and refresh token)."""
     now = time.time()
     with _LOCK:
-        rec = _AUTH_CODES.pop(code, None)
-        if not rec:
-            raise ValueError("Invalid or already used authorization code")
-        if rec["expires_at"] <= now:
-            raise ValueError("Authorization code has expired")
-        if redirect_uri and rec["redirect_uri"] and rec["redirect_uri"] != redirect_uri:
-            raise ValueError("redirect_uri mismatch")
+        rec = _AUTH_CODES.pop(code, None)      # single use, even when the checks below fail
+    if not rec:
+        raise ValueError("Invalid or already used authorization code")
+    if rec["expires_at"] <= now:
+        raise ValueError("Authorization code has expired")
+    if redirect_uri and rec["redirect_uri"] and rec["redirect_uri"] != redirect_uri:
+        raise ValueError("redirect_uri mismatch")
+    if client_id and rec["client_id"] and rec["client_id"] != client_id:
+        raise ValueError("client_id mismatch")
+    challenge = rec.get("code_challenge") or ""
+    if challenge:
+        if not code_verifier:
+            raise ValueError("code_verifier is required")
+        if rec.get("code_challenge_method") == "plain":
+            ok = hmac.compare_digest(code_verifier, challenge)
+        else:
+            ok = hmac.compare_digest(_b64(hashlib.sha256(code_verifier.encode("ascii", "ignore")).digest()),
+                                     challenge)
+        if not ok:
+            raise ValueError("PKCE verification failed")
+    return _token_response(rec["clerk_id"], client_id or rec.get("client_id", ""),
+                           rec.get("scope") or DEFAULT_SCOPE)
 
-        # Issue 30-day token
-        token = f"guaq_oauth_{secrets.token_urlsafe(32)}"
-        token_data = {
-            "clerk_id": rec["clerk_id"],
-            "client_id": client_id or rec.get("client_id", ""),
-            "scope": rec.get("scope", "read:jobs"),
-            "issued_at": now,
-            "expires_at": now + TOKEN_TTL_SECONDS,
-        }
-        _OAUTH_TOKENS[token] = token_data
 
-    return {
-        "access_token": token,
-        "token_type": "Bearer",
-        "expires_in": TOKEN_TTL_SECONDS,
-        "scope": token_data["scope"],
-        "user_id": token_data["clerk_id"],
-    }
+def _validate(token: str, prefix: str, kind: str) -> Optional[dict[str, Any]]:
+    if not token or not token.startswith(prefix):
+        return None
+    rec = _unsign(token[len(prefix):])
+    if not rec or rec.get("t") != kind or rec.get("exp", 0) <= time.time():
+        return None
+    with _LOCK:
+        if token in _REVOKED:
+            return None
+    return {"clerk_id": rec.get("sub", ""), "client_id": rec.get("cid", ""),
+            "scope": rec.get("scope", DEFAULT_SCOPE), "issued_at": rec.get("iat", 0),
+            "expires_at": rec.get("exp", 0)}
 
 
 def validate_oauth_token(token: str) -> Optional[dict[str, Any]]:
-    """Validate an OAuth Bearer token. Returns token metadata or None."""
-    if not token or not token.startswith("guaq_oauth_"):
-        return None
-    now = time.time()
-    with _LOCK:
-        rec = _OAUTH_TOKENS.get(token)
-        if not rec:
-            return None
-        if rec["expires_at"] <= now:
-            _OAUTH_TOKENS.pop(token, None)
-            return None
-        return dict(rec)
+    """Validate an OAuth Bearer access token. Returns token metadata or None."""
+    return _validate(token, ACCESS_PREFIX, "a")
+
+
+def refresh_access_token(refresh_token: str, client_id: str = "") -> dict[str, Any]:
+    rec = _validate(refresh_token, REFRESH_PREFIX, "r")
+    if not rec:
+        raise ValueError("Invalid or expired refresh token")
+    if client_id and rec["client_id"] and rec["client_id"] != client_id:
+        raise ValueError("client_id mismatch")
+    return _token_response(rec["clerk_id"], rec["client_id"], rec["scope"])
 
 
 def revoke_oauth_token(token: str) -> bool:
-    """Revoke an active OAuth access token."""
+    """Revoke an access or refresh token. True when it was a live token of ours."""
+    live = validate_oauth_token(token) or _validate(token, REFRESH_PREFIX, "r")
+    if not live:
+        return False
+    now = time.time()
     with _LOCK:
-        return _OAUTH_TOKENS.pop(token, None) is not None
+        for k in [k for k, exp in _REVOKED.items() if exp <= now]:
+            _REVOKED.pop(k, None)
+        _REVOKED[token] = live["expires_at"]
+    return True
 
 
-def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: str, current_user: str) -> str:
-    """Render the minimal SaaS authorization dialog for OAuth 2.0 consent."""
-    client_name = client_id or "MCP Client / External Connector"
-    user_display = current_user or "Active Account"
+# --------------------------------------------------------------------------------------
+# Discovery documents (RFC 9728 protected resource, RFC 8414 authorization server)
+# --------------------------------------------------------------------------------------
 
+def protected_resource_metadata(base: str, resource_path: str = "/mcp") -> dict[str, Any]:
+    return {
+        "resource": base + resource_path,
+        "authorization_servers": [base],
+        "scopes_supported": SUPPORTED_SCOPES,
+        "bearer_methods_supported": ["header"],
+        "resource_name": "Employed by Guaq AI",
+        "resource_documentation": base + "/connectors",
+    }
+
+
+def authorization_server_metadata(base: str) -> dict[str, Any]:
+    return {
+        "issuer": base,
+        "authorization_endpoint": base + "/oauth/authorize",
+        "token_endpoint": base + "/oauth/token",
+        "registration_endpoint": base + "/oauth/register",
+        "revocation_endpoint": base + "/oauth/revoke",
+        "scopes_supported": SUPPORTED_SCOPES,
+        "response_types_supported": ["code"],
+        "response_modes_supported": ["query"],
+        "grant_types_supported": ["authorization_code", "refresh_token"],
+        "token_endpoint_auth_methods_supported": ["none"],
+        "revocation_endpoint_auth_methods_supported": ["none"],
+        "code_challenge_methods_supported": ["S256"],
+        "service_documentation": base + "/connectors",
+    }
+
+
+# --------------------------------------------------------------------------------------
+# Consent page
+# --------------------------------------------------------------------------------------
+
+def render_error_html(message: str) -> str:
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Cannot authorize - Employed</title>
+<style>body{{font-family:system-ui,sans-serif;background:#FFF9EC;color:#14110F;display:flex;align-items:center;
+justify-content:center;min-height:100vh;margin:0;padding:20px}}
+@media (prefers-color-scheme:dark){{body{{background:#14110F;color:#FFF9EC}}}}
+.c{{max-width:440px}}h1{{font-size:20px}}</style></head><body><div class="c"><h1>Cannot authorize</h1>
+<p>{_html.escape(message)}</p><p>Close this tab and start the connection again from your app.</p></div></body></html>"""
+
+
+def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: str,
+                          current_user: str, code_challenge: str = "",
+                          code_challenge_method: str = "S256", resource: str = "",
+                          clerk_frontend_api: str = "", clerk_publishable_key: str = "") -> str:
+    """The consent dialog. The page signs the user in with Clerk in the browser and sends the
+    Clerk session token with the approval, so the server never trusts a cookie or a claim."""
+    e = _html.escape
+    client_name = client_display_name(client_id)
+    parsed = urllib.parse.urlparse(redirect_uri)
+    redirect_host = parsed.netloc or (parsed.scheme + "://")
+    user_display = current_user or "your account"
+    params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state, "scope": scope,
+              "code_challenge": code_challenge, "code_challenge_method": code_challenge_method,
+              "resource": resource}
+    # Inside a <script> element only "<" can end the block; escape it (and U+2028/9) in the JSON.
+    params_json = json.dumps(params).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    clerk_tags = ""
+    if clerk_frontend_api and clerk_publishable_key:
+        clerk_tags = (
+            f'<script defer crossorigin="anonymous" src="https://{e(clerk_frontend_api)}/npm/@clerk/ui@1.36.0/dist/ui.browser.js"></script>\n'
+            f'<script defer crossorigin="anonymous" data-clerk-publishable-key="{e(clerk_publishable_key)}" '
+            f'src="https://{e(clerk_frontend_api)}/npm/@clerk/clerk-js@5.128.0/dist/clerk.browser.js"></script>')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Authorize Integration - Employed by Guaq AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root {{
     --bg: #FFF9EC; --surface: #FFFFFF; --line: #14110F; --text: #14110F;
@@ -121,12 +380,12 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     background: var(--bg); color: var(--text);
     font-family: system-ui, -apple-system, sans-serif;
     display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; margin: 0; padding: 20px;
+    min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box;
   }}
   .card {{
     background: var(--surface); border: 2px solid var(--line);
     border-radius: 14px; box-shadow: var(--sh);
-    max-width: 440px; width: 100%; padding: 28px; box-sizing: border-box;
+    max-width: 440px; width: 100%; padding: 28px; box-sizing: border-box; overflow-wrap: anywhere;
   }}
   h1 {{ font-size: 20px; margin: 0 0 10px; }}
   p {{ font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0 0 16px; }}
@@ -134,35 +393,89 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     background: var(--bg); border: 1.5px solid var(--line);
     border-radius: 8px; padding: 12px; margin-bottom: 20px; font-size: 13px;
   }}
-  .actions {{ display: flex; gap: 10px; margin-top: 20px; }}
+  .actions {{ display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }}
   .btn {{
     flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid var(--line);
     font-weight: 700; font-size: 14px; cursor: pointer; text-align: center;
-    text-decoration: none;
+    text-decoration: none; min-width: 120px; font-family: inherit;
   }}
   .btn.primary {{ background: var(--lime); color: #14110F; }}
   .btn.secondary {{ background: transparent; color: var(--text); }}
+  .btn[disabled] {{ opacity: .55; cursor: wait; }}
+  #msg {{ font-size: 13px; margin-top: 12px; min-height: 18px; }}
 </style>
 </head>
 <body>
 <div class="card">
   <h1>Authorize Access</h1>
-  <p><strong>{client_name}</strong> wants to connect to your Employed by Guaq AI account (<code>{user_display}</code>).</p>
+  <p><strong>{e(client_name)}</strong> wants to connect to your Employed by Guaq AI account (<code id="who">{e(user_display)}</code>). You will be sent back to <code>{e(redirect_host)}</code>.</p>
   <div class="box">
-    <div><strong>Requested Scopes:</strong></div>
-    <div>• Read live open positions across 17+ ATS platforms</div>
-    <div>• Search employer hiring profiles &amp; company signals</div>
+    <div><strong>This lets it:</strong></div>
+    <div>&bull; Search live job postings read from employers' own career systems</div>
+    <div>&bull; Look up employer hiring profiles on your behalf</div>
+    <div>&bull; It cannot apply to jobs or change your account</div>
   </div>
-  <form method="POST" action="/oauth/authorize">
-    <input type="hidden" name="client_id" value="{client_id}">
-    <input type="hidden" name="redirect_uri" value="{redirect_uri}">
-    <input type="hidden" name="state" value="{state}">
-    <input type="hidden" name="scope" value="{scope}">
+  <form id="f" method="POST" action="/oauth/authorize">
+    <input type="hidden" name="client_id" value="{e(client_id)}">
+    <input type="hidden" name="redirect_uri" value="{e(redirect_uri)}">
+    <input type="hidden" name="state" value="{e(state)}">
+    <input type="hidden" name="scope" value="{e(scope)}">
     <div class="actions">
-      <a class="btn secondary" href="{redirect_uri}?error=access_denied&state={state}">Cancel</a>
-      <button class="btn primary" type="submit" name="authorized" value="1">Authorize</button>
+      <button class="btn secondary" type="button" id="deny">Cancel</button>
+      <button class="btn primary" type="submit" name="authorized" value="1" id="allow">Authorize</button>
     </div>
   </form>
+  <div id="msg" role="status" aria-live="polite"></div>
 </div>
+{clerk_tags}
+<script>
+(function () {{
+  var P = {params_json};
+  var msg = document.getElementById("msg"), allow = document.getElementById("allow");
+  function say(t) {{ msg.textContent = t; }}
+  function back(extra) {{
+    var u = new URL(P.redirect_uri);
+    Object.keys(extra).forEach(function (k) {{ u.searchParams.set(k, extra[k]); }});
+    if (P.state) u.searchParams.set("state", P.state);
+    window.location.assign(u.toString());
+  }}
+  document.getElementById("deny").addEventListener("click", function () {{ back({{error: "access_denied"}}); }});
+  function clerkReady() {{
+    return new Promise(function (res) {{
+      var n = 0;
+      (function poll() {{
+        if (window.Clerk && window.Clerk.load) return window.Clerk.load().then(function () {{ res(window.Clerk); }}, function () {{ res(null); }});
+        if (++n > 100) return res(null);
+        setTimeout(poll, 100);
+      }})();
+    }});
+  }}
+  document.getElementById("f").addEventListener("submit", function (ev) {{
+    ev.preventDefault();
+    allow.disabled = true; say("Checking your sign-in...");
+    clerkReady().then(function (clerk) {{
+      if (!clerk) {{ allow.disabled = false; say("Sign-in could not load. Reload the page and try again."); return null; }}
+      if (!clerk.session) {{
+        allow.disabled = false; say("Sign in to continue.");
+        clerk.openSignIn({{ forceRedirectUrl: window.location.href, signUpForceRedirectUrl: window.location.href }});
+        return null;
+      }}
+      return clerk.session.getToken().then(function (tok) {{
+        var who = clerk.user && clerk.user.primaryEmailAddress && clerk.user.primaryEmailAddress.emailAddress;
+        if (who) document.getElementById("who").textContent = who;
+        return fetch("/oauth/authorize", {{
+          method: "POST",
+          headers: {{ "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + tok }},
+          body: JSON.stringify(Object.assign({{ authorized: "1" }}, P))
+        }}).then(function (r) {{ return r.json().then(function (j) {{ return {{ ok: r.ok, j: j }}; }}); }});
+      }});
+    }}).then(function (out) {{
+      if (!out) return;
+      if (out.ok && out.j.redirect) {{ say("Connected. Returning to the app..."); window.location.assign(out.j.redirect); }}
+      else {{ allow.disabled = false; say((out.j && (out.j.error_description || out.j.error)) || "Authorization failed."); }}
+    }}).catch(function () {{ allow.disabled = false; say("Something went wrong. Try again."); }});
+  }});
+}})();
+</script>
 </body>
 </html>"""
