@@ -113,3 +113,39 @@ class WiringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HardTimeoutTests(unittest.TestCase):
+    def test_caller_is_released_at_the_deadline_even_if_cancel_is_slow(self):
+        import asyncio
+        import time
+        import scraper
+
+        async def stubborn():
+            try:
+                await asyncio.sleep(30)
+            except asyncio.CancelledError:
+                await asyncio.sleep(2)   # slow cleanup, like a browser context close
+                raise
+
+        async def run():
+            t0 = time.monotonic()
+            with self.assertRaises(asyncio.TimeoutError):
+                await scraper.wait_for_hard(stubborn(), 0.2)
+            return time.monotonic() - t0
+
+        self.assertLess(asyncio.run(run()), 1.0)
+
+    def test_returns_result_and_propagates_errors(self):
+        import asyncio
+        import scraper
+
+        async def ok():
+            return 7
+
+        async def boom():
+            raise ValueError("x")
+
+        self.assertEqual(asyncio.run(scraper.wait_for_hard(ok(), 1)), 7)
+        with self.assertRaises(ValueError):
+            asyncio.run(scraper.wait_for_hard(boom(), 1))

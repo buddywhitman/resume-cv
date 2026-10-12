@@ -7866,6 +7866,23 @@ def load_resume_state(path: Path, now: Optional[datetime] = None) -> dict:
     return {"started_at": now.isoformat(timespec="seconds"), "finished": False, "completed": []}
 
 
+async def wait_for_hard(aw, timeout: float):
+    """asyncio.wait_for, except the caller is released AT the deadline.
+
+    wait_for awaits the cancelled task before raising, so a scraper stuck in a slow cleanup
+    (a Playwright context close, a hung socket) kept its concurrency slot far past the limit:
+    measured 2026-10-11, targets with a 300s limit reported 850-900s (archer-aviation 851s,
+    kuka 866s, micron 655s), each pinning one of six slots. Here the task is cancelled in
+    the background and its outcome ignored."""
+    task = asyncio.ensure_future(aw)
+    done, _ = await asyncio.wait({task}, timeout=timeout)
+    if task in done:
+        return task.result()
+    task.cancel()
+    task.add_done_callback(lambda t: t.cancelled() or t.exception())
+    raise asyncio.TimeoutError()
+
+
 def target_timeout(target: dict) -> float:
     """The hard per-target limit. A whole-sector feed (NHS Jobs: 12,500 postings to enrich)
     can set `timeout_seconds` in targets.json; single employers keep the global limit."""
@@ -8203,7 +8220,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
-                        jobs = await asyncio.wait_for(
+                        jobs = await wait_for_hard(
                             scrape_target(
                                 target, gh, lever, ashby, workday, google, github, ms, sr, ef, workable, oracle,
                                 reddit, arbeitnow, remoteok, remotive, wwr, hn, naukri, pw_scraper,
