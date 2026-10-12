@@ -219,5 +219,8 @@ services:
           # Concurrency=12 Playwright/httpx targets across 11k+ boards; this is what the
           # combined dashboard+scraper container was already straining a 1.5G cap with
           # (measured 81% under one run, with the dashboard's own share being small).
+          # Raised from 1.5G after the 2026-10-12 10:30 UTC scrape was OOM-killed at 1,523/12,958
+          # targets (cgroup oom_kill=3) with a retag running beside it. Host has 7.6G; postgres
+          # ~1.4G, dashboard 1.25G.
           cpus: '1.5'
-          memory: 1.5G
+          memory: 2.5G
