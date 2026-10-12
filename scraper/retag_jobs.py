@@ -45,7 +45,7 @@ sys.modules.setdefault("_scraper_module", _scraper)
 _spec.loader.exec_module(_scraper)
 JobPosting = _scraper.JobPosting
 
-from hierarchical_tagger import tag_job_hierarchical  # noqa: E402
+from hierarchical_tagger import extract_title_yoe, tag_job_hierarchical  # noqa: E402
 from taxonomy import names_people_management, title_rank_numeral  # noqa: E402
 
 load_dotenv()
@@ -245,6 +245,61 @@ def title_levels(conn, apply_changes):
     with conn.cursor() as cur:
         for n, (jid, _old, new, _t) in enumerate(changes, 1):
             cur.execute(TITLE_LEVEL_SQL, (new, _SIDE[new], jid))
+            if n % 5000 == 0:
+                conn.commit()
+                print(f"  wrote {n}/{len(changes)}")
+    conn.commit()
+    print("done")
+
+
+_ENTRY_LEVELS = ("internship", "new_grad")
+TITLE_YEARS_SQL = "UPDATE jobs SET yoe_min = %s, role_type = %s WHERE id = %s"
+
+
+def title_change(role_type, yoe_min, title):
+    """(new_role_type, new_yoe_min) when the title states more years than the row holds,
+    else None. Issue #158: a description's boilerplate minimum ("0-2 years for associate
+    roles") was stored for a "| 2 to 4 years |" title, filing it as new_grad / 0 yrs. Only
+    raises the floor: a title saying fewer years than stored is left alone, since the
+    stored figure may be the description's real requirement."""
+    years = extract_title_yoe(title or "")
+    if years is None or (yoe_min is not None and yoe_min >= years):
+        return None
+    new_rt = role_type
+    if role_type in _ENTRY_LEVELS and years >= 1:
+        new_rt = tag_job_hierarchical(title, "", "")["exp_level"] or "junior"
+    return new_rt, years
+
+
+def title_years(conn, apply_changes):
+    """Raise yoe_min (and lift internship/new_grad) where the title states the years."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, role_type, yoe_min, title FROM jobs WHERE is_active AND title ~* '(years?|yrs?)';")
+        rows = cur.fetchall()
+    moves, changes = Counter(), []
+    for jid, rt, yoe, title in rows:
+        ch = title_change(rt, yoe, title)
+        if not ch:
+            continue
+        moves[f"{rt} -> {ch[0]}"] += 1
+        changes.append((jid, rt, yoe, ch[0], ch[1], title))
+    print(f"scanned {len(rows)} active rows whose title mentions years")
+    for k, n in moves.most_common(25):
+        print(f"    {k:28} {n}")
+    print(f"  would change {len(changes)} rows")
+    for jid, rt, yoe, nrt, ny, title in changes[:: max(1, len(changes) // 15)][:15]:
+        print(f"      {rt}/{yoe} -> {nrt}/{ny}  {title[:70].encode('ascii', 'replace').decode()}")
+    if not apply_changes:
+        print("\n(dry run - pass --apply to write)")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"title_years_undo_{stamp}.json"
+    undo_path.write_text(json.dumps([{"id": j, "role_type": r, "yoe_min": y} for j, r, y, *_ in changes],
+                                    indent=1), encoding="utf-8")
+    print(f"  undo: {undo_path}")
+    with conn.cursor() as cur:
+        for n, (jid, _rt, _y, nrt, ny, _t) in enumerate(changes, 1):
+            cur.execute(TITLE_YEARS_SQL, (ny, nrt, jid))
             if n % 5000 == 0:
                 conn.commit()
                 print(f"  wrote {n}/{len(changes)}")
@@ -604,6 +659,8 @@ def main():
     ap.add_argument("--title-levels", action="store_true",
                     help="only re-read the level from the title and move rows that cross the "
                          "entry/mid/senior line (see title_levels)")
+    ap.add_argument("--title-years", action="store_true",
+                    help="raise yoe_min / lift internship+new_grad where the title states years (#158)")
     ap.add_argument("--infer-locations", action="store_true",
                     help="only place 'unspecified' rows from feed prefixes and the employer's country "
                          "(see infer_locations)")
@@ -623,6 +680,9 @@ def main():
         return
     if args.infer_locations:
         infer_locations(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.title_years:
+        title_years(psycopg2.connect(args.dsn), args.apply)
         return
     if args.title_levels:
         title_levels(psycopg2.connect(args.dsn), args.apply)

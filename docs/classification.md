@@ -25,6 +25,10 @@
 - **An explicit level in the title beats a YOE phrase**, not the other way round. YOE is usually lifted from a
   description and often a nice-to-have ("2+ years preferred"); overriding on it demoted senior roles to junior.
   YOE only fills in when the title says nothing. `internship`/`new_grad` always report `yoe_min = 0`.
+- **Years stated in the title beat the description's minimum** (`extract_title_yoe`, issue #158). `extract_yoe` takes the
+  minimum across title + description on purpose, so a boilerplate "0-2 years for associate roles" once filed a Cisco
+  "| 2 to 4 years |" title as new_grad / 0 yrs. Title ranges, N+ and "N years exp" count without a context word;
+  "2 Year Fixed Term Contract" / "2-year Programme" do not. Backfill: `retag_jobs.py --title-years` (only raises).
 - **Hard eligibility signals are persisted and exposed** (ADR 017): `work_arrangement`, `visa_supported`,
   `relocation_supported` as columns, plus `education_req` / `clearance_req` / `employment_type` /
   `grad_year` / `yoe_min` in the `/api/jobs` payload. The tagger produced all of these from day one and the
