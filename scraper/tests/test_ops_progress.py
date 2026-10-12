@@ -81,6 +81,27 @@ class TrackerTests(unittest.TestCase):
         t.end("a")
         t.finish("failed")
 
+    def test_close_orphans_only_touches_silent_runs_of_this_kind(self):
+        conn = FakeConn()
+        t = self.tracker(conn)
+        t.close_orphans()
+        sql, params = conn.calls[-1]
+        self.assertIn("status = 'failed'", sql)
+        self.assertIn("status = 'running'", sql)
+        self.assertIn("run_id <> %s", sql)
+        self.assertEqual(params[0], t.kind)
+        self.assertEqual(params[1], t.run_id)
+        FakeConn(fail=True).calls  # a failing database must not raise
+        self.tracker(FakeConn(fail=True)).close_orphans()
+
+    def test_targets_are_in_flight_only_after_taking_a_slot(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = open(os.path.join(here, "scraper.py"), encoding="utf-8").read()
+        i = src.index("async def _process_target(target):")
+        j = src.index("tracker.begin(", i)
+        self.assertIn("async with sem:", src[i:j])
+        self.assertEqual(src.count("tracker.begin("), 1)
+
     def test_slowest_and_in_flight_are_capped(self):
         t = self.tracker()
         for i in range(30):

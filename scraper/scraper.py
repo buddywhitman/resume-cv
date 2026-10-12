@@ -8157,11 +8157,16 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             if db is not None and not dry_run:
                 tracker = ops_progress.RunTracker(db.conn, "scrape", "full scrape", len(pending),
                                                   run_id, SCRAPE_CONCURRENCY)
+                tracker.close_orphans()
                 tracker.flush(force=True)
 
             async def _process_target(target):
                 nonlocal target_count, browser
                 async with sem:
+                    # In flight means holding a slot; begun before the semaphore, every
+                    # queued target showed in the ops console as running for hours.
+                    if tracker:
+                        tracker.begin(target["id"], target.get("scrape_method"))
                     target_count += 1
 
                     # Platforms whose access terms set a minimum interval between scraping
@@ -8457,8 +8462,6 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             async def process_target(target):
                 # Wraps every exit of _process_target (it has several early returns), so
                 # `done` counts targets finished however they finished.
-                if tracker:
-                    tracker.begin(target["id"], target.get("scrape_method"))
                 try:
                     return await _process_target(target)
                 finally:
