@@ -49,8 +49,8 @@ SUPPORTED_SCOPES = ["read:jobs", "openid", "email"]
 # Client authentication at the token endpoint. Public clients (Claude, the CLI) send PKCE
 # only; clients that register as confidential (ChatGPT) get a client secret derived from
 # their signed client id, so it needs no storage either.
-SECRET_AUTH_METHODS = ("client_secret_post", "client_secret_basic")
-TOKEN_AUTH_METHODS = ["none", *SECRET_AUTH_METHODS]
+CONFIDENTIAL_CLIENT_METHODS = ("client_secret_post", "client_secret_basic")
+TOKEN_AUTH_METHODS = ["none", *CONFIDENTIAL_CLIENT_METHODS]
 ACCESS_PREFIX = "guaq_oauth_"
 REFRESH_PREFIX = "guaq_rt_"
 CLIENT_PREFIX = "guaq_cl_"
@@ -176,7 +176,7 @@ def check_client_secret(client_id: str, presented: str) -> bool:
     a public client is authenticated by PKCE instead, so a secret it sends is not required
     (but a wrong one is still refused)."""
     rec = registered_client(client_id)
-    if rec and rec.get("m") in SECRET_AUTH_METHODS:
+    if rec and rec.get("m") in CONFIDENTIAL_CLIENT_METHODS:
         return bool(presented) and hmac.compare_digest(presented, client_secret_for(client_id))
     return not presented or (rec is not None and hmac.compare_digest(presented, client_secret_for(client_id)))
 
