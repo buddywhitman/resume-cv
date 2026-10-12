@@ -42,11 +42,14 @@ UI_TOOLS = {
     "count_jobs": ("Counting matching jobs", "Counted matching jobs"),
 }
 
+# Descriptive only. An earlier wording told the model "do not repeat the list"; Claude
+# read that instruction in tool-adjacent metadata as a prompt injection and said so to
+# the user, which is exactly what a marketplace review flags. State what the user sees,
+# never what the model should do.
 WIDGET_DESCRIPTION = (
-    "Job posting cards (title, employer, location, seniority, how long ago it was posted, "
-    "visa signal) each with an Apply link that opens the employer's own application page, "
-    "or an employer hiring profile. The user can already see everything shown; do not "
-    "repeat the list, add only analysis the cards cannot show.")
+    "Shows job posting cards (title, employer, location, seniority, how long ago it was "
+    "posted, visa signal), each with an Apply link to the employer's own application page, "
+    "or an employer hiring profile. These cards are visible to the user.")
 
 
 def widget_domain() -> str:

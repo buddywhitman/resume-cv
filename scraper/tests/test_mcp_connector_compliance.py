@@ -149,6 +149,16 @@ class TestWidgetResource(unittest.TestCase):
         return mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
             "jsonrpc": "2.0", "id": 1, "method": "resources/read", "params": {"uri": uri}})
 
+    def test_metadata_describes_and_never_instructs_the_model(self):
+        """Claude flagged "do not repeat the list" in our widget metadata as a prompt
+        injection and told the user so. Metadata the host shows the model must describe,
+        not command."""
+        import re
+        out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
+        blob = json.dumps(out["result"]) + mcp_widget.WIDGET_DESCRIPTION
+        for phrase in (r"\bdo not\b", r"\bdon't\b", r"\bnever\b", r"\bignore\b", r"\bmust\b", r"\binstead of\b"):
+            self.assertIsNone(re.search(phrase, blob, re.I), phrase)
+
     def test_listed_for_both_hosts_with_right_mime_types(self):
         out = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {"jsonrpc": "2.0", "id": 1, "method": "resources/list"})
         mimes = {r["uri"]: r["mimeType"] for r in out["result"]["resources"]}
