@@ -34,6 +34,25 @@ class TestCategoryDisambiguation(unittest.TestCase):
         for title, expected in cases.items():
             self.assertEqual(tx.classify_category(title), expected, title)
 
+    def test_mobile_and_coding_need_a_software_phrase(self):
+        """Measured: 1,253 live software/mobile rows named no development work ("Mobile
+        Catering Assistant", "Mobile Crisis Intervention") and 77 "coding" rows were clinical
+        coders, because bare "mobile" and "coding" were software keywords. A store reviewer's
+        "UK software roles" search returned them."""
+        cases = {
+            "Mobile Catering Manager, GORSE Kitchen": "hospitality/fnb",
+            "Band 5 Qualified Clinical Coding Officer": "healthcare/health_admin",
+            "Mobile PET-CT Radiographer/Technologist": "healthcare/allied_health",
+            "Senior Mobile Engineer": "engineering/software/mobile",
+            "Staff Software Engineer, Mobile": "engineering/software/mobile",
+            "Android Developer": "engineering/software/mobile",
+            "Mobile App Developer": "engineering/software/mobile",
+        }
+        for title, expected in cases.items():
+            self.assertEqual(tx.classify_category(title), expected, title)
+        for title in ("Mobile Associate, Store in Store", "Mobile Expert", "Engineer, Mobile Crane"):
+            self.assertFalse(tx.classify_category(title).startswith("engineering/software"), title)
+
     def test_design_engineer_is_hardware_not_ux(self):
         """Measured: 279 live rows landed in UX on a bare "design engineer".
 

@@ -155,5 +155,35 @@ class TestTitleYearsBackfill(unittest.TestCase):
         self.assertEqual(title_change("senior", 1, "Senior Engineer | 3+ years")[0], "senior")
 
 
+class TestRejoinLevels(unittest.TestCase):
+    """retag_jobs --rejoin-levels: entry-level rows whose 0 years a title-only retag replaced."""
+
+    def _conn(self, rows):
+        from unittest import mock
+        conn = mock.MagicMock()
+        cur = conn.cursor.return_value.__enter__.return_value
+        cur.fetchall.return_value = rows
+        return conn, cur
+
+    def test_dry_run_writes_nothing(self):
+        from retag_jobs import rejoin_levels
+        conn, cur = self._conn([(1, 2), (2, 1)])
+        rejoin_levels(conn, False)
+        self.assertEqual(cur.execute.call_count, 1)   # the SELECT only
+        conn.commit.assert_not_called()
+
+    def test_apply_sets_zero_on_exactly_those_rows(self):
+        import retag_jobs
+        from unittest import mock
+        conn, cur = self._conn([(7, 2), (9, 1)])
+        with mock.patch.object(retag_jobs.Path, "write_text") as undo:
+            retag_jobs.rejoin_levels(conn, True)
+        self.assertIn("[[7, 2], [9, 1]]", undo.call_args[0][0])
+        sql, params = cur.execute.call_args_list[-1][0]
+        self.assertEqual(sql, retag_jobs.REJOIN_SQL)
+        self.assertEqual(params, ([7, 9],))
+        conn.commit.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

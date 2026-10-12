@@ -19,6 +19,7 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --categories [--apply]    # rows with no field gain one from the title
     python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
     python retag_jobs.py --inference [--apply]     # education/work/visa defaults + title skills
+    python retag_jobs.py --rejoin-levels [--apply] # entry-level rows whose years a retag split
 """
 import argparse
 import json
@@ -649,6 +650,35 @@ def inference_pass(conn, apply_changes):
     print("done")
 
 
+REJOIN_SQL = "UPDATE jobs SET yoe_min = 0 WHERE id = ANY(%s)"
+
+
+def rejoin_levels(conn, apply_changes):
+    """Put the 0 back on internship/new_grad rows whose years a title-only retag replaced with
+    the fallback's 2 (see classify: it kept the level but tested a stored 0 as missing).
+
+    The tagger never emits an entry level with years above 0, and that bug is the only way the
+    pair splits, so the stored value before it was 0 (or empty, which reads the same). Run
+    `backfill_descriptions.py --split-levels` first: re-reading the posting is better evidence
+    than restoring; this is for the rows whose page could not be read."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, yoe_min FROM jobs WHERE is_active AND role_type IN "
+                    "('internship', 'new_grad') AND yoe_min > 0")
+        rows = cur.fetchall()
+    print(f"internship/new_grad rows with yoe_min > 0: {len(rows)}")
+    if not rows or not apply_changes:
+        print("(dry run - pass --apply to write)" if rows else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / f"rejoin_levels_undo_{stamp}.json"
+    undo_path.write_text(json.dumps(rows), encoding="utf-8")
+    print(f"  undo ([id, previous yoe_min]): {undo_path}")
+    with conn.cursor() as cur:
+        cur.execute(REJOIN_SQL, ([r[0] for r in rows],))
+    conn.commit()
+    print("done")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true", help="actually write changes")
@@ -671,6 +701,8 @@ def main():
                          "entry/mid/senior line (see title_levels)")
     ap.add_argument("--title-years", action="store_true",
                     help="raise yoe_min / lift internship+new_grad where the title states years (#158)")
+    ap.add_argument("--rejoin-levels", action="store_true",
+                    help="restore yoe_min 0 on internship/new_grad rows a title-only retag split (see rejoin_levels)")
     ap.add_argument("--infer-locations", action="store_true",
                     help="only place 'unspecified' rows from feed prefixes and the employer's country "
                          "(see infer_locations)")
@@ -690,6 +722,9 @@ def main():
         return
     if args.infer_locations:
         infer_locations(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.rejoin_levels:
+        rejoin_levels(psycopg2.connect(args.dsn), args.apply)
         return
     if args.title_years:
         title_years(psycopg2.connect(args.dsn), args.apply)

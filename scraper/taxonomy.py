@@ -57,15 +57,17 @@ _T = [
    ("software", "Software Engineering",
     "software|software engineer|sde|swe|developer|programmer|software development|"
     "application developer|solution architect|solutions architect|software architect|"
-    "technical architect|principal architect|coding|programming",
+    "technical architect|principal architect|programming|coding engineer|coding specialist",
     [
      ("backend", "Backend", "backend|back end|back-end|server side|api engineer|"
       "microservices|distributed systems|golang developer|node developer", []),
      ("frontend", "Frontend", "frontend|front end|front-end|ui engineer|ui developer|"
       "react developer|angular developer|vue developer|web developer|javascript developer", []),
      ("fullstack", "Full Stack", "full stack|fullstack|full-stack|mern|mean stack", []),
-     ("mobile", "Mobile", "mobile|android|ios|swift developer|kotlin developer|"
-      "react native|flutter|mobile app", []),
+     ("mobile", "Mobile", "mobile developer|mobile engineer|mobile engineering|mobile app|"
+      "mobile apps|mobile application|mobile software|mobile sdk|software engineer mobile|software developer mobile|"
+      "mobile platform|mobile infrastructure|android|ios|swift developer|"
+      "kotlin developer|react native|flutter", []),
      ("systems", "Systems & Low Level", "systems engineer|systems software|kernel|"
       "compiler|operating system|low level|firmware engineer|c++ developer|rust developer|"
       "performance engineer", []),
@@ -592,7 +594,8 @@ _T = [
     "laboratory scientist|research technician",
     []),
    ("health_admin", "Healthcare Administration & Billing",
-    "medical billing|medical coding|medical coder|revenue cycle|"
+    "medical billing|medical coding|medical coder|clinical coding|clinical coder|"
+    "coding analyst|coding officer|coding manager|coding auditor|revenue cycle|"
     "hospital administration|healthcare administrator|patient coordinator|"
     "front office hospital|health information management|"
     "claims processing medical|utilization review|credentialing",
