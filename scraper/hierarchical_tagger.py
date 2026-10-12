@@ -1212,7 +1212,8 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # and the feed filters on them. This used to know only internship / contract /
     # full-time, while the UI offered Part time, Apprenticeship, Fellowship, Trainee,
     # Postdoc and Volunteer - six chips that could never match a single row.
-    emp_type = classify_employment_type(text_all, title=title)
+    emp_type = classify_employment_type(text_all, title=title,
+                                        entry_level=e_level in ("internship", "new_grad"))
 
     # 11. Certifications
     CERT_PATTERNS = {

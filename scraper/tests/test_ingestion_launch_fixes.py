@@ -371,6 +371,26 @@ class TestProgrammeStaffAreNotTheCohort(unittest.TestCase):
         self.assertEqual(taxonomy.classify_employment_type("", title="Software Engineer Intern"),
                          "internship")
 
+    def test_senior_roles_are_not_internships_off_their_description(self):
+        """25,647 live mid/senior roles were typed internship because the description named
+        interns before it said full-time. The title still decides; a real internship stays one."""
+        r = H.tag_job_hierarchical("Staff Software Engineer", description=(
+            "Full-time role. You will mentor our interns and help run the internship program."))
+        self.assertEqual(r["employment_type"], "full_time")
+        self.assertEqual(H.tag_job_hierarchical(
+            "Software Engineer Intern", description="12 week summer internship.")["employment_type"],
+            "internship")
+        self.assertEqual(taxonomy.classify_employment_type(
+            "Contract, 6 months. We also hire interns.", title="Senior Engineer", entry_level=False),
+            "contract")
+
+    def test_student_type_repair_keeps_title_evidence(self):
+        from retag_jobs import student_type_change as change
+        self.assertEqual(change("senior", "internship", "Staff Software Engineer"), "full_time")
+        self.assertIsNone(change("senior", "internship", "Senior Summer Analyst"))
+        self.assertIsNone(change("internship", "internship", "Data Analyst"))
+        self.assertIsNone(change("mid", "full_time", "Data Analyst"))
+
     def test_zero_years_still_means_new_grad(self):
         """docs/sprint.txt WARNING: never regress "0 years => new_grad"."""
         r = H.tag_job_hierarchical("Software Engineer", description="0-1 years of experience")

@@ -277,7 +277,7 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
 
   function jobCard(j, withDetail) {
     var chips = [];
-    if (j.location) chips.push(h("span", { class: "chip", text: j.location }));
+    if (j.location) chips.push(h("span", { class: "chip", text: place(j.location) }));
     var lvl = j.seniority_label || nice(j.role_type);
     if (lvl) chips.push(h("span", { class: "chip", text: lvl }));
     if (j.work_arrangement && j.work_arrangement !== "unspecified")
@@ -353,7 +353,7 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
                  bars("Seniority", d.seniority_mix), bars("Functions", d.function_mix), bars("Top cities", d.top_cities), bars("Technologies", d.tech_stack, 10)])];
       if (d.longest_open_roles && d.longest_open_roles.length) {
         var li = d.longest_open_roles.slice(0, 6).map(function (r) {
-          return h("li", { text: (r.title || "") + (r.location ? " (" + r.location + ")" : "") + (r.days_open != null ? " - open " + r.days_open + " days" : "") });
+          return h("li", { text: (r.title || "") + (r.location ? " (" + place(r.location) + ")" : "") + (r.days_open != null ? " - open " + r.days_open + " days" : "") });
         });
         out.push(h("div", { class: "card" }, [h("h2", { text: "Longest-open roles" }), h("ul", { class: "plain" }, li)]));
       }
@@ -370,6 +370,10 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
     if (window.openai && typeof window.openai.notifyIntrinsicHeight === "function") {
       try { window.openai.notifyIntrinsicHeight(ht); } catch (e) {}
     }
+  }
+  // Some boards send empty address parts ("London, , United Kingdom").
+  function place(s) {
+    return String(s).split(",").map(function (p) { return p.trim(); }).filter(Boolean).join(", ");
   }
   function render(d) {
     if (!d) return;
