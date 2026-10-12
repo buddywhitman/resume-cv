@@ -2,23 +2,161 @@
 
 Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.1.0`, remote MCP `https://jobs.guaqai.me/mcp`.
 
-Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/docs/mcp, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy, terms https://jobs.guaqai.me/terms, icon https://raw.githubusercontent.com/Guaq-AI/employed-plugins/main/assets/icon-512.png, license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
+Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/connectors, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy-policy, terms https://jobs.guaqai.me/terms-of-service, icon https://jobs.guaqai.me/assets/brand/logo-square-1024.png (square, lime plate; `assets/logo-square-512.png` in the repo), license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
 
 Status key: **ready** (can be submitted now), **blocked** (needs the server work listed in MARKETPLACES.md), **PR draft** (do not open without user confirmation).
 
 ## Order of operations
 
-1. Merge the server PR (OAuth discovery, 401 `WWW-Authenticate`, tool annotations, public pages, well-known files). 2. Publish `employed-mcp@1.0.4` (adds `mcpName`), then publish to the MCP Registry. 3. Capture screenshots. 4. Submit in the order below. After each tagged release run `python plugins/scripts/build.py zip` again.
+Server work, screenshots and the demo video are done (2026-10-12): see **Form pack** below for OpenAI, Claude and Cursor. The MCP Registry still needs `employed-mcp@1.0.4` on npm (a GitHub Release) before `mcp-publisher publish`. After each tagged release run `python plugins/scripts/build.py zip` again.
+
+## Form pack (2026-10-12): OpenAI, Claude connector, Claude plugin, Cursor
+
+Everything below is paste-ready. No em dashes anywhere (house style).
+
+### 0. Before any portal: reviewer account (OpenAI and Claude both require one)
+
+1. In a private window, sign up at https://jobs.guaqai.me with an inbox you control (for example
+   `reviewer@guaqai.me`): one email code at sign-up only. Set a **username** (for example
+   `employed-review`) and a strong password on the Clerk account page. Clerk here has password
+   sign-in on and no second factor, so later sign-ins need no code (check once in a fresh
+   private window: username, password, done).
+2. Finish onboarding with any profile (for example: software engineering, India, 0-1 years).
+3. In https://jobs.guaqai.me/admin, Users, find the account, action **update tier**, plan `pro`, so
+   reviewers are not capped by the 50-call free trial (which also ends 2026-11-12).
+4. Keep the credentials in a password manager only. They go into the portals' private reviewer
+   fields, never into a ZIP, repo, issue or this file.
+
+Reviewer instructions text (both portals):
+
+> Open the connector in your client and sign in when asked. On the Employed sign-in page choose
+> "Sign in", enter username `<USERNAME>` and password `<PASSWORD>` (no email code or MFA), then click
+> Authorize on the consent screen. The account is on the Pro plan with sample profile data. Try:
+> "Find software engineering roles in London that state visa sponsorship", "Is Stripe hiring, and
+> for what?", "Find AI and machine learning internships". The connector is read-only: it never
+> applies to jobs or changes the account.
+
+### 1. OpenAI (ChatGPT plugin directory)
+
+Portal: https://platform.openai.com/plugins (org **Guaq AI**). Needs org verification under
+Settings, Organization (individual or business) so the listing can show "Guaq AI".
+
+1. Build: `python plugins/scripts/build.py zip` gives `plugins/dist/employed-openai-plugin.zip`. It
+   carries name `employed` 1.1.0, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
+   long description, category, website/support/privacy/terms URLs, square logo, 4 screenshots,
+   5 positive + 3 negative test cases, `demo_recording_url`, `commerce: false`, release notes, and
+   the skills **without** the npx/API-key CLI fallback (OpenAI's scan flagged it as a security risk).
+2. **Upload new or existing plugin**, choose the ZIP, developer identity **Guaq AI**.
+   The old draft "Employed Career Tools" (`employed-career-tools` 0.1.0) is the rejected
+   skills-only package: delete it once the new one is in, so reviewers see one listing.
+3. **MCPs** tab: server `https://jobs.guaqai.me/mcp`, authentication **OAuth** (dynamic client
+   registration: leave client id and secret empty). Discovery is automatic.
+4. **Domain verification**: put the token in `OPENAI_APPS_CHALLENGE_TOKEN` in `scraper/dashboard.py`
+   (or the edge `.env`), deploy, check `curl https://jobs.guaqai.me/.well-known/openai-apps-challenge`
+   prints exactly the token, then Verify.
+5. **Review details**: test account (section 0), login URL `https://jobs.guaqai.me`, the reviewer
+   instructions text. The demo video URL is already in the ZIP:
+   https://github.com/Guaq-AI/employed-plugins/blob/main/assets/demo/employed-chatgpt-demo.mp4
+6. Countries: leave unrestricted. Commerce: No.
+7. **Submit for review**, tick the policy attestations. Status shows under Review status on the
+   Plugins page; feedback comes by email. One review at a time per plugin. After approval you
+   choose when to **Publish**. Appeal a rejection by replying to its email.
+
+Category: the ZIP says `Productivity`. If the portal flags it again ("couldn't confirm the
+category"), pick the closest of the portal's list (Business or Productivity) and keep the first
+sentence of the long description as the purpose statement.
+
+### 2. Claude connector (Connectors Directory)
+
+Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. Any paid plan.
+
+- **Connection**: `https://jobs.guaqai.me/mcp` (single URL).
+- **Tools**: syncs 7 tools, all read-only with titles; nothing should be flagged.
+- **Listing**
+  - Server name: `Employed by Guaq AI`
+  - One-liner (200 max): `Search live jobs read from about 5,000 employers' own career sites, filtered by role, level, place, visa signal and skills, and look up any employer's hiring profile.`
+  - Description (2,000 max):
+
+    > Employed finds open jobs. Ask in plain language and it searches live postings read directly from about 5,000 employers' own career pages and applicant-tracking systems (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). Filter by role, seniority, location, work mode, technology and visa signal, count how many roles match, open one posting in full, list the employers hiring for a search, or look up an employer's hiring profile: seniority mix, functions, cities, technologies and how long roles stay open.
+    >
+    > Results appear as interactive job cards. Every Apply link goes to the employer's own application page. Visa sponsorship marked likely is an inference from the posting text, not a guarantee, and the cards say so.
+    >
+    > The connector only reads data. It sends the filters you ask for to jobs.guaqai.me and never applies to jobs, contacts anyone or changes your account. Sign in with an Employed account: free accounts include a limited trial of connector calls, and regular use needs a Pro or Ultimate plan, bought on the website.
+
+  - Categories: `Productivity` plus `Research` (or the portal's closest; up to 5).
+  - Documentation URL: `https://jobs.guaqai.me/connectors`
+  - Privacy policy URL: `https://jobs.guaqai.me/privacy-policy`
+  - Support contact: `support@guaqai.me` (page: https://jobs.guaqai.me/support)
+  - Icon: `plugins/assets/logo-square-512.png` (or https://jobs.guaqai.me/assets/brand/logo-square-1024.png)
+  - Slug (permanent): `employed`
+  - Carousel screenshots (PNG, 1440 px wide, cropped to the app response, prompt supplied separately):
+    1. `assets/screenshots/1-job-search.png`: "Find software engineering roles in London that state visa sponsorship."
+    2. `assets/screenshots/2-employer-profile.png`: "Is Stripe hiring, and for what?"
+    3. `assets/screenshots/3-internships.png`: "Find AI and machine learning internships."
+    4. `assets/screenshots/4-job-detail.png`: "Show me the full details of the Wise Senior Software Engineer, Global KYC and Onboarding role."
+- **Use cases**: (1) a job seeker finds live roles that fit their level, place and visa situation;
+  (2) researching whether and what an employer is hiring; (3) hiring-market questions such as how
+  many open roles ask for a skill in a city. Prerequisites: an Employed account (free trial of
+  connector calls; Pro or Ultimate for regular use). Reads data only.
+- **Company**: Guaq AI, https://jobs.guaqai.me, primary contact support@guaqai.me.
+- **Authentication**: OAuth with dynamic client registration. Tools need auth from the start.
+- **Allowed link URIs**: `https://jobs.guaqai.me` only. Apply links go to employers' own domains,
+  which we do not own, so those keep Claude's confirm prompt.
+- **Data handling**: our own API; no personal health data; no sponsored content.
+- **Test & launch**: section 0 credentials and reviewer instructions; confirm every tool was run as
+  a custom connector in Claude (done 2026-10-12).
+- **Compliance**: all seven acknowledgements.
+- After submit: automated policy scan, then usually listed as a **Community** connector; some get a
+  human review. Status and reviewer feedback in the portal. Escalations: mcp-review@anthropic.com.
+
+### 3. Claude plugin (pairs with the connector)
+
+Same portal, **Submit new**, **Plugin bundle**. Needs GitHub connected on claude.ai with push access
+to Guaq-AI/employed-plugins (or the Claude GitHub App installed on that repo).
+
+- Repository `Guaq-AI/employed-plugins`, plugin path empty, branch `main`. **Validate**, fix any
+  blocking finding, validate again (results are per commit).
+- Listing details come from `.claude-plugin/plugin.json` and the README.
+- Data handling: the plugin itself reads and stores no personal data; data goes only to the
+  declared connector (jobs.guaqai.me); no retention in the plugin; not aimed at under-18s.
+- Compliance: contact email support@guaqai.me, four acknowledgements.
+- Review and submit: keep **GitHub push webhook** (Set up push updates needs repo admin).
+- After a version passes, select **Publish**; a reviewer publishes the first version.
+
+### 4. Cursor Marketplace
+
+https://cursor.com/marketplace/publish (publisher application; every plugin is reviewed by hand).
+
+- Organization name: `Guaq AI`
+- Organization handle: `@guaq-ai`
+- Contact email: `support@guaqai.me`
+- Logotype URL: `https://jobs.guaqai.me/assets/brand/logo-square-1024.png`
+- Description: `Employed searches live job postings read from about 5,000 employers' own career sites and shows employer hiring profiles, through a hosted MCP server with OAuth sign-in. Read-only: it never applies to jobs.`
+- GitHub repository: `https://github.com/Guaq-AI/employed-plugins` (has `.cursor-plugin/plugin.json`)
+- Owner: the Guaq AI organization if offered, else individual.
+- Website URL: `https://jobs.guaqai.me`
+- Follow up: marketplace-publishing@cursor.com (others report reviews of several weeks).
+
+### Tracking until approval
+
+| Store | Where status shows | Next action |
+|---|---|---|
+| OpenAI | platform.openai.com/plugins, Review status; email | answer by email, or fix and re-upload; Publish after approval |
+| Claude connector | claude.ai/directory/manage | reply to reviewer feedback in the portal; mcp-review@anthropic.com if stuck |
+| Claude plugin | same portal, Versions tab | Check for new commits after a fix; Publish a passing version |
+| Cursor | email | marketplace-publishing@cursor.com |
+
+Record each submission date and status in issue #151.
 
 ## Portal and form submissions
 
 | Marketplace | Route | Fields and values | Point it at | Status |
 |---|---|---|---|---|
-| Claude plugin directory | claude.ai/directory/manage, Submit new, Plugin bundle | Repository `https://github.com/Guaq-AI/employed-plugins`, branch `main`, plugin path empty (repo root). Run Validate, fix Blocking rows | repo root | ready (needs paid claude.ai plan; owner org holds the listing) |
-| Claude connector directory | same portal, MCP connector | URL `https://jobs.guaqai.me/mcp`; then pair with the plugin | server URL | blocked on OAuth discovery and tool annotations |
-| OpenAI plugin directory | platform.openai.com/plugins, Upload new or existing plugin | Developer identity (verified), ZIP `dist/employed-openai-plugin.zip`. In MCPs: connect URL, auth OAuth with DCR, domain verification token served at `/.well-known/openai-apps-challenge`. Review details: test account, demo video URL, 5 positive and 3 negative cases (already in the ZIP) | ZIP | blocked on server work, screenshots, demo video; confirm category title in the portal |
+| Claude plugin directory | claude.ai/directory/manage, Submit new, Plugin bundle | Repository `https://github.com/Guaq-AI/employed-plugins`, branch `main`, plugin path empty (repo root). Run Validate, fix Blocking rows | repo root | ready: see Form pack |
+| Claude connector directory | same portal, MCP connector | URL `https://jobs.guaqai.me/mcp`; then pair with the plugin | server URL | ready: see Form pack |
+| OpenAI plugin directory | platform.openai.com/plugins, Upload new or existing plugin | Developer identity (verified), ZIP `dist/employed-openai-plugin.zip`. In MCPs: connect URL, auth OAuth with DCR, domain verification token served at `/.well-known/openai-apps-challenge`. Review details: test account, demo video URL, 5 positive and 3 negative cases (already in the ZIP) | ZIP | ready: see Form pack |
 | Microsoft 365 Copilot Cowork | Upload `dist/employed-m365-cowork.zip` as custom app (Teams admin center or Agents Toolkit); public store via Partner Center | Replace app id if Partner Center assigns one; add OAuthPluginVault `referenceId` only if Copilot Chat support is wanted | ZIP | ready for tenant testing; store submission manual |
-| Cursor | https://cursor.com/marketplace/publish | Repository link `https://github.com/Guaq-AI/employed-plugins` | repo | ready |
+| Cursor | https://cursor.com/marketplace/publish | publisher application, see Form pack | repo | ready: see Form pack |
 | Kiro powers | https://kiro.dev/powers/submit/ | First/last name, email, organization Guaq AI, use case "Live job search", repo URL (contains root `plugin.json`) | repo | ready |
 | Cline | New issue on cline/mcp-marketplace (template "MCP Server Submission") | Repo `https://github.com/Guaq-AI/employed-plugins`, logo `assets/logo-400.png`, tick both boxes after testing `llms-install.md` with Cline | repo | PR/issue draft below; blocked on OAuth for the tested path |
 | MiniMax | agent.minimax.io plugin submission form (Feishu) | Source GitHub repo root `https://github.com/Guaq-AI/employed-plugins` (or the ZIP), region CN and/or US, delivery Desktop and/or Cloud. Contact MiniMax first: the server needs per-user OAuth, so it is an App/Connector, not a plain MCP | repo or ZIP | blocked on MiniMax contact; fallback is skills-only (remove `mcpServers` from the manifest) |
@@ -26,7 +164,7 @@ Status key: **ready** (can be submitted now), **blocked** (needs the server work
 | Mistral Vibe | Admin adds Custom MCP Connector in Work | Name `employed`, URL `https://jobs.guaqai.me/mcp` | URL | blocked on 401 `WWW-Authenticate` |
 | Antigravity | No public submission route found; install by repo URL | `agy plugin install https://github.com/Guaq-AI/employed-plugins` | repo | n/a |
 | Qwen Code | No submission; installs the Claude marketplace | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` | repo | ready |
-| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex>` then `mcp-publisher publish` in `plugins/mcp-registry` | name `me.guaqai.jobs/employed`; needs `/.well-known/mcp-registry-auth` served and `employed-mcp@1.0.4` on npm | `mcp-registry/server.json` | blocked on well-known route and npm publish |
+| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex>` then `mcp-publisher publish` in `plugins/mcp-registry` | name `me.guaqai.jobs/employed`; needs `/.well-known/mcp-registry-auth` served and `employed-mcp@1.0.4` on npm | `mcp-registry/server.json` | proof served from code (`dashboard.MCP_REGISTRY_AUTH_PROOF`); private key in `~/.config/employed/` on the owner's laptop, never in git; blocked on the npm 1.0.4 release |
 
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 
@@ -38,7 +176,7 @@ Edit `.devin-plugin/plugin.json`, append to `optionalPlugins` (sorted, after the
 { "source": "url", "url": "https://github.com/Guaq-AI/employed-plugins.git", "sha": "<40-hex sha of the release commit>" }
 ```
 
-Title: `Add Employed by Guaq AI (live job search MCP plugin)`. Body: what it does (read-only job search over verified ATS boards via the hosted MCP server `https://jobs.guaqai.me/mcp`, OAuth), data sent (filters and ids only), license MIT, privacy https://jobs.guaqai.me/privacy, reviewed commit sha, tested with `devin plugins install --local`.
+Title: `Add Employed by Guaq AI (live job search MCP plugin)`. Body: what it does (read-only job search over verified ATS boards via the hosted MCP server `https://jobs.guaqai.me/mcp`, OAuth), data sent (filters and ids only), license MIT, privacy https://jobs.guaqai.me/privacy-policy, reviewed commit sha, tested with `devin plugins install --local`.
 
 ### ZCode: zai-org/zcode-plugins
 
@@ -76,7 +214,7 @@ PR body must disclose (rule 13): network calls to `https://jobs.guaqai.me/mcp` (
 
 ### GrokBot: ZeroPointRepo/GrokBotDev
 
-Add `content/plugins/employed.md` (filename equals slug). Front matter per CONTRIBUTING section 5: `type: plugin`, `slug: employed`, `name: Employed by Guaq AI`, `tagline` (90 chars max) "Live jobs from verified employer ATS boards, plus hiring profiles", `category`/`subcategory` a valid pair from section 6 (check the taxonomy there), `install_steps` (2 to 4 short steps: create an account, add MCP `https://jobs.guaqai.me/mcp`, ask for jobs), `prompt` (at least 120 chars: tells the bot to read https://jobs.guaqai.me/docs/mcp, integrate via MCP, never invent endpoints, never apply on the user's behalf), `project_url: https://jobs.guaqai.me`, `repo_url: https://github.com/Guaq-AI/employed-plugins`, `author`, `added_at`, `updated_at`, `status: proposed`. Body: `## What it does` and `## Use it in Grok Bot`, at least 400 characters. Do not set `verified_at`. Run `npm run validate`. Contributions are CC BY 4.0.
+Add `content/plugins/employed.md` (filename equals slug). Front matter per CONTRIBUTING section 5: `type: plugin`, `slug: employed`, `name: Employed by Guaq AI`, `tagline` (90 chars max) "Live jobs from verified employer ATS boards, plus hiring profiles", `category`/`subcategory` a valid pair from section 6 (check the taxonomy there), `install_steps` (2 to 4 short steps: create an account, add MCP `https://jobs.guaqai.me/mcp`, ask for jobs), `prompt` (at least 120 chars: tells the bot to read https://jobs.guaqai.me/connectors, integrate via MCP, never invent endpoints, never apply on the user's behalf), `project_url: https://jobs.guaqai.me`, `repo_url: https://github.com/Guaq-AI/employed-plugins`, `author`, `added_at`, `updated_at`, `status: proposed`. Body: `## What it does` and `## Use it in Grok Bot`, at least 400 characters. Do not set `verified_at`. Run `npm run validate`. Contributions are CC BY 4.0.
 
 ### OpenHands: OpenHands/extensions
 
@@ -89,7 +227,7 @@ Add `integrations/catalog/employed.json` (validates against `catalog.schema.json
   "description": "Search live jobs verified on real employer ATS boards, with employer hiring profiles.",
   "categories": ["Jobs", "Research"],
   "appUrl": "https://jobs.guaqai.me",
-  "docsUrl": "https://jobs.guaqai.me/docs/mcp",
+  "docsUrl": "https://jobs.guaqai.me/connectors",
   "notes": "Hosted MCP server. OAuth with dynamic client registration is handled by the server in the browser; read-only tools.",
   "connectionOptions": [
     { "id": "oauth", "provider": "mcp", "transport": { "kind": "shttp", "url": "https://jobs.guaqai.me/mcp" }, "auth": { "strategy": "oauth2", "oauth": { "clientAuthentication": "none" } } }

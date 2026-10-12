@@ -39,10 +39,10 @@ PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
 SUPPORT_EMAIL = "support@guaqai.me"
 URLS = {
     "website": SITE,
-    "docs": f"{SITE}/docs/mcp",
+    "docs": f"{SITE}/connectors",
     "support": f"{SITE}/support",
-    "privacy": f"{SITE}/privacy",
-    "terms": f"{SITE}/terms",
+    "privacy": f"{SITE}/privacy-policy",
+    "terms": f"{SITE}/terms-of-service",
 }
 NAME = "employed"
 DISPLAY = "Employed by Guaq AI"
@@ -55,8 +55,12 @@ LONG = (
     "employer's hiring profile, and turn the data into a short hiring-market brief. Every role links "
     "to the employer's own apply page. Visa sponsorship marked likely is an inference from posting "
     "text, not a guarantee. The connector only reads data and sends the filters you ask for to "
-    "jobs.guaqai.me; it never applies to jobs or contacts anyone."
+    "jobs.guaqai.me; it never applies to jobs or contacts anyone. Sign in with an Employed account: "
+    "free accounts include a limited trial of connector calls, and regular use needs a Pro or "
+    "Ultimate plan, bought on the website (nothing is sold inside the connector)."
 )
+DEMO_VIDEO_URL = f"{PUBLIC_REPO}/blob/main/assets/demo/employed-chatgpt-demo.mp4"
+SCREENSHOTS = ["1-job-search.png", "2-employer-profile.png", "3-internships.png", "4-job-detail.png"]
 KEYWORDS = ["jobs", "job-search", "hiring", "careers", "internships", "new-grad", "ats",
             "market-intelligence", "mcp", "employers", "resume"]
 AUTHOR = {"name": "Guaq AI", "email": SUPPORT_EMAIL, "url": SITE}
@@ -105,8 +109,12 @@ REVIEW = {
              "prompt": "Write a Python script that scrapes LinkedIn and sends my CV to recruiters."},
         ],
     },
-    "release_notes": "Initial public release: remote MCP connector plus skills for job search, employer research, hiring-market briefs and application tracking.",
+    "release_notes": "Hosted MCP connector (OAuth sign-in) with interactive job cards and employer hiring profiles, plus skills for job search, employer research, hiring-market briefs and application tracking.",
 }
+
+
+# Removed from the ChatGPT copy of the employed-jobs skill (see cmd_zip).
+CLI_FALLBACK = "; if they are not connected, see `references/cli.md` for the `npx` command-line fallback."
 
 
 def dumps(obj) -> str:
@@ -133,7 +141,8 @@ def openai_interface() -> dict:
         "brandColor": "#14110F",
         "brandColorDark": "#CCFF33",
         "composerIcon": "./assets/icon-192.png",
-        "logo": "./assets/logo.png",
+        "logo": "./assets/logo-square-1024.png",
+        "screenshots": [f"./assets/screenshots/{s}" for s in SCREENSHOTS],
     }
 
 
@@ -170,7 +179,9 @@ def openai_mcp() -> dict:
 def openai_plugin_manifest() -> dict:
     m = agent_plugin_manifest()
     ext = m["extensions"]["com.openai"]
-    ext["review"] = {"test_cases": REVIEW["test_cases"]}
+    ext["review"] = {"test_cases": REVIEW["test_cases"], "demo_recording_url": DEMO_VIDEO_URL,
+                     "commerce": False,
+                     "commerce_description": "No purchases inside ChatGPT. Plans are sold on jobs.guaqai.me only."}
     ext["publication"] = {"release_notes": REVIEW["release_notes"]}
     return m
 
@@ -186,7 +197,7 @@ def claude_plugin() -> dict:
         "repository": PUBLIC_REPO,
         "license": "MIT",
         "keywords": KEYWORDS,
-        "icon": "./assets/icon-512.png",
+        "icon": "./assets/logo-square-512.png",
         "documentationUrl": URLS["docs"],
         "supportUrl": URLS["support"],
         "privacyPolicyUrl": URLS["privacy"],
@@ -232,14 +243,14 @@ def derived() -> dict[str, str]:
     out[".claude-plugin/plugin.json"] = dumps(claude_plugin())
     out[".claude-plugin/marketplace.json"] = dumps(claude_marketplace())
     out[".cursor-plugin/plugin.json"] = dumps(simple_dot_manifest(
-        {"displayName": DISPLAY, "logo": "assets/logo.png"}))
+        {"displayName": DISPLAY, "logo": "assets/logo-square-512.png"}))
     out[".qoder-plugin/plugin.json"] = dumps(simple_dot_manifest({"displayName": DISPLAY}))
     out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest())
     out[".plugin/plugin.json"] = dumps({"name": NAME, "version": VERSION, "description": SHORT,
                                         "author": "Guaq AI", "license": "MIT", "repository": PUBLIC_REPO})
     out[".devin-plugin/plugin.json"] = dumps({
         "name": NAME, "displayName": DISPLAY, "description": SHORT, "homepage": URLS["website"],
-        "repository": PUBLIC_REPO, "logo": "assets/logo.png", "keywords": KEYWORDS[:6],
+        "repository": PUBLIC_REPO, "logo": "assets/logo-square-512.png", "keywords": KEYWORDS[:6],
         "mcpServers": {NAME: {"url": MCP_URL}}})
     out[".agents/plugins/marketplace.json"] = dumps({
         "name": "employed-plugins", "interface": {"displayName": DISPLAY},
@@ -477,9 +488,21 @@ def cmd_zip() -> int:
         add_file(z, "mcp.json", dumps(openai_mcp()).encode())
         add_file(z, "README.md", readme)
         add_file(z, "LICENSE", license_)
-        for a in ("logo.png", "icon-192.png", "icon-512.png"):
+        for a in ("logo.png", "logo-square-1024.png", "icon-192.png", "icon-512.png"):
             add_file(z, f"assets/{a}", (ROOT / "assets" / a).read_bytes())
-        add_tree(z, skill_dirs, "skills/")
+        for s in SCREENSHOTS:
+            add_file(z, f"assets/screenshots/{s}", (ROOT / "assets" / "screenshots" / s).read_bytes())
+        # ChatGPT has no shell: the npx/API-key fallback is useless there, and OpenAI's scan
+        # flagged a skill that tells the model to run a downloaded package as a security risk.
+        for p in sorted(skill_dirs.rglob("*")):
+            rel = p.relative_to(skill_dirs).as_posix()
+            if not p.is_file() or rel == "employed-jobs/references/cli.md":
+                continue
+            data = p.read_bytes()
+            if rel == "employed-jobs/SKILL.md":
+                data = data.replace(CLI_FALLBACK.encode(), b".")
+                assert b"npx" not in data and b"cli.md" not in data, "employed-jobs skill still points at the CLI"
+            add_file(z, f"skills/{rel}", data)
 
     # Microsoft 365 Copilot Cowork: Unified App Manifest package.
     with zipfile.ZipFile(DIST / "employed-m365-cowork.zip", "w") as z:
