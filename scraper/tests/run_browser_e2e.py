@@ -33,6 +33,7 @@ BROWSER_SUITES = [
     "test_detail_pane_e2e.py",
     "test_resume_reimport_confirmation_e2e.py",
     "test_onboarding_filter_ui_e2e.py",
+    "test_onboarding_followups_e2e.py",
     "test_hamburger_overlap_e2e.py",
 ]
 

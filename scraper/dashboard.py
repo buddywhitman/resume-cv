@@ -2641,6 +2641,77 @@ def _live_source_options() -> list[dict]:
     return _SOURCE_OPTIONS["data"]
 
 
+# How many live roles each engagement chip would actually return, so onboarding never offers
+# a card that shows zero ("Postdoc", "Fellowship"). Same stale-while-revalidate, single-flight
+# shape as the city and source options above: one GROUP BY over the live rows, rebuilt in the
+# background when over an hour old, and the last good answer served meanwhile.
+_EMPLOYMENT_COUNTS: dict = {"data": None, "at": 0.0}
+_emp_build_lock = threading.Lock()
+_emp_refresh_lock = threading.Lock()
+# A chip with fewer live roles than this is not offered in onboarding.
+MIN_ROLES_FOR_ENGAGEMENT_CHIP = 10
+
+
+def _build_employment_counts():
+    """{chip id: live roles} for every chip whose count is worth knowing, or None on failure
+    (a failed build must not be cached as "nothing exists"). Full time and Permanent are
+    left out: they are the defaults and cover most of the index."""
+    if not db_pool:
+        return None
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT LOWER(COALESCE(employment_type,'full_time')),"
+                    "       LOWER(COALESCE(role_type,'')), COUNT(*)"
+                    " FROM jobs WHERE is_active GROUP BY 1, 2;")
+                rows = cur.fetchall()
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"could not build employment counts: {e}")
+        return None
+    by_emp: dict = {}
+    by_role: dict = {}
+    for emp, role, n in rows:
+        by_emp[emp] = by_emp.get(emp, 0) + n
+        by_role[role] = by_role.get(role, 0) + n
+    out = {}
+    for chip in ("part_time", "contract", "freelance", "volunteer", "fellowship", "postdoc",
+                 "apprenticeship", "trainee"):
+        out[chip] = sum(by_emp.get(v, 0) for v in taxonomy.employment_type_values([chip]))
+    # The level chips are read off role_type as well as employment_type (an "Associate
+    # Intern" is stored as a full-time internship), so count both.
+    out["internship"] = by_role.get("internship", 0) + by_emp.get("internship", 0)
+    out["new_grad_program"] = by_role.get("new_grad", 0) + by_emp.get("new_grad_program", 0)
+    out["campus_hire"] = by_emp.get("campus_hire", 0) + by_role.get("new_grad", 0)
+    return out
+
+
+def _refresh_employment_counts():
+    try:
+        fresh = _build_employment_counts()
+        if fresh:
+            _EMPLOYMENT_COUNTS["data"], _EMPLOYMENT_COUNTS["at"] = fresh, time.time()
+    finally:
+        _emp_refresh_lock.release()
+
+
+def _live_employment_counts() -> dict:
+    snap = _EMPLOYMENT_COUNTS
+    if snap["data"] is not None:
+        if time.time() - snap["at"] > 3600 and _emp_refresh_lock.acquire(blocking=False):
+            threading.Thread(target=_refresh_employment_counts, daemon=True).start()
+        return snap["data"]
+    with _emp_build_lock:
+        if snap["data"] is None:
+            built = _build_employment_counts()
+            if built:
+                snap["data"], snap["at"] = built, time.time()
+    return snap["data"] or {}
+
+
 def source_exclusion_conditions(excluded: list) -> tuple[list, list]:
     """SQL conditions + params that exclude every row belonging to any slug in
     `excluded` ("direct", a SOURCE_PLATFORMS slug, or "other"). Returns ([], []) for an
@@ -5924,6 +5995,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "skill_areas": [[aid, label, items]
                                     for aid, label, items in taxonomy.SKILL_AREAS],
                     "skill_area_for_category": taxonomy.SKILL_AREA_FOR_CATEGORY,
+                    # Spellings the picker should fold onto its own labels ("postgres").
+                    "skill_aliases": taxonomy.SKILL_ALIASES,
                     "org_types": [["startup", "Startup / early stage"],
                                   ["mnc", "Large company / MNC"]],
                     # Top-level field -> the fields next to it, for the filter pane's
@@ -5933,6 +6006,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "cities": _live_city_options(),
                     # Same "only offer what exists" reasoning, for the Source filter.
                     "sources": _live_source_options(),
+                    # ...and for the engagement chips: live roles per chip, and the floor
+                    # under which onboarding does not offer one. Empty until the first build
+                    # lands, which the client reads as "offer everything".
+                    "employment_counts": _live_employment_counts(),
+                    "employment_min_roles": MIN_ROLES_FOR_ENGAGEMENT_CHIP,
                 }
                 set_cached_response("taxonomy_payload", cached, ttl_seconds=300)
             self.send_json(cached)

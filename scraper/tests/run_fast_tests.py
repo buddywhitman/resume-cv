@@ -43,6 +43,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_intel_workspace_e2e",
     "test_mobile_layout_e2e",
     "test_onboarding_filter_ui_e2e",
+    "test_onboarding_followups_e2e",
     "test_resume_reimport_confirmation_e2e",
     "test_source_filter_ui",
     "test_tier_cta_responsive",

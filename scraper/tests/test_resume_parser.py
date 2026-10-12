@@ -58,8 +58,8 @@ class TestFieldExtraction(unittest.TestCase):
         self.assertEqual(fields["education"], "bachelors")
         self.assertEqual(fields["grad_year"], 2026)
         self.assertEqual(fields["stage"], "in_college")
-        self.assertIn("python", fields["skills"])
-        self.assertIn("react", fields["skills"])
+        self.assertIn("Python", fields["skills"])
+        self.assertIn("React", fields["skills"])
 
     def test_professional_resume_reads_as_pro_with_yoe_range(self):
         fields = rp.parse_profile_fields(PRO_RESUME)
@@ -68,8 +68,8 @@ class TestFieldExtraction(unittest.TestCase):
         lo, hi = fields["exp"]
         self.assertGreaterEqual(lo, 0)
         self.assertGreater(hi, lo)
-        self.assertIn("python", fields["skills"])
-        self.assertIn("docker", fields["skills"])
+        self.assertIn("Python", fields["skills"])
+        self.assertIn("Docker", fields["skills"])
 
     def test_education_date_range_is_not_double_counted_as_work_experience(self):
         """The 2013-2017 degree range in PRO_RESUME must not inflate the YOE guess -
@@ -97,6 +97,83 @@ class TestFieldExtraction(unittest.TestCase):
             "Research intern working on natural language processing, transformers, "
             "text classification and named entity recognition. NLP engineer.")
         self.assertEqual(fields.get("categories"), ["data_ai/ai_ml", "data_ai/ai_ml/nlp"])
+
+    def test_skills_come_back_in_the_pickers_spelling(self):
+        """"java" sat unticked beside a "Java" of its own: the picker matches exact text."""
+        fields = rp.parse_profile_fields("Skills: java, postgres, node.js, SQL, cpp")
+        for want in ("Java", "PostgreSQL", "C++", "SQL"):
+            self.assertIn(want, fields["skills"])
+        self.assertNotIn("java", fields["skills"])
+        self.assertEqual(len(fields["skills"]), len({s.lower() for s in fields["skills"]}))
+
+    def test_graduated_looking_for_a_first_job_is_read_as_a_fresh_graduate(self):
+        grad = rp.CURRENT_YEAR - 1
+        fields = rp.parse_profile_fields(
+            f"Education\nB.Tech in Computer Science, Some University, 2021 - {grad}\n"
+            f"Experience\nSoftware Intern, Acme, Jun {grad - 1} - Aug {grad - 1}\n"
+            "Skills: Python, SQL\n")
+        self.assertEqual(fields["stage"], "professional")
+        self.assertEqual(fields["exp"], [0, 1])
+        self.assertIn("stage", fields["inferred"])
+
+    def test_a_student_gets_no_experience_band_and_an_inferred_graduation_month(self):
+        fields = rp.parse_profile_fields(
+            "Education\nB.Tech in Mechanical Engineering, IIT Madras, expected 2027\n"
+            "Intern, Acme, Chennai, Jun 2025 - Jul 2025\n")
+        self.assertEqual(fields["stage"], "in_college")
+        self.assertNotIn("exp", fields)
+        self.assertEqual(fields["grad_year"], 2027)
+        self.assertEqual(fields["grad_month"], 5)       # Indian academic calendar
+        self.assertIn("grad_month", fields["inferred"])
+
+    def test_a_stated_graduation_month_is_never_overridden_or_marked_inferred(self):
+        fields = rp.parse_profile_fields(
+            "Education\nM.S. in Statistics, Columbia University, May 2027 (Expected)\n")
+        self.assertEqual(fields["grad_month"], 5)
+        self.assertNotIn("grad_month", fields.get("inferred", []))
+
+    def test_experience_counts_months_and_skips_study_and_gap_years(self):
+        """Four months short of two years is not "2": and a master's after work adds nothing."""
+        text = ("Experience\nAnalyst, Acme, Nov 2019 - Feb 2021\n"
+                "Education\nM.S. in Statistics, Columbia University, 2021 - 2023\n")
+        years, _ = rp._guess_experience_years(text)
+        self.assertAlmostEqual(years, 15 / 12, places=2)
+
+    def test_field_of_study_is_inferred_from_work_when_the_degree_names_none(self):
+        fields = rp.parse_profile_fields(
+            "Education\nBachelor of Science, Some University, 2012 - 2016\n"
+            "Experience\nSenior Software Engineer, Acme, Jan 2018 - Present\n"
+            "Skills: Python, Kubernetes, React\n")
+        self.assertEqual(fields["field_of_study"], "cs")
+        self.assertIn("field_of_study", fields["inferred"])
+
+    def test_licence_gated_fields_are_never_inferred_from_work(self):
+        fields = rp.parse_profile_fields(
+            "Education\nBachelor of Science, Some University, 2012 - 2016\n"
+            "Experience\nStaff Nurse, City Hospital, Jan 2018 - Present\nICU nursing\n")
+        self.assertNotIn(fields.get("field_of_study"), ("nursing", "mbbs", "llb"))
+
+    def test_work_auth_is_a_guess_never_a_stated_answer(self):
+        """One country, dated work there: a guess. It is never written as `work_auth`."""
+        fields = rp.parse_profile_fields(PRO_RESUME + "\nBengaluru, India\n")
+        self.assertNotIn("work_auth", fields)
+        self.assertEqual(fields["work_auth_guess"], {"in": ["authorised"]})
+
+    def test_an_explicit_statement_beats_the_single_country_inference(self):
+        fields = rp.parse_profile_fields(
+            "Experience\nEngineer, Acme, London, Jan 2019 - Present\n"
+            "Authorised to work in the United Kingdom without sponsorship.\n")
+        self.assertEqual(fields["work_auth_guess"], {"uk": ["authorised"]})
+
+    def test_needing_sponsorship_cancels_the_guess(self):
+        fields = rp.parse_profile_fields(PRO_RESUME + "\nBengaluru. Will require visa sponsorship.\n")
+        self.assertNotIn("work_auth_guess", fields)
+
+    def test_several_countries_are_not_enough_to_guess_authorisation(self):
+        fields = rp.parse_profile_fields(
+            "Experience\nEngineer, Acme, London, Jan 2019 - Dec 2020\n"
+            "Engineer, Widget, Bengaluru, Jan 2021 - Present\n")
+        self.assertNotIn("work_auth_guess", fields)
 
     def test_never_fabricates_work_auth_or_pay(self):
         """No resume text answers these, so onboarding must keep asking.

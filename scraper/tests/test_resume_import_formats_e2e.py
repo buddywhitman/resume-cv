@@ -42,6 +42,9 @@ REPO = Path(__file__).parent.parent.parent
 ONBOARDING_KEYS = {
     "skills", "categories", "education", "education_status", "field_of_study",
     "grad_year", "grad_month", "stage", "exp", "cities", "location_countries",
+    # Read by the wizard, not copied onto the profile: a guess to confirm, and the list of
+    # answers that were inferred rather than stated.
+    "leadership_track", "work_auth_guess", "inferred",
 }
 
 
@@ -200,7 +203,7 @@ class TestEveryClaimedFormat(ImportFormatsBase):
             "stage": "professional",
             "location_countries": ["us"],
         })
-        self.assertIn("python", fields.get("skills", []))
+        self.assertIn("Python", fields.get("skills", []))
         self.assertIn("new york", fields.get("cities", []))
 
     def test_docx(self):
@@ -223,7 +226,7 @@ class TestEveryClaimedFormat(ImportFormatsBase):
             "field_of_study": "cs",
             "stage": "professional",
         })
-        self.assertIn("python", fields.get("skills", []))
+        self.assertIn("Python", fields.get("skills", []))
 
     def test_google_doc_link(self):
         """The one input that leaves our network. A private/nonexistent doc must fail with

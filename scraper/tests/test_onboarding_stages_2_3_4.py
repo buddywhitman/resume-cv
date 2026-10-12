@@ -88,7 +88,7 @@ class TestMergedRenderReusesTheSameBodies(unittest.TestCase):
 class TestMergedStageActiveGating(unittest.TestCase):
     def test_never_active_while_editing_a_single_answer(self):
         body = _fn_body("mergedStageActive")
-        self.assertIn("if (state.ob.editOnly || state.ob._stageSeparated) return false;", body)
+        self.assertIn("state.ob.editOnly || state.ob.detour || state.ob._stageSeparated || isMobileWizard()", body)
 
     def test_back_navigation_lands_on_the_separated_solo_screen(self):
         """Reaching "stage" via Back (from "education"/"grad"/"exp") must show it

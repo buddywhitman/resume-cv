@@ -48,7 +48,7 @@ class TestResumeImportE2E(unittest.TestCase):
             "data_base64": base64.b64encode(text).decode("ascii"),
         })
         self.assertEqual(status, 200)
-        self.assertIn("python", resp["fields"]["skills"])
+        self.assertIn("Python", resp["fields"]["skills"])
         self.assertEqual(resp["fields"]["education"], "bachelors")
 
     def test_missing_file_is_a_client_error_not_a_crash(self):

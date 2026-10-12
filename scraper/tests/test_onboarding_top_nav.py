@@ -34,7 +34,7 @@ class TestTopBarIsRendered(unittest.TestCase):
 class TestSingleDispatchPointForBothCopies(unittest.TestCase):
     def test_both_copies_share_one_click_handler_via_data_obact(self):
         i = TPL.index("if (b.dataset.obact) {")
-        block = TPL[i:i + 700]
+        block = TPL[i:i + 1500]
         self.assertIn('case "next": obNext()', block)
         self.assertIn('case "back":', block)
         self.assertIn('case "skip":', block)

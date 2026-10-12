@@ -298,7 +298,9 @@ from taxonomy import SKILL_AREAS as _SKILL_AREAS  # noqa: E402
 _SKILL_SKIP_AREAS = {"ways_of_working"}
 _SKILL_SKIP_WORDS = {"c", "r", "go", "nx", "spring", "sketch", "unity", "assembly"}
 # Parenthesised acronyms that are not skill names on their own.
-_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM"}
+# GCP is Google Cloud for a developer and Good Clinical Practice for a trial coordinator: the
+# acronym alone says nothing, so only the spelled-out name matches the clinical skill.
+_SKILL_SKIP_ACRONYMS = {"STA", "PMS", "CPT", "SAP", "DFT", "PLM", "GCP"}
 
 # key -> (pattern, hint tokens). A hint is a whole word that every match must contain;
 # the gate below checks it against the posting's word set, so a skill the text never

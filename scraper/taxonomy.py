@@ -2775,7 +2775,7 @@ SKILL_AREAS = [
     ]),
     ("healthcare", "Healthcare & life sciences", [
         "Clinical research", "Patient care", "Pharmacovigilance", "Regulatory affairs",
-        "GMP", "GCP", "Molecular biology", "Cell culture", "Bioinformatics",
+        "GMP", "Good Clinical Practice (GCP)", "Molecular biology", "Cell culture", "Bioinformatics",
         "Medical coding (ICD-10/CPT)", "Clinical trials management", "Lab techniques",
         "Nursing care", "Electronic health records (EHR)", "Medical writing",
         "Biostatistics", "Public health surveillance", "Veterinary medicine",
@@ -2847,6 +2847,81 @@ SKILL_AREAS = [
         "Cross-cultural collaboration", "Time management", "Negotiation",
     ]),
 ]
+
+# Skills the market advertises that this hand-written list does not name yet. Grown offline by
+# scripts/maintenance/build_skill_catalogue.py from recurring phrases in ingested job
+# descriptions (skill_syncer.note_description mines them during a scrape), reviewed, and
+# committed as skill_catalogue.json: {"<area id>": ["Skill", ...]}. Read once at import, so
+# serving it costs nothing per request, and appended after the hand-written skills so they
+# keep their order. A name already offered, in any spelling, is never added twice.
+def _skill_norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9+#]", "", (s or "").lower())
+
+
+def _load_skill_catalogue(areas):
+    import json as _json
+    import os as _os
+    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "skill_catalogue.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            extra = _json.load(fh)
+    except (OSError, ValueError):
+        return areas
+    if not isinstance(extra, dict):
+        return areas
+    have = {_skill_norm(s) for _a, _l, items in areas for s in items}
+    out = []
+    for aid, label, items in areas:
+        add = []
+        for s in extra.get(aid) or []:
+            k = _skill_norm(s)
+            if isinstance(s, str) and 2 <= len(s) <= 40 and k and k not in have:
+                have.add(k)
+                add.append(s.strip())
+        out.append((aid, label, list(items) + add))
+    return out
+
+
+SKILL_AREAS = _load_skill_catalogue(SKILL_AREAS)
+
+# The spelling a person would write for a skill the way a résumé reader or a dictionary
+# lowercases it. Keyed by _skill_norm. Only needed where the normalised label is not
+# enough: aliases, and acronyms that title-casing would mangle.
+SKILL_ALIASES = {
+    "cpp": "C++", "golang": "Go", "postgres": "PostgreSQL", "postgresql": "PostgreSQL",
+    "mongodb": "MongoDB", "redis": "Redis", "git": "Git", "restapi": "REST API design",
+    "huggingface": "Hugging Face", "opencv": "OpenCV", "tensorrt": "TensorRT",
+    "langchain": "LangChain", "onnx": "ONNX", "jax": "JAX", "cuda": "CUDA", "kpis": "KPIs",
+    "gotomarket": "Go-to-market", "powerbi": "Power BI", "scikitlearn": "Scikit-Learn",
+    "nodejs": "Node.js", "reactjs": "React", "javascript": "JavaScript",
+    "typescript": "TypeScript",
+}
+_SKILL_ACRONYMS = {"sql", "nlp", "llm", "rag", "plc", "scada", "crm", "seo", "sem", "iot",
+                   "cad", "ui", "ux", "hft", "vlsi", "fpga", "hdl", "api", "aws", "gcp",
+                   "erp", "hr", "qa", "etl", "ci", "cd", "sap", "gmp", "ehr", "ml", "ai"}
+
+
+def skill_label(raw: str) -> str:
+    """The skill as the onboarding list spells it ("java" -> "Java", "node.js" -> "Node.js").
+
+    The résumé reader and a saved profile both carry whatever case they were typed in; the
+    picker matches by exact text, so "java" sat beside a "Java" that stayed unticked. A name
+    the list knows maps to the list's own spelling; an unknown one is tidied (spacing, case)
+    rather than rejected, because a typed skill is still the person's answer."""
+    s = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not s:
+        return ""
+    k = _skill_norm(s)
+    for _aid, _label, items in SKILL_AREAS:
+        for item in items:
+            if _skill_norm(item) == k:
+                return item
+    if k in SKILL_ALIASES:
+        return SKILL_ALIASES[k]
+    words = [w.upper() if w.lower() in _SKILL_ACRONYMS else (w if w != w.lower() else w.capitalize())
+             for w in s.split(" ")]
+    return " ".join(words)
+
 
 # Which skill area's branch to open first in the cascade, keyed by a category path or
 # path prefix - checked longest-prefix-first, same discipline as taxonomy matching

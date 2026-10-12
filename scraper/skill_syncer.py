@@ -121,13 +121,194 @@ def watch_custom_skills(conn) -> list[str]:
     return terms
 
 
-def note_description(text: str) -> None:
+def note_description(text: str, title: str = "", company: str = "") -> None:
     """Count this posting once against every watched term it mentions. Counting postings
-    rather than mentions: a job ad that says "Kubernetes" nine times is one employer."""
-    if not _WATCH_RX or not text:
+    rather than mentions: a job ad that says "Kubernetes" nine times is one employer.
+
+    The same pass also mines the posting for skill-shaped phrases the dictionary has never
+    heard of (see mine_candidates), so the catalogue can grow from what employers write
+    rather than only from what a user happens to type."""
+    if not text:
         return
-    for term in set(_WATCH_RX.findall(text.lower())):
-        JD_HITS[term] += 1
+    if _WATCH_RX:
+        for term in set(_WATCH_RX.findall(text.lower())):
+            JD_HITS[term] += 1
+    mine_candidates(text, title, company)
+
+
+# ---------------------------------------------------------------------------
+# Mining job descriptions for skills nobody has named yet
+# ---------------------------------------------------------------------------
+# Postings introduce the skills they want with a small set of stock phrases ("experience
+# with X, Y and Z", "proficiency in", "knowledge of", "familiarity with"). The list that
+# follows is split into candidate phrases, normalised, and counted once per posting and
+# once per employer. Nothing here changes what users see: counts go to the
+# `skill_candidates` table at the end of a run, and scripts/maintenance/build_skill_catalogue.py
+# turns the frequent, multi-employer ones into skill_catalogue.json (reviewed, committed),
+# which taxonomy.SKILL_AREAS reads at import. No per-request cost, no model.
+_CONTEXT_RE = re.compile(
+    r"(?:experience\s+(?:with|in|using|of)|proficien(?:t|cy)\s+(?:in|with|at)|"
+    r"knowledge\s+of|familiar(?:ity)?\s+with|expertise\s+(?:in|with)|skilled\s+(?:in|at|with)|"
+    r"hands[\s-]on\s+(?:experience\s+)?(?:with|in)|working\s+knowledge\s+of|"
+    r"understanding\s+of|certified\s+in|certification\s+in|competen(?:t|cy)\s+(?:in|with))"
+    r"\s+([^.;:\n()]{3,160})")
+_ITEM_SPLIT_RE = re.compile(r"\s*(?:,|/|&|\band\b|\bor\b|\bas well as\b|\bplus\b)\s*")
+_LEAD_NOISE = frozenset("""
+the a an any all some of in on with using use strong solid good great deep proven demonstrated
+relevant related similar other various modern current latest common standard basic advanced
+working practical prior previous our your their such as e.g. i.e. including like especially
+particularly preferably ideally plus bonus at least minimum minimal significant extensive
+excellent exceptional proficient familiar comfortable
+""".split())
+_TRAIL_NOISE = frozenset("""
+skills skill experience knowledge abilities ability tools tool etc preferred required
+desirable background expertise exposure understanding capabilities concepts principles
+fundamentals techniques practices environment environments
+""".split())
+# Words that make a phrase a sentence fragment or a requirement, not a skill name.
+_NEVER_IN_SKILL = frozenset("""
+years year months degree bachelor master phd diploma equivalent candidate candidates team
+teams you we us who which that this these those will would should must can could may
+is are be been being have has had not no yes more less most least than then also well
+ability able willing eligible role roles job jobs position company companies business
+customers customer clients client stakeholders people person environment culture
+""".split())
+_WORD_OK_RE = re.compile(r"^[a-z0-9][a-z0-9+#.\-&]{0,23}$")
+# Where the skill list ends and the rest of the sentence begins.
+_TAIL_CUT_RE = re.compile(
+    r"\s+(?:is|are|will|would|should|must|can|could|may|who|which|that|to|a plus|an advantage|"
+    r"preferred|required|desirable|desired|essential|beneficial|helpful|highly|from|within|"
+    r"across|for|when|while|so)\b.*$")
+CANDIDATE_MIN_LEN = 3
+CANDIDATE_MAX_WORDS = 4
+
+# term -> [postings this run, {employer keys}, Counter(area)]
+CANDIDATES: dict = {}
+_KNOWN_CACHE: set | None = None
+_AREA_CACHE: dict = {}
+
+
+def _known_terms() -> set:
+    """Everything the product already names: scorer dictionary, onboarding skills and the
+    aliases the reader knows. A candidate that normalises onto any of these is not new."""
+    global _KNOWN_CACHE
+    if _KNOWN_CACHE is None:
+        import taxonomy
+        known = {re.sub(r"[^a-z0-9+#]", "", s.lower())
+                 for skills in SKILL_DICTIONARY.values() for s in skills}
+        for _aid, _label, items in taxonomy.SKILL_AREAS:
+            for s in items:
+                known.add(taxonomy._skill_norm(s))
+                known.add(taxonomy._skill_norm(re.sub(r"\s*\([^)]*\)", "", s)))
+        known.update(taxonomy.SKILL_ALIASES)
+        _KNOWN_CACHE = known
+    return _KNOWN_CACHE
+
+
+def normalise_candidate(raw: str) -> str:
+    """One list item -> a lowercase skill-shaped phrase, or "" when it is not one."""
+    raw = _TAIL_CUT_RE.sub("", raw.lower().strip(" \t\"'`*-:"))
+    words = [w for w in re.split(r"\s+", raw) if w]
+    while words and words[0] in _LEAD_NOISE:
+        words.pop(0)
+    while words and words[-1] in _TRAIL_NOISE:
+        words.pop()
+    words = [w.strip(".,'") for w in words]
+    if not words or len(words) > CANDIDATE_MAX_WORDS:
+        return ""
+    if any(not _WORD_OK_RE.match(w) or w in _NEVER_IN_SKILL for w in words):
+        return ""
+    term = " ".join(words)
+    if not promotable(term) or not re.search(r"[a-z]{3}", term):
+        return ""
+    if re.sub(r"[^a-z0-9+#]", "", term) in _known_terms():
+        return ""
+    return term
+
+
+def _area_for_title(title: str) -> str:
+    """The onboarding skill area a posting's title points at, or "" (cached per title)."""
+    if not title:
+        return ""
+    if title in _AREA_CACHE:
+        return _AREA_CACHE[title]
+    import taxonomy
+    area = ""
+    try:
+        cat = taxonomy.classify_category(title, "")
+        for key in sorted(taxonomy.SKILL_AREA_FOR_CATEGORY, key=len, reverse=True):
+            if cat and (cat == key or cat.startswith(key + "/")):
+                area = taxonomy.SKILL_AREA_FOR_CATEGORY[key]
+                break
+    except Exception:
+        area = ""
+    if len(_AREA_CACHE) < 20000:
+        _AREA_CACHE[title] = area
+    return area
+
+
+def mine_candidates(text: str, title: str = "", company: str = "") -> None:
+    """Record the skill-shaped phrases in one posting. A phrase counts once per posting
+    however often it is repeated, and once per employer: one company's boilerplate pasted
+    into 400 postings is one voice, not 400."""
+    if len(text) > 60000:
+        text = text[:60000]
+    low = text.lower()
+    seen: set = set()
+    for m in _CONTEXT_RE.finditer(low):
+        for item in _ITEM_SPLIT_RE.split(m.group(1)):
+            term = normalise_candidate(item)
+            if term and len(term) >= CANDIDATE_MIN_LEN:
+                seen.add(term)
+    if not seen:
+        return
+    area = _area_for_title(title)
+    emp = (company or "").strip().lower()
+    for term in seen:
+        slot = CANDIDATES.get(term)
+        if slot is None:
+            if len(CANDIDATES) >= 50000:       # bound memory on a pathological run
+                continue
+            slot = CANDIDATES[term] = [0, set(), Counter()]
+        slot[0] += 1
+        if emp and len(slot[1]) < 200:
+            slot[1].add(emp)
+        if area:
+            slot[2][area] += 1
+
+
+def flush_candidates(conn, min_postings: int = 2) -> int:
+    """Persist this run's tally. `postings` and `employers` keep the best single run
+    rather than a running sum: every run re-reads the same open postings, so adding them
+    up would count one advert once per scrape. `runs` says how many runs saw the phrase,
+    which is the stability signal."""
+    rows = [(t, s[0], len(s[1]), (s[2].most_common(1)[0][0] if s[2] else ""))
+            for t, s in CANDIDATES.items() if s[0] >= min_postings]
+    CANDIDATES.clear()
+    if not conn or not rows:
+        return 0
+    with conn.cursor() as cur:
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS skill_candidates (
+                term TEXT PRIMARY KEY,
+                postings INT NOT NULL DEFAULT 0,
+                employers INT NOT NULL DEFAULT 0,
+                area TEXT NOT NULL DEFAULT '',
+                runs INT NOT NULL DEFAULT 1,
+                first_seen TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );""")
+        cur.executemany("""
+            INSERT INTO skill_candidates (term, postings, employers, area)
+            VALUES (%s, %s, %s, %s)
+            ON CONFLICT (term) DO UPDATE SET
+                postings = GREATEST(skill_candidates.postings, EXCLUDED.postings),
+                employers = GREATEST(skill_candidates.employers, EXCLUDED.employers),
+                area = CASE WHEN EXCLUDED.area <> '' THEN EXCLUDED.area ELSE skill_candidates.area END,
+                runs = skill_candidates.runs + 1,
+                last_seen = NOW();""", rows)
+    conn.commit()
+    return len(rows)
 
 
 def sync_custom_skills(conn, min_occurrences: int = MIN_USERS, similarity_threshold: int = 85,
@@ -190,6 +371,17 @@ def sync_custom_skills(conn, min_occurrences: int = MIN_USERS, similarity_thresh
         merged = sorted(set(existing) | set(promoted))
         DYNAMIC_SKILLS_FILE.write_text(json.dumps(merged, indent=2), encoding="utf-8")
         logging.info(f"Persisted {len(promoted)} newly-promoted skill(s) to {DYNAMIC_SKILLS_FILE.name} ({len(merged)} total).")
+
+    try:
+        n = flush_candidates(conn)
+        if n:
+            logging.info(f"Recorded {n} skill candidate phrase(s) mined from job descriptions.")
+    except Exception as e:                      # never fatal: a mining failure is not a sync failure
+        logging.warning(f"Skill candidate flush skipped: {e}")
+        try:
+            conn.rollback()
+        except Exception:
+            pass
 
     logging.info(f"Sync complete. Promoted {len(promoted)} new unique skill(s), clustered {len(clustered_map)} total.")
     return clustered_map

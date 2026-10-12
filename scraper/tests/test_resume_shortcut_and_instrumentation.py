@@ -68,8 +68,9 @@ class TestStepsProducesTheShortenedListWhenActive(unittest.TestCase):
         i = body.index("resumeShortcutActive()")
         # Must be checked, and must return early - a later `st.push({k:"stage"})`
         # reachable after this branch would defeat the whole point.
-        after = body[i:i + 400]
-        self.assertIn('st.push({ k: "confirm" }, { k: "workauth" })', after)
+        after = body[i:i + 1200]
+        self.assertIn('st.push({ k: "confirm" });', after)
+        self.assertIn("resumeQueue().forEach", after)
         self.assertIn("return st;", after)
 
     def test_the_shortcut_still_asks_the_one_thing_a_cv_cannot_state(self):
@@ -78,7 +79,9 @@ class TestStepsProducesTheShortenedListWhenActive(unittest.TestCase):
         body = _fn_body("steps")
         i = body.index("resumeShortcutActive()")
         shortcut_block = body[i:body.index("return st;", i)]
-        self.assertIn('"workauth"', shortcut_block)
+        self.assertIn("resumeQueue()", shortcut_block)
+        # ...which lists work authorisation among the blank screens unless the CV made it clear.
+        self.assertIn('out.push("workauth")', _fn_body("resumeBlankSteps"))
 
     def test_the_shortcut_still_respects_referral_and_routes_conditionals(self):
         """The shortcut is a shorter LIST, not a different set of rules - a referral

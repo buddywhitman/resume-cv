@@ -52,7 +52,7 @@ from sector_adapters import classify_market_location_scope, is_location_placehol
 try:
     from skill_syncer import note_description, watch_custom_skills
 except Exception:  # rapidfuzz missing, scorer import broken - never fail a scrape over it
-    def note_description(_text): pass
+    def note_description(_text, _title="", _company=""): pass
     def watch_custom_skills(_conn): return []
 import taxonomy
 import inference
@@ -1493,7 +1493,7 @@ class JobPosting:
             # does not know yet. No-op unless a run armed the watchlist, and this is the
             # only place in the pipeline that holds description text - `jobs` never
             # stores it, so a term's employer-side evidence exists here or nowhere.
-            note_description(f"{self.title or ''} {desc}")
+            note_description(f"{self.title or ''} {desc}", self.title or "", self.company or "")
             tags = tag_job_hierarchical(self.title or "", self.location or "", desc)
         except Exception as e:  # never let a tagging bug drop an otherwise-good posting
             log.debug(f"tagging failed for {self.title!r}: {e}")
