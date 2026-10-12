@@ -169,6 +169,68 @@ class TestConnectorRoutes(unittest.TestCase):
         call("/oauth/revoke", "POST", {"token": tokens["access_token"]})
         self.assertEqual(call("/mcp", "POST", {"jsonrpc": "2.0", "id": 2, "method": "ping"}, auth)[0], 401)
 
+    def _oauth_token(self):
+        """An access token through the real register / consent / PKCE exchange."""
+        _s, _h, body = call("/oauth/register", "POST", {"client_name": "Claude", "redirect_uris": [REDIRECT]})
+        cid = json.loads(body)["client_id"]
+        verifier = "w" * 60
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+        _s, _h, body = call("/oauth/authorize", "POST", {
+            "client_id": cid, "redirect_uri": REDIRECT, "state": "st", "code_challenge": challenge,
+            "authorized": "1"}, {"Accept": "application/json"})
+        code = urllib.parse.parse_qs(urllib.parse.urlparse(json.loads(body)["redirect"]).query)["code"][0]
+        form = urllib.parse.urlencode({"grant_type": "authorization_code", "code": code, "client_id": cid,
+                                       "redirect_uri": REDIRECT, "code_verifier": verifier}).encode()
+        _s, _h, body = call("/oauth/token", "POST", form, {"Content-Type": "application/x-www-form-urlencoded"})
+        tokens = json.loads(body)
+        self.assertIn("account", tokens["scope"].split())
+        return {"Authorization": "Bearer " + tokens["access_token"]}
+
+    def test_v1_me_profile_feed_and_tracker_over_oauth(self):
+        auth = self._oauth_token()
+        self.assertEqual(call("/v1/me/profile")[0], 401)
+        status, _h, body = call("/v1/me/profile", headers=auth)
+        self.assertEqual(status, 200, body[:300])
+        before = json.loads(body)["preferences"]
+        # a partial edit keeps every other answer
+        status, _h, body = call("/v1/me/profile", "POST", {"cities": ["Berlin", "Amsterdam"]}, auth)
+        self.assertEqual(status, 200, body[:300])
+        after = json.loads(call("/v1/me/profile", headers=auth)[2])["preferences"]
+        self.assertEqual(after["cities"], ["Berlin", "Amsterdam"])
+        self.assertEqual(after["categories"], before["categories"])
+        self.assertEqual(after["work_auth"], before["work_auth"])
+        status, _h, body = call("/v1/me/profile", "POST", {"categories": ["not-a-category"]}, auth)
+        self.assertEqual(status, 400)
+        self.assertIn("not-a-category", json.loads(body)["error"])
+        call("/v1/me/profile", "POST", {"cities": before["cities"]}, auth)
+        # vocabularies, feed
+        status, _h, body = call("/v1/me/options", headers=auth)
+        self.assertEqual(status, 200)
+        self.assertIn("engineering/software", json.loads(body)["categories"])
+        status, _h, body = call("/v1/me/feed?page_size=10", headers=auth)
+        self.assertEqual(status, 200, body[:300])
+        feed = json.loads(body)
+        self.assertIn("jobs", feed)
+        # tracker: save, set a status, list, remove
+        if feed["jobs"]:
+            jid = feed["jobs"][0]["id"]
+            status, _h, body = call("/v1/me/applications", "POST",
+                                    {"job_id": jid, "status": "applied", "source": "connector"}, auth)
+            self.assertEqual(status, 200, body[:300])
+            apps = json.loads(call("/v1/me/applications", headers=auth)[2])["applications"]
+            self.assertIn(jid, [a["job_id"] for a in apps])
+            status, _h, body = call("/v1/me/applications/remove", "POST", {"job_id": jid}, auth)
+            self.assertTrue(json.loads(body)["removed"])
+        # unknown and out-of-scope routes
+        self.assertEqual(call("/v1/me/delete-account", "POST", {}, auth)[0], 404)
+        # the same through the MCP endpoint
+        status, _h, body = call("/mcp", "POST", {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                                 "params": {"name": "get_my_profile", "arguments": {}}}, auth)
+        self.assertEqual(status, 200)
+        res = json.loads(body)["result"]
+        self.assertFalse(res.get("isError"), res)
+        self.assertIn("preferences", res["structuredContent"])
+
     def test_openid_configuration_and_userinfo(self):
         status, _h, body = call("/.well-known/openid-configuration")
         self.assertEqual(status, 200)
@@ -207,7 +269,7 @@ class TestConnectorRoutes(unittest.TestCase):
         status, _h, body = call("/oauth/token", "POST", form(code()), dict(ctype, Authorization="Basic " + good))
         self.assertEqual(status, 200)
         tokens = json.loads(body)
-        self.assertEqual(tokens["scope"], "read:jobs openid email")
+        self.assertEqual(tokens["scope"], "read:jobs account openid email")
         status, _h, body = call("/oauth/userinfo", "GET", None, {"Authorization": "Bearer " + tokens["access_token"]})
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["sub"], "dev_admin")
@@ -229,7 +291,8 @@ class TestConnectorRoutes(unittest.TestCase):
     def test_connector_page_documents_every_hosted_tool_and_the_url(self):
         _s, _h, body = call("/connectors")
         text = body.decode()
-        for tool in ("search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_signal", "api_meta"):
+        for tool in ("search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_signal", "api_meta",
+                     "get_my_profile", "update_my_profile", "get_my_feed", "track_job", "untrack_job"):
             self.assertIn(f'id="tool-{tool}"', text)
         self.assertNotIn('id="tool-export_jobs"', text)
         self.assertIn("/mcp", text)

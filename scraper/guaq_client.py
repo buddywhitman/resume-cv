@@ -69,16 +69,22 @@ class Guaq:
 
     # -- plumbing ----------------------------------------------------------------------
 
-    def _request(self, path: str, params: Optional[dict] = None, raw: bool = False):
+    def _request(self, path: str, params: Optional[dict] = None, raw: bool = False,
+                 body: Optional[dict] = None):
         qs = urllib.parse.urlencode(
             {k: v for k, v in (params or {}).items() if v not in (None, "", [])},
             doseq=True)
         url = f"{self.base}{path}" + (f"?{qs}" if qs else "")
-        req = urllib.request.Request(url, headers={
+        headers = {
             "Authorization": f"Bearer {self.api_key}",
             "User-Agent": USER_AGENT,
             "Accept": "application/json",
-        })
+        }
+        data = None
+        if body is not None:   # a write: POST the JSON body
+            data = json.dumps(body).encode("utf-8")
+            headers["Content-Type"] = "application/json"
+        req = urllib.request.Request(url, data=data, headers=headers)
         try:
             resp = urllib.request.urlopen(req, timeout=self.timeout)
         except urllib.error.HTTPError as e:
@@ -127,6 +133,47 @@ class Guaq:
 
     def signal(self, name: str, **params) -> dict:
         return self._request(f"/v1/signals/{name}", params)
+
+    # -- your own account: profile, feed, tracker, alerts (not charged to the quota) ------
+
+    def my_profile(self) -> dict:
+        return self._request("/v1/me/profile")
+
+    def update_my_profile(self, **fields) -> dict:
+        """Change only the fields given; the rest of the saved profile is kept."""
+        return self._request("/v1/me/profile", body=fields)
+
+    def profile_options(self) -> dict:
+        return self._request("/v1/me/options")
+
+    def my_feed(self, **params) -> dict:
+        return self._request("/v1/me/feed", params)
+
+    def my_applications(self) -> dict:
+        return self._request("/v1/me/applications")
+
+    def track(self, job_id: int, status: str = "saved", remarks: str = "",
+              source: str = "connector") -> dict:
+        return self._request("/v1/me/applications", body={
+            "job_id": int(job_id), "status": status, "remarks": remarks, "source": source})
+
+    def untrack(self, job_id: int) -> dict:
+        return self._request("/v1/me/applications/remove", body={"job_id": int(job_id)})
+
+    def company_alerts(self) -> dict:
+        return self._request("/v1/me/company-alerts")
+
+    def follow_company(self, name: str) -> dict:
+        return self._request("/v1/me/company-alerts", body={"track": name})
+
+    def unfollow_company(self, name: str) -> dict:
+        return self._request("/v1/me/company-alerts", body={"untrack": name})
+
+    def email_alerts(self) -> dict:
+        return self._request("/v1/me/email-alerts")
+
+    def set_email_alerts(self, enabled: bool) -> dict:
+        return self._request("/v1/me/email-alerts", body={"enabled": bool(enabled)})
 
     def iter_jobs(self, page_size: int = 100, max_rows: Optional[int] = None,
                   **filters) -> Iterator[dict]:

@@ -25,6 +25,9 @@ EXAMPLE_PROMPTS = [
     "Show me roles that state visa sponsorship for new graduates in the UK.",
     "Give me the hiring profile of Stripe: which seniority levels and technologies are they hiring for?",
     "How many open kubernetes roles are there in India compared with the US?",
+    "Here is my CV. Set up my Employed profile from it, then show my best matches.",
+    "Add Berlin and Amsterdam to my cities and say I would need visa sponsorship in Germany.",
+    "Save the second role to my tracker, and mark the Stripe one as applied.",
 ]
 
 
@@ -64,11 +67,15 @@ def connectors_page(base: str) -> tuple[str, str, str]:
     mcp_url = f"{base}/mcp"
     tools = []
     for t in mcp_transport.remote_tools():
-        ro = "read-only" if t["annotations"]["readOnlyHint"] else "writes data"
+        a = t["annotations"]
+        notes = ["read-only" if a["readOnlyHint"] else "changes your Employed account",
+                 "destructive" if a["destructiveHint"] else "not destructive",
+                 "idempotent" if a["idempotentHint"] else "not idempotent",
+                 "does not reach the open internet"]
         tools.append(
             f'<h3 id="tool-{_e(t["name"])}"><code>{_e(t["name"])}</code> ({_e(t["title"])})</h3>'
-            f"<p>{_e(t['description'])} <em>Annotations: {ro}, not destructive, idempotent, "
-            f"does not reach the open internet.</em></p>{_params_table(t['inputSchema'])}")
+            f"<p>{_e(t['description'])} <em>Annotations: {', '.join(notes)}.</em></p>"
+            f"{_params_table(t['inputSchema'])}")
     prompts = "".join(f"<li>{_e(p)}</li>" for p in EXAMPLE_PROMPTS)
     cfg = json.dumps({"mcpServers": {"employed": {"url": mcp_url}}}, indent=2)
     body = f"""
@@ -76,8 +83,11 @@ def connectors_page(base: str) -> tuple[str, str, str]:
 <p>Employed by Guaq AI is a job search for people who can actually apply. The connector lets an
 AI assistant search the same live index: open roles read straight from about 5,000 employers' own
 applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa
-signals, each with a link to the employer's own application page. It is read-only: it never
-applies for you and never changes your account.</p>
+signals, each with a link to the employer's own application page. It also reaches your own
+account, so you can do in the chat what the web app's Profile, Feed and Saved tabs do: set up or
+edit your profile (paste a CV and let the assistant fill it in), read your ranked feed, save roles
+and track their status, and follow employers. It never applies for you, and it cannot delete your
+account, see your API keys or touch billing.</p>
 
 <h2>Connect</h2>
 <p>Server URL: <code>{_e(mcp_url)}</code> (Streamable HTTP, JSON-RPC 2.0). Sign in with your
@@ -99,15 +109,19 @@ registration is supported, with discovery at
 <ul>{prompts}</ul>
 
 <h2>Tools</h2>
-<p>Every tool is read-only and returns both readable text and structured data. Search results
-render as job cards with an Apply button in assistants that support interactive apps; other
-assistants show the same information as text.</p>
+<p>Every tool returns both readable text and structured data. The search, market and
+<code>get_my_*</code> tools only read. <code>update_my_profile</code>, <code>track_job</code>,
+<code>follow_company</code> and <code>set_email_alerts</code> change your own account, and
+<code>untrack_job</code> and <code>unfollow_company</code> remove something from it; assistants
+ask you before running them. Results render as job cards with Apply and Save buttons in
+assistants that support interactive apps; other assistants show the same information as text.</p>
 {"".join(tools)}
 
 <h2>Plans, quota and rate limits</h2>
 <p>The connector uses your Employed account's API allowance: it needs a plan that includes
 API access (Pro, Ultimate, or an organisation seat). Daily call quotas depend on the plan and
-reset at 00:00 UTC.{_trial_note()} Each tool call counts as one call; a search returns at most 50 postings. The
+reset at 00:00 UTC.{_trial_note()} Each search or market tool call counts as one call; a search returns at most 50 postings.
+Your own profile, feed, tracker and alerts are free on every plan and never count. The
 <code>api_meta</code> tool reports your plan and remaining quota. Plans and prices are on the
 <a href="{_e(base)}/">home page</a>. Market signals are available to organisation accounts only.</p>
 
@@ -117,6 +131,8 @@ reset at 00:00 UTC.{_trial_note()} Each tool call counts as one call; a search r
 <li>Search filters you ask for are sent to our server to run the search. We keep the usual request
 logs and per-day call counts for quota and abuse control. We do not store the text of your
 conversation with the assistant and we never receive it.</li>
+<li>Profile edits and tracker changes you ask the assistant for are saved to your Employed
+account, exactly as if you had made them on the web; each change is recorded with its time.</li>
 <li>The access token lets the assistant call the tools above and nothing else. Disconnect the connector in the
 assistant's settings to stop access; tokens expire on their own after 30 days, and
 <a href="mailto:{SUPPORT_EMAIL}">{SUPPORT_EMAIL}</a> can revoke them on request.</li>

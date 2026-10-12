@@ -48,10 +48,40 @@ class TestToolMetadata(unittest.TestCase):
                     self.assertIsInstance(ann.get(hint), bool, f"{t['name']}.{hint} must be an explicit boolean")
 
     def test_read_only_tools_say_so(self):
+        """Only the person's own account tools write; removing something is the only
+        destructive act, and every index tool stays read-only."""
+        writes = {"update_my_profile", "track_job", "untrack_job", "follow_company",
+                  "unfollow_company", "set_email_alerts"}
+        destructive = {"untrack_job", "unfollow_company"}
         for t in mcp_transport.remote_tools():
             with self.subTest(tool=t["name"]):
-                self.assertIs(t["annotations"]["readOnlyHint"], True)
-                self.assertIs(t["annotations"]["destructiveHint"], False)
+                self.assertIs(t["annotations"]["readOnlyHint"], t["name"] not in writes)
+                self.assertIs(t["annotations"]["destructiveHint"], t["name"] in destructive)
+                if t["name"] in writes:
+                    self.assertIn(t["name"], guaq_mcp.ACCOUNT_TOOLS)
+
+    def test_annotation_title_matches_the_tool_title(self):
+        """The Claude directory flags a tool without annotations.title."""
+        for t in guaq_mcp.TOOLS + mcp_transport.remote_tools():
+            with self.subTest(tool=t["name"]):
+                self.assertEqual(t["annotations"]["title"], t["title"])
+
+    def test_tools_the_view_calls_are_callable_from_it_in_both_hosts(self):
+        by_name = {t["name"]: t for t in mcp_transport.remote_tools()}
+        for name in mcp_widget.APP_CALLABLE_TOOLS:
+            meta = by_name[name]["_meta"]
+            self.assertIn("app", meta["ui"]["visibility"])
+            self.assertIs(meta["openai/widgetAccessible"], True)
+        self.assertIs(by_name["get_job"]["_meta"]["openai/widgetAccessible"], False)
+        self.assertNotIn("resourceUri", by_name["track_job"]["_meta"]["ui"])
+
+    def test_widget_only_offers_actions_the_host_supports(self):
+        html = mcp_widget.WIDGET_HTML
+        self.assertIn("hostCapabilities", html)
+        self.assertIn("serverTools", html)
+        self.assertIn("window.openai.callTool", html)
+        self.assertIn('"track_job"', html)
+        self.assertIn("if (!canCall() && !canFollowUp()) return null;", html)
 
     def test_hosted_connector_does_not_offer_file_export(self):
         names = [t["name"] for t in mcp_transport.remote_tools()]
@@ -293,7 +323,7 @@ class TestOAuthServer(unittest.TestCase):
         self.assertEqual(asm["userinfo_endpoint"], base + "/oauth/userinfo")
         self.assertIn("none", asm["token_endpoint_auth_methods_supported"])
         self.assertIn("client_secret_post", asm["token_endpoint_auth_methods_supported"])
-        self.assertEqual(pr["scopes_supported"], ["read:jobs"])
+        self.assertEqual(pr["scopes_supported"], ["read:jobs", "account"])
 
     def test_openid_configuration_is_complete_for_an_oidc_client(self):
         """ChatGPT reads the signed-in email through OIDC (workspace domain restrictions).
@@ -313,12 +343,28 @@ class TestOAuthServer(unittest.TestCase):
 
     def test_granted_scopes_drop_unknown_ones_and_always_carry_read_jobs(self):
         n = oauth_flow.normalize_scope
-        self.assertEqual(n(""), "read:jobs")
-        self.assertEqual(n("openid email"), "read:jobs openid email")
-        self.assertEqual(n("admin read:jobs write:everything"), "read:jobs")
+        self.assertEqual(n(""), "read:jobs account")
+        self.assertEqual(n("openid email"), "read:jobs account openid email")
+        self.assertEqual(n("admin read:jobs write:everything"), "read:jobs account")
         code = oauth_flow.issue_auth_code("u", "cid", "https://x.example/cb", "openid admin")
         self.assertEqual(oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")["scope"],
-                         "read:jobs openid")
+                         "read:jobs account openid")
+
+    def test_consent_page_lists_account_access_and_its_limits(self):
+        html = oauth_flow.render_authorize_html("c", "https://claude.ai/cb", "s", "read:jobs", "")
+        self.assertIn("update your job-search profile", html)
+        self.assertIn("cannot apply to jobs, delete your account", html)
+        self.assertNotIn("change your account</div>", html)
+
+    def test_grant_from_before_the_account_scope_cannot_edit_the_profile(self):
+        """A token whose consent screen said 'cannot change your account' must not write."""
+        import api_keys
+        old, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs", 600)
+        new, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)
+        with self.assertRaises(api_keys.AuthError) as ctx:
+            api_keys.identify(None, old)
+        self.assertEqual(ctx.exception.status, 403)
+        self.assertEqual(api_keys.identify(None, new), "user_1")
 
     def test_confidential_registration_gets_a_secret_that_is_checked(self):
         reg = oauth_flow.register_client({"client_name": "ChatGPT", "token_endpoint_auth_method": "client_secret_post",

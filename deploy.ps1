@@ -107,6 +107,8 @@ $Files = @(
     "assets/hero-product.jpg",
     "assets/hero-demo.mp4",
     "assets/hero-poster.jpg",
+    # The connector demo video linked from the OpenAI and Claude listings (build.DEMO_VIDEO_URL).
+    "assets/connector-demo.mp4",
     # Served at /assets/brand/wordmark-light.png - the real email letterhead (digest.py's
     # header_html, shared by digest/campaign_email/data_export). Without it every email's
     # header is a broken image, not a fallback to the old recreated band.

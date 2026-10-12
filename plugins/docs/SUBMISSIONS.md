@@ -1,6 +1,6 @@
 # Submissions runbook (internal, not mirrored to the public repo)
 
-Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.1.0`, remote MCP `https://jobs.guaqai.me/mcp`.
+Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.2.0`, remote MCP `https://jobs.guaqai.me/mcp`.
 
 Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/connectors, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy-policy, terms https://jobs.guaqai.me/terms-of-service, icon https://jobs.guaqai.me/assets/brand/logo-square-1024.png (square, lime plate; `assets/logo-square-512.png` in the repo), license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
 
@@ -33,8 +33,11 @@ Reviewer instructions text (both portals):
 > "Sign in", enter username `<USERNAME>` and password `<PASSWORD>` (no email code or MFA), then click
 > Authorize on the consent screen. The account is on the Pro plan with sample profile data. Try:
 > "Find software engineering roles in London that state visa sponsorship", "Is Stripe hiring, and
-> for what?", "Find AI and machine learning internships". The connector is read-only: it never
-> applies to jobs or changes the account.
+> for what?", "Find AI and machine learning internships". Account tools: "Here is my CV: (paste).
+> Set up my Employed profile and show my best matches", "Save the first role and mark it as
+> applied", "Follow Stripe for new roles". Profile, tracker and alert changes apply only to this
+> test account and can be checked on https://jobs.guaqai.me (Profile and Saved tabs). The connector
+> never applies to jobs, contacts anyone, deletes the account, or touches billing or API keys.
 
 ### 1. OpenAI (ChatGPT plugin directory)
 
@@ -56,7 +59,7 @@ Settings, Organization (individual or business) so the listing can show "Guaq AI
    prints exactly the token, then Verify.
 5. **Review details**: test account (section 0), login URL `https://jobs.guaqai.me`, the reviewer
    instructions text. The demo video URL is already in the ZIP:
-   https://github.com/Guaq-AI/employed-plugins/blob/main/assets/demo/employed-chatgpt-demo.mp4
+   https://jobs.guaqai.me/assets/connector-demo.mp4
 6. Countries: leave unrestricted. Commerce: No.
 7. **Submit for review**, tick the policy attestations. Status shows under Review status on the
    Plugins page; feedback comes by email. One review at a time per plugin. After approval you
@@ -71,17 +74,19 @@ sentence of the long description as the purpose statement.
 Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. Any paid plan.
 
 - **Connection**: `https://jobs.guaqai.me/mcp` (single URL).
-- **Tools**: syncs 7 tools, all read-only with titles; nothing should be flagged.
+- **Tools**: syncs 18 tools, each with a title, `annotations.title` and all four hints. Read-only: search_jobs, count_jobs, get_job, list_companies, company_profile, market_signal, api_meta, get_my_profile, profile_options, get_my_feed, list_my_applications, get_my_alerts. Write (the signed-in person's own account only): update_my_profile, track_job, follow_company, set_email_alerts. Destructive (removes something they saved): untrack_job, unfollow_company. If the portal still shows "Missing title annotation", re-sync the tools after the deploy.
 - **Listing**
   - Server name: `Employed by Guaq AI`
-  - One-liner (200 max): `Search live jobs read from about 5,000 employers' own career sites, filtered by role, level, place, visa signal and skills, and look up any employer's hiring profile.`
+  - One-liner (200 max): `Search live jobs from about 5,000 employers' own career sites, set up your job-search profile from a CV, get a ranked feed and track every application, all in chat.`
   - Description (2,000 max):
 
     > Employed finds open jobs. Ask in plain language and it searches live postings read directly from about 5,000 employers' own career pages and applicant-tracking systems (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). Filter by role, seniority, location, work mode, technology and visa signal, count how many roles match, open one posting in full, list the employers hiring for a search, or look up an employer's hiring profile: seniority mix, functions, cities, technologies and how long roles stay open.
     >
-    > Results appear as interactive job cards. Every Apply link goes to the employer's own application page. Visa sponsorship marked likely is an inference from the posting text, not a guarantee, and the cards say so.
+    > Your Employed account works in the chat too. Paste a CV and Claude fills in your profile (education, target roles, cities, countries, work authorisation, experience) in one step instead of a long form, then shows your personal feed ranked against it. Save roles, record each application's status from applied to offer, and follow employers for new-role alerts: the same tracker you see on the website.
     >
-    > The connector only reads data. It sends the filters you ask for to jobs.guaqai.me and never applies to jobs, contacts anyone or changes your account. Sign in with an Employed account: free accounts include a limited trial of connector calls, and regular use needs a Pro or Ultimate plan, bought on the website.
+    > Results appear as interactive job cards with Apply and Save buttons. Every Apply link goes to the employer's own application page. Visa sponsorship marked likely is an inference from the posting text, not a guarantee, and the cards say so.
+    >
+    > It changes your own profile, tracker and alerts only when you ask, and never applies to jobs, contacts anyone, deletes your account or touches billing. Sign in with an Employed account: your profile, feed and tracker are free; search tools include a limited free trial, and regular use needs a Pro or Ultimate plan, bought on the website.
 
   - Categories: `Productivity` plus `Research` (or the portal's closest; up to 5).
   - Documentation URL: `https://jobs.guaqai.me/connectors`
@@ -94,12 +99,17 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
     2. `assets/screenshots/2-employer-profile.png`: "Is Stripe hiring, and for what?"
     3. `assets/screenshots/3-internships.png`: "Find AI and machine learning internships."
     4. `assets/screenshots/4-job-detail.png`: "Show me the full details of the Wise Senior Software Engineer, Global KYC and Onboarding role."
-- **Use cases**: (1) a job seeker finds live roles that fit their level, place and visa situation;
-  (2) researching whether and what an employer is hiring; (3) hiring-market questions such as how
-  many open roles ask for a skill in a city. Prerequisites: an Employed account (free trial of
-  connector calls; Pro or Ultimate for regular use). Reads data only.
+- **Use cases**: (1) a job seeker sets up their profile from a CV in one message and gets a ranked
+  feed of live roles that fit their level, place and visa situation; (2) tracking applications:
+  save roles and record each status (applied, interviews, offer) by saying so; (3) researching
+  whether and what an employer is hiring, and following it for new roles; (4) hiring-market
+  questions such as how many open roles ask for a skill in a city. Prerequisites: an Employed
+  account (profile, feed and tracker free; search tools have a free trial, Pro or Ultimate for
+  regular use). Writes only to the signed-in person's own profile, tracker and alerts.
 - **Company**: Guaq AI, https://jobs.guaqai.me, primary contact support@guaqai.me.
 - **Authentication**: OAuth with dynamic client registration. Tools need auth from the start.
+  **Additional request headers**: leave empty. Everything rides on the OAuth bearer token; there
+  is no tenant id, workspace header or API key to collect from installers.
 - **Allowed link URIs**: `https://jobs.guaqai.me` only. Apply links go to employers' own domains,
   which we do not own, so those keep Claude's confirm prompt.
 - **Data handling**: our own API; no personal health data; no sponsored content.
@@ -131,7 +141,7 @@ https://cursor.com/marketplace/publish (publisher application; every plugin is r
 - Organization handle: `@guaq-ai`
 - Contact email: `support@guaqai.me`
 - Logotype URL: `https://jobs.guaqai.me/assets/brand/logo-square-1024.png`
-- Description: `Employed searches live job postings read from about 5,000 employers' own career sites and shows employer hiring profiles, through a hosted MCP server with OAuth sign-in. Read-only: it never applies to jobs.`
+- Description: `Employed searches live job postings read from about 5,000 employers' own career sites and shows employer hiring profiles, through a hosted MCP server with OAuth sign-in. It can also set up your job-search profile from a CV and track your applications. It never applies to jobs.`
 - GitHub repository: `https://github.com/Guaq-AI/employed-plugins` (has `.cursor-plugin/plugin.json`)
 - Owner: the Guaq AI organization if offered, else individual.
 - Website URL: `https://jobs.guaqai.me`

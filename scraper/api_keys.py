@@ -310,6 +310,41 @@ def verify(conn, raw_key: str) -> dict:
             "calls_today": used, "quota": limit}
 
 
+def identify(conn, raw_key: str) -> str:
+    """The person a key or OAuth token belongs to, for the /v1/me routes, or AuthError.
+
+    Not verify(): reading and editing your own profile and tracker is not an API call
+    against the index, so it is neither plan-gated nor charged to the daily quota. A free
+    account that connects Claude or ChatGPT can still finish onboarding there. An
+    organisation key has no person behind it, so it is refused rather than guessed.
+    """
+    if raw_key and raw_key.startswith("guaq_oauth_"):
+        import oauth_flow
+        tok = oauth_flow.validate_oauth_token(raw_key)
+        if not tok:
+            raise AuthError("Invalid or expired OAuth access token.", 401)
+        if oauth_flow.ACCOUNT_SCOPE not in (tok.get("scope") or "").split():
+            raise AuthError("This connection was approved before Employed could edit your "
+                            "profile. Disconnect Employed in your assistant's settings and "
+                            "connect it again to allow it.", 403, reconnect=True)
+        return tok["clerk_id"]
+    if not raw_key or not raw_key.startswith(KEY_PREFIX):
+        raise AuthError("Missing or malformed API key. Send 'Authorization: Bearer "
+                        f"{KEY_PREFIX}...' or ?api_key=", 401)
+    with conn.cursor() as cur:
+        cur.execute("SELECT clerk_id, revoked_at FROM api_keys WHERE key_hash = %s;",
+                    (hash_key(raw_key),))
+        row = cur.fetchone()
+    if not row:
+        raise AuthError("Unknown API key.", 401)
+    if row[1]:
+        raise AuthError("This API key was revoked.", 401)
+    if not row[0]:
+        raise AuthError("This is an organisation key. Your profile and tracker need a "
+                        "personal key or the Claude / ChatGPT sign-in.", 403)
+    return row[0]
+
+
 def _charge(conn, key_hash: str, clerk_id: str, ent: dict) -> tuple[int, Optional[int]]:
     """Count the call and refuse it when over the limit. Returns (used, limit).
 
