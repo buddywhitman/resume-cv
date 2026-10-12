@@ -5,9 +5,9 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-10T03:11:32Z'
+BLOG_AS_OF = '2026-10-12T12:44:35Z'
 
-BLOG_SCHEDULED = (('are-remote-jobs-really-remote', '2026-11-21T08:00:00Z'), ('degree-requirements-in-job-postings', '2026-12-05T08:00:00Z'), ('how-to-spot-a-ghost-job-listing', '2026-10-24T08:00:00Z'), ('job-board-vs-ats-reader-how-employed-finds-jobs', '2026-10-17T08:00:00Z'), ('new-grad-vs-junior-vs-internship-roles', '2026-11-07T08:00:00Z'), ('visa-sponsorship-silent-job-postings', '2026-10-31T08:00:00Z'), ('what-is-an-ats-greenhouse-lever-workday', '2026-11-28T08:00:00Z'), ('which-countries-have-the-most-open-roles', '2026-11-14T08:00:00Z'))
+BLOG_SCHEDULED = (('10th-12th-percentage-criteria-it-companies-india', '2026-10-15T08:30:00Z'), ('backlog-rules-off-campus-hiring-drives-india', '2026-10-14T03:30:00Z'), ('batch-year-eligibility-cutoffs-indian-tech-hiring', '2026-10-14T08:30:00Z'), ('bca-bsc-cs-graduates-sde-eligibility-india', '2026-10-15T13:30:00Z'), ('education-gap-rules-indian-it-companies', '2026-10-15T03:30:00Z'), ('non-cs-engineering-branches-software-jobs-eligibility', '2026-10-13T03:30:00Z'), ('reapplication-cooldown-period-indian-it-companies', '2026-10-14T13:30:00Z'), ('tech-companies-all-branches-allowed-directory', '2026-10-13T13:30:00Z'), ('tech-companies-no-cgpa-cutoff-freshers', '2026-10-13T08:30:00Z'))
 
 BLOG_SLUGS = ('early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
