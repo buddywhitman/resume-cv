@@ -9,14 +9,35 @@ Tests: `tests/test_mcp_connector_compliance.py` (pure), `tests/test_mcp_connecto
 
 ## Rules a marketplace review enforces (keep true)
 - Every tool has `title`, a "use this when" description, an `inputSchema`, an `outputSchema`, and
-  all four boolean annotations. Results carry text AND `structuredContent`. A test fails otherwise.
+  all four boolean annotations plus `annotations.title` (the Claude directory flags a tool without
+  it). Results carry text AND `structuredContent`. A test fails otherwise.
 - `export_jobs` writes to a caller-named path, so it exists only on the stdio server;
   `REMOTE_HIDDEN_TOOLS` removes it from the hosted one. Never add a tool that touches our disk.
 - Unauthenticated `POST /mcp` answers 401 with `WWW-Authenticate: Bearer resource_metadata=...`
   (RFC 9728); that header is how Claude/ChatGPT discover they must sign in. An expired OAuth token
   is a 401 `invalid_token`, not a tool error, so clients refresh.
 - Notifications get `202` with no body; GET `/mcp` is 405 (no server-initiated stream).
-- `initialize` echoes a supported client `protocolVersion` (see `SUPPORTED_PROTOCOL_VERSIONS`).
+- `initialize` echoes a supported client `protocolVersion` (see `SUPPORTED_PROTOCOL_VERSIONS`),
+  so a 2025-06-18 client (Perplexity per MCPJam) negotiates down; MCPJam's "protocol differs" note
+  reads only our newest version.
+
+## Your account in the chat (/v1/me, 2026-10-13)
+The connector also does what the Profile, Feed and Saved tabs do: `get_my_profile`,
+`update_my_profile` (partial: the route merges onto the stored profile, strict about ids, see
+`dashboard.merge_profile_patch`), `profile_options`, `get_my_feed`, `list_my_applications`,
+`track_job`, `untrack_job`, `get_my_alerts`, `follow_company`, `unfollow_company`,
+`set_email_alerts` (`guaq_mcp.ACCOUNT_TOOLS`). They call `/v1/me/*`, which `dashboard.v1_me_route`
+maps onto the web app's own handlers (`V1_ME_ROUTES`) after `api_keys.identify` resolves the key or
+OAuth token to a person: `self._key_identity` makes `resolve_clerk_id` answer that person, the risk
+gate is skipped (a verified key, like `/v1`), and for the feed the stored profile is injected as
+`user_prefs` the way the browser sends its own. Not plan-gated and not charged to the quota: a
+free account can finish onboarding in Claude or ChatGPT. Org keys are refused (no person). Left
+out on purpose: delete account, API keys, payouts, billing, résumé upload.
+OAuth scope `account` (`oauth_flow.ACCOUNT_SCOPE`) is granted with every token since the consent
+screen lists it; a token from before (consent said "cannot change your account") gets 403
+`reconnect` from `/v1/me` until the person reconnects. Tracker writes carry `source=connector`.
+Annotations: writes are `readOnlyHint:false`; `untrack_job` and `unfollow_company` are the only
+`destructiveHint:true`.
 
 ## OAuth
 Authorization code + PKCE S256, RFC 7591 registration (`/oauth/register`), refresh tokens,
@@ -57,9 +78,18 @@ One HTML document, no network, text-node rendering only. Served as `ui://employe
 (`text/html;profile=mcp-app`, MCP Apps) and `ui://employed/results-v1-skybridge`
 (`text/html+skybridge`, ChatGPT). Tools link both via `_meta` (`ui.resourceUri`,
 `openai/outputTemplate`). Breaking widget changes need a new URI (hosts cache by URI).
+Actions are capability-checked (MCPJam flagged follow-up messages as unsupported in Cursor and VS
+Code): the widget calls tools itself through `window.openai.callTool` (ChatGPT) or `tools/call`
+when `ui/initialize` returned `hostCapabilities.serverTools` (MCP Apps), falls back to a follow-up
+message, and omits a button when neither exists. Tools it calls (`mcp_widget.APP_CALLABLE_TOOLS`:
+search_jobs paging via the echoed `filters`, company_profile, get_my_feed paging, track_job for
+Save) carry `_meta.ui.visibility` with `app` and `openai/widgetAccessible: true`. Hosts without
+MCP Apps (AgentCore, Cline, Notion, Perplexity) get the same data as text; that is by design.
 
 ## Public pages and files
 `/connectors` (alias `/docs/mcp`), `/support`, `/privacy-policy`, `/terms-of-service`;
+`/assets/connector-demo.mp4` (the listing demo video; kept out of the plugin repo because the
+Claude directory lint holds a bundle with a file it cannot read as text or image),
 brand marks under `/assets/brand/` (square: `logo-square.svg`, `logo-square-512.png`,
 `logo-square-1024.png`; tile: `icon.svg`, `icon-512.png`). New asset files must be in `deploy.ps1`
 and the CI `FILES=` list or they 404 in production. `/.well-known/`: `microsoft-identity-association.json`

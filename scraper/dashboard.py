@@ -2002,6 +2002,158 @@ def erase_user_data(conn, clerk_id: str) -> dict:
     return affected
 
 
+# /v1/me: the signed-in person's own profile, feed, tracker and alerts, over the same API key
+# or OAuth token as the rest of /v1, so Claude, ChatGPT, Cursor and the CLI can do what the
+# Profile, Feed and Saved tabs do. Each route is the web app's own handler, run as the key's
+# owner (see v1_me_route), so validation, paywalls and side effects cannot drift between the
+# two. Deliberately absent: deleting the account, API keys, payouts and billing - an agent
+# acting on a prompt is the wrong place for those, and the web app keeps them.
+V1_ME_ROUTES = {
+    ("GET", "profile"): "/api/user/profile",
+    ("POST", "profile"): "/api/user/onboarding",
+    ("GET", "feed"): "/api/jobs",
+    ("GET", "applications"): "/api/user/applications",
+    ("POST", "applications"): "/api/user/applications",
+    ("POST", "applications/remove"): "/api/user/applications/remove",
+    ("GET", "company-alerts"): "/api/user/company-alerts",
+    ("POST", "company-alerts"): "/api/user/company-alerts",
+    ("GET", "email-alerts"): "/api/user/email-alerts",
+    ("POST", "email-alerts"): "/api/user/email-alerts",
+}
+
+# Every key POST /v1/me/profile accepts. The web wizard always posts the whole profile;
+# an agent sends only what changed, so the route merges onto the stored one first.
+PROFILE_FIELDS = ("stage", "college", "branch", "cgpa", "exp", "skills", "fields", "cities",
+                  "modes", "kinds", "pay", "education", "education_status", "field_of_study",
+                  "grad_month", "grad_year", "categories", "work_auth", "location_countries",
+                  "employment_types", "leadership_track", "routes", "completed")
+
+
+def profile_options() -> dict:
+    """The values each profile field accepts, for an agent filling the profile in."""
+    return {
+        "stage": ["in_college", "professional"],
+        "education": [k for k, _ in UI_EDUCATION_LEVELS],
+        "education_status": ["pursuing", "completed"],
+        "leadership_track": ["ic", "manager"],
+        "modes": ["remote", "office"],
+        "routes": {"authorized": "Roles where I already have the right to work",
+                   "sponsored": "Roles that sponsor a visa",
+                   "borderless": "Remote roles open across borders"},
+        "employment_types": {v: label for v, label, _g in taxonomy.EMPLOYMENT_TYPES},
+        "categories": {p: taxonomy.CATEGORY_INDEX[p]["name"] for p in taxonomy.CATEGORY_ORDER},
+        "countries": {code: {"name": taxonomy.COUNTRY_NAME.get(code, code),
+                             "work_auth": c.get("visas") or []}
+                      for r in taxonomy.REGIONS for c in r["countries"]
+                      for code in [c["code"]]},
+        "work_auth_statuses": dict(taxonomy.VISA_LABEL),
+        "cities": sorted(taxonomy.CITY_ALIASES),
+        "application_statuses": {s: APPLICATION_STATUS_LABEL[s] for s in APPLICATION_STATUSES},
+        "notes": {
+            "exp": "[min, max] years of experience, e.g. [0, 2].",
+            "pay": "[min, max] expected pay; the web app shows it in thousands per year.",
+            "cities": "Free text; synonyms match ('bangalore' finds Bengaluru). The list is "
+                      "the cities with known aliases, not a limit.",
+            "work_auth": "Map of country code to the statuses the person holds there, e.g. "
+                         "{\"in\": [\"citizen\"], \"us\": [\"need_sponsorship\"]}. "
+                         "'authorised' means 'I can work here' without naming the document.",
+            "location_countries": "Country codes the person wants to work in.",
+            "completed": "true once stage, categories, places and work_auth are set, so the "
+                         "web app stops showing the onboarding wizard.",
+        },
+    }
+
+
+def merge_profile_patch(current: dict, onboarded: bool, patch: dict) -> dict:
+    """The full /api/user/onboarding body for `patch` applied over `current`.
+
+    Strict where the web route is lenient: the route drops an unknown category or country
+    silently, which is right for a form that only offers valid options, and wrong for an
+    agent, which needs to hear that "software" is not a category id so it can look one up.
+    Raises ValueError naming every rejected value.
+    """
+    unknown = sorted(set(patch) - set(PROFILE_FIELDS))
+    errors = []
+    if unknown:
+        errors.append("unknown field(s) " + ", ".join(unknown) + "; allowed: "
+                      + ", ".join(PROFILE_FIELDS))
+
+    def bad(field, values, allowed):
+        miss = [v for v in values if v not in allowed]
+        if miss:
+            errors.append(f"{field}: {', '.join(map(str, miss))} not recognised "
+                          "(call profile_options for the accepted values)")
+
+    def as_list(field):
+        v = patch.get(field)
+        if v is None:
+            return []
+        if isinstance(v, str):
+            v = [x.strip() for x in v.split(",") if x.strip()]
+        if not isinstance(v, list):
+            errors.append(f"{field} must be a list")
+            return []
+        return v
+
+    for f in ("skills", "fields", "cities", "modes", "kinds", "categories",
+              "location_countries", "employment_types", "routes"):
+        if f in patch:
+            patch[f] = as_list(f)
+    if "categories" in patch:
+        bad("categories", patch["categories"], taxonomy.CATEGORY_INDEX)
+    if "location_countries" in patch:
+        patch["location_countries"] = [str(c).lower() for c in patch["location_countries"]]
+        bad("location_countries", patch["location_countries"], taxonomy.COUNTRY_TO_SCOPE)
+    if "employment_types" in patch:
+        bad("employment_types", patch["employment_types"],
+            {v for v, _l, _g in taxonomy.EMPLOYMENT_TYPES})
+    if "routes" in patch:
+        bad("routes", patch["routes"], ELIGIBILITY_ROUTES)
+    if "modes" in patch:
+        bad("modes", patch["modes"], feed_relax.WORK_MODE_IDS)
+    if patch.get("stage") not in (None, "in_college", "professional"):
+        errors.append("stage must be in_college or professional")
+    if patch.get("education") not in (None, "", *[k for k, _ in UI_EDUCATION_LEVELS]):
+        errors.append("education must be one of " + ", ".join(k for k, _ in UI_EDUCATION_LEVELS))
+    if patch.get("leadership_track") not in (None, "", "ic", "manager"):
+        errors.append("leadership_track must be ic or manager")
+    if "work_auth" in patch:
+        wa = patch["work_auth"]
+        if not isinstance(wa, dict):
+            errors.append("work_auth must be an object of country code -> list of statuses")
+        else:
+            wa = {str(k).lower(): ([v] if isinstance(v, str) else list(v or []))
+                  for k, v in wa.items()}
+            bad("work_auth countries", list(wa), taxonomy.COUNTRY_TO_SCOPE)
+            bad("work_auth statuses", sorted({x for v in wa.values() for x in v}),
+                taxonomy.VISA_LABEL)
+            patch["work_auth"] = wa
+    for f, lo, hi in (("exp", 0, 60), ("pay", 0, 100000)):
+        if f in patch:
+            v = patch[f]
+            if (not isinstance(v, list) or len(v) != 2
+                    or not all(isinstance(x, (int, float)) and lo <= x <= hi for x in v)
+                    or v[0] > v[1]):
+                errors.append(f"{f} must be [min, max] numbers between {lo} and {hi}")
+    if errors:
+        raise ValueError("; ".join(errors))
+
+    body = dict(current or {})
+    for k in ("plan_tier", "is_pro", "referral_code", "coins", "friends_joined",
+              "onboarding_completed", "platform_role", "organization", "telegram"):
+        body.pop(k, None)
+    completed = patch.pop("completed", None)
+    body.update(patch)
+    body["status"] = "Student" if body.get("stage") == "in_college" else "Already working"
+    body["completed"] = bool(onboarded) if completed is None else bool(completed)
+    # None, not absent: the route's INSERT coalesces these, and its defaults ("dev@local",
+    # "User") would otherwise overwrite the real email and name on every agent edit.
+    body["email"] = None
+    body["name"] = None
+    body.pop("referred_by_code", None)
+    return body
+
+
 def api_index() -> dict:
     """What /v1 answers, served at /v1 without a key.
 
@@ -2030,6 +2182,17 @@ def api_index() -> dict:
                                       "quant, it_services, semis, baskets, sector, "
                                       "function_mix",
             "GET /v1/meta": "Your plan, quota, and the vocabularies the filters accept",
+            "GET /v1/me/profile": "Your saved profile (not charged to the quota)",
+            "POST /v1/me/profile": "Update any profile fields; the rest are kept",
+            "GET /v1/me/options": "The values each profile field accepts",
+            "GET /v1/me/feed": "Your personalised feed, ranked against your profile",
+            "GET /v1/me/applications": "Your tracker: saved and applied roles with status",
+            "POST /v1/me/applications": "Save a role or set its status {job_id, status, remarks}",
+            "POST /v1/me/applications/remove": "Remove a role from your tracker {job_id}",
+            "GET /v1/me/company-alerts": "Companies you follow",
+            "POST /v1/me/company-alerts": "{track: name} or {untrack: name}",
+            "GET /v1/me/email-alerts": "Email alert state",
+            "POST /v1/me/email-alerts": "{enabled: true|false}",
         },
         "quota": "Every response carries X-RateLimit-Used and X-RateLimit-Limit.",
         "clients": {
@@ -2162,7 +2325,7 @@ APPLICATION_STATUS_LABEL = {
 # apply_tracking.py): the row an Apply click creates, the tracker's own status dropdown,
 # the "why didn't you apply" dialog, the feed's Save button, the "did you apply?" prompt.
 APPLICATION_SOURCES = ("apply_click", "tracker_dropdown", "why_dialog", "save_button",
-                       "apply_prompt", "other")
+                       "apply_prompt", "connector", "other")
 # The legacy `?auth=` values, which still arrive from saved links and the E2E suites.
 LEGACY_AUTH_MODES = {
     "all": ("authorized", "sponsored", "borderless"),
@@ -4361,6 +4524,55 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return ""
         return token
 
+    def v1_me_route(self, method: str, path: str, query: dict):
+        """Map /v1/me/<x> onto the web handler that serves it, as the key's owner.
+
+        Returns the internal path to dispatch, or None when a response was already sent.
+        Sets self._key_identity (read by resolve_clerk_id) and, for the feed, puts the
+        stored profile into `query` the way the browser sends its own copy. A profile
+        POST gets self._me_body_patch, applied once the body has been read.
+        """
+        sub = path[len("/v1/me"):].strip("/")
+        if method == "GET" and sub in ("", "options"):
+            if sub == "":
+                self.send_json({"endpoints": {k: v for k, v in api_index()["endpoints"].items()
+                                              if " /v1/me" in k}})
+            else:
+                self.send_json(profile_options())
+            return None
+        target = V1_ME_ROUTES.get((method, sub))
+        if not target:
+            self.send_json({"error": f"Unknown endpoint {method} /v1/me/{sub}",
+                            "endpoints": [k for k in api_index()["endpoints"] if " /v1/me" in k]},
+                           status=404)
+            return None
+        if not db_pool:
+            self.send_json({"error": "database unavailable"}, status=503)
+            return None
+        conn = db_pool.getconn()
+        try:
+            try:
+                clerk_id = api_keys.identify(conn, self.api_key_from_request(query))
+            except api_keys.AuthError as e:
+                self.send_json(dict({"error": str(e)}, **e.extra), status=e.status)
+                return None
+            prefs, onboarded = {}, False
+            if sub in ("feed", "profile"):
+                with conn.cursor() as cur:
+                    canon = canonical_user(cur, clerk_id)
+                    loaded = load_profile_preferences(cur, canon[0]) if canon else None
+                if loaded:
+                    prefs, onboarded = loaded["preferences"], loaded["onboarding_completed"]
+        finally:
+            db_pool.putconn(conn)
+        self._key_identity = clerk_id
+        query["clerk_id"] = [clerk_id]
+        if sub == "feed":
+            query["user_prefs"] = [json.dumps(prefs, default=str)]
+        if method == "POST" and sub == "profile":
+            self._me_body_patch = lambda body: merge_profile_patch(prefs, onboarded, dict(body or {}))
+        return target
+
     def handle_v1(self, path: str, query: dict):
         if not db_pool:
             self.send_json({"error": "database unavailable"}, status=503)
@@ -4684,6 +4896,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         identity is refused - that used to be exactly how one user could read another
         user's profile, résumé-matched jobs, or is_pro status by just knowing/guessing
         their clerk_id."""
+        # Set only by v1_me_route, after the API key or OAuth token was verified; the
+        # bearer is then ours, not a Clerk session, so it must not reach the check below.
+        if getattr(self, "_key_identity", None):
+            self.identity_downgraded = False
+            return self._key_identity
         auth_header = self.headers.get("Authorization", "")
         token = auth_header[7:] if auth_header.startswith("Bearer ") else None
         verified = verify_clerk_session_token(token) if token else None
@@ -5350,9 +5567,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
 
+        # A keep-alive connection reuses this handler object, so the identity is per request.
+        self._key_identity = None
+        if path == "/v1/me" or path.startswith("/v1/me/"):
+            path = self.v1_me_route("GET", path, query)
+            if not path:
+                return
+
         # The flat limit above still backstops static/template requests; the risk gate
-        # only governs the API, which is where the data worth scraping actually is.
-        if path.startswith("/api/") and not self.risk_gate(path):
+        # only governs the API, which is where the data worth scraping actually is. A
+        # /v1/me call is a machine caller with a verified key: the gate's browser signals
+        # say nothing about it (see handle_v1).
+        if path.startswith("/api/") and not self._key_identity and not self.risk_gate(path):
             return
 
         # The programmatic API is authenticated by API key, not a Clerk session, and is
@@ -8079,6 +8305,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
 
+        self._key_identity = None
+        self._me_body_patch = None
+        if path == "/v1/me" or path.startswith("/v1/me/"):
+            path = self.v1_me_route(
+                "POST", path, _strip_nuls(urllib.parse.parse_qs(parsed_path.query)))
+            if not path:
+                return
+
         if path == "/unsubscribe":
             # RFC 8058 one-click: the mail client POSTs here with the same query string the link
             # carries, body "List-Unsubscribe=One-Click", and expects no further confirmation.
@@ -8277,8 +8511,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         body = self.parse_body_json()
+        if self._me_body_patch:
+            try:
+                body = self._me_body_patch(body)
+            except ValueError as e:
+                self.send_json({"error": str(e)}, status=400)
+                return
 
-        if not is_signed_webhook and not self.risk_gate(path):
+        if not is_signed_webhook and not self._key_identity and not self.risk_gate(path):
             return
 
         # 0. Admin sign-in. A form POST, not JSON - it is submitted by a plain <form> so

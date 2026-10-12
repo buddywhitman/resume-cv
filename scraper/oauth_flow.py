@@ -42,10 +42,15 @@ AUTH_CODE_TTL_SECONDS = 300            # 5 minutes
 TOKEN_TTL_SECONDS = 2_592_000          # 30 days
 REFRESH_TTL_SECONDS = 15_552_000       # 180 days
 DEFAULT_SCOPE = "read:jobs"
+# Your own profile, feed, tracker and alerts (the /v1/me routes), read and write. Granted with
+# every token issued since the consent screen said so; a grant from before then (when the
+# screen promised "cannot change your account") lacks it, and api_keys.identify refuses it
+# until the person reconnects. A refresh keeps the scope it was granted with.
+ACCOUNT_SCOPE = "account"
 # `openid` and `email` let a client read who signed in from /oauth/userinfo. ChatGPT asks
 # for them to enforce workspace domain restrictions; the API itself only needs read:jobs.
-RESOURCE_SCOPES = ["read:jobs"]
-SUPPORTED_SCOPES = ["read:jobs", "openid", "email"]
+RESOURCE_SCOPES = ["read:jobs", ACCOUNT_SCOPE]
+SUPPORTED_SCOPES = ["read:jobs", ACCOUNT_SCOPE, "openid", "email"]
 # Client authentication at the token endpoint. Public clients (Claude, the CLI) send PKCE
 # only; clients that register as confidential (ChatGPT) get a client secret derived from
 # their signed client id, so it needs no storage either.
@@ -220,11 +225,11 @@ def pkce_required(client_id: str, redirect_uri: str) -> bool:
 # --------------------------------------------------------------------------------------
 
 def normalize_scope(scope: str) -> str:
-    """Granted scopes: the supported ones asked for, plus read:jobs, which every token
-    carries because it is what the connector is for. Unknown scopes are dropped, not
-    granted."""
+    """Granted scopes: the supported ones asked for, plus read:jobs and account, which every
+    token carries because they are what the connector is for (and what the consent screen
+    lists). Unknown scopes are dropped, not granted."""
     asked = [s for s in (scope or "").split() if s in SUPPORTED_SCOPES]
-    return " ".join(dict.fromkeys([DEFAULT_SCOPE, *asked]))
+    return " ".join(dict.fromkeys([DEFAULT_SCOPE, ACCOUNT_SCOPE, *asked]))
 
 
 def issue_auth_code(clerk_id: str, client_id: str, redirect_uri: str, scope: str = DEFAULT_SCOPE,
@@ -481,8 +486,9 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     <div><strong>This lets it:</strong></div>
     <div>&bull; Search live job postings read from employers' own career systems</div>
     <div>&bull; Look up employer hiring profiles on your behalf</div>
+    <div>&bull; Read and update your job-search profile, feed, saved roles and alerts when you ask it to</div>
     {'<div>&bull; See the email address you sign in with</div>' if wants_email else ''}
-    <div>&bull; It cannot apply to jobs or change your account</div>
+    <div>&bull; It cannot apply to jobs, delete your account, see your API keys or change billing</div>
   </div>
   <form id="f" method="POST" action="/oauth/authorize">
     <input type="hidden" name="client_id" value="{e(client_id)}">

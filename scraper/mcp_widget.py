@@ -40,7 +40,15 @@ UI_TOOLS = {
     "list_companies": ("Finding hiring employers", "Found hiring employers"),
     "company_profile": ("Reading the employer's hiring profile", "Loaded the hiring profile"),
     "count_jobs": ("Counting matching jobs", "Counted matching jobs"),
+    "get_my_feed": ("Ranking your feed", "Loaded your feed"),
+    "list_my_applications": ("Opening your tracker", "Loaded your tracker"),
 }
+
+# Tools the widget itself calls (next page, employer profile, Save). An MCP Apps host only
+# proxies a view's tools/call for a tool whose `_meta.ui.visibility` includes "app", and
+# ChatGPT only for one with `openai/widgetAccessible`. Hosts with neither (Cursor, VS Code,
+# Cline per MCPJam) get no such buttons rather than ones that do nothing.
+APP_CALLABLE_TOOLS = frozenset({"search_jobs", "company_profile", "get_my_feed", "track_job"})
 
 # Descriptive only. An earlier wording told the model "do not repeat the list"; Claude
 # read that instruction in tool-adjacent metadata as a prompt injection and said so to
@@ -100,8 +108,11 @@ def read_resource(uri: str):
 
 def tool_ui_meta(tool_name: str) -> dict:
     """The `_meta` to merge into a tool descriptor so both hosts attach the widget."""
-    if tool_name not in UI_TOOLS:
+    if tool_name not in UI_TOOLS and tool_name not in APP_CALLABLE_TOOLS:
         return {}
+    if tool_name not in UI_TOOLS:
+        # Callable from the view but drawing nothing of its own (track_job).
+        return {"ui": {"visibility": ["model", "app"]}, "openai/widgetAccessible": True}
     invoking, invoked = UI_TOOLS[tool_name]
     return {
         "ui": {"resourceUri": WIDGET_URI, "visibility": ["model", "app"]},
@@ -109,7 +120,7 @@ def tool_ui_meta(tool_name: str) -> dict:
         "openai/outputTemplate": WIDGET_URI_SKYBRIDGE,
         "openai/toolInvocation/invoking": invoking,
         "openai/toolInvocation/invoked": invoked,
-        "openai/widgetAccessible": False,
+        "openai/widgetAccessible": tool_name in APP_CALLABLE_TOOLS,
     }
 
 
@@ -165,7 +176,7 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
 (function () {
   "use strict";
   var app = document.getElementById("app");
-  var nextId = 1, pending = {}, hostReady = false;
+  var nextId = 1, pending = {}, hostReady = false, hostCaps = {}, lastData = null, backData = null;
 
   /* ---------- tiny DOM helper: text nodes only, never markup strings ---------- */
   function h(tag, attrs, kids) {
@@ -207,12 +218,45 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
     }
     window.open(url, "_blank", "noopener");
   }
+  function canFollowUp() {
+    return !!(window.openai && typeof window.openai.sendFollowUpMessage === "function") || hostReady;
+  }
   function followUp(prompt) {
     if (window.openai && typeof window.openai.sendFollowUpMessage === "function") {
       try { window.openai.sendFollowUpMessage({ prompt: prompt }); return; } catch (e) {}
     }
     request("ui/message", { role: "user", content: { type: "text", text: prompt } }).catch(function () {});
   }
+  /* Calling a tool from the view: ChatGPT's window.openai.callTool, or tools/call proxied by
+     an MCP Apps host that declared serverTools. Neither -> the action is not offered. */
+  function canCall() {
+    return !!(window.openai && typeof window.openai.callTool === "function") ||
+      !!(hostReady && hostCaps && hostCaps.serverTools);
+  }
+  function callTool(name, args) {
+    var p = (window.openai && typeof window.openai.callTool === "function")
+      ? Promise.resolve(window.openai.callTool(name, args || {}))
+      : request("tools/call", { name: name, arguments: args || {} });
+    return p.then(function (r) {
+      if (r && r.isError) throw new Error(((r.content || [])[0] || {}).text || "failed");
+      return (r && (r.structuredContent || parseText(r.content))) || r;
+    });
+  }
+  /* One action, whichever way the host supports it: call the tool and draw the result here,
+     else ask the model in a follow-up message. Returns null when neither works. */
+  function action(label, tool, args, prompt, onResult) {
+    if (!canCall() && !canFollowUp()) return null;
+    var b = h("button", { class: "btn", type: "button", text: label });
+    b.addEventListener("click", function () {
+      if (canCall()) {
+        b.disabled = true;
+        callTool(tool, args).then(function (d) { b.disabled = false; onResult(d, b); })
+          .catch(function () { b.disabled = false; if (canFollowUp()) followUp(prompt); });
+      } else followUp(prompt);
+    });
+    return b;
+  }
+  function showProfile(d) { backData = lastData; render(d, true); }
 
   window.addEventListener("message", function (ev) {
     var m = ev.data;
@@ -251,7 +295,9 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
       appCapabilities: { availableDisplayModes: ["inline"] }
     }).then(function (res) {
       hostReady = true;
+      hostCaps = (res && res.hostCapabilities) || {};
       applyContext(res && res.hostContext);
+      if (lastData) render(lastData, true);   // the actions this host supports are known now
       notify("ui/notifications/initialized");
     }).catch(function () { /* not an MCP Apps host (ChatGPT injects window.openai instead) */ });
   }
@@ -279,6 +325,7 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
     var chips = [];
     if (j.location) chips.push(h("span", { class: "chip", text: place(j.location) }));
     var lvl = j.seniority_label || nice(j.role_type);
+    if (typeof j.match === "number") chips.push(h("span", { class: "chip ok", text: j.match + "% match" }));
     if (lvl) chips.push(h("span", { class: "chip", text: lvl }));
     if (j.work_arrangement && j.work_arrangement !== "unspecified")
       chips.push(h("span", { class: "chip", text: nice(j.work_arrangement) }));
@@ -292,10 +339,19 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
       apply.addEventListener("click", function (e) { e.preventDefault(); openLink(j.url); });
       actions.push(apply);
     }
+    if (j.id != null && canCall()) {
+      var save = h("button", { class: "btn", type: "button", text: j._saved ? "Saved" : "Save" });
+      save.addEventListener("click", function () {
+        save.disabled = true;
+        callTool("track_job", { job_id: j.id, status: "saved" })
+          .then(function () { j._saved = true; save.textContent = "Saved"; })
+          .catch(function () { save.disabled = false; save.textContent = "Sign in to save"; });
+      });
+      actions.push(save);
+    }
     if (j.company) {
-      var prof = h("button", { class: "btn", type: "button", text: "Employer profile" });
-      prof.addEventListener("click", function () { followUp("Show the hiring profile of " + j.company + "."); });
-      actions.push(prof);
+      actions.push(action("Employer profile", "company_profile", { name: j.company },
+        "Show the hiring profile of " + j.company + ".", function (d) { showProfile(d); }));
     }
     var kids = [h("div", { class: "t", text: j.title || "Untitled role" }),
                 h("div", { class: "co", text: j.company || "" }),
@@ -326,22 +382,50 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
       var kids = [h("div", { class: "hd" }, [h("h1", { text: d.jobs.length + " live role" + (d.jobs.length === 1 ? "" : "s") }),
                                               h("span", { class: "sub", text: "Apply opens the employer's own page" })])];
       d.jobs.forEach(function (j) { kids.push(jobCard(j, false)); });
-      if (d.has_more && d.next_cursor != null) {
-        var more = h("button", { class: "btn", type: "button", text: "Show more roles" });
-        more.addEventListener("click", function () { followUp("Show the next page of these results (cursor " + d.next_cursor + ")."); });
-        kids.push(h("div", { class: "row" }, [more]));
+      var more = null;
+      function append(nd) {
+        if (!nd || !Array.isArray(nd.jobs)) return;
+        d.jobs = d.jobs.concat(nd.jobs); d.has_more = nd.has_more;
+        d.next_cursor = nd.next_cursor; d.next_page = nd.next_page; render(d, true);
       }
+      if (d.has_more && d.next_cursor != null)
+        more = action("Show more roles", "search_jobs", Object.assign({}, d.filters || {}, { cursor: d.next_cursor }),
+          "Show the next page of these results (cursor " + d.next_cursor + ").", append);
+      else if (d.has_more && d.next_page != null)
+        more = action("Show more roles", "get_my_feed", { page: d.next_page },
+          "Show the next page of my feed.", append);
+      if (more) kids.push(h("div", { class: "row" }, [more]));
+      if (d.note) kids.push(h("div", { class: "empty", text: d.note }));
       return h("div", {}, kids);
     }
     if (d.id != null && d.title) return jobCard(d, true);
     if (Array.isArray(d.companies)) {
       var items = d.companies.slice(0, 40).map(function (c) {
-        var b = h("button", { class: "btn", type: "button", text: "Profile" });
-        b.addEventListener("click", function () { followUp("Show the hiring profile of " + c.company + "."); });
+        var b = action("Profile", "company_profile", { name: c.company },
+          "Show the hiring profile of " + c.company + ".", function (pd) { showProfile(pd); });
         return h("div", { class: "card" }, [h("div", { class: "row", style: "justify-content:space-between" },
           [h("div", {}, [h("div", { class: "t", text: c.company }), h("div", { class: "co", text: (c.open_roles || 0) + " open roles" })]), b])]);
       });
       return h("div", {}, [h("div", { class: "hd" }, [h("h1", { text: "Employers hiring now" })])].concat(items));
+    }
+    if (Array.isArray(d.applications)) {
+      if (!d.applications.length) return h("div", { class: "empty", text: "Nothing saved yet. Save a role from search results or your feed." });
+      var rows = [h("div", { class: "hd" }, [h("h1", { text: d.applications.length + " tracked role" + (d.applications.length === 1 ? "" : "s") })])];
+      d.applications.forEach(function (a) {
+        var ch = [h("span", { class: "chip ok", text: a.status_label || nice(a.status) })];
+        if (a.location) ch.push(h("span", { class: "chip", text: place(a.location) }));
+        var up = a.updated_at ? age(a.updated_at).replace("Posted", "Updated") : "";
+        if (up) ch.push(h("span", { class: "chip", text: up }));
+        var acts = [];
+        if (a.url && /^https?:\/\//i.test(a.url)) {
+          var open = h("a", { class: "btn", href: a.url, target: "_blank", rel: "noopener noreferrer", text: "Open posting" });
+          open.addEventListener("click", function (e) { e.preventDefault(); openLink(a.url); });
+          acts.push(open);
+        }
+        rows.push(h("div", { class: "card" }, [h("div", { class: "t", text: a.title || "Role no longer listed" }),
+          h("div", { class: "co", text: a.company || "" }), h("div", { class: "chips" }, ch), h("div", { class: "row" }, acts)]));
+      });
+      return h("div", {}, rows);
     }
     if (typeof d.count === "number")
       return h("div", { class: "card" }, [h("div", { class: "big", text: d.count.toLocaleString() }), h("div", { class: "co", text: "live postings match" })]);
@@ -375,9 +459,17 @@ ul.plain{list-style:none;margin:0;padding:0}ul.plain li{padding:4px 0;border-bot
   function place(s) {
     return String(s).split(",").map(function (p) { return p.trim(); }).filter(Boolean).join(", ");
   }
-  function render(d) {
+  function render(d, keepBack) {
     if (!d) return;
+    if (!keepBack) backData = null;
+    lastData = d;
     while (app.firstChild) app.removeChild(app.firstChild);
+    if (backData && backData !== d) {
+      var prev = backData;
+      var back = h("button", { class: "btn", type: "button", text: "Back to results" });
+      back.addEventListener("click", function () { backData = null; render(prev, true); });
+      app.appendChild(h("div", { class: "row", style: "margin:0 0 10px" }, [back]));
+    }
     app.appendChild(view(d));
     reportSize();
   }

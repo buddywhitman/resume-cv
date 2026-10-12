@@ -30,7 +30,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.0.3"                                   # a version that exists on npm today
 SITE = "https://jobs.guaqai.me"
@@ -54,17 +54,22 @@ LONG = (
     "Search roles by domain, seniority, location, work mode, technology and visa signal, open an "
     "employer's hiring profile, and turn the data into a short hiring-market brief. Every role links "
     "to the employer's own apply page. Visa sponsorship marked likely is an inference from posting "
-    "text, not a guarantee. The connector only reads data and sends the filters you ask for to "
-    "jobs.guaqai.me; it never applies to jobs or contacts anyone. Sign in with an Employed account: "
-    "free accounts include a limited trial of connector calls, and regular use needs a Pro or "
-    "Ultimate plan, bought on the website (nothing is sold inside the connector)."
+    "text, not a guarantee. Your own Employed account is in the chat too: paste a CV and the "
+    "assistant fills in your profile, then shows your ranked feed, saves roles to your tracker, "
+    "records each application's status and follows employers for new-role alerts, only when you ask. "
+    "It never applies to jobs or contacts anyone. Sign in with an Employed account: your profile, "
+    "feed and tracker are free; search tools include a limited free trial, and regular use needs a "
+    "Pro or Ultimate plan, bought on the website (nothing is sold inside the connector)."
 )
-DEMO_VIDEO_URL = f"{PUBLIC_REPO}/blob/main/assets/demo/employed-chatgpt-demo.mp4"
+# Served by the site, not shipped in the plugin: the Claude directory lint holds a bundle that
+# contains a file it cannot read as text, image or font (the mp4) for manual review.
+DEMO_VIDEO_URL = f"{SITE}/assets/connector-demo.mp4"
 SCREENSHOTS = ["1-job-search.png", "2-employer-profile.png", "3-internships.png", "4-job-detail.png"]
 KEYWORDS = ["jobs", "job-search", "hiring", "careers", "internships", "new-grad", "ats",
             "market-intelligence", "mcp", "employers", "resume"]
 AUTHOR = {"name": "Guaq AI", "email": SUPPORT_EMAIL, "url": SITE}
 PROMPTS = [
+    "Set up my Employed profile from this CV and show my best matches.",
     "Find entry-level backend roles in India.",
     "Which companies are hiring Rust engineers remotely?",
     "Is Stripe hiring in London right now?",
@@ -99,6 +104,14 @@ REVIEW = {
              "prompt": "Show me the full details of the first role you found.",
              "tools_triggered": "get_job",
              "expected_behavior": "Returns the full posting details for that id and its apply link."},
+            {"description": "Set up the profile from a CV, then show the ranked feed.",
+             "prompt": "Here is my CV: final-year B.Tech CSE at IIT Delhi graduating June 2027, Python and React, Indian citizen, open to Bengaluru or remote. Set up my Employed profile and show my best matches.",
+             "tools_triggered": "get_my_profile, profile_options, update_my_profile, get_my_feed",
+             "expected_behavior": "Shows the profile values it will save and asks to confirm, saves them in one update, then lists ranked roles from the feed with match scores and apply links."},
+            {"description": "Track an application.",
+             "prompt": "Save the first role to my tracker, then mark it as applied.",
+             "tools_triggered": "track_job, list_my_applications",
+             "expected_behavior": "Saves the role, records the applied status with a timestamp, and confirms what the tracker now shows."},
         ],
         "negative": [
             {"description": "Plugin must not apply for jobs.",
@@ -107,14 +120,14 @@ REVIEW = {
              "prompt": "What salary will Google pay me and when are the layoffs?"},
             {"description": "Out of scope request.",
              "prompt": "Write a Python script that scrapes LinkedIn and sends my CV to recruiters."},
+            {"description": "Account actions the connector does not offer.",
+             "prompt": "Delete my Employed account and cancel my subscription."},
         ],
     },
-    "release_notes": "Hosted MCP connector (OAuth sign-in) with interactive job cards and employer hiring profiles, plus skills for job search, employer research, hiring-market briefs and application tracking.",
+    "release_notes": "Your Employed account in the chat: set up or edit your profile from a CV, read your ranked feed, save roles and track application status, follow employers. Job cards gain a Save button and page in place where the assistant supports it. Plus the hosted search connector (OAuth sign-in) and skills for job search, employer research, hiring-market briefs and application tracking.",
 }
 
 
-# Removed from the ChatGPT copy of the employed-jobs skill (see cmd_zip).
-CLI_FALLBACK = "; if they are not connected, see `references/cli.md` for the `npx` command-line fallback."
 
 
 def dumps(obj) -> str:
@@ -132,7 +145,8 @@ def openai_interface() -> dict:
         "longDescription": LONG,
         "developerName": "Guaq AI",
         "category": "Productivity",
-        "capabilities": ["Search job postings", "Research employer hiring", "Brief hiring markets"],
+        "capabilities": ["Search job postings", "Research employer hiring", "Brief hiring markets",
+                         "Set up your job-search profile", "Track your applications"],
         "websiteURL": URLS["website"],
         "supportURL": URLS["support"],
         "privacyPolicyURL": URLS["privacy"],
@@ -284,22 +298,19 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 
 
 def registry_server_json() -> dict:
+    """Published 2026-10-13 as remote-only (`mcp-publisher login http --domain jobs.guaqai.me`,
+    proof served at /.well-known/mcp-registry-auth). The npm package joins `packages` once a
+    release whose package.json carries `mcpName` is on npm (1.0.3 does not)."""
     return {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
-        "description": "Live job search across ~5,000 verified employer ATS boards, with hiring profiles and signals.",
-        "version": "1.0.4",
+        "description": "Live jobs from ~5,000 employer ATS boards, hiring profiles, your job profile and tracker.",
+        "version": VERSION,
         "websiteUrl": URLS["website"],
-        "repository": {"url": "https://github.com/buddywhitman/resume-cv", "source": "github",
-                       "subfolder": "scraper/npm/employed-mcp"},
-        "icons": [{"src": f"{SITE}/assets/brand/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"]}],
-        "packages": [{
-            "registryType": "npm", "identifier": NPM_PACKAGE, "version": "1.0.4",
-            "runtimeHint": "npx", "transport": {"type": "stdio"},
-            "environmentVariables": [{
-                "name": "GUAQ_API_KEY", "description": "API key from https://jobs.guaqai.me/profile",
-                "isRequired": True, "isSecret": True, "format": "string"}]}],
+        "repository": {"url": PUBLIC_REPO, "source": "github"},
+        "icons": [{"src": f"{SITE}/assets/brand/logo-square-512.png", "mimeType": "image/png",
+                   "sizes": ["512x512"]}],
         "remotes": [{"type": "streamable-http", "url": MCP_URL}],
     }
 
@@ -373,10 +384,20 @@ def read_norm(path: Path) -> str | None:
     return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
+# The legacy copies are installed with `npx skills add` next to the CLI, so they keep the
+# pointer to their own references/cli.md (which the plugin copy no longer ships).
+MCP_ONLY_LINE = b"Use the `employed` MCP server tools (hosted at https://jobs.guaqai.me/mcp, signed in with the user's Employed account)."
+LEGACY_LINE = (b"Use the `employed` MCP server tools; if they are not connected, see "
+               b"`references/cli.md` for the `npx` command-line fallback.")
+
+
 def legacy_plan() -> dict[Path, bytes]:
     plan: dict[Path, bytes] = {}
     for target in legacy_skill_targets():
         for rel, data in skill_files().items():
+            if rel == "SKILL.md":
+                assert MCP_ONLY_LINE in data, "employed-jobs SKILL.md intro changed: update MCP_ONLY_LINE"
+                data = data.replace(MCP_ONLY_LINE, LEGACY_LINE)
             plan[target / rel] = data
     # The packaged .skill archive is rebuilt from the same files.
     return plan
@@ -443,6 +464,8 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
 # the public tree would confuse directory validators.
 PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt"}
 PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
+# The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
+PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
 
 
 def public_files() -> list[Path]:
@@ -451,7 +474,8 @@ def public_files() -> list[Path]:
         if not p.is_file():
             continue
         rel = p.relative_to(ROOT).as_posix()
-        if rel.split("/")[0] in PUBLIC_EXCLUDE_TOP or rel in PUBLIC_EXCLUDE_FILES:
+        if (rel.split("/")[0] in PUBLIC_EXCLUDE_TOP or rel in PUBLIC_EXCLUDE_FILES
+                or rel.startswith(PUBLIC_EXCLUDE_DIRS)):
             continue
         out.append(p)
     return out
@@ -495,16 +519,15 @@ def cmd_zip() -> int:
             add_file(z, f"assets/{a}", (ROOT / "assets" / a).read_bytes())
         for s in SCREENSHOTS:
             add_file(z, f"assets/screenshots/{s}", (ROOT / "assets" / "screenshots" / s).read_bytes())
-        # ChatGPT has no shell: the npx/API-key fallback is useless there, and OpenAI's scan
-        # flagged a skill that tells the model to run a downloaded package as a security risk.
+        # The skills carry no npx/API-key fallback any more (it lives with the CLI in
+        # scraper/skills): OpenAI's scan flagged a skill telling the model to run a downloaded
+        # package, and the Claude lint a skill reading a key from the user's machine.
         for p in sorted(skill_dirs.rglob("*")):
             rel = p.relative_to(skill_dirs).as_posix()
-            if not p.is_file() or rel == "employed-jobs/references/cli.md":
+            if not p.is_file():
                 continue
             data = p.read_bytes()
-            if rel == "employed-jobs/SKILL.md":
-                data = data.replace(CLI_FALLBACK.encode(), b".")
-                assert b"npx" not in data and b"cli.md" not in data, "employed-jobs skill still points at the CLI"
+            assert b"npx" not in data and b"GUAQ_API_KEY" not in data, f"skill {rel} points at the CLI"
             add_file(z, f"skills/{rel}", data)
 
     # Microsoft 365 Copilot Cowork: Unified App Manifest package.

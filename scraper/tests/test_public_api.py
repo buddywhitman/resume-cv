@@ -429,9 +429,21 @@ class TestHttpSurface(unittest.TestCase):
         of - every legitimate machine caller looks maximally suspicious to it."""
         i = DASH.index('if path == "/v1" or path.startswith("/v1/")')
         j = DASH.index("def _do_GET")
-        gate = DASH.index('if path.startswith("/api/") and not self.risk_gate(path)')
+        gate = DASH.index('if path.startswith("/api/") and not self._key_identity and not self.risk_gate(path)')
         self.assertGreater(i, gate, "/v1 must be dispatched after, and outside, the gate")
         self.assertNotIn("risk_gate", DASH[i:i + 400])
+
+    def test_v1_me_resolves_the_key_before_the_gate_and_skips_it(self):
+        """/v1/me reuses the web handlers as the key's owner; the gate must not score it,
+        and the identity must be per request (keep-alive reuses the handler object)."""
+        get = DASH[DASH.index("def _do_GET"):]
+        self.assertLess(get.index("self._key_identity = None"), get.index('self.v1_me_route("GET"'))
+        self.assertLess(get.index('self.v1_me_route("GET"'), get.index("not self._key_identity and not self.risk_gate"))
+        post = DASH[DASH.index("def _do_POST"):]
+        self.assertLess(post.index("self._key_identity = None"), post.index('self.v1_me_route('))
+        self.assertIn("not self._key_identity and not self.risk_gate(path)", post)
+        block = DASH[DASH.index("def v1_me_route"):DASH.index("def handle_v1")]
+        self.assertLess(block.index("api_keys.identify"), block.index("self._key_identity = clerk_id"))
 
     def test_the_index_is_readable_without_a_key(self):
         """Making someone authenticate to find out what the API offers is a self-inflicted

@@ -61,7 +61,14 @@ INSTRUCTIONS = (
     "filter values exist. Use count_jobs for 'how many' questions, search_jobs for specific "
     "roles, company_profile for one employer. Visa sponsorship 'likely' is an inference, "
     "not a guarantee: say so. Always give the user the posting's url so they can apply on "
-    "the employer's site.")
+    "the employer's site. "
+    "The signed-in person's own account is also here: get_my_profile and update_my_profile "
+    "(what the web app's onboarding and Profile tab hold), get_my_feed (their ranked feed), "
+    "list_my_applications / track_job / untrack_job (the Saved tab), and get_my_alerts / "
+    "follow_company / unfollow_company / set_email_alerts. To set up a profile from a CV or a "
+    "conversation, read the facts from it, call profile_options for the accepted values, then "
+    "send them in one update_my_profile call; confirm what was saved with the person. Ask "
+    "before changing anything they did not mention.")
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
@@ -215,6 +222,163 @@ TOOLS = [
         },
     },
     {
+        "name": "get_my_profile",
+        "title": "Your Employed profile",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to read the signed-in person's saved job-search profile: "
+                       "stage (student or working), education, graduation date, target "
+                       "categories, skills, cities, countries, work authorisation, "
+                       "employment types, experience range, plan and whether onboarding "
+                       "is complete. Free on every plan.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "profile_options",
+        "title": "Profile field values",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this before update_my_profile to look up the exact ids each "
+                       "profile field accepts: category paths with their names, country "
+                       "codes with the work-authorisation statuses offered there, "
+                       "employment types, education levels, cities and tracker statuses.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "update_my_profile",
+        "title": "Update your profile",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to set or change the signed-in person's profile, which "
+                       "decides what their feed shows. Send only the fields that change; "
+                       "every other saved answer is kept. Values must be the ids from "
+                       "profile_options; an unknown id is refused with the reason. "
+                       "Replaces a list field as a whole (send the full list of cities, "
+                       "not just the new one). Set completed=true once stage, categories, "
+                       "places and work_auth are filled so the web app skips onboarding.",
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "stage": {"type": "string", "enum": ["in_college", "professional"],
+                          "description": "Still studying, or already working."},
+                "college": {"type": "string"},
+                "branch": {"type": "string", "description": "Degree or major."},
+                "field_of_study": {"type": "string"},
+                "cgpa": {"type": "number"},
+                "education": {"type": "string", "enum": ["high_school", "diploma", "bachelors", "masters", "phd"],
+                              "description": "Highest qualification held or being studied for."},
+                "education_status": {"type": "string", "enum": ["pursuing", "completed"]},
+                "grad_month": {"type": "integer", "minimum": 1, "maximum": 12},
+                "grad_year": {"type": "integer", "minimum": 2000, "maximum": 2100},
+                "exp": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
+                        "description": "[min, max] years of experience wanted, e.g. [0, 2]."},
+                "categories": {"type": "array", "items": {"type": "string"},
+                               "description": "Category paths from profile_options, e.g. engineering/software/backend."},
+                "skills": {"type": "array", "items": {"type": "string"}},
+                "cities": {"type": "array", "items": {"type": "string"},
+                           "description": "City names; synonyms match (bangalore finds Bengaluru)."},
+                "location_countries": {"type": "array", "items": {"type": "string"},
+                                       "description": "Country codes to work in: in, us, uk, de, sg, ..."},
+                "work_auth": {"type": "object",
+                              "additionalProperties": {"type": "array", "items": {"type": "string"}},
+                              "description": "Country code -> statuses held there, e.g. "
+                                             "{\"in\": [\"citizen\"], \"us\": [\"need_sponsorship\"]}."},
+                "routes": {"type": "array", "items": {"type": "string", "enum": ["authorized", "sponsored", "borderless"]},
+                           "description": "How they could take a job: where already authorised, with visa sponsorship, or remote across borders."},
+                "employment_types": {"type": "array", "items": {"type": "string", "enum": EMPLOYMENT_TYPES}},
+                "modes": {"type": "array", "items": {"type": "string", "enum": ["remote", "office"]},
+                          "description": "Work mode preference; office includes hybrid."},
+                "leadership_track": {"type": "string", "enum": ["ic", "manager"]},
+                "pay": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2,
+                        "description": "[min, max] expected pay in thousands per year."},
+                "completed": {"type": "boolean", "description": "Mark onboarding finished."},
+            },
+        },
+    },
+    {
+        "name": "get_my_feed",
+        "title": "Your ranked job feed",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this when the person asks what roles suit them. Returns their "
+                       "personal feed: live roles they are eligible for, ranked against "
+                       "their saved profile, with a match score. Free accounts see the top "
+                       "rows only; the result says how many more there are.",
+        "inputSchema": {"type": "object", "properties": {
+            "q": {"type": "string", "description": "Optional text to match in title or company."},
+            "sort": {"type": "string", "enum": ["match", "fresh"], "description": "Best match (default) or newest."},
+            "posted_within_hours": {"type": "number", "description": "Only roles posted in the last N hours."},
+            "page": {"type": "integer", "description": "0-based page, for the next page of the feed."},
+            "limit": {"type": "integer", "description": "Rows to return, 1-25. Default 10."},
+        }},
+    },
+    {
+        "name": "list_my_applications",
+        "title": "Your saved and applied roles",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to read the person's tracker (the Saved tab): every role "
+                       "they saved or applied to, its current status, notes and history.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "track_job",
+        "title": "Save a role or set its status",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
+        "description": "Use this to save a role to the person's tracker or record progress "
+                       "on it: saved, applied, oa, phone_screen, technical_interview, "
+                       "behavioral_interview, onsite, offer, rejected, withdrawn, ghosted, "
+                       "not_applied. Each change is added to the role's history.",
+        "inputSchema": {"type": "object", "properties": {
+            "job_id": {"type": "integer", "description": "The id of a search_jobs or get_my_feed row."},
+            "status": {"type": "string", "enum": ["saved", "applied", "oa", "phone_screen",
+                                                   "technical_interview", "behavioral_interview",
+                                                   "onsite", "offer", "rejected", "withdrawn",
+                                                   "ghosted", "not_applied"],
+                       "description": "Default saved."},
+            "remarks": {"type": "string", "description": "Optional note, e.g. the interviewer's name."},
+        }, "required": ["job_id"]},
+    },
+    {
+        "name": "untrack_job",
+        "title": "Remove a role from your tracker",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to remove a role, and its status history, from the "
+                       "person's tracker. Only when they ask for it.",
+        "inputSchema": {"type": "object", "properties": {"job_id": {"type": "integer"}},
+                        "required": ["job_id"]},
+    },
+    {
+        "name": "get_my_alerts",
+        "title": "Your company and email alerts",
+        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to see which employers the person follows for new-role "
+                       "alerts and whether email alerts are on.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "follow_company",
+        "title": "Follow an employer",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to alert the person when an employer posts new roles. "
+                       "Pro and Ultimate plans.",
+        "inputSchema": {"type": "object", "properties": {"company": {"type": "string"}},
+                        "required": ["company"]},
+    },
+    {
+        "name": "unfollow_company",
+        "title": "Stop following an employer",
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to stop new-role alerts for an employer.",
+        "inputSchema": {"type": "object", "properties": {"company": {"type": "string"}},
+                        "required": ["company"]},
+    },
+    {
+        "name": "set_email_alerts",
+        "title": "Turn email alerts on or off",
+        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "description": "Use this to turn the person's email digest of new matching roles "
+                       "on or off. Pro and Ultimate plans.",
+        "inputSchema": {"type": "object", "properties": {"enabled": {"type": "boolean"}},
+                        "required": ["enabled"]},
+    },
+    {
         "name": "api_meta",
         "title": "Account, quota and filter values",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
@@ -224,6 +388,13 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
+
+# The signed-in person's own account (/v1/me): free on every plan, never charged to the
+# quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
+ACCOUNT_TOOLS = frozenset({"get_my_profile", "profile_options", "update_my_profile",
+                           "get_my_feed", "list_my_applications", "track_job", "untrack_job",
+                           "get_my_alerts", "follow_company", "unfollow_company",
+                           "set_email_alerts"})
 
 # Output schemas. Deliberately loose (additionalProperties stays open): they tell a host
 # which keys to expect and render, without turning a harmless new field into a validation
@@ -261,8 +432,35 @@ _OUTPUT_SCHEMAS = {
     "export_jobs": {"type": "object", "properties": {"written": {"type": "string"},
                                                      "bytes": {"type": "integer"}}},
 }
+_OUTPUT_SCHEMAS.update({
+    "get_my_profile": {"type": "object", "properties": {
+        "plan_tier": {"type": "string"}, "onboarding_completed": {"type": "boolean"},
+        "preferences": {"type": "object"}}},
+    "profile_options": {"type": "object"},
+    "update_my_profile": {"type": "object", "properties": {
+        "saved": {"type": "boolean"}, "preferences": {"type": "object"}},
+        "required": ["saved"]},
+    "get_my_feed": {"type": "object", "properties": {
+        "showing": {"type": "integer"}, "total": {"type": "integer"},
+        "has_more": {"type": "boolean"}, "next_page": {"type": ["integer", "null"]},
+        "jobs": {"type": "array", "items": _JOB_ROW_SCHEMA}, "note": {"type": ["string", "null"]}},
+        "required": ["showing", "jobs"]},
+    "list_my_applications": {"type": "object", "properties": {
+        "applications": {"type": "array", "items": {"type": "object"}}},
+        "required": ["applications"]},
+    "track_job": {"type": "object", "properties": {
+        "job_id": {"type": "integer"}, "status": {"type": "string"},
+        "history": {"type": "array"}}},
+    "untrack_job": {"type": "object", "properties": {"removed": {"type": "boolean"}}},
+    "get_my_alerts": {"type": "object", "properties": {
+        "companies": {"type": "array"}, "email_alerts": {"type": "object"}}},
+    "follow_company": {"type": "object", "properties": {"companies": {"type": "array"}}},
+    "unfollow_company": {"type": "object", "properties": {"companies": {"type": "array"}}},
+    "set_email_alerts": {"type": "object", "properties": {"enabled": {"type": "boolean"}}},
+})
 for _t in TOOLS:
     _t["outputSchema"] = _OUTPUT_SCHEMAS[_t["name"]]
+    _t["annotations"]["title"] = _t["title"]
 
 # Field sets kept deliberately narrow - see note 1 in the module docstring.
 _ROW_FIELDS = ("id", "company", "title", "location", "location_scope", "role_type",
@@ -279,7 +477,89 @@ def _filters(args: dict) -> dict:
     return {k: v for k, v in args.items() if k in _FILTERS and v not in (None, "")}
 
 
+def _feed_row(card: dict) -> dict:
+    """A feed card (the web app's shape) as a search_jobs row, so the same view renders it."""
+    mins = card.get("mins")
+    posted = None
+    if card.get("posted_known") and isinstance(mins, (int, float)):
+        import datetime as _dt
+        posted = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(minutes=mins)).date().isoformat()
+    mode = (card.get("mode") or "").lower().replace("onsite", "on_site")
+    row = {"id": card.get("id"), "company": card.get("co"), "title": card.get("role"),
+           "location": card.get("city"), "seniority_label": card.get("level"),
+           "employment_type": card.get("employment"), "yoe_min": card.get("yoe_min"),
+           "work_arrangement": mode or None, "category_path": card.get("category") or None,
+           "tech_stack": card.get("tech_stack") or None, "posted_at": posted,
+           "visa_supported": card.get("visa"), "visa_likelihood": card.get("visa_odds"),
+           "url": card.get("url"), "match": card.get("match"),
+           "salary": card.get("salary")}
+    return {k: v for k, v in row.items() if v not in (None, "", [])}
+
+
+def _profile_view(p: dict) -> dict:
+    """The profile without the web app's bookkeeping keys."""
+    prefs = dict(p.get("preferences") or {})
+    for k in ("plan_tier", "is_pro", "referral_code", "coins", "friends_joined",
+              "onboarding_completed", "platform_role", "organization", "telegram"):
+        prefs.pop(k, None)
+    return {"plan_tier": p.get("plan_tier"), "onboarding_completed": p.get("onboarding_completed"),
+            "preferences": prefs,
+            "edit_in_browser": "https://jobs.guaqai.me/profile"}
+
+
 def call_tool(g: Guaq, name: str, args: dict):
+    if name == "get_my_profile":
+        return _profile_view(g.my_profile())
+    if name == "profile_options":
+        return g.profile_options()
+    if name == "update_my_profile":
+        fields = {k: v for k, v in args.items() if v is not None}
+        if not fields:
+            raise GuaqError("Nothing to update: pass at least one profile field.", 400)
+        g.update_my_profile(**fields)
+        out = _profile_view(g.my_profile())
+        return {"saved": True, "changed": sorted(fields), **out}
+    if name == "get_my_feed":
+        limit = max(1, min(int(args.get("limit") or 10), 25))
+        page = g.my_feed(search=args.get("q"), sort_by=args.get("sort") or "match",
+                         posted_within=args.get("posted_within_hours"),
+                         page=args.get("page"), page_size=max(10, limit))
+        rows = [_feed_row(c) for c in (page.get("jobs") or [])][:limit]
+        more = bool(page.get("has_more")) or len(page.get("jobs") or []) > limit
+        note = None
+        if page.get("paywall_triggered"):
+            note = (f"Free accounts see the top {page.get('free_tier_rows')} of "
+                    f"{page.get('total_count')} matching roles. Pro shows them all: "
+                    "https://jobs.guaqai.me/profile")
+        elif page.get("widened"):
+            note = "Few exact matches, so the feed widened to similar roles."
+        return {"showing": len(rows), "total": page.get("total_count"), "has_more": more,
+                "next_page": (int(args.get("page") or 0) + 1) if page.get("has_more") else None,
+                "jobs": rows, "note": note}
+    if name == "list_my_applications":
+        apps = g.my_applications().get("applications") or []
+        return {"applications": [{k: a.get(k) for k in ("job_id", "title", "company", "location",
+                                                        "url", "status", "status_label",
+                                                        "updated_at", "history")}
+                                 for a in apps]}
+    if name == "track_job":
+        res = g.track(args["job_id"], status=args.get("status") or "saved",
+                      remarks=args.get("remarks") or "")
+        return {"job_id": int(args["job_id"]), "status": res.get("status"),
+                "history": res.get("history")}
+    if name == "untrack_job":
+        return {"job_id": int(args["job_id"]), "removed": bool(g.untrack(args["job_id"]).get("removed"))}
+    if name == "get_my_alerts":
+        ca, ea = g.company_alerts(), g.email_alerts()
+        return {"companies": ca.get("tracked_details") or ca.get("tracked") or [],
+                "company_alerts_available": ca.get("entitled"), "max_companies": ca.get("max_tracked"),
+                "email_alerts": ea}
+    if name in ("follow_company", "unfollow_company"):
+        fn = g.follow_company if name == "follow_company" else g.unfollow_company
+        res = fn(args["company"])
+        return {"companies": res.get("tracked_details") or res.get("tracked") or []}
+    if name == "set_email_alerts":
+        return g.set_email_alerts(bool(args.get("enabled")))
     if name == "search_jobs":
         # No count here: it would double the caller's quota and run the expensive COUNT
         # on every search. count_jobs exists for when the size is the question.
@@ -287,7 +567,7 @@ def call_tool(g: Guaq, name: str, args: dict):
         page = g.jobs(limit=limit, cursor=args.get("cursor"), **_filters(args))
         rows = page["data"]
         return {"showing": len(rows), "has_more": bool(page.get("has_more")),
-                "next_cursor": page.get("next_cursor"),
+                "next_cursor": page.get("next_cursor"), "filters": _filters(args),
                 "jobs": [_trim(r) for r in rows],
                 "note": ("More rows match. Narrow the filters, pass next_cursor for the "
                          "next page, or use export_jobs for the full set."
@@ -378,6 +658,8 @@ def handle(g: Guaq, msg: dict):
         except GuaqError as e:
             hint = ""
             if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
+                hint = " Plans and prices: https://jobs.guaqai.me/ (Upgrade on the Profile tab)."
+            elif e.payload.get("upgrade_required") and name in ACCOUNT_TOOLS:
                 hint = " Plans and prices: https://jobs.guaqai.me/ (Upgrade on the Profile tab)."
             elif e.payload.get("upgrade_required"):
                 hint = (" This needs a higher plan - Ultimate for bulk export, an "
