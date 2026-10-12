@@ -125,6 +125,12 @@ class TestProtocol(unittest.TestCase):
         self.assertTrue(res["instructions"])
         self.assertTrue(res["serverInfo"]["title"])
 
+    def test_server_declares_its_own_icon(self):
+        """Without serverInfo.icons Claude shows the guaqai.me company favicon instead."""
+        icons = self.init("2025-06-18")["serverInfo"]["icons"]
+        self.assertTrue(all(i["src"].startswith("https://jobs.guaqai.me/assets/brand/") for i in icons))
+        self.assertIn("image/png", [i["mimeType"] for i in icons])
+
     def test_notification_gets_no_body(self):
         self.assertIsNone(mcp_transport.handle_direct_http_mcp(
             FakeGuaq(), {"jsonrpc": "2.0", "method": "notifications/initialized"}))
