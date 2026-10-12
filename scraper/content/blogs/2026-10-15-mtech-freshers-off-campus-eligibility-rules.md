@@ -2,8 +2,8 @@
 title: "Can M.Tech Students Apply for B.Tech Fresher Drives, or Are They Overqualified?"
 slug: "mtech-freshers-off-campus-eligibility-rules"
 description: "Some employers accept M.Tech for standard fresher roles; others avoid it over salary expectations and retention risk. Here's which pattern applies where."
-published_at: "2026-10-16T08:30:00Z"
-updated_at: "2026-10-16T08:30:00Z"
+published_at: "2026-10-15T11:30:00Z"
+updated_at: "2026-10-15T11:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

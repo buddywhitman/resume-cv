@@ -2,8 +2,8 @@
 title: "The Medical Test at TCS, Infosys and Other IT Companies: What to Expect"
 slug: "medical-fitness-requirements-indian-it-companies"
 description: "A standard pre-joining medical check — vision, hearing, blood work, BMI — not a strict fitness bar. Here's what's actually tested and what can genuinely affect an offer."
-published_at: "2026-10-17T03:30:00Z"
-updated_at: "2026-10-17T03:30:00Z"
+published_at: "2026-10-16T03:30:00Z"
+updated_at: "2026-10-16T03:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

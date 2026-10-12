@@ -2,8 +2,8 @@
 title: "'Immediate Joiner' and 'Notice Period 0 Days' — What to Put as a Fresher"
 slug: "immediate-joiner-notice-period-freshers-explained"
 description: "As a fresher with no current job, select Immediate or 0 days — that's the honest answer, not a trick. Here's when it actually matters and when a final-year student should say otherwise."
-published_at: "2026-10-16T03:30:00Z"
-updated_at: "2026-10-16T03:30:00Z"
+published_at: "2026-10-15T07:30:00Z"
+updated_at: "2026-10-15T07:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

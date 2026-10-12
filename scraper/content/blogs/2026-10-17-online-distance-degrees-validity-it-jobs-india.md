@@ -2,8 +2,8 @@
 title: "Is an Online or Distance BCA/B.Tech Degree Valid for IT Jobs in India?"
 slug: "online-distance-degrees-validity-it-jobs-india"
 description: "What matters is UGC-DEB entitlement, not the delivery mode. A UGC-DEB-approved online degree carries the same legal validity as a regular one — with one carve-out for B.Tech specifically."
-published_at: "2026-10-18T08:30:00Z"
-updated_at: "2026-10-18T08:30:00Z"
+published_at: "2026-10-17T03:30:00Z"
+updated_at: "2026-10-17T03:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

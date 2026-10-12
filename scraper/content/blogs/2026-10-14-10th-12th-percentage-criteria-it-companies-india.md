@@ -2,8 +2,8 @@
 title: "Do 10th and 12th Percentage Still Matter for IT Jobs in India?"
 slug: "10th-12th-percentage-criteria-it-companies-india"
 description: "Yes, at most large services employers — and the bar has been rising, not falling. Here's the 60%/65% pattern and what it means if you're below it."
-published_at: "2026-10-15T08:30:00Z"
-updated_at: "2026-10-15T08:30:00Z"
+published_at: "2026-10-14T15:30:00Z"
+updated_at: "2026-10-14T15:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

@@ -2,8 +2,8 @@
 title: "Batch-Year Eligibility: Which Graduating Year Can Apply to Which Drive"
 slug: "batch-year-eligibility-cutoffs-indian-tech-hiring"
 description: "Off-campus drives target a specific graduating batch, usually the current and immediately preceding year. Here's how that cutoff works and why older batches get filtered out."
-published_at: "2026-10-14T08:30:00Z"
-updated_at: "2026-10-14T08:30:00Z"
+published_at: "2026-10-14T03:30:00Z"
+updated_at: "2026-10-14T03:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

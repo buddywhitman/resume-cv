@@ -2,8 +2,8 @@
 title: "How Much Education Gap Is Allowed for IT Placements in India?"
 slug: "education-gap-rules-indian-it-companies"
 description: "A one-year gap rarely disqualifies you. Beyond two years cumulative, across 10th through graduation, is where most major employers' stated tolerance ends."
-published_at: "2026-10-15T03:30:00Z"
-updated_at: "2026-10-15T03:30:00Z"
+published_at: "2026-10-14T11:30:00Z"
+updated_at: "2026-10-14T11:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

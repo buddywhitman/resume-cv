@@ -2,8 +2,8 @@
 title: "Capgemini Off-Campus Eligibility: Branch, Percentage and Backlog Rules"
 slug: "capgemini-eligibility-branch-batch-degree-criteria"
 description: "Capgemini's Exceller programme is reported as open to all engineering branches, 60% minimum across 10th/12th/degree, and zero active backlogs at the time of the drive."
-published_at: "2026-10-21T08:30:00Z"
-updated_at: "2026-10-21T08:30:00Z"
+published_at: "2026-10-19T08:30:00Z"
+updated_at: "2026-10-19T08:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

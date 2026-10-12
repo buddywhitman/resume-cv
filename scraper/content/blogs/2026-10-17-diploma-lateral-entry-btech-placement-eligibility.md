@@ -2,8 +2,8 @@
 title: "Are Diploma/Lateral-Entry B.Tech Students Eligible for Standard Off-Campus Drives?"
 slug: "diploma-lateral-entry-btech-placement-eligibility"
 description: "Your final degree certificate doesn't mark you as lateral entry — it looks identical to a 4-year direct entrant's. Eligibility for off-campus drives follows from that."
-published_at: "2026-10-18T13:30:00Z"
-updated_at: "2026-10-18T13:30:00Z"
+published_at: "2026-10-17T07:30:00Z"
+updated_at: "2026-10-17T07:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

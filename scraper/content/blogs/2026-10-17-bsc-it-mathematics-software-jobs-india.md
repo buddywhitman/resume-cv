@@ -2,8 +2,8 @@
 title: "Which Companies Hire B.Sc IT and Mathematics Graduates as Developers?"
 slug: "bsc-it-mathematics-software-jobs-india"
 description: "Wipro and Cognizant explicitly include B.Sc CS/IT in their entry-level eligibility; a strong maths background also opens data-analyst and data-science tracks beyond pure development."
-published_at: "2026-10-19T03:30:00Z"
-updated_at: "2026-10-19T03:30:00Z"
+published_at: "2026-10-17T11:30:00Z"
+updated_at: "2026-10-17T11:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

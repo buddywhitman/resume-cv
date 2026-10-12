@@ -2,8 +2,8 @@
 title: "Wipro Off-Campus Eligibility: Branch, Degree and Assessment Rules in One Place"
 slug: "wipro-eligibility-branch-batch-degree-criteria"
 description: "Wipro's National Level Talent Hunt and Junior Associate Software Engineer track are reported as open to all branches plus BCA/B.Sc, with an AMCAT-based assessment as the real filter."
-published_at: "2026-10-20T08:30:00Z"
-updated_at: "2026-10-20T08:30:00Z"
+published_at: "2026-10-18T11:30:00Z"
+updated_at: "2026-10-18T11:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

@@ -2,8 +2,8 @@
 title: "Does Your College Need AICTE Approval for Off-Campus Placements?"
 slug: "aicte-ugc-degree-recognition-off-campus-jobs"
 description: "AICTE approval applies to institute-run technical courses. A UGC-recognised university degree doesn't need it separately — here's the actual distinction and why it rarely blocks a placement."
-published_at: "2026-10-16T13:30:00Z"
-updated_at: "2026-10-16T13:30:00Z"
+published_at: "2026-10-15T15:30:00Z"
+updated_at: "2026-10-15T15:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

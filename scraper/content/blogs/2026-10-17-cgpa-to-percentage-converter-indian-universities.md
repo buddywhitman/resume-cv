@@ -2,8 +2,8 @@
 title: "CGPA to Percentage: The Formula Your Application Form Actually Wants"
 slug: "cgpa-to-percentage-converter-indian-universities"
 description: "The common 9.5-multiplier formula is a CBSE/UGC default, not universal — AICTE's technical-institution formula is different, and some universities set their own. Use your university's actual formula."
-published_at: "2026-10-19T08:30:00Z"
-updated_at: "2026-10-19T08:30:00Z"
+published_at: "2026-10-17T15:30:00Z"
+updated_at: "2026-10-17T15:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

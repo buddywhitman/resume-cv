@@ -2,8 +2,8 @@
 title: "Can BCA and B.Sc CS Graduates Apply for B.Tech SDE Roles in India?"
 slug: "bca-bsc-cs-graduates-sde-eligibility-india"
 description: "Often yes — but not universally, and not through every route. Here's where BCA and B.Sc CS graduates are explicitly eligible, and where a posting restricts to B.Tech/B.E. specifically."
-published_at: "2026-10-15T13:30:00Z"
-updated_at: "2026-10-15T13:30:00Z"
+published_at: "2026-10-15T03:30:00Z"
+updated_at: "2026-10-15T03:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"

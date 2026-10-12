@@ -2,8 +2,8 @@
 title: "Infosys Off-Campus Eligibility: Branch, Percentage and Backlog Rules in One Place"
 slug: "infosys-eligibility-branch-batch-degree-criteria"
 description: "Infosys's reported criteria: all engineering branches plus BCA/B.Sc, 65% for Specialist Engineer (up from 60%), zero backlogs at joining, and a longer ~9-month reapplication cooldown than TCS."
-published_at: "2026-10-20T03:30:00Z"
-updated_at: "2026-10-20T03:30:00Z"
+published_at: "2026-10-18T07:30:00Z"
+updated_at: "2026-10-18T07:30:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
