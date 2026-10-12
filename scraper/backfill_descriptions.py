@@ -183,6 +183,10 @@ def main():
                     help="only rows in this location_scope (e.g. india, us). Lets the "
                          "audience that needs the signals most be backfilled first "
                          "instead of waiting for a whole-index pass to reach them.")
+    ap.add_argument("--split-levels", action="store_true",
+                    help="re-open rows whose level and years disagree (internship/new_grad "
+                         "with yoe_min > 0, a pair the tagger never produces), even if "
+                         "their description was fetched before")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -204,10 +208,17 @@ def main():
         params.append(wanted)
     params.append(args.limit)
 
+    sql = UNTAGGED_SQL
+    if args.split_levels:
+        # An old title-only retag kept a stored new_grad but replaced its 0 years with the
+        # fallback's 2 (see retag_jobs.classify). Only the posting's own text can say which
+        # half was right, so these are re-read whether or not they were opened before.
+        sql = sql.replace("AND description_fetched_at IS NULL",
+                          "AND role_type IN ('internship', 'new_grad') AND yoe_min > 0")
     conn = psycopg2.connect(args.dsn, connect_timeout=15)
     with conn.cursor() as cur:
-        cur.execute(UNTAGGED_SQL.replace('--SCOPE--', scope_clause)
-                                .replace('--METHOD--', method_clause), params)
+        cur.execute(sql.replace('--SCOPE--', scope_clause)
+                       .replace('--METHOD--', method_clause), params)
         rows = cur.fetchall()
     print(f"postings not yet opened: {len(rows)} (limit {args.limit})")
     if not rows:

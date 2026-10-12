@@ -114,9 +114,13 @@ def classify(title, location, url, existing=None, force=False):
 
     # Seniority: only overwrite when the text actually stated a level. `level_inferred`
     # marks the "mid" fallback - see hierarchical_tagger's exp_level_inferred.
-    role_type = old.get("role_type") if (not force and j.level_inferred and old.get("role_type")) else j.role_type
-    # yoe_min pairs with it: the same fallback stamps a representative 2.
-    yoe_min = old.get("yoe_min") if (not force and j.level_inferred and old.get("yoe_min")) else j.yoe_min
+    keep_level = not force and j.level_inferred and bool(old.get("role_type"))
+    role_type = old.get("role_type") if keep_level else j.role_type
+    # yoe_min pairs with it: the same fallback stamps a representative 2. Kept or replaced
+    # together, never split, and a stored 0 is a value, not a missing one. Testing it for
+    # truthiness kept a description-derived new_grad but swapped its 0 for the fallback's 2:
+    # 4,424 live rows read "new grad, 2+ yrs", a pair the tagger can never produce.
+    yoe_min = (old.get("yoe_min") if old.get("yoe_min") is not None else j.yoe_min) if keep_level else j.yoe_min
     # A parsed skill list is real knowledge; an empty one is just this script's blindness.
     tech_stack = j.tech_stack or (old.get("tech_stack") or [])
     visa = j.visa_supported if j.visa_supported is not None else old.get("visa_supported")

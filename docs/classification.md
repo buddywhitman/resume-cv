@@ -64,6 +64,10 @@
   reads the enriched fields back rather than re-implementing the mapping, so backfill and ingest cannot drift
   - a test asserts they agree. It replaced `patch_tagging.py`, which had its own copy of the mapping and its
   own hardcoded DSN, which is how they drifted in the first place.
+  When the title names no level it keeps the stored level AND its years as a pair; a stored `yoe_min` of 0
+  is a value. It once tested 0 for truthiness, kept `new_grad` and took the fallback's 2, leaving 4,424
+  live rows as "new grad, 2+ yrs" (a pair the tagger never emits: internship/new_grad always report 0).
+  Repair: `backfill_descriptions.py --split-levels --limit 5000 [--apply]` re-reads those postings.
 - `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
   `law_policy`, `design_media`, `consulting`, `operations`, `business` - its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
   8 total) via keyword-pattern matchers, and exposes per-domain eligibility adapters used to accept/reject
