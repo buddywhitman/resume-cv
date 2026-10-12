@@ -298,22 +298,19 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 
 
 def registry_server_json() -> dict:
+    """Published 2026-10-13 as remote-only (`mcp-publisher login http --domain jobs.guaqai.me`,
+    proof served at /.well-known/mcp-registry-auth). The npm package joins `packages` once a
+    release whose package.json carries `mcpName` is on npm (1.0.3 does not)."""
     return {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
-        "description": "Live job search across ~5,000 verified employer ATS boards, with hiring profiles and signals.",
-        "version": "1.0.4",
+        "description": "Live jobs from ~5,000 employer ATS boards, hiring profiles, your job profile and tracker.",
+        "version": VERSION,
         "websiteUrl": URLS["website"],
-        "repository": {"url": "https://github.com/buddywhitman/resume-cv", "source": "github",
-                       "subfolder": "scraper/npm/employed-mcp"},
-        "icons": [{"src": f"{SITE}/assets/brand/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"]}],
-        "packages": [{
-            "registryType": "npm", "identifier": NPM_PACKAGE, "version": "1.0.4",
-            "runtimeHint": "npx", "transport": {"type": "stdio"},
-            "environmentVariables": [{
-                "name": "GUAQ_API_KEY", "description": "API key from https://jobs.guaqai.me/profile",
-                "isRequired": True, "isSecret": True, "format": "string"}]}],
+        "repository": {"url": PUBLIC_REPO, "source": "github"},
+        "icons": [{"src": f"{SITE}/assets/brand/logo-square-512.png", "mimeType": "image/png",
+                   "sizes": ["512x512"]}],
         "remotes": [{"type": "streamable-http", "url": MCP_URL}],
     }
 

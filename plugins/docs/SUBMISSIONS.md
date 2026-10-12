@@ -8,7 +8,7 @@ Status key: **ready** (can be submitted now), **blocked** (needs the server work
 
 ## Order of operations
 
-Server work, screenshots and the demo video are done (2026-10-12): see **Form pack** below for OpenAI, Claude and Cursor. The MCP Registry still needs `employed-mcp@1.0.4` on npm (a GitHub Release) before `mcp-publisher publish`. After each tagged release run `python plugins/scripts/build.py zip` again.
+Server work, screenshots and the demo video are done (2026-10-12): see **Form pack** below for OpenAI, Claude and Cursor. The MCP Registry entry is live (published 2026-10-13, remote-only). After each tagged release run `python plugins/scripts/build.py zip` again.
 
 ## Form pack (2026-10-12): OpenAI, Claude connector, Claude plugin, Cursor
 
@@ -174,7 +174,7 @@ Record each submission date and status in issue #151.
 | Mistral Vibe | Admin adds Custom MCP Connector in Work | Name `employed`, URL `https://jobs.guaqai.me/mcp` | URL | blocked on 401 `WWW-Authenticate` |
 | Antigravity | No public submission route found; install by repo URL | `agy plugin install https://github.com/Guaq-AI/employed-plugins` | repo | n/a |
 | Qwen Code | No submission; installs the Claude marketplace | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` | repo | ready |
-| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex>` then `mcp-publisher publish` in `plugins/mcp-registry` | name `me.guaqai.jobs/employed`; needs `/.well-known/mcp-registry-auth` served and `employed-mcp@1.0.4` on npm | `mcp-registry/server.json` | proof served from code (`dashboard.MCP_REGISTRY_AUTH_PROOF`); private key in `~/.config/employed/` on the owner's laptop, never in git; blocked on the npm 1.0.4 release |
+| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex of ~/.config/employed/mcp-registry-key.pem>` then `mcp-publisher publish` in `plugins/mcp-registry` (binary from the modelcontextprotocol/registry GitHub release) | name `me.guaqai.jobs/employed`, remote-only (`remotes` streamable-http); bump `version` with the plugin and republish | `mcp-registry/server.json` | **live** 2026-10-13, version 1.2.0, status active. Add the npm package to `packages` only after a release whose package.json has `mcpName` |
 
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 
@@ -268,4 +268,4 @@ Add `metadata.openclaw.requires` only if a skill starts needing environment vari
 
 ## User-side steps nobody else can do
 
-Paid claude.ai plan for the Claude portal; verified OpenAI developer identity and a reviewer test account; Partner Center account for the Microsoft store; MiniMax contact; Feishu account for MiniMax status checks; screenshots and demo video; GitHub topic `dsh-plugin` on the public repo (set during repo creation); npm publish of `employed-mcp@1.0.4`; hosting the registry key at `/.well-known/mcp-registry-auth`.
+Paid claude.ai plan for the Claude portal; verified OpenAI developer identity and a reviewer test account; Partner Center account for the Microsoft store; MiniMax contact; Feishu account for MiniMax status checks; screenshots and demo video; GitHub topic `dsh-plugin` on the public repo (set during repo creation).
