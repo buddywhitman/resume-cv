@@ -47,6 +47,19 @@ class RunTracker:
         self._last_flush = 0.0
         self._t0 = time.monotonic()
 
+    def close_orphans(self, quiet_secs=1800):
+        """Rows left `running` by a process that was killed (OOM, restart) never get a
+        finish(); mark those failed once they have been silent for `quiet_secs`. Only runs
+        of the same kind, and never this run. Best effort like every write here."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("UPDATE ops_runs SET status = 'failed', finished_at = NOW() "
+                            "WHERE kind = %s AND status = 'running' AND run_id <> %s "
+                            "AND updated_at < NOW() - make_interval(secs => %s)",
+                            (self.kind, self.run_id, quiet_secs))
+        except Exception as e:
+            log.debug(f"ops orphan close skipped: {e}")
+
     def begin(self, target_id, method=""):
         self.in_flight[target_id] = (time.monotonic(), method or "")
         self.flush()

@@ -171644,6 +171644,7 @@
     "careers_url": "https://careers.hdbfs.com/",
     "scrape_url": "https://careers.hdbfs.com/",
     "scrape_method": "zappyhire_api",
+    "timeout_seconds": 900,
     "discovered_from": "careers_page_probe",
     "zappyhire": {
       "api": "https://hdbfs.zappyhire-multitenant-be-prod.zappyhire.com",
