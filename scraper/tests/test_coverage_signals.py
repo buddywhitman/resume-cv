@@ -128,5 +128,24 @@ class RetagInferRow(unittest.TestCase):
         self.assertIn("work_arrangement", inf)
 
 
+class TestTitleYearsBackfill(unittest.TestCase):
+    """retag_jobs --title-years (issue #158): rows stored with a description minimum lower
+    than the years the title states."""
+
+    def test_new_grad_with_a_ranged_title_is_lifted(self):
+        from retag_jobs import title_change
+        rt, yoe = title_change("new_grad", 0, "Software Engineer | Java | 2 to 4 years | Bangalore")
+        self.assertEqual(yoe, 2)
+        self.assertNotIn(rt, ("new_grad", "internship"))
+
+    def test_only_raises_and_ignores_titles_without_years(self):
+        from retag_jobs import title_change
+        self.assertIsNone(title_change("mid", 5, "Engineer 3-5 Years Exp"))
+        self.assertIsNone(title_change("new_grad", 0, "Software Engineer"))
+        self.assertIsNone(title_change("new_grad", 0, "2 Year Fixed Term Contract - Analyst"))
+        self.assertEqual(title_change("mid", 2, "Data Analyst (5+ yrs)"), ("mid", 5))
+        self.assertEqual(title_change("junior", None, "Backend Engineer | 0-1 years"), ("junior", 0))
+
+
 if __name__ == "__main__":
     unittest.main()
