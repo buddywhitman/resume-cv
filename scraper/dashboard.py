@@ -4568,6 +4568,38 @@ class DashboardHandler(BaseHTTPRequestHandler):
         against their quota, so a script can back off before it is refused."""
         self._quota = (caller.get("calls_today"), caller.get("quota"))
 
+    def _oauth_userinfo(self):
+        """OpenID UserInfo (GET or POST, Bearer access token): who the token belongs to.
+        ChatGPT reads `email` here to enforce workspace domain restrictions."""
+        import oauth_flow
+        auth = (self.headers.get("Authorization") or "").strip()
+        token = auth[7:].strip() if auth[:7].lower() == "bearer " else ""
+        tok = oauth_flow.validate_oauth_token(token)
+        if not tok:
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Bearer error="invalid_token"')
+            self.send_header("Content-Type", "application/json")
+            body = b'{"error": "invalid_token"}'
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        email = ""
+        if db_pool:
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                with conn.cursor() as cur:
+                    cur.execute("SELECT email FROM users WHERE clerk_id = %s;", (tok["clerk_id"],))
+                    row = cur.fetchone()
+                email = (row[0] or "") if row else ""
+            except Exception as e:
+                log.warning("userinfo lookup failed: %s", e)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+        self.send_json(oauth_flow.userinfo(tok["clerk_id"], email))
+
     def risk_gate(self, path: str) -> bool:
         """Score this request and enforce the tier's limits. False = already refused.
 
@@ -5543,11 +5575,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 "application/json", max_age=3600, allow_cors=True)
             return
 
-        elif path.startswith("/.well-known/oauth-authorization-server") or \
-                path.startswith("/.well-known/openid-configuration"):
+        elif path.startswith("/.well-known/oauth-authorization-server"):
             import oauth_flow
             self.send_text(json.dumps(oauth_flow.authorization_server_metadata(PUBLIC_BASE_URL)),
                            "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path.startswith("/.well-known/openid-configuration"):
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.openid_configuration(PUBLIC_BASE_URL)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path in ("/oauth/userinfo", "/v1/oauth/userinfo"):
+            self._oauth_userinfo()
             return
 
         # Domain-ownership proofs for the marketplaces. Values come from the environment so
@@ -8092,9 +8133,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 out = oauth_flow.register_client(body if isinstance(body, dict) else {})
             except ValueError as e:
-                self.send_json({"error": "invalid_redirect_uri", "error_description": str(e)}, status=400)
+                code = "invalid_redirect_uri" if "redirect_uris" in str(e) else "invalid_client_metadata"
+                self.send_json({"error": code, "error_description": str(e)}, status=400)
                 return
             self.send_json(out, status=201)
+            return
+
+        if path in ("/oauth/userinfo", "/v1/oauth/userinfo"):
+            self._oauth_userinfo()
             return
 
         if path in ("/oauth/revoke", "/v1/oauth/revoke"):
@@ -8115,6 +8161,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 form = urllib.parse.parse_qs(raw)
                 body = {k: v[0] for k, v in form.items()}
             client_id = (body.get("client_id") or "").strip()
+            client_secret = (body.get("client_secret") or "").strip()
+            basic = (self.headers.get("Authorization") or "").strip()
+            if basic[:6].lower() == "basic ":
+                # client_secret_basic (RFC 6749 2.3.1): form-urlencoded id:secret in base64.
+                try:
+                    pair = base64.b64decode(basic[6:].strip()).decode("utf-8")
+                    bid, _, bsecret = pair.partition(":")
+                    client_id = client_id or urllib.parse.unquote_plus(bid)
+                    client_secret = urllib.parse.unquote_plus(bsecret)
+                except (ValueError, UnicodeDecodeError):
+                    self.send_json({"error": "invalid_client"}, status=401)
+                    return
+            if not oauth_flow.check_client_secret(client_id, client_secret):
+                self.send_json({"error": "invalid_client",
+                                "error_description": "Client authentication failed."}, status=401)
+                return
             try:
                 if (body.get("grant_type") or "") == "refresh_token":
                     tokens = oauth_flow.refresh_access_token((body.get("refresh_token") or "").strip(), client_id)

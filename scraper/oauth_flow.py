@@ -42,7 +42,15 @@ AUTH_CODE_TTL_SECONDS = 300            # 5 minutes
 TOKEN_TTL_SECONDS = 2_592_000          # 30 days
 REFRESH_TTL_SECONDS = 15_552_000       # 180 days
 DEFAULT_SCOPE = "read:jobs"
-SUPPORTED_SCOPES = ["read:jobs"]
+# `openid` and `email` let a client read who signed in from /oauth/userinfo. ChatGPT asks
+# for them to enforce workspace domain restrictions; the API itself only needs read:jobs.
+RESOURCE_SCOPES = ["read:jobs"]
+SUPPORTED_SCOPES = ["read:jobs", "openid", "email"]
+# Client authentication at the token endpoint. Public clients (Claude, the CLI) send PKCE
+# only; clients that register as confidential (ChatGPT) get a client secret derived from
+# their signed client id, so it needs no storage either.
+SECRET_AUTH_METHODS = ("client_secret_post", "client_secret_basic")
+TOKEN_AUTH_METHODS = ["none", *SECRET_AUTH_METHODS]
 ACCESS_PREFIX = "guaq_oauth_"
 REFRESH_PREFIX = "guaq_rt_"
 CLIENT_PREFIX = "guaq_cl_"
@@ -123,28 +131,54 @@ def valid_redirect_uri_shape(uri: str) -> bool:
 
 
 def register_client(meta: dict[str, Any]) -> dict[str, Any]:
-    """RFC 7591 dynamic client registration. Public clients only (PKCE, no secret).
+    """RFC 7591 dynamic client registration.
 
     The client id embeds the registered redirect URIs under our signature, so it needs no
-    storage and a later authorize request can only ever redirect to one of them.
+    storage and a later authorize request can only ever redirect to one of them. A client
+    asking for client_secret_post / client_secret_basic gets a secret derived from its id
+    (`client_secret_for`); anything else is a public client (PKCE, no secret).
     """
     uris = meta.get("redirect_uris")
     if not isinstance(uris, list) or not uris or len(uris) > 10 or \
             not all(isinstance(u, str) and valid_redirect_uri_shape(u) for u in uris):
         raise ValueError("redirect_uris must be 1-10 absolute URIs (https, loopback http or an app scheme)")
     name = str(meta.get("client_name") or "MCP client")[:80]
+    method = meta.get("token_endpoint_auth_method") or "none"
+    if method not in TOKEN_AUTH_METHODS:
+        raise ValueError("token_endpoint_auth_method must be one of " + ", ".join(TOKEN_AUTH_METHODS))
     now = int(time.time())
-    client_id = CLIENT_PREFIX + _sign({"n": name, "r": uris, "iat": now})
-    return {
+    payload = {"n": name, "r": uris, "iat": now}
+    if method != "none":
+        payload["m"] = method
+    client_id = CLIENT_PREFIX + _sign(payload)
+    out = {
         "client_id": client_id,
         "client_id_issued_at": now,
         "client_name": name,
         "redirect_uris": uris,
         "grant_types": ["authorization_code", "refresh_token"],
         "response_types": ["code"],
-        "token_endpoint_auth_method": "none",
-        "scope": DEFAULT_SCOPE,
+        "token_endpoint_auth_method": method,
+        "scope": " ".join(SUPPORTED_SCOPES),
     }
+    if method != "none":
+        out["client_secret"] = client_secret_for(client_id)
+        out["client_secret_expires_at"] = 0
+    return out
+
+
+def client_secret_for(client_id: str) -> str:
+    return _b64(hmac.new(_secret(), b"client-secret:" + client_id.encode("utf-8"), hashlib.sha256).digest())
+
+
+def check_client_secret(client_id: str, presented: str) -> bool:
+    """Token-endpoint client authentication. A confidential client must present its secret;
+    a public client is authenticated by PKCE instead, so a secret it sends is not required
+    (but a wrong one is still refused)."""
+    rec = registered_client(client_id)
+    if rec and rec.get("m") in SECRET_AUTH_METHODS:
+        return bool(presented) and hmac.compare_digest(presented, client_secret_for(client_id))
+    return not presented or (rec is not None and hmac.compare_digest(presented, client_secret_for(client_id)))
 
 
 def registered_client(client_id: str) -> Optional[dict[str, Any]]:
@@ -185,11 +219,20 @@ def pkce_required(client_id: str, redirect_uri: str) -> bool:
 # Codes and tokens
 # --------------------------------------------------------------------------------------
 
+def normalize_scope(scope: str) -> str:
+    """Granted scopes: the supported ones asked for, plus read:jobs, which every token
+    carries because it is what the connector is for. Unknown scopes are dropped, not
+    granted."""
+    asked = [s for s in (scope or "").split() if s in SUPPORTED_SCOPES]
+    return " ".join(dict.fromkeys([DEFAULT_SCOPE, *asked]))
+
+
 def issue_auth_code(clerk_id: str, client_id: str, redirect_uri: str, scope: str = DEFAULT_SCOPE,
                     code_challenge: str = "", code_challenge_method: str = "S256",
                     resource: str = "") -> str:
     """Generate a single-use authorization code with a 5-minute expiry."""
     code = f"guaq_ac_{secrets.token_urlsafe(24)}"
+    scope = normalize_scope(scope)
     now = time.time()
     with _LOCK:
         for k in [k for k, v in _AUTH_CODES.items() if v.get("expires_at", 0) <= now]:
@@ -296,7 +339,7 @@ def protected_resource_metadata(base: str, resource_path: str = "/mcp") -> dict[
     return {
         "resource": base + resource_path,
         "authorization_servers": [base],
-        "scopes_supported": SUPPORTED_SCOPES,
+        "scopes_supported": RESOURCE_SCOPES,
         "bearer_methods_supported": ["header"],
         "resource_name": "Employed by Guaq AI",
         "resource_documentation": base + "/connectors",
@@ -310,15 +353,39 @@ def authorization_server_metadata(base: str) -> dict[str, Any]:
         "token_endpoint": base + "/oauth/token",
         "registration_endpoint": base + "/oauth/register",
         "revocation_endpoint": base + "/oauth/revoke",
+        "userinfo_endpoint": base + "/oauth/userinfo",
         "scopes_supported": SUPPORTED_SCOPES,
         "response_types_supported": ["code"],
         "response_modes_supported": ["query"],
         "grant_types_supported": ["authorization_code", "refresh_token"],
-        "token_endpoint_auth_methods_supported": ["none"],
-        "revocation_endpoint_auth_methods_supported": ["none"],
+        "token_endpoint_auth_methods_supported": TOKEN_AUTH_METHODS,
+        "revocation_endpoint_auth_methods_supported": TOKEN_AUTH_METHODS,
         "code_challenge_methods_supported": ["S256"],
         "service_documentation": base + "/connectors",
     }
+
+
+def openid_configuration(base: str) -> dict[str, Any]:
+    """/.well-known/openid-configuration: the authorization server metadata plus what an
+    OpenID client needs to read the signed-in person's email from the UserInfo endpoint.
+    No ID token is issued (authorization code flow only), which is what `none` for the
+    ID token signing algorithm states."""
+    meta = authorization_server_metadata(base)
+    meta.update({
+        "subject_types_supported": ["public"],
+        "id_token_signing_alg_values_supported": ["none"],
+        "claims_supported": ["sub", "email", "email_verified"],
+    })
+    return meta
+
+
+def userinfo(clerk_id: str, email: str) -> dict[str, Any]:
+    """OpenID UserInfo for a token's owner. The email is the one Clerk verified at sign-in."""
+    out: dict[str, Any] = {"sub": clerk_id}
+    if email:
+        out["email"] = email
+        out["email_verified"] = True
+    return out
 
 
 # --------------------------------------------------------------------------------------
@@ -346,6 +413,7 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     parsed = urllib.parse.urlparse(redirect_uri)
     redirect_host = parsed.netloc or (parsed.scheme + "://")
     user_display = current_user or "your account"
+    wants_email = bool({"openid", "email"} & set((scope or "").split()))
     params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state, "scope": scope,
               "code_challenge": code_challenge, "code_challenge_method": code_challenge_method,
               "resource": resource}
@@ -413,6 +481,7 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     <div><strong>This lets it:</strong></div>
     <div>&bull; Search live job postings read from employers' own career systems</div>
     <div>&bull; Look up employer hiring profiles on your behalf</div>
+    {'<div>&bull; See the email address you sign in with</div>' if wants_email else ''}
     <div>&bull; It cannot apply to jobs or change your account</div>
   </div>
   <form id="f" method="POST" action="/oauth/authorize">
