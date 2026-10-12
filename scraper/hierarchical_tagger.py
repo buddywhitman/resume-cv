@@ -55,11 +55,17 @@ EXP_LEVELS = {
         # and interns, French/Spanish/Portuguese/Italian/Polish interns.
         r"|\b(werkstudent(in)?|praktikant(in)?|praktikum|stagiaire|pasante|becari[oa]|estagi[aá]ri[oa]|"
         r"est[aá]gio|stagista|tirocinante|tirocinio|sta[zż]ysta|praktykant(ka)?)\b"
-        r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b", re.I),
+        r"|\bindustrial\s+placement\b|\bplacement\s+(student|year)\b"
+        # German/French/Spanish/Japanese apprenticeships and dual-study places.
+        r"|\b(ausbildung|azubi|auszubildende[rn]?|duales?\s+studium|dual\s+student|alternance|"
+        r"alternante?|apprenti(e)?s?|contrat\s+d.apprentissage|contrat\s+de\s+professionnalisation|"
+        r"aprendiz|tirocin\w+)\b|\u30a4\u30f3\u30bf\u30fc\u30f3", re.I),
     "lead_exec": re.compile(r"\b(vp|vice\s+president|director|head\s+of|chief|managing\s+director|partner|principal)\b|^general\s+counsel\b", re.I),
     # "General Counsel" in any form (Associate/Assistant/Deputy GC) is a senior legal
     # post; without this "Associate General Counsel" read as junior off "associate".
-    "senior": re.compile(r"\b(senior|sr\.?|staff|lead|principal|architect|general\s+counsel)\b", re.I),
+    "senior": re.compile(
+        r"\b(senior|sr\.?|staff|lead|principal|architect|general\s+counsel|distinguished\s+(engineer|scientist))\b"
+        r"|\b(engineering|general|group(\s+product)?)\s+manager\b|\b(engineering|technical)\s+fellow\b", re.I),
     "new_grad": re.compile(
         r"\bnew\s+(college\s+|university\s+)?grad(uate)?s?\b"
         r"|\brecent\s+grad(uate)?s?\b"
@@ -80,7 +86,12 @@ EXP_LEVELS = {
         # Deliberately excludes assistant/researcher/student, which are academic posts.
         r"|\bgraduate\s+(engineer|analyst|developer|associate|consultant|scientist)s?\b"
         r"|\bclass\s+of\s+20\d{2}\b"
-        r"|\bcampus\s+20\d{2}\b", re.I),
+        r"|\bcampus\s+20\d{2}\b"
+        # The same rung in other languages: first-job seekers and fresh graduates.
+        r"|\b(berufseinsteiger(in)?|berufsstart|absolvent(in)?en?|young\s+professionals?|"
+        r"jeunes?\s+dipl[o\u00f4]m[e\u00e9]e?s?|d[e\u00e9]butante?s?|egresad[oa]s?|"
+        r"rec[e\u00e9]m[\s-]formad[oa]s?|neolaureat[oa]|primeiro\s+emprego|primer\s+empleo)\b"
+        r"|\u65b0\u5352|\u7b2c\u4e8c\u65b0\u5352", re.I),
     "mid": re.compile(r"\b(mid|level\s*2|level\s*ii|sde\s*2|swe\s*ii)\b", re.I),
     "junior": re.compile(r"\b(junior|jr\.?|entry|associate|graduate|sde\s*[-]?\s*[1i]\b|swe\s*[-]?\s*[1i]\b|engineer\s+i\b|analyst\s+i\b|developer\s+i\b)\b", re.I),
 }
@@ -615,6 +626,29 @@ _YOE_CONTEXT = re.compile(
 _YOE_WINDOW = 70
 
 
+# Rank words that mean "above entry" when nothing in the title says the opposite. When an
+# explicit entry marker (junior, entry level, trainee, new grad) is also present, the entry
+# marker is the posting's own statement of the level and these words only name the field
+# ("Junior Art Director", "Junior Architect", "Entry Level Marketing Lead").
+_STRONG_ENTRY_RE = re.compile(
+    r"\b(junior|jr\.?|entry[\s-]?level|beginner|trainee|new\s+grad(uate)?|recent\s+grad(uate)?|"
+    r"fresher|early[\s-]?career|werkstudent|graduate\s+(engineer|analyst|program\w*|scheme))\b", re.I)
+_SEGMENT_SPLIT_RE = re.compile(r"\s+/\s+|\s+to\s+|\s+or\s+|\s+[-\u2013\u2014]\s+(?=\S+\s+(?:and|or|to)\s)", re.I)
+_RANK_WORD_RE = re.compile(r"\b(senior|sr\.?|lead|principal|director|head|manager|architect|staff|vp)\b", re.I)
+_RANGE_ENTRY_RE = re.compile(r"\b(junior|jr\.?|entry[\s-]?level|beginner)\b", re.I)
+_HARD_RANK_RE = re.compile(
+    r"\b(vp|vice\s+president|chief|managing\s+director|head\s+of|general\s+counsel)\b", re.I)
+_SENIOR_WORD_RE = re.compile(r"\b(senior|sr\.?)(?=\W|$)", re.I)
+# Postings that say outright the role is open to people without experience, with no number
+# of years: "No experience required", "freshers welcome", "new grads encouraged to apply".
+_OPEN_ENTRY_RE = re.compile(
+    r"\bno\s+(?:prior\s+|previous\s+|relevant\s+|work\s+|professional\s+)*experience\s+"
+    r"(?:is\s+)?(?:required|needed|necessary)\b"
+    r"|\bfreshers?\s+(?:are\s+)?(?:welcome|can\s+apply|encouraged|eligible)\b"
+    r"|\b(?:new|recent|fresh)\s+grad(?:uate)?s?\s+(?:are\s+)?(?:welcome|encouraged|can\s+apply|eligible)\b"
+    r"|\bentry[\s-]level\s+(?:position|role|opportunity|candidates?)\b", re.I)
+
+
 def extract_yoe(text: str):
     """Lowest number of years the posting actually requires, or None.
 
@@ -818,7 +852,24 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     numeral = title_rank_numeral(rank_title)
     if numeral not in ("mid", "senior"):
         numeral = ""
+    # An explicit entry marker in the title ("Junior Art Director", "Entry Level Marketing
+    # Lead", "Branch Operations Lead Trainee", "Jr/Sr Engineer") is the posting's own level;
+    # the rank words around it name the field. Skips the two senior rungs, except for ranks
+    # that are never entry (vp, chief, head of).
+    entry_marked = bool(_STRONG_ENTRY_RE.search(rank_title)) and not _HARD_RANK_RE.search(rank_title)
+    # "Senior Graduate Program Manager" is a senior post that runs a programme; only the
+    # adjective-style markers (junior, entry level) make a "Jr/Sr" range.
+    if entry_marked and _SENIOR_WORD_RE.search(rank_title) and not _RANGE_ENTRY_RE.search(rank_title):
+        entry_marked = False
+    # Two roles in one title ("Principal Engineer / Junior Program Manager", "Trainee to Team
+    # Lead"): the entry marker only overrides rank words in its own segment.
+    if entry_marked:
+        segs = _SEGMENT_SPLIT_RE.split(rank_title)
+        if len(segs) > 1 and any(not _STRONG_ENTRY_RE.search(s) and _RANK_WORD_RE.search(s) for s in segs):
+            entry_marked = False
     for e_id, pat in EXP_LEVELS.items():
+        if entry_marked and e_id in ("lead_exec", "senior"):
+            continue
         if e_id == "new_grad" and numeral:
             e_level = numeral
             matched_signals += 1
@@ -860,6 +911,10 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
     # placeholder, and the feed must never exclude anyone on a placeholder.
     yoe_stated = yoe_min is not None
     yoe_says = None
+    # No number, but the posting says it is open to people without experience.
+    if (yoe_min is None and _has_any(text_all, ("experience", "grad", "fresher", "entry"))
+            and _OPEN_ENTRY_RE.search(text_all)):
+        yoe_says = "junior"
     if yoe_min is not None:
         # Zero stated years means new_grad, deliberately - see
         # tests/test_ingest_enrichment.TestNewGradDetection. The platform's core audience
