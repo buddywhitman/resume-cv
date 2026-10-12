@@ -28,8 +28,20 @@ The consent page signs the user in with Clerk in the browser and POSTs the Clerk
 the server never trusts a cookie or claimed id (the old flow called `resolve_clerk_id()` without
 its argument and issued tokens to a fake user). Registered clients may only redirect to their own
 URIs; unregistered ones to loopback or claude.ai, claude.com, chatgpt.com, platform.openai.com
-(`OAUTH_EXTRA_REDIRECT_HOSTS` adds hosts). Free accounts have no API allowance, so the tools answer
-"plan does not include the API": a reviewer demo account must be Pro/Ultimate.
+(`OAUTH_EXTRA_REDIRECT_HOSTS` adds hosts).
+
+## Free-plan trial (temporary, until 2026-11-12)
+Free accounts normally have no API allowance (the tools answer "plan does not include the API").
+Until `FREE_API_TRIAL_ENDS` (UTC date, exclusive; default `2026-11-12`) every free account gets
+`FREE_API_TRIAL_CALLS` (default 50) calls IN TOTAL across the connector, the CLI and API keys
+(`api_keys._free_entitlement`, counted per person in `api_trial_usage`, so a new key or a refreshed
+OAuth token does not reset it). Page size 50, no bulk export, no signals. When spent: 403 with
+`trial_exhausted`, and the MCP tools point at the plans. The API card on the Profile tab shows
+"Free trial: N calls in total ... until <date>", a trial meter and an Upgrade button; `/connectors`,
+`/support` and `/llms.txt` mention the trial only while it runs (`connector_pages._trial_note`,
+`dashboard.llms_txt`). Nothing to clean up afterwards: the date switches it off; `FREE_API_TRIAL_CALLS=0`
+ends it early (needs the compose environment allowlist entry plus a recreate, see observability.md).
+A store reviewer on a free account can use the connector during the trial; after it, use a Pro account.
 
 ## Result widget
 One HTML document, no network, text-node rendering only. Served as `ui://employed/results-v1`
@@ -47,11 +59,24 @@ and the CI `FILES=` list or they 404 in production. `/.well-known/`: `microsoft-
 environment list (see observability.md).
 
 ## Cloudflare
-Cloudflare's AI-bot managed rule 403s ClaudeBot and GPTBot (training crawlers) on every path;
-OAI-SearchBot, ChatGPT-User, Claude-User and Claude-SearchBot pass (checked 2026-10-11). Review
-fetchers are the passing ones; to also admit the others on public pages add a WAF custom rule,
-action Skip (managed rules / bot fight), expression
-`(http.request.uri.path in {"/privacy-policy" "/terms-of-service" "/support" "/connectors"} and http.user_agent contains "ClaudeBot")`.
+Zone bot settings: `ai_bots_protection: block`, `fight_mode: true`, so ClaudeBot and GPTBot (training
+crawlers) get 403 by default; OAI-SearchBot, ChatGPT-User, Claude-User and Claude-SearchBot pass
+(checked 2026-10-11). WAF custom rule `d1477512` (created 2026-10-12 with `cf rulesets account-rulesets
+rules create`, same skip parameters as the Bing rule: phase `http_request_sbfm`, products
+`bic uaBlock securityLevel hot`) lets ClaudeBot and GPTBot read the public pages:
+`(http.request.uri.path in {"/" "/privacy-policy" "/terms-of-service" "/support" "/connectors" "/docs" "/llms.txt" "/llms-full.txt" "/sitemap.xml"} or starts_with(http.request.uri.path, "/blogs")) and (http.user_agent contains "ClaudeBot" or http.user_agent contains "GPTBot")`.
+Verified: 200 on those, still 403 on `/api/*` and the `/jobs` hubs (thousands of DB-backed pages on a
+shared 4-core box; add `starts_with(http.request.uri.path, "/jobs")` only if the origin can take it).
+A new public page needs adding to this expression too, or those two bots cannot read it.
+
+## Crawlers, robots.txt, sitemap, llms.txt (AEO/GEO)
+`dashboard._robots_txt()` writes one `*` group and one group naming every AI search/answer crawler
+(`AI_CRAWLERS`), both with the full rule set (a named group replaces `*` for that bot). Public:
+`/`, `/blogs/`, `/jobs/`, `/connectors`, `/support`, `/docs`, `/llms*.txt`, `/.well-known/`, `/assets/`;
+private: app screens, `/api/`, `/v1/`, `/admin`, `/go/`, `/mcp`, `/oauth/`. The sitemap lists
+`/connectors` and `/support`; `llms_txt()` lists every blog post and the connector. `/connectors`
+carries SoftwareApplication JSON-LD, `/support` an FAQPage built from its own h3/p pairs, both with
+Open Graph tags. Tests: `tests/test_legal_pages.py` `CrawlerFiles`.
 
 ## Test with the official Inspector
 `npx @modelcontextprotocol/inspector --cli http://localhost:8050/mcp --transport http --header "Authorization: Bearer <token>" --method tools/list`

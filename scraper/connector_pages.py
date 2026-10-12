@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 
 import guaq_mcp
 import mcp_transport
@@ -25,6 +26,17 @@ EXAMPLE_PROMPTS = [
     "Give me the hiring profile of Stripe: which seniority levels and technologies are they hiring for?",
     "How many open kubernetes roles are there in India compared with the US?",
 ]
+
+
+def _trial_note() -> str:
+    """One sentence about the free-plan trial while it runs (api_keys.FREE_TRIAL_*), else nothing."""
+    import api_keys
+    if not api_keys.free_trial_active():
+        return ""
+    import datetime
+    last = datetime.date.fromisoformat(api_keys.FREE_TRIAL_ENDS) - datetime.timedelta(days=1)
+    return (f" Until {last.day} {last:%B %Y}, free accounts can try it too: "
+            f"{api_keys.FREE_TRIAL_CALLS} calls in total, no card needed.")
 
 
 def _e(s) -> str:
@@ -95,7 +107,7 @@ assistants show the same information as text.</p>
 <h2>Plans, quota and rate limits</h2>
 <p>The connector uses your Employed account's API allowance: it needs a plan that includes
 API access (Pro, Ultimate, or an organisation seat). Daily call quotas depend on the plan and
-reset at 00:00 UTC. Each tool call counts as one call; a search returns at most 50 postings. The
+reset at 00:00 UTC.{_trial_note()} Each tool call counts as one call; a search returns at most 50 postings. The
 <code>api_meta</code> tool reports your plan and remaining quota. Plans and prices are on the
 <a href="{_e(base)}/">home page</a>. Market signals are available to organisation accounts only.</p>
 
@@ -136,7 +148,7 @@ open a ticket from the app's feedback screen.</p>
 window opens. If the window is blocked, allow pop-ups for the assistant's site.</p>
 <h3>The tools answer "your plan does not include the API"</h3>
 <p>The connector uses the API allowance of your account, which needs a Pro or Ultimate plan or an
-organisation seat. See the plans on the <a href="{_e(base)}/">home page</a>.</p>
+organisation seat.{_trial_note()} See the plans on the <a href="{_e(base)}/">home page</a>.</p>
 <h3>"Daily quota exhausted"</h3>
 <p>Quotas reset at 00:00 UTC. Narrowing a search with filters costs fewer calls than paging.</p>
 <h3>A result looks wrong or the job is closed</h3>
@@ -157,3 +169,38 @@ Send us the posting link and we will fix the record.</p>
             "How to get help with Employed by Guaq AI and its AI assistant connector: contact, common "
             "questions, documentation and issue tracker.",
             body)
+
+
+def _text(fragment: str) -> str:
+    """Visible text of an HTML fragment, whitespace collapsed."""
+    text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
+    return re.sub(r" ([,.;:)])", r"\1", text)
+
+
+def jsonld(which: str, base: str, body: str) -> list:
+    """schema.org blocks for /connectors and /support, so answer engines can quote the
+    page: the connector as a SoftwareApplication, the support questions as an FAQPage
+    (built from the page's own h3/p pairs, so it cannot say something the page does not)."""
+    crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Employed", "item": base + "/"},
+        {"@type": "ListItem", "position": 2,
+         "name": "Connector documentation" if which == "connectors" else "Support",
+         "item": f"{base}/{which}"}]}
+    if which == "connectors":
+        app = {"@context": "https://schema.org", "@type": "SoftwareApplication",
+               "name": "Employed MCP connector",
+               "applicationCategory": "BusinessApplication",
+               "operatingSystem": "Any (remote MCP server)",
+               "url": f"{base}/connectors",
+               "installUrl": f"{base}/mcp",
+               "description": "Search live job postings from employers' own career pages "
+                              "inside Claude, ChatGPT and other MCP clients.",
+               "publisher": {"@type": "Organization", "name": "Guaq AI", "url": "https://guaqai.me"},
+               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD",
+                          "description": "Included with Pro and Ultimate plans"}}
+        return [app, dict(crumbs, **{"@context": "https://schema.org"})]
+    pairs = re.findall(r"<h3>(.*?)</h3>\s*<p>(.*?)</p>", body, re.S)
+    faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": _text(q),
+         "acceptedAnswer": {"@type": "Answer", "text": _text(a)}} for q, a in pairs]}
+    return [faq, dict(crumbs, **{"@context": "https://schema.org"})]

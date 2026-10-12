@@ -8801,8 +8801,23 @@ function renderApiKeys(d, justCreated){
   }
 
   var quotaVal = d.quota !== undefined ? d.quota : ent.api_calls_per_day;
+  // Free-plan trial: a total, not a daily allowance, and it ends on a date.
+  var trial = !!ent.trial;
+  var trialEnds = "";
+  if (trial && ent.trial_ends) {
+    var te = new Date(ent.trial_ends + "T00:00:00Z");
+    te.setUTCDate(te.getUTCDate() - 1);
+    trialEnds = te.toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });
+  }
   var quota = quotaVal === null ? "unlimited" :
-              Number(quotaVal).toLocaleString() + " calls/day";
+              Number(quotaVal).toLocaleString() + (trial ? " free trial calls" : " calls/day");
+  if (trial) {
+    html += '<p class="sub" style="margin:6px 0 10px"><span class="s"><b>Free trial:</b> ' +
+      esc(Number(quotaVal).toLocaleString()) + ' calls in total to try the API, the CLI and ' +
+      'the Claude / ChatGPT connector' + (trialEnds ? ', until ' + esc(trialEnds) : '') +
+      '.</span> <span class="s">Pro and Ultimate keep it going every day.</span></p>' +
+      '<button class="btn premium sm" id="apiUpgrade" style="margin-bottom:10px">★ Upgrade</button>';
+  }
   html += '<p class="sub" style="margin:6px 0 10px">' +
     '<span class="s">' + esc(quota) + (ent.bulk_export ? ", bulk export" : "") +
     (ent.signals ? ", market signals" : "") + '.</span> ' +
@@ -8814,15 +8829,15 @@ function renderApiKeys(d, justCreated){
     var fillStyle = 'width:' + pct + '%;' + (pct >= 90 ? 'background:var(--bad, #ff5555);' : (pct >= 75 ? 'background:var(--warn, #f5a623);' : ''));
     html += '<div style="margin:10px 0 14px;padding:12px;border:var(--bd);border-radius:8px;background:var(--surface-2)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px">' +
-        '<span>Daily API Usage</span>' +
+        '<span>' + (trial ? 'Trial calls used' : 'Daily API Usage') + '</span>' +
         '<span>' + esc(Number(usedToday).toLocaleString() + ' / ' + Number(quotaVal).toLocaleString() + ' calls (' + pct + '%)') + '</span>' +
       '</div>' +
       '<div class="meter" style="height:10px;border-radius:4px;overflow:hidden;margin:0">' +
         '<i style="' + fillStyle + 'transition:width .3s"></i>' +
       '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--muted)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted)">' +
         '<span>' + (ent.bulk_export ? "Bulk export included" : "Standard export") + '</span>' +
-        '<span>Resets daily at 00:00 UTC</span>' +
+        '<span>' + (trial ? (trialEnds ? 'Trial ends ' + esc(trialEnds) : 'Does not reset') : 'Resets daily at 00:00 UTC') + '</span>' +
       '</div>' +
     '</div>';
   } else if (quotaVal === null) {
@@ -8875,6 +8890,8 @@ function renderApiKeys(d, justCreated){
     '<div class="sub" id="apiStatus" style="margin-top:8px"></div>';
   box.innerHTML = html;
 
+  var trialUp = $("apiUpgrade");
+  if (trialUp) trialUp.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
   var copy = $("apiCopy");
   if (copy) copy.onclick = function(){
     navigator.clipboard.writeText($("apiNewKey").textContent).then(function(){

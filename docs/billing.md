@@ -66,7 +66,8 @@ a different product.
   degrade to "not configured" rather than failing - PostHog in particular ships no script at
   all. An interval missing either tier's product is hidden from the pricing page.
 - Plan feature entitlements configured in Dodo: Pro includes 500 API calls/day; Ultimate includes
-  2,000 API calls/day (with bulk export). Org tiers are unmetered. Referral payouts offer ₹99 in
+  2,000 API calls/day (with bulk export). Free has no API allowance, except a temporary trial of 50
+  calls in total per account until 2026-11-12 (`FREE_API_TRIAL_*`, see docs/mcp-connector.md). Org tiers are unmetered. Referral payouts offer ₹99 in
   India and $1 elsewhere.
 
 ## Checkout and payment-flow edge cases

@@ -8,6 +8,7 @@ import io
 import json
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -202,6 +203,11 @@ class _Cur:
         elif q.startswith("INSERT INTO api_usage"):
             st["calls"] = st.get("calls", 0) + 1
             self._res = [(st["calls"],)]
+        elif q.startswith("INSERT INTO api_trial_usage"):
+            st["trial_calls"] = st.get("trial_calls", 0) + 1
+            self._res = [(st["trial_calls"],)]
+        elif q.startswith("SELECT calls FROM api_trial_usage"):
+            self._res = [(st["trial_calls"],)] if "trial_calls" in st else []
         else:
             self._res = []
 
@@ -260,10 +266,91 @@ class TestKeys(unittest.TestCase):
     def test_a_free_account_is_told_to_upgrade_not_just_refused(self):
         st = store(plan_tier="free")
         raw = with_key(st)
+        with mock.patch.object(api_keys, "FREE_TRIAL_CALLS", 0):
+            with self.assertRaises(api_keys.AuthError) as e:
+                api_keys.verify(_Conn(st), raw)
+        self.assertEqual(e.exception.status, 403)
+        self.assertTrue(e.exception.extra.get("upgrade_required"))
+
+
+class TestFreeTrial(unittest.TestCase):
+    """Free accounts get FREE_TRIAL_CALLS calls in total until FREE_API_TRIAL_ENDS."""
+
+    def setUp(self):
+        p1 = mock.patch.object(api_keys, "FREE_TRIAL_CALLS", 3)
+        p2 = mock.patch.object(api_keys, "FREE_TRIAL_ENDS", "2999-01-01")
+        p1.start(); p2.start()
+        self.addCleanup(p1.stop); self.addCleanup(p2.stop)
+
+    def test_a_free_key_works_during_the_trial(self):
+        st = store(plan_tier="free")
+        caller = api_keys.verify(_Conn(st), with_key(st))
+        self.assertTrue(caller["entitlements"]["trial"])
+        self.assertEqual(caller["quota"], 3)
+        self.assertEqual(caller["calls_today"], 1)
+        self.assertFalse(caller["entitlements"]["bulk_export"])
+        self.assertFalse(caller["entitlements"]["signals"])
+
+    def test_the_trial_is_a_total_per_person_not_per_key_or_day(self):
+        """Counted on the account: a new key, a new day or a refreshed OAuth token must
+        not hand out another allowance."""
+        st = store(plan_tier="free")
+        raw = with_key(st)
+        for _ in range(3):
+            api_keys.verify(_Conn(st), raw)
+        st["calls"] = 0          # a new day for the per-key counter
         with self.assertRaises(api_keys.AuthError) as e:
             api_keys.verify(_Conn(st), raw)
         self.assertEqual(e.exception.status, 403)
+        self.assertTrue(e.exception.extra.get("trial_exhausted"))
         self.assertTrue(e.exception.extra.get("upgrade_required"))
+        self.assertIn("free trial", str(e.exception))
+
+    def test_the_trial_ends_on_its_date(self):
+        st = store(plan_tier="free")
+        raw = with_key(st)
+        with mock.patch.object(api_keys, "FREE_TRIAL_ENDS", "2000-01-01"):
+            self.assertFalse(api_keys.free_trial_active())
+            with self.assertRaises(api_keys.AuthError) as e:
+                api_keys.verify(_Conn(st), raw)
+        self.assertEqual(e.exception.status, 403)
+        self.assertNotIn("trial_calls", st)
+
+    def test_the_end_date_is_exclusive(self):
+        import datetime as dt
+        with mock.patch.object(api_keys, "FREE_TRIAL_ENDS", "2026-11-12"):
+            utc = dt.timezone.utc
+            self.assertTrue(api_keys.free_trial_active(dt.datetime(2026, 11, 11, 23, 59, tzinfo=utc)))
+            self.assertFalse(api_keys.free_trial_active(dt.datetime(2026, 11, 12, 0, 0, tzinfo=utc)))
+
+    def test_a_bad_end_date_switches_the_trial_off_rather_than_on(self):
+        with mock.patch.object(api_keys, "FREE_TRIAL_ENDS", "next month"):
+            self.assertFalse(api_keys.free_trial_active())
+
+    def test_paid_plans_are_untouched_by_the_trial(self):
+        st = store(plan_tier="pro")
+        caller = api_keys.verify(_Conn(st), with_key(st))
+        self.assertNotIn("trial", caller["entitlements"])
+        self.assertEqual(caller["quota"], 500)
+        self.assertNotIn("trial_calls", st)
+
+    def test_the_meter_shows_trial_calls_capped_at_the_allowance(self):
+        st = store(plan_tier="free", trial_calls=7)
+        ent = api_keys.entitlements_for(_Conn(st), "u1")
+        self.assertEqual(api_keys.usage_for(_Conn(st), "u1", "", ent), 3)
+
+    def test_the_connector_points_a_spent_trial_at_the_plans(self):
+        class Boom:
+            def meta(self):
+                raise guaq_mcp.GuaqError("Your free trial of 50 API calls is used up.", 403,
+                                         {"upgrade_required": True, "trial_exhausted": True,
+                                          "tier": "free"})
+
+        r = guaq_mcp.handle(Boom(), {"method": "tools/call", "id": 2,
+                                     "params": {"name": "api_meta", "arguments": {}}})
+        self.assertTrue(r["isError"])
+        self.assertIn("Upgrade", r["content"][0]["text"])
+        self.assertNotIn("hello@guaqai.me", r["content"][0]["text"])
 
     def test_a_pro_key_works_and_carries_pro_limits(self):
         st = store(plan_tier="pro")
