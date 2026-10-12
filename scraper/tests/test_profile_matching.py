@@ -297,6 +297,12 @@ class TestRetagNeverDowngrades(unittest.TestCase):
         self.assertEqual(got["role_type"], "senior")
         self.assertEqual(got["yoe_min"], 8)
 
+    def test_a_kept_new_grad_keeps_its_zero_years(self):
+        """0 is a stored value, not a missing one. Reading it as falsy kept new_grad but took
+        the fallback's 2, which put 4,424 "new grad, 2+ yrs" rows in front of freshers."""
+        got = self._retag("Specialist", dict(self.RICH, role_type="new_grad", yoe_min=0))
+        self.assertEqual((got["role_type"], got["yoe_min"]), ("new_grad", 0))
+
     def test_a_title_that_does_name_a_level_wins(self):
         got = self._retag("Senior Backend Engineer", dict(self.RICH, role_type="junior"))
         self.assertEqual(got["role_type"], "senior")

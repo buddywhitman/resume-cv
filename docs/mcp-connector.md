@@ -68,9 +68,20 @@ and the CI `FILES=` list or they 404 in production. `/.well-known/`: `microsoft-
 environment list (see observability.md).
 
 ## Cloudflare
-Zone bot settings: `ai_bots_protection: block`, `fight_mode: true`, so ClaudeBot and GPTBot (training
-crawlers) get 403 by default; OAI-SearchBot, ChatGPT-User, Claude-User and Claude-SearchBot pass
-(checked 2026-10-11). WAF custom rule `d1477512` (created 2026-10-12 with `cf rulesets account-rulesets
+Zone bot settings: `ai_bots_protection: block`, so ClaudeBot and GPTBot (training crawlers) get 403
+by default; OAI-SearchBot, ChatGPT-User, Claude-User and Claude-SearchBot pass (checked 2026-10-11).
+
+**Bot Fight Mode is OFF (2026-10-12, owner approved).** It managed-challenged ChatGPT's dynamic
+client registration (`POST /oauth/register` from Azure ASN 8075, UA `Python/3.x aiohttp`), so the
+connector add failed with "Some app settings were rejected"; ChatGPT's own 400 body said
+"registration endpoint returned 403" and the request never reached the app. Free-plan Bot Fight Mode
+cannot be skipped by a WAF rule (skip rule `bb033675` for `/mcp`, `/oauth/*`, `/.well-known/*` was
+created first and did not help). Diagnose with the GraphQL `firewallEventsAdaptive` dataset
+(`source: botFight`). Replacement: custom rule `2d1550a2` managed-challenges non-browser,
+unverified-bot traffic to `/api/*` (except `/api/webhooks/*`) and `/jobs*`:
+`((starts_with(http.request.uri.path, "/api/") and not starts_with(http.request.uri.path, "/api/webhooks/")) or http.request.uri.path eq "/jobs" or starts_with(http.request.uri.path, "/jobs/")) and not http.user_agent contains "Mozilla/" and not cf.client.bot`.
+`/v1`, `/mcp` and `/oauth` stay unchallenged (API keys and OAuth do their own auth). That is the
+fifth custom rule, the free-plan maximum. Turning Bot Fight Mode back on breaks the ChatGPT connector. WAF custom rule `d1477512` (created 2026-10-12 with `cf rulesets account-rulesets
 rules create`, same skip parameters as the Bing rule: phase `http_request_sbfm`, products
 `bic uaBlock securityLevel hot`) lets ClaudeBot and GPTBot read the public pages:
 `(http.request.uri.path in {"/" "/privacy-policy" "/terms-of-service" "/support" "/connectors" "/docs" "/llms.txt" "/llms-full.txt" "/sitemap.xml"} or starts_with(http.request.uri.path, "/blogs")) and (http.user_agent contains "ClaudeBot" or http.user_agent contains "GPTBot")`.

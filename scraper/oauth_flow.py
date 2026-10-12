@@ -509,6 +509,11 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     window.location.assign(u.toString());
   }}
   document.getElementById("deny").addEventListener("click", function () {{ back({{error: "access_denied"}}); }});
+  function showWho(clerk) {{
+    var who = clerk && clerk.user && clerk.user.primaryEmailAddress && clerk.user.primaryEmailAddress.emailAddress;
+    if (who) document.getElementById("who").textContent = who;
+    else if (clerk && !clerk.session) say("You will be asked to sign in first.");
+  }}
   function clerkReady() {{
     return new Promise(function (res) {{
       var n = 0;
@@ -530,8 +535,7 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
         return null;
       }}
       return clerk.session.getToken().then(function (tok) {{
-        var who = clerk.user && clerk.user.primaryEmailAddress && clerk.user.primaryEmailAddress.emailAddress;
-        if (who) document.getElementById("who").textContent = who;
+        showWho(clerk);
         return fetch("/oauth/authorize", {{
           method: "POST",
           headers: {{ "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + tok }},
@@ -544,6 +548,8 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
       else {{ allow.disabled = false; say((out.j && (out.j.error_description || out.j.error)) || "Authorization failed."); }}
     }}).catch(function () {{ allow.disabled = false; say("Something went wrong. Try again."); }});
   }});
+  // Name the signed-in account as soon as the page opens, not only after Authorize.
+  clerkReady().then(showWho);
 }})();
 </script>
 </body>
