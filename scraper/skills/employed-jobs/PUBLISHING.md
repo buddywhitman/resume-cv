@@ -33,7 +33,7 @@ entire update mechanism; the next `npx skills add` picks up the new copy.
 ## Claude Code Plugin & Marketplace
 
 This repo defines both:
-- `.claude-plugin/plugin.json`: Claude Code plugin manifest bundling the `employed` MCP server and tools.
+- `plugins/.claude-plugin/plugin.json`: Claude Code plugin manifest (remote MCP server, five skills, agents, commands). `plugins/` is the single source for all marketplaces, see `docs/plugins.md`.
 - `.claude-plugin/marketplace.json`: Plugin marketplace catalog.
 
 Users can add this repo as a marketplace in Claude Code:
@@ -43,7 +43,7 @@ Users can add this repo as a marketplace in Claude Code:
 ```
 Or test locally with:
 ```
-claude --plugin-dir .
+claude --plugin-dir ./plugins
 ```
 
 ## Keeping it in sync with the CLI

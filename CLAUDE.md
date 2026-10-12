@@ -155,6 +155,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
 - **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, marketplace submission checklist and the env vars it needs.
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
+- **[docs/plugins.md](docs/plugins.md)** - `plugins/`: the one source tree for every agent marketplace (Claude, OpenAI, Copilot, Cursor, Kiro, Microsoft 365, MiniMax, MCP Registry, ...), generated manifests, validation, and the mirror to the public `Guaq-AI/employed-plugins` repo.
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.
 
 ### Third party tools and integrations (relevant CLIs, MCPs, plugins authenticated and available)

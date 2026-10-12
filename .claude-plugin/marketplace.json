@@ -10,9 +10,8 @@
     {
       "name": "employed",
       "description": "Live, verified ATS job search, employer hiring profiles, and labor market intelligence.",
-      "source": {
-        "path": "./"
-      }
+      "source": "./plugins",
+      "version": "1.1.0"
     }
   ]
 }
