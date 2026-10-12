@@ -187,6 +187,10 @@ def main():
                     help="re-open rows whose level and years disagree (internship/new_grad "
                          "with yoe_min > 0, a pair the tagger never produces), even if "
                          "their description was fetched before")
+    ap.add_argument("--software-misfiles", action="store_true",
+                    help="re-open rows filed under software/mobile or software on a bare "
+                         "'mobile' or 'coding' (taxonomy no longer reads those as software) "
+                         "whose title names no development work")
     ap.add_argument("--dsn", default=DB_DSN)
     args = ap.parse_args()
 
@@ -215,6 +219,14 @@ def main():
         # half was right, so these are re-read whether or not they were opened before.
         sql = sql.replace("AND description_fetched_at IS NULL",
                           "AND role_type IN ('internship', 'new_grad') AND yoe_min > 0")
+    if args.software_misfiles:
+        # "Mobile Catering Assistant" and "Clinical Coding Officer" were software roles while
+        # bare "mobile" and "coding" were software keywords; the posting text decides again.
+        sql = sql.replace("AND description_fetched_at IS NULL",
+                          "AND category_path LIKE 'engineering/software%%' "
+                          "AND (category_path LIKE 'engineering/software/mobile%%' OR title ~* 'coding') "
+                          "AND title !~* '(app|android|ios|flutter|react native|kotlin|swift|developer|"
+                          "engineer|software|sdk|frontend|front-end|programm|architect|qa|test)'")
     conn = psycopg2.connect(args.dsn, connect_timeout=15)
     with conn.cursor() as cur:
         cur.execute(sql.replace('--SCOPE--', scope_clause)

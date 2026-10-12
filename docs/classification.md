@@ -67,7 +67,14 @@
   When the title names no level it keeps the stored level AND its years as a pair; a stored `yoe_min` of 0
   is a value. It once tested 0 for truthiness, kept `new_grad` and took the fallback's 2, leaving 4,424
   live rows as "new grad, 2+ yrs" (a pair the tagger never emits: internship/new_grad always report 0).
-  Repair: `backfill_descriptions.py --split-levels --limit 5000 [--apply]` re-reads those postings.
+  Repair: `backfill_descriptions.py --split-levels --limit 5000 [--apply]` re-reads those postings
+  (2026-10-12: 3,596 of 4,421 re-read and rejoined); `retag_jobs.py --rejoin-levels [--apply]` restores 0
+  on the rest, whose pages could not be read (the bug is the only way the pair splits, so 0 was the value).
+- Category keywords must name the work, not a word the work shares: bare `mobile` and `coding` were
+  software keywords, so 1,253 live rows such as "Mobile Catering Assistant" and "Mobile Crisis Intervention"
+  sat in software/mobile and 77 clinical coders in software. Mobile now needs a development phrase
+  ("mobile developer", "software engineer, mobile", android, ios, flutter); clinical/medical coding roles
+  are health_admin. Repair: `backfill_descriptions.py --software-misfiles --limit 2000 [--apply]`.
 - `sector_adapters.py` classifies a posting into a primary domain (`tech`, `finance`, `life_sciences`,
   `law_policy`, `design_media`, `consulting`, `operations`, `business` - its `SECTOR_DOMAINS`/`DOMAIN_MATCHERS`,
   8 total) via keyword-pattern matchers, and exposes per-domain eligibility adapters used to accept/reject
