@@ -2995,18 +2995,33 @@ SKILL_AREA_FOR_CATEGORY = {
 #
 # Order is precedence, first match wins; the most specific forms come first.
 EMPLOYMENT_TYPE_PATTERNS = [
-    ("internship", r"\bintern(ship)?s?\b|\bco[\s-]?op\b|\bsummer (analyst|associate)\b"),
-    ("apprenticeship", r"\bapprentice(ship)?s?\b|\bausbildung\b|\bearn while you learn\b"),
+    # The same rungs as titled in German, French, Spanish, Portuguese, Italian and Polish. A
+    # title in another language named its engagement and the classifier read nothing (251
+    # "Praktikum ..." rows were internships only because a description said so; 259
+    # "Duales Studium" ones apprenticeships), so a title-only repair would have demoted them.
+    ("internship", r"\bintern(ship)?s?\b|\bco[\s-]?op\b|\bsummer (analyst|associate)\b"
+                   r"|\b(?:praktikum|praktikant(?:in)?|werkstudent(?:in)?|stagiaire|estagi[a\u00e1]ri[oa]|"
+                   r"est[a\u00e1]gio|becari[oa]|pasante|stagista|tirocin\w+|sta[z\u017c]ysta|praktykant(?:ka)?)\b"
+                   r"|^\s*\[?stage\]?\b(?!\s+(?:manager|hand|crew|technician|director|designer|lighting|\d|i{1,3}\b|iv\b|v\b))"
+                   r"|\bstage\s+(?:de|en|d['\u2019]|\()|\bstage\s*[-\u2013:/]"),
+    ("apprenticeship", r"\bapprentice(ship)?s?\b|\bausbildung\b|\bearn while you learn\b"
+                       r"|\b(?:azubi|auszubildende[rn]?|duales?\s+studium|dual\s+student|alternan(?:ce|t|te)|"
+                       r"apprenti(?:e|s|ssage)?|contrat\s+d.apprentissage|contrat\s+de\s+professionnalisation|"
+                       r"lehrling|aprendiz|learnership)\b"),
     ("trainee", r"\btrainee\b|\barticleship\b|\barticled clerk\b|\bgraduate trainee\b"),
     ("postdoc", r"\bpost[\s-]?doc(toral)?\b"),
     ("fellowship", r"\bfellowship\b|\bresidency\b|\bfellow programme?\b"),
     ("volunteer", r"\bvolunteer\b|\bpro bono\b|\bunpaid\b"),
-    ("part_time", r"\bpart[\s-]?time\b|\bpart time\b|\bteilzeit\b|\btiempo parcial\b|"
+    ("part_time", r"\bpart[\s-]?time\b|\bpart time\b|\bteilzeit\b|\btiempo parcial\b|\btemps\s+partiel\b|"
+                  r"\bmi-temps\b|\btempo\s+parcial\b|"
                   r"\b(20|24|25|30)\s*(hours|hrs)\s*(a|per)\s*week\b"),
     ("freelance", r"\bfreelance\b|\bfreelancer\b|\bindependent contractor\b|\b1099\b"),
-    ("contract", r"\bcontract\b|\bcontractor\b|\bfixed[\s-]term\b|\btemporary\b|"
+    ("contract", r"\bcontract\b|\bcontractor\b|\bfixed[\s-]term\b|\btemporary\b|\bbefristet\b|"
+                 r"\bzeitvertrag\b|\bcdd\b|\bdur[e\u00e9]e\s+d[e\u00e9]termin[e\u00e9]e\b|\bcontrato\s+temporal\b|"
+                 r"\btempo\s+determinado\b|\binterim\b|"
                  r"\btemp\b|\bsecondment\b|\bc2h\b|\bcontract to hire\b"),
-    ("permanent", r"\bpermanent\b|\bregular full[\s-]?time\b"),
+    ("permanent", r"\bpermanent\b|\bregular full[\s-]?time\b|\bunbefristet\b|\bcdi\b|"
+                  r"\bdur[e\u00e9]e\s+ind[e\u00e9]termin[e\u00e9]e\b|\bcontrato\s+indefinido\b"),
     ("full_time", r"\bfull[\s-]?time\b|\bvollzeit\b|\btiempo completo\b"),
 ]
 _EMP_COMPILED = [(v, re.compile(p, re.I)) for v, p in EMPLOYMENT_TYPE_PATTERNS]

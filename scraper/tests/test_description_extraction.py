@@ -165,7 +165,7 @@ class TestEducationPatterns(unittest.TestCase):
                            ("Requires a Master's degree", "masters"),
                            ("B.Tech in ECE", "bachelors"),
                            ("BSc Computer Science", "bachelors"),
-                           ("PhD preferred", "phd"),
+                           ("PhD preferred", "unspecified"),
                            ("MBA required", "masters")]:
             with self.subTest(desc=desc):
                 self.assertEqual(tag_job_hierarchical("Engineer", "", desc)["education_req"], want)

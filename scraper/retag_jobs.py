@@ -739,6 +739,39 @@ def student_types(conn, apply_changes):
     print("done")
 
 
+def restore_student_types(conn, undo_file, apply_changes):
+    """Put back an employment_type that --student-types demoted when the TITLE does name it.
+
+    The first --student-types run (2026-10-13) judged titles with a classifier that did not know
+    "Praktikum", "Stage", "Duales Studium", "Alternance", "befristet" and friends, so some rows
+    typed from their (correct) foreign-language title were demoted to full_time. The undo file
+    holds [id, previous employment_type]; a row is restored only when the current title rules
+    now return that same value, so nothing a description alone claimed comes back."""
+    from taxonomy import classify_employment_type
+    prev = {int(i): e for i, e in json.loads(Path(undo_file).read_text(encoding="utf-8"))}
+    ids = sorted(prev)
+    todo, moves = [], Counter()
+    with conn.cursor() as cur:
+        for i in range(0, len(ids), 5000):
+            cur.execute("SELECT id, title, employment_type FROM jobs WHERE id = ANY(%s)", (ids[i:i + 5000],))
+            for jid, title, cur_type in cur.fetchall():
+                want = prev[jid]
+                if cur_type != want and classify_employment_type("", title=title or "", entry_level=True) == want:
+                    todo.append((want, jid))
+                    moves[f"{cur_type} -> {want}"] += 1
+    print(f"{len(ids)} rows in the undo file; {len(todo)} restored by their title")
+    for k, n in moves.most_common():
+        print(f"    {k:34} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, STUDENT_TYPE_SQL, todo[i:i + 2000])
+            conn.commit()
+    print("done")
+
+
 DOMAIN_SQL = "UPDATE jobs SET industry_domain = %s WHERE id = %s"
 
 
@@ -839,6 +872,9 @@ def main():
                     help="raise yoe_min / lift internship+new_grad where the title states years (#158)")
     ap.add_argument("--student-types", action="store_true",
                     help="non-entry rows a description typed as internship/apprenticeship/trainee (see student_types)")
+    ap.add_argument("--restore-student-types", metavar="UNDO_JSON", default="",
+                    help="restore employment_type from a --student-types undo file where the title "
+                         "now names it (see restore_student_types)")
     ap.add_argument("--domains", action="store_true",
                     help="repair description-only domain claims the category contradicts (see domains)")
     ap.add_argument("--rejoin-levels", action="store_true",
@@ -871,6 +907,9 @@ def main():
         return
     if args.domains:
         domains(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.restore_student_types:
+        restore_student_types(psycopg2.connect(args.dsn), args.restore_student_types, args.apply)
         return
     if args.title_years:
         title_years(psycopg2.connect(args.dsn), args.apply)

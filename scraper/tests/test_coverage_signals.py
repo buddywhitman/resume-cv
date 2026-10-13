@@ -346,3 +346,60 @@ class TestStrictEngagementEvidence(unittest.TestCase):
 
     def test_title_still_wins(self):
         self.assertEqual(self.emp("Employment Type: Full-time", title="Contract Data Analyst"), "contract")
+
+
+class TestForeignEngagementTitles(unittest.TestCase):
+    """A title in another language names its engagement; the classifier used to read nothing, so
+    a title-only repair would have demoted these (#183)."""
+
+    def emp(self, title):
+        import taxonomy
+        return taxonomy.classify_employment_type("", title=title, entry_level=True)
+
+    def test_internships(self):
+        for t in ("Praktikum Human Resources / Personalmanagement (m/w/d)",
+                  "Werkstudent (m/w/d) Finance", "Stage - Assistant(e) Revenue Manager",
+                  "Stage Ing\u00e9nieur Qualit\u00e9 H/F", "Est\u00e1gio em Projetos", "Becario Calidad"):
+            self.assertEqual(self.emp(t), "internship", t)
+
+    def test_apprenticeships(self):
+        for t in ("Duales Studium | Getr\u00e4nketechnologie ab 01.08.2027", "Alternant tuyauteur F/H",
+                  "Ausbildung zum Mechatroniker (m/w/d)", "Contrat d'apprentissage Gestionnaire paie"):
+            self.assertEqual(self.emp(t), "apprenticeship", t)
+
+    def test_contract_part_time_permanent(self):
+        self.assertEqual(self.emp("CDD Technicien de maintenance"), "contract")
+        self.assertEqual(self.emp("Mitarbeiter befristet auf 3 Jahre"), "contract")
+        self.assertEqual(self.emp("Vendeur temps partiel"), "part_time")
+        self.assertEqual(self.emp("Techniker (m/w/d) unbefristet"), "permanent")
+
+    def test_english_stage_is_not_an_internship(self):
+        for t in ("Stage Manager", "Stage 3 Cancer Nurse", "Stage II Rehab Aide", "Stage Lighting Technician"):
+            self.assertEqual(self.emp(t), "full_time", t)
+
+
+class TestEducationWordSenses(unittest.TestCase):
+    """Stored `masters` rows were mostly the word "master" in another sense, or a preference
+    (#183). Real fragments from live postings."""
+
+    def edu(self, text):
+        from hierarchical_tagger import tag_job_hierarchical
+        return tag_job_hierarchical("Analyst", description=text)["education_req"]
+
+    def test_master_as_a_job_or_a_boast_is_not_a_degree(self):
+        for text in ("Master of Ceremonies for client events", "You will be master of your craft",
+                     "Unique mastery and recognized authority on the subject", "Master in charge of the shift",
+                     "Maintain master data and the master schedule"):
+            self.assertEqual(self.edu(text), "unspecified", text)
+
+    def test_stated_degrees_still_count(self):
+        self.assertEqual(self.edu("Master of Science in Engineering or related field"), "masters")
+        self.assertEqual(self.edu("Requires a Master's degree"), "masters")
+        self.assertEqual(self.edu("MBA required"), "masters")
+        self.assertEqual(self.edu("Bachelor's degree or equivalent experience, master's preferred"), "bachelors")
+
+    def test_a_preference_is_not_a_requirement(self):
+        for text in ("Master's degree preferred", "Preferably a Master's degree in finance",
+                     "A PhD is a plus", "Bachelor's degree is preferred"):
+            self.assertEqual(self.edu(text), "unspecified", text)
+        self.assertEqual(self.edu("PhD in physics is a plus. Bachelor's degree required"), "bachelors")

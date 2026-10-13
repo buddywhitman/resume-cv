@@ -182,67 +182,80 @@ _ENGAGEMENT_TITLE = re.compile(
     r"contract|contractor|fixed[\s-]?term|temporary|\btemp\b|secondment|freelanc|1099|"
     r"part[\s-]?time|teilzeit|permanent|casual|seasonal|locum|bank\b", re.I)
 
+EDUCATION_CLAIMS = ("masters", "phd", "jd", "md")
+
 ENGAGEMENT_SQL = """
-    SELECT id, target_id, title, url, location, role_type, employment_type
+    SELECT id, target_id, title, url, location, role_type, employment_type, education_req
     FROM jobs
     WHERE is_active = TRUE AND url IS NOT NULL AND url <> ''
-      AND employment_type = ANY(%s) AND id > %s
+      AND (employment_type = ANY(%s) OR education_req = ANY(%s)) AND id > %s
     ORDER BY id
     LIMIT %s
 """
 
 
 async def engagement_pass(conn, by_id, limit, concurrency, apply, after_id):
-    """Re-read the engagement of rows whose stored contract / part_time / permanent / freelance
-    the TITLE does not back (#183). Before the strict description rules in
-    taxonomy.classify_employment_type, a federal-contractor footer or a filter widget
-    ("Type of contract: All") was enough: 77,887 of 83,476 live contract rows had no such
-    word in the title. Only employment_type is written, and description_fetched_at is not
+    """Re-read rows whose stored engagement or advanced-degree claim the old description rules
+    could make from boilerplate (#183), and write only the fields that changed.
+
+    engagement: contract / part_time / permanent / freelance that the TITLE does not back.
+    Before the strict rules in taxonomy.classify_employment_type, a federal-contractor footer or
+    a filter widget ("Type of contract: All") was enough: 77,887 of 83,476 live contract rows
+    had no such word in the title.
+    education: masters / phd / jd / md. Before the word-sense and preference rules in
+    hierarchical_tagger, "mastery", "master of your craft" and "Master's preferred" were each
+    a requirement (8 of 10 sampled stored masters rows were wrong).
+
+    Only employment_type and education_req are written, and description_fetched_at is not
     touched, so this never claims the full re-derivation that column means. Returns
     (stats, last_id) so a runner can resume."""
     with conn.cursor() as cur:
-        cur.execute(ENGAGEMENT_SQL, (list(ENGAGEMENT_CLAIMS), after_id, limit))
+        cur.execute(ENGAGEMENT_SQL, (list(ENGAGEMENT_CLAIMS), list(EDUCATION_CLAIMS), after_id, limit))
         rows = cur.fetchall()
     if not rows:
         return {"scanned": 0}, after_id
-    stats = {"scanned": len(rows), "title_backed": 0, "structured": 0, "no_text": 0,
-             "same": 0, "changed": 0, "moves": {}}
+    stats = {"scanned": len(rows), "skipped": 0, "no_text": 0, "same": 0, "changed": 0, "moves": {}}
     todo, pending = [], []
     for r in rows:
         method = (by_id.get(r[1]) or {}).get("scrape_method")
-        if method in STRUCTURED_ENGAGEMENT_METHODS:
-            stats["structured"] += 1
-        elif _ENGAGEMENT_TITLE.search(r[2] or ""):
-            stats["title_backed"] += 1
+        emp_claim = r[6] in ENGAGEMENT_CLAIMS and method not in STRUCTURED_ENGAGEMENT_METHODS \
+            and not _ENGAGEMENT_TITLE.search(r[2] or "")
+        edu_claim = r[7] in EDUCATION_CLAIMS
+        if emp_claim or edu_claim:
+            todo.append((r, emp_claim, edu_claim))
         else:
-            todo.append(r)
+            stats["skipped"] += 1
     gate = asyncio.Semaphore(concurrency)
     async with httpx.AsyncClient(follow_redirects=True, timeout=30,
                                  headers={"User-Agent": UA}) as client:
-        async def one(row):
-            jid, target_id, title, url, location, role_type, old = row
+        async def one(item):
+            (jid, target_id, title, url, location, role_type, old_emp, old_edu), emp_claim, edu_claim = item
             async with gate:
                 text = await S.fetch_description(client, _Stub(url), by_id.get(target_id) or {"id": target_id})
             # Longer floor than the full backfill: a JS shell ("Loading...") says nothing, and
-            # an empty page must not read as "states no engagement" and erase a stored claim.
+            # an empty page must not read as "states nothing" and erase a stored claim.
             if not text or len(text) < 500:
                 stats["no_text"] += 1
                 return
             posting = S.JobPosting(target_id=target_id, company="", title=title or "",
                                    url=url, location=location or "", description=text)
-            new = posting.employment_type
-            if new == old:
+            new_emp = posting.employment_type if emp_claim else old_emp
+            new_edu = posting.education_req if edu_claim else old_edu
+            if new_emp == old_emp and new_edu == old_edu:
                 stats["same"] += 1
                 return
             stats["changed"] += 1
-            key = f"{old} -> {new}"
-            stats["moves"][key] = stats["moves"].get(key, 0) + 1
-            pending.append((new, jid))
-        await asyncio.gather(*(one(r) for r in todo), return_exceptions=True)
+            for label, o, n in (("emp", old_emp, new_emp), ("edu", old_edu, new_edu)):
+                if o != n:
+                    key = f"{label}: {o} -> {n}"
+                    stats["moves"][key] = stats["moves"].get(key, 0) + 1
+            pending.append((new_emp, new_edu, jid))
+        await asyncio.gather(*(one(i) for i in todo), return_exceptions=True)
     if apply and pending:
         with conn.cursor() as cur:
-            psycopg2.extras.execute_batch(cur, "UPDATE jobs SET employment_type = %s WHERE id = %s",
-                                          pending, page_size=500)
+            psycopg2.extras.execute_batch(
+                cur, "UPDATE jobs SET employment_type = %s, education_req = %s WHERE id = %s",
+                pending, page_size=500)
         conn.commit()
     return stats, rows[-1][0]
 
@@ -267,7 +280,8 @@ def main():
                          "whose title names no development work")
     ap.add_argument("--engagement", action="store_true",
                     help="re-read contract/part_time/permanent/freelance rows the title does not "
-                         "back and write only employment_type (see engagement_pass)")
+                         "back, and masters/phd rows, writing only employment_type and education_req "
+                         "(see engagement_pass)")
     ap.add_argument("--after-id", type=int, default=0,
                     help="with --engagement: resume after this row id (the last id is printed)")
     ap.add_argument("--dsn", default=DB_DSN)
