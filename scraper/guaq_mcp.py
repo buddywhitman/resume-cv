@@ -521,9 +521,18 @@ def call_tool(g: Guaq, name: str, args: dict):
         fields = {k: v for k, v in args.items() if v is not None}
         if not fields:
             raise GuaqError("Nothing to update: pass at least one profile field.", 400)
+        # "changed" is what actually differs afterwards, read back from the store: an agent
+        # resending a value the profile already holds (the live test of 2026-10-13 sent
+        # cities=[] to an empty list) must not be told it changed something.
+        before = _profile_view(g.my_profile())
         g.update_my_profile(**fields)
         out = _profile_view(g.my_profile())
-        return {"saved": True, "changed": sorted(fields), **out}
+
+        def stored(view, k):
+            return view.get("onboarding_completed") if k == "completed" else view["preferences"].get(k)
+        changed = sorted(k for k in fields if stored(before, k) != stored(out, k))
+        return {"saved": True, "changed": changed,
+                "unchanged": sorted(k for k in fields if k not in changed), **out}
     if name == "get_my_feed":
         limit = max(1, min(int(args.get("limit") or 10), 25))
         page = g.my_feed(search=args.get("q"), sort_by=args.get("sort") or "match",

@@ -107,13 +107,15 @@ class FakeAccount(Guaq):
     def __init__(self):
         super().__init__("guaq_sk_fake", "http://127.0.0.1:1")
         self.sent = []
+        self.prefs = dict(SAVED, cities=["Berlin"])
 
     def _request(self, path, params=None, raw=False, body=None):
         self.sent.append((path, params, body))
         if path == "/v1/me/profile" and body is None:
             return {"plan_tier": "free", "onboarding_completed": True,
-                    "preferences": dict(SAVED, cities=["Berlin"])}
+                    "preferences": dict(self.prefs)}
         if path == "/v1/me/profile":
+            self.prefs.update(body)
             return {"success": True}
         if path == "/v1/me/feed":
             return {"jobs": [{"id": 9, "role": "Backend Intern", "co": "Acme", "city": "Berlin",
@@ -149,10 +151,17 @@ class TestAccountTools(unittest.TestCase):
         self.assertEqual(out["plan_tier"], "free")
 
     def test_update_sends_only_the_changed_fields_then_reads_back(self):
-        g, out = self.call("update_my_profile", {"cities": ["Berlin"], "college": None})
-        self.assertEqual(g.sent[0], ("/v1/me/profile", None, {"cities": ["Berlin"]}))
+        g, out = self.call("update_my_profile", {"cities": ["Paris"], "college": None})
+        writes = [s for s in g.sent if s[2] is not None]
+        self.assertEqual(writes, [("/v1/me/profile", None, {"cities": ["Paris"]})])
         self.assertTrue(out["saved"])
         self.assertEqual(out["changed"], ["cities"])
+        self.assertEqual(out["preferences"]["cities"], ["Paris"])
+
+    def test_resending_a_saved_value_is_not_reported_as_a_change(self):
+        _g, out = self.call("update_my_profile", {"cities": ["Berlin"]})
+        self.assertEqual(out["changed"], [])
+        self.assertEqual(out["unchanged"], ["cities"])
 
     def test_empty_update_is_a_readable_error(self):
         with self.assertRaises(GuaqError):
