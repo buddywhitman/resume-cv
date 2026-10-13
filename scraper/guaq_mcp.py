@@ -49,7 +49,7 @@ PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 # icons/websiteUrl (MCP Implementation fields): without them a client falls back to a favicon
 # lookup, and Claude looks up the registrable domain guaqai.me, which is the Guaq AI company
 # mark rather than Employed's.
-SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.2.0",
+SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.2.1",
                "websiteUrl": "https://jobs.guaqai.me",
                "icons": [{"src": "https://jobs.guaqai.me/assets/brand/logo-square-512.png",
                           "mimeType": "image/png", "sizes": ["512x512"]},
