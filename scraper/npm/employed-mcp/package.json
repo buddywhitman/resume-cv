@@ -16,7 +16,7 @@
   },
   "files": [
     "bin",
-    "py",
+    "py/*.py",
     "README.md",
     "smithery.yaml"
   ],
