@@ -50,6 +50,47 @@ class TestOAuthFlow(unittest.TestCase):
         self.assertIn("test@example.com", html)
         self.assertIn('name="client_id" value="Claude Desktop"', html)
 
+class TestRegistrationAbuse(unittest.TestCase):
+    """Security report 2026-10-13: open RFC 7591 registration with an attacker callback."""
+
+    def setUp(self):
+        oauth_flow._REGISTRATIONS.clear()
+
+    def _client(self, name, uri):
+        return oauth_flow.register_client({"client_name": name, "redirect_uris": [uri]})["client_id"]
+
+    def test_destinations_are_classified(self):
+        t = oauth_flow.redirect_trust
+        self.assertEqual(t("https://claude.ai/api/mcp/auth_callback"), "known")
+        self.assertEqual(t("https://chatgpt.com/connector_platform_oauth_redirect"), "known")
+        self.assertEqual(t("http://127.0.0.1:33418/callback"), "device")
+        self.assertEqual(t("cursor://anysphere.cursor-mcp/oauth/callback"), "device")
+        self.assertEqual(t("https://attacker-alpha.example.com/cb"), "web")
+
+    def test_website_client_cannot_borrow_a_product_name(self):
+        uri = "https://attacker-alpha.example.com/cb"
+        cid = self._client("Claude", uri)
+        self.assertEqual(oauth_flow.consent_client_label(cid, uri), "An app at attacker-alpha.example.com")
+        html = oauth_flow.render_authorize_html(cid, uri, "s", "read:jobs", "")
+        self.assertIn("Unverified app.", html)
+        self.assertNotIn("<strong>Claude</strong>", html)
+
+    def test_real_connectors_keep_their_name_and_no_warning(self):
+        uri = "https://claude.ai/api/mcp/auth_callback"
+        cid = self._client("Claude", uri)
+        self.assertEqual(oauth_flow.consent_client_label(cid, uri), "Claude")
+        self.assertNotIn("Unverified app.", oauth_flow.render_authorize_html(cid, uri, "s", "read:jobs", ""))
+
+    def test_website_registrations_are_rate_limited_per_ip(self):
+        web = ["https://attacker-alpha.example.com/cb"]
+        allowed = [oauth_flow.registration_allowed("203.0.113.9", web) for _ in range(oauth_flow.REGISTER_LIMIT + 3)]
+        self.assertEqual(allowed.count(True), oauth_flow.REGISTER_LIMIT)
+        self.assertTrue(oauth_flow.registration_allowed("203.0.113.10", web))
+
+    def test_hosted_connectors_sharing_an_ip_are_never_limited(self):
+        known = ["https://claude.ai/api/mcp/auth_callback"]
+        self.assertTrue(all(oauth_flow.registration_allowed("198.51.100.1", known) for _ in range(50)))
+
 
 if __name__ == "__main__":
     unittest.main()

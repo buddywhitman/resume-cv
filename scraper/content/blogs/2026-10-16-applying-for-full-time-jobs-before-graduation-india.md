@@ -2,6 +2,8 @@
 title: "Applying for 'Bachelor's Degree Required' Jobs Before You've Graduated"
 slug: "applying-for-full-time-jobs-before-graduation-india"
 description: "Final-year students can usually apply — a provisional certificate or bonafide letter bridges the gap until the formal degree is conferred. Here's how the timeline actually works."
+seo_title: "Applying for Degree-Required Jobs Before Graduating"
+seo_description: "Final-year students can usually apply: a provisional certificate or bonafide letter covers the gap until the degree is conferred."
 published_at: "2026-10-16T11:30:00Z"
 updated_at: "2026-10-16T11:30:00Z"
 author:

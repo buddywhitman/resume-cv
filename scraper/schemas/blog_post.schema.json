@@ -15,6 +15,8 @@
     "title": { "type": "string", "maxLength": 90 },
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
     "description": { "type": "string", "minLength": 50, "maxLength": 200 },
+    "seo_title": { "type": "string", "maxLength": 60 },
+    "seo_description": { "type": "string", "minLength": 25, "maxLength": 160 },
     "published_at": { "type": "string", "format": "date-time" },
     "updated_at": { "type": "string", "format": "date-time" },
     "author": {

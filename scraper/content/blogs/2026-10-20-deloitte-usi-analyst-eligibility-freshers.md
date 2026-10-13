@@ -2,6 +2,8 @@
 title: "Deloitte USI Off-Campus Eligibility: Why It Depends Entirely on the Specific Role"
 slug: "deloitte-usi-analyst-eligibility-freshers"
 description: "Deloitte USI runs several analyst tracks with different degree needs — Data Analytics wants CS/B.Tech/BSc, while admin and real-estate analyst roles accept any discipline."
+seo_title: "Deloitte USI Analyst Eligibility for Freshers"
+seo_description: "Deloitte USI runs several analyst tracks with different degree needs: Data Analytics wants CS, B.Tech or B.Sc, while admin roles accept any discipline."
 published_at: "2026-10-20T13:30:00Z"
 updated_at: "2026-10-20T13:30:00Z"
 author:

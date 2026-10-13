@@ -30,6 +30,13 @@ The workflow operates as a parallel DAG with concurrency cancellation on PRs (`c
 - `integration-tests` (`ubuntu-22.04` + `postgres:16` service): Initializes DB schema, runs `python tests/test_multi_domain_ingestion.py`, all DB-backed API E2E suites, scratch-port dashboard E2E tests, and feed integrity audits.
 - `browser-e2e` (`ubuntu-22.04`): Playwright Chromium cached via `actions/cache@v4` on `~/.cache/ms-playwright` keyed by OS + Playwright version (~50s download saved). Runs `python tests/run_browser_e2e.py` and `python -m unittest tests.test_routing_e2e -v`.
 - `secret-scan` (`ubuntu-latest`): Regex scanner refusing committed API credentials or secret tokens.
+- **Minutes budget (2026-10-13)**: the repo is private and had used 80% of its monthly Actions
+  minutes (188 CI runs in a week, 112 of them PRs, ~8 billed minutes each). Pull requests now run
+  only `unit-tests` and `secret-scan`; `integration-tests` and `browser-e2e` run on the push to
+  `main` (still gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging
+  (ship-and-verify skill). The scheduled blog publisher runs on the edge runner and dispatches CI
+  with `deploy_only=true`, which skips those two suites; `deploy` then needs only a green
+  `unit-tests` and no failed job.
 - `deploy` job (`needs: [unit-tests, integration-tests, browser-e2e, secret-scan]`, only on push to `main`): runs on a **self-hosted runner
   registered directly on the edge node** (labels `[self-hosted, edge-node]`) - so "deploy" is
   just `cp` + `docker cp` + `docker restart` on the same machine, no SSH keys or LAN access

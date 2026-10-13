@@ -20,6 +20,14 @@ python tests/test_<each standalone Playwright file in the UI step, in order>
 
 Order matters. Some E2E files change shared state (see step 2).
 
+Pull requests no longer run the integration or browser suites in CI (GitHub Actions minutes,
+2026-10-13): only the unit tests and the secret scan. Both suites still run on the push to
+`main` and gate the deploy, so a failure there blocks production but leaves `main` red. Run
+them locally before merging anything that touches the server or the UI
+(`python tests/run_integration_tests.py`, `python tests/run_browser_e2e.py`), or label the PR
+`full-ci` to run them in CI. Batch related work into one PR: every PR and every push to `main`
+costs a CI run.
+
 ## 2. Respect E2E state isolation
 
 All dev-bypass tests act as the same `dev_admin` user, in the same database.

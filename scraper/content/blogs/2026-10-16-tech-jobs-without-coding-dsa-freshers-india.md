@@ -2,6 +2,8 @@
 title: "IT Jobs for Freshers That Don't Require Coding or a DSA Round"
 slug: "tech-jobs-without-coding-dsa-freshers-india"
 description: "Technical support, QA/manual testing, business analysis and IT operations hire freshers without a DSA assessment. Here's what these roles actually involve and what they pay."
+seo_title: "IT Jobs for Freshers Without Coding or DSA Rounds"
+seo_description: "Technical support, manual testing, business analysis and IT operations hire freshers without a DSA round. What these roles involve and what they pay."
 published_at: "2026-10-16T15:30:00Z"
 updated_at: "2026-10-16T15:30:00Z"
 author:

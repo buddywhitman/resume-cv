@@ -340,6 +340,22 @@
   is a slow OOM on a public launch. Both sorts interleave companies within a tie band (score for "match",
   hour-of-discovery for "fresh") so one tenant's batch scrape cannot fill page one.
 
+## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
+
+Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
+`/jobs*`, `/demo*`) must keep: exactly one `<h1>` (the app views share the landing
+document, so their headings are `<h2>`); a `<title>` of 60 characters or fewer, built with
+`job_hubs.fit_title` (most specific candidate that fits, " | Employed" only when there is
+room); a meta description of 25-160 characters (`job_hubs.fit_description` for generated
+pages, `seo_description` for blog posts); a self canonical; no horizontal scroll at 390px
+(site pages share the blog's phone header rules). Sitemap `lastmod` only where the date is
+real (blog posts, hubs, watch pages), never a deploy timestamp. Videos are indexed only on
+watch pages: `/demo` and `/demo/assistant` (`WATCH_PAGES`, `VideoObject` JSON-LD, video
+sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (project
+yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
+`python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
+it exits 1 on any finding.
+
 ## Identity and write rules (pre-v1 security pass)
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
   read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).

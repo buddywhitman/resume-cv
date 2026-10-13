@@ -147,7 +147,7 @@ Plugin packages and source: <a href="{_e(PLUGIN_REPO)}">{_e(PLUGIN_REPO)}</a>.</
 """
     return ("Employed connector documentation",
             "How to connect Employed to Claude, ChatGPT and other AI assistants: server URL, sign-in, "
-            "every tool and its parameters, example prompts, limits and data handling.",
+            "every tool and its parameters, example prompts and limits.",
             body)
 
 

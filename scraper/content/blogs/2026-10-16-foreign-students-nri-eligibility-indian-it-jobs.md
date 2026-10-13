@@ -2,6 +2,8 @@
 title: "Can NRIs and Foreign Students Apply for Off-Campus Jobs in India?"
 slug: "foreign-students-nri-eligibility-indian-it-jobs"
 description: "NRIs apply like any Indian candidate. Nepali and Bhutanese citizens can work in India visa-free under treaty terms. Other foreign nationals generally need sponsorship most fresher drives don't offer."
+seo_title: "Can NRIs and Foreign Students Get IT Jobs in India?"
+seo_description: "NRIs apply like any Indian candidate, and Nepali and Bhutanese citizens can work in India visa-free. Most other foreign nationals need sponsorship."
 published_at: "2026-10-16T07:30:00Z"
 updated_at: "2026-10-16T07:30:00Z"
 author:

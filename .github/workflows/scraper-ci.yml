@@ -18,6 +18,11 @@ on:
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
   workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: "Skip the integration and browser suites (the blog publisher's regenerated blog_data.py). Unit tests still gate the deploy."
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -48,6 +53,14 @@ jobs:
         run: python tests/run_fast_tests.py -v
 
   integration-tests:
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; this suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
     runs-on: ubuntu-22.04
     services:
       postgres:
@@ -121,6 +134,14 @@ jobs:
     # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
     # install libasound2, which noble renamed to libasound2t64 and has no install
     # candidate for. Bump this only alongside a coordinated Playwright version bump.
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; the browser suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
     runs-on: ubuntu-22.04
 
     services:
@@ -195,8 +216,11 @@ jobs:
     #   gh variable set EDGE_RUNNER_ONLINE --body true
     # If it ever needs to go back off (runner deregistered, box offline for a while):
     #   gh variable set EDGE_RUNNER_ONLINE --body false
+    # A skipped suite (deploy_only dispatch) does not block the deploy; a failed one does,
+    # and the unit tests must always have passed.
     if: >-
       github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
       && vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     # A runner that goes offline mid-run must not hold the job open indefinitely.
@@ -211,7 +235,7 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py data_export.py digest.py digest_runner.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py signals.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png"
+          FILES="dashboard.py dashboard_template.html hierarchical_tagger.py taxonomy.py inference.py compensation.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py data_export.py digest.py digest_runner.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py signals.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`

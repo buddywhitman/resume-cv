@@ -2,6 +2,8 @@
 title: "Can Non-CS Engineering Students Apply for Software Jobs Off-Campus?"
 slug: "non-cs-engineering-branches-software-jobs-eligibility"
 description: "Yes — most off-campus software drives in India accept any engineering branch. Here is which companies restrict to CS/IT, which don't, and how to apply as a Mechanical, Civil, ECE or EEE student."
+seo_title: "Can Non-CS Engineering Students Get Software Jobs?"
+seo_description: "Most off-campus software drives in India accept any engineering branch. See which employers restrict to CS/IT and how to apply from Mechanical, Civil or ECE."
 published_at: "2026-10-13T03:30:00Z"
 updated_at: "2026-10-13T03:30:00Z"
 author:

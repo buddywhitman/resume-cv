@@ -2,6 +2,8 @@
 title: "Amazon India SDE 1 Eligibility for Freshers: What the Posting Actually Asks For"
 slug: "amazon-india-sde-eligibility-freshers"
 description: "Amazon's University Talent Acquisition drive for SDE 1 is a skill-first bar — OOD, data structures, algorithms and a working core language — not a branch or percentage filter."
+seo_title: "Amazon India SDE 1 Eligibility for Freshers"
+seo_description: "Amazon's SDE 1 university drive is a skills bar: object-oriented design, data structures, algorithms and one core language, not a branch or marks filter."
 published_at: "2026-10-20T08:30:00Z"
 updated_at: "2026-10-20T08:30:00Z"
 author:

@@ -5860,6 +5860,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(render_connector_page("support"))
             return
 
+        elif path == "/demo" or path in ("/demo/", "/demo/assistant", "/demo/assistant/"):
+            self.send_html(render_watch_page(path.strip("/")))
+            return
+
         # Public OAuth 2.0 Authorization Endpoint (consent page)
         elif path in ("/oauth/authorize", "/v1/oauth/authorize"):
             import oauth_flow
@@ -8364,8 +8368,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path in ("/oauth/register", "/v1/oauth/register"):
             import oauth_flow
             body = self.parse_body_json()
+            body = body if isinstance(body, dict) else {}
+            if not oauth_flow.registration_allowed(client_ip, body.get("redirect_uris")):
+                self.send_json({"error": "too_many_requests",
+                                "error_description": "Too many client registrations from this address. Try again later."},
+                               status=429)
+                return
             try:
-                out = oauth_flow.register_client(body if isinstance(body, dict) else {})
+                out = oauth_flow.register_client(body)
             except ValueError as e:
                 code = "invalid_redirect_uri" if "redirect_uris" in str(e) else "invalid_client_metadata"
                 self.send_json({"error": code, "error_description": str(e)}, status=400)
@@ -10882,6 +10892,18 @@ def docs_markdown() -> str:
 
 
 
+# /docs had no canonical link (Bing Site Scan) and no Clarity tag; both go in after the
+# charset so the long literal above stays as generated.
+DOCS_HTML = DOCS_HTML.replace(
+    '<meta charset="UTF-8">\n',
+    '<meta charset="UTF-8">\n<link rel="canonical" href="'
+    + os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/") + '/docs">\n'
+    '<script type="text/javascript">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};'
+    't=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;'
+    'y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "yx1ahvib3e");</script>\n',
+    1)
+
+
 def legal_page_html(title, updated, body_html):
     """One template for the three footer legal pages rather than three near-duplicate
     5KB documents. Content below is placeholder boilerplate for a jobs-aggregation SaaS
@@ -10969,6 +10991,15 @@ _LEGAL_CSS = """
 .legal-skip{position:absolute;left:16px;top:-48px;background:var(--text);color:var(--bg);
   padding:8px 14px;z-index:10;text-decoration:none}
 .legal-skip:focus{top:12px}
+.legal-doc .tbl,.legal-doc pre{overflow-x:auto;max-width:100%}
+/* Phone header (same rules as the blog's): the full nav does not fit under 900px, and
+   without this every site page scrolled sideways at 390px. The footer keeps the links. */
+@media(max-width:900px){
+  .site-header .links{display:none !important}
+  .site-header .wrap.nav{padding:0 12px}
+  .site-header .logo-by{display:none}
+  .site-header .btn.primary{padding:8px 12px;font-size:13px}
+}
 """
 
 _LEGAL_THEME_JS = """
@@ -11013,6 +11044,10 @@ _LEGAL_LANG_JS = """
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 _GTM_HEAD = "<!-- Google Tag Manager -->\n<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':\nnew Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],\nj=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=\n'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);\n})(window,document,'script','dataLayer','GTM-N7Z3FWL4');</script>\n<!-- End Google Tag Manager -->"
+# Microsoft Clarity (project yx1ahvib3e): session insights and the AI-visibility report.
+# Appended to the GTM head block so every public page that carries GTM carries it too;
+# dashboard_template.html has its own copy for the app shell.
+_GTM_HEAD += "\n<!-- Microsoft Clarity -->\n" + "<script type=\"text/javascript\">(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\"https://www.clarity.ms/tag/\"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, \"clarity\", \"script\", \"yx1ahvib3e\");</script>"
 _GTM_BODY = '<!-- Google Tag Manager (noscript) -->\n<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N7Z3FWL4"\nheight="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n<!-- End Google Tag Manager (noscript) -->'
 
 _LEGAL_THEME_HEAD = (
@@ -11064,7 +11099,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None):
 {_GTM_HEAD}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_esc(title_text)} - Employed by Guaq AI</title>
+<title>{_esc(job_hubs.fit_title(title_text, suffix=" - Employed by Guaq AI"))}</title>
 <meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
 <meta property="og:type" content="website">
@@ -11095,6 +11130,64 @@ def _render_site_page(slug, title_text, description, body, jsonld=None):
 <script>{_LEGAL_LANG_JS}</script>
 </body>
 </html>"""
+
+
+# Watch pages. Google indexes a video only on a page whose main content is that video
+# (Search Console: "Video isn't on a watch page" for the landing hero), so each demo gets
+# one, with VideoObject data and an entry in the video sitemap. The landing page keeps its
+# muted autoplay loop and links here from the footer.
+WATCH_PAGES = {
+    "demo": {
+        "title": "Employed demo: jobs you're eligible for",
+        "name": "Employed by Guaq AI: finding jobs you are eligible for",
+        "description": ("A 44-second recording of Employed: search live roles from employers' own "
+                        "career sites, open one, and see why it matches your profile."),
+        "video": "/assets/hero-demo.mp4", "poster": "/assets/hero-poster.jpg",
+        "duration": "PT44S", "width": 1280, "height": 720, "uploaded": "2026-09-29",
+        "points": ["Search live roles read from employers' own applicant-tracking systems.",
+                   "Filter by country, field, seniority, work mode and visa sponsorship.",
+                   "Open a role to see why it fits your degree, graduation year and work authorisation.",
+                   "Apply on the employer's own page, then track it on the Saved tab."],
+        "other": ("/demo/assistant", "Watch Employed inside ChatGPT and Claude"),
+    },
+    "demo/assistant": {
+        "title": "Employed in ChatGPT and Claude: demo",
+        "name": "Employed in ChatGPT and Claude",
+        "description": ("A 34-second recording of the Employed connector in an AI assistant: "
+                        "connect it, search live jobs, and read an employer's hiring profile."),
+        "video": "/assets/connector-demo.mp4", "poster": "/assets/connector-demo-poster.jpg",
+        "duration": "PT34S", "width": 1170, "height": 812, "uploaded": "2026-10-13",
+        "points": ["Add the server URL https://jobs.guaqai.me/mcp and sign in with your Employed account.",
+                   "Ask for roles in plain language and get job cards with Apply links.",
+                   "Ask for an employer's hiring profile: seniority, functions and cities.",
+                   "Save roles and track applications without leaving the chat."],
+        "other": ("/demo", "Watch the Employed web app"),
+    },
+}
+
+
+def render_watch_page(slug: str) -> str:
+    w = WATCH_PAGES[slug]
+    abs_ = lambda u: PUBLIC_BASE_URL + u  # noqa: E731
+    points = "".join(f"<li>{_esc(p)}</li>" for p in w["points"])
+    other_url, other_label = w["other"]
+    body = (f'<h1>{_esc(w["name"])}</h1>\n'
+            f'<p>{_esc(w["description"])}</p>\n'
+            f'<video controls preload="metadata" playsinline poster="{w["poster"]}" '
+            f'width="{w["width"]}" height="{w["height"]}" style="width:100%;height:auto;border-radius:12px;'
+            f'border:1.5px solid var(--line,#14110F);background:#14110F" '
+            f'aria-label="{_esc(w["name"])}"><source src="{w["video"]}" type="video/mp4"></video>\n'
+            f'<h2>What the video shows</h2>\n<ul>{points}</ul>\n'
+            f'<p><a href="/">Try Employed</a> &middot; <a href="{other_url}">{_esc(other_label)}</a>'
+            f' &middot; <a href="/connectors">Connector documentation</a></p>')
+    jsonld = [{"@context": "https://schema.org", "@type": "VideoObject", "name": w["name"],
+               "description": w["description"], "thumbnailUrl": [abs_(w["poster"])],
+               "uploadDate": w["uploaded"] + "T00:00:00+05:30", "duration": w["duration"],
+               "contentUrl": abs_(w["video"]), "embedUrl": abs_("/" + slug),
+               "publisher": {"@type": "Organization", "name": "Guaq AI Private Limited",
+                             "logo": {"@type": "ImageObject",
+                                      "url": abs_("/assets/brand/logo-square-512.png")}}}]
+    return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
 def render_connector_page(which):
@@ -11254,15 +11347,34 @@ def llms_full_markdown() -> str:
     return "".join(parts)
 
 
+def _newest_post_day() -> str:
+    days = [(BLOG_POSTS.get(s, {}).get("updated_at") or BLOG_POSTS.get(s, {}).get("published_at") or "")[:10]
+            for s in BLOG_SLUGS]
+    return max((d for d in days if d), default="")
+
+
 def generate_sitemap_xml() -> str:
     """Dynamic XML sitemap including landing page, docs, legal pages, blog hub, and articles."""
     urls = [
         f"  <url><loc>{PUBLIC_BASE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/docs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>",
-        f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc>"
+        + (f"<lastmod>{_newest_post_day()}</lastmod>" if _newest_post_day() else "")
+        + "<changefreq>daily</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
     ]
+    for slug, w in WATCH_PAGES.items():
+        urls.append(
+            f"  <url><loc>{PUBLIC_BASE_URL}/{slug}</loc><lastmod>{w['uploaded']}</lastmod>"
+            f"<changefreq>monthly</changefreq><priority>0.6</priority><video:video>"
+            f"<video:thumbnail_loc>{PUBLIC_BASE_URL}{w['poster']}</video:thumbnail_loc>"
+            f"<video:title>{_esc(w['name'])}</video:title>"
+            f"<video:description>{_esc(w['description'])}</video:description>"
+            f"<video:content_loc>{PUBLIC_BASE_URL}{w['video']}</video:content_loc>"
+            f"<video:duration>{int(w['duration'][2:-1])}</video:duration>"
+            f"<video:publication_date>{w['uploaded']}T00:00:00+05:30</video:publication_date>"
+            f"</video:video></url>")
     for slug in LEGAL_SLUGS:
         urls.append(f"  <url><loc>{PUBLIC_BASE_URL}/{slug}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>")
     for slug in BLOG_SLUGS:
@@ -11271,7 +11383,8 @@ def generate_sitemap_xml() -> str:
         lastmod_tag = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
         urls.append(f"  <url><loc>{PUBLIC_BASE_URL}/blogs/{slug}</loc>{lastmod_tag}<changefreq>monthly</changefreq><priority>0.8</priority></url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
             + "\n".join(urls) +
             "\n</urlset>\n")
 
@@ -11305,7 +11418,7 @@ def _hub_shell(page: dict) -> str:
 {_GTM_HEAD}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_esc(page["title"])} | Employed</title>
+<title>{_esc(page["title"])}</title>
 <meta name="description" content="{_esc(page["description"])}">
 <link rel="canonical" href="{page["canonical"]}">
 <meta property="og:title" content="{_esc(page["title"])}">
@@ -11374,7 +11487,7 @@ def render_hub_404() -> str:
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """
-:root{--blog-max-w:1120px;--prose-max-w:740px}
+:root{--blog-max-w:1120px;--prose-max-w:740px;--border:var(--line-soft,#E0DACB)}
 .blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
 .blog-hero{text-align:center;margin-bottom:36px}
 .blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
@@ -11389,7 +11502,13 @@ _BLOG_CSS = """
 .blog-card-category{font-weight:700;text-transform:uppercase;color:var(--violet,#6C3BF4);letter-spacing:0.5px}
 .blog-card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;line-height:1.3;margin:0 0 10px}
 .blog-card p{color:var(--muted,#544F47);font-size:14px;line-height:1.5;margin:0 0 16px;flex-grow:1}
-.blog-card-footer{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:12px;color:var(--text,#14110F)}
+.blog-card-footer{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:14px;color:var(--text,#14110F);min-width:0}
+.blog-card-author{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.blog-card-mark{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;background:var(--lime,#CCFF33);color:#14110F;border:1.5px solid #14110F;box-shadow:1.5px 1.5px 0 #14110F;transform:rotate(-4deg);font-family:Georgia,serif;font-size:13px;font-weight:800;line-height:1}
+.blog-card-tags{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.blog-card-tag{display:inline-flex;align-items:center;white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;color:var(--muted,#544F47);background:var(--surface-2,#F3EFE3);border:1px solid var(--border,#E0DACB);transition:background .15s ease,border-color .15s ease,color .15s ease}
+.blog-card-tag::before{content:"#";opacity:.55;margin-right:1px}
+.blog-card:hover .blog-card-tag{border-color:var(--text,#14110F);color:var(--text,#14110F)}
 .blog-hub-syndication{text-align:center;margin-top:48px;font-size:14px;color:var(--muted,#544F47)}
 .blog-hub-syndication a{color:var(--link,#4A2FB8);text-decoration:none;margin:0 8px}
 .blog-hub-syndication a:hover{text-decoration:underline}
@@ -11497,7 +11616,8 @@ _BLOG_JS = """
 
 def render_blog_hub(active_tag=None) -> str:
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
-    title = f"Posts tagged #{active_tag} - Employed Blog" if active_tag else "Engineering & Labor Market Intelligence Blog - Employed by Guaq AI"
+    title = (job_hubs.fit_title(f"Posts tagged #{active_tag}", suffix=" | Employed Blog") if active_tag
+             else "Job Market Research and Hiring Data Blog | Employed")
     desc = f"Technical reports and labor market intelligence tagged #{active_tag} from Employed by Guaq AI." if active_tag else "Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI."
     canonical_url = f"{PUBLIC_BASE_URL}/blogs/tag/{active_tag}" if active_tag else f"{PUBLIC_BASE_URL}/blogs"
 
@@ -11527,7 +11647,7 @@ def render_blog_hub(active_tag=None) -> str:
         p_date = _esc(p.get("published_at", "")[:10])
         p_read = p.get("reading_time_minutes", 5)
         p_author = _esc(p.get("author", {}).get("name", "Guaq AI"))
-        card_tags = "".join(f'<span class="blog-tag-pill" style="font-size:11px;padding:2px 8px;">#{_esc(t)}</span>' for t in p.get("tags", [])[:3])
+        card_tags = "".join(f'<span class="blog-card-tag">{_esc(t)}</span>' for t in p.get("tags", [])[:3])
 
         cards.append(f"""<a href="/blogs/{slug}" class="blog-card">
   <div class="blog-card-meta">
@@ -11540,8 +11660,8 @@ def render_blog_hub(active_tag=None) -> str:
   <h2>{p_title}</h2>
   <p>{p_desc}</p>
   <div class="blog-card-footer">
-    <span>By {p_author}</span>
-    <div style="display:flex;gap:6px;">{card_tags}</div>
+    <span class="blog-card-author"><span class="blog-card-mark" aria-hidden="true">E</span>{p_author}</span>
+    <div class="blog-card-tags" aria-label="Tags">{card_tags}</div>
   </div>
 </a>""")
     cards_html = "\n".join(cards) if cards else "<p style='text-align:center;grid-column:1/-1;'>No posts found for this tag.</p>"
@@ -11608,6 +11728,10 @@ def render_blog_post(slug: str) -> str:
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     title = post["title"]
     desc = post["description"]
+    # <title> and meta description use the short SEO forms (build_blogs.py enforces their
+    # lengths); the page heading and social cards keep the full title.
+    meta_title = job_hubs.fit_title(post.get("seo_title") or title)
+    meta_desc = post.get("seo_description") or desc
     author = post["author"]
     category = post["category"]
     tags = post.get("tags", [])
@@ -11712,8 +11836,8 @@ def render_blog_post(slug: str) -> str:
 {_GTM_HEAD}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{_esc(title)} - Employed by Guaq AI</title>
-<meta name="description" content="{_esc(desc)}">
+<title>{_esc(meta_title)}</title>
+<meta name="description" content="{_esc(meta_desc)}">
 <link rel="canonical" href="{canonical_url}">
 <link rel="alternate" type="text/markdown" href="{markdown_url}">
 <link rel="describedby" href="{PUBLIC_BASE_URL}/llms.txt">

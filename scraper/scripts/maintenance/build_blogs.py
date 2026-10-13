@@ -159,6 +159,10 @@ def slugify(text: str) -> str:
     return text or "section"
 
 
+SEO_TITLE_MAX = 60
+SEO_DESC_MIN, SEO_DESC_MAX = 25, 160
+
+
 def validate_frontmatter(meta: dict, filename: str) -> None:
     """Strictly validate frontmatter according to blog_post.schema.json rules."""
     required = ["title", "slug", "description", "published_at", "author", "tags", "category"]
@@ -178,6 +182,19 @@ def validate_frontmatter(meta: dict, filename: str) -> None:
     desc_len = len(meta.get("description", ""))
     if not (50 <= desc_len <= 200):
         raise ValueError(f"[{filename}] 'description' length must be between 50 and 200 chars (got {desc_len})")
+
+    # What search engines show. Bing Webmaster flagged long <title> and meta descriptions
+    # (2026-10-13): keep the <title> text at 60 characters or fewer and the meta description
+    # at 25-160. The page heading can stay long: give the post a short `seo_title` (and an
+    # `seo_description`) in its frontmatter instead of shortening the headline.
+    meta_title = meta.get("seo_title") or meta["title"]
+    if len(meta_title) > SEO_TITLE_MAX:
+        raise ValueError(f"[{filename}] the title search engines show is {len(meta_title)} chars "
+                         f"(max {SEO_TITLE_MAX}): add a shorter 'seo_title'")
+    meta_desc = meta.get("seo_description") or meta["description"]
+    if not (SEO_DESC_MIN <= len(meta_desc) <= SEO_DESC_MAX):
+        raise ValueError(f"[{filename}] the meta description is {len(meta_desc)} chars (needs "
+                         f"{SEO_DESC_MIN}-{SEO_DESC_MAX}): add an 'seo_description'")
 
     # Author required name and role
     author = meta.get("author")
@@ -545,6 +562,8 @@ def compile_all_blogs(blogs_dir: Path = BLOGS_DIR, as_of: "str | None" = None,
             "slug": slug,
             "title": meta["title"],
             "description": meta["description"],
+            "seo_title": meta.get("seo_title") or meta["title"],
+            "seo_description": meta.get("seo_description") or meta["description"],
             "published_at": meta["published_at"],
             "updated_at": meta.get("updated_at") or meta["published_at"],
             "author": meta["author"],

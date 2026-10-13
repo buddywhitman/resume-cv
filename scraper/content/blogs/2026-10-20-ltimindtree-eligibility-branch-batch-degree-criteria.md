@@ -2,6 +2,8 @@
 title: "LTIMindtree Off-Campus Eligibility: Circuital Branches, Percentage and Shift Requirements"
 slug: "ltimindtree-eligibility-branch-batch-degree-criteria"
 description: "LTIMindtree's GET track is reported as restricted to circuital engineering branches specifically — a narrower eligibility than most peers in this series — plus a 24x7 shift-willingness requirement."
+seo_title: "LTIMindtree GET Eligibility: Branches, Marks, Shifts"
+seo_description: "LTIMindtree's GET track is reported as limited to circuital engineering branches, narrower than its peers, and asks for willingness to work 24x7 shifts."
 published_at: "2026-10-20T03:30:00Z"
 updated_at: "2026-10-20T03:30:00Z"
 author:

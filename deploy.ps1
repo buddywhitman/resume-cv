@@ -109,6 +109,7 @@ $Files = @(
     "assets/hero-poster.jpg",
     # The connector demo video linked from the OpenAI and Claude listings (build.DEMO_VIDEO_URL).
     "assets/connector-demo.mp4",
+    "assets/connector-demo-poster.jpg",
     # Directory carousel screenshots (Claude requires images served from our own domain).
     "assets/connector-1-job-search.png",
     "assets/connector-2-employer-profile.png",
