@@ -50,6 +50,13 @@ The hosts ask before a write because of the annotations. `test_server_text_descr
 guards the wording.
 
 ## OAuth
+Registration is open by design (the MCP authorization spec relies on it; Claude, ChatGPT, Cursor
+and VS Code register themselves). A security report on 2026-10-13 described a self-registered
+client with an attacker callback phishing consent. The consent screen now marks any ordinary
+website callback as an **Unverified app** with a warning, and such a client cannot show a
+product name (Claude, ChatGPT, Employed, ...): it is shown as "An app at <host>". Website-callback
+registrations are rate-limited (10 per IP per hour); known hosts, loopback and app schemes are
+not, because hosted connectors register from shared egress IPs. See `oauth_flow.redirect_trust`.
 Authorization code + PKCE S256, RFC 7591 registration (`/oauth/register`), refresh tokens,
 `/oauth/revoke`; discovery at `/.well-known/oauth-protected-resource[/mcp]` and
 `/.well-known/oauth-authorization-server`. Tokens and client ids are HMAC-signed (stateless), so a

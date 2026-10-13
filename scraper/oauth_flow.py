@@ -68,6 +68,23 @@ LEGACY_CLIENT_IDS = {"employed-agent"}
 # fixed client id by hand rather than registering dynamically).
 KNOWN_REDIRECT_HOSTS = {"claude.ai", "claude.com", "chatgpt.com", "platform.openai.com"}
 
+# Open registration (RFC 7591) is what the MCP authorization spec asks for: Claude, ChatGPT,
+# Cursor and VS Code register themselves, so there is no allowlist of clients. What keeps a
+# self-registered client from phishing a person's consent (security report, 2026-10-13):
+#   - the consent screen names where the code goes and flags any ordinary website as an
+#     unverified app (`redirect_trust`), with a warning above the Authorize button;
+#   - a client sending codes to such a website cannot borrow a known product's name
+#     (`consent_client_label`): "Claude" with an attacker callback shows as the callback host;
+#   - registrations for website callbacks are rate-limited per IP (`registration_allowed`).
+#     Known hosts, loopback and app schemes are not: hosted connectors register from a few
+#     shared egress IPs, and a code sent to them cannot reach a third party.
+RESERVED_CLIENT_NAMES = ("claude", "anthropic", "chatgpt", "openai", "cursor", "copilot",
+                         "microsoft", "vscode", "vs code", "visual studio", "github", "google",
+                         "gemini", "employed", "guaq")
+REGISTER_LIMIT = 10                    # website-callback registrations per IP per window
+REGISTER_WINDOW_SECONDS = 3600
+_REGISTRATIONS: dict[str, list[float]] = {}
+
 
 # --------------------------------------------------------------------------------------
 # Signing
@@ -133,6 +150,54 @@ def valid_redirect_uri_shape(uri: str) -> bool:
     if u.scheme == "http":
         return is_loopback(uri)
     return True   # custom app schemes (cursor://, vscode://) used by desktop clients
+
+
+def _known_hosts() -> set[str]:
+    extra = {h.strip().lower() for h in os.getenv("OAUTH_EXTRA_REDIRECT_HOSTS", "").split(",") if h.strip()}
+    return KNOWN_REDIRECT_HOSTS | extra
+
+
+def redirect_trust(uri: str) -> str:
+    """Where an authorization code sent to this URI ends up: "known" (a hosted connector we
+    list), "device" (loopback or a desktop app scheme: it stays on the person's own machine)
+    or "web" (any other website, which Employed has not verified)."""
+    try:
+        u = urllib.parse.urlparse(uri)
+    except ValueError:
+        return "web"
+    if is_loopback(uri) or (u.scheme and u.scheme not in ("http", "https")):
+        return "device"
+    if u.scheme == "https" and (u.hostname or "").lower() in _known_hosts():
+        return "known"
+    return "web"
+
+
+def registration_allowed(ip: str, redirect_uris: Any) -> bool:
+    """Rate limit for registrations that would send codes to an unverified website."""
+    uris = redirect_uris if isinstance(redirect_uris, list) else [redirect_uris]
+    if uris and all(isinstance(u, str) and redirect_trust(u) != "web" for u in uris):
+        return True
+    now = time.time()
+    with _LOCK:
+        recent = [t for t in _REGISTRATIONS.get(ip, []) if now - t < REGISTER_WINDOW_SECONDS]
+        if len(_REGISTRATIONS) > 5000:          # bound memory against IP rotation
+            for k in [k for k, ts in _REGISTRATIONS.items() if not ts or now - ts[-1] > REGISTER_WINDOW_SECONDS]:
+                _REGISTRATIONS.pop(k, None)
+        if len(recent) >= REGISTER_LIMIT:
+            _REGISTRATIONS[ip] = recent
+            return False
+        _REGISTRATIONS[ip] = recent + [now]
+    return True
+
+
+def consent_client_label(client_id: str, redirect_uri: str) -> str:
+    """The name the consent screen shows. A client sending codes to an unverified website
+    may not present itself as a product it is not."""
+    name = client_display_name(client_id)
+    if redirect_trust(redirect_uri) == "web" and any(w in name.lower() for w in RESERVED_CLIENT_NAMES):
+        host = urllib.parse.urlparse(redirect_uri).hostname or "an unknown site"
+        return f"An app at {host}"
+    return name
 
 
 def register_client(meta: dict[str, Any]) -> dict[str, Any]:
@@ -212,8 +277,7 @@ def check_redirect_uri(client_id: str, redirect_uri: str) -> bool:
     if is_loopback(redirect_uri):
         return True
     u = urllib.parse.urlparse(redirect_uri)
-    extra = {h.strip().lower() for h in os.getenv("OAUTH_EXTRA_REDIRECT_HOSTS", "").split(",") if h.strip()}
-    return u.scheme == "https" and (u.hostname or "").lower() in (KNOWN_REDIRECT_HOSTS | extra)
+    return u.scheme == "https" and (u.hostname or "").lower() in _known_hosts()
 
 
 def pkce_required(client_id: str, redirect_uri: str) -> bool:
@@ -414,9 +478,14 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
     """The consent dialog. The page signs the user in with Clerk in the browser and sends the
     Clerk session token with the approval, so the server never trusts a cookie or a claim."""
     e = _html.escape
-    client_name = client_display_name(client_id)
+    client_name = consent_client_label(client_id, redirect_uri)
     parsed = urllib.parse.urlparse(redirect_uri)
     redirect_host = parsed.netloc or (parsed.scheme + "://")
+    unverified = redirect_trust(redirect_uri) == "web"
+    warning = (f'<div class="warn" role="alert"><strong>Unverified app.</strong> Employed has not '
+               f'verified this app. Approving sends access to your account to '
+               f'<code>{e(redirect_host)}</code>. Only continue if you started this connection '
+               f'yourself from that app.</div>') if unverified else ""
     user_display = current_user or "your account"
     wants_email = bool({"openid", "email"} & set((scope or "").split()))
     params = {"client_id": client_id, "redirect_uri": redirect_uri, "state": state, "scope": scope,
@@ -442,11 +511,13 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
   :root {{
     --bg: #FFF9EC; --surface: #FFFFFF; --line: #14110F; --text: #14110F;
     --lime: #CCFF33; --muted: #544F47; --sh: 3px 3px 0 rgba(20,17,15,.16);
+    --warn-bg: #FFE3D6;
   }}
   @media (prefers-color-scheme: dark) {{
     :root {{
       --bg: #14110F; --surface: #211D19; --line: #FFF9EC; --text: #FFF9EC;
       --muted: #BDB4A6; --sh: 3px 3px 0 rgba(255,249,236,.13);
+      --warn-bg: #3A2118;
     }}
   }}
   body {{
@@ -476,12 +547,17 @@ def render_authorize_html(client_id: str, redirect_uri: str, state: str, scope: 
   .btn.secondary {{ background: transparent; color: var(--text); }}
   .btn[disabled] {{ opacity: .55; cursor: wait; }}
   #msg {{ font-size: 13px; margin-top: 12px; min-height: 18px; }}
+  .warn {{
+    border: 2px dashed var(--line); border-radius: 8px; padding: 12px; margin-bottom: 16px;
+    font-size: 13px; line-height: 1.5; background: var(--warn-bg);
+  }}
 </style>
 </head>
 <body>
 <div class="card">
   <h1>Authorize Access</h1>
   <p><strong>{e(client_name)}</strong> wants to connect to your Employed by Guaq AI account (<code id="who">{e(user_display)}</code>). You will be sent back to <code>{e(redirect_host)}</code>.</p>
+  {warning}
   <div class="box">
     <div><strong>This lets it:</strong></div>
     <div>&bull; Search live job postings read from employers' own career systems</div>

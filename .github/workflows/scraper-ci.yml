@@ -18,6 +18,11 @@ on:
   # The scheduled blog publisher commits with GITHUB_TOKEN, whose pushes do not trigger
   # workflows; it dispatches this one instead, and the deploy job accepts that event.
   workflow_dispatch:
+    inputs:
+      deploy_only:
+        description: "Skip the integration and browser suites (the blog publisher's regenerated blog_data.py). Unit tests still gate the deploy."
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -48,6 +53,14 @@ jobs:
         run: python tests/run_fast_tests.py -v
 
   integration-tests:
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; this suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
     runs-on: ubuntu-22.04
     services:
       postgres:
@@ -121,6 +134,14 @@ jobs:
     # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
     # install libasound2, which noble renamed to libasound2t64 and has no install
     # candidate for. Bump this only alongside a coordinated Playwright version bump.
+    # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
+    # runs in a week, 112 of them pull requests at ~8 billed minutes each). Pull requests run
+    # only the unit tests and the secret scan; the browser suite runs on the push to main, where it
+    # still gates the deploy, and locally before merging (ship-and-verify skill). Label a PR
+    # `full-ci` to run it there too.
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
+      && !inputs.deploy_only
     runs-on: ubuntu-22.04
 
     services:
@@ -195,8 +216,11 @@ jobs:
     #   gh variable set EDGE_RUNNER_ONLINE --body true
     # If it ever needs to go back off (runner deregistered, box offline for a while):
     #   gh variable set EDGE_RUNNER_ONLINE --body false
+    # A skipped suite (deploy_only dispatch) does not block the deploy; a failed one does,
+    # and the unit tests must always have passed.
     if: >-
       github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
       && vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
     # A runner that goes offline mid-run must not hold the job open indefinitely.

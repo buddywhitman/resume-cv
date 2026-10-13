@@ -8364,8 +8364,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path in ("/oauth/register", "/v1/oauth/register"):
             import oauth_flow
             body = self.parse_body_json()
+            body = body if isinstance(body, dict) else {}
+            if not oauth_flow.registration_allowed(client_ip, body.get("redirect_uris")):
+                self.send_json({"error": "too_many_requests",
+                                "error_description": "Too many client registrations from this address. Try again later."},
+                               status=429)
+                return
             try:
-                out = oauth_flow.register_client(body if isinstance(body, dict) else {})
+                out = oauth_flow.register_client(body)
             except ValueError as e:
                 code = "invalid_redirect_uri" if "redirect_uris" in str(e) else "invalid_client_metadata"
                 self.send_json({"error": code, "error_description": str(e)}, status=400)
@@ -11374,7 +11380,7 @@ def render_hub_404() -> str:
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """
-:root{--blog-max-w:1120px;--prose-max-w:740px}
+:root{--blog-max-w:1120px;--prose-max-w:740px;--border:var(--line-soft,#E0DACB)}
 .blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
 .blog-hero{text-align:center;margin-bottom:36px}
 .blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
@@ -11389,7 +11395,13 @@ _BLOG_CSS = """
 .blog-card-category{font-weight:700;text-transform:uppercase;color:var(--violet,#6C3BF4);letter-spacing:0.5px}
 .blog-card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;line-height:1.3;margin:0 0 10px}
 .blog-card p{color:var(--muted,#544F47);font-size:14px;line-height:1.5;margin:0 0 16px;flex-grow:1}
-.blog-card-footer{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:12px;color:var(--text,#14110F)}
+.blog-card-footer{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:14px;color:var(--text,#14110F);min-width:0}
+.blog-card-author{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}
+.blog-card-mark{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;background:var(--lime,#CCFF33);color:#14110F;border:1.5px solid #14110F;box-shadow:1.5px 1.5px 0 #14110F;transform:rotate(-4deg);font-family:Georgia,serif;font-size:13px;font-weight:800;line-height:1}
+.blog-card-tags{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.blog-card-tag{display:inline-flex;align-items:center;white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.2;color:var(--muted,#544F47);background:var(--surface-2,#F3EFE3);border:1px solid var(--border,#E0DACB);transition:background .15s ease,border-color .15s ease,color .15s ease}
+.blog-card-tag::before{content:"#";opacity:.55;margin-right:1px}
+.blog-card:hover .blog-card-tag{border-color:var(--text,#14110F);color:var(--text,#14110F)}
 .blog-hub-syndication{text-align:center;margin-top:48px;font-size:14px;color:var(--muted,#544F47)}
 .blog-hub-syndication a{color:var(--link,#4A2FB8);text-decoration:none;margin:0 8px}
 .blog-hub-syndication a:hover{text-decoration:underline}
@@ -11527,7 +11539,7 @@ def render_blog_hub(active_tag=None) -> str:
         p_date = _esc(p.get("published_at", "")[:10])
         p_read = p.get("reading_time_minutes", 5)
         p_author = _esc(p.get("author", {}).get("name", "Guaq AI"))
-        card_tags = "".join(f'<span class="blog-tag-pill" style="font-size:11px;padding:2px 8px;">#{_esc(t)}</span>' for t in p.get("tags", [])[:3])
+        card_tags = "".join(f'<span class="blog-card-tag">{_esc(t)}</span>' for t in p.get("tags", [])[:3])
 
         cards.append(f"""<a href="/blogs/{slug}" class="blog-card">
   <div class="blog-card-meta">
@@ -11540,8 +11552,8 @@ def render_blog_hub(active_tag=None) -> str:
   <h2>{p_title}</h2>
   <p>{p_desc}</p>
   <div class="blog-card-footer">
-    <span>By {p_author}</span>
-    <div style="display:flex;gap:6px;">{card_tags}</div>
+    <span class="blog-card-author"><span class="blog-card-mark" aria-hidden="true">E</span>{p_author}</span>
+    <div class="blog-card-tags" aria-label="Tags">{card_tags}</div>
   </div>
 </a>""")
     cards_html = "\n".join(cards) if cards else "<p style='text-align:center;grid-column:1/-1;'>No posts found for this tag.</p>"
