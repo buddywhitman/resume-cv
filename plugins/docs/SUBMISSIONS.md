@@ -113,6 +113,38 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
     2. `assets/screenshots/2-employer-profile.png`: "Is Stripe hiring, and for what?"
     3. `assets/screenshots/3-internships.png`: "Find AI and machine learning internships."
     4. `assets/screenshots/4-job-detail.png`: "Show me the full details of the Wise Senior Software Engineer, Global KYC and Onboarding role."
+- **Directory presentation** (edit page, added by the portal 2026-10):
+  - Works with: Claude (web and mobile), Claude Desktop, Claude Code, Claude API. Author `Guaq AI`,
+    author URL `https://jobs.guaqai.me`. Server label: blank (slug `employed`). Has an MCP App: on.
+  - Permissions summary: "Searches Employed's index of live job postings, which is public. When you
+    sign in, it also reads and changes your own Employed account: your job-search profile, your
+    application tracker (saved and applied roles with notes), and which employers you follow for
+    new-role alerts. It cannot apply to jobs, contact employers or anyone else, see payment details,
+    change your plan, or delete your account."
+  - Sensitive data types: `Education and employment history`, `Citizenship and work authorisation`,
+    `Job application history`, `Location preferences`.
+- **Branding and media** (images must be on a domain we control, so the carousel PNGs are served
+  from `scraper/assets/connector-*.png`, shipped by deploy.ps1 and CI):
+  - Logo URL: `https://jobs.guaqai.me/assets/brand/wordmark-light.png` (cream background; the
+    dark variant is `wordmark-dark.png`).
+  - Background pattern: blank (an Anthropic CMS slug). Hero video ID: blank (needs a YouTube or
+    other provider id; the demo is a self-hosted mp4). Hero video preview link:
+    `https://jobs.guaqai.me/assets/connector-demo.mp4`.
+  - Carousel: `https://jobs.guaqai.me/assets/connector-1-job-search.png` ... `connector-4-job-detail.png`,
+    each with the prompt above.
+  - Claude API copy text: "Connect Employed from the Messages API: add {"type": "url", "url":
+    "https://jobs.guaqai.me/mcp", "name": "employed", "authorization_token": "<Employed API key>"} to
+    mcp_servers and {"type": "mcp_toolset", "mcp_server_name": "employed"} to tools, with the header
+    anthropic-beta: mcp-client-2025-11-20. Create the API key on your profile page at
+    https://jobs.guaqai.me/profile."
+  - Claude Code copy text: "Run claude mcp add --transport http employed https://jobs.guaqai.me/mcp,
+    then /mcp to sign in with your Employed account. For the skill and the job-search agent as well,
+    run /plugin marketplace add Guaq-AI/employed-plugins and then /plugin install
+    employed@employed-marketplace."
+  - Claude Code external link: `https://jobs.guaqai.me/connectors`.
+- **URL configuration**: leave "Users connect to different URLs" unchecked (one URL for everyone).
+- **Additional notes**:
+  > All 18 tools call our own API at jobs.guaqai.me. Twelve only read. Six write, and only to the signed-in person's own Employed data: follow_company adds an employer; update_my_profile, track_job and set_email_alerts overwrite a saved value; untrack_job and unfollow_company remove one. Every write that overwrites or removes is marked destructiveHint true. No tool applies to jobs, contacts employers or anyone else, touches billing, or deletes an account. The account tools need the OAuth scope "account", granted on the Employed consent screen; a connection authorised before 13 October 2026 has to be disconnected and connected again to receive it. Search results render as an MCP App: Apply opens the employer's own application page, and Save adds the role to the person's tracker. Visa sponsorship marked "likely" is an inference from the posting and is labelled as one. The reviewer account in Test setup is on the Ultimate plan with a completed sample profile, so every tool works without a purchase.
 - **Use cases**: (1) a job seeker sets up their profile from a CV in one message and gets a ranked
   feed of live roles that fit their level, place and visa situation; (2) tracking applications:
   save roles and record each status (applied, interviews, offer) by saying so; (3) researching

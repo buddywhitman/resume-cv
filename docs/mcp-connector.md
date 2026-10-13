@@ -43,6 +43,11 @@ or overwrites (`update_my_profile`, `track_job`, `set_email_alerts`, `untrack_jo
 being able to undo a change does not count.
 Server `instructions` and tool replies stay factual: no prices, plans as offers, trials or upgrade
 prompts (OpenAI rejects upgrade promotions; a plan refusal says "Account details: /profile").
+Server `instructions` and tool descriptions describe and never direct the model: no "tell the
+person first", "only when they ask" or "call X before Y". OpenAI held the instructions for "further
+review" on 2026-10-13 over one such sentence, and Claude's directory has the submitter attest to it.
+The hosts ask before a write because of the annotations. `test_server_text_describes_and_never_directs_the_model`
+guards the wording.
 
 ## OAuth
 Authorization code + PKCE S256, RFC 7591 registration (`/oauth/register`), refresh tokens,

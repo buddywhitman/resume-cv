@@ -55,9 +55,12 @@ SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "
                           "mimeType": "image/png", "sizes": ["512x512"]},
                          {"src": "https://jobs.guaqai.me/assets/brand/logo-square.svg",
                           "mimeType": "image/svg+xml", "sizes": ["any"]}]}
-# Server instructions: what these tools are and how they fit together, nothing else. No
-# pricing, no upgrade prompts, nothing about other servers or the host's own behaviour
-# (OpenAI's review reads this field and flags anything beyond describing this server).
+# Server instructions and every tool description describe; they never direct. No "ask the
+# person first", "only when they ask", "call X before Y", no pricing or upgrade prompts,
+# nothing about other servers. OpenAI's review held the 2026-10-13 instructions for "further
+# review" over one such sentence, and Claude's directory makes the submitter attest that tool
+# descriptions carry no instructions about model behaviour. Confirmation before a write comes
+# from the annotations (readOnlyHint/destructiveHint), which the hosts act on themselves.
 INSTRUCTIONS = (
     "Employed indexes live job postings read from about 5,000 employers' own "
     "applicant-tracking systems. "
@@ -70,9 +73,9 @@ INSTRUCTIONS = (
     "hold their job-search profile; get_my_feed is their feed ranked against it; "
     "list_my_applications, track_job and untrack_job are their application tracker; "
     "get_my_alerts, follow_company, unfollow_company and set_email_alerts are their "
-    "new-role alerts. These tools change only that person's own data. Before a change, "
-    "tell the person what will change; values for update_my_profile come from "
-    "profile_options. No tool applies to jobs, contacts employers, or changes billing.")
+    "new-role alerts. update_my_profile accepts the ids that profile_options lists. "
+    "These tools change only that person's own data. No tool applies to jobs, contacts "
+    "employers, or changes billing.")
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
@@ -126,9 +129,8 @@ TOOLS = [
         "description": "Use this to find specific open roles. Searches live job postings "
                        "read from ~5,000 employers' own application systems and returns "
                        "at most 50 rows (title, employer, location, seniority, posted "
-                       "date, visa signal, apply url) plus has_more/next_cursor. Narrow "
-                       "with filters rather than paging far, and call count_jobs if you "
-                       "need the size of the match.",
+                       "date, visa signal, apply url) plus has_more/next_cursor. "
+                       "count_jobs gives the total for the same filters.",
         "inputSchema": {
             "type": "object",
             "properties": dict(_FILTER_SCHEMA,
@@ -146,8 +148,7 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this when the question is 'how many' or 'what share' rather "
                        "than about specific roles. Returns the number of live postings "
-                       "matching a set of filters. Cheap, and the right first call "
-                       "before searching a broad filter.",
+                       "matching a set of filters, without listing them.",
         "inputSchema": {"type": "object", "properties": dict(_FILTER_SCHEMA)},
     },
     {
@@ -213,9 +214,8 @@ TOOLS = [
         "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Local stdio server only (not offered by the hosted connector). "
                        "Write every matching posting to a file on this machine (jsonl, "
-                       "csv or parquet) for analysis. Use this instead of paging "
-                       "search_jobs when the answer needs the whole dataset. Requires an "
-                       "eligible plan.",
+                       "csv or parquet) for analysis of the whole matching set. "
+                       "Requires an eligible plan.",
         "inputSchema": {
             "type": "object",
             "properties": dict(
@@ -240,8 +240,8 @@ TOOLS = [
         "name": "profile_options",
         "title": "Profile field values",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
-        "description": "Use this before update_my_profile to look up the exact ids each "
-                       "profile field accepts: category paths with their names, country "
+        "description": "Use this to look up the exact ids each profile field accepts "
+                       "(the values update_my_profile takes): category paths with their names, country "
                        "codes with the work-authorisation statuses offered there, "
                        "employment types, education levels, cities and tracker statuses.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -252,13 +252,11 @@ TOOLS = [
         "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to set or change the signed-in person's profile, which "
                        "decides what their feed shows. It overwrites the saved value of "
-                       "every field it is given, so show the person the new values first. "
-                       "Send only the fields that change; "
-                       "every other saved answer is kept. Values must be the ids from "
-                       "profile_options; an unknown id is refused with the reason. "
-                       "Replaces a list field as a whole (send the full list of cities, "
-                       "not just the new one). Set completed=true once stage, categories, "
-                       "places and work_auth are filled so the web app skips onboarding.",
+                       "every field it is given and keeps every field it is not given. "
+                       "Values are the ids from profile_options; an unknown id is refused "
+                       "with the reason. A list field is replaced as a whole (the full list "
+                       "of cities, not just the new one). completed=true marks onboarding "
+                       "finished, so the web app skips it.",
         "inputSchema": {
             "type": "object",
             "additionalProperties": False,
@@ -305,8 +303,8 @@ TOOLS = [
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this when the person asks what roles suit them. Returns their "
                        "personal feed: live roles they are eligible for, ranked against "
-                       "their saved profile, with a match score. Free accounts see the top "
-                       "rows only; the result says how many more there are.",
+                       "their saved profile, with a match score. Some accounts see only "
+                       "the top rows; the result says how many more there are.",
         "inputSchema": {"type": "object", "properties": {
             "q": {"type": "string", "description": "Optional text to match in title or company."},
             "sort": {"type": "string", "enum": ["match", "fresh"], "description": "Best match (default) or newest."},
@@ -347,7 +345,7 @@ TOOLS = [
         "title": "Remove a role from your tracker",
         "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to remove a role, and its status history, from the "
-                       "person's tracker. Only when they ask for it.",
+                       "person's tracker.",
         "inputSchema": {"type": "object", "properties": {"job_id": {"type": "integer"}},
                         "required": ["job_id"]},
     },
@@ -391,8 +389,7 @@ TOOLS = [
         "title": "Account, quota and filter values",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Returns the caller's plan, remaining daily quota, and the exact "
-                       "vocabularies the filters accept (domains, role types, cities). "
-                       "Worth calling once before guessing a filter value.",
+                       "vocabularies the filters accept (domains, role types, cities).",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]

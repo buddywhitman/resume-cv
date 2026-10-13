@@ -113,6 +113,22 @@ class TestToolMetadata(unittest.TestCase):
         for t in guaq_mcp.TOOLS:
             self.assertNotIn("—", json.dumps(t, ensure_ascii=False))
 
+    def test_server_text_describes_and_never_directs_the_model(self):
+        """OpenAI held the server instructions for review over "Before a change, tell the
+        person what will change", and Claude's directory has the submitter attest that tool
+        descriptions carry no instructions about model behaviour. Confirmation is the
+        hosts' job, driven by the annotations."""
+        texts = {"instructions": guaq_mcp.INSTRUCTIONS}
+        texts.update({t["name"]: t["description"] for t in guaq_mcp.TOOLS})
+        directives = ("tell the person", "show the person", "ask the person", "ask before",
+                      "only when they ask", "before a change", "confirm with", "you must",
+                      "always ", "never call", "worth calling", "the right first call",
+                      "rather than paging", "upgrade", "price")
+        for name, text in texts.items():
+            low = text.lower()
+            for phrase in directives:
+                self.assertNotIn(phrase, low, f"{name}: {phrase!r}")
+
 
 class TestToolResults(unittest.TestCase):
     def test_result_has_text_and_structured_content(self):
