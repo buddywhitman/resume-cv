@@ -73,6 +73,8 @@ SCREENSHOTS = ["1-job-search.png", "2-employer-profile.png", "3-internships.png"
 KEYWORDS = ["jobs", "job-search", "hiring", "careers", "internships", "new-grad", "ats",
             "market-intelligence", "mcp", "employers", "resume"]
 AUTHOR = {"name": "Guaq AI", "email": SUPPORT_EMAIL, "url": SITE}
+# ZCode's marketplace requires a zh-CN description next to the English one.
+SHORT_ZH = "搜索经雇主招聘系统验证的在招职位，调研雇主招聘情况，并生成招聘市场简报。"
 # At most three: OpenAI's review refuses more.
 PROMPTS = [
     "Set up my Employed profile from this CV and show my best matches.",
@@ -265,7 +267,8 @@ def derived() -> dict[str, str]:
         "interface": {"displayName": DISPLAY, "shortDescription": "Live jobs and employer hiring data",
                       "longDescription": LONG, "developerName": "Guaq AI", "websiteURL": URLS["website"]},
         "skills": "./skills/", "mcpServers": {NAME: {"url": MCP_URL}}})
-    out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest())
+    out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest(
+        {"description_i18n": {"en": SHORT, "zh-CN": SHORT_ZH}}))
     out[".plugin/plugin.json"] = dumps({"name": NAME, "version": VERSION, "description": SHORT,
                                         "author": "Guaq AI", "license": "MIT", "repository": PUBLIC_REPO})
     out[".devin-plugin/plugin.json"] = dumps({
@@ -495,7 +498,7 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
 # chatgpt/ is the superseded first ChatGPT package (its own manifest, an internal
 # SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
 # the public tree would confuse directory validators.
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh"}
+PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode"}
 PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
 # The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
 PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
@@ -621,19 +624,25 @@ def cmd_zip() -> int:
     shutil.copytree(skill_dirs, ag / "skills", dirs_exist_ok=True)
     shutil.copytree(ROOT / "agents", ag / "agents")
 
-    # ZCode marketplace PR: plugin folder to drop into plugins/employed/ of zai-org/zcode-plugins.
-    zc = DIST / "zcode" / NAME
-    for rel in (".zcode-plugin/plugin.json", ".mcp.json", "README.md", "README_CN.md", "LICENSE"):
+    # ZCode marketplace PR: dist/zcode mirrors the zai-org/zcode-plugins layout
+    # (external_plugins/employed/ plus the shared assets/employed/icon.png the CDN serves).
+    # Its READMEs (zcode/) are a matched EN/zh-CN pair that documents network use and side
+    # effects, as the ZCode contribution guide requires.
+    zc = DIST / "zcode" / "external_plugins" / NAME
+    for rel, src in ((".zcode-plugin/plugin.json", ".zcode-plugin/plugin.json"), (".mcp.json", ".mcp.json"),
+                     ("README.md", "zcode/README.md"), ("README_CN.md", "zcode/README_CN.md"),
+                     ("LICENSE", "LICENSE")):
         (zc / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / rel, zc / rel)
+        shutil.copy2(ROOT / src, zc / rel)
     shutil.copytree(skill_dirs, zc / "skills")
     shutil.copytree(ROOT / "agents", zc / "agents")
     shutil.copytree(ROOT / "commands", zc / "commands")
-    shutil.copytree(ROOT / "assets", zc / "assets")
+    (DIST / "zcode" / "assets" / NAME).mkdir(parents=True)
+    shutil.copy2(ROOT / "assets" / "icon-512.png", DIST / "zcode" / "assets" / NAME / "icon.png")
 
     for p in sorted(DIST.glob("*.zip")):
         print(f"{p.name:34s} {p.stat().st_size:8d} bytes")
-    print("dirs: dist/antigravity/employed, dist/zcode/employed")
+    print("dirs: dist/antigravity/employed, dist/zcode (external_plugins/employed, assets/employed)")
     return 0
 
 

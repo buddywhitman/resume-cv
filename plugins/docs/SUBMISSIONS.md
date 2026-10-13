@@ -227,6 +227,22 @@ Record each submission date and status in issue #151.
 | Qwen Code | No submission; installs the Claude marketplace | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` | repo | ready |
 | Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex of ~/.config/employed/mcp-registry-key.pem>` then `mcp-publisher publish` in `plugins/mcp-registry` (binary from the modelcontextprotocol/registry GitHub release) | name `me.guaqai.jobs/employed` (the registry's reverse-DNS form of the domain that proves ownership, jobs.guaqai.me; people connect to `remotes[0].url`, https://jobs.guaqai.me/mcp); `remotes` streamable-http plus `packages` npm `employed-mcp` (its package.json `mcpName` must equal `name`); bump `REGISTRY_VERSION` (never reused) and republish. The login JWT expires in minutes: log in again before each publish | `mcp-registry/server.json` | **live** 2026-10-13, 1.2.0 remote-only; `employed-mcp@1.2.0` (with `mcpName`) on npm since 2026-10-13, published 2026-10-13 as entry version 1.2.1 (remote + npm `employed-mcp@1.2.0`; the registry refuses a repeated version, so `REGISTRY_VERSION` in build.py is bumped on every republish) |
 
+## Submitted 2026-10-13 (user approved; posted as buddywhitman)
+
+| Where | Link | What | Follow-up |
+|---|---|---|---|
+| Z.ai ZCode | https://github.com/zai-org/zcode-plugins/pull/92 | `external_plugins/employed/` + `assets/employed/icon.png` + marketplace entry, declared UI Plugin; `validate.py` and `build_dist.py` pass | Answer review; bump version in both places on any content change |
+| OpenHands | https://github.com/OpenHands/extensions/pull/768 (draft) | `integrations/catalog/employed.json` (hosted OAuth MCP) + regenerated index; 117 catalog tests pass (UTF-8 mode) | **User**: replace the HUMAN comment with a 20+ character note in your own words, then mark ready for review (agents may not edit that section) |
+| OpenCode docs | https://github.com/anomalyco/opencode/pull/55151 | `### Employed` example in `mcp-servers.mdx` (base `dev`) | Maintainers may decline vendor examples; awesome-opencode is the fallback |
+| awesome-opencode | https://github.com/awesome-opencode/awesome-opencode/pull/855 | `data/projects/employed.yaml`; validator passes | none |
+| Warp oz-skills | https://github.com/warpdotdev/oz-skills/pull/33 | `.agents/skills/employed-jobs/` with a "Setup in Warp" section | Repo so far only has Warp-authored skills; may be declined |
+| DeepSeek Harness hub | https://github.com/dshplugin/dsh-plugin-hub/issues/189 | Submission issue for Guaq-AI/employed-dsh (listing is also crawled from the `dsh-plugin` topic) | none |
+| Hermes Agent | https://github.com/NousResearch/hermes-agent/pull/137846 | `optional-mcps/employed/manifest.yaml` (the vendor-hosted MCP catalog, a better fit than `plugin-catalog/`); 42 catalog tests pass | A `plugin-catalog/employed.yaml` (skills package, pinned sha) can follow once this lands |
+| Devin | prepared on buddywhitman/devin-marketplace branch `add-employed` (pin f5097c6), not opened | `optionalPlugins` entry; `validate.py --fetch` passes | Opening a PR accepts Cognition's CLA (CLA.md): needs the user's explicit OK |
+| Cline | not filed | the form requires ticking "tested that Cline can set up this server using only README/llms-install.md" | Run that test in Cline (sign-in needs a person), then file the issue drafted below |
+
+Forks created for these: buddywhitman/{zcode-plugins, extensions, opencode-anomalyco, awesome-opencode, oz-skills, hermes-agent, devin-marketplace}. Note: upstream opencode has a branch named `docs`, so a fork branch named `docs/...` is rejected ("directory file conflict").
+
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 
 ### Devin: CognitionAI/devin-marketplace
@@ -241,7 +257,7 @@ Title: `Add Employed by Guaq AI (live job search MCP plugin)`. Body: what it doe
 
 ### ZCode: zai-org/zcode-plugins
 
-Copy `plugins/dist/zcode/employed` to `plugins/employed/`; add to root `marketplace.json`:
+Copy `plugins/dist/zcode/` over the repo root (it holds `external_plugins/employed/`, since `plugins/` is reserved for Z.ai's own plugins, and `assets/employed/icon.png`, which the CDN serves); add to root `marketplace.json`:
 
 ```json
 { "name": "employed", "source": "./plugins/employed", "description": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "description_i18n": { "en": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "zh-CN": "搜索经雇主招聘系统验证的在招职位，调研雇主招聘情况，并生成招聘市场简报。" }, "version": "1.2.0", "author": { "name": "Guaq AI" }, "icon": "https://raw.githubusercontent.com/Guaq-AI/employed-plugins/main/assets/icon-512.png", "category": "productivity", "keywords": ["jobs", "hiring", "careers", "mcp"] }
