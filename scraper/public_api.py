@@ -214,6 +214,21 @@ def build_where(params: dict) -> tuple[str, list]:
     if seen_after:
         where.append("j.last_seen_at >= %s")
         args.append(seen_after)
+    # "Posted before/after": the employer's own posting date when it gave one, else the day we
+    # first read the row. Lets a caller compare a role against another from an earlier period
+    # (the MCPJam analyst wanted roles posted before a date; only seen_after existed).
+    posted_after = _date(params, "posted_after")
+    if posted_after:
+        where.append("COALESCE(j.posted_at, j.scraped_at) >= %s")
+        args.append(posted_after)
+    posted_before = _date(params, "posted_before")
+    if posted_before:
+        where.append("COALESCE(j.posted_at, j.scraped_at) < %s")
+        args.append(posted_before)
+    seen_before = _date(params, "seen_before")
+    if seen_before:
+        where.append("j.last_seen_at < %s")
+        args.append(seen_before)
     scraped_after = _date(params, "scraped_after")
     if scraped_after:
         where.append("j.scraped_at >= %s")

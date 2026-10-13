@@ -17,7 +17,10 @@ class TestStatsLiveHasNoHardcodedFallback(unittest.TestCase):
         with open(DASHBOARD_PY, encoding="utf-8") as f:
             src = f.read()
         start = src.index('path == "/api/stats/live"')
-        block = src[start:start + 3000]
+        # The handler plus _build_stats_live (the payload moved there so a background warmer
+        # can rebuild it; the honesty rules apply to both).
+        builder = src.index("def _build_stats_live")
+        block = src[start:start + 3000] + " " + src[builder:builder + 2000]
         # Code only -- the fix's own explanatory comment names the old values, which
         # would otherwise defeat the very check it's describing.
         self.handler_src = "\n".join(

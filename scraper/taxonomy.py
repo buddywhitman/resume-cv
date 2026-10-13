@@ -3078,12 +3078,104 @@ def classify_employment_type(text: str, title: str = "", entry_level: bool = Tru
         if pat.search(title or ""):
             return value
     t = text or ""
+    # A labelled field ("Employment Type: Part-time", "Type of contract: Fixed-Term") is the
+    # posting stating its own shape, and beats any phrase scan of the prose around it.
+    labelled = _labelled_engagement(t)
+    if labelled and not ((staff or not entry_level) and labelled in _STUDENT_EMP_TYPES):
+        return labelled
     for value, pat in _EMP_COMPILED:
         if value in _TITLE_ONLY_EMP_TYPES or ((staff or not entry_level) and value in _STUDENT_EMP_TYPES):
+            continue
+        # The adult-engagement words are everywhere in a posting's boilerplate ("federal
+        # contractor", "contracts", "part-time employees are eligible", "permanent resident"),
+        # so the description may only claim them through a phrase that is about THIS job.
+        strict = _STRICT_DESC_EMP.get(value)
+        if strict is not None:
+            if strict(t):
+                return value
             continue
         if pat.search(t):
             return value
     return "full_time"
+
+
+# Description-side evidence for the engagement types whose bare word is boilerplate. Measured
+# 2026-10-13 by reading the pages behind 38 of 60 sampled "contract" rows with no such word in
+# the title: the match was a federal-contractor EEO line, "care contracts", "Contract type:
+# Permanent", or a search-filter widget ("Type of contract: All"). 77,887 of 83,476 live
+# contract rows had no title support. #183.
+_EMP_LABEL = re.compile(
+    r"\b(?:employment|job|position|worker|contract)\s+type|\btype\s+of\s+(?:contract|employment)"
+    r"|\bworking\s+pattern|\btime\s+type|\bemployment\s+(?:status|category)|\bwork\s+schedule"
+    r"|\bcontract\s+length\s*/?\s*type|\bemployment\s*:", re.I)
+_EMP_VALUES = [
+    ("internship", re.compile(r"^(?:intern(?:ship)?|co[\s-]?op|placement|stage)\b", re.I)),
+    ("apprenticeship", re.compile(r"^apprentice", re.I)),
+    ("freelance", re.compile(r"^(?:freelance|independent\s+contractor|1099)", re.I)),
+    ("part_time", re.compile(r"^part[\s-]?time\b", re.I)),
+    ("contract", re.compile(r"^(?:fixed[\s-]?term|temporary|temp\b|contract(?:or)?\b|casual|seasonal|secondment)", re.I)),
+    ("permanent", re.compile(r"^(?:permanent|regular)\b", re.I)),
+    ("full_time", re.compile(r"^full[\s-]?time\b", re.I)),
+]
+
+
+def _labelled_engagement(text: str) -> str:
+    """The engagement a posting states in a labelled field, or "" (e.g. "Contract type:
+    Permanent", "Working pattern: Part-time", "Type of contract ASSYSTEM: Fixed-Term")."""
+    nhs = re.search(r"\bcontract\s+(permanent|fixed[\s-]?term|temporary|bank)\s+working\s+pattern", text, re.I)
+    if nhs:
+        return "permanent" if nhs.group(1).lower() == "permanent" else "contract"
+    for m in _EMP_LABEL.finditer(text):
+        tail = text[m.end():m.end() + 60].lstrip(" \t:-|\u2013")
+        for value, pat in _EMP_VALUES:
+            if pat.match(tail):
+                return value
+        # "Type of contract ASSYSTEM: Fixed-Term Contract": one company token before the value.
+        if ":" in tail[:30]:
+            tail = tail.split(":", 1)[1].lstrip()
+            for value, pat in _EMP_VALUES:
+                if pat.match(tail):
+                    return value
+        # "Contract Permanent Working pattern Full-time": the label word itself leads.
+        lead = re.match(r"^contract\s+(permanent|fixed|temporary)", text[m.start():m.start() + 40], re.I)
+        if lead:
+            return "permanent" if lead.group(1).lower() == "permanent" else "contract"
+    return ""
+
+
+_FULL_OR_PART = re.compile(r"full[\s-]?time\s*(?:and|or|/|&|,)\s*part[\s-]?time|part[\s-]?time\s*(?:and|or|/|&|,)\s*full[\s-]?time", re.I)
+_STRICT_CONTRACT = re.compile(
+    r"\b(?:fixed[\s-]?term|temporary|temp)\s+(?:contract|position|role|assignment|basis|employment|appointment|post|cover)\b"
+    r"|\bcontract\s+(?:position|role|assignment|to\s+hire|duration|period|basis|opportunity|length|for\s+\d)"
+    r"|\bcontract\b[,:;\s-]+(?:of\s+)?\d+[\s-]*(?:months?|weeks?|years?)"
+    r"|\b\d+[\s-]*(?:months?|weeks?|years?)\s+(?:fixed[\s-]?term\s+)?contract\b"
+    r"|\b(?:maternity|parental|sickness)\s+(?:leave\s+)?cover\b"
+    r"|\bthis\s+is\s+a\s+(?:temporary|contract|fixed[\s-]?term)\b|\bc2h\b|\bsecondment\b", re.I)
+_STRICT_PART_TIME = re.compile(
+    r"\bthis\s+is\s+a\s+part[\s-]?time\b|\bpart[\s-]?time\s+(?:position|role|basis|hours|opportunity|job|only)\b"
+    r"|\b(?:20|24|25|30)\s*(?:hours|hrs)\s*(?:a|per|/)\s*week\b|\bteilzeit\b|\btiempo\s+parcial\b", re.I)
+_STRICT_PERMANENT = re.compile(
+    r"\bpermanent\s+(?:position|role|contract|employment|basis|post|vacancy)\b|\bregular\s+full[\s-]?time\b", re.I)
+_STRICT_FREELANCE = re.compile(
+    r"\bfreelance(?:r)?\s+(?:position|role|basis|contract|opportunity|assignment)\b"
+    r"|\bindependent\s+contractor\s+(?:position|role|basis|agreement|opportunity)\b"
+    r"|\b1099\s+(?:position|contractor|role|basis|employee)\b|\bthis\s+is\s+a\s+(?:freelance|1099)\b", re.I)
+
+
+def _strict_part_time(t: str) -> bool:
+    for m in _STRICT_PART_TIME.finditer(t):
+        # "full-time and part-time employees" describes who gets the benefits, not this role.
+        if not _FULL_OR_PART.search(t[max(0, m.start() - 24):m.end() + 24]):
+            return True
+    return False
+
+
+_STRICT_DESC_EMP = {
+    "contract": lambda t: bool(_STRICT_CONTRACT.search(t)),
+    "part_time": _strict_part_time,
+    "permanent": lambda t: bool(_STRICT_PERMANENT.search(t)),
+    "freelance": lambda t: bool(_STRICT_FREELANCE.search(t)),
+}
 
 
 def demo() -> None:

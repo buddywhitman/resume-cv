@@ -314,3 +314,35 @@ class TestCategoryWordSenses(unittest.TestCase):
         self.assertEqual(c("Insurance Loss Control Surveyor"), "finance/insurance")
         self.assertEqual(c("Quantity Surveyor"), "engineering/core_eng/civil")
 
+
+class TestStrictEngagementEvidence(unittest.TestCase):
+    """The description may claim contract / part_time / permanent / freelance only through a
+    phrase about THIS job (#183). Cases are real footers and widgets from live postings."""
+
+    def emp(self, text, title="Analyst"):
+        import taxonomy
+        return taxonomy.classify_employment_type(text, title=title, entry_level=False)
+
+    def test_boilerplate_is_not_an_engagement(self):
+        for text in (
+                "As a government contractor subject to the Vietnam Era Veterans Readjustment Act we",
+                "We are a federal contractor or subcontractor. The law requires equal opportunity",
+                "support Value-Based Care (VBC) contracts, including ACO initiatives",
+                "Country All Location All Type of contract All Entry level All",
+                "Full-time and part-time employees are eligible for benefits",
+                "Permanent residents of the United States may apply",
+                "Release of Annual maintenance contract to maintain the equipment"):
+            self.assertEqual(self.emp(text), "full_time", text)
+
+    def test_labelled_and_phrased_engagement_is_read(self):
+        self.assertEqual(self.emp("Contract Permanent Working pattern Full-time Reference number 050"), "permanent")
+        self.assertEqual(self.emp("Global Contract type: Permanent Region: APAC"), "permanent")
+        self.assertEqual(self.emp("Type of contract ASSYSTEM: Fixed-Term Contract Sector"), "contract")
+        self.assertEqual(self.emp("Employment: Part time"), "part_time")
+        self.assertEqual(self.emp("This is a part-time position, 20 hours a week."), "part_time")
+        self.assertEqual(self.emp("A 12 month fixed-term contract covering maternity leave"), "contract")
+        self.assertEqual(self.emp("Contract, 6 months. We also hire interns."), "contract")
+        self.assertEqual(self.emp("Independent contractor position, 1099, paid per project"), "freelance")
+
+    def test_title_still_wins(self):
+        self.assertEqual(self.emp("Employment Type: Full-time", title="Contract Data Analyst"), "contract")

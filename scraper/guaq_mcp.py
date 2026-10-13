@@ -113,6 +113,9 @@ _FILTERS = {
     "yoe_max": "Maximum years of experience.",
     "grad_year": "Graduating cohort the role targets.",
     "seen_after": "ISO date. Only roles confirmed live on or after this date.",
+    "seen_before": "ISO date. Only roles last confirmed live before this date (no longer re-seen).",
+    "posted_after": "ISO date. Only roles posted on or after this date (the employer's date, else first seen).",
+    "posted_before": "ISO date. Only roles posted before this date (the employer's date, else first seen).",
 }
 _ENUMS = {"domain": DOMAINS, "employment_type": EMPLOYMENT_TYPES, "role_type": ROLE_TYPES,
           "work_mode": WORK_MODES, "visa": VISA}
