@@ -6,8 +6,11 @@ every FLUSH_SECS, so the console can draw a progress bar and an ETA without pars
 
 Never raises: progress reporting must not be able to fail the job it reports on.
 """
+import asyncio
+import gc
 import json
 import logging
+import os
 import time
 
 log = logging.getLogger("job_scraper.ops")
@@ -24,6 +27,50 @@ ON CONFLICT (run_id) DO UPDATE SET
     done = EXCLUDED.done, detail = EXCLUDED.detail,
     finished_at = CASE WHEN EXCLUDED.status <> 'running' THEN NOW() ELSE NULL END
 """
+
+
+MEM_GUARD_PCT = float(os.getenv("MEM_GUARD_PCT", "85"))
+
+
+def _read_int(path):
+    with open(path) as f:
+        v = f.read().strip()
+    return None if v == "max" else int(v)
+
+
+def cgroup_mem():
+    """(anonymous bytes, limit bytes) of this container's cgroup, or None where it cannot
+    be read (laptop, CI). Anonymous memory is what the OOM killer cannot reclaim: page cache
+    from the bind-mounted checkout is excluded so it does not look like pressure."""
+    try:
+        limit = _read_int("/sys/fs/cgroup/memory.max")
+        if not limit:
+            return None
+        anon = 0
+        with open("/sys/fs/cgroup/memory.stat") as f:
+            for line in f:
+                k, _, v = line.partition(" ")
+                if k in ("anon", "shmem"):
+                    anon += int(v)
+        return anon, limit
+    except Exception:
+        return None
+
+
+async def wait_for_memory(max_wait=120, step=5):
+    """Hold a new target back while the container is close to its limit, so in-flight work
+    can finish and free memory rather than the kernel killing the whole run (the 2026-10-12
+    runs died at ~1,500 targets with oom_kill and no log line). Bounded: it never blocks
+    forever, and only waits when there is something to wait for."""
+    waited = 0
+    while waited < max_wait:
+        m = cgroup_mem()
+        if not m or m[0] / m[1] * 100 < MEM_GUARD_PCT:
+            return waited
+        gc.collect()
+        await asyncio.sleep(step)
+        waited += step
+    return waited
 
 
 def eta_seconds(done, total, elapsed):
@@ -45,6 +92,8 @@ class RunTracker:
         self.in_flight = {}
         self.slowest = []
         self._last_flush = 0.0
+        self.mem_peak = 0
+        self.mem_waits = 0
         self._t0 = time.monotonic()
 
     def close_orphans(self, quiet_secs=1800):
@@ -90,7 +139,12 @@ class RunTracker:
         now = time.monotonic()
         flight = sorted(((round(now - t0, 1), tid, meth) for tid, (t0, meth) in self.in_flight.items()),
                         reverse=True)[:IN_FLIGHT_CAP]
+        m = cgroup_mem()
+        if m:
+            self.mem_peak = max(self.mem_peak, m[0])
         return {
+            "mem": {"anon_mb": round(m[0] / 1048576), "limit_mb": round(m[1] / 1048576),
+                    "peak_mb": round(self.mem_peak / 1048576), "waits": self.mem_waits} if m else None,
             "concurrency": self.concurrency, "statuses": self.statuses,
             "jobs_found": self.jobs_found, "inserted": self.inserted,
             "methods": {k: {"n": v["n"], "avg_secs": round(v["secs"] / v["n"], 1) if v["n"] else 0,

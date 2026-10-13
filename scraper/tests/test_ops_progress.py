@@ -102,6 +102,19 @@ class TrackerTests(unittest.TestCase):
         self.assertIn("async with sem:", src[i:j])
         self.assertEqual(src.count("tracker.begin("), 1)
 
+    def test_memory_in_detail_and_guard_waits_only_under_pressure(self):
+        import asyncio
+        with mock.patch.object(ops_progress, "cgroup_mem", return_value=(600 << 20, 1000 << 20)):
+            d = self.tracker().detail()
+            self.assertEqual(d["mem"]["anon_mb"], 600)
+            self.assertEqual(d["mem"]["peak_mb"], 600)
+            self.assertEqual(asyncio.run(ops_progress.wait_for_memory()), 0)
+        with mock.patch.object(ops_progress, "cgroup_mem", return_value=(950 << 20, 1000 << 20)):
+            self.assertEqual(asyncio.run(ops_progress.wait_for_memory(max_wait=2, step=1)), 2)
+        with mock.patch.object(ops_progress, "cgroup_mem", return_value=None):
+            self.assertIsNone(self.tracker().detail()["mem"])
+            self.assertEqual(asyncio.run(ops_progress.wait_for_memory()), 0)
+
     def test_slowest_and_in_flight_are_capped(self):
         t = self.tracker()
         for i in range(30):
