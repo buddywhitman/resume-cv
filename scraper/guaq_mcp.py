@@ -49,26 +49,30 @@ PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 # icons/websiteUrl (MCP Implementation fields): without them a client falls back to a favicon
 # lookup, and Claude looks up the registrable domain guaqai.me, which is the Guaq AI company
 # mark rather than Employed's.
-SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.1.0",
+SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "1.2.0",
                "websiteUrl": "https://jobs.guaqai.me",
                "icons": [{"src": "https://jobs.guaqai.me/assets/brand/logo-square-512.png",
                           "mimeType": "image/png", "sizes": ["512x512"]},
                          {"src": "https://jobs.guaqai.me/assets/brand/logo-square.svg",
                           "mimeType": "image/svg+xml", "sizes": ["any"]}]}
+# Server instructions: what these tools are and how they fit together, nothing else. No
+# pricing, no upgrade prompts, nothing about other servers or the host's own behaviour
+# (OpenAI's review reads this field and flags anything beyond describing this server).
 INSTRUCTIONS = (
-    "Employed searches live job postings read straight from employers' own applicant-"
-    "tracking systems (about 5,000 employers). Call api_meta once if you are unsure which "
-    "filter values exist. Use count_jobs for 'how many' questions, search_jobs for specific "
-    "roles, company_profile for one employer. Visa sponsorship 'likely' is an inference, "
-    "not a guarantee: say so. Always give the user the posting's url so they can apply on "
-    "the employer's site. "
-    "The signed-in person's own account is also here: get_my_profile and update_my_profile "
-    "(what the web app's onboarding and Profile tab hold), get_my_feed (their ranked feed), "
-    "list_my_applications / track_job / untrack_job (the Saved tab), and get_my_alerts / "
-    "follow_company / unfollow_company / set_email_alerts. To set up a profile from a CV or a "
-    "conversation, read the facts from it, call profile_options for the accepted values, then "
-    "send them in one update_my_profile call; confirm what was saved with the person. Ask "
-    "before changing anything they did not mention.")
+    "Employed indexes live job postings read from about 5,000 employers' own "
+    "applicant-tracking systems. "
+    "Job search: count_jobs answers 'how many' questions, search_jobs lists matching roles, "
+    "get_job opens one posting, list_companies and company_profile describe employers, and "
+    "api_meta lists the accepted filter values. Visa sponsorship marked 'likely' is an "
+    "inference from the posting, not a confirmation. Each posting's url is the employer's "
+    "own application page. "
+    "The signed-in person's account: get_my_profile, profile_options and update_my_profile "
+    "hold their job-search profile; get_my_feed is their feed ranked against it; "
+    "list_my_applications, track_job and untrack_job are their application tracker; "
+    "get_my_alerts, follow_company, unfollow_company and set_email_alerts are their "
+    "new-role alerts. These tools change only that person's own data. Before a change, "
+    "tell the person what will change; values for update_my_profile come from "
+    "profile_options. No tool applies to jobs, contacts employers, or changes billing.")
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
@@ -229,7 +233,7 @@ TOOLS = [
                        "stage (student or working), education, graduation date, target "
                        "categories, skills, cities, countries, work authorisation, "
                        "employment types, experience range, plan and whether onboarding "
-                       "is complete. Free on every plan.",
+                       "is complete.",
         "inputSchema": {"type": "object", "properties": {}},
     },
     {
@@ -245,9 +249,11 @@ TOOLS = [
     {
         "name": "update_my_profile",
         "title": "Update your profile",
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to set or change the signed-in person's profile, which "
-                       "decides what their feed shows. Send only the fields that change; "
+                       "decides what their feed shows. It overwrites the saved value of "
+                       "every field it is given, so show the person the new values first. "
+                       "Send only the fields that change; "
                        "every other saved answer is kept. Values must be the ids from "
                        "profile_options; an unknown id is refused with the reason. "
                        "Replaces a list field as a whole (send the full list of cities, "
@@ -320,11 +326,12 @@ TOOLS = [
     {
         "name": "track_job",
         "title": "Save a role or set its status",
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": False},
         "description": "Use this to save a role to the person's tracker or record progress "
                        "on it: saved, applied, oa, phone_screen, technical_interview, "
                        "behavioral_interview, onsite, offer, rejected, withdrawn, ghosted, "
-                       "not_applied. Each change is added to the role's history.",
+                       "not_applied. On a role already tracked it replaces the current status "
+                       "(earlier statuses stay in the role's history).",
         "inputSchema": {"type": "object", "properties": {
             "job_id": {"type": "integer", "description": "The id of a search_jobs or get_my_feed row."},
             "status": {"type": "string", "enum": ["saved", "applied", "oa", "phone_screen",
@@ -357,7 +364,7 @@ TOOLS = [
         "title": "Follow an employer",
         "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to alert the person when an employer posts new roles. "
-                       "Pro and Ultimate plans.",
+                       "If the person's account does not include alerts, the reply says so.",
         "inputSchema": {"type": "object", "properties": {"company": {"type": "string"}},
                         "required": ["company"]},
     },
@@ -372,9 +379,10 @@ TOOLS = [
     {
         "name": "set_email_alerts",
         "title": "Turn email alerts on or off",
-        "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+        "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
         "description": "Use this to turn the person's email digest of new matching roles "
-                       "on or off. Pro and Ultimate plans.",
+                       "on or off, replacing the current setting. If the person's account "
+                       "does not include email alerts, the reply says so.",
         "inputSchema": {"type": "object", "properties": {"enabled": {"type": "boolean"}},
                         "required": ["enabled"]},
     },
@@ -528,9 +536,8 @@ def call_tool(g: Guaq, name: str, args: dict):
         more = bool(page.get("has_more")) or len(page.get("jobs") or []) > limit
         note = None
         if page.get("paywall_triggered"):
-            note = (f"Free accounts see the top {page.get('free_tier_rows')} of "
-                    f"{page.get('total_count')} matching roles. Pro shows them all: "
-                    "https://jobs.guaqai.me/profile")
+            note = (f"This account's feed shows the top {page.get('free_tier_rows')} of "
+                    f"{page.get('total_count')} matching roles.")
         elif page.get("widened"):
             note = "Few exact matches, so the feed widened to similar roles."
         return {"showing": len(rows), "total": page.get("total_count"), "has_more": more,
@@ -657,10 +664,12 @@ def handle(g: Guaq, msg: dict):
             return _result(call_tool(g, name, args))
         except GuaqError as e:
             hint = ""
+            # Factual, not promotional: ChatGPT's review rejects upgrade prompts in a tool
+            # reply. The account page is where the person manages their own plan.
             if e.payload.get("trial_exhausted") or e.payload.get("tier") == "free":
-                hint = " Plans and prices: https://jobs.guaqai.me/ (Upgrade on the Profile tab)."
+                hint = " Account details: https://jobs.guaqai.me/profile"
             elif e.payload.get("upgrade_required") and name in ACCOUNT_TOOLS:
-                hint = " Plans and prices: https://jobs.guaqai.me/ (Upgrade on the Profile tab)."
+                hint = " Account details: https://jobs.guaqai.me/profile"
             elif e.payload.get("upgrade_required"):
                 hint = (" This needs a higher plan - Ultimate for bulk export, an "
                         "organisation seat for market signals. Contact hello@guaqai.me.")

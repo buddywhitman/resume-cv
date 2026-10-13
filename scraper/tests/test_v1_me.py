@@ -189,7 +189,7 @@ class TestAccountTools(unittest.TestCase):
         names = {t["name"] for t in mcp_transport.remote_tools()}
         self.assertTrue(guaq_mcp.ACCOUNT_TOOLS <= names)
 
-    def test_plan_refusal_on_an_account_tool_points_at_plans(self):
+    def test_plan_refusal_on_an_account_tool_is_factual_not_a_sales_pitch(self):
         class Refusing(FakeAccount):
             def _request(self, path, params=None, raw=False, body=None):
                 raise GuaqError("Company alerts are available on Pro and Ultimate.", 403,
@@ -198,8 +198,11 @@ class TestAccountTools(unittest.TestCase):
                                              "params": {"name": "follow_company",
                                                         "arguments": {"company": "Acme"}}})
         self.assertTrue(reply["isError"])
-        self.assertIn("Plans and prices", reply["content"][0]["text"])
-        self.assertNotIn("bulk export", reply["content"][0]["text"])
+        text = reply["content"][0]["text"]
+        self.assertIn("https://jobs.guaqai.me/profile", text)
+        self.assertNotIn("bulk export", text)
+        for word in ("Upgrade", "price", "Plans and"):
+            self.assertNotIn(word, text)
 
 
 if __name__ == "__main__":

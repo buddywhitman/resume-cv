@@ -339,7 +339,7 @@ class TestFreeTrial(unittest.TestCase):
         ent = api_keys.entitlements_for(_Conn(st), "u1")
         self.assertEqual(api_keys.usage_for(_Conn(st), "u1", "", ent), 3)
 
-    def test_the_connector_points_a_spent_trial_at_the_plans(self):
+    def test_the_connector_points_a_spent_trial_at_the_account_page(self):
         class Boom:
             def meta(self):
                 raise guaq_mcp.GuaqError("Your free trial of 50 API calls is used up.", 403,
@@ -349,7 +349,9 @@ class TestFreeTrial(unittest.TestCase):
         r = guaq_mcp.handle(Boom(), {"method": "tools/call", "id": 2,
                                      "params": {"name": "api_meta", "arguments": {}}})
         self.assertTrue(r["isError"])
-        self.assertIn("Upgrade", r["content"][0]["text"])
+        # Factual, not a sales pitch: ChatGPT's review rejects upgrade prompts in replies.
+        self.assertIn("https://jobs.guaqai.me/profile", r["content"][0]["text"])
+        self.assertNotIn("Upgrade", r["content"][0]["text"])
         self.assertNotIn("hello@guaqai.me", r["content"][0]["text"])
 
     def test_a_pro_key_works_and_carries_pro_limits(self):

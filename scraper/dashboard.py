@@ -11109,7 +11109,9 @@ def render_connector_page(which):
 # Public domain-ownership proofs. Both are published to anyone who asks, so they live in
 # the code (a deploy ships them; no container recreate). The env var still wins when set.
 # OpenAI: the token shown under the plugin's MCP domain verification on platform.openai.com.
-OPENAI_APPS_CHALLENGE_TOKEN = ""
+# Public by design: OpenAI reads it from /.well-known/openai-apps-challenge to verify the
+# domain of the ChatGPT app (issued 2026-10-13). OPENAI_APPS_CHALLENGE overrides it.
+OPENAI_APPS_CHALLENGE_TOKEN = "fWgZYY7DVwFY3L8YyNHp3hn19ibnx7KLArnAnY_kBf8"
 # MCP Registry: public half of the ed25519 key mcp-publisher logs in with (private key kept
 # off the repo, see plugins/docs/SUBMISSIONS.md).
 MCP_REGISTRY_AUTH_PROOF = "v=MCPv1; k=ed25519; p=SkKYG6NIWReNFlHWskMKSEUKHksAOoktSq90cKV95l8="
