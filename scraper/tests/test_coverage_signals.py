@@ -187,3 +187,84 @@ class TestRejoinLevels(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTitleLevelYears(unittest.TestCase):
+    """retag_jobs --title-levels (issue #181): a title that moves a row onto an entry rung
+    must not carry the previous level's placeholder floor along."""
+
+    def test_entry_rungs_always_zero(self):
+        from retag_jobs import title_level_yoe
+        for yoe in (None, 0, 1, 2):
+            self.assertEqual(title_level_yoe("internship", yoe), 0)
+            self.assertEqual(title_level_yoe("new_grad", yoe), 0)
+
+    def test_junior_keeps_at_most_one_and_mid_senior_untouched(self):
+        from retag_jobs import title_level_yoe
+        self.assertEqual(title_level_yoe("junior", 2), 1)
+        self.assertEqual(title_level_yoe("junior", None), 0)
+        self.assertEqual(title_level_yoe("mid", 2), 2)
+        self.assertEqual(title_level_yoe("senior", 5), 5)
+
+    def test_apprenticeship_titles_read_as_entry_with_no_years(self):
+        from hierarchical_tagger import tag_job_hierarchical
+        for title in ("Ausbildung Kaufmann/-frau für Büromanagement (m/w/d) 2027",
+                      "Duales Studium BWL (m/w/d)", "Alternant tuyauteur F/H",
+                      "Apprenti mécanicien de production CFC",
+                      "Contrat d'apprentissage Gestionnaire paie"):
+            t = tag_job_hierarchical(title, description="Die Ausbildung dauert 3 Jahre.")
+            self.assertIn(t["exp_level"], ("internship", "new_grad"), title)
+            self.assertEqual(t["yoe_min"], 0, title)
+
+
+class TestDomainAndEngagementClaims(unittest.TestCase):
+    """Issue #183: claims only a description's footer makes (a Chef under law_policy, a
+    Boeing technician as a volunteer) must not outvote a title that says otherwise."""
+
+    def test_title_level_moves_name_entry_rungs_exactly(self):
+        from retag_jobs import title_level_moves
+        self.assertTrue(title_level_moves("junior", "internship"))
+        self.assertTrue(title_level_moves("mid", "new_grad"))
+        self.assertTrue(title_level_moves("senior", "mid"))
+        self.assertFalse(title_level_moves("internship", "new_grad"))
+        self.assertFalse(title_level_moves("junior", "junior"))
+        self.assertFalse(title_level_moves("mid", "mid"))
+
+    def test_footer_domain_is_replaced_in_a_contradicting_category(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("law_policy", "Chef", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("law_policy", "Seasonal Restaurant Server", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("life_sciences", "Dishwasher", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("data", "Postbote für Pakete (m/w/d)", "operations/supply_chain"), "operations")
+
+    def test_title_backed_or_plausible_claims_stay(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("law_policy", "Corporate Counsel", "legal/counsel"), "law_policy")
+        self.assertEqual(rd("law_policy", "Compliance Officer", "finance/risk"), "law_policy")
+        self.assertEqual(rd("law_policy", "Legal Assistant", "operations/admin"), "law_policy")
+        self.assertEqual(rd("life_sciences", "Medical Device Quality Manager", "operations/manufacturing"),
+                         "life_sciences")
+        self.assertEqual(rd("business", "Chef", "hospitality/fnb"), "business")  # broad domains untouched
+        self.assertEqual(rd("law_policy", "Chef", ""), "law_policy")            # no category, no evidence
+
+    def test_title_domain_wins_over_the_category_home(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("law_policy", "Enterprise Account Executive", "business/sales"), "business")
+
+    def test_description_cannot_make_a_role_a_fellowship_postdoc_or_volunteer(self):
+        import taxonomy
+        for word in ("residency requirements apply", "postdoc experience preferred",
+                     "paid volunteer time off", "tuition fellowship available"):
+            self.assertEqual(taxonomy.classify_employment_type(word, title="Propulsion Technician"),
+                             "full_time", word)
+        self.assertEqual(taxonomy.classify_employment_type("", title="Postdoctoral Research Associate"), "postdoc")
+        self.assertEqual(taxonomy.classify_employment_type("", title="Clinical Fellowship, Cardiology"), "fellowship")
+
+    def test_stored_title_only_claims_are_repaired_by_the_title(self):
+        from retag_jobs import student_type_change as change
+        self.assertEqual(change("mid", "volunteer", "Senior Cost Engineer"), "full_time")
+        self.assertEqual(change("senior", "fellowship", "Staff Platform Database Engineer"), "full_time")
+        self.assertEqual(change("new_grad", "internship", "Embedded Software Engineer - New Grad"), "full_time")
+        self.assertIsNone(change("mid", "postdoc", "Postdoctoral Scholar"))
+        self.assertIsNone(change("internship", "internship", "Data Analyst"))
+

@@ -3005,7 +3005,13 @@ _EMP_COMPILED = [(v, re.compile(p, re.I)) for v, p in EMPLOYMENT_TYPE_PATTERNS]
 # the posting's own engagement shape. Trusting it from the description made real full-time
 # Boeing postings classify as volunteer roles off a benefits blurb. Only the title is
 # specific enough to mean the job itself is voluntary.
-_TITLE_ONLY_EMP_TYPES = {"volunteer"}
+# "fellowship" and "postdoc" are title-only for the same reason: the description words are
+# "residency" (a work-authorisation phrase), "fellowship" (a benefits or tuition line) and
+# "postdoc experience preferred", none of which make the job itself a fellowship. Measured
+# 2026-10-13 on live rows: 4,550 of 4,730 fellowship and 459 of 745 postdoc rows had no such
+# word in the title (a BIM coordinator, a CNA, a Boeing technician), and 2,684 of 2,771
+# volunteer rows (#183).
+_TITLE_ONLY_EMP_TYPES = {"volunteer", "fellowship", "postdoc"}
 _STUDENT_EMP_TYPES = {"internship", "apprenticeship", "trainee", "new_grad_program",
                       "campus_hire"}
 

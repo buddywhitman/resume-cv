@@ -76,6 +76,10 @@ case "$PROFILE" in
     # Retro-applies the data-quality gate to rows already in Postgres. Converges at 0,
     # and every run writes a purge_undo_*.json that --restore reverses.
     run purge_junk          20 purge_junk_listings.py --apply
+    # Invariant: internship/new_grad always carry 0 years (the tagger never emits otherwise).
+    # A level move that kept the old placeholder floor put 2,362 apprenticeships at 1 year
+    # (#181); this restores 0, logs the count, and is a no-op once converged.
+    run entry_years_rejoin  15 retag_jobs.py --rejoin-levels --apply
     # Panel backstop. The scrape writes company_daily itself, but the panel is the one
     # artefact that CANNOT be backfilled - a day with no row is a permanent hole in every
     # series built on it. If all three of today's scrapes failed, this still records the

@@ -75,6 +75,27 @@
   Repair: `backfill_descriptions.py --split-levels --limit 5000 [--apply]` re-reads those postings
   (2026-10-12: 3,596 of 4,421 re-read and rejoined); `retag_jobs.py --rejoin-levels [--apply]` restores 0
   on the rest, whose pages could not be read (the bug is the only way the pair splits, so 0 was the value).
+- **Claims only the description makes (#181, #183).** The description is a footer-heavy blob, so a
+  few tags it could set alone were wrong at scale, measured read-only on 604k live rows on 2026-10-13:
+  - `yoe_min`: `--title-levels` moved rows onto the internship/new_grad rung and only capped the
+    old floor at 1, so 2,362 apprenticeships and "Entry Level" titles read as needing a year. It now
+    writes 0 for those rungs (`title_level_yoe`), also moves a stored junior whose title names an
+    entry rung outright (`title_level_moves`), and `--rejoin-levels --apply` runs in the daily
+    maintenance profile as the invariant check (internship/new_grad always 0).
+  - `industry_domain`: a Chef filed under law_policy because the legal footer outvoted a title that
+    names no domain (14,028 live rows outside legal/finance/public alone). `reconcile_domain`
+    (`hierarchical_tagger.DOMAIN_CLAIM_CATEGORIES`) replaces a title-unsupported claim in a category
+    that contradicts it, by the title's own domain else the category's neutral home; applied at ingest
+    and to stored rows by `retag_jobs.py --domains`. Broad domains (business, operations, finance,
+    marketing, consulting, hardware) are never touched.
+  - `employment_type`: fellowship ("residency" is a work-authorisation phrase), postdoc and volunteer
+    are title-only now, like volunteer already was; `--student-types` repairs stored rows (and
+    new_grad rows typed internship off a description).
+  - Method: export active rows, re-tag each title with the current tagger, and look at where title
+    evidence and stored tags disagree. A claim is boilerplate when its category rarely has any title
+    support for it (under 12% in the cells that mattered). Descriptions are not stored, so a title-only
+    pass can only arbitrate claims the title can speak to; leadership and category stay description
+    informed.
 - Category keywords must name the work, not a word the work shares: bare `mobile` and `coding` were
   software keywords, so 1,253 live rows such as "Mobile Catering Assistant" and "Mobile Crisis Intervention"
   sat in software/mobile and 77 clinical coders in software. Mobile now needs a development phrase
