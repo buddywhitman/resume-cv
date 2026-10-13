@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Mirror plugins/ into the public repository Guaq-AI/employed-plugins.
+"""Mirror plugins/ into the public repositories Guaq-AI/employed-plugins and Guaq-AI/employed-dsh.
 
-    python plugins/scripts/sync_public_repo.py            # dry run: show what would change
-    python plugins/scripts/sync_public_repo.py --push     # commit and push to main
+    python plugins/scripts/sync_public_repo.py                    # dry run, both repos
+    python plugins/scripts/sync_public_repo.py --push             # commit and push both to main
+    python plugins/scripts/sync_public_repo.py --repo dsh --push  # just one
 
-Only the public bundle is mirrored (see build.public_files): never scripts/, dist/ or
-docs/SUBMISSIONS.md. The script regenerates and checks derived files first, then clones the
+employed-plugins gets the public bundle (see build.public_files): never scripts/, dist/, dsh/ or
+docs/SUBMISSIONS.md. employed-dsh gets the DeepSeek Harness bundle (build.dsh_files): dsh/, the
+skills and the license. The script regenerates and checks derived files first, then clones the
 public repo into a temporary directory, replaces its contents with the bundle, and commits
 only when something changed. Requires git and a GitHub login with push access (gh auth).
 """
@@ -21,7 +23,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 
-REMOTE = "https://github.com/Guaq-AI/employed-plugins.git"
+TARGETS = {
+    "plugins": (build.PUBLIC_REPO + ".git",
+                lambda: {p.relative_to(build.ROOT).as_posix(): p for p in build.public_files()}),
+    "dsh": (build.DSH_REPO + ".git", build.dsh_files),
+}
 
 
 def git(*args, cwd, check=True):
@@ -32,15 +38,25 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--push", action="store_true", help="commit and push (default is a dry run)")
     ap.add_argument("--message", default=None, help="commit message")
+    ap.add_argument("--repo", choices=["all", *TARGETS], default="all")
     args = ap.parse_args()
 
     build.cmd_write()
     if build.cmd_check() != 0:
         return 1
+    names = list(TARGETS) if args.repo == "all" else [args.repo]
+    for name in names:
+        print(f"== {name}")
+        remote, files = TARGETS[name]
+        if sync(remote, files(), args.push, args.message) != 0:
+            return 1
+    return 0
 
+
+def sync(remote: str, files: dict, push: bool, message: str | None) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
-        r = git("clone", "--quiet", REMOTE, str(work), cwd=tmp, check=False)
+        r = git("clone", "--quiet", remote, str(work), cwd=tmp, check=False)
         if r.returncode != 0:
             print("clone failed (does the repository exist and do you have access?):", r.stderr.strip())
             return 1
@@ -48,8 +64,8 @@ def main() -> int:
             if p.name == ".git":
                 continue
             shutil.rmtree(p) if p.is_dir() else p.unlink()
-        for src in build.public_files():
-            dst = work / src.relative_to(build.ROOT)
+        for rel, src in files.items():
+            dst = work / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
         git("add", "-A", cwd=work)
@@ -58,10 +74,10 @@ def main() -> int:
             print("public repository is already up to date")
             return 0
         print(status)
-        if not args.push:
+        if not push:
             print("dry run: re-run with --push to commit and push")
             return 0
-        msg = args.message or f"Sync plugin bundle v{build.VERSION} from buddywhitman/resume-cv"
+        msg = message or f"Sync plugin bundle v{build.VERSION} from buddywhitman/resume-cv"
         git("commit", "--quiet", "-m", msg, cwd=work)
         out = git("push", "--quiet", "origin", "HEAD:main", cwd=work, check=False)
         if out.returncode != 0:

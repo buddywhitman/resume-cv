@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import uuid
@@ -36,6 +37,10 @@ NPM_PIN = "1.2.0"                                   # employed-mcp on npm (first
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
+# DeepSeek Harness has no OAuth, so its bundle reads an API key. It lives in its own repo
+# (built from dsh/) so the Claude directory scan of employed-plugins finds no code or doc
+# that reads a credential (lint MCP_FORWARDS_CREDENTIAL_ENV).
+DSH_REPO = "https://github.com/Guaq-AI/employed-dsh"
 SUPPORT_EMAIL = "support@guaqai.me"
 URLS = {
     "website": SITE,
@@ -281,6 +286,12 @@ def derived() -> dict[str, str]:
         "name": "employed-plugins", "version": VERSION, "private": True, "description": SHORT,
         "license": "MIT", "homepage": URLS["website"],
         "repository": {"type": "git", "url": f"git+{PUBLIC_REPO}.git"},
+        "keywords": ["mcp", "jobs", "job-search", "hiring"]})
+    out["dsh/package.json"] = dumps({
+        "name": "employed-dsh", "version": VERSION, "private": True,
+        "description": f"{SHORT} DeepSeek Harness bundle.", "license": "MIT",
+        "homepage": URLS["website"], "type": "module",
+        "repository": {"type": "git", "url": f"git+{DSH_REPO}.git"},
         "keywords": ["dsh-plugin", "mcp", "jobs", "job-search", "hiring"],
         "dsh": {"bundle": {"patch": "./.dsh-plugin/cordis.patch.yml"}}})
     out["mcp-registry/server.json"] = dumps(registry_server_json())
@@ -442,6 +453,12 @@ def cmd_check() -> int:
     for path, data in legacy_plan().items():
         if not path.exists() or path.read_bytes().replace(CRLF, LF) != data:
             bad.append(str(path.relative_to(REPO)))
+    readers = credential_readers()
+    if readers:
+        print("public files that read an API key (Claude lint MCP_FORWARDS_CREDENTIAL_ENV):")
+        for r in readers:
+            print("  " + r)
+        return 1
     if bad:
         print("stale derived files (run: python plugins/scripts/build.py write):")
         for b in bad:
@@ -471,7 +488,7 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
 # chatgpt/ is the superseded first ChatGPT package (its own manifest, an internal
 # SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
 # the public tree would confuse directory validators.
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt"}
+PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh"}
 PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
 # The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
 PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
@@ -487,6 +504,35 @@ def public_files() -> list[Path]:
                 or rel.startswith(PUBLIC_EXCLUDE_DIRS)):
             continue
         out.append(p)
+    return out
+
+
+# Files in the public tree that may name the API-key variable: each declares it as a value the
+# user types into that host's own config form, never one read from their machine.
+CREDENTIAL_NAMING_OK = {"smithery.yaml", "mcp-registry/server.json"}
+CREDENTIAL_PATTERN = re.compile(rb"GUAQ_API_KEY|API_KEY|\$\{?[A-Z_]*(KEY|TOKEN|SECRET)")
+
+
+def credential_readers() -> list[str]:
+    """Public files the Claude directory lint would hold for reading a credential."""
+    hits = []
+    for p in public_files():
+        rel = p.relative_to(ROOT).as_posix()
+        if rel in CREDENTIAL_NAMING_OK or p.suffix.lower() in {".png", ".jpg", ".svg", ".ico"}:
+            continue
+        if CREDENTIAL_PATTERN.search(p.read_bytes()):
+            hits.append(rel)
+    return hits
+
+
+def dsh_files() -> dict[str, Path]:
+    """Guaq-AI/employed-dsh: published path -> source file."""
+    src = ROOT / "dsh"
+    out = {p.relative_to(src).as_posix(): p for p in sorted(src.rglob("*")) if p.is_file()}
+    out["LICENSE"] = ROOT / "LICENSE"
+    for p in sorted((ROOT / "skills").rglob("*")):
+        if p.is_file():
+            out[f"skills/{p.relative_to(ROOT / 'skills').as_posix()}"] = p
     return out
 
 
