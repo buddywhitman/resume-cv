@@ -463,6 +463,32 @@ _OUTPUT_SCHEMAS.update({
     "unfollow_company": {"type": "object", "properties": {"companies": {"type": "array"}}},
     "set_email_alerts": {"type": "object", "properties": {"enabled": {"type": "boolean"}}},
 })
+
+
+def _allow_null(schema: dict) -> dict:
+    """Every declared field may also be null. A posting's location, seniority, posted date or
+    visa signal is often unknown, and get_job returns the full row with those as null; a host
+    that validates structuredContent against outputSchema (the MCP SDKs do) turned each such
+    result into a tool error (MCPJam swarm 2026-10-12: get_job failed 72 times). The result
+    itself stays an object; only its fields, and the fields of objects inside it, widen."""
+    out = dict(schema)
+    if isinstance(out.get("properties"), dict):
+        props = {}
+        for key, sub in out["properties"].items():
+            sub = _allow_null(sub)
+            kind = sub.get("type")
+            if isinstance(kind, str) and kind != "null":
+                sub["type"] = [kind, "null"]
+            elif isinstance(kind, list) and "null" not in kind:
+                sub["type"] = kind + ["null"]
+            props[key] = sub
+        out["properties"] = props
+    if isinstance(out.get("items"), dict):
+        out["items"] = _allow_null(out["items"])
+    return out
+
+
+_OUTPUT_SCHEMAS = {name: _allow_null(s) for name, s in _OUTPUT_SCHEMAS.items()}
 for _t in TOOLS:
     _t["outputSchema"] = _OUTPUT_SCHEMAS[_t["name"]]
     _t["annotations"]["title"] = _t["title"]
