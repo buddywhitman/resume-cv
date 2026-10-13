@@ -268,3 +268,49 @@ class TestDomainAndEngagementClaims(unittest.TestCase):
         self.assertIsNone(change("mid", "postdoc", "Postdoctoral Scholar"))
         self.assertIsNone(change("internship", "internship", "Data Analyst"))
 
+
+class TestIngestDomainFooter(unittest.TestCase):
+    """First-layer fix for #183: a legal/benefits footer must not decide the domain."""
+    FOOTER = ("We are an equal opportunity employer. Our privacy policy and compliance policy apply. "
+              "Subject to applicable law and background check. " * 6)
+
+    def test_footer_cannot_make_a_chef_a_lawyer(self):
+        from hierarchical_tagger import tag_job_hierarchical as t
+        r = t("Chef", description="Prepare dishes for our restaurant kitchen. " + self.FOOTER)
+        self.assertNotEqual(r["primary_domain"], "law_policy")
+
+    def test_role_paragraph_still_counts(self):
+        from hierarchical_tagger import tag_job_hierarchical as t
+        r = t("Associate", description="You will draft contracts, advise on litigation and "
+              "regulatory compliance as part of our legal team. Legal counsel experience a plus.")
+        self.assertEqual(r["primary_domain"], "law_policy")
+
+    def test_description_alone_cannot_outvote_a_title_hit(self):
+        from hierarchical_tagger import tag_job_hierarchical as t
+        r = t("Software Engineer", description="legal compliance privacy ethics contracts law " * 40)
+        self.assertEqual(r["primary_domain"], "tech")
+
+
+class TestCategoryWordSenses(unittest.TestCase):
+    """Rules found by the 2026-10-13 tag-conflict audit (#183): foreign words that read as
+    the English one they resemble, and sector terms the matcher had no phrase for."""
+
+    def test_french_chef_is_head_of_not_a_cook(self):
+        from taxonomy import classify_category as c
+        self.assertEqual(c("Chef de projet digital H/F"), "product/program")
+        self.assertEqual(c("Chef de produit junior"), "product/pm")
+        self.assertEqual(c("Chef de chantier (H/F)"), "trades/construction")
+        self.assertEqual(c("Chef de partie"), "hospitality/fnb")
+        self.assertEqual(c("Chef"), "hospitality/fnb")
+
+    def test_waiting_kitchen_and_butcher_titles_are_food_and_beverage(self):
+        from taxonomy import classify_category as c
+        for t in ("Bar & Waiting Staff", "Kitchen Team Leader", "Boucher H/F", "Koch (m/w/d)",
+                  "Dishwasher", "Serveur / Serveuse"):
+            self.assertEqual(c(t), "hospitality/fnb", t)
+
+    def test_loss_control_surveyor_is_insurance_not_civil(self):
+        from taxonomy import classify_category as c
+        self.assertEqual(c("Insurance Loss Control Surveyor"), "finance/insurance")
+        self.assertEqual(c("Quantity Surveyor"), "engineering/core_eng/civil")
+

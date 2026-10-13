@@ -315,12 +315,16 @@ _T = [
    ("pm", "Product Management", "product manager|product management|"
     "associate product manager|apm|group product manager|"
     "principal product manager|head of product|product owner|"
-    "technical product manager", []),
+    "technical product manager|chef de produit|chef de produits", []),
    ("tpm", "Technical Program Management", "technical program manager|tpm|"
     "engineering program manager|technical project manager", []),
    ("program", "Program & Project Management", "program manager|project manager|"
     "delivery manager|scrum master|agile coach|pmo|project coordinator|"
-    "project lead|release manager", []),
+    "project lead|release manager|"
+    # French "chef" is "head of", not a cook: "Chef de projet digital" is a project manager
+    # (it was filed under food & beverage, 3 words away from the real meaning).
+    "chef de projet|chef de projets|chef de mission|responsable de projet|"
+    "jefe de proyecto|projektleiter|projektleiterin|gerente de projetos", []),
    ("product_ops", "Product Operations", "product operations|product ops|"
     "product analyst ops", []),
    ("pmm", "Product Marketing", "product marketing|product marketing manager|pmm|"
@@ -364,7 +368,8 @@ _T = [
     "market risk|counterparty risk|model risk|risk analyst|risk manager", []),
    ("insurance", "Insurance & Actuarial", "actuary|actuarial|insurance analyst|"
     "claims adjuster|claims manager|reinsurance|policy administration|"
-    "insurance underwriter", []),
+    "insurance underwriter|loss control surveyor|insurance surveyor|"
+    "loss adjuster|claims surveyor|risk surveyor|loss control", []),
    ("fin_ops", "Banking & Finance Operations", "banking operations|trade settlement|order to cash|procure to pay|o2c|p2p process|"
     "reconciliation analyst|clearing operations|custody operations|"
     "payments operations|kyc analyst|aml analyst|fund administration|"
@@ -790,7 +795,7 @@ _T = [
    ("construction", "Construction & Site Work", "construction worker|mason|"
     "carpenter|painter|scaffolder|site supervisor|foreman|"
     "steel fixer|plasterer|roofer|heavy equipment operator|"
-    "crane operator", []),
+    "crane operator|chef de chantier|conducteur de travaux", []),
    ("auto_trade", "Automotive Service", "automotive technician|auto mechanic|"
     "vehicle technician|service advisor|body shop|"
     "two wheeler mechanic|diesel mechanic", []),
@@ -824,6 +829,11 @@ _T = [
     "rooms division|revenue manager hotel", []),
    ("fnb", "Food & Beverage", "chef|sous chef|commis|kitchen staff|cook|"
     "baker|pastry|bartender|barista|waiter|waitress|server restaurant|"
+    "waiting staff|wait staff|waitstaff|bar staff|bar and waiting staff|"
+    "kitchen team|kitchen assistant|kitchen porter|kitchen hand|dishwasher|"
+    "boucher|charcutier|boulanger|plongeur|cuisinier|cuisiniere|serveur|serveuse|"
+    "commis de cuisine|chef de rang|second de cuisine|koch|kochin|kuchenhilfe|"
+    "cocinero|cocinera|camarero|camarera|mesero|mesera|"
     "steward|f&b|food and beverage|catering|banquet|"
     "restaurant manager|kitchen manager|food safety", []),
    ("travel", "Travel & Tourism", "travel consultant|travel agent|"
@@ -833,6 +843,7 @@ _T = [
    ("retail_ops", "Retail Operations", "store manager|retail manager|"
     "assistant store manager|visual merchandiser|merchandising|"
     "cashier|checkout|stock associate retail|"
+    "bottle shop|liquor store|bws liquor|"
     "category buyer|retail operations|shop floor", []),
    ("events", "Events & Banqueting", "event manager|event coordinator|"
     "event executive|wedding planner|banquet manager|"

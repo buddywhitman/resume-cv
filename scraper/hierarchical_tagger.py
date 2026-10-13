@@ -841,10 +841,35 @@ def reconcile_domain(domain: str, title: str, category_path: str) -> str:
     return DOMAIN_CATEGORY_HOME.get(category_path.split("/")[0], domain)
 
 
+# Sentences that are about the EMPLOYER, not the role: equal-opportunity and privacy notices,
+# background-check and benefits lines. They are where "policy", "compliance", "privacy",
+# "medical" and "legal" appear in a restaurant's or a warehouse's posting, and they are why a
+# Chef scored law_policy. Dropped from the DOMAIN scan only (every other signal reads the whole
+# text), sentence by sentence so the role's own paragraph is untouched.
+_DOMAIN_FOOTER_RE = re.compile(
+    r"equal\s+(?:employment\s+)?opportunit|\beeo\b|affirmative\s+action|without\s+regard\s+to"
+    r"|privacy\s+(?:notice|policy|statement)|applicable\s+(?:law|laws)|background\s+check"
+    r"|drug[\s-]+(?:test|screen|free)|reasonable\s+accommodation|medical,?\s+dental|health\s+insurance"
+    r"|401\s*\(?k\)?|paid\s+(?:time\s+off|vacation|leave)|employee\s+(?:benefits|discount)"
+    r"|veteran\s+status|protected\s+(?:class|characteristic)|disability\s+status|e-?verify",
+    re.I)
+# A description may add at most this to one domain: strictly under a single title hit (10), so
+# a domain only the description names can never outvote one the title names.
+_DOMAIN_DESC_CAP = 8
+
+
+def _domain_text(description: str) -> str:
+    text = description[:DOMAIN_SCAN_CHARS]
+    if not _DOMAIN_FOOTER_RE.search(text):
+        return text.lower()
+    parts = re.split(r"(?<=[.!?;\n])\s+", text)
+    return " ".join(p for p in parts if not _DOMAIN_FOOTER_RE.search(p)).lower()
+
+
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text_title = title.lower()
-    # Domain scoring only - see DOMAIN_SCAN_CHARS.
-    text_desc = description[:DOMAIN_SCAN_CHARS].lower()
+    # Domain scoring only - see DOMAIN_SCAN_CHARS and _domain_text.
+    text_desc = _domain_text(description)
     # Full text, for every signal that is stated anywhere in the posting (visa and
     # clearance are closing boilerplate; skills and salary can be anywhere).
     text_all = f"{title} {location} {description}".lower()
@@ -873,7 +898,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         # vocabulary appears nowhere in the text cannot match, and skipping its regex is
         # what makes scanning the description affordable at all.
         if _has_any(text_desc, lits):
-            desc_matches = len(pat.findall(text_desc))
+            desc_matches = min(len(pat.findall(text_desc)), _DOMAIN_DESC_CAP)
             if desc_matches > 0:
                 domain_scores[d_id] += desc_matches
                 matched_signals += 1
