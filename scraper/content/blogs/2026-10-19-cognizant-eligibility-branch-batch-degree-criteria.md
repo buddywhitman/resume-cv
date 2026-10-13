@@ -2,6 +2,7 @@
 title: "Cognizant Off-Campus Eligibility: GenC, Branch, Degree and Percentage Rules"
 slug: "cognizant-eligibility-branch-batch-degree-criteria"
 description: "Cognizant's GenC programme is reported as open to all engineering branches plus BCA/B.Sc, with a 60% aggregate floor and a two-tier GenC/GenC Next structure."
+seo_title: "Cognizant GenC Eligibility: Branch, Degree, Marks"
 published_at: "2026-10-19T03:30:00Z"
 updated_at: "2026-10-19T03:30:00Z"
 author:

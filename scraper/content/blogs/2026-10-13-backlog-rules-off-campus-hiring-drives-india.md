@@ -2,6 +2,8 @@
 title: "Do Backlogs Disqualify You From Off-Campus Hiring? The Real Rule"
 slug: "backlog-rules-off-campus-hiring-drives-india"
 description: "Cleared backlogs are rarely a problem. Active backlogs are, but the exact threshold — zero, or one allowed at the exam stage — differs by employer and by stage."
+seo_title: "Do Backlogs Disqualify You From Off-Campus Hiring?"
+seo_description: "Cleared backlogs are rarely a problem. Active ones are, but whether zero or one is allowed at the exam stage differs by employer and by stage."
 published_at: "2026-10-13T15:30:00Z"
 updated_at: "2026-10-13T15:30:00Z"
 author:

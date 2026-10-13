@@ -2,6 +2,8 @@
 title: "Accenture Off-Campus Eligibility: What the ASE and Analyst Tracks Actually Require"
 slug: "accenture-eligibility-branch-batch-degree-criteria"
 description: "Accenture's ASE and Analyst drives are reported as not branch-restricted, filtered instead through a cognitive-plus-technical assessment and a separate communication round."
+seo_title: "Accenture Off-Campus Eligibility: ASE and Analyst"
+seo_description: "Accenture's ASE and Analyst drives are reported as open to all branches, filtered by a cognitive and technical assessment plus a communication round."
 published_at: "2026-10-18T15:30:00Z"
 updated_at: "2026-10-18T15:30:00Z"
 author:

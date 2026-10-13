@@ -2,6 +2,7 @@
 title: "CGPA Below 6.5? Which Tech Companies Still Hire Freshers in India"
 slug: "tech-companies-no-cgpa-cutoff-freshers"
 description: "A low CGPA rules you out of some drives but not all. Here is how the common 60%/65% cutoffs actually work, and where to look when yours is below that line."
+seo_title: "CGPA Below 6.5? Tech Companies That Still Hire"
 published_at: "2026-10-13T07:30:00Z"
 updated_at: "2026-10-13T07:30:00Z"
 author:

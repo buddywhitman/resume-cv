@@ -60,6 +60,15 @@ In `scraper/dashboard.py`:
   - Serves key verification endpoint `/{INDEXNOW_KEY}.txt` (`employed_indexnow_4a8b792c68f1418e9508bf0304d44549.txt`).
   - Added `scraper/scripts/maintenance/ping_indexnow.py` to notify IndexNow search engines (Bing, Yandex, Seznam, Naver) immediately upon publication.
 
+- **Short search titles and descriptions (rule, 2026-10-13)**: Bing Webmaster's Site Scan
+  flagged long blog `<title>`s and meta descriptions. The headline can stay long, but what
+  search engines show must not: a post whose `title` is over 60 characters needs a
+  `seo_title` (60 max) in its frontmatter, and one whose `description` is outside 25-160
+  characters needs an `seo_description`. `build_blogs.py` refuses to build a post that breaks
+  either, so write them when you write the post. The page adds " | Employed" only when it
+  still fits in 60 (`job_hubs.fit_title`). `python scripts/audits/seo_audit.py` checks every
+  public page against the same limits after a deploy.
+
 ### 4. Responsive UI & Mobile Overflow Invariants
 - Styled with pure high-contrast SaaS typography (matches platform minimalist aesthetic).
 - Strict mobile overflow protection:

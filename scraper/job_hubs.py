@@ -309,6 +309,44 @@ def subject(spec: dict) -> tuple[str, str]:
     return "Jobs", where
 
 
+# Search engines show about 60 characters of a <title> and 155-160 of a meta description;
+# Bing Webmaster's Site Scan flags anything longer (and a description under 25). Every
+# public page builds both through these two, most specific candidate first.
+TITLE_MAX = 60
+DESC_MIN, DESC_MAX = 25, 160
+TITLE_SUFFIX = " | Employed"
+
+
+def fit_title(*candidates: str, suffix: str = TITLE_SUFFIX) -> str:
+    """The most specific candidate that fits: with the site suffix if there is room, else
+    on its own. Only when none fits is the last one cut at a word boundary."""
+    for c in candidates:
+        if len(c) + len(suffix) <= TITLE_MAX:
+            return c + suffix
+        if len(c) <= TITLE_MAX:
+            return c
+    return _clip(candidates[-1], TITLE_MAX)
+
+
+def fit_description(*sentences: str) -> str:
+    """As many leading sentences as fit in DESC_MAX characters (at least the first, cut at a
+    word boundary if it alone is too long)."""
+    out = ""
+    for s in sentences:
+        nxt = (out + " " + s).strip()
+        if len(nxt) > DESC_MAX:
+            break
+        out = nxt
+    return out or _clip(sentences[0], DESC_MAX)
+
+
+def _clip(text: str, n: int) -> str:
+    if len(text) <= n:
+        return text
+    cut = text[: n - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return cut + "\u2026"
+
+
 def _fmt_pay(lo, hi, cur, per) -> str:
     if not (lo or hi):
         return ""
@@ -325,10 +363,15 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
     ref = seen or index["built_at"]
     as_of, month = f"{ref.day} {ref:%B %Y}", f"{ref:%B %Y}"
     url = base + url_for(spec)
-    title = f"{what} {where}: {n:,} open roles ({month})"
+    title = fit_title(f"{what} {where}: {n:,} open roles ({month})",
+                      f"{what} {where}: {n:,} open roles", f"{what} {where}")
     desc = (f"{n:,} live {what.lower()} {where} from {data['companies']:,} employers, each linked to the "
             f"employer's own application page. {data['visa_yes']:,} state visa sponsorship; "
             f"{data['remote']:,} are remote. Updated {as_of}.")
+    meta_desc = fit_description(
+        f"{n:,} live {what.lower()} {where} from {data['companies']:,} employers' own career sites.",
+        f"{data['visa_yes']:,} state visa sponsorship; {data['remote']:,} are remote.",
+        f"Updated {as_of}.")
 
     faq = [(f"How many {what.lower()} are open {where}?",
             f"{n:,} roles from {data['companies']:,} employers, as of {as_of}. Every one is listed on "
@@ -404,7 +447,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
              {"@type": "ListItem", "position": i + 1, "name": f"{r[0]} at {r[1]}", "url": r[3]}
              for i, r in enumerate(data["rows"])]},
     ]
-    return {"title": title, "description": desc, "canonical": url, "body": body,
+    return {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": seen}
 
 
@@ -454,7 +497,9 @@ def render_root(index: dict, base: str) -> dict:
         blocks.append(f'<section class="hub-place"><h2><a href="{_e(url_for({"kind": "place", "scope": sc}))}">'
                       f'{_e(name)}</a> <span>{n:,}</span></h2><p>{links}</p></section>')
     month = index["built_at"].strftime("%B %Y")
-    title = f"Jobs by country and field: {total:,} live roles ({month})"
+    title = fit_title(f"Jobs by country and field: {total:,} live roles ({month})",
+                      f"Jobs by country and field: {total:,} live roles",
+                      "Jobs by country and field")
     desc = (f"{total:,} live roles in {len(places)} countries, straight from employers' own career sites. "
             f"Browse by country, field, visa sponsorship and entry level.")
     body = (f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>' + "".join(blocks))
@@ -465,6 +510,14 @@ def render_root(index: dict, base: str) -> dict:
 
 
 HUB_CSS = """
+/* Phone header (same rules as the blog's): the full nav does not fit under 900px, and
+   without this every site page scrolled sideways at 390px. The footer keeps the links. */
+@media(max-width:900px){
+  .site-header .links{display:none !important}
+  .site-header .wrap.nav{padding:0 12px}
+  .site-header .logo-by{display:none}
+  .site-header .btn.primary{padding:8px 12px;font-size:13px}
+}
 .hub-doc{max-width:960px;margin:0 auto;padding:24px 18px 64px}
 .hub-doc h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:10px 0 12px}
 .hub-doc h2{margin:30px 0 10px;font-size:22px}.hub-doc h3{font-size:16px;margin:16px 0 4px}

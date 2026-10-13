@@ -2,6 +2,8 @@
 title: "TCS, Infosys, Wipro, Accenture: Which Branches Can Apply? A Company-by-Company Table"
 slug: "tech-companies-all-branches-allowed-directory"
 description: "A single reference table for branch eligibility at the major Indian IT employers that run off-campus fresher drives, with what's stated versus what's commonly assumed."
+seo_title: "Which Branches Can Apply at TCS, Infosys and Wipro?"
+seo_description: "One table of branch eligibility at the major Indian IT employers running off-campus fresher drives, separating what is stated from what is assumed."
 published_at: "2026-10-13T11:30:00Z"
 updated_at: "2026-10-13T11:30:00Z"
 author:

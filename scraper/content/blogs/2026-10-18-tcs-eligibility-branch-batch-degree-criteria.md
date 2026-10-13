@@ -2,6 +2,8 @@
 title: "TCS Off-Campus Eligibility: Branch, Batch, Percentage and Backlog Rules in One Place"
 slug: "tcs-eligibility-branch-batch-degree-criteria"
 description: "TCS NQT's commonly reported criteria: any branch, 60% across 10th/12th/degree, one active backlog allowed at exam stage, two-year gap limit, six-month reapplication cooldown."
+seo_title: "TCS NQT Eligibility: Branch, Batch, Marks, Backlogs"
+seo_description: "TCS NQT's reported criteria: any branch, 60% in 10th, 12th and degree, one active backlog at the exam stage, a two-year gap limit, a 6-month cooldown."
 published_at: "2026-10-18T03:30:00Z"
 updated_at: "2026-10-18T03:30:00Z"
 author:

@@ -5,7 +5,7 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-10-13T10:26:37Z'
+BLOG_AS_OF = '2026-10-13T10:59:16Z'
 
 BLOG_SCHEDULED = (('10th-12th-percentage-criteria-it-companies-india', '2026-10-14T15:30:00Z'), ('accenture-eligibility-branch-batch-degree-criteria', '2026-10-18T15:30:00Z'), ('aicte-ugc-degree-recognition-off-campus-jobs', '2026-10-15T15:30:00Z'), ('amazon-india-sde-eligibility-freshers', '2026-10-20T08:30:00Z'), ('applying-for-full-time-jobs-before-graduation-india', '2026-10-16T11:30:00Z'), ('backlog-rules-off-campus-hiring-drives-india', '2026-10-13T15:30:00Z'), ('batch-year-eligibility-cutoffs-indian-tech-hiring', '2026-10-14T03:30:00Z'), ('bca-bsc-cs-graduates-sde-eligibility-india', '2026-10-15T03:30:00Z'), ('bsc-it-mathematics-software-jobs-india', '2026-10-17T11:30:00Z'), ('capgemini-eligibility-branch-batch-degree-criteria', '2026-10-19T08:30:00Z'), ('cgpa-to-percentage-converter-indian-universities', '2026-10-17T15:30:00Z'), ('cognizant-eligibility-branch-batch-degree-criteria', '2026-10-19T03:30:00Z'), ('deloitte-usi-analyst-eligibility-freshers', '2026-10-20T13:30:00Z'), ('diploma-lateral-entry-btech-placement-eligibility', '2026-10-17T07:30:00Z'), ('education-gap-rules-indian-it-companies', '2026-10-14T11:30:00Z'), ('foreign-students-nri-eligibility-indian-it-jobs', '2026-10-16T07:30:00Z'), ('hcltech-eligibility-branch-batch-degree-criteria', '2026-10-19T13:30:00Z'), ('immediate-joiner-notice-period-freshers-explained', '2026-10-15T07:30:00Z'), ('infosys-eligibility-branch-batch-degree-criteria', '2026-10-18T07:30:00Z'), ('ltimindtree-eligibility-branch-batch-degree-criteria', '2026-10-20T03:30:00Z'), ('medical-fitness-requirements-indian-it-companies', '2026-10-16T03:30:00Z'), ('mtech-freshers-off-campus-eligibility-rules', '2026-10-15T11:30:00Z'), ('online-distance-degrees-validity-it-jobs-india', '2026-10-17T03:30:00Z'), ('reapplication-cooldown-period-indian-it-companies', '2026-10-14T07:30:00Z'), ('tcs-eligibility-branch-batch-degree-criteria', '2026-10-18T03:30:00Z'), ('tech-companies-all-branches-allowed-directory', '2026-10-13T11:30:00Z'), ('tech-jobs-without-coding-dsa-freshers-india', '2026-10-16T15:30:00Z'), ('wipro-eligibility-branch-batch-degree-criteria', '2026-10-18T11:30:00Z'))
 
@@ -24,6 +24,21 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'job-search system '
                                                           'for freshers in '
                                                           'India.',
+                                           'seo_title': 'Best Job Portals for '
+                                                        'Freshers in India: '
+                                                        '2026 Comparison',
+                                           'seo_description': 'Compare Naukri, '
+                                                              'LinkedIn, '
+                                                              'Unstop, direct '
+                                                              'company career '
+                                                              'pages, and '
+                                                              'Employed to '
+                                                              'build a '
+                                                              'practical '
+                                                              'job-search '
+                                                              'system for '
+                                                              'freshers in '
+                                                              'India.',
                                            'published_at': '2026-10-09T12:00:00Z',
                                            'updated_at': '2026-10-09T12:00:00Z',
                                            'author': { 'name': 'Guaq AI '
@@ -1119,6 +1134,19 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'polling latency, drop '
                                                        'rates, and real-time '
                                                        'freshness.',
+                                        'seo_title': 'State of ATS Ingestion: '
+                                                     'Auditing 460,000+ Live '
+                                                     'Tech Roles',
+                                        'seo_description': 'An empirical audit '
+                                                           'of 460,687 live '
+                                                           'jobs across 14,814 '
+                                                           'career targets on '
+                                                           '17 ATS platforms, '
+                                                           'analyzing polling '
+                                                           'latency, drop '
+                                                           'rates, and '
+                                                           'real-time '
+                                                           'freshness.',
                                         'published_at': '2026-10-09T08:00:00Z',
                                         'updated_at': '2026-10-09T08:00:00Z',
                                         'author': { 'name': 'Pulkit Kumar',
@@ -1525,6 +1553,23 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                            'patterns, and '
                                                            'practical advice '
                                                            'for candidates.',
+                                            'seo_title': 'Early Career Tech '
+                                                         'Hiring in 2026: '
+                                                         'Trends',
+                                            'seo_description': 'Data analysis '
+                                                               'of 460k+ '
+                                                               'verified live '
+                                                               'tech postings '
+                                                               'reveals '
+                                                               'shifting '
+                                                               'entry-level '
+                                                               'hiring '
+                                                               'dynamics, '
+                                                               'graduation '
+                                                               'year patterns, '
+                                                               'and practical '
+                                                               'advice for '
+                                                               'candidates.',
                                             'published_at': '2026-10-10T08:00:00Z',
                                             'updated_at': '2026-10-10T08:00:00Z',
                                             'author': { 'name': 'Guaq AI '
@@ -1969,6 +2014,38 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                             'or '
                                                                             'EEE '
                                                                             'student.',
+                                                             'seo_title': 'Can '
+                                                                          'Non-CS '
+                                                                          'Engineering '
+                                                                          'Students '
+                                                                          'Get '
+                                                                          'Software '
+                                                                          'Jobs?',
+                                                             'seo_description': 'Most '
+                                                                                'off-campus '
+                                                                                'software '
+                                                                                'drives '
+                                                                                'in '
+                                                                                'India '
+                                                                                'accept '
+                                                                                'any '
+                                                                                'engineering '
+                                                                                'branch. '
+                                                                                'See '
+                                                                                'which '
+                                                                                'employers '
+                                                                                'restrict '
+                                                                                'to '
+                                                                                'CS/IT '
+                                                                                'and '
+                                                                                'how '
+                                                                                'to '
+                                                                                'apply '
+                                                                                'from '
+                                                                                'Mechanical, '
+                                                                                'Civil '
+                                                                                'or '
+                                                                                'ECE.',
                                                              'published_at': '2026-10-13T03:30:00Z',
                                                              'updated_at': '2026-10-13T03:30:00Z',
                                                              'author': { 'name': 'Guaq '
@@ -2684,6 +2761,25 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                              'look when yours '
                                                              'is below that '
                                                              'line.',
+                                              'seo_title': 'CGPA Below 6.5? '
+                                                           'Tech Companies '
+                                                           'That Still Hire',
+                                              'seo_description': 'A low CGPA '
+                                                                 'rules you '
+                                                                 'out of some '
+                                                                 'drives but '
+                                                                 'not all. '
+                                                                 'Here is how '
+                                                                 'the common '
+                                                                 '60%/65% '
+                                                                 'cutoffs '
+                                                                 'actually '
+                                                                 'work, and '
+                                                                 'where to '
+                                                                 'look when '
+                                                                 'yours is '
+                                                                 'below that '
+                                                                 'line.',
                                               'published_at': '2026-10-13T07:30:00Z',
                                               'updated_at': '2026-10-13T07:30:00Z',
                                               'author': { 'name': 'Guaq AI '
@@ -4062,6 +4158,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'dynamics, graduation year patterns, '
                                           'and practical advice for '
                                           'candidates."\n'
+                                          'seo_title: "Early Career Tech '
+                                          'Hiring in 2026: Trends"\n'
                                           'published_at: '
                                           '"2026-10-10T08:00:00Z"\n'
                                           'updated_at: "2026-10-10T08:00:00Z"\n'
@@ -4287,6 +4385,21 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                            'Mechanical, Civil, '
                                                            'ECE or EEE '
                                                            'student."\n'
+                                                           'seo_title: "Can '
+                                                           'Non-CS Engineering '
+                                                           'Students Get '
+                                                           'Software Jobs?"\n'
+                                                           'seo_description: '
+                                                           '"Most off-campus '
+                                                           'software drives in '
+                                                           'India accept any '
+                                                           'engineering '
+                                                           'branch. See which '
+                                                           'employers restrict '
+                                                           'to CS/IT and how '
+                                                           'to apply from '
+                                                           'Mechanical, Civil '
+                                                           'or ECE."\n'
                                                            'published_at: '
                                                            '"2026-10-13T03:30:00Z"\n'
                                                            'updated_at: '
@@ -4659,6 +4772,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             '60%/65% cutoffs actually work, '
                                             'and where to look when yours is '
                                             'below that line."\n'
+                                            'seo_title: "CGPA Below 6.5? Tech '
+                                            'Companies That Still Hire"\n'
                                             'published_at: '
                                             '"2026-10-13T07:30:00Z"\n'
                                             'updated_at: '

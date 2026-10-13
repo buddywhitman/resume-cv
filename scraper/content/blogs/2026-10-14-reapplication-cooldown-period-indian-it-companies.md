@@ -2,6 +2,8 @@
 title: "Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others"
 slug: "reapplication-cooldown-period-indian-it-companies"
 description: "Most major Indian IT employers enforce a cooling-off period after a rejection — commonly 6 months, though Infosys has been reported at closer to 9. Here's what actually triggers the clock."
+seo_title: "Reapplication Cooldowns at TCS, Infosys and Others"
+seo_description: "Most large Indian IT employers make you wait after a rejection, commonly 6 months and closer to 9 at Infosys. Here is what starts the clock."
 published_at: "2026-10-14T07:30:00Z"
 updated_at: "2026-10-14T07:30:00Z"
 author:

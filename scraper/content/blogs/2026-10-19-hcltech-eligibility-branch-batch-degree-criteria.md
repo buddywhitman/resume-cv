@@ -2,6 +2,7 @@
 title: "HCLTech Off-Campus Eligibility: Branch, Percentage and City-Specific Variation"
 slug: "hcltech-eligibility-branch-batch-degree-criteria"
 description: "HCLTech's off-campus drives are reported at a 60% floor generally, though some Tier-1-city or business-unit-specific drives are reported setting the bar at 65%."
+seo_title: "HCLTech Off-Campus Eligibility: Marks and Cities"
 published_at: "2026-10-19T13:30:00Z"
 updated_at: "2026-10-19T13:30:00Z"
 author:

@@ -108,11 +108,13 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
   - Support contact: `support@guaqai.me` (page: https://jobs.guaqai.me/support)
   - Icon: `plugins/assets/logo-square-512.png` (or https://jobs.guaqai.me/assets/brand/logo-square-1024.png)
   - Slug (permanent): `employed`
-  - Carousel screenshots (PNG, 1440 px wide, cropped to the app response, prompt supplied separately):
-    1. `assets/screenshots/1-job-search.png`: "Find software engineering roles in London that state visa sponsorship."
-    2. `assets/screenshots/2-employer-profile.png`: "Is Stripe hiring, and for what?"
-    3. `assets/screenshots/3-internships.png`: "Find AI and machine learning internships."
-    4. `assets/screenshots/4-job-detail.png`: "Show me the full details of the Wise Senior Software Engineer, Global KYC and Onboarding role."
+  - Carousel screenshots (PNG, 1440 px wide, cropped to the app response, prompt supplied
+    separately). The form wants URLs on our domain; the repo paths (`plugins/assets/screenshots/`)
+    are not served and show "image not found":
+    1. `https://jobs.guaqai.me/assets/connector-1-job-search.png`: "Find software engineering roles in London that state visa sponsorship."
+    2. `https://jobs.guaqai.me/assets/connector-2-employer-profile.png`: "Is Stripe hiring, and for what?"
+    3. `https://jobs.guaqai.me/assets/connector-3-internships.png`: "Find AI and machine learning internships."
+    4. `https://jobs.guaqai.me/assets/connector-4-job-detail.png`: "Show me the full details of the Wise Senior Software Engineer, Global KYC and Onboarding role."
 - **Directory presentation** (edit page, added by the portal 2026-10):
   - Works with: Claude (web and mobile), Claude Desktop, Claude Code, Claude API. Author `Guaq AI`,
     author URL `https://jobs.guaqai.me`. Server label: blank (slug `employed`). Has an MCP App: on.
@@ -130,8 +132,7 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
   - Background pattern: blank (an Anthropic CMS slug). Hero video ID: blank (needs a YouTube or
     other provider id; the demo is a self-hosted mp4). Hero video preview link:
     `https://jobs.guaqai.me/assets/connector-demo.mp4`.
-  - Carousel: `https://jobs.guaqai.me/assets/connector-1-job-search.png` ... `connector-4-job-detail.png`,
-    each with the prompt above.
+  - Carousel: the four absolute URLs and prompts listed under Listing above.
   - Claude API copy text: "Connect Employed from the Messages API: add {"type": "url", "url":
     "https://jobs.guaqai.me/mcp", "name": "employed", "authorization_token": "<Employed API key>"} to
     mcp_servers and {"type": "mcp_toolset", "mcp_server_name": "employed"} to tools, with the header
