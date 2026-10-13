@@ -289,6 +289,10 @@ def derived() -> dict[str, str]:
 
 
 REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
+# The registry never accepts the same version twice, even for a metadata-only change (1.2.0
+# went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
+# on every republish.
+REGISTRY_VERSION = "1.2.1"
 
 
 def registry_server_json() -> dict:
@@ -302,7 +306,7 @@ def registry_server_json() -> dict:
         "name": REGISTRY_NAMESPACE,
         "title": DISPLAY,
         "description": "Live jobs from ~5,000 employer ATS boards, hiring profiles, your job profile and tracker.",
-        "version": VERSION,
+        "version": REGISTRY_VERSION,
         "websiteUrl": URLS["website"],
         "repository": {"url": PUBLIC_REPO, "source": "github"},
         "icons": [{"src": f"{SITE}/assets/brand/logo-square-512.png", "mimeType": "image/png",
