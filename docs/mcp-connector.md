@@ -36,8 +36,13 @@ out on purpose: delete account, API keys, payouts, billing, résumé upload.
 OAuth scope `account` (`oauth_flow.ACCOUNT_SCOPE`) is granted with every token since the consent
 screen lists it; a token from before (consent said "cannot change your account") gets 403
 `reconnect` from `/v1/me` until the person reconnects. Tracker writes carry `source=connector`.
-Annotations: writes are `readOnlyHint:false`; `untrack_job` and `unfollow_company` are the only
-`destructiveHint:true`.
+Annotations: writes are `readOnlyHint:false`. `destructiveHint:true` on every write that removes
+or overwrites (`update_my_profile`, `track_job`, `set_email_alerts`, `untrack_job`,
+`unfollow_company`); only `follow_company` is additive. OpenAI's review flagged
+`update_my_profile` as false on 2026-10-13: its rule is "false only for additive writes", and
+being able to undo a change does not count.
+Server `instructions` and tool replies stay factual: no prices, plans as offers, trials or upgrade
+prompts (OpenAI rejects upgrade promotions; a plan refusal says "Account details: /profile").
 
 ## OAuth
 Authorization code + PKCE S256, RFC 7591 registration (`/oauth/register`), refresh tokens,

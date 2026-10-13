@@ -110,10 +110,10 @@ registration is supported, with discovery at
 
 <h2>Tools</h2>
 <p>Every tool returns both readable text and structured data. The search, market and
-<code>get_my_*</code> tools only read. <code>update_my_profile</code>, <code>track_job</code>,
-<code>follow_company</code> and <code>set_email_alerts</code> change your own account, and
-<code>untrack_job</code> and <code>unfollow_company</code> remove something from it; assistants
-ask you before running them. Results render as job cards with Apply and Save buttons in
+<code>get_my_*</code> tools only read. <code>follow_company</code> adds to your own account;
+<code>update_my_profile</code>, <code>track_job</code> and <code>set_email_alerts</code> overwrite
+what it holds, and <code>untrack_job</code> and <code>unfollow_company</code> remove something
+from it, so those are marked destructive and assistants ask you before running them. Results render as job cards with Apply and Save buttons in
 assistants that support interactive apps; other assistants show the same information as text.</p>
 {"".join(tools)}
 

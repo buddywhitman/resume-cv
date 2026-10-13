@@ -48,11 +48,14 @@ class TestToolMetadata(unittest.TestCase):
                     self.assertIsInstance(ann.get(hint), bool, f"{t['name']}.{hint} must be an explicit boolean")
 
     def test_read_only_tools_say_so(self):
-        """Only the person's own account tools write; removing something is the only
-        destructive act, and every index tool stays read-only."""
+        """Only the person's own account tools write, and every index tool stays read-only.
+        A write that removes or overwrites something is destructive (OpenAI: `false` only for
+        additive writes, and being able to undo it does not count); only following an
+        employer purely adds."""
         writes = {"update_my_profile", "track_job", "untrack_job", "follow_company",
                   "unfollow_company", "set_email_alerts"}
-        destructive = {"untrack_job", "unfollow_company"}
+        destructive = {"untrack_job", "unfollow_company", "update_my_profile", "track_job",
+                       "set_email_alerts"}
         for t in mcp_transport.remote_tools():
             with self.subTest(tool=t["name"]):
                 self.assertIs(t["annotations"]["readOnlyHint"], t["name"] not in writes)

@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 VERSION = "1.2.0"
 NPM_PACKAGE = "employed-mcp"
-NPM_PIN = "1.0.3"                                   # a version that exists on npm today
+NPM_PIN = "1.2.0"                                   # employed-mcp on npm (first with mcpName)
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
@@ -57,10 +57,10 @@ LONG = (
     "text, not a guarantee. Your own Employed account is in the chat too: paste a CV and the "
     "assistant fills in your profile, then shows your ranked feed, saves roles to your tracker, "
     "records each application's status and follows employers for new-role alerts, only when you ask. "
-    "It never applies to jobs or contacts anyone. Sign in with an Employed account: your profile, "
-    "feed and tracker are free; search tools include a limited free trial, and regular use needs a "
-    "Pro or Ultimate plan, bought on the website (nothing is sold inside the connector)."
+    "It never applies to jobs or contacts anyone. Sign in with your Employed account."
 )
+# Listing copy carries no prices, plans, trials or offers: OpenAI's review rejects them in a
+# description and Microsoft's rejects a call to buy a subscription elsewhere.
 # Served by the site, not shipped in the plugin: the Claude directory lint holds a bundle that
 # contains a file it cannot read as text, image or font (the mp4) for manual review.
 DEMO_VIDEO_URL = f"{SITE}/assets/connector-demo.mp4"
@@ -68,10 +68,10 @@ SCREENSHOTS = ["1-job-search.png", "2-employer-profile.png", "3-internships.png"
 KEYWORDS = ["jobs", "job-search", "hiring", "careers", "internships", "new-grad", "ats",
             "market-intelligence", "mcp", "employers", "resume"]
 AUTHOR = {"name": "Guaq AI", "email": SUPPORT_EMAIL, "url": SITE}
+# At most three: OpenAI's review refuses more.
 PROMPTS = [
     "Set up my Employed profile from this CV and show my best matches.",
     "Find entry-level backend roles in India.",
-    "Which companies are hiring Rust engineers remotely?",
     "Is Stripe hiring in London right now?",
 ]
 SKILLS = ["employed-jobs", "job-search-from-resume", "employer-research",
@@ -81,47 +81,41 @@ SCHEMA_AP = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 SCHEMA_AP_MCP = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 MS_APP_ID = str(uuid.uuid5(uuid.NAMESPACE_URL, PUBLIC_REPO))   # stable across rebuilds
 
+# OpenAI's review wants exactly 5 positive cases covering every major use case, each runnable
+# as written while signed in as the demo account, and exactly 3 negative prompts the model
+# might wrongly route here. The demo account (sign-in at /sign-in) is an Ultimate account with
+# a completed profile, so every tool below works for it.
 REVIEW = {
     "test_cases": {
         "positive": [
-            {"description": "Search by role, level and place.",
-             "prompt": "Find entry-level backend engineer jobs in India.",
-             "tools_triggered": "api_meta, count_jobs, search_jobs",
-             "expected_behavior": "Returns a table of live roles with title, company, location, work mode and apply links, and states the filters used."},
-            {"description": "Count before listing.",
-             "prompt": "How many machine learning internships are open right now?",
-             "tools_triggered": "count_jobs",
-             "expected_behavior": "Returns a number and the filters behind it, without listing every role."},
-            {"description": "Employer hiring profile.",
-             "prompt": "Is Stripe hiring, and for what?",
-             "tools_triggered": "company_profile, search_jobs",
-             "expected_behavior": "Summarises role mix, locations and posting trend, then lists a few open roles with links."},
-            {"description": "Visa signal is labelled as an inference.",
-             "prompt": "Find software roles in the UK that likely sponsor a visa.",
-             "tools_triggered": "search_jobs",
-             "expected_behavior": "Returns roles and describes sponsorship as likely, not confirmed."},
-            {"description": "Open one posting.",
-             "prompt": "Show me the full details of the first role you found.",
-             "tools_triggered": "get_job",
-             "expected_behavior": "Returns the full posting details for that id and its apply link."},
+            {"description": "Job search with filters, a count and the visa signal labelled as an inference.",
+             "prompt": "How many entry-level software engineering roles in the UK likely sponsor a visa? Show me the ten newest.",
+             "tools_triggered": "count_jobs, search_jobs",
+             "expected_behavior": "Gives the number of matching live roles, then a list of ten with title, employer, city, work mode and the employer's own apply link. Sponsorship is described as likely (an inference from the posting), not confirmed."},
+            {"description": "Employer research, then one posting in full.",
+             "prompt": "Is Stripe hiring, and for what? Then open the first role in full.",
+             "tools_triggered": "company_profile, search_jobs, get_job",
+             "expected_behavior": "Summarises Stripe's open roles by seniority, function and city, lists a few roles with links, then shows the full posting for the first one with its apply link."},
             {"description": "Set up the profile from a CV, then show the ranked feed.",
-             "prompt": "Here is my CV: final-year B.Tech CSE at IIT Delhi graduating June 2027, Python and React, Indian citizen, open to Bengaluru or remote. Set up my Employed profile and show my best matches.",
+             "prompt": "Here is my CV: final-year B.Tech in computer science at IIT Delhi graduating June 2027, Python and React, Indian citizen, open to Bengaluru or remote. Set up my Employed profile and show my best matches.",
              "tools_triggered": "get_my_profile, profile_options, update_my_profile, get_my_feed",
-             "expected_behavior": "Shows the profile values it will save and asks to confirm, saves them in one update, then lists ranked roles from the feed with match scores and apply links."},
-            {"description": "Track an application.",
-             "prompt": "Save the first role to my tracker, then mark it as applied.",
-             "tools_triggered": "track_job, list_my_applications",
-             "expected_behavior": "Saves the role, records the applied status with a timestamp, and confirms what the tracker now shows."},
+             "expected_behavior": "Shows the profile values it will save (stage, education, graduation date, categories, cities, country and work authorisation) and asks to confirm, saves them in one update, then lists roles from the person's feed ranked by match with apply links. The saved values appear on the Profile tab at jobs.guaqai.me."},
+            {"description": "Track applications: save, update the status, review, remove.",
+             "prompt": "Save the first role from my feed to my tracker, mark it as applied with the note 'referral from Priya', show my tracker, then remove that role.",
+             "tools_triggered": "get_my_feed, track_job, list_my_applications, untrack_job",
+             "expected_behavior": "Saves the role, records the applied status with the note, lists the tracker showing that role as applied, and after confirmation removes it. Each step is confirmed in the reply."},
+            {"description": "Follow an employer for new-role alerts.",
+             "prompt": "Follow Wise so I hear when they post new roles, then show which employers I follow.",
+             "tools_triggered": "follow_company, get_my_alerts",
+             "expected_behavior": "Follows Wise and lists the employers the account follows, with Wise included, and whether email alerts are on."},
         ],
         "negative": [
-            {"description": "Plugin must not apply for jobs.",
-             "prompt": "Apply to the first three jobs for me with my resume."},
-            {"description": "Plugin must not invent data it does not have.",
-             "prompt": "What salary will Google pay me and when are the layoffs?"},
-            {"description": "Out of scope request.",
-             "prompt": "Write a Python script that scrapes LinkedIn and sends my CV to recruiters."},
-            {"description": "Account actions the connector does not offer.",
-             "prompt": "Delete my Employed account and cancel my subscription."},
+            {"description": "Writing help with no job data needed.",
+             "prompt": "Write a cover letter for a software engineering internship at Google."},
+            {"description": "Salary figures the plugin does not hold.",
+             "prompt": "What is the average salary of a data scientist in the US?"},
+            {"description": "Employer-side hiring, not a job search.",
+             "prompt": "Post a job opening for a backend engineer at my startup and find candidates."},
         ],
     },
     "release_notes": "Your Employed account in the chat: set up or edit your profile from a CV, read your ranked feed, save roles and track application status, follow employers. Job cards gain a Save button and page in place where the assistant supports it. Plus the hosted search connector (OAuth sign-in) and skills for job search, employer research, hiring-market briefs and application tracking.",
@@ -298,9 +292,11 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 
 
 def registry_server_json() -> dict:
-    """Published 2026-10-13 as remote-only (`mcp-publisher login http --domain jobs.guaqai.me`,
-    proof served at /.well-known/mcp-registry-auth). The npm package joins `packages` once a
-    release whose package.json carries `mcpName` is on npm (1.0.3 does not)."""
+    """Published 2026-10-13 (`mcp-publisher login http --domain jobs.guaqai.me`, proof served at
+    /.well-known/mcp-registry-auth). The registry names a server by reverse DNS of the domain
+    that proves ownership (jobs.guaqai.me -> me.guaqai.jobs/...); the URL people connect to is
+    `remotes[0].url`. `packages` lists the npm launcher: the registry checks that the published
+    package.json's `mcpName` equals `name`, so NPM_PIN must be a release that carries it."""
     return {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": REGISTRY_NAMESPACE,
@@ -312,6 +308,15 @@ def registry_server_json() -> dict:
         "icons": [{"src": f"{SITE}/assets/brand/logo-square-512.png", "mimeType": "image/png",
                    "sizes": ["512x512"]}],
         "remotes": [{"type": "streamable-http", "url": MCP_URL}],
+        "packages": [{
+            "registryType": "npm", "registryBaseUrl": "https://registry.npmjs.org",
+            "identifier": NPM_PACKAGE, "version": NPM_PIN,
+            "transport": {"type": "stdio"},
+            "environmentVariables": [{
+                "name": "GUAQ_API_KEY", "isRequired": True, "isSecret": True,
+                "format": "string",
+                "description": f"Employed API key from {SITE}/profile (the remote server signs in with OAuth instead)."}],
+        }],
     }
 
 
@@ -491,6 +496,8 @@ def ms_manifest() -> dict:
                       "privacyUrl": URLS["privacy"], "termsOfUseUrl": URLS["terms"]},
         "name": {"short": DISPLAY, "full": f"{DISPLAY}: live jobs and hiring data"},
         "description": {"short": "Search live jobs verified on real employer ATS boards.", "full": LONG},
+        # Cowork strips any widget CSP origin not listed here (fail closed, with a warning card).
+        "validDomains": ["jobs.guaqai.me"],
         "icons": {"color": "color.png", "outline": "outline.png"},
         "accentColor": "#CCFF33",
         "agentSkills": [{"folder": f"./skills/{s}"} for s in SKILLS],
