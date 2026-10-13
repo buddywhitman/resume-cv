@@ -33,7 +33,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 VERSION = "1.2.0"
 NPM_PACKAGE = "employed-mcp"
-NPM_PIN = "1.2.0"                                   # employed-mcp on npm (first with mcpName)
+NPM_PIN = "1.2.1"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas)
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
@@ -313,7 +313,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.2.1"
+REGISTRY_VERSION = "1.2.2"
 
 
 def registry_server_json() -> dict:
