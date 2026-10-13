@@ -1,0 +1,466 @@
+> Part of scraper/ architecture. Index: [CLAUDE.md](../CLAUDE.md) · pipeline overview: [docs/ARCHITECTURE.md](ARCHITECTURE.md).
+
+# Dashboard (`dashboard.py` + `dashboard_template.html`)
+- `dashboard.py` is a single-file `http.server.BaseHTTPRequestHandler` app (`DashboardHandler`), no web
+  framework - but it's now purely the REST API + template server. Routes are dispatched by string-matching
+  `self.path` inside `do_GET`/`do_POST` (grep `elif path ==` to find endpoints, e.g. `/api/jobs`,
+  `/api/stats/live`, `/api/user/profile`, `/api/user/onboarding`, `/admin`).
+- The frontend (vanilla JS/HTML/CSS, no build step) lives entirely in `dashboard_template.html` - a single
+  ~90KB file covering the marketing landing page, the guided onboarding wizard, the main app shell (feed/saved/
+  referrals/feedback/profile), and the B2B org hiring-intel shell, toggled via `display:none/block` on their
+  `#view-*` containers. `dashboard.py` reads it off disk (cached in-process for 60s) rather than embedding HTML
+  strings - edit the template file directly for UI changes, not `dashboard.py`.
+- Auth is Clerk; profile data (status, college, branch, CGPA, YOE range, skills, fields, cities, pay range) is
+  persisted server-side in Postgres `user_preferences` via `/api/user/onboarding` and `/api/user/profile`, not
+  `localStorage` - sessions are meant to carry across devices. (`localStorage` is still used client-side for
+  incidental UI state like saved-job ids and filter panel open/closed, not as the source of truth for profile.)
+- In-memory sliding-window rate limiter (`security_engine.py`): 120 req/min public endpoints, 15 req/min
+  sensitive ones (auth, admin, feedback voting). It still backstops static/template requests, but `/api/*`
+  is governed by the risk gate below, which sets the budget per caller instead.
+- **`risk_engine.py` scores every `/api/*` request for abuse and sets that caller's limits** (ADR 023). It
+  replaces `security_engine.enforce_device_session_limit`, a max-2-devices rule that **permanently suspended
+  the account on a third device** - and that *had never been called from anywhere*, so it had never once run.
+  It would have been wrong if it had: its fingerprint hashed the full User-Agent, so a Chrome auto-update
+  burned a device slot and a one-line header change evaded it entirely, while the actual threat (one account,
+  one device, 9,000 req/hr) never tripped it because behaviour wasn't a signal.
+  - `DashboardHandler.risk_gate()` is the choke point, called at the top of `do_GET`/`do_POST`. Signals sum
+    to 0-100 across five tiers - allow / monitor / verify / restrict / block - and the tier sets
+    `requests_per_min` plus export/bulk access. **`RESTRICT` deliberately keeps the feed readable** (20/min):
+    a suspected account that turns out to be a real user must not lose the product while a human looks.
+  - **Two invariants have tests and must survive any weight change.** (1) *No single signal reaches BLOCK* -
+    every weight is < 85, so a block always needs independent corroboration; `test_no_single_signal_can_block`
+    asserts this over the whole `W` table, which is what keeps a travelling user or an office NAT out of the
+    ban list. (2) *Nothing is permanent without a human* - deny-registry entries carry an expiry, and only an
+    admin passing `days=0` can make one permanent; automated scoring cannot.
+  - **The gate fails open**: any exception scores nothing and the request proceeds. A bug in abuse detection
+    must never take the product down. Localhost is exempt, same as the flat limiter, or the E2E suites
+    throttle themselves.
+  - `stable_device_id()` hashes only platform/GPU/cores/memory/screen - things that survive a browser
+    update. Volatile parts (UA, timezone, language, canvas) are stored separately and compared with
+    `device_similarity()`. Don't fold a volatile component back into the stable hash; that's the exact bug
+    the old fingerprint had.
+  - ASN/datacentre detection is **reverse DNS, not a paid feed** - hosting providers name their PTR records
+    after themselves (`ec2-….compute.amazonaws.com`). Resolved on a background thread and cached, because a
+    cold resolver can take seconds and this sits on every request.
+  - Set **`RISK_HASH_SALT`** in the deployment `.env`. Deny-registry identifiers are salted hashes (no raw
+    email/IP/card token is stored); changing the salt later invalidates every existing entry.
+  - Payment signals (`card_country`, `distinct_cards`, `chargeback_count`,
+    `card_seen_on_banned_account`) are scored but **nothing populates them yet** - Clerk Billing would have to
+    surface BIN and dispute data first. They contribute nothing until then; that's known, not an oversight.
+  - Callers: `POST /api/security/device` (browser posts fingerprint components, server derives the id),
+    `POST /api/security/signup-check` (pre-signup, bypassable) with the `user.created` webhook branch as the
+    non-bypassable backstop, and `GET /api/admin/risk` / `POST /api/admin/risk-action` backing the review
+    queue in the `/admin` portal.
+- **Clerk runs on the production instance.** The page and the server both use
+  `clerk.guaqai.me` (`pk_live_…`, derived from that host; see `dashboard.py`). Google and Apple
+  sign-in stay off until their OAuth apps are approved. Local development must set
+  `CLERK_PUBLISHABLE_KEY` and `CLERK_FRONTEND_API` to its own dev instance. The defaults never
+  point at a dev instance (`tests/test_production_defaults.py` enforces that).
+  - **The dev instance's own config was the direct cause of a real, reported signup bug.**
+    `auth_email.verification_strategies` had both `email_code` and `email_link` enabled
+    together, `auth_username.required_for_sign_up` was `true`, and `user_model.last_name.
+    required` was `true` - none of `username`/`lastName` are read anywhere in this codebase
+    (grepped `dashboard.py`/`dashboard_template.html`; the only hit is a `fullName ||
+    firstName` display fallback), so both were pure friction. Combining required custom
+    fields with email-**link** verification is a documented Clerk failure pattern in a
+    modal/SPA context: the emailed link completes verification in a *different* browser
+    tab/session than the one the custom fields were typed into, so that second context has
+    to ask for them again (reported as "the same redundant fields in a clerk page"), the
+    original tab is never told verification finished (reported as "missing feed
+    redirects"), and a person who already completed it can land back on the sign-up form
+    on a later visit (reported as "taken back to the sign-up page"). Reproduced directly by
+    pulling the config (`clerk config pull`) rather than guessed at from symptoms.
+  - **The fix is a `clerk config patch`**, prepared and dry-run validated but requiring
+    explicit confirmation before applying (it changes live auth behaviour for a real
+    product): drop `email_link` from both `verification_strategies` and
+    `sign_in_strategies` (keep `email_code` alone - no cross-tab problem, since the code is
+    entered in the same tab/session that requested it), set `auth_username.
+    required_for_sign_up = false`, and set `user_model.last_name.required = false` (kept
+    `enabled` for anyone who wants to add it, just not gating signup). Re-run `clerk config
+    pull` after applying to confirm, and re-test the exact reported sequence (fill the
+    modal, receive the code, verify, land on the feed) before considering this closed -
+    this analysis was not accompanied by a live re-test of the *applied* fix.
+- **Auth is real, not just cosmetic** (see ADR 008 for the full writeup - this used to have no server-side
+  verification at all). `DashboardHandler.resolve_clerk_id(claimed_id)` is the gate every identity-sensitive
+  route (`/api/jobs`, `/api/user/profile`, `/api/user/onboarding`) calls: a valid
+  `Authorization: Bearer <clerk session token>` (verified via `security_engine.verify_clerk_session_token` -
+  Clerk's public JWKS, RS256, no secret key needed) always wins; without one, a claimed identity other than
+  the anonymous `dev_admin` is refused unless `ENABLE_DEV_BYPASS` is on. **`ENABLE_DEV_BYPASS` now defaults to
+  `false`** (it used to default to `true`, silently granting `is_pro=True` to every user in any deployment
+  that never explicitly set it - set it explicitly in local `.env`/CI, never in a real deployment). The
+  frontend's `authFetch()` helper in `dashboard_template.html` attaches `Clerk.session.getToken()` to every
+  call to those routes.
+- `/admin`, `GET /api/admin/users`, and `POST /api/admin/manage-user` require HTTP Basic Auth
+  (`DashboardHandler.require_admin_auth()`) against `ADMIN_EMAIL`/`ADMIN_PASSWORD` - previously wide open to
+  anyone who found the URL. No hardcoded password fallback: an unset `ADMIN_PASSWORD` generates and logs a
+  random one per process start instead of reusing a committed default. `/api/dev/bypass-pro` (grants `is_pro`
+  to any clerk_id, no verification at all) 404s unless `ENABLE_DEV_BYPASS` is on.
+- **`POST /api/webhooks/clerk`** (see ADR 009) is the only thing that syncs Clerk Billing upgrades/downgrades
+  into Postgres `users.is_pro`/`plan_tier` - without it, checking out in Clerk has zero effect on the platform.
+  Gated by `security_engine.verify_clerk_webhook()`, a stdlib (no `svix` package) HMAC-SHA256 implementation of
+  Svix's signature scheme, checked against `CLERK_WEBHOOK_SIGNING_SECRET`. `dashboard.py.parse_body_json()`
+  stashes the exact raw request bytes on `self._raw_body` for this route, since Svix signs those bytes
+  verbatim - a re-serialized `json.dumps(json.loads(...))` body would fail verification. Register the endpoint
+  in Clerk Dashboard → Webhooks (subscribed to `subscription.created/updated/active`,
+  `subscriptionItem.canceled`) and set `CLERK_WEBHOOK_SIGNING_SECRET` in the deployment `.env` - neither step
+  can be done from this repo. Org (B2B) seats/tiers now live in `organizations.py`'s `organizations`/
+  `organization_members` tables, but this webhook doesn't touch them - B2B has no self-serve checkout
+  (`dodo_payments.py` defines no org-tier product), so a subscription event naming one never arrives. Orgs are
+  provisioned by hand via `/api/admin/orgs` (`create`/`seats`/`tier`, admin-auth gated) until B2B billing ships.
+- **Two separate B2B surfaces exist, at different maturity.** `/api/org/hiring-intel` (`view-org`'s basic KPI
+  cards, shown on a real Clerk organisation switch) is the simpler one - see ADR 007/008 (007's
+  `/api/admin/competitors`/`/api/admin/tech-investments` were never actually built under those paths; this
+  single endpoint is the real implementation). `/api/intel/{overview,company,vendors,technologies}`
+  (`signals.py`/`market_panel.py`/`vendors.py`) is the fuller analyst workspace - market structure, per-company
+  drill-down, ATS/vendor share, a daily point-in-time panel for real time series - reached via
+  `window.enterIntel()`, gated server-side on `platform_role` (`member`/`analyst`/`admin`, resolved in
+  `resolve_clerk_id`-style fashion, never trusted from the client) rather than on an org context. `analyst`
+  seats are the ones `/api/admin/orgs` `seats` provisions. `?e2e_bypass=1&view=intel` reaches it without a real
+  Clerk organisation, which is what let `tests/test_intel_workspace_e2e.py` exist at all. The market panel's
+  time series only has history from the day `market_panel.write_daily_snapshot()` started running at the end
+  of every full production scrape - a fresh deployment reads "no snapshots yet" honestly until that accrues.
+- **The cross-user "who applied here and what happened" aggregation (interview questions/outcomes pooled
+  across applicants, Glassdoor/Levels.fyi-style) does not exist.** `user_job_applications` (dashboard.py) is
+  the private, per-user application tracker (status pipeline + remarks) that a future aggregation would read
+  from - nothing currently reads it across users, and building that (moderation, anonymisation, abuse
+  resistance) is a distinct, unscoped feature, not a B2B-intel gap.
+- Card-tile and header-wordmark markup both used to share a `.logo` CSS class with conflicting rules (a
+  46×46px fixed-size tile rule clobbered the header wordmark). The job-card avatar tile is `.co-tile`; `.logo`
+  is the header wordmark only (`.emp-box` = the stylized "E" mark, `.emp-text` = "mployed"). Keep that split -
+  reintroducing a shared class here silently wrecks the header again.
+- **The app's real filter sidebar's id is `appFilters`** (`<aside class="pane filters" id="appFilters">`).
+  There's a *second*, unrelated `id="filters"` on a landing-page marketing section further up the file - a
+  past `renderFilters()` wrote into `$("filters")` instead of `$("appFilters")`, so the entire Type/Work
+  mode/Field/City/Source/Match/Posted-within/eligible-only filter panel silently rendered into a hidden
+  `display:none` landing-page element instead of the visible app sidebar. The sidebar rendered as a
+  permanent 0×0 box and **no filter has ever actually been usable in production**. If the sidebar ever goes
+  visually blank/zero-size again, check for an id collision like this one before anything else - it's an
+  easy one to reintroduce by accident (e.g. copy-pasting a `group(...)` block near the landing page).
+- **CSS cascade order matters here in a way that already caused a real bug twice.** The `@media (max-width:
+  900px){.filters{position:static;...}}` override used to sit *above* the base `.filters{position:sticky;...}`
+  rule in the file - same selector specificity, so source order decides, and the base rule (coming later)
+  always won regardless of viewport width. The filters sidebar stayed permanently `position:sticky` and
+  visually overlaid the job list on mobile. Fixed by moving all three `.shell`/`.filters`/`.detail`
+  `@media` overrides to *after* their base rules (see the comment block above them in the CSS). If you add a
+  new responsive override for an existing base rule, it must go after that base rule in the file, not before.
+- **Specificity is the other half of that, and it has now bitten the same element twice.** `.btn.wide` is
+  (0,2,0); a bare `.filters-toggle-btn` is (0,1,0). Source order never enters into it and **media queries add
+  no specificity**, so `.filters-toggle-btn{display:none}` lost at *every* width and the mobile-only Filters
+  control rendered as a full-width bar across the desktop layout for as long as it has existed. The identical
+  trap had already been found on the same element for `width` and is documented in a comment a few lines
+  away - the `display` rule was just missed. Any rule targeting a `.btn`-classed element must carry the same
+  classes the `.btn` rule does (`.btn.wide.filters-toggle-btn{...}`), and both the hidden and shown halves
+  must be written at matching weight so one cannot drift. `tests/test_feed_counts_and_age.py` pins both.
+- **In dark mode the offset shadow has to be far quieter than its light-mode twin.** It was cream at `.85`
+  alpha behind ~44 shadowed elements, on a theme whose borders are *also* cream, so every card carried a
+  bright outline and a bright block behind it. A light mark on a dark ground advances much harder than a dark
+  mark on a light one, so the same geometry that reads as depth in light mode reads as glare - which is what
+  "even night mode is very overstimulating" was describing. Same offsets, `.22` alpha.
+- **The company avatar tile palette (`COMPANY_COLORS`) is deliberately not restricted to the brand palette.**
+  Those colours are employer identity, not product chrome; the "mustard and pink" complaint was about the
+  product's own surfaces, and `--pink`/`--yellow` are retired from those (see the token block).
+- Mobile/tablet nav is a real hamburger menu now (`#navHamburger` toggles `#tabs.open`, ≤900px - widened from
+  700px because `.tabs`'s own `flex-wrap` let tab buttons wrap onto a second line at tablet widths while
+  `.nav` kept a fixed height, spilling the wrapped row out below the header border), and the filters sidebar
+  is collapsed by default on mobile/tablet behind `#filtersToggleBtn` (≤900px, same breakpoint) instead of
+  always being expanded and pushing the list far down the page. The Clerk org-switcher/user-button divs are
+  DOM children of `#tabs` (not siblings after `.searchwrap`) so they collapse into the hamburger for free. The
+  org-switcher itself only mounts when `Clerk.user.organizationMemberships.length > 0` - mounting it
+  unconditionally gave every individual user a second, redundant profile-picture button; users without an org
+  can still create one from the `UserButton`'s "Manage account" modal (Clerk adds an Organizations section
+  there automatically once Organizations are enabled). The upgrade sheet (`#shPay`) mounts Clerk's own
+  `PricingTable` (`Clerk.mountPricingTable`) instead of a hardcoded price card + a button that opened the
+  generic account-settings modal - picking a plan opens Clerk's checkout drawer directly.
+- `?e2e_bypass=1` (checked first thing in the `window.addEventListener('load', ...)` handler) skips Clerk
+  entirely and shows the app shell under the `dev_admin` identity - same fallback identity `/api/jobs` and
+  friends already default to for any unauthenticated caller, so this doesn't widen what's actually reachable,
+  it just makes the already-open app shell visible without a real Clerk session. Exists purely so Playwright
+  can reach the authenticated UI (`tests/test_full_ui_e2e.py`, `tests/test_ui_filters_e2e.py`) - real Clerk
+  sign-in isn't automatable without seeded test credentials. Don't remove it without replacing the E2E
+  coverage that depends on it.
+- **Two paid features were fully built server-side and had no UI at all** (ADR 013), while the upgrade sheet
+  sold both. `/api/job/<id>/referral-contacts` (+ `referral_finder.py`) is now wired into the job detail pane
+  behind a "Find referral contacts" button, loaded on demand. Telegram alerts got the route they never had
+  (`POST /api/user/telegram`, + `telegram` in the `/api/user/profile` response) and a control in the Profile
+  screen. When adding a server capability here, check it has a caller - the route/UI diff (`path ==` in
+  dashboard.py vs `fetch(` in the template) is cheap to re-run.
+- User-facing counts must come from `/api/stats/live`, not be hardcoded. "92,000+ open positions" sat in three
+  places in the template while the index held ~42k; the `.live-jobcount` spans are populated from the real
+  `total_jobs` now. Same principle as the fabricated per-job metadata that was already removed. **The daily
+  rate and the target count were hardcoded too** and are now `.live-dailycount` / `.live-targetcount`, driven
+  from `scraped_24h` / `total_targets`. The rate claim is the one a visitor can least verify and we can least
+  defend, so it comes from the endpoint or it does not get made.
+- **`jobs.posted_at` is TEXT, not a timestamp, and holds four different formats** - ISO date, ISO datetime
+  (sometimes with an offset), epoch seconds, and epoch **milliseconds**. `dashboard.parse_posted_at` takes all
+  four and returns `None` for anything else, including a date in the future, which is a parsing artefact
+  rather than a fact. 98% of rows carry a usable value, which is why this is worth doing properly.
+- **The age badge is on the employer's clock, `checked_mins` is on ours, and the card must never blur them.**
+  `mins` used to be `scraped_at` unconditionally, so "7d ago" meant "we crawled this a week ago". That one
+  substitution produced three separate complaints: a meaningless badge, "0 fresh matches" above a full feed
+  (freshness was `mins <= 240` against a scrape clock), and two rows of the same role showing different ages
+  because different scrape batches caught them. `posted_known` travels with the row so the badge can say
+  POSTED or SEEN; a fallback presented as a posting date is the same class of error as fabricated metadata.
+  Freshness has exactly one definition (`isFresh`, 24h) shared by the badge and the header count.
+- **`total_count` is a `COUNT(*)`, never `len(scored_rows)`.** The scored list is capped by `LIMIT 1500`, so
+  reporting its length made every broad filter say exactly "1500 jobs" next to city chips counting the whole
+  index and reading 12,669. Neither figure was wrong; they answered different questions under one label.
+  `build_scored_jobs` returns a `ScoredJobs` list subclass carrying `match_total` and `window_saturated` so
+  no caller had to change and the UI can say "ranking the newest 1,500 of 12,669" rather than implying it
+  weighed them all.
+- **A refusal must never render as an absence, and a no-op must never render as a success.** Two paid
+  features were reported as broken and neither was: `/api/job/<id>/referral-contacts` answers 402 with
+  `upgrade_required` and carries no `referral_data`, so the client fell through to "No referral contacts
+  found for this role" - for the exact capability the upgrade sheet sells on the same screen. And the
+  Telegram test returned `True` with no bot token configured, so the UI said "test sent" and nothing was.
+  Check the paywall branch *before* the empty branch, and keep "not configured" distinct from "failed".
+- **`TELEGRAM_BOT_TOKEN` has to be in `deployment/docker-compose.yml`'s environment block.** It was not, so
+  the token was always empty inside the container however the host `.env` was written - the feature had never
+  worked in any deployment. Same allowlist trap as POSTHOG_KEY and SENTRY_DSN.
+- **Each app screen has a real URL** (`/feed`, `/saved`, `/referrals`, `/feedback`, `/profile`), pushed by
+  `go()` and served by `APP_SCREEN_PATHS` in `dashboard.py`. Three parts have to hold together and each fails
+  differently: no pushState and Back leaves the site; no server route and a reload 404s (worse than the
+  original bug, because it breaks a URL we invited the user to keep); no path read on load and every deep
+  link opens the feed. `popstate` must use `replace`, not `push`, or Back traps the user in a loop.
+  `tests/test_routing_e2e.py` runs its plain-HTTP and browser checks against separate server processes on
+  purpose - sharing one made the HTTP checks hang after Chromium had driven the same process.
+- **A client-side default that filters must be checked against what the field it filters on can actually
+  contain, every time that field's meaning changes.** `FRESHMAX` (the default value of the "Posted within"
+  slider) was 336 hours (14 days) and had been harmless for as long as `mins` was `scraped_at`-based -
+  almost every row is "fresh" on that clock, so the default never excluded anything in practice. The moment
+  `mins` started preferring `posted_at` (see the age-clock entry above), that same 336 became a real,
+  aggressive cutoff nobody had touched: measured on a real onboarded feed, the server correctly returned 656
+  matches and the client's own `visible()` filter (`j.mins > f.fresh * 60`) discarded 655 of them, because
+  655 of 656 real, currently-open postings were simply put up more than 14 days ago. Reported as "the feed
+  looks very random" and reproduced as literally "1 of 656 jobs" shown. `FRESHMAX` is now 8760 (a year,
+  comfortably past the ~315-day maximum observed) and the `hrs` formatter reads "any time" at that value
+  rather than an alarming day count. The general lesson: this codebase has fixed the "absent must never
+  exclude" bug on `fields`, `kinds`, `cities`, `location_scope` and `categories` already, each time because a
+  filter's default was implicitly relying on a property of the data (small values, a particular vocabulary)
+  that a later change quietly broke. Any default worth calling "no restriction" needs a comment saying what
+  data shape makes that true, so the next change to that data can check its assumption.
+- **`state.profile.kinds` was declared, defaulted to `[]`, and never written again after the onboarding
+  wizard's "kinds" step was replaced by "employment_types" - so every account onboarded since then saved a
+  profile with `kinds: []`, and every real user has one.** Two consequences, in two different files, from
+  one dead key: `suitability_scorer.score_job_match`'s seniority-matching block (`KIND_ROLE_MAP`, explicitly
+  documented as weighted to dominate the TF-IDF term "on purpose", built to stop an internship-seeker being
+  shown senior roles) silently stopped firing for anyone, because `wanted_roles` was always empty; and
+  `dashboard.build_scored_jobs`'s SQL row-budget pushdown (the fix for "a user whose only preference was
+  Internship spent their whole 1500-row window on senior/mid postings") stopped narrowing anything for the
+  same reason. Both read `EMPLOYMENT_TYPE_ROLE_MAP` now, a second table mapping `taxonomy.EMPLOYMENT_TYPES`'
+  richer vocabulary (`trainee`, `campus_hire`, `new_grad_program`, ...) onto the same `role_type` values, unioned
+  with whatever `kinds` still holds so neither UI's write can shadow the other. Reported live: a student with
+  Business never selected among their categories saw a Business "Transport Executive" role scoring 91% -
+  partly the dead-`kinds` bug (no seniority signal being applied at all to break the tie), and partly the
+  FRESHMAX bug above narrowing the visible pool down to almost nothing, so whatever survived looked highly
+  ranked by default. `tests/test_kind_preference_scoring.py`'s new `TestEmploymentTypesReachTheSameScoring`
+  pins both the scorer and the SQL-pushdown half so a third onboarding rewrite can't repeat this silently.
+- **`education/school_teaching` was a flat leaf while `healthcare/physician` (13 specialties) and
+  `legal/counsel` (5 practice areas) were already nested** - the same specialty-axis pattern this taxonomy
+  already uses elsewhere, just never applied to teaching. Added six curriculum-board children (IB, IGCSE/
+  Cambridge, CBSE, ICSE, American/AP, State board), each written as *plain literal phrases* for
+  `_KW_INDEX`/`_phrase_hits` - this file's keyword strings are never regex, whatever they look like, and a
+  short acronym that is genuinely ambiguous elsewhere in English ("IB" as investment banking, "AP" as
+  accounts payable) must stay glued to a word that only occurs in a curriculum context rather than being
+  matched bare. `PYP`/`MYP` (IB's own programme names) and `CBSE`/`ICSE` are safe as bare tokens; `IB`, `AP`,
+  `DP` and `ISC` are not. A title that interposes the subject between the board and "teacher" ("IB Hindi
+  Teacher") can still resolve to the parent rather than the specific board when the title also independently
+  matches two of the parent's own keywords (e.g. "homeroom" and "teacher" both firing) - accepted as within
+  the same tolerance `category_affinity` already designs for everywhere else (a parent match still surfaces
+  the row, just ranked below an exact one), not chased further. Also added 7 real international-school
+  employer targets (GEMS, Cognita, Inspired Education, Dwight, UWC, Nord Anglia, GIIS) - teaching had *zero*
+  dedicated sources before this (the closest existing entry was an ed-tech company tagged for its own
+  software engineering hiring, not teacher hiring), so the taxonomy had nothing to classify. `finance` was
+  checked for the same asymmetry and does not have it - it already has 13 second-level categories, more than
+  legal's 4, so no changes were made there.
+- **Work authorisation is the one onboarding answer that seeds a feed filter.** Everything else the wizard
+  collects is a preference and only affects ranking - copying preferences into hard filters is what once hid
+  roles people were eligible for over a single mis-tagged field. Authorisation is a legal fact the user
+  stated explicitly, and leaving the chip on "Anywhere" showed a tester roles in a country he had no way to
+  work in. It stays visible, one click from "Anywhere", defaults only when a country was named, and
+  "Where I can work" keeps remote and unspecified-location roles.
+- **When it is not known whether someone has onboarded, ask.** A failed `/api/user/profile` lookup used to
+  render the feed and stop, silently skipping the wizard - and right after sign-up is exactly when that
+  lookup is most likely to fail. Showing the wizard twice costs a click on Skip; skipping it leaves a user
+  with no profile and an unranked feed.
+- **Skills come from `taxonomy.SKILL_GROUPS`, not from arrays in the template.** They were four hardcoded
+  software lists, so a mechanical engineer was offered twelve programming languages and nothing that
+  described them. 13 disciplines, 167 skills, with the groups matching the user's chosen categories opened
+  first via `SKILL_GROUP_FOR_CATEGORY`. Keep the labels in step with `suitability_scorer.SKILL_DICTIONARY` -
+  a skill offered here that the scorer cannot match contributes nothing to a score.
+- **A `Cascade` shows the children of every selected parent, not just the open one.** `this.open` is a single
+  path, so picking Design and then Engineering left Design's specialities unreachable without navigating
+  back - a tester reported exactly that. The narrow-down block below the columns is grouped per parent, and
+  the chosen-so-far chips carry a heading, without which they read as a stray coloured box.
+- **A `Cascade` root node that exists only to navigate must set `nav: true`, or it becomes a selectable
+  "skill".** Caught by screenshotting the skills cascade before shipping it: the area node ("Programming
+  languages") rendered with its own checkbox and, unmarked, one click would have written the area's own name
+  into the user's skill list as a false answer. `nav: true` is the same flag the location cascade's continent
+  nodes already use - it still opens the children, it just skips the toggle-into-`selected` half of a click.
+- **Skills come from `taxonomy.SKILL_AREAS` (25 areas, ~380 skills), a two-level tree walked by the same
+  `Cascade` component as categories/work-auth/location** - not a wall of chip-row groups. `SKILL_GROUPS` (13
+  areas, 167 skills, flat chips) covered the shape of the problem but not its size: HR, teaching, government,
+  every trade and half of media had nowhere to live in it. A cascade is what makes covering all 15 top-level
+  categories tractable without the step outscrolling the roles it describes. `SKILL_AREA_FOR_CATEGORY` opens
+  the branch matching the user's chosen category (longest-prefix-first, mirrored on the client in
+  `skillAreaForCategories`) - nothing matching leaves the cascade collapsed rather than guessing.
+- **Onboarding cards are sorted by how often real users actually pick them**, most-picked first, stable-sorted
+  so an all-zero cold start changes nothing. One table (`onboarding_option_clicks`, step+option_key+clicks,
+  upserted via `POST /api/onboarding/click`, read via `GET /api/onboarding/popularity`) backs every flat list
+  and every cascade level in the wizard. `trackOnboardingClick` is gated on the wizard actually being open
+  (`#obWrap.on`), not on `state.ob` existing - `state.ob` is always a plain object whether the wizard is open
+  or not, and filter-panel clicks share the same `data-multi`/`data-pick` event delegation with different key
+  names. A deselect is never tracked as a pick, or popularity would understate exactly the options people keep.
+- **Work authorisation now defaults to "Where I can work", not "Anywhere" - but only once a country is
+  named.** A tester was shown roles in a country he had no way to work in, because `state.f.auth` stayed on
+  its "Anywhere" default even after he'd just finished telling onboarding where he's authorised. Everything
+  else the wizard collects stays a preference (ranking-only, per ADR - copying preferences into hard filters
+  is the mistake that once hid roles people were eligible for); work authorisation is a legal fact the user
+  stated explicitly, which is why it alone gets a default filter value. `defaultAuthMode()` checks
+  `authCountries().length` before switching it, so a user who skipped that step still sees everything.
+- **Telegram's "Manage alerts" panel has to preserve the chat ID across an enable/disable toggle.** The old
+  single chat-ID-field contract read "no chat_id in this request" as "clear it", so disabling alerts also
+  forgot who to message - turning them back on demanded a fresh @userinfobot round trip. `POST
+  /api/user/telegram` now distinguishes "chat_id omitted" (preserve what's stored) from "chat_id sent empty"
+  (an explicit `disconnect: true`), and the response echoes the resolved chat_id so a toggle-only request can
+  still render the connected status without a second round trip. The instruction text also had to grow a
+  second step: Telegram refuses to message a chat that has never pressed Start on the bot, which
+  @userinfobot's own instructions don't mention.
+- Two routes exist in `dashboard.py` whose business logic already lived, fully written and imported, in
+  `security_engine.py` but were never wired to an HTTP path: `GET /api/pricing/ppp` (→
+  `verify_ppp_eligibility`) and `GET /api/admin/users` / `POST /api/admin/manage-user` (→
+  `admin_manage_user`) - the latter backs the `/admin` portal's user table, which 404'd on every load before
+  this. `/api/pricing/ppp` still has no real GeoIP lookup wired up (accepts `country`/`timezone`/`language`
+  query params from the client, defaults to India) - that's the next real gap there, not a route to add.
+- `/api/jobs`'s expensive step (`build_scored_jobs()` - TF-IDF scoring every active job against the caller's
+  résumé/prefs) is cached in `RESPONSE_CACHE` for 20s, keyed on `(clerk_id, resume_text, user_prefs)`, and
+  skipped entirely for text-search requests (search narrows the underlying SQL row set, so it isn't safe to
+  serve from a cache keyed only on user/résumé/prefs). Domain/role-type/location filtering and sorting still
+  run fresh on every request against the cached-or-fresh scored list - those are cheap, no need to cache them.
+  `RESPONSE_CACHE` is a bounded LRU (`RESPONSE_CACHE_MAX`); it was an unbounded dict keyed per user, which
+  is a slow OOM on a public launch. Both sorts interleave companies within a tie band (score for "match",
+  hour-of-discovery for "fresh") so one tenant's batch scrape cannot fill page one.
+
+## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
+
+Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
+`/jobs*`, `/demo*`) must keep: exactly one `<h1>` (the app views share the landing
+document, so their headings are `<h2>`); a `<title>` of 60 characters or fewer, built with
+`job_hubs.fit_title` (most specific candidate that fits, " | Employed" only when there is
+room); a meta description of 25-160 characters (`job_hubs.fit_description` for generated
+pages, `seo_description` for blog posts); a self canonical; no horizontal scroll at 390px
+(site pages share the blog's phone header rules). Sitemap `lastmod` only where the date is
+real (blog posts, hubs, watch pages), never a deploy timestamp. Videos are indexed only on
+watch pages: `/demo` and `/demo/assistant` (`WATCH_PAGES`, `VideoObject` JSON-LD, video
+sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (project
+yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
+`python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
+it exits 1 on any finding.
+
+## Identity and write rules (pre-v1 security pass)
+- **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
+  read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
+  Previously setting your profile email to the admin's address made you admin, and merge-by-email let
+  anyone absorb another account.
+- Synthetic identities (`dev_admin`, `_anonymous`) never read or write a user row. Every user-data write
+  route calls `refuse_anonymous_write` first → 401 `{"code": "auth_required"}`; the template's `authFetch`
+  turns that into a "sign in again" toast instead of a silent no-op.
+- Org seats bind by email only while `clerk_id IS NULL` - a bound seat cannot be re-claimed.
+- `user.deleted` runs `erase_user_data` (savepoint per table, `_ERASE_BY_CLERK_ID`/`_ERASE_BY_USER_ID`);
+  add new per-user tables there.
+- 5xx bodies are generic plus a `ref` that is also in the log line. `get_client_ip` trusts
+  `CF-Connecting-IP`/`X-Forwarded-For` only from a Cloudflare, loopback or private-network peer (the compose network). Admin login and Basic
+  auth lock an IP after 5 failures / 15 min.
+- `/healthz` is 200 only when `SELECT 1` succeeds (503 otherwise) - CI's post-deploy smoke test and
+  rollback key off it.
+
+## Profile-driven eligibility (`dashboard.py`)
+Every axis the onboarding collects gets **both** a SQL pushdown and a scorer term. `fields`
+once had a scorer bonus and no pushdown for months, which is how a preference becomes
+something nothing acts on.
+- `categories` push down as a path prefix; `work_auth` gates roles outside the user's
+  authorised countries on an explicit sponsorship statement; new-grad postings are hidden
+  from students more than `NEW_GRAD_HORIZON_MONTHS` (18) from graduating.
+- The scorer ranks exact category > generic parent > sibling, own graduation cohort >
+  generic early-career, and named city > same country elsewhere. Matching city and country
+  at the same weight collapses the "parent country still visible, ranked lower" requirement.
+- **Eligibility excludes; preferences and chips rank.** Only a stated requirement the person
+  fails removes a role; every preference orders the feed (`feed_rank_sql`), and the feed pages
+  through the whole eligible set. See ARCHITECTURE.md §8.1.
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 15). It
+  used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
+  put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
+  the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
+- **Feed freshness & role count guarantee**: `posted_within` (hours) is pushed down to `/api/jobs`
+  query parameter and filtered before slicing the free-tier cap (`FREE_TIER_ROWS = 15`). A fallback
+  ensures users receive at least 15 roles whenever candidate roles exist in the index. The filter slider
+  triggers debounced `scheduleFilterRefetch()` on commit.
+- **API keys & usage quotas**: Consumer tiers provide 500 calls/day on Pro and 2,000 calls/day on
+  Ultimate (matching credits configured in Dodo Payments), while org/enterprise tiers have unlimited access.
+  Usage is tracked in `api_usage` and resets at 00:00 UTC. The profile tab displays a daily API usage
+  meter with visual progress and reset notices.
+- **Company alerts & nested fields**: `tracked_companies` supports per-company `fields TEXT[]`
+  filtering (`Software`, `Data & AI`, `Design`, `Hardware`, `Product`, `Operations`). New alerts from
+  tracked employers only trigger if the role matches the selected fields.
+- **Responsive navigation & Dark mode styling**:
+  - In mobile viewports, the dark mode toggle moves into the collapsible hamburger menu next to the
+    language selector to prevent header row wrapping.
+    - Dark mode contrast is softened with 1.5px borders and `rgba(255, 249, 236, 0.30)` line tokens,
+      removing harsh stark-white 3D bevels.
+  - Feed card badges and facts flow inside a unified flex row container to prevent wrapping overflow.
+  - Referral rewards display strictly INR (₹99) for Indian visitors and USD ($1) for international visitors.
+
+
+
+## The feed and the filter pane (issue #129, Oct 2026)
+
+**Model.** The profile is the permanent answer; the filter pane narrows it for one visit.
+
+- **Eligibility excludes, nothing else does**: a stated degree above the person's, stated years or level above their range, entry level only while studying, work-authorisation routes, sources they turned off, and the search box. Everything else they can apply to is in the feed.
+- **Exact matches = every profile section AND-ed**: field, place, level + hours, work mode, company type, pay, posted within. A chip replaces the profile's answer for **its own section only**, so chips narrow and every untouched section keeps the profile's answer. Unanswered sections use defaults: full time AND permanent for anyone past study (`feed_index.FT_AND_PERMANENT`), no hours constraint while studying, paid roles (unless they asked for volunteer work), the countries they may work in when they named no place. Signed out (nothing answered): no exact line.
+- **Level + hours**: internships, OR (the other picked levels AND the hours). Once a Level chip is picked only those levels count; saved hours never re-admit other levels (the first loosening draft lost internships for students who saved Internship + Full time).
+- **Field**: profile picks plus the family of a leaf pick; a focus area ranks above its speciality. **Place**: any named city or country, or a remote role open to them; a city ranks above the rest of its country; a city inside a picked country replaces it (and the reverse), like the field tree.
+- **Under the card, closest first**: band 1 (off by one filter, their other picks, related fields, nearby places) then band 2 (unrelated fields, far places), where rows using the person's skills (tags or a title word) come first. Each card carries `why` (`feed_index.WHY`). The browser draws the similar-jobs card at row `exact_total` and a "Further out" divider at the band step. Header: "Y of X jobs"; pane footer: "Y exact matches (was N) · X you can apply to".
+- **Chips are not saved**: a reload starts from the profile; the old `guaq.filters` localStorage blob is removed. Picking every option of a section clears it with a dismissible banner (the same as the profile). Routes offer only the profile's routes; with no work authorisation the group is an overlay to add it, and with only "where I can already work" an overlay "Want to work abroad?" runs the location question then (if needed) the routes question (`state.ob.chain`). Location with nothing answered is an overlay to the location question.
+
+**Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones every 60 s, and rebuilds every 30 min (`FEED_INDEX_FULL_S`, `FEED_INDEX_DELTA_S`). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, legacy single-value params from the public API).
+
+- Gotcha: `visa_likelihood` is a REAL; Postgres compares it to the 0.45 threshold in double precision, so rows stored at exactly 0.45 fail the sponsored route. The index compares in float64 to match.
+- Gotcha: `wireRanges` paints once on setup and reports it as a committed change. Refetching on that sent a duplicate feed request after every chip click (prod logs, Oct 2026); refetch only when the value changed.
+- Gotcha: `.feed-nudge` once used undefined `--card`/`--border`, giving black text on a fixed dark fill in light mode. Use theme variables only.
+- Analytics: `filter_changed` (PostHog, browser: group, value, on, exact_before, exact_after, engine_ms, client_ms) and `feed_served` (server: chips, exact_total, engine, engine_ms, duration_ms).
+- **OR within a section, AND across sections.** Two fields in a profile mean "either field", three countries mean "any of them"; it is the sections that must all hold (a role in one of your fields AND one of your places AND at one of your levels). A chip narrows its section to a subset of the profile's options, never adds one.
+
+### Who can realistically be considered (Oct 2026)
+Eligibility is pragmatic, not only the stated degree level:
+- **Level:** anyone past study with a year or more of experience never sees internships (keyed on `still_studying`, not `stage == "professional"`). Anyone still studying never sees a title stating seniority (`SENIOR_TITLE_SQL` / `feed_index.SENIOR_TITLE_RE`: senior, sr, principal, director, VP, chief, "head of", lead (not "lead gen"), staff + an engineering-ladder noun (not "Staff Nurse")), whatever `role_type` the row carries.
+- **Field of study** (`feed_index.STRICT_GATES`, `SOFT_GATES`): strict fields (physician, nursing, pharma, biotech, veterinary, counsel/litigation) need the matching study field; soft fields (engineering, data/AI, IB/markets/finance, accounting, tax) need it OR proof of work (two of the person's skills in the posting, or one at a startup); everything else (design, media, sales, ops, people, hospitality, IT support...) is open to all. A gate applies only when the row's requirement is real (`education_field` inferred, or a stated education level), never to a field the person picked, and not when the profile has no field of study. Off in the SQL-parity audit (`field_gates=False`). `gated` in the response and `feed_served` counts what was held back.
+
+### Search
+- `/api/search/suggest?q=`: titles, employers, fields, cities and what an abbreviation stands for ("blr" -> Bengaluru, "bpo" -> customer support), ranked by live-role counts, prefix matches doubled (`feed_index.suggest`). The box debounces the server search to 350 ms (Enter runs it at once) and shows suggestions after 120 ms, with keyboard navigation.
+- Misspellings: `correct_query` replaces a word seen in fewer than 20 live roles (and not the start of a common word, a skill, company, city or synonym) with the closest common title word by rapidfuzz ratio (>= 80), and a rare real word with a 100x more common neighbour ("analist" -> "analyst"). The response carries `search_corrected`; the feed says "Showing results for ...".
+- `feed_search.SYNONYMS` holds regional and colloquial spellings (BPO, telecaller, walk-in, WFO, fresher terms, city codes like BLR/GGN/BOM). No third-party search service is needed at this size: the index answers in tens of milliseconds; Typesense already runs on the edge if typo-tolerant full-text over descriptions is ever wanted.
+- Common title words are pre-warmed after every full build; search tables are extended (not rebuilt) by each delta.
+
+### Caching
+- Index snapshots and their caches (feed_index.py): full build every 30 min (COPY + pyarrow, ~50 s on the edge incl. warm-up), delta every 60 s (new rows per row, active ids via COPY + pyarrow, ~1-2 s). A delta carries over every lookup table whose vocabulary did not grow (`_vlens`, `_TABLE_VOCAB`), the city store (`_cities`, outside the byte budget), the search columns (`_pa`, extended) and sparse text tables (extended), and the suggestion vocabulary (`_sv`); row-dependent tables are rebuilt by `dashboard._warm_rows` before the delta goes live. The full-build warm-up (`_warm_feed_index`) builds pyarrow columns, every live city, every category, the 200 commonest title words, the 25 busiest countries, the employer index, and runs one throwaway feed + search so no user pays first-use costs.
+- Pitfalls found on prod (Oct 2026): carrying vocabulary-sized tables into a grown vocabulary (IndexError, every request fell back to SQL, #136); the warm-up's dense search tables evicting the city tables from the 48 MB budget (2.5 s first feeds, #143); Python loops in the delta holding the GIL (requests stalled each minute, #141). Measured after #143: every feed 115-205 ms in the engine, first feed after a build 174 ms.
+- Server: per-feed result LRU (bytes-bounded) in the engine, table cache per snapshot, response cache 60 s.
+- Browser: answers per request URL for the visit, 10 minutes, dropped when the server's `index_version` changes (new build: new and closed roles) or the profile changes (`feedCacheClear` on onboarding/profile edits). The default feed's first page is kept in localStorage (`guaq.feedSnap`, 6 h) and painted instantly on the next visit, then replaced by the live answer. Roles only change with the index (scrapes every ~8 h, refresh passes, closings), so this is safe; eligibility changes come only from profile edits, which clear it.
+
+### Analytics
+- `filter_applied` (server, Axiom only): each pane change (`x_chg`/`x_val`/`x_on`/`x_prev` on the request) with exact matches before/after, the chips in force, and the profile's shape (`_profile_shape`: counts of fields/countries/cities/skills, stage, study family, routes; no content). `feed_served` carries the same shape plus engine, timings, `gated`, `search_corrected`. Both are Axiom-only (`analytics.AXIOM_ONLY_EVENTS`) to keep PostHog volume down. Axiom dashboard "Filters" (uid `filter-overview`) and monitor "feed index falling back to SQL".
+- **Apply clicks and tracker updates (`apply_tracking.py`, Oct 2026).** Written because a user got an interview from a role and nothing we stored said which role or from where (the digest email linked straight to the ATS; the in-page `apply_clicked` only covers the feed and dies with an ad blocker).
+  - `apply_events` (Postgres): one row per Apply click from any surface: `feed_exact` / `feed_similar` / `feed_search` / `feed_lucky` / `feed_newest` (from `doApply` via `recordApply`, fetch keepalive to `POST /api/events/apply`), `tracker` (the Tracker tab's Visit link), `digest_email` / `digest_telegram` / `role_alert_email` / `role_alert_telegram` (links go through `GET /go/<job_id>?s=&c=&t=&r=`, HMAC-signed per person + job + surface; redirects only to the job's stored URL, never one from the query, so no open redirect; an unsigned link still redirects but is recorded as anonymous). Each row has section (exact / similar), similar band, rank, match, the feed's exact and total counts at click time, how many exact / similar cards were on screen, and local hour + weekday (browser UTC offset; email clicks use the last offset seen in `feed_daily`, else IST).
+  - `feed_daily`: per person per local day, feeds served and the largest exact / total counts. `/api/jobs` only notes it in memory (`FEED_DAILY.note`, page 0, no search); `_flush_feed_daily_forever` writes once a minute off the request path. Never a per-request write.
+  - Tracker history entries carry `source` (`APPLICATION_SOURCES`: apply_click, tracker_dropdown, why_dialog, save_button, apply_prompt, other); `application_status_updated` (PostHog) has `from_status`, `source`, `manual`; the browser also sends `tracker_status_changed`.
+  - `GET /api/admin/usefulness?days=30[&include_admins=1]` (admin only; admin accounts and dev_admin excluded by default) feeds the admin console panel "Applications & usefulness" (Growth view): clicks by surface, exact vs similar, similar band, local hour, weekday, card rank p50/p90, the tracker funnel (opened, confirmed applied, interview, offer, decided not to), and per person (clicks exact / similar / from messages, largest exact and total feed shown, feeds served, tracker updates, furthest stage).
+  - `apply_clicked` (PostHog) now also carries `surface`, `section`, `band`, `rank`, `exact_total`, `feed_total`, `local_hour`.
+- **API key card guide** (`mcpGuideHTML`): "Use Employed inside your AI assistant": the remote MCP address for Claude / ChatGPT connectors (OAuth sign-in, no key), a copyable setup prompt for coding agents (key filled in when just created), and three example asks. Open until any key has been used.
+
+### Onboarding follow-ups (issue #132)
+- **Engagement step**: Level / Hours (full, part) / Contract (permanent, contract, freelance, volunteer; fellowship and postdoc behind "More options") are three sections. Full time + permanent start ticked for anyone working; a student starts with everything that fits alongside a degree (internship, apprenticeship, part time, freelance, contract, and in the final year the first-job shapes), never unpaid volunteering. Defaults apply once per run, to an empty answer (`ensureEmploymentDefaults`). A chip with fewer than `MIN_ROLES_FOR_ENGAGEMENT_CHIP` (10) live roles is not offered (`/api/taxonomy` carries `employment_counts`, built by `_live_employment_counts`, stale-while-revalidate like the city options; a thin index offers everything).
+- **Cascades** (`Cascade`): `rowSelectFrom` makes a row click select (and open) from that level down, only the checkbox deselects; `parentSelect` makes choosing a child choose its parents (never a `noParent` node such as "would need sponsorship"); `narrow: false` removes the "Narrow down" chip block (places: the City column is enough). Categories select from the speciality level, field of study from the broad field, work authorisation and places from the country.
+- **CV flow**: the summary lists every row; rows the CV did not answer say "Not found, we will ask" and are exactly the screens that follow (`resumeBlankSteps` snapshot in `_resumeImport.blank`, `resumeQueue`), then the referral screen on a first onboarding only (`referralStillUseful`: not onboarded and the account under 24 h old). Edit on a row is a one-screen detour (`state.ob.detour`) back to the summary, not a walk through the remaining list. No "Skip this question" on the summary. Work authorisation is a guess (`work_auth_guess`, one country with dated work or study, or an explicit statement; cancelled by "require sponsorship"), shown as its own row, never written as `work_auth` by the parser. Several countries on the CV: no remote-or-relocate question.
+- **Parser** (`resume_parser.py`): skills in the picker's spelling; "graduated, looking for my first job" (degree finished in the last two years, at most internships, `inferred: ["stage"]`); field of study inferred from work only for non-licence-gated fields; graduation month from the country's academic calendar when only the year is stated; experience is month-aware, merges overlaps, ignores study and gaps, and is not returned for students. `inferred` lists what was guessed and the summary labels those rows "our best guess".
+- **Mobile**: stage and degree are separate screens on a phone (`isMobileWizard`), "What are you studying?" being its own; desktop keeps the merged screen.
+- **Profile tab**: every onboarding screen has a card; the Résumé card's "Re-upload" runs the CV flow (`state.ob.reupload`) and returns to the profile; no referral card or screen after a first onboarding. Saving payout details re-renders the Profile card ("Not added yet" no longer sticks).

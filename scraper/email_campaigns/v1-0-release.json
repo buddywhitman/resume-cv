@@ -1,0 +1,36 @@
+{
+  "id": "v1-0-release",
+  "subject": "Employed v1.0 is live. Thank you for beta testing with us",
+  "preheader": "The platform is out of beta. Your feed, your profile and your referral payouts are all live.",
+  "from": "Employed by Guaq AI <alerts@guaqai.me>",
+  "reply_to": "support@guaqai.me",
+  "eyebrow": "Version 1.0 · Now live",
+  "headline": "Thank you for building Employed with us.",
+  "intro": "You signed up while we were still in beta, and you told us what worked and what didn't. Version 1.0 is live, and much of what you asked for is in it.",
+  "points": [
+    "Jobs you are eligible for, from company career pages, ranked by how well they fit you.",
+    "Referral payouts: INR 99 if you are in India, USD 1 everywhere else, paid to the payout details on your profile.",
+    "Notifications for referrals, support tickets and account updates, with email and Telegram where you have them set up.",
+    "Monthly job digests for free accounts, and weekly ones for Pro and Ultimate."
+  ],
+  "cta_label": "Open your feed",
+  "cta_url": "https://jobs.guaqai.me/feed",
+  "secondary_label": "Add your payout details",
+  "secondary_url": "https://jobs.guaqai.me/profile",
+  "signoff": "With thanks from the team at Guaq AI",
+  "footer": "You are receiving this because you joined Employed during the beta. Manage your profile and notifications at any time.",
+  "address": "Guaq AI Private Limited · privacy@guaqai.me",
+  "style": {
+    "ink": "#14110F",
+    "cream": "#FFF9EC",
+    "violet": "#6C3BF4",
+    "lime": "#CCFF33",
+    "turq": "#4FC9A8",
+    "muted": "#544F47",
+    "flame": "#FF5A1F",
+    "font_display": "'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif",
+    "font_body": "'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif",
+    "border": "2px solid #14110F",
+    "shadow": "5px 5px 0 rgba(20,17,15,.16)"
+  }
+}

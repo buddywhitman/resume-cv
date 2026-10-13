@@ -1,0 +1,234 @@
+# Edge Node Architecture & Deployment (100.109.10.43 / Tailscale)
+
+## Overview
+The Employed by GuaqAI platform runs its primary ingestion engine and real-time dashboard on a dedicated local edge node at `100.109.10.43` (Tailscale) / `192.168.1.200`. This architecture supports massive multithreading and local PostgreSQL ingestion without bloating the cloud deployment resources, making it perfect for rapid iterations.
+
+## Directory Structure
+The host structure at `100.109.10.43` revolves around `~/guaq-ai/employed` (see "Root
+path" below for why it isn't still called `job-alerts`) - `~/job-alerts` is a symlink to
+it, so either name reaches the same files:
+
+```bash
+~/guaq-ai/employed/          # (~/job-alerts is a symlink to this)
+├── docker-compose.yml         # Main orchestrator for the dashboard container
+├── scraper/                   # Python scripts (dashboard.py, tagger, scraper)
+│   ├── dashboard.py           # Multi-threaded HTTP Server for the UI
+│   ├── hierarchical_tagger.py # Progressive regex metadata parameterizer
+│   ├── suitability_scorer.py  # Match scoring logic based on user persona
+│   └── scraper.py             # Main ATS job board aggregator
+├── targets.json               # Seed files for target companies
+└── page_hashes.json           # Crawl state tracking
+```
+
+## Root path: `~/guaq-ai/employed` (moved 2026-09-29, symlinked from `~/job-alerts`)
+The directory above physically lives at `~/guaq-ai/employed` now - the box hosts several
+unrelated projects in the same home directory (`lex-machina`, `agent-os`, `actions-runner`,
+...), and this platform's stuff sat loose at the home root under the old `job-alerts` name
+instead of its own namespace.
+
+The move was a same-filesystem `mv` (confirmed via matching device IDs, so it's an atomic
+rename - it does not disturb a Linux bind mount already established against the directory;
+both containers kept serving through it with zero downtime), followed by:
+
+```bash
+mv ~/job-alerts ~/guaq-ai/employed
+ln -s ~/guaq-ai/employed ~/job-alerts
+```
+
+**`~/job-alerts` is now a symlink, not a directory** - kept deliberately so every
+already-hardcoded reference (the two containers' bind-mount source, `docker-compose.yml`,
+and the `job-alerts` path baked into `watchdog.sh`, `maintenance.sh`, `housekeeping.sh`,
+`pg_backup.sh`, `backfill_tick.sh`, and three crontab lines) keeps working unchanged. None
+of those have been edited to say `guaq-ai/employed` yet - that's a follow-up cleanup, safe
+to do at leisure since nothing depends on the symlink going away, not an urgent fix. Until
+then, treat `~/job-alerts` and `~/guaq-ai/employed` as the same directory when reading any
+of those scripts.
+
+## Two containers, not one (since 2026-09-28)
+The 8-hourly `python scraper.py` cron job runs inside its own container, `job-scraper-worker`
+(also defined in `deployment/docker-compose.yml`, idle via `sleep infinity`, cron `docker exec`s
+into it) - **not** inside `job-scraper-dashboard` anymore. It was, and every deploy's
+`docker restart job-scraper-dashboard` killed whatever scrape was mid-flight: measured 8 deploys
+in 24h on 2026-09-27/28, each truncating the run, which is what was actually behind a days-long
+decline in fresh rows (nothing was wrong with the scraper's logic). `deploy.ps1` / CI's deploy step
+only ever restart `job-scraper-dashboard`; `job-scraper-worker` is never touched by a deploy, so a
+scrape now only stops at its own natural end. Both containers share the same bind-mounted `/app`
+(see below), so a code change reaches the next cron tick without restarting the worker at all.
+
+## Docker Configuration (`docker-compose.yml`)
+The web server operates inside the `job-scraper-dashboard` Docker container, which is configured to:
+- Bind directly to the host network (`network_mode: "host"`). This allows it to connect easily to `postgresql://admin:admin@localhost/job_alerts`.
+- Expose the UI dashboard on port `8050`.
+- Mount `targets.json` and `page_hashes.json` so crawler states persist across container restarts.
+
+## Rapid Iteration Deployment (Hot-Swapping)
+To minimize downtime and avoid full image rebuilds during iterative development, we use a Hot-Swap methodology.
+The local `deploy.ps1` automates this process:
+
+1. **SCP Transfer:** Pushes updated Python scripts to `~/job-alerts/scraper/` on the edge node.
+2. **Docker CP:** Copies the scripts directly into the running `/app` directory of the `job-scraper-dashboard` container.
+3. **Restart:** Restarts the container (`docker restart job-scraper-dashboard`), which takes less than 2 seconds, immediately applying the new application logic to the live UI at `jobs.guaqai.me`.
+
+## When Hot-Swap Isn't Enough (dependency/env changes)
+
+Hot-swap only copies `.py`/`.html` files into the running container's writable
+layer - it does **not** install new Python packages and does **not** pick up new
+environment variables (those are baked in at container creation, not read again on
+a plain `docker restart`). Discovered 2026-08-21: the image hadn't been rebuilt since
+`rapidfuzz` and `PyJWT[crypto]` were added to `requirements.txt`, so real Clerk
+session-token verification was silently falling back to the anonymous `dev_admin`
+identity for every request in production, and `skill_syncer.py` couldn't run either.
+The Dockerfile also used to hardcode its own separate package list instead of
+installing from `requirements.txt` - the two had already drifted. Fixed by having
+the Dockerfile `pip install -r requirements.txt` directly (one list, not two).
+
+Whenever `requirements.txt` changes, or a new env var needs to reach the container,
+hot-swap isn't sufficient - do a real rebuild + recreate from
+`~/job-alerts/scraper/deployment/`:
+
+```bash
+docker stop job-scraper-dashboard && docker rm job-scraper-dashboard
+docker compose build
+docker compose --env-file ../.env up -d
+```
+
+**`--env-file ../.env` is required, not optional.** Docker Compose auto-loads a
+`.env` only from the same directory as the compose file itself
+(`scraper/deployment/.env`), not from `scraper/.env` where the real secrets live -
+running plain `docker compose up -d` from `deployment/` silently falls back to every
+`${VAR:-default}` in `docker-compose.yml`, which for `CLERK_WEBHOOK_SIGNING_SECRET`
+is an empty string. It'll look like it started fine (container healthy, site up) with
+webhook verification quietly rejecting everything. Always confirm after a rebuild:
+
+```bash
+docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py  # every pin present
+docker inspect job-scraper-dashboard --format '{{range .Config.Env}}{{println .}}{{end}}'  # real values, not blank
+```
+
+`check_image_deps.py` compares the container's installed distributions against the
+`requirements.txt` the mount already exposes at `/app`, and both deploy paths now run it
+after the restart. It exists because **forgetting this rebuild fails silently.** Optional
+dependencies are imported lazily on purpose (so one feature's missing package can't
+crash-loop the app), so a stale image doesn't error on boot - it just leaves that one
+feature permanently answering with its failure message. `pypdf`/`defusedxml` shipped
+exactly this way and resume PDF and DOCX upload were dead in production from launch until
+`tests/test_resume_import_formats_e2e.py` was pointed at the live host. A green deploy and
+a responding `/` proved nothing.
+
+Once the container exists with the right env baked in, `deploy.ps1`'s hot-swap +
+`docker restart` keeps working fine for pure code changes - no need to repeat this
+until requirements.txt or an env var changes again.
+
+## CI/CD Pipeline
+- Before any deployment to the edge node, `deploy.ps1` enforces an E2E testing suite (`test_e2e_flow.py` / `test_ui_filters_e2e.py`) to guarantee functional stability.
+- After passing tests, it synchronizes changes with the GitHub Remote and then initiates the hot-swap process to `192.168.1.200`.
+
+## Testing the Deployed GUI
+Since user preferences (such as Clearance, Education Level, and Visa requirements) heavily modify the frontend presentation via client-side calculations and AJAX polling, any core engine updates are validated against Playwright E2E browser automation scripts targeting `http://192.168.1.200:8050/`.
+
+## Data safety and self-healing (added after a near-miss)
+
+### The recreate trap - now fixed structurally
+Deploys used to `docker cp` individual `.py` files into the **running container's
+writable layer**. `docker rm` discards that layer, so any recreate - an image rebuild,
+an env change, a compose edit - silently reverted the app to whatever the last *built
+image* held. This happened for real: a `docker compose up -d --force-recreate` to pick
+up new env vars rolled production back to a `dashboard.py` predating `taxonomy.py`,
+`risk_engine.py`, `inference.py`, `dodo_payments.py` and `telemetry.py`. The site kept
+answering `200` throughout, because the old code simply never imported them.
+
+`docker-compose.yml` now mounts the **whole scraper directory** at `/app`. The
+container runs what is on host disk, so:
+
+- a recreate is harmless; nothing to re-copy afterwards
+- a deploy is `scp`/`cp` onto `~/job-alerts/scraper` + `docker restart`
+- `scraper_state.json` and `scraper.log` persist instead of dying with the layer
+- **never reintroduce `docker cp`** - onto a mount it fails with *device or resource
+  busy*, and `tests/test_deploy_manifest.py` fails the build if it reappears
+
+### requirements.txt is a deployed file
+The edge node **builds its image from the host copy**. That copy had drifted behind
+the repo, so every rebuild installed the old dependency set - `sentry-sdk` was pinned
+in the repo for months and never once installed, leaving error reporting a silent
+no-op. It is in both deploy manifests now, pinned by a test.
+
+After any dependency change:
+```bash
+cd ~/job-alerts/scraper/deployment
+docker compose --env-file ../.env build          # --env-file matters, see above
+docker compose --env-file ../.env up -d --force-recreate
+docker exec job-scraper-dashboard pip list | grep -i sentry   # confirm it landed
+```
+
+### Backups (`~/pg_backup.sh`, nightly 02:30)
+There were none. 396k job rows plus every user account, preference set and referral
+lived on one host with no copy anywhere.
+
+- `pg_dump -Fc` **from inside `guaq-ai-postgres-1`** (the host has only the pg_wrapper
+  stub, and dumping inside guarantees client/server major versions match)
+- gzipped to `~/backups/postgres/{daily,weekly}`; 14 daily + 8 Sunday weeklies
+- pruned **by count, not age** - an age filter deletes everything if backups stop for a
+  fortnight, exactly when the old ones matter most
+- fails loudly if a dump comes back under 1 MB (a failed dump that exited 0)
+
+Restore one table, or everything:
+```bash
+gunzip -c ~/backups/postgres/daily/job_alerts-<stamp>.dump.gz | \
+  docker exec -i guaq-ai-postgres-1 pg_restore -U admin -d job_alerts --clean --if-exists
+# inspect first:  ... | docker exec -i guaq-ai-postgres-1 pg_restore --list
+```
+
+### Watchdog (`~/watchdog.sh`, every 30 min)
+`autoheal` already restarts a container whose healthcheck fails. The watchdog covers
+the *silent* failures, where the process serves 200s while the product rots:
+
+| check | threshold |
+|---|---|
+| dashboard responds on :8050 | immediate |
+| new jobs ingested | none in 26h (≈3 missed 8-hourly runs) |
+| database backup exists | none newer than 48h |
+| disk usage on `/` | ≥ 90% |
+
+Alerts push to **ntfy** (`http://localhost:8087/guaq-alerts`), not a log file - a
+WARNING nobody reads is not observability, which is the same reason `target_health`
+exists. It only notifies on a *state change*, so a persistent problem doesn't push
+every 30 minutes and train you to ignore it.
+
+### GitHub Actions runner watchdog (`~/runner_watchdog.sh`, every 10 min)
+Source of truth: `scraper/deployment/runner_watchdog.sh` - copy it to
+`/home/buddywhitman/runner_watchdog.sh` and `chmod +x` it. It lived only on the box for a
+while, which meant a host rebuild would have silently lost it.
+
+The runner is **not** a systemd service (the deploy account has no root), so nothing else
+restarts it. Two distinct failure modes, both observed in production:
+
+| failure | symptom | detection |
+|---|---|---|
+| listener process dies | no `Runner.Listener` | `pgrep` |
+| listener alive but stops accepting work | GitHub reports the runner **online and idle** while a queued job sits unclaimed | `_diag` log stops advancing |
+
+The second one is the nastier of the two and is why `pgrep` alone was not enough. Observed
+2026-09-08: the broker long-poll dropped with `BrokerServer System.Net.Sockets.
+SocketException (125): Operation canceled … Back off N seconds`, the listener went quiet,
+and a `deploy` job stayed queued for **40 minutes** with `gh api …/actions/runners`
+cheerfully reporting `status=online busy=false`. Neither `pgrep` nor the GitHub API can see
+this; the only local symptom is that the runner stops writing `_diag`. A restart cleared it
+instantly and the queued job ran within four seconds.
+
+Restarting an idle runner costs ~15s and is harmless, so a false positive is cheap - but a
+restart *during* a job would kill the deploy the watchdog exists to protect, hence the
+`Runner.Worker` guard. This connectivity fault appears to be chronic on this host: the same
+backoff signature reappeared immediately after the next job completed.
+
+## Observability (updated 2026-10-06)
+
+- **Axiom** receives every root-logger record, every analytics event and every HTTP request
+  from the dashboard and the scrape worker, as structured JSON in the `employed-server`
+  dataset (`axiom_sink.py`). Enabled by `AXIOM_TOKEN` in the edge `.env`. Both containers
+  need the token in their compose `environment:` block, or the variable is silently absent.
+- **Monitors** (Axiom, email notifier "Employed ops email"): 5xx spike, dashboard ERROR logs,
+  and no dashboard traffic in 30 minutes.
+- **Dashboard:** "Employed: platform health" (six panels on `employed-server`).
+- **Compose drift:** the edge `docker-compose.yml` is hand-maintained and the deploy does not
+  rewrite it. A new env var must be added on the edge as well as in the repo.
+

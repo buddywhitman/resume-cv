@@ -1,0 +1,24 @@
+- generic [active] [ref=f41e1]:
+  - link "Skip to job list" [ref=f41e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f41e3]:
+    - banner [ref=f41e4]:
+      - generic [ref=f41e5]:
+        - link "E mployed" [ref=f41e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f41e7]: E
+          - generic [ref=f41e8]: mployed
+        - button "Menu" [ref=f41e9] [cursor=pointer]
+        - generic [ref=f41e12]:
+          - searchbox "Search jobs" [ref=f41e13]
+          - button "Switch theme" [ref=f41e14] [cursor=pointer]
+    - generic [ref=f41e18]:
+      - generic [ref=f41e19]: Saved jobs
+      - paragraph [ref=f41e20]:
+        - generic [ref=f41e21]: Everything you hit save on.
+        - generic [ref=f41e22]: We keep checking whether they are still open.
+      - generic [ref=f41e24]:
+        - generic [ref=f41e25]: Nothing saved yet.
+        - paragraph [ref=f41e26]:
+          - generic [ref=f41e27]: Hit save on any job, or apply to one, and it lands here.
+  - status

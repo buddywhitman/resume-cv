@@ -1,0 +1,20 @@
+- generic [active] [ref=f2e1]:
+  - link "Skip to job list" [ref=f2e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f2e3]:
+    - banner [ref=f2e4]:
+      - generic [ref=f2e5]:
+        - link "E mployed" [ref=f2e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f2e7]: E
+          - generic [ref=f2e8]: mployed
+        - button "Menu" [ref=f2e9] [cursor=pointer]
+        - generic [ref=f2e12]:
+          - searchbox "Search jobs" [ref=f2e13]
+          - button "Switch theme" [ref=f2e14] [cursor=pointer]
+    - generic [ref=f2e17]:
+      - button "Filters" [ref=f2e18] [cursor=pointer]
+      - generic [ref=f2e20]:
+        - generic [ref=f2e21]: 0 jobs
+        - status [ref=f2e40]
+  - status

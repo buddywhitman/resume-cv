@@ -1,0 +1,51 @@
+name: Publish scheduled blog posts
+
+# Posts are compiled into scraper/blog_data.py ahead of time, and a post dated in the future
+# is withheld from that build (see build_blogs.py). This job rebuilds hourly; when a post has
+# come due the file changes, the change is committed to main and the full CI + deploy is
+# dispatched. When nothing is due it does nothing.
+#
+# Hourly rather than every 4 hours: the eligibility cluster (BLOGSFORGEO/) targets 3 fixed
+# daily slots (09:00/14:00/19:00 IST), and a 4-hour poll could leave a 09:00 post invisible
+# until as late as 13:00. Hourly keeps every post within ~30 min of its stated time.
+#
+# Runs on the edge node's self-hosted runner (no GitHub-hosted minutes), and dispatches CI
+# with deploy_only: a regenerated blog_data.py needs the unit tests and a deploy, not the
+# integration and browser suites (about 8 billed minutes per published post before).
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: blog-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.EDGE_RUNNER_ONLINE == 'true'
+    runs-on: [self-hosted, edge-node]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Rebuild blog_data.py
+        run: python3 scraper/scripts/maintenance/build_blogs.py
+      - name: Commit and deploy if a post is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- scraper/blog_data.py; then
+            echo "Nothing due"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scraper/blog_data.py
+          git commit -m "content(blog): publish scheduled post(s)"
+          git push origin HEAD:main
+          gh workflow run scraper-ci.yml --ref main -f deploy_only=true

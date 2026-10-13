@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POTENTIALLYEMPLOYED | The Google for finding jobs</title>
+<meta name="description" content="The only place where you can find every single listed job anywhere on the internet, on every company career page. We scrape over 40,000 listings a day and give them to you the second they are posted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  MEDIA SLOTS: every box marked "MEDIA SLOT" is empty on purpose. Drop a real
+  screenshot or video in by replacing the inner <div class="drop">...</div> with
+  <img src="..." alt="..."> or <video src="..." autoplay muted loop playsinline></video>.
+
+  PLATFORM LINKS: every button pointing at the app uses href="https://app.potentiallyemployed.com".
+  Find and replace that string with the real platform URL.
+
+  MEASURE SYSTEM: text width is controlled only by the classes below, never inline.
+    .answer  = big display answers      (20ch)
+    .lead    = body paragraphs          (62ch)
+    .ask     = the question line        (28ch)
+  Do not add per element max-width overrides, that is what caused lines to break
+  at inconsistent points and look randomly indented.
+-->
+<style>
+:root{
+  --ink:#14110F;
+  --cream:#FFF9EC;
+  --violet:#6C3BF4;
+  --lime:#CCFF33;
+  --pink:#FF4F81;
+  --turq:#1DE9B6;
+  --yellow:#FFD300;
+  --muted:#544F47;
+  --sh:5px 5px 0 var(--ink);
+  --sh-lg:8px 8px 0 var(--ink);
+  --bd:3px solid var(--ink);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--cream);color:var(--ink);
+  font-family:'Hanken Grotesk',sans-serif;font-weight:500;
+  font-size:17px;line-height:1.7;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 26px}
+a{color:inherit;text-decoration:none}
+
+/* ── type ───────────────────────────────────────────── */
+.dsp{
+  font-family:'Bricolage Grotesque',sans-serif;
+  font-variation-settings:'wdth' 100,'opsz' 72;font-weight:800;
+  line-height:1.04;letter-spacing:-.028em;
+}
+/* headings holding a highlight need leading that clears the highlight block */
+.dsp.lh{line-height:1.16}
+.eyebrow{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+/* RULE: a line may only break where a sentence ends, never mid sentence.
+   every sentence is wrapped in <span class="s">, and inline-block makes the
+   browser treat it as one unit, so it moves to the next line whole instead of
+   splitting. type sizes below are set so the longest sentence on the page still
+   fits one line at the container width. */
+.s{display:inline-block}
+h1{font-size:clamp(30px,6.2vw,74px)}
+h2{font-size:clamp(25px,4vw,50px)}
+h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(21px,2.4vw,27px);letter-spacing:-.02em;line-height:1.14}
+strong{font-weight:800}
+
+/* one measure system, applied by class only */
+.answer{text-wrap:balance;margin-bottom:0}
+.lead{font-size:19px;line-height:1.62;text-wrap:pretty}
+.lead + .lead{margin-top:18px}
+.ask{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-size:clamp(20px,2.3vw,26px);letter-spacing:-.02em;line-height:1.28;
+  margin-bottom:16px;color:var(--muted);text-wrap:balance;
+}
+
+/* section intro: centred. heading is the main event, subtext sits under it.
+   centred text needs a max-width with auto margins, the space left and right is
+   symmetric and deliberate, which is not the same as the ragged left aligned
+   column this replaced. */
+.intro{text-align:center}
+.intro .head .answer{margin-left:auto;margin-right:auto}
+.intro .head .ask{margin-left:auto;margin-right:auto}
+.intro .copy{max-width:66ch;margin:34px auto 0}
+.intro .copy .lead{margin-top:0}
+.intro .copy .lead + .lead{margin-top:18px}
+h1,h2,h3,p,.ask{hyphens:none;overflow-wrap:break-word}
+
+/* highlight sits behind the words, never over the line above */
+.hl{
+  background:var(--lime);color:var(--ink);
+  padding:.03em .08em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+.sec-yellow .hl{background:var(--cream)}
+.sec-turq .hl{background:var(--yellow)}
+.cta .hl{background:var(--cream)}
+
+/* ── parts ──────────────────────────────────────────── */
+.btn{
+  display:inline-block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+  font-size:17px;letter-spacing:-.01em;line-height:1.2;padding:15px 26px;
+  background:var(--lime);color:var(--ink);border:var(--bd);box-shadow:var(--sh);
+  transition:transform .1s ease,box-shadow .1s ease;cursor:pointer;
+}
+.btn:hover{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+.btn.cream{background:var(--cream);color:var(--ink)}
+.btn.big{font-size:20px;padding:19px 34px;box-shadow:var(--sh-lg)}
+.btn.big:hover{transform:translate(4px,4px);box-shadow:4px 4px 0 var(--ink)}
+.prompt{margin-top:44px;text-align:center}
+
+/* ── nav ────────────────────────────────────────────── */
+header{position:sticky;top:0;z-index:70;background:var(--cream);border-bottom:var(--bd)}
+.nav{display:flex;align-items:center;gap:22px;height:70px}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:23px;letter-spacing:-.03em;display:flex;align-items:center;gap:9px}
+.logo .sq{width:20px;height:20px;background:var(--lime);border:2.5px solid var(--ink);flex:none;transform:rotate(-8deg)}
+.nav .links{margin-left:auto;display:flex;align-items:center;gap:22px}
+.nav .links a.n{font-weight:700;font-size:15px}
+.nav .links a.n:hover{background:var(--lime);box-shadow:0 3px 0 var(--ink)}
+.nav .btn{padding:10px 18px;font-size:15px;box-shadow:3px 3px 0 var(--ink)}
+
+/* ── hero ───────────────────────────────────────────── */
+.hero{background:var(--violet);color:var(--cream);border-bottom:var(--bd);padding:88px 0 96px;position:relative;overflow:hidden}
+.hero::before{
+  content:'';position:absolute;inset:0;opacity:.15;pointer-events:none;
+  background-image:radial-gradient(var(--cream) 1.5px,transparent 1.6px);background-size:28px 28px;
+}
+.hero .wrap{position:relative;z-index:2}
+.hero .eyebrow{color:var(--lime);display:block;margin-bottom:22px}
+/* the grid column sets the measure here, so no width overrides are needed */
+.hero-inner{text-align:center}
+.hero h1{margin:0 auto}
+.hero .sub{font-size:20px;line-height:1.62;margin:24px auto 0;max-width:58ch;text-wrap:pretty}
+.hero .acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px;justify-content:center}
+.hero .slot{margin-top:56px;text-align:left}
+
+/* ── media slot ─────────────────────────────────────── */
+.slot{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
+.slot .bar{display:flex;align-items:center;gap:8px;padding:11px 15px;border-bottom:var(--bd);background:var(--lime);color:var(--ink)}
+.slot .bar b{width:11px;height:11px;border:2px solid var(--ink);display:block;border-radius:50%;background:var(--cream)}
+.slot .bar .u{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;margin-left:10px;color:var(--ink)}
+.slot .drop{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;text-align:center;padding:30px 26px;color:var(--ink);
+  background-image:linear-gradient(rgba(20,17,15,.1) 2px,transparent 2px),linear-gradient(90deg,rgba(20,17,15,.1) 2px,transparent 2px);
+  background-size:34px 34px;
+}
+.slot .drop.tall{aspect-ratio:4/3}
+.slot .drop.wide{aspect-ratio:16/9}
+.slot .tg{
+  font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.1em;
+  text-transform:uppercase;background:var(--yellow);color:var(--ink);
+  border:var(--bd);box-shadow:3px 3px 0 var(--ink);padding:8px 13px;
+}
+.slot .drop p{font-weight:700;font-size:15px;max-width:34ch;color:var(--ink)}
+.slot .drop .sz{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--muted);font-weight:400}
+
+/* ── marquee ────────────────────────────────────────── */
+.band{background:var(--ink);color:var(--cream);border-bottom:var(--bd);padding:15px 0;overflow:hidden}
+.band-track{display:flex;width:max-content;animation:slide 32s linear infinite}
+.band span{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em;
+  white-space:nowrap;padding:0 20px;display:flex;align-items:center;gap:20px;
+}
+.band span::after{content:'';width:11px;height:11px;background:var(--lime);transform:rotate(45deg);display:block}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── section shells ─────────────────────────────────── */
+section.q{border-bottom:var(--bd);padding:86px 0}
+.sec-violet{background:var(--violet);color:var(--cream)}
+.sec-yellow{background:var(--yellow)}
+.sec-pink{background:var(--pink)}
+.sec-turq{background:var(--turq)}
+.q-tag{
+  display:inline-block;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;
+  letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:8px 14px;
+  background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:26px;
+}
+.sec-yellow .ask,.sec-pink .ask,.sec-turq .ask{color:inherit}
+
+/* ── cards ──────────────────────────────────────────── */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px;align-items:start}
+.card{background:var(--cream);color:var(--ink);border:var(--bd);box-shadow:var(--sh-lg);padding:26px 24px 30px}
+.trio .card:nth-child(1){background:var(--turq)}
+.trio .card:nth-child(2){background:var(--yellow)}
+.trio .card:nth-child(3){background:var(--pink)}
+.trio.plain .card{background:var(--cream)}
+.trio .card .num{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.1em}
+.trio .card h3{margin:10px 0 12px}
+.trio .card p{font-size:16px;font-weight:600;text-wrap:pretty}
+
+/* ── counters ───────────────────────────────────────── */
+.counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
+.counts>div{padding:24px 22px 26px;border-right:2px solid var(--ink)}
+.counts>div:last-child{border-right:0}
+.counts .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1}
+.counts .k{font-family:'Space Mono',monospace;font-size:11.5px;line-height:1.55;margin-top:10px;color:var(--muted)}
+
+/* ── versus panels ──────────────────────────────────── */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:46px;align-items:start}
+.vs .panel{border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
+.vs .panel .head{padding:14px 18px;border-bottom:var(--bd);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px}
+.vs .them .head{background:#DAD6CC}
+.vs .us .head{background:var(--lime)}
+.vs .panel .in{padding:20px 18px}
+.stack{display:flex;flex-direction:column;gap:11px}
+.stack .row{border:2px solid #B9B4A8;padding:12px 13px;background:#F1EEE6;color:#4F4A41;font-size:15px;font-weight:600;line-height:1.5;text-wrap:pretty}
+.stack .row .k{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:6px;color:#625D53}
+.clean{display:flex;flex-direction:column;gap:11px}
+.clean .row{border:2.5px solid var(--ink);padding:12px 13px;background:var(--cream);font-size:15px;font-weight:700;display:flex;justify-content:space-between;gap:12px;align-items:center;line-height:1.4}
+.clean .row .tick{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px;white-space:nowrap}
+
+/* ── chips ──────────────────────────────────────────── */
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;justify-content:center}
+.chip{border:var(--bd);box-shadow:var(--sh);background:var(--cream);color:var(--ink);padding:13px 18px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:11px}
+.chip .v{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.chip:nth-child(2) .v{background:var(--turq)}
+.chip:nth-child(3) .v{background:var(--yellow)}
+.chip:nth-child(4) .v{background:var(--pink)}
+
+/* ── timeline ───────────────────────────────────────── */
+.tl{margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
+.tl-row{display:grid;grid-template-columns:118px 1fr auto;gap:18px;padding:18px 20px;border-bottom:2px solid var(--ink);align-items:center}
+.tl-row:last-child{border-bottom:0}
+.tl-row .tm{font-family:'Space Mono',monospace;font-weight:700;font-size:15px}
+.tl-row .ev{font-weight:600;font-size:16px;line-height:1.45;text-wrap:pretty}
+.tl-row .who{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px;white-space:nowrap}
+.tl-row.mine{background:var(--lime)}
+.tl-row.mine .ev{font-weight:800}
+.tl-row.late .ev,.tl-row.late .tm{color:#5B564D}
+
+/* ── big stat ───────────────────────────────────────── */
+.bigstat{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:44px;text-align:left;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);padding:28px 30px}
+.bigstat .pct{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(58px,10vw,118px);line-height:.9;letter-spacing:-.04em}
+.bigstat .cap{font-weight:700;font-size:19px;max-width:33ch;line-height:1.45;text-wrap:pretty}
+
+/* ── table ──────────────────────────────────────────── */
+.tblwrap{overflow-x:auto;margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream)}
+table{width:100%;min-width:660px;border-collapse:collapse;font-size:15px;color:var(--ink)}
+th,td{text-align:left;padding:15px 16px;border-bottom:2px solid var(--ink);vertical-align:top}
+thead th{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:15px;border-bottom:var(--bd);white-space:nowrap}
+thead th.mine{background:var(--lime)}
+tbody th{font-weight:700;width:28%}
+td.mine{background:rgba(204,255,51,.4);font-weight:800}
+td.them{color:#5B564D;font-weight:600}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+
+/* ── cta ────────────────────────────────────────────── */
+.cta{background:var(--lime);padding:104px 0;text-align:center;border-bottom:var(--bd)}
+.cta h2{font-size:clamp(27px,4.4vw,54px);margin:0 auto;text-wrap:balance}
+.cta p{margin:26px auto 0;font-size:20px;font-weight:600;max-width:52ch;text-wrap:pretty}
+.cta .btn{margin-top:36px;background:var(--cream);color:var(--ink)}
+
+/* ── footer ─────────────────────────────────────────── */
+footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
+.f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
+.f-top .blurb{font-size:16px;margin-top:14px;max-width:34ch;color:#E7E1D3;text-wrap:pretty}
+.f-links{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
+.f-links a{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--lime)}
+.f-links a:hover{background:var(--lime);color:var(--ink)}
+.f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:11.5px;color:#CFC9BC}
+
+/* ── reveal ─────────────────────────────────────────── */
+.rv{opacity:0;transform:translateY(24px)}
+.rv.in{opacity:1;transform:none;transition:opacity .4s cubic-bezier(.2,.9,.3,1),transform .4s cubic-bezier(.2,.9,.3,1)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+@media (max-width:960px){
+  .hero{padding:64px 0 72px}
+  .intro .copy{margin-top:28px}
+
+  .trio{grid-template-columns:1fr;gap:22px}
+  .vs{grid-template-columns:1fr}
+  .counts{grid-template-columns:1fr}
+  .counts>div{border-right:0;border-bottom:2px solid var(--ink)}
+  .counts>div:last-child{border-bottom:0}
+  .nav .links a.n{display:none}
+}
+@media (max-width:560px){
+  .wrap{padding:0 18px}
+  body{font-size:16px}
+  section.q{padding:58px 0}
+  .lead{font-size:17.5px}
+  .tl-row{grid-template-columns:1fr auto;gap:10px}
+  .tl-row .ev{grid-column:1/-1}
+  .bigstat{gap:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo"><span class="sq"></span>POTENTIALLYEMPLOYED</a>
+    <nav class="links">
+      <a href="#what" class="n">What we do</a>
+      <a href="#boards" class="n">Vs job boards</a>
+      <a href="#refer" class="n">Get paid</a>
+      <a href="https://app.potentiallyemployed.com" class="btn">Go to platform</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">40,000+ new listings scraped every day</span>
+    <h1 class="dsp lh">The <span class="hl">Google</span> for finding jobs</h1>
+    <p class="sub">
+      <span class="s">Every single listed job, anywhere on the internet.</span> <span class="s">Every company career page.</span> <span class="s">Plus everything on the job boards too.</span>
+    </p>
+    <div class="acts">
+      <a href="https://app.potentiallyemployed.com" class="btn">Go to the platform</a>
+      <a href="#what" class="btn cream">What we actually do</a>
+    </div>
+
+    <!-- MEDIA SLOT : hero product video or screenshot, horizontal 16:9 -->
+    <div class="slot">
+      <div class="bar"><b></b><b></b><b></b><span class="u">potentiallyemployed.com</span></div>
+      <div class="drop wide">
+        <span class="tg">Hero video or screenshot</span>
+        <p>Drop the product walkthrough here. Autoplay loop works best.</p>
+        <span class="sz">Recommended 16:9 horizontal</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MARQUEE ══ -->
+<div class="band"><div class="band-track" id="band"></div></div>
+
+<!-- ══ 1. WHAT WE DO ── cream ══ -->
+<section class="q" id="what">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">The obvious question</div>
+        <div class="ask">What do we actually do?</div>
+        <h2 class="dsp lh answer">
+        <span class="s">We scrape over <span class="hl">40,000 jobs</span> a day.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead"><span class="s">You get them the second they are posted.</span> <span class="s"><strong>So the only page you need to track is this one.</strong></span></p>
+      </div>
+    </div>
+
+    <div class="trio rv">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Every career page</h3>
+        <p><span class="s">Thousands of them, crawled on a loop.</span> <span class="s">The ones job boards never see.</span></p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Every job board</h3>
+        <p><span class="s">Naukri. Indeed. Internshala. All of it.</span> <span class="s">Deduplicated into one place.</span></p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Straight to you</h3>
+        <p><span class="s">Matched to your requirements.</span> <span class="s">In front of you within minutes.</span></p>
+      </div>
+    </div>
+
+    <div class="counts rv">
+      <div>
+        <div class="n" data-count="40217">0</div>
+        <div class="k">Listings scraped in the last 24 hours</div>
+      </div>
+      <div>
+        <div class="n" data-count="8400" data-suffix="+">0</div>
+        <div class="k">Company career pages on the crawl list</div>
+      </div>
+      <div>
+        <div class="n">0</div>
+        <div class="k">Reposts, ghost jobs and AI slop</div>
+      </div>
+    </div>
+
+    <div class="prompt rv">
+      <a href="https://app.potentiallyemployed.com" class="btn">Go to the platform</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 2. VS JOB BOARDS ── yellow ══ -->
+<section class="q sec-yellow" id="boards">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">Fair question</div>
+        <div class="ask">Why isn't Indeed, Naukri or Internshala the same as us?</div>
+        <h2 class="dsp lh answer">
+        <span class="s"><span class="hl">Apple and Google</span> aren't posting here bro.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead">
+        <span class="s">They only post on their own career pages.</span> <span class="s">We scrape those pages and show you everything.</span> <span class="s">We carry the job board postings too.</span>
+        </p>
+        <p class="lead">
+        <span class="s">That is the whole gap.</span> <span class="s">A job board only shows what someone uploaded to it.</span> <span class="s">The companies you actually want post once, on their own site.</span> <span class="s">The role is filled before most students hear it existed.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="vs rv">
+      <div class="panel them">
+        <div class="head">What a job board sees</div>
+        <div class="in">
+          <div class="stack">
+            <div class="row"><span class="k">Uploaded by employer</span><span class="s">Listings the company paid to post there.</span></div>
+            <div class="row"><span class="k">Uploaded by employer</span>Listings from agencies and consultancies</div>
+            <div class="row"><span class="k">Missing</span>Everything sitting on company career pages</div>
+            <div class="row"><span class="k">Missing</span><span class="s">Everything on Greenhouse, Lever, Workday and Ashby.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel us">
+        <div class="head">What Potentiallyemployed sees</div>
+        <div class="in">
+          <div class="clean">
+            <div class="row">Every company career page<span class="tick">8,400+</span></div>
+            <div class="row">Greenhouse, Lever, Workday, Ashby<span class="tick">live</span></div>
+            <div class="row">Naukri, Indeed, Internshala<span class="tick">live</span></div>
+            <div class="row">LinkedIn listings and campus portals<span class="tick">live</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 3. REQUIREMENTS ── cream ══ -->
+<section class="q" id="filters">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">Your move</div>
+        <div class="ask">What do you have to do?</div>
+        <h2 class="dsp lh answer">
+        <span class="s">Find the <span class="hl">exact job</span> you are looking for.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead">
+        <span class="s">Your CGPA. Your location. Your field.</span> <span class="s">The stipend you actually want.</span> <span class="s">Set it once.</span> <span class="s">Everything that does not clear your bar is gone.</span>
+        </p>
+        <p class="lead">
+        <span class="s"><strong>Then be one of the very first to apply.</strong></span> <span class="s"><strong>That gives you a much higher chance of getting recruited.</strong></span> <span class="s">Recruiters read applications in the order they arrive.</span> <span class="s">Most roles are decided on day one.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="chips rv">
+      <div class="chip">CGPA <span class="v">your cutoff</span></div>
+      <div class="chip">Location <span class="v">your cities</span></div>
+      <div class="chip">Field <span class="v">your domain</span></div>
+      <div class="chip">Stipend <span class="v">your number</span></div>
+    </div>
+
+    <!-- MEDIA SLOT : requirements setup screen -->
+    <div class="slot rv" style="margin-top:40px">
+      <div class="bar"><b></b><b></b><b></b><span class="u">potentiallyemployed.com/requirements</span></div>
+      <div class="drop wide">
+        <span class="tg">Screenshot: requirements</span>
+        <p>The setup screen. CGPA, location, field, stipend, graduation year.</p>
+        <span class="sz">Recommended 16:9</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 4. REFERRAL ── turquoise ══ -->
+<section class="q sec-turq" id="refer">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">Still deciding?</div>
+        <div class="ask">If we haven't convinced you yet</div>
+        <h2 class="dsp lh answer">
+        <span class="s">Get paid <span class="hl">while you search</span> for a job.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead">
+        <span class="s">Every person you bring on pays you.</span> <span class="s">You keep <strong>50% of everything a new user pays</strong>.</span>
+        </p>
+        <p class="lead">
+        <span class="s"><strong>Start sharing it in your GCs.</strong></span> <span class="s"><strong>Start your second income.</strong></span> <span class="s">Your class group. Your hostel group. Your placement group.</span> <span class="s">Everyone in there wants the same thing you do.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="bigstat rv">
+      <div class="pct">50%</div>
+      <div class="cap"><span class="s">of everything a new user pays.</span> <span class="s">Straight to you, every time.</span></div>
+    </div>
+
+    <div class="trio plain rv">
+      <div class="card">
+        <div class="num">01</div>
+        <h3>Grab your link</h3>
+        <p><span class="s">You get a link the moment you join.</span> <span class="s">No forms. No approval. No waiting.</span></p>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3>Drop it in your GCs</h3>
+        <p><span class="s">Paste it where your batch talks.</span> <span class="s">Anyone who joins is tagged to you.</span></p>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <h3>Get paid</h3>
+        <p><span class="s">Half of what they pay lands with you.</span> <span class="s">No cap on how many you bring on.</span></p>
+      </div>
+    </div>
+
+    <div class="prompt rv">
+      <a href="https://app.potentiallyemployed.com" class="btn cream">Get my referral link</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 5. SPEED ── cream ══ -->
+<section class="q" id="speed">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">Why it matters</div>
+        <div class="ask">How early is early?</div>
+        <h2 class="dsp lh answer">
+        <span class="s">Applicant <span class="hl">12</span>, not applicant <span class="hl">4,000</span>.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead">
+        <span class="s">One listing, tracked everywhere you could have found it.</span> <span class="s">Same job, same day.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="tl rv">
+      <div class="tl-row mine">
+        <div class="tm">09:14</div>
+        <div class="ev"><span class="s">Role goes live on the company career page.</span></div>
+        <div class="who">Source</div>
+      </div>
+      <div class="tl-row mine">
+        <div class="tm">09:18</div>
+        <div class="ev"><span class="s">It is in front of you, matched and ready to apply.</span></div>
+        <div class="who">Potentiallyemployed</div>
+      </div>
+      <div class="tl-row late">
+        <div class="tm">14:40</div>
+        <div class="ev"><span class="s">An aggregator picks it up.</span> <span class="s">900 applications are already in.</span></div>
+        <div class="who">Job boards</div>
+      </div>
+      <div class="tl-row late">
+        <div class="tm">Next day</div>
+        <div class="ev"><span class="s">It surfaces in a feed, reposted by strangers.</span></div>
+        <div class="who">LinkedIn</div>
+      </div>
+      <div class="tl-row late">
+        <div class="tm">Day 3</div>
+        <div class="ev"><span class="s">It reaches a weekly digest.</span> <span class="s">The shortlist was drawn on day one.</span></div>
+        <div class="who">Newsletters</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 6. VS LINKEDIN ── pink ══ -->
+<section class="q sec-pink" id="linkedin">
+  <div class="wrap">
+    <div class="intro rv">
+      <div class="head">
+        <div class="q-tag">The one everyone asks</div>
+        <div class="ask">Why are we better than LinkedIn?</div>
+        <h2 class="dsp lh answer">
+        <span class="s">LinkedIn is full of <span class="hl">AI slop</span>.</span>
+        </h2>
+      </div>
+      <div class="copy">
+        <p class="lead">
+        <span class="s">Reposts of roles that closed three weeks ago.</span> <span class="s">Ghost jobs that were never real openings.</span> <span class="s">Engagement bait written by a bot.</span> <span class="s">You scroll for an hour and apply to two things.</span>
+        </p>
+        <p class="lead">
+        <span class="s"><strong>We have no feed, no posts and no opinions.</strong></span> <span class="s">Every row is pulled straight from the source.</span> <span class="s">Stamped with the minute it appeared.</span> <span class="s">Checked to confirm it is still open.</span> <span class="s">That is the entire product.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="vs rv">
+      <div class="panel them">
+        <div class="head">What a feed gives you</div>
+        <div class="in">
+          <div class="stack">
+            <div class="row"><span class="k">Reposted, fourth time</span>A role that closed twenty six days ago</div>
+            <div class="row"><span class="k">Ghost job</span><span class="s">Open since March.</span> <span class="s">Nobody has ever been hired into it.</span></div>
+            <div class="row"><span class="k">Written by a bot</span><span class="s">Eight hundred words of nothing.</span> <span class="s">The hiring link expired.</span></div>
+            <div class="row"><span class="k">Not a job at all</span>A carousel about somebody's morning routine</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEDIA SLOT : real feed screenshot -->
+      <div class="slot">
+        <div class="bar"><b></b><b></b><b></b><span class="u">potentiallyemployed.com/feed</span></div>
+        <div class="drop wide">
+          <span class="tg">Screenshot: your feed</span>
+          <p>The real feed. Live roles, source, posted time, apply link.</p>
+          <span class="sz">Recommended 16:9</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt rv">
+      <a href="https://app.potentiallyemployed.com" class="btn cream">See it for yourself</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 7. COMPARE ── cream ══ -->
+<section class="q" id="compare">
+  <div class="wrap">
+    <div class="rv">
+      <div class="q-tag">Side by side</div>
+      <h2 class="dsp">Everything, in one place</h2>
+    </div>
+
+    <div class="tblwrap rv">
+      <table>
+        <thead>
+          <tr>
+            <td style="width:28%"></td>
+            <th scope="col" class="mine">Potentiallyemployed</th>
+            <th scope="col">LinkedIn</th>
+            <th scope="col">Indeed, Naukri, Internshala</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Jobs listed only on a company career page</th>
+            <td class="mine">Yes, scraped daily</td>
+            <td class="them">Rarely</td>
+            <td class="them">Not covered</td>
+          </tr>
+          <tr>
+            <th scope="row">Jobs posted on the big job boards</th>
+            <td class="mine">Yes, all of them</td>
+            <td class="them">Partial</td>
+            <td class="them">Only their own</td>
+          </tr>
+          <tr>
+            <th scope="row">Time from posting to reaching you</th>
+            <td class="mine">Minutes</td>
+            <td class="them">Whenever the feed decides</td>
+            <td class="them">Hours to days</td>
+          </tr>
+          <tr>
+            <th scope="row">Filter by CGPA, stipend, graduation year</th>
+            <td class="mine">Built in</td>
+            <td class="them">No</td>
+            <td class="them">Limited</td>
+          </tr>
+          <tr>
+            <th scope="row">Reposts, ghost jobs and AI slop</th>
+            <td class="mine">Removed</td>
+            <td class="them">Everywhere</td>
+            <td class="them">Common</td>
+          </tr>
+          <tr>
+            <th scope="row">Pays you for referrals</th>
+            <td class="mine">50% of what they pay</td>
+            <td class="them">No</td>
+            <td class="them">No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ── lime ══ -->
+<section class="cta" id="signup">
+  <div class="wrap">
+    <h2 class="dsp lh"><span class="s">We will find the <span class="hl">exact job</span> made for you.</span></h2>
+    <p><span class="s">Every listing on the internet.</span> <span class="s">Filtered to the few that actually fit you.</span></p>
+    <a href="https://app.potentiallyemployed.com" class="btn big">Go to the platform</a>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="wrap">
+    <div class="f-top">
+      <div>
+        <a href="#" class="logo" style="color:var(--cream)"><span class="sq"></span>POTENTIALLYEMPLOYED</a>
+        <p class="blurb">Every job posted anywhere on the internet, on one page, minutes after it goes live.</p>
+      </div>
+      <a href="https://app.potentiallyemployed.com" class="btn">Go to the platform</a>
+    </div>
+    <div class="f-links">
+      <a href="#what">What we do</a>
+      <a href="#filters">Requirements</a>
+      <a href="#refer">Referral program</a>
+      <a href="#compare">Compare</a>
+    </div>
+    <div class="f-base">
+      <span>© 2026 Potentiallyemployed</span>
+      <span>Index updated continuously</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var SOURCES = ['8,400+ career pages','Greenhouse','Lever','Workday','Ashby','Naukri','Indeed',
+                 'Internshala','SmartRecruiters','Zoho Recruit','Campus portals','PSU portals'];
+  var band = document.getElementById('band');
+  if (band){
+    var b = SOURCES.map(function(s){ return '<span>'+s+'</span>'; }).join('');
+    band.innerHTML = b + b;
+  }
+
+  function runCount(el){
+    var target = parseInt(el.getAttribute('data-count'),10);
+    var suffix = el.getAttribute('data-suffix') || '';
+    if (reduce){ el.textContent = target.toLocaleString('en-IN') + suffix; return; }
+    var start = performance.now(), dur = 1300;
+    function step(now){
+      var p = Math.min((now-start)/dur, 1);
+      var e = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.floor(target*e).toLocaleString('en-IN') + (p===1 ? suffix : '');
+      if (p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        if (e.target.hasAttribute('data-count')) runCount(e.target);
+        io.unobserve(e.target);
+      });
+    }, {threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+    document.querySelectorAll('[data-count]').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); });
+    document.querySelectorAll('[data-count]').forEach(runCount);
+  }
+})();
+</script>
+</body>
+</html>

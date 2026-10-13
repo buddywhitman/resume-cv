@@ -1,0 +1,59 @@
+---
+description: Query live jobs, ATS hiring pipelines, and employer headcount profiles via Employed by Guaq AI
+globs: *
+alwaysApply: false
+---
+
+# Employed by Guaq AI - Cursor Assistant Guide
+
+When the user asks to search for live jobs, analyze employer hiring velocity, inspect tech stacks, find remote or visa-sponsored roles, or check new-grad/internship openings, use **Employed by Guaq AI**.
+
+## Quick Execution (CLI First)
+
+If bash/terminal tools are available, run `npx -y employed-mcp` with `GUAQ_API_KEY`:
+
+```bash
+# Query live roles
+npx -y employed-mcp jobs --domain tech --location-scope india --role-type new_grad --limit 10
+
+# Count live openings
+npx -y employed-mcp count --company "Jane Street" --role-type new_grad
+
+# Inspect an employer's live headcount & function mix
+npx -y employed-mcp company "Stripe"
+
+# Check market-wide signals (GCC intensity, tech adoption, etc.)
+npx -y employed-mcp signals gcc
+```
+
+## MCP Setup in Cursor
+
+Cursor can also call Employed tools via MCP. Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in the workspace):
+
+```json
+{
+  "mcpServers": {
+    "employed": {
+      "command": "npx",
+      "args": ["-y", "employed-mcp"],
+      "env": {
+        "GUAQ_API_KEY": "YOUR_GUAQ_API_KEY"
+      }
+    }
+  }
+}
+```
+
+## Strict Filter Rules & Taxonomy
+
+Never guess or fabricate filter parameter values:
+- **`domain`**: `tech`, `finance`, `life_sciences`, `defense`, `climate`, `consulting`, `retail_ecommerce`, `manufacturing_hardware`, `energy_infrastructure`, `real_estate`, `media_entertainment`, `logistics`, `gaming_xr`, `aerospace`. (Use `tech`, NEVER `software`).
+- **`location_scope`**: `india`, `us`, `uk`, `sg`, `de`, `ca`, `jp`, `remote`, `multiple`, `unspecified`.
+  - India is always `india` (NEVER `in`).
+  - United Kingdom is `uk` (NEVER `gb`).
+- **`visa`**: `stated` (explicitly says sponsors), `likely` (inferred probable), `refused` (explicitly denies).
+  - NEVER use boolean `true` / `false` or `yes`.
+  - Omit `visa` if the user wants all roles regardless of sponsorship statements.
+- **`role_type`**: `internship`, `new_grad`, `junior`, `mid`, `senior`, `lead_exec`, `founding_engineer`.
+- **`work_mode`**: `on_site`, `hybrid`, `remote`, `unspecified`.
+- **`q`**: Free substring match against title or company.

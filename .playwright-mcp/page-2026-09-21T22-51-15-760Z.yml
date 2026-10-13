@@ -1,0 +1,178 @@
+- generic [active] [ref=f25e1]:
+  - link "Skip to job list" [ref=f25e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f25e3]:
+    - banner [ref=f25e4]:
+      - generic [ref=f25e5]:
+        - link "E mployed by Guaq AI" [ref=f25e6] [cursor=pointer]:
+          - /url: /feed
+          - generic [ref=f25e7]: E
+          - generic [ref=f25e8]: mployed
+          - generic [ref=f25e9]: by Guaq AI
+        - navigation [ref=f25e10]:
+          - button "Feed" [ref=f25e11] [cursor=pointer]
+          - button "Saved 0" [ref=f25e12] [cursor=pointer]:
+            - text: Saved
+            - generic [ref=f25e13]: "0"
+          - button "Referrals" [ref=f25e14] [cursor=pointer]
+          - button "Feedback" [ref=f25e15] [cursor=pointer]
+          - link "Docs" [ref=f25e16] [cursor=pointer]:
+            - /url: /docs
+          - button "Refresh" [ref=f25e17] [cursor=pointer]
+          - button "Your profile" [ref=f25e18] [cursor=pointer]:
+            - generic [ref=f25e19]: "Y"
+            - generic [ref=f25e20]: Profile
+          - generic [ref=f25e21]: Language
+        - generic [ref=f25e22]:
+          - searchbox "Search jobs" [ref=f25e23]
+          - button "Switch theme" [ref=f25e24] [cursor=pointer]
+          - combobox "Language" [ref=f25e28] [cursor=pointer]:
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
+    - generic [ref=f25e30]:
+      - generic [ref=f25e31]: Feedback and feature requests
+      - paragraph [ref=f25e32]:
+        - generic [ref=f25e33]: Tell us what is broken or what you wish existed.
+        - generic [ref=f25e34]: Vote on what everyone else asked for.
+      - generic [ref=f25e35]:
+        - textbox "Your feedback" [ref=f25e36]:
+          - /placeholder: What would make this better for you?
+        - generic [ref=f25e37]:
+          - generic [ref=f25e38]:
+            - button "Feature request" [pressed] [ref=f25e39] [cursor=pointer]
+            - button "Feedback" [ref=f25e40] [cursor=pointer]
+            - button "Bug" [ref=f25e41] [cursor=pointer]
+          - button "Post it" [ref=f25e42] [cursor=pointer]
+      - generic [ref=f25e43]:
+        - generic [ref=f25e44]:
+          - generic [ref=f25e45]:
+            - button "Upvote" [ref=f25e46] [cursor=pointer]: ▲
+            - generic [ref=f25e47]: "178"
+            - button "Downvote" [pressed] [ref=f25e48] [cursor=pointer]: ▼
+          - generic [ref=f25e49]:
+            - heading "WhatsApp alerts, not email" [level=4] [ref=f25e50]
+            - paragraph [ref=f25e51]: Nobody checks email. Ping me on WhatsApp the second something matches.
+            - generic [ref=f25e52]: Feature request · 185 up · 7 down
+        - generic [ref=f25e53]:
+          - generic [ref=f25e54]:
+            - button "Upvote" [ref=f25e55] [cursor=pointer]: ▲
+            - generic [ref=f25e56]: "130"
+            - button "Downvote" [ref=f25e57] [cursor=pointer]: ▼
+          - generic [ref=f25e58]:
+            - heading "Show the actual number of applicants" [level=4] [ref=f25e59]
+            - paragraph [ref=f25e60]: If a role already has 2,000 applicants I want to know before I spend an hour on it.
+            - generic [ref=f25e61]: Feature request · 141 up · 11 down
+        - generic [ref=f25e62]:
+          - generic [ref=f25e63]:
+            - button "Upvote" [ref=f25e64] [cursor=pointer]: ▲
+            - generic [ref=f25e65]: "125"
+            - button "Downvote" [ref=f25e66] [cursor=pointer]: ▼
+          - generic [ref=f25e67]:
+            - heading "Filter out roles that secretly want experience" [level=4] [ref=f25e68]
+            - paragraph [ref=f25e69]: Half the fresher roles want 2 years. Let me hide those.
+            - generic [ref=f25e70]: Feature request · 129 up · 4 down
+        - generic [ref=f25e71]:
+          - generic [ref=f25e72]:
+            - button "Upvote" [ref=f25e73] [cursor=pointer]: ▲
+            - generic [ref=f25e74]: "2"
+            - button "Downvote" [ref=f25e75] [cursor=pointer]: ▼
+          - generic [ref=f25e76]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e77]
+            - paragraph [ref=f25e78]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e79]: Feature request · 2 up · 0 down
+        - generic [ref=f25e80]:
+          - generic [ref=f25e81]:
+            - button "Upvote" [ref=f25e82] [cursor=pointer]: ▲
+            - generic [ref=f25e83]: "2"
+            - button "Downvote" [ref=f25e84] [cursor=pointer]: ▼
+          - generic [ref=f25e85]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e86]
+            - paragraph [ref=f25e87]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e88]: Feature request · 2 up · 0 down
+        - generic [ref=f25e89]:
+          - generic [ref=f25e90]:
+            - button "Upvote" [ref=f25e91] [cursor=pointer]: ▲
+            - generic [ref=f25e92]: "2"
+            - button "Downvote" [ref=f25e93] [cursor=pointer]: ▼
+          - generic [ref=f25e94]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e95]
+            - paragraph [ref=f25e96]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e97]: Feature request · 2 up · 0 down
+        - generic [ref=f25e98]:
+          - generic [ref=f25e99]:
+            - button "Upvote" [ref=f25e100] [cursor=pointer]: ▲
+            - generic [ref=f25e101]: "2"
+            - button "Downvote" [ref=f25e102] [cursor=pointer]: ▼
+          - generic [ref=f25e103]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e104]
+            - paragraph [ref=f25e105]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e106]: Feature request · 2 up · 0 down
+        - generic [ref=f25e107]:
+          - generic [ref=f25e108]:
+            - button "Upvote" [ref=f25e109] [cursor=pointer]: ▲
+            - generic [ref=f25e110]: "2"
+            - button "Downvote" [ref=f25e111] [cursor=pointer]: ▼
+          - generic [ref=f25e112]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e113]
+            - paragraph [ref=f25e114]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e115]: Feature request · 2 up · 0 down
+        - generic [ref=f25e116]:
+          - generic [ref=f25e117]:
+            - button "Upvote" [ref=f25e118] [cursor=pointer]: ▲
+            - generic [ref=f25e119]: "2"
+            - button "Downvote" [ref=f25e120] [cursor=pointer]: ▼
+          - generic [ref=f25e121]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e122]
+            - paragraph [ref=f25e123]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e124]: Feature request · 2 up · 0 down
+        - generic [ref=f25e125]:
+          - generic [ref=f25e126]:
+            - button "Upvote" [ref=f25e127] [cursor=pointer]: ▲
+            - generic [ref=f25e128]: "2"
+            - button "Downvote" [ref=f25e129] [cursor=pointer]: ▼
+          - generic [ref=f25e130]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e131]
+            - paragraph [ref=f25e132]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e133]: Feature request · 2 up · 0 down
+        - generic [ref=f25e134]:
+          - generic [ref=f25e135]:
+            - button "Upvote" [ref=f25e136] [cursor=pointer]: ▲
+            - generic [ref=f25e137]: "2"
+            - button "Downvote" [ref=f25e138] [cursor=pointer]: ▼
+          - generic [ref=f25e139]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e140]
+            - paragraph [ref=f25e141]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e142]: Feature request · 2 up · 0 down
+        - generic [ref=f25e143]:
+          - generic [ref=f25e144]:
+            - button "Upvote" [ref=f25e145] [cursor=pointer]: ▲
+            - generic [ref=f25e146]: "2"
+            - button "Downvote" [ref=f25e147] [cursor=pointer]: ▼
+          - generic [ref=f25e148]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e149]
+            - paragraph [ref=f25e150]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e151]: Feature request · 2 up · 0 down
+        - generic [ref=f25e152]:
+          - generic [ref=f25e153]:
+            - button "Upvote" [ref=f25e154] [cursor=pointer]: ▲
+            - generic [ref=f25e155]: "2"
+            - button "Downvote" [ref=f25e156] [cursor=pointer]: ▼
+          - generic [ref=f25e157]:
+            - heading "Telegram Bot Instant Alerts" [level=4] [ref=f25e158]
+            - paragraph [ref=f25e159]: Ping me on Telegram within 60s of a job matching my exact CGPA and stipend.
+            - generic [ref=f25e160]: Feature request · 2 up · 0 down
+  - status

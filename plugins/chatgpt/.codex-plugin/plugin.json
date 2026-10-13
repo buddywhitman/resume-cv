@@ -1,0 +1,43 @@
+{
+  "name": "employed-jobs",
+  "version": "1.0.0",
+  "description": "Search live job postings read straight from employers' own career systems, and research employer hiring profiles.",
+  "author": {
+    "name": "Guaq AI",
+    "email": "support@guaqai.me",
+    "url": "https://jobs.guaqai.me"
+  },
+  "homepage": "https://jobs.guaqai.me/connectors",
+  "repository": "https://github.com/Guaq-AI/employed-plugins",
+  "license": "MIT",
+  "keywords": ["jobs", "job search", "careers", "hiring", "internships", "new grad", "visa sponsorship"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Employed Job Search",
+    "shortDescription": "Live job search",
+    "longDescription": "Employed finds open jobs. Ask in plain language and it searches live postings read directly from about 5,000 employers' own career pages and applicant-tracking systems, filtered by role, seniority, location, work mode, skills and visa signals. Each result shows the employer, location, how recently it was posted and a link to apply on the employer's own site. You can also look up an employer's hiring profile (seniority mix, locations, technologies) and count how many roles match a search. It is read-only: it never applies for you or changes your account. Sign in with your Employed account; the connector uses the API allowance of a Pro or Ultimate plan. Visa sponsorship marked likely is an inference, not a guarantee.",
+    "developerName": "Guaq AI",
+    "category": "Business & Operations",
+    "capabilities": ["Interactive", "Read"],
+    "websiteURL": "https://jobs.guaqai.me",
+    "privacyPolicyURL": "https://jobs.guaqai.me/privacy-policy",
+    "termsOfServiceURL": "https://jobs.guaqai.me/terms-of-service",
+    "defaultPrompt": [
+      "Find entry-level software engineering jobs in Bengaluru posted this week.",
+      "Which employers are hiring remote data engineers right now?",
+      "Show roles in the UK that state visa sponsorship for new graduates."
+    ],
+    "brandColor": "#CCFF33",
+    "composerIcon": "./assets/composer-icon.png",
+    "logo": "./assets/logo.png",
+    "screenshots": []
+  },
+  "extensions": {
+    "com.openai": {
+      "publication": {
+        "release_notes": "Initial release: hosted MCP server with job search, counts, job detail, employer lists and hiring profiles, with an interactive job-card view."
+      }
+    }
+  }
+}

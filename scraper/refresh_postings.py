@@ -1,0 +1,342 @@
+"""Re-read postings already in Postgres and re-derive every signal with the current code.
+
+backfill_descriptions.py opened each posting once, with the tagger of the day, and never wrote
+pay wording ("unpaid", "certificate instead of stipend"), the residency/global-hiring facts or
+the places a Workday posting lists behind "5 Locations". Descriptions are not stored, so the
+only way to apply today's rules to yesterday's rows is to read them again. This does that,
+resumably (`refreshed_at`), most useful rows first: placeholder locations, then the levels
+and engagements unpaid wording lives in (internships, trainee, volunteer, part time), then
+everything else, newest first.
+
+Never makes a row worse. A failed fetch, or a page that does not mention the job's title (a
+closed posting redirecting to the careers home page), leaves every signal as it was and only
+stamps refreshed_at. Each change is logged, old values included, to undo/refresh_<day>.jsonl.gz;
+--restore <file> puts them back.
+
+    python refresh_postings.py --limit 200                 # dry run, report only
+    python refresh_postings.py --limit 400 --apply --concurrency 10
+    python refresh_postings.py --restore undo/refresh_20261008.jsonl.gz
+"""
+import argparse
+import asyncio
+import datetime
+import gzip
+import json
+import os
+import re
+from pathlib import Path
+
+import httpx
+import psycopg2
+import psycopg2.extras
+from dotenv import load_dotenv
+
+import scraper as S
+import taxonomy
+
+load_dotenv()
+DB_DSN = os.getenv("DATABASE_URL", "postgresql://localhost/job_alerts")
+TARGETS_FILE = Path(__file__).parent / "targets.json"
+UNDO_DIR = Path(__file__).parent / "undo"
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+# Columns re-derived from the posting. `location` only changes when it was a placeholder.
+FIELDS = ["location", "role_type", "industry_domain", "yoe_min", "grad_year", "tech_stack",
+          "education_req", "clearance_req", "employment_type", "certifications",
+          "location_scope", "location_scopes", "work_arrangement", "visa_supported",
+          "hires_globally", "requires_local_residence", "relocation_supported",
+          "category_path", "seniority_label", "leadership", "org_type", "is_campus",
+          "grad_years", "visa_likelihood", "visa_basis", "inferred_signals", "salary_min",
+          "salary_max", "salary_currency", "salary_period", "pay_kind"]
+
+# A fetch that was throttled or got no answer is retried later, at the back of the queue, up
+# to MAX_TRIES; a readable page, or a definitive answer such as 404, is final.
+MAX_TRIES = 5
+RETRY_SQL = """
+CREATE TABLE IF NOT EXISTS refresh_retry (job_id BIGINT PRIMARY KEY, tries INT NOT NULL DEFAULT 0);
+ALTER TABLE refresh_retry ADD COLUMN IF NOT EXISTS next_try_at TIMESTAMPTZ;
+"""
+RETRYABLE = {0, 403, 408, 425, 429, 500, 502, 503, 504}
+# When to try a throttled posting again. The ATS's own Retry-After wins (that is its stated
+# relaxation schedule); without one, exponential backoff with full jitter (a random wait up to
+# BASE * 2^(tries-1), capped at a day), the scheme Workday, Greenhouse and Lever document for
+# their own clients, so a retry wave never lines up into the burst that tripped the limit.
+BACKOFF_BASE = 15 * 60
+BACKOFF_CAP = 24 * 3600
+
+
+def retry_delay(tries: int, retry_after=None, rand=None) -> float:
+    """Seconds until the next try, after `tries` throttled attempts."""
+    import email.utils
+    import random
+    if retry_after:
+        try:
+            return min(BACKOFF_CAP, max(1.0, float(retry_after)))
+        except (TypeError, ValueError):
+            when = email.utils.parsedate_to_datetime(str(retry_after))
+            if when is not None:
+                return min(BACKOFF_CAP, max(1.0, (when - datetime.datetime.now(when.tzinfo)).total_seconds()))
+    ceiling = min(BACKOFF_CAP, BACKOFF_BASE * (2 ** max(0, tries - 1)))
+    return max(BACKOFF_BASE / 2, (rand or random.random)() * ceiling)
+
+PENDING_SQL = """
+    SELECT id, target_id, company, title, url, """ + ", ".join("jobs." + f for f in FIELDS) + """
+    FROM jobs LEFT JOIN refresh_retry rr ON rr.job_id = jobs.id
+    WHERE is_active = TRUE AND refreshed_at IS NULL AND url IS NOT NULL AND url <> ''
+      AND (rr.next_try_at IS NULL OR rr.next_try_at <= NOW())
+    ORDER BY COALESCE(rr.tries, 0) ASC,
+             -- remote/hybrid that only the description claimed, often wrongly ("virtual tour")
+             (work_arrangement IN ('remote','hybrid')
+              AND COALESCE(title,'') || ' ' || COALESCE(location,'')
+                  !~* '(remote|hybrid|home|virtual|telework|telecommut|anywhere|wfh|remoto|t[eé]l[eé]travail|h[ií]brido)') DESC,
+             (location ~* '^[[:space:]]*([0-9]+[[:space:]]+locations?|multiple[[:space:]]+locations)') DESC,
+             (LOWER(COALESCE(role_type,'')) IN ('internship','new_grad')
+              OR LOWER(COALESCE(employment_type,'')) IN ('internship','trainee','volunteer',
+                                                         'part_time','part-time','apprenticeship')) DESC,
+             scraped_at DESC
+    LIMIT %s
+"""
+
+_WORD_RE = re.compile(r"[a-z][a-z0-9+#]{3,}")
+
+
+def mentions_title(text: str, title: str) -> bool:
+    """Whether the page is about this posting: at least half of the title's words appear."""
+    words = set(_WORD_RE.findall((title or "").lower()))
+    if not words:
+        return True
+    low = (text or "").lower()
+    return sum(1 for w in words if w in low) * 2 >= len(words)
+
+
+def derive(row: dict, text: str, places: list) -> dict | None:
+    """The new values for FIELDS, or None when the fetch gave nothing to go on."""
+    usable = bool(text) and len(text) >= 200 and mentions_title(text, row["title"])
+    posting = S.JobPosting(target_id=row["target_id"], company=row["company"] or "",
+                           title=row["title"] or "", url=row["url"], location=row["location"] or "",
+                           description=text if usable else "")
+    moved = S.apply_locations(posting, places)
+    if not usable and not moved:
+        return None
+    if moved:
+        posting.enrich()
+    if not usable:
+        # Only the places are new: re-derive just what they decide.
+        return {"location": posting.location, "location_scope": posting.location_scope,
+                "location_scopes": list(posting.location_scopes or [])}
+    return {
+        "location": posting.location, "role_type": posting.role_type,
+        "industry_domain": posting.industry_domain, "yoe_min": posting.yoe_min,
+        "grad_year": posting.grad_year, "tech_stack": list(posting.tech_stack or []),
+        "education_req": posting.education_req, "clearance_req": posting.clearance_req,
+        "employment_type": posting.employment_type,
+        "certifications": list(posting.certifications or []),
+        "location_scope": posting.location_scope,
+        "location_scopes": list(posting.location_scopes or []),
+        "work_arrangement": posting.work_arrangement, "visa_supported": posting.visa_supported,
+        "hires_globally": posting.hires_globally,
+        "requires_local_residence": posting.requires_local_residence,
+        "relocation_supported": posting.relocation_supported,
+        "category_path": posting.category_path or None,
+        "seniority_label": posting.seniority_label or None,
+        "leadership": posting.leadership or None, "org_type": posting.org_type or None,
+        "is_campus": bool(posting.is_campus), "grad_years": list(posting.grad_years or []),
+        "visa_likelihood": posting.visa_likelihood, "visa_basis": posting.visa_basis or None,
+        "inferred_signals": list(posting.inferred_signals or []),
+        "salary_min": posting.salary_min, "salary_max": posting.salary_max,
+        "salary_currency": posting.salary_currency or None,
+        "salary_period": posting.salary_period or None, "pay_kind": posting.pay_kind or None,
+    }
+
+
+def _plain(v):
+    if isinstance(v, (datetime.date, datetime.datetime)):
+        return v.isoformat()
+    if hasattr(v, "__float__") and not isinstance(v, (int, float, bool)):
+        return float(v)
+    return v
+
+
+# What "the re-read could not tell" looks like per value. Some signals come from the employer
+# registry at ingest (org_type) or from text this pass may not see again; an unknown answer
+# never overwrites a known one.
+_UNKNOWN = (None, "", "unspecified", "none", [], ())
+
+
+def changes(row: dict, new: dict) -> dict:
+    """{field: (old, new)} for what actually differs, never replacing a known value with an
+    unknown one."""
+    out = {}
+    for k, v in new.items():
+        old = row.get(k)
+        # A read posting that no longer supports remote/hybrid clears it: the old tag came
+        # from description words like "virtual tour" or "Remote job: No", not a statement.
+        if k == "work_arrangement" and v == "unspecified" and old in ("remote", "hybrid"):
+            out[k] = (old, v)
+            continue
+        if (v in _UNKNOWN or v == []) and old not in _UNKNOWN and old != []:
+            continue
+        # The tagger's default when a posting says nothing about hours is full time.
+        if k == "employment_type" and v in ("full_time", "full-time") and old not in _UNKNOWN:
+            continue
+        # Employer-level facts come from the registry at ingest; a posting's wording only fills a gap.
+        if k == "org_type" and old not in _UNKNOWN:
+            continue
+        # A guessed level (or the years that come with the guess) never replaces a stated one.
+        if k in ("role_type", "yoe_min") and old not in _UNKNOWN \
+                and "seniority" in (new.get("inferred_signals") or []) \
+                and "seniority" not in (row.get("inferred_signals") or []):
+            continue
+        # A field read from a description picks up its boilerplate ("Estimator" filed under
+        # HR operations from a benefits paragraph), so a stored field is replaced only when
+        # the title itself names another; an empty one is always filled.
+        if k in ("category_path", "industry_domain") and old not in _UNKNOWN:
+            if k == "industry_domain" or not row.get("_title_field") or row["_title_field"] == old:
+                continue
+            v = row["_title_field"]
+        if isinstance(old, list) or isinstance(v, list):
+            if sorted(map(str, old or [])) == sorted(map(str, v or [])):
+                continue
+        elif _plain(old) == _plain(v):
+            continue
+        out[k] = (_plain(old), _plain(v))
+    return out
+
+
+def _adapt(field, value):
+    return psycopg2.extras.Json(value or []) if field == "certifications" else value
+
+
+async def run_chunk(rows, targets_by_id, concurrency):
+    from urllib.parse import urlparse
+    gate = asyncio.Semaphore(concurrency)
+    results = {}
+    # A host that throttled us once in this chunk gets no further requests until the chunk
+    # ends: the rest of its rows wait for the same retry, instead of hammering a limiter
+    # that has already said stop.
+    paused = {}
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30,
+                                 headers={"User-Agent": UA}) as client:
+        async def one(row):
+            target = targets_by_id.get(row["target_id"]) or {"id": row["target_id"]}
+            host = urlparse(row["url"]).netloc
+            stub = _Stub(row["url"], row["location"])
+            async with gate:
+                if host in paused:
+                    row["_status"], row["_retry_after"] = 429, paused[host]
+                    results[row["id"]] = None
+                    return
+                text, places = await S.fetch_posting(client, stub, target)
+            row["_status"] = getattr(stub, "fetch_status", None)
+            row["_retry_after"] = getattr(stub, "retry_after", None)
+            if row["_status"] in (429, 503):
+                paused[host] = row["_retry_after"]
+            try:
+                results[row["id"]] = derive(row, text, places)
+            except Exception as e:  # a tagger crash on one posting never stops the pass
+                print(f"  derive failed for {row['id']}: {type(e).__name__}: {e}")
+        await asyncio.gather(*(one(r) for r in rows), return_exceptions=True)
+    return results
+
+
+class _Stub:
+    """fetch_posting reads `.url`; apply_locations reads `.location`."""
+    def __init__(self, url, location):
+        self.url, self.location, self.fetch_status, self.retry_after = url, location, None, None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--limit", type=int, default=400)
+    ap.add_argument("--concurrency", type=int, default=10)
+    ap.add_argument("--restore", default="")
+    ap.add_argument("--dsn", default=DB_DSN)
+    args = ap.parse_args()
+    conn = psycopg2.connect(args.dsn, connect_timeout=15)
+
+    if args.restore:
+        n = 0
+        with gzip.open(args.restore, "rt", encoding="utf-8") as f, conn.cursor() as cur:
+            for line in f:
+                rec = json.loads(line)
+                old = {k: v[0] for k, v in rec["changes"].items()}
+                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in old) + " WHERE id = %s",
+                            [_adapt(k, v) for k, v in old.items()] + [rec["id"]])
+                n += 1
+        conn.commit()
+        print(f"restored {n} rows")
+        return
+
+    targets = json.loads(TARGETS_FILE.read_text(encoding="utf-8"))
+    by_id = {t["id"]: t for t in targets}
+    with conn.cursor() as cur:
+        cur.execute(RETRY_SQL)
+    conn.commit()
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(PENDING_SQL, [args.limit])
+        rows = [dict(r) for r in cur.fetchall()]
+    print(f"postings not yet re-read: {len(rows)} (limit {args.limit})")
+    if not rows:
+        conn.close()
+        return
+
+    results = asyncio.run(run_chunk(rows, by_id, args.concurrency))
+    stats = {"read": 0, "unreadable": 0, "retry": 0, "changed": 0, "places": 0, "pay": 0, "field": 0, "level": 0}
+    retry = []
+    log = []
+    with conn.cursor() as cur:
+        for row in rows:
+            new = results.get(row["id"])
+            if new is None:
+                stats["unreadable"] += 1
+                if row.get("_status") in RETRYABLE:
+                    stats["retry"] += 1
+                    retry.append((row["id"], row.get("_retry_after")))
+                continue
+            stats["read"] += 1
+            row["_title_field"] = taxonomy.classify_category(row["title"] or "")
+            diff = changes(row, new)
+            if not diff:
+                continue
+            stats["changed"] += 1
+            stats["places"] += "location_scopes" in diff
+            stats["pay"] += "pay_kind" in diff
+            stats["field"] += "category_path" in diff
+            stats["level"] += "role_type" in diff
+            log.append({"id": row["id"], "changes": diff})
+            if args.apply:
+                cur.execute("UPDATE jobs SET " + ", ".join(f"{k} = %s" for k in diff) + " WHERE id = %s",
+                            [_adapt(k, v[1]) for k, v in diff.items()] + [row["id"]])
+        if args.apply:
+            # Throttled or unanswered: tried again later, until MAX_TRIES. Everything else
+            # attempted is answered, readable or not, and never re-queued.
+            given_up = []
+            for jid, retry_after in retry:
+                cur.execute("INSERT INTO refresh_retry (job_id, tries) VALUES (%s, 1) ON CONFLICT (job_id)"
+                            " DO UPDATE SET tries = refresh_retry.tries + 1 RETURNING tries", (jid,))
+                tries = cur.fetchone()[0]
+                if tries >= MAX_TRIES:
+                    given_up.append(jid)
+                else:
+                    cur.execute("UPDATE refresh_retry SET next_try_at = NOW() + make_interval(secs => %s)"
+                                " WHERE job_id = %s", (retry_delay(tries, retry_after), jid))
+            waiting = {jid for jid, _ in retry}
+            done = [r["id"] for r in rows if r["id"] not in waiting] + given_up
+            cur.execute("UPDATE jobs SET refreshed_at = NOW() WHERE id = ANY(%s)", (done,))
+    if args.apply:
+        UNDO_DIR.mkdir(exist_ok=True)
+        path = UNDO_DIR / f"refresh_{datetime.date.today():%Y%m%d}.jsonl.gz"
+        with gzip.open(path, "at", encoding="utf-8") as f:
+            for rec in log:
+                f.write(json.dumps(rec, default=str) + "\n")
+        conn.commit()
+    conn.close()
+    print("re-read: {read}  unreadable (left as it was): {unreadable}  of which retry later: {retry}  changed: {changed}  "
+          "places: {places}  pay wording: {pay}  field: {field}  level: {level}".format(**stats)
+          + ("" if args.apply else "   (dry run)"))
+
+
+if __name__ == "__main__":
+    main()

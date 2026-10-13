@@ -1,0 +1,226 @@
+version: '3.8'
+
+services:
+  dashboard:
+    init: true
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: job-scraper-dashboard
+    restart: always
+    ports:
+      - "8050:8050"
+    # Docker's default json-file driver has NO size limit, and this container is the
+    # noisiest thing on the box: BaseHTTPRequestHandler writes an access line per
+    # request, and a scrape run started with `docker exec` logs an httpx line per
+    # upstream call - tens of thousands per pass, all of it into one file under
+    # /var/lib/docker/containers/ that nothing rotates. On an edge node that also holds
+    # Postgres, filling the disk takes the database down with it, and the failure looks
+    # like a database problem rather than a logging one.
+    #
+    # 50MB x 5 is roughly a fortnight of normal traffic. Bounded here rather than in
+    # the host daemon config so it travels with the compose file; the cron already
+    # rotates the separate scraper_cron.log it redirects to.
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
+      - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
+      # Secure-by-default - do not set this to true here. Only for local dev/CI.
+      - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@marketintel.local}
+      # No ADMIN_PASSWORD default here on purpose - leaving it unset makes dashboard.py
+      # generate and log a random one on startup rather than reuse a known committed
+      # value. Set it in the host's real .env for a stable password across restarts.
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      # Both must name the same Clerk instance (production: clerk.guaqai.me).
+      - CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY:-pk_live_Y2xlcmsuZ3VhcWFpLm1lJA}
+      - CLERK_FRONTEND_API=${CLERK_FRONTEND_API:-clerk.guaqai.me}
+      # Hosted MCP connector (docs/mcp-connector.md). All optional, all silently ignored if
+      # missing from this list: OAUTH_SIGNING_SECRET signs OAuth tokens (falls back to
+      # ADMIN_PASSWORD); the next two are domain-verification values pasted from the
+      # OpenAI / MCP-registry consoles, served under /.well-known/ (404 while unset).
+      - OAUTH_SIGNING_SECRET=${OAUTH_SIGNING_SECRET:-}
+      - OPENAI_APPS_CHALLENGE=${OPENAI_APPS_CHALLENGE:-}
+      - MCP_REGISTRY_AUTH=${MCP_REGISTRY_AUTH:-}
+      - MCP_WIDGET_DOMAIN=${MCP_WIDGET_DOMAIN:-}
+      - OAUTH_EXTRA_REDIRECT_HOSTS=${OAUTH_EXTRA_REDIRECT_HOSTS:-}
+      # Required for POST /api/webhooks/clerk to accept anything - set in the host's
+      # real .env, get it from Clerk Dashboard -> Webhooks -> your endpoint.
+      - CLERK_WEBHOOK_SIGNING_SECRET=${CLERK_WEBHOOK_SIGNING_SECRET:-}
+      # Resend (transactional + alert email, and its Svix-signed webhooks). Without these the
+      # alert emails silently don't send and the webhook answers 'Verification failed'.
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
+      - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
+      # PostHog sends no signature, so this shared secret is the only proof of origin.
+      - POSTHOG_WEBHOOK_SECRET=${POSTHOG_WEBHOOK_SECRET:-}
+      # Read-side keys for the ops console's Live signals panel (ops_integrations.py). Each one
+      # is optional and enables only its own source.
+      - SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-}
+      - SENTRY_ORG=${SENTRY_ORG:-}
+      - SENTRY_PROJECT=${SENTRY_PROJECT:-}
+      - POSTHOG_PERSONAL_API_KEY=${POSTHOG_PERSONAL_API_KEY:-}
+      - POSTHOG_PROJECT_ID=${POSTHOG_PROJECT_ID:-}
+      # Clerk Backend API key - only needed by merge_accounts.py --require-clerk, which
+      # confirms an address is verified before folding two identities together.
+      - CLERK_SECRET_KEY=${CLERK_SECRET_KEY:-}
+      # Signs the /admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD, so
+      # a generated password (see above) logs every admin out on each restart.
+      - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}
+      # Shown on support/legal pages and in outbound mail.
+      - SUPPORT_EMAIL=${SUPPORT_EMAIL:-support@guaqai.me}
+      # Absolute links (checkout return URLs, emails, API docs). No trailing slash.
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://jobs.guaqai.me}
+      # GitHub API token for the scraper's GitHub-sourced targets; unauthenticated calls
+      # hit the 60/hour limit within one run.
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      # This block is an explicit allowlist, not a pass-through of the host .env: a
+      # variable that isn't named here simply never reaches the process, however it is
+      # set. That cost an afternoon once - POSTHOG_KEY and SENTRY_DSN were in .env, the
+      # container was recreated, and both were still unset inside it.
+      #
+      # Billing. Unset means /api/billing/checkout answers "not configured" rather than
+      # failing; see dodo_payments.py.
+      - DODO_API_KEY=${DODO_API_KEY:-}
+      - DODO_ENVIRONMENT=${DODO_ENVIRONMENT:-live_mode}
+      - DODO_WEBHOOK_KEY=${DODO_WEBHOOK_KEY:-}
+      - DODO_PRODUCT_PRO=${DODO_PRODUCT_PRO:-}
+      - DODO_PRODUCT_ULTIMATE=${DODO_PRODUCT_ULTIMATE:-}
+      # Annual / 5-year commitments. Each is its own Dodo product; unset, that interval
+      # simply never appears on the pricing page.
+      - DODO_PRODUCT_PRO_ANNUAL=${DODO_PRODUCT_PRO_ANNUAL:-}
+      - DODO_PRODUCT_ULTIMATE_ANNUAL=${DODO_PRODUCT_ULTIMATE_ANNUAL:-}
+      - DODO_PRODUCT_PRO_5Y=${DODO_PRODUCT_PRO_5Y:-}
+      - DODO_PRODUCT_ULTIMATE_5Y=${DODO_PRODUCT_ULTIMATE_5Y:-}
+      # Analytics. Unset means the page ships no third-party script at all.
+      - POSTHOG_KEY=${POSTHOG_KEY:-}
+      - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
+      # Error tracking. Unset means telemetry.py is a no-op.
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+      - SENTRY_PROFILE_SAMPLE_RATE=${SENTRY_PROFILE_SAMPLE_RATE:-0.1}
+      # Off by default: request headers/query strings/frame locals. telemetry._scrub
+      # redacts credentials either way.
+      - SENTRY_SEND_PII=${SENTRY_SEND_PII:-false}
+      # Telegram alert delivery. This was missing from the allowlist, which is why the
+      # feature had never worked in any deployment: the token was always empty inside the
+      # container however the host .env was written, and send_user_test_notification's
+      # no-token branch used to return True - so the UI reported "test sent" and nothing
+      # was ever sent. Unset now means the endpoint answers "not configured" and says so.
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      # Authenticates Telegram's calls to /api/webhooks/telegram (bot commands). Unset: the
+      # webhook refuses everything.
+      - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET:-}
+      # Axiom log shipping (axiom_sink.py). Off when AXIOM_TOKEN is empty.
+      - AXIOM_TOKEN=${AXIOM_TOKEN:-}
+      - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
+      # Rows a free account sees. Enforced server-side in /api/jobs.
+      - FREE_TIER_ROWS=${FREE_TIER_ROWS:-15}
+      # Salts the deny-registry identifier hashes. Changing it invalidates every entry.
+      - RISK_HASH_SALT=${RISK_HASH_SALT:-}
+      # USAJOBS Search API (data.usajobs.gov) -- covers every US federal agency in one
+      # feed. Both are required or UsajobsScraper skips itself rather than call
+      # unauthenticated. USER_AGENT is the email the key was registered with.
+      - USAJOBS_API_KEY=${USAJOBS_API_KEY:-}
+      - USAJOBS_USER_AGENT=${USAJOBS_USER_AGENT:-}
+    volumes:
+      # The WHOLE application directory, not a handful of individual files.
+      #
+      # This used to mount only page_hashes.json / targets.json / dynamic_skills.json,
+      # and every code deploy was a `docker cp` of individual .py files into the running
+      # container's writable layer. That layer does not survive `docker rm` - so any
+      # recreate (an image rebuild, an environment change, a compose edit) silently
+      # reverted the app to whatever the last *built image* held, which was months of
+      # commits behind. It happened: a recreate to pick up new env vars rolled
+      # production back to a dashboard.py predating taxonomy.py, risk_engine.py,
+      # inference.py, dodo_payments.py and telemetry.py, and the site kept answering
+      # 200 the whole time because the old code simply never imported them.
+      #
+      # With the directory mounted, the container always runs what is on the host disk.
+      # A recreate is now harmless, a deploy is `cp` + `docker restart`, and
+      # scraper_state.json / scraper.log persist instead of being lost with the layer.
+      - ..:/app
+    network_mode: "host" # Allows connecting to host-managed Postgres db easily via localhost
+    deploy:
+      resources:
+        limits:
+          # Sized for the web server alone now that the scraper has its own container
+          # (see `scraper:` below). Since Oct 2026 it also holds the feed's in-memory index
+          # (feed_index.py: ~150 MB steady for 540k rows, a second snapshot briefly during
+          # the 30-minute rebuild) and answers every feed request with numpy instead of a
+          # Postgres scan, so it gets the room and the core that work moved out of Postgres.
+          # A deploy only restarts this container: apply a change here to the running one
+          # with `docker update --cpus 1 --memory 1280m --memory-swap 1792m job-scraper-dashboard`.
+          cpus: '1.0'
+          memory: 1280M
+
+  scraper:
+    init: true
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    container_name: job-scraper-worker
+    restart: always
+    # Idle by design. cron `docker exec`s `python scraper.py` into this container on its
+    # own 8-hourly schedule (see the crontab on the host - NOT run via `command:` here,
+    # so a stuck scrape never blocks `docker compose up` from bringing this service back).
+    #
+    # This is a SEPARATE container from `dashboard`, not a docker exec target shared with
+    # it, for exactly one reason: `docker restart job-scraper-dashboard` runs on every CI
+    # deploy (scraper-ci.yml), and a scrape run takes hours - sharing a container meant
+    # every code push (however unrelated to ingestion) killed whatever scrape was
+    # mid-flight. Measured 2026-09-28: 8 deploys in the preceding 24h, each truncating
+    # the in-progress run, which is what actually explains a days-long decline in fresh
+    # rows - nothing was wrong with the scraper itself. This container is never touched
+    # by the deploy step, so a scrape now only stops at its own natural end.
+    #
+    # The whole app directory is bind-mounted (see `volumes:` below), so a scrape started
+    # by the NEXT cron tick always runs whatever is on disk - this container does not
+    # need restarting for a code change to take effect, only for a dependency/image change.
+    command: ["sleep", "infinity"]
+    # The image's baked-in HEALTHCHECK probes :8050, which nothing in this container
+    # serves. Leaving it enabled would make autoheal (AUTOHEAL_CONTAINER_LABEL=all -
+    # every container with a healthcheck) restart this container on a loop, which is
+    # the exact failure mode this service exists to get away from.
+    healthcheck:
+      disable: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+    environment:
+      - AXIOM_TOKEN=${AXIOM_TOKEN:-}
+      - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
+      - AXIOM_SERVICE=employed-worker
+      - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
+      - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - USAJOBS_API_KEY=${USAJOBS_API_KEY:-}
+      - USAJOBS_USER_AGENT=${USAJOBS_USER_AGENT:-}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+      - SENTRY_TRACES_SAMPLE_RATE=${SENTRY_TRACES_SAMPLE_RATE:-0.1}
+      - SENTRY_PROFILE_SAMPLE_RATE=${SENTRY_PROFILE_SAMPLE_RATE:-0.1}
+      - SENTRY_SEND_PII=${SENTRY_SEND_PII:-false}
+      - POSTHOG_KEY=${POSTHOG_KEY:-}
+      - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
+    volumes:
+      - ..:/app
+    network_mode: "host"
+    deploy:
+      resources:
+        limits:
+          # Concurrency=12 Playwright/httpx targets across 11k+ boards; this is what the
+          # combined dashboard+scraper container was already straining a 1.5G cap with
+          # (measured 81% under one run, with the dashboard's own share being small).
+          # Raised from 1.5G after the 2026-10-12 10:30 UTC scrape was OOM-killed at 1,523/12,958
+          # targets (cgroup oom_kill=3) with a retag running beside it. Host has 7.6G; postgres
+          # ~1.4G, dashboard 1.25G.
+          cpus: '1.5'
+          memory: 2.5G

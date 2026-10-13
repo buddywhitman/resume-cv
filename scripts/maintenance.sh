@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# Self-improvement + cleanup orchestrator for the Employed by GuaqAI edge node.
+#
+# Every tool invoked here already existed and none of them ran: discover_targets.py
+# ("the highest-yield coverage lever, by a distance" - 585 verified boards on its first
+# run), repair_targets.py, verify_targets.py, purge_junk_listings.py, retag_jobs.py and
+# dedupe_by_url.py were all manual scripts somebody had to remember. A capability nobody
+# invokes is the same as one that doesn't exist.
+#
+# Usage: maintenance.sh {daily|weekly|monthly}
+#
+# Five rules, each learned the hard way (see CLAUDE.md):
+#
+#  1. EVERYTHING RUNS INSIDE THE CONTAINER. The host shell's .env resolves
+#     DATABASE_URL to a *dev* database with a fraction of the rows; tools that decide
+#     deletions on "has this target ever produced a job" then answer no for nearly
+#     everything. One such run marked 122 live employers removable.
+#  2. NEVER OVERLAP THE SCRAPE. Both want the same home uplink; running too much at once
+#     has taken SSH and the public site down. flock + an explicit scrape check.
+#  3. targets.json IS COMMITTED BACK. It is in the deploy manifest, so the next CI deploy
+#     overwrites the host copy from the repo - every discovered board would be silently
+#     reverted. Discoveries are pushed to main so the repo stays the source of truth.
+#  4. DESTRUCTIVE WORK IS RARE AND GUARDED. prune/verify only monthly, and both refuse to
+#     act against a database with < 500 proven targets (their own built-in gate).
+#  5. FAILURES ARE PUSHED, NOT LOGGED. A WARNING nobody reads is not observability.
+set -uo pipefail
+
+PROFILE="${1:-}"
+C=job-scraper-dashboard
+SYNC_REPO=/home/buddywhitman/targets-sync
+HOST_TARGETS=/home/buddywhitman/job-alerts/scraper/targets.json
+LOG=/home/buddywhitman/job-alerts/maintenance.log
+NTFY="http://localhost:8087/guaq-alerts"
+FAILED=()
+
+log() { echo "$(date -Iseconds) [$PROFILE] $*" >> "$LOG"; }
+
+case "$PROFILE" in daily|weekly|monthly) ;; *)
+  echo "usage: $0 {daily|weekly|monthly}" >&2; exit 2 ;;
+esac
+
+docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down, skipping"; exit 0; }
+
+# Rule 2: yield to the scrape rather than compete with it for the uplink.
+# The scrape runs in the worker container, not the dashboard one. Yield only to a scrape
+# younger than YIELD_H hours: scrapes have run 7.5-10h+, and yielding to those forever
+# would mean maintenance never runs at all.
+W=job-scraper-worker
+YIELD_H=6
+SCRAPE_AGE=$(docker exec "$W" sh -c 'ps -eo etimes,args | awk "/[s]craper.py/ {print \$1; exit}"' 2>/dev/null)
+if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
+  log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"; exit 0
+fi
+
+# Rule 1 + a per-job timeout so one wedged tool can't hold the lock all day.
+run() {
+  local name="$1"; shift
+  local mins="$1"; shift
+  log "START $name"
+  if timeout "${mins}m" docker exec "$C" python "$@" >> "$LOG" 2>&1; then
+    log "OK    $name"
+  else
+    local rc=$?
+    log "FAIL  $name (rc=$rc)"
+    FAILED+=("$name(rc=$rc)")
+  fi
+}
+
+case "$PROFILE" in
+  daily)
+    # Tagging gaps: rows that arrived before an enrichment rule existed, or whose
+    # description showed up later via the backfill. Fills gaps only - never overwrites
+    # ingest-time values, which are strictly better informed (retag has title+location
+    # only). A blind --force run once reclassified 29,722 rows to the `mid` fallback.
+    run retag_untagged      30 retag_jobs.py --only-untagged --apply
+    # Retro-applies the data-quality gate to rows already in Postgres. Converges at 0,
+    # and every run writes a purge_undo_*.json that --restore reverses.
+    run purge_junk          20 purge_junk_listings.py --apply
+    # Panel backstop. The scrape writes company_daily itself, but the panel is the one
+    # artefact that CANNOT be backfilled - a day with no row is a permanent hole in every
+    # series built on it. If all three of today's scrapes failed, this still records the
+    # day (honestly, with whatever coverage was achieved) rather than leaving a gap that
+    # later looks like a market event. Idempotent: re-running ORs `observed`, never
+    # downgrades it.
+    run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Entity resolution: raw company strings -> canonical issuers and tickers. Cheap,
+    # and it is what makes the panel joinable to a portfolio at all. Curated corrections
+    # (reviewed_by set) are never overwritten by this pass.
+    run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
+    ;;
+  weekly)
+    # THE self-improvement loop: aggregator postings link straight at employers' own
+    # ATS boards, so every scrape yields candidate boards we weren't scraping. Each is
+    # verified to answer its API *and* return roles before being written - that check is
+    # the whole difference between this and the generators that fabricated targets.json.
+    run discover_targets    90 discover_targets.py --apply --limit 400
+    # Re-detects the ATS for degraded/empty/error targets and rewrites scrape_method -
+    # this is the "assign an ATS API, else fall back to Playwright" step. Every applied
+    # repair writes a target_repairs row first.
+    run repair_targets      90 repair_targets.py --apply --limit 250
+    # Scores the previous week's repairs improved/no_change/reverted from real job counts.
+    run repair_outcomes     15 repair_targets.py --update-outcomes
+    # Collapses duplicate rows that share an apply URL.
+    run dedupe_urls         20 dedupe_by_url.py --apply
+    ;;
+  monthly)
+    # Destructive, and both refuse to run against a database with < 500 proven targets.
+    # verify_targets also *repairs* (human-URL -> CXS endpoint, mismethod reclassify);
+    # only `gone` AND never-produced is ever removable.
+    run verify_targets     180 verify_targets.py --apply
+    run prune_dead_targets 120 prune_dead_targets.py --apply
+    # Employers run separate early-careers boards whose roles are frequently absent from
+    # the main board. No amount of parsing recovers a posting never fetched.
+    run campus_boards       60 discover_campus_boards.py --apply
+    ;;
+esac
+
+# Rule 3: push discoveries back so the next deploy doesn't revert them.
+#
+# Uses a DEDICATED clone, never the self-hosted runner's workspace: committing there
+# races with whatever CI job is mid-flight, and actions/checkout resets that tree on
+# every run so the commit is discarded anyway. It also failed for the obvious reason -
+# the runner's checkout is pinned to whatever SHA CI last built, so the push came back
+# "rejected ... the remote contains work that you do not have locally".
+#
+# Re-pointing at origin/main before writing makes this idempotent and race-tolerant: we
+# only ever contribute this one file, on top of whatever main currently is.
+# Compared against the REPO, not against a before/after hash of this run. A run that
+# changes nothing can still have a backlog to push: the first weekly run added 116
+# boards and its push was rejected (stale checkout), and a within-run check would then
+# never retry - targets.json only changes when discovery finds something, so those 116
+# would sit unpushed until the next lucky discovery, and the next CI deploy would have
+# reverted them. Diffing against origin/main makes every run self-healing.
+if true; then
+  if [ -d "$SYNC_REPO/.git" ]; then
+    pushed=0
+    for attempt in 1 2; do
+      git -C "$SYNC_REPO" fetch -q --depth 1 origin main 2>>"$LOG" || break
+      git -C "$SYNC_REPO" checkout -q -B main FETCH_HEAD 2>>"$LOG" || break
+      cp "$HOST_TARGETS" "$SYNC_REPO/scraper/targets.json"
+      if git -C "$SYNC_REPO" diff --quiet -- scraper/targets.json; then
+        log "targets.json already matches origin/main"; pushed=1; break
+      fi
+      N=$(docker exec "$C" python -c "import json;print(len(json.load(open('/app/targets.json'))))" 2>/dev/null)
+      git -C "$SYNC_REPO" add scraper/targets.json
+      git -C "$SYNC_REPO" commit -q -F - <<COMMITMSG 2>>"$LOG"
+chore(targets): automated $PROFILE maintenance ($N targets)
+
+Written by maintenance.sh on the edge node: discover_targets adds newly-verified
+employer boards, repair_targets rewrites scrape_method for targets whose ATS moved.
+
+Committed back because targets.json is in the deploy manifest - without this the next
+CI deploy overwrites the host copy and silently reverts every discovery.
+COMMITMSG
+      if git -C "$SYNC_REPO" push -q origin main 2>>"$LOG"; then
+        log "pushed targets.json ($N targets, attempt $attempt)"; pushed=1; break
+      fi
+      log "push attempt $attempt rejected - refetching and retrying"
+    done
+    [ "$pushed" = "1" ] || { log "FAIL push targets.json"; FAILED+=("targets_push"); }
+  else
+    log "no sync clone at $SYNC_REPO - targets.json NOT persisted upstream"
+    FAILED+=("targets_no_repo")
+  fi
+fi
+
+# Rule 5.
+if [ ${#FAILED[@]} -gt 0 ]; then
+  curl -s -o /dev/null --max-time 10 -H "Title: Employed $PROFILE maintenance failed" \
+       -H "Priority: default" -H "Tags: warning" \
+       -d "$(printf '%s\n' "${FAILED[@]}")" "$NTFY"
+  exit 1
+fi
+log "profile complete"
+exit 0

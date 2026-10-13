@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "employed": {
+      "command": "npx",
+      "args": ["-y", "employed-mcp"],
+      "env": {
+        "GUAQ_API_BASE": "https://jobs.guaqai.me"
+      },
+      "auth": {
+        "type": "oauth2",
+        "authorizationUrl": "https://jobs.guaqai.me/oauth/authorize",
+        "tokenUrl": "https://jobs.guaqai.me/oauth/token",
+        "clientId": "employed-agent",
+        "scopes": ["jobs:read", "user:profile"]
+      }
+    }
+  }
+}

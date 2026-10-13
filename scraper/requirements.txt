@@ -1,0 +1,27 @@
+playwright==1.40.0
+playwright-stealth==2.0.3
+psycopg2-binary==2.9.9
+httpx==0.26.0
+python-dotenv==1.0.1
+beautifulsoup4==4.12.3
+lxml==5.1.0
+rapidfuzz==3.9.6
+PyJWT[crypto]==2.9.0
+sentry-sdk==2.35.2
+# Server-side analytics (analytics.py). Only for the events that never touch a browser -
+# webhook-driven plan changes, cron scrape runs, staff actions. Absent, analytics.py is a
+# no-op and nothing else notices, same contract as sentry-sdk above.
+posthog==3.7.4
+# Parquet is the format the B2B buyers actually load - a quant pulls a panel into polars,
+# they do not click a dashboard. public_api degrades to a clear 503 pointing at jsonl/csv
+# if this is ever absent, so a deployment that cannot install it still serves the API.
+pyarrow==17.0.0
+# feed_index.py: the feed's in-memory columnar index (every filter click is numpy masks, not
+# a Postgres query). Already installed with pyarrow; pinned so an upgrade is deliberate.
+numpy==2.2.6
+# resume_parser.py: reads PDF/DOCX resume uploads to pre-fill onboarding (regex/dictionary
+# extraction only, no AI - see docs/resume_import_feasibility.md). defusedxml guards the
+# DOCX path's XML parse against XXE/billion-laughs since that XML comes from an untrusted
+# upload, not stdlib's own ElementTree.
+pypdf==6.6.0
+defusedxml==0.7.1

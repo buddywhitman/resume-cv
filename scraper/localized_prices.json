@@ -1,0 +1,1176 @@
+{
+ "generated": "2026-10-06",
+ "fx_source": "open.er-api.com",
+ "fx_time": "Tue, 06 Oct 2026 00:02:31 +0000",
+ "income_source": "World Bank incomeLevel",
+ "usd_targets_per_month": {
+  "low": "INR 199/799 at the live rate",
+  "lower_middle": [
+   6.0,
+   25.0
+  ],
+  "upper_middle": [
+   12.0,
+   50.0
+  ],
+  "high": [
+   19.0,
+   79.0
+  ]
+ },
+ "countries": {
+  "AD": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "AE": {
+   "currency": "AED",
+   "tier": "high",
+   "precision": 2,
+   "pro": 6980,
+   "ultimate": 29000
+  },
+  "AL": {
+   "currency": "ALL",
+   "tier": "low",
+   "precision": 0,
+   "pro": 169,
+   "ultimate": 681
+  },
+  "AM": {
+   "currency": "AMD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 74800,
+   "ultimate": 300000
+  },
+  "AS": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "AT": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "AU": {
+   "currency": "AUD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 2730,
+   "ultimate": 11300
+  },
+  "AW": {
+   "currency": "AWG",
+   "tier": "high",
+   "precision": 2,
+   "pro": 3400,
+   "ultimate": 14100
+  },
+  "AZ": {
+   "currency": "AZN",
+   "tier": "low",
+   "precision": 2,
+   "pro": 351,
+   "ultimate": 1410
+  },
+  "BA": {
+   "currency": "BAM",
+   "tier": "low",
+   "precision": 2,
+   "pro": 360,
+   "ultimate": 1450
+  },
+  "BD": {
+   "currency": "BDT",
+   "tier": "low",
+   "precision": 2,
+   "pro": 25400,
+   "ultimate": 102000
+  },
+  "BE": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "BF": {
+   "currency": "XOF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 1210,
+   "ultimate": 4850
+  },
+  "BH": {
+   "currency": "BHD",
+   "tier": "high",
+   "precision": 3,
+   "pro": 7140,
+   "ultimate": 29700
+  },
+  "BI": {
+   "currency": "BIF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 6230,
+   "ultimate": 25000
+  },
+  "BJ": {
+   "currency": "XOF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "BM": {
+   "currency": "BMD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "BN": {
+   "currency": "BND",
+   "tier": "high",
+   "precision": 2,
+   "pro": 2430,
+   "ultimate": 10100
+  },
+  "BO": {
+   "currency": "BOB",
+   "tier": "low",
+   "precision": 2,
+   "pro": 2480,
+   "ultimate": 9950
+  },
+  "BR": {
+   "currency": "BRL",
+   "tier": "low",
+   "precision": 2,
+   "pro": 1040,
+   "ultimate": 4160
+  },
+  "BS": {
+   "currency": "BSD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "BT": {
+   "currency": "INR",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 57800,
+   "ultimate": 241000
+  },
+  "BW": {
+   "currency": "BWP",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 17100,
+   "ultimate": 71500
+  },
+  "BZ": {
+   "currency": "BZD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 2400,
+   "ultimate": 10000
+  },
+  "CA": {
+   "currency": "CAD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 2710,
+   "ultimate": 11300
+  },
+  "CG": {
+   "currency": "XAF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "CH": {
+   "currency": "CHF",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1580,
+   "ultimate": 6570
+  },
+  "CI": {
+   "currency": "XOF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "CL": {
+   "currency": "CLP",
+   "tier": "low",
+   "precision": 0,
+   "pro": 2040,
+   "ultimate": 8200
+  },
+  "CM": {
+   "currency": "XAF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "CN": {
+   "currency": "CNY",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 8060,
+   "ultimate": 33600
+  },
+  "CR": {
+   "currency": "CRC",
+   "tier": "high",
+   "precision": 2,
+   "pro": 871000,
+   "ultimate": 3620000
+  },
+  "CY": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "CZ": {
+   "currency": "CZK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 41400,
+   "ultimate": 172000
+  },
+  "DE": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "DJ": {
+   "currency": "DJF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 1070,
+   "ultimate": 4440
+  },
+  "DK": {
+   "currency": "DKK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 12700,
+   "ultimate": 52700
+  },
+  "DO": {
+   "currency": "DOP",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 72000,
+   "ultimate": 300000
+  },
+  "EC": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 206,
+   "ultimate": 829
+  },
+  "EE": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "EG": {
+   "currency": "EGP",
+   "tier": "low",
+   "precision": 2,
+   "pro": 10800,
+   "ultimate": 43500
+  },
+  "ES": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "ET": {
+   "currency": "ETB",
+   "tier": "low",
+   "precision": 2,
+   "pro": 33300,
+   "ultimate": 134000
+  },
+  "FI": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "FJ": {
+   "currency": "FJD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 2710,
+   "ultimate": 11300
+  },
+  "FM": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000
+  },
+  "FO": {
+   "currency": "DKK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 12700,
+   "ultimate": 52700
+  },
+  "FR": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "GA": {
+   "currency": "XAF",
+   "tier": "upper_middle",
+   "precision": 0,
+   "pro": 7020,
+   "ultimate": 29300
+  },
+  "GB": {
+   "currency": "GBP",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1440,
+   "ultimate": 5980
+  },
+  "GE": {
+   "currency": "GEL",
+   "tier": "low",
+   "precision": 2,
+   "pro": 537,
+   "ultimate": 2160
+  },
+  "GL": {
+   "currency": "DKK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 12700,
+   "ultimate": 52700
+  },
+  "GM": {
+   "currency": "GMD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 15400,
+   "ultimate": 61800
+  },
+  "GN": {
+   "currency": "GNF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 52800,
+   "ultimate": 220000
+  },
+  "GQ": {
+   "currency": "XAF",
+   "tier": "upper_middle",
+   "precision": 0,
+   "pro": 7020,
+   "ultimate": 29300
+  },
+  "GR": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "GT": {
+   "currency": "GTQ",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 9180,
+   "ultimate": 38200
+  },
+  "GU": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "GW": {
+   "currency": "XOF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 1210,
+   "ultimate": 4850
+  },
+  "GY": {
+   "currency": "GYD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 397000,
+   "ultimate": 1650000
+  },
+  "HK": {
+   "currency": "HKD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 14900,
+   "ultimate": 62000
+  },
+  "HN": {
+   "currency": "HNL",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 16100,
+   "ultimate": 67200
+  },
+  "HR": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "HU": {
+   "currency": "HUF",
+   "tier": "high",
+   "precision": 2,
+   "pro": 623000,
+   "ultimate": 2590000
+  },
+  "ID": {
+   "currency": "IDR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 3690000,
+   "ultimate": 14800000
+  },
+  "IE": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "IL": {
+   "currency": "ILS",
+   "tier": "high",
+   "precision": 2,
+   "pro": 5800,
+   "ultimate": 24100
+  },
+  "IM": {
+   "currency": "GBP",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1440,
+   "ultimate": 5980
+  },
+  "IN": {
+   "currency": "INR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 19900,
+   "ultimate": 79900
+  },
+  "IQ": {
+   "currency": "IQD",
+   "tier": "low",
+   "precision": 0,
+   "pro": 2710,
+   "ultimate": 10900
+  },
+  "IT": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "JO": {
+   "currency": "JOD",
+   "tier": "low",
+   "precision": 3,
+   "pro": 1460,
+   "ultimate": 5880
+  },
+  "JP": {
+   "currency": "JPY",
+   "tier": "high",
+   "precision": 0,
+   "pro": 3000,
+   "ultimate": 12500
+  },
+  "KI": {
+   "currency": "AUD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 861,
+   "ultimate": 3590
+  },
+  "KM": {
+   "currency": "KMF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 2630,
+   "ultimate": 11000
+  },
+  "KR": {
+   "currency": "KRW",
+   "tier": "high",
+   "precision": 0,
+   "pro": 25500,
+   "ultimate": 106000
+  },
+  "KW": {
+   "currency": "KWD",
+   "tier": "high",
+   "precision": 3,
+   "pro": 5870,
+   "ultimate": 24400
+  },
+  "KZ": {
+   "currency": "KZT",
+   "tier": "low",
+   "precision": 2,
+   "pro": 94200,
+   "ultimate": 378000
+  },
+  "LI": {
+   "currency": "CHF",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1580,
+   "ultimate": 6570
+  },
+  "LK": {
+   "currency": "LKR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 68200,
+   "ultimate": 274000
+  },
+  "LR": {
+   "currency": "LRD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 35400,
+   "ultimate": 142000
+  },
+  "LS": {
+   "currency": "ZAR",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 9990,
+   "ultimate": 41600
+  },
+  "LT": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "LU": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "LV": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "MA": {
+   "currency": "MAD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 2060,
+   "ultimate": 8270
+  },
+  "MC": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "ME": {
+   "currency": "EUR",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1070,
+   "ultimate": 4460
+  },
+  "MF": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "MG": {
+   "currency": "MGA",
+   "tier": "low",
+   "precision": 0,
+   "pro": 9220,
+   "ultimate": 37000
+  },
+  "MH": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000
+  },
+  "MK": {
+   "currency": "MKD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 11200,
+   "ultimate": 45000
+  },
+  "MO": {
+   "currency": "MOP",
+   "tier": "high",
+   "precision": 2,
+   "pro": 15400,
+   "ultimate": 63900
+  },
+  "MP": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "MT": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "MU": {
+   "currency": "MUR",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 57200,
+   "ultimate": 239000
+  },
+  "MV": {
+   "currency": "MVR",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 18500,
+   "ultimate": 77300
+  },
+  "MW": {
+   "currency": "MWK",
+   "tier": "low",
+   "precision": 2,
+   "pro": 360000,
+   "ultimate": 1450000
+  },
+  "MX": {
+   "currency": "MXN",
+   "tier": "low",
+   "precision": 2,
+   "pro": 3740,
+   "ultimate": 15000
+  },
+  "MY": {
+   "currency": "MYR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 844,
+   "ultimate": 3390
+  },
+  "NA": {
+   "currency": "ZAR",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 9990,
+   "ultimate": 41600
+  },
+  "NC": {
+   "currency": "XPF",
+   "tier": "high",
+   "precision": 0,
+   "pro": 2020,
+   "ultimate": 8410
+  },
+  "NE": {
+   "currency": "XOF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 1210,
+   "ultimate": 4850
+  },
+  "NG": {
+   "currency": "NGN",
+   "tier": "low",
+   "precision": 2,
+   "pro": 275000,
+   "ultimate": 1100000
+  },
+  "NL": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "NO": {
+   "currency": "NOK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 18200,
+   "ultimate": 75800
+  },
+  "NP": {
+   "currency": "NPR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 31800,
+   "ultimate": 128000
+  },
+  "NR": {
+   "currency": "AUD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 2730,
+   "ultimate": 11300
+  },
+  "NZ": {
+   "currency": "NZD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 3390,
+   "ultimate": 14100
+  },
+  "OM": {
+   "currency": "OMR",
+   "tier": "high",
+   "precision": 3,
+   "pro": 7310,
+   "ultimate": 30400
+  },
+  "PE": {
+   "currency": "PEN",
+   "tier": "low",
+   "precision": 2,
+   "pro": 711,
+   "ultimate": 2860
+  },
+  "PF": {
+   "currency": "XPF",
+   "tier": "high",
+   "precision": 0,
+   "pro": 2020,
+   "ultimate": 8410
+  },
+  "PG": {
+   "currency": "PGK",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 2700,
+   "ultimate": 11300
+  },
+  "PH": {
+   "currency": "PHP",
+   "tier": "low",
+   "precision": 2,
+   "pro": 12900,
+   "ultimate": 51900
+  },
+  "PL": {
+   "currency": "PLN",
+   "tier": "high",
+   "precision": 2,
+   "pro": 7420,
+   "ultimate": 30900
+  },
+  "PR": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "PT": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "PW": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "PY": {
+   "currency": "PYG",
+   "tier": "low",
+   "precision": 0,
+   "pro": 12100,
+   "ultimate": 48400
+  },
+  "QA": {
+   "currency": "QAR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 6920,
+   "ultimate": 28800
+  },
+  "RO": {
+   "currency": "RON",
+   "tier": "low",
+   "precision": 2,
+   "pro": 983,
+   "ultimate": 3950
+  },
+  "RS": {
+   "currency": "RSD",
+   "tier": "low",
+   "precision": 0,
+   "pro": 216,
+   "ultimate": 869
+  },
+  "RW": {
+   "currency": "RWF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 3050,
+   "ultimate": 12200
+  },
+  "SA": {
+   "currency": "SAR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 7120,
+   "ultimate": 29600
+  },
+  "SB": {
+   "currency": "SBD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 4780,
+   "ultimate": 19900
+  },
+  "SC": {
+   "currency": "SCR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 27200,
+   "ultimate": 113000
+  },
+  "SE": {
+   "currency": "SEK",
+   "tier": "high",
+   "precision": 2,
+   "pro": 19100,
+   "ultimate": 79300
+  },
+  "SG": {
+   "currency": "SGD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 2430,
+   "ultimate": 10100
+  },
+  "SI": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "SK": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "SM": {
+   "currency": "EUR",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1700,
+   "ultimate": 7050
+  },
+  "SN": {
+   "currency": "XOF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "SV": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000
+  },
+  "SZ": {
+   "currency": "SZL",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 9990,
+   "ultimate": 41600
+  },
+  "TC": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "TD": {
+   "currency": "XAF",
+   "tier": "low",
+   "precision": 0,
+   "pro": 1210,
+   "ultimate": 4850
+  },
+  "TG": {
+   "currency": "XOF",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 3510,
+   "ultimate": 14600
+  },
+  "TH": {
+   "currency": "THB",
+   "tier": "low",
+   "precision": 2,
+   "pro": 6960,
+   "ultimate": 27900
+  },
+  "TL": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500
+  },
+  "TN": {
+   "currency": "TND",
+   "tier": "low",
+   "precision": 3,
+   "pro": 6200,
+   "ultimate": 24900
+  },
+  "TO": {
+   "currency": "TOP",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 2870,
+   "ultimate": 12000
+  },
+  "TR": {
+   "currency": "TRY",
+   "tier": "low",
+   "precision": 2,
+   "pro": 10200,
+   "ultimate": 40800
+  },
+  "TV": {
+   "currency": "AUD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1720,
+   "ultimate": 7180
+  },
+  "TW": {
+   "currency": "TWD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 60400,
+   "ultimate": 251000
+  },
+  "TZ": {
+   "currency": "TZS",
+   "tier": "low",
+   "precision": 2,
+   "pro": 545000,
+   "ultimate": 2190000
+  },
+  "US": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "UY": {
+   "currency": "UYU",
+   "tier": "low",
+   "precision": 2,
+   "pro": 8340,
+   "ultimate": 33500
+  },
+  "VG": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "VI": {
+   "currency": "USD",
+   "tier": "high",
+   "precision": 2,
+   "pro": 1900,
+   "ultimate": 7900
+  },
+  "VN": {
+   "currency": "VND",
+   "tier": "low",
+   "precision": 0,
+   "pro": 53600,
+   "ultimate": 215000
+  },
+  "VU": {
+   "currency": "VUV",
+   "tier": "lower_middle",
+   "precision": 0,
+   "pro": 720,
+   "ultimate": 3000
+  },
+  "WS": {
+   "currency": "WST",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 3300,
+   "ultimate": 13700
+  },
+  "ZA": {
+   "currency": "ZAR",
+   "tier": "low",
+   "precision": 2,
+   "pro": 3440,
+   "ultimate": 13800
+  },
+  "ZM": {
+   "currency": "ZMW",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 11800,
+   "ultimate": 49400
+  }
+ },
+ "skipped": {
+  "AG": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "AI": "no World Bank income group",
+  "AO": "Dodo rejects AOA for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "AR": "Dodo rejects ARS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "AX": "no World Bank income group",
+  "BB": "Dodo rejects BBD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "BG": "Dodo rejects BGN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "BL": "no World Bank income group",
+  "BQ": "no World Bank income group",
+  "BV": "no World Bank income group",
+  "CC": "no World Bank income group",
+  "CK": "no World Bank income group",
+  "CO": "Dodo rejects COP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "CV": "Dodo rejects CVE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "CW": "no Dodo-supported local currency with a live rate",
+  "CX": "no World Bank income group",
+  "DM": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "DZ": "Dodo rejects DZD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "EH": "no World Bank income group",
+  "ER": "no Dodo-supported local currency with a live rate",
+  "FK": "no World Bank income group",
+  "GD": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "GF": "no World Bank income group",
+  "GG": "no World Bank income group",
+  "GH": "Dodo rejects GHS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "GI": "Dodo rejects GIP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "GP": "no World Bank income group",
+  "GS": "no World Bank income group",
+  "HM": "no World Bank income group",
+  "IO": "no World Bank income group",
+  "IS": "no Dodo-supported local currency with a live rate",
+  "JE": "no World Bank income group",
+  "JM": "Dodo rejects JMD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KE": "Dodo rejects KES for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KG": "Dodo rejects KGS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KH": "Dodo rejects KHR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KN": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KY": "Dodo rejects KYD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LA": "Dodo rejects LAK for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LB": "Dodo rejects LBP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "LC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MD": "Dodo rejects MDL for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MN": "Dodo rejects MNT for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MQ": "no World Bank income group",
+  "MR": "Dodo rejects MRU for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "MS": "no World Bank income group",
+  "MZ": "Dodo rejects MZN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "NF": "no World Bank income group",
+  "NI": "Dodo rejects NIO for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "NU": "no World Bank income group",
+  "PA": "Dodo rejects PAB for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "PK": "Dodo rejects PKR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "PM": "no World Bank income group",
+  "PN": "no World Bank income group",
+  "RE": "no World Bank income group",
+  "SH": "no World Bank income group",
+  "SJ": "no World Bank income group",
+  "SL": "Dodo rejects SLE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "SR": "Dodo rejects SRD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "ST": "Dodo rejects STN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "SX": "no Dodo-supported local currency with a live rate",
+  "TF": "no World Bank income group",
+  "TJ": "no Dodo-supported local currency with a live rate",
+  "TK": "no World Bank income group",
+  "TM": "no Dodo-supported local currency with a live rate",
+  "TT": "Dodo rejects TTD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "UG": "Dodo rejects UGX for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "UM": "no World Bank income group",
+  "UZ": "Dodo rejects UZS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "VA": "no World Bank income group",
+  "VC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "WF": "no World Bank income group",
+  "YT": "no World Bank income group"
+ }
+}

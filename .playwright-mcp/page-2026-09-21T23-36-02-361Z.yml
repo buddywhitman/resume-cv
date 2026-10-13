@@ -1,0 +1,280 @@
+- generic [active] [ref=f35e1]:
+  - link "Skip to job list" [ref=f35e2] [cursor=pointer]:
+    - /url: "#list"
+  - generic [ref=f35e3]:
+    - banner [ref=f35e4]:
+      - generic [ref=f35e5]:
+        - link "E mployed by Guaq AI" [ref=f35e6] [cursor=pointer]:
+          - /url: "#"
+          - generic [ref=f35e7]: E
+          - generic [ref=f35e8]: mployed
+          - generic [ref=f35e9]: by Guaq AI
+        - navigation [ref=f35e10]:
+          - link "What we do" [ref=f35e11] [cursor=pointer]:
+            - /url: "#what"
+          - link "Job boards" [ref=f35e12] [cursor=pointer]:
+            - /url: "#boards"
+          - link "Get paid" [ref=f35e13] [cursor=pointer]:
+            - /url: "#refer"
+          - link "Docs" [ref=f35e14] [cursor=pointer]:
+            - /url: /docs
+          - link "Hiring Intelligence" [ref=f35e15] [cursor=pointer]:
+            - /url: "#enterprise"
+        - generic [ref=f35e16]:
+          - generic [ref=f35e17]: Language
+          - combobox "Language" [ref=f35e19] [cursor=pointer]:
+            - option "EN - English" [selected]
+            - option "ID - Bahasa Indonesia"
+            - option "DE - Deutsch"
+            - option "ES - Español"
+            - option "FR - Français"
+            - option "IT - Italiano"
+            - option "NL - Nederlands"
+            - option "PL - Polski"
+            - option "PT - Português"
+            - option "VI - Tiếng Việt"
+            - option "TR - Türkçe"
+            - option "RU - Русский"
+            - option "AR - العربية"
+            - option "KO - 한국어"
+            - option "ZH - 中文"
+            - option "JA - 日本語"
+          - button "Sign in" [ref=f35e20] [cursor=pointer]
+    - generic [ref=f35e22]:
+      - generic [ref=f35e23]:
+        - generic [ref=f35e24]: A friend invited you to Employed. Make an account and your feed starts filling in.
+        - button "Create my account ↗" [ref=f35e25] [cursor=pointer]
+      - generic [ref=f35e26]: 40,000+ new listings indexed every day
+      - heading "The Google for finding jobs" [level=1] [ref=f35e27]
+      - paragraph [ref=f35e28]:
+        - generic [ref=f35e29]: Every single listed job, anywhere on the internet.
+        - generic [ref=f35e30]: Every company career page.
+        - generic [ref=f35e31]: Plus everything on the job boards too.
+      - generic [ref=f35e32]:
+        - button "Go to the platform ↗" [ref=f35e33] [cursor=pointer]
+        - link "What we actually do" [ref=f35e34] [cursor=pointer]:
+          - /url: "#what"
+      - generic [ref=f35e35]:
+        - generic [ref=f35e36]: jobs.guaqai.me
+        - 'generic "A recording of the real product: searching, then opening a role to see why it matched" [ref=f35e42]'
+        - paragraph [ref=f35e43]: Indexing 42,000+ open positions across 4,000+ global company career pages in real time - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK
+    - generic [ref=f35e45]:
+      - generic [ref=f35e46]: 4,962+ career pages
+      - generic [ref=f35e47]: Greenhouse
+      - generic [ref=f35e48]: Lever
+      - generic [ref=f35e49]: Workday
+      - generic [ref=f35e50]: Ashby
+      - generic [ref=f35e51]: Eightfold
+      - generic [ref=f35e52]: SmartRecruiters
+      - generic [ref=f35e53]: iCIMS
+      - generic [ref=f35e54]: Naukri
+      - generic [ref=f35e55]: Indeed
+      - generic [ref=f35e56]: Internshala
+      - generic [ref=f35e57]: RemoteOK
+      - generic [ref=f35e58]: Campus portals
+      - generic [ref=f35e59]: 4,962+ career pages
+      - generic [ref=f35e60]: Greenhouse
+      - generic [ref=f35e61]: Lever
+      - generic [ref=f35e62]: Workday
+      - generic [ref=f35e63]: Ashby
+      - generic [ref=f35e64]: Eightfold
+      - generic [ref=f35e65]: SmartRecruiters
+      - generic [ref=f35e66]: iCIMS
+      - generic [ref=f35e67]: Naukri
+      - generic [ref=f35e68]: Indeed
+      - generic [ref=f35e69]: Internshala
+      - generic [ref=f35e70]: RemoteOK
+      - generic [ref=f35e71]: Campus portals
+    - generic [ref=f35e73]:
+      - generic [ref=f35e74]:
+        - generic [ref=f35e75]: The obvious question
+        - generic [ref=f35e76]: What do we actually do?
+        - heading "We index over 40,000 jobs a day." [level=2] [ref=f35e77]
+        - paragraph [ref=f35e80]:
+          - generic [ref=f35e81]: You get them the second they are posted.
+          - strong [ref=f35e83]: So the only page you need to track is this one.
+      - generic [ref=f35e84]:
+        - generic [ref=f35e85] [cursor=pointer]:
+          - generic [ref=f35e86]: "01"
+          - heading "Every career page" [level=3] [ref=f35e87]
+          - paragraph [ref=f35e88]:
+            - generic [ref=f35e89]: Thousands of them, crawled on a loop. The ones job boards never see.
+        - generic [ref=f35e90] [cursor=pointer]:
+          - generic [ref=f35e91]: "02"
+          - heading "Every job board" [level=3] [ref=f35e92]
+          - paragraph [ref=f35e93]:
+            - generic [ref=f35e94]: Naukri. Indeed. Internshala. All of it. Deduplicated into one clean place.
+        - generic [ref=f35e95] [cursor=pointer]:
+          - generic [ref=f35e96]: "03"
+          - heading "Straight to you" [level=3] [ref=f35e97]
+          - paragraph [ref=f35e98]:
+            - generic [ref=f35e99]: Matched to your requirements. In front of you within minutes.
+      - generic [ref=f35e100]:
+        - generic [ref=f35e101]:
+          - generic [ref=f35e102]: 40,217
+          - generic [ref=f35e103]: Listings indexed in the last 24 hours
+        - generic [ref=f35e104]:
+          - generic [ref=f35e105]: 4,962+
+          - generic [ref=f35e106]: Company career pages on the crawl list
+        - generic [ref=f35e107]:
+          - generic [ref=f35e108]: "0"
+          - generic [ref=f35e109]: Reposts, ghost jobs and AI slop
+      - button "Go to the platform ↗" [ref=f35e111] [cursor=pointer]
+    - generic [ref=f35e113]:
+      - generic [ref=f35e114]:
+        - generic [ref=f35e115]: Fair question
+        - generic [ref=f35e116]: Why isn't Indeed, Naukri or Internshala the same as us?
+        - heading "Apple and Google aren't posting there bro." [level=2] [ref=f35e117]
+        - generic [ref=f35e119]:
+          - paragraph [ref=f35e120]:
+            - generic [ref=f35e121]: They only post on their own career pages. We index those pages, respectfully and within their published terms, and show you everything.
+          - paragraph [ref=f35e122]:
+            - generic [ref=f35e123]: A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.
+      - generic [ref=f35e124]:
+        - generic [ref=f35e125]:
+          - generic [ref=f35e126]: What a job board sees
+          - generic [ref=f35e128]:
+            - generic [ref=f35e129]:
+              - generic [ref=f35e130]: Uploaded by employer
+              - text: Listings the company paid to post there.
+            - generic [ref=f35e131]:
+              - generic [ref=f35e132]: Uploaded by employer
+              - text: Listings from agencies and consultancies.
+            - generic [ref=f35e133]:
+              - generic [ref=f35e134]: Missing
+              - text: Everything sitting on company career pages.
+            - generic [ref=f35e135]:
+              - generic [ref=f35e136]: Missing
+              - text: Everything on Greenhouse, Lever, Workday and Ashby.
+        - generic [ref=f35e137]:
+          - generic [ref=f35e138]: What Employed sees
+          - generic [ref=f35e140]:
+            - generic [ref=f35e141]:
+              - text: Every company career page
+              - generic [ref=f35e142]: 4,962+
+            - generic [ref=f35e143]:
+              - text: Greenhouse, Lever, Workday, Ashby
+              - generic [ref=f35e144]: live
+            - generic [ref=f35e145]:
+              - text: Naukri, Indeed, Internshala and more
+              - generic [ref=f35e146]: live
+            - generic [ref=f35e147]:
+              - text: LinkedIn listings and campus portals
+              - generic [ref=f35e148]: live
+    - generic [ref=f35e150]:
+      - generic [ref=f35e151]:
+        - generic [ref=f35e152]: Your move
+        - generic [ref=f35e153]: What do you have to do?
+        - heading "Find the exact job you are looking for." [level=2] [ref=f35e154]
+        - generic [ref=f35e156]:
+          - paragraph [ref=f35e157]:
+            - generic [ref=f35e158]: Your relocation range. Your field. The type of work you want. Your experience level. Set it once.
+          - paragraph [ref=f35e159]:
+            - strong [ref=f35e161]: Be one of the very first to apply.
+            - generic [ref=f35e162]: Recruiters read applications in the order they arrive.
+      - generic [ref=f35e163]:
+        - generic [ref=f35e164]:
+          - generic [ref=f35e165]: Relocation
+          - generic [ref=f35e166]: your radius
+        - generic [ref=f35e167]:
+          - generic [ref=f35e168]: Field
+          - generic [ref=f35e169]: your domain
+        - generic [ref=f35e170]:
+          - generic [ref=f35e171]: Type of work
+          - generic [ref=f35e172]: your pick
+        - generic [ref=f35e173]:
+          - generic [ref=f35e174]: Experience
+          - generic [ref=f35e175]: your level
+    - generic [ref=f35e177]:
+      - generic [ref=f35e178]:
+        - generic [ref=f35e179]: Still deciding?
+        - generic [ref=f35e180]: If we haven't convinced you yet
+        - heading "Get paid while you search for a job." [level=2] [ref=f35e181]
+        - generic [ref=f35e183]:
+          - paragraph [ref=f35e184]:
+            - generic [ref=f35e185]: Every person you bring on pays you.
+            - strong [ref=f35e187]: You keep 50% of everything a new user pays.
+          - paragraph [ref=f35e188]:
+            - generic [ref=f35e189]: Start sharing it in your class group, hostel group, and placement group.
+      - generic [ref=f35e190]:
+        - generic [ref=f35e191]: 50%
+        - generic [ref=f35e192]: of everything a new user pays. Straight to you, every time.
+      - generic [ref=f35e194]:
+        - generic [ref=f35e195] [cursor=pointer]:
+          - generic [ref=f35e196]: "01"
+          - heading "Grab your link" [level=3] [ref=f35e197]
+          - paragraph [ref=f35e198]: One click. No forms, no approval, no waiting.
+        - generic [ref=f35e199] [cursor=pointer]:
+          - generic [ref=f35e200]: "02"
+          - heading "Drop it in your GCs" [level=3] [ref=f35e201]
+          - paragraph [ref=f35e202]: Paste it where your batch talks. Anyone who joins is tagged to you.
+        - generic [ref=f35e203] [cursor=pointer]:
+          - generic [ref=f35e204]: "03"
+          - heading "Get paid" [level=3] [ref=f35e205]
+          - paragraph [ref=f35e206]: Half of what they pay lands with you. No cap.
+      - button "Get my referral link ↗" [ref=f35e208] [cursor=pointer]
+    - generic [ref=f35e210]:
+      - heading "We will find the exact job made for you." [level=2] [ref=f35e211]
+      - paragraph [ref=f35e213]:
+        - generic [ref=f35e214]: Every listing on the internet. Filtered to the few that actually fit you.
+      - button "Go to the platform ↗" [ref=f35e215] [cursor=pointer]
+    - generic [ref=f35e218] [cursor=pointer]:
+      - generic [ref=f35e219]:
+        - text: FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY
+        - heading "Hiring intelligence, priced per seat" [level=2] [ref=f35e220]
+        - paragraph [ref=f35e221]: Filings and transcripts tell you what a company chose to say, on its own schedule. Hiring is observed behaviour, published continuously - and it moves first, because capability has to be recruited before the revenue arrives. We index roles across employers worldwide, resolve them to issuers and tickers, and record a point-in-time panel you can measure against.
+        - generic [ref=f35e222]:
+          - generic [ref=f35e223]:
+            - text: Issuer-level series
+            - generic [ref=f35e224]: Openings, gross opens and closes, and posting age - rolled up to a ticker, not an employer string.
+          - generic [ref=f35e225]:
+            - text: Function & seniority mix
+            - generic [ref=f35e226]: Sales-led expansion, an engineering build-out and a backfill quarter look identical in a headcount total.
+          - generic [ref=f35e227]:
+            - text: Vendor share of wallet
+            - generic [ref=f35e228]: Which technologies employers are actually staffing for, measured in distinct employers rather than postings.
+          - generic [ref=f35e229]:
+            - text: GCC intensity
+            - generic [ref=f35e230]: India's share of an employer's global hiring - a capability-relocation signal, not a headcount one.
+          - generic [ref=f35e231]:
+            - text: Supply-chain layers
+            - generic [ref=f35e232]: Semiconductor hiring split by EDA, equipment, foundry and fabless, because the layers turn at different times.
+          - generic [ref=f35e233]:
+            - text: Coverage, stated
+            - generic [ref=f35e234]: Every series carries breadth and how much of it we actually observed. A gap is never dressed up as a decline.
+        - generic [ref=f35e236]:
+          - generic [ref=f35e237]:
+            - text: Seats
+            - generic [ref=f35e238]: Per-analyst, with admin, analyst and read-only roles.
+          - generic [ref=f35e239]:
+            - text: Delivery
+            - generic [ref=f35e240]: Web workspace, REST API and bulk export - a desk pulls files, it does not click dashboards.
+          - generic [ref=f35e241]:
+            - text: Onboarding
+            - generic [ref=f35e242]: Coverage review against your universe before you commit.
+      - generic [ref=f35e244]:
+        - text: TALK TO US
+        - generic [ref=f35e245]: Enterprise & per-seat pricing
+        - paragraph [ref=f35e246]: Tell us the universe you cover and how many analysts need access. We will come back with a coverage read on your names and a per-seat quote.
+        - link "Contact sales - hello@guaqai.me" [ref=f35e247]:
+          - /url: mailto:hello@guaqai.me?subject=Enterprise%20hiring%20intelligence%20enquiry&body=Firm%3A%20%0AUniverse%20/%20sectors%20covered%3A%20%0ANumber%20of%20seats%3A%20%0AWhat%20you%20would%20want%20to%20measure%3A%20%0A
+        - link "+91 99451 17488" [ref=f35e248]:
+          - /url: tel:+919945117488
+        - paragraph [ref=f35e249]: Prefer a written brief? Email is faster - it reaches the people who built the pipeline, not a queue.
+    - contentinfo [ref=f35e250]:
+      - generic [ref=f35e251]:
+        - generic [ref=f35e252]:
+          - generic [ref=f35e253]:
+            - link "E mployed by Guaq AI" [ref=f35e254] [cursor=pointer]:
+              - /url: "#"
+              - generic [ref=f35e255]: E
+              - generic [ref=f35e256]: mployed
+              - generic [ref=f35e257]: by Guaq AI
+            - paragraph [ref=f35e258]: Every job posted anywhere on the internet, on one page, minutes after it goes live.
+          - link "Hiring Intelligence" [ref=f35e259] [cursor=pointer]:
+            - /url: "#enterprise"
+          - button "Go to the platform ↗" [ref=f35e260] [cursor=pointer]
+        - generic [ref=f35e261]:
+          - generic [ref=f35e262]: © 2026 Employed · Universal 24/7 ATS Ingestion Engine
+          - generic [ref=f35e263]: Index updated continuously
+  - status

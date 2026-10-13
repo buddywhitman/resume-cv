@@ -1,0 +1,169 @@
+%-------------------------
+% Resume - Pulkit Kumar | Optimized: Plivo Voice AI
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+%--- Custom commands ---%
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & #2 \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & #2 \\
+    \end{tabular*}\vspace{-7pt}
+}
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\setlength{\footskip}{5pt}
+
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+    \textbf{\Huge \scshape Pulkit Kumar} \\ \vspace{1pt}
+    \href{tel:+919003037804}{\underline{+91 9003037804}} $|$
+    \href{mailto:pulkit.talks@gmail.com}{\underline{pulkit.talks@gmail.com}} $|$
+    \href{https://buddywhitman.vercel.app}{\underline{buddywhitman.vercel.app}} $|$
+    \href{https://linkedin.com/in/buddywhitman}{\underline{LinkedIn}} $|$
+    \href{https://github.com/buddywhitman}{\underline{GitHub}} $|$
+    \href{https://orcid.org/0000-0003-4078-1780}{\underline{ORC\textbf{i}D}}
+\end{center}
+
+%----------SUMMARY----------
+\textbf{Final year undergrad with production experience shipping real-time Voice AI agents, SIP-trunked telephony infrastructure, and sub-200ms conversational pipelines at hospital scale. Co-authored a Q1 Springer Nature paper on multimodal biofeedback; cumulative 250K+ users served across 8+ production systems.}
+
+%-----------TECHNICAL SKILLS-----------
+\section{Technical Skills}
+ \begin{itemize}[leftmargin=0.15in, label={}]
+    \small{\item{
+     \textbf{Voice AI \& Telephony:} LiveKit Agents, SIP/RTP/SDP, WebRTC, Deepgram STT, OpenAI Whisper, ElevenLabs/Cartesia TTS, VAD, DTMF, Twilio, Barge-in/Interruption Handling, IVR Design \\
+     \textbf{AI/ML:} PyTorch, LangGraph, Scikit-learn, NLTK, TorchRec, LSTMs, GRNNs, Transformers \\
+     \textbf{Languages:} Python, TypeScript, Go, Java, C/C++, JavaScript, SQL \\
+     \textbf{Backend:} FastAPI, Node.js, Spring Boot, GraphQL, Django, Celery, Kafka, Redis, BullMQ, WebSockets \\
+     \textbf{Cloud \& Infra:} AWS (ECS, Fargate, Bedrock, Aurora, Lambda), GCP (Cloud Run, Vertex AI, BigQuery), Terraform \\
+     \textbf{Databases:} PostgreSQL (pgvector), Milvus, Pinecone, MongoDB, DynamoDB, InfluxDB, Spanner \\
+     \textbf{DevOps:} Docker, Kubernetes (HPA), GitHub Actions, Prometheus, Grafana, ELK, OpenTelemetry \\
+     \textbf{Frontend:} Next.js, React, Angular, Tailwind, Flutter, Serverless (Cloudflare/AWS Edge) \\
+    }}
+ \end{itemize}
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+    %--- FETTLE (Most Relevant) ---%
+    \resumeSubheading
+      {Founding Software Engineer - Voice AI \& Platform}{January 2026 -- July 2026}
+      {\href{https://www.letsfettle.com/}{Fettle} (Health-Tech, Series-Seed)}{Hyderabad, IN}
+      \resumeItemListStart
+        \resumeItem{Architected and shipped a production \textbf{Voice AI agent platform} using the LiveKit Agents framework with \textbf{SIP trunking for Indian DIDs}, handling high-concurrency hospital inbound/outbound call flows with automated medical logging; achieved end-to-end agent response latency of \textbf{$<$800ms} (VAD onset to first TTS audio byte) under sustained 200+ concurrent sessions}
+        \resumeItem{Owned the full DevOps lifecycle across 3+ products - Kubernetes autoscaling, CI/CD, distributed tracing via OpenTelemetry - maintaining \textbf{99.95\% uptime} under peak hospital traffic bursts}
+      \resumeItemListEnd
+
+    %--- TEACHAFY ---%
+    \resumeSubheading
+      {Software Engineer}{July 2025 -- December 2025}
+      {\href{https://teachafy.com/}{Teachafy Labs}}{Bengaluru, IN}
+      \resumeItemListStart
+        \resumeItem{Built \textbf{agentic RAG-over-regulation workflows} with LangGraph, LiteLLM, Cohere, and \textbf{Twilio voice/SMS integrations} for urban planning compliance, enabling natural-language query-to-call escalation for government field officers; drove \textbf{11\% latency reduction} across all interaction modalities}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Manipal Institute of Technology}{Manipal, India}
+      {B.Tech, Electrical \& Electronics Engineering}{August 2023 -- July 2027 (Expected)}
+  \resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+
+    \resumeSubHeadingListStart
+
+      %--- VOICE AI PROJECT (Expanded from Fettle work, positioned as standalone) ---%
+      \resumeProjectHeading
+          {\textbf{Hospital Conversational Platform} $|$ \emph{LiveKit, SIP, Cartesia, OpenAI, ElevenLabs, FastAPI, Redis, K8s}}{Jan 2025}
+          \resumeItemListStart
+            \resumeItem{Designed a \textbf{full-duplex voice agent} on LiveKit's room architecture with SIP trunking for Indian PSTN DIDs: streaming Deepgram STT $\rightarrow$ GPT-4o with function-calling tools (EHR lookup, slot booking) $\rightarrow$ ElevenLabs TTS with sentence-boundary flushing for first-chunk audio delivery in \textbf{$<$800ms}}
+            \resumeItem{Implemented \textbf{VAD-driven barge-in}, silence timeout logic, DTMF fallback for IVR menus, and async call logging to a pgvector store - enabling downstream retrieval-augmented follow-up and automated SOAP note generation}
+            \resumeItem{Achieved \textbf{500+ stable concurrent sessions} under Kubernetes HPA with per-room CPU/memory isolation; end-to-end observability via OpenTelemetry + Grafana dashboards tracking P50/P95/P99 speech latencies}
+          \resumeItemListEnd
+
+      %--- REGULATORY INTELLIGENCE ---%
+      \resumeProjectHeading
+          {\textbf{\href{https://guaq.framer.ai}{American Regulatory Intelligence}} $|$ \emph{FastAPI, LegalBERT, Playwright, Redis, Celery, Next.js, AWS}}{Dec 2025}
+          \resumeItemListStart
+            \resumeItem{Built event-driven microservices ingesting regulatory updates across Federal Register, eCFR, and \textbf{50+ US state agencies} with \textbf{$<$15-minute time-to-insight}; inference layer delivers \textbf{95\%+ topic classification} with HITL controls and semantic diffing for policy evolution tracking}
+          \resumeItemListEnd
+
+      %--- SOLAR RACING DIGITAL TWIN ---%
+      \resumeProjectHeading
+          {\textbf{\href{https://solarmobilmanipal.org/}{Solar Racing Digital Twin}} $|$ \emph{Kafka, Spark, Zookeeper, Hadoop, Grafana, CasADi, IPOPT}}{Jun 2024}
+          \resumeItemListStart
+            \resumeItem{Lambda Architecture with Spark Streaming + Kafka fusing \textbf{500Hz+ CAN telemetry} with geospatial APIs for \textbf{sub-100ms state sync}; NMPC energy optimizer on HDFS-backed physics-informed LSTMs; \textbf{2 patents filed}}
+          \resumeItemListEnd
+
+    \resumeSubHeadingListEnd
+
+\end{document}

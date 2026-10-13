@@ -1,0 +1,3 @@
+# Regenerated from dashboard_template.html by tests/test_i18n.py on every run, so the
+# behavioural cases can never pass against a stale copy of the logic.
+i18n_core.js

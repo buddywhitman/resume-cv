@@ -1,0 +1,13 @@
+{
+  "name": "employed",
+  "version": "1.0.3",
+  "description": "Live, verified ATS job search, employer hiring profiles, and labor market intelligence from Employed by Guaq AI.",
+  "skills": ["employed-jobs"],
+  "auth": {
+    "type": "oauth2",
+    "authorizationUrl": "https://jobs.guaqai.me/oauth/authorize",
+    "tokenUrl": "https://jobs.guaqai.me/oauth/token",
+    "clientId": "employed-agent",
+    "scopes": ["jobs:read", "user:profile"]
+  }
+}
