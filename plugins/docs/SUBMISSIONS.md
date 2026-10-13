@@ -238,7 +238,7 @@ Record each submission date and status in issue #151.
 | Warp oz-skills | https://github.com/warpdotdev/oz-skills/pull/33 | `.agents/skills/employed-jobs/` with a "Setup in Warp" section | Repo so far only has Warp-authored skills; may be declined |
 | DeepSeek Harness hub | https://github.com/dshplugin/dsh-plugin-hub/issues/189 | Submission issue for Guaq-AI/employed-dsh (listing is also crawled from the `dsh-plugin` topic) | none |
 | Hermes Agent | https://github.com/NousResearch/hermes-agent/pull/137846 | `optional-mcps/employed/manifest.yaml` (the vendor-hosted MCP catalog, a better fit than `plugin-catalog/`); 42 catalog tests pass | A `plugin-catalog/employed.yaml` (skills package, pinned sha) can follow once this lands |
-| Devin | prepared on buddywhitman/devin-marketplace branch `add-employed` (pin decb96a), not opened | `optionalPlugins` entry; `validate.py --fetch` passes | Opening a PR accepts Cognition's CLA (CLA.md): needs the user's explicit OK |
+| Devin | https://github.com/CognitionAI/devin-marketplace/pull/86 | `optionalPlugins` entry pinned to decb96a; `validate.py --fetch` passes; CLA accepted by the user | A new release needs a sha-bump PR |
 | Cline | not filed | the form requires ticking "tested that Cline can set up this server using only README/llms-install.md" | Run that test in Cline (sign-in needs a person), then file the issue drafted below |
 
 Forks created for these: buddywhitman/{zcode-plugins, extensions, opencode-anomalyco, awesome-opencode, oz-skills, hermes-agent, devin-marketplace}. Note: upstream opencode has a branch named `docs`, so a fork branch named `docs/...` is rejected ("directory file conflict").
