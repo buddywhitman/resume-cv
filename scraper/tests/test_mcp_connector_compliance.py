@@ -34,6 +34,43 @@ class FakeGuaq(Guaq):
     def company(self, name):
         return {"company": name, "open_roles": 3, "seniority_mix": {"junior": 3}}
 
+    def job(self, job_id):
+        # The shape /v1/jobs/{id} returns for a sparse posting: unknown fields are null.
+        return {"id": job_id, "company": "Acme", "title": "Engineer", "url": "https://acme.example/jobs/7",
+                "location": None, "location_scope": None, "role_type": "new_grad",
+                "seniority_label": None, "employment_type": None, "yoe_min": None,
+                "work_arrangement": None, "category_path": None, "tech_stack": None,
+                "posted_at": None, "visa_supported": None, "visa_likelihood": None,
+                "description": "Build things."}
+
+
+_JSON_TYPES = {"object": dict, "array": list, "string": str, "boolean": bool,
+               "null": type(None), "integer": int, "number": (int, float)}
+
+
+def schema_errors(value, schema, path="$"):
+    """The subset of JSON Schema the output schemas use (type, properties, items, required),
+    checked the way an MCP SDK checks structuredContent against outputSchema."""
+    kinds = schema.get("type")
+    if kinds is not None:
+        kinds = [kinds] if isinstance(kinds, str) else kinds
+        ok = any(isinstance(value, _JSON_TYPES[k]) and not (k in ("integer", "number") and isinstance(value, bool))
+                 for k in kinds)
+        if not ok:
+            return [f"{path}: {value!r} is not {kinds}"]
+    errors = []
+    if isinstance(value, dict):
+        for key in schema.get("required", []):
+            if key not in value:
+                errors.append(f"{path}.{key}: required")
+        for key, sub in (schema.get("properties") or {}).items():
+            if key in value:
+                errors += schema_errors(value[key], sub, f"{path}.{key}")
+    if isinstance(value, list) and isinstance(schema.get("items"), dict):
+        for i, item in enumerate(value):
+            errors += schema_errors(item, schema["items"], f"{path}[{i}]")
+    return errors
+
 
 class TestToolMetadata(unittest.TestCase):
     def test_every_tool_has_title_annotations_and_schemas(self):
@@ -140,6 +177,39 @@ class TestToolResults(unittest.TestCase):
         self.assertEqual(res["structuredContent"]["jobs"][0]["id"], 7)
         self.assertIn("Acme", res["content"][0]["text"])
         self.assertIs(res["structuredContent"]["jobs"][0]["visa_supported"], True)
+
+    def test_structured_content_matches_the_published_output_schema(self):
+        """A host validates structuredContent against outputSchema and reports a mismatch as
+        a tool error. get_job returns the full row, where unknown fields are null; before
+        the schemas allowed null, every such posting failed (MCPJam swarm, 2026-10-12)."""
+        schemas = {t["name"]: t["outputSchema"] for t in mcp_transport.remote_tools()}
+        calls = {"get_job": {"id": 7}, "search_jobs": {"q": "engineer"},
+                 "company_profile": {"name": "Acme"}}
+        for name, args in calls.items():
+            with self.subTest(tool=name):
+                reply = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+                    "jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                    "params": {"name": name, "arguments": args}})
+                res = reply["result"]
+                self.assertFalse(res.get("isError"), res)
+                self.assertEqual(schema_errors(res["structuredContent"], schemas[name]), [])
+        self.assertIsNone(mcp_transport.handle_direct_http_mcp(FakeGuaq(), {
+            "jsonrpc": "2.0", "id": 10, "method": "tools/call",
+            "params": {"name": "get_job", "arguments": {"id": 7}}})["result"]["structuredContent"]["location"])
+
+    def test_every_declared_field_accepts_null_but_results_stay_objects(self):
+        def walk(schema, path):
+            for key, sub in (schema.get("properties") or {}).items():
+                kind = sub.get("type")
+                if kind is not None:
+                    self.assertIn("null", kind if isinstance(kind, list) else [kind], f"{path}.{key}")
+                walk(sub, f"{path}.{key}")
+            if isinstance(schema.get("items"), dict):
+                walk(schema["items"], f"{path}[]")
+        for t in mcp_transport.remote_tools():
+            with self.subTest(tool=t["name"]):
+                self.assertEqual(t["outputSchema"]["type"], "object")
+                walk(t["outputSchema"], t["name"])
 
     def test_missing_required_argument_is_a_readable_tool_error(self):
         reply = mcp_transport.handle_direct_http_mcp(FakeGuaq(), {

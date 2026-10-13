@@ -5,4 +5,4 @@
 # because the API key comes from dsh's managed credential document.
 - insert:
     - id: employed
-      name: "employed-plugins/.dsh-plugin/index.mjs"
+      name: "employed-dsh/.dsh-plugin/index.mjs"

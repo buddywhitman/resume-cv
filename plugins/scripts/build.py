@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import uuid
@@ -36,6 +37,10 @@ NPM_PIN = "1.2.0"                                   # employed-mcp on npm (first
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
+# DeepSeek Harness has no OAuth, so its bundle reads an API key. It lives in its own repo
+# (built from dsh/) so the Claude directory scan of employed-plugins finds no code or doc
+# that reads a credential (lint MCP_FORWARDS_CREDENTIAL_ENV).
+DSH_REPO = "https://github.com/Guaq-AI/employed-dsh"
 SUPPORT_EMAIL = "support@guaqai.me"
 URLS = {
     "website": SITE,
@@ -68,6 +73,8 @@ SCREENSHOTS = ["1-job-search.png", "2-employer-profile.png", "3-internships.png"
 KEYWORDS = ["jobs", "job-search", "hiring", "careers", "internships", "new-grad", "ats",
             "market-intelligence", "mcp", "employers", "resume"]
 AUTHOR = {"name": "Guaq AI", "email": SUPPORT_EMAIL, "url": SITE}
+# ZCode's marketplace requires a zh-CN description next to the English one.
+SHORT_ZH = "搜索经雇主招聘系统验证的在招职位，调研雇主招聘情况，并生成招聘市场简报。"
 # At most three: OpenAI's review refuses more.
 PROMPTS = [
     "Set up my Employed profile from this CV and show my best matches.",
@@ -253,7 +260,15 @@ def derived() -> dict[str, str]:
     out[".cursor-plugin/plugin.json"] = dumps(simple_dot_manifest(
         {"displayName": DISPLAY, "logo": "assets/logo-square-512.png"}))
     out[".qoder-plugin/plugin.json"] = dumps(simple_dot_manifest({"displayName": DISPLAY}))
-    out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest())
+    # Kimi Code CLI (`/plugins install <GitHub URL>`): reads kimi.plugin.json or this file.
+    out[".kimi-plugin/plugin.json"] = dumps({
+        "name": NAME, "version": VERSION, "description": SHORT, "keywords": KEYWORDS[:6],
+        "author": "Guaq AI", "homepage": URLS["website"], "license": "MIT",
+        "interface": {"displayName": DISPLAY, "shortDescription": "Live jobs and employer hiring data",
+                      "longDescription": LONG, "developerName": "Guaq AI", "websiteURL": URLS["website"]},
+        "skills": "./skills/", "mcpServers": {NAME: {"url": MCP_URL}}})
+    out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest(
+        {"description_i18n": {"en": SHORT, "zh-CN": SHORT_ZH}}))
     out[".plugin/plugin.json"] = dumps({"name": NAME, "version": VERSION, "description": SHORT,
                                         "author": "Guaq AI", "license": "MIT", "repository": PUBLIC_REPO})
     out[".devin-plugin/plugin.json"] = dumps({
@@ -281,6 +296,12 @@ def derived() -> dict[str, str]:
         "name": "employed-plugins", "version": VERSION, "private": True, "description": SHORT,
         "license": "MIT", "homepage": URLS["website"],
         "repository": {"type": "git", "url": f"git+{PUBLIC_REPO}.git"},
+        "keywords": ["mcp", "jobs", "job-search", "hiring"]})
+    out["dsh/package.json"] = dumps({
+        "name": "employed-dsh", "version": VERSION, "private": True,
+        "description": f"{SHORT} DeepSeek Harness bundle.", "license": "MIT",
+        "homepage": URLS["website"], "type": "module",
+        "repository": {"type": "git", "url": f"git+{DSH_REPO}.git"},
         "keywords": ["dsh-plugin", "mcp", "jobs", "job-search", "hiring"],
         "dsh": {"bundle": {"patch": "./.dsh-plugin/cordis.patch.yml"}}})
     out["mcp-registry/server.json"] = dumps(registry_server_json())
@@ -442,6 +463,12 @@ def cmd_check() -> int:
     for path, data in legacy_plan().items():
         if not path.exists() or path.read_bytes().replace(CRLF, LF) != data:
             bad.append(str(path.relative_to(REPO)))
+    readers = credential_readers()
+    if readers:
+        print("public files that read an API key (Claude lint MCP_FORWARDS_CREDENTIAL_ENV):")
+        for r in readers:
+            print("  " + r)
+        return 1
     if bad:
         print("stale derived files (run: python plugins/scripts/build.py write):")
         for b in bad:
@@ -471,7 +498,7 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
 # chatgpt/ is the superseded first ChatGPT package (its own manifest, an internal
 # SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
 # the public tree would confuse directory validators.
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt"}
+PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode"}
 PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
 # The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
 PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
@@ -487,6 +514,35 @@ def public_files() -> list[Path]:
                 or rel.startswith(PUBLIC_EXCLUDE_DIRS)):
             continue
         out.append(p)
+    return out
+
+
+# Files in the public tree that may name the API-key variable: each declares it as a value the
+# user types into that host's own config form, never one read from their machine.
+CREDENTIAL_NAMING_OK = {"smithery.yaml", "mcp-registry/server.json"}
+CREDENTIAL_PATTERN = re.compile(rb"GUAQ_API_KEY|API_KEY|\$\{?[A-Z_]*(KEY|TOKEN|SECRET)")
+
+
+def credential_readers() -> list[str]:
+    """Public files the Claude directory lint would hold for reading a credential."""
+    hits = []
+    for p in public_files():
+        rel = p.relative_to(ROOT).as_posix()
+        if rel in CREDENTIAL_NAMING_OK or p.suffix.lower() in {".png", ".jpg", ".svg", ".ico"}:
+            continue
+        if CREDENTIAL_PATTERN.search(p.read_bytes()):
+            hits.append(rel)
+    return hits
+
+
+def dsh_files() -> dict[str, Path]:
+    """Guaq-AI/employed-dsh: published path -> source file."""
+    src = ROOT / "dsh"
+    out = {p.relative_to(src).as_posix(): p for p in sorted(src.rglob("*")) if p.is_file()}
+    out["LICENSE"] = ROOT / "LICENSE"
+    for p in sorted((ROOT / "skills").rglob("*")):
+        if p.is_file():
+            out[f"skills/{p.relative_to(ROOT / 'skills').as_posix()}"] = p
     return out
 
 
@@ -568,19 +624,25 @@ def cmd_zip() -> int:
     shutil.copytree(skill_dirs, ag / "skills", dirs_exist_ok=True)
     shutil.copytree(ROOT / "agents", ag / "agents")
 
-    # ZCode marketplace PR: plugin folder to drop into plugins/employed/ of zai-org/zcode-plugins.
-    zc = DIST / "zcode" / NAME
-    for rel in (".zcode-plugin/plugin.json", ".mcp.json", "README.md", "README_CN.md", "LICENSE"):
+    # ZCode marketplace PR: dist/zcode mirrors the zai-org/zcode-plugins layout
+    # (external_plugins/employed/ plus the shared assets/employed/icon.png the CDN serves).
+    # Its READMEs (zcode/) are a matched EN/zh-CN pair that documents network use and side
+    # effects, as the ZCode contribution guide requires.
+    zc = DIST / "zcode" / "external_plugins" / NAME
+    for rel, src in ((".zcode-plugin/plugin.json", ".zcode-plugin/plugin.json"), (".mcp.json", ".mcp.json"),
+                     ("README.md", "zcode/README.md"), ("README_CN.md", "zcode/README_CN.md"),
+                     ("LICENSE", "LICENSE")):
         (zc / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / rel, zc / rel)
+        shutil.copy2(ROOT / src, zc / rel)
     shutil.copytree(skill_dirs, zc / "skills")
     shutil.copytree(ROOT / "agents", zc / "agents")
     shutil.copytree(ROOT / "commands", zc / "commands")
-    shutil.copytree(ROOT / "assets", zc / "assets")
+    (DIST / "zcode" / "assets" / NAME).mkdir(parents=True)
+    shutil.copy2(ROOT / "assets" / "icon-512.png", DIST / "zcode" / "assets" / NAME / "icon.png")
 
     for p in sorted(DIST.glob("*.zip")):
         print(f"{p.name:34s} {p.stat().st_size:8d} bytes")
-    print("dirs: dist/antigravity/employed, dist/zcode/employed")
+    print("dirs: dist/antigravity/employed, dist/zcode (external_plugins/employed, assets/employed)")
     return 0
 
 
