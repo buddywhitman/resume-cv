@@ -5598,6 +5598,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # server answers all of them with the same shell, which then opens the right
         # screen - the standard history-API arrangement, and the only server-side part of
         # it is not 404ing on a deep link.
+        # A sign-in address people (and store reviewers' "Login URL" fields) can type.
+        # Sign-in is Clerk's modal on the landing page, so these send the visitor there
+        # with ?auth=, which opens it once Clerk has loaded (or enters the app when the
+        # visitor is already signed in).
+        if path in ("/sign-in", "/sign-up", "/login", "/signin"):
+            mode = "sign-up" if path == "/sign-up" else "sign-in"
+            self.send_response(302)
+            self.send_header("Location", f"/?auth={mode}")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             html = get_dashboard_html()
             # Start the app script's fetch with the HTML (and let Cloudflare send it as a

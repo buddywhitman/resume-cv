@@ -6709,6 +6709,25 @@ var FMT = {
   }
 };
 
+// ?auth=sign-in|sign-up (from the /sign-in and /sign-up routes). Removed from the address
+// bar once read, so a reload or a shared link does not reopen the form.
+function takeAuthParam(){
+  var params = new URLSearchParams(location.search);
+  var v = params.get("auth");
+  if (!params.has("auth")) return "";
+  params.delete("auth");
+  var rest = params.toString();
+  history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+  return (v === "sign-up" || v === "sign-in") ? v : "";
+}
+
+// The signed-out branch of the Clerk bootstrap: true when ?auth= asked for the form.
+function openAuthFromUrl(){
+  var mode = takeAuthParam();
+  if (mode) window.openClerkAuth(mode);
+  return !!mode;
+}
+
 window.openClerkAuth = function(mode){
   if (!window.Clerk) {
     // Clerk's script is deferred, so an early click can land before it exists. Retry once
@@ -13872,6 +13891,7 @@ async function bootApp(){
 
       if (Clerk.isSignedIn) {
         state.user = Clerk.user;
+        takeAuthParam();      // already signed in: /sign-in just lands in the app
         setHadSession(true);
         await registerDevice();
         $("view-landing").style.display = "none";
@@ -14064,10 +14084,10 @@ async function bootApp(){
         $("view-app").style.display = "none";
         ensureLandingLight();
         $("obWrap").classList.remove("on");
+        if (!openAuthFromUrl()) offerGoogleOneTap();   // /sign-in opens Clerk instead
         // Clerk answered and nobody is signed in: not a returning session any more.
         setHadSession(false);
         schedulePostHog();
-        offerGoogleOneTap();
       }
     } else {
       // Clerk's script never arrived (blocked CDN, ad blocker, offline).
