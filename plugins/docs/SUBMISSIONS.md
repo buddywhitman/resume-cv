@@ -22,7 +22,7 @@ Everything below is paste-ready. No em dashes anywhere (house style).
    sign-in on and no second factor, so later sign-ins need no code (check once in a fresh
    private window: username, password, done).
 2. Finish onboarding with any profile (for example: software engineering, India, 0-1 years).
-3. In https://jobs.guaqai.me/admin, Users, find the account, action **update tier**, plan `pro`, so
+3. In https://jobs.guaqai.me/admin, Users, find the account, action **update tier**, plan `ultimate` (the current reviewer account is Ultimate), so
    reviewers are not capped by the 50-call free trial (which also ends 2026-11-12).
 4. Keep the credentials in a password manager only. They go into the portals' private reviewer
    fields, never into a ZIP, repo, issue or this file.
@@ -31,7 +31,7 @@ Reviewer instructions text (both portals):
 
 > Open the connector in your client and sign in when asked. On the Employed sign-in page choose
 > "Sign in", enter username `<USERNAME>` and password `<PASSWORD>` (no email code or MFA), then click
-> Authorize on the consent screen. The account is on the Pro plan with sample profile data. Try:
+> Authorize on the consent screen. The account is on the Ultimate plan with sample profile data. Try:
 > "Find software engineering roles in London that state visa sponsorship", "Is Stripe hiring, and
 > for what?", "Find AI and machine learning internships". Account tools: "Here is my CV: (paste).
 > Set up my Employed profile and show my best matches", "Save the first role and mark it as
@@ -45,21 +45,35 @@ Portal: https://platform.openai.com/plugins (org **Guaq AI**). Needs org verific
 Settings, Organization (individual or business) so the listing can show "Guaq AI".
 
 1. Build: `python plugins/scripts/build.py zip` gives `plugins/dist/employed-openai-plugin.zip`. It
-   carries name `employed` 1.1.0, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
-   long description, category, website/support/privacy/terms URLs, square logo, 4 screenshots,
-   5 positive + 3 negative test cases, `demo_recording_url`, `commerce: false`, release notes, and
+   carries name `employed` 1.2.0, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
+   long description (no prices, plans, trials or offers), category, website/support/privacy/terms
+   URLs, square logo, 4 screenshots, at most 3 prompts, exactly 5 positive + 3 negative test cases
+   (the portal shows them read-only: change them in `build.py` REVIEW and re-upload),
+   `demo_recording_url`, `commerce: false`, release notes, and
    the skills **without** the npx/API-key CLI fallback (OpenAI's scan flagged it as a security risk).
 2. **Upload new or existing plugin**, choose the ZIP, developer identity **Guaq AI**.
    The old draft "Employed Career Tools" (`employed-career-tools` 0.1.0) is the rejected
    skills-only package: delete it once the new one is in, so reviewers see one listing.
 3. **MCPs** tab: server `https://jobs.guaqai.me/mcp`, authentication **OAuth** (dynamic client
    registration: leave client id and secret empty). Discovery is automatic.
-4. **Domain verification**: put the token in `OPENAI_APPS_CHALLENGE_TOKEN` in `scraper/dashboard.py`
-   (or the edge `.env`), deploy, check `curl https://jobs.guaqai.me/.well-known/openai-apps-challenge`
-   prints exactly the token, then Verify.
-5. **Review details**: test account (section 0), login URL `https://jobs.guaqai.me`, the reviewer
-   instructions text. The demo video URL is already in the ZIP:
-   https://jobs.guaqai.me/assets/connector-demo.mp4
+4. **Domain verification**: leave Challenge Base URL blank. The token is in
+   `OPENAI_APPS_CHALLENGE_TOKEN` in `scraper/dashboard.py` (served since #171, 2026-10-13; it is
+   public by design, so GitGuardian's flag on it is a false positive). Check
+   `curl https://jobs.guaqai.me/.well-known/openai-apps-challenge` prints exactly the token, then Verify.
+5. **Review details** (demo account fields):
+   - Login URL: `https://jobs.guaqai.me/sign-in`
+   - Tenant: leave empty (Employed has no workspaces; each account is one person). If required,
+     `Employed (jobs.guaqai.me), personal account`.
+   - Username: the reviewer account's username or email (section 0). Password: its password.
+   - Sign-in steps: "Connect the plugin and click Sign in when ChatGPT asks. On the Employed page
+     enter the username and password above (no email code, no MFA) and click Authorize on the
+     consent screen. The account is on the Ultimate plan with a completed sample profile, so every
+     test case works as written. Profile, tracker and alert changes affect only this account and
+     are visible at https://jobs.guaqai.me (Profile and Saved tabs)."
+   The demo video URL is already in the ZIP: https://jobs.guaqai.me/assets/connector-demo.mp4
+   Review findings fixed 2026-10-13 (#171): `update_my_profile` (also `track_job`,
+   `set_email_alerts`) now `destructiveHint: true`; server instructions rewritten to describe only
+   this server's tools; at most 3 prompts; no pricing in the description; 5 + 3 test cases.
 6. Countries: leave unrestricted. Commerce: No.
 7. **Submit for review**, tick the policy attestations. Status shows under Review status on the
    Plugins page; feedback comes by email. One review at a time per plugin. After approval you
@@ -165,7 +179,7 @@ Record each submission date and status in issue #151.
 | Claude plugin directory | claude.ai/directory/manage, Submit new, Plugin bundle | Repository `https://github.com/Guaq-AI/employed-plugins`, branch `main`, plugin path empty (repo root). Run Validate, fix Blocking rows | repo root | ready: see Form pack |
 | Claude connector directory | same portal, MCP connector | URL `https://jobs.guaqai.me/mcp`; then pair with the plugin | server URL | ready: see Form pack |
 | OpenAI plugin directory | platform.openai.com/plugins, Upload new or existing plugin | Developer identity (verified), ZIP `dist/employed-openai-plugin.zip`. In MCPs: connect URL, auth OAuth with DCR, domain verification token served at `/.well-known/openai-apps-challenge`. Review details: test account, demo video URL, 5 positive and 3 negative cases (already in the ZIP) | ZIP | ready: see Form pack |
-| Microsoft 365 Copilot Cowork | Upload `dist/employed-m365-cowork.zip` as custom app (Teams admin center or Agents Toolkit); public store via Partner Center | Replace app id if Partner Center assigns one; add OAuthPluginVault `referenceId` only if Copilot Chat support is wanted | ZIP | ready for tenant testing; store submission manual |
+| Microsoft 365 Copilot Cowork | Upload `dist/employed-m365-cowork.zip` as custom app (M365 admin center, Manage apps, Upload custom app; or `wiqd plugin provision` + `share`); public store via Partner Center (Marketplace offers, Microsoft 365 and Copilot) | Manifest 1.29, connector URL-only with no `authorization` (Cowork registers an OAuth client by DCR; an OAuthPluginVault `referenceId` is only needed for Copilot Chat), `validDomains` jobs.guaqai.me. Do not use the `wiqd plugin import` / `atk import` output as is: it carries a placeholder `referenceId` (`employed-employed-auth`) | ZIP | `wiqd plugin validate --mode deep --package-file plugins/dist/employed-m365-cowork.zip`: 0 errors, 0 warnings (2026-10-13, wiqd 0.17.0). `wiqd plugin provision --env dev` registers the Teams app but the MOS sideload step returns 404 on the guaqai.onmicrosoft.com tenant (no Copilot licence / custom app upload); test in a tenant with Copilot, then Partner Center |
 | Cursor | https://cursor.com/marketplace/publish | publisher application, see Form pack | repo | ready: see Form pack |
 | Kiro powers | https://kiro.dev/powers/submit/ | First/last name, email, organization Guaq AI, use case "Live job search", repo URL (contains root `plugin.json`) | repo | ready |
 | Cline | New issue on cline/mcp-marketplace (template "MCP Server Submission") | Repo `https://github.com/Guaq-AI/employed-plugins`, logo `assets/logo-400.png`, tick both boxes after testing `llms-install.md` with Cline | repo | PR/issue draft below; blocked on OAuth for the tested path |
@@ -174,7 +188,7 @@ Record each submission date and status in issue #151.
 | Mistral Vibe | Admin adds Custom MCP Connector in Work | Name `employed`, URL `https://jobs.guaqai.me/mcp` | URL | blocked on 401 `WWW-Authenticate` |
 | Antigravity | No public submission route found; install by repo URL | `agy plugin install https://github.com/Guaq-AI/employed-plugins` | repo | n/a |
 | Qwen Code | No submission; installs the Claude marketplace | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` | repo | ready |
-| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex of ~/.config/employed/mcp-registry-key.pem>` then `mcp-publisher publish` in `plugins/mcp-registry` (binary from the modelcontextprotocol/registry GitHub release) | name `me.guaqai.jobs/employed`, remote-only (`remotes` streamable-http); bump `version` with the plugin and republish | `mcp-registry/server.json` | **live** 2026-10-13, version 1.2.0, status active. Add the npm package to `packages` only after a release whose package.json has `mcpName` |
+| Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex of ~/.config/employed/mcp-registry-key.pem>` then `mcp-publisher publish` in `plugins/mcp-registry` (binary from the modelcontextprotocol/registry GitHub release) | name `me.guaqai.jobs/employed` (the registry's reverse-DNS form of the domain that proves ownership, jobs.guaqai.me; people connect to `remotes[0].url`, https://jobs.guaqai.me/mcp); `remotes` streamable-http plus `packages` npm `employed-mcp` (its package.json `mcpName` must equal `name`); bump `version` with the plugin and republish. The login JWT expires in minutes: log in again before each publish | `mcp-registry/server.json` | **live** 2026-10-13, 1.2.0 remote-only; `employed-mcp@1.2.0` (with `mcpName`) on npm since 2026-10-13, server.json with `packages` committed (#171), republish pending a fresh login |
 
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 
