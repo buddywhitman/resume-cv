@@ -1801,6 +1801,12 @@ _PARTNER_RANK_RE = re.compile(
 _PARTNER_ANY_RE = re.compile(r"\bpartner\w*\b", re.I)
 
 
+# "Executive Assistant to General Manager", "Assistant to the Engineering Manager", "Secretary
+# to the Director": the boss named after "to" is who the role SERVES, not its own rank. They were
+# filed senior / lead_exec / people-managing off the boss's title.
+_ASSISTANT_TO_RE = re.compile(r"\b(?:assistant|secretary|pa|aide)\s+to\b.*$", re.I)
+
+
 def strip_non_rank_senses(title: str) -> str:
     """Remove occurrences of rank words that are not being used as a rank.
 
@@ -1809,6 +1815,7 @@ def strip_non_rank_senses(title: str) -> str:
     apart before, so there is one copy and both classifiers call it.
     """
     t = title or ""
+    t = _ASSISTANT_TO_RE.sub(" assistant", t)
     t = _STAFF_NOUN_RE.sub(" ", t)
     t = _CAMP_STAFF_RE.sub(" ", t)
     t = _SENIOR_NOUN_RE.sub(" ", t)

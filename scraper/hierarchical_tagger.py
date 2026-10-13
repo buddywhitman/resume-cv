@@ -805,6 +805,12 @@ DOMAIN_CLAIM_CATEGORIES = {
                      "education/edtech", "engineering", "data_ai"},
     "tech": {"engineering", "data_ai", "product", "business", "finance", "design", "media",
              "operations", "education/edtech", "people"},
+    # Added after reading 310 real descriptions against their stored tags (a wellbeing
+    # practitioner and a Cook filed as finance off "payment" and "budget" in the text).
+    "finance": {"finance", "business", "legal", "operations", "data_ai", "product", "people"},
+    "marketing": {"business", "design", "media", "product", "people", "hospitality/travel",
+                  "hospitality/events"},
+    "hardware_engineering": {"engineering", "trades", "operations", "product", "data_ai", "design"},
 }
 # Neutral home when the title names no domain. Categories with no domain bucket of their own
 # (hospitality, trades, education) land in the broad domains the fallbacks already use.

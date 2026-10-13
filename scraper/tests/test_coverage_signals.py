@@ -403,3 +403,33 @@ class TestEducationWordSenses(unittest.TestCase):
                      "A PhD is a plus", "Bachelor's degree is preferred"):
             self.assertEqual(self.edu(text), "unspecified", text)
         self.assertEqual(self.edu("PhD in physics is a plus. Bachelor's degree required"), "bachelors")
+
+
+class TestAssistantToIsNotTheBossRank(unittest.TestCase):
+    def level(self, title):
+        from hierarchical_tagger import tag_job_hierarchical
+        return tag_job_hierarchical(title)["exp_level"]
+
+    def test_assistant_to_a_senior_post_is_not_senior(self):
+        for t in ("Executive Assistant to General Manager", "Assistant to the Engineering Manager",
+                  "Secretary to the General Manager", "Personal Assistant to Director"):
+            self.assertNotIn(self.level(t), ("senior", "lead_exec"), t)
+
+    def test_real_senior_titles_stay(self):
+        self.assertEqual(self.level("General Manager | Novotel Melbourne"), "senior")
+        self.assertEqual(self.level("Senior Executive Assistant"), "senior")
+
+
+class TestDomainClaimsFinanceMarketingHardware(unittest.TestCase):
+    def test_description_only_claims_in_a_contradicting_category_move(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("finance", "Cook", "hospitality/fnb"), "operations")
+        self.assertEqual(rd("marketing", "Global Engineering Specialist", "engineering"), "business")
+
+    def test_title_backed_or_home_category_claims_stay(self):
+        from hierarchical_tagger import reconcile_domain as rd
+        self.assertEqual(rd("finance", "Senior Accountant", "finance/accounting"), "finance")
+        self.assertEqual(rd("finance", "Plant Controller", "operations/manufacturing"), "finance")
+        self.assertEqual(rd("marketing", "Brand Manager", "business/marketing"), "marketing")
+        self.assertEqual(rd("hardware_engineering", "Mechanical Design Engineer", "engineering/core_eng"),
+                         "hardware_engineering")
