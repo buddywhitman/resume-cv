@@ -7499,14 +7499,24 @@ class LinkedInJobsIndiaScraper:
     # 9 consecutive empties while their siblings were fine). So they take turns.
     _turn: Optional[asyncio.Lock] = None
     RETRY_429_SECONDS = (20, 60, 120)
+    # True inside a task that already holds the turn: the run loop takes it before a
+    # concurrency slot (see _process_target), so waiting in the queue neither occupies a
+    # slot nor eats the target's own time limit.
+    turn_held: "contextvars.ContextVar[bool]" = contextvars.ContextVar("linkedin_turn_held", default=False)
+
+    @classmethod
+    def turn(cls) -> asyncio.Lock:
+        if cls._turn is None:
+            cls._turn = asyncio.Lock()
+        return cls._turn
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        if LinkedInJobsIndiaScraper._turn is None:
-            LinkedInJobsIndiaScraper._turn = asyncio.Lock()
-        async with LinkedInJobsIndiaScraper._turn:
+        if LinkedInJobsIndiaScraper.turn_held.get():
+            return await self._scrape(target)
+        async with LinkedInJobsIndiaScraper.turn():
             return await self._scrape(target)
 
     async def _get(self, url: str, headers: dict, kw: str):
@@ -8161,6 +8171,19 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 tracker.flush(force=True)
 
             async def _process_target(target):
+                # LinkedIn targets share one IP and take turns. Queue for the turn before a
+                # slot is taken: queued behind each other they used to hold up to six
+                # slots idle and ran into the 3600s limit on the wait alone.
+                if target.get("scrape_method") == "linkedin_jobs_api":
+                    async with LinkedInJobsIndiaScraper.turn():
+                        token = LinkedInJobsIndiaScraper.turn_held.set(True)
+                        try:
+                            return await _process_target_in_slot(target)
+                        finally:
+                            LinkedInJobsIndiaScraper.turn_held.reset(token)
+                return await _process_target_in_slot(target)
+
+            async def _process_target_in_slot(target):
                 nonlocal target_count, browser
                 async with sem:
                     # In flight means holding a slot; begun before the semaphore, every

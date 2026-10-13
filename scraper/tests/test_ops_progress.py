@@ -97,7 +97,7 @@ class TrackerTests(unittest.TestCase):
     def test_targets_are_in_flight_only_after_taking_a_slot(self):
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         src = open(os.path.join(here, "scraper.py"), encoding="utf-8").read()
-        i = src.index("async def _process_target(target):")
+        i = src.index("async def _process_target_in_slot(target):")
         j = src.index("tracker.begin(", i)
         self.assertIn("async with sem:", src[i:j])
         self.assertEqual(src.count("tracker.begin("), 1)
@@ -114,6 +114,37 @@ class TrackerTests(unittest.TestCase):
         with mock.patch.object(ops_progress, "cgroup_mem", return_value=None):
             self.assertIsNone(self.tracker().detail()["mem"])
             self.assertEqual(asyncio.run(ops_progress.wait_for_memory()), 0)
+
+    def test_linkedin_turn_is_taken_before_a_slot_and_is_reentrant(self):
+        import asyncio
+        import scraper
+        L = scraper.LinkedInJobsIndiaScraper
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = open(os.path.join(here, "scraper.py"), encoding="utf-8").read()
+        i = src.index("async def _process_target(target):")
+        j = src.index("async def _process_target_in_slot(target):")
+        self.assertIn("LinkedInJobsIndiaScraper.turn()", src[i:j])
+
+        async def run():
+            sc = L(None)
+            calls = []
+
+            async def fake(target):
+                calls.append(target["id"])
+                return []
+            sc._scrape = fake
+            async with L.turn():
+                tok = L.turn_held.set(True)
+                try:
+                    # would deadlock if scrape() tried to take the turn again
+                    await asyncio.wait_for(sc.scrape({"id": "a"}), 1)
+                finally:
+                    L.turn_held.reset(tok)
+            await asyncio.wait_for(sc.scrape({"id": "b"}), 1)
+            return calls
+        L._turn = None
+        self.assertEqual(asyncio.run(run()), ["a", "b"])
+        L._turn = None
 
     def test_slowest_and_in_flight_are_capped(self):
         t = self.tracker()
