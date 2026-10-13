@@ -216,9 +216,13 @@ Record each submission date and status in issue #151.
 | Cursor | https://cursor.com/marketplace/publish | publisher application, see Form pack | repo | ready: see Form pack |
 | Kiro powers | https://kiro.dev/powers/submit/ | First/last name, email, organization Guaq AI, use case "Live job search", repo URL (contains root `plugin.json`) | repo | ready |
 | Cline | New issue on cline/mcp-marketplace (template "MCP Server Submission") | Repo `https://github.com/Guaq-AI/employed-plugins`, logo `assets/logo-400.png`, tick both boxes after testing `llms-install.md` with Cline | repo | PR/issue draft below; blocked on OAuth for the tested path |
+| Kimi Code CLI | No public form for the CLI marketplace's Curated tab (Kimi partners). Ask Moonshot for a partner listing (Kimi Work's plugin page feedback button, "Apply for official marketplace publication", is the documented route for Kimi Work plugins) | Install line `/plugins install https://github.com/Guaq-AI/employed-plugins`; manifest `.kimi-plugin/plugin.json` | repo | installable now; listing needs Moonshot contact (user) |
+| OpenCode | PR to anomalyco/opencode (branch `dev`) adding an `### Employed` example to `packages/web/src/content/docs/mcp-servers.mdx`; PR to awesome-opencode `data/projects/employed.yaml` | drafts below | repo | drafts; not opened |
+| Warp | PR to warpdotdev/oz-skills adding `.agents/skills/employed-jobs/SKILL.md` | draft below | skill | draft; not opened |
+| Traycer | none (custom MCP by URL only) | INSTALL.md | URL | n/a |
 | MiniMax | agent.minimax.io plugin submission form (Feishu) | Source GitHub repo root `https://github.com/Guaq-AI/employed-plugins` (or the ZIP), region CN and/or US, delivery Desktop and/or Cloud. Contact MiniMax first: the server needs per-user OAuth, so it is an App/Connector, not a plain MCP | repo or ZIP | blocked on MiniMax contact; fallback is skills-only (remove `mcpServers` from the manifest) |
 | DeepSeek harness (dsh-plugin.org) | Open the pre-filled issue for the separate repo Guaq-AI/employed-dsh (topic `dsh-plugin` set there, removed from employed-plugins 2026-10-13 so the Claude lint stops holding the API-key bundle) | Title `[Plugin submission] Guaq-AI/employed-dsh - live job search for dsh`; category `Integrations & Connections`; install `dsh plugin --profile web add github:Guaq-AI/employed-dsh`; license MIT | repo | ready; unverified against a live dsh |
-| Mistral Vibe | Admin adds Custom MCP Connector in Work | Name `employed`, URL `https://jobs.guaqai.me/mcp` | URL | blocked on 401 `WWW-Authenticate` |
+| Mistral Vibe | Admin adds Custom MCP Connector in Work; no public store submission route documented | Name `employed`, URL `https://jobs.guaqai.me/mcp` | URL | unblocked (401 carries `WWW-Authenticate`, checked 2026-10-13); a featured listing needs Mistral contact |
 | Antigravity | No public submission route found; install by repo URL | `agy plugin install https://github.com/Guaq-AI/employed-plugins` | repo | n/a |
 | Qwen Code | No submission; installs the Claude marketplace | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` | repo | ready |
 | Official MCP Registry | `mcp-publisher login http --domain jobs.guaqai.me --private-key <hex of ~/.config/employed/mcp-registry-key.pem>` then `mcp-publisher publish` in `plugins/mcp-registry` (binary from the modelcontextprotocol/registry GitHub release) | name `me.guaqai.jobs/employed` (the registry's reverse-DNS form of the domain that proves ownership, jobs.guaqai.me; people connect to `remotes[0].url`, https://jobs.guaqai.me/mcp); `remotes` streamable-http plus `packages` npm `employed-mcp` (its package.json `mcpName` must equal `name`); bump `REGISTRY_VERSION` (never reused) and republish. The login JWT expires in minutes: log in again before each publish | `mcp-registry/server.json` | **live** 2026-10-13, 1.2.0 remote-only; `employed-mcp@1.2.0` (with `mcpName`) on npm since 2026-10-13, published 2026-10-13 as entry version 1.2.1 (remote + npm `employed-mcp@1.2.0`; the registry refuses a repeated version, so `REGISTRY_VERSION` in build.py is bumped on every republish) |
@@ -240,10 +244,10 @@ Title: `Add Employed by Guaq AI (live job search MCP plugin)`. Body: what it doe
 Copy `plugins/dist/zcode/employed` to `plugins/employed/`; add to root `marketplace.json`:
 
 ```json
-{ "name": "employed", "source": "./plugins/employed", "description": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "description_i18n": { "en": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "zh-CN": "搜索经雇主招聘系统验证的在招职位，调研雇主招聘情况，并生成招聘市场简报。" }, "version": "1.1.0", "author": { "name": "Guaq AI" }, "icon": "https://raw.githubusercontent.com/Guaq-AI/employed-plugins/main/assets/icon-512.png", "category": "productivity", "keywords": ["jobs", "hiring", "careers", "mcp"] }
+{ "name": "employed", "source": "./plugins/employed", "description": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "description_i18n": { "en": "Search live jobs verified on real employer ATS boards, research employers, and brief hiring markets.", "zh-CN": "搜索经雇主招聘系统验证的在招职位，调研雇主招聘情况，并生成招聘市场简报。" }, "version": "1.2.0", "author": { "name": "Guaq AI" }, "icon": "https://raw.githubusercontent.com/Guaq-AI/employed-plugins/main/assets/icon-512.png", "category": "productivity", "keywords": ["jobs", "hiring", "careers", "mcp"] }
 ```
 
-Run `python3 scripts/validate.py`, `python3 scripts/build_dist.py`, `git diff --check`. Title `feat(employed): add live job search plugin`. Body per their checklist: user problem, tested behavior, version 1.1.0 registered, network access only to `https://jobs.guaqai.me/mcp` (filters and ids plus sign-in token), no hooks, no file writes, MIT.
+Run `python3 scripts/validate.py`, `python3 scripts/build_dist.py`, `git diff --check`. Title `feat(employed): add live job search plugin`. Body per their checklist: user problem, tested behavior, version 1.2.0 registered, network access only to `https://jobs.guaqai.me/mcp` (filters and ids plus sign-in token), no hooks, no file writes, MIT.
 
 ### Hermes: NousResearch/hermes-agent
 
@@ -258,7 +262,7 @@ maintainer: Guaq-AI
 tier: community
 category: tools
 docs_url: https://github.com/Guaq-AI/employed-plugins/blob/main/docs/INSTALL.md
-version: "1.1.0"
+version: "1.2.0"
 platforms: []
 capabilities:
   provides_tools: []
@@ -301,6 +305,49 @@ Optionally also add `skills/employed-jobs/` (copy of `plugins/skills/employed-jo
 ### Cline: issue on cline/mcp-marketplace
 
 Title `[Server Submission]: Employed by Guaq AI`. Repo URL `https://github.com/Guaq-AI/employed-plugins`; logo `assets/logo-400.png` (400x400); additional info: remote Streamable HTTP server with OAuth, no local install, see `llms-install.md`.
+
+### OpenCode docs: anomalyco/opencode
+
+Base branch `dev`. In `packages/web/src/content/docs/mcp-servers.mdx`, under `## Examples`, after the last example add:
+
+````mdx
+### Employed
+
+Add the [Employed](https://jobs.guaqai.me) MCP server to search live job postings read from employers' own applicant-tracking systems and research employer hiring.
+
+```json title="opencode.json"
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "employed": {
+      "type": "remote",
+      "url": "https://jobs.guaqai.me/mcp"
+    }
+  }
+}
+```
+
+Then sign in with `opencode mcp auth employed`.
+````
+
+Title `docs: add Employed MCP server example`. Body: remote server with OAuth discovery and dynamic client registration (`opencode mcp auth` works with no client id), tested with `opencode mcp auth employed` and a search prompt. Maintainers may decline vendor examples; awesome-opencode is the fallback.
+
+### awesome-opencode: awesome-opencode/awesome-opencode
+
+Add `data/projects/employed.yaml`:
+
+```yaml
+name: Employed by Guaq AI
+repo: https://github.com/Guaq-AI/employed-plugins
+tagline: Live job search MCP server and skills for OpenCode, from about 5,000 verified employer ATS boards
+description: Remote MCP server (OAuth, works with opencode mcp auth) plus Agent Skills for searching live roles, researching employers' hiring and tracking applications. Every result links to the employer's own apply page.
+```
+
+Commit `docs: add employed to projects`. Their requirement "directly related to OpenCode" is met by the OpenCode section in `docs/INSTALL.md`.
+
+### Warp: warpdotdev/oz-skills
+
+Add `.agents/skills/employed-jobs/SKILL.md` (copy of `plugins/skills/employed-jobs/SKILL.md` and its `references/`). Title `Add employed-jobs skill (live job search via the Employed MCP server)`. Body: what the skill teaches (filter vocabulary, eligibility caveats, never apply on the user's behalf), that it needs the Employed MCP server added in Warp (URL plus OAuth), tested with a Warp agent. Questions go to the Warp Preview Slack.
 
 ## OpenClaw (ClawHub) commands, run by a human with a ClawHub login
 

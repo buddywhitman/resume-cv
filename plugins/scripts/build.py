@@ -258,6 +258,13 @@ def derived() -> dict[str, str]:
     out[".cursor-plugin/plugin.json"] = dumps(simple_dot_manifest(
         {"displayName": DISPLAY, "logo": "assets/logo-square-512.png"}))
     out[".qoder-plugin/plugin.json"] = dumps(simple_dot_manifest({"displayName": DISPLAY}))
+    # Kimi Code CLI (`/plugins install <GitHub URL>`): reads kimi.plugin.json or this file.
+    out[".kimi-plugin/plugin.json"] = dumps({
+        "name": NAME, "version": VERSION, "description": SHORT, "keywords": KEYWORDS[:6],
+        "author": "Guaq AI", "homepage": URLS["website"], "license": "MIT",
+        "interface": {"displayName": DISPLAY, "shortDescription": "Live jobs and employer hiring data",
+                      "longDescription": LONG, "developerName": "Guaq AI", "websiteURL": URLS["website"]},
+        "skills": "./skills/", "mcpServers": {NAME: {"url": MCP_URL}}})
     out[".zcode-plugin/plugin.json"] = dumps(simple_dot_manifest())
     out[".plugin/plugin.json"] = dumps({"name": NAME, "version": VERSION, "description": SHORT,
                                         "author": "Guaq AI", "license": "MIT", "repository": PUBLIC_REPO})
