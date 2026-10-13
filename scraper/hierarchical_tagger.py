@@ -779,10 +779,97 @@ _CLEARANCE_NEGATED = re.compile(
     r"|\b(?:security\s+)?clearance\s+(?:is\s+)?not\s+(?:required|needed)\b", re.I)
 
 
+# A domain that only the DESCRIPTION supports is boilerplate in some categories: a restaurant
+# posting repeats "policy", "compliance" and "privacy" in its legal footer, so a Chef (title
+# names no domain at all) scored 10+ description points for law_policy and was filed there
+# (14,028 live rows in hospitality, trades, healthcare and engineering alone). The title has
+# one vote of 10 points; the description's footer has hundreds of 1-point votes.
+#
+# For these domains, a claim the title does not back (its matcher does not hit the title) is
+# believable only inside the categories listed. Everywhere else it is replaced by the title's
+# own domain when it names one, else the category's neutral home. A claim the title DOES back
+# is never touched, and neither are the broad domains (business, operations, finance, marketing,
+# consulting, hardware_engineering) whose descriptions are legitimately varied.
+#
+# Entries are depth-1 categories ("legal") or depth-2 ("hospitality/beauty_wellness"). Derived
+# from the cells of the live index where a claim had under 12% title support, then reviewed.
+DOMAIN_CLAIM_CATEGORIES = {
+    "law_policy": {"legal", "finance", "public"},
+    "data": {"data_ai", "finance", "product", "healthcare", "business/bd_strategy",
+             "business/consulting"},
+    "security": {"engineering", "data_ai", "trades/security_services", "public", "legal"},
+    "life_sciences": {"healthcare", "data_ai", "education/higher_ed", "operations", "business",
+                      "engineering", "product", "public", "hospitality/beauty_wellness"},
+    "hr_people": {"people", "education/coaching", "business", "legal"},
+    "design_media": {"design", "media", "business/marketing", "business/comms", "product",
+                     "education/edtech", "engineering", "data_ai"},
+    "tech": {"engineering", "data_ai", "product", "business", "finance", "design", "media",
+             "operations", "education/edtech", "people"},
+}
+# Neutral home when the title names no domain. Categories with no domain bucket of their own
+# (hospitality, trades, education) land in the broad domains the fallbacks already use.
+DOMAIN_CATEGORY_HOME = {
+    "hospitality": "operations", "trades": "operations", "operations": "operations",
+    "education": "business", "healthcare": "life_sciences", "media": "business",
+    "public": "operations", "people": "hr_people", "legal": "law_policy", "finance": "finance",
+    "business": "business", "product": "product", "engineering": "tech", "data_ai": "data",
+    "design": "design_media",
+}
+
+
+def _category_in(category_path: str, allowed) -> bool:
+    parts = (category_path or "").split("/")
+    return parts[0] in allowed or "/".join(parts[:2]) in allowed
+
+
+def reconcile_domain(domain: str, title: str, category_path: str) -> str:
+    """The domain a posting should carry given its title and its (title-derived) category.
+
+    Returns `domain` unchanged unless it is a description-only claim in a category where such
+    claims are boilerplate (DOMAIN_CLAIM_CATEGORIES). See the note above that table."""
+    allowed = DOMAIN_CLAIM_CATEGORIES.get(domain)
+    if not allowed or not category_path or _category_in(category_path, allowed):
+        return domain
+    pat = PRIMARY_DOMAINS.get(domain)
+    if pat is None or pat.search((title or "").lower()):
+        return domain
+    from_title = tag_job_hierarchical(title or "")["primary_domain"]
+    if from_title not in ("unspecified", domain) and (
+            from_title not in DOMAIN_CLAIM_CATEGORIES
+            or _category_in(category_path, DOMAIN_CLAIM_CATEGORIES[from_title])):
+        return from_title
+    return DOMAIN_CATEGORY_HOME.get(category_path.split("/")[0], domain)
+
+
+# Sentences that are about the EMPLOYER, not the role: equal-opportunity and privacy notices,
+# background-check and benefits lines. They are where "policy", "compliance", "privacy",
+# "medical" and "legal" appear in a restaurant's or a warehouse's posting, and they are why a
+# Chef scored law_policy. Dropped from the DOMAIN scan only (every other signal reads the whole
+# text), sentence by sentence so the role's own paragraph is untouched.
+_DOMAIN_FOOTER_RE = re.compile(
+    r"equal\s+(?:employment\s+)?opportunit|\beeo\b|affirmative\s+action|without\s+regard\s+to"
+    r"|privacy\s+(?:notice|policy|statement)|applicable\s+(?:law|laws)|background\s+check"
+    r"|drug[\s-]+(?:test|screen|free)|reasonable\s+accommodation|medical,?\s+dental|health\s+insurance"
+    r"|401\s*\(?k\)?|paid\s+(?:time\s+off|vacation|leave)|employee\s+(?:benefits|discount)"
+    r"|veteran\s+status|protected\s+(?:class|characteristic)|disability\s+status|e-?verify",
+    re.I)
+# A description may add at most this to one domain: strictly under a single title hit (10), so
+# a domain only the description names can never outvote one the title names.
+_DOMAIN_DESC_CAP = 8
+
+
+def _domain_text(description: str) -> str:
+    text = description[:DOMAIN_SCAN_CHARS]
+    if not _DOMAIN_FOOTER_RE.search(text):
+        return text.lower()
+    parts = re.split(r"(?<=[.!?;\n])\s+", text)
+    return " ".join(p for p in parts if not _DOMAIN_FOOTER_RE.search(p)).lower()
+
+
 def tag_job_hierarchical(title: str, location: str = "", description: str = "") -> Dict[str, Any]:
     text_title = title.lower()
-    # Domain scoring only - see DOMAIN_SCAN_CHARS.
-    text_desc = description[:DOMAIN_SCAN_CHARS].lower()
+    # Domain scoring only - see DOMAIN_SCAN_CHARS and _domain_text.
+    text_desc = _domain_text(description)
     # Full text, for every signal that is stated anywhere in the posting (visa and
     # clearance are closing boilerplate; skills and salary can be anywhere).
     text_all = f"{title} {location} {description}".lower()
@@ -811,7 +898,7 @@ def tag_job_hierarchical(title: str, location: str = "", description: str = "") 
         # vocabulary appears nowhere in the text cannot match, and skipping its regex is
         # what makes scanning the description affordable at all.
         if _has_any(text_desc, lits):
-            desc_matches = len(pat.findall(text_desc))
+            desc_matches = min(len(pat.findall(text_desc)), _DOMAIN_DESC_CAP)
             if desc_matches > 0:
                 domain_scores[d_id] += desc_matches
                 matched_signals += 1

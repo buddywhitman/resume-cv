@@ -47,7 +47,7 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.async_api import async_playwright, Page, Browser
 from target_resolver import sync_targets
-from hierarchical_tagger import tag_job_hierarchical
+from hierarchical_tagger import tag_job_hierarchical, reconcile_domain
 from sector_adapters import classify_market_location_scope, is_location_placeholder, location_scopes
 try:
     from skill_syncer import note_description, watch_custom_skills
@@ -1567,6 +1567,10 @@ class JobPosting:
         # never cost a posting the signals the older ones already extracted.
         try:
             self.category_path = taxonomy.classify_category(self.title or "", desc)
+            # A description-only domain claim the category contradicts is footer boilerplate
+            # (a Chef filed under law_policy); see hierarchical_tagger.reconcile_domain.
+            self.industry_domain = reconcile_domain(
+                self.industry_domain, self.title or "", self.category_path)
             label, ladder_hint, lead = taxonomy.classify_seniority(self.title or "")
             self.seniority_label = label
             self.leadership = lead or taxonomy.classify_leadership(self.title or "", desc)

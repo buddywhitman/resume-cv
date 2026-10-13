@@ -20,7 +20,9 @@ ingest path and the backfill path were free to drift apart in the first place.)
     python retag_jobs.py --levels [--apply]        # guessed levels the posting did state
     python retag_jobs.py --inference [--apply]     # education/work/visa defaults + title skills
     python retag_jobs.py --rejoin-levels [--apply] # entry-level rows whose years a retag split
-    python retag_jobs.py --student-types [--apply] # senior roles a description typed as internships
+    python retag_jobs.py --student-types [--apply] # senior roles a description typed as internships;
+                                                   # title-only volunteer/fellowship/postdoc claims
+    python retag_jobs.py --domains [--apply]       # description-only domain claims a category contradicts
 """
 import argparse
 import json
@@ -206,9 +208,39 @@ def seniority_floor(conn, apply_changes):
     print("done")
 
 
+_ENTRY_LEVELS = ("internship", "new_grad")
 _SIDE = {"internship": "entry", "new_grad": "entry", "junior": "entry", "mid": "mid",
          "senior": "senior", "lead_exec": "senior", "founding_engineer": "senior"}
-TITLE_LEVEL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = CASE WHEN %s = 'entry' THEN LEAST(COALESCE(yoe_min, 0), 1) ELSE yoe_min END WHERE id = %s"
+TITLE_LEVEL_SQL = "UPDATE jobs SET role_type = %s, yoe_min = %s WHERE id = %s"
+
+
+def title_level_moves(old, new):
+    """Whether a title-stated level `new` is worth a write over the stored `old`.
+
+    Crossing a side of the entry/mid/senior line always is. Within the entry side it is only
+    when the title names an ENTRY rung outright (an internship, a new-grad programme, an
+    apprenticeship) over a stored junior: "Apprenti(e) Assistant Relation Client" is an
+    internship, and a profile asking for internships must reach it (#181)."""
+    if new == old:
+        return False
+    if _SIDE.get(new) != _SIDE.get(old):
+        return True
+    return new in _ENTRY_LEVELS and old not in _ENTRY_LEVELS
+
+
+def title_level_yoe(new_role, old_yoe):
+    """The years floor that goes with a level a TITLE just moved a row to.
+
+    internship / new_grad mean zero required experience by definition (the tagger never
+    emits either with years above 0), so the stored placeholder 1 or 2 left by the level the
+    row held before must not follow it across: that was 2,362 German/French apprenticeships
+    ("Ausbildung ...", "Alternant ...") and "Entry Level ..." titles reading as needing a year
+    (#181). A junior keeps at most 1; mid and senior keep what they had."""
+    if new_role in _ENTRY_LEVELS:
+        return 0
+    if _SIDE.get(new_role) == "entry":
+        return min(old_yoe or 0, 1)
+    return old_yoe
 
 
 def title_levels(conn, apply_changes):
@@ -222,35 +254,36 @@ def title_levels(conn, apply_changes):
     undo file first; dry run by default.
     """
     with conn.cursor() as cur:
-        cur.execute("SELECT id, role_type, title FROM jobs WHERE is_active AND title IS NOT NULL;")
+        cur.execute("SELECT id, role_type, title, yoe_min FROM jobs WHERE is_active AND title IS NOT NULL;")
         rows = cur.fetchall()
     moves, changes = Counter(), []
-    for jid, old, title in rows:
+    for jid, old, title, old_yoe in rows:
         t = tag_job_hierarchical(title, "", "")
         new = t["exp_level"]
         if t["exp_level_inferred"] or not old or new == old:
             continue
-        if _SIDE.get(new) == _SIDE.get(old):
+        if not title_level_moves(old, new):
             continue
         moves[f"{old} -> {new}"] += 1
-        changes.append((jid, old, new, title))
+        changes.append((jid, old, new, title, old_yoe))
     print(f"scanned {len(rows)} active rows")
     for k, n in moves.most_common(25):
         print(f"    {k:28} {n}")
     print(f"  would move {len(changes)} rows across a side of the entry/mid/senior line")
-    for jid, old, new, title in changes[:: max(1, len(changes) // 15)][:15]:
+    for jid, old, new, title, _y in changes[:: max(1, len(changes) // 15)][:15]:
         print(f"      {old:>10} -> {new:<10} {title[:70].encode('ascii', 'replace').decode()}")
     if not apply_changes:
         print("\n(dry run - pass --apply to write)")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     undo_path = Path(__file__).parent / f"title_levels_undo_{stamp}.json"
-    undo_path.write_text(json.dumps([{"id": j, "role_type": o, "title": t} for j, o, _, t in changes],
+    undo_path.write_text(json.dumps([{"id": j, "role_type": o, "yoe_min": y, "title": t}
+                                     for j, o, _, t, y in changes],
                                     indent=1), encoding="utf-8")
     print(f"  undo: {undo_path}")
     with conn.cursor() as cur:
-        for n, (jid, _old, new, _t) in enumerate(changes, 1):
-            cur.execute(TITLE_LEVEL_SQL, (new, _SIDE[new], jid))
+        for n, (jid, _old, new, _t, y) in enumerate(changes, 1):
+            cur.execute(TITLE_LEVEL_SQL, (new, title_level_yoe(new, y), jid))
             if n % 5000 == 0:
                 conn.commit()
                 print(f"  wrote {n}/{len(changes)}")
@@ -258,7 +291,6 @@ def title_levels(conn, apply_changes):
     print("done")
 
 
-_ENTRY_LEVELS = ("internship", "new_grad")
 # Rungs a title's stated years may lift a row off, in ladder order. Only ever upwards and
 # only from the entry rungs: mid/senior/lead rows keep the level their title or
 # description gave them and just get the higher floor.
@@ -657,8 +689,13 @@ STUDENT_TYPE_SQL = "UPDATE jobs SET employment_type = %s WHERE id = %s"
 def student_type_change(role_type, employment_type, title):
     """The employment type a non-entry row should hold when a description made it a student
     engagement (see taxonomy.classify_employment_type's entry_level), or None to keep it."""
-    from taxonomy import _STUDENT_EMP_TYPES, classify_employment_type
-    if role_type in ("internship", "new_grad") or employment_type not in _STUDENT_EMP_TYPES:
+    from taxonomy import _STUDENT_EMP_TYPES, _TITLE_ONLY_EMP_TYPES, classify_employment_type
+    # An internship-level row keeps its student engagement; everything else only keeps one
+    # the title states. The title-only types (volunteer, fellowship, postdoc) are claims the
+    # description cannot make on its own at all.
+    if employment_type in _TITLE_ONLY_EMP_TYPES:
+        pass
+    elif role_type == "internship" or employment_type not in _STUDENT_EMP_TYPES:
         return None
     # The title is still trusted ("Senior Summer Analyst" stays an internship); only the
     # description's student words are dropped, and descriptions are not stored, so whatever
@@ -670,11 +707,12 @@ def student_type_change(role_type, employment_type, title):
 def student_types(conn, apply_changes):
     """Repair rows typed internship/apprenticeship/trainee off a description although their
     level is mid or above (25,647 live rows on 2026-10-12)."""
-    from taxonomy import _STUDENT_EMP_TYPES
+    from taxonomy import _STUDENT_EMP_TYPES, _TITLE_ONLY_EMP_TYPES
     with conn.cursor() as cur:
         cur.execute("SELECT id, role_type, employment_type, title FROM jobs WHERE is_active "
-                    "AND employment_type = ANY(%s) AND role_type NOT IN ('internship', 'new_grad')",
-                    (sorted(_STUDENT_EMP_TYPES),))
+                    "AND ((employment_type = ANY(%s) AND role_type <> 'internship') "
+                    "     OR employment_type = ANY(%s))",
+                    (sorted(_STUDENT_EMP_TYPES), sorted(_TITLE_ONLY_EMP_TYPES)))
         rows = cur.fetchall()
     todo, undo, moves = [], [], Counter()
     for jid, role_type, emp, title in rows:
@@ -699,6 +737,53 @@ def student_types(conn, apply_changes):
             psycopg2.extras.execute_batch(cur, STUDENT_TYPE_SQL, todo[i:i + 2000])
             conn.commit()
     print("done")
+
+
+DOMAIN_SQL = "UPDATE jobs SET industry_domain = %s WHERE id = %s"
+
+
+def domains(conn, apply_changes):
+    """Repair description-only domain claims the category contradicts (#183).
+
+    A Chef filed under law_policy, a cashier under life_sciences: the description's legal or
+    clinical footer outvoted a title that named no domain. See
+    hierarchical_tagger.reconcile_domain for the rule and its table. Only the domain moves;
+    dry run by default and the previous value is written to an undo file first."""
+    from hierarchical_tagger import reconcile_domain
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, title, industry_domain, category_path FROM jobs WHERE is_active "
+                    "AND category_path IS NOT NULL AND category_path <> '' AND industry_domain = ANY(%s)",
+                    (sorted(_DOMAIN_CLAIMS()),))
+        rows = cur.fetchall()
+    moves, todo, undo = Counter(), [], []
+    for jid, title, dom, cat in rows:
+        new = reconcile_domain(dom, title or "", cat)
+        if new != dom:
+            moves[f"{dom} -> {new}"] += 1
+            todo.append((new, jid))
+            undo.append([jid, dom])
+    print(f"scanned {len(rows)} rows carrying a boilerplate-prone domain; {len(todo)} change")
+    for k, n in moves.most_common(25):
+        print(f"    {k:34} {n}")
+    if not todo or not apply_changes:
+        print("(dry run - pass --apply to write)" if todo else "nothing to do")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    undo_path = Path(__file__).parent / "undo" / f"domains_undo_{stamp}.json"
+    undo_path.parent.mkdir(exist_ok=True)
+    undo_path.write_text(json.dumps(undo), encoding="utf-8")
+    print(f"  undo ([id, previous industry_domain]): {undo_path}")
+    with conn.cursor() as cur:
+        for i in range(0, len(todo), 2000):
+            psycopg2.extras.execute_batch(cur, DOMAIN_SQL, todo[i:i + 2000])
+            conn.commit()
+            print(f"  wrote {min(i + 2000, len(todo))}/{len(todo)}")
+    print("done")
+
+
+def _DOMAIN_CLAIMS():
+    from hierarchical_tagger import DOMAIN_CLAIM_CATEGORIES
+    return DOMAIN_CLAIM_CATEGORIES
 
 
 REJOIN_SQL = "UPDATE jobs SET yoe_min = 0 WHERE id = ANY(%s)"
@@ -754,6 +839,8 @@ def main():
                     help="raise yoe_min / lift internship+new_grad where the title states years (#158)")
     ap.add_argument("--student-types", action="store_true",
                     help="non-entry rows a description typed as internship/apprenticeship/trainee (see student_types)")
+    ap.add_argument("--domains", action="store_true",
+                    help="repair description-only domain claims the category contradicts (see domains)")
     ap.add_argument("--rejoin-levels", action="store_true",
                     help="restore yoe_min 0 on internship/new_grad rows a title-only retag split (see rejoin_levels)")
     ap.add_argument("--infer-locations", action="store_true",
@@ -781,6 +868,9 @@ def main():
         return
     if args.rejoin_levels:
         rejoin_levels(psycopg2.connect(args.dsn), args.apply)
+        return
+    if args.domains:
+        domains(psycopg2.connect(args.dsn), args.apply)
         return
     if args.title_years:
         title_years(psycopg2.connect(args.dsn), args.apply)

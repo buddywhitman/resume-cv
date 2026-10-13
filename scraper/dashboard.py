@@ -11223,7 +11223,7 @@ OPENAI_APPS_CHALLENGE_TOKEN = "fWgZYY7DVwFY3L8YyNHp3hn19ibnx7KLArnAnY_kBf8"
 MCP_REGISTRY_AUTH_PROOF = "v=MCPv1; k=ed25519; p=SkKYG6NIWReNFlHWskMKSEUKHksAOoktSq90cKV95l8="
 
 MICROSOFT_IDENTITY_ASSOCIATION = json.dumps(
-    {"associatedApplications": [{"applicationId": "2629f47c-80a3-461a-a113-9a4dbe0f9dc1"}]},
+    {"associatedApplications": [{"applicationId": "71df5e54-b6ae-4c94-a857-69b3115c0abe"}]},
     separators=(",", ":"))
 
 

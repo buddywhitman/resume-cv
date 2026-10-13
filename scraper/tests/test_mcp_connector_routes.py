@@ -72,7 +72,7 @@ class TestConnectorRoutes(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(h["Content-Type"].split(";")[0], "application/json")
         self.assertEqual(json.loads(body), {"associatedApplications": [
-            {"applicationId": "2629f47c-80a3-461a-a113-9a4dbe0f9dc1"}]})
+            {"applicationId": "71df5e54-b6ae-4c94-a857-69b3115c0abe"}]})
 
     def test_openai_challenge_and_registry_proof_come_from_the_environment(self):
         status, h, body = call("/.well-known/openai-apps-challenge")
