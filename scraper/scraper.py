@@ -8165,6 +8165,11 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 async with sem:
                     # In flight means holding a slot; begun before the semaphore, every
                     # queued target showed in the ops console as running for hours.
+                    waited = await ops_progress.wait_for_memory()
+                    if waited:
+                        log.warning(f"[MEMORY] held {target['id']} {waited}s: container near its memory limit")
+                        if tracker:
+                            tracker.mem_waits += 1
                     if tracker:
                         tracker.begin(target["id"], target.get("scrape_method"))
                     target_count += 1

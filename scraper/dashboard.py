@@ -12128,7 +12128,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       (r.status==="stalled" ? ' &middot; no update for ' + fmtDur(r.age_secs) + ' (process likely killed)' : '') + '</div>' +
       bigBar(r.done, r.total, tone) +
       '<div class="meta">' + num(d.jobs_found) + ' postings read &middot; ' + num(d.inserted) + ' new &middot; concurrency ' +
-      num(d.concurrency) + '</div>' +
+      num(d.concurrency) + (d.mem ? ' &middot; memory ' + num(d.mem.anon_mb) + ' / ' + num(d.mem.limit_mb) + ' MB (peak ' +
+        num(d.mem.peak_mb) + (d.mem.waits ? ', held targets ' + num(d.mem.waits) + 'x' : '') + ')' : '') + '</div>' +
       '<div class="livegrid" style="margin-top:12px"><div><div class="meta">Outcomes</div>' + bars(st) + '</div>' +
       (running ? '<div><div class="meta">In flight now</div>' + table(["Target","Method","Running"], d.in_flight||[], function(x){
         return ['<td class="mono">'+esc(x.id)+'</td>','<td>'+esc(x.method)+'</td>','<td class="num tnum">'+fmtDur(x.secs)+'</td>'];
