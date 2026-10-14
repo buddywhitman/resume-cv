@@ -146,6 +146,32 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(asyncio.run(run()), ["a", "b"])
         L._turn = None
 
+    def test_linkedin_budget_stops_a_target_and_repeated_limits_pause_the_rest(self):
+        import asyncio
+        import time as _t
+        import scraper
+        L = scraper.LinkedInJobsIndiaScraper
+        sink = []
+        tok = scraper.read_incomplete_ctx.set(sink)
+        saved = (L.TARGET_BUDGET_SECONDS, L._limited_streak, L._cooldown_until)
+        try:
+            L.TARGET_BUDGET_SECONDS, L._limited_streak, L._cooldown_until = -1.0, 0, 0.0
+            sc = L(None)
+            t = {"id": "x", "linkedin_keywords": "Nurse"}
+            self.assertEqual(asyncio.run(sc._scrape(t)), [])
+            self.assertEqual(L._limited_streak, 1)
+            self.assertIn("linkedin time budget reached", sink)
+            asyncio.run(sc._scrape(t))  # second in a row: pause the rest
+            self.assertGreater(L._cooldown_until, _t.monotonic())
+            sink.clear()
+            L._turn = None
+            self.assertEqual(asyncio.run(sc.scrape(t)), [])  # skipped without a request
+            self.assertEqual(sink, ["linkedin rate limited, target skipped"])
+        finally:
+            L.TARGET_BUDGET_SECONDS, L._limited_streak, L._cooldown_until = saved
+            L._turn = None
+            scraper.read_incomplete_ctx.reset(tok)
+
     def test_slowest_and_in_flight_are_capped(self):
         t = self.tracker()
         for i in range(30):

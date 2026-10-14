@@ -7507,6 +7507,16 @@ class LinkedInJobsIndiaScraper:
     # concurrency slot (see _process_target), so waiting in the queue neither occupies a
     # slot nor eats the target's own time limit.
     turn_held: "contextvars.ContextVar[bool]" = contextvars.ContextVar("linkedin_turn_held", default=False)
+    # A target stops reading at this many seconds of its own time and keeps what it has: the
+    # hard limit (3600s) throws away every posting collected so far, and on 2026-10-13 six
+    # targets did exactly that after hundreds of 429 waits.
+    TARGET_BUDGET_SECONDS = float(os.getenv("LINKEDIN_TARGET_BUDGET_SECONDS", "2700"))
+    # Two targets in a row ending rate limited means the IP is being told to slow down:
+    # back off for the cool-down rather than spend the next turns on more 429 waits.
+    LIMITED_STREAK_TO_PAUSE = 2
+    COOLDOWN_SECONDS = 1200.0
+    _limited_streak = 0
+    _cooldown_until = 0.0
 
     @classmethod
     def turn(cls) -> asyncio.Lock:
@@ -7518,9 +7528,14 @@ class LinkedInJobsIndiaScraper:
         self.client = client
 
     async def scrape(self, target: dict) -> list[JobPosting]:
-        if LinkedInJobsIndiaScraper.turn_held.get():
+        cls = LinkedInJobsIndiaScraper
+        if time.monotonic() < cls._cooldown_until:
+            log.warning(f"[linkedin] cooling down after repeated 429s, skipping {target['id']} this run")
+            mark_read_incomplete("linkedin rate limited, target skipped")
+            return []
+        if cls.turn_held.get():
             return await self._scrape(target)
-        async with LinkedInJobsIndiaScraper.turn():
+        async with cls.turn():
             return await self._scrape(target)
 
     async def _get(self, url: str, headers: dict, kw: str):
@@ -7579,12 +7594,17 @@ class LinkedInJobsIndiaScraper:
             for k, v in (target.get("linkedin_filters") or {}).items()
             if k in ("f_E", "f_WT", "f_JT", "f_TPR"))
         limited = False
+        out_of_time = False
+        t_start = time.monotonic()
         for kw in keywords_list:
-            if limited:
+            if limited or out_of_time:
                 break
             escaped_kw = urllib.parse.quote(kw)
             for start in range(0, max_start + 1, 10):
                 if len(jobs) >= MAX_JOBS_PER_TARGET:
+                    break
+                if time.monotonic() - t_start > self.TARGET_BUDGET_SECONDS:
+                    out_of_time = True
                     break
                 url = (f"https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/"
                        f"search?keywords={escaped_kw}&location={escaped_loc}&start={start}{extra}")
@@ -7648,7 +7668,16 @@ class LinkedInJobsIndiaScraper:
                         jobs.append(posting)
                         
                 await asyncio.sleep(1.0)
-                
+
+        cls = LinkedInJobsIndiaScraper
+        if limited or out_of_time:
+            mark_read_incomplete("linkedin rate limited" if limited else "linkedin time budget reached")
+            cls._limited_streak += 1
+            if cls._limited_streak >= cls.LIMITED_STREAK_TO_PAUSE:
+                cls._cooldown_until = time.monotonic() + cls.COOLDOWN_SECONDS
+                cls._limited_streak = 0
+        else:
+            cls._limited_streak = 0
         return jobs
 
 
