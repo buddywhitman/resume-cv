@@ -85,12 +85,32 @@ def remove_session(session_id: str):
 REMOTE_HIDDEN_TOOLS = frozenset({"export_jobs"})
 
 
-def remote_tools() -> list[dict[str, Any]]:
+def _lacks_account_scope(client: Optional[Guaq]) -> bool:
+    """True for an OAuth connection approved before account access existed: the profile,
+    feed, tracker and alert tools can only fail for it (a 403 asking to reconnect), so they
+    are not offered. An agent that is shown a tool it cannot use tries it, fails and reports
+    the failure to the person; one that is not shown it says what it can do instead. API keys
+    and tokens that carry the scope see the full list."""
+    key = getattr(client, "api_key", "") or ""
+    if not key.startswith("guaq_oauth_"):
+        return False
+    try:
+        import oauth_flow
+        tok = oauth_flow.validate_oauth_token(key)
+    except Exception:
+        return False
+    return bool(tok) and oauth_flow.ACCOUNT_SCOPE not in (tok.get("scope") or "").split()
+
+
+def remote_tools(client: Optional[Guaq] = None) -> list[dict[str, Any]]:
     """tools/list for the hosted connector: the shared tool definitions plus the `_meta`
     that attaches the result widget in MCP Apps hosts (Claude) and ChatGPT."""
     out = []
+    no_account = _lacks_account_scope(client)
     for t in guaq_mcp.TOOLS:
         if t["name"] in REMOTE_HIDDEN_TOOLS:
+            continue
+        if no_account and t["name"] in guaq_mcp.ACCOUNT_TOOLS:
             continue
         d = dict(t)
         meta = mcp_widget.tool_ui_meta(t["name"])
@@ -109,7 +129,7 @@ def handle_remote(client: Guaq, msg: dict[str, Any]):
         res["capabilities"] = {"tools": {"listChanged": False}, "resources": {"listChanged": False}}
         return res
     if method == "tools/list":
-        return {"tools": remote_tools()}
+        return {"tools": remote_tools(client)}
     if method == "tools/call":
         if params.get("name") in REMOTE_HIDDEN_TOOLS:
             return guaq_mcp._error(f"Unknown tool: {params.get('name')}")
