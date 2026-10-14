@@ -132,9 +132,9 @@ maintenance.sh {daily|weekly|monthly}
 
 | Profile | Cron | Does |
 |---|---|---|
-| `daily` | 03:15 | `retag_jobs --only-untagged` (fills tagging gaps for rows whose description arrived later via the backfill), `purge_junk_listings --apply` (retro-applies the quality gate; converges at ~0 and writes an undo file) |
-| `weekly` | Sun 05:00 | `discover_targets --apply` (**the self-improving part** - reads ATS URLs out of already-ingested postings, so more scraping yields more employers), `repair_targets --apply` (re-detects a target's ATS and rewrites `scrape_method`, i.e. assigns an API where one exists and falls back to Playwright where none does), `repair_targets --update-outcomes` (scores last week's repairs improved/no_change/reverted from real job counts), `dedupe_by_url --apply` |
-| `monthly` | 1st 06:00 | `verify_targets --apply` (repairs human-facing URLs into CXS endpoints, reclassifies mismethod targets; only `gone` AND never-produced is ever removable), `prune_dead_targets --apply`, `discover_campus_boards --apply` |
+| `daily` | 06:30 | `retag_jobs --only-untagged` (fills tagging gaps for rows whose description arrived later via the backfill), `purge_junk_listings --apply` (retro-applies the quality gate; converges at ~0 and writes an undo file) |
+| `weekly` | Sun 06:45 | `discover_targets --apply` (**the self-improving part** - reads ATS URLs out of already-ingested postings, so more scraping yields more employers), `repair_targets --apply` (re-detects a target's ATS and rewrites `scrape_method`, i.e. assigns an API where one exists and falls back to Playwright where none does), `repair_targets --update-outcomes` (scores last week's repairs improved/no_change/reverted from real job counts), `dedupe_by_url --apply` |
+| `monthly` | 1st 07:15 | `verify_targets --apply` (repairs human-facing URLs into CXS endpoints, reclassifies mismethod targets; only `gone` AND never-produced is ever removable), `prune_dead_targets --apply`, `discover_campus_boards --apply` |
 
 ## The five rules it enforces
 
@@ -144,10 +144,17 @@ maintenance.sh {daily|weekly|monthly}
    everything - one such run marked 122 live employers removable.
 2. **Never overlap the scrape.** Both want the same home uplink, and running too much at
    once has taken SSH and the public site down. It checks for a running `scraper.py` and
-   skips the tick (verified: the first live run did exactly this).
+   skips the tick (verified: the first live run did exactly this). Scrapes now start at
+   00:00, 08:00 and 16:00 IST and run 8-10h, so one is always running: the check yields
+   only to a scrape younger than 6h, and the cron times above sit past that mark. At the
+   old 03:15 the daily tick met a 3h-old scrape and skipped every day from 2026-10-12, so
+   retags, the junk purge, the panel backstop and the entity refresh all stopped.
+   Crontab: `30 6 * * *` daily, `45 6 * * 0` weekly, `15 7 1 * *` monthly.
 3. **`targets.json` is committed back to the repo.** It is in the deploy manifest, so the
    next CI deploy overwrites the host copy - without this, every discovered board would
-   be silently reverted. The node is `gh`-authenticated and pushes to `main`.
+   be silently reverted. The node is `gh`-authenticated and pushes to `main` from a
+   dedicated clone (`~/targets-sync`), checked out with `-f` so one failed commit cannot
+   wedge every later run (it did from 2026-10-11 to 10-15, issue #195).
 4. **Destructive work is rare and guarded.** Removal only runs monthly, and both tools
    refuse to act against a database with fewer than 500 proven targets (their own gate).
 5. **Failures push, they don't just log.** ntfy, same as the watchdog.

@@ -37,6 +37,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from typing import Any, Optional
 
+import entities as E
 import public_api
 
 # Dimensions stored as JSONB maps on company_daily. Interpolated into SQL only through
@@ -103,7 +104,9 @@ def resolve_entity(conn, key: str) -> dict:
         raise ValueError("empty entity")
     with conn.cursor() as cur:
         if key[:2].upper() == "T:":
-            t = key[2:].strip().upper()
+            # 'T:sie' and 'T:SIE.DE' are the same listing; a bare ticker two exchanges
+            # share ('SAN') is left as typed and finds nothing rather than picking one.
+            t = E.resolve_symbol(key[2:]) or key[2:].strip().upper()
             cur.execute("SELECT raw_company, canonical FROM company_entities "
                         "WHERE upper(ticker) = %s;", (t,))
             rows = cur.fetchall()
