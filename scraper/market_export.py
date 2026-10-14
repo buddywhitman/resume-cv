@@ -167,18 +167,28 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
             "dry_run": dry_run}
 
 
+def marketos_url(database_url: str, explicit: Optional[str] = None) -> str:
+    """The marketos database lives in the same Postgres instance, so with no explicit URL it
+    is DATABASE_URL pointed at database `marketos` (same host, same role)."""
+    if explicit:
+        return explicit
+    from urllib.parse import urlsplit, urlunsplit
+    u = urlsplit(database_url)
+    return urlunsplit((u.scheme, u.netloc, "/marketos", u.query, u.fragment))
+
+
 def main() -> None:
-    """Daily job: DATABASE_URL is the source; MARKETOS_DATABASE_URL, when set, is written to.
-    Without it the run is a dry-run that only reports the row count."""
+    """Daily job. DATABASE_URL is the source. The target is MARKETOS_DATABASE_URL, else the
+    same instance's `marketos` database. MARKETOS_EXPORT=0 turns the write off (dry-run)."""
     import os
     import psycopg2
-    src = psycopg2.connect(os.getenv("DATABASE_URL"))
+    db = os.getenv("DATABASE_URL")
+    src = psycopg2.connect(db)
     src.autocommit = True
-    url = os.getenv("MARKETOS_DATABASE_URL")
-    if not url:
+    if os.getenv("MARKETOS_EXPORT", "1") == "0":
         print(export_all(src, None, dry_run=True))
         return
-    dst = psycopg2.connect(url)
+    dst = psycopg2.connect(marketos_url(db, os.getenv("MARKETOS_DATABASE_URL")))
     try:
         print(export_all(src, dst, dry_run=False))
         dst.commit()

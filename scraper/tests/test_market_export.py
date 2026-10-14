@@ -122,5 +122,14 @@ class TestWriter(unittest.TestCase):
         self.assertEqual(len(c.log), 1)  # only the search_path statement ran
 
 
+class TestUrl(unittest.TestCase):
+    def test_same_instance_marketos_db(self):
+        u = M.marketos_url("postgresql://admin:pw@localhost:5432/job_alerts?sslmode=disable")
+        self.assertEqual(u, "postgresql://admin:pw@localhost:5432/marketos?sslmode=disable")
+
+    def test_explicit_wins(self):
+        self.assertEqual(M.marketos_url("postgresql://a@h/x", "postgresql://b@h2/m"), "postgresql://b@h2/m")
+
+
 if __name__ == "__main__":
     unittest.main()
