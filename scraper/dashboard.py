@@ -342,18 +342,29 @@ def _build_taxonomy_payload():
     }
 
 
-def _warm_public_caches_forever(interval=240):
+def _warm_public_caches_once():
+    with _single_flight("stats_live"):
+        payload, ok = _build_stats_live()
+        if ok:
+            set_cached_response("stats_live", payload, ttl_seconds=900)
+    with _single_flight("taxonomy_payload"):
+        set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+
+
+def _safe_warm():
+    try:
+        _warm_public_caches_once()
+    except Exception as e:
+        log.warning(f"initial cache warm: {e}")
+
+
+def _warm_public_caches_forever(interval=240, first_delay=20):
     """Rebuild the two public payloads before they expire, so no visitor pays for a miss.
     Runs in-process (no HTTP), under the same single-flight lock the handlers use."""
-    time.sleep(20)
+    time.sleep(first_delay)
     while True:
         try:
-            with _single_flight("stats_live"):
-                payload, ok = _build_stats_live()
-                if ok:
-                    set_cached_response("stats_live", payload, ttl_seconds=900)
-            with _single_flight("taxonomy_payload"):
-                set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+            _warm_public_caches_once()
         except Exception as e:  # never let the warmer die
             log.warning(f"cache warmer: {e}")
         time.sleep(interval)
@@ -13562,7 +13573,14 @@ def run_server(port=8050):
     # Warm the slow caches off the request path, so the first visitor after a deploy
     # does not pay for them.
     threading.Thread(target=_live_city_options, daemon=True).start()
-    threading.Thread(target=_warm_public_caches_forever, daemon=True).start()
+    # Warm before the first request instead of 20 s after it: every restart (each deploy)
+    # otherwise handed the first visitors the full rebuild (measured p95 2.5 s on
+    # /api/stats/live over a day with several restarts). Bounded, so a slow database cannot
+    # keep the server from accepting traffic.
+    _first = threading.Thread(target=lambda: _safe_warm(), daemon=True)
+    _first.start()
+    _first.join(timeout=12)
+    threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
     log.info(f"Starting Dashboard on port {port}...")
