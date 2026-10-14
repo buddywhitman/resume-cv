@@ -77,14 +77,22 @@ def build_feature_row(series: list[dict], shares: Optional[dict] = None,
         return None
     day = _dt.date.fromisoformat(last["d"])
     idx = last.get("index")
+    if idx is None or idx <= 1:
+        return None          # the chain collapsed (a board went empty); not a hiring reading
     ago7 = _at_or_before(series, day - _dt.timedelta(days=_WEEK))
     ago28 = _at_or_before(series, day - _dt.timedelta(days=_MONTH))
     week = [r for r in series if day - _dt.timedelta(days=_WEEK) < _dt.date.fromisoformat(r["d"]) <= day]
+    # Our reader changing a board inside the window makes the chained change unreliable even
+    # though the chain skips those days: say so instead of publishing a number a fund would trade.
+    events = sum(int(r.get("coverage_steps") or 0) + int(r.get("new_boards") or 0)
+                 for r in series if day - _dt.timedelta(days=_MONTH) < _dt.date.fromisoformat(r["d"]) <= day)
     f: dict[str, Any] = {
         "idx_same_store": idx,
         "open_roles": int(level),
         "chg_7d_pct": _pct(ago7["index"], idx) if ago7 and ago7 is not last else None,
-        "chg_28d_pct": _pct(ago28["index"], idx) if ago28 and ago28 is not last else None,
+        "chg_28d_pct": (_pct(ago28["index"], idx)
+                        if ago28 and ago28 is not last and not events else None),
+        "coverage_events_28d": events,
         "opened_7d": int(sum(r.get("opened") or 0 for r in week)),
         "closed_7d": int(sum(r.get("closed") or 0 for r in week)),
         "coverage_step_today": bool(last.get("coverage_steps")),
@@ -122,6 +130,16 @@ ON CONFLICT (symbol, asof_ts, family) DO UPDATE
    SET features = EXCLUDED.features, knowledge_ts = EXCLUDED.knowledge_ts
  WHERE features.family = %s;
 """
+
+
+def delete_stale(conn, asof_ts, keep_symbols: list, schema: str = "marketos") -> int:
+    """Remove OUR rows for this asof day whose symbol is no longer exported (it was
+    suppressed by a quality rule). Family-scoped; never touches another family."""
+    with conn.cursor() as cur:
+        cur.execute(f"SET LOCAL search_path TO {schema}, public;")
+        cur.execute("DELETE FROM features WHERE family = %s AND asof_ts = %s "
+                    "AND NOT (symbol = ANY(%s));", (FAMILY, asof_ts, list(keep_symbols)))
+        return cur.rowcount
 
 
 def write_features(conn, rows: Iterable[dict], schema: str = "marketos") -> int:
@@ -162,8 +180,13 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
         if feat is None:
             continue
         out.append(to_rows(sym, _dt.date.fromisoformat(ser[-1]["d"]), feat, now))
-    written = 0 if dry_run else write_features(dst_conn, out)
-    return {"rows": len(out), "written": written, "skipped_symbols": len(skipped),
+    written = removed = 0
+    if not dry_run:
+        written = write_features(dst_conn, out)
+        for asof_ts in {r["asof_ts"] for r in out}:
+            removed += delete_stale(dst_conn, asof_ts,
+                                    [r["symbol"] for r in out if r["asof_ts"] == asof_ts])
+    return {"rows": len(out), "written": written, "removed_stale": removed, "skipped_symbols": len(skipped),
             "dry_run": dry_run}
 
 
