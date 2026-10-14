@@ -6979,6 +6979,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                 import signals as _sig
                 sub = path[len("/api/intel/"):]
+                # Each of these is a full-table aggregate (several seconds over ~600k rows),
+                # the workspace fires five at once, and the answer only moves with the scrape.
+                # Five minutes is invisible to an analyst and cuts a page load from ~15 s to
+                # one read per card.
+                _ikey = "intel:" + sub + ":" + "|".join(
+                    k + "=" + ",".join(v) for k, v in sorted(query.items())
+                    if k in ("name", "category", "weeks", "company"))
+                _hit = get_cached_response(_ikey)
+                if _hit is not None:
+                    self.send_json(dict(_hit, _role=role))
+                    return
                 if sub == "overview":
                     from market_panel import panel_health
                     payload = _sig.market_overview(conn)
@@ -7012,6 +7023,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 else:
                     self.send_json({"error": "unknown intel endpoint"}, status=404)
                     return
+                set_cached_response(_ikey, dict(payload), ttl_seconds=300)
                 payload["_role"] = role
                 self.send_json(payload)
             except Exception as e:

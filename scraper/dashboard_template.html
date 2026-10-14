@@ -12400,11 +12400,11 @@ function flowChart(d){
     var x = pl + i * bw + bw * 0.15, w = bw * 0.7, y = H - pb - h;
     out.push("<rect class='fbar' x='" + x.toFixed(1) + "' y='" + y + "' width='" + w.toFixed(1) + "' height='" + h + "' rx='3'></rect>");
     out.push("<text class='fval' x='" + (x + w / 2).toFixed(1) + "' y='" + (y - 4) + "' text-anchor='middle'>" + v.toLocaleString() + "</text>");
-    out.push("<text class='ftxt' x='" + (x + w / 2).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='middle'>" + esc(String(r.week).slice(5)) + "</text>");
+    out.push("<text class='ftxt' x='" + (x + w / 2).toFixed(1) + "' y='" + (H - 6) + "' text-anchor='middle'>" + esc(String(r.week).slice(5)) + (i === n - 1 ? "*" : "") + "</text>");
   });
   out.push("</svg>");
   return out.join("") + "<p class='sub' style='font-size:12px;margin:6px 0 0'>Counted by the employer's own posted date, last " +
-    Number(d.window_days || 0) + " days. Postings no longer live are not in the index, so longer windows would read as a decline that is our sampling, not theirs.</p>";
+    Number(d.window_days || 0) + " days, whole weeks only; * the current week is still in progress. Postings no longer live are not in the index, so longer windows would read as a decline that is our sampling, not theirs.</p>";
 }
 function loadIntelFlow(company){
   var id = company ? "intelCoFlow" : "intelFlow";

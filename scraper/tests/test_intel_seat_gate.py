@@ -25,3 +25,16 @@ class TestIntelGateHonoursSeats(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestIntelCachingAndWholeWeeks(unittest.TestCase):
+    def test_intel_answers_are_cached_per_query(self):
+        block = SRC.split('elif path.startswith("/api/intel/"):')[1].split("except Exception as e:")[0]
+        self.assertIn("get_cached_response(_ikey)", block)
+        self.assertIn("set_cached_response(_ikey", block)
+        # The role is per caller, so it must be added after the cache, never stored in it.
+        self.assertLess(block.index("set_cached_response(_ikey"), block.index('payload["_role"] = role'))
+
+    def test_flow_window_starts_on_a_week_boundary(self):
+        sig = open(os.path.join(HERE, "..", "signals.py"), encoding="utf-8").read()
+        self.assertIn("date_trunc('week', NOW() - (%(days)s", sig)

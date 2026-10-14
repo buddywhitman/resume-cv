@@ -285,7 +285,7 @@ def posting_flow(conn, company: Optional[str] = None, weeks: int = 6) -> dict:
             SELECT date_trunc('week', ts)::date AS week, COUNT(*) AS posted
             FROM jobs, LATERAL (SELECT {_POSTED_AT_TS} AS ts) t
             WHERE ts IS NOT NULL
-              AND ts >= NOW() - (%(days)s || ' days')::interval
+              AND ts >= date_trunc('week', NOW() - (%(days)s || ' days')::interval) + interval '7 days'
               AND ts <= NOW()
               {"AND lower(company) = lower(%(company)s)" if company else ""}
             GROUP BY 1 ORDER BY 1;
