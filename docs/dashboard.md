@@ -483,8 +483,16 @@ Visa & labour, Role explorer, News, Settings. Back end: `scraper/intel.py`; rout
   postings (`new_boards`), and any overnight change that doubles or halves a company's open roles
   with at least `intel.STEP_MIN` (50) moving (`coverage_steps`). Days the corpus was re-tagged are
   drawn as dashed lines (`IA_ANNOT` in the template).
-- **Tickers**: `T:NVDA` resolves through curated `company_entities` rows only (entities.py never
-  guesses a merge); `P:<parent>` rolls up a curated parent; anything else is an exact company name.
+- **Tickers**:
+  - `T:NVDA` resolves through curated `company_entities` rows only (entities.py never guesses a
+    merge). `P:<parent>` rolls up a curated parent. Anything else is an exact company name.
+  - The stored ticker is a symbol unique across exchanges: US and NSE bare, every other exchange
+    with its Yahoo suffix (`SIE.DE`, `BA.L`, `0700.HK`). `HAL` is Hindustan Aeronautics and
+    Halliburton is `HAL.US`.
+  - `T:sie` works through `entities.resolve_symbol`, which accepts a bare ticker only when one
+    listing has it.
+  - The issuers come from `entities.py` plus `data/listed_issuers.json`: index constituents, each
+    reviewed against the employer's board. See `scripts/audits/ticker_registry/README.md`.
 - **Caching**: `intel_cached()` keys each answer by its normalised query (identity excluded) with
   per-endpoint TTLs (`INTEL_TTL`: 30 min for panel views, 2 min for the role explorer), single-flight
   per key; `_warm_intel_forever` precomputes the landing views every 25 min; responses carry

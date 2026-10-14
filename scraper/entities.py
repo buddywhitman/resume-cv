@@ -39,7 +39,9 @@ a number nobody can audit.
 """
 from __future__ import annotations
 
+import json
 import re
+from pathlib import Path
 from typing import Optional
 
 # Legal forms and corporate suffixes. Stripping these is meaning-preserving: "Magna
@@ -424,6 +426,105 @@ ALIASES: dict[str, str] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Index-constituent registry (data/listed_issuers.json)
+#
+# The hand-written registry above covered 148 tickers. The file adds the issuers of the
+# S&P 500/400/600, Nifty 500, FTSE 350, STOXX 600, TSX, ASX 200, Hang Seng, KOSPI 200 and
+# the main European indices that the corpus actually contains. It is built the same way
+# a person would build it: an exact normalised-name match, or a curated identification,
+# REVIEWED against the employer's own careers board, with the ticker read from that day's
+# index or exchange listing data rather than from memory (Marsh McLennan is MRSH now, not
+# MMC). The rejected matches are the point of the review: "Tata" normalises onto Tata
+# Technologies, "Air India" and "Air Canada" both normalise to "air", careers.sig.com is
+# Susquehanna rather than SIG Group, and "Brunswick Group" is a PR firm. Entries written
+# above win over the file.
+# ---------------------------------------------------------------------------
+_LISTED_FILE = Path(__file__).parent / "data" / "listed_issuers.json"
+
+
+def _load_listed() -> int:
+    try:
+        doc = json.loads(_LISTED_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    added = 0
+    for r in doc.get("issuers", []):
+        canon = r["canonical"]
+        if canon in ENTITIES:
+            continue
+        ENTITIES[canon] = (r.get("ticker"), r.get("exchange") or "", r.get("country") or "",
+                           r.get("parent"))
+        added += 1
+        for a in r.get("aliases", []):
+            ALIASES.setdefault(normalize(a), canon)
+    for a, canon in (doc.get("aliases") or {}).items():
+        ALIASES.setdefault(normalize(a), canon)
+    REJECTED.update(normalize(s) for s in (doc.get("rejected") or {}))
+    return added
+
+
+# Normalised names a reviewer looked at and refused to identify ("tata", "compass",
+# "air"). resolve() leaves them unresolved even if a later row shares the key.
+REJECTED: set[str] = set()
+
+
+LISTED_LOADED = _load_listed()
+
+
+# ---------------------------------------------------------------------------
+# Symbols: one string per listing, unique across exchanges
+#
+# A local ticker is not an identity. HAL is Halliburton on the NYSE and Hindustan
+# Aeronautics on the NSE; BA is Boeing and BAE Systems; SAN is Santander in Madrid and
+# Sanofi in Paris; DG, MC, AI, FR, TOM collide the same way. company_entities.ticker is
+# the key every ticker view groups on (intel's T:XYZ, Movers by ticker, sector baskets),
+# so two issuers under one string would add one company's hiring to another's position.
+#
+# The convention is Yahoo's, because it is the one quants already type: US and NSE
+# listings are bare (the two markets the buyers trade, and market-os's own format), every
+# other exchange carries its suffix (BARC.L, SIE.DE, AIR.PA, 0700.HK, 005930.KS). Where a
+# US and an NSE symbol coincide, the NSE issuer keeps the bare symbol and the US one is
+# written SYMBOL.US; tests/test_entities_symbols.py fails on any collision.
+# ---------------------------------------------------------------------------
+_BARE_EXCHANGES = {"NASDAQ", "NYSE", "NYSE American", "NYSE Arca", "Cboe BZX", "NSE"}
+_SUFFIX = {"LSE": "L", "XETRA": "DE", "EPA": "PA", "AMS": "AS", "SIX": "SW", "STO": "ST",
+           "BME": "MC", "BIT": "MI", "CPH": "CO", "HEL": "HE", "OSL": "OL", "EBR": "BR",
+           "VIE": "VI", "ELI": "LS", "WSE": "WA", "ISE": "IR", "TSX": "TO", "TSE": "T",
+           "KRX": "KS", "SGX": "SI", "HKEX": "HK", "ASX": "AX"}
+_US_EXCHANGES = _BARE_EXCHANGES - {"NSE"}
+
+
+def symbol(ticker: Optional[str], exchange: Optional[str]) -> Optional[str]:
+    """The unique symbol for a listing (see above), or None for an unlisted issuer."""
+    if not ticker:
+        return None
+    if exchange in _BARE_EXCHANGES:
+        if exchange in _US_EXCHANGES and ticker in _NSE_BARE:
+            return f"{ticker}.US"
+        return ticker
+    suffix = _SUFFIX.get(exchange or "")
+    return f"{ticker}.{suffix}" if suffix else ticker
+
+
+_NSE_BARE = {t for t, ex, _c, _p in ENTITIES.values() if ex == "NSE" and t}
+SYMBOLS = {symbol(t, ex) for t, ex, _c, _p in ENTITIES.values() if t}
+
+
+def resolve_symbol(text: str) -> Optional[str]:
+    """What a person typed ('sie', 'SIE.DE', 'hal') -> a known symbol, or None.
+
+    Exact symbols first; a bare local ticker is accepted only when exactly one listing has
+    it, so 'SAN' (Madrid and Paris) stays ambiguous instead of picking one."""
+    t = (text or "").strip().upper()
+    if not t:
+        return None
+    if t in SYMBOLS:
+        return t
+    hits = [s for s in SYMBOLS if s.rsplit(".", 1)[0] == t]
+    return hits[0] if len(hits) == 1 else None
+
+
 def resolve(name: str) -> dict:
     """Resolve a raw company string to an issuer.
 
@@ -440,9 +541,10 @@ def resolve(name: str) -> dict:
     norm = normalize(raw)
     canonical = ALIASES.get(norm, norm)
 
-    if canonical in ENTITIES:
+    if canonical in ENTITIES and norm not in REJECTED:
         ticker, exchange, country, parent = ENTITIES[canonical]
-        return {"raw": raw, "canonical": canonical, "ticker": ticker,
+        return {"raw": raw, "canonical": canonical, "ticker": symbol(ticker, exchange),
+                "local_ticker": ticker,
                 "exchange": exchange, "country": country, "parent": parent,
                 "business_unit": unit,
                 "method": "alias" if norm in ALIASES else "registry"}
@@ -586,6 +688,13 @@ def refresh(conn, limit: int = 0) -> dict:
                                      THEN EXCLUDED.exchange ELSE company_entities.exchange END,
                     method    = CASE WHEN company_entities.reviewed_by IS NULL
                                      THEN EXCLUDED.method ELSE company_entities.method END,
+                    -- Without these a company that became resolved kept the NULL country
+                    -- and parent of its first, unresolved pass, so P:<parent> missed it.
+                    country   = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.country ELSE company_entities.country END,
+                    parent    = CASE WHEN company_entities.reviewed_by IS NULL
+                                     THEN EXCLUDED.parent ELSE company_entities.parent END,
+                    business_unit = EXCLUDED.business_unit,
                     postings  = EXCLUDED.postings,
                     updated_at = NOW();
             """, (company, r["canonical"], r["ticker"], r["exchange"], r["country"],

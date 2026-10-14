@@ -584,6 +584,16 @@ def it_services_headcount_proxy(conn) -> list[dict]:
 #    desk works in instruments, not employer strings.
 # ---------------------------------------------------------------------------
 
+def _symbol(text: str) -> str:
+    """A typed ticker -> the stored symbol (entities.resolve_symbol): 'sie' -> 'SIE.DE'.
+    An unknown or ambiguous one is passed through upper-cased and simply matches nothing."""
+    try:
+        import entities
+    except ImportError:                      # imported as scraper.signals
+        from scraper import entities
+    return entities.resolve_symbol(text) or (text or "").strip().upper()
+
+
 def sector_index(conn, tickers: list[str], label: str = "") -> dict:
     """A hiring index over a basket, aggregated by issuer.
 
@@ -591,6 +601,7 @@ def sector_index(conn, tickers: list[str], label: str = "") -> dict:
     the total: a total dominated by one name is a single-stock story wearing a sector
     costume, and a desk needs to see which it is holding.
     """
+    tickers = [_symbol(t) for t in tickers]
     with conn.cursor() as cur:
         cur.execute("""
             SELECT ce.ticker, ce.canonical,
@@ -630,6 +641,7 @@ def function_mix_shift(conn, ticker: str) -> dict:
     headline count cannot separate any of those, and it is also the number most polluted
     by our own crawl coverage - shares are far more robust to that.
     """
+    ticker = _symbol(ticker)
     with conn.cursor() as cur:
         cur.execute("""
             SELECT split_part(COALESCE(NULLIF(j.category_path,''),'unclassified'),'/',1) AS function,
@@ -652,10 +664,10 @@ def function_mix_shift(conn, ticker: str) -> dict:
 # not its market cap.
 SEMI_LAYERS = {
     "eda_tools":    ["CDNS", "SNPS"],
-    "equipment":    ["AMAT", "KLAC", "ASML"],
+    "equipment":    ["AMAT", "KLAC", "ASML.AS"],
     "foundry":      ["TSM"],
     "fabless":      ["NVDA", "AMD", "QCOM", "AVGO", "MRVL", "NXPI"],
-    "idm_memory":   ["INTC", "MU", "TXN", "ADI", "IFX", "6723"],
+    "idm_memory":   ["INTC", "MU", "TXN", "ADI", "IFX.DE", "6723.T"],
     "ip":           ["ARM"],
 }
 

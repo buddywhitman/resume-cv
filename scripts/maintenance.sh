@@ -46,6 +46,9 @@ docker ps --format '{{.Names}}' | grep -qx "$C" || { log "container down, skippi
 # younger than YIELD_H hours: scrapes have run 7.5-10h+, and yielding to those forever
 # would mean maintenance never runs at all.
 W=job-scraper-worker
+# Scrapes start every 8h and run 8-10h, so one is ALWAYS in progress: the cron times
+# (docs/deployment/edge_node_maintenance.md) sit more than YIELD_H after a start. At
+# 03:15 every daily tick from 10-12 on met a 3h-old scrape and skipped.
 YIELD_H=6
 SCRAPE_AGE=$(docker exec "$W" sh -c 'ps -eo etimes,args | awk "/[s]craper.py/ {print \$1; exit}"' 2>/dev/null)
 if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
@@ -140,7 +143,12 @@ if true; then
     pushed=0
     for attempt in 1 2; do
       git -C "$SYNC_REPO" fetch -q --depth 1 origin main 2>>"$LOG" || break
-      git -C "$SYNC_REPO" checkout -q -B main FETCH_HEAD 2>>"$LOG" || break
+      # -f: the clone only ever carries this one file, and it is re-copied from the host
+      # on the next line. Without it, one failed commit left scraper/targets.json
+      # modified, every later checkout aborted ("Your local changes would be
+      # overwritten"), and from 2026-10-11 each weekly discovery was reverted by the
+      # next deploy - 108 boards, see issue #195.
+      git -C "$SYNC_REPO" checkout -q -f -B main FETCH_HEAD 2>>"$LOG" || break
       cp "$HOST_TARGETS" "$SYNC_REPO/scraper/targets.json"
       if git -C "$SYNC_REPO" diff --quiet -- scraper/targets.json; then
         log "targets.json already matches origin/main"; pushed=1; break

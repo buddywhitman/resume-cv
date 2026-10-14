@@ -91,6 +91,7 @@ $Files = @(
     "notification_prefs.py",
     "email_campaigns/v1-0-release.json",
     "data/world_cities.json",
+    "data/listed_issuers.json",
     "public_api.py",
     "guaq_client.py",
     "guaq_cli.py",
