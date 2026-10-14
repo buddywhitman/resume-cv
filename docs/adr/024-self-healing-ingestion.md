@@ -60,6 +60,11 @@ its own:
   dedup doesn't look like a collapse) fall under 40% of the historical max
   (`jobs_found_max`).
 
+  **Amended 2026-10-15:** `jobs_found_max` records the peak of `jobs_kept` (it recorded the raw
+  pre-gate count, so a target that always returns 70 links and keeps 2 read as degraded once any
+  run had seen more), and a collapse is only flagged when the peak is at least
+  `DEGRADED_COUNT_MIN_HISTORY` (10): 3-9 role boards fluctuating were ~1,200 of 2,236 degraded rows.
+
 `consecutive_failures`/`last_ok_at` still key off the *mechanical* status, not the
 classified one - a degraded target is reachable and should keep being scraped at full
 frequency, not backed off like a dead host. `target_health` also now tracks
