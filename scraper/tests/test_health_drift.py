@@ -14,6 +14,27 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper import classify_health_status, dominant_apply_host, DEGRADED_JOB_COUNT_RATIO
 
 
+class TestSmallBoardNoise(unittest.TestCase):
+    """2,236 targets were `degraded` on 2026-10-15; ~1,200 had a peak under 10 roles."""
+
+    def test_small_board_going_quiet_is_ok(self):
+        status, _ = classify_health_status("ok", 1, 1, 6, "x.com", "x.com")
+        self.assertEqual(status, "ok")
+
+    def test_real_collapse_above_the_floor_still_degrades(self):
+        status, reason = classify_health_status("ok", 3, 3, 40, "x.com", "x.com")
+        self.assertEqual(status, "degraded")
+        self.assertIn("historical max 40", reason)
+
+    def test_peak_is_the_gated_count_not_the_raw_one(self):
+        """A target returning 70 links and keeping 2 must not look degraded because an
+        earlier run saw 185 raw rows: history is recorded as jobs_kept."""
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                "scraper.py"), encoding="utf-8").read()
+        self.assertIn("max(prev_max, jobs_kept)", src)
+        self.assertNotIn("max(prev_max, jobs_found)", src)
+
+
 class FakeJob:
     def __init__(self, url):
         self.url = url

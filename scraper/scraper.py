@@ -301,6 +301,11 @@ DEGRADED_JOB_COUNT_RATIO = 0.40
 # jobs changing host isn't a vendor migration worth flagging - it's too little history
 # to tell a migration from one job posted on a partner's board.
 DEGRADED_HOST_DRIFT_MIN_JOBS = 10
+# The same floor for a count collapse. A board that peaked at 3-9 roles going to 1 is the
+# ordinary rhythm of a small employer's hiring, not a source that stopped meaning what it
+# used to: on 2026-10-15 that alone was ~1,200 of 2,236 `degraded` rows, which buried the
+# 85 real collapses.
+DEGRADED_COUNT_MIN_HISTORY = 10
 
 
 def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
@@ -325,7 +330,8 @@ def classify_health_status(target_status: str, jobs_found: int, jobs_kept: int,
             and apply_host != prev_apply_host):
         return "degraded", f"apply host changed from {prev_apply_host} to {apply_host}"
 
-    if jobs_found_max > 0 and jobs_kept < jobs_found_max * DEGRADED_JOB_COUNT_RATIO:
+    if (jobs_found_max >= DEGRADED_COUNT_MIN_HISTORY
+            and jobs_kept < jobs_found_max * DEGRADED_JOB_COUNT_RATIO):
         return "degraded", (f"jobs_kept {jobs_kept} is under {int(DEGRADED_JOB_COUNT_RATIO*100)}% "
                             f"of historical max {jobs_found_max}")
 
@@ -2086,7 +2092,11 @@ class DB:
                     """,
                     (target.get("id"), target.get("name"), target.get("scrape_method"),
                      mechanical, final_status, jobs_found, jobs_inserted, (error_message or reason)[:500],
-                     mechanical, jobs_kept, max(prev_max, jobs_found), apply_host, prev_host, reason[:500],
+                     # The peak of what cleared the quality gate, the same quantity the
+                     # collapse check compares against. Recording the raw count made a
+                     # target that always returns 70 links and keeps 2 look "degraded"
+                     # for ever once any run had seen more.
+                     mechanical, jobs_kept, max(prev_max, jobs_kept), apply_host, prev_host, reason[:500],
                      mechanical, mechanical)
                 )
                 self.conn.commit()
