@@ -2718,16 +2718,28 @@ class SmartRecruitersScraper:
             await asyncio.sleep(0.3)
 
         jobs = []
+        foreign = 0
         for j in content:
             title = j.get("name", "")
             loc_data = j.get("location", {})
             location = loc_data.get("fullLocation", loc_data.get("city", ""))
 
+            # A posting that belongs to another SmartRecruiters company is not this
+            # employer's role, whichever feed returned it. The API has served other
+            # companies' postings under a board (optimus-prime, visteon, segger, prodrive).
+            # We filed them under this target's name, discovery turned each foreign URL
+            # into a new board under that same wrong name, and the 2026-10-11 scrape put
+            # ~40,000 roles from Intermarche, Greene King, JYSK and Inetum under
+            # "Optimus Prime" and "Visteon".
+            comp_ident = (j.get("company") or {}).get("identifier") or company_id
+            if comp_ident.lower() != company_id.lower():
+                foreign += 1
+                continue
+
             if not is_eligible(title, location):
                 continue
 
             job_id = str(j.get("id", ""))
-            comp_ident = j.get("company", {}).get("identifier", company_id)
             job_url = f"https://jobs.smartrecruiters.com/{comp_ident}/{job_id}"
 
             posting = JobPosting(
@@ -2741,6 +2753,9 @@ class SmartRecruitersScraper:
             )
             posting.compute_fingerprint()
             jobs.append(posting)
+        if foreign:
+            log.warning(f"[smartrecruiters:{company_id}] dropped {foreign} postings "
+                        "that belong to other SmartRecruiters companies")
         return jobs
 
 

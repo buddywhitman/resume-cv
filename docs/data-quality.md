@@ -188,3 +188,16 @@ existing `target_tracks`).
   down with it. `description_fetched_at` makes the job resumable; `--scope india` lets the
   audience that needs the signals most be done first.
 
+- **A board's postings are not always the board's own, and discovery used to inherit the
+  wrong name.** SmartRecruiters served other companies' postings under optimus-prime,
+  visteon, prodrive, segger and wandelbots. The scraper labelled them with the target's
+  name, `discover_targets.py` named each foreign board after the row's company, and 102
+  boards went in as "Optimus Prime", "Visteon", ... The 2026-10-11 scrape then filed
+  ~40,000 roles (Intermarche, Greene King, JYSK, Inetum, Ramboll) under five names, 6.6%
+  of the index. Now the SmartRecruiters scraper drops postings whose
+  `company.identifier` is not the board's, discovery takes a board's name from the ATS
+  itself (`board_check`: SmartRecruiters `company.name`, Greenhouse board name) and never
+  from a same-ATS row of a different board (`name_from_row`), and
+  `scripts/maintenance/fix_cross_board_employers.py` repairs rows and `company_daily`
+  history (undo file `cross_board_undo_*.json.gz`). Signature to check for: one company
+  name on many `target_id`s of the same ATS.
