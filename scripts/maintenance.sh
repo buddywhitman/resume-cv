@@ -94,8 +94,8 @@ case "$PROFILE" in
     # and it is what makes the panel joinable to a portfolio at all. Curated corrections
     # (reviewed_by set) are never overwritten by this pass.
     run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
-    # Per-ticker hiring features for market-os (family employed_hiring). Dry-run unless
-    # MARKETOS_DATABASE_URL is set in the container's .env. See scraper/market_export.py.
+    # Per-ticker hiring features for market-os (family employed_hiring). Writes unless
+    # MARKETOS_EXPORT=0 is set in the container's .env. See scraper/market_export.py.
     run market_export       20 market_export.py
     ;;
   weekly)
