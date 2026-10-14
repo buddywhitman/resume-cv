@@ -1455,6 +1455,61 @@ def adjacent_roots(paths) -> list:
     return out
 
 
+def root_distances(paths) -> dict:
+    """{top-level field: hops from the nearest field of `paths`} over ADJACENT_ROOTS (taken as
+    undirected). 0 is a field they picked, 1 its neighbours; a field no chain reaches is absent.
+    Orders the roles after the adjacent fields: the nearer an unrelated field, the earlier."""
+    roots = {str(p).split("/", 1)[0] for p in paths or [] if str(p).split("/", 1)[0] in CATEGORY_INDEX}
+    graph = {}
+    for a, bs in ADJACENT_ROOTS.items():
+        for b in bs:
+            graph.setdefault(a, set()).add(b)
+            graph.setdefault(b, set()).add(a)
+    dist, frontier = {r: 0 for r in roots}, list(roots)
+    while frontier:
+        nxt = []
+        for r in frontier:
+            for n in graph.get(r, ()):
+                if n not in dist:
+                    dist[n] = dist[r] + 1
+                    nxt.append(n)
+        frontier = nxt
+    return dist
+
+
+# Regions that border one another or share a labour market, for ordering far-away places.
+REGION_NEIGHBOURS = {
+    "south_asia": ["middle_east", "asia_pacific", "central_asia"],
+    "north_america": ["latam", "europe_west"],
+    "europe_west": ["europe_nordic", "europe_east", "north_america", "middle_east", "africa"],
+    "europe_nordic": ["europe_west", "europe_east"],
+    "europe_east": ["europe_west", "europe_nordic", "central_asia", "middle_east"],
+    "middle_east": ["south_asia", "africa", "europe_west", "europe_east", "central_asia"],
+    "central_asia": ["south_asia", "middle_east", "europe_east", "asia_pacific"],
+    "africa": ["middle_east", "europe_west"],
+    "asia_pacific": ["south_asia", "central_asia"],
+    "latam": ["north_america"],
+}
+def _scope_region() -> dict:
+    return {COUNTRY_TO_SCOPE[c["code"]]: r["id"] for r in REGIONS for c in r["countries"]}
+
+
+def scope_distances(scopes) -> dict:
+    """{location_scope: 1 | 2 | 3} for every country not in `scopes`: 1 shares a region with
+    one of them (adjacent countries), 2 sits in a neighbouring region, 3 is anywhere else.
+    The chosen scopes themselves are left out (distance 0 is the caller's exact match)."""
+    chosen = {str(s).lower() for s in scopes or []}
+    _SCOPE_REGION = _scope_region()
+    home = {_SCOPE_REGION[s] for s in chosen if s in _SCOPE_REGION}
+    near = {n for r in home for n in REGION_NEIGHBOURS.get(r, [])} - home
+    out = {}
+    for scope, region in _SCOPE_REGION.items():
+        if scope in chosen:
+            continue
+        out[scope] = 1 if region in home else 2 if region in near else 3
+    return out
+
+
 def category_affinity(job_path: str, wanted: Iterable[str]) -> float:
     """0..1 - how well a posting's category answers what the user asked for.
 

@@ -394,3 +394,10 @@ something nothing acts on.
   - Referral rewards display strictly INR (₹99) for Indian visitors and USD ($1) for international visitors.
 
 
+
+## Feed order: exact, then loosening (Oct 2026)
+
+- **Profile vs filter-pane chips**: they stack. Where both answer the same question (field, cities/countries, level, hours, work mode, company type) the chip wins; otherwise the saved profile answer applies. Same precedence in `feed_rank_sql`, `feed_exact_sql` and `feed_loosen_sql`. Neither ever excludes; only work authorisation, education, experience and "turned off" sources do (WHERE).
+- **Exact** (`feed_exact_sql`): inside the parent of the field picked AND in a named place (or remote) AND every chip/saved level, hours, work mode, company type switched on. Each extra chip shrinks the exact set, so the "Now showing similar jobs" card (`similarCardHTML`, at row `exact_total`) rises. Header reads "Y of X jobs" (Y = exact).
+- **After exact** the SQL order is `tier, is_exact DESC, loose ASC, rank DESC`. `loose` = band*100 + field distance*10 + place distance (`feed_loosen_sql`, `LOOSEN_BAND_SQL`). Field distance: 0 within parent, 1 same top-level field, 2 adjacent field (`taxonomy.ADJACENT_ROOTS`), 3/4 unrelated 2/3 hops (`taxonomy.root_distances`), 5 farther. Place distance: 0 named place/remote, 1 other city in a chosen city's country, 2 same-region country, 3 neighbouring region (`taxonomy.REGION_NEIGHBOURS`, `scope_distances`), 4 elsewhere. Band 1 = close, band 2 = further out; each job carries `band`, `why`, `loose`; cards show the `why` chip and a "Further out" divider appears at the band 1 -> 2 step.
+- Gotcha: `.feed-nudge` once used undefined `--card`/`--border`, giving black text on a fixed dark fill in light mode. Use theme variables only.

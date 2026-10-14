@@ -787,9 +787,8 @@ body.detail-open{overflow:hidden}
 /* Progressive-profiling nudges (Stage 4). A banner, never a modal - it sits above the
    feed and never covers or blocks a card, per docs/onboarding-friction.md. */
 .feed-nudge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 22px 0;
-  padding:10px 14px;border-radius:10px;background:var(--card,#151a23);
-  border:1px solid var(--border,#2a3140)}
-.feed-nudge .txt{flex:1;min-width:180px;font-size:14px}
+  padding:12px 16px;background:var(--lime-soft);color:var(--text);border:var(--bd)}
+.feed-nudge .txt{flex:1;min-width:180px;font-size:14px;font-weight:600;color:var(--text)}
 .btn.wide.filters-toggle-btn{display:none}
 /* The row is as mobile-only as the button inside it - above 900px the sidebar is always
    there to be filtered in, and Refresh lives in the filter panel's own footer. */
@@ -1493,10 +1492,24 @@ body.detail-open{overflow:hidden}
   padding:18px 2px 6px;justify-content:center}
 .feed-more-note{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Where the exact matches end and similar roles begin: full width, between two cards. */
-.feed-similar{grid-column:1/-1;width:100%;margin:18px 0;padding:16px 20px;border:var(--bd);
-  background:var(--lime-soft);color:var(--text)}
-.feed-similar .big{font-size:15px;font-weight:700;margin-bottom:4px}
-.feed-similar .s{font-size:13.5px}
+.feed-similar{grid-column:1/-1;width:100%;margin:28px 0 22px;padding:20px 22px 20px 26px;
+  border:2px solid var(--violet);border-left-width:8px;background:var(--lime-soft);color:var(--text);
+  box-shadow:var(--sh-lg);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;
+  scroll-margin-top:calc(var(--top-h) + 12px)}
+.feed-similar .fs-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;
+  background:var(--violet);color:#fff;font-size:20px;font-weight:800;border-radius:50%}
+.feed-similar .fs-body{flex:1;min-width:220px}
+.feed-similar .big{font-size:18px;font-weight:800;margin-bottom:6px;overflow-wrap:anywhere}
+.feed-similar .s{display:block;font-size:14px;line-height:1.5;color:var(--text);overflow-wrap:anywhere}
+.feed-similar .fs-steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.feed-similar .fs-steps span{font-size:12px;font-weight:700;padding:3px 9px;border:var(--bd);
+  background:var(--surface);color:var(--text)}
+.feed-band{grid-column:1/-1;width:100%;margin:22px 0 14px;padding:10px 14px;border:var(--bd);
+  border-left:5px solid var(--muted);background:var(--surface-2);color:var(--text);font-size:13.5px;
+  overflow-wrap:anywhere}
+.feed-band b{font-weight:800}
+.b.why{border-style:dashed;background:transparent;color:var(--text)}
+.count .exactn{font-weight:800}
 
 /* Visible only to assistive tech. Needed wherever a control's label would be visual
    noise but its absence leaves a screen reader announcing an unnamed field. */
@@ -7256,6 +7269,7 @@ function card(j){
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
     '<div class="badges">' +
+      (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
              : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
       '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
@@ -7306,10 +7320,19 @@ function renderList(){
   // "N of M" only when the rest is genuinely out of reach (free tier, a search narrowing it).
   // While more pages wait on the server, or on another page of the pager, all M are reachable.
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
-  $("count").textContent = shownDiffers
+  // With something picked to match exactly, the figure that matters is how many of the
+  // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
+  var exactMode = state.exactTotal != null && (state.f.sort || "match") === "match" &&
+                  !state.lucky && state.exactTotal < total;
+  $("count").textContent = exactMode
+    ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
+    : shownDiffers
     ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
     : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
-  $("count").title = state.windowSaturated
+  $("count").title = exactMode
+    ? state.exactTotal.toLocaleString() + " exact matches for your profile and filters, " +
+      total.toLocaleString() + " roles you can apply to in all"
+    : state.windowSaturated
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
@@ -7403,11 +7426,23 @@ function pagedLayout(){ return state.layout === "pages"; }
 // order only: newest-first and Feeling lucky are not split that way.
 function similarCardHTML(){
   var none = !state.exactTotal;
-  return '<div class="feed-similar" role="note">' +
-    '<div class="big">' + (none ? "No exact matches for your field and places yet."
-                                : "That’s all the exact matches we could find.") + '</div>' +
-    '<span class="s">Now showing similar roles you might be interested in: related fields and ' +
-    'other places you can work, closest first.</span></div>';
+  var more = Math.max(0, (state.totalCount || 0) - (state.exactTotal || 0));
+  return '<div class="feed-similar" id="feedSimilar" role="note" aria-live="polite">' +
+    '<div class="fs-ico" aria-hidden="true">≈</div><div class="fs-body">' +
+    '<div class="big">Now showing similar jobs you might be interested in</div>' +
+    '<span class="s">' + (none ? "Nothing matches everything you picked exactly. "
+        : (state.exactTotal || 0).toLocaleString() + " " + ((state.exactTotal || 0) === 1 ? "job above matches" : "jobs above match") +
+          " your profile and every filter you switched on. ") +
+    (more ? more.toLocaleString() + " more below are looser matches you can still apply to. " : "") +
+    'Each one is tagged with what is different, and they run from closest to furthest.</span>' +
+    '<div class="fs-steps" aria-hidden="true"><span>1 · Related field</span><span>2 · Nearby places</span>' +
+    '<span>3 · Different field or far away</span></div></div></div>';
+}
+// Where the loosening takes a bigger step (a different field, or a far-off place), a thin
+// divider says so. Never shown right under the similar-roles card, which already explains it.
+function bandHTML(){
+  return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
+    'from your picks. You are still eligible for these, so they come last.</div>';
 }
 // Cards for `rows`, with the similar-roles card before the first that is not an exact match.
 // `prev` is the row just above them; with none, `offset` is rows[0]'s place in the whole feed.
@@ -7416,7 +7451,9 @@ function cardsHTML(rows, prev, offset){
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
-    return (edge ? similarCardHTML() : "") + card(j);
+    var step = on && !edge && j.exact === false && above && above.exact === false &&
+               (j.band || 0) > (above.band || 0);
+    return (edge ? similarCardHTML() : step ? bandHTML() : "") + card(j);
   }).join("");
 }
 function setLayout(v){

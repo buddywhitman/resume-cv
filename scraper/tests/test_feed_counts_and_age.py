@@ -168,7 +168,7 @@ class TestSortUsesTheScrapeClockNotThePostedClock(unittest.TestCase):
         self.assertNotIn('jobs.sort(key=lambda x: x["mins"])', self.src)
 
     def test_match_tiebreak_is_checked_mins(self):
-        self.assertIn('"tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC"', self.src)
+        self.assertIn('"tier ASC, is_exact DESC, loose ASC, rank DESC, scraped_at DESC, id DESC"', self.src)
         self.assertIn('j["checked_mins"], j))', self.src)
         self.assertNotIn('x["mins"]))', self.src)
         self.assertNotIn('n, j["mins"], j))', self.src)

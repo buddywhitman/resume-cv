@@ -187,7 +187,7 @@ class RankNotFilter(unittest.TestCase):
         for word in ("category_path", "org_type", "pay_kind", "%pune%"):
             self.assertNotIn(word, chips)
         self.assertIn("AS rank", select)
-        self.assertIn("ORDER BY tier ASC, is_exact DESC, rank DESC", select)
+        self.assertIn("ORDER BY tier ASC, is_exact DESC, loose ASC, rank DESC", select)
 
     def test_stated_requirements_still_exclude(self):
         where, _ = self.where()
@@ -309,7 +309,7 @@ class ExactThenSimilar(unittest.TestCase):
         tpl = open(os.path.join(os.path.dirname(dashboard.__file__), "dashboard_template.html"),
                    encoding="utf-8").read()
         self.assertIn("function similarCardHTML(", tpl)
-        self.assertIn("That’s all the exact matches we could find", tpl)
+        self.assertIn("Now showing similar jobs you might be interested in", tpl)
         self.assertIn("state.exactTotal = ", tpl)
         self.assertIn('"exact_total": getattr(scored_jobs, "exact_total", None)',
                       __import__("inspect").getsource(dashboard))
@@ -348,6 +348,60 @@ class FeedLayouts(unittest.TestCase):
         src = inspect.getsource(dashboard)
         self.assertIn('query.get("page_size", [FEED_PAGE])', src)
         self.assertIn("LIMIT %s OFFSET %s", src)
+
+
+class LoosenLadder(unittest.TestCase):
+    """After the exact matches the feed loosens a step at a time, and says so."""
+
+    def test_field_distance_runs_outward_from_the_pick(self):
+        import taxonomy
+        d = taxonomy.root_distances(["product/tpm"])
+        self.assertEqual(d["product"], 0)
+        self.assertEqual(d["engineering"], 1)
+        self.assertLess(d["finance"], d["healthcare"])
+
+    def test_country_distance_orders_neighbours_before_strangers(self):
+        import taxonomy
+        d = taxonomy.scope_distances(["india"])
+        self.assertEqual(d["bd"], 1)
+        self.assertEqual(d["ae"], 2)
+        self.assertEqual(d["us"], 3)
+        self.assertNotIn("india", d)
+
+    def test_band_and_reason(self):
+        self.assertEqual(dashboard.loosen_band(2, 0), (1, "Related field"))
+        self.assertEqual(dashboard.loosen_band(0, 2), (1, "Nearby country"))
+        self.assertEqual(dashboard.loosen_band(5, 4)[0], 2)
+        self.assertEqual(dashboard.loosen_band(0, 0), (1, "Outside some filters"))
+
+    def test_loosen_sql_is_zero_when_nothing_was_picked(self):
+        self.assertEqual(dashboard.feed_loosen_sql({}), ("0", [], "0", []))
+
+    def test_each_chip_narrows_the_exact_set(self):
+        base = dashboard.feed_exact_sql({"categories": ["product/tpm"]})[0]
+        more = dashboard.feed_exact_sql({"categories": ["product/tpm"]}, work_modes=["remote"],
+                                        role_types=["new_grad"], org_types=["startup"])[0]
+        self.assertGreater(more.count(" AND "), base.count(" AND "))
+        self.assertIn("org_type", more)
+
+    def test_feed_orders_by_loosening_after_exact(self):
+        import inspect
+        self.assertIn("is_exact DESC, loose ASC, rank DESC", inspect.getsource(dashboard.build_scored_jobs))
+
+
+class NudgeBannerIsReadable(unittest.TestCase):
+    def test_banner_uses_defined_theme_colours(self):
+        import os, re
+        tpl = open(os.path.join(os.path.dirname(dashboard.__file__), "dashboard_template.html"),
+                   encoding="utf-8").read()
+        css = re.search(r"\.feed-nudge\{[^}]*\}", tpl).group(0)
+        # --card / --border were never defined, so the banner fell back to a fixed dark fill
+        # under --text, which is near-black in light mode.
+        self.assertNotIn("--card", css)
+        self.assertNotIn("--border", css)
+        self.assertIn("var(--text)", css)
+        self.assertIn("var(--lime-soft)", css)
+
 
 
 if __name__ == "__main__":

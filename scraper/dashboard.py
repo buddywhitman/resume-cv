@@ -3003,11 +3003,17 @@ def _place_match(prefs: dict, cities=None, location_scopes=None) -> tuple[str, l
     return "(" + " OR ".join(parts) + ")", ps
 
 
-def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=None) -> tuple[str, list]:
-    """(SQL, params) true for an exact match: within the parent of the field picked and in a
-    place named (city, country, or remote). The feed lists these first; the rest sit under a
-    "similar roles" card, so a feed that runs past what was asked for never looks like the
-    filters stopped working. ("", []) when the person picked neither field nor place."""
+def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=None,
+                   role_types=None, work_modes=None, org_types=None,
+                   employment_kinds=None) -> tuple[str, list]:
+    """(SQL, params) true for an exact match: within the parent of the field picked, in a
+    place named (city, country, or remote), and answering every other chip switched on. The
+    feed lists these first; the rest sit under a "similar roles" card, so a feed that runs past
+    what was asked for never looks like the filters stopped working.
+
+    Profile answers and filter-pane chips stack, and where both answer the same question the
+    chip wins (the same precedence feed_rank_sql uses). Each chip added shrinks the exact set,
+    so the card rises up the feed. ("", []) when the person picked nothing to match."""
     parts, ps = [], []
     near = [g for g, step in _field_groups(prefs, categories) if step in ("leaf", "family", "parent")]
     if near:
@@ -3023,9 +3029,112 @@ def feed_exact_sql(prefs: dict, categories=None, cities=None, location_scopes=No
     if place_sql:
         parts.append(place_sql)
         ps.extend(place_ps)
+    # Level, hours, work mode and company type: only what was actually asked for (a chip, or a
+    # saved answer), never the full-time default feed_rank_sql assumes.
+    wanted = sorted(set(role_types or [])) or sorted(
+        wanted_role_types(prefs.get("kinds"), prefs.get("employment_types"), prefs))
+    if wanted:
+        parts.append(role_type_condition(wanted))
+        ps.append(wanted)
+    saved = [str(k) for k in (prefs.get("employment_types") or [])]
+    kinds = employment_kinds or [k for k in saved if k not in ("internship", "new_grad")]
+    emp_sql, emp_params = employment_condition(kinds) if kinds else ("", [])
+    if emp_sql:
+        parts.append(emp_sql)
+        ps.extend(emp_params)
+    modes = set(feed_relax.normalize_work_modes(work_modes or prefs.get("modes") or []))
+    if modes == {"remote"}:
+        parts.append("(LOWER(COALESCE(work_arrangement,'')) = 'remote'"
+                     " OR LOWER(COALESCE(location_scope,'')) = 'remote')")
+    elif modes == {"office"}:
+        parts.append("LOWER(COALESCE(work_arrangement,'')) IN ('on_site','hybrid')")
+    picked = {str(o).strip().lower() for o in (org_types or prefs.get("org_types") or [])} & {"startup", "mnc"}
+    if len(picked) == 1:
+        parts.append("LOWER(COALESCE(org_type,'')) = %s")
+        ps.append(picked.pop())
     if not parts:
         return "", []
     return "COALESCE(" + " AND ".join(parts) + ", FALSE)", ps
+
+
+def feed_loosen_sql(prefs: dict, categories=None, cities=None, location_scopes=None) -> tuple[str, list, str, list]:
+    """(field SQL, params, place SQL, params): how far a row sits from what was picked, as
+    integers, 0 being on target. These order everything after the exact matches, so the feed
+    loosens a step at a time instead of falling into an arbitrary order:
+
+      field  0 inside the parent of the pick, 1 same top-level field, 2 an adjacent field,
+             3/4 an unrelated field two / three hops away, 5 farther or unclassified
+      place  0 the place named (or remote), 1 another city in a chosen city's country,
+             2 a neighbouring country, 3 a neighbouring region, 4 anywhere else
+
+    Profile answers and chips stack exactly as in feed_exact_sql. "0" when nothing was picked."""
+    f_sql, f_ps = "0", []
+    groups = _field_groups(prefs, categories)
+    if groups:
+        near = sorted({p for g, step in groups if step in ("leaf", "family", "parent") for p in g})
+        picks = [c for c in (categories or prefs.get("categories") or []) if c in taxonomy.CATEGORY_INDEX]
+        picks = picks or taxonomy.categories_for_fields(prefs.get("fields"))
+        dist = taxonomy.root_distances(picks)
+        root = "split_part(COALESCE(category_path,''), '/', 1)"
+        cases = []
+        if near:
+            cases.append("WHEN category_path = ANY(%s) OR category_path LIKE ANY(%s) THEN 0")
+            f_ps.extend([near, [x + "/%" for x in near]])
+        for hops, d in ((0, 1), (1, 2), (2, 3), (3, 4)):
+            roots = sorted(r for r, h in dist.items() if h == hops)
+            if roots:
+                cases.append(f"WHEN {root} = ANY(%s) THEN {d}")
+                f_ps.append(roots)
+        f_sql = "(CASE " + " ".join(cases) + " ELSE 5 END)"
+    else:
+        doms = _field_domains(prefs)
+        if doms:
+            f_sql = "(CASE WHEN LOWER(COALESCE(industry_domain,'')) = ANY(%s) THEN 0 ELSE 3 END)"
+            f_ps = [doms]
+
+    p_sql, p_ps = "0", []
+    place_sql, place_ps = _place_match(prefs, cities, location_scopes)
+    if place_sql:
+        city_scopes = sorted({sc for sc in (_city_scope(c) for c in (cities or prefs.get("cities") or [])
+                                            if str(c).strip()) if sc})
+        chosen = {taxonomy.COUNTRY_TO_SCOPE.get(str(c).lower(), str(c).lower())
+                  for c in (location_scopes or prefs.get("location_countries") or [])} | set(city_scopes)
+        dist = taxonomy.scope_distances(chosen)
+
+        def _in(scopes):
+            return ("(LOWER(COALESCE(location_scope,'')) = ANY(%s) OR location_scopes && %s::text[])",
+                    [scopes, scopes])
+        cases, ps = [f"WHEN {place_sql} THEN 0"], list(place_ps)
+        if city_scopes:
+            sql, more = _in(city_scopes)
+            cases.append(f"WHEN {sql} THEN 1")
+            ps.extend(more)
+        for level in (1, 2):
+            scopes = sorted({taxonomy.COUNTRY_TO_SCOPE.get(k, k) for k, v in dist.items() if v == level})
+            if scopes:
+                sql, more = _in(scopes)
+                cases.append(f"WHEN {sql} THEN {level + 1}")
+                ps.extend(more)
+        p_sql, p_ps = "(CASE " + " ".join(cases) + " ELSE 4 END)", ps
+    return f_sql, f_ps, p_sql, p_ps
+
+
+LOOSEN_BAND_SQL = ("(GREATEST(CASE WHEN fd = 0 THEN 0 WHEN fd <= 2 THEN 1 ELSE 2 END,"
+                   " CASE WHEN pd = 0 THEN 0 WHEN pd <= 2 THEN 1 ELSE 2 END) * 100 + fd * 10 + pd)")
+_FIELD_WHY = {1: "Same field, broader role", 2: "Related field", 3: "Different field",
+              4: "Different field", 5: "Different field"}
+_PLACE_WHY = {1: "Elsewhere in the country", 2: "Nearby country", 3: "Nearby region", 4: "Farther away"}
+
+
+def loosen_band(fd: int, pd: int) -> tuple[int, str]:
+    """(band, reason) for a row outside the exact matches. Band 1 is close (a related field or
+    a nearby place), band 2 is further out (an unrelated field or far-off place); the reason
+    names what loosened, so the card says why it is there."""
+    band = max(0 if fd == 0 else 1 if fd <= 2 else 2, 0 if pd == 0 else 1 if pd <= 2 else 2, 1)
+    why = [_FIELD_WHY[fd]] if fd else []
+    if pd:
+        why.append(_PLACE_WHY.get(pd, "Farther away"))
+    return band, " · ".join(why) or "Outside some filters"
 
 
 def feed_offbeat_sql(prefs: dict, categories=None) -> tuple[str, list]:
@@ -3356,7 +3465,8 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
 
     # Exact matches (field within its parent, a place named) lead; the rest follow under the
     # feed's "similar roles" card, which sits at row exact_total. "TRUE" when nothing was picked.
-    exact_sql, exact_params = feed_exact_sql(_p, categories, cities, location_scopes)
+    exact_sql, exact_params = feed_exact_sql(_p, categories, cities, location_scopes, role_types,
+                                             work_modes, org_types, employment_kinds)
     if not exact_sql:
         exact_sql = "TRUE"
     # The count is a full pass over the eligible set (~0.85s on prod); page 2 onwards reuses
@@ -3387,9 +3497,10 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     if sort_by == "lucky":
         offbeat_sql, offbeat_params = feed_offbeat_sql(_p, categories)
         seed = hashlib.sha1(f"{user_prefs_str}:{datetime.date.today()}".encode()).hexdigest()[:12]
+    fd_sql, fd_params, pd_sql, pd_params = feed_loosen_sql(_p, categories, cities, location_scopes)
     order = {"fresh": "tier ASC, scraped_at DESC, id DESC",
              "lucky": "tier ASC, offbeat ASC, md5(id::text || %s), id"}.get(
-                 sort_by, "tier ASC, is_exact DESC, rank DESC, scraped_at DESC, id DESC")
+                 sort_by, "tier ASC, is_exact DESC, loose ASC, rank DESC, scraped_at DESC, id DESC")
     order_params = [seed] if sort_by == "lucky" else []
     # The same order over the ranked page below, qualified so it reads the CTE's columns.
     order_outer = ", ".join(
@@ -3403,21 +3514,24 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # same order (verified id-for-id).
     cur.execute(
         f"""
-        WITH t AS (
+        WITH u AS (
             SELECT id, scraped_at,
                    {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
-                   {offbeat_sql} AS offbeat
+                   {offbeat_sql} AS offbeat, {fd_sql} AS fd, {pd_sql} AS pd
             FROM jobs
             {where_clause}
+        ), t AS (
+            SELECT * FROM (SELECT u.*, {LOOSEN_BAND_SQL} AS loose FROM u) w
             ORDER BY {order}
             LIMIT %s OFFSET %s
         )
         SELECT j.id, j.target_id, j.company, j.title, j.url, j.location, j.job_id, j.posted_at, j.scraped_at, j.reviewed, j.applied, j.role_type, j.industry_domain, j.yoe_min, j.grad_year, j.tech_stack, j.education_req, j.clearance_req, j.employment_type, j.certifications, j.location_scope, j.work_arrangement, j.visa_supported, j.relocation_supported, j.category_path, j.seniority_label, j.leadership, j.org_type, j.is_campus, j.grad_years, j.visa_likelihood, j.visa_basis, j.inferred_signals, j.salary_min, j.salary_max, j.salary_currency, j.salary_period, j.pay_kind, j.requires_local_residence, j.hires_globally,
-               t.rank, t.tier, t.is_exact, t.offbeat
+               t.rank, t.tier, t.is_exact, t.offbeat, t.fd, t.pd
         FROM t JOIN jobs j ON j.id = t.id
         ORDER BY {order_outer}
         """,
-        rank_params + tier_params + exact_params + tier_params + offbeat_params + params
+        rank_params + tier_params + exact_params + tier_params + offbeat_params
+        + fd_params + pd_params + params
         + order_params + [page_size, page * page_size] + order_params
     )
     rows = cur.fetchall()
@@ -3445,7 +3559,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
          # Appended to the SELECT rather than inserted mid-list, and unpacked in the
          # same place: this is positional, so a column added in the middle of one and
          # the end of the other silently shifts every field after it.
-         requires_local_residence, hires_globally, rank, tier, is_exact, _offbeat) = row
+         requires_local_residence, hires_globally, rank, tier, is_exact, _offbeat, fd, pd) = row
 
         p_domain = industry_domain or "tech"
         r_level = rtype_raw or "internship"
@@ -3659,6 +3773,11 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             "rank": int(rank or 0),
             "tier": int(tier or 0),
             "exact": bool(is_exact) if exact_sql != "TRUE" else None,
+            # How far outside the exact matches (loosen_band): 0 exact, 1 close, 2 further out.
+            "band": (0 if is_exact else loosen_band(int(fd or 0), int(pd or 0))[0]) if exact_sql != "TRUE" else None,
+            "why": ("" if is_exact else loosen_band(int(fd or 0), int(pd or 0))[1]) if exact_sql != "TRUE" else "",
+            "loose": (max(0 if not fd else 1 if fd <= 2 else 2, 0 if not pd else 1 if pd <= 2 else 2) * 100
+                      + int(fd or 0) * 10 + int(pd or 0)),
             "_domain": p_domain,
             "_role_level": r_level,
             "_loc_scope": m_loc,
@@ -5565,7 +5684,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             for j in jobs:
                                 # Exact matches stay above the "similar roles" card.
                                 ex = 1 if j.get("exact") is False else 0
-                                key = (j.get("tier", 0), ex, -j.get("rank", 0))
+                                key = (j.get("tier", 0), ex, j.get("loose", 0) if ex else 0, -j.get("rank", 0))
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
                                 ranked.append((key, n, -j["match"], j["checked_mins"], j))
