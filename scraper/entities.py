@@ -667,6 +667,14 @@ def refresh(conn, limit: int = 0) -> dict:
             GROUP BY company ORDER BY COUNT(*) DESC
         """ + (" LIMIT %s" % int(limit) if limit else "") + ";")
         rows = cur.fetchall()
+        if not limit:
+            # Companies with no live postings today still have company_daily history that
+            # every series reads. Skipping them left 41 rows on the old ticker format
+            # (ASML beside ASML.AS) after the symbol change, so re-resolve them too.
+            live = [c for c, _ in rows]
+            cur.execute("SELECT raw_company, 0 FROM company_entities "
+                        "WHERE NOT (raw_company = ANY(%s));", (live,))
+            rows += cur.fetchall()
 
         stats = {"seen": len(rows), "with_ticker": 0, "normalized_only": 0}
         for company, postings in rows:

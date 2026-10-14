@@ -122,6 +122,45 @@ class TestReviewedIdentifications(unittest.TestCase):
         self.assertEqual(E.resolve("Credit Karma")["parent"], "intuit")
 
 
+class TestRefreshReachesInactiveCompanies(unittest.TestCase):
+    """An employer with no live postings still has company_daily history; its row must be
+    re-resolved too, or a symbol change leaves 'ASML' beside 'ASML.AS'."""
+
+    def test_stale_rows_are_re_resolved(self):
+        upserts = []
+
+        class Cur:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def execute(self, sql, params=None):
+                self.sql = sql
+                if "INSERT INTO company_entities" in sql:
+                    upserts.append(params)
+
+            def fetchall(self):
+                if "FROM jobs" in self.sql:
+                    return [("Siemens", 12)]
+                return [("ASML", 0)]
+
+        class Conn:
+            def cursor(self):
+                return Cur()
+
+            def commit(self):
+                pass
+
+        stats = E.refresh(Conn())
+        self.assertEqual(stats["seen"], 2)
+        by = {p[0]: p for p in upserts}
+        self.assertEqual(by["ASML"][2], "ASML.AS")
+        self.assertEqual(by["ASML"][8], 0)
+        self.assertEqual(by["Siemens"][2], "SIE.DE")
+
+
 class TestBasketsUseStoredSymbols(unittest.TestCase):
     def test_semiconductor_layers(self):
         import signals
