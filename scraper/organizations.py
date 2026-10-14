@@ -23,6 +23,7 @@ THE RULES
 from __future__ import annotations
 
 import logging
+import re
 import secrets
 from typing import Optional
 
@@ -109,7 +110,13 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
     name = name.strip()[:120]
     clerk_org_id = None
     if clerk_orgs.configured():
-        slug = (org_key.replace("_", "-") + "-" + "".join(c for c in name.lower() if c.isalnum())[:30])
+        # Clerk accepts lowercase letters, digits and "-" only. token_urlsafe emits upper case
+        # and "_", so the key must be lowered and cleaned or every create answers 422 (141
+        # failures in Sentry before this).
+        slug = re.sub(r"[^a-z0-9]+", "-", org_key.lower()).strip("-")
+        tail = "".join(c for c in name.lower() if c.isascii() and c.isalnum())[:30]
+        if tail:
+            slug += "-" + tail
         clerk_org_id = clerk_orgs.create_organization(name, slug)
     with conn.cursor() as cur:
         cur.execute("""

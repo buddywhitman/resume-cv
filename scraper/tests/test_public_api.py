@@ -541,9 +541,10 @@ class TestCli(unittest.TestCase):
         """#182: an analyst comparing today's roles with an earlier period needs a way to say
         "posted before"; only seen_after existed."""
         where, args = public_api.build_where({"posted_before": ["2026-09-01"]})
-        self.assertIn("COALESCE(j.posted_at, j.scraped_at) < %s", where)
+        self.assertIn(", j.scraped_at) < %s", where)
+        self.assertNotIn("COALESCE(j.posted_at,", where)
         where, _ = public_api.build_where({"posted_after": ["2026-09-01"], "seen_before": ["2026-10-01"]})
-        self.assertIn("COALESCE(j.posted_at, j.scraped_at) >= %s", where)
+        self.assertIn(", j.scraped_at) >= %s", where)
         self.assertIn("j.last_seen_at < %s", where)
         with self.assertRaises(public_api.ApiError):
             public_api.build_where({"posted_before": ["yesterday"]})
@@ -640,3 +641,44 @@ class TestMcp(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPostedFilterIsTyped(unittest.TestCase):
+    """posted_at is TEXT; COALESCE(text, timestamptz) 500ed /v1/jobs/count in prod (Sentry PYTHON-2M)."""
+
+    def test_posted_filters_parse_the_text_column(self):
+        import public_api
+        where, _ = public_api.build_where({"posted_after": ["2026-09-01"], "posted_before": ["2026-10-01"]})
+        sql = where
+        self.assertNotIn("COALESCE(j.posted_at,", sql)
+        self.assertIn("to_timestamp", sql)
+        self.assertIn("j.scraped_at", sql)
+
+
+class TestOrgSlug(unittest.TestCase):
+    def test_slug_is_lowercase_digits_hyphen(self):
+        import re
+        import organizations
+        import clerk_orgs
+
+        seen = {}
+        orig_conf, orig_create = clerk_orgs.configured, clerk_orgs.create_organization
+        clerk_orgs.configured = lambda: True
+        clerk_orgs.create_organization = lambda n, s: seen.setdefault("slug", s) and None
+
+        class Cur:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, *a, **k): raise RuntimeError("stop")
+        class Conn:
+            def cursor(self): return Cur()
+        try:
+            for _ in range(30):
+                seen.clear()
+                try:
+                    organizations.create_org(Conn(), "Guaq AI", billing_email="b@x.me")
+                except RuntimeError:
+                    pass
+                self.assertRegex(seen["slug"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+        finally:
+            clerk_orgs.configured, clerk_orgs.create_organization = orig_conf, orig_create
